@@ -12,6 +12,7 @@ import { Button, Image, message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteFile, deleteFileList, getFilePage } from '#/api/infra/file';
+import { FilePreviewModal } from '#/components/file-preview';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -19,6 +20,11 @@ import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+const [PreviewModal, previewModalApi] = useVbenModal({
+  connectedComponent: FilePreviewModal,
   destroyOnClose: true,
 });
 
@@ -30,6 +36,18 @@ function handleRefresh() {
 /** 上传文件 */
 function handleUpload() {
   formModalApi.setData(null).open();
+}
+
+/** 预览文件：图片与其他文件统一在 FileViewer 弹窗中预览 */
+function handlePreview(row: InfraFileApi.File) {
+  previewModalApi
+    .setData({
+      downloadable: true,
+      fileName: row.name,
+      fileType: row.type,
+      url: row.url!,
+    })
+    .open();
 }
 
 /** 复制链接到剪贴板 */
@@ -129,6 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormModal @success="handleRefresh" />
+    <PreviewModal />
     <Grid table-title="文件列表">
       <template #toolbar-tools>
         <TableAction
@@ -152,10 +171,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
       <template #file-content="{ row }">
-        <Image v-if="row.type && row.type.includes('image')" :src="row.url" />
-        <Button v-else type="link" @click="() => openWindow(row.url!)">
-          {{ row.type && row.type.includes('pdf') ? '预览' : '下载' }}
-        </Button>
+        <Image
+          v-if="row.type && row.type.includes('image')"
+          class="cursor-pointer"
+          :preview="false"
+          :src="row.url"
+          @click="handlePreview(row)"
+        />
+        <template v-else>
+          <Button type="link" @click="handlePreview(row)">预览</Button>
+          <Button type="link" @click="() => openWindow(row.url!)">下载</Button>
+        </template>
       </template>
       <template #actions="{ row }">
         <TableAction

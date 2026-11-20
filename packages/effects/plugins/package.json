@@ -25,6 +25,10 @@
       "types": "./src/echarts/index.ts",
       "default": "./src/echarts/index.ts"
     },
+    "./file-viewer": {
+      "types": "./src/file-viewer/index.ts",
+      "default": "./src/file-viewer/index.ts"
+    },
     "./tiptap": {
       "types": "./src/tiptap/index.ts",
       "default": "./src/tiptap/index.ts"

@@ -86,7 +86,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'file-content',
       title: '文件内容',
-      minWidth: 120,
+      minWidth: 140,
       slots: {
         default: 'file-content',
       },

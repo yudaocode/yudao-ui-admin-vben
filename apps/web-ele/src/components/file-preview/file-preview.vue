@@ -1,103 +1,85 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import type { FilePreviewDownloadHandler } from '@vben/plugins/file-viewer';
 
-import { ElAlert, ElImage } from 'element-plus';
+import { ref } from 'vue';
+
+import { VbenLoading } from '@vben/common-ui';
+import { useFileViewer } from '@vben/plugins/file-viewer';
+
+import { ElButton, ElEmpty, ElResult } from 'element-plus';
 
 defineOptions({ name: 'FilePreview' });
 
-const props = defineProps<{
-  downloadable?: boolean;
-  fileName?: string;
-  fileType?: string;
-  url: string;
-}>();
-
-const IMAGE_EXTENSIONS = new Set([
-  'bmp',
-  'gif',
-  'jpeg',
-  'jpg',
-  'png',
-  'svg',
-  'webp',
-]);
-const IFRAME_EXTENSIONS = new Set(['pdf', 'txt']);
-const VIDEO_EXTENSIONS = new Set(['m4v', 'mov', 'mp4', 'ogg', 'webm']);
-const AUDIO_EXTENSIONS = new Set(['aac', 'flac', 'm4a', 'mp3', 'wav']);
-
-const declaredType = computed(
-  () => props.fileType?.trim().toLowerCase().replace(/^\./, '') || '',
+const props = withDefaults(
+  defineProps<{
+    downloadable?: boolean;
+    /** 自定义下载：downloadable 为 true 时接管 viewer 的下载按钮，如 OA 下载前重新校验权限 */
+    downloadHandler?: FilePreviewDownloadHandler;
+    fileName?: string;
+    fileType?: string;
+    height?: string;
+    url: string;
+  }>(),
+  {
+    downloadable: false,
+    downloadHandler: undefined,
+    fileName: '',
+    fileType: '',
+    height: 'min(620px, 70vh)',
+  },
 );
-const extension = computed(() => {
-  if (declaredType.value && !declaredType.value.includes('/')) {
-    return declaredType.value;
-  }
-  const path = (props.fileName || props.url).split(/[?#]/)[0]!;
-  const index = path.lastIndexOf('.');
-  return index === -1 ? '' : path.slice(index + 1).toLowerCase();
-});
-const previewType = computed(() => {
-  if (declaredType.value.startsWith('image/')) return 'image';
-  if (
-    declaredType.value === 'application/pdf' ||
-    declaredType.value === 'text/plain'
-  ) {
-    return 'iframe';
-  }
-  if (declaredType.value.startsWith('video/')) return 'video';
-  if (declaredType.value.startsWith('audio/')) return 'audio';
-  if (IMAGE_EXTENSIONS.has(extension.value)) return 'image';
-  if (IFRAME_EXTENSIONS.has(extension.value)) return 'iframe';
-  if (VIDEO_EXTENSIONS.has(extension.value)) return 'video';
-  if (AUDIO_EXTENSIONS.has(extension.value)) return 'audio';
-  return 'unsupported';
-});
-const unsupportedTitle = computed(() =>
-  props.downloadable
-    ? '当前文件格式暂不支持在线预览，可使用下载功能查看'
-    : '当前文件格式暂不支持在线预览，且当前账号没有下载权限',
-);
+
+const viewerRef = ref<HTMLDivElement>(); // viewer 挂载点
+const {
+  errorMessage,
+  errorTitle,
+  messages,
+  reload,
+  status,
+  unsupportedMessage,
+} = useFileViewer(props, viewerRef);
 </script>
 
 <template>
   <div
-    class="flex min-h-[360px] items-center justify-center overflow-hidden rounded-[var(--el-border-radius-base)] border border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-lighter)]"
+    class="relative box-border w-full min-w-0 max-w-full overflow-hidden rounded-[var(--el-border-radius-base)] border border-solid border-[var(--el-border-color-lighter)] bg-[var(--el-fill-color-lighter)]"
+    :style="{ height }"
   >
-    <ElImage
-      v-if="previewType === 'image'"
-      class="h-[520px] w-full"
-      fit="contain"
-      :preview-src-list="[url]"
-      :src="url"
-    />
-    <iframe
-      v-else-if="previewType === 'iframe'"
-      class="h-[620px] w-full border-0 bg-[var(--el-bg-color)]"
-      :src="url"
-      title="文件在线预览"
-    ></iframe>
-    <video
-      v-else-if="previewType === 'video'"
-      class="h-[520px] w-full"
-      controls
-      :src="url"
+    <!-- viewer 挂载点：mountViewer 会在其上创建 Shadow DOM 并接管内容，不能放 Vue 子节点 -->
+    <div ref="viewerRef" class="size-full"></div>
+    <!-- 引擎加载、出错、无地址、受限格式时覆盖在挂载点上方；文档下载与解析进度由 viewer 自身展示 -->
+    <div
+      v-if="status !== 'loading' && status !== 'ready'"
+      class="absolute inset-0 flex items-center justify-center overflow-auto bg-[var(--el-fill-color-lighter)] p-4"
     >
-      当前浏览器不支持视频预览
-    </video>
-    <audio
-      v-else-if="previewType === 'audio'"
-      class="w-[min(560px,90%)]"
-      controls
-      :src="url"
-    >
-      当前浏览器不支持音频预览
-    </audio>
-    <ElAlert
-      v-else
-      :closable="false"
-      show-icon
-      :title="unsupportedTitle"
-      type="info"
-    />
+      <VbenLoading
+        v-if="status === 'engine'"
+        spinning
+        :text="messages.engineLoading"
+      />
+      <ElEmpty
+        v-else-if="status === 'empty'"
+        :description="messages.empty"
+        :image-size="96"
+      />
+      <ElResult
+        v-else-if="status === 'unsupported'"
+        icon="info"
+        :sub-title="unsupportedMessage"
+        :title="messages.unsupportedTitle"
+      />
+      <ElResult
+        v-else-if="errorTitle"
+        icon="warning"
+        :sub-title="errorMessage"
+        :title="errorTitle"
+      >
+        <template #extra>
+          <ElButton type="primary" @click="reload">
+            {{ messages.retry }}
+          </ElButton>
+        </template>
+      </ElResult>
+    </div>
   </div>
 </template>

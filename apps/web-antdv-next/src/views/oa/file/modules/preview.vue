@@ -78,6 +78,7 @@ const [Modal, modalApi] = useVbenModal({
         :file-name="fileName"
         :file-type="fileType"
         :downloadable="true"
+        :download-handler="handleDownload"
       />
     </div>
   </Modal>
