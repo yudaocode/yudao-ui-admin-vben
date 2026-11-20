@@ -32,6 +32,14 @@ export namespace BpmTaskApi {
     signEnable: any; // 签名设置
     reasonRequire: any; // 原因设置
     nodeType: any; // 节点类型
+    revisionId?: string; // 退回修改的批次编号
+  }
+
+  /** 退回修改后，重新提交的请求 */
+  export interface TaskResubmitReqVO {
+    taskId: string; // 任务编号
+    revisionId: string; // 退回修改的批次编号，来自审批详情
+    variables: Record<string, any>; // 修改的表单变量，只能包含退回目标节点可编辑的字段
   }
 }
 
@@ -40,6 +48,19 @@ export async function getTaskTodoPage(params: PageParam) {
   return requestClient.get<PageResult<BpmTaskApi.Task>>('/bpm/task/todo-page', {
     params,
   });
+}
+
+/** 查询退回修改中的任务分页（待我修改） */
+export async function getTaskRevisionPage(params: PageParam) {
+  return requestClient.get<PageResult<BpmTaskApi.Task>>(
+    '/bpm/task/revision-page',
+    { params },
+  );
+}
+
+/** 退回修改后，重新提交 */
+export async function resubmitTask(data: BpmTaskApi.TaskResubmitReqVO) {
+  return requestClient.put('/bpm/task/resubmit', data);
 }
 
 /** 查询已办任务分页 */

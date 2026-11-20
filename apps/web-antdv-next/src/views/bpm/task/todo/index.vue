@@ -2,15 +2,25 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmTaskApi } from '#/api/bpm/task';
 
+import { onActivated, ref } from 'vue';
+
 import { DocAlert, Page } from '@vben/common-ui';
 
+import { Card, TabPane, Tabs } from 'antdv-next';
+
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getTaskTodoPage } from '#/api/bpm/task';
+import { getTaskRevisionPage, getTaskTodoPage } from '#/api/bpm/task';
 import { router } from '#/router';
 
-import { useGridColumns, useGridFormSchema } from './data';
+import {
+  useGridColumns,
+  useGridFormSchema,
+  useRevisionGridColumns,
+} from './data';
 
 defineOptions({ name: 'BpmTodoTask' });
+
+const activeTab = ref('approval'); // 当前 Tab：approval 待我审批、revision 待我修改
 
 /** 办理任务 */
 function handleAudit(row: BpmTaskApi.Task) {
@@ -23,7 +33,18 @@ function handleAudit(row: BpmTaskApi.Task) {
   });
 }
 
-const [Grid] = useVbenVxeGrid({
+/** 修改任务（退回修改后，重新提交） */
+function handleRevision(row: BpmTaskApi.Task) {
+  router.push({
+    name: 'BpmProcessInstanceDetail',
+    query: {
+      id: row.processInstanceId,
+      taskId: row.id,
+    },
+  });
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
@@ -52,6 +73,47 @@ const [Grid] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<BpmTaskApi.Task>,
 });
+
+const [RevisionGrid, revisionGridApi] = useVbenVxeGrid({
+  gridOptions: {
+    columns: useRevisionGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }) => {
+          return await getTaskRevisionPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+    },
+  } as VxeTableGridOptions<BpmTaskApi.Task>,
+});
+
+/** 切换 Tab：待我修改列表切换时重新挂载并加载，待我审批列表需要刷新 */
+function handleTabChange() {
+  if (activeTab.value === 'approval') {
+    gridApi.query();
+  }
+}
+
+/** 激活时（如从详情页重新提交后返回），刷新当前 Tab 的列表 */
+onActivated(() => {
+  if (activeTab.value === 'revision') {
+    revisionGridApi.query();
+  } else {
+    gridApi.query();
+  }
+});
 </script>
 
 <template>
@@ -69,20 +131,49 @@ const [Grid] = useVbenVxeGrid({
       <DocAlert title="审批加签、减签" url="https://doc.iocoder.cn/bpm/sign/" />
     </template>
 
-    <Grid table-title="待办任务">
-      <template #actions="{ row }">
-        <TableAction
-          :actions="[
-            {
-              label: '办理',
-              type: 'link',
-              icon: ACTION_ICON.VIEW,
-              auth: ['bpm:task:query'],
-              onClick: handleAudit.bind(null, row),
-            },
-          ]"
-        />
-      </template>
-    </Grid>
+    <div class="flex h-full flex-col">
+      <Card class="mb-2" :styles="{ body: { padding: '0 16px' } }">
+        <Tabs
+          v-model:active-key="activeTab"
+          :styles="{ header: { marginBottom: 0 } }"
+          @change="handleTabChange"
+        >
+          <TabPane key="approval" tab="待我审批" />
+          <TabPane key="revision" tab="待我修改" />
+        </Tabs>
+      </Card>
+      <div class="min-h-0 flex-1">
+        <Grid v-show="activeTab === 'approval'" table-title="待办任务">
+          <template #actions="{ row }">
+            <TableAction
+              :actions="[
+                {
+                  label: '办理',
+                  type: 'link',
+                  icon: ACTION_ICON.VIEW,
+                  auth: ['bpm:task:query'],
+                  onClick: handleAudit.bind(null, row),
+                },
+              ]"
+            />
+          </template>
+        </Grid>
+        <RevisionGrid v-if="activeTab === 'revision'" table-title="待我修改">
+          <template #actions="{ row }">
+            <TableAction
+              :actions="[
+                {
+                  label: '修改',
+                  type: 'link',
+                  icon: ACTION_ICON.EDIT,
+                  auth: ['bpm:task:query'],
+                  onClick: handleRevision.bind(null, row),
+                },
+              ]"
+            />
+          </template>
+        </RevisionGrid>
+      </div>
+    </div>
   </Page>
 </template>

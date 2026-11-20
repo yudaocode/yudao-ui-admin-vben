@@ -4,6 +4,7 @@ import type { SystemUserApi } from '#/api/system/user';
 
 import { nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { Page, useVbenModal } from '@vben/common-ui';
 import {
   BpmFieldPermissionType,
@@ -12,6 +13,7 @@ import {
   BpmTaskStatusEnum,
   DICT_TYPE,
 } from '@vben/constants';
+import { useTabs } from '@vben/hooks';
 import {
   IconifyIcon,
   SvgBpmApproveIcon,
@@ -23,6 +25,7 @@ import { formatDateTime } from '@vben/utils';
 
 import {
   ElAvatar,
+  ElButton,
   ElCard,
   ElCol,
   ElMessage,
@@ -35,10 +38,12 @@ import {
   getApprovalDetail as getApprovalDetailApi,
   getProcessInstanceBpmnModelView,
 } from '#/api/bpm/processInstance';
+import { resubmitTask } from '#/api/bpm/task';
 import { getSimpleUserList } from '#/api/system/user';
 import DictTag from '#/components/dict-tag/dict-tag.vue';
 import { setConfAndFields2 } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
+import { router } from '#/router';
 import { registerComponent } from '#/utils';
 import {
   applySubFormsPermission,
@@ -63,6 +68,13 @@ const props = defineProps<{
 }>();
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
+
+const { hasAccessByCodes } = useAccess();
+const { closeCurrentTab } = useTabs();
+
+const revisionTaskId = ref<string>(); // 退回修改中的任务编号：当前用户是修改人时，由后端返回
+const revisionId = ref<string>(); // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
+const resubmitLoading = ref(false); // 重新提交的加载中
 
 const processInstanceLoading = ref(false); // 流程实例的加载中
 const processInstance = ref<BpmProcessInstanceApi.ProcessInstance>(); // 流程实例
@@ -130,6 +142,8 @@ async function getApprovalDetail() {
 
     processInstance.value = data.processInstance;
     processDefinition.value = data.processDefinition;
+    revisionTaskId.value = data.revisionTaskId;
+    revisionId.value = data.revisionId;
 
     // 设置表单信息
     if (processDefinition.value.formType === BpmModelFormType.NORMAL) {
@@ -206,8 +220,10 @@ function setFieldPermission(field: string, permission: string) {
   }
   if (permission === BpmFieldPermissionType.WRITE) {
     fApi.value?.disabled(false, field);
-    // 加入可以编辑的字段
-    writableFields.push(field);
+    // 加入可以编辑的字段。子字段全部隐藏的子表单已经隐藏，不加入，避免提交看不到的值
+    if (!fApi.value?.getRule(field)?.hidden) {
+      writableFields.push(field);
+    }
   }
   if (permission === BpmFieldPermissionType.NONE) {
     fApi.value?.hidden(true, field);
@@ -221,6 +237,44 @@ const refresh = () => {
   // 重新获取评论
   commentListRef.value?.getList();
 };
+
+/** 退回修改后，重新提交 */
+async function handleResubmit() {
+  if (!revisionTaskId.value) {
+    return;
+  }
+  // 校验流程表单
+  try {
+    await fApi.value?.validate();
+  } catch {
+    ElMessage.warning('表单校验不通过，请先完善表单!!');
+    return;
+  }
+  resubmitLoading.value = true;
+  try {
+    // 只提交可编辑的字段，后端会按退回目标节点的表单字段权限校验
+    const variables: Record<string, any> = {};
+    writableFields.forEach((field) => {
+      variables[field] = fApi.value?.getValue(field);
+    });
+    await resubmitTask({
+      taskId: revisionTaskId.value,
+      revisionId: revisionId.value!,
+      variables,
+    });
+    ElMessage.success('重新提交成功，等待审批人继续审批');
+    // 只有待办权限的修改人，提交后不能再查看该流程详情，所以关闭当前页，回到待办列表
+    if (!hasAccessByCodes(['bpm:process-instance:query'])) {
+      await closeCurrentTab();
+      await router.push({ name: 'BpmTodoTask' });
+      return;
+    }
+    // 刷新后，后端不再返回 revisionTaskId，切换回普通的操作栏
+    refresh();
+  } finally {
+    resubmitLoading.value = false;
+  }
+}
 
 const [PrintModal, printModalApi] = useVbenModal({
   connectedComponent: ProcessPrint,
@@ -421,6 +475,7 @@ onMounted(async () => {
       <template #footer>
         <div class="px-4">
           <ProcessInstanceOperationButton
+            v-show="!revisionTaskId"
             ref="operationButtonRef"
             :process-instance="processInstance"
             :process-definition="processDefinition"
@@ -430,6 +485,26 @@ onMounted(async () => {
             :writable-fields="writableFields"
             @success="refresh"
           />
+          <!-- 退回修改：当前用户是修改人时，修改表单后重新提交。按钮权限和后端 /bpm/task/resubmit 一致 -->
+          <div
+            v-if="
+              revisionTaskId &&
+              hasAccessByCodes([
+                'bpm:task:update',
+                'bpm:process-instance:query',
+              ])
+            "
+            class="flex h-[50px] items-center"
+          >
+            <ElButton
+              type="primary"
+              :loading="resubmitLoading"
+              @click="handleResubmit"
+            >
+              <IconifyIcon icon="lucide:send" />
+              <span class="ml-1">重新提交</span>
+            </ElButton>
+          </div>
         </div>
       </template>
     </ElCard>

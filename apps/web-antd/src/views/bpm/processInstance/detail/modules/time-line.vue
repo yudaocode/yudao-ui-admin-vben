@@ -56,6 +56,7 @@ const statusIconMap: Record<
   '5': { color: '#f46b6c', icon: 'mdi:arrow-left' }, // 退回
   '6': { color: '#448ef7', icon: 'mdi:clock-outline' }, // 委派中
   '7': { color: '#00b32a', icon: 'mdi:check' }, // 审批通过中
+  '8': { color: '#f46b6c', icon: 'mdi:arrow-left' }, // 已退回，等待退回目标处理人修改
 }; // 状态图标映射
 const nodeTypeSvgMap = {
   // 结束节点
@@ -99,7 +100,12 @@ const nodeTypeSvgMap = {
     icon: 'icon-park-outline:tree-diagram',
   },
 } as Record<BpmNodeTypeEnum, { color: string; icon: string }>; // 节点类型图标映射
-const onlyStatusIconShow = [-1, 0, 1]; // 只有状态是 -1、0、1 才展示头像右小角状态小 icon
+const onlyStatusIconShow = [
+  BpmTaskStatusEnum.NOT_START,
+  BpmTaskStatusEnum.WAIT,
+  BpmTaskStatusEnum.RUNNING,
+  BpmTaskStatusEnum.WAIT_REVISION,
+]; // 只有状态是 -1、0、1、8 才展示头像右小角状态小 icon
 
 /** 获取审批节点类型图标 */
 function getApprovalNodeTypeIcon(nodeType: BpmNodeTypeEnum) {
@@ -429,6 +435,18 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers });
                 </div>
               </div>
 
+              <!-- 退回修改：等待退回目标处理人修改 -->
+              <div
+                v-if="task.status === BpmTaskStatusEnum.WAIT_REVISION"
+                class="w-full rounded-md bg-gray-100 p-2 text-sm text-orange-600"
+              >
+                已退回至【{{ task.revisionTargetNodeName || '目标' }}】节点，
+                <span v-if="task.revisionAssigneeUser?.nickname">
+                  等待 {{ task.revisionAssigneeUser.nickname }} 修改
+                </span>
+                <span v-else>等待目标处理人修改</span>
+              </div>
+
               <!-- 审批凭证 -->
               <TaskEvidence
                 v-if="
@@ -436,7 +454,11 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers });
                 "
                 :attachments="task.attachments"
                 :reason="task.reason"
-                :reason-label="getReasonLabel(activity.nodeType)"
+                :reason-label="
+                  task.status === BpmTaskStatusEnum.WAIT_REVISION
+                    ? '退回原因'
+                    : getReasonLabel(activity.nodeType)
+                "
                 :sign-pic-url="task.signPicUrl"
               />
             </div>

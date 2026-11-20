@@ -54,6 +54,8 @@ import {
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
   RejectHandlerType,
+  RETURN_APPROVE_MODES,
+  ReturnApproveMode,
   TIME_UNIT_TYPES,
   TIMEOUT_HANDLER_TYPES,
   TimeoutHandlerType,
@@ -345,6 +347,8 @@ async function saveConfig() {
     type: configForm.value.rejectHandlerType!,
     returnNodeId: configForm.value.returnNodeId,
   };
+  currentNode.value.returnApproveMode =
+    configForm.value.returnApproveMode ?? ReturnApproveMode.RESTART;
   // 设置超时处理
   currentNode.value.timeoutHandler = {
     enable: configForm.value.timeoutHandlerEnable!,
@@ -423,6 +427,8 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   }
   // 2.3 设置审批拒绝处理
   configForm.value.rejectHandlerType = node.rejectHandler?.type;
+  configForm.value.returnApproveMode =
+    node.returnApproveMode ?? ReturnApproveMode.RESTART;
   configForm.value.returnNodeId = node.rejectHandler?.returnNodeId;
   const matchNodeList: SimpleFlowNode[] = [];
   emits('findReturnTaskNodes', matchNodeList);
@@ -908,6 +914,36 @@ onMounted(() => {
                   :field-names="{ label: 'name', value: 'id' }"
                   allow-clear
                 />
+              </FormItem>
+            </div>
+
+            <!-- 仅流程表单支持：修改人只能修改目标节点有编辑权限的表单字段 -->
+            <div
+              v-if="
+                currentNode.type === BpmNodeTypeEnum.USER_TASK_NODE &&
+                formType === BpmModelFormType.NORMAL
+              "
+            >
+              <Divider content-position="left">退回后的审批方式</Divider>
+              <FormItem name="returnApproveMode">
+                <RadioGroup
+                  v-model:value="configForm.returnApproveMode"
+                  class="flex flex-col gap-2"
+                >
+                  <Radio
+                    v-for="item in RETURN_APPROVE_MODES"
+                    :key="item.value"
+                    :value="item.value"
+                  >
+                    {{ item.label }}
+                  </Radio>
+                </RadioGroup>
+                <div class="mt-1 text-xs text-gray-500">
+                  从当前节点审批：退回后由目标节点审批通过的处理人修改表单并重新提交，再回到当前节点审批
+                </div>
+                <div class="text-xs text-gray-500">
+                  仅当前节点只有一位审批人时生效；多人审批（会签、或签、依次审批）、加签中的任务，或目标节点没有处理人（例如自动通过）时，仍重新依次审批
+                </div>
               </FormItem>
             </div>
 

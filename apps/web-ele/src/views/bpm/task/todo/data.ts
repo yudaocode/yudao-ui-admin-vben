@@ -113,3 +113,52 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 待我修改列表的字段 */
+export function useRevisionGridColumns(): VxeTableGridOptions['columns'] {
+  return [
+    {
+      field: 'processInstance.name',
+      title: '流程',
+      minWidth: 200,
+    },
+    {
+      field: 'processInstance.startUser.nickname',
+      title: '发起人',
+      minWidth: 120,
+    },
+    {
+      field: 'processInstance.createTime',
+      title: '发起时间',
+      minWidth: 180,
+      formatter: 'formatDateTime',
+    },
+    {
+      field: 'name',
+      title: '当前审批节点',
+      minWidth: 180,
+    },
+    {
+      field: 'reason',
+      title: '退回原因',
+      minWidth: 240,
+      showOverflow: 'tooltip',
+    },
+    {
+      field: 'processInstanceId',
+      title: '流程编号',
+      minWidth: 280,
+    },
+    {
+      field: 'id',
+      title: '任务编号',
+      minWidth: 280,
+    },
+    {
+      title: '操作',
+      width: 120,
+      fixed: 'right',
+      slots: { default: 'actions' },
+    },
+  ];
+}
