@@ -4,7 +4,15 @@ import type { ComponentPublicInstance, Ref } from 'vue';
 import type { ButtonSetting, SimpleFlowNode } from '../../consts';
 import type { UserTaskFormType } from '../../helpers';
 
-import { computed, nextTick, onMounted, reactive, ref, watchEffect } from 'vue';
+import {
+  computed,
+  inject,
+  nextTick,
+  onMounted,
+  reactive,
+  ref,
+  watchEffect,
+} from 'vue';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import {
@@ -56,6 +64,7 @@ import {
   RejectHandlerType,
   RETURN_APPROVE_MODES,
   ReturnApproveMode,
+  SIMPLE_TIMEOUT_HANDLER_TYPES,
   TIME_UNIT_TYPES,
   TIMEOUT_HANDLER_TYPES,
   TimeoutHandlerType,
@@ -105,6 +114,11 @@ const deptLevelLabel = computed(() => {
 
 // 监控节点的变化
 const currentNode = useWatchNode(props);
+// 整个流程的节点树，用于选择超时自动跳转的节点
+const processNodeTree = inject<Ref<SimpleFlowNode | undefined>>(
+  'processNodeTree',
+  ref(),
+);
 // 抽屉配置
 const [Drawer, drawerApi] = useVbenDrawer({
   header: true,
@@ -210,6 +224,24 @@ const formRules: Record<string, Rule[]> = reactive({
   ],
   timeoutHandlerEnable: [{ required: true }],
   timeoutHandlerType: [{ required: true }],
+  timeoutJumpNodeId: [
+    { required: true, message: '跳转节点不能为空', trigger: 'change' },
+    {
+      validator: () => {
+        if (
+          configForm.value.timeoutHandlerType ===
+            TimeoutHandlerType.AUTO_JUMP &&
+          !timeoutJumpSupported.value
+        ) {
+          return Promise.reject(
+            new Error('当前节点位于并行分支、包容分支内，不支持自动跳转'),
+          );
+        }
+        return Promise.resolve();
+      },
+      trigger: 'change',
+    },
+  ],
   timeDuration: [
     { required: true, message: '超时时间不能为空', trigger: 'blur' },
   ],
@@ -277,6 +309,11 @@ const {
   timeUnitChange,
   isoTimeDuration,
   cTimeoutMaxRemindCount,
+  timeoutHandlerTypes,
+  timeoutJumpNodeList,
+  timeoutJumpSupported,
+  loadTimeoutJumpNodes,
+  cTimeoutJumpNodeId,
 } = useTimeoutHandler();
 
 const userTaskListenerRef = ref();
@@ -321,6 +358,12 @@ async function saveConfig() {
   if (approveType.value !== ApproveType.USER) {
     currentNode.value.name = nodeName.value!;
     currentNode.value.approveType = approveType.value;
+    // 自动跳转仅对人工审批生效，切换为自动通过/拒绝时清除；原有的提醒/同意/拒绝配置保持不变
+    if (
+      currentNode.value.timeoutHandler?.type === TimeoutHandlerType.AUTO_JUMP
+    ) {
+      currentNode.value.timeoutHandler = { enable: false };
+    }
     currentNode.value.showText = getApproveTypeText(approveType.value);
     drawerApi.close();
     return true;
@@ -355,6 +398,7 @@ async function saveConfig() {
     type: cTimeoutType.value,
     timeDuration: isoTimeDuration.value,
     maxRemindCount: cTimeoutMaxRemindCount.value,
+    jumpNodeId: cTimeoutJumpNodeId.value,
   };
   // 设置审批人为空时
   currentNode.value.assignEmptyHandler = {
@@ -410,6 +454,19 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   // 1 审批类型
   approveType.value =
     node?.approveType === undefined ? ApproveType.USER : node.approveType;
+  // 1.1 设置审批超时处理：先于非人工审批的提前返回，从节点回填，避免取消的草稿在切换为人工审批后复活
+  configForm.value.timeoutHandlerEnable = node.timeoutHandler?.enable;
+  if (node.timeoutHandler?.enable && node.timeoutHandler?.timeDuration) {
+    const strTimeDuration = node.timeoutHandler.timeDuration;
+    const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
+    const parseTimeUnit = strTimeDuration.slice(-1);
+    configForm.value.timeDuration = Number.parseInt(parseTime);
+    timeUnit.value = convertTimeUnit(parseTimeUnit);
+  }
+  configForm.value.timeoutHandlerType = node.timeoutHandler?.type;
+  configForm.value.maxRemindCount = node.timeoutHandler?.maxRemindCount;
+  configForm.value.timeoutJumpNodeId = node.timeoutHandler?.jumpNodeId;
+  loadTimeoutJumpNodes();
   // 如果审批类型不是人工审批返回
   if (approveType.value !== ApproveType.USER) {
     drawerApi.open();
@@ -433,17 +490,6 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   const matchNodeList: SimpleFlowNode[] = [];
   emits('findReturnTaskNodes', matchNodeList);
   returnTaskList.value = matchNodeList;
-  // 2.4 设置审批超时处理
-  configForm.value.timeoutHandlerEnable = node.timeoutHandler?.enable;
-  if (node.timeoutHandler?.enable && node.timeoutHandler?.timeDuration) {
-    const strTimeDuration = node.timeoutHandler.timeDuration;
-    const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
-    const parseTimeUnit = strTimeDuration.slice(-1);
-    configForm.value.timeDuration = Number.parseInt(parseTime);
-    timeUnit.value = convertTimeUnit(parseTimeUnit);
-  }
-  configForm.value.timeoutHandlerType = node.timeoutHandler?.type;
-  configForm.value.maxRemindCount = node.timeoutHandler?.maxRemindCount;
   // 2.5 设置审批人为空时
   configForm.value.assignEmptyHandlerType = node.assignEmptyHandler?.type;
   configForm.value.assignEmptyHandlerUserIds = node.assignEmptyHandler?.userIds;
@@ -607,6 +653,59 @@ function useTimeoutHandler() {
     return configForm.value.maxRemindCount;
   });
 
+  // 自动跳转可选的目标节点。与后端的校验一致：其它人工审批的审批节点，并且当前节点、目标节点都不能位于并行分支、包容分支内
+  // 原因是：并行分支、包容分支内可能有多个任务同时进行，跳转后其它分支的任务会挂起，或者在聚合时重复执行后续节点
+  // 目标节点的审批人不能是自选：跨分支跳转时，没有经过选择审批人的环节
+  const timeoutJumpNodeList = ref<SimpleFlowNode[]>([]);
+  // 当前节点是否支持自动跳转
+  const timeoutJumpSupported = ref(true);
+  function loadTimeoutJumpNodes() {
+    const jumpNodes: SimpleFlowNode[] = [];
+    let supported = true;
+    traverseNodeWithConcurrent(
+      processNodeTree.value,
+      false,
+      (node, concurrent) => {
+        if (node.id === currentNode.value.id) {
+          supported = !concurrent;
+        } else if (
+          !concurrent &&
+          node.type === BpmNodeTypeEnum.USER_TASK_NODE &&
+          node.approveType === ApproveType.USER &&
+          node.candidateStrategy !== CandidateStrategy.APPROVE_USER_SELECT &&
+          node.candidateStrategy !== CandidateStrategy.START_USER_SELECT
+        ) {
+          jumpNodes.push(node);
+        }
+      },
+    );
+    timeoutJumpNodeList.value = jumpNodes;
+    timeoutJumpSupported.value = supported;
+    // 目标节点已经被删除、或者不再满足条件时，需要重新选择
+    if (
+      !jumpNodes.some((node) => node.id === configForm.value.timeoutJumpNodeId)
+    ) {
+      configForm.value.timeoutJumpNodeId = undefined;
+    }
+  }
+  // 超时执行动作的选项：不支持时，不展示【自动跳转】；已经配置的，仍然展示，便于修改
+  const timeoutHandlerTypes = computed(() => {
+    if (
+      timeoutJumpSupported.value ||
+      configForm.value.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP
+    ) {
+      return SIMPLE_TIMEOUT_HANDLER_TYPES;
+    }
+    return TIMEOUT_HANDLER_TYPES;
+  });
+  // 超时自动跳转的目标节点
+  const cTimeoutJumpNodeId = computed(() => {
+    if (cTimeoutType.value !== TimeoutHandlerType.AUTO_JUMP) {
+      return undefined;
+    }
+    return configForm.value.timeoutJumpNodeId;
+  });
+
   return {
     timeoutHandlerChange,
     cTimeoutType,
@@ -615,7 +714,36 @@ function useTimeoutHandler() {
     timeUnitChange,
     isoTimeDuration,
     cTimeoutMaxRemindCount,
+    timeoutHandlerTypes,
+    timeoutJumpNodeList,
+    timeoutJumpSupported,
+    loadTimeoutJumpNodes,
+    cTimeoutJumpNodeId,
   };
+}
+
+/** 遍历节点，并标记节点是否位于并行分支、包容分支内 */
+function traverseNodeWithConcurrent(
+  node: SimpleFlowNode | undefined,
+  concurrent: boolean,
+  callback: (node: SimpleFlowNode, concurrent: boolean) => void,
+) {
+  if (!node || !node.id) {
+    return;
+  }
+  callback(node, concurrent);
+  // 分支节点：遍历每个分支。并行分支、包容分支的分支内，可能同时执行
+  if (node.conditionNodes && node.conditionNodes.length > 0) {
+    const branchConcurrent =
+      concurrent ||
+      node.type === BpmNodeTypeEnum.PARALLEL_BRANCH_NODE ||
+      node.type === BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE;
+    node.conditionNodes.forEach((item) =>
+      traverseNodeWithConcurrent(item.childNode, branchConcurrent, callback),
+    );
+  }
+  // 子节点：分支节点的子节点，在分支聚合之后执行，与分支节点自身一致
+  traverseNodeWithConcurrent(node.childNode, concurrent, callback);
 }
 
 // 在组件初始化时记录初始位置
@@ -976,7 +1104,7 @@ onMounted(() => {
                   @change="timeoutHandlerTypeChanged"
                 >
                   <RadioButton
-                    v-for="item in TIMEOUT_HANDLER_TYPES"
+                    v-for="item in timeoutHandlerTypes"
                     :key="item.value"
                     :value="item.value"
                     :label="item.label"
@@ -984,6 +1112,36 @@ onMounted(() => {
                     {{ item.label }}
                   </RadioButton>
                 </RadioGroup>
+              </FormItem>
+              <FormItem
+                v-if="
+                  configForm.timeoutHandlerEnable &&
+                  configForm.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP
+                "
+                label="跳转节点"
+                name="timeoutJumpNodeId"
+                label-align="left"
+                :label-col="{ span: 6 }"
+                :wrapper-col="{ span: 18 }"
+              >
+                <Select
+                  v-model:value="configForm.timeoutJumpNodeId"
+                  :options="timeoutJumpNodeList"
+                  :field-names="{ label: 'name', value: 'id' }"
+                  placeholder="请选择跳转的审批节点"
+                  option-filter-prop="name"
+                  allow-clear
+                  show-search
+                />
+                <div
+                  v-if="!timeoutJumpSupported"
+                  class="mt-1 text-xs text-red-500"
+                >
+                  当前节点位于并行分支、包容分支内，不支持自动跳转，请修改执行动作
+                </div>
+                <div class="mt-1 text-xs text-gray-500">
+                  可跳转到其它条件分支的人工审批节点；不支持并行、包容分支内的节点，以及审批人自选、发起人自选的节点
+                </div>
               </FormItem>
               <FormItem
                 label="超时时间设置"

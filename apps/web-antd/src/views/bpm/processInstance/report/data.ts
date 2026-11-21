@@ -5,16 +5,70 @@ import type {
 } from '#/adapter/vxe-table';
 import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
 
+import { markRaw } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
+import { NumberRangeInput } from '#/components/number-range-input';
 import { getRangePickerDefaultProps } from '#/utils';
 
-interface FormField {
+/** 表单字段的查询方式，与后端 formFieldsParams 的 op 一致 */
+export type FormFieldQueryOp = 'dateRange' | 'like' | 'numberRange';
+
+export interface FormField {
   field: string;
   title: string;
   type: string;
+  queryOp?: FormFieldQueryOp; // 查询方式，为空时不支持查询
+  precision?: number; // 计数器的精度
+}
+
+/** 模糊匹配的提示 */
+const LIKE_HELP = '模糊匹配：% 匹配任意多个字符，_ 匹配任意一个字符';
+
+/**
+ * 获得表单字段的查询方式；返回 undefined 时，表示暂不支持，不展示搜索项
+ *
+ * 1. 输入框（多行输入框的 type 也是 input）：模糊匹配
+ * 2. 计数器：数字范围
+ * 3. 日期（date、datetime 类型），并且是默认的值格式：日期区间。值按 YYYY-MM-DD、YYYY-MM-DD HH:mm:ss 字符串比较
+ */
+export function getFormFieldQueryOp(
+  rule: Record<string, any>,
+): FormFieldQueryOp | undefined {
+  if (rule.type === 'input') {
+    return 'like';
+  }
+  if (rule.type === 'inputNumber') {
+    return 'numberRange';
+  }
+  const { type = 'date', valueFormat } = rule.props || {};
+  if (
+    rule.type === 'datePicker' &&
+    ['date', 'datetime'].includes(type) &&
+    (!valueFormat ||
+      ['YYYY-MM-DD', 'YYYY-MM-DD HH:mm:ss'].includes(valueFormat))
+  ) {
+    return 'dateRange';
+  }
+  return undefined;
+}
+
+/** 构建表单字段的查询参数：{ op, value }，其中范围的 value 为 [开始, 结束]；空值不传 */
+export function buildFormFieldsParams(
+  formFields: FormField[],
+  values: Record<string, any> = {},
+) {
+  const params: Record<string, { op: FormFieldQueryOp; value: any }> = {};
+  formFields.forEach((item) => {
+    const value = values[item.field];
+    if (item.queryOp && value !== undefined && value !== null && value !== '') {
+      params[item.field] = { op: item.queryOp, value };
+    }
+  });
+  return params;
 }
 
 /** 列表的搜索表单 */
@@ -77,18 +131,43 @@ export function useGridFormSchema(
     },
   ];
 
-  // 动态表单字段配置：目前支持 input 和 textarea 类型
+  // 动态表单字段配置：按查询方式，展示输入框（模糊匹配）、数字范围、日期区间；不支持的类型不展示
   const dynamicFormSchema: VbenFormSchema[] = formFields
-    .filter((item) => ['input', 'textarea'].includes(item.type))
-    .map((item) => ({
-      fieldName: `formFieldsParams.${item.field}`,
-      label: item.title,
-      component: 'Input',
-      componentProps: {
-        placeholder: `请输入${item.title}`,
-        allowClear: true,
-      },
-    }));
+    .filter((item) => item.queryOp)
+    .map((item): VbenFormSchema => {
+      const fieldName = `formFieldsParams.${item.field}`;
+      if (item.queryOp === 'numberRange') {
+        return {
+          fieldName,
+          label: item.title,
+          component: markRaw(NumberRangeInput),
+          componentProps: {
+            precision: item.precision,
+          },
+        };
+      }
+      if (item.queryOp === 'dateRange') {
+        return {
+          fieldName,
+          label: item.title,
+          component: 'RangePicker',
+          componentProps: {
+            allowClear: true,
+            valueFormat: 'YYYY-MM-DD',
+          },
+        };
+      }
+      return {
+        fieldName,
+        label: item.title,
+        help: LIKE_HELP,
+        component: 'Input',
+        componentProps: {
+          placeholder: `请输入${item.title}`,
+          allowClear: true,
+        },
+      };
+    });
 
   return [...baseFormSchema, ...dynamicFormSchema];
 }

@@ -333,6 +333,7 @@ export type UserTaskFormType = {
   timeDuration?: number;
   timeoutHandlerEnable?: boolean;
   timeoutHandlerType?: number;
+  timeoutJumpNodeId?: string; // 超时自动跳转的目标节点
   userGroups?: number[]; // 用户组
   userIds?: number[]; // 用户
 };

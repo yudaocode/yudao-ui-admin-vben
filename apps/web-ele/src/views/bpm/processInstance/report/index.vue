@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormField } from './data';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
 
@@ -15,9 +17,14 @@ import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage,
 } from '#/api/bpm/processInstance';
-import { parseFormFields } from '#/components/form-create';
+import { collectFieldRules, parseFormFields } from '#/components/form-create';
 
-import { useGridColumns, useGridFormSchema } from './data';
+import {
+  buildFormFieldsParams,
+  getFormFieldQueryOp,
+  useGridColumns,
+  useGridFormSchema,
+} from './data';
 
 defineOptions({ name: 'BpmProcessInstanceReport' });
 
@@ -25,7 +32,8 @@ const router = useRouter();
 const { query } = useRoute();
 const processDefinitionId = query.processDefinitionId as string;
 
-const formFields = ref<any[]>([]);
+const formFields = ref<FormField[]>([]);
+let latestQuery: Promise<any> | undefined; // 最近一次的列表请求；较早的请求返回时，改为等待它的结果，避免覆盖较新的结果
 
 /** 获取流程定义 */
 async function getProcessDefinitionData() {
@@ -35,19 +43,32 @@ async function getProcessDefinitionData() {
   }
 }
 
-/** 解析表单字段 */
+/** 解析表单字段，并设置每个字段的查询方式（queryOp） */
 function parseFormCreateFields(formFields?: string[]) {
   const result: Array<Record<string, any>> = [];
+  const rules: Array<Record<string, any>> = [];
   if (formFields) {
     formFields.forEach((fieldStr: string) => {
       try {
-        parseFormFields(JSON.parse(fieldStr), result);
+        const rule = JSON.parse(fieldStr);
+        parseFormFields(rule, result);
+        rules.push(rule);
       } catch (error) {
         console.error('解析表单字段失败', error);
       }
     });
   }
-  return result;
+  const ruleMap = new Map<string, Record<string, any>>(
+    collectFieldRules(rules).map((rule) => [rule.field, rule]),
+  );
+  return result.map((item) => {
+    const rule = ruleMap.get(item.field);
+    return {
+      ...item,
+      queryOp: rule ? getFormFieldQueryOp(rule) : undefined,
+      precision: rule?.props?.precision,
+    } as FormField;
+  });
 }
 
 /** 刷新表格 */
@@ -116,9 +137,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageSize: page.pageSize,
             ...restValues,
             processDefinitionKey: query.processDefinitionKey,
-            formFieldsParams: JSON.stringify(formFieldsParams),
+            formFieldsParams: JSON.stringify(
+              buildFormFieldsParams(formFields.value, formFieldsParams),
+            ),
           };
-          return await getProcessInstanceManagerPage(params);
+          let currentQuery = getProcessInstanceManagerPage(params);
+          latestQuery = currentQuery;
+          let result = await currentQuery;
+          while (latestQuery && currentQuery !== latestQuery) {
+            currentQuery = latestQuery;
+            result = await currentQuery;
+          }
+          return result;
         },
       },
     },
