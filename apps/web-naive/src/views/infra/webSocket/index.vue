@@ -36,7 +36,20 @@ const getIsOpen = computed(() => status.value === 'OPEN'); // WebSocket 连接�
 const getTagColor = computed(() =>
   getIsOpen.value ? { color: 'green' } : { color: 'red' },
 ); // WebSocket 连接的展示颜色
-const getStatusText = computed(() => (getIsOpen.value ? '已连接' : '未连接')); // 连接状态文本
+const getStatusText = computed(() => {
+  if (status.value === 'CONNECTING') {
+    return '连接中';
+  }
+  return getIsOpen.value ? '已连接' : '未连接';
+}); // 连接状态文本
+const getStatusHint = computed(() => {
+  if (status.value === 'CONNECTING') {
+    return '正在建立连接…';
+  }
+  return getIsOpen.value
+    ? '连接已建立，可以发送消息'
+    : '连接未建立，开启连接后才能发送消息';
+}); // 连接操作区的状态说明
 
 /** 发起 WebSocket 连接 */
 const { status, data, send, close, open } = useWebSocket(server.value, {
@@ -123,13 +136,11 @@ function handlerSend() {
   sendText.value = '';
 }
 
-/** 切换 websocket 连接状态 */
-function toggleConnectStatus() {
-  if (getIsOpen.value) {
-    close();
-  } else {
-    open();
-  }
+/** 主动关闭 websocket 连接 */
+function handleClose() {
+  close();
+  // useWebSocket 主动 close 时会先清空内部连接，onclose 不再回写状态，这里手动同步为 CLOSED，以便再次开启连接
+  status.value = 'CLOSED';
 }
 
 /** 获取消息类型的徽标颜色 */
@@ -210,26 +221,38 @@ onMounted(async () => {
             {{ getStatusText }}
           </NTag>
         </div>
-        <div class="mb-6 flex space-x-2">
-          <NInput
-            v-model:value="server"
-            disabled
-            class="rounded-md"
-            size="large"
-          >
-            <template #prefix>
-              <span class="text-gray-600">服务地址</span>
-            </template>
-          </NInput>
-          <NButton
-            :type="getIsOpen ? 'default' : 'primary'"
-            :danger="getIsOpen"
-            size="large"
-            class="flex-shrink-0"
-            @click="toggleConnectStatus"
-          >
-            {{ getIsOpen ? '关闭连接' : '开启连接' }}
-          </NButton>
+        <NInput
+          v-model:value="server"
+          disabled
+          class="mb-3 rounded-md"
+          size="large"
+        >
+          <template #prefix>
+            <span class="text-gray-600">服务地址</span>
+          </template>
+        </NInput>
+        <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
+        <div
+          class="mb-6 flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2"
+        >
+          <span class="text-sm text-muted-foreground">{{ getStatusHint }}</span>
+          <div class="flex shrink-0 gap-2">
+            <NButton
+              type="primary"
+              :disabled="status !== 'CLOSED'"
+              :loading="status === 'CONNECTING'"
+              @click="open"
+            >
+              开启连接
+            </NButton>
+            <NButton
+              type="error"
+              :disabled="status === 'CLOSED'"
+              @click="handleClose"
+            >
+              关闭连接
+            </NButton>
+          </div>
         </div>
 
         <NDivider>
@@ -282,6 +305,9 @@ onMounted(async () => {
             <NTag v-if="messageList.length > 0" class="ml-2">
               {{ messageList.length }} 条
             </NTag>
+            <NButton size="small" class="ml-auto" @click="messageList = []">
+              清空
+            </NButton>
           </div>
         </template>
         <div class="h-96 overflow-auto rounded-lg p-2">
