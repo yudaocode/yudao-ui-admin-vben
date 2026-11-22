@@ -14,15 +14,20 @@ import {
   deleteNotice,
   deleteNoticeList,
   getNoticePage,
-  pushNotice,
 } from '#/api/system/notice';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+import PushForm from './modules/push-form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+const [PushModal, pushModalApi] = useVbenModal({
+  connectedComponent: PushForm,
   destroyOnClose: true,
 });
 
@@ -80,18 +85,9 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 推送公告 */
-async function handlePush(row: SystemNoticeApi.Notice) {
-  await confirm('是否推送所选中通知？');
-  const loadingInstance = ElLoading.service({
-    text: '正在推送中...',
-  });
-  try {
-    await pushNotice(row.id!);
-    ElMessage.success($t('ui.actionMessage.operationSuccess'));
-  } finally {
-    loadingInstance.close();
-  }
+/** 推送公告：弹出推送方式选择 */
+function handlePush(row: SystemNoticeApi.Notice) {
+  pushModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -132,6 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormModal @success="handleRefresh" />
+    <PushModal />
     <Grid table-title="公告列表">
       <template #toolbar-tools>
         <TableAction

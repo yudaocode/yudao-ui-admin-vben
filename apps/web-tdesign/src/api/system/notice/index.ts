@@ -53,7 +53,9 @@ export function deleteNoticeList(ids: number[]) {
   );
 }
 
-/** 推送公告 */
-export function pushNotice(id: number) {
-  return requestClient.post(`/system/notice/push?id=${id}`);
+/** 推送公告：transport 为推送方式 WEBSOCKET、SSE */
+export function pushNotice(id: number, transport: 'SSE' | 'WEBSOCKET') {
+  return requestClient.post('/system/notice/push', undefined, {
+    params: { id, transport },
+  });
 }
