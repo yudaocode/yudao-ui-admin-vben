@@ -22,7 +22,7 @@ import {
 
 import { getVideoMarketPage } from '#/api/ai/creation/video';
 
-import DetailModal from '../my/modules/detail.vue';
+import DetailModal from '../components/detail.vue';
 import VideoList from '../my/modules/video-list.vue';
 import { setPendingSameId } from '../same';
 

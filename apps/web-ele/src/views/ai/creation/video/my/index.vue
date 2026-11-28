@@ -32,9 +32,9 @@ import {
 } from '#/api/ai/creation/video';
 import { $t } from '#/locales';
 
+import DetailModal from '../components/detail.vue';
 import { setPendingSameId, takePendingSameId } from '../same';
 import CreatePanel from './modules/create-panel.vue';
-import DetailModal from './modules/detail.vue';
 import VideoList from './modules/video-list.vue';
 
 /** AI 视频：用户创作页 */

@@ -1,11 +1,10 @@
 <script lang="ts" setup>
-import type { SessionSourceType } from '../types';
-
 import type { AiSessionMessageApi } from '#/api/ai/session/message';
 import type { AiSessionMessageItem } from '#/views/ai/utils/session';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
+import { AiSessionSourceTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { isOpenableUrl } from '@vben/utils';
 
@@ -27,7 +26,7 @@ const emit = defineEmits<{
   close: []; // 关闭
 }>();
 
-const type = defineModel<SessionSourceType>('type', { required: true }); // 来源类型
+const type = defineModel<string>('type', { required: true }); // 来源类型，参见 AiSessionSourceTypeEnum
 
 /** 知识引用的文档 */
 interface SourceDocument {
@@ -97,15 +96,15 @@ const knowledgeGroups = computed(() => {
 });
 
 /** 实际展示的来源类型：所选类型没有数据时，展示另一类 */
-const activeType = computed<SessionSourceType>(() => {
-  if (type.value === 'web') {
+const activeType = computed<string>(() => {
+  if (type.value === AiSessionSourceTypeEnum.WEB) {
     return webPages.value.length > 0 || chunkCount.value === 0
-      ? 'web'
-      : 'knowledge';
+      ? AiSessionSourceTypeEnum.WEB
+      : AiSessionSourceTypeEnum.KNOWLEDGE;
   }
   return chunkCount.value > 0 || webPages.value.length === 0
-    ? 'knowledge'
-    : 'web';
+    ? AiSessionSourceTypeEnum.KNOWLEDGE
+    : AiSessionSourceTypeEnum.WEB;
 });
 
 /** 打开或切换消息时聚焦来源栏：便于键盘关闭、读屏定位 */
@@ -138,13 +137,17 @@ watch(
         :value="activeType"
         size="small"
         button-style="solid"
-        @update:value="(value) => (type = value as SessionSourceType)"
+        @update:value="(value) => (type = value as string)"
       >
         <RadioButton value="web">{{ webLabel }}</RadioButton>
         <RadioButton value="knowledge">{{ knowledgeLabel }}</RadioButton>
       </RadioGroup>
       <span v-else class="text-sm font-semibold">
-        {{ (activeType === 'web' ? webLabel : knowledgeLabel) || '来源' }}
+        {{
+          (activeType === AiSessionSourceTypeEnum.WEB
+            ? webLabel
+            : knowledgeLabel) || '来源'
+        }}
       </span>
       <Button
         type="text"
@@ -162,7 +165,7 @@ watch(
     <div class="min-h-0 flex-1 overflow-y-auto px-4 py-1">
       <!-- 网页：标题、站点与原链接、摘要 -->
       <ol
-        v-if="activeType === 'web' && webPages.length > 0"
+        v-if="activeType === AiSessionSourceTypeEnum.WEB && webPages.length > 0"
         class="m-0 list-none p-0"
       >
         <li
@@ -211,7 +214,11 @@ watch(
       </ol>
 
       <!-- 知识引用：知识库 > 文档 > 分段，文档为阅读重点 -->
-      <template v-else-if="activeType === 'knowledge' && chunkCount > 0">
+      <template
+        v-else-if="
+          activeType === AiSessionSourceTypeEnum.KNOWLEDGE && chunkCount > 0
+        "
+      >
         <section
           v-for="knowledge in knowledgeGroups"
           :key="knowledge.key"

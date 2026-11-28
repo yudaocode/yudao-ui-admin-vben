@@ -12,8 +12,8 @@ import {
 } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
-import { getAgentAdminSimpleList } from '#/api/ai/agent';
 import { getSimpleUserList } from '#/api/system/user';
+import { useAgentFilterSchema } from '#/views/ai/agent/data';
 import { formatTokenCount } from '#/views/ai/utils/format';
 import { getSessionMessageText } from '#/views/ai/utils/session';
 
@@ -21,18 +21,8 @@ import { getSessionMessageText } from '#/views/ai/utils/session';
 export function useGridFormSchema(agentId?: number): VbenFormSchema[] {
   return [
     {
-      fieldName: 'agentId',
-      label: 'Agent',
-      component: 'ApiSelect',
+      ...useAgentFilterSchema(),
       defaultValue: agentId, // 从 Agent 管理跳转时预选
-      componentProps: {
-        api: () => getAgentAdminSimpleList(),
-        labelField: 'name',
-        valueField: 'id',
-        filterable: true,
-        clearable: true,
-        placeholder: '请选择 Agent',
-      },
     },
     {
       fieldName: 'title',

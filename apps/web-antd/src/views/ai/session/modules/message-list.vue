@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { SessionSourceType } from '../types';
-
 import type { AiSessionMessageItem } from '#/views/ai/utils/session';
 
 import { nextTick, ref } from 'vue';
@@ -9,6 +7,7 @@ import {
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum,
+  AiSessionSourceTypeEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime } from '@vben/utils';
@@ -32,14 +31,14 @@ defineOptions({ name: 'AiSessionMessageList' });
 const props = defineProps<{
   list: AiSessionMessageItem[]; // 消息列表
   sourceMessage?: AiSessionMessageItem; // 来源栏正在查看的消息
-  sourceType?: SessionSourceType; // 来源栏正在查看的来源类型
+  sourceType?: string; // 来源栏正在查看的来源类型，参见 AiSessionSourceTypeEnum
   streaming?: boolean; // 是否正在接收，接收中不显示重新生成、编辑
 }>();
 
 const emit = defineEmits<{
   editResend: [message: AiSessionMessageItem]; // 编辑后重发
   regenerate: [message: AiSessionMessageItem]; // 重新生成
-  toggleSource: [message: AiSessionMessageItem, type: SessionSourceType]; // 打开、收起来源栏
+  toggleSource: [message: AiSessionMessageItem, type: string]; // 打开、收起来源栏
 }>();
 
 const { copy } = useClipboard(); // 复制
@@ -69,7 +68,7 @@ function isSourceReady(item: AiSessionMessageItem) {
 }
 
 /** 来源栏是否正在查看该消息的这类来源 */
-function isActiveSource(item: AiSessionMessageItem, type: SessionSourceType) {
+function isActiveSource(item: AiSessionMessageItem, type: string) {
   return props.sourceMessage?.id === item.id && props.sourceType === type;
 }
 
@@ -219,10 +218,16 @@ defineExpose({ scrollToBottom });
                 size="small"
                 shape="round"
                 class="flex items-center"
-                :type="isActiveSource(item, 'web') ? 'primary' : 'default'"
-                :ghost="isActiveSource(item, 'web')"
-                :aria-pressed="isActiveSource(item, 'web')"
-                @click="emit('toggleSource', item, 'web')"
+                :type="
+                  isActiveSource(item, AiSessionSourceTypeEnum.WEB)
+                    ? 'primary'
+                    : 'default'
+                "
+                :ghost="isActiveSource(item, AiSessionSourceTypeEnum.WEB)"
+                :aria-pressed="
+                  isActiveSource(item, AiSessionSourceTypeEnum.WEB)
+                "
+                @click="emit('toggleSource', item, AiSessionSourceTypeEnum.WEB)"
               >
                 <IconifyIcon icon="lucide:link" class="mr-1 size-3.5" />
                 {{ getWebPageCount(item) }} 个网页
@@ -232,10 +237,18 @@ defineExpose({ scrollToBottom });
                 size="small"
                 shape="round"
                 class="flex items-center"
-                :type="isActiveSource(item, 'knowledge') ? 'primary' : 'default'"
-                :ghost="isActiveSource(item, 'knowledge')"
-                :aria-pressed="isActiveSource(item, 'knowledge')"
-                @click="emit('toggleSource', item, 'knowledge')"
+                :type="
+                  isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)
+                    ? 'primary'
+                    : 'default'
+                "
+                :ghost="isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)"
+                :aria-pressed="
+                  isActiveSource(item, AiSessionSourceTypeEnum.KNOWLEDGE)
+                "
+                @click="
+                  emit('toggleSource', item, AiSessionSourceTypeEnum.KNOWLEDGE)
+                "
               >
                 <IconifyIcon icon="lucide:library" class="mr-1 size-3.5" />
                 {{ getSessionKnowledgeLabel(item.chunks) }}

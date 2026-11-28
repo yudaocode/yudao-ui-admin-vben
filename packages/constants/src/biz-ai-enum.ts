@@ -748,6 +748,14 @@ export const AiSessionMessagePartTypeEnum = {
 } as const;
 
 /**
+ * AI 会话来源栏类型的枚举
+ */
+export const AiSessionSourceTypeEnum = {
+  WEB: 'web', // 网页
+  KNOWLEDGE: 'knowledge', // 知识引用
+} as const;
+
+/**
  * AI 知识库文档预览类型的枚举
  */
 export const AiKnowledgeDocumentPreviewTypeEnum = {
