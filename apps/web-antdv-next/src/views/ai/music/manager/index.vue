@@ -4,7 +4,7 @@ import type { AiMusicApi } from '#/api/ai/music';
 
 import { onBeforeUnmount, onDeactivated, ref } from 'vue';
 
-import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page } from '@vben/common-ui';
 import {
   AiMusicStatusEnum,
   DICT_TYPE,
@@ -14,63 +14,29 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Popover, Progress } from 'antdv-next';
 
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteMusic, getMusicPage, updateMusic } from '#/api/ai/music';
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getMusicPage, updateMusic } from '#/api/ai/music';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 import { getMusicTitle } from '#/views/ai/utils/format';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
 
 defineOptions({ name: 'AiMusicManager' });
 
-const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
-  destroyOnClose: true,
-});
-
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 查看详情 */
-function handleDetail(row: AiMusicApi.Music) {
-  stopPlay();
-  detailModalApi.setData({ id: row.id }).open();
-}
-
-/** 删除音乐 */
-async function handleDelete(row: AiMusicApi.Music) {
-  const title = getMusicTitle(row.title);
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [title]),
-    duration: 0,
-  });
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiMusicApi.Music) {
+  const newStatus = !row.publicStatus;
   try {
-    await deleteMusic(row.id);
-    message.success($t('ui.actionMessage.deleteSuccess', [title]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 修改是否公开 */
-async function handleUpdatePublicStatusChange(
-  newStatus: boolean,
-  row: AiMusicApi.Music,
-): Promise<boolean | undefined> {
-  const text = newStatus ? '公开' : '取消公开';
-  try {
-    await confirm(`确认要"${text}"该音乐吗?`);
+    await confirm(
+      `确认要将该音乐设为【${newStatus ? '公开' : '不公开'}】吗？`,
+    );
   } catch {
-    return false;
+    return;
   }
   await updateMusic({ id: row.id, publicStatus: newStatus });
   message.success($t('ui.actionMessage.operationSuccess'));
-  return true;
+  await gridApi.query();
 }
 
 // ========== 试听：同一时间只播放一首 ==========
@@ -110,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: useGridColumns(handleUpdatePublicStatusChange),
+    columns: useGridColumns(),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -147,7 +113,6 @@ onDeactivated(stopPlay);
     <template #doc>
       <DocAlert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
     </template>
-    <DetailModal />
     <Grid table-title="音乐生成管理列表">
       <template #music="{ row }">
         <div class="flex items-center gap-2">
@@ -225,26 +190,12 @@ onDeactivated(stopPlay);
         <TableAction
           :actions="[
             {
-              label: $t('common.detail'),
+              label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
-              icon: ACTION_ICON.VIEW,
-              auth: ['ai:music:query'],
-              onClick: handleDetail.bind(null, row),
-            },
-            {
-              label: $t('common.delete'),
-              type: 'link',
-              danger: true,
-              icon: ACTION_ICON.DELETE,
-              auth: ['ai:music:delete'],
-              disabled: isAiMusicRunning(row.status),
-              popConfirm: {
-                title: $t('ui.actionMessage.deleteConfirm', [
-                  getMusicTitle(row.title),
-                ]),
-                disabled: isAiMusicRunning(row.status),
-                confirm: handleDelete.bind(null, row),
-              },
+              icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
+              auth: ['ai:music:update'],
+              disabled: !row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS,
+              onClick: handlePublicStatus.bind(null, row),
             },
           ]"
         />

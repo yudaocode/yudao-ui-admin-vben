@@ -11,8 +11,10 @@ export namespace AiSkillApi {
     version: string; // 版本
     status: number; // 状态
     remark?: string; // 备注
+    userId?: number; // 创建者编号，为空表示管理后台创建
+    publicStatus?: boolean; // 是否公开到广场
     fileCount?: number; // 文件数量
-    roleNames?: string[]; // 引用的角色名称
+    agentNames?: string[]; // 引用的 Agent 名称
     createTime?: Date; // 创建时间
     updateTime?: Date; // 更新时间
   }
@@ -35,36 +37,79 @@ export namespace AiSkillApi {
   }
 }
 
-/** 查询技能分页 */
+/** 查询技能分页（控制台） */
 export function getSkillPage(params: PageParam) {
   return requestClient.get<PageResult<AiSkillApi.Skill>>('/ai/skill/page', {
     params,
   });
 }
 
-/** 查询技能详情 */
+/** 查询我的技能分页 */
+export function getSkillMyPage(params: PageParam) {
+  return requestClient.get<PageResult<AiSkillApi.Skill>>(
+    '/ai/skill/my-page',
+    { params },
+  );
+}
+
+/** 查询技能广场分页 */
+export function getSkillPlazaPage(params: PageParam) {
+  return requestClient.get<PageResult<AiSkillApi.Skill>>(
+    '/ai/skill/market-page',
+    { params },
+  );
+}
+
+/** 查询技能详情：公开的、本人的或管理员可看 */
 export function getSkill(id: number) {
   return requestClient.get<AiSkillApi.Skill>(`/ai/skill/get?id=${id}`);
 }
 
-/** 查询启用的技能精简列表：只有编号、名称、描述 */
+/** 查询当前用户可用的技能精简列表：只有编号、名称、描述 */
 export function getSkillSimpleList() {
   return requestClient.get<AiSkillApi.Skill[]>('/ai/skill/simple-list');
 }
 
-/** 新增技能 */
+/** 查询控制台技能精简列表（需要 ai:agent:query 权限） */
+export function getSkillConsoleSimpleList() {
+  return requestClient.get<AiSkillApi.Skill[]>('/ai/skill/console-simple-list');
+}
+
+/** 新增技能（控制台） */
 export function createSkill(data: AiSkillApi.Skill) {
   return requestClient.post('/ai/skill/create', data);
 }
 
-/** 修改技能 */
+/** 新增我的技能 */
+export function createSkillMy(data: AiSkillApi.Skill) {
+  return requestClient.post('/ai/skill/create-my', data);
+}
+
+/** 修改技能（控制台） */
 export function updateSkill(data: AiSkillApi.Skill) {
   return requestClient.put('/ai/skill/update', data);
 }
 
-/** 删除技能 */
+/** 修改我的技能 */
+export function updateSkillMy(data: AiSkillApi.Skill) {
+  return requestClient.put('/ai/skill/update-my', data);
+}
+
+/** 上架/下架技能到广场（控制台） */
+export function updateSkillPublicStatus(id: number, publicStatus: boolean) {
+  return requestClient.put('/ai/skill/update-public-status', null, {
+    params: { id, publicStatus },
+  });
+}
+
+/** 删除技能（控制台） */
 export function deleteSkill(id: number) {
   return requestClient.delete(`/ai/skill/delete?id=${id}`);
+}
+
+/** 删除我的技能 */
+export function deleteSkillMy(id: number) {
+  return requestClient.delete(`/ai/skill/delete-my?id=${id}`);
 }
 
 /** 查询技能文件列表 */

@@ -110,6 +110,16 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择状态',
       },
     },
+    {
+      fieldName: 'publicStatus',
+      label: '是否公开',
+      component: 'Select',
+      componentProps: {
+        clearable: true,
+        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        placeholder: '请选择是否公开',
+      },
+    },
   ];
 }
 
@@ -142,10 +152,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 80,
     },
     {
-      field: 'roleNames',
-      title: '引用角色',
+      field: 'agentNames',
+      title: '引用 Agent',
       minWidth: 180,
-      slots: { default: 'roleNames' },
+      slots: { default: 'agentNames' },
     },
     {
       field: 'status',
@@ -157,6 +167,16 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 90,
     },
     {
+      field: 'publicStatus',
+      title: '是否公开',
+      minWidth: 100,
+      align: 'center',
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.INFRA_BOOLEAN_STRING },
+      },
+    },
+    {
       field: 'updateTime',
       title: '更新时间',
       minWidth: 180,
@@ -164,7 +184,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
     {
       title: '操作',
-      width: 220,
+      width: 120,
       fixed: 'right',
       slots: { default: 'actions' },
     },

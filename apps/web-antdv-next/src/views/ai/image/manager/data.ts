@@ -1,9 +1,8 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiImageApi } from '#/api/ai/image';
 import type { SystemUserApi } from '#/api/system/user';
 
-import { AiImageStatusEnum, DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
@@ -93,12 +92,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(
-  onPublicStatusChange?: (
-    newStatus: boolean,
-    row: any,
-  ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       field: 'id',
@@ -172,14 +166,8 @@ export function useGridColumns(
       field: 'publicStatus',
       align: 'center',
       cellRender: {
-        attrs: { beforeChange: onPublicStatusChange },
-        name: 'CellSwitch',
-        props: {
-          disabled: (row: AiImageApi.Image) =>
-            row.status !== AiImageStatusEnum.SUCCESS,
-          checkedValue: true,
-          unCheckedValue: false,
-        },
+        name: 'CellDict',
+        props: { type: DICT_TYPE.INFRA_BOOLEAN_STRING },
       },
     },
     {
@@ -205,7 +193,7 @@ export function useGridColumns(
     },
     {
       title: '操作',
-      width: 160,
+      width: 120,
       fixed: 'right',
       slots: { default: 'actions' },
     },

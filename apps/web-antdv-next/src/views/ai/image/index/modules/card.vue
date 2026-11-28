@@ -209,7 +209,7 @@ async function handleAction(button: AiImageApi.ImageMidjourneyButton) {
           {{ image.errorMessage || '生成失败' }}
         </span>
       </div>
-      <!-- 类型、公开标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
+      <!-- 类型标记：Seedream 与通用模型同为 AI 生图，按平台区分 -->
       <div class="absolute left-2 top-2 flex gap-1">
         <Tag
           v-if="image.platform === AiImagePlatformEnum.BYTEDANCE"
@@ -219,13 +219,6 @@ async function handleAction(button: AiImageApi.ImageMidjourneyButton) {
           Seedream
         </Tag>
         <DictTag v-else :type="DICT_TYPE.AI_IMAGE_MODE" :value="image.mode" />
-        <Tag
-          v-if="scope === 'mine' && image.publicStatus"
-          color="success"
-          class="!mr-0"
-        >
-          已公开
-        </Tag>
       </div>
     </div>
 

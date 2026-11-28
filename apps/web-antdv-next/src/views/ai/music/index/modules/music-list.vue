@@ -174,13 +174,6 @@ function handleCoverClick(item: AiMusicApi.Music) {
             <Tag v-if="item.makeInstrumental" class="!mr-0 flex-shrink-0">
               纯音乐
             </Tag>
-            <Tag
-              v-if="!square && item.publicStatus"
-              color="success"
-              class="!mr-0 flex-shrink-0"
-            >
-              已公开
-            </Tag>
           </div>
           <div class="mt-1 truncate text-xs text-gray-500">
             {{ getDescription(item) }}

@@ -9,7 +9,7 @@ import {
 import { IconifyIcon } from '@vben/icons';
 import { formatDate } from '@vben/utils';
 
-import { Button, Empty, Spin, Tag } from 'antdv-next';
+import { Button, Empty, Spin } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
 
@@ -20,7 +20,7 @@ withDefaults(
   defineProps<{
     list: AiVideoApi.Video[];
     loading?: boolean;
-    square?: boolean; // 是否公开作品：不展示删除、公开标记
+    square?: boolean; // 是否公开作品：不展示删除
   }>(),
   {
     loading: false,
@@ -142,13 +142,6 @@ const emit = defineEmits<{
                   删除
                 </Button>
               </div>
-              <Tag
-                v-if="!square && item.publicStatus"
-                color="success"
-                class="!mr-0"
-              >
-                已公开
-              </Tag>
             </div>
           </div>
         </div>

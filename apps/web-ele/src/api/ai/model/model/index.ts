@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request';
 export namespace AiModelModelApi {
   export interface Model {
     id: number; // 编号
-    keyId: number; // API 秘钥编号
+    providerId: number; // 模型供应商编号
     name: string; // 模型名字
     description?: string; // 模型简介
     iconUrl?: string; // 模型图标地址

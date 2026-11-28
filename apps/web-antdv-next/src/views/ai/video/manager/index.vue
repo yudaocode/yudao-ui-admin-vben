@@ -2,66 +2,34 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiVideoApi } from '#/api/ai/video';
 
-import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { AiVideoStatusEnum, isAiVideoRunning } from '@vben/constants';
+import { confirm, DocAlert, Page } from '@vben/common-ui';
+import { AiVideoStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { message } from 'antdv-next';
 
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteVideo, getVideoPage, updateVideo } from '#/api/ai/video';
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getVideoPage, updateVideo } from '#/api/ai/video';
 import { $t } from '#/locales';
 
-import Detail from '../index/modules/detail.vue';
 import { useGridColumns, useGridFormSchema } from './data';
 
 /** AI 视频：视频生成管理 */
 defineOptions({ name: 'AiVideoManager' });
 
-const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
-  destroyOnClose: true,
-});
-
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 查看详情：管理员视角 */
-function handleDetail(row: AiVideoApi.Video) {
-  detailModalApi.setData({ id: row.id, scope: 'admin' }).open();
-}
-
-/** 删除视频 */
-async function handleDelete(row: AiVideoApi.Video) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.id]),
-    duration: 0,
-  });
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiVideoApi.Video) {
+  const newStatus = !row.publicStatus;
   try {
-    await deleteVideo(row.id);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 修改是否公开 */
-async function handleUpdatePublicStatusChange(
-  newStatus: boolean,
-  row: AiVideoApi.Video,
-): Promise<boolean | undefined> {
-  const text = newStatus ? '公开' : '取消公开';
-  try {
-    await confirm(`确认要"${text}"该视频吗?`);
+    await confirm(
+      `确认要将该视频设为【${newStatus ? '公开' : '不公开'}】吗？`,
+    );
   } catch {
-    return false;
+    return;
   }
   await updateVideo({ id: row.id, publicStatus: newStatus });
   message.success($t('ui.actionMessage.operationSuccess'));
-  return true;
+  await gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -69,7 +37,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: useGridColumns(handleUpdatePublicStatusChange),
+    columns: useGridColumns(),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -100,7 +68,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <template #doc>
       <DocAlert title="AI 视频生成" url="https://doc.iocoder.cn/ai/video/" />
     </template>
-    <DetailModal />
     <Grid table-title="视频生成管理列表">
       <template #videoUrl="{ row }">
         <a
@@ -124,24 +91,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <TableAction
           :actions="[
             {
-              label: $t('common.detail'),
+              label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
-              icon: ACTION_ICON.VIEW,
-              auth: ['ai:video:query'],
-              onClick: handleDetail.bind(null, row),
-            },
-            {
-              label: $t('common.delete'),
-              type: 'link',
-              danger: true,
-              icon: ACTION_ICON.DELETE,
-              auth: ['ai:video:delete'],
-              disabled: isAiVideoRunning(row.status),
-              popConfirm: {
-                title: $t('ui.actionMessage.deleteConfirm', [row.id]),
-                disabled: isAiVideoRunning(row.status),
-                confirm: handleDelete.bind(null, row),
-              },
+              icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
+              auth: ['ai:video:update'],
+              disabled: !row.publicStatus && row.status !== AiVideoStatusEnum.SUCCESS,
+              onClick: handlePublicStatus.bind(null, row),
             },
           ]"
         />

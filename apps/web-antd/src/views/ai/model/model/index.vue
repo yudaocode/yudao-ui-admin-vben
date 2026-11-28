@@ -11,7 +11,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteModel, getModelPage } from '#/api/ai/model/model';
 import { $t } from '#/locales';
 
-import { loadApiKeyList, useGridColumns, useGridFormSchema } from './data';
+import { loadProviderList, useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          await loadApiKeyList();
+          await loadProviderList();
           return await getModelPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,

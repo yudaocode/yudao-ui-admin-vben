@@ -124,7 +124,7 @@ export function getMusicMyPage(params: PageParam) {
 /** 获得音乐广场分页 */
 export function getMusicPublicPage(params: PageParam) {
   return requestClient.get<PageResult<AiMusicApi.Music>>(
-    '/ai/music/public-page',
+    '/ai/music/market-page',
     { params },
   );
 }

@@ -135,7 +135,7 @@ export function composeDramaProject(data: AiDramaProjectApi.ComposeReq) {
 /** 获得公开项目分页 */
 export function getDramaProjectPublicPage(params: PageParam) {
   return requestClient.get<PageResult<AiDramaProjectApi.Public>>(
-    '/ai/drama/project/public-page',
+    '/ai/drama/project/market-page',
     { params },
   );
 }
@@ -143,7 +143,7 @@ export function getDramaProjectPublicPage(params: PageParam) {
 /** 获得公开项目详情 */
 export function getDramaProjectPublicDetail(id: number) {
   return requestClient.get<AiDramaProjectApi.Public>(
-    `/ai/drama/project/public-detail?id=${id}`,
+    `/ai/drama/project/market-detail?id=${id}`,
   );
 }
 

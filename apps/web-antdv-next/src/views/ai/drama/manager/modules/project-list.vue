@@ -2,19 +2,17 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaProjectApi } from '#/api/ai/drama/project';
 
-import { confirm, useVbenModal } from '@vben/common-ui';
+import { confirm } from '@vben/common-ui';
 import {
   AiDramaStatusEnum,
   DICT_TYPE,
-  isAiDramaRunning,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { message } from 'antdv-next';
 
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deleteDramaProject,
   getDramaProjectPage,
   updateDramaProjectPublicStatus,
 } from '#/api/ai/drama/project';
@@ -26,55 +24,23 @@ import {
   useProjectGridColumns,
   useProjectGridFormSchema,
 } from '../project-data';
-import ProjectDetail from './project-detail.vue';
 
 /** AI 短剧制作管理：项目列表 */
 defineOptions({ name: 'AiDramaProjectList' });
 
-const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: ProjectDetail,
-  destroyOnClose: true,
-});
-
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 查看详情 */
-function handleDetail(row: AiDramaProjectApi.Project) {
-  detailModalApi.setData({ id: row.id }).open();
-}
-
-/** 删除项目 */
-async function handleDelete(row: AiDramaProjectApi.Project) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiDramaProjectApi.Project) {
+  const newStatus = !row.publicStatus;
   try {
-    await deleteDramaProject(row.id);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 修改是否公开 */
-async function handleUpdatePublicStatusChange(
-  newStatus: boolean,
-  row: AiDramaProjectApi.Project,
-): Promise<boolean | undefined> {
-  const text = newStatus ? '公开' : '取消公开';
-  try {
-    await confirm(`确认要"${text}"该项目吗?`);
+    await confirm(
+      `确认要将该项目设为【${newStatus ? '公开' : '不公开'}】吗？`,
+    );
   } catch {
-    return false;
+    return;
   }
   await updateDramaProjectPublicStatus(row.id, newStatus);
   message.success($t('ui.actionMessage.operationSuccess'));
-  return true;
+  await gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -82,7 +48,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: useProjectGridFormSchema(),
   },
   gridOptions: {
-    columns: useProjectGridColumns(handleUpdatePublicStatusChange),
+    columns: useProjectGridColumns(),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -110,7 +76,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <div class="h-full">
-    <DetailModal />
     <Grid table-title="项目管理列表">
       <template #compose="{ row }">
         <a
@@ -136,24 +101,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <TableAction
           :actions="[
             {
-              label: $t('common.detail'),
+              label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
-              icon: ACTION_ICON.VIEW,
-              auth: ['ai:drama:query'],
-              onClick: handleDetail.bind(null, row),
-            },
-            {
-              label: $t('common.delete'),
-              type: 'link',
-              danger: true,
-              icon: ACTION_ICON.DELETE,
-              auth: ['ai:drama:delete'],
-              disabled: isAiDramaRunning(row.composeStatus),
-              popConfirm: {
-                title: '删除项目会一并删除剧本、资产、分镜与成片记录，是否继续？',
-                disabled: isAiDramaRunning(row.composeStatus),
-                confirm: handleDelete.bind(null, row),
-              },
+              icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
+              auth: ['ai:drama:update'],
+              disabled: !row.publicStatus && row.composeStatus !== AiDramaStatusEnum.SUCCESS,
+              onClick: handlePublicStatus.bind(null, row),
             },
           ]"
         />

@@ -178,14 +178,14 @@ export function getImagePageMy(params: PageParam) {
 /** 获取公开的绘图分页 */
 export function getImagePagePublic(params: PageParam) {
   return requestClient.get<PageResult<AiImageApi.Image>>(
-    '/ai/image/public-page',
+    '/ai/image/market-page',
     { params },
   );
 }
 
 /** 获取公开的绘图详情 */
 export function getImagePublic(id: number) {
-  return requestClient.get<AiImageApi.Image>(`/ai/image/get-public?id=${id}`);
+  return requestClient.get<AiImageApi.Image>(`/ai/image/market-detail?id=${id}`);
 }
 
 /** 获取【我的】绘图记录 */

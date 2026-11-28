@@ -119,7 +119,6 @@ function handleDownload() {
       />
       <span class="text-muted-foreground text-xs">{{ summary }}</span>
       <div class="flex-1"></div>
-      <Tag v-if="hasFile && project.publicStatus" color="success">已公开</Tag>
       <Button v-if="hasFile" type="link" @click="handleDownload">下载</Button>
       <Button
         v-if="!expanded"

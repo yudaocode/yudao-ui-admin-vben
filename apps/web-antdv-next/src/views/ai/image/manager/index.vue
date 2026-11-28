@@ -2,69 +2,33 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiImageApi } from '#/api/ai/image';
 
-import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page } from '@vben/common-ui';
+import { AiImageStatusEnum } from '@vben/constants';
 
-import { Button, message } from 'antdv-next';
+import { message } from 'antdv-next';
 
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteImage, getImagePage, updateImage } from '#/api/ai/image';
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getImagePage, updateImage } from '#/api/ai/image';
 import { $t } from '#/locales';
 
-import Detail from '../index/modules/detail.vue';
 import { useGridColumns, useGridFormSchema } from './data';
 
 /** AI 绘图：作品管理 */
 defineOptions({ name: 'AiImageManager' });
 
-const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
-  destroyOnClose: true,
-});
-
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 查看详情：管理员视角 */
-function handleDetail(id: number) {
-  detailModalApi.setData({ id, scope: 'admin' }).open();
-}
-
-/** 删除图片 */
-async function handleDelete(row: AiImageApi.Image) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.id]),
-    duration: 0,
-  });
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiImageApi.Image) {
+  const newStatus = !row.publicStatus;
   try {
-    await deleteImage(row.id);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 修改是否发布 */
-async function handleUpdatePublicStatusChange(
-  newStatus: boolean,
-  row: AiImageApi.Image,
-): Promise<boolean | undefined> {
-  const text = newStatus ? '公开' : '私有';
-  try {
-    await confirm(`确认要将该图片切换为【${text}】吗？`);
+    await confirm(
+      `确认要将该图片设为【${newStatus ? '公开' : '不公开'}】吗？`,
+    );
   } catch {
-    return false;
+    return;
   }
-  // 更新图片状态
-  await updateImage({
-    id: row.id,
-    publicStatus: newStatus,
-  });
-  // 提示并返回成功
+  await updateImage({ id: row.id, publicStatus: newStatus });
   message.success($t('ui.actionMessage.operationSuccess'));
-  return true;
+  await gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -72,7 +36,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: useGridColumns(handleUpdatePublicStatusChange),
+    columns: useGridColumns(),
     height: 'auto',
     keepSource: true,
     proxyConfig: {
@@ -103,39 +67,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <template #doc>
       <DocAlert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
     </template>
-    <DetailModal />
     <Grid table-title="图片生成管理列表">
       <template #parentId="{ row }">
-        <Button
-          v-if="row.parentId"
-          type="link"
-          size="small"
-          @click="handleDetail(row.parentId)"
-        >
-          #{{ row.parentId }}
-        </Button>
+        <span v-if="row.parentId">#{{ row.parentId }}</span>
         <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction
           :actions="[
             {
-              label: $t('common.detail'),
+              label: row.publicStatus ? '不公开' : '公开',
               type: 'link',
-              icon: ACTION_ICON.VIEW,
-              auth: ['ai:image:query'],
-              onClick: handleDetail.bind(null, row.id),
-            },
-            {
-              label: $t('common.delete'),
-              type: 'link',
-              danger: true,
-              icon: ACTION_ICON.DELETE,
-              auth: ['ai:image:delete'],
-              popConfirm: {
-                title: $t('ui.actionMessage.deleteConfirm', [row.id]),
-                confirm: handleDelete.bind(null, row),
-              },
+              icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
+              auth: ['ai:image:update'],
+              disabled: !row.publicStatus && row.status !== AiImageStatusEnum.SUCCESS,
+              onClick: handlePublicStatus.bind(null, row),
             },
           ]"
         />

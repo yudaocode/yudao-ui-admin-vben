@@ -2,8 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiVideoApi } from '#/api/ai/video';
 
-import { useAccess } from '@vben/access';
-import { AiVideoStatusEnum, DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
@@ -88,13 +87,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(
-  onPublicStatusChange?: (
-    newStatus: boolean,
-    row: AiVideoApi.Video,
-  ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<AiVideoApi.Video>['columns'] {
-  const { hasAccessByCodes } = useAccess();
+export function useGridColumns(): VxeTableGridOptions<AiVideoApi.Video>['columns'] {
   return [
     {
       field: 'id',
@@ -163,17 +156,8 @@ export function useGridColumns(
       width: 100,
       align: 'center',
       cellRender: {
-        attrs: { beforeChange: onPublicStatusChange },
-        name: 'CellSwitch',
-        props: {
-          disabled: (row: AiVideoApi.Video) =>
-            row.status !== AiVideoStatusEnum.SUCCESS ||
-            !hasAccessByCodes(['ai:video:update']),
-          checkedValue: true,
-          unCheckedValue: false,
-          checkedChildren: '是',
-          unCheckedChildren: '否',
-        },
+        name: 'CellDict',
+        props: { type: DICT_TYPE.INFRA_BOOLEAN_STRING },
       },
     },
     {
@@ -191,7 +175,7 @@ export function useGridColumns(
     },
     {
       title: '操作',
-      width: 140,
+      width: 120,
       fixed: 'right',
       slots: { default: 'actions' },
     },

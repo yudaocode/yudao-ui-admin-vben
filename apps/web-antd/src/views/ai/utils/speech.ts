@@ -3,7 +3,7 @@
  */
 
 import type { AiModelModelApi } from '#/api/ai/model/model';
-import type { AiSpeechApi } from '#/api/ai/speech';
+import type { AiSpeechApi } from '#/api/ai/creation/speech';
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk';
