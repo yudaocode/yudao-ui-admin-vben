@@ -7,15 +7,22 @@ import { useRoute } from 'vue-router';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
-import { Card, Input, Pagination } from 'ant-design-vue';
+import {
+  Button,
+  Card,
+  Form,
+  FormItem,
+  Input,
+  Pagination,
+} from 'ant-design-vue';
 
-import { getMusicPublicPage } from '#/api/ai/creation/music';
+import { getMusicMarketPage } from '#/api/ai/creation/music';
 
-import DetailDrawer from '../index/modules/detail-drawer.vue';
-import MusicList from '../index/modules/music-list.vue';
-import MusicPlayer from '../index/modules/music-player.vue';
+import DetailDrawer from '../my/modules/detail-drawer.vue';
+import MusicList from '../my/modules/music-list.vue';
+import MusicPlayer from '../my/modules/music-player.vue';
 
-/** AI 音乐：音乐市场（独立隐藏路由，从工作台「音乐市场」按钮进入） */
+/** AI 音乐：音乐市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiMusicMarket' });
 
 const route = useRoute();
@@ -45,7 +52,7 @@ async function getList() {
   const currentRequestId = ++requestId;
   loading.value = true;
   try {
-    const data = await getMusicPublicPage(queryParams);
+    const data = await getMusicMarketPage(queryParams);
     if (currentRequestId !== requestId) {
       return;
     }
@@ -64,11 +71,10 @@ function handleSearch() {
   getList();
 }
 
-/** 清空搜索名称时重新查询 */
-function handleTitleChange() {
-  if (!queryParams.title) {
-    handleSearch();
-  }
+/** 重置搜索 */
+function resetQuery() {
+  queryParams.title = undefined;
+  handleSearch();
 }
 
 /** 播放：播放列表为当前列表中同状态（已完成）的作品 */
@@ -96,31 +102,45 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
-    <div class="flex h-full flex-col overflow-hidden">
+    <div class="flex h-full flex-col gap-2 overflow-hidden">
+      <!-- 搜索工作栏 -->
+      <Card class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">
+        <Form layout="inline" :model="queryParams">
+          <FormItem label="名称">
+            <Input
+              v-model:value="queryParams.title"
+              placeholder="请输入名称"
+              allow-clear
+              class="!w-[240px]"
+              @press-enter="handleSearch"
+            />
+          </FormItem>
+          <FormItem>
+            <Button type="primary" class="mr-2" @click="handleSearch">
+              <template #icon>
+                <IconifyIcon icon="lucide:search" class="mr-1 inline-block" />
+              </template>
+              搜索
+            </Button>
+            <Button @click="resetQuery">
+              <template #icon>
+                <IconifyIcon icon="lucide:rotate-ccw" class="mr-1 inline-block" />
+              </template>
+              重置
+            </Button>
+          </FormItem>
+        </Form>
+      </Card>
+
+      <!-- 列表：在卡片内滚动，底部播放器常驻 -->
       <Card
         class="min-h-0 flex-1"
         :body-style="{
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          paddingTop: '8px',
         }"
       >
-        <div class="mb-3 flex items-center justify-between">
-          <span class="text-base font-medium">音乐市场</span>
-          <Input
-            v-model:value="queryParams.title"
-            placeholder="搜索名称"
-            allow-clear
-            class="!w-[200px]"
-            @press-enter="handleSearch"
-            @change="handleTitleChange"
-          >
-            <template #prefix>
-              <IconifyIcon icon="lucide:search" />
-            </template>
-          </Input>
-        </div>
         <div class="min-h-0 flex-1 overflow-y-auto pr-1">
           <MusicList
             square
@@ -132,7 +152,8 @@ onMounted(() => {
             @detail="openDetail"
           />
         </div>
-        <div class="flex justify-end pt-3">
+        <!-- 分页：不随列表滚动 -->
+        <div class="flex flex-shrink-0 justify-end pt-3">
           <Pagination
             v-model:current="queryParams.pageNo"
             v-model:page-size="queryParams.pageSize"

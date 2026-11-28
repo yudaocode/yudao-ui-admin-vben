@@ -112,7 +112,7 @@ export function generateLyric(prompt: string) {
   });
 }
 
-// ========== 我的作品、音乐广场 ==========
+// ========== 我的作品、音乐市场 ==========
 
 /** 获得【我的】音乐分页 */
 export function getMusicMyPage(params: PageParam) {
@@ -121,8 +121,8 @@ export function getMusicMyPage(params: PageParam) {
   });
 }
 
-/** 获得音乐广场分页 */
-export function getMusicPublicPage(params: PageParam) {
+/** 获得音乐市场分页 */
+export function getMusicMarketPage(params: PageParam) {
   return requestClient.get<PageResult<AiMusicApi.Music>>(
     '/ai/music/market-page',
     { params },

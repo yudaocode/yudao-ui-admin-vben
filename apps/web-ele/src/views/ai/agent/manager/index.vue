@@ -1,0 +1,115 @@
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { AiAgentApi } from '#/api/ai/agent';
+
+import { confirm, DocAlert, Page } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
+
+import { ElAvatar, ElMessage, ElTag } from 'element-plus';
+
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getAgentPage, updateAgentPublicStatus } from '#/api/ai/agent';
+import { $t } from '#/locales';
+
+import { getAgentAbilities, useGridColumns, useGridFormSchema } from './data';
+
+/** AI Agent 管理：仅负责查询、公开/不公开；新建、修改、删除在【我的 Agent】 */
+defineOptions({ name: 'AiAgent' });
+
+/** 公开 / 不公开 */
+async function handlePublicStatus(row: AiAgentApi.Agent) {
+  const publicStatus = !row.publicStatus;
+  try {
+    await confirm(
+      `确认要将 Agent「${row.name}」设为【${publicStatus ? '公开' : '不公开'}】吗？`,
+    );
+  } catch {
+    return;
+  }
+  await updateAgentPublicStatus(row.id!, publicStatus);
+  ElMessage.success($t('ui.actionMessage.operationSuccess'));
+  await gridApi.query();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          return await getAgentPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+  } as VxeTableGridOptions<AiAgentApi.Agent>,
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 手册" url="https://doc.iocoder.cn/ai/build/" />
+    </template>
+    <Grid table-title="Agent 列表">
+      <template #avatar="{ row }">
+        <ElAvatar :size="28" :src="row.avatar || undefined">
+          <IconifyIcon icon="lucide:cpu" />
+        </ElAvatar>
+      </template>
+      <template #abilities="{ row }">
+        <template v-if="getAgentAbilities(row).length > 0">
+          <ElTag
+            v-for="ability in getAgentAbilities(row)"
+            :key="ability"
+            size="small"
+            class="mr-1"
+          >
+            {{ ability }}
+          </ElTag>
+        </template>
+        <span v-else>-</span>
+      </template>
+      <template #creator="{ row }">
+        <ElTag :type="row.userId ? 'warning' : 'primary'">
+          {{ row.userId ? '用户' : '管理后台' }}
+        </ElTag>
+      </template>
+      <template #publicStatus="{ row }">
+        <ElTag :type="row.publicStatus ? 'success' : 'info'">
+          {{ row.publicStatus ? '已公开' : '未公开' }}
+        </ElTag>
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: row.publicStatus ? '不公开' : '公开',
+              type: row.publicStatus ? 'warning' : 'success',
+              link: true,
+              icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
+              auth: ['ai:agent:update'],
+              onClick: handlePublicStatus.bind(null, row),
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+  </Page>
+</template>

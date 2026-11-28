@@ -3,7 +3,7 @@ import type { Rule } from 'ant-design-vue/es/form';
 
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
 import type { AiMusicApi } from '#/api/ai/creation/music';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
@@ -31,7 +31,7 @@ import {
 
 import { createDramaMusicAudio } from '#/api/ai/creation/drama/asset';
 import { generateMusic, getMusicMyPage } from '#/api/ai/creation/music';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
 
 /** AI 短剧：配乐；复用 AI 音乐生成，选用已完成的音乐作为配乐 */
@@ -46,7 +46,7 @@ const visible = ref(false); // 弹窗是否打开
 const loading = ref(false); // 列表加载中
 const generating = ref(false); // 生成中
 const list = ref<AiMusicApi.Music[]>([]); // 我的 AI 音乐
-const models = ref<AiModelModelApi.Model[]>([]); // 音乐模型
+const models = ref<AiModelApi.Model[]>([]); // 音乐模型
 const storyboardIds = ref<number[]>([]); // 选用时使用的镜头
 const formRef = ref();
 const formData = reactive({

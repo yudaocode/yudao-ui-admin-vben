@@ -6,7 +6,7 @@ import type {
 } from '../canvas';
 
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { computed } from 'vue';
 
@@ -38,10 +38,10 @@ const props = defineProps<{
   busy: boolean;
   detail: AiDramaProjectApi.ProjectDetail;
   doc: DramaCanvasDocument;
-  imageModels: AiModelModelApi.Model[];
+  imageModels: AiModelApi.Model[];
   node: DramaCanvasNode;
-  videoModels: AiModelModelApi.Model[];
-  voiceModels: AiModelModelApi.Model[];
+  videoModels: AiModelApi.Model[];
+  voiceModels: AiModelApi.Model[];
 }>();
 const emit = defineEmits<{
   close: [];
@@ -259,7 +259,12 @@ const errorMessage = computed(() => {
             />
           </FormItem>
           <FormItem label="镜头顺序">
-            <InputNumber v-model:value="nodeData.order" :min="1" :max="999" />
+            <InputNumber
+              v-model:value="nodeData.order"
+              :min="1"
+              :max="999"
+              class="!w-full"
+            />
           </FormItem>
         </template>
 

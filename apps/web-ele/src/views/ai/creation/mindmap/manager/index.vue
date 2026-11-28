@@ -12,12 +12,14 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteMindMap, getMindMapPage } from '#/api/ai/creation/mindmap';
 import { $t } from '#/locales';
 
-import Right from '../index/modules/right.vue';
+import Right from '../my/modules/right.vue';
 import {
   refreshGridRelatedData,
   useGridColumns,
   useGridFormSchema,
 } from './data';
+
+defineOptions({ name: 'AiMindMapManager' });
 
 const [Drawer, drawerApi] = useVbenDrawer({
   header: false,
@@ -98,11 +100,11 @@ onMounted(async () => {
 
     <Drawer class="w-3/5">
       <Right
-        :generated-content="previewData?.generatedContent ?? ''"
-        :is-end="true"
-        :is-generating="false"
-        :is-start="false"
-        :usage="previewData"
+        :content="previewData?.generatedContent"
+        :input-tokens="previewData?.inputTokens"
+        :output-tokens="previewData?.outputTokens"
+        :total-tokens="previewData?.totalTokens"
+        :show-usage="true"
       />
     </Drawer>
     <Grid table-title="思维导图管理列表">

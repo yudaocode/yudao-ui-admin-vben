@@ -2,7 +2,7 @@
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
 import type { AiDramaScriptApi } from '#/api/ai/creation/drama/script';
 import type { AiDramaStoryboardApi } from '#/api/ai/creation/drama/storyboard';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -46,7 +46,7 @@ import {
   updateDramaScript,
 } from '#/api/ai/creation/drama/script';
 import { getDramaStoryboardList } from '#/api/ai/creation/drama/storyboard';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
 
 /** AI 短剧：剧本审阅 */
@@ -72,7 +72,7 @@ const versions = ref<AiDramaScriptApi.Script[]>([]); // 剧本版本，新的在
 const versionVisible = ref(false);
 const version = ref<AiDramaScriptApi.Script>(); // 只读查看的剧本版本
 const historyVisible = ref(false); // 版本历史
-const chatModelList = ref<AiModelModelApi.Model[]>([]); // 对话模型
+const chatModelList = ref<AiModelApi.Model[]>([]); // 对话模型
 const chatModelId = ref<number>();
 const note = ref('');
 const polishVisible = ref(false); // 是否展开打磨的修改意见

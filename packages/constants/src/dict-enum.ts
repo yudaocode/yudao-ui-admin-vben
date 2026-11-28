@@ -179,6 +179,17 @@ const AI_DICT = {
   AI_MCP_CLIENT_NAME: 'ai_mcp_client_name', // AI MCP Client 名字
   AI_REQUEST_LOG_BIZ_TYPE: 'ai_request_log_biz_type', // AI 请求日志业务类型
   AI_REQUEST_LOG_STATUS: 'ai_request_log_status', // AI 请求日志状态
+  AI_AGENT_CATEGORY: 'ai_agent_category', // AI Agent 分类
+  AI_KNOWLEDGE_PROCESS_STATUS: 'ai_knowledge_process_status', // AI 知识库文档处理状态
+  AI_KNOWLEDGE_CHUNK_STRATEGY: 'ai_knowledge_chunk_strategy', // AI 知识库文档分段方式
+  AI_KNOWLEDGE_RETRIEVAL_MODE: 'ai_knowledge_retrieval_mode', // AI 知识库检索模式
+  AI_KNOWLEDGE_SEARCH_INDEX_STATUS: 'ai_knowledge_search_index_status', // AI 知识库全文索引状态
+  AI_KNOWLEDGE_FUSION_STRATEGY: 'ai_knowledge_fusion_strategy', // AI 知识库融合策略
+  AI_KNOWLEDGE_PARSE_ENGINE: 'ai_knowledge_parse_engine', // AI 知识库解析引擎
+  AI_KNOWLEDGE_DEDUP_STRATEGY: 'ai_knowledge_dedup_strategy', // AI 知识库去重策略
+  AI_KNOWLEDGE_DEDUP_ACTION: 'ai_knowledge_dedup_action', // AI 知识库冲突动作
+  AI_KNOWLEDGE_CHUNK_SOURCE: 'ai_knowledge_chunk_source', // AI 知识库分段来源
+  AI_KNOWLEDGE_DOCUMENT_SOURCE: 'ai_knowledge_document_source', // AI 知识库文档来源
 } as const;
 
 /** ========== IOT - 物联网模块 ========== */

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
 import type { AiDramaStoryboardApi } from '#/api/ai/creation/drama/storyboard';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -45,7 +45,7 @@ import {
   planDramaFrameList,
 } from '#/api/ai/creation/drama/script';
 import { generateDramaStoryboardVideoBatch } from '#/api/ai/creation/drama/storyboard';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import {
   getVideoModelCapability,
   isVideoModelOfType,
@@ -74,11 +74,11 @@ const frameBatchRef = ref<InstanceType<typeof FrameBatchForm>>();
 const musicRef = ref<InstanceType<typeof MusicDialog>>();
 const motionFormRef = ref<InstanceType<typeof MotionReferenceForm>>();
 const generatingDetail = ref(''); // 生成中的镜头设计名称
-const chatModels = ref<AiModelModelApi.Model[]>([]); // 对话模型
+const chatModels = ref<AiModelApi.Model[]>([]); // 对话模型
 const chatModelId = ref<number>(); // 对话模型
-const imageModels = ref<AiModelModelApi.Model[]>([]); // 绘画模型
+const imageModels = ref<AiModelApi.Model[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 默认绘画模型
-const videoModels = ref<AiModelModelApi.Model[]>([]); // 视频模型
+const videoModels = ref<AiModelApi.Model[]>([]); // 视频模型
 const videoModelId = ref<number>(); // 默认视频模型
 const resolution = ref<string>(); // 默认分辨率
 const generatingBatch = ref(false); // 批量生成视频中

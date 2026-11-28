@@ -22,13 +22,14 @@ export namespace AiMindmapApi {
   }
 
   export interface AiMindMapGenerateReqVO {
-    prompt: string;
+    prompt: string; // 需求原文，不截断
+    modelId: number; // 模型编号，必须为启用的对话模型
   }
 
   /** 思维导图生成的 Stream 响应 */
   export interface MindMapGenerateResp {
     id: number; // 思维导图编号
-    content: string; // 本次增量内容
+    content: string; // 本次增量内容；仅携带用量的尾帧为空字符串
     inputTokens: null | number; // 输入 Token，未知为 null
     outputTokens: null | number; // 输出 Token，未知为 null
     totalTokens: null | number; // 合计 Token，未知为 null

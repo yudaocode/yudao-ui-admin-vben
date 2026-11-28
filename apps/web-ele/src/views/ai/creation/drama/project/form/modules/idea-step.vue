@@ -2,7 +2,7 @@
 import type { FormInstance, FormRules } from 'element-plus';
 
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 import type { AiSkillApi } from '#/api/ai/skill';
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
@@ -39,7 +39,7 @@ import {
   updateDramaProjectMy,
 } from '#/api/ai/creation/drama/project';
 import { generateDramaScript } from '#/api/ai/creation/drama/script';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { getSkillSimpleList } from '#/api/ai/skill';
 import { DRAMA_ASPECT_RATIOS } from '#/views/ai/utils/drama';
 
@@ -96,7 +96,7 @@ const {
 // 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
 const creating = computed(() => !project && createRunning.value);
 const skillList = ref<AiSkillApi.Skill[]>([]); // 启用的技能
-const chatModelList = ref<AiModelModelApi.Model[]>([]); // 对话模型：高级设置的标题显示所选模型的名称
+const chatModelList = ref<AiModelApi.Model[]>([]); // 对话模型：高级设置的标题显示所选模型的名称
 const chatModelId = ref<number>();
 if (!project && createJob.value) {
   const { modelId, ...form } = createJob.value.form;

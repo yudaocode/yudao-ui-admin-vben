@@ -18,6 +18,8 @@ import {
   useGridFormSchema,
 } from './data';
 
+defineOptions({ name: 'AiWriteManager' });
+
 /** 刷新表格 */
 function handleRefresh() {
   gridApi.query();

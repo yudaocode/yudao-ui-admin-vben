@@ -7,15 +7,22 @@ import { useRoute } from 'vue-router';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
-import { ElInput, ElPagination } from 'element-plus';
+import {
+  ElButton,
+  ElCard,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElPagination,
+} from 'element-plus';
 
-import { getMusicPublicPage } from '#/api/ai/creation/music';
+import { getMusicMarketPage } from '#/api/ai/creation/music';
 
-import Detail from '../index/modules/detail-drawer.vue';
-import MusicList from '../index/modules/music-list.vue';
-import MusicPlayer from '../index/modules/music-player.vue';
+import Detail from '../my/modules/detail-drawer.vue';
+import MusicList from '../my/modules/music-list.vue';
+import MusicPlayer from '../my/modules/music-player.vue';
 
-/** AI 音乐：音乐市场（独立隐藏路由，从工作台「音乐市场」按钮进入） */
+/** AI 音乐：音乐市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiMusicMarket' });
 
 const route = useRoute();
@@ -43,7 +50,7 @@ async function getList() {
   const currentRequestId = ++requestId;
   loading.value = true;
   try {
-    const data = await getMusicPublicPage(queryParams);
+    const data = await getMusicMarketPage(queryParams);
     if (currentRequestId !== requestId) {
       return;
     }
@@ -60,6 +67,12 @@ async function getList() {
 function handleSearch() {
   queryParams.pageNo = 1;
   getList();
+}
+
+/** 重置搜索 */
+function resetQuery() {
+  queryParams.title = undefined;
+  handleSearch();
 }
 
 /** 播放：播放列表为当前列表中已完成的作品 */
@@ -87,23 +100,41 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
-    <div class="flex h-full flex-col overflow-hidden">
-      <div class="flex min-h-0 flex-1 flex-col rounded-lg bg-card p-4">
-        <div class="mb-3 flex items-center justify-between">
-          <span class="text-base font-medium">音乐市场</span>
-          <ElInput
-            v-model="queryParams.title"
-            placeholder="搜索名称"
-            clearable
-            class="!w-[200px]"
-            @keyup.enter="handleSearch"
-            @clear="handleSearch"
-          >
-            <template #prefix>
-              <IconifyIcon icon="ep:search" />
-            </template>
-          </ElInput>
-        </div>
+    <div class="flex h-full flex-col gap-2 overflow-hidden">
+      <!-- 搜索工作栏 -->
+      <ElCard class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">
+        <ElForm inline :model="queryParams" class="-mb-[18px]">
+          <ElFormItem label="名称">
+            <ElInput
+              v-model="queryParams.title"
+              placeholder="请输入名称"
+              clearable
+              class="!w-[240px]"
+              @keyup.enter="handleSearch"
+            />
+          </ElFormItem>
+          <ElFormItem>
+            <ElButton type="primary" @click="handleSearch">
+              <IconifyIcon icon="ep:search" class="mr-1" />
+              搜索
+            </ElButton>
+            <ElButton @click="resetQuery">
+              <IconifyIcon icon="ep:refresh" class="mr-1" />
+              重置
+            </ElButton>
+          </ElFormItem>
+        </ElForm>
+      </ElCard>
+
+      <!-- 列表：在卡片内滚动，底部播放器常驻 -->
+      <ElCard
+        class="min-h-0 flex-1"
+        :body-style="{
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+        }"
+      >
         <div class="min-h-0 flex-1 overflow-y-auto pr-1">
           <MusicList
             square
@@ -115,7 +146,8 @@ onMounted(() => {
             @detail="openDetail"
           />
         </div>
-        <div class="flex justify-end pt-3">
+        <!-- 分页：不随列表滚动 -->
+        <div class="flex flex-shrink-0 justify-end pt-3">
           <ElPagination
             v-model:current-page="queryParams.pageNo"
             v-model:page-size="queryParams.pageSize"
@@ -126,7 +158,7 @@ onMounted(() => {
             @current-change="getList"
           />
         </div>
-      </div>
+      </ElCard>
 
       <!-- 底：播放器 -->
       <MusicPlayer ref="playerRef" @change="(state) => (playerState = state)" />

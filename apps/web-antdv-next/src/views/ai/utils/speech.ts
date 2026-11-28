@@ -1,8 +1,9 @@
 /**
  * AI 语音：平台能力、状态、格式化、下载用的工具方法
  */
-import type { AiModelModelApi } from '#/api/ai/model/model';
-import type { AiSpeechApi } from '#/api/ai/speech';
+
+import type { AiSpeechApi } from '#/api/ai/creation/speech';
+import type { AiModelApi } from '#/api/ai/model';
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk';
@@ -10,12 +11,12 @@ export const SPEECH_TEXT_UNIT_GBK = 'gbk';
 /** 语音合成平台的能力：上限、格式、语速与后端各语音模型的校验一致，提交时后端会再校验 */
 export interface SpeechPlatformConfig {
   async: boolean; // 是否为长文本任务（腾讯云）：后台提交后等待结果，可能需要数分钟
-  formats: string[]; // 支持的音频格式，第一个为默认
-  maxSpeed: number; // 最大语速
   maxTextLength: number; // 朗读文本的上限
-  minSpeed: number; // 最小语速
   textUnit: 'char' | 'gbk'; // 计数单位：char 字符，gbk GBK 字节
-  voices: { name: string; value: string }[]; // 推荐音色，也可输入服务商的其它音色
+  formats: string[]; // 支持的音频格式，第一个为默认
+  minSpeed: number; // 最小语速
+  maxSpeed: number; // 最大语速
+  voices: { value: string; name: string }[]; // 推荐音色，也可输入服务商的其它音色
 }
 
 /** 语音合成平台的能力，key 为 AI 平台 */
@@ -97,16 +98,16 @@ export const SPEECH_PLATFORM_CONFIGS: Record<string, SpeechPlatformConfig> = {
 
 /** 语音模型：AI 模型 + 平台的能力 */
 export type SpeechModel = Pick<
-  AiModelModelApi.Model,
+  AiModelApi.Model,
   'id' | 'model' | 'name' | 'platform'
 > &
   SpeechPlatformConfig;
 
 /** 构建语音模型：只保留支持语音合成的平台 */
-export function buildSpeechModels(
-  models: AiModelModelApi.Model[],
-): SpeechModel[] {
-  return models
+export const buildSpeechModels = (
+  models: AiModelApi.Model[],
+): SpeechModel[] =>
+  models
     .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform])
     .map((model) => ({
       id: model.id,
@@ -115,7 +116,6 @@ export function buildSpeechModels(
       platform: model.platform,
       ...SPEECH_PLATFORM_CONFIGS[model.platform]!,
     }));
-}
 
 /** AI 语音的状态 */
 export const AiSpeechStatusEnum = {
@@ -132,19 +132,20 @@ export const AiSpeechStatusLabels: Record<number, string> = {
 };
 
 /** 是否生成中 */
-export function isSpeechRunning(speech?: AiSpeechApi.Speech) {
-  return speech?.status === AiSpeechStatusEnum.IN_PROGRESS;
-}
+export const isSpeechRunning = (speech?: AiSpeechApi.Speech) =>
+  speech?.status === AiSpeechStatusEnum.IN_PROGRESS;
 
 /** 是否可播放、下载 */
-export function canPlaySpeech(speech?: AiSpeechApi.Speech) {
-  return speech?.status === AiSpeechStatusEnum.SUCCESS && !!speech.audioUrl;
-}
+export const canPlaySpeech = (speech?: AiSpeechApi.Speech) =>
+  speech?.status === AiSpeechStatusEnum.SUCCESS && !!speech.audioUrl;
 
 /**
  * 朗读文本的长度：按字符（码点）计数；GBK 时按 GBK 字节估算（ASCII 1 字节，其它 2 字节），以后端校验为准
  */
-export function getSpeechTextLength(text: string, textUnit?: string): number {
+export const getSpeechTextLength = (
+  text: string,
+  textUnit?: string,
+): number => {
   if (!text) {
     return 0;
   }
@@ -155,20 +156,18 @@ export function getSpeechTextLength(text: string, textUnit?: string): number {
     gbkBytes += char.codePointAt(0)! <= 127 ? 1 : 2; // ASCII 1 字节，其它 2 字节
   }
   return textUnit === SPEECH_TEXT_UNIT_GBK ? gbkBytes : count;
-}
+};
 
 /** 音频格式的文件扩展名：ogg_opus 为 opus，与后端一致 */
-export function getSpeechFileExtension(format?: string) {
-  return format === 'ogg_opus' ? 'opus' : format || 'mp3';
-}
+export const getSpeechFileExtension = (format?: string) =>
+  format === 'ogg_opus' ? 'opus' : format || 'mp3';
 
 /** 音频格式的展示名字 */
-export function getSpeechFormatLabel(format?: string) {
-  return format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase();
-}
+export const getSpeechFormatLabel = (format?: string) =>
+  format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase();
 
 /** 音频大小 */
-export function formatSpeechSize(size?: number) {
+export const formatSpeechSize = (size?: number) => {
   if (!size && size !== 0) {
     return '-';
   }
@@ -179,24 +178,23 @@ export function formatSpeechSize(size?: number) {
     return `${(size / 1024).toFixed(1)} KB`;
   }
   return `${(size / 1024 / 1024).toFixed(2)} MB`;
-}
+};
 
 /** 语速：保留 2 位小数，去掉末尾的 0 */
-export function formatSpeechSpeed(speed?: number) {
-  return `${Number((speed ?? 1).toFixed(2))}x`;
-}
+export const formatSpeechSpeed = (speed?: number) =>
+  `${Number((speed ?? 1).toFixed(2))}x`;
 
 /** 音色名字：推荐音色显示名字，其它显示音色本身 */
-export function getSpeechVoiceLabel(speech: AiSpeechApi.Speech) {
+export const getSpeechVoiceLabel = (speech: AiSpeechApi.Speech) => {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform]?.voices || [];
   const voice = voices.find((item) => item.value === speech.voice);
   return voice ? `${voice.name}（${voice.value}）` : speech.voice;
-}
+};
 
 /**
  * 下载音频：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开
  */
-export async function downloadSpeech(speech: AiSpeechApi.Speech) {
+export const downloadSpeech = async (speech: AiSpeechApi.Speech) => {
   if (!speech.audioUrl) {
     return;
   }
@@ -218,4 +216,4 @@ export async function downloadSpeech(speech: AiSpeechApi.Speech) {
   } catch {
     window.open(speech.audioUrl, '_blank', 'noopener');
   }
-}
+};

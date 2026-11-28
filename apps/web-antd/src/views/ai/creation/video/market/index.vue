@@ -9,15 +9,23 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
-import { Card, Input, Pagination, Select } from 'ant-design-vue';
+import {
+  Button,
+  Card,
+  Form,
+  FormItem,
+  Input,
+  Pagination,
+  Select,
+} from 'ant-design-vue';
 
-import { getVideoPublicPage } from '#/api/ai/creation/video';
+import { getVideoMarketPage } from '#/api/ai/creation/video';
 
-import DetailModal from '../index/modules/detail.vue';
-import VideoList from '../index/modules/video-list.vue';
+import DetailModal from '../my/modules/detail.vue';
+import VideoList from '../my/modules/video-list.vue';
 import { setPendingSameId } from '../same';
 
-/** AI 视频：视频市场（独立隐藏路由，从工作台「视频市场」按钮进入） */
+/** AI 视频：视频市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiVideoMarket' });
 
 const router = useRouter();
@@ -43,7 +51,7 @@ async function getList() {
   const currentRequestId = ++requestId;
   loading.value = true;
   try {
-    const data = await getVideoPublicPage(queryParams);
+    const data = await getVideoMarketPage(queryParams);
     if (currentRequestId !== requestId) {
       return;
     }
@@ -62,11 +70,11 @@ function handleSearch() {
   getList();
 }
 
-/** 清空搜索提示词时重新查询 */
-function handlePromptChange() {
-  if (!queryParams.prompt) {
-    handleSearch();
-  }
+/** 重置搜索 */
+function resetQuery() {
+  queryParams.prompt = undefined;
+  queryParams.type = undefined;
+  handleSearch();
 }
 
 /** 详情 */
@@ -74,7 +82,7 @@ function openDetail(item: AiVideoApi.Video) {
   detailApi.setData({ id: item.id }).open();
 }
 
-/** 做同款：记下作品编号后回到视频工作台，由工作台带回左侧表单 */
+/** 做同款：记下作品编号后回到视频创作页，由创作页带入左侧表单 */
 function handleSame(item: AiVideoApi.Video) {
   setPendingSameId(item.id);
   router.push('/ai/creation/video');
@@ -88,61 +96,76 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
-    <Card
-      class="h-full"
-      :body-style="{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        paddingTop: '8px',
-      }"
-    >
-      <div class="mb-3 flex items-center justify-between">
-        <span class="text-base font-medium">视频市场</span>
-        <div class="flex items-center gap-2">
-          <Select
-            v-model:value="queryParams.type"
-            :options="getDictOptions(DICT_TYPE.AI_VIDEO_TYPE, 'number')"
-            placeholder="全部类型"
-            allow-clear
-            class="!w-[130px]"
-            @change="handleSearch"
+    <div class="flex h-full flex-col gap-2 overflow-hidden">
+      <!-- 搜索工作栏 -->
+      <Card class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">
+        <Form layout="inline" :model="queryParams">
+          <FormItem label="提示词">
+            <Input
+              v-model:value="queryParams.prompt"
+              placeholder="请输入提示词"
+              allow-clear
+              class="!w-[240px]"
+              @press-enter="handleSearch"
+            />
+          </FormItem>
+          <FormItem label="类型">
+            <Select
+              v-model:value="queryParams.type"
+              :options="getDictOptions(DICT_TYPE.AI_VIDEO_TYPE, 'number')"
+              placeholder="请选择类型"
+              allow-clear
+              class="!w-[240px]"
+            />
+          </FormItem>
+          <FormItem>
+            <Button type="primary" class="mr-2" @click="handleSearch">
+              <template #icon>
+                <IconifyIcon icon="lucide:search" class="mr-1 inline-block" />
+              </template>
+              搜索
+            </Button>
+            <Button @click="resetQuery">
+              <template #icon>
+                <IconifyIcon icon="lucide:rotate-ccw" class="mr-1 inline-block" />
+              </template>
+              重置
+            </Button>
+          </FormItem>
+        </Form>
+      </Card>
+
+      <!-- 列表 -->
+      <Card
+        class="min-h-0 flex-1"
+        :body-style="{
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+        }"
+      >
+        <div class="min-h-0 flex-1 overflow-y-auto pr-1">
+          <VideoList
+            square
+            :list="list"
+            :loading="loading"
+            @detail="openDetail"
+            @same="handleSame"
           />
-          <Input
-            v-model:value="queryParams.prompt"
-            placeholder="搜索提示词"
-            allow-clear
-            class="!w-[200px]"
-            @press-enter="handleSearch"
-            @change="handlePromptChange"
-          >
-            <template #prefix>
-              <IconifyIcon icon="lucide:search" />
-            </template>
-          </Input>
         </div>
-      </div>
-      <div class="min-h-0 flex-1 overflow-y-auto pr-1">
-        <VideoList
-          square
-          :list="list"
-          :loading="loading"
-          @detail="openDetail"
-          @same="handleSame"
-        />
-      </div>
-      <!-- 分页：固定在作品区右下角，不随列表滚动 -->
-      <div class="flex flex-shrink-0 justify-end pt-3">
-        <Pagination
-          v-model:current="queryParams.pageNo"
-          v-model:page-size="queryParams.pageSize"
-          :total="total"
-          :show-total="(value: number) => `共 ${value} 条`"
-          show-size-changer
-          @change="() => getList()"
-        />
-      </div>
-    </Card>
+        <!-- 分页：固定在作品区右下角，不随列表滚动 -->
+        <div class="flex flex-shrink-0 justify-end pt-3">
+          <Pagination
+            v-model:current="queryParams.pageNo"
+            v-model:page-size="queryParams.pageSize"
+            :total="total"
+            :show-total="(value: number) => `共 ${value} 条`"
+            show-size-changer
+            @change="() => getList()"
+          />
+        </div>
+      </Card>
+    </div>
 
     <!-- 详情 -->
     <Detail @same="handleSame" />

@@ -9,7 +9,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Card, message } from 'ant-design-vue';
 
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { createWorkflow, getWorkflow, updateWorkflow } from '#/api/ai/workflow';
 
 import BasicInfo from './modules/basic-info.vue';
@@ -114,7 +114,7 @@ async function handleSave() {
     // 保存成功，提示并跳转到列表页
     message.success('保存成功');
     await tabs.closeCurrentTab();
-    await router.push({ name: 'AiWorkflow' });
+    await router.push({ name: 'AiWorkflowManager' });
   } catch (error: any) {
     console.error('保存失败:', error);
     message.warning(error.message || '请完善所有步骤的必填信息');
@@ -145,8 +145,8 @@ const tabs = useTabs();
 function handleBack() {
   // 关闭当前页签
   tabs.closeCurrentTab();
-  // 跳转到列表页，使用路径， 目前后端的路由 name： 'name'+ menuId
-  router.push({ path: '/ai/workflow' });
+  // 跳转到控制台的工作流列表页
+  router.push({ name: 'AiWorkflowManager' });
 }
 
 /** 初始化 */

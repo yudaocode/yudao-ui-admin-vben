@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaTaskApi } from '#/api/ai/creation/drama/task';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { ref } from 'vue';
 
@@ -21,7 +21,7 @@ import {
   syncDramaTask,
   updateDramaTaskFail,
 } from '#/api/ai/creation/drama/task';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
 
 import {
@@ -43,7 +43,7 @@ const ACTIONS = {
   updateFail: { text: '标记失败', api: updateDramaTaskFail },
 };
 
-const models = ref<AiModelModelApi.Model[]>([]); // 模型列表，用于展示模型名
+const models = ref<AiModelApi.Model[]>([]); // 模型列表，用于展示模型名
 const modelsPromise = getModelSimpleList()
   .then((data) => {
     models.value = data;

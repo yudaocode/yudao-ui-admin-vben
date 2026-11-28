@@ -7,7 +7,7 @@ import type {
 
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
 import type { AiDramaStoryboardApi } from '#/api/ai/creation/drama/storyboard';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -33,7 +33,7 @@ import {
   ElSwitch,
 } from 'element-plus';
 
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { ImageUpload } from '#/components/upload';
 import { getDramaProps } from '#/views/ai/utils/drama';
 import { getVideoModelCapability } from '#/views/ai/utils/video';
@@ -59,7 +59,7 @@ const continuity = ref<ContinuityFormData>({
 const propsAuto = ref(true); // 道具按关联的镜头自动选择：提交时道具为空
 const manualStartFrameUrl = ref(''); // 手动起始帧：提交时转为连续性设置的 manualStartFrame
 const promptMode = ref<'edit' | 'read'>('read'); // 提示词：默认阅读
-const videoModels = ref<AiModelModelApi.Model[]>([]); // 视频模型列表：用于取所选模型可选的分辨率
+const videoModels = ref<AiModelApi.Model[]>([]); // 视频模型列表：用于取所选模型可选的分辨率
 const loadedSnapshot = ref(''); // 加载时的快照：用于判断是否有未保存的修改
 const uploadKey = ref(0); // 上传组件的重建标记：加载镜头后重置
 
