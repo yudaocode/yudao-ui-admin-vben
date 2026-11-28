@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
-import MyList from '../project/modules/my-list.vue';
+import MyList from '../project/components/my-list.vue';
 
 /** AI 短剧：我的项目；新建、编辑项目跳转到独立路由的项目表单，公开项目在独立的短剧市场 */
 defineOptions({ name: 'AiDrama' });

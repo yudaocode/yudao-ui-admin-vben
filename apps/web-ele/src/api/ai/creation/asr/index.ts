@@ -6,8 +6,8 @@ export namespace AiAsrApi {
   /** AI 语音识别记录 */
   export interface Asr {
     id: number; // 编号
-    userId?: number; // 用户编号，仅管理侧有值
-    userNickname?: string; // 用户昵称，仅管理侧有值
+    userId: number; // 用户编号
+    userNickname?: string; // 用户昵称，仅管理端有值
     modelId: number; // 模型编号
     modelName?: string; // 模型名字
     platform: string; // 平台

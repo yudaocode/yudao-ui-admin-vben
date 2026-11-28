@@ -25,7 +25,7 @@ import {
   formatDramaDuration,
 } from '#/views/ai/utils/drama';
 
-import PublicDetail from '../project/modules/public-detail.vue';
+import PublicDetail from '../project/components/public-detail.vue';
 
 /** AI 短剧：短剧市场，展示管理员公开的成片；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiDramaMarket' });

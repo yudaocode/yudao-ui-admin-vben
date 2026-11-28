@@ -8,11 +8,11 @@ import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getAgentAdminSimpleList } from '#/api/ai/agent';
 import { getModelSimpleList } from '#/api/ai/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
+import { useAgentFilterSchema } from '#/views/ai/agent/data';
 import { formatTokenCount } from '#/views/ai/utils/format';
 
 /** 列表的搜索表单 */
@@ -50,19 +50,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
         placeholder: '请选择业务类型',
       },
     },
-    {
-      fieldName: 'agentId',
-      label: 'Agent',
-      component: 'ApiSelect',
-      componentProps: {
-        api: () => getAgentAdminSimpleList(),
-        labelField: 'name',
-        valueField: 'id',
-        filterable: true,
-        clearable: true,
-        placeholder: '请选择 Agent',
-      },
-    },
+    useAgentFilterSchema(),
     {
       fieldName: 'sessionId',
       label: '会话编号',

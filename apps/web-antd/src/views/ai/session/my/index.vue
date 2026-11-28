@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { SessionSourceType } from '../types';
-
 import type { AiAgentApi } from '#/api/ai/agent';
 import type { AiModelApi } from '#/api/ai/model';
 import type { AiSessionApi } from '#/api/ai/session';
@@ -26,6 +24,7 @@ import {
   AiSessionMessagePartTypeEnum,
   AiSessionMessageRoleEnum,
   AiSessionMessageStatusEnum,
+  AiSessionSourceTypeEnum,
   AiSessionStreamEventEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
@@ -380,17 +379,14 @@ function hasInterruptedMessage() {
 // ==================== 来源栏 ====================
 
 const sourceTarget = shallowRef<AiSessionMessageItem>(); // 来源栏查看的消息
-const sourceType = ref<SessionSourceType>('web'); // 来源栏查看的来源类型
+const sourceType = ref<string>(AiSessionSourceTypeEnum.WEB); // 来源栏查看的来源类型
 let sourceTrigger: HTMLElement | undefined; // 打开来源栏的入口，关闭后把焦点还给它
 const sourceMessage = computed(() =>
   messageList.value.find((item) => item.id === sourceTarget.value?.id),
 ); // 来源栏实际展示的消息：消息不在当前列表（切换会话、新会话）时不展示
 
 /** 打开来源栏；再次点击同一入口时收起 */
-function handleSourceToggle(
-  item: AiSessionMessageItem,
-  type: SessionSourceType,
-) {
+function handleSourceToggle(item: AiSessionMessageItem, type: string) {
   if (sourceMessage.value?.id === item.id && sourceType.value === type) {
     closeSource();
     return;

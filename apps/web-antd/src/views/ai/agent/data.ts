@@ -7,6 +7,7 @@ import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
+import { getAgentAdminSimpleList } from '#/api/ai/agent';
 import { getKnowledgeSimpleList } from '#/api/ai/knowledge';
 import { getMcpSimpleList } from '#/api/ai/mcp';
 import { getSkillSimpleList } from '#/api/ai/skill';
@@ -310,4 +311,22 @@ export function useDraftFormSchema(
         '只生成名称、描述、欢迎语、预设问题和系统指令；生成后在新增表单中检查，点击「确定」才会保存。',
     },
   ];
+}
+
+/** Agent 筛选字段：会话、记忆、请求日志管理共用 */
+export function useAgentFilterSchema() {
+  return {
+    fieldName: 'agentId',
+    label: 'Agent',
+    component: 'ApiSelect',
+    componentProps: {
+      api: () => getAgentAdminSimpleList(),
+      labelField: 'name',
+      valueField: 'id',
+      showSearch: true,
+      optionFilterProp: 'label',
+      allowClear: true,
+      placeholder: '请选择 Agent',
+    },
+  } satisfies VbenFormSchema;
 }

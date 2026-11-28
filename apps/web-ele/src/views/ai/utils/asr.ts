@@ -14,9 +14,9 @@ export const ASR_PLATFORM_MAX_SECONDS: Record<string, number> = {
 };
 
 /** 获得平台的最长音频时长（秒），未知平台按 60 秒 */
-export function getAsrMaxSeconds(platform?: string): number {
+export const getAsrMaxSeconds = (platform?: string): number => {
   return (platform && ASR_PLATFORM_MAX_SECONDS[platform]) || 60;
-}
+};
 
 export interface WavRecorder {
   stop: () => Promise<Blob>; // 停止录音，返回 WAV
@@ -28,15 +28,11 @@ export interface WavRecorder {
  *
  * @param maxSeconds 最长时长（秒），由调用方到时自动停止；超出的部分会被截断
  */
-export async function startWavRecorder(
+export const startWavRecorder = async (
   maxSeconds: number,
-): Promise<WavRecorder> {
+): Promise<WavRecorder> => {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const release = () => {
-    for (const track of stream.getTracks()) {
-      track.stop();
-    }
-  };
+  const release = () => stream.getTracks().forEach((track) => track.stop());
   let recorder: MediaRecorder;
   const chunks: Blob[] = [];
   try {
@@ -48,7 +44,7 @@ export async function startWavRecorder(
     };
     recorder.start();
   } catch (error) {
-    release();
+    release(); // 创建或启动失败：释放已获取的麦克风
     throw error;
   }
   return {
@@ -72,7 +68,7 @@ export async function startWavRecorder(
       release();
     },
   };
-}
+};
 
 /**
  * 解码音频，重采样为 16 kHz 单声道，再编码为 WAV
@@ -81,11 +77,11 @@ export async function startWavRecorder(
  * @param maxSeconds 最长时长（秒）
  * @param truncate 超出时是否截断：录音截断；上传的文件直接报错，避免识别结果不完整
  */
-export async function convertToWav(
+export const convertToWav = async (
   blob: Blob,
   maxSeconds: number,
   truncate = false,
-): Promise<Blob> {
+): Promise<Blob> => {
   const context = new AudioContext();
   try {
     let decoded: AudioBuffer;
@@ -115,10 +111,10 @@ export async function convertToWav(
     // 关闭失败不影响转换结果
     context.close().catch(() => {});
   }
-}
+};
 
 /** 编码为 16 位 PCM WAV：44 字节文件头 + 采样数据（小端） */
-function encodeWav(samples: Float32Array): Blob {
+const encodeWav = (samples: Float32Array): Blob => {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
   const writeString = (offset: number, value: string) => {
@@ -139,8 +135,8 @@ function encodeWav(samples: Float32Array): Blob {
   view.setUint16(34, 16, true); // 位深
   writeString(36, 'data');
   view.setUint32(40, samples.length * 2, true);
-  for (const [i, element] of samples.entries()) {
-    const sample = Math.max(-1, Math.min(1, element));
+  for (let i = 0; i < samples.length; i++) {
+    const sample = Math.max(-1, Math.min(1, samples[i] ?? 0));
     view.setInt16(
       44 + i * 2,
       sample < 0 ? sample * 32_768 : sample * 32_767, // 16 位有符号整数范围
@@ -148,4 +144,4 @@ function encodeWav(samples: Float32Array): Blob {
     );
   }
   return new Blob([buffer], { type: 'audio/wav' });
-}
+};

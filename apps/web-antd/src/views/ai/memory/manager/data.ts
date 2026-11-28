@@ -6,8 +6,8 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAgentAdminSimpleList } from '#/api/ai/agent';
 import { getSimpleUserList } from '#/api/system/user';
+import { useAgentFilterSchema } from '#/views/ai/agent/data';
 
 export const MEMORY_CONTENT_MAX_LENGTH = 2000; // 记忆内容的最大长度
 
@@ -46,20 +46,7 @@ export function useFormSchema(): VbenFormSchema[] {
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
-    {
-      fieldName: 'agentId',
-      label: 'Agent',
-      component: 'ApiSelect',
-      componentProps: {
-        api: () => getAgentAdminSimpleList(),
-        labelField: 'name',
-        valueField: 'id',
-        showSearch: true,
-        optionFilterProp: 'label',
-        allowClear: true,
-        placeholder: '请选择 Agent',
-      },
-    },
+    useAgentFilterSchema(),
     {
       fieldName: 'userId',
       label: '用户',
