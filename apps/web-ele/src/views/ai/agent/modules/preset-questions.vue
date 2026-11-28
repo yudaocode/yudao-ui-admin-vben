@@ -1,0 +1,61 @@
+<script lang="ts" setup>
+import { IconifyIcon } from '@vben/icons';
+
+import { ElButton, ElInput } from 'element-plus';
+
+/** AI Agent 预设问题：逐条编辑，最多 max 条 */
+defineOptions({ name: 'AiAgentPresetQuestions' });
+
+withDefaults(defineProps<{ max?: number }>(), {
+  max: 5,
+});
+
+const modelValue = defineModel<string[]>({ default: () => [] }); // 预设问题
+
+/** 修改某一条 */
+function handleChange(index: number, value: string) {
+  const list = [...modelValue.value];
+  list[index] = value;
+  modelValue.value = list;
+}
+
+/** 删除某一条 */
+function handleRemove(index: number) {
+  modelValue.value = modelValue.value.filter((_, i) => i !== index);
+}
+
+/** 添加一条 */
+function handleAdd() {
+  modelValue.value = [...modelValue.value, ''];
+}
+</script>
+
+<template>
+  <div class="w-full">
+    <div
+      v-for="(question, index) in modelValue"
+      :key="index"
+      class="mb-2 flex items-center gap-2"
+    >
+      <ElInput
+        :model-value="question"
+        :maxlength="100"
+        show-word-limit
+        placeholder="请输入预设问题"
+        @update:model-value="(value: string) => handleChange(index, value)"
+      />
+      <ElButton link type="danger" @click="handleRemove(index)">
+        <IconifyIcon icon="lucide:trash-2" />
+      </ElButton>
+    </div>
+    <ElButton
+      plain
+      size="small"
+      :disabled="modelValue.length >= max"
+      @click="handleAdd"
+    >
+      <IconifyIcon icon="lucide:plus" class="mr-1" />
+      添加问题（最多 {{ max }} 条）
+    </ElButton>
+  </div>
+</template>

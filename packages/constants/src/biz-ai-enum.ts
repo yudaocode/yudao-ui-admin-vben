@@ -13,6 +13,7 @@ export const AiPlatformEnum = {
   STABILITYAI: 'STABILITYAI', // Stability AI
   MIDJOURNEY: 'MIDJOURNEY', // Midjourney
   SUNO: 'SUNO', // Suno AI
+  TENCENT: 'TENCENT', // 腾讯
   BYTEDANCE: 'BYTEDANCE', // 字节
   MINIMAX: 'MINIMAX', // MiniMax
   KLING: 'KLING', // 可灵
@@ -447,12 +448,57 @@ export const AiAsrStatusEnum = {
 };
 
 /**
- * AI 写作类型的枚举
+ * AI 写作类型（写作场景）的枚举，与后端 AiWriteTypeEnum、字典 ai_write_type 一致
  */
 export enum AiWriteTypeEnum {
-  WRITING = 1, // 撰写
-  REPLY, // 回复
+  WRITING = 1, // 文章写作
+  REPLY = 2, // 回复
+  GENERAL = 3, // 通用写作
+  WEEKLY_REPORT = 4, // 周报
+  XIAOHONGSHU = 5, // 小红书
+  REWRITE = 6, // 润色 / 改写
+  TRANSLATE = 7, // 文本翻译
 }
+
+/**
+ * AI 写作选项的枚举：字典 ai_write_format / ai_write_tone / ai_write_length / ai_write_language 的值 1 都是“自动”
+ */
+export const AiWriteOptionEnum = {
+  AUTO: 1, // 自动
+  TONE_PROFESSIONAL: 5, // 语气“专业”，周报默认
+};
+
+// 写作场景参数的可选值：与后端 AiWriteGenerateReqVO.SceneParams 的校验一致
+export const AI_WRITE_XHS_STYLES = ['种草', '测评', '攻略', '日常分享']; // 小红书风格
+export const AI_WRITE_REWRITE_MODES = ['润色', '改写', '精简', '扩写']; // 润色 / 改写方式
+export const AI_WRITE_TRANSLATE_DOMAINS = [
+  '通用',
+  '技术',
+  '法律',
+  '医学',
+  '商务',
+  '文学',
+]; // 翻译领域
+
+/** 各场景“原文”输入框的标题：没有配置的场景不显示原文 */
+export const AI_WRITE_ORIGINAL_LABELS: Partial<Record<AiWriteTypeEnum, string>> =
+  {
+    [AiWriteTypeEnum.REPLY]: '原文',
+    [AiWriteTypeEnum.WEEKLY_REPORT]: '本周完成事项（每行一条）',
+    [AiWriteTypeEnum.REWRITE]: '原文',
+    [AiWriteTypeEnum.TRANSLATE]: '原文',
+  };
+
+/** 各场景“要求”输入框的标题 */
+export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = {
+  [AiWriteTypeEnum.WRITING]: '写作主题',
+  [AiWriteTypeEnum.REPLY]: '回复要点',
+  [AiWriteTypeEnum.GENERAL]: '写作要求',
+  [AiWriteTypeEnum.WEEKLY_REPORT]: '下周计划 / 问题与风险',
+  [AiWriteTypeEnum.XIAOHONGSHU]: '主题 / 产品',
+  [AiWriteTypeEnum.REWRITE]: '补充要求',
+  [AiWriteTypeEnum.TRANSLATE]: '术语 / 补充说明',
+};
 
 // ========== 【图片 UI】相关的枚举 ==========
 
@@ -508,6 +554,67 @@ export const WriteExample = {
     originalContent: '领导，我想请假',
     prompt: '不批',
     data: '您的请假申请已收悉，经核实和考虑，暂时无法批准您的请假申请。\n\n如有特殊情况或紧急事务，请及时与我联系。\n\n祝工作顺利。\n\n谢谢。',
+  },
+};
+
+/** 写作示例的场景参数 */
+export interface AiWriteExampleSceneParams {
+  audience?: string; // 小红书：目标受众
+  domain?: string; // 翻译：领域
+  emoji?: boolean; // 小红书：是否使用 emoji
+  mode?: string; // 润色 / 改写：处理方式
+  period?: string; // 周报：周期
+  preserveFormat?: boolean; // 翻译：是否保留格式
+  role?: string; // 周报：岗位 / 团队
+  sourceLanguage?: number; // 翻译：源语言
+  style?: string; // 小红书：风格
+  tagCount?: number; // 小红书：话题标签数
+  targetLanguage?: number; // 翻译：目标语言
+}
+
+/** 写作示例：按场景填表单；撰写、回复额外在预览显示示例正文（data） */
+export interface AiWriteExample {
+  data?: string; // 预览的示例正文
+  originalContent?: string; // 原文
+  prompt?: string; // 主题 / 要求
+  sceneParams?: AiWriteExampleSceneParams; // 场景参数
+}
+
+/** 写作场景点击示例时的数据，按写作场景区分 */
+export const AI_WRITE_EXAMPLES: Record<AiWriteTypeEnum, AiWriteExample> = {
+  [AiWriteTypeEnum.WRITING]: WriteExample.write,
+  [AiWriteTypeEnum.REPLY]: WriteExample.reply,
+  // 以下新场景的示例只填表单，不在预览放生成结果
+  [AiWriteTypeEnum.GENERAL]: {
+    prompt: '为公司年会写一段 1 分钟的开场主持词，热闹、接地气',
+  },
+  [AiWriteTypeEnum.WEEKLY_REPORT]: {
+    originalContent: '完成登录模块重构\n修复 3 个线上问题\n评审支付对接方案',
+    prompt: '下周上线新版登录；风险：第三方短信通道不稳定',
+    sceneParams: { period: '本周', role: '后端开发' },
+  },
+  [AiWriteTypeEnum.XIAOHONGSHU]: {
+    prompt: '一款适合程序员的机械键盘',
+    sceneParams: {
+      audience: '每天敲代码的程序员',
+      style: '测评',
+      emoji: true,
+      tagCount: 5,
+    },
+  },
+  [AiWriteTypeEnum.REWRITE]: {
+    originalContent: '我们这个产品真的很好用，大家用了都说好，功能很多很强大。',
+    sceneParams: { mode: '润色' },
+  },
+  [AiWriteTypeEnum.TRANSLATE]: {
+    originalContent:
+      '芋道是一个开源的快速开发平台。\n\n- 支持多租户\n- 支持工作流',
+    sceneParams: {
+      sourceLanguage: AiWriteOptionEnum.AUTO,
+      targetLanguage: 3,
+      domain: '技术',
+      preserveFormat: true,
+    },
   },
 };
 
@@ -574,3 +681,77 @@ export const MindMapContentExample = `# Java 技术栈
 ### IntelliJ IDEA
 ### Eclipse
 ### Visual Studio Code`;
+
+/**
+ * AI MCP 传输方式的枚举，与后端 AiMcpTransportEnum 一致
+ */
+export const AiMcpTransportEnum = {
+  HTTP: 'http', // 远程（Streamable HTTP）
+  STDIO: 'stdio', // 本地进程（stdio）
+} as const;
+
+/** AI MCP 传输方式的选项 */
+export const AI_MCP_TRANSPORT_OPTIONS = [
+  { label: '远程（Streamable HTTP）', value: AiMcpTransportEnum.HTTP },
+  { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO },
+];
+
+/**
+ * AI 会话消息生成状态的枚举，与后端 AiSessionMessageStatusEnum 一致
+ */
+export const AiSessionMessageStatusEnum = {
+  GENERATING: 0, // 生成中
+  SUCCESS: 1, // 完成
+  FAILED: 2, // 失败
+  STOPPED: 3, // 已停止
+} as const;
+
+/**
+ * AI 会话流 SSE 事件类型的枚举
+ */
+export const AiSessionStreamEventEnum = {
+  STREAM: 'stream', // 结果流标识（助手消息编号）
+  DELTA: 'delta', // 片段文本增量
+  PART: 'part', // 完整片段
+  REFS: 'refs', // 引用（知识库、联网搜索）
+  USAGE: 'usage', // Token 用量
+  PING: 'ping', // 心跳
+  DONE: 'done', // 生成结束
+  ERROR: 'error', // 生成失败
+} as const;
+
+/**
+ * AI 工具调用状态的枚举
+ */
+export const AiToolCallStatusEnum = {
+  RUNNING: 10, // 执行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  UNKNOWN: 40, // 结果未知
+} as const;
+
+/**
+ * AI 会话消息角色的枚举，与后端 AiSessionMessageRoleEnum 一致
+ */
+export const AiSessionMessageRoleEnum = {
+  USER: 'user', // 用户
+  ASSISTANT: 'assistant', // 助手
+} as const;
+
+/**
+ * AI 会话消息片段类型的枚举，与后端 AiSessionMessagePartTypeEnum 一致
+ */
+export const AiSessionMessagePartTypeEnum = {
+  TEXT: 'text', // 正文
+  REASONING: 'reasoning', // 思考
+  TOOL: 'tool', // 工具调用
+} as const;
+
+/**
+ * AI 知识库文档预览类型的枚举
+ */
+export const AiKnowledgeDocumentPreviewTypeEnum = {
+  ORIGINAL: 'ORIGINAL', // 原文
+  MARKDOWN: 'MARKDOWN', // Markdown
+  SUMMARY: 'SUMMARY', // 解析摘要
+} as const;

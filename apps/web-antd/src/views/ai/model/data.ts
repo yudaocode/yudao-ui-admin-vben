@@ -1,0 +1,434 @@
+import type { VbenFormSchema } from '#/adapter/form';
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { AiModelApi } from '#/api/ai/model';
+
+import {
+  AI_MODEL_INPUT_MODALITY_OPTIONS,
+  AiModelInputModalityEnum,
+  AiModelTypeEnum,
+  CommonStatusEnum,
+  DICT_TYPE,
+} from '@vben/constants';
+import { getDictOptions } from '@vben/hooks';
+
+import { z } from '#/adapter/form';
+import { getModelProviderSimpleList } from '#/api/ai/model/provider';
+
+import { buildReasoningFormValue } from './reasoning';
+
+/** 是否为对话模型：温度、回复 Token 数、输入能力、思考配置只对对话模型生效 */
+function isChatModel(values: Record<string, any>) {
+  return values.type === AiModelTypeEnum.CHAT;
+}
+
+// ========== 模型 ==========
+
+/** 模型新增/修改的表单 */
+export function useModelFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'Input',
+      fieldName: 'id',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    {
+      fieldName: 'platform',
+      label: '所属平台',
+      component: 'Select',
+      componentProps: {
+        placeholder: '请输入平台',
+        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        allowClear: true,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'type',
+      label: '模型类型',
+      component: 'Select',
+      componentProps: {
+        placeholder: '请输入模型类型',
+        options: getDictOptions(DICT_TYPE.AI_MODEL_TYPE, 'number'),
+        allowClear: true,
+      },
+      dependencies: {
+        triggerFields: ['id'],
+        disabled: (values) => !!values.id,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'providerId',
+      label: '模型供应商',
+      component: 'ApiSelect',
+      componentProps: {
+        placeholder: '请选择模型供应商',
+        api: getModelProviderSimpleList,
+        labelField: 'name',
+        valueField: 'id',
+        allowClear: true,
+        showSearch: true,
+        optionFilterProp: 'label',
+      },
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      fieldName: 'name',
+      label: '模型名字',
+      rules: 'required',
+      componentProps: {
+        placeholder: '请输入模型名字',
+        maxlength: 64,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'model',
+      label: '模型标识',
+      rules: 'required',
+      componentProps: {
+        placeholder: '请输入模型标识',
+        maxlength: 100,
+      },
+    },
+    {
+      component: 'ImageUpload',
+      fieldName: 'iconUrl',
+      label: '模型图标',
+    },
+    {
+      component: 'Input',
+      fieldName: 'description',
+      label: '模型简介',
+      help: '选填，展示在模型选择框中，例如：通用推荐',
+      componentProps: {
+        placeholder: '请输入模型简介',
+        maxlength: 255,
+        showCount: true,
+      },
+    },
+    {
+      fieldName: 'sort',
+      label: '模型排序',
+      component: 'InputNumber',
+      componentProps: {
+        class: '!w-full',
+        placeholder: '请输入模型排序',
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'status',
+      label: '开启状态',
+      component: 'RadioGroup',
+      componentProps: {
+        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        buttonStyle: 'solid',
+        optionType: 'button',
+      },
+      rules: z.number().default(CommonStatusEnum.ENABLE),
+    },
+    {
+      fieldName: 'temperature',
+      label: '温度参数',
+      component: 'InputNumber',
+      componentProps: {
+        class: '!w-full',
+        placeholder: '请输入温度参数',
+        min: 0,
+        max: 2,
+        precision: 2,
+      },
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'maxTokens',
+      label: '回复数 Token 数',
+      component: 'InputNumber',
+      componentProps: {
+        class: '!w-full',
+        min: 0,
+        max: 8192,
+        placeholder: '请输入回复数 Token 数',
+      },
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'inputModalities',
+      label: '输入能力',
+      component: 'CheckboxGroup',
+      defaultValue: [AiModelInputModalityEnum.TEXT],
+      componentProps: {
+        options: AI_MODEL_INPUT_MODALITY_OPTIONS,
+      },
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+    },
+    {
+      // 思考配置：通过 model-form.vue 的 #reasoningConfig 插槽渲染，提交时转换为 reasoningConfig
+      fieldName: 'reasoningConfig',
+      label: '思考配置',
+      component: 'Input',
+      help: '档位从低到高排列，off 表示发送关闭思考的参数；思考参数需按厂商文档核对。思考 Token 也计入回复 Token 数，档位越高越可能截断。',
+      defaultValue: buildReasoningFormValue(),
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+    },
+  ];
+}
+
+/** 模型列表的搜索表单 */
+export function useModelGridFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      fieldName: 'name',
+      label: '模型名字',
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入模型名字',
+        allowClear: true,
+      },
+    },
+    {
+      fieldName: 'model',
+      label: '模型标识',
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入模型标识',
+        allowClear: true,
+      },
+    },
+    {
+      fieldName: 'type',
+      label: '模型类型',
+      component: 'Select',
+      componentProps: {
+        placeholder: '全部类型',
+        options: getDictOptions(DICT_TYPE.AI_MODEL_TYPE, 'number'),
+        allowClear: true,
+      },
+    },
+  ];
+}
+
+/** 模型列表的字段 */
+export function useModelGridColumns(): VxeTableGridOptions<AiModelApi.Model>['columns'] {
+  return [
+    {
+      field: 'iconUrl',
+      title: '图标',
+      width: 70,
+      align: 'center',
+      slots: { default: 'iconUrl' },
+    },
+    {
+      field: 'name',
+      title: '模型名字',
+      minWidth: 160,
+    },
+    {
+      field: 'model',
+      title: '模型标识',
+      minWidth: 180,
+    },
+    {
+      field: 'type',
+      title: '模型类型',
+      minWidth: 100,
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.AI_MODEL_TYPE },
+      },
+    },
+    {
+      field: 'status',
+      title: '状态',
+      minWidth: 80,
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.COMMON_STATUS },
+      },
+    },
+    {
+      field: 'sort',
+      title: '排序',
+      minWidth: 80,
+    },
+    {
+      field: 'temperature',
+      title: '温度参数',
+      minWidth: 80,
+    },
+    {
+      field: 'maxTokens',
+      title: '回复数 Token 数',
+      minWidth: 140,
+    },
+    {
+      title: '操作',
+      width: 200,
+      fixed: 'right',
+      slots: { default: 'actions' },
+    },
+  ];
+}
+
+/** 远程模型导入的搜索表单 */
+export function useImportGridFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      fieldName: 'model',
+      label: '模型标识',
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入模型标识',
+        allowClear: true,
+      },
+    },
+  ];
+}
+
+/** 远程模型导入的字段 */
+export function useImportGridColumns(): VxeTableGridOptions['columns'] {
+  return [
+    { type: 'checkbox', width: 55 },
+    { type: 'seq', title: '序号', width: 60 },
+    {
+      field: 'model',
+      title: '模型标识',
+      align: 'left',
+      headerAlign: 'left',
+      minWidth: 200,
+    },
+    {
+      field: 'imported',
+      title: '状态',
+      width: 110,
+      slots: { default: 'imported' },
+    },
+  ];
+}
+
+// ========== 模型供应商 ==========
+
+/** 请求 Header 的表单行 */
+export interface ProviderHeaderRow {
+  key: string;
+  value: string;
+}
+
+/** 模型供应商新增/修改的表单 */
+export function useProviderFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      component: 'Input',
+      fieldName: 'id',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    {
+      fieldName: 'platform',
+      label: '所属平台',
+      component: 'Select',
+      componentProps: {
+        placeholder: '请选择平台',
+        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        allowClear: true,
+      },
+      rules: 'required',
+    },
+    {
+      component: 'Input',
+      fieldName: 'name',
+      label: '模型供应商',
+      rules: 'required',
+      componentProps: {
+        placeholder: '请输入模型供应商',
+        maxlength: 50,
+      },
+    },
+    {
+      component: 'ImageUpload',
+      fieldName: 'avatar',
+      label: '头像',
+      componentProps: {
+        maxNumber: 1,
+        showDescription: false,
+      },
+    },
+    {
+      component: 'Input',
+      fieldName: 'url',
+      label: '接口地址',
+      help: '选填，自定义 API 地址，如 https://api.deepseek.com/v1',
+      componentProps: {
+        placeholder: '请输入接口地址',
+        maxlength: 200,
+      },
+    },
+    {
+      component: 'InputPassword',
+      fieldName: 'apiKey',
+      label: 'API 密钥',
+      help: ({ rootValues }) =>
+        `${rootValues?.id ? '留空则保持原密钥不变；' : ''}可填写明文密钥，或 \${OPENAI_API_KEY} 这样的环境变量；\${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置`,
+      // 新增必填；修改时留空表示不修改
+      dependencies: {
+        triggerFields: ['id'],
+        rules: (values) => (values.id ? null : 'required'),
+        componentProps: (values) => ({
+          placeholder: values.id ? '留空则保持原密钥不变' : '请输入 API 密钥',
+          maxlength: 200,
+          autocomplete: 'new-password',
+        }),
+      },
+    },
+    {
+      // 请求 Header：通过 provider-form.vue 的 #headerList 插槽渲染，提交时转换为 headers
+      fieldName: 'headerList',
+      label: '请求 Header',
+      component: 'Input',
+      help: '值中可使用 {session} 占位符，发起请求时自动替换为当前会话编号，例如 x-opencode-session: {session}',
+      defaultValue: [] as ProviderHeaderRow[],
+    },
+    {
+      fieldName: 'status',
+      label: '状态',
+      component: 'RadioGroup',
+      componentProps: {
+        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        buttonStyle: 'solid',
+        optionType: 'button',
+      },
+      rules: z.number().default(CommonStatusEnum.ENABLE),
+    },
+    {
+      fieldName: 'remark',
+      label: '备注',
+      component: 'Textarea',
+      componentProps: {
+        placeholder: '请输入备注',
+        rows: 2,
+        maxlength: 255,
+      },
+    },
+  ];
+}

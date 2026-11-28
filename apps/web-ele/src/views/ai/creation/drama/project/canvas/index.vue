@@ -14,7 +14,7 @@ import type {
 } from './canvas';
 
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import {
   computed,
@@ -53,7 +53,7 @@ import {
 
 import { getDramaCanvas, saveDramaCanvas } from '#/api/ai/creation/drama/canvas';
 import { getDramaProjectDetailMy } from '#/api/ai/creation/drama/project';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import { getSelectedImageUrl } from '#/views/ai/utils/drama';
 import { isVideoModelOfType } from '#/views/ai/utils/video';
 
@@ -136,9 +136,9 @@ const directorRef = ref<{
 }>();
 const composeRef = ref<InstanceType<typeof ComposeForm>>();
 
-const imageModels = ref<AiModelModelApi.Model[]>([]);
-const videoModels = ref<AiModelModelApi.Model[]>([]);
-const voiceModels = ref<AiModelModelApi.Model[]>([]);
+const imageModels = ref<AiModelApi.Model[]>([]);
+const videoModels = ref<AiModelApi.Model[]>([]);
+const voiceModels = ref<AiModelApi.Model[]>([]);
 
 /** 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来 */
 const detail = ref<AiDramaProjectApi.ProjectDetail>(props.detail);

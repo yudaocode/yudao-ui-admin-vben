@@ -9,7 +9,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElDescriptions, ElDescriptionsItem, ElImage } from 'element-plus';
 
-import { getDramaProjectPublicDetail } from '#/api/ai/creation/drama/project';
+import { getDramaProjectMarketDetail } from '#/api/ai/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
 import { formatDramaDuration } from '#/views/ai/utils/drama';
 
@@ -41,7 +41,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     loading.value = true;
     try {
-      detail.value = await getDramaProjectPublicDetail(data.id);
+      detail.value = await getDramaProjectMarketDetail(data.id);
       modalApi.setState({ title: detail.value.name || '短剧详情' });
     } finally {
       loading.value = false;

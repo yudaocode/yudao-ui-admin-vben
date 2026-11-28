@@ -8,7 +8,7 @@ import type {
 
 import type { AiSkillApi } from '#/api/ai/skill';
 
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, prompt } from '@vben/common-ui';
@@ -31,10 +31,13 @@ import { $t } from '#/locales';
 defineOptions({ name: 'AiSkillFileTree' });
 
 const props = defineProps<{
+  dirtyIds?: number[]; // 有未保存修改的文件编号
+  readonly?: boolean; // 是否只读
   skillId: number; // 技能编号
 }>();
 
 const emit = defineEmits<{
+  loaded: [ids: number[]]; // 文件树加载完成，携带现存的全部节点编号
   select: [node?: AiSkillApi.SkillFile]; // 选中节点
 }>();
 
@@ -42,8 +45,9 @@ const emit = defineEmits<{
 type TreeNode = Parameters<AllowDropFunction>[1];
 
 const { hasAccessByCodes } = useAccess();
-const hasUpdatePermission = hasAccessByCodes(['ai:skill:update']); // 是否有修改权限
-const hasDeletePermission = hasAccessByCodes(['ai:skill:delete']); // 是否有删除权限
+const editable = computed(
+  () => !props.readonly && hasAccessByCodes(['ai:skill:update']),
+); // 是否可编辑：非只读，且有修改权限
 
 const treeRef = ref<TreeInstance>(); // 树组件 Ref
 const loading = ref(false); // 树的加载中
@@ -62,14 +66,20 @@ async function loadTree() {
   try {
     fileList.value = await getSkillFileList(props.skillId);
     treeData.value = handleTree(fileList.value);
+    emit(
+      'loaded',
+      fileList.value.map((item) => item.id),
+    );
   } finally {
     loading.value = false;
   }
-  // 刷新选中节点：节点被删除时，取消选中
+  // 保留当前选中；尚未选中（首次进入）时，默认选中根级 SKILL.md
   const selectedId = selectedNode.value?.id;
   selectedNode.value = selectedId
     ? fileList.value.find((item) => item.id === selectedId)
-    : undefined;
+    : fileList.value.find(
+        (item) => item.parentId === 0 && item.name === 'SKILL.md',
+      );
   emit('select', selectedNode.value);
   await nextTick();
   treeRef.value?.setCurrentKey(selectedNode.value?.id);
@@ -227,7 +237,7 @@ onMounted(() => {
     >
       <span class="font-semibold">文件</span>
       <div class="flex gap-1">
-        <template v-if="hasUpdatePermission">
+        <template v-if="editable">
           <ElTooltip content="新建文件" placement="top">
             <ElButton size="small" @click="handleCreate(false)">
               <IconifyIcon icon="lucide:file-plus" />
@@ -248,19 +258,19 @@ onMounted(() => {
               <IconifyIcon icon="lucide:pencil" />
             </ElButton>
           </ElTooltip>
+          <ElTooltip content="删除" placement="top">
+            <ElButton
+              size="small"
+              type="danger"
+              plain
+              class="!ml-0"
+              :disabled="!selectedNode || selectedNode.locked"
+              @click="handleDelete"
+            >
+              <IconifyIcon icon="lucide:trash-2" />
+            </ElButton>
+          </ElTooltip>
         </template>
-        <ElTooltip v-if="hasDeletePermission" content="删除" placement="top">
-          <ElButton
-            size="small"
-            type="danger"
-            plain
-            class="!ml-0"
-            :disabled="!selectedNode || selectedNode.locked"
-            @click="handleDelete"
-          >
-            <IconifyIcon icon="lucide:trash-2" />
-          </ElButton>
-        </ElTooltip>
       </div>
     </div>
     <!-- 文件树 -->
@@ -276,7 +286,7 @@ onMounted(() => {
         default-expand-all
         :expand-on-click-node="false"
         highlight-current
-        :draggable="hasUpdatePermission"
+        :draggable="!readonly"
         :allow-drag="allowDrag"
         :allow-drop="allowDrop"
         @node-click="handleNodeClick"
@@ -289,6 +299,14 @@ onMounted(() => {
               :icon="isDirectory(data) ? 'lucide:folder' : 'lucide:file'"
             />
             <span class="truncate">{{ data.name }}</span>
+            <ElTooltip
+              v-if="dirtyIds?.includes(data.id)"
+              content="有未保存的修改"
+            >
+              <span
+                class="size-2 flex-shrink-0 rounded-full bg-[var(--el-color-warning)]"
+              ></span>
+            </ElTooltip>
             <ElTooltip
               v-if="data.locked"
               content="固定文件/目录不可删除、改名或移动"

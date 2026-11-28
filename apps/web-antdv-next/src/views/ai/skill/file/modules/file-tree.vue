@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AiSkillApi } from '#/api/ai/skill';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, prompt } from '@vben/common-ui';
@@ -24,16 +24,20 @@ import { $t } from '#/locales';
 defineOptions({ name: 'AiSkillFileTree' });
 
 const props = defineProps<{
+  dirtyIds?: number[]; // 有未保存修改的文件编号
+  readonly?: boolean; // 是否只读
   skillId: number; // 技能编号
 }>();
 
 const emit = defineEmits<{
+  loaded: [ids: number[]]; // 文件树加载完成，携带现存的全部节点编号
   select: [node?: AiSkillApi.SkillFile]; // 选中节点
 }>();
 
 const { hasAccessByCodes } = useAccess();
-const hasUpdatePermission = hasAccessByCodes(['ai:skill:update']); // 是否有修改权限
-const hasDeletePermission = hasAccessByCodes(['ai:skill:delete']); // 是否有删除权限
+const editable = computed(
+  () => !props.readonly && hasAccessByCodes(['ai:skill:update']),
+); // 是否可编辑：非只读，且有修改权限
 
 const loading = ref(false); // 树的加载中
 const fileList = ref<AiSkillApi.SkillFile[]>([]); // 文件列表（平铺）
@@ -63,11 +67,15 @@ async function loadTree() {
     expandedKeys.value = list
       .filter((item) => isDirectory(item))
       .map((item) => item.id);
-    // 刷新选中节点：节点被删除时，取消选中
+    emit(
+      'loaded',
+      list.map((item) => item.id),
+    );
+    // 保留当前选中；尚未选中（首次进入）时，默认选中根级 SKILL.md
     const selectedId = selectedNode.value?.id;
     selectedNode.value = selectedId
       ? list.find((item) => item.id === selectedId)
-      : undefined;
+      : list.find((item) => item.parentId === 0 && item.name === 'SKILL.md');
     selectedKeys.value = selectedNode.value ? [selectedNode.value.id] : [];
     emit('select', selectedNode.value);
   } finally {
@@ -224,7 +232,7 @@ onMounted(() => {
     >
       <span class="font-semibold">文件</span>
       <div class="flex gap-1">
-        <template v-if="hasUpdatePermission">
+        <template v-if="editable">
           <Tooltip title="新建文件">
             <Button size="small" @click="handleCreate(false)">
               <IconifyIcon icon="lucide:file-plus" />
@@ -244,17 +252,17 @@ onMounted(() => {
               <IconifyIcon icon="lucide:pencil" />
             </Button>
           </Tooltip>
+          <Tooltip title="删除">
+            <Button
+              size="small"
+              danger
+              :disabled="!selectedNode || selectedNode.locked"
+              @click="handleDelete"
+            >
+              <IconifyIcon icon="lucide:trash-2" />
+            </Button>
+          </Tooltip>
         </template>
-        <Tooltip v-if="hasDeletePermission" title="删除">
-          <Button
-            size="small"
-            danger
-            :disabled="!selectedNode || selectedNode.locked"
-            @click="handleDelete"
-          >
-            <IconifyIcon icon="lucide:trash-2" />
-          </Button>
-        </Tooltip>
       </div>
     </div>
     <!-- 文件树 -->
@@ -267,7 +275,7 @@ onMounted(() => {
         :selected-keys="selectedKeys"
         :tree-data="treeData"
         :field-names="{ title: 'name', key: 'id', children: 'children' }"
-        :draggable="hasUpdatePermission"
+        :draggable="!readonly"
         :allow-drop="allowDrop"
         block-node
         @select="handleSelect"
@@ -284,6 +292,14 @@ onMounted(() => {
               "
             />
             <span class="truncate">{{ dataRef.name }}</span>
+            <Tooltip
+              v-if="dirtyIds?.includes(dataRef.id)"
+              title="有未保存的修改"
+            >
+              <span
+                class="size-2 flex-shrink-0 rounded-full bg-yellow-500"
+              ></span>
+            </Tooltip>
             <Tooltip
               v-if="dataRef.locked"
               title="固定文件/目录不可删除、改名或移动"

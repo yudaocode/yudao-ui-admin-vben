@@ -48,8 +48,6 @@ export namespace AiImageApi {
     sampler?: string;
     stylePreset?: string;
     clipGuidancePreset?: string;
-    style?: string;
-    [key: string]: any;
   }
 
   /** Midjourney 的绘制参数 */
@@ -74,8 +72,6 @@ export namespace AiImageApi {
     actionLabel?: string;
     providerStatus?: string;
     modalProtocol?: string;
-    legacy?: boolean;
-    [key: string]: any;
   }
 
   /** Seedream 的绘制参数 */
@@ -175,16 +171,16 @@ export function getImagePageMy(params: PageParam) {
   });
 }
 
-/** 获取公开的绘图分页 */
-export function getImagePagePublic(params: PageParam) {
+/** 获取图片市场分页 */
+export function getImageMarketPage(params: PageParam) {
   return requestClient.get<PageResult<AiImageApi.Image>>(
     '/ai/image/market-page',
     { params },
   );
 }
 
-/** 获取公开的绘图详情 */
-export function getImagePublic(id: number) {
+/** 获取图片市场详情 */
+export function getImageMarketDetail(id: number) {
   return requestClient.get<AiImageApi.Image>(`/ai/image/market-detail?id=${id}`);
 }
 

@@ -8,7 +8,8 @@ import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getAgentAdminSimpleList } from '#/api/ai/agent';
+import { getModelSimpleList } from '#/api/ai/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -48,6 +49,29 @@ export function useGridFormSchema(): VbenFormSchema[] {
         options: getDictOptions(DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE, 'number'),
         allowClear: true,
         placeholder: '请选择业务类型',
+      },
+    },
+    {
+      fieldName: 'agentId',
+      label: 'Agent',
+      component: 'ApiSelect',
+      componentProps: {
+        api: () => getAgentAdminSimpleList(),
+        labelField: 'name',
+        valueField: 'id',
+        showSearch: true,
+        optionFilterProp: 'label',
+        allowClear: true,
+        placeholder: '请选择 Agent',
+      },
+    },
+    {
+      fieldName: 'sessionId',
+      label: '会话编号',
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+        placeholder: '请输入会话编号',
       },
     },
     {
@@ -109,6 +133,11 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
+      field: 'id',
+      title: '日志编号',
+      minWidth: 100,
+    },
+    {
       field: 'beginTime',
       title: '请求时间',
       minWidth: 160,
@@ -122,6 +151,21 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         name: 'CellDict',
         props: { type: DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE },
       },
+    },
+    {
+      field: 'bizId',
+      title: '业务编号',
+      minWidth: 100,
+    },
+    {
+      field: 'agentId',
+      title: 'Agent 编号',
+      minWidth: 100,
+    },
+    {
+      field: 'sessionId',
+      title: '会话编号',
+      minWidth: 100,
     },
     {
       field: 'status',
@@ -221,6 +265,16 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'bizId',
       label: '业务编号',
+    },
+    {
+      field: 'agentId',
+      label: 'Agent 编号',
+      render: (val) => val ?? '-',
+    },
+    {
+      field: 'sessionId',
+      label: '会话编号',
+      render: (val) => val ?? '-',
     },
     {
       field: 'userId',

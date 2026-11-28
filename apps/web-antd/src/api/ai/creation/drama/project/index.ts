@@ -130,18 +130,18 @@ export function composeDramaProject(data: AiDramaProjectApi.ComposeReq) {
   return requestClient.post<boolean>('/ai/drama/project/compose', data);
 }
 
-// ========== 项目：公开广场 ==========
+// ========== 项目：短剧市场 ==========
 
-/** 获得公开项目分页 */
-export function getDramaProjectPublicPage(params: PageParam) {
+/** 获得短剧市场分页 */
+export function getDramaProjectMarketPage(params: PageParam) {
   return requestClient.get<PageResult<AiDramaProjectApi.Public>>(
     '/ai/drama/project/market-page',
     { params },
   );
 }
 
-/** 获得公开项目详情 */
-export function getDramaProjectPublicDetail(id: number) {
+/** 获得短剧市场详情 */
+export function getDramaProjectMarketDetail(id: number) {
   return requestClient.get<AiDramaProjectApi.Public>(
     `/ai/drama/project/market-detail?id=${id}`,
   );

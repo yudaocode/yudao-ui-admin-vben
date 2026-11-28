@@ -11,10 +11,9 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: 'knowledge/document',
-        component: () => import('#/views/ai/knowledge/document/index.vue'),
+        component: () => import('#/views/ai/knowledge/my/document/index.vue'),
         name: 'AiKnowledgeDocument',
         meta: {
-          noCache: true,
           hidden: true,
           canTo: true,
           title: '知识库文档',
@@ -23,7 +22,8 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'knowledge/document/create',
-        component: () => import('#/views/ai/knowledge/document/form/index.vue'),
+        component: () =>
+          import('#/views/ai/knowledge/my/document/form/index.vue'),
         name: 'AiKnowledgeDocumentCreate',
         meta: {
           noCache: true,
@@ -35,7 +35,8 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'knowledge/document/update',
-        component: () => import('#/views/ai/knowledge/document/form/index.vue'),
+        component: () =>
+          import('#/views/ai/knowledge/my/document/form/index.vue'),
         name: 'AiKnowledgeDocumentUpdate',
         meta: {
           noCache: true,
@@ -47,8 +48,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'knowledge/retrieval',
-        component: () =>
-          import('#/views/ai/knowledge/knowledge/retrieval/index.vue'),
+        component: () => import('#/views/ai/knowledge/my/retrieval/index.vue'),
         name: 'AiKnowledgeRetrieval',
         meta: {
           noCache: true,
@@ -59,9 +59,9 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'knowledge/segment',
-        component: () => import('#/views/ai/knowledge/segment/index.vue'),
-        name: 'AiKnowledgeSegment',
+        path: 'knowledge/chunk',
+        component: () => import('#/views/ai/knowledge/my/chunk/index.vue'),
+        name: 'AiKnowledgeChunk',
         meta: {
           noCache: true,
           hidden: true,
@@ -71,7 +71,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: String.raw`workflow/create/:id(\d+)?/:type(update|create)?`,
+        path: 'workflow/create',
         component: () => import('#/views/ai/workflow/form/index.vue'),
         name: 'AiWorkflowCreate',
         meta: {
@@ -79,11 +79,11 @@ const routes: RouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activePath: '/ai/workflow',
+          activePath: '/ai/console/workflow',
         },
       },
       {
-        path: 'console/workflow/:type/:id',
+        path: 'workflow/:type/:id',
         component: () => import('#/views/ai/workflow/form/index.vue'),
         name: 'AiWorkflowUpdate',
         meta: {
@@ -91,11 +91,11 @@ const routes: RouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activePath: '/ai/workflow',
+          activePath: '/ai/console/workflow',
         },
       },
       {
-        path: 'console/skill/file/:skillId',
+        path: 'skill/file/:skillId',
         component: () => import('#/views/ai/skill/file/index.vue'),
         name: 'AiSkillFile',
         meta: {
@@ -103,11 +103,57 @@ const routes: RouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '技能文件',
-          activePath: '/ai/console/skill',
+          activePath: '/ai/skill',
+        },
+      },
+      // 市场：独立隐藏路由 {x}/market（创作类为 creation/{x}/market），入口为个人列表、创作页的右上按钮；
+      // 页内不放返回按钮，activePath 指向实际入口菜单。管理页由后端菜单 {x}/manager 提供，这里不重复注册
+      {
+        path: 'agent/market',
+        component: () => import('#/views/ai/agent/market/index.vue'),
+        name: 'AiAgentMarket',
+        meta: {
+          noCache: true,
+          hidden: true,
+          title: 'Agent 市场',
+          activePath: '/ai/agent',
         },
       },
       {
-        path: 'image/market',
+        path: 'skill/market',
+        component: () => import('#/views/ai/skill/market/index.vue'),
+        name: 'AiSkillMarket',
+        meta: {
+          noCache: true,
+          hidden: true,
+          title: 'Skills 市场',
+          activePath: '/ai/skill',
+        },
+      },
+      {
+        path: 'mcp/market',
+        component: () => import('#/views/ai/mcp/market/index.vue'),
+        name: 'AiMcpMarket',
+        meta: {
+          noCache: true,
+          hidden: true,
+          title: 'MCP 市场',
+          activePath: '/ai/mcp',
+        },
+      },
+      {
+        path: 'knowledge/market',
+        component: () => import('#/views/ai/knowledge/market/index.vue'),
+        name: 'AiKnowledgeMarket',
+        meta: {
+          noCache: true,
+          hidden: true,
+          title: '知识库市场',
+          activePath: '/ai/knowledge',
+        },
+      },
+      {
+        path: 'creation/image/market',
         component: () => import('#/views/ai/creation/image/market/index.vue'),
         name: 'AiImageMarket',
         meta: {
@@ -118,7 +164,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'music/market',
+        path: 'creation/music/market',
         component: () => import('#/views/ai/creation/music/market/index.vue'),
         name: 'AiMusicMarket',
         meta: {
@@ -129,7 +175,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'video/market',
+        path: 'creation/video/market',
         component: () => import('#/views/ai/creation/video/market/index.vue'),
         name: 'AiVideoMarket',
         meta: {
@@ -140,7 +186,7 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'drama/market',
+        path: 'creation/drama/market',
         component: () => import('#/views/ai/creation/drama/market/index.vue'),
         name: 'AiDramaMarket',
         meta: {
@@ -150,6 +196,7 @@ const routes: RouteRecordRaw[] = [
           activePath: '/ai/creation/drama',
         },
       },
+      // AI 创作：短剧项目表单（新建、编辑），可刷新、返回
       {
         path: 'creation/drama/project/create',
         component: () => import('#/views/ai/creation/drama/project/form/index.vue'),

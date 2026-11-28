@@ -1,4 +1,4 @@
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { AI_REASONING_LEVEL_LABELS } from '@vben/constants';
 
@@ -23,14 +23,14 @@ export function getReasoningLevelLabel(level?: string) {
 
 /** 获得模型配置的思考档位：按配置顺序，含 off；未配置时为空数组 */
 export function getReasoningLevels(
-  config?: AiModelModelApi.ModelReasoningConfig,
+  config?: AiModelApi.ModelReasoningConfig,
 ) {
   return (config?.levels ?? []).map((item) => item.level);
 }
 
 /** 计算思考档位：选中的档位在模型配置中时使用，否则用默认档位；未配置档位时返回 undefined，请求不带 reasoningLevel */
 export function resolveReasoningLevel(
-  config?: AiModelModelApi.ModelReasoningConfig,
+  config?: AiModelApi.ModelReasoningConfig,
   selected?: string,
 ) {
   const levels = getReasoningLevels(config);

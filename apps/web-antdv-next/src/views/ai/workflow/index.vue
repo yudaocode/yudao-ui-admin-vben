@@ -2,53 +2,29 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWorkflowApi } from '#/api/ai/workflow';
 
-import { Page } from '@vben/common-ui';
+import { Page, useVbenModal } from '@vben/common-ui';
+import { CommonStatusEnum } from '@vben/constants';
 
-import { message } from 'antdv-next';
-
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteWorkflow, getWorkflowPage } from '#/api/ai/workflow';
-import { $t } from '#/locales';
-import { router } from '#/router';
+import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { getWorkflowPage } from '#/api/ai/workflow';
 
 import { useGridColumns, useGridFormSchema } from './data';
+import RunForm from './modules/run-form.vue';
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
+/** AI 工作流：列出启用的工作流，按保存的定义运行 */
+defineOptions({ name: 'AiWorkflow' });
+
+const [RunModal, runModalApi] = useVbenModal({
+  connectedComponent: RunForm,
+  destroyOnClose: true,
+});
+
+/** 运行工作流 */
+function handleRun(row: AiWorkflowApi.Workflow) {
+  runModalApi.setData(row).open();
 }
 
-/** 创建工作流 */
-function handleCreate() {
-  router.push({
-    name: 'AiWorkflowCreate',
-  });
-}
-
-/** 编辑工作流 */
-function handleEdit(row: any) {
-  router.push({
-    name: 'AiWorkflowCreate',
-    params: { id: row.id, type: 'update' },
-  });
-}
-
-/** 删除工作流 */
-async function handleDelete(row: any) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
-  try {
-    await deleteWorkflow(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
@@ -56,6 +32,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     columns: useGridColumns(),
     height: 'auto',
     keepSource: true,
+    emptyText: '暂无启用的工作流',
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
@@ -63,6 +40,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            status: CommonStatusEnum.ENABLE,
           });
         },
       },
@@ -81,40 +59,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <RunModal />
     <Grid table-title="AI 工作流列表">
-      <template #toolbar-tools>
-        <TableAction
-          :actions="[
-            {
-              label: $t('ui.actionTitle.create', ['AI 工作流']),
-              type: 'primary',
-              icon: ACTION_ICON.ADD,
-              auth: ['ai:workflow:create'],
-              onClick: handleCreate,
-            },
-          ]"
-        />
-      </template>
       <template #actions="{ row }">
         <TableAction
           :actions="[
             {
-              label: $t('common.edit'),
+              label: '运行',
               type: 'link',
-              icon: ACTION_ICON.EDIT,
-              auth: ['ai:workflow:update'],
-              onClick: handleEdit.bind(null, row),
-            },
-            {
-              label: $t('common.delete'),
-              type: 'link',
-              danger: true,
-              icon: ACTION_ICON.DELETE,
-              auth: ['ai:workflow:delete'],
-              popConfirm: {
-                title: $t('ui.actionMessage.deleteConfirm', [row.id]),
-                confirm: handleDelete.bind(null, row),
-              },
+              auth: ['ai:workflow:test'],
+              onClick: handleRun.bind(null, row),
             },
           ]"
         />

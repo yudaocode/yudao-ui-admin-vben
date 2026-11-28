@@ -8,7 +8,7 @@ export namespace AiModelProviderApi {
     id?: number; // 编号
     name: string; // 名称
     platform: string; // 平台，参见字典 ai_platform
-    apiKey?: string; // API 密钥；查询时返回脱敏值，修改时留空表示不修改
+    apiKey?: string; // API 密钥
     url?: string; // 自定义 API 地址
     headers?: Record<string, string>; // 请求 Header
     status: number; // 状态
@@ -24,12 +24,6 @@ export namespace AiModelProviderApi {
     elapsedMs: number; // 测试耗时，单位：毫秒
     message: string; // 测试过程描述
   }
-
-  /** 导入远程模型请求 */
-  export interface ImportModelsReq {
-    providerId: number; // 模型供应商编号
-    models: string[]; // 模型标识数组
-  }
 }
 
 /** 查询模型供应商分页 */
@@ -40,7 +34,7 @@ export function getModelProviderPage(params: PageParam) {
   );
 }
 
-/** 获得模型供应商精简列表 */
+/** 获得模型供应商精简列表，包含禁用的供应商；只返回编号、名称、平台、状态、头像，不含密钥、地址、请求头 */
 export function getModelProviderSimpleList() {
   return requestClient.get<AiModelProviderApi.Provider[]>(
     '/ai/model-provider/simple-list',
@@ -56,7 +50,7 @@ export function getModelProvider(id: number) {
 
 /** 新增模型供应商 */
 export function createModelProvider(data: AiModelProviderApi.Provider) {
-  return requestClient.post('/ai/model-provider/create', data);
+  return requestClient.post<number>('/ai/model-provider/create', data);
 }
 
 /** 修改模型供应商 */
@@ -84,6 +78,9 @@ export function getRemoteModelList(id: number) {
 }
 
 /** 导入远程模型，返回导入数量 */
-export function importModels(data: AiModelProviderApi.ImportModelsReq) {
-  return requestClient.post<number>('/ai/model-provider/import-models', data);
+export function importModelList(data: { models: string[]; providerId: number }) {
+  return requestClient.post<number>(
+    '/ai/model-provider/import-model-list',
+    data,
+  );
 }

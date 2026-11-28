@@ -296,6 +296,7 @@ function handleColorChange(event: Event) {
             :min="0"
             :max="3"
             :step="0.1"
+            class="!w-full"
             @blur="
               commitInput('patchFollow', { height: formData.follow.height })
             "

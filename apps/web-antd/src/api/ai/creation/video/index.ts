@@ -83,8 +83,8 @@ export function getVideoMyPage(params: PageParam) {
   });
 }
 
-/** 获得公开作品分页 */
-export function getVideoPublicPage(params: PageParam) {
+/** 获得视频市场分页 */
+export function getVideoMarketPage(params: PageParam) {
   return requestClient.get<PageResult<AiVideoApi.Video>>(
     '/ai/video/market-page',
     { params },

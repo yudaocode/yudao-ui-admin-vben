@@ -2,8 +2,8 @@
  * AI 语音：平台能力、状态、格式化、下载用的工具方法
  */
 
-import type { AiModelModelApi } from '#/api/ai/model/model';
 import type { AiSpeechApi } from '#/api/ai/creation/speech';
+import type { AiModelApi } from '#/api/ai/model';
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk';
@@ -98,14 +98,14 @@ export const SPEECH_PLATFORM_CONFIGS: Record<string, SpeechPlatformConfig> = {
 
 /** 语音模型：AI 模型 + 平台的能力 */
 export type SpeechModel = Pick<
-  AiModelModelApi.Model,
+  AiModelApi.Model,
   'id' | 'model' | 'name' | 'platform'
 > &
   SpeechPlatformConfig;
 
 /** 构建语音模型：只保留支持语音合成的平台 */
 export const buildSpeechModels = (
-  models: AiModelModelApi.Model[],
+  models: AiModelApi.Model[],
 ): SpeechModel[] =>
   models
     .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform])

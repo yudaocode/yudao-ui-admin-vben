@@ -1,23 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-
-import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
-
-import { getRangePickerDefaultProps } from '#/utils';
+import type { AiWorkflowApi } from '#/api/ai/workflow';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
-    {
-      fieldName: 'code',
-      label: '流程标识',
-      component: 'Input',
-      componentProps: {
-        placeholder: '请输入流程标识',
-        allowClear: true,
-      },
-    },
     {
       fieldName: 'name',
       label: '流程名称',
@@ -27,35 +14,16 @@ export function useGridFormSchema(): VbenFormSchema[] {
         allowClear: true,
       },
     },
-    {
-      fieldName: 'status',
-      label: '状态',
-      component: 'Select',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
-        placeholder: '请选择状态',
-        allowClear: true,
-      },
-    },
-    {
-      fieldName: 'createTime',
-      label: '创建时间',
-      component: 'RangePicker',
-      componentProps: {
-        ...getRangePickerDefaultProps(),
-        allowClear: true,
-      },
-    },
   ];
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiWorkflowApi.Workflow>['columns'] {
   return [
     {
-      field: 'id',
-      title: '编号',
-      minWidth: 100,
+      field: 'name',
+      title: '流程名称',
+      minWidth: 180,
     },
     {
       field: 'code',
@@ -63,33 +31,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 150,
     },
     {
-      field: 'name',
-      title: '流程名称',
-      minWidth: 200,
-    },
-    {
-      field: 'createTime',
-      title: '创建时间',
-      minWidth: 180,
-      formatter: 'formatDateTime',
-    },
-    {
       field: 'remark',
       title: '备注',
-      minWidth: 200,
-    },
-    {
-      field: 'status',
-      title: '状态',
-      minWidth: 100,
-      cellRender: {
-        name: 'CellDict',
-        props: { type: DICT_TYPE.COMMON_STATUS },
-      },
+      minWidth: 220,
+      showOverflow: 'tooltip',
     },
     {
       title: '操作',
-      width: 130,
+      width: 96,
       fixed: 'right',
       slots: { default: 'actions' },
     },

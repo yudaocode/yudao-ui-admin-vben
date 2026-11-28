@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { onMounted, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import {
 } from 'element-plus';
 
 import { generateDramaAudio } from '#/api/ai/creation/drama/asset';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 
 /** AI 短剧：使用语音模型生成音频；有角色时为样音，否则为旁白 */
 defineOptions({ name: 'AiDramaAudioGenerateForm' });
@@ -29,7 +29,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ success: [] }>();
 
-const models = ref<AiModelModelApi.Model[]>([]); // 语音模型
+const models = ref<AiModelApi.Model[]>([]); // 语音模型
 const generating = ref(false); // 是否生成中
 const formData = ref({
   modelId: undefined as number | undefined,

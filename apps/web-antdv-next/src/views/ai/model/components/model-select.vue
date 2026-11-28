@@ -1,0 +1,131 @@
+<script lang="ts" setup>
+import type { AiModelApi } from '#/api/ai/model';
+
+import { computed, ref, watch } from 'vue';
+
+import { IconifyIcon } from '@vben/icons';
+
+import { Avatar, Select } from 'antdv-next';
+
+import { getModelSimpleList } from '#/api/ai/model';
+
+/** AI 模型选择器 */
+defineOptions({ name: 'AiModelSelect', inheritAttrs: false });
+
+const props = withDefaults(
+  defineProps<{
+    placeholder?: string;
+    platform?: string; // 模型平台，参见 AiPlatformEnum
+    providerId?: number; // 模型供应商编号，传入时只展示该供应商的模型
+    type?: number; // 模型类型，参见 AiModelTypeEnum
+  }>(),
+  {
+    placeholder: '请选择模型',
+    platform: undefined,
+    providerId: undefined,
+    type: undefined,
+  },
+);
+
+const emit = defineEmits<{
+  loaded: [list: AiModelApi.Model[]];
+}>();
+
+const modelValue = defineModel<number>(); // 选中的模型编号
+
+const list = ref<AiModelApi.Model[]>([]); // 模型列表
+const options = computed(() =>
+  list.value.map((item) => ({ label: item.name, value: item.id, item })),
+); // 下拉选项：optionRender 通过 item 读取图标、描述
+
+/** 加载模型列表 */
+async function getList() {
+  const models = await getModelSimpleList(props.type, props.platform);
+  list.value = props.providerId
+    ? models.filter((item) => item.providerId === props.providerId)
+    : models;
+  emit('loaded', list.value);
+}
+
+/** 按名称过滤：选中项展示用的 label 为图标 + 名称，这里按模型名称匹配 */
+function filterOption(input: string, option: any) {
+  const model = list.value.find((item) => item.id === option?.value);
+  return String(model?.name ?? '')
+    .toLowerCase()
+    .includes(input.toLowerCase());
+}
+
+/** 选中项展示：按编号找到模型，用于渲染图标前缀 */
+function findModel(value: unknown) {
+  return list.value.find((item) => item.id === value);
+}
+
+/** 监听模型类型、平台变化 */
+watch(() => [props.type, props.platform, props.providerId], getList, {
+  immediate: true,
+});
+</script>
+
+<template>
+  <Select
+    v-bind="$attrs"
+    v-model:value="modelValue"
+    :placeholder="placeholder"
+    :options="options"
+    :show-search="{ filterOption }"
+  >
+    <!-- 选中项展示：模型图标作为名称前缀，保留 Select 默认的下拉箭头 -->
+    <template #labelRender="{ label, value }">
+      <span
+        v-if="findModel(value)"
+        class="inline-flex max-w-full items-center gap-1.5 align-middle"
+      >
+        <!-- 模型图标多为透明底 SVG：去掉默认灰底；缺图时 CPU 用主题色 -->
+        <Avatar
+          :size="18"
+          shape="square"
+          :src="findModel(value)?.iconUrl || undefined"
+          class="flex-shrink-0 !bg-transparent !text-primary"
+        >
+          <template #icon>
+            <IconifyIcon
+              icon="lucide:cpu"
+              class="inline-block size-3.5 align-[-0.125em]"
+            />
+          </template>
+        </Avatar>
+        <span class="truncate">{{ findModel(value)?.name }}</span>
+      </span>
+      <span v-else>{{ label }}</span>
+    </template>
+    <template #optionRender="{ option }">
+      <div class="flex items-center gap-2 overflow-hidden">
+        <Avatar
+          :size="24"
+          shape="square"
+          :src="option.data.item.iconUrl || undefined"
+          class="flex-shrink-0 !bg-transparent !text-primary"
+        >
+          <template #icon>
+            <IconifyIcon
+              icon="lucide:cpu"
+              class="inline-block size-4 align-[-0.125em]"
+            />
+          </template>
+        </Avatar>
+        <div class="min-w-0 flex-1 overflow-hidden">
+          <div class="truncate leading-[18px]">
+            {{ option.data.item.name }}
+          </div>
+          <div
+            v-if="option.data.item.description"
+            class="truncate text-xs leading-4 text-muted-foreground"
+            :title="option.data.item.description"
+          >
+            {{ option.data.item.description }}
+          </div>
+        </div>
+      </div>
+    </template>
+  </Select>
+</template>

@@ -15,8 +15,8 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deletePpt, exportPpt, getPptPage } from '#/api/ai/creation/ppt';
 import { $t } from '#/locales';
 
-import Outline from '../components/outline-modal.vue';
-import Preview from '../components/preview-modal.vue';
+import Outline from '../components/outline-form.vue';
+import Preview from '../components/preview.vue';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'AiPptManager' });

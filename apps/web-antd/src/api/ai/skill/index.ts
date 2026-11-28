@@ -6,13 +6,12 @@ export namespace AiSkillApi {
   /** AI 技能信息 */
   export interface Skill {
     id?: number; // 编号
-    name: string; // 名称：小写字母、数字、中划线，创建后不可修改
-    description?: string; // 描述：以 SKILL.md 头信息为准
+    name: string; // 名称：英文字母、数字、中划线，最多 100 字符，创建后不可修改
+    description?: string; // 简介：给人阅读，与 SKILL.md 头信息的 description 互不联动
     version: string; // 版本
     status: number; // 状态
-    remark?: string; // 备注
-    userId?: number; // 创建者编号，为空表示管理后台创建
-    publicStatus?: boolean; // 是否公开到广场
+    userId?: number; // 所有者编号：新增时由服务端取登录用户
+    publicStatus?: boolean; // 是否公开到市场（仅控制台使用，用户侧页面不展示）
     fileCount?: number; // 文件数量
     agentNames?: string[]; // 引用的 Agent 名称
     createTime?: Date; // 创建时间
@@ -28,7 +27,7 @@ export namespace AiSkillApi {
     type: number; // 类型，参见 AiSkillFileTypeEnum
     fileType?: string; // 文件扩展名
     content?: string; // 文件内容
-    size?: number; // 内容字节数
+    fileSize?: number; // 内容字节数
     locked: boolean; // 是否固定
     sort: number; // 排序
     createTime?: Date; // 创建时间
@@ -37,7 +36,7 @@ export namespace AiSkillApi {
   }
 }
 
-/** 查询技能分页（控制台） */
+/** 查询技能分页（控制台，ai:skill:query） */
 export function getSkillPage(params: PageParam) {
   return requestClient.get<PageResult<AiSkillApi.Skill>>('/ai/skill/page', {
     params,
@@ -52,15 +51,15 @@ export function getSkillMyPage(params: PageParam) {
   );
 }
 
-/** 查询技能广场分页 */
-export function getSkillPlazaPage(params: PageParam) {
+/** 查询技能市场分页 */
+export function getSkillMarketPage(params: PageParam) {
   return requestClient.get<PageResult<AiSkillApi.Skill>>(
     '/ai/skill/market-page',
     { params },
   );
 }
 
-/** 查询技能详情：公开的、本人的或管理员可看 */
+/** 查询技能详情：本人的、公开的，或拥有发布权限的管理员可看 */
 export function getSkill(id: number) {
   return requestClient.get<AiSkillApi.Skill>(`/ai/skill/get?id=${id}`);
 }
@@ -70,24 +69,35 @@ export function getSkillSimpleList() {
   return requestClient.get<AiSkillApi.Skill[]>('/ai/skill/simple-list');
 }
 
-/** 查询控制台技能精简列表（需要 ai:agent:query 权限） */
-export function getSkillConsoleSimpleList() {
-  return requestClient.get<AiSkillApi.Skill[]>('/ai/skill/console-simple-list');
-}
-
-/** 新增技能（控制台） */
-export function createSkill(data: AiSkillApi.Skill) {
-  return requestClient.post('/ai/skill/create', data);
-}
-
 /** 新增我的技能 */
 export function createSkillMy(data: AiSkillApi.Skill) {
-  return requestClient.post('/ai/skill/create-my', data);
+  return requestClient.post<number>('/ai/skill/create-my', data);
 }
 
-/** 修改技能（控制台） */
-export function updateSkill(data: AiSkillApi.Skill) {
-  return requestClient.put('/ai/skill/update', data);
+/** ZIP 导入我的技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md */
+export function importSkillMy(file: File) {
+  return requestClient.upload<number>('/ai/skill/import-my', { file });
+}
+
+/** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */
+export function generateSkillDraft(data: {
+  requirement?: string;
+  skillId: number;
+}) {
+  return requestClient.post<string>('/ai/skill/generate-draft', data, {
+    timeout: 120_000,
+  });
+}
+
+/** AI 优化 / 改写 SKILL.md 草稿：基于非空的当前内容；只返回文本，不落库 */
+export function optimizeSkillDraft(data: {
+  content: string;
+  requirement?: string;
+  skillId: number;
+}) {
+  return requestClient.post<string>('/ai/skill/optimize-draft', data, {
+    timeout: 120_000,
+  });
 }
 
 /** 修改我的技能 */
@@ -95,16 +105,11 @@ export function updateSkillMy(data: AiSkillApi.Skill) {
   return requestClient.put('/ai/skill/update-my', data);
 }
 
-/** 上架/下架技能到广场（控制台） */
+/** 上架/下架技能到市场（控制台，ai:skill:publish） */
 export function updateSkillPublicStatus(id: number, publicStatus: boolean) {
   return requestClient.put('/ai/skill/update-public-status', null, {
     params: { id, publicStatus },
   });
-}
-
-/** 删除技能（控制台） */
-export function deleteSkill(id: number) {
-  return requestClient.delete(`/ai/skill/delete?id=${id}`);
 }
 
 /** 删除我的技能 */

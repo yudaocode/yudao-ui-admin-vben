@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AiDramaAssetApi } from '#/api/ai/creation/drama/asset';
 import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
-import type { AiModelModelApi } from '#/api/ai/model/model';
+import type { AiModelApi } from '#/api/ai/model';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -35,7 +35,7 @@ import {
   undoDramaLocationImage,
   undoDramaVisualAssetImage,
 } from '#/api/ai/creation/drama/asset';
-import { getModelSimpleList } from '#/api/ai/model/model';
+import { getModelSimpleList } from '#/api/ai/model';
 import {
   getDramaProps,
   getSelectedImageUrl,
@@ -60,7 +60,7 @@ const propFormRef = ref<InstanceType<typeof PropForm>>();
 
 // ========== 绘画模型、出图 ==========
 
-const imageModels = ref<AiModelModelApi.Model[]>([]); // 绘画模型
+const imageModels = ref<AiModelApi.Model[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 选中的绘画模型
 const generatingMissing = ref(false); // 是否批量补图中
 

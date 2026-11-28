@@ -11,6 +11,8 @@ export namespace AiRequestLogApi {
     userNickname?: null | string; // 用户昵称，用户不存在时为空
     bizType: number; // 业务类型，参见 ai_request_log_biz_type 字典
     bizId?: null | number; // 业务编号
+    agentId?: null | number; // Agent 编号，非 Session 请求为空
+    sessionId?: null | number; // 会话编号，非 Session 请求为空
     platform: string; // 模型平台
     modelId?: null | number; // 模型编号
     model: string; // 模型标识

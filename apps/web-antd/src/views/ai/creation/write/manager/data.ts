@@ -1,9 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { AiWriteApi } from '#/api/ai/creation/write';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getDictLabel, getDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -15,6 +16,36 @@ let userList: SystemUserApi.User[] = [];
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
   userList = await getSimpleUserList();
+}
+
+/** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空。后端未设置的键返回 null */
+function formatSceneParams(params?: AiWriteApi.SceneParams | null) {
+  if (!params) {
+    return '';
+  }
+  const language = (value?: number) =>
+    getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value);
+  const isSet = (value: unknown) => value !== null && value !== undefined;
+  return [
+    params.targetLanguage
+      ? `${language(params.sourceLanguage)} → ${language(params.targetLanguage)}`
+      : '',
+    params.domain,
+    isSet(params.preserveFormat)
+      ? params.preserveFormat
+        ? '保留格式'
+        : '不保留格式'
+      : '',
+    params.mode,
+    params.style,
+    params.audience,
+    isSet(params.emoji) ? (params.emoji ? '使用 emoji' : '不用 emoji') : '',
+    isSet(params.tagCount) ? `${params.tagCount} 个标签` : '',
+    params.period,
+    params.role,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** 列表的搜索表单 */
@@ -154,6 +185,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         name: 'CellDict',
         props: { type: DICT_TYPE.AI_WRITE_LANGUAGE },
       },
+    },
+    {
+      field: 'sceneParams',
+      title: '场景参数',
+      minWidth: 180,
+      formatter: ({ cellValue }) => formatSceneParams(cellValue),
     },
     {
       field: 'inputTokens',
