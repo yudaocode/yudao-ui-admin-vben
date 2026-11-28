@@ -1,4 +1,4 @@
-import type { AiVideoApi } from '#/api/ai/video';
+import type { AiVideoApi } from '#/api/ai/creation/video';
 
 import {
   AiPlatformEnum,

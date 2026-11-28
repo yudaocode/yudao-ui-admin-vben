@@ -1,8 +1,8 @@
 /**
  * AI 短剧：画幅、转场等选项，候选图、时长、任务状态用的工具方法
  */
-import type { AiDramaAssetApi } from '#/api/ai/drama/asset';
-import type { AiDramaProjectApi } from '#/api/ai/drama/project';
+import type { AiDramaAssetApi } from '#/api/ai/creation/drama/asset';
+import type { AiDramaProjectApi } from '#/api/ai/creation/drama/project';
 
 import {
   AiDramaProjectStatusEnum,

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiModelApiKeyApi } from '#/api/ai/model/apiKey';
+import type { AiModelProviderApi } from '#/api/ai/model/provider';
 
 import {
   AI_MODEL_INPUT_MODALITY_OPTIONS,
@@ -12,14 +12,14 @@ import {
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getApiKeySimpleList } from '#/api/ai/model/apiKey';
+import { getModelProviderSimpleList } from '#/api/ai/model/provider';
 
 import { buildReasoningFormValue } from './reasoning';
 
 /** 关联数据 */
-let apiKeyList: AiModelApiKeyApi.ApiKey[] = [];
-export async function loadApiKeyList() {
-  apiKeyList = await getApiKeySimpleList();
+let providerList: AiModelProviderApi.Provider[] = [];
+export async function loadProviderList() {
+  providerList = await getModelProviderSimpleList();
 }
 
 /** 新增/修改的表单 */
@@ -60,12 +60,12 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
     },
     {
-      fieldName: 'keyId',
-      label: 'API 秘钥',
+      fieldName: 'providerId',
+      label: '模型供应商',
       component: 'ApiSelect',
       componentProps: {
-        placeholder: '请选择 API 秘钥',
-        api: getApiKeySimpleList,
+        placeholder: '请选择模型供应商',
+        api: getModelProviderSimpleList,
         labelField: 'name',
         valueField: 'id',
         allowClear: true,
@@ -284,11 +284,11 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 180,
     },
     {
-      title: 'API 秘钥',
-      field: 'keyId',
+      title: '模型供应商',
+      field: 'providerId',
       formatter: ({ cellValue }) => {
         return (
-          apiKeyList.find((apiKey) => apiKey.id === cellValue)?.name || '-'
+          providerList.find((provider) => provider.id === cellValue)?.name || '-'
         );
       },
       minWidth: 140,

@@ -261,7 +261,7 @@ const [Modal, modalApi] = useVbenModal({
             </DescriptionsItem>
             <DescriptionsItem label="模型">{{ detail.model }}</DescriptionsItem>
             <DescriptionsItem label="尺寸">{{ sizeText }}</DescriptionsItem>
-            <DescriptionsItem label="公开">
+            <DescriptionsItem v-if="scope === 'admin'" label="公开">
               {{ detail.publicStatus ? '已公开' : '未公开' }}
             </DescriptionsItem>
             <DescriptionsItem label="提交时间">

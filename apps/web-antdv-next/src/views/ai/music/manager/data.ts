@@ -5,7 +5,6 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { useAccess } from '@vben/access';
 import {
   AiMusicStatusEnum,
   DICT_TYPE,
@@ -99,13 +98,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(
-  onPublicStatusChange?: (
-    newStatus: boolean,
-    row: AiMusicApi.Music,
-  ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<AiMusicApi.Music>['columns'] {
-  const { hasAccessByCodes } = useAccess();
+export function useGridColumns(): VxeTableGridOptions<AiMusicApi.Music>['columns'] {
   return [
     {
       field: 'id',
@@ -158,17 +151,8 @@ export function useGridColumns(
       width: 100,
       align: 'center',
       cellRender: {
-        attrs: { beforeChange: onPublicStatusChange },
-        name: 'CellSwitch',
-        props: {
-          disabled: (row: AiMusicApi.Music) =>
-            row.status !== AiMusicStatusEnum.SUCCESS ||
-            !hasAccessByCodes(['ai:music:update']),
-          checkedValue: true,
-          unCheckedValue: false,
-          checkedChildren: '是',
-          unCheckedChildren: '否',
-        },
+        name: 'CellDict',
+        props: { type: DICT_TYPE.INFRA_BOOLEAN_STRING },
       },
     },
     {
@@ -191,7 +175,7 @@ export function useGridColumns(
     },
     {
       title: '操作',
-      width: 140,
+      width: 120,
       fixed: 'right',
       slots: { default: 'actions' },
     },

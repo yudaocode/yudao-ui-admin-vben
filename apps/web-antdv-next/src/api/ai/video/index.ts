@@ -86,7 +86,7 @@ export function getVideoMyPage(params: PageParam) {
 /** 获得公开作品分页 */
 export function getVideoPublicPage(params: PageParam) {
   return requestClient.get<PageResult<AiVideoApi.Video>>(
-    '/ai/video/public-page',
+    '/ai/video/market-page',
     { params },
   );
 }

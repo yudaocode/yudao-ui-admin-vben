@@ -2,8 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaProjectApi } from '#/api/ai/drama/project';
 
-import { useAccess } from '@vben/access';
-import { AiDramaStatusEnum, DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
@@ -92,13 +91,7 @@ export function useProjectGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 项目列表的字段 */
-export function useProjectGridColumns(
-  onPublicStatusChange?: (
-    newStatus: boolean,
-    row: AiDramaProjectApi.Project,
-  ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<AiDramaProjectApi.Project>['columns'] {
-  const { hasAccessByCodes } = useAccess();
+export function useProjectGridColumns(): VxeTableGridOptions<AiDramaProjectApi.Project>['columns'] {
   return [
     {
       field: 'id',
@@ -158,19 +151,8 @@ export function useProjectGridColumns(
       width: 100,
       align: 'center',
       cellRender: {
-        attrs: { beforeChange: onPublicStatusChange },
-        name: 'CellSwitch',
-        props: {
-          // 只有成片已完成的项目可以公开，取消公开不限制
-          disabled: (row: AiDramaProjectApi.Project) =>
-            (!row.publicStatus &&
-              row.composeStatus !== AiDramaStatusEnum.SUCCESS) ||
-            !hasAccessByCodes(['ai:drama:update']),
-          checkedValue: true,
-          unCheckedValue: false,
-          checkedChildren: '是',
-          unCheckedChildren: '否',
-        },
+        name: 'CellDict',
+        props: { type: DICT_TYPE.INFRA_BOOLEAN_STRING },
       },
     },
     {
@@ -187,7 +169,7 @@ export function useProjectGridColumns(
     },
     {
       title: '操作',
-      width: 140,
+      width: 120,
       fixed: 'right',
       slots: { default: 'actions' },
     },
