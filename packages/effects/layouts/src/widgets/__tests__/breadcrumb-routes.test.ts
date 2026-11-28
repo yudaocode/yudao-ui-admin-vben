@@ -2,7 +2,10 @@ import type { RouteLocationMatched } from 'vue-router';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { resolveBreadcrumbMatches } from '../breadcrumb-routes';
+import {
+  isBreadcrumbMatchNavigable,
+  resolveBreadcrumbMatches,
+} from '../breadcrumb-routes';
 
 function createMatch(
   name: RouteLocationMatched['name'],
@@ -89,5 +92,37 @@ describe('resolveBreadcrumbMatches', () => {
     expect(result).toHaveLength(2);
     expect(result[0]).toBe(parent);
     expect(result[1]).toBe(defaultChild);
+  });
+});
+
+describe('isBreadcrumbMatchNavigable', () => {
+  it('treats directory records without component and redirect as non-navigable', () => {
+    // 后端子级目录 component 为 ''，顶级目录的 BasicLayout 会被移除
+    const emptyComponents = '' as unknown as RouteLocationMatched['components'];
+
+    expect(
+      isBreadcrumbMatchNavigable({
+        components: emptyComponents,
+        redirect: undefined,
+      }),
+    ).toBe(false);
+    expect(
+      isBreadcrumbMatchNavigable({
+        components: undefined,
+        redirect: undefined,
+      }),
+    ).toBe(false);
+  });
+
+  it('keeps records with a component or redirect navigable', () => {
+    expect(
+      isBreadcrumbMatchNavigable({
+        components: { default: {} },
+        redirect: undefined,
+      }),
+    ).toBe(true);
+    expect(
+      isBreadcrumbMatchNavigable({ components: undefined, redirect: '/list' }),
+    ).toBe(true);
   });
 });

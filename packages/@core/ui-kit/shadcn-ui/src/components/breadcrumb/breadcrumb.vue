@@ -62,7 +62,7 @@ function handleClick(path?: string) {
               </DropdownMenu>
             </div>
             <BreadcrumbLink
-              v-else-if="index !== breadcrumbs.length - 1"
+              v-else-if="index !== breadcrumbs.length - 1 && item.path"
               href="javascript:void 0"
               @click.stop="handleClick(item.path)"
             >
@@ -76,6 +76,18 @@ function handleClick(path?: string) {
                 {{ item.title }}
               </div>
             </BreadcrumbLink>
+            <div
+              v-else-if="index !== breadcrumbs.length - 1"
+              class="flex-center"
+            >
+              <VbenIcon
+                v-if="showIcon"
+                :class="{ 'size-5': item.isHome }"
+                :icon="item.icon"
+                class="mr-1 size-4"
+              />
+              {{ item.title }}
+            </div>
             <BreadcrumbPage v-else>
               <div class="flex-center">
                 <VbenIcon

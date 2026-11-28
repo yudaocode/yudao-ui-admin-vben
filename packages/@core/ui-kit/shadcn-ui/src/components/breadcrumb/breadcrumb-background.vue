@@ -26,7 +26,7 @@ function handleClick(index: number, path?: string) {
       >
         <li>
           <a
-            href="javascript:void 0"
+            :href="item.path ? 'javascript:void 0' : undefined"
             @click.stop="handleClick(index, item.path)"
           >
             <span class="flex-center z-10 h-full">
@@ -97,15 +97,15 @@ li a::after {
   @apply border-l-accent left-full border-transparent;
 }
 
-li:not(:last-child) a:hover {
+li:not(:last-child) a[href]:hover {
   @apply bg-accent-hover;
 }
 
-li:not(:last-child) a:hover::before {
+li:not(:last-child) a[href]:hover::before {
   @apply border-accent-hover border-l-transparent;
 }
 
-li:not(:last-child) a:hover::after {
+li:not(:last-child) a[href]:hover::after {
   @apply border-l-accent-hover;
 }
 </style>

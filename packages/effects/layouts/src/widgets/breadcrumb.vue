@@ -10,7 +10,10 @@ import { $t } from '@vben/locales';
 
 import { VbenBreadcrumbView } from '@vben-core/shadcn-ui';
 
-import { resolveBreadcrumbMatches } from './breadcrumb-routes';
+import {
+  isBreadcrumbMatchNavigable,
+  resolveBreadcrumbMatches,
+} from './breadcrumb-routes';
 
 interface Props {
   hideWhenOnlyOne?: boolean;
@@ -45,7 +48,8 @@ const breadcrumbs = computed((): IBreadcrumb[] => {
 
     resultBreadcrumb.push({
       icon,
-      path: path || route.path,
+      // 仅容纳子菜单的目录没有组件和 redirect，不提供 path，渲染为不可点击
+      path: isBreadcrumbMatchNavigable(match) ? path || route.path : undefined,
       title: title ? $t((title || name) as string) : '',
     });
   }

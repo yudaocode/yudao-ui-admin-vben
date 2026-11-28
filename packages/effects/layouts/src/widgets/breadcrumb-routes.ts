@@ -39,3 +39,14 @@ export function resolveBreadcrumbMatches(
 
   return [...activeMatches, ...currentMatches];
 }
+
+/**
+ * 判断面包屑匹配记录是否可导航：既没有 redirect 也没有路由组件的目录记录，跳转后只会得到空白页。
+ */
+export function isBreadcrumbMatchNavigable(
+  match: Pick<MatchedRoutes[number], 'components' | 'redirect'>,
+): boolean {
+  return (
+    !!match.redirect || Object.values(match.components ?? {}).some(Boolean)
+  );
+}
