@@ -7,13 +7,15 @@ import { formatDate } from '@vben/utils';
 import { Button, Empty, Spin, Tag } from 'antdv-next';
 
 import {
-  AiSpeechStatusEnum,
-  canPlaySpeech,
-  downloadSpeech,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
+} from '#/views/ai/utils/format';
+import {
+  AiSpeechStatusEnum,
+  canPlaySpeech,
+  downloadSpeech,
   isSpeechRunning,
 } from '#/views/ai/utils/speech';
 

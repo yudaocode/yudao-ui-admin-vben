@@ -23,7 +23,7 @@ import {
 } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatDramaDuration } from '#/views/ai/utils/drama';
+import { formatDramaDuration } from '#/views/ai/utils/format';
 
 import ComposePanel from './compose-panel.vue';
 

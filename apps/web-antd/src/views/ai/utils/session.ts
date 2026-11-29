@@ -2,6 +2,9 @@ import type { AiSessionMessageApi } from '#/api/ai/session/message';
 
 import { AiSessionMessagePartTypeEnum } from '@vben/constants';
 
+/** 已缓存的会话页实例 key：KeepAlive 按 tab key 区分实例，用于判断目标会话页是否已缓存 */
+export const cachedSessionViewKeys = new Set<string>();
+
 /**
  * AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态
  *
@@ -39,18 +42,4 @@ export function getSessionWebPages(
     urls.add(url);
     return true;
   });
-}
-
-/** 获得会话消息的知识引用文案：全部带知识库编号时按知识库计数，否则按引用条数计数；没有引用时为空 */
-export function getSessionKnowledgeLabel(
-  chunks?: AiSessionMessageApi.SessionMessageChunk[],
-) {
-  const list = chunks || [];
-  if (list.length === 0) {
-    return '';
-  }
-  if (list.some((chunk) => chunk.knowledgeId === null || chunk.knowledgeId === undefined)) {
-    return `${list.length} 条知识引用`;
-  }
-  return `${new Set(list.map((chunk) => chunk.knowledgeId)).size} 个知识库`;
 }

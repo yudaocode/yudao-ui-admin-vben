@@ -1,5 +1,3 @@
-import type { AiVideoApi } from '#/api/ai/creation/video';
-
 import {
   AiPlatformEnum,
   AiVideoModeEnum,
@@ -506,26 +504,3 @@ export const VIDEO_OPTION_LABELS: Record<string, string> = {
   shotType: '镜头类型',
   outputResolution: '输出分辨率',
 };
-
-/** 格式化生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export function formatVideoOptions(video: AiVideoApi.Video) {
-  const params = {
-    resolution: video.resolution,
-    ratio: video.ratio,
-    duration: video.duration,
-    ...video.options,
-  };
-  const text = Object.entries(params)
-    .filter(
-      ([, value]) => value !== undefined && value !== null && value !== '',
-    )
-    .map(([key, value]) => {
-      let display = value;
-      if (typeof value === 'boolean') {
-        display = value ? '是' : '否';
-      }
-      return `${VIDEO_OPTION_LABELS[key] || key}：${display}`;
-    })
-    .join('；');
-  return text || '-';
-}

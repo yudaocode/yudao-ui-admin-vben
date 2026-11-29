@@ -160,35 +160,6 @@ export const getSpeechTextLength = (
 export const getSpeechFileExtension = (format?: string) =>
   format === 'ogg_opus' ? 'opus' : format || 'mp3';
 
-/** 音频格式的展示名字 */
-export const getSpeechFormatLabel = (format?: string) =>
-  format === 'ogg_opus' ? 'OGG Opus' : (format || '').toUpperCase();
-
-/** 音频大小 */
-export const formatSpeechSize = (size?: number) => {
-  if (!size && size !== 0) {
-    return '-';
-  }
-  if (size < 1024) {
-    return `${size} B`;
-  }
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`;
-  }
-  return `${(size / 1024 / 1024).toFixed(2)} MB`;
-};
-
-/** 语速：保留 2 位小数，去掉末尾的 0 */
-export const formatSpeechSpeed = (speed?: number) =>
-  `${Number((speed ?? 1).toFixed(2))}x`;
-
-/** 音色名字：推荐音色显示名字，其它显示音色本身 */
-export const getSpeechVoiceLabel = (speech: Partial<AiSpeechApi.Speech>) => {
-  const voices = SPEECH_PLATFORM_CONFIGS[speech.platform || '']?.voices || [];
-  const voice = voices.find((item) => item.value === speech.voice);
-  return voice ? `${voice.name}（${voice.value}）` : speech.voice || '-';
-};
-
 /**
  * 下载音频：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开
  */

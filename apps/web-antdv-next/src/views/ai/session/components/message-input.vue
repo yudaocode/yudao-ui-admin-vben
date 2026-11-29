@@ -7,7 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 import { Button, Select, TextArea, Tooltip } from 'antdv-next';
 
 import ModelSelect from '#/views/ai/model/components/model-select.vue';
-import { getReasoningLevelLabel } from '#/views/ai/utils/reasoning';
+import { getReasoningLevelLabel } from '#/views/ai/utils/format';
 
 import SessionFileUpload from './file-upload.vue';
 

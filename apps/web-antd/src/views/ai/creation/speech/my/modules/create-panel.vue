@@ -28,8 +28,8 @@ import {
 } from 'ant-design-vue';
 
 import { generateSpeech } from '#/api/ai/creation/speech';
+import { getSpeechFormatLabel } from '#/views/ai/utils/format';
 import {
-  getSpeechFormatLabel,
   getSpeechTextLength,
   SPEECH_TEXT_UNIT_GBK,
 } from '#/views/ai/utils/speech';

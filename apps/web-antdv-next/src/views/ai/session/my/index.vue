@@ -31,6 +31,7 @@ import {
   AiSessionStreamEventEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { getTabKey } from '@vben/stores';
 import { getFileNameFromUrl, parseId } from '@vben/utils';
 
 import { useFullscreen } from '@vueuse/core';
@@ -53,7 +54,10 @@ import {
 } from '#/api/ai/session/message';
 import { $t } from '#/locales';
 import { getReasoningLevels } from '#/views/ai/utils/reasoning';
-import { getSessionMessageText } from '#/views/ai/utils/session';
+import {
+  cachedSessionViewKeys,
+  getSessionMessageText,
+} from '#/views/ai/utils/session';
 
 import SessionMemoryDrawer from '../components/memory-drawer.vue';
 import SessionMessageInput from '../components/message-input.vue';
@@ -65,7 +69,7 @@ import SessionList from '../modules/session-list.vue';
 defineOptions({ name: 'AiSession' });
 
 const route = useRoute(); // 路由
-const { resolve } = useRouter(); // 路由
+const { beforeEach, resolve } = useRouter(); // 路由
 
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID'; // 缓存 Key：上次选择的 Agent 编号
 const DEFAULT_AGENT_CODE = 'default'; // 内置默认 Agent（通用助手）的标识，新会话空白页默认使用
@@ -128,9 +132,12 @@ function selectAgent(agentId: number) {
   localStorage.setItem(AGENT_ID_CACHE_KEY, String(agentId));
 }
 
-/** 顶部选择器切换 Agent：只在新会话、未在创建会话时生效，避免会话绑错 Agent */
+/** Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换 */
+const agentLocked = computed(() => !!activeSessionId.value || streaming.value);
+
+/** 右上角选择器切换 Agent：只在新会话、未开始发送时生效，避免会话绑错 Agent */
 function handleAgentChange(agentId: any) {
-  if (activeSessionId.value || streaming.value) {
+  if (agentLocked.value) {
     return;
   }
   selectAgent(agentId as number);
@@ -153,14 +160,16 @@ function filterAgentOption(input: string, option: any) {
 }
 
 /** 获得初始 Agent：优先路由参数，其次内置通用助手，再次缓存，最后第一个 */
-function resolveInitialAgentId(): number | undefined {
+function resolveInitialAgentId(
+  rawAgentId = route.query.agentId,
+): number | undefined {
   const exists = (id?: number) =>
     !!id && agentList.value.some((item) => item.id === id);
-  const queryAgentId = parseId(route.query.agentId);
+  const queryAgentId = parseId(rawAgentId);
   if (exists(queryAgentId)) {
     return queryAgentId;
   }
-  if (route.query.agentId) {
+  if (rawAgentId && isCurrentInstanceActive()) {
     message.warning('指定的 Agent 不存在、已关闭或已被删除');
   }
   const defaultAgent = agentList.value.find(
@@ -960,95 +969,29 @@ function clearStopTimer() {
   }
 }
 
-// ==================== 首页动作 ====================
-
-/** 首页动作：新建会话、继续指定会话、以指定 Agent 开始新会话 */
-type HomeAction = { id: number; type: 'agent' | 'session' } | { type: 'new' };
-const HOME_ACTION_STATE_KEY = 'aiSessionHomeAction'; // 路由 state 的 Key，与 AI 首页保持一致
-let pendingHomeAction: HomeAction | undefined; // 已取出、待执行的首页动作
-
-/**
- * 取出首页动作：首页跳转时放在路由 state，取出后立即置空，
- * 使标签切换、浏览器前进后退回到该页时不会重复执行，也就不会重置当前会话
- */
-function takeHomeAction() {
-  const state = window.history.state;
-  const action = state?.[HOME_ACTION_STATE_KEY] as
-    | HomeAction
-    | null
-    | undefined;
-  if (!action) {
-    return;
-  }
-  // 置空而不是删除：vue-router 记录的 state 会与 history.state 合并，删除的 Key 会被还原
-  window.history.replaceState(
-    { ...state, [HOME_ACTION_STATE_KEY]: null },
-    '',
-  );
-  pendingHomeAction = action;
-}
-
-/** 执行首页动作：页面已缓存时复用当前实例，只切换到目标会话或 Agent；输入框内容保留 */
-async function applyHomeAction(action: HomeAction) {
-  if (action.type === 'session') {
-    if (!sessionList.value.some((item) => item.id === action.id)) {
-      await getSessionList();
-    }
-    if (sessionList.value.some((item) => item.id === action.id)) {
-      await selectSession(action.id);
-    } else {
-      message.warning('指定的会话不存在或已被删除');
-    }
-    return;
-  }
-  if (action.type === 'agent') {
-    if (!agentList.value.some((item) => item.id === action.id)) {
-      await getAgentList();
-    }
-    if (!agentList.value.some((item) => item.id === action.id)) {
-      message.warning('指定的 Agent 不存在、已关闭或已被删除');
-      return;
-    }
-    // 已是该 Agent 的新会话时保持不变
-    if (activeSessionId.value || activeAgentId.value !== action.id) {
-      selectAgent(action.id);
-    }
-  } else if (activeSessionId.value) {
-    resetSession();
-  }
-  nextTick(() => messageInputRef.value?.focus());
-}
-
 // ==================== 初始化 ====================
 
 let initialized = false; // 是否已初始化
-let handledQueryAgentId: number | undefined; // 已处理过的路由 agentId
 
 /** 初始化 */
 onMounted(async () => {
-  takeHomeAction();
-  handledQueryAgentId = parseId(route.query.agentId) || undefined;
+  const initialSessionId = parseId(route.query.id);
+  const initialRawAgentId = route.query.agentId;
   getModelSimpleList(AiModelTypeEnum.CHAT).then(
     (list) => (chatModelList.value = list),
   );
   await Promise.all([getAgentList(), getSessionList()]);
-  const homeAction = pendingHomeAction;
-  pendingHomeAction = undefined;
-  const sessionId = parseId(route.query.id);
-  if (homeAction) {
-    // 从首页进入：按首页动作打开
-    await applyHomeAction(homeAction);
-  } else if (sessionId) {
+  if (initialSessionId) {
     // URL 带会话编号时，回到该会话，并加载它的 Agent
-    if (sessionList.value.some((item) => item.id === sessionId)) {
-      await selectSession(sessionId);
-    } else {
+    if (sessionList.value.some((item) => item.id === initialSessionId)) {
+      await selectSession(initialSessionId);
+    } else if (isCurrentInstanceActive()) {
       message.warning('指定的会话不存在或已被删除');
     }
   }
   // 否则是新会话空白页：路由指定的 Agent，默认使用通用助手
   if (!activeSessionId.value && !activeAgent.value) {
-    const agentId = resolveInitialAgentId();
+    const agentId = resolveInitialAgentId(initialRawAgentId);
     if (agentId) {
       selectAgent(agentId);
     }
@@ -1057,35 +1000,20 @@ onMounted(async () => {
   syncUrl();
 });
 
-/** 再次激活：首页动作优先；带入新的 agentId 时，切换 Agent；否则恢复失活时断开的接收 */
+/** 再次激活：首页明确打开时，重新定位到目标；否则恢复失活时断开的接收 */
 onActivated(() => {
   pageActive = true;
-  takeHomeAction();
+  const open = pendingOpen;
+  pendingOpen = false;
+  // 首次挂载由 onMounted 按 query 初始化，不重复处理
   if (!initialized) {
     return;
   }
-  if (pendingHomeAction) {
-    const action = pendingHomeAction;
-    pendingHomeAction = undefined;
-    applyHomeAction(action);
+  if (open) {
+    handleOpen();
     return;
   }
-  const agentId = parseId(route.query.agentId);
-  if (agentId && agentId !== handledQueryAgentId) {
-    handledQueryAgentId = agentId;
-    // 从 Agent 配置「开始对话」进入：预选该 Agent 的新会话
-    if (agentList.value.some((item) => item.id === agentId)) {
-      selectAgent(agentId);
-    } else {
-      // 可能是新建的 Agent，重新加载列表
-      getAgentList().then(() => {
-        if (agentList.value.some((item) => item.id === agentId)) {
-          selectAgent(agentId);
-        }
-      });
-    }
-    return;
-  }
+  syncUrl();
   // 失活时丢弃了加载结果或断开了接收，重新加载并续传
   if (
     activeSessionId.value &&
@@ -1097,10 +1025,94 @@ onActivated(() => {
   }
 });
 
-/** 同步当前 Agent、会话到 URL：只改地址栏，不触发路由跳转，避免页面重新渲染 */
+// ==================== 首页明确打开 ====================
+
+const OPEN_QUERY_KEY = 'open'; // 一次性参数：首页「新建会话」「继续会话」「从 Agent 开始」时携带
+const sessionRoutePath = route.path; // 本会话实例挂载时的固定路由路径，避免全局 useRoute 切页后变化
+const viewKey = getTabKey(route); // 本实例的缓存 key
+let pendingOpen = false; // 是否有待处理的明确打开
+cachedSessionViewKeys.add(viewKey);
+
+/** 当前是否仍停留在本缓存实例（区分已切往其它页面或同路径的另一缓存会话标签） */
+function isCurrentInstanceActive() {
+  return pageActive && getTabKey(route) === viewKey;
+}
+
+/**
+ * 进入会话页前去掉一次性参数，标签页与缓存 key 保持不变：
+ * 1. 目标正是本实例：记下待处理，激活后由 handleOpen 重新定位
+ * 2. 目标是其它已缓存实例：交给该实例的守卫处理
+ * 3. 目标未缓存：直接进入，由新实例在 onMounted 中按 query 初始化
+ */
+const removeOpenGuard = beforeEach((to) => {
+  const isSessionRoute =
+    to.name === 'AiSession' ||
+    to.path === sessionRoutePath ||
+    to.path === '/ai/session';
+  if (!isSessionRoute || to.query[OPEN_QUERY_KEY] === undefined) {
+    return true;
+  }
+  const query = { ...to.query };
+  delete query[OPEN_QUERY_KEY];
+  const target = { path: to.path, query, hash: to.hash };
+  const targetKey = getTabKey({
+    ...to,
+    fullPath: resolve(target).fullPath,
+    query,
+  });
+  if (targetKey === viewKey) {
+    pendingOpen = true;
+    return target;
+  }
+  return cachedSessionViewKeys.has(targetKey) ? true : target;
+});
+
+/** 明确打开：按本页 query 定位到指定会话、指定 Agent 的新会话；都没有时进入新会话 */
+async function handleOpen() {
+  if (!isCurrentInstanceActive()) {
+    return;
+  }
+  const sessionId = parseId(route.query.id);
+  const agentId = parseId(route.query.agentId);
+  if (sessionId) {
+    await getSessionList(); // 会话可能已在其它页面新建或删除
+    if (!isCurrentInstanceActive()) {
+      return;
+    }
+    if (sessionList.value.some((item) => item.id === sessionId)) {
+      await selectSession(sessionId);
+    } else {
+      message.warning('指定的会话不存在或已被删除');
+    }
+    syncUrl();
+    return;
+  }
+  if (agentId) {
+    await getAgentList(); // Agent 可能已新建、关闭或删除
+    if (!isCurrentInstanceActive()) {
+      return;
+    }
+    if (agentList.value.some((item) => item.id === agentId)) {
+      selectAgent(agentId);
+    } else {
+      message.warning('指定的 Agent 不存在、已关闭或已被删除');
+    }
+    syncUrl();
+    return;
+  }
+  if (activeSessionId.value) {
+    handleNewSession();
+  }
+  syncUrl();
+}
+
+/** 同步当前 Agent、会话到 URL：仅在本实例处于当前激活标签时修改地址栏，避免覆盖其它页面或其它缓存标签查询参数 */
 function syncUrl() {
+  if (!isCurrentInstanceActive()) {
+    return;
+  }
   const url = resolve({
-    path: route.path,
+    path: sessionRoutePath,
     query: {
       ...(activeAgentId.value ? { agentId: String(activeAgentId.value) } : {}),
       ...(activeSessionId.value ? { id: String(activeSessionId.value) } : {}),
@@ -1132,6 +1144,8 @@ onDeactivated(() => {
 onBeforeUnmount(() => {
   pageActive = false;
   stopStream();
+  removeOpenGuard();
+  cachedSessionViewKeys.delete(viewKey);
 });
 </script>
 
@@ -1181,24 +1195,31 @@ onBeforeUnmount(() => {
               />
             </Button>
           </Tooltip>
-          <!-- 新会话：直接选 Agent；发出首条消息、会话入库后不再提供切换入口 -->
+          <!-- 左上角：会话标题 -->
+          <div class="min-w-0 flex-1 truncate text-[15px] font-semibold">
+            {{ activeSession?.title || '新会话' }}
+          </div>
+          <!-- 右上角：新会话可选 Agent；首条消息开始发送后固定，只展示当前 Agent 名称 -->
           <div
-            v-if="!activeSessionId && agentList.length > 0"
-            class="flex min-w-0 flex-1 items-center gap-2"
+            v-if="!agentLocked && agentList.length > 0"
+            class="flex min-w-0 flex-shrink-0 items-center gap-2"
           >
             <Avatar
               v-if="activeAgent"
-              :size="24"
+              :size="20"
               :src="activeAgent.avatar || undefined"
               class="flex-shrink-0 !bg-primary/10 !text-primary"
             >
               <template #icon>
-                <IconifyIcon icon="lucide:bot" class="inline-block size-3.5 align-[-0.125em]" />
+                <IconifyIcon
+                  icon="lucide:bot"
+                  class="inline-block size-3 align-[-0.125em]"
+                />
               </template>
             </Avatar>
             <Tooltip
               title="发出首条消息后，会话固定使用该 Agent"
-              placement="right"
+              placement="bottom"
               :mouse-enter-delay="0.6"
             >
               <Select
@@ -1210,7 +1231,6 @@ onBeforeUnmount(() => {
                 aria-label="选择 Agent"
                 class="max-w-full !w-[240px]"
                 :popup-match-select-width="320"
-                :disabled="streaming"
                 @change="handleAgentChange"
               >
                 <!-- 带描述的选项为两行 -->
@@ -1222,7 +1242,10 @@ onBeforeUnmount(() => {
                       class="flex-shrink-0 !bg-primary/10 !text-primary"
                     >
                       <template #icon>
-                        <IconifyIcon icon="lucide:bot" class="inline-block size-3.5 align-[-0.125em]" />
+                        <IconifyIcon
+                          icon="lucide:bot"
+                          class="inline-block size-3.5 align-[-0.125em]"
+                        />
                       </template>
                     </Avatar>
                     <div class="min-w-0 flex-1 overflow-hidden">
@@ -1242,17 +1265,25 @@ onBeforeUnmount(() => {
               </Select>
             </Tooltip>
           </div>
-          <!-- 历史会话：会话标题、原绑定的 Agent 名称 -->
-          <div v-else class="min-w-0 flex-1 leading-tight">
-            <div class="truncate text-[15px] font-semibold">
-              {{ activeSession?.title || 'Agent 会话' }}
-            </div>
-            <div
-              v-if="activeSession && (activeSession.agentName || activeAgent)"
-              class="mt-0.5 truncate text-xs text-muted-foreground"
+          <div
+            v-else-if="activeSession?.agentName || activeAgent"
+            class="flex max-w-[240px] min-w-0 flex-shrink-0 items-center gap-1.5 text-[13px] text-foreground/80"
+          >
+            <Avatar
+              :size="20"
+              :src="activeAgent?.avatar || undefined"
+              class="flex-shrink-0 !bg-primary/10 !text-primary"
             >
-              {{ activeSession.agentName || activeAgent?.name }}
-            </div>
+              <template #icon>
+                <IconifyIcon
+                  icon="lucide:bot"
+                  class="inline-block size-3 align-[-0.125em]"
+                />
+              </template>
+            </Avatar>
+            <span class="truncate">
+              {{ activeSession?.agentName || activeAgent?.name }}
+            </span>
           </div>
           <!-- 右上角菜单：我的记忆、置顶、删除 -->
           <Dropdown

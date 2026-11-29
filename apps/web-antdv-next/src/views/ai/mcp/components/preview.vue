@@ -9,7 +9,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { Descriptions, DescriptionsItem, Divider } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatMcpDisplayUrl } from '#/views/ai/utils/mcp';
+import { formatMcpDisplayUrl } from '#/views/ai/utils/format';
 
 import { getMcpTransportLabel } from '../data';
 import ToolTable from './tool-table.vue';

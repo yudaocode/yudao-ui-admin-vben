@@ -11,13 +11,13 @@ import { message } from 'antdv-next';
 import { useVbenForm } from '#/adapter/form';
 import { createModel, getModel, updateModel } from '#/api/ai/model';
 import { $t } from '#/locales';
-
-import { useModelFormSchema } from '../data';
 import {
   buildReasoningFormValue,
   buildReasoningSaveData,
   validateReasoningFormValue,
-} from '../reasoning';
+} from '#/views/ai/utils/reasoning';
+
+import { useModelFormSchema } from '../data';
 import ReasoningConfig from './reasoning-config.vue';
 
 /** 模型弹窗的入参：修改时传 id；新增时可传入默认的供应商，例如模型页左侧选中的供应商 */

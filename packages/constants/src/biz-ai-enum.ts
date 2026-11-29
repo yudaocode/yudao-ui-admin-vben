@@ -763,3 +763,24 @@ export const AiKnowledgeDocumentPreviewTypeEnum = {
   MARKDOWN: 'MARKDOWN', // Markdown
   SUMMARY: 'SUMMARY', // 解析摘要
 } as const;
+
+/** AI 首页使用概览支持的统计天数，含今天 */
+export const AI_HOME_USAGE_DAYS = [7, 14, 30] as const;
+
+/**
+ * AI 用量明细维度的枚举，与后端 AiUsageReqVO 一致
+ */
+export const AiUsageDimensionEnum = {
+  USER: 'user', // 用户
+  AGENT: 'agent', // Agent
+  MODEL: 'model', // 模型
+  DATE: 'date', // 日期
+} as const;
+
+/**
+ * AI 用量趋势粒度的枚举，与后端 AiUsageReqVO 一致
+ */
+export const AiUsageGranularityEnum = {
+  DAY: 'day', // 按日
+  HOUR: 'hour', // 按小时
+} as const;

@@ -22,8 +22,8 @@ import { getDramaProjectMarketPage } from '#/api/ai/creation/drama/project';
 import {
   DRAMA_ASPECT_RATIOS,
   DRAMA_DURATION_TYPES,
-  formatDramaDuration,
 } from '#/views/ai/utils/drama';
+import { formatDramaDuration } from '#/views/ai/utils/format';
 
 import PublicDetail from '../project/components/public-detail.vue';
 

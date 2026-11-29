@@ -28,7 +28,7 @@ function handleDetail(row: AiRequestLogApi.RequestLog) {
   detailDrawerApi.setData({ id: row.id }).open();
 }
 
-const [Grid] = useVbenVxeGrid({
+const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
@@ -41,12 +41,31 @@ const [Grid] = useVbenVxeGrid({
         query: async ({ page }, formValues) => {
           // 统计与分页使用同一份筛选条件
           const params = { ...formValues };
-          statisticsRef.value?.getStatistics(params);
-          return await getRequestLogPage({
-            pageNo: page.currentPage,
-            pageSize: page.pageSize,
-            ...params,
+          gridApi.formApi?.setState({
+            commonConfig: { disabled: true },
+            resetButtonOptions: { disabled: true },
+            submitButtonOptions: { disabled: true, loading: true },
           });
+          try {
+            const [pageResult] = await Promise.allSettled([
+              getRequestLogPage({
+                pageNo: page.currentPage,
+                pageSize: page.pageSize,
+                ...params,
+              }),
+              statisticsRef.value?.getStatistics(params),
+            ]);
+            if (pageResult.status === 'fulfilled') {
+              return pageResult.value;
+            }
+            throw pageResult.reason;
+          } finally {
+            gridApi.formApi?.setState({
+              commonConfig: { disabled: false },
+              resetButtonOptions: { disabled: false },
+              submitButtonOptions: { disabled: false, loading: false },
+            });
+          }
         },
       },
     },

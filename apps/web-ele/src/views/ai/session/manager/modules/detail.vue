@@ -13,6 +13,8 @@ import { ElDivider } from 'element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSessionMessagePage } from '#/api/ai/session/message';
 import { useDescription } from '#/components/description';
+import { formatSessionMessageExtraText } from '#/views/ai/utils/format';
+import { getSessionMessageText } from '#/views/ai/utils/session';
 
 import { useDetailSchema, useMessageGridColumns } from '../data';
 
@@ -26,14 +28,14 @@ const showMessageGrid = computed(
 
 const [Descriptions] = useDescription({
   border: true,
-  column: 2,
+  column: 3,
   schema: useDetailSchema(),
 });
 
 const [Grid] = useVbenVxeGrid({
   gridOptions: {
     columns: useMessageGridColumns(),
-    height: 400,
+    height: 420,
     keepSource: true,
     proxyConfig: {
       ajax: {
@@ -80,8 +82,25 @@ const [Modal, modalApi] = useVbenModal({
   >
     <Descriptions :data="formData" />
     <template v-if="showMessageGrid">
-      <ElDivider content-position="left">会话消息</ElDivider>
-      <Grid :key="formData!.id" />
+      <ElDivider content-position="left">消息正文</ElDivider>
+      <Grid :key="formData!.id">
+        <template #content="{ row }">
+          <!-- 只读查看：正文按纯文本展示，不渲染 Markdown，不触发图片等外部请求 -->
+          <div
+            v-if="getSessionMessageText(row)"
+            class="whitespace-pre-wrap break-words"
+            v-text="getSessionMessageText(row)"
+          ></div>
+          <span v-else class="text-muted-foreground">（无正文）</span>
+          <!-- 思考、工具、引用只给数量；附件只给文件名 -->
+          <div
+            v-if="formatSessionMessageExtraText(row)"
+            class="mt-1 break-words text-xs text-muted-foreground"
+          >
+            {{ formatSessionMessageExtraText(row) }}
+          </div>
+        </template>
+      </Grid>
     </template>
   </Modal>
 </template>
