@@ -10,10 +10,8 @@ import { isOpenableUrl } from '@vben/utils';
 
 import { Button, RadioButton, RadioGroup } from 'antdv-next';
 
-import {
-  getSessionKnowledgeLabel,
-  getSessionWebPages,
-} from '#/views/ai/utils/session';
+import { getSessionKnowledgeLabel } from '#/views/ai/utils/format';
+import { getSessionWebPages } from '#/views/ai/utils/session';
 
 /** AI 会话的来源栏：展示单条助手消息的网页、知识引用；整个会话共用一个，窄屏时叠在会话上方 */
 defineOptions({ name: 'AiSessionMessageSources' });

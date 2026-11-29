@@ -15,9 +15,11 @@ import { formatDateTime } from '@vben/utils';
 import { useClipboard } from '@vueuse/core';
 import { Button, message } from 'antdv-next';
 
-import { formatTokenCount } from '#/views/ai/utils/format';
 import {
+  formatTokenCount,
   getSessionKnowledgeLabel,
+} from '#/views/ai/utils/format';
+import {
   getSessionMessageText,
   getSessionWebPages,
 } from '#/views/ai/utils/session';

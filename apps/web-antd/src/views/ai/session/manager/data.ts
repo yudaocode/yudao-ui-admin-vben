@@ -6,16 +6,12 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import {
-  AiSessionMessageRoleEnum,
-  AiSessionMessageStatusEnum,
-} from '@vben/constants';
+import { DICT_TYPE } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { useAgentFilterSchema } from '#/views/ai/agent/data';
-import { formatTokenCount } from '#/views/ai/utils/format';
-import { getSessionMessageText } from '#/views/ai/utils/session';
+import { formatSessionMessageTokens } from '#/views/ai/utils/format';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(agentId?: number): VbenFormSchema[] {
@@ -119,11 +115,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
       field: 'id',
-      label: '会话编号',
+      label: '编号',
     },
     {
       field: 'title',
       label: '标题',
+      span: 2,
     },
     {
       field: 'agentName',
@@ -143,6 +140,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'messageCount',
       label: '消息数',
+      render: (val) => val ?? '-',
     },
     {
       field: 'createTime',
@@ -157,53 +155,51 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-const MESSAGE_STATUS_LABELS: Record<number, string> = {
-  [AiSessionMessageStatusEnum.GENERATING]: '生成中',
-  [AiSessionMessageStatusEnum.SUCCESS]: '完成',
-  [AiSessionMessageStatusEnum.FAILED]: '失败',
-  [AiSessionMessageStatusEnum.STOPPED]: '已停止',
-}; // 消息状态的展示文案
-
 /** 会话消息列表的字段 */
 export function useMessageGridColumns(): VxeTableGridOptions<AiSessionMessageApi.SessionMessage>['columns'] {
   return [
     {
       field: 'id',
       title: '编号',
-      width: 90,
+      width: 80,
     },
     {
       field: 'role',
       title: '角色',
       width: 80,
-      formatter: ({ cellValue }) =>
-        cellValue === AiSessionMessageRoleEnum.USER ? '用户' : '助手',
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.AI_SESSION_MESSAGE_ROLE },
+      },
     },
     {
       field: 'parts',
-      title: '内容',
-      minWidth: 300,
+      title: '正文',
+      minWidth: 320,
       align: 'left',
-      showOverflow: 'tooltip',
-      formatter: ({ row }) => getSessionMessageText(row),
+      showOverflow: false,
+      slots: { default: 'content' },
     },
     {
       field: 'status',
       title: '状态',
-      width: 90,
-      formatter: ({ cellValue }) => MESSAGE_STATUS_LABELS[cellValue] ?? cellValue,
+      width: 80,
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.AI_SESSION_MESSAGE_STATUS },
+      },
     },
     {
       field: 'model',
       title: '模型',
-      minWidth: 140,
+      minWidth: 120,
       showOverflow: 'tooltip',
     },
     {
       field: 'totalTokens',
       title: 'Token',
-      width: 100,
-      formatter: ({ cellValue }) => formatTokenCount(cellValue),
+      width: 90,
+      formatter: ({ cellValue }) => formatSessionMessageTokens(cellValue),
     },
     {
       field: 'createTime',

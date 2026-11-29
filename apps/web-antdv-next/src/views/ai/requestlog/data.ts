@@ -101,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: getDictOptions(DICT_TYPE.AI_REQUEST_LOG_STATUS, 'number'),
         allowClear: true,
-        placeholder: '全部（含失败、取消）',
+        placeholder: '请选择状态',
       },
     },
     {

@@ -11,7 +11,7 @@ import {
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { formatMcpDisplayUrl } from '#/views/ai/utils/mcp';
+import { formatMcpDisplayUrl } from '#/views/ai/utils/format';
 
 /** 公开状态的选项 */
 const PUBLIC_STATUS_OPTIONS = [

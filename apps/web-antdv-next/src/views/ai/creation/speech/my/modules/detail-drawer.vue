@@ -21,14 +21,16 @@ import {
 
 import { getSpeechMy } from '#/api/ai/creation/speech';
 import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-  canPlaySpeech,
-  downloadSpeech,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
+} from '#/views/ai/utils/format';
+import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
+  canPlaySpeech,
+  downloadSpeech,
   isSpeechRunning,
 } from '#/views/ai/utils/speech';
 

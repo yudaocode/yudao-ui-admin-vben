@@ -13,24 +13,20 @@ defineOptions({ name: 'AiRequestLogStatistics' });
 
 const loading = ref(false); // 统计的加载中
 const statistics = ref<AiRequestLogApi.RequestLogStatistics>(); // 统计数据
-let statisticsRequestId = 0; // 统计请求序号：筛选快速切换时，只采用最后一次请求的结果
 
 /** 查询统计 */
 async function getStatistics(params: Record<string, any>) {
-  const requestId = ++statisticsRequestId;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   statistics.value = undefined;
   try {
-    const data = await getRequestLogStatistics(params);
-    if (requestId === statisticsRequestId) {
-      statistics.value = data;
-    }
+    statistics.value = await getRequestLogStatistics(params);
   } catch {
     // 错误提示由请求拦截器处理，不影响列表
   } finally {
-    if (requestId === statisticsRequestId) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

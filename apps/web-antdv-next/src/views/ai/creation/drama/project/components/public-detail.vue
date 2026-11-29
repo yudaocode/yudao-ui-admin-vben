@@ -16,7 +16,7 @@ import {
 
 import { getDramaProjectMarketDetail } from '#/api/ai/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
-import { formatDramaDuration } from '#/views/ai/utils/drama';
+import { formatDramaDuration } from '#/views/ai/utils/format';
 
 /** AI 短剧：公开项目详情 */
 defineOptions({ name: 'AiDramaPublicDetail' });

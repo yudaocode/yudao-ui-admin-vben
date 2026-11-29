@@ -18,7 +18,7 @@ import {
 } from '#/api/ai/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { formatDramaDuration } from '#/views/ai/utils/drama';
+import { formatDramaDuration } from '#/views/ai/utils/format';
 
 import {
   useProjectGridColumns,

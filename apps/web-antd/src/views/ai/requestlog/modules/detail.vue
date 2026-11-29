@@ -85,7 +85,13 @@ async function handleCopy(text: string) {
       </Descriptions>
 
       <Collapse class="mt-4">
-        <Collapse.Panel key="responseMetadata" header="响应元数据">
+        <Collapse.Panel key="responseMetadata">
+          <template #header>
+            <span>响应元数据</span>
+            <span v-if="!metadataText" class="ml-2 text-muted-foreground">
+              （未取得）
+            </span>
+          </template>
           <pre
             v-if="metadataText"
             v-text="metadataText"

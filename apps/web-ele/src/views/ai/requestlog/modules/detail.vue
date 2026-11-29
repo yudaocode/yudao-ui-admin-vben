@@ -92,7 +92,13 @@ async function handleCopy(text: string) {
       </Descriptions>
 
       <ElCollapse class="mt-4">
-        <ElCollapseItem name="responseMetadata" title="响应元数据">
+        <ElCollapseItem name="responseMetadata">
+          <template #title>
+            <span>响应元数据</span>
+            <span v-if="!metadataText" class="ml-2 text-muted-foreground">
+              （未取得）
+            </span>
+          </template>
           <pre
             v-if="metadataText"
             v-text="metadataText"

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { AiReasoningFormRow, AiReasoningFormValue } from '../reasoning';
+import type {
+  AiReasoningFormRow,
+  AiReasoningFormValue,
+} from '#/views/ai/utils/reasoning';
 
 import { computed } from 'vue';
 
@@ -8,12 +11,12 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElInput, ElOption, ElSelect, ElSwitch } from 'element-plus';
 
+import { getReasoningLevelOptionLabel } from '#/views/ai/utils/format';
 import {
   buildReasoningFormValue,
   buildReasoningPresetFormValue,
   getReasoningFormLevels,
-  getReasoningLevelOptionLabel,
-} from '../reasoning';
+} from '#/views/ai/utils/reasoning';
 
 /** AI 模型的思考配置：档位、每档思考参数、默认档位 */
 defineOptions({ name: 'AiModelReasoningConfig' });
