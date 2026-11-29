@@ -78,7 +78,10 @@ export function getRemoteModelList(id: number) {
 }
 
 /** 导入远程模型，返回导入数量 */
-export function importModelList(data: { models: string[]; providerId: number }) {
+export function importModelList(data: {
+  models: string[];
+  providerId: number;
+}) {
   return requestClient.post<number>(
     '/ai1/model-provider/import-model-list',
     data,

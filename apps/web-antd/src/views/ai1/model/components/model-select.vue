@@ -107,7 +107,10 @@ watch(() => [props.type, props.platform, props.providerId], getList, {
           class="flex-shrink-0 !bg-transparent !text-primary"
         >
           <template #icon>
-            <IconifyIcon icon="lucide:cpu" class="inline-block size-4 align-[-0.125em]" />
+            <IconifyIcon
+              icon="lucide:cpu"
+              class="inline-block size-4 align-[-0.125em]"
+            />
           </template>
         </Avatar>
         <div class="min-w-0 flex-1 overflow-hidden">

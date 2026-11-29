@@ -12,9 +12,7 @@ import { formatReasoningOptions } from './format';
  */
 
 /** 获得模型配置的思考档位：按配置顺序，含 off；未配置时为空数组 */
-export function getReasoningLevels(
-  config?: AiModelApi.ModelReasoningConfig,
-) {
+export function getReasoningLevels(config?: AiModelApi.ModelReasoningConfig) {
   return (config?.levels ?? []).map((item) => item.level);
 }
 

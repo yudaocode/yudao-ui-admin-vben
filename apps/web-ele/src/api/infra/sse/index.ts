@@ -28,7 +28,10 @@ export function sendSseDemo(data: InfraSseApi.DemoSendReq) {
 }
 
 /** 关闭 SSE 连接：SSE 接口与 WebSocket 一样不带 /admin-api 前缀，所以 baseURL 使用 VITE_BASE_URL */
-export function closeSseConnection(connectionId: string, ssePath = '/infra/sse') {
+export function closeSseConnection(
+  connectionId: string,
+  ssePath = '/infra/sse',
+) {
   return requestClient.post<boolean>(`${ssePath}/close`, undefined, {
     baseURL: import.meta.env.VITE_BASE_URL,
     params: { connectionId },

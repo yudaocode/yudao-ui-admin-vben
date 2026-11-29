@@ -85,7 +85,9 @@ function handleSame() {
         ></video>
         <ElDescriptions :column="2" border>
           <template v-if="scope === 'admin'">
-            <ElDescriptionsItem label="编号">{{ detail.id }}</ElDescriptionsItem>
+            <ElDescriptionsItem label="编号">
+              {{ detail.id }}
+            </ElDescriptionsItem>
             <ElDescriptionsItem label="用户">
               {{ detail.userNickname || detail.userId }}
             </ElDescriptionsItem>

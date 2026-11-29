@@ -271,10 +271,7 @@ defineExpose({
               content="PNG 只保证文字节点完整；导图中的外链图片可能缺失"
               placement="bottom"
             >
-              <IconifyIcon
-                icon="lucide:info"
-                class="text-muted-foreground"
-              />
+              <IconifyIcon icon="lucide:info" class="text-muted-foreground" />
             </ElTooltip>
             <ElButton
               size="small"

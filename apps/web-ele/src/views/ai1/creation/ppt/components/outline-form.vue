@@ -69,7 +69,9 @@ const [Modal, modalApi] = useVbenModal({
             }}
             ·
             {{
-              ppt.mode === AiPptModeEnum.SLIDES ? '演示用幻灯片' : '详细演示文稿'
+              ppt.mode === AiPptModeEnum.SLIDES
+                ? '演示用幻灯片'
+                : '详细演示文稿'
             }}
             · {{ formatPptLanguage(ppt.language) }} · {{ ppt.pageCount }} 页
           </span>
@@ -113,7 +115,10 @@ const [Modal, modalApi] = useVbenModal({
               </span>
               {{ slide.title || '-' }}
             </div>
-            <ul v-if="slide.points?.length" class="m-0 mt-1 list-disc pl-[18px]">
+            <ul
+              v-if="slide.points?.length"
+              class="m-0 mt-1 list-disc pl-[18px]"
+            >
               <li v-for="(point, index) in slide.points" :key="index">
                 {{ point }}
               </li>

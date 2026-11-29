@@ -66,7 +66,9 @@ function isSourceReady(item: AiSessionMessageItem) {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false;
   }
-  return !(props.streaming && props.list[props.list.length - 1]?.id === item.id);
+  return !(
+    props.streaming && props.list[props.list.length - 1]?.id === item.id
+  );
 }
 
 /** 来源栏是否正在查看该消息的这类来源 */
@@ -94,9 +96,9 @@ function canEdit(item: AiSessionMessageItem) {
   if (props.streaming || item.role !== AiSessionMessageRoleEnum.USER) {
     return false;
   }
-  const lastUser = [...props.list]
-    .reverse()
-    .find((row) => row.role === AiSessionMessageRoleEnum.USER);
+  const lastUser = props.list.findLast(
+    (row) => row.role === AiSessionMessageRoleEnum.USER,
+  );
   return lastUser?.id === item.id;
 }
 
@@ -185,7 +187,9 @@ defineExpose({ scrollToBottom });
             <!-- 片段：思考、工具、正文 -->
             <SessionMessageParts
               :parts="item.parts"
-              :generating="item.status === AiSessionMessageStatusEnum.GENERATING"
+              :generating="
+                item.status === AiSessionMessageStatusEnum.GENERATING
+              "
             />
             <!-- 等待首个片段 -->
             <div
@@ -272,7 +276,10 @@ defineExpose({ scrollToBottom });
               v-else-if="item.status === AiSessionMessageStatusEnum.STOPPED"
               class="session-message__notice"
             >
-              <IconifyIcon icon="lucide:info" class="mr-1 size-3.5 flex-shrink-0" />
+              <IconifyIcon
+                icon="lucide:info"
+                class="mr-1 size-3.5 flex-shrink-0"
+              />
               本条回复已被终止
             </div>
             <!-- 已中断 -->
@@ -283,7 +290,10 @@ defineExpose({ scrollToBottom });
               "
               class="session-message__notice"
             >
-              <IconifyIcon icon="lucide:info" class="mr-1 size-3.5 flex-shrink-0" />
+              <IconifyIcon
+                icon="lucide:info"
+                class="mr-1 size-3.5 flex-shrink-0"
+              />
               已停止接收，服务端可能仍在生成，重新打开该会话可继续查看
             </div>
           </template>

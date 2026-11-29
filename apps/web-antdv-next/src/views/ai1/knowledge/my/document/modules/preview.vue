@@ -10,7 +10,19 @@ import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromUrl } from '@vben/utils';
 
-import { Alert, Button, Descriptions, DescriptionsItem, Empty, Image, Spin, TabPane, Tabs, Tag, Tooltip } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  Descriptions,
+  DescriptionsItem,
+  Empty,
+  Image,
+  Spin,
+  TabPane,
+  Tabs,
+  Tag,
+  Tooltip,
+} from 'antdv-next';
 
 import { previewKnowledgeDocument } from '#/api/ai1/knowledge/document';
 import { DictTag } from '#/components/dict-tag';

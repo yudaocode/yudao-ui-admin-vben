@@ -14,13 +14,7 @@ import {
 import { getDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
-import {
-  ElButton,
-  ElDivider,
-  ElInput,
-  ElMessage,
-  ElTag,
-} from 'element-plus';
+import { ElButton, ElDivider, ElInput, ElMessage, ElTag } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -389,7 +383,9 @@ async function handleDeleteAudio(id: number) {
     <!-- 基本信息 -->
     <Form class="mx-2" />
     <div class="mb-4 flex justify-end">
-      <ElButton type="primary" :loading="saving" @click="handleSave">保存</ElButton>
+      <ElButton type="primary" :loading="saving" @click="handleSave">
+        保存
+      </ElButton>
     </div>
 
     <template v-if="character">
@@ -420,7 +416,11 @@ async function handleDeleteAudio(id: number) {
             >
               撤销
             </ElButton>
-            <ElButton link type="primary" @click="handleSaveAppearance(appearance)">
+            <ElButton
+              link
+              type="primary"
+              @click="handleSaveAppearance(appearance)"
+            >
               保存设定
             </ElButton>
             <ElButton
@@ -503,7 +503,12 @@ async function handleDeleteAudio(id: number) {
         <ElTag v-if="audio.id === character.sampleAudioId" type="success">
           已选用
         </ElTag>
-        <ElButton v-else link type="primary" @click="handleSelectAudio(audio.id)">
+        <ElButton
+          v-else
+          link
+          type="primary"
+          @click="handleSelectAudio(audio.id)"
+        >
           选用
         </ElButton>
         <ElButton link type="danger" @click="handleDeleteAudio(audio.id)">

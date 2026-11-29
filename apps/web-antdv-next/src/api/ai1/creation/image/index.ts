@@ -181,7 +181,9 @@ export function getImageMarketPage(params: PageParam) {
 
 /** 获取图片市场详情 */
 export function getImageMarketDetail(id: number) {
-  return requestClient.get<AiImageApi.Image>(`/ai1/image/market-detail?id=${id}`);
+  return requestClient.get<AiImageApi.Image>(
+    `/ai1/image/market-detail?id=${id}`,
+  );
 }
 
 /** 获取【我的】绘图记录 */

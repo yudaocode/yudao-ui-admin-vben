@@ -104,9 +104,7 @@ export type SpeechModel = Pick<
   SpeechPlatformConfig;
 
 /** 构建语音模型：只保留支持语音合成的平台 */
-export const buildSpeechModels = (
-  models: AiModelApi.Model[],
-): SpeechModel[] =>
+export const buildSpeechModels = (models: AiModelApi.Model[]): SpeechModel[] =>
   models
     .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform])
     .map((model) => ({

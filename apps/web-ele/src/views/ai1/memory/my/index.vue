@@ -88,9 +88,8 @@ async function loadAgents() {
   loading.value = true;
   gridApi.setLoading(true);
   try {
-    agents.value = (await getAgentSimpleList()).filter(
-      (agent) => agent.memoryEnabled,
-    );
+    const agentList = await getAgentSimpleList();
+    agents.value = agentList.filter((agent) => agent.memoryEnabled);
     await gridApi.grid?.reloadData(filteredAgents.value);
   } finally {
     loading.value = false;

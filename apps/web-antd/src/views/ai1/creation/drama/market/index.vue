@@ -129,7 +129,10 @@ onMounted(() => {
             </Button>
             <Button @click="resetQuery">
               <template #icon>
-                <IconifyIcon icon="lucide:rotate-ccw" class="mr-1 inline-block" />
+                <IconifyIcon
+                  icon="lucide:rotate-ccw"
+                  class="mr-1 inline-block"
+                />
               </template>
               重置
             </Button>
@@ -181,8 +184,12 @@ onMounted(() => {
                     <div class="truncate font-medium" :title="item.name">
                       {{ item.name }}
                     </div>
-                    <div class="mt-1 flex justify-between text-xs text-gray-500">
-                      <span class="truncate">{{ item.userNickname || '-' }}</span>
+                    <div
+                      class="mt-1 flex justify-between text-xs text-gray-500"
+                    >
+                      <span class="truncate">{{
+                        item.userNickname || '-'
+                      }}</span>
                       <span v-if="item.aspectRatio">
                         {{ item.aspectRatio }}
                       </span>

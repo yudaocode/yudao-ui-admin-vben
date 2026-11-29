@@ -30,9 +30,7 @@ const emit = defineEmits<{
 /** 是否为上次会话使用的 Agent：常用排序以最近会话优先，只可能是第一个 */
 function isLastAgent(agent: AiAgentApi.Agent, index: number) {
   return (
-    index === 0 &&
-    !!props.lastSession &&
-    agent.id === props.lastSession.agentId
+    index === 0 && !!props.lastSession && agent.id === props.lastSession.agentId
   );
 }
 </script>

@@ -245,16 +245,12 @@ export function deleteDramaCharacter(id: number) {
 // ========== 角色形象 ==========
 
 /** 创建角色形象 */
-export function createDramaAppearance(
-  data: AiDramaAssetApi.AppearanceSaveReq,
-) {
+export function createDramaAppearance(data: AiDramaAssetApi.AppearanceSaveReq) {
   return requestClient.post<number>('/ai1/drama/asset/appearance/create', data);
 }
 
 /** 修改角色形象 */
-export function updateDramaAppearance(
-  data: AiDramaAssetApi.AppearanceSaveReq,
-) {
+export function updateDramaAppearance(data: AiDramaAssetApi.AppearanceSaveReq) {
   return requestClient.put<boolean>('/ai1/drama/asset/appearance/update', data);
 }
 
@@ -374,10 +370,13 @@ export function undoDramaVisualAssetImage(id: number) {
 
 /** 批量补全缺失的图片；返回提交的数量 */
 export function generateDramaMissingImages(projectId: number, modelId: number) {
-  return requestClient.post<number>('/ai1/drama/asset/generate-missing-images', {
-    id: projectId,
-    modelId,
-  });
+  return requestClient.post<number>(
+    '/ai1/drama/asset/generate-missing-images',
+    {
+      id: projectId,
+      modelId,
+    },
+  );
 }
 
 // ========== 音频 ==========
@@ -413,7 +412,10 @@ export function deleteDramaAudio(id: number) {
 
 /** 选用 AI 音乐为配乐 */
 export function createDramaMusicAudio(data: AiDramaAssetApi.AudioMusicReq) {
-  return requestClient.post<number>('/ai1/drama/asset/audio/create-music', data);
+  return requestClient.post<number>(
+    '/ai1/drama/asset/audio/create-music',
+    data,
+  );
 }
 
 // ========== 动作参考 ==========

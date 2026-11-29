@@ -10,7 +10,15 @@ import { confirm, prompt } from '@vben/common-ui';
 import { isAiDramaRunning } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Divider, message, SpaceCompact, Tag, TextArea, Tooltip } from 'antdv-next';
+import {
+  Button,
+  Divider,
+  message,
+  SpaceCompact,
+  Tag,
+  TextArea,
+  Tooltip,
+} from 'antdv-next';
 
 import { undoDramaVisualAssetImage } from '#/api/ai1/creation/drama/asset';
 import {
@@ -22,7 +30,10 @@ import {
   useDramaPreviousLastFrame,
 } from '#/api/ai1/creation/drama/storyboard';
 import AssetImage from '#/views/ai1/creation/drama/components/asset-image.vue';
-import { getDramaStoryboardFrame, hasDramaArchive } from '#/views/ai1/utils/drama';
+import {
+  getDramaStoryboardFrame,
+  hasDramaArchive,
+} from '#/views/ai1/utils/drama';
 
 import ImportVideoForm from './import-video-form.vue';
 import ShotVideoResult from './shot-video-result.vue';
@@ -290,7 +301,9 @@ async function handleUsePreviousLastFrame() {
           <IconifyIcon icon="lucide:arrow-right" />
         </Button>
       </SpaceCompact>
-      <span class="truncate text-sm">{{ storyboard.title || '未命名镜头' }}</span>
+      <span class="truncate text-sm">{{
+        storyboard.title || '未命名镜头'
+      }}</span>
       <Tag v-if="dirty" color="warning">未保存</Tag>
       <div class="flex-1"></div>
       <Button type="link" danger :disabled="running" @click="handleDelete">
@@ -384,7 +397,12 @@ async function handleUsePreviousLastFrame() {
       >
         {{ storyboard.videoStatus ? '重新生成视频' : '生成视频' }}
       </Button>
-      <Button type="primary" :disabled="running" :loading="saving" @click="handleSave">
+      <Button
+        type="primary"
+        :disabled="running"
+        :loading="saving"
+        @click="handleSave"
+      >
         保存镜头
       </Button>
     </div>

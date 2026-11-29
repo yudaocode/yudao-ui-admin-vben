@@ -103,7 +103,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      const data = (await formApi.getValues()) as AiDramaAssetApi.VisualAssetSaveReq;
+      const data =
+        (await formApi.getValues()) as AiDramaAssetApi.VisualAssetSaveReq;
       await (data.id
         ? updateDramaVisualAsset(data)
         : createDramaVisualAsset({ ...data, projectId: props.projectId }));

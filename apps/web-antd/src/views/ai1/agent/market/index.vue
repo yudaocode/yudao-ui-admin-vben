@@ -127,7 +127,10 @@ onMounted(() => {
           flexDirection: 'column',
         }"
       >
-        <Spin :spinning="loading" wrapper-class-name="min-h-0 flex-1 overflow-y-auto">
+        <Spin
+          :spinning="loading"
+          wrapper-class-name="min-h-0 flex-1 overflow-y-auto"
+        >
           <Row v-if="list.length > 0" :gutter="16">
             <Col
               v-for="item in list"

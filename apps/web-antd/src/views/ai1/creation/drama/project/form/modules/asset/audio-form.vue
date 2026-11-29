@@ -11,7 +11,10 @@ import { AiDramaAudioTypeEnum } from '@vben/constants';
 import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createDramaAudio, updateDramaAudio } from '#/api/ai1/creation/drama/asset';
+import {
+  createDramaAudio,
+  updateDramaAudio,
+} from '#/api/ai1/creation/drama/asset';
 
 /** AI 短剧：配乐、参考音频表单 */
 defineOptions({ name: 'AiDramaAudioForm' });
@@ -141,9 +144,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      const values = (await formApi.getValues()) as Partial<
-        AiDramaAssetApi.Audio
-      >;
+      const values =
+        (await formApi.getValues()) as Partial<AiDramaAssetApi.Audio>;
       await (values.id
         ? updateDramaAudio({
             id: values.id,

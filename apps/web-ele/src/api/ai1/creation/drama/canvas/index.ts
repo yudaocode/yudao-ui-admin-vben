@@ -8,7 +8,14 @@ export namespace AiDramaCanvasApi {
       data: Record<string, any>;
       id: string;
       // 画布节点类型，存在画布 JSON 文档里，后端按字符串集合校验；与视觉资产的整数 kind 是两套
-      kind: 'audio' | 'group' | 'image' | 'previs' | 'script' | 'text' | 'video';
+      kind:
+        | 'audio'
+        | 'group'
+        | 'image'
+        | 'previs'
+        | 'script'
+        | 'text'
+        | 'video';
       parentId?: string;
       position: { x: number; y: number };
     }[];
@@ -40,9 +47,9 @@ export namespace AiDramaCanvasApi {
 
 /** 获得画布 */
 export function getDramaCanvas(projectId: number) {
-  return requestClient.get<AiDramaCanvasApi.Canvas<AiDramaCanvasApi.CanvasDocument>>(
-    `/ai1/drama/canvas/get?projectId=${projectId}`,
-  );
+  return requestClient.get<
+    AiDramaCanvasApi.Canvas<AiDramaCanvasApi.CanvasDocument>
+  >(`/ai1/drama/canvas/get?projectId=${projectId}`);
 }
 
 /** 保存画布：返回新的修订号；修订号不一致时报错 */

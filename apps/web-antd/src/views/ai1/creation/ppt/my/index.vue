@@ -229,10 +229,7 @@ onBeforeUnmount(stopPolling);
           </div>
           <Button type="link" :loading="loading" @click="getList()">
             <template #icon>
-              <IconifyIcon
-                icon="lucide:refresh-cw"
-                class="mr-1 inline-block"
-              />
+              <IconifyIcon icon="lucide:refresh-cw" class="mr-1 inline-block" />
             </template>
             刷新
           </Button>
@@ -291,9 +288,7 @@ onBeforeUnmount(stopPolling);
                       {{ formatDate(item.createTime, 'MM-DD HH:mm') }}
                     </span>
                   </div>
-                  <div
-                    class="flex items-center justify-between gap-3 text-xs"
-                  >
+                  <div class="flex items-center justify-between gap-3 text-xs">
                     <div class="flex min-w-0 items-center gap-3">
                       <DictTag
                         :type="DICT_TYPE.AI_PPT_STATUS"
@@ -360,7 +355,9 @@ onBeforeUnmount(stopPolling);
                         <template #overlay>
                           <Menu
                             :items="EXPORT_MENU_ITEMS"
-                            @click="({ key }) => handleExport(item, String(key))"
+                            @click="
+                              ({ key }) => handleExport(item, String(key))
+                            "
                           />
                         </template>
                       </Dropdown>

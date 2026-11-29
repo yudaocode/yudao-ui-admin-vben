@@ -140,22 +140,25 @@ const show = computed(() => {
     AiWriteTypeEnum.GENERAL,
   ];
   // 润色保持原文语言、翻译使用目标语言：都不显示“输出语言”和长度
-  const withLanguage = [
+  const withLanguage = new Set([
     ...article,
     AiWriteTypeEnum.WEEKLY_REPORT,
     AiWriteTypeEnum.XIAOHONGSHU,
-  ];
+  ]);
   return {
     format: article.includes(type),
     tone: type !== AiWriteTypeEnum.XIAOHONGSHU,
-    language: withLanguage.includes(type),
-    length: withLanguage.includes(type),
+    language: withLanguage.has(type),
+    length: withLanguage.has(type),
   };
 });
 
 /** 话题标签数清空时恢复默认 5 个 */
 function handleTagCountBlur() {
-  if (sceneParams.value.tagCount === null || sceneParams.value.tagCount === undefined) {
+  if (
+    sceneParams.value.tagCount === null ||
+    sceneParams.value.tagCount === undefined
+  ) {
     sceneParams.value.tagCount = 5;
   }
 }
@@ -174,8 +177,11 @@ function switchScene(type: number) {
 /** 示例：填入当前场景的示例表单 */
 function example() {
   const type = formData.value.type;
-  const { sceneParams: exampleParams, data: _data, ...form } =
-    AI_WRITE_EXAMPLES[type];
+  const {
+    sceneParams: exampleParams,
+    data: _data,
+    ...form
+  } = AI_WRITE_EXAMPLES[type];
   const init = initData(type);
   formData.value = {
     ...init,

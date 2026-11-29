@@ -244,7 +244,9 @@ watch(
             :key="doc.key"
             class="mb-2 rounded-lg border border-border last:mb-0"
           >
-            <div class="flex items-start gap-1.5 rounded-t-lg bg-accent px-3 py-2">
+            <div
+              class="flex items-start gap-1.5 rounded-t-lg bg-accent px-3 py-2"
+            >
               <IconifyIcon
                 icon="lucide:file-text"
                 class="mt-[3px] size-3.5 flex-shrink-0 text-muted-foreground"
@@ -292,13 +294,13 @@ watch(
 /* 桌面：与会话并排，正文保持可读 */
 .session-sources {
   display: flex;
-  flex-direction: column;
   flex-shrink: 0;
+  flex-direction: column;
   width: 360px;
   min-height: 0;
+  outline: none;
   background: hsl(var(--card));
   border-left: 1px solid hsl(var(--border));
-  outline: none;
 }
 
 /* 窄屏：叠在会话上方 */

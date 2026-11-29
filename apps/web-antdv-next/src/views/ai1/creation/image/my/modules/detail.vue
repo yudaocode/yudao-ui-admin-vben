@@ -56,9 +56,8 @@ const sizeText = computed(() => {
     );
   }
   if (image.seedreamOptions) {
-    return (
-      image.seedreamOptions.resultSize || image.seedreamOptions.size || '-'
-    );
+    const { resultSize, size } = image.seedreamOptions;
+    return resultSize || size || '-';
   }
   return image.width && image.height ? `${image.width}x${image.height}` : '-';
 });

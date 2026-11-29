@@ -72,9 +72,11 @@ function getCreationPath() {
     .map((item) => item.path);
   const index = (path: string) => {
     const order = CREATION_ORDER.indexOf(path.split('/')[3] || '');
-    return order < 0 ? CREATION_ORDER.length : order;
+    return order === -1 ? CREATION_ORDER.length : order;
   };
-  return paths.toSorted((a, b) => index(a) - index(b) || a.length - b.length)[0];
+  return paths.toSorted(
+    (a, b) => index(a) - index(b) || a.length - b.length,
+  )[0];
 }
 
 /** 快捷入口：只保留当前用户可访问的 */

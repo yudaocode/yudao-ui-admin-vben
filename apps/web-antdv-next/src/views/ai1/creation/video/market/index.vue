@@ -127,7 +127,10 @@ onMounted(() => {
             </Button>
             <Button @click="resetQuery">
               <template #icon>
-                <IconifyIcon icon="lucide:rotate-ccw" class="mr-1 inline-block" />
+                <IconifyIcon
+                  icon="lucide:rotate-ccw"
+                  class="mr-1 inline-block"
+                />
               </template>
               重置
             </Button>

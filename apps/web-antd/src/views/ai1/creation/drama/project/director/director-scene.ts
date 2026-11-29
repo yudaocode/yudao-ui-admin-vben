@@ -1,13 +1,9 @@
 // AI 短剧 3D 导演：three.js 场景，按帧摆放白模、道具和摄影机
+import type { DirectorDocument, DirectorJoint } from './director';
+
 import * as T from 'three';
 
-import {
-  actorMotion,
-  cameraAt,
-  type DirectorDocument,
-  type DirectorJoint,
-  objectAt,
-} from './director';
+import { actorMotion, cameraAt, objectAt } from './director';
 import { createDirectorProp, updateDirectorProp } from './director-props';
 
 interface Puppet {
@@ -242,7 +238,7 @@ export function applyDirectorFrame(
       o,
       frame,
       targetWorld,
-      hits.length ? Math.min(...hits) : undefined,
+      hits.length > 0 ? Math.min(...hits) : undefined,
     );
     const p = world.puppets.get(o.id);
     if (p) {
@@ -251,7 +247,11 @@ export function applyDirectorFrame(
       for (const [joint, g] of Object.entries(p.joints)) {
         const rotation = pose[joint as DirectorJoint] || [0, 0, 0];
         g.rotation.set(
-          ...(rotation.map(T.MathUtils.degToRad) as [number, number, number]),
+          ...(rotation.map((d) => T.MathUtils.degToRad(d)) as [
+            number,
+            number,
+            number,
+          ]),
         );
       }
       if (o.grounded) {

@@ -301,7 +301,12 @@ function handleNextStep() {
             }}
           </Tag>
         </div>
-        <Button danger type="link" class="ml-2" @click="removeFile(Number(index))">
+        <Button
+          danger
+          type="link"
+          class="ml-2"
+          @click="removeFile(Number(index))"
+        >
           <IconifyIcon icon="lucide:trash-2" />
         </Button>
       </div>

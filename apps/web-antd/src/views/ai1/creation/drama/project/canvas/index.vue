@@ -52,7 +52,10 @@ import {
   Tooltip,
 } from 'ant-design-vue';
 
-import { getDramaCanvas, saveDramaCanvas } from '#/api/ai1/creation/drama/canvas';
+import {
+  getDramaCanvas,
+  saveDramaCanvas,
+} from '#/api/ai1/creation/drama/canvas';
 import { getDramaProjectDetailMy } from '#/api/ai1/creation/drama/project';
 import { getModelSimpleList } from '#/api/ai1/model';
 import { getSelectedImageUrl } from '#/views/ai1/utils/drama';
@@ -777,12 +780,13 @@ onMounted(async () => {
   window.addEventListener('beforeunload', handleBeforeUnload);
   await loadCanvas();
   // Midjourney 不支持，不展示
-  imageModels.value = (await getModelSimpleList(AiModelTypeEnum.IMAGE)).filter(
+  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
-  videoModels.value = (await getModelSimpleList(AiModelTypeEnum.VIDEO)).filter(
-    (item) =>
-      isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
+  const videoModelList = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+  videoModels.value = videoModelList.filter((item) =>
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
   );
   voiceModels.value = await getModelSimpleList(AiModelTypeEnum.VOICE);
 });

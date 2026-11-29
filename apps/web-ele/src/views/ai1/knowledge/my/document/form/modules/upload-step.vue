@@ -306,7 +306,12 @@ function handleNextStep() {
             }}
           </ElTag>
         </div>
-        <ElButton type="danger" link class="ml-2" @click="removeFile(Number(index))">
+        <ElButton
+          type="danger"
+          link
+          class="ml-2"
+          @click="removeFile(Number(index))"
+        >
           <IconifyIcon icon="lucide:trash-2" />
         </ElButton>
       </div>

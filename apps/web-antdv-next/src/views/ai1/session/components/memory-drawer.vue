@@ -95,7 +95,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
           class="!resize-none"
           placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
         />
-        <div v-if="memory?.updateTime" class="mt-2 text-xs text-muted-foreground">
+        <div
+          v-if="memory?.updateTime"
+          class="mt-2 text-xs text-muted-foreground"
+        >
           最近更新：{{ formatDateTime(memory.updateTime) }}
         </div>
       </div>

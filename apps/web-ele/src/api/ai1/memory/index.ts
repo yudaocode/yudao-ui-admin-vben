@@ -44,7 +44,9 @@ export function getMemoryPage(params: PageParam) {
 
 /** 查询长期记忆详情 */
 export function getMemory(id: number) {
-  return requestClient.get<AiMemoryApi.Memory>(`/ai1/agent/memory/get?id=${id}`);
+  return requestClient.get<AiMemoryApi.Memory>(
+    `/ai1/agent/memory/get?id=${id}`,
+  );
 }
 
 /** 修改长期记忆正文 */

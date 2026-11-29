@@ -87,12 +87,17 @@ const checkpoints = computed(() => {
     checkpoint.duration += item.duration || 0;
     map.set(sceneNumber, checkpoint);
   });
-  return [...map.values()].sort((a, b) => a.sceneNumber - b.sceneNumber);
+  return [...map.values()].toSorted((a, b) => a.sceneNumber - b.sceneNumber);
 });
 
 const columns = [
   { title: '#', key: 'index', width: 50, align: 'center' as const },
-  { title: '原文场次', key: 'sceneNumber', width: 80, align: 'center' as const },
+  {
+    title: '原文场次',
+    key: 'sceneNumber',
+    width: 80,
+    align: 'center' as const,
+  },
   { title: '镜头序号', key: 'sceneNo', width: 100 },
   { title: '标题', key: 'title', width: 160 },
   { title: '画面描述', key: 'sceneText', width: 280 },
@@ -242,7 +247,8 @@ defineExpose({ open });
           :key="item.sceneNumber"
           :color="item.duration > 0 ? 'success' : 'warning'"
         >
-          场次 {{ item.sceneNumber }} · {{ item.count }} 镜 · {{ item.duration }} 秒
+          场次 {{ item.sceneNumber }} · {{ item.count }} 镜 ·
+          {{ item.duration }} 秒
         </Tag>
         <Tag color="default">
           合计 {{ totalDuration }} 秒；当前已有
@@ -258,7 +264,9 @@ defineExpose({ open });
         :title="`有 ${planWarnings.length} 处需要检查`"
       >
         <template #description>
-          <div v-for="(item, index) in planWarnings" :key="index">{{ item }}</div>
+          <div v-for="(item, index) in planWarnings" :key="index">
+            {{ item }}
+          </div>
         </template>
       </Alert>
       <Table
@@ -307,7 +315,12 @@ defineExpose({ open });
             />
           </template>
           <template v-else-if="column.key === 'action'">
-            <Button type="link" size="small" danger @click="handleRemove(index)">
+            <Button
+              type="link"
+              size="small"
+              danger
+              @click="handleRemove(index)"
+            >
               移除
             </Button>
           </template>

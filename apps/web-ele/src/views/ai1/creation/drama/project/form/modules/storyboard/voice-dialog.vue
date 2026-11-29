@@ -106,7 +106,9 @@ function handleAuto() {
             />
           </ElSelect>
           <div class="text-muted-foreground text-xs">
-            {{ voice?.explicit ? '当前为手动指定' : '当前按台词自动识别' }}；按顺序对应参考音频的编号
+            {{
+              voice?.explicit ? '当前为手动指定' : '当前按台词自动识别'
+            }}；按顺序对应参考音频的编号
           </div>
         </ElFormItem>
       </ElForm>

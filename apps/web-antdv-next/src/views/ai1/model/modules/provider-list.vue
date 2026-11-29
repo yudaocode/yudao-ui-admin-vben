@@ -241,7 +241,9 @@ onMounted(async () => {
         <Empty
           v-if="!loading && filteredList.length === 0"
           :image="Empty.PRESENTED_IMAGE_SIMPLE"
-          :description="list.length === 0 ? '暂无模型供应商' : '没有匹配的供应商'"
+          :description="
+            list.length === 0 ? '暂无模型供应商' : '没有匹配的供应商'
+          "
         />
       </div>
     </Spin>

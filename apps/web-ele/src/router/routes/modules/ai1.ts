@@ -199,7 +199,8 @@ const routes: RouteRecordRaw[] = [
       // AI 创作：短剧项目表单（新建、编辑），可刷新、返回
       {
         path: 'creation/drama/project/create',
-        component: () => import('#/views/ai1/creation/drama/project/form/index.vue'),
+        component: () =>
+          import('#/views/ai1/creation/drama/project/form/index.vue'),
         name: 'AiDramaProjectCreate',
         meta: {
           noCache: true,
@@ -211,7 +212,8 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'creation/drama/project/:id',
-        component: () => import('#/views/ai1/creation/drama/project/form/index.vue'),
+        component: () =>
+          import('#/views/ai1/creation/drama/project/form/index.vue'),
         name: 'AiDramaProject',
         meta: {
           noCache: true,

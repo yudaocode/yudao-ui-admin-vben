@@ -26,20 +26,27 @@ function formatSceneParams(params?: AiWriteApi.SceneParams | null) {
   const language = (value?: number) =>
     getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value);
   const isSet = (value: unknown) => value !== null && value !== undefined;
+  /** 开关参数：未设置时不展示 */
+  const switchLabel = (
+    value: boolean | null | undefined,
+    onLabel: string,
+    offLabel: string,
+  ) => {
+    if (!isSet(value)) {
+      return '';
+    }
+    return value ? onLabel : offLabel;
+  };
   return [
     params.targetLanguage
       ? `${language(params.sourceLanguage)} → ${language(params.targetLanguage)}`
       : '',
     params.domain,
-    isSet(params.preserveFormat)
-      ? params.preserveFormat
-        ? '保留格式'
-        : '不保留格式'
-      : '',
+    switchLabel(params.preserveFormat, '保留格式', '不保留格式'),
     params.mode,
     params.style,
     params.audience,
-    isSet(params.emoji) ? (params.emoji ? '使用 emoji' : '不用 emoji') : '',
+    switchLabel(params.emoji, '使用 emoji', '不用 emoji'),
     isSet(params.tagCount) ? `${params.tagCount} 个标签` : '',
     params.period,
     params.role,

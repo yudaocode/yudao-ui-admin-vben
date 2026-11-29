@@ -145,7 +145,9 @@ function handleCreated(id: number) {
 
 /** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
 const resolutions = computed(() => {
-  const model = videoModels.value.find((item) => item.id === videoModelId.value);
+  const model = videoModels.value.find(
+    (item) => item.id === videoModelId.value,
+  );
   return model
     ? getVideoModelCapability(model.platform, model.model).resolutions
     : [];
@@ -271,13 +273,14 @@ async function handleDeleteAudio(id: number) {
 onMounted(async () => {
   chatModels.value = await getModelSimpleList(AiModelTypeEnum.CHAT);
   // Midjourney 不支持，不展示
-  imageModels.value = (await getModelSimpleList(AiModelTypeEnum.IMAGE)).filter(
+  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
   imageModelId.value = imageModels.value[0]?.id;
-  videoModels.value = (await getModelSimpleList(AiModelTypeEnum.VIDEO)).filter(
-    (item) =>
-      isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
+  const videoModelList = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+  videoModels.value = videoModelList.filter((item) =>
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
   );
   videoModelId.value = videoModels.value[0]?.id;
 });
@@ -464,7 +467,9 @@ onMounted(async () => {
             :image-model-id="imageModelId"
             :video-model-id="videoModelId"
             :resolution="resolution"
-            :model-text="selected.videoModelId ? getVideoModelText(selected) : ''"
+            :model-text="
+              selected.videoModelId ? getVideoModelText(selected) : ''
+            "
             :script-changed="scriptChanged"
             @select="handleSelect"
             @create="openCreate"

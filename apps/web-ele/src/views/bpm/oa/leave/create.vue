@@ -148,7 +148,10 @@ async function onUpdate() {
     await updateLeave(data);
     ElMessage.success('保存成功');
     await closeCurrentTab();
-    await router.push({ name: 'OALeaveDetail', query: { id: String(query.id) } });
+    await router.push({
+      name: 'OALeaveDetail',
+      query: { id: String(query.id) },
+    });
   } finally {
     formLoading.value = false;
   }
@@ -235,7 +238,12 @@ async function getDetail(id: number) {
       startTime: data.startTime,
       endTime: data.endTime,
     } as BpmOALeaveApi.Leave;
-    const values = { type: data.type, reason: data.reason, startTime: data.startTime, endTime: data.endTime };
+    const values = {
+      type: data.type,
+      reason: data.reason,
+      startTime: data.startTime,
+      endTime: data.endTime,
+    };
     originalData.value = { ...values };
     await formApi.setValues(values);
   } finally {

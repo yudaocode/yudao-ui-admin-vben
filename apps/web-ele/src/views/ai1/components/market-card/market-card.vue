@@ -49,7 +49,9 @@ defineProps<{
       {{ description || '暂无描述' }}
     </div>
     <!-- 操作 -->
-    <div class="mt-3 flex items-center justify-end border-t border-border pt-2.5">
+    <div
+      class="mt-3 flex items-center justify-end border-t border-border pt-2.5"
+    >
       <slot name="actions"></slot>
     </div>
   </ElCard>

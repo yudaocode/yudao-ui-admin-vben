@@ -81,7 +81,7 @@ function update(id: number, patch: Partial<DramaScriptCreateJob>) {
     job.value = undefined;
   } else if (patch.status === 'fail') {
     if (patch.interrupted) {
-      ElMessage.warning(patch.error!);
+      ElMessage.warning(patch.error);
     } else {
       ElMessage.error(`初版剧本生成失败：${patch.error}`);
     }

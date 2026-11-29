@@ -30,7 +30,10 @@ import {
   useDramaPreviousLastFrame,
 } from '#/api/ai1/creation/drama/storyboard';
 import AssetImage from '#/views/ai1/creation/drama/components/asset-image.vue';
-import { getDramaStoryboardFrame, hasDramaArchive } from '#/views/ai1/utils/drama';
+import {
+  getDramaStoryboardFrame,
+  hasDramaArchive,
+} from '#/views/ai1/utils/drama';
 
 import ImportVideoForm from './import-video-form.vue';
 import ShotVideoResult from './shot-video-result.vue';
@@ -286,7 +289,11 @@ async function handleUsePreviousLastFrame() {
     <div class="mb-2 flex flex-wrap items-center gap-2">
       <span class="text-base font-medium">镜 {{ storyboard.sceneNo }}</span>
       <ElButtonGroup>
-        <ElButton size="small" :disabled="index <= 0" @click="emit('select', -1)">
+        <ElButton
+          size="small"
+          :disabled="index <= 0"
+          @click="emit('select', -1)"
+        >
           <IconifyIcon icon="lucide:arrow-left" />
         </ElButton>
         <ElButton size="small" disabled>{{ index + 1 }} / {{ total }}</ElButton>
@@ -298,7 +305,9 @@ async function handleUsePreviousLastFrame() {
           <IconifyIcon icon="lucide:arrow-right" />
         </ElButton>
       </ElButtonGroup>
-      <span class="truncate text-sm">{{ storyboard.title || '未命名镜头' }}</span>
+      <span class="truncate text-sm">{{
+        storyboard.title || '未命名镜头'
+      }}</span>
       <ElTag v-if="dirty" type="warning">未保存</ElTag>
       <div class="flex-1"></div>
       <ElButton type="danger" link :disabled="running" @click="handleDelete">
@@ -333,7 +342,8 @@ async function handleUsePreviousLastFrame() {
         </div>
         <div>
           <ElButton
-            type="primary" link
+            type="primary"
+            link
             :disabled="
               !imageModelId || scriptChanged || isAiDramaRunning(frame?.status)
             "
@@ -343,7 +353,8 @@ async function handleUsePreviousLastFrame() {
           </ElButton>
           <ElButton
             v-if="frame?.imageUrl"
-            type="primary" link
+            type="primary"
+            link
             :disabled="
               !imageModelId || scriptChanged || isAiDramaRunning(frame?.status)
             "
@@ -353,7 +364,8 @@ async function handleUsePreviousLastFrame() {
           </ElButton>
           <ElButton
             v-if="frame && hasDramaArchive(detail.visualAssets, frame.id)"
-            type="primary" link
+            type="primary"
+            link
             :disabled="isAiDramaRunning(frame.status)"
             @click="handleUndoFrame(frame.id)"
           >
@@ -361,7 +373,8 @@ async function handleUsePreviousLastFrame() {
           </ElButton>
           <ElButton
             v-if="index > 0"
-            type="primary" link
+            type="primary"
+            link
             :disabled="running"
             @click="handleUsePreviousLastFrame"
           >
@@ -392,7 +405,12 @@ async function handleUsePreviousLastFrame() {
       >
         {{ storyboard.videoStatus ? '重新生成视频' : '生成视频' }}
       </ElButton>
-      <ElButton type="primary" :disabled="running" :loading="saving" @click="handleSave">
+      <ElButton
+        type="primary"
+        :disabled="running"
+        :loading="saving"
+        @click="handleSave"
+      >
         保存镜头
       </ElButton>
     </div>

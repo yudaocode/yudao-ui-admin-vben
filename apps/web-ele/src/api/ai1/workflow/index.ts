@@ -25,7 +25,9 @@ export function getWorkflowPage(params: PageParam) {
 
 /** 查询工作流详情 */
 export function getWorkflow(id: number) {
-  return requestClient.get<AiWorkflowApi.Workflow>(`/ai1/workflow/get?id=${id}`);
+  return requestClient.get<AiWorkflowApi.Workflow>(
+    `/ai1/workflow/get?id=${id}`,
+  );
 }
 
 /** 新增工作流 */

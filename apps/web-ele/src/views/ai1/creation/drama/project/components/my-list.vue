@@ -191,7 +191,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
     <template #name="{ row }">
-      <a class="cursor-pointer text-[var(--el-color-primary)]" @click="emit('edit', row.id)">{{ row.name }}</a>
+      <a
+        class="cursor-pointer text-[var(--el-color-primary)]"
+        @click="emit('edit', row.id)"
+      >
+        {{ row.name }}
+      </a>
     </template>
     <template #compose="{ row }">
       <DictTag

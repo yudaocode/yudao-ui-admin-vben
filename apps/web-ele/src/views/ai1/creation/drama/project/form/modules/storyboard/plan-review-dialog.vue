@@ -88,7 +88,7 @@ const checkpoints = computed(() => {
     checkpoint.duration += item.duration || 0;
     map.set(sceneNumber, checkpoint);
   });
-  return [...map.values()].sort((a, b) => a.sceneNumber - b.sceneNumber);
+  return [...map.values()].toSorted((a, b) => a.sceneNumber - b.sceneNumber);
 });
 
 function getCharacterName(characterId?: number) {

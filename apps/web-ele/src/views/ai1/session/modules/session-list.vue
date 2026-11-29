@@ -45,7 +45,7 @@ const groups = computed<SessionGroup[]>(() => {
   const monthList: AiSessionApi.Session[] = [];
   const monthMap = new Map<string, AiSessionApi.Session[]>();
   // 按最近活跃倒序
-  const sorted = [...props.sessionList].sort(
+  const sorted = props.sessionList.toSorted(
     (a, b) =>
       dayjs(b.updateTime || b.createTime).valueOf() -
       dayjs(a.updateTime || a.createTime).valueOf(),
@@ -139,9 +139,7 @@ function cancelEditTitle() {
     <div v-loading="loading" class="min-h-0 flex-1">
       <div class="h-full overflow-y-auto px-2 pb-2">
         <div v-for="group in groups" :key="group.key">
-          <div
-            class="px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground"
-          >
+          <div class="px-2 pb-1 pt-3 text-xs font-medium text-muted-foreground">
             {{ group.label }}
           </div>
           <div

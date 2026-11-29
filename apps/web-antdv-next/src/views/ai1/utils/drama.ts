@@ -48,8 +48,7 @@ export function getSelectedImageUrl(
 /** 获得当前的道具：不含历史版本 */
 export function getDramaProps(visualAssets?: AiDramaAssetApi.VisualAsset[]) {
   return (visualAssets || []).filter(
-    (item) =>
-      item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId,
+    (item) => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId,
   );
 }
 

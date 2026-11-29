@@ -255,10 +255,7 @@ onMounted(() => {
       </FormItem>
       <!-- 语言 -->
       <FormItem label="选择语言" name="language">
-        <Select
-          v-model:value="formData.language"
-          :options="LANGUAGE_OPTIONS"
-        />
+        <Select v-model:value="formData.language" :options="LANGUAGE_OPTIONS" />
       </FormItem>
       <!-- 时长、页数：时长只是页数的快捷设置 -->
       <div class="flex gap-4">
@@ -305,7 +302,8 @@ onMounted(() => {
           v-if="imageModelsLoaded && imageModels.length === 0"
           class="mt-1 text-xs text-yellow-600"
         >
-          没有可用的绘图模型，请先在「模型配置」启用 OpenAI、硅基流动或通义千问平台的绘图模型
+          没有可用的绘图模型，请先在「模型配置」启用
+          OpenAI、硅基流动或通义千问平台的绘图模型
         </div>
       </FormItem>
       <!-- 素材：粘贴大纲、上传材料二选一；表单项按来源 v-if，只校验当前的素材 -->

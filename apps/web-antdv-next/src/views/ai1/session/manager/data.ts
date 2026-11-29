@@ -73,9 +73,8 @@ export function useGridColumns(): VxeTableGridOptions<AiSessionApi.Session>['col
       minWidth: 140,
       slots: {
         default: ({ row }) =>
-          row.modelName
-            ? row.modelName
-            : h('span', { class: 'text-muted-foreground' }, 'Agent 默认模型'),
+          row.modelName ||
+          h('span', { class: 'text-muted-foreground' }, 'Agent 默认模型'),
       },
     },
     {
@@ -145,12 +144,12 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => formatDateTime(val) as string,
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'updateTime',
       label: '最近活跃',
-      render: (val) => formatDateTime(val) as string,
+      render: (val) => formatDateTime(val),
     },
   ];
 }

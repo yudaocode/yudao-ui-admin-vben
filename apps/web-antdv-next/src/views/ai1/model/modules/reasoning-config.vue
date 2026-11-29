@@ -149,7 +149,8 @@ function handleRowMove(index: number, offset: number) {
           :value="row.options"
           :disabled="editDisabled"
           @update:value="
-            (options) => handleRowChange(index, { options: String(options ?? '') })
+            (options) =>
+              handleRowChange(index, { options: String(options ?? '') })
           "
         />
         <Button
@@ -176,11 +177,7 @@ function handleRowMove(index: number, offset: number) {
         </Button>
       </div>
       <div>
-        <Button
-          size="small"
-          :disabled="editDisabled"
-          @click="handleRowAdd"
-        >
+        <Button size="small" :disabled="editDisabled" @click="handleRowAdd">
           <IconifyIcon icon="lucide:plus" />
           添加档位
         </Button>

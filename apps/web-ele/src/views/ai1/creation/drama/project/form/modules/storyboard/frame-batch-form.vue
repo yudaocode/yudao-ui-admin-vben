@@ -80,7 +80,8 @@ defineExpose({ open });
       </ElFormItem>
     </ElForm>
     <div class="text-muted-foreground text-xs leading-[18px]">
-      一次最多 40 个镜头；已有关键帧、出图中、镜头视频生成中的跳过，需要重画时请在镜头上单独生成
+      一次最多 40
+      个镜头；已有关键帧、出图中、镜头视频生成中的跳过，需要重画时请在镜头上单独生成
     </div>
   </Modal>
 </template>

@@ -7,12 +7,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import {
-  Descriptions,
-  DescriptionsItem,
-  Image,
-  Spin,
-} from 'ant-design-vue';
+import { Descriptions, DescriptionsItem, Image, Spin } from 'ant-design-vue';
 
 import { getDramaProjectMarketDetail } from '#/api/ai1/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
@@ -82,7 +77,9 @@ const [Modal, modalApi] = useVbenModal({
             </DescriptionsItem>
             <DescriptionsItem label="画幅 / 镜头">
               {{ detail.aspectRatio || '-' }} /
-              {{ detail.storyboardCount ? `${detail.storyboardCount} 个` : '-' }}
+              {{
+                detail.storyboardCount ? `${detail.storyboardCount} 个` : '-'
+              }}
             </DescriptionsItem>
             <DescriptionsItem label="剧情大纲" :span="2">
               <span class="whitespace-pre-wrap break-all">

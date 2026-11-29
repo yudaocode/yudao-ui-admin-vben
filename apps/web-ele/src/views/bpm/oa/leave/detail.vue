@@ -26,7 +26,10 @@ const formData = ref<BpmOALeaveApi.Leave>();
 const queryId = computed(() => query.id as string);
 
 const handleUpdate = () => {
-  router.push({ name: 'OALeaveCreate', query: { id: props.id || queryId.value, type: 'update' } });
+  router.push({
+    name: 'OALeaveCreate',
+    query: { id: props.id || queryId.value, type: 'update' },
+  });
 };
 
 const [Descriptions] = useDescription({

@@ -10,7 +10,11 @@ import { isEmpty } from '@vben/utils';
 import { ElLoading, ElMessage } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteMemory, deleteMemoryList, getMemoryPage } from '#/api/ai1/memory';
+import {
+  deleteMemory,
+  deleteMemoryList,
+  getMemoryPage,
+} from '#/api/ai1/memory';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';

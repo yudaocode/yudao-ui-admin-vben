@@ -10,7 +10,18 @@ import { computed, getCurrentInstance, inject, reactive, ref } from 'vue';
 import { IconifyIcon } from '@vben/icons';
 import { generateAcceptedFileTypes, isHttpUrl } from '@vben/utils';
 
-import { Button, Form, FormItem, Input, message, RadioButton, RadioGroup, Tag, Tooltip, UploadDragger } from 'antdv-next';
+import {
+  Button,
+  Form,
+  FormItem,
+  Input,
+  message,
+  RadioButton,
+  RadioGroup,
+  Tag,
+  Tooltip,
+  UploadDragger,
+} from 'antdv-next';
 
 import { useUpload } from '#/components/upload/use-upload';
 
@@ -293,7 +304,12 @@ function handleNextStep() {
             }}
           </Tag>
         </div>
-        <Button danger type="link" class="ml-2" @click="removeFile(Number(index))">
+        <Button
+          danger
+          type="link"
+          class="ml-2"
+          @click="removeFile(Number(index))"
+        >
           <IconifyIcon icon="lucide:trash-2" />
         </Button>
       </div>

@@ -381,7 +381,9 @@ defineExpose({ getUsage });
                 </Tooltip>
               </div>
               <div class="mt-1.5 truncate text-foreground">
-                <span class="text-[26px] font-semibold">{{ metric.value }}</span>
+                <span class="text-[26px] font-semibold">{{
+                  metric.value
+                }}</span>
                 <span
                   v-if="metric.unit"
                   class="ml-1 text-[13px] text-muted-foreground"
@@ -459,9 +461,7 @@ defineExpose({ getUsage });
               <span class="ml-2 shrink-0 font-medium text-foreground">
                 {{ share.messageCount.toLocaleString() }}
               </span>
-              <span
-                class="w-[52px] shrink-0 text-right text-muted-foreground"
-              >
+              <span class="w-[52px] shrink-0 text-right text-muted-foreground">
                 {{ share.percent }}
               </span>
             </div>

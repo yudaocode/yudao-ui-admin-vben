@@ -12,13 +12,7 @@ import { useVbenDrawer } from '@vben/common-ui';
 import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import {
-  Input,
-  TabPane,
-  Tabs,
-  Tooltip,
-  TypographyText,
-} from 'antdv-next';
+import { Input, TabPane, Tabs, Tooltip, TypographyText } from 'antdv-next';
 
 import { FieldPermissionType, START_USER_BUTTON_SETTING } from '../../consts';
 import {

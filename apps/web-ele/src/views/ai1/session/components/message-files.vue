@@ -34,7 +34,10 @@ function handleFileClick(url?: string) {
       :title="item.name"
       @click="handleFileClick(item.url)"
     >
-      <IconifyIcon :icon="getFileIcon(item.name)" class="size-3.5 flex-shrink-0" />
+      <IconifyIcon
+        :icon="getFileIcon(item.name)"
+        class="size-3.5 flex-shrink-0"
+      />
       <span class="truncate">{{ item.name }}</span>
     </div>
   </div>

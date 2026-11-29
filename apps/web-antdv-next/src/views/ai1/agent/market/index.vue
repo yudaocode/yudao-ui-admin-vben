@@ -9,7 +9,19 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Card, Col, Empty, Form, FormItem, Input, Pagination, Row, Select, Spin } from 'antdv-next';
+import {
+  Button,
+  Card,
+  Col,
+  Empty,
+  Form,
+  FormItem,
+  Input,
+  Pagination,
+  Row,
+  Select,
+  Spin,
+} from 'antdv-next';
 
 import { getAgentMarketPage } from '#/api/ai1/agent';
 import { DictTag } from '#/components/dict-tag';
@@ -118,7 +130,10 @@ onMounted(() => {
           },
         }"
       >
-        <Spin :spinning="loading" wrapper-class-name="min-h-0 flex-1 overflow-y-auto">
+        <Spin
+          :spinning="loading"
+          wrapper-class-name="min-h-0 flex-1 overflow-y-auto"
+        >
           <Row v-if="list.length > 0" :gutter="16">
             <Col
               v-for="item in list"

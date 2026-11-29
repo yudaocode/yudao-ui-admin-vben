@@ -305,7 +305,8 @@ onMounted(() => {
           v-if="imageModelsLoaded && imageModels.length === 0"
           class="text-xs text-[var(--el-color-warning)]"
         >
-          没有可用的绘图模型，请先在「模型配置」启用 OpenAI、硅基流动或通义千问平台的绘图模型
+          没有可用的绘图模型，请先在「模型配置」启用
+          OpenAI、硅基流动或通义千问平台的绘图模型
         </div>
       </ElFormItem>
       <!-- 素材：粘贴大纲、上传材料二选一；表单项按来源 v-if，只校验当前的素材 -->
@@ -395,9 +396,7 @@ onMounted(() => {
         {{ submitting ? '任务创建中...' : '生成' }}
       </ElButton>
     </ElForm>
-    <div
-      class="mt-4 text-xs leading-5 text-[var(--el-text-color-secondary)]"
-    >
+    <div class="mt-4 text-xs leading-5 text-[var(--el-text-color-secondary)]">
       <div>小提示：</div>
       <ul class="m-0 list-disc pl-[18px]">
         <li>建议使用分层级的大纲（如 Markdown 标题）让分镜更加清晰</li>

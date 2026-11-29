@@ -7,14 +7,7 @@ import { useRoute } from 'vue-router';
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
-import {
-  Button,
-  Card,
-  Form,
-  FormItem,
-  Input,
-  Pagination,
-} from 'antdv-next';
+import { Button, Card, Form, FormItem, Input, Pagination } from 'antdv-next';
 
 import { getMusicMarketPage } from '#/api/ai1/creation/music';
 
@@ -124,7 +117,10 @@ onMounted(() => {
             </Button>
             <Button @click="resetQuery">
               <template #icon>
-                <IconifyIcon icon="lucide:rotate-ccw" class="mr-1 inline-block" />
+                <IconifyIcon
+                  icon="lucide:rotate-ccw"
+                  class="mr-1 inline-block"
+                />
               </template>
               重置
             </Button>

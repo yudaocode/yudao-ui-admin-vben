@@ -137,7 +137,7 @@ export const newDramaCanvasNode = (
     content: '',
     prompt: '',
     url: '',
-    ...(kind === 'image' ? { purpose: 'character' as DramaImagePurpose } : {}),
+    ...(kind === 'image' ? { purpose: 'character' } : {}),
     ...(kind === 'group' ? { width: 650, height: 430 } : {}),
   },
 });
@@ -292,7 +292,7 @@ export const groupDramaCanvasNodes = (
 export const getOrderedDramaCanvasVideos = (doc: DramaCanvasDocument) => {
   const videos = doc.nodes
     .filter((item) => item.kind === 'video')
-    .sort((a, b) => (a.data.order || 0) - (b.data.order || 0));
+    .toSorted((a, b) => (a.data.order || 0) - (b.data.order || 0));
   const result: DramaCanvasNode[] = [];
   const pending = new Set(videos.map((item) => item.id));
   while (pending.size > 0) {

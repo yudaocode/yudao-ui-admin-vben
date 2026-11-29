@@ -100,9 +100,7 @@ const emit = defineEmits<{
               </div>
             </div>
             <!-- 第二组：时间、上次与继续；窄栏时换到独立一行 -->
-            <div
-              class="ai-home-session__meta flex shrink-0 items-center gap-2"
-            >
+            <div class="ai-home-session__meta flex shrink-0 items-center gap-2">
               <span class="text-[13px] text-muted-foreground">
                 {{ formatHomeRecentTime(session.updateTime) }}
               </span>

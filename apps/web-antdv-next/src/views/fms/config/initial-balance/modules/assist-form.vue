@@ -45,14 +45,12 @@ function useFormSchema(
         default: () => ['辅助核算'],
       }),
     },
-    ...row.auxiliaryConfigs.map(
-      (config): VbenFormSchema => ({
-        fieldName: `items_${config.auxiliaryTypeId}`,
-        label: config.name,
-        component: 'Input',
-        rules: 'selectRequired',
-      }),
-    ),
+    ...row.auxiliaryConfigs.map((config): VbenFormSchema => ({
+      fieldName: `items_${config.auxiliaryTypeId}`,
+      label: config.name,
+      component: 'Input',
+      rules: 'selectRequired',
+    })),
   ];
 }
 

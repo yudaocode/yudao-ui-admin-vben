@@ -173,10 +173,7 @@ async function handleDeleteCandidate(index: number) {
 </script>
 
 <template>
-  <Modal
-    :title="locationId ? '编辑场景' : '新增场景'"
-    class="w-[600px]"
-  >
+  <Modal :title="locationId ? '编辑场景' : '新增场景'" class="w-[600px]">
     <Form class="mx-4" />
     <div v-if="currentLocation?.imageUrls?.length" class="mx-4 flex">
       <div class="w-[90px] shrink-0 pr-3 text-right text-sm">选用候选</div>

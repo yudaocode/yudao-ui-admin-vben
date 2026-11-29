@@ -191,11 +191,11 @@ function connect() {
   source = current;
   status.value = 'connecting';
 
-  current.onopen = () => {
+  current.addEventListener('open', () => {
     if (source === current) {
       status.value = 'open';
     }
-  };
+  });
   current.addEventListener('connected', (event) => {
     if (source !== current) {
       return;
@@ -244,12 +244,12 @@ function connect() {
     handleBusinessEvent('notice-push', event as MessageEvent);
   });
   // 兜底：未命名事件
-  current.onmessage = (event) => {
+  current.addEventListener('message', (event) => {
     if (source === current) {
       pushEvent('message', event.data);
     }
-  };
-  current.onerror = () => {
+  });
+  current.addEventListener('error', () => {
     if (source !== current) {
       return;
     }
@@ -262,7 +262,7 @@ function connect() {
     } else {
       status.value = 'reconnecting';
     }
-  };
+  });
 }
 
 /** 手动关闭连接：先本地关闭，再通知服务端 */

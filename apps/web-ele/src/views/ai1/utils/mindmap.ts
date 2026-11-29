@@ -51,16 +51,20 @@ export function getMindMapExportScale(width: number, height: number): number {
   return scale >= 1 ? scale : 0;
 }
 
+/** 按码点拆分字符串，截断时不拆开 emoji 等代理对 */
+const toCodePoints = (text: string) => text.match(/./gsu) ?? [];
+
 /**
  * 根标题转为导出文件名：去掉控制字符，把 \ / : * ? " < > | 换成空格，截到 80 个字符；为空时用“思维导图”
  */
 export function buildMindMapFileName(title: null | string | undefined): string {
-  const name = [
-    ...(title || '')
-      .replaceAll(/[\u0000-\u001F\u007F]/g, '')
-      .replaceAll(/[\\/:*?"<>|\s]+/g, ' ')
-      .trim(),
-  ]
+  const visible = toCodePoints(title || '')
+    .filter((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return code > 31 && code !== 127; // 去掉 U+0000–U+001F、U+007F 控制字符
+    })
+    .join('');
+  const name = toCodePoints(visible.replaceAll(/[\\/:*?"<>|\s]+/g, ' ').trim())
     .slice(0, 80)
     .join('')
     .trim();

@@ -264,7 +264,9 @@ defineExpose({ open });
             type="primary"
             link
             size="small"
-            :disabled="row.status !== AiMusicStatusEnum.SUCCESS || !row.audioUrl"
+            :disabled="
+              row.status !== AiMusicStatusEnum.SUCCESS || !row.audioUrl
+            "
             @click="handleUse(row as AiMusicApi.Music)"
           >
             选用
