@@ -376,7 +376,11 @@ onMounted(async () => {
             placeholder="台词"
             class="flex-1"
           />
-          <Button type="link" danger @click="formData.dialogues.splice(index, 1)">
+          <Button
+            type="link"
+            danger
+            @click="formData.dialogues.splice(index, 1)"
+          >
             删除
           </Button>
         </div>
@@ -424,13 +428,21 @@ onMounted(async () => {
     </div>
     <template v-if="promptMode === 'read'">
       <FormItem label="视频提示词">
-        <div class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]">
-          {{ formData.videoPrompt || formData.sceneText || '未填写，使用画面描述' }}
+        <div
+          class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]"
+        >
+          {{
+            formData.videoPrompt || formData.sceneText || '未填写，使用画面描述'
+          }}
         </div>
       </FormItem>
       <FormItem label="关键帧提示词">
-        <div class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]">
-          {{ formData.imagePrompt || formData.sceneText || '未填写，使用画面描述' }}
+        <div
+          class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]"
+        >
+          {{
+            formData.imagePrompt || formData.sceneText || '未填写，使用画面描述'
+          }}
         </div>
       </FormItem>
     </template>
@@ -498,7 +510,9 @@ onMounted(async () => {
     </FormItem>
     <FormItem label="道具">
       <div class="w-full">
-        <Checkbox v-model:checked="propsAuto">按道具关联的镜头自动选择</Checkbox>
+        <Checkbox v-model:checked="propsAuto">
+          按道具关联的镜头自动选择
+        </Checkbox>
         <Select
           v-if="!propsAuto"
           v-model:value="formData.visualAssetIds"

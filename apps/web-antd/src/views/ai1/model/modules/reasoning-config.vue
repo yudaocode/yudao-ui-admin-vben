@@ -174,11 +174,7 @@ function handleRowMove(index: number, offset: number) {
         </Button>
       </div>
       <div>
-        <Button
-          size="small"
-          :disabled="editDisabled"
-          @click="handleRowAdd"
-        >
+        <Button size="small" :disabled="editDisabled" @click="handleRowAdd">
           <IconifyIcon icon="lucide:plus" />
           添加档位
         </Button>

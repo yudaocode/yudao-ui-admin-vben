@@ -94,11 +94,7 @@ defineExpose({ loadData, loading });
 <template>
   <!-- 明细：时间范围与筛选同上，不提供导出 -->
   <Card>
-    <Tabs
-      :active-key="dimension"
-      class="mb-2"
-      @change="handleDimensionChange"
-    >
+    <Tabs :active-key="dimension" class="mb-2" @change="handleDimensionChange">
       <TabPane
         :key="AiUsageDimensionEnum.USER"
         tab="按用户"
@@ -134,7 +130,9 @@ defineExpose({ loadData, loading });
       <template #empty>
         <Empty
           :description="
-            error ? '明细暂不可用，请稍后重试' : '范围内暂无记录，请调整筛选条件'
+            error
+              ? '明细暂不可用，请稍后重试'
+              : '范围内暂无记录，请调整筛选条件'
           "
           :styles="{ image: { height: '80px' } }"
         />

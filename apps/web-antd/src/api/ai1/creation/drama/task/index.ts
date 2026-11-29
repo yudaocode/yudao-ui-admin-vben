@@ -44,5 +44,8 @@ export function syncDramaTask(type: number, id: number) {
 
 /** 标记任务失败 */
 export function updateDramaTaskFail(type: number, id: number) {
-  return requestClient.put<boolean>('/ai1/drama/task/update-fail', { type, id });
+  return requestClient.put<boolean>('/ai1/drama/task/update-fail', {
+    type,
+    id,
+  });
 }

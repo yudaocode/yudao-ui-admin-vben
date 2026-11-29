@@ -22,8 +22,7 @@ const formData = ref<AiSessionApi.Session>(); // 当前查看的会话
 
 const { hasAccessByCodes } = useAccess();
 const showMessageGrid = computed(
-  () =>
-    !!formData.value?.id && hasAccessByCodes(['ai1:session:query-message']),
+  () => !!formData.value?.id && hasAccessByCodes(['ai1:session:query-message']),
 ); // 有正文权限时才挂载消息表格，挂载后由 Grid 自动加载
 
 const [Descriptions] = useDescription({

@@ -44,6 +44,10 @@ const [Modal, modalApi] = useVbenModal({
     <Descriptions :data="memory" />
     <Divider title-placement="start">记忆内容</Divider>
     <MarkdownView v-if="memory?.content" :content="memory.content" />
-    <Empty v-else description="暂无记忆内容" :image="Empty.PRESENTED_IMAGE_SIMPLE" />
+    <Empty
+      v-else
+      description="暂无记忆内容"
+      :image="Empty.PRESENTED_IMAGE_SIMPLE"
+    />
   </Modal>
 </template>

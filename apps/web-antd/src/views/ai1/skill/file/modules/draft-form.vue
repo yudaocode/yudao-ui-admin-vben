@@ -72,11 +72,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 打开弹窗：按入口预选方式；当前内容为空时只能生成
-    const data = modalApi.getData() as undefined | {
-      content: string;
-      mode: DraftMode;
-      skillId: number;
-    };
+    const data = modalApi.getData() as
+      | undefined
+      | {
+          content: string;
+          mode: DraftMode;
+          skillId: number;
+        };
     if (!data) {
       return;
     }

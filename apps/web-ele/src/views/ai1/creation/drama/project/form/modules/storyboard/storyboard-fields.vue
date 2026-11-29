@@ -143,7 +143,10 @@ const motionOptions = computed(() =>
 );
 
 /** 站位联想：按输入过滤可站位置 */
-function querySlots(query: string, callback: (list: { value: string }[]) => void) {
+function querySlots(
+  query: string,
+  callback: (list: { value: string }[]) => void,
+) {
   callback(
     slots.value
       .filter((item) => item.includes(query))
@@ -456,13 +459,21 @@ onMounted(async () => {
     </div>
     <template v-if="promptMode === 'read'">
       <ElFormItem label="视频提示词">
-        <div class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]">
-          {{ formData.videoPrompt || formData.sceneText || '未填写，使用画面描述' }}
+        <div
+          class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]"
+        >
+          {{
+            formData.videoPrompt || formData.sceneText || '未填写，使用画面描述'
+          }}
         </div>
       </ElFormItem>
       <ElFormItem label="关键帧提示词">
-        <div class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]">
-          {{ formData.imagePrompt || formData.sceneText || '未填写，使用画面描述' }}
+        <div
+          class="w-full whitespace-pre-wrap break-all text-sm leading-[22px]"
+        >
+          {{
+            formData.imagePrompt || formData.sceneText || '未填写，使用画面描述'
+          }}
         </div>
       </ElFormItem>
     </template>

@@ -4,7 +4,11 @@ import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
 import { ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
-import { AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@vben/constants';
+import {
+  AiDramaStatusEnum,
+  DICT_TYPE,
+  isAiDramaRunning,
+} from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
 import { Alert, Button, Input, message, Table, Tag } from 'antdv-next';
@@ -28,12 +32,35 @@ const list = ref<AiDramaStoryboardApi.VideoSubmission[]>([]);
 
 const columns = [
   { title: '提交时间', key: 'createTime', width: 170 },
-  { title: '模型', dataIndex: 'model', key: 'model', width: 140, ellipsis: true },
+  {
+    title: '模型',
+    dataIndex: 'model',
+    key: 'model',
+    width: 140,
+    ellipsis: true,
+  },
   { title: '状态', key: 'status', width: 130, align: 'center' as const },
-  { title: '任务编号', dataIndex: 'taskId', key: 'taskId', width: 150, ellipsis: true },
+  {
+    title: '任务编号',
+    dataIndex: 'taskId',
+    key: 'taskId',
+    width: 150,
+    ellipsis: true,
+  },
   { title: '结果', key: 'result', width: 200 },
-  { title: '提交前的视频', key: 'previous', width: 180, align: 'center' as const },
-  { title: '操作', key: 'action', width: 180, align: 'center' as const, fixed: 'right' as const },
+  {
+    title: '提交前的视频',
+    key: 'previous',
+    width: 180,
+    align: 'center' as const,
+  },
+  {
+    title: '操作',
+    key: 'action',
+    width: 180,
+    align: 'center' as const,
+    fixed: 'right' as const,
+  },
 ];
 
 const [Modal, modalApi] = useVbenModal({ footer: false });
@@ -111,7 +138,9 @@ async function handleUse(
   previous: boolean,
 ) {
   try {
-    await confirm(previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？');
+    await confirm(
+      previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？',
+    );
   } catch {
     return;
   }
@@ -144,10 +173,17 @@ async function handleUse(
           {{ formatDateTime(record.createTime) }}
         </template>
         <template v-else-if="column.key === 'status'">
-          <Tag v-if="isUnknown(record as AiDramaStoryboardApi.VideoSubmission)" color="warning">
+          <Tag
+            v-if="isUnknown(record as AiDramaStoryboardApi.VideoSubmission)"
+            color="warning"
+          >
             结果未知
           </Tag>
-          <DictTag v-else :type="DICT_TYPE.AI_DRAMA_STATUS" :value="record.status" />
+          <DictTag
+            v-else
+            :type="DICT_TYPE.AI_DRAMA_STATUS"
+            :value="record.status"
+          />
         </template>
         <template v-else-if="column.key === 'result'">
           <video
@@ -157,7 +193,10 @@ async function handleUse(
             preload="none"
             class="max-h-[90px] w-40 rounded"
           ></video>
-          <div v-if="record.errorMessage" class="text-destructive line-clamp-3 text-xs">
+          <div
+            v-if="record.errorMessage"
+            class="text-destructive line-clamp-3 text-xs"
+          >
             {{ record.errorMessage }}
           </div>
         </template>
@@ -172,11 +211,15 @@ async function handleUse(
           <span v-else class="text-muted-foreground text-xs">无</span>
         </template>
         <template v-else-if="column.key === 'action'">
-          <template v-if="isUnknown(record as AiDramaStoryboardApi.VideoSubmission)">
+          <template
+            v-if="isUnknown(record as AiDramaStoryboardApi.VideoSubmission)"
+          >
             <Button
               type="link"
               size="small"
-              @click="handleResolve(record as AiDramaStoryboardApi.VideoSubmission)"
+              @click="
+                handleResolve(record as AiDramaStoryboardApi.VideoSubmission)
+              "
             >
               填写任务编号
             </Button>
@@ -184,7 +227,11 @@ async function handleUse(
               type="link"
               size="small"
               danger
-              @click="handleConfirmFail(record as AiDramaStoryboardApi.VideoSubmission)"
+              @click="
+                handleConfirmFail(
+                  record as AiDramaStoryboardApi.VideoSubmission,
+                )
+              "
             >
               确认失败
             </Button>
@@ -198,7 +245,9 @@ async function handleUse(
             type="link"
             size="small"
             :disabled="isAiDramaRunning(storyboard?.videoStatus)"
-            @click="handleUse(record as AiDramaStoryboardApi.VideoSubmission, false)"
+            @click="
+              handleUse(record as AiDramaStoryboardApi.VideoSubmission, false)
+            "
           >
             使用此视频
           </Button>
@@ -210,7 +259,9 @@ async function handleUse(
             type="link"
             size="small"
             :disabled="isAiDramaRunning(storyboard?.videoStatus)"
-            @click="handleUse(record as AiDramaStoryboardApi.VideoSubmission, true)"
+            @click="
+              handleUse(record as AiDramaStoryboardApi.VideoSubmission, true)
+            "
           >
             恢复提交前
           </Button>

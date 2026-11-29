@@ -24,10 +24,7 @@ import {
   ElPagination,
 } from 'element-plus';
 
-import {
-  deleteImageMy,
-  getImagePageMy,
-} from '#/api/ai1/creation/image';
+import { deleteImageMy, getImagePageMy } from '#/api/ai1/creation/image';
 import { $t } from '#/locales';
 
 import ImageCard from './card.vue';

@@ -20,9 +20,7 @@ defineOptions({ name: 'AiImageManager' });
 async function handlePublicStatus(row: AiImageApi.Image) {
   const newStatus = !row.publicStatus;
   try {
-    await confirm(
-      `确认要将该图片设为【${newStatus ? '公开' : '不公开'}】吗？`,
-    );
+    await confirm(`确认要将该图片设为【${newStatus ? '公开' : '不公开'}】吗？`);
   } catch {
     return;
   }
@@ -80,7 +78,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
               auth: ['ai1:image:update'],
-              disabled: !row.publicStatus && row.status !== AiImageStatusEnum.SUCCESS,
+              disabled:
+                !row.publicStatus && row.status !== AiImageStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

@@ -144,7 +144,8 @@ function stopPolling() {
   }
 }
 watch(
-  () => visible.value && list.value.some((item) => isAiMusicRunning(item.status)),
+  () =>
+    visible.value && list.value.some((item) => isAiMusicRunning(item.status)),
   (value) => {
     stopPolling();
     if (value) {
@@ -190,7 +191,9 @@ defineExpose({ open });
             placeholder="请选择音乐模型"
             class="w-64"
           />
-          <Checkbox v-model:checked="formData.makeInstrumental">纯音乐</Checkbox>
+          <Checkbox v-model:checked="formData.makeInstrumental">
+            纯音乐
+          </Checkbox>
         </div>
       </FormItem>
       <FormItem label="音乐描述" name="prompt">
@@ -243,7 +246,10 @@ defineExpose({ open });
             preload="none"
             class="h-8 w-full"
           ></audio>
-          <span v-else-if="record.errorMessage" class="text-destructive text-xs">
+          <span
+            v-else-if="record.errorMessage"
+            class="text-destructive text-xs"
+          >
             {{ record.errorMessage }}
           </span>
         </template>

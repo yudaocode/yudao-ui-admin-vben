@@ -134,7 +134,9 @@ defineExpose({ loadData, loading });
       <template #empty>
         <ElEmpty
           :description="
-            error ? '明细暂不可用，请稍后重试' : '范围内暂无记录，请调整筛选条件'
+            error
+              ? '明细暂不可用，请稍后重试'
+              : '范围内暂无记录，请调整筛选条件'
           "
           :image-size="80"
         />

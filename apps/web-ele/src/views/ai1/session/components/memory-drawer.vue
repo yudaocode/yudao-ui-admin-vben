@@ -101,7 +101,12 @@ const [Drawer, drawerApi] = useVbenDrawer({
       </div>
     </div>
     <template #prepend-footer>
-      <ElButton type="danger" plain :disabled="loading || !memory" @click="handleClear">
+      <ElButton
+        type="danger"
+        plain
+        :disabled="loading || !memory"
+        @click="handleClear"
+      >
         清空
       </ElButton>
     </template>

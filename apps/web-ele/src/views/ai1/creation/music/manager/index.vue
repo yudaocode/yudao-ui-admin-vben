@@ -12,7 +12,13 @@ import {
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import { ElImage, ElLink, ElMessage, ElPopover, ElProgress } from 'element-plus';
+import {
+  ElImage,
+  ElLink,
+  ElMessage,
+  ElPopover,
+  ElProgress,
+} from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getMusicPage, updateMusic } from '#/api/ai1/creation/music';
@@ -26,9 +32,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 async function handlePublicStatus(row: AiMusicApi.Music) {
   const newStatus = !row.publicStatus;
   try {
-    await confirm(
-      `确认要将该音乐设为【${newStatus ? '公开' : '不公开'}】吗？`,
-    );
+    await confirm(`确认要将该音乐设为【${newStatus ? '公开' : '不公开'}】吗？`);
   } catch {
     return;
   }
@@ -210,7 +214,8 @@ onDeactivated(stopPlay);
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
               auth: ['ai1:music:update'],
-              disabled: !row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS,
+              disabled:
+                !row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

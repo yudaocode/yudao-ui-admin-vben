@@ -43,7 +43,9 @@ export function updateSessionModelMy(data: { id: number; modelId?: number }) {
 
 /** 获得【我的】会话 */
 export function getSessionMy(id: number) {
-  return requestClient.get<AiSessionApi.Session>(`/ai1/session/get-my?id=${id}`);
+  return requestClient.get<AiSessionApi.Session>(
+    `/ai1/session/get-my?id=${id}`,
+  );
 }
 
 /** 删除【我的】会话 */

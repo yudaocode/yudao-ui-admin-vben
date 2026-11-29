@@ -4,7 +4,11 @@ import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
 import { h, ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
-import { AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@vben/constants';
+import {
+  AiDramaStatusEnum,
+  DICT_TYPE,
+  isAiDramaRunning,
+} from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
 import {
@@ -108,7 +112,9 @@ async function handleUse(
   previous: boolean,
 ) {
   try {
-    await confirm(previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？');
+    await confirm(
+      previous ? '恢复为这次提交前的视频？' : '使用这次提交生成的视频？',
+    );
   } catch {
     return;
   }
@@ -148,7 +154,11 @@ async function handleUse(
           >
             结果未知
           </ElTag>
-          <DictTag v-else :type="DICT_TYPE.AI_DRAMA_STATUS" :value="row.status" />
+          <DictTag
+            v-else
+            :type="DICT_TYPE.AI_DRAMA_STATUS"
+            :value="row.status"
+          />
         </template>
       </ElTableColumn>
       <ElTableColumn
@@ -188,7 +198,9 @@ async function handleUse(
       </ElTableColumn>
       <ElTableColumn label="操作" width="200" align="center" fixed="right">
         <template #default="{ row }">
-          <template v-if="isUnknown(row as AiDramaStoryboardApi.VideoSubmission)">
+          <template
+            v-if="isUnknown(row as AiDramaStoryboardApi.VideoSubmission)"
+          >
             <ElButton
               type="primary"
               link

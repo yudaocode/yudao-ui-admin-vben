@@ -9,7 +9,14 @@ import { AI_MCP_TRANSPORT_OPTIONS, AiMcpTransportEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { isEmpty } from '@vben/utils';
 
-import { Alert, Button, Descriptions, DescriptionsItem, Divider, message } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  Descriptions,
+  DescriptionsItem,
+  Divider,
+  message,
+} from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '#/api/ai1/mcp';

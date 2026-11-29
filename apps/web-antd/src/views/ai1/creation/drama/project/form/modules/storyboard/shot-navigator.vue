@@ -99,7 +99,9 @@ const groupOptions = computed(() =>
           <span class="font-medium">镜 {{ item.sceneNo }}</span>
           <span class="flex-1 truncate">{{ item.title || '未命名镜头' }}</span>
         </div>
-        <div class="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs">
+        <div
+          class="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs"
+        >
           <span>{{ item.duration ? `${item.duration} 秒` : '-' }}</span>
           <div class="flex-1"></div>
           <DictTag

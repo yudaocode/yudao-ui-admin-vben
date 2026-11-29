@@ -127,7 +127,9 @@ defineExpose({
         <ElTooltip
           v-if="webSearchEnabled"
           :content="
-            webSearch ? '已开启智能搜索，点击关闭' : '开启后，本次提问会联网搜索'
+            webSearch
+              ? '已开启智能搜索，点击关闭'
+              : '开启后，本次提问会联网搜索'
           "
           placement="top"
         >

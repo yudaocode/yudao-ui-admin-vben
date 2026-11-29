@@ -178,77 +178,77 @@ onMounted(async () => {
       </template>
     </ElInput>
     <div v-loading="loading" class="provider-list">
-        <div
-          v-for="item in filteredList"
-          :key="item.id"
-          class="provider-item"
-          :class="{ 'is-active': item.id === selectedId }"
-          role="button"
-          tabindex="0"
-          @click="handleSelect(item.id!)"
-          @keydown.enter.self="handleSelect(item.id!)"
+      <div
+        v-for="item in filteredList"
+        :key="item.id"
+        class="provider-item"
+        :class="{ 'is-active': item.id === selectedId }"
+        role="button"
+        tabindex="0"
+        @click="handleSelect(item.id!)"
+        @keydown.enter.self="handleSelect(item.id!)"
+      >
+        <ElAvatar
+          :size="36"
+          shape="square"
+          fit="contain"
+          :src="item.avatar || undefined"
+          class="provider-avatar flex-shrink-0"
         >
-          <ElAvatar
-            :size="36"
-            shape="square"
-            fit="contain"
-            :src="item.avatar || undefined"
-            class="provider-avatar flex-shrink-0"
-          >
-            {{ item.name?.charAt(0) }}
-          </ElAvatar>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="truncate font-medium" :title="item.name">
-                {{ item.name }}
-              </span>
-              <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
-            </div>
-            <div class="mt-1 flex items-center justify-between gap-2">
-              <span class="truncate text-xs text-muted-foreground">
-                {{
-                  getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) ||
-                  item.platform
-                }}
-              </span>
-              <!-- 操作：悬停、键盘聚焦时显示；触摸设备与窄屏常显 -->
-              <span class="provider-actions flex flex-shrink-0">
-                <ElButton
-                  v-access:code="['ai1:model-provider:update']"
-                  link
-                  type="primary"
-                  size="small"
-                  @click.stop="handleEdit(item)"
-                >
-                  编辑
-                </ElButton>
-                <ElButton
-                  v-access:code="['ai1:model-provider:update']"
-                  link
-                  type="primary"
-                  size="small"
-                  @click.stop="handleTest(item)"
-                >
-                  测试
-                </ElButton>
-                <ElButton
-                  v-access:code="['ai1:model-provider:delete']"
-                  link
-                  type="danger"
-                  size="small"
-                  @click.stop="handleDelete(item)"
-                >
-                  删除
-                </ElButton>
-              </span>
-            </div>
+          {{ item.name?.charAt(0) }}
+        </ElAvatar>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate font-medium" :title="item.name">
+              {{ item.name }}
+            </span>
+            <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
+          </div>
+          <div class="mt-1 flex items-center justify-between gap-2">
+            <span class="truncate text-xs text-muted-foreground">
+              {{
+                getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform) ||
+                item.platform
+              }}
+            </span>
+            <!-- 操作：悬停、键盘聚焦时显示；触摸设备与窄屏常显 -->
+            <span class="provider-actions flex flex-shrink-0">
+              <ElButton
+                v-access:code="['ai1:model-provider:update']"
+                link
+                type="primary"
+                size="small"
+                @click.stop="handleEdit(item)"
+              >
+                编辑
+              </ElButton>
+              <ElButton
+                v-access:code="['ai1:model-provider:update']"
+                link
+                type="primary"
+                size="small"
+                @click.stop="handleTest(item)"
+              >
+                测试
+              </ElButton>
+              <ElButton
+                v-access:code="['ai1:model-provider:delete']"
+                link
+                type="danger"
+                size="small"
+                @click.stop="handleDelete(item)"
+              >
+                删除
+              </ElButton>
+            </span>
           </div>
         </div>
-        <ElEmpty
-          v-if="!loading && filteredList.length === 0"
-          :image-size="80"
-          :description="list.length === 0 ? '暂无模型供应商' : '没有匹配的供应商'"
-        />
+      </div>
+      <ElEmpty
+        v-if="!loading && filteredList.length === 0"
+        :image-size="80"
+        :description="list.length === 0 ? '暂无模型供应商' : '没有匹配的供应商'"
+      />
     </div>
     <div class="mt-2.5 text-xs text-muted-foreground">
       共 {{ list.length }} 条

@@ -38,7 +38,10 @@ import {
 } from 'ant-design-vue';
 
 import { createDramaMotionReference } from '#/api/ai1/creation/drama/asset';
-import { getDramaDirector, saveDramaDirector } from '#/api/ai1/creation/drama/canvas';
+import {
+  getDramaDirector,
+  saveDramaDirector,
+} from '#/api/ai1/creation/drama/canvas';
 import { useUpload } from '#/components/upload/use-upload';
 
 import { useDramaAutoSave } from '../canvas/use-auto-save';
@@ -169,7 +172,8 @@ async function open(id: string, nodeTitle: string, sourceNodeId?: string) {
     const data = await getDramaDirector(projectId, id);
     let document = data.document;
     if (!document && sourceNodeId) {
-      document = (await getDramaDirector(projectId, sourceNodeId)).document;
+      const source = await getDramaDirector(projectId, sourceNodeId);
+      document = source.document;
     }
     if (current !== generation) {
       return;
@@ -556,7 +560,7 @@ function handleAddClip(action: DirectorAction) {
   let id = '';
   mutateObject((item) => {
     const clip = newActionClip(item, frame.value, end.value, action);
-    item.clips = [...(item.clips || []), clip].sort(
+    item.clips = [...(item.clips || []), clip].toSorted(
       (a, b) => a.start - b.start,
     );
     id = clip.id;
@@ -568,7 +572,7 @@ function handlePatchClip(id: string, patch: Partial<ActionClip>) {
   return mutateObject((item) => {
     item.clips = item.clips
       ?.map((clip) => (clip.id === id ? { ...clip, ...patch, id } : clip))
-      .sort((a, b) => a.start - b.start);
+      .toSorted((a, b) => a.start - b.start);
   });
 }
 
@@ -686,14 +690,12 @@ function handlePreset(command: string) {
     fileRef.value?.click();
   } else if (command === 'clear') {
     handleReplace(emptyDirector());
+  } else if (command === 'performance') {
+    handleReplace(performanceDirector());
+  } else if (command === 'battle') {
+    handleReplace(battleDirector());
   } else {
-    handleReplace(
-      command === 'performance'
-        ? performanceDirector()
-        : command === 'battle'
-          ? battleDirector()
-          : sampleDirector(),
-    );
+    handleReplace(sampleDirector());
   }
 }
 

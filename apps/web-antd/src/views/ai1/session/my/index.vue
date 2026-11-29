@@ -467,8 +467,7 @@ function handleRegenerate(assistantMessage: AiSessionMessageItem) {
   );
   const userMessage = messageList.value
     .slice(0, index)
-    .reverse()
-    .find((item) => item.role === AiSessionMessageRoleEnum.USER);
+    .findLast((item) => item.role === AiSessionMessageRoleEnum.USER);
   if (!userMessage) {
     return;
   }
@@ -738,7 +737,9 @@ function createStreamHandlers(
           if (!partId) {
             break;
           }
-          const part = assistantMessage.parts.find((item) => item.id === partId);
+          const part = assistantMessage.parts.find(
+            (item) => item.id === partId,
+          );
           if (part) {
             part.text = (part.text || '') + (text || '');
           } else {
@@ -901,7 +902,10 @@ async function submitStop(seq: number) {
 }
 
 /** 确认停止结果：数据库已终态时关闭连接，由 runStream 收尾 */
-async function confirmStop(assistantMessage: AiSessionMessageItem, seq: number) {
+async function confirmStop(
+  assistantMessage: AiSessionMessageItem,
+  seq: number,
+) {
   stopTimer = undefined;
   const confirmed = await reconcileMessage(assistantMessage, seq);
   if (seq !== streamSeq || !stopRequested.value) {
@@ -1015,7 +1019,7 @@ const removeOpenGuard = beforeEach((to) => {
     return true;
   }
   const query = { ...to.query };
-  delete query[OPEN_QUERY_KEY];
+  Reflect.deleteProperty(query, OPEN_QUERY_KEY);
   const target = { path: to.path, query, hash: to.hash };
   const targetKey = getTabKey({
     ...to,
@@ -1151,7 +1155,9 @@ onBeforeUnmount(() => {
             >
               <IconifyIcon
                 :icon="
-                  collapsed ? 'lucide:panel-left-open' : 'lucide:panel-left-close'
+                  collapsed
+                    ? 'lucide:panel-left-open'
+                    : 'lucide:panel-left-close'
                 "
                 class="size-[17px]"
               />
@@ -1346,7 +1352,10 @@ onBeforeUnmount(() => {
               class="flex-shrink-0 !bg-primary/10 !text-primary"
             >
               <template #icon>
-                <IconifyIcon icon="lucide:bot" class="inline-block size-7 align-[-0.125em]" />
+                <IconifyIcon
+                  icon="lucide:bot"
+                  class="inline-block size-7 align-[-0.125em]"
+                />
               </template>
             </Avatar>
             <div class="mt-3 max-w-full truncate text-[22px] font-semibold">
@@ -1401,7 +1410,10 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- 新会话：底部留白，欢迎区与输入框整组略偏上 -->
-          <div v-if="welcomeVisible" class="mb-auto flex-shrink-0 pb-[12vh]"></div>
+          <div
+            v-if="welcomeVisible"
+            class="mb-auto flex-shrink-0 pb-[12vh]"
+          ></div>
         </div>
       </div>
 

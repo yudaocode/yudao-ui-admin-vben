@@ -77,7 +77,8 @@ defineExpose({ open });
       </ElFormItem>
     </ElForm>
     <div class="text-muted-foreground text-xs leading-[18px]">
-      2 ~ 30 秒、24 ~ 60fps 的 H.264 / H.265 视频，宽高比 0.4 ~ 2.5，且不低于 480p
+      2 ~ 30 秒、24 ~ 60fps 的 H.264 / H.265 视频，宽高比 0.4 ~ 2.5，且不低于
+      480p
     </div>
   </Modal>
 </template>

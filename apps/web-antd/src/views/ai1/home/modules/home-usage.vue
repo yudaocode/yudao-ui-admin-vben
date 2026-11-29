@@ -115,10 +115,9 @@ const usageMetrics = computed(() => {
     },
     {
       label: 'Token 合计',
-      help:
-        `只累加对话请求中用量已知的部分${
-          unknownCount > 0 ? `，另有 ${unknownCount} 次请求未取得用量` : ''
-        }`,
+      help: `只累加对话请求中用量已知的部分${
+        unknownCount > 0 ? `，另有 ${unknownCount} 次请求未取得用量` : ''
+      }`,
       value: formatHomeTokens(data?.totalTokens),
       tip: `输入 ${formatHomeTokens(data?.inputTokens)} / 输出 ${formatHomeTokens(data?.outputTokens)}`,
     },
@@ -382,7 +381,9 @@ defineExpose({ getUsage });
                 </Tooltip>
               </div>
               <div class="mt-1.5 truncate text-foreground">
-                <span class="text-[26px] font-semibold">{{ metric.value }}</span>
+                <span class="text-[26px] font-semibold">{{
+                  metric.value
+                }}</span>
                 <span
                   v-if="metric.unit"
                   class="ml-1 text-[13px] text-muted-foreground"
@@ -460,9 +461,7 @@ defineExpose({ getUsage });
               <span class="ml-2 shrink-0 font-medium text-foreground">
                 {{ share.messageCount.toLocaleString() }}
               </span>
-              <span
-                class="w-[52px] shrink-0 text-right text-muted-foreground"
-              >
+              <span class="w-[52px] shrink-0 text-right text-muted-foreground">
                 {{ share.percent }}
               </span>
             </div>

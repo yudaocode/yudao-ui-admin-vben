@@ -24,7 +24,9 @@ const [Modal, modalApi] = useVbenModal({
         modelId: props.modelId!,
         ...formData,
       });
-      message.success(count ? `已提交 ${count} 个镜头` : '没有需要生成关键帧的镜头');
+      message.success(
+        count ? `已提交 ${count} 个镜头` : '没有需要生成关键帧的镜头',
+      );
       await modalApi.close();
       emit('success');
     } finally {
@@ -52,7 +54,11 @@ defineExpose({ open });
     <Form :label-col="{ flex: '100px' }" :wrapper-col="{ flex: 'auto' }">
       <FormItem label="镜头序号">
         <div class="flex items-center gap-2">
-          <InputNumber v-model:value="formData.startSceneNo" :min="1" class="w-32" />
+          <InputNumber
+            v-model:value="formData.startSceneNo"
+            :min="1"
+            class="w-32"
+          />
           <span>至</span>
           <InputNumber
             v-model:value="formData.endSceneNo"
@@ -62,11 +68,14 @@ defineExpose({ open });
         </div>
       </FormItem>
       <FormItem :wrapper-col="{ offset: 0 }">
-        <Button type="link" class="!px-0" @click="setOpening">开场 10 镜</Button>
+        <Button type="link" class="!px-0" @click="setOpening">
+          开场 10 镜
+        </Button>
       </FormItem>
     </Form>
     <div class="text-muted-foreground text-xs leading-[18px]">
-      一次最多 40 个镜头；已有关键帧、出图中、镜头视频生成中的跳过，需要重画时请在镜头上单独生成
+      一次最多 40
+      个镜头；已有关键帧、出图中、镜头视频生成中的跳过，需要重画时请在镜头上单独生成
     </div>
   </Modal>
 </template>

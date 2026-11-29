@@ -28,9 +28,7 @@ defineOptions({ name: 'AiMusicManager' });
 async function handlePublicStatus(row: AiMusicApi.Music) {
   const newStatus = !row.publicStatus;
   try {
-    await confirm(
-      `确认要将该音乐设为【${newStatus ? '公开' : '不公开'}】吗？`,
-    );
+    await confirm(`确认要将该音乐设为【${newStatus ? '公开' : '不公开'}】吗？`);
   } catch {
     return;
   }
@@ -194,7 +192,8 @@ onDeactivated(stopPlay);
               type: 'link',
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
               auth: ['ai1:music:update'],
-              disabled: !row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS,
+              disabled:
+                !row.publicStatus && row.status !== AiMusicStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

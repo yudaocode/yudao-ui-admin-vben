@@ -157,10 +157,7 @@ defineExpose({ loadData, loading });
         <div class="flex items-center text-[13px] text-muted-foreground">
           {{ card.label }}
           <ElTooltip :content="card.description" placement="top">
-            <IconifyIcon
-              icon="lucide:info"
-              class="ml-1 size-3.5 cursor-help"
-            />
+            <IconifyIcon icon="lucide:info" class="ml-1 size-3.5 cursor-help" />
           </ElTooltip>
         </div>
         <div class="mt-1.5 text-[22px] font-bold text-foreground">

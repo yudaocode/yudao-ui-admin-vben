@@ -100,7 +100,9 @@ function handleAuto() {
             class="w-full"
           />
           <div class="text-muted-foreground text-xs">
-            {{ voice?.explicit ? '当前为手动指定' : '当前按台词自动识别' }}；按顺序对应参考音频的编号
+            {{
+              voice?.explicit ? '当前为手动指定' : '当前按台词自动识别'
+            }}；按顺序对应参考音频的编号
           </div>
         </FormItem>
       </Form>
@@ -109,7 +111,11 @@ function handleAuto() {
         v-if="!voice?.speakers.length && !voice?.referenceAudios.length"
         description="没有发言角色和参考音频"
       />
-      <div v-for="item in voice?.speakers || []" :key="item.characterId" class="mb-2">
+      <div
+        v-for="item in voice?.speakers || []"
+        :key="item.characterId"
+        class="mb-2"
+      >
         <span class="font-medium">{{ item.name }}</span>
         <span class="text-muted-foreground ml-2 text-xs">
           {{ item.voiceDescription || '未设置声音描述' }}
@@ -124,7 +130,12 @@ function handleAuto() {
         class="mb-2 flex items-center gap-2"
       >
         <span class="w-[220px] text-xs">{{ item.description }}</span>
-        <audio :src="item.url" controls preload="none" class="h-8 flex-1"></audio>
+        <audio
+          :src="item.url"
+          controls
+          preload="none"
+          class="h-8 flex-1"
+        ></audio>
       </div>
       <div class="text-muted-foreground text-xs leading-[18px]">
         声音描述作为文字写入视频提示词（当前语音合成只支持选择音色，不支持按描述设计音色）；参考音频只在不使用起始帧、且视频模型支持参考生视频时提交，模型不支持时自动去掉

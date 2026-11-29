@@ -224,7 +224,10 @@ onBeforeUnmount(stopPolling);
               @change="handleSearch"
             >
               <ElOption
-                v-for="dict in getDictOptions(DICT_TYPE.AI_VIDEO_TYPE, 'number')"
+                v-for="dict in getDictOptions(
+                  DICT_TYPE.AI_VIDEO_TYPE,
+                  'number',
+                )"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"

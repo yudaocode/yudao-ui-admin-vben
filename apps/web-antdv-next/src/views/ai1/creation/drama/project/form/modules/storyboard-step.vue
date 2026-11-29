@@ -31,7 +31,10 @@ import {
   Table,
 } from 'antdv-next';
 
-import { deleteDramaAudio, deleteDramaMotionReference } from '#/api/ai1/creation/drama/asset';
+import {
+  deleteDramaAudio,
+  deleteDramaMotionReference,
+} from '#/api/ai1/creation/drama/asset';
 import {
   generateDramaActingNotes,
   generateDramaPhotographyRules,
@@ -138,7 +141,9 @@ function handleCreated(id: number) {
 
 /** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
 const resolutions = computed(() => {
-  const model = videoModels.value.find((item) => item.id === videoModelId.value);
+  const model = videoModels.value.find(
+    (item) => item.id === videoModelId.value,
+  );
   return model
     ? getVideoModelCapability(model.platform, model.model).resolutions
     : [];
@@ -283,7 +288,13 @@ const audioColumns = [
   { title: '名称', dataIndex: 'name', key: 'name', width: 140 },
   { title: '音频', key: 'audio', width: 280 },
   { title: '使用的镜头', key: 'storyboards', width: 140 },
-  { title: '音量', dataIndex: 'volume', key: 'volume', width: 70, align: 'center' as const },
+  {
+    title: '音量',
+    dataIndex: 'volume',
+    key: 'volume',
+    width: 70,
+    align: 'center' as const,
+  },
   {
     title: '起始偏移（秒）',
     dataIndex: 'startOffset',
@@ -321,13 +332,14 @@ async function handleDeleteAudio(id: number) {
 onMounted(async () => {
   chatModels.value = await getModelSimpleList(AiModelTypeEnum.CHAT);
   // Midjourney 不支持，不展示
-  imageModels.value = (await getModelSimpleList(AiModelTypeEnum.IMAGE)).filter(
+  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
   imageModelId.value = imageModels.value[0]?.id;
-  videoModels.value = (await getModelSimpleList(AiModelTypeEnum.VIDEO)).filter(
-    (item) =>
-      isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
+  const videoModelList = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+  videoModels.value = videoModelList.filter((item) =>
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
   );
   videoModelId.value = videoModels.value[0]?.id;
 });
@@ -458,7 +470,9 @@ onMounted(async () => {
             :image-model-id="imageModelId"
             :video-model-id="videoModelId"
             :resolution="resolution"
-            :model-text="selected.videoModelId ? getVideoModelText(selected) : ''"
+            :model-text="
+              selected.videoModelId ? getVideoModelText(selected) : ''
+            "
             :script-changed="scriptChanged"
             @select="handleSelect"
             @create="openCreate"
@@ -514,10 +528,19 @@ onMounted(async () => {
             }}
           </template>
           <template v-else-if="column.key === 'action'">
-            <Button type="link" size="small" @click="audioFormRef?.open(record as any)">
+            <Button
+              type="link"
+              size="small"
+              @click="audioFormRef?.open(record as any)"
+            >
               编辑
             </Button>
-            <Button type="link" size="small" danger @click="handleDeleteAudio(record.id)">
+            <Button
+              type="link"
+              size="small"
+              danger
+              @click="handleDeleteAudio(record.id)"
+            >
               删除
             </Button>
           </template>
@@ -540,7 +563,11 @@ onMounted(async () => {
         description="暂无动作参考视频"
       />
       <div v-else class="flex flex-wrap gap-3">
-        <div v-for="item in detail.motionReferences" :key="item.id" class="w-[200px]">
+        <div
+          v-for="item in detail.motionReferences"
+          :key="item.id"
+          class="w-[200px]"
+        >
           <video
             :src="item.fileUrl"
             controls
@@ -552,7 +579,12 @@ onMounted(async () => {
             <span v-if="item.duration" class="text-muted-foreground mr-2">
               {{ item.duration.toFixed(1) }} 秒
             </span>
-            <Button type="link" size="small" danger @click="handleDeleteMotion(item.id)">
+            <Button
+              type="link"
+              size="small"
+              danger
+              @click="handleDeleteMotion(item.id)"
+            >
               删除
             </Button>
           </div>

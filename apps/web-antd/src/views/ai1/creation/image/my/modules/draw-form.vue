@@ -59,8 +59,9 @@ function buildInitialFormData() {
   props.capability.advanced?.forEach((field) => {
     data[field.key] = field.default;
   });
-  if (data.size) {
-    Object.assign(data, parseSize(data.size));
+  const size = data.size;
+  if (size) {
+    Object.assign(data, parseSize(size));
   }
   return data;
 }
@@ -353,7 +354,10 @@ defineExpose({ setValues });
           <span class="inline-flex items-center gap-1">
             尺寸档位
             <Tooltip title="按档位提交，画面比例请在描述中说明">
-              <IconifyIcon icon="lucide:circle-help" class="size-3.5 text-gray-400" />
+              <IconifyIcon
+                icon="lucide:circle-help"
+                class="size-3.5 text-gray-400"
+              />
             </Tooltip>
           </span>
         </template>

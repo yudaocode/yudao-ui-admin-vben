@@ -9,7 +9,18 @@ import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { formatDate } from '@vben/utils';
 
-import { Button, Card, Col, Empty, Form, FormItem, Input, Pagination, Row, Spin } from 'antdv-next';
+import {
+  Button,
+  Card,
+  Col,
+  Empty,
+  Form,
+  FormItem,
+  Input,
+  Pagination,
+  Row,
+  Spin,
+} from 'antdv-next';
 
 import { getKnowledgeMarketPage } from '#/api/ai1/knowledge';
 import { MarketCard } from '#/views/ai1/components';

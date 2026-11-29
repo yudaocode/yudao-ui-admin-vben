@@ -185,11 +185,7 @@ function handleRowMove(index: number, offset: number) {
         </ElButton>
       </div>
       <div>
-        <ElButton
-          size="small"
-          :disabled="editDisabled"
-          @click="handleRowAdd"
-        >
+        <ElButton size="small" :disabled="editDisabled" @click="handleRowAdd">
           <IconifyIcon icon="lucide:plus" />
           添加档位
         </ElButton>

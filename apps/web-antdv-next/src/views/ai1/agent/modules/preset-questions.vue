@@ -50,7 +50,11 @@ function handleAdd() {
         </template>
       </Button>
     </div>
-    <Button size="small" :disabled="modelValue.length >= max" @click="handleAdd">
+    <Button
+      size="small"
+      :disabled="modelValue.length >= max"
+      @click="handleAdd"
+    >
       <template #icon>
         <IconifyIcon icon="lucide:plus" />
       </template>

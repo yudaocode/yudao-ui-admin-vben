@@ -98,7 +98,9 @@ defineExpose({
           aria-label="会话模型"
           class="session-input__pill max-w-full !w-[180px]"
           :disabled="disabled || streaming"
-          @update:model-value="(value?: number) => emit('update:modelId', value)"
+          @update:model-value="
+            (value?: number) => emit('update:modelId', value)
+          "
         />
         <!-- 思考档位：模型配置了思考时可选 -->
         <Select
@@ -116,7 +118,9 @@ defineExpose({
         <Tooltip
           v-if="webSearchEnabled"
           :title="
-            webSearch ? '已开启智能搜索，点击关闭' : '开启后，本次提问会联网搜索'
+            webSearch
+              ? '已开启智能搜索，点击关闭'
+              : '开启后，本次提问会联网搜索'
           "
         >
           <Button

@@ -66,16 +66,16 @@ function attach() {
     (item) => item.id === props.selected,
   );
   const editable = selected?.visible && !selected.locked;
-  const object =
-    props.tool === 'pose'
-      ? editable
-        ? world.puppets.get(selected!.id)?.joints[props.joint]
-        : undefined
-      : props.selected === 'camera'
-        ? world.cameraMarker
-        : editable
-          ? world.objects.get(selected!.id)
-          : undefined;
+  let object: T.Object3D | undefined;
+  if (props.tool === 'pose') {
+    object = editable
+      ? world.puppets.get(selected!.id)?.joints[props.joint]
+      : undefined;
+  } else if (props.selected === 'camera') {
+    object = world.cameraMarker;
+  } else {
+    object = editable ? world.objects.get(selected!.id) : undefined;
+  }
   if (
     object &&
     !props.playing &&
@@ -202,15 +202,13 @@ function focus(mode: 'perspective' | 'selected' | 'top') {
     target.y += 0.9;
   }
   orbit.target.copy(target);
-  editor.position
-    .copy(target)
-    .add(
-      mode === 'top'
-        ? new T.Vector3(0, 14, 0.01)
-        : mode === 'selected'
-          ? new T.Vector3(3, 2.2, 4)
-          : new T.Vector3(7, 5, 9),
-    );
+  let offset = new T.Vector3(7, 5, 9);
+  if (mode === 'top') {
+    offset = new T.Vector3(0, 14, 0.01);
+  } else if (mode === 'selected') {
+    offset = new T.Vector3(3, 2.2, 4);
+  }
+  editor.position.copy(target).add(offset);
   editor.up.set(0, 1, 0);
   orbit.update();
 }

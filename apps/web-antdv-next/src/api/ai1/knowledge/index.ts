@@ -118,10 +118,7 @@ export function updateKnowledgeMy(data: AiKnowledgeApi.Knowledge) {
 }
 
 /** 公开/下架知识库（控制台） */
-export function updateKnowledgePublicStatus(
-  id: number,
-  publicStatus: boolean,
-) {
+export function updateKnowledgePublicStatus(id: number, publicStatus: boolean) {
   return requestClient.put('/ai1/knowledge/update-public-status', null, {
     params: { id, publicStatus },
   });

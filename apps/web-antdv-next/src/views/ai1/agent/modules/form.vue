@@ -67,7 +67,9 @@ const [Modal, modalApi] = useVbenModal({
     // 提交表单
     const values = await formApi.getValues();
     const data = { ...formData.value, ...values } as Record<string, any>;
-    AGENT_FORM_DIVIDER_FIELDS.forEach((field) => delete data[field]);
+    AGENT_FORM_DIVIDER_FIELDS.forEach((field) =>
+      Reflect.deleteProperty(data, field),
+    );
     try {
       await (formData.value?.id
         ? updateAgentMy(data as AiAgentApi.Agent)
@@ -86,10 +88,12 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as undefined | {
-      draft?: AiAgentApi.AgentDraft;
-      id?: number;
-    };
+    const data = modalApi.getData() as
+      | undefined
+      | {
+          draft?: AiAgentApi.AgentDraft;
+          id?: number;
+        };
     if (data?.draft) {
       await formApi.setValues(normalizeAgent(data.draft));
       message.success('草稿已填入表单，请检查后点击「确定」保存');

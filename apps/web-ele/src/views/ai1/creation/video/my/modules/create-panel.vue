@@ -135,10 +135,7 @@ function handleModeChange() {
 }
 
 // 海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p：时长、生成音频变化后，可选分辨率随之变化
-watch(
-  () => [formData.duration, options.value.generateAudio],
-  handleModeChange,
-);
+watch(() => [formData.duration, options.value.generateAudio], handleModeChange);
 
 // ========== 提交 ==========
 

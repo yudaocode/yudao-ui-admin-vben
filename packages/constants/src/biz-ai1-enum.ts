@@ -479,13 +479,14 @@ export const AI_WRITE_TRANSLATE_DOMAINS = [
 ]; // 翻译领域
 
 /** 各场景“原文”输入框的标题：没有配置的场景不显示原文 */
-export const AI_WRITE_ORIGINAL_LABELS: Partial<Record<AiWriteTypeEnum, string>> =
-  {
-    [AiWriteTypeEnum.REPLY]: '原文',
-    [AiWriteTypeEnum.WEEKLY_REPORT]: '本周完成事项（每行一条）',
-    [AiWriteTypeEnum.REWRITE]: '原文',
-    [AiWriteTypeEnum.TRANSLATE]: '原文',
-  };
+export const AI_WRITE_ORIGINAL_LABELS: Partial<
+  Record<AiWriteTypeEnum, string>
+> = {
+  [AiWriteTypeEnum.REPLY]: '原文',
+  [AiWriteTypeEnum.WEEKLY_REPORT]: '本周完成事项（每行一条）',
+  [AiWriteTypeEnum.REWRITE]: '原文',
+  [AiWriteTypeEnum.TRANSLATE]: '原文',
+};
 
 /** 各场景“要求”输入框的标题 */
 export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = {

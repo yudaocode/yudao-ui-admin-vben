@@ -125,7 +125,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'updateTime',
       label: '更新时间',
-      render: (val) => formatDateTime(val) as string,
+      render: (val) => formatDateTime(val),
     },
   ];
 }

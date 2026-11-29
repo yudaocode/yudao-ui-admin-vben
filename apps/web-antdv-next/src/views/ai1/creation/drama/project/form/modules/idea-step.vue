@@ -5,7 +5,14 @@ import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
 import type { AiModelApi } from '#/api/ai1/model';
 import type { AiSkillApi } from '#/api/ai1/skill';
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 
 import { confirm } from '@vben/common-ui';
 import {
@@ -79,9 +86,7 @@ const formData = ref<{
 });
 const formRules: Record<string, Rule[]> = reactive({
   // 新建：生成草稿剧本时名称选填，保存想法时必填（见 save）
-  name: [
-    { required: !!project, message: '项目名称不能为空', trigger: 'blur' },
-  ],
+  name: [{ required: !!project, message: '项目名称不能为空', trigger: 'blur' }],
   idea: [{ required: true, message: '故事想法不能为空', trigger: 'blur' }],
 });
 // 新建：回到新建页时，恢复生成中、生成失败的表单
@@ -282,7 +287,7 @@ onMounted(async () => {
       已用时 {{ formatSeconds(createElapsed) }} · 已接收
       {{ createContent.length }} 字<template v-if="createJob.lastTime">
         · 最近输出 {{ createIdle }} 秒前
-</template>
+      </template>
       · 模型正在撰写正文，完成后创建项目并打开剧本审阅
     </div>
     <Alert
@@ -306,7 +311,9 @@ onMounted(async () => {
         剧本正文 · 实时追加
       </Divider>
       <div class="max-h-[560px] overflow-auto whitespace-pre-wrap break-all">
-        {{ createContent || (createTitle ? '' : '正在生成剧名、叙事基调与大纲…') }}
+        {{
+          createContent || (createTitle ? '' : '正在生成剧名、叙事基调与大纲…')
+        }}
       </div>
     </div>
   </Card>

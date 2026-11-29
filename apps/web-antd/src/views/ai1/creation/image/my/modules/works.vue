@@ -16,19 +16,9 @@ import { confirm, useVbenModal } from '@vben/common-ui';
 import { AiImageStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import {
-  Button,
-  Card,
-  Empty,
-  message,
-  Pagination,
-  Spin,
-} from 'ant-design-vue';
+import { Button, Card, Empty, message, Pagination, Spin } from 'ant-design-vue';
 
-import {
-  deleteImageMy,
-  getImagePageMy,
-} from '#/api/ai1/creation/image';
+import { deleteImageMy, getImagePageMy } from '#/api/ai1/creation/image';
 import { $t } from '#/locales';
 
 import ImageCard from './card.vue';

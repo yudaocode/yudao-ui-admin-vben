@@ -3,10 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
 
 import { confirm } from '@vben/common-ui';
-import {
-  AiDramaStatusEnum,
-  DICT_TYPE,
-} from '@vben/constants';
+import { AiDramaStatusEnum, DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElMessage } from 'element-plus';
@@ -32,9 +29,7 @@ defineOptions({ name: 'AiDramaProjectList' });
 async function handlePublicStatus(row: AiDramaProjectApi.Project) {
   const newStatus = !row.publicStatus;
   try {
-    await confirm(
-      `确认要将该项目设为【${newStatus ? '公开' : '不公开'}】吗？`,
-    );
+    await confirm(`确认要将该项目设为【${newStatus ? '公开' : '不公开'}】吗？`);
   } catch {
     return;
   }
@@ -106,7 +101,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
               auth: ['ai1:drama:update'],
-              disabled: !row.publicStatus && row.composeStatus !== AiDramaStatusEnum.SUCCESS,
+              disabled:
+                !row.publicStatus &&
+                row.composeStatus !== AiDramaStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

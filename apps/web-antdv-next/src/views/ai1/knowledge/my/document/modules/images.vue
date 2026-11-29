@@ -7,7 +7,15 @@ import { useRouter } from 'vue-router';
 import { useVbenModal } from '@vben/common-ui';
 import { downloadFileFromUrl, openWindow } from '@vben/utils';
 
-import { Button, Descriptions, DescriptionsItem, Empty, Image, Spin, Tag } from 'antdv-next';
+import {
+  Button,
+  Descriptions,
+  DescriptionsItem,
+  Empty,
+  Image,
+  Spin,
+  Tag,
+} from 'antdv-next';
 
 import { getKnowledgeDocumentImageList } from '#/api/ai1/knowledge/document';
 

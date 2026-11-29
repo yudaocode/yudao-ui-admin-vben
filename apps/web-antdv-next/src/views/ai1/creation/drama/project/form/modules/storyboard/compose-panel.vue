@@ -290,7 +290,10 @@ async function submitForm() {
                 :accept="['mp3', 'wav', 'm4a']"
                 :max-size="20"
               />
-              <Button :disabled="!uploadAudioUrl" @click="handleUploadNarration">
+              <Button
+                :disabled="!uploadAudioUrl"
+                @click="handleUploadNarration"
+              >
                 保存上传的旁白
               </Button>
             </div>

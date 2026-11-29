@@ -84,9 +84,7 @@ const contentMode = ref<'edit' | 'read'>(
 const saving = ref(false);
 const polishing = ref(false);
 const analyzing = ref(false);
-const busy = computed(
-  () => saving.value || polishing.value || analyzing.value,
-); // 保存、打磨、分析互斥
+const busy = computed(() => saving.value || polishing.value || analyzing.value); // 保存、打磨、分析互斥
 const modelOptions = computed(() =>
   chatModelList.value.map((item) => ({ label: item.name, value: item.id })),
 );
@@ -118,7 +116,9 @@ watch(
 watch(
   () => props.detail.script?.id,
   async (id) => {
-    versions.value = id ? await getDramaScriptList(props.detail.project.id) : [];
+    versions.value = id
+      ? await getDramaScriptList(props.detail.project.id)
+      : [];
   },
   { immediate: true },
 );
@@ -224,7 +224,9 @@ onMounted(async () => {
             · 打磨：{{ detail.script.revisionNote }}
           </template>
         </template>
-        <template v-else>尚无剧本：可直接编写正文后保存，或回到上一步生成</template>
+        <template v-else>
+          尚无剧本：可直接编写正文后保存，或回到上一步生成
+        </template>
       </span>
       <ElButton
         link
@@ -394,7 +396,11 @@ onMounted(async () => {
           class="cursor-pointer break-all text-[var(--el-color-primary)]"
           @click="openVersion(item)"
         >
-          {{ item.id === detail.script?.id ? '当前版本' : item.title || '剧本版本' }}
+          {{
+            item.id === detail.script?.id
+              ? '当前版本'
+              : item.title || '剧本版本'
+          }}
         </a>
         <div
           v-if="item.revisionNote"
@@ -415,7 +421,9 @@ onMounted(async () => {
   >
     <ElDescriptions v-if="version" :column="2" border size="small">
       <ElDescriptionsItem label="剧名">{{ version.title }}</ElDescriptionsItem>
-      <ElDescriptionsItem label="叙事基调">{{ version.tone }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="叙事基调">
+        {{ version.tone }}
+      </ElDescriptionsItem>
       <ElDescriptionsItem label="修订要求" :span="2">
         {{ version.revisionNote }}
       </ElDescriptionsItem>

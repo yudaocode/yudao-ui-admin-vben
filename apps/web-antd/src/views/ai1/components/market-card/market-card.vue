@@ -25,7 +25,10 @@ defineProps<{
         class="flex-shrink-0 !bg-primary/10 !text-primary"
       >
         <template #icon>
-          <IconifyIcon :icon="icon" class="inline-block size-5 align-[-0.125em]" />
+          <IconifyIcon
+            :icon="icon"
+            class="inline-block size-5 align-[-0.125em]"
+          />
         </template>
       </Avatar>
       <div class="min-w-0 flex-1">
@@ -51,7 +54,9 @@ defineProps<{
       {{ description || '暂无描述' }}
     </div>
     <!-- 操作 -->
-    <div class="mt-3 flex items-center justify-end border-t border-border pt-2.5">
+    <div
+      class="mt-3 flex items-center justify-end border-t border-border pt-2.5"
+    >
       <slot name="actions"></slot>
     </div>
   </Card>

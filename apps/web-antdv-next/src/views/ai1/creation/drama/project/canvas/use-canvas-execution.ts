@@ -80,7 +80,7 @@ export const useCanvasExecution = (options: {
   const bindBusiness = async (
     id: string,
     business: DramaCanvasData['business'],
-  ) => {
+  ): Promise<void> => {
     patch(id, { business });
     if (!(await options.persist())) {
       return fail('业务编号未能保存到画布，请先处理画布保存问题');
@@ -97,7 +97,10 @@ export const useCanvasExecution = (options: {
 
   // ========== 保存到项目 ==========
 
-  const syncScript = async (node: DramaCanvasNode, text: string) => {
+  const syncScript = async (
+    node: DramaCanvasNode,
+    text: string,
+  ): Promise<void> => {
     if (!(node.data.content || text).trim()) {
       return fail('请填写剧本正文，或连接文本节点');
     }
@@ -226,7 +229,7 @@ export const useCanvasExecution = (options: {
   const syncAudio = async (
     node: DramaCanvasNode,
     inputs: DramaCanvasNode[],
-  ) => {
+  ): Promise<void> => {
     const actor =
       inputs.find(
         (item) => item.kind === 'image' && item.data.purpose === 'character',
@@ -260,7 +263,7 @@ export const useCanvasExecution = (options: {
     node: DramaCanvasNode,
     inputs: DramaCanvasNode[],
     text: string,
-  ) => {
+  ): Promise<void> => {
     // 1. 分镜：不存在时先创建并记下编号，后续校验失败也不会重复创建
     await options.refresh();
     let storyboard = detail.value.storyboards.find(
@@ -314,7 +317,7 @@ export const useCanvasExecution = (options: {
     const characters = images
       .filter((item) => item.data.purpose === 'character')
       .map((item) => ({
-        ...storyboard!.characters?.find(
+        ...storyboard.characters?.find(
           (ref) => ref.appearanceId === item.data.business?.appearanceId,
         ),
         appearanceId: item.data.business!.appearanceId,
@@ -413,7 +416,9 @@ export const useCanvasExecution = (options: {
    * 打磨剧本、拆分分镜都按项目的当前剧本执行：绑定历史剧本版本的节点不能执行，避免操作到其它版本、替换当前分镜。
    * 在保存前校验，不修改该历史版本
    */
-  const validateCurrentScriptNode = async (node: DramaCanvasNode) => {
+  const validateCurrentScriptNode = async (
+    node: DramaCanvasNode,
+  ): Promise<void> => {
     if (node.kind !== 'script' || node.data.business?.type !== 'script') {
       return;
     }
@@ -425,7 +430,7 @@ export const useCanvasExecution = (options: {
     }
   };
 
-  const generateNode = async (id: string) => {
+  const generateNode = async (id: string): Promise<void> => {
     await validateCurrentScriptNode(getNode(id));
     await syncNode(id);
     await options.refresh();

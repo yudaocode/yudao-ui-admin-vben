@@ -215,7 +215,9 @@ defineExpose({ loadData, loading });
           :disabled="loading"
           @change="loadData"
         >
-          <ElRadioButton :value="AiUsageGranularityEnum.DAY">按日</ElRadioButton>
+          <ElRadioButton :value="AiUsageGranularityEnum.DAY">
+            按日
+          </ElRadioButton>
           <ElRadioButton :value="AiUsageGranularityEnum.HOUR">
             按小时
           </ElRadioButton>

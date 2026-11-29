@@ -21,7 +21,26 @@ import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel, getDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
-import { Alert, Button, Dropdown, Empty, Form, FormItem, Input, InputNumber, Menu, MenuItem, message, RadioButton, RadioGroup, Select, Spin, Table, Tag, Tooltip } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  Dropdown,
+  Empty,
+  Form,
+  FormItem,
+  Input,
+  InputNumber,
+  Menu,
+  MenuItem,
+  message,
+  RadioButton,
+  RadioGroup,
+  Select,
+  Spin,
+  Table,
+  Tag,
+  Tooltip,
+} from 'antdv-next';
 
 import { estimateSplitCalls, splitContent } from '#/api/ai1/knowledge/chunk';
 import {

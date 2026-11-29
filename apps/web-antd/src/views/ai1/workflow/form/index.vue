@@ -10,7 +10,11 @@ import { IconifyIcon } from '@vben/icons';
 import { Button, Card, message } from 'ant-design-vue';
 
 import { getModelSimpleList } from '#/api/ai1/model';
-import { createWorkflow, getWorkflow, updateWorkflow } from '#/api/ai1/workflow';
+import {
+  createWorkflow,
+  getWorkflow,
+  updateWorkflow,
+} from '#/api/ai1/workflow';
 
 import BasicInfo from './modules/basic-info.vue';
 import WorkflowDesign from './modules/workflow-design.vue';

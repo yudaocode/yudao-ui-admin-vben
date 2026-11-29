@@ -11,7 +11,22 @@ import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel, getDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
-import { Alert, Button, Card, Divider, Empty, Form, FormItem, Image, ImagePreviewGroup, InputNumber, message, Select, Tag, TextArea } from 'antdv-next';
+import {
+  Alert,
+  Button,
+  Card,
+  Divider,
+  Empty,
+  Form,
+  FormItem,
+  Image,
+  ImagePreviewGroup,
+  InputNumber,
+  message,
+  Select,
+  Tag,
+  TextArea,
+} from 'antdv-next';
 
 import { getKnowledge, updateKnowledgeSearchConfig } from '#/api/ai1/knowledge';
 import {

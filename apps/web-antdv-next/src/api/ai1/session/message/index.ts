@@ -206,7 +206,7 @@ export async function stopSessionMessageMy(sessionId: number) {
     promise.catch(() => {}),
   ]);
   pendingStops.set(sessionId, settled);
-  settled.then(() => {
+  void settled.then(() => {
     if (pendingStops.get(sessionId) === settled) {
       pendingStops.delete(sessionId);
     }

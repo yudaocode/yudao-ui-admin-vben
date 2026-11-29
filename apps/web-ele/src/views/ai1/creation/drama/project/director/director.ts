@@ -190,11 +190,7 @@ function interval<T extends { frame: number }>(
   keys: T[],
   frame: number,
 ): [T, T, number] {
-  const a =
-    keys
-      .slice()
-      .reverse()
-      .find((k) => k.frame <= frame) || keys[0]!;
+  const a = keys.findLast((k) => k.frame <= frame) || keys[0]!;
   const b = keys.find((k) => k.frame > frame) || a;
   return [
     a,
@@ -208,8 +204,11 @@ const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [
   lerp(a[1], b[1], t),
   lerp(a[2], b[2], t),
 ];
-export const easeValue = (t: number, ease?: DirectorEase) =>
-  ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t;
+export const easeValue = (t: number, ease?: DirectorEase) => {
+  if (ease === 'hold') return 0;
+  if (ease === 'smooth') return t * t * (3 - 2 * t);
+  return t;
+};
 export function interpolatePose(
   a: DirectorPose = {},
   b: DirectorPose = {},
@@ -226,10 +225,10 @@ export function interpolatePose(
       else {
         const q = (v: Vec3) =>
           new Quaternion().setFromEuler(
-            new Euler(...(v.map(MathUtils.degToRad) as Vec3)),
+            new Euler(...(v.map((d) => MathUtils.degToRad(d)) as Vec3)),
           );
         const e = new Euler().setFromQuaternion(q(start).slerp(q(end), t));
-        pose[joint] = [e.x, e.y, e.z].map(MathUtils.radToDeg) as Vec3;
+        pose[joint] = [e.x, e.y, e.z].map((r) => MathUtils.radToDeg(r)) as Vec3;
       }
     }
   if (a.height !== undefined || b.height !== undefined)
@@ -250,8 +249,7 @@ export function objectAt(object: DirectorObject, frame: number): ObjectKey {
       const index = object.keys.indexOf(a);
       const prev = object.keys
         .slice(0, index)
-        .reverse()
-        .find(
+        .findLast(
           (k) =>
             Math.hypot(
               a.position[0] - k.position[0],
@@ -303,7 +301,7 @@ export function upsertKey<T extends { frame: number }>(keys: T[], key: T): T[] {
   return [
     ...keys.filter((k) => k.frame !== key.frame),
     cloneDirector(key),
-  ].sort((a, b) => a.frame - b.frame);
+  ].toSorted((a, b) => a.frame - b.frame);
 }
 /** Shorten a clip without throwing away its former end pose. */
 export function resizeDirector(
@@ -449,8 +447,8 @@ export function validateDirector(value: unknown): DirectorDocument {
           if (
             k.pose[j] !== undefined &&
             (!Array.isArray(k.pose[j]) ||
-              k.pose[j]!.length !== 3 ||
-              !k.pose[j]!.every((n) => num(n, 180)))
+              k.pose[j].length !== 3 ||
+              !k.pose[j].every((n) => num(n, 180)))
           )
             fail('关节角度必须在 -180 至 180 度之间');
         if (
@@ -651,7 +649,7 @@ function actionPose(
     set('head', Math.sin(seconds * 2) * 4);
   }
   for (const joint of Object.keys(directorJoints) as DirectorJoint[])
-    if (p[joint]) p[joint] = p[joint]!.map((v) => v * strength) as Vec3;
+    if (p[joint]) p[joint] = p[joint].map((v) => v * strength) as Vec3;
   // Larger gesture strengths must not swing the raised arm back through the head.
   if (action === 'wave') p.rightArm![2] = Math.min(155, p.rightArm![2]);
   p.height! *= strength;
@@ -664,10 +662,7 @@ export function actorMotion(
   doc?: DirectorDocument,
 ): DirectorPose {
   const anchor =
-    object.keys
-      .slice()
-      .reverse()
-      .find((k) => k.frame <= frame) || object.keys[0]!;
+    object.keys.findLast((k) => k.frame <= frame) || object.keys[0]!;
   const key = objectAt(object, frame);
   let result = actionPose(key.action, (frame - anchor.frame) / 24);
   const clip = object.clips?.find((c) => frame >= c.start && frame < c.end);
@@ -733,13 +728,13 @@ export function newActionClip(
 export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
   const next: DirectorPose = { height: pose.height };
   for (const joint of Object.keys(directorJoints) as DirectorJoint[]) {
-    const source = joint.startsWith('left')
-      ? (joint.replace('left', 'right') as DirectorJoint)
-      : joint.startsWith('right')
-        ? (joint.replace('right', 'left') as DirectorJoint)
-        : joint;
-    if (pose[source])
-      next[joint] = [pose[source]![0], -pose[source]![1], -pose[source]![2]];
+    let source = joint;
+    if (joint.startsWith('left'))
+      source = joint.replace('left', 'right') as DirectorJoint;
+    else if (joint.startsWith('right'))
+      source = joint.replace('right', 'left') as DirectorJoint;
+    const value = pose[source];
+    if (value) next[joint] = [value[0], -value[1], -value[2]];
   }
   return next;
 }

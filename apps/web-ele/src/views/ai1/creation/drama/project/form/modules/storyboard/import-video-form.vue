@@ -64,7 +64,8 @@ defineExpose({ open });
       </ElFormItem>
     </ElForm>
     <div class="text-muted-foreground text-xs leading-[18px]">
-      导入后直接作为已完成的镜头视频，并截取尾帧供下一镜承接；宽、高不超过 3840；原视频可在提交记录中恢复
+      导入后直接作为已完成的镜头视频，并截取尾帧供下一镜承接；宽、高不超过
+      3840；原视频可在提交记录中恢复
     </div>
   </Modal>
 </template>

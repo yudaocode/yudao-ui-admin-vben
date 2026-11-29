@@ -69,7 +69,9 @@ const [Modal, modalApi] = useVbenModal({
         />
       </Form.Item>
       <Form.Item v-if="result !== undefined" label="执行结果">
-        <pre class="m-0 max-h-[300px] w-full overflow-auto whitespace-pre-wrap break-words">{{ resultText }}</pre>
+        <pre
+          class="m-0 max-h-[300px] w-full overflow-auto whitespace-pre-wrap break-words"
+          >{{ resultText }}</pre>
       </Form.Item>
     </Form>
   </Modal>

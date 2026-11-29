@@ -38,7 +38,7 @@ function handleSelect(node?: AiSkillApi.SkillFile) {
 /** 暂存文件修改：content 为空时清除暂存 */
 function handleDraft(id: number, content?: string) {
   if (content === undefined) {
-    delete drafts[id];
+    Reflect.deleteProperty(drafts, id);
   } else {
     drafts[id] = content;
   }
@@ -48,7 +48,7 @@ function handleDraft(id: number, content?: string) {
 function handleLoaded(ids: number[]) {
   Object.keys(drafts).forEach((key) => {
     if (!ids.includes(Number(key))) {
-      delete drafts[Number(key)];
+      Reflect.deleteProperty(drafts, key);
     }
   });
 }

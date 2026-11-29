@@ -45,10 +45,9 @@ export function getSkillPage(params: PageParam) {
 
 /** 查询我的技能分页 */
 export function getSkillMyPage(params: PageParam) {
-  return requestClient.get<PageResult<AiSkillApi.Skill>>(
-    '/ai1/skill/my-page',
-    { params },
-  );
+  return requestClient.get<PageResult<AiSkillApi.Skill>>('/ai1/skill/my-page', {
+    params,
+  });
 }
 
 /** 查询技能市场分页 */
@@ -126,7 +125,9 @@ export function getSkillFileList(skillId: number) {
 
 /** 查询技能文件详情 */
 export function getSkillFile(id: number) {
-  return requestClient.get<AiSkillApi.SkillFile>(`/ai1/skill/file/get?id=${id}`);
+  return requestClient.get<AiSkillApi.SkillFile>(
+    `/ai1/skill/file/get?id=${id}`,
+  );
 }
 
 /** 新增技能文件 */

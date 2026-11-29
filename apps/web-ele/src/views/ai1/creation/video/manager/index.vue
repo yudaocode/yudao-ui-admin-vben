@@ -21,9 +21,7 @@ defineOptions({ name: 'AiVideoManager' });
 async function handlePublicStatus(row: AiVideoApi.Video) {
   const newStatus = !row.publicStatus;
   try {
-    await confirm(
-      `确认要将该视频设为【${newStatus ? '公开' : '不公开'}】吗？`,
-    );
+    await confirm(`确认要将该视频设为【${newStatus ? '公开' : '不公开'}】吗？`);
   } catch {
     return;
   }
@@ -99,7 +97,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: row.publicStatus ? 'lucide:eye-off' : 'lucide:eye',
               auth: ['ai1:video:update'],
-              disabled: !row.publicStatus && row.status !== AiVideoStatusEnum.SUCCESS,
+              disabled:
+                !row.publicStatus && row.status !== AiVideoStatusEnum.SUCCESS,
               onClick: handlePublicStatus.bind(null, row),
             },
           ]"

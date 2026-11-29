@@ -1,19 +1,22 @@
 // AI 短剧 3D 导演：视频动作复刻。在浏览器本地识别视频中的人体姿态，换算为白模关节，再修正手臂，生成导演工程
+import type {
+  DirectorDocument,
+  DirectorJoint,
+  DirectorPose,
+  ObjectKey,
+  Vec3,
+} from './director';
+
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 
 import {
   cloneDirector,
-  type DirectorDocument,
-  type DirectorJoint,
   directorJoints,
-  type DirectorPose,
   emptyDirector,
   newDirectorObject,
   objectAt,
-  type ObjectKey,
   upsertKey,
   validateDirector,
-  type Vec3,
 } from './director';
 import {
   applyDirectorFrame,
@@ -50,7 +53,7 @@ export async function captureVideo(
     new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => finish(new Error('视频读取超时，请确认视频编码可播放')),
-        15000,
+        15_000,
       );
       const cancel = () => finish(new Error('动作解析已取消'));
       const failure = () =>
@@ -274,7 +277,7 @@ function captureDirector(
     recording.duration < 2 ||
     recording.duration > 60 ||
     !Array.isArray(recording.samples) ||
-    !recording.samples.length ||
+    recording.samples.length === 0 ||
     recording.samples.length > 1440
   )
     throw new Error('动作数据必须为 2–60 秒、最多 1440 帧');
@@ -301,13 +304,15 @@ function captureDirector(
           (points.length === 0 || points.length === 33) &&
           points.every(
             (p) =>
-              Array.isArray(p) && p.length === 4 && p.every(Number.isFinite),
+              Array.isArray(p) &&
+              p.length === 4 &&
+              p.every((n) => Number.isFinite(n)),
           ),
       )
     )
       throw new Error('动作采样格式或时间顺序无效');
     lastFrame = sample.frame;
-    if (!sample.world.length || !sample.image.length) continue;
+    if (sample.world.length === 0 || sample.image.length === 0) continue;
     const full = fullBody(sample.image);
     const hipX = (sample.image[23]![0] + sample.image[24]![0]) / 2;
     if (full && !wasFull) origin = hipX;
@@ -318,9 +323,9 @@ function captureDirector(
       if (previous[joint]) {
         const q = (v: Vec3) =>
           new Quaternion().setFromEuler(
-            new Euler(...(v.map(MathUtils.degToRad) as Vec3)),
+            new Euler(...(v.map((d) => MathUtils.degToRad(d)) as Vec3)),
           );
-        pose[joint] = degrees(q(previous[joint]!).slerp(q(pose[joint]!), 0.8));
+        pose[joint] = degrees(q(previous[joint]).slerp(q(pose[joint]!), 0.8));
       }
     previous = pose;
     const shoulderWidth = Math.max(
@@ -420,7 +425,7 @@ function correctCaptureArms(document: DirectorDocument): DirectorDocument {
               const score = clearance();
               if (score > best) {
                 best = score;
-                angle = key.pose[joint]![2];
+                angle = key.pose[joint][2];
               }
               if (score >= 0.018) break;
             }

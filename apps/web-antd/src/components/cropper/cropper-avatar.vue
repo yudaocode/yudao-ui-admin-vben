@@ -40,9 +40,10 @@ const getIconWidth = computed(
 
 const getStyle = computed((): CSSProperties => ({ width: unref(getWidth) }));
 
-const getImageWrapperStyle = computed(
-  (): CSSProperties => ({ height: unref(getWidth), width: unref(getWidth) }),
-);
+const getImageWrapperStyle = computed((): CSSProperties => ({
+  height: unref(getWidth),
+  width: unref(getWidth),
+}));
 
 watchEffect(() => {
   sourceValue.value = props.value || '';

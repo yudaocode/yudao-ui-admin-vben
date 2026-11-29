@@ -145,7 +145,10 @@ async function onUpdate() {
     await updateLeave(data);
     message.success('保存成功');
     await closeCurrentTab();
-    await router.push({ name: 'OALeaveDetail', query: { id: String(query.id) } });
+    await router.push({
+      name: 'OALeaveDetail',
+      query: { id: String(query.id) },
+    });
   } finally {
     formLoading.value = false;
   }

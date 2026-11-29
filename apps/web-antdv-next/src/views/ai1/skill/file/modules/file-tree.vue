@@ -155,7 +155,10 @@ async function promptName(
 /** 新建文件或目录 */
 async function handleCreate(directory: boolean) {
   const node = selectedNode.value;
-  const parentId = node ? (isDirectory(node) ? node.id : node.parentId) : 0;
+  let parentId = 0;
+  if (node) {
+    parentId = isDirectory(node) ? node.id : node.parentId;
+  }
   // 输入名称
   const name = await promptName(
     directory ? '新建目录' : '新建文件',

@@ -71,7 +71,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <template #avatar="{ row }">
         <Avatar :size="28" :src="row.avatar || undefined">
           <template #icon>
-            <IconifyIcon icon="lucide:cpu" class="inline-block align-[-0.125em]" />
+            <IconifyIcon
+              icon="lucide:cpu"
+              class="inline-block align-[-0.125em]"
+            />
           </template>
         </Avatar>
       </template>

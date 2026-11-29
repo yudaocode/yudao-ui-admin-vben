@@ -79,8 +79,9 @@ const readiness = computed(() => {
   const appearances = props.detail.characters.flatMap(
     (item) => item.appearances,
   );
-  const count = <T,>(list: T[], done: (item: T) => boolean) =>
-    `${list.filter((item) => done(item)).length}/${list.length}`;
+  function count<T>(list: T[], done: (item: T) => boolean) {
+    return `${list.filter((item) => done(item)).length}/${list.length}`;
+  }
   return {
     appearance: count(appearances, (item) => !!item.imageUrls?.length),
     location: count(props.detail.locations, (item) => !!item.imageUrls?.length),
@@ -127,7 +128,9 @@ async function handleGenerateMissing() {
       props.detail.project.id,
       imageModelId.value!,
     );
-    message.success(count ? `已提交 ${count} 个出图任务` : '没有需要补齐的图片');
+    message.success(
+      count ? `已提交 ${count} 个出图任务` : '没有需要补齐的图片',
+    );
     emit('refresh');
   } finally {
     generatingMissing.value = false;
@@ -184,7 +187,8 @@ async function handleDeleteProp(id: number) {
 
 /** 初始化：Midjourney 不支持，不展示 */
 onMounted(async () => {
-  imageModels.value = (await getModelSimpleList(AiModelTypeEnum.IMAGE)).filter(
+  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
   imageModelId.value = imageModels.value[0]?.id;
@@ -217,7 +221,10 @@ onMounted(async () => {
           {{ readiness.location }}，道具 {{ readiness.prop }}
         </span>
         <div class="flex-1"></div>
-        <Button type="primary" @click="emit('next', AiDramaStepEnum.STORYBOARD)">
+        <Button
+          type="primary"
+          @click="emit('next', AiDramaStepEnum.STORYBOARD)"
+        >
           下一步：分镜与成片 →
         </Button>
       </div>
@@ -226,10 +233,7 @@ onMounted(async () => {
     <Card>
       <Tabs v-model:active-key="activeTab">
         <!-- 角色 -->
-        <TabPane
-          key="character"
-          :tab="`角色（${detail.characters.length}）`"
-        >
+        <TabPane key="character" :tab="`角色（${detail.characters.length}）`">
           <Button class="mb-3" @click="characterDrawerRef?.open()">
             <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
             新增角色
@@ -332,7 +336,10 @@ onMounted(async () => {
             >
               <AssetImage
                 :url="
-                  getSelectedImageUrl(location.imageUrls, location.selectedIndex)
+                  getSelectedImageUrl(
+                    location.imageUrls,
+                    location.selectedIndex,
+                  )
                 "
                 :status="location.status"
                 :error-message="location.errorMessage"

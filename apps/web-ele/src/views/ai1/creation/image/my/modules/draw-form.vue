@@ -60,8 +60,9 @@ function buildInitialFormData() {
   props.capability.advanced?.forEach((field) => {
     data[field.key] = field.default;
   });
-  if (data.size) {
-    Object.assign(data, parseSize(data.size));
+  const size = data.size;
+  if (size) {
+    Object.assign(data, parseSize(size));
   }
   return data;
 }
@@ -352,7 +353,10 @@ defineExpose({ setValues });
               content="按档位提交，画面比例请在描述中说明"
               placement="top"
             >
-              <IconifyIcon icon="lucide:circle-help" class="size-3.5 text-gray-400" />
+              <IconifyIcon
+                icon="lucide:circle-help"
+                class="size-3.5 text-gray-400"
+              />
             </ElTooltip>
           </span>
         </template>

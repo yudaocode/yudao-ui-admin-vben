@@ -281,7 +281,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
             class="mb-3 whitespace-pre-wrap break-words rounded border border-primary/30 bg-primary/5 px-3 py-2 font-mono text-sm leading-relaxed"
             v-text="preview.frontmatter"
           ></div>
-          <MarkdownView class="skill-markdown-preview" :content="preview.body" />
+          <MarkdownView
+            class="skill-markdown-preview"
+            :content="preview.body"
+          />
         </div>
       </div>
     </template>

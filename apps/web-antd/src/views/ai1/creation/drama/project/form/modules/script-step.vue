@@ -83,9 +83,7 @@ const contentMode = ref<'edit' | 'read'>(
 const saving = ref(false);
 const polishing = ref(false);
 const analyzing = ref(false);
-const busy = computed(
-  () => saving.value || polishing.value || analyzing.value,
-); // 保存、打磨、分析互斥
+const busy = computed(() => saving.value || polishing.value || analyzing.value); // 保存、打磨、分析互斥
 const modelOptions = computed(() =>
   chatModelList.value.map((item) => ({ label: item.name, value: item.id })),
 );
@@ -117,7 +115,9 @@ watch(
 watch(
   () => props.detail.script?.id,
   async (id) => {
-    versions.value = id ? await getDramaScriptList(props.detail.project.id) : [];
+    versions.value = id
+      ? await getDramaScriptList(props.detail.project.id)
+      : [];
   },
   { immediate: true },
 );
@@ -229,7 +229,9 @@ onMounted(async () => {
             · 打磨：{{ detail.script.revisionNote }}
           </template>
         </template>
-        <template v-else>尚无剧本：可直接编写正文后保存，或回到上一步生成</template>
+        <template v-else>
+          尚无剧本：可直接编写正文后保存，或回到上一步生成
+        </template>
       </span>
       <Button
         type="link"
@@ -239,7 +241,11 @@ onMounted(async () => {
         版本历史（{{ versions.length }}）
       </Button>
     </div>
-    <Form :model="formData" :label-col="{ span: 3 }" :wrapper-col="{ span: 20 }">
+    <Form
+      :model="formData"
+      :label-col="{ span: 3 }"
+      :wrapper-col="{ span: 20 }"
+    >
       <Row :gutter="16">
         <Col :span="12">
           <FormItem label="剧名" :label-col="{ span: 6 }">
@@ -384,7 +390,11 @@ onMounted(async () => {
           {{ formatDateTime(item.createTime) }}
         </div>
         <a class="break-all" @click="openVersion(item)">
-          {{ item.id === detail.script?.id ? '当前版本' : item.title || '剧本版本' }}
+          {{
+            item.id === detail.script?.id
+              ? '当前版本'
+              : item.title || '剧本版本'
+          }}
         </a>
         <div
           v-if="item.revisionNote"
