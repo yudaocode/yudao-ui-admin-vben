@@ -5,7 +5,10 @@ import type { FormSchemaRuleType, VbenFormFieldSlotProps } from '../src/types';
 import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick } from 'vue';
 
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { RadioGroup, Switch } from '@vben-core/shadcn-ui';
+import { globalShareState } from '@vben-core/shared/global-state';
+
+import { afterEach, assert, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { setupVbenForm } from '../src/config';
@@ -78,6 +81,8 @@ const TestInput = defineComponent({
 });
 
 beforeAll(() => {
+  // form-field 只对名为 RadioGroup 的组件补充分组语义
+  globalShareState.setComponents({ RadioGroup });
   setupVbenForm({
     config: {},
     rules: {
@@ -178,6 +183,60 @@ describe('useVbenForm integration', () => {
 
     expect(await formApi.getValues()).toEqual({ name: '' });
     expect(validateValue).toHaveBeenCalledTimes(initialValidationCount + 1);
+  });
+
+  it('binds the built-in VbenCheckbox through modelValue', async () => {
+    const [Form, formApi] = useVbenForm({
+      schema: [
+        {
+          component: 'VbenCheckbox',
+          fieldName: 'agreePolicy',
+          label: 'Agree',
+          rules: z.boolean().refine((value) => value, 'Agreement required'),
+        },
+      ],
+      showDefaultActions: false,
+    });
+    const wrapper = mount(Form, { attachTo: document.body });
+    wrappers.push(wrapper);
+    await flushPromises();
+
+    await wrapper.get('button[role="checkbox"]').trigger('click');
+    await flushPromises();
+
+    expect(await formApi.getValues()).toEqual({ agreePolicy: true });
+    expect(await formApi.validate()).toEqual({ errors: {}, valid: true });
+  });
+
+  it('keeps native control roles while labelling radio groups', async () => {
+    const [Form] = useVbenForm({
+      schema: [
+        { component: Switch, fieldName: 'notify', label: 'Notify' },
+        { component: 'RadioGroup', fieldName: 'status', label: 'Status' },
+      ],
+      showDefaultActions: false,
+    });
+    const wrapper = mount(Form, { attachTo: document.body });
+    wrappers.push(wrapper);
+    await flushPromises();
+
+    const [switchControl, radioGroup] = wrapper.findAll(
+      '[data-slot="form-control"]',
+    );
+    assert(switchControl && radioGroup);
+    expect(switchControl.element.tagName).toBe('BUTTON');
+    expect(switchControl.attributes('role')).toBe('switch');
+    expect(switchControl.attributes('aria-labelledby')).toBeUndefined();
+    expect(switchControl.attributes('aria-describedby')).toBeTruthy();
+    expect(switchControl.attributes('aria-invalid')).toBe('false');
+    const switchLabel = wrapper.get('label[data-slot="form-label"]');
+    expect(switchLabel.attributes('for')).toBe(switchControl.attributes('id'));
+
+    const groupLabel = wrapper.get('div[data-slot="form-label"]');
+    expect(radioGroup.attributes('role')).toBe('radiogroup');
+    expect(radioGroup.attributes('aria-labelledby')).toBe(
+      groupLabel.attributes('id'),
+    );
   });
 
   it('keeps only the active model protocol in field slot componentProps', async () => {
