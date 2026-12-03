@@ -12,7 +12,13 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import {
+  confirm,
+  DocAlert,
+  Page,
+  useVbenDrawer,
+  useVbenModal,
+} from '@vben/common-ui';
 import { isAiMusicRunning } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
@@ -195,6 +201,9 @@ onBeforeUnmount(stopPolling);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
+    </template>
     <div class="flex h-full flex-col overflow-hidden">
       <div class="flex min-h-0 flex-1 gap-4">
         <!-- 左：创作面板 -->

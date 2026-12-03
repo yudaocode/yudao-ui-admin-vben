@@ -11,7 +11,7 @@ import {
   ref,
 } from 'vue';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import {
   AiPptExportFormatEnum,
   AiPptStatusEnum,
@@ -198,6 +198,9 @@ onBeforeUnmount(stopPolling);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI PPT 生成" url="https://doc.iocoder.cn/ai/ppt/" />
+    </template>
     <div class="flex h-full gap-4 overflow-hidden">
       <!-- 左：创建表单 -->
       <div class="h-full w-[420px] flex-shrink-0">

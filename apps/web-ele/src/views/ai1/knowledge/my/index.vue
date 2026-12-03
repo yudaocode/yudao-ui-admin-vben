@@ -5,7 +5,7 @@ import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
 import { onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 
 import { ElAvatar, ElLoading, ElMessage } from 'element-plus';
@@ -154,6 +154,9 @@ onBeforeUnmount(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <Grid table-title="我的知识库">
       <template #toolbar-tools>

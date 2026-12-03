@@ -2,7 +2,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWorkflowApi } from '#/api/ai1/workflow';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -59,6 +59,9 @@ const [Grid] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
+    </template>
     <RunModal />
     <Grid table-title="AI 工作流列表">
       <template #actions="{ row }">

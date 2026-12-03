@@ -2,7 +2,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiMcpApi } from '#/api/ai1/mcp';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { ElMessage, ElTag, ElTooltip } from 'element-plus';
 
@@ -74,6 +74,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="MCP 工具" url="https://doc.iocoder.cn/ai/mcp-client/" />
+    </template>
     <!-- 只读预览弹窗：仅摘要与工具，不含请求头、配置，也不触发连接测试 -->
     <PreviewModal :get-mcp="getMcp" />
     <Grid table-title="MCP 列表">

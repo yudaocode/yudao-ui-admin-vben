@@ -10,7 +10,7 @@ import {
   ref,
 } from 'vue';
 
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import { AiOcrStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -272,6 +272,9 @@ onBeforeUnmount(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 图片识别" url="https://doc.iocoder.cn/ai/ocr/" />
+    </template>
     <div class="flex h-full flex-col gap-4 overflow-hidden">
       <!-- 顶部：标题、识别服务、操作 -->
       <div class="flex-shrink-0 rounded-lg bg-card px-5 py-3.5">

@@ -151,6 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="AI 手册" url="https://doc.iocoder.cn/ai/build/" />
+      <DocAlert title="AI 模型" url="https://doc.iocoder.cn/ai/model-config/" />
     </template>
     <FormModal @success="handleRefresh" />
     <ImportModal @success="handleRefresh" />

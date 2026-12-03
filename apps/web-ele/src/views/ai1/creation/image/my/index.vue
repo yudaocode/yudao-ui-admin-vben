@@ -4,7 +4,7 @@ import type { AiModelApi } from '#/api/ai1/model';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { DocAlert, Page } from '@vben/common-ui';
 import { AiModelTypeEnum } from '@vben/constants';
 
 import {
@@ -177,6 +177,9 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
+    </template>
     <div class="flex h-full gap-4 overflow-hidden">
       <!-- 左：模型 + 创作表单（纵向 flex：参数区自己滚动，生成按钮在底部独占一行） -->
       <ElCard

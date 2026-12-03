@@ -4,7 +4,7 @@ import type { AiMcpApi } from '#/api/ai1/mcp';
 
 import { useRouter } from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { message, Tag, Tooltip } from 'ant-design-vue';
 
@@ -101,6 +101,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="MCP 工具" url="https://doc.iocoder.cn/ai/mcp-client/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <Grid table-title="MCP 列表">
       <template #toolbar-tools>

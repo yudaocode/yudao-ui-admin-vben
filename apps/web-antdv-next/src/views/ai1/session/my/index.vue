@@ -21,7 +21,7 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenDrawer } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import {
   AiModelTypeEnum,
   AiSessionMessagePartTypeEnum,
@@ -1164,6 +1164,9 @@ onBeforeUnmount(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Agent 对话" url="https://doc.iocoder.cn/ai/session/" />
+    </template>
     <div
       class="flex overflow-hidden bg-card"
       :class="

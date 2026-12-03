@@ -4,7 +4,7 @@ import type { AiSessionApi } from '#/api/ai1/session';
 
 import { useRoute } from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -61,6 +61,9 @@ const [Grid] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Agent 对话" url="https://doc.iocoder.cn/ai/session/" />
+    </template>
     <DetailModal />
     <Grid table-title="会话列表">
       <template #actions="{ row }">
