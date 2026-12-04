@@ -1,124 +1,163 @@
-<script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, ref } from 'vue';
+<script lang="ts" setup>
+import { onMounted, provide, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { AiModelTypeEnum, CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Card, message } from 'ant-design-vue';
+import { Alert, Button, Card, message } from 'ant-design-vue';
 
-import { getModelSimpleList } from '#/api/ai1/model';
 import {
   createWorkflow,
   getWorkflow,
   updateWorkflow,
 } from '#/api/ai1/workflow';
 
-import BasicInfo from './modules/basic-info.vue';
-import WorkflowDesign from './modules/workflow-design.vue';
+import { isVueFlowGraph } from '../graph/graph';
+import BasicInfo from './basic-info.vue';
+import WorkflowDesign from './workflow-design.vue';
 
+/** AI 工作流：新建、修改。两步：基本信息、工作流设计 */
 defineOptions({ name: 'AiWorkflowCreate' });
 
 const router = useRouter();
-
 const route = useRoute();
+const tabs = useTabs();
 
-const workflowId = ref<string>('');
-const actionType = ref<string>('');
+const basicInfoRef = ref<InstanceType<typeof BasicInfo>>(); // 基本信息步骤
+const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>(); // 工作流设计步骤
 
-const basicInfoRef = ref<InstanceType<typeof BasicInfo>>(); // 基础信息组件引用
-const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>(); // 工作流设计组件引用
+/** 校验基本信息：未通过时抛出异常 */
+async function validateBasic() {
+  await basicInfoRef.value?.validate();
+}
 
-const currentStep = ref(-1); // 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成
-const steps = [
-  { title: '基本信息', validator: validateBasic },
-  { title: '工作流设计', validator: validateWorkflow },
-];
+/** 校验工作流设计：同步画布数据并做基础校验，未通过时抛出异常 */
+async function validateWorkflow() {
+  await workflowDesignRef.value?.validate();
+}
 
-const formData: any = ref({
+const currentStep = ref(-1); // 当前步骤；-1 表示数据未加载完成
+const steps = [{ title: '基本信息' }, { title: '工作流设计' }]; // 切换步骤、保存前依次校验
+
+/** 工作流表单；graph 为已保存的图字符串，保存时以 workflowData 为准 */
+const formData = ref<any>({
   id: undefined,
   name: '',
   code: '',
   remark: '',
   graph: '',
   status: CommonStatusEnum.ENABLE,
-}); // 表单数据
-
-const llmProvider = ref<any>([]);
-const workflowData = ref<any>({});
+});
+const workflowData = ref<any>({}); // 当前编辑的工作流图，提供给设计步骤读写
 provide('workflowData', workflowData);
 
-/** 步骤校验函数 */
-async function validateBasic() {
-  await basicInfoRef.value?.validate();
-}
+const GRAPH_UNREADABLE_MESSAGE = '工作流图无法读取，不能进入设计或保存';
+/** 已保存的图非空但无法读取：禁止进入设计和保存，避免覆盖原数据 */
+const graphUnreadable = ref(false);
 
-/** 工作流设计校验 */
-async function validateWorkflow() {
-  await workflowDesignRef.value?.validate();
-}
-
-async function initData() {
-  if (actionType.value === 'update' && workflowId.value) {
-    formData.value = await getWorkflow(workflowId.value as any);
-    workflowData.value = JSON.parse(formData.value.graph);
+/**
+ * 加载已保存的工作流图
+ *
+ * 1. 空图（空串、null、没有节点）：按新图继续设计
+ * 2. Vue Flow 图：正常编辑
+ * 3. 其它（解析失败、不是对象、节点无法读取）：标记为无法读取
+ */
+function loadWorkflowGraph(graph?: string) {
+  workflowData.value = {};
+  if (!graph?.trim()) {
+    return;
   }
-  const models = await getModelSimpleList(AiModelTypeEnum.CHAT);
-  llmProvider.value = {
-    llm: () =>
-      models.map(({ id, name }) => ({
-        value: id,
-        label: name,
-      })),
-    knowledge: () => [],
-    internal: () => [],
-  };
+  let data: any;
+  try {
+    data = JSON.parse(graph);
+  } catch {
+    graphUnreadable.value = true;
+    return;
+  }
+  if (data === null) {
+    return;
+  }
+  const isObject = typeof data === 'object' && !Array.isArray(data);
+  const noNodes =
+    isObject &&
+    (data.nodes === null ||
+      data.nodes === undefined ||
+      (Array.isArray(data.nodes) && data.nodes.length === 0));
+  if (noNodes || isVueFlowGraph(data)) {
+    workflowData.value = data;
+    return;
+  }
+  graphUnreadable.value = true;
+}
 
-  // 设置当前步骤
+/** 图无法读取时提示，并返回 true */
+function checkGraphUnreadable() {
+  if (graphUnreadable.value) {
+    message.error(GRAPH_UNREADABLE_MESSAGE);
+  }
+  return graphUnreadable.value;
+}
+
+const actionType = route.params.type as string | undefined; // 路由中的操作类型；update 时加载已保存的工作流
+
+/** 初始化数据：修改时加载工作流与图，完成后进入第一步 */
+async function initData() {
+  if (actionType === 'update') {
+    // 编号来自路由参数，保持字符串原样，不转 Number
+    formData.value = await getWorkflow(route.params.id as string);
+    loadWorkflowGraph(formData.value.graph);
+    checkGraphUnreadable();
+  }
   currentStep.value = 0;
 }
 
 /** 校验所有步骤数据是否完整 */
 async function validateAllSteps() {
-  // 基本信息校验
   try {
     await validateBasic();
   } catch {
     currentStep.value = 0;
     throw new Error('请完善基本信息');
   }
-
-  // 表单设计校验
   try {
     await validateWorkflow();
-  } catch {
+    // 设计步骤未打开过时，还没有可保存的图数据（新建或空图），需要先进入设计
+    if (!isVueFlowGraph(workflowData.value)) {
+      throw new Error('请设计工作流');
+    }
+  } catch (error) {
     currentStep.value = 1;
-    throw new Error('请完善工作流信息');
+    throw new Error((error as Error)?.message || '请完善工作流信息', {
+      cause: error,
+    });
   }
-  return true;
+}
+
+/** 返回列表页：先关闭当前页签 */
+async function backToList() {
+  await tabs.closeCurrentTab();
+  await router.push({ name: 'AiWorkflow' });
 }
 
 /** 保存操作 */
 async function handleSave() {
+  if (checkGraphUnreadable()) {
+    return;
+  }
   try {
-    // 保存前校验所有步骤的数据
     await validateAllSteps();
-
-    // 更新表单数据
     const data = {
       ...formData.value,
       graph: JSON.stringify(workflowData.value),
     };
-    await (actionType.value === 'update'
+    await (actionType === 'update'
       ? updateWorkflow(data)
       : createWorkflow(data));
-
-    // 保存成功，提示并跳转到列表页
     message.success('保存成功');
-    await tabs.closeCurrentTab();
-    await router.push({ name: 'AiWorkflowManager' });
+    await backToList();
   } catch (error: any) {
     console.error('保存失败:', error);
     message.warning(error.message || '请完善所有步骤的必填信息');
@@ -127,6 +166,9 @@ async function handleSave() {
 
 /** 步骤切换处理 */
 async function handleStepClick(index: number) {
+  if (index === 1 && checkGraphUnreadable()) {
+    return;
+  }
   try {
     if (index !== 0) {
       await validateBasic();
@@ -134,8 +176,6 @@ async function handleStepClick(index: number) {
     if (index !== 1) {
       await validateWorkflow();
     }
-
-    // 切换步骤
     currentStep.value = index;
   } catch (error) {
     console.error('步骤切换失败:', error);
@@ -143,29 +183,7 @@ async function handleStepClick(index: number) {
   }
 }
 
-const tabs = useTabs();
-
-/** 返回列表页 */
-function handleBack() {
-  // 关闭当前页签
-  tabs.closeCurrentTab();
-  // 跳转到控制台的工作流列表页
-  router.push({ name: 'AiWorkflowManager' });
-}
-
-/** 初始化 */
-onMounted(async () => {
-  workflowId.value = route.params.id as string;
-  actionType.value = route.params.type as string;
-  await initData();
-});
-
-/** 添加组件卸载前的清理 */
-onBeforeUnmount(() => {
-  // 清理所有的引用
-  basicInfoRef.value = undefined;
-  workflowDesignRef.value = undefined;
-});
+onMounted(initData);
 </script>
 
 <template>
@@ -173,20 +191,20 @@ onBeforeUnmount(() => {
     <div class="mx-auto">
       <!-- 头部导航栏 -->
       <div
-        class="absolute inset-x-0 top-0 z-10 flex h-12 items-center border-b bg-card px-5"
+        class="bg-card absolute inset-x-0 top-0 z-10 flex h-12 items-center border-b px-5"
       >
         <!-- 左侧标题 -->
         <div class="flex w-48 items-center overflow-hidden">
           <IconifyIcon
             icon="lucide:arrow-left"
             class="size-5 flex-shrink-0 cursor-pointer"
-            @click="handleBack"
+            @click="backToList"
           />
           <span
             class="ml-2.5 truncate text-base"
-            :title="formData.name || '创建AI 工作流'"
+            :title="formData.name || '创建流程'"
           >
-            {{ formData.name || '创建AI 工作流' }}
+            {{ formData.name || '创建流程' }}
           </span>
         </div>
 
@@ -223,25 +241,29 @@ onBeforeUnmount(() => {
 
         <!-- 右侧按钮 -->
         <div class="flex w-48 items-center justify-end gap-2">
-          <Button type="primary" @click="handleSave">
-            <span v-if="actionType === 'definition'">恢 复</span>
-            <span v-else>保 存</span>
-          </Button>
+          <Button type="primary" @click="handleSave">保 存</Button>
         </div>
       </div>
+
       <!-- 主体内容 -->
       <Card class="mb-4 p-4">
         <div class="mt-12">
           <!-- 第一步：基本信息 -->
           <div v-if="currentStep === 0" class="mx-auto w-4/6">
-            <BasicInfo v-model="formData" ref="basicInfoRef" />
+            <Alert
+              v-if="graphUnreadable"
+              class="mb-4"
+              type="error"
+              :message="GRAPH_UNREADABLE_MESSAGE"
+              show-icon
+            />
+            <BasicInfo ref="basicInfoRef" v-model="formData" />
           </div>
-          <!-- 第二步：表单设计  -->
+          <!-- 第二步：工作流设计 -->
           <WorkflowDesign
             v-if="currentStep === 1"
-            v-model="formData"
-            :provider="llmProvider"
             ref="workflowDesignRef"
+            v-model="formData"
           />
         </div>
       </Card>

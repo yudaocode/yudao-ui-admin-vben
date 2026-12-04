@@ -15,7 +15,7 @@ import { z } from '#/adapter/form';
 import { getModelProviderSimpleList } from '#/api/ai1/model/provider';
 import { buildReasoningFormValue } from '#/views/ai1/utils/reasoning';
 
-/** 是否为对话模型：温度、回复 Token 数、输入能力、思考配置只对对话模型生效 */
+/** 是否为对话模型：温度、上下文窗口、输出 Token 上限、输入能力、思考配置只对对话模型生效 */
 function isChatModel(values: Record<string, any>) {
   return values.type === AiModelTypeEnum.CHAT;
 }
@@ -149,14 +149,32 @@ export function useModelFormSchema(): VbenFormSchema[] {
       rules: 'required',
     },
     {
-      fieldName: 'maxTokens',
-      label: '回复数 Token 数',
+      fieldName: 'contextTokens',
+      label: '上下文窗口',
+      help: '一次请求输入、输出合计的 Token 上限，按供应商的模型说明填写；会话每轮的输入预算是它减去本轮的输出预留',
       component: 'InputNumber',
       componentProps: {
         class: '!w-full',
-        min: 0,
-        max: 8192,
-        placeholder: '请输入回复数 Token 数',
+        min: 1,
+        precision: 0,
+        placeholder: '请输入上下文窗口',
+      },
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'maxOutputTokens',
+      label: '输出 Token 上限',
+      help: '模型单条回复的输出上限，必须小于上下文窗口；Agent 配置的最大 Token 不能超过它',
+      component: 'InputNumber',
+      componentProps: {
+        class: '!w-full',
+        min: 1,
+        precision: 0,
+        placeholder: '请输入输出 Token 上限',
       },
       dependencies: {
         triggerFields: ['type'],
@@ -275,8 +293,13 @@ export function useModelGridColumns(): VxeTableGridOptions<AiModelApi.Model>['co
       minWidth: 80,
     },
     {
-      field: 'maxTokens',
-      title: '回复数 Token 数',
+      field: 'contextTokens',
+      title: '上下文窗口',
+      minWidth: 120,
+    },
+    {
+      field: 'maxOutputTokens',
+      title: '输出 Token 上限',
       minWidth: 140,
     },
     {
@@ -314,6 +337,18 @@ export function useImportGridColumns(): VxeTableGridOptions['columns'] {
       align: 'left',
       headerAlign: 'left',
       minWidth: 200,
+    },
+    {
+      field: 'contextTokens',
+      title: '上下文窗口',
+      width: 150,
+      slots: { default: 'contextTokens' },
+    },
+    {
+      field: 'maxOutputTokens',
+      title: '输出 Token 上限',
+      width: 150,
+      slots: { default: 'maxOutputTokens' },
     },
     {
       field: 'imported',

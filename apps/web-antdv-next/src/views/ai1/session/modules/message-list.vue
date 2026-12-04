@@ -1,7 +1,8 @@
 <script lang="ts" setup>
+import type { AiSessionMessageApi } from '#/api/ai1/session/message';
 import type { AiSessionMessageItem } from '#/views/ai1/utils/session';
 
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import {
   AiSessionMessagePartTypeEnum,
@@ -22,15 +23,19 @@ import {
 import {
   getSessionMessageText,
   getSessionWebPages,
+  isSessionSummaryMessage,
+  isSessionUserMessage,
 } from '#/views/ai1/utils/session';
 
 import SessionMessageFiles from '../components/message-files.vue';
 import SessionMessageParts from '../components/message-parts.vue';
+import SessionMessageSummary from '../components/message-summary.vue';
 
 /** AI 会话消息列表 */
 defineOptions({ name: 'AiSessionMessageList' });
 
 const props = defineProps<{
+  answeringMessageId?: number; // 当前会话正在提交回答的助手消息编号：提交期间不可重新生成、编辑
   list: AiSessionMessageItem[]; // 消息列表
   sourceMessage?: AiSessionMessageItem; // 来源栏正在查看的消息
   sourceType?: string; // 来源栏正在查看的来源类型，参见 AiSessionSourceTypeEnum
@@ -38,12 +43,21 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  answer: [
+    message: AiSessionMessageItem,
+    ask: AiSessionMessageApi.SessionMessageAsk,
+    answers: AiSessionMessageApi.SessionMessageAskAnswer[],
+  ]; // 回答提问
   editResend: [message: AiSessionMessageItem]; // 编辑后重发
   regenerate: [message: AiSessionMessageItem]; // 重新生成
   toggleSource: [message: AiSessionMessageItem, type: string]; // 打开、收起来源栏
 }>();
 
 const { copy } = useClipboard(); // 复制
+
+const lastMessage = computed(() =>
+  props.list.findLast((item) => !isSessionSummaryMessage(item)),
+); // 最新一条普通消息：上下文摘要排在本轮回复之后，不算最新一条
 
 /** 复制正文：不含思考、工具 */
 async function handleCopy(item: AiSessionMessageItem) {
@@ -66,9 +80,7 @@ function isSourceReady(item: AiSessionMessageItem) {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false;
   }
-  return !(
-    props.streaming && props.list[props.list.length - 1]?.id === item.id
-  );
+  return !(props.streaming && lastMessage.value?.id === item.id);
 }
 
 /** 来源栏是否正在查看该消息的这类来源 */
@@ -76,10 +88,11 @@ function isActiveSource(item: AiSessionMessageItem, type: string) {
   return props.sourceMessage?.id === item.id && props.sourceType === type;
 }
 
-/** 最新一条已结束（非生成中）的助手消息可重新生成 */
+/** 最新一条已结束（非生成中）的助手消息可重新生成；正在提交回答时不可 */
 function canRegenerate(item: AiSessionMessageItem) {
   if (
     props.streaming ||
+    props.answeringMessageId ||
     item.role !== AiSessionMessageRoleEnum.ASSISTANT ||
     item.id < 0
   ) {
@@ -88,17 +101,38 @@ function canRegenerate(item: AiSessionMessageItem) {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false;
   }
-  return props.list[props.list.length - 1]?.id === item.id;
+  return lastMessage.value?.id === item.id;
 }
 
-/** 最新一条用户消息可编辑后重发 */
+/** 提问可以回答：最新一条、已成功结束的助手回复，且不在接收中；已停止、失败的回复不能回答 */
+function canAnswer(item: AiSessionMessageItem) {
+  return (
+    !props.streaming &&
+    item.id > 0 &&
+    item.status === AiSessionMessageStatusEnum.SUCCESS &&
+    lastMessage.value?.id === item.id
+  );
+}
+
+/** 提问已失效：所在回复已停止、失败，或之后已有新消息；生成中的不算 */
+function isAskExpired(item: AiSessionMessageItem) {
+  return (
+    item.status !== AiSessionMessageStatusEnum.GENERATING &&
+    (item.status !== AiSessionMessageStatusEnum.SUCCESS ||
+      lastMessage.value?.id !== item.id)
+  );
+}
+
+/** 最新一条用户消息可编辑后重发；正在提交回答时不可 */
 function canEdit(item: AiSessionMessageItem) {
-  if (props.streaming || item.role !== AiSessionMessageRoleEnum.USER) {
+  if (
+    props.streaming ||
+    props.answeringMessageId ||
+    !isSessionUserMessage(item)
+  ) {
     return false;
   }
-  const lastUser = props.list.findLast(
-    (row) => row.role === AiSessionMessageRoleEnum.USER,
-  );
+  const lastUser = props.list.findLast((row) => isSessionUserMessage(row));
   return lastUser?.id === item.id;
 }
 
@@ -169,13 +203,19 @@ defineExpose({ scrollToBottom });
       <!-- 阅读列：与输入框同宽、同轴 -->
       <div class="mx-auto max-w-[760px]">
         <div
-          v-for="(item, index) in list"
+          v-for="item in list"
           :key="item.id"
           class="session-message mb-1 flex flex-col"
-          :class="{ 'items-end': item.role === AiSessionMessageRoleEnum.USER }"
+          :class="{ 'items-end': isSessionUserMessage(item) }"
         >
+          <!-- 上下文摘要：折叠卡，按真实的消息顺序排在触发它的那一轮回复之后 -->
+          <SessionMessageSummary
+            v-if="isSessionSummaryMessage(item)"
+            class="my-2"
+            :text="getSessionMessageText(item)"
+          />
           <!-- 用户消息：右侧气泡，附件在气泡下方 -->
-          <template v-if="item.role === AiSessionMessageRoleEnum.USER">
+          <template v-else-if="isSessionUserMessage(item)">
             <div
               class="max-w-[85%] whitespace-pre-wrap break-words rounded-xl bg-primary/10 px-3.5 py-2 text-sm leading-[1.7]"
               v-text="getSessionMessageText(item)"
@@ -190,6 +230,10 @@ defineExpose({ scrollToBottom });
               :generating="
                 item.status === AiSessionMessageStatusEnum.GENERATING
               "
+              :answerable="canAnswer(item)"
+              :ask-expired="isAskExpired(item)"
+              :submitting="answeringMessageId === item.id"
+              @answer="(ask, answers) => emit('answer', item, ask, answers)"
             />
             <!-- 等待首个片段 -->
             <div
@@ -200,7 +244,7 @@ defineExpose({ scrollToBottom });
               "
               class="flex items-center text-[13px] leading-[1.7] text-muted-foreground"
             >
-              思考中
+              {{ item.compacting ? '正在整理上下文' : '思考中' }}
               <span class="ml-1 inline-flex items-end gap-0.5">
                 <span
                   v-for="dot in 3"
@@ -299,10 +343,11 @@ defineExpose({ scrollToBottom });
           </template>
           <!-- 次要信息：操作、时间、模型与用量；最新一条常驻，其余悬停或聚焦时出现 -->
           <div
+            v-if="!isSessionSummaryMessage(item)"
             class="session-message__meta"
             :class="{
               'is-pinned':
-                index === list.length - 1 &&
+                lastMessage?.id === item.id &&
                 item.status !== AiSessionMessageStatusEnum.GENERATING,
               'flex-row-reverse': item.role === AiSessionMessageRoleEnum.USER,
             }"

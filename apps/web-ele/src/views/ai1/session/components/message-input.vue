@@ -15,6 +15,7 @@ import SessionFileUpload from './file-upload.vue';
 defineOptions({ name: 'AiSessionMessageInput' });
 
 const props = defineProps<{
+  compacting?: boolean; // 是否正在整理上下文：仍可点停止，整理结束后才生效
   disabled?: boolean; // 是否禁用：没有可用的 Agent
   modelId?: number; // 会话模型，为空时使用 Agent 的默认模型
   reasoningLevels: string[]; // 生效模型可选的思考档位，为空时不展示
@@ -157,7 +158,13 @@ defineExpose({
         />
         <ElTooltip
           v-if="streaming"
-          :content="stopRequested ? '正在停止' : '停止生成，保留已生成的内容'"
+          :content="
+            stopRequested
+              ? compacting
+                ? '正在整理上下文，整理结束后停止'
+                : '正在停止'
+              : '停止生成，保留已生成的内容'
+          "
           placement="top"
         >
           <ElButton

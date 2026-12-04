@@ -17,6 +17,20 @@ export namespace AiModelProviderApi {
     createTime?: Date; // 创建时间
   }
 
+  /** AI 模型供应商的远程模型 */
+  export interface RemoteModel {
+    model: string; // 模型标识
+    contextTokens?: number; // 上下文窗口 Token 数
+    maxOutputTokens?: number; // 输出 Token 上限
+  }
+
+  /** AI 模型供应商导入的模型 */
+  export interface ImportModel {
+    model: string; // 模型标识
+    contextTokens: number; // 上下文窗口 Token 数
+    maxOutputTokens: number; // 输出 Token 上限
+  }
+
   /** AI 模型供应商连通测试结果 */
   export interface ProviderConnect {
     connectable: boolean; // 是否连通
@@ -70,16 +84,23 @@ export function testModelProvider(id: number) {
   );
 }
 
-/** 查询供应商的远程模型标识列表 */
+/** 查询供应商的远程模型列表：上下文窗口、输出 Token 上限按供应商返回的元数据解析，用于导入时预填 */
 export function getRemoteModelList(id: number) {
-  return requestClient.get<string[]>(
+  return requestClient.get<AiModelProviderApi.RemoteModel[]>(
     `/ai1/model-provider/remote-model-list?id=${id}`,
   );
 }
 
-/** 导入远程模型，返回导入数量 */
+/** 查询供应商已导入的模型标识列表，含已停用的模型 */
+export function getImportedModelList(id: number) {
+  return requestClient.get<string[]>(
+    `/ai1/model-provider/imported-model-list?id=${id}`,
+  );
+}
+
+/** 导入远程模型，返回导入数量；每个模型必须带上下文窗口、输出 Token 上限 */
 export function importModelList(data: {
-  models: string[];
+  models: AiModelProviderApi.ImportModel[];
   providerId: number;
 }) {
   return requestClient.post<number>(

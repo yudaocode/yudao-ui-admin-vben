@@ -71,7 +71,8 @@ const [Modal, modalApi] = useVbenModal({
       Object.assign(data, buildReasoningSaveData(reasoningConfig));
     } else {
       delete data.temperature;
-      delete data.maxTokens;
+      delete data.contextTokens;
+      delete data.maxOutputTokens;
       delete data.inputModalities;
       delete data.reasoningConfig;
     }

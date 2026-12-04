@@ -714,7 +714,10 @@ export const AiSessionStreamEventEnum = {
   PART: 'part', // 完整片段
   REFS: 'refs', // 引用（知识库、联网搜索）
   USAGE: 'usage', // Token 用量
+  COMPACTION: 'compaction', // 上下文压缩：开始、结束
   PING: 'ping', // 心跳
+  SUBAGENT_DONE: 'subagent_done', // 子 Agent 结束（仅根会话）：子会话、终态、Token
+  IDLE: 'idle', // 跟随结束（仅根会话）：没有后续，服务端随即关闭；区别于意外断开，不再重连
   DONE: 'done', // 生成结束
   ERROR: 'error', // 生成失败
 } as const;
@@ -730,11 +733,21 @@ export const AiToolCallStatusEnum = {
 } as const;
 
 /**
+ * AI 会话消息中 todo_write 计划项状态的枚举，与后端 AiSessionMessageTodoStatusEnum 一致
+ */
+export const AiSessionMessageTodoStatusEnum = {
+  PENDING: 'pending', // 待处理
+  IN_PROGRESS: 'in_progress', // 进行中
+  COMPLETED: 'completed', // 已完成
+} as const;
+
+/**
  * AI 会话消息角色的枚举，与后端 AiSessionMessageRoleEnum 一致
  */
 export const AiSessionMessageRoleEnum = {
   USER: 'user', // 用户
   ASSISTANT: 'assistant', // 助手
+  SUMMARY: 'summary', // 上下文摘要：按折叠卡展示
 } as const;
 
 /**
@@ -744,6 +757,21 @@ export const AiSessionMessagePartTypeEnum = {
   TEXT: 'text', // 正文
   REASONING: 'reasoning', // 思考
   TOOL: 'tool', // 工具调用
+  COMPACTION: 'compaction', // 上下文压缩，仅上下文摘要消息使用，界面不展示
+  NOTICE: 'notice', // 后台子 Agent 的结束通知
+} as const;
+
+/**
+ * AI 子 Agent 的工具名，与后端 AiSubAgentToolProvider 一致
+ */
+export const AI_SUB_AGENT_TOOL_NAME = 'call_agent';
+
+/**
+ * AI 会话流上下文压缩事件状态的枚举
+ */
+export const AiSessionCompactionStatusEnum = {
+  STARTED: 'started', // 开始
+  FINISHED: 'finished', // 结束：摘要成功落库时带 summaryMessageId
 } as const;
 
 /**
@@ -783,3 +811,103 @@ export const AiUsageGranularityEnum = {
   DAY: 'day', // 按日
   HOUR: 'hour', // 按小时
 } as const;
+
+/**
+ * AI 沙箱执行后端的枚举，与后端 AiSandboxBackendTypeEnum 一致
+ */
+export const AiSandboxBackendTypeEnum = {
+  RUNNER: 1, // Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
+  DOCKER: 2, // Docker：Linux 容器
+} as const;
+
+/**
+ * AI 沙箱实例状态的枚举，与后端 AiSandboxInstanceStatusEnum 一致
+ */
+export const AiSandboxInstanceStatusEnum = {
+  INITIALIZING: 1, // 初始化
+  ACTIVE: 2, // 使用中
+  RECYCLED: 3, // 已回收
+} as const;
+
+// ========== 【工作流】相关的枚举 ==========
+
+/**
+ * AI 工作流节点类型的枚举，与后端 AiWorkflowNodeTypeEnum 一致
+ */
+export const AiWorkflowNodeTypeEnum = {
+  START: 'start', // 开始
+  TEMPLATE: 'template', // 内容模板
+  LLM: 'llm', // 大模型
+  KNOWLEDGE: 'knowledge', // 知识检索
+  CONDITION: 'condition', // 条件分支
+  HTTP: 'http', // HTTP 请求
+  CODE: 'code', // JS 代码
+  AGENT: 'agent', // Agent
+  SEARCH: 'search', // 联网搜索
+  LOOP: 'loop', // 循环
+  CONFIRM: 'confirm', // 人工确认
+  IMAGE: 'image', // 生图
+  OCR: 'ocr', // 文字识别
+  ASR: 'asr', // 语音识别
+  SPEECH: 'speech', // 语音合成
+  VIDEO: 'video', // 生成视频
+  MUSIC: 'music', // 生成音乐
+  MINDMAP: 'mindmap', // 思维导图
+  END: 'end', // 结束
+};
+
+/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
+export const AiWorkflowNodeTypeLabels: Record<string, string> = {
+  [AiWorkflowNodeTypeEnum.START]: '开始',
+  [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
+  [AiWorkflowNodeTypeEnum.LLM]: '大模型',
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
+  [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
+  [AiWorkflowNodeTypeEnum.HTTP]: 'HTTP 请求',
+  [AiWorkflowNodeTypeEnum.CODE]: 'JS 代码',
+  [AiWorkflowNodeTypeEnum.AGENT]: 'Agent',
+  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索',
+  [AiWorkflowNodeTypeEnum.LOOP]: '循环',
+  [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
+  [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
+  [AiWorkflowNodeTypeEnum.OCR]: '文字识别',
+  [AiWorkflowNodeTypeEnum.ASR]: '语音识别',
+  [AiWorkflowNodeTypeEnum.SPEECH]: '语音合成',
+  [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
+  [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
+  [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
+  [AiWorkflowNodeTypeEnum.END]: '结束',
+};
+
+/**
+ * AI 工作流运行状态的枚举，与后端 AiWorkflowRunStatusEnum、字典 ai1_workflow_run_status 一致
+ */
+export const AiWorkflowRunStatusEnum = {
+  RUNNING: 10, // 运行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  CANCELED: 40, // 已取消
+  WAITING: 50, // 等待确认：执行到人工确认节点时挂起，提交确认后继续
+};
+
+/** AI 工作流是否运行中：运行中需要继续轮询 */
+export const isAiWorkflowRunning = (status?: number) =>
+  status === AiWorkflowRunStatusEnum.RUNNING;
+
+/** AI 工作流是否等待确认：可以提交确认或停止 */
+export const isAiWorkflowWaiting = (status?: number) =>
+  status === AiWorkflowRunStatusEnum.WAITING;
+
+/**
+ * AI 工作流节点运行状态的枚举，与后端 AiWorkflowNodeRunStatusEnum、字典 ai1_workflow_node_run_status 一致
+ *
+ * 与运行状态含义相同的取相同的值；没有运行记录的节点前端按未执行展示
+ */
+export const AiWorkflowNodeRunStatusEnum = {
+  RUNNING: 10, // 运行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  CANCELED: 40, // 已取消
+  WAITING: 50, // 等待确认：人工确认节点挂起中
+  NOT_EXECUTED: 60, // 未执行：预留，暂未使用
+};

@@ -5,11 +5,16 @@ import { markRaw } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
+import { isPositiveId } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAgentAdminSimpleList } from '#/api/ai1/agent';
+import {
+  getAgentAdminSimpleList,
+  getAgentSimpleList,
+} from '#/api/ai1/agent';
 import { getKnowledgeSimpleList } from '#/api/ai1/knowledge';
 import { getMcpSimpleList } from '#/api/ai1/mcp';
+import { getUsableSandboxConfigSimpleList } from '#/api/ai1/sandbox';
 import { getSkillSimpleList } from '#/api/ai1/skill';
 import ModelProviderSelect from '#/views/ai1/model/components/model-provider-select.vue';
 import ModelSelect from '#/views/ai1/model/components/model-select.vue';
@@ -44,6 +49,11 @@ function divider(fieldName: string, title: string): VbenFormSchema {
     formItemClass: 'col-span-2',
   };
 }
+
+/** 编号：安全整数，或后端按十进制字符串序列化的大 ID；提交时原样保留 */
+const idSchema = z
+  .union([z.number(), z.string()])
+  .refine(isPositiveId, '编号无效');
 
 /** 能力：启用后才能选择关联资源 */
 function abilitySelect(
@@ -260,6 +270,47 @@ export function useFormSchema(): VbenFormSchema[] {
       '知识库',
       getKnowledgeSimpleList,
     ),
+    {
+      fieldName: 'subAgentEnabled',
+      label: '子 Agent',
+      component: 'Switch',
+      rules: z.boolean().default(false),
+    },
+    {
+      fieldName: 'subAgentIds',
+      label: '关联子 Agent',
+      component: 'ApiSelect',
+      componentProps: {
+        // 当前用户可用的 Agent（本人的，或已公开且启用的）；允许选择自身，运行时限制委派深度
+        api: getAgentSimpleList,
+        labelField: 'name',
+        valueField: 'id',
+        multiple: true,
+        clearable: true,
+        filterable: true,
+        placeholder: '请选择可委派任务的 Agent',
+      },
+      dependencies: {
+        triggerFields: ['subAgentEnabled'],
+        disabled: (values) => !values.subAgentEnabled,
+      },
+      rules: z.array(idSchema).default([]),
+    },
+    {
+      fieldName: 'sandboxConfigId',
+      label: '沙箱',
+      component: 'ApiSelect',
+      componentProps: {
+        // 当前用户可用的沙箱配置
+        api: getUsableSandboxConfigSimpleList,
+        labelField: 'name',
+        valueField: 'id',
+        clearable: true,
+        filterable: true,
+        placeholder: '无（不使用沙箱）',
+      },
+      formItemClass: 'col-span-2',
+    },
     {
       fieldName: 'webSearchEnabled',
       label: '联网搜索',

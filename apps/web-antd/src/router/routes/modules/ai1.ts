@@ -79,7 +79,7 @@ const routes: RouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activePath: '/ai1/console/workflow',
+          activePath: '/ai1/workflow',
         },
       },
       {
@@ -91,7 +91,7 @@ const routes: RouteRecordRaw[] = [
           hidden: true,
           canTo: true,
           title: '设计 AI 工作流',
-          activePath: '/ai1/console/workflow',
+          activePath: '/ai1/workflow',
         },
       },
       {

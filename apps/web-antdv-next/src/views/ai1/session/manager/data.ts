@@ -9,16 +9,59 @@ import { h } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
+import { getSandboxConfigSimpleList } from '#/api/ai1/sandbox';
 import { getSimpleUserList } from '#/api/system/user';
 import { useAgentFilterSchema } from '#/views/ai1/agent/data';
-import { formatSessionMessageTokens } from '#/views/ai1/utils/format';
+import {
+  formatSessionMessageTokens,
+  getReasoningLevelLabel,
+} from '#/views/ai1/utils/format';
 
-/** 列表的搜索表单 */
-export function useGridFormSchema(agentId?: number): VbenFormSchema[] {
+/** 列表搜索表单的跳转预填值 */
+export interface SessionFilterDefaults {
+  agentId?: number; // 从 Agent 管理跳转时预选
+  sandboxConfigId?: number; // 从沙箱配置列表跳转时预填
+  sandboxInstanceId?: number; // 从沙箱实例列表跳转时按实例缩小范围
+}
+
+/** 列表的搜索表单：沙箱筛选仅在有沙箱查询权限时展示 */
+export function useGridFormSchema(
+  defaults: SessionFilterDefaults = {},
+  sandboxQueryable = false,
+): VbenFormSchema[] {
+  const sandboxSchema: VbenFormSchema[] = sandboxQueryable
+    ? [
+        {
+          fieldName: 'sandboxConfigId',
+          label: '沙箱配置',
+          component: 'ApiSelect',
+          defaultValue: defaults.sandboxConfigId,
+          componentProps: {
+            api: getSandboxConfigSimpleList, // 含已停用
+            labelField: 'name',
+            valueField: 'id',
+            showSearch: true,
+            optionFilterProp: 'label',
+            allowClear: true,
+            placeholder: '请选择沙箱配置',
+          },
+        },
+        {
+          fieldName: 'sandboxInstanceId',
+          label: '沙箱实例',
+          component: 'Input',
+          defaultValue: defaults.sandboxInstanceId,
+          componentProps: {
+            allowClear: true,
+            placeholder: '请输入沙箱实例编号',
+          },
+        },
+      ]
+    : [];
   return [
     {
       ...useAgentFilterSchema(),
-      defaultValue: agentId, // 从 Agent 管理跳转时预选
+      defaultValue: defaults.agentId,
     },
     {
       fieldName: 'title',
@@ -43,6 +86,7 @@ export function useGridFormSchema(agentId?: number): VbenFormSchema[] {
         placeholder: '请选择用户',
       },
     },
+    ...sandboxSchema,
   ];
 }
 
@@ -81,6 +125,11 @@ export function useGridColumns(): VxeTableGridOptions<AiSessionApi.Session>['col
       field: 'messageCount',
       title: '消息数',
       width: 90,
+    },
+    {
+      title: '沙箱',
+      minWidth: 150,
+      slots: { default: 'sandbox' },
     },
     {
       field: 'userNickname',
@@ -135,6 +184,16 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'modelName',
       label: '会话模型',
       render: (val) => val || 'Agent 默认模型',
+    },
+    {
+      field: 'webSearch',
+      label: '联网搜索',
+      render: (val) => (val ? '开启' : '关闭'),
+    },
+    {
+      field: 'reasoningLevel',
+      label: '思考档位',
+      render: (val) => getReasoningLevelLabel(val) || '模型默认',
     },
     {
       field: 'messageCount',
