@@ -1,0 +1,1035 @@
+<script lang="ts" setup>
+import type { TableColumnType } from 'ant-design-vue';
+
+import type {
+  DesignElementType,
+  DesignSelection,
+  PrintSampleData,
+} from '@vben/plugins/ajreport/runtime';
+
+import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { ReportAjPrintApi } from '#/api/report/ajreport/print';
+
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { useAccess } from '@vben/access';
+import { IconifyIcon } from '@vben/icons';
+import {
+  AJ_PERMISSION,
+  AJ_REPORT_TYPE,
+  getReportPagePath,
+  validatePrintContent,
+} from '@vben/plugins/ajreport';
+import {
+  collectPrintDataSetFields,
+  collectPrintSampleFields,
+  DESIGN_ELEMENT_TYPES,
+  downloadPrintFile,
+  getConfiguredHiprintRuntime,
+  parsePrintFile,
+  parsePrintSample,
+  PRINT_DATA_SET_ROWS_FIELD,
+  PrintDesigner,
+} from '@vben/plugins/ajreport/runtime';
+
+import {
+  Alert,
+  Button,
+  Collapse,
+  CollapsePanel,
+  Empty,
+  Form,
+  FormItem,
+  Input,
+  message,
+  Modal,
+  Radio,
+  Select,
+  Space,
+  Spin,
+  Table,
+  Tag,
+} from 'ant-design-vue';
+
+import {
+  getDataSet,
+  getDataSetByCode,
+  getSimpleDataSetList,
+  testDataSet,
+} from '#/api/report/ajreport/dataset';
+import {
+  designPrint,
+  getPrint,
+  getPrintData,
+  getPrintDataSet,
+} from '#/api/report/ajreport/print';
+
+import PropertyPanel from './property-panel.vue';
+
+/**
+ * 打印模板设计器（隐藏路由 /report/aj/print/designer?id=）：Ant Design Vue 外壳与属性面板，HiPrint 画布在宿主 iframe 里。
+ * 需要模板设计权限（隐藏路由不挂权限，进入后先用宿主的权限校验，没有权限不取详情、不加载画布）。
+ * 取到模板后才创建宿主 iframe、加载运行时（部署配置，未配置时拒绝加载）。
+ * 导入 JSON 只在浏览器解析并替换画布，点「保存」才入库；保存带版本号，冲突时提示刷新。
+ * 可选关联一个数据集（同 Word、PDF：可选列表只有开启的，已关联但停用的保留），字段来自数据集结果样例与试查结果；
+ * 试查已保存的关联走模板取数接口，未保存的新选择走数据集测试预览（沿用数据集的权限）
+ */
+defineOptions({ name: 'ReportAjPrintDesigner' });
+
+const DESIGN_PERMISSION = AJ_PERMISSION.PRINT.design;
+/** 未保存的数据集试查走数据集测试预览：要能读取定义（查询），并能测试预览（新增或修改） */
+const DATA_SET_QUERY_PERMISSION = 'report:aj:data-set:query';
+const DATA_SET_TEST_PERMISSIONS = [
+  'report:aj:data-set:create',
+  'report:aj:data-set:update',
+];
+
+const route = useRoute();
+const router = useRouter();
+const { hasAccessByCodes } = useAccess();
+
+const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5];
+const ZOOM_OPTIONS = ZOOMS.map((item) => ({
+  label: `${item * 100}%`,
+  value: item,
+}));
+
+const template = ref<ReportAjPrintApi.Print>();
+const version = ref(0);
+const loading = ref(false);
+const ready = ref(false);
+const saving = ref(false);
+const dirty = ref(false);
+const errorMessage = ref('');
+const droppedKeys = ref<string[]>([]);
+const selection = ref<DesignSelection | null>(null);
+const panelOptions = ref<Record<string, any>>({});
+const history = ref({ canRedo: false, canUndo: false });
+const zoom = ref(1);
+const canvasRef = ref<HTMLElement>();
+const fileRef = ref<HTMLInputElement>();
+let designer: null | PrintDesigner = null;
+
+/** 管理端接口的错误已由全局拦截器提示；本地错误（含运行时、内容校验）需要页面自己提示 */
+function shouldNotify(error: unknown) {
+  return (
+    error instanceof Error &&
+    !(error as { isAxiosError?: boolean }).isAxiosError
+  );
+}
+
+/** 错误文案：只有 Error 有可读的 message，管理端接口错误对象宿主已提示 */
+function errorText(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+// ========== 字段 ==========
+
+interface FieldGroup {
+  empty: string;
+  fields: { label: string; value: string }[];
+  key: string;
+  label: string;
+}
+/** 样例数据：只在本页内存，用来列出可绑定字段；不保存、不发后端 */
+const sample = ref<PrintSampleData>({});
+const sampleFields = computed(() => collectPrintSampleFields(sample.value));
+const sampleDialogVisible = ref(false);
+const sampleDraft = ref('{}');
+const fieldGroupsOpen = ref<(number | string)[]>(['dataSet', 'sample']);
+
+/** 打开样例弹窗 */
+function openSampleDialog() {
+  sampleDraft.value = JSON.stringify(sample.value, null, 2);
+  sampleDialogVisible.value = true;
+}
+
+/** 应用样例 */
+function applySample() {
+  try {
+    sample.value = parsePrintSample(sampleDraft.value);
+    sampleDialogVisible.value = false;
+  } catch (error) {
+    // 不合法时提示原因，保留原来的字段
+    message.error(errorText(error, String(error)));
+  }
+}
+
+// ========== 数据集 ==========
+
+type DataSetMeta =
+  | ReportAjDataSetApi.DataSetByCode
+  | ReportAjPrintApi.PrintDataSet;
+
+const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const setCode = ref(''); // 当前选择的数据集编码，空为不关联
+const dataSetMeta = ref<DataSetMeta | null>(null); // 字段、查询参数
+const dataSetLoading = ref(false);
+const tryVisible = ref(false);
+const tryLoading = ref(false);
+const tryParams = ref<
+  { description?: string; name: string; required?: boolean; value: string }[]
+>([]);
+const tryRows = ref<null | Record<string, any>[]>(null); // 试查结果；null 为还没试查
+// 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
+let dataSetAbort = new AbortController();
+
+/** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
+const unavailableSetCode = computed(() => {
+  const saved = template.value?.setCode;
+  return saved && !dataSetOptions.value.some((item) => item.code === saved)
+    ? saved
+    : '';
+});
+/** 当前选择与库里保存的关联一致：试查走模板取数接口 */
+const isSavedDataSet = computed(
+  () => !!setCode.value && setCode.value === template.value?.setCode,
+);
+const dataSetTitle = computed(() =>
+  dataSetMeta.value
+    ? `${dataSetMeta.value.name}（${setCode.value}）`
+    : setCode.value,
+);
+const dataSetFields = computed(() =>
+  setCode.value
+    ? collectPrintDataSetFields(dataSetMeta.value?.sampleFields, tryRows.value)
+    : collectPrintSampleFields(undefined),
+);
+
+/** 加载可选的数据集 */
+async function loadDataSetOptions() {
+  try {
+    dataSetOptions.value = (await getSimpleDataSetList()) || [];
+  } catch {
+    dataSetOptions.value = [];
+  }
+}
+
+/**
+ * 加载数据集的字段与参数：已保存的关联按模板读取（停用的也能读到），新选择按编码读取；失败时为空，不影响保存
+ */
+async function loadDataSetMeta() {
+  dataSetAbort.abort();
+  dataSetAbort = new AbortController();
+  const signal = dataSetAbort.signal;
+  dataSetMeta.value = null;
+  tryRows.value = null;
+  // 清空选择时立即结束加载：上一次请求已中止，它的 finally 不会复位
+  if (!setCode.value) {
+    dataSetLoading.value = false;
+    return;
+  }
+  dataSetLoading.value = true;
+  try {
+    const result = isSavedDataSet.value
+      ? await getPrintDataSet(template.value!.id!)
+      : await getDataSetByCode(setCode.value);
+    if (!signal.aborted) dataSetMeta.value = result || null;
+  } catch {
+    // 接口错误宿主已提示
+  } finally {
+    if (!signal.aborted) dataSetLoading.value = false;
+  }
+}
+
+/** 数据集的显示名：可选列表里的为「名称（编码）」，不在列表里的为已停用或不可选 */
+function dataSetLabel(code: string) {
+  const option = dataSetOptions.value.find((item) => item.code === code);
+  if (option) return `${option.name}（${code}）`;
+  return code === unavailableSetCode.value
+    ? `${code}（已停用或不可选，保存时保留关联）`
+    : code;
+}
+
+const dataSetVisible = ref(false); // 数据集管理弹窗
+const dataSetDraft = ref(''); // 弹窗里的选择：点「确定」才应用，取消不改当前关联
+
+const dataSetColumns: TableColumnType[] = [
+  { key: 'select', width: 55 },
+  { dataIndex: 'name', title: '数据集名称', width: 140 },
+  { dataIndex: 'description', title: '数据集描述', width: 180 },
+  { dataIndex: 'code', ellipsis: true, key: 'code', title: '数据集编码' },
+];
+
+/** 打开数据集管理：从当前关联开始选 */
+function openDataSetDialog() {
+  dataSetDraft.value = setCode.value;
+  dataSetVisible.value = true;
+}
+
+/** 应用弹窗里的选择：有变化才标记未保存、重新加载字段，并展开数据集字段；画布里已绑定的字段保持不变 */
+function applyDataSet() {
+  dataSetVisible.value = false;
+  if (dataSetDraft.value === setCode.value) return;
+  setCode.value = dataSetDraft.value || '';
+  if (setCode.value && !fieldGroupsOpen.value.includes('dataSet')) {
+    fieldGroupsOpen.value.push('dataSet');
+  }
+  markDirty();
+  void loadDataSetMeta();
+}
+
+/** 打开试查：参数默认值为数据集的示例值 */
+function openTryDialog() {
+  tryParams.value = (dataSetMeta.value?.dataSetParams || []).map((param) => ({
+    description: param.description,
+    name: param.name,
+    required: param.required,
+    value: param.sampleValue ?? '',
+  }));
+  tryVisible.value = true;
+}
+
+/** 试查结果的列：前 20 行字段的并集 */
+const tryColumns = computed<TableColumnType[]>(() => {
+  const columns = new Set<string>();
+  for (const row of (tryRows.value || []).slice(0, 20)) {
+    Object.keys(row).forEach((key) => columns.add(key));
+  }
+  // dataIndex 用数组：字段名含「.」时不按路径取值
+  return [...columns].map((column) => ({
+    customRender: ({ record }: { record: Record<string, any> }) => {
+      const value = record[column];
+      return value !== null && typeof value === 'object'
+        ? JSON.stringify(value)
+        : value;
+    },
+    dataIndex: [column],
+    ellipsis: true,
+    key: column,
+    title: column,
+    width: 120,
+  }));
+});
+
+/** 试查：已保存的关联按模板取数；未保存的新选择用数据集测试预览，沿用数据集的权限 */
+async function handleTry() {
+  if (!setCode.value || tryLoading.value) return;
+  const values = Object.fromEntries(
+    tryParams.value.map((param) => [param.name, param.value]),
+  );
+  const signal = dataSetAbort.signal;
+  tryLoading.value = true;
+  try {
+    let rows: Record<string, any>[];
+    if (isSavedDataSet.value) {
+      // 带上本页已知的版本号（打开或上次保存的）：模板在别处被修改后服务端拒绝，提示重新打开
+      rows = await getPrintData({
+        id: template.value!.id!,
+        setParam: JSON.stringify({ [setCode.value]: values }),
+        version: version.value,
+      });
+    } else {
+      if (
+        !hasAccessByCodes([DATA_SET_QUERY_PERMISSION]) ||
+        !hasAccessByCodes(DATA_SET_TEST_PERMISSIONS)
+      ) {
+        message.warning(
+          '当前选择尚未保存：需要数据集查询及新增或修改权限才能试查，也可以先保存再试查',
+        );
+        return;
+      }
+      const option = dataSetOptions.value.find(
+        (item) => item.code === setCode.value,
+      );
+      const detail = option ? await getDataSet(option.id) : null;
+      if (!detail) {
+        message.warning('数据集不存在或不可选，请重新选择');
+        return;
+      }
+      const result = await testDataSet({
+        id: detail.id,
+        params: (detail.params || []).map((param) => ({
+          ...param,
+          sampleValue: values[param.name] ?? param.sampleValue,
+        })),
+        query: detail.query,
+        sourceCode: detail.sourceCode,
+        transforms: detail.transforms || [],
+        type: detail.type,
+      });
+      rows = result?.list || [];
+    }
+    if (!signal.aborted) tryRows.value = rows || [];
+  } catch (error) {
+    // 接口错误宿主已提示
+    if (shouldNotify(error)) message.error(errorText(error, '试查失败'));
+  } finally {
+    tryLoading.value = false;
+  }
+}
+
+/** 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径 */
+const fieldGroups = computed<FieldGroup[]>(() => {
+  const groups: FieldGroup[] = [];
+  if (setCode.value) {
+    groups.push({
+      empty: '数据集没有结果样例，点「试查」列出字段',
+      fields:
+        dataSetFields.value.fields.length > 0
+          ? [
+              ...Object.keys(dataSetFields.value.tables).map((path) => ({
+                label:
+                  path === PRINT_DATA_SET_ROWS_FIELD
+                    ? `${path}（表格：数据集全部行）`
+                    : `${path}（表格：全部行）`,
+                value: path,
+              })),
+              ...dataSetFields.value.fields,
+            ]
+          : [],
+      key: 'dataSet',
+      label: `数据集：${dataSetTitle.value}`,
+    });
+  }
+  groups.push({
+    empty: '样例里没有可绑定的字段，点「编辑样例 JSON」',
+    fields: [
+      ...Object.keys(sampleFields.value.tables).map((path) => ({
+        label: `${path}（表格：全部行）`,
+        value: path,
+      })),
+      ...sampleFields.value.fields,
+    ],
+    key: 'sample',
+    label: '样例数据',
+  });
+  return groups;
+});
+
+/** 属性面板的字段下拉：同一字段只列一次 */
+const fieldOptions = computed(() => {
+  const seen = new Set<string>();
+  return fieldGroups.value
+    .flatMap((group) => group.fields)
+    .filter((field) => !seen.has(field.value) && seen.add(field.value))
+    .map((field) => ({ ...field, label: `${field.label} · ${field.value}` }));
+});
+
+/** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
+function tableColumns(path: unknown): string[] | undefined {
+  if (typeof path !== 'string') return undefined;
+  return sampleFields.value.tables[path] || dataSetFields.value.tables[path];
+}
+
+/** 表格列字段：选中表格绑定的明细数组的行内字段 */
+const columnFieldOptions = computed(() =>
+  (tableColumns(selection.value?.options.field) || []).map((field) => ({
+    label: field,
+    value: field,
+  })),
+);
+
+/** 字段转画布元素 */
+function fieldPayload(field: { label: string; value: string }) {
+  // 情况一：明细数组，生成表格，最多带 6 列
+  const setFields = tableColumns(field.value);
+  if (setFields) {
+    const names = setFields.slice(0, 6);
+    return {
+      options: {
+        field: field.value,
+        width: 400,
+        // 没有字段样例时给一列未绑定字段的占位列（不写 field 键）
+        columns: [
+          names.length > 0
+            ? names.map((name) => ({
+                field: name,
+                title: name,
+                width: Math.floor(400 / names.length),
+              }))
+            : [{ title: '列 1', width: 400 }],
+        ],
+      } as Record<string, any>,
+      type: 'table' as DesignElementType,
+    };
+  }
+  // 情况二：其余字段，生成绑定字段的文本
+  const title = field.label.split('（')[0] ?? field.value;
+  return {
+    options: { field: field.value, title, width: 160 } as Record<string, any>,
+    type: 'text' as DesignElementType,
+  };
+}
+
+/** 点击字段与拖入画布使用同一份元素类型与属性 */
+function handleFieldAdd(field: { label: string; value: string }) {
+  const payload = fieldPayload(field);
+  handleAdd(payload.type, payload.options);
+}
+
+// ========== 画布 ==========
+
+/** 同步面板属性与撤销、重做状态 */
+function refreshState() {
+  if (!designer) return;
+  panelOptions.value = designer.getPanelOptions();
+  history.value = designer.historyState();
+}
+
+/** 保存期间又有修改：保存开始时复位，保存中画布变化时置上；保存成功时没有新修改才清除未保存标记 */
+let editedWhileSaving = false;
+
+/** 标记未保存 */
+function markDirty() {
+  if (saving.value) editedWhileSaving = true;
+  dirty.value = true;
+}
+
+/** 画布变化 */
+function handleChange() {
+  markDirty();
+  refreshState();
+}
+
+/** 加载模板 */
+async function loadTemplate() {
+  // 校验设计权限：没有权限不取详情、不加载画布
+  if (!hasAccessByCodes([DESIGN_PERMISSION])) {
+    errorMessage.value = '没有打印模板设计权限，不能打开设计器';
+    return;
+  }
+  const id = Number(route.query.id);
+  if (!id) {
+    errorMessage.value = '缺少模板编号';
+    return;
+  }
+  // 读取模板
+  loading.value = true;
+  try {
+    const result = await getPrint(id);
+    if (!result) {
+      errorMessage.value = '打印模板不存在';
+      return;
+    }
+    template.value = result;
+    version.value = result.version ?? 0;
+    // 数据集：先取可选列表，再加载已保存关联的字段与参数（不阻塞画布）
+    setCode.value = result.setCode || '';
+    void loadDataSetOptions().then(loadDataSetMeta);
+    // 校验内容后再创建画布
+    const content = validatePrintContent(JSON.parse(result.content || '{}'));
+    const runtime = getConfiguredHiprintRuntime();
+    designer = new PrintDesigner(canvasRef.value!, runtime, {
+      onChange: handleChange,
+      onSelect: (value) => {
+        selection.value = value;
+        refreshState();
+      },
+    });
+    await designer.mount(content);
+    droppedKeys.value = [...designer.droppedKeys];
+    ready.value = true;
+    refreshState();
+  } catch (error) {
+    errorMessage.value = errorText(error, '打印模板读取失败');
+  } finally {
+    loading.value = false;
+  }
+}
+
+/** 属性面板的修改转交画布 */
+const handleOption = (key: string, value: any) =>
+  designer?.setOption(key, value);
+const handleGeometry = (patch: {
+  height?: number;
+  left?: number;
+  top?: number;
+  width?: number;
+}) => designer?.setGeometry(patch);
+const handleColumns = (columns: any[][]) => designer?.setColumns(columns);
+const handlePanel = (patch: Record<string, any>) =>
+  designer?.setPanelOptions(patch);
+const handleDelete = () => designer?.deleteSelected();
+
+/** 添加元素 */
+function handleAdd(type: DesignElementType, options?: Record<string, any>) {
+  if (!ready.value) return;
+  designer?.addElement(type, options);
+}
+
+/** 拖拽开始：写入元素类型与属性，由画布 drop 时读取 */
+function handleDragStart(
+  event: DragEvent,
+  payload: { options?: Record<string, any>; type: string },
+) {
+  event.dataTransfer?.setData(
+    'application/x-aj-print-element',
+    JSON.stringify(payload),
+  );
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
+}
+
+/** 撤销、重做与缩放 */
+const handleUndo = () => designer?.undo();
+const handleRedo = () => designer?.redo();
+const handleZoom = (value: any) => designer?.zoom(Number(value));
+
+// ========== 导入导出、保存 ==========
+
+/** 导出模板 */
+function handleExport() {
+  if (!designer || !template.value) return;
+  try {
+    downloadPrintFile(designer.getContent(), {
+      code: template.value.code,
+      name: template.value.name,
+    });
+  } catch (error) {
+    message.error(errorText(error, String(error)));
+  }
+}
+
+/** 导入模板 */
+async function handleImport(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file || !designer) return;
+  // 浏览器内解析与结构检查，只替换画布；点「保存」才入库
+  try {
+    const parsed = await parsePrintFile(file);
+    droppedKeys.value = designer.replace(parsed.content);
+    parsed.warnings.forEach((item) => message.warning(item));
+    markDirty();
+    selection.value = null;
+    refreshState();
+    message.success('已导入到画布，点「保存」才会入库');
+  } catch (error) {
+    message.error(`导入失败：${errorText(error, String(error))}`);
+  }
+}
+
+/** 保存模板 */
+async function handleSave() {
+  // 保存中不再进入：按钮 loading 与 Ctrl+S 共用
+  if (saving.value || !ready.value || !designer || !template.value) return;
+  // 取开始保存时的画布快照
+  let content;
+  try {
+    content = designer.getContent();
+  } catch (error) {
+    message.error(`模板内容不合法：${errorText(error, String(error))}`);
+    return;
+  }
+  editedWhileSaving = false;
+  saving.value = true;
+  try {
+    const current = template.value;
+    // 数据集：空串解除关联
+    const savingSetCode = setCode.value || '';
+    // 只保存版式和数据集关联；名称、备注在列表的编辑弹窗里改，与这里共用版本号
+    version.value = await designPrint({
+      content: JSON.stringify(content),
+      id: current.id!,
+      setCode: savingSetCode,
+      version: version.value,
+    });
+    // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表，与服务端保存的写法一致）
+    template.value = { ...current, setCode: savingSetCode || undefined };
+    droppedKeys.value = [];
+    // 保存期间没有新修改，才清除未保存标记
+    if (editedWhileSaving) {
+      message.warning('已保存开始保存时的内容；保存期间的修改尚未保存');
+    } else {
+      dirty.value = false;
+      message.success('保存成功');
+    }
+  } catch (error) {
+    // 版本冲突等接口错误宿主已提示
+    if (shouldNotify(error)) message.error(errorText(error, '保存失败'));
+  } finally {
+    saving.value = false;
+  }
+}
+
+/** 预览已保存版本 */
+function openPreview() {
+  if (!template.value) return;
+  if (dirty.value) message.warning('预览的是已保存的版本，当前修改尚未保存');
+  const target = router.resolve({
+    path: getReportPagePath(AJ_REPORT_TYPE.PRINT, 'viewer'),
+    query: { id: template.value.id },
+  });
+  window.open(target.href, '_blank');
+}
+
+/** 快捷键 Ctrl / Cmd + S 保存 */
+function handleKeydown(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+    event.preventDefault();
+    void handleSave();
+  }
+}
+
+/** 有未保存修改时，关闭或刷新页面前提示 */
+function handleBeforeUnload(event: BeforeUnloadEvent) {
+  if (!dirty.value) return;
+  event.preventDefault();
+  event.returnValue = '';
+}
+
+/** 初始化 */
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown);
+  window.addEventListener('beforeunload', handleBeforeUnload);
+  void loadTemplate();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown);
+  window.removeEventListener('beforeunload', handleBeforeUnload);
+  dataSetAbort.abort();
+  designer?.destroy();
+  designer = null;
+});
+</script>
+
+<template>
+  <!-- 整页三栏：左侧元素与字段、中间画布、右侧属性面板，各自滚动 -->
+  <div class="bg-background flex h-screen w-full flex-col overflow-hidden">
+    <div
+      class="bg-card border-border flex h-[52px] flex-none items-center justify-between border-b px-3"
+    >
+      <div class="flex min-w-0 items-center text-[15px] font-semibold">
+        <IconifyIcon class="mr-1.5" icon="ep:printer" />
+        <span class="truncate">
+          {{
+            template ? `${template.name}（${template.code}）` : '打印模板设计器'
+          }}
+        </span>
+        <Tag v-if="template" class="!ml-2">版本 {{ version }}</Tag>
+        <Tag v-if="dirty" class="!ml-1.5" color="warning">未保存</Tag>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <Space.Compact>
+          <Button
+            :disabled="!ready || !history.canUndo"
+            title="撤销"
+            @click="handleUndo"
+          >
+            <IconifyIcon class="inline-block" icon="ep:refresh-left" />
+          </Button>
+          <Button
+            :disabled="!ready || !history.canRedo"
+            title="重做"
+            @click="handleRedo"
+          >
+            <IconifyIcon class="inline-block" icon="ep:refresh-right" />
+          </Button>
+        </Space.Compact>
+        <Select
+          v-model:value="zoom"
+          :disabled="!ready"
+          :options="ZOOM_OPTIONS"
+          style="width: 100px"
+          @change="handleZoom"
+        />
+        <Button :disabled="!ready" @click="fileRef?.click()">
+          <IconifyIcon class="mr-1 inline-block" icon="ep:upload" />
+          导入 JSON
+        </Button>
+        <input
+          ref="fileRef"
+          accept=".json,application/json"
+          class="hidden"
+          type="file"
+          @change="handleImport"
+        />
+        <Button :disabled="!ready" @click="handleExport">
+          <IconifyIcon class="mr-1 inline-block" icon="ep:download" />
+          导出 JSON
+        </Button>
+        <Button :disabled="!template" @click="openPreview">
+          <IconifyIcon class="mr-1 inline-block" icon="ep:view" />
+          预览（已保存版本）
+        </Button>
+        <Button
+          :disabled="!ready"
+          :loading="saving"
+          type="primary"
+          @click="handleSave"
+        >
+          <IconifyIcon class="mr-1 inline-block" icon="ep:check" />
+          保存
+        </Button>
+      </div>
+    </div>
+    <Alert
+      v-if="errorMessage"
+      :message="errorMessage"
+      :closable="false"
+      class="!rounded-none"
+      show-icon
+      type="error"
+    />
+    <Alert
+      v-if="droppedKeys.length > 0"
+      :message="`以下属性不在允许清单里，未交给引擎，保存后不再保留：${droppedKeys.slice(0, 6).join('，')}${droppedKeys.length > 6 ? ` 等 ${droppedKeys.length} 项` : ''}`"
+      class="!rounded-none"
+      show-icon
+      type="warning"
+    />
+    <div class="flex min-h-0 flex-1">
+      <div
+        class="bg-card border-border w-[230px] flex-none overflow-auto border-r px-3 py-2"
+      >
+        <div class="text-muted-foreground mb-1.5 mt-2.5 text-xs font-semibold">
+          元素（拖入画布或点击添加）
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div
+            v-for="item in DESIGN_ELEMENT_TYPES"
+            :key="item.type"
+            :class="{ 'pointer-events-none opacity-50': !ready }"
+            :data-type="item.type"
+            class="border-border hover:border-primary hover:text-primary flex cursor-grab items-center gap-1.5 rounded border px-2 py-1.5 text-[13px]"
+            draggable="true"
+            @click="handleAdd(item.type)"
+            @dragstart="
+              (event: DragEvent) => handleDragStart(event, { type: item.type })
+            "
+          >
+            <IconifyIcon class="text-lg" :icon="item.icon" />
+            <span>{{ item.title }}</span>
+          </div>
+        </div>
+        <div
+          class="text-muted-foreground mb-1.5 mt-2.5 flex items-center text-xs font-semibold"
+        >
+          <Button
+            :disabled="!ready"
+            class="!px-0"
+            data-testid="aj-print-dataset-manage"
+            size="small"
+            type="link"
+            @click="openDataSetDialog"
+          >
+            <IconifyIcon class="mr-1 inline-block" icon="ep:coin" />
+            数据集管理
+          </Button>
+          <Button
+            :disabled="!ready || !setCode || dataSetLoading"
+            class="!ml-2 !px-0"
+            data-testid="aj-print-dataset-try"
+            size="small"
+            type="link"
+            @click="openTryDialog"
+          >
+            试查
+          </Button>
+        </div>
+        <div
+          class="text-muted-foreground text-xs"
+          data-testid="aj-print-dataset-current"
+        >
+          {{
+            setCode
+              ? dataSetLabel(setCode)
+              : '不关联：数据由业务传入（可选关联一个）'
+          }}
+        </div>
+        <div class="text-muted-foreground mb-1.5 mt-2.5 text-xs font-semibold">
+          字段（单击或拖入画布，生成绑定的元素或明细表格）
+          <Button
+            class="!px-1"
+            size="small"
+            type="link"
+            @click="openSampleDialog"
+          >
+            编辑样例 JSON
+          </Button>
+        </div>
+        <Collapse v-model:active-key="fieldGroupsOpen" size="small">
+          <CollapsePanel
+            v-for="group in fieldGroups"
+            :key="group.key"
+            :header="group.label"
+          >
+            <div
+              v-if="group.fields.length === 0"
+              class="text-muted-foreground text-xs"
+            >
+              {{ group.empty }}
+            </div>
+            <div
+              v-for="field in group.fields"
+              :key="field.value"
+              class="hover:bg-accent flex cursor-grab justify-between gap-1.5 rounded-sm px-1 py-[3px] text-xs"
+              draggable="true"
+              @click="handleFieldAdd(field)"
+              @dragstart="
+                (event: DragEvent) =>
+                  handleDragStart(event, fieldPayload(field))
+              "
+            >
+              <span class="truncate">{{ field.label }}</span>
+              <span class="text-muted-foreground max-w-[50%] truncate">
+                {{ field.value }}
+              </span>
+            </div>
+          </CollapsePanel>
+        </Collapse>
+      </div>
+      <div class="relative min-w-0 flex-1">
+        <div ref="canvasRef" class="size-full"></div>
+        <div
+          v-if="loading"
+          class="bg-background/60 absolute inset-0 flex items-center justify-center"
+        >
+          <Spin />
+        </div>
+      </div>
+      <div
+        class="bg-card border-border w-[320px] flex-none overflow-auto border-l"
+      >
+        <PropertyPanel
+          v-if="ready"
+          :column-field-options="columnFieldOptions"
+          :field-options="fieldOptions"
+          :panel-options="panelOptions"
+          :selection="selection"
+          @columns="handleColumns"
+          @delete="handleDelete"
+          @geometry="handleGeometry"
+          @option="handleOption"
+          @panel="handlePanel"
+        />
+      </div>
+    </div>
+    <Modal v-model:open="sampleDialogVisible" title="样例 JSON" :width="640">
+      <div class="text-muted-foreground mb-2 text-xs">
+        对象为单份，对象数组为批量；嵌套对象按「a.b」绑定，数组字段作为表格（明细）。样例只用于列出字段，不保存、不发后端。
+      </div>
+      <Input.TextArea v-model:value="sampleDraft" :rows="16" />
+      <template #footer>
+        <Button @click="sampleDialogVisible = false">取 消</Button>
+        <Button type="primary" @click="applySample">应 用</Button>
+      </template>
+    </Modal>
+    <!-- 数据集管理（同 Word、PDF 的弹窗）：本版单选一个，点「确定」才应用到设计器，点「保存」才写库 -->
+    <Modal v-model:open="dataSetVisible" title="数据集管理" :width="640">
+      <div class="mb-2 flex items-center gap-1.5 text-[13px]">
+        <span>关联：</span>
+        <Tag
+          v-if="dataSetDraft"
+          :color="
+            dataSetOptions.some((item) => item.code === dataSetDraft)
+              ? 'processing'
+              : 'default'
+          "
+          data-testid="aj-print-dataset-draft"
+        >
+          {{ dataSetLabel(dataSetDraft) }}
+        </Tag>
+        <span v-else class="text-muted-foreground text-xs">
+          不关联：数据由业务传入
+        </span>
+        <Button
+          v-if="dataSetDraft"
+          danger
+          data-testid="aj-print-dataset-unbind"
+          size="small"
+          type="link"
+          @click="dataSetDraft = ''"
+        >
+          解除关联
+        </Button>
+      </div>
+      <Table
+        :columns="dataSetColumns"
+        :custom-row="
+          (row: Record<string, any>) => ({
+            onClick: () => (dataSetDraft = row.code),
+          })
+        "
+        :data-source="dataSetOptions"
+        :pagination="false"
+        :scroll="{ y: '50vh' }"
+        class="w-full"
+        data-testid="aj-print-dataset-table"
+        row-key="code"
+        size="small"
+      >
+        <template #bodyCell="{ column, record }">
+          <Radio
+            v-if="column.key === 'select'"
+            :aria-label="record.code"
+            :checked="dataSetDraft === record.code"
+            :data-testid="`aj-print-dataset-radio-${record.code}`"
+            @change="dataSetDraft = record.code"
+          />
+        </template>
+      </Table>
+      <template #footer>
+        <Button
+          data-testid="aj-print-dataset-cancel"
+          @click="dataSetVisible = false"
+        >
+          取 消
+        </Button>
+        <Button
+          data-testid="aj-print-dataset-confirm"
+          type="primary"
+          @click="applyDataSet"
+        >
+          确定
+        </Button>
+      </template>
+    </Modal>
+    <Modal
+      v-model:open="tryVisible"
+      :title="`试查数据集：${dataSetTitle}`"
+      :footer="null"
+      :width="760"
+    >
+      <div class="text-muted-foreground mb-2 text-xs">
+        {{
+          isSavedDataSet
+            ? '按已保存的关联取数，同预览、打印。'
+            : '当前选择尚未保存：用数据集的测试预览取数，需要数据集查询及新增或修改权限，参数值作为示例值。'
+        }}
+        结果只用于列出字段，不保存。
+      </div>
+      <Form
+        v-if="tryParams.length > 0"
+        :label-col="{ style: { width: '110px' } }"
+        @submit.prevent
+      >
+        <FormItem
+          v-for="param in tryParams"
+          :key="param.name"
+          :label="param.name"
+          :required="param.required"
+        >
+          <Input
+            v-model:value="param.value"
+            :placeholder="param.description || ''"
+          />
+        </FormItem>
+      </Form>
+      <div class="mb-2 flex items-center gap-2">
+        <Button :loading="tryLoading" type="primary" @click="handleTry">
+          查询
+        </Button>
+        <span v-if="tryRows" class="text-muted-foreground text-xs">
+          共 {{ tryRows.length }} 行{{
+            tryRows.length > 20 ? '，下表只列前 20 行' : ''
+          }}
+        </span>
+      </div>
+      <Table
+        v-if="tryRows && tryRows.length > 0"
+        :columns="tryColumns"
+        :data-source="tryRows.slice(0, 20)"
+        :pagination="false"
+        :row-key="(_: Record<string, any>, index?: number) => index ?? 0"
+        :scroll="{ x: 'max-content', y: 320 }"
+        bordered
+        size="small"
+      />
+      <Empty v-else-if="tryRows" description="查询结果为空" />
+    </Modal>
+  </div>
+</template>

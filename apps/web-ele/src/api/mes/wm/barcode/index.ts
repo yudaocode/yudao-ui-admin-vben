@@ -15,6 +15,7 @@ export namespace MesWmBarcodeApi {
     bizName?: string; // 业务对象名称
     status?: number; // 状态
     remark?: string; // 备注
+    printTemplateCode?: string; // 打印模板编码：后端按条码配置的默认模板回填
     createTime?: Date; // 创建时间
   }
 }

@@ -3,6 +3,7 @@ import type { Router } from 'vue-router';
 import { LOGIN_PATH } from '@vben/constants';
 import { preloadDicts, setupDictHandler } from '@vben/hooks';
 import { $t } from '@vben/locales';
+import { AJ_SHARE_LINK_ROUTE_NAME } from '@vben/plugins/ajreport';
 import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
@@ -64,6 +65,12 @@ function setupAccessGuard(router: Router) {
             preferences.app.defaultHomePath,
         );
       }
+      return true;
+    }
+
+    // AJ 报表匿名分享页：凭分享自身的访问令牌打开，与后台登录无关。无论是否有后台令牌都直接放行，
+    // 不加载后台字典、用户信息和菜单，避免残留的已失效后台令牌把访客送去登录页
+    if (to.name === AJ_SHARE_LINK_ROUTE_NAME) {
       return true;
     }
 

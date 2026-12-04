@@ -1,0 +1,782 @@
+<script lang="ts" setup>
+import type {
+  AjWordActiveRow,
+  AjWordSelection,
+  UniverIoCapabilities,
+} from '@vben/plugins/ajreport/runtime';
+
+import type { BoundDataSet, RowForm } from './designer-shared';
+
+import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { useAccess } from '@vben/access';
+import { IconifyIcon } from '@vben/icons';
+import {
+  AJ_PERMISSION,
+  AJ_REPORT_TYPE,
+  getReportPagePath,
+} from '@vben/plugins/ajreport';
+import {
+  getUniverIoCapabilities,
+  loadUniverDocsRuntime,
+  parseDocSnapshot,
+  AjUniverDoc as UniverDoc,
+} from '@vben/plugins/ajreport/runtime';
+
+import {
+  Button,
+  Collapse,
+  CollapsePanel,
+  Form,
+  FormItem,
+  message,
+  Modal,
+  Popconfirm,
+  Radio,
+  RadioGroup,
+  Result,
+  Table,
+  TabPane,
+  Tabs,
+  Tooltip,
+} from 'ant-design-vue';
+
+import {
+  getDataSetByCode,
+  getSimpleDataSetList,
+} from '#/api/report/ajreport/dataset';
+import {
+  designDocument,
+  getDocumentDesign,
+  importDocument,
+} from '#/api/report/ajreport/document';
+
+import {
+  buildRowLoopConfig,
+  buildSetParams,
+  DATA_SET_COLUMNS,
+  fieldToken,
+  fillRowForm,
+  getRowDataSetOptions,
+  IO_MODE,
+  parseSetParam,
+  shouldNotify,
+  showImportWarnings,
+} from './designer-shared';
+import RowLoopForm from './row-loop-form.vue';
+
+/**
+ * Word 报表设计器（yudao-univer 接入 Y5，布局同 Excel 报表设计器）。
+ * 文档引擎是 Univer docs + yudao-univer 的 docs 增强插件，本页面只通过 UniverDoc 暴露的方法操作文档；
+ * 报表内容是 Univer 文档快照（IDocumentData），单值字段写成行内 #{数据集编码.字段}，明细行配置在快照的模板元数据里，
+ * 由服务端按同一份合同取数、填数（AjWordSnapshotFiller）。浏览器不取数、不填数。
+ * 默认用通用资源包 docs-workbench 入口的 yudao-univer 工作台（workbench-designer.vue）；地址带 designer=classic 时用本页面
+ * （经典设计器，同一资源包的经典入口），两者保存的内容相同。
+ * 预览由服务端按库里保存的内容填数后返回文档快照，导出 docx、打印 PDF 同样在查看器里完成；导入 docx 只转换不保存，返回不保留元素的 warnings。
+ * Word 报表保存时按报表编码新增或更新，带版本号做乐观锁，另带详情返回的 reportId（防报表删除后同编码重建被旧设计器覆盖，Excel 报表同样如此）。
+ */
+defineOptions({ name: 'ReportAjWordDesigner' });
+
+const WorkbenchDesigner = defineAsyncComponent(
+  () => import('./workbench-designer.vue'),
+);
+
+const route = useRoute();
+const router = useRouter();
+const { hasAccessByCodes } = useAccess();
+
+const hasDesignPermission = hasAccessByCodes([AJ_PERMISSION.DOCUMENT.design]);
+const reportCode = route.query.reportCode as string | undefined;
+
+/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
+const designerMode: 'classic' | 'workbench' =
+  route.query.designer === 'classic' ? 'classic' : 'workbench';
+
+const docRef = ref<InstanceType<typeof UniverDoc>>();
+const fileInputRef = ref<HTMLInputElement>();
+const saving = ref(false);
+const importing = ref(false);
+const reportName = ref(''); // 报表管理里的报表名称，显示在工具栏
+const activeTab = ref('first'); // 右侧面板当前的页签：first 基础配置、row 行设置
+// 报表编号：详情里取（还没保存过内容时也有），保存时带回，报表删除后同编码重建时旧设计器的保存被拒绝
+let reportId: null | number = null;
+// 报表版本号：取自详情（还没有保存过内容时也有，可能是 0，0 是合法值），改基本信息和保存设计共用；保存必须带回做乐观锁，保存成功后更新为返回的新版本号
+let wordVersion: null | number = null;
+// 文档是否已按库里的内容（或新建的空文档）加载：加载失败时不允许保存，避免误保存覆盖
+const loaded = ref(false);
+// 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
+const restoring = ref(true);
+// 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
+const pendingDataSets = ref(0);
+const canSave = computed(
+  () =>
+    loaded.value &&
+    !restoring.value &&
+    pendingDataSets.value === 0 &&
+    !saving.value,
+);
+const saveTip = computed(() => {
+  if (loaded.value && (restoring.value || pendingDataSets.value > 0)) {
+    return '数据集加载中，稍后保存';
+  }
+  return '保存';
+});
+
+const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetVisible = ref(false); // 数据集选择弹窗
+const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
+const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
+let savedSetParam: Record<string, any> = {}; // 库里保存的查询参数：不可选的数据集保存时原样带回
+const activeNames = ref<string[]>([]);
+// 当前正在拖拽的字段占位符；拖拽结束后清空
+let draggingToken: null | string = null;
+
+// 浏览器处理能力：随资源包清单走，未声明时只有服务端
+const ioCapabilities = ref<UniverIoCapabilities>({});
+const importVisible = ref(false);
+const importMode = ref<string>(IO_MODE.SERVER);
+
+// 光标位置与所在的表格行
+const selection = ref<AjWordSelection | null>(null);
+const activeRow = ref<AjWordActiveRow | null>(null);
+const rowForm = reactive<RowForm>({
+  enabled: false,
+  listKey: '',
+  emptyStrategy: 'keep-blank',
+  emptyPlaceholderText: '',
+  repeatHeaderRow: true,
+});
+
+const positionText = computed(() => {
+  if (!selection.value) {
+    return '未选中';
+  }
+  if (selection.value.segmentId) {
+    return '页眉或页脚';
+  }
+  if (activeRow.value) {
+    return `表格第 ${activeRow.value.rowIndex + 1} 行`;
+  }
+  return '正文';
+});
+
+/** 行设置里可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后 */
+const rowDataSetOptions = computed(() =>
+  getRowDataSetOptions(activeRow.value, dataSet.value, rowForm.listKey),
+);
+
+/** 返回：有上一页时后退，否则回到数据报表列表 */
+function goBack() {
+  if (window.history.length > 1) {
+    router.back();
+  } else {
+    router.push('/report/aj/document');
+  }
+}
+
+/** 预览：新窗口打开查看器（服务端按库里保存的内容取数，未保存的修改不在预览里） */
+function preview() {
+  const routeUrl = router.resolve({
+    path: getReportPagePath(AJ_REPORT_TYPE.WORD, 'viewer'),
+    query: { reportCode },
+  });
+  window.open(routeUrl.href, '_blank');
+}
+
+/** 加载已保存的设计：创建文档，再加入已引用且仍开启的数据集 */
+async function design() {
+  if (!reportCode) {
+    message.error('缺少报表编码 reportCode');
+    return;
+  }
+  let data: null | ReportAjDocumentApi.DocumentDesign;
+  try {
+    data = await getDocumentDesign(reportCode);
+  } catch {
+    // 请求失败时宿主已提示；不创建空文档，避免误保存覆盖
+    return;
+  }
+  // 接口按库里报表的类型返回内容：不是 Word 报表时不能当文档打开
+  if (!data?.reportId || data.reportType !== AJ_REPORT_TYPE.WORD) {
+    message.error('报表不存在或不是 Word 报表');
+    return;
+  }
+  reportId = data.reportId;
+  wordVersion = data.version ?? null;
+  reportName.value = data.reportName ?? '';
+  // 还没有保存过内容时为空，新建一个空文档
+  let snapshot: null | Record<string, any>;
+  try {
+    snapshot = parseDocSnapshot(data.content);
+  } catch {
+    message.error('报表内容格式不正确，无法加载');
+    return;
+  }
+  if (!(await createDoc(snapshot))) {
+    return;
+  }
+  loaded.value = true;
+  savedSetParam = parseSetParam(data.setParam);
+  try {
+    // 可选（开启）的数据集加载字段与参数；不在可选列表或加载失败的，保留绑定、标为不可选，不加载字段。
+    // 并发取、按保存的顺序加回；全部加回之前不允许保存
+    const codes = data.setCodes ?? [];
+    const results = await Promise.all(
+      codes.map((code) =>
+        dataSetOptions.value.some((option) => option.code === code)
+          ? fetchDataSet(code)
+          : Promise.resolve(null),
+      ),
+    );
+    codes.forEach((code, index) => {
+      const item = results[index];
+      if (item && item.code === code) {
+        pushDataSet(item);
+      } else {
+        addUnavailableDataSet(code);
+      }
+    });
+  } finally {
+    restoring.value = false;
+  }
+}
+
+/** 初始化文档（导入 docx 后同样）；返回是否创建成功 */
+async function createDoc(snapshot: null | Record<string, any>) {
+  selection.value = null;
+  activeRow.value = null;
+  activeTab.value = 'first';
+  try {
+    await docRef.value!.create(snapshot, { mode: 'edit' });
+    return true;
+  } catch (error) {
+    // 加载失败时 UniverDoc 已在组件内给出提示
+    console.error(error);
+    return false;
+  }
+}
+
+/** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
+function addUnavailableDataSet(code: string) {
+  if (dataSet.value.some((item) => item.code === code)) {
+    return;
+  }
+  dataSet.value.push({ code, name: code, type: '', unavailable: true });
+  activeNames.value = [...activeNames.value, code];
+}
+
+// ========== 字段插入 ==========
+
+/** 双击字段：插到光标处 */
+function insertField(setCode: string, field: string) {
+  if (!docRef.value?.isReady()) {
+    return;
+  }
+  if (!docRef.value.insertText(fieldToken(setCode, field))) {
+    message.warning('请先在正文里点一下，放好光标再插入字段');
+  }
+}
+
+/** 开始拖拽字段：记下要插入的占位符 */
+function onFieldDragStart(setCode: string, field: string, evt: DragEvent) {
+  draggingToken = fieldToken(setCode, field);
+  // 只放自定义类型：文档画布不认它，不会自己再插一次文字
+  evt.dataTransfer?.setData('application/x-aj-word-field', draggingToken);
+  if (evt.dataTransfer) {
+    evt.dataTransfer.effectAllowed = 'copy';
+  }
+}
+
+/** 结束拖拽：drop 先于 dragend，此时落点已处理完 */
+function onFieldDragEnd() {
+  draggingToken = null;
+}
+
+/** 拖拽经过文档：只接受本页拖出的字段 */
+function onDocDragOver(evt: DragEvent) {
+  if (!draggingToken) {
+    return;
+  }
+  evt.preventDefault();
+  if (evt.dataTransfer) {
+    evt.dataTransfer.dropEffect = 'copy';
+  }
+}
+
+/** 字段拖到文档上：插到光标处 */
+function onDocDrop(evt: DragEvent) {
+  if (!draggingToken) {
+    return;
+  }
+  evt.preventDefault();
+  evt.stopPropagation();
+  const token = draggingToken;
+  draggingToken = null;
+  if (!docRef.value?.isReady() || !docRef.value.insertText(token)) {
+    message.warning('请先在正文里点一下，放好光标再拖入字段');
+  }
+}
+
+// ========== 行设置 ==========
+
+/** 光标变化：在表格行里时显示行设置 */
+function handleSelection(value: AjWordSelection) {
+  selection.value = value;
+  activeRow.value = value.row;
+  if (!value.row) {
+    if (activeTab.value === 'row') {
+      activeTab.value = 'first';
+    }
+    return;
+  }
+  fillRowForm(rowForm, value.row, dataSet.value);
+}
+
+/** 写回当前行的明细行配置；关闭时清除 */
+function applyRowLoop() {
+  const row = activeRow.value;
+  if (!row || !docRef.value?.isReady()) {
+    return;
+  }
+  if (rowForm.enabled && !rowForm.listKey) {
+    message.warning('请先加入数据集，再设置明细行');
+    rowForm.enabled = false;
+    return;
+  }
+  const config = buildRowLoopConfig(rowForm, row);
+  if (!docRef.value.setRowLoop(row.tableId, row.rowIndex, config)) {
+    message.error('设置明细行失败');
+    return;
+  }
+  activeRow.value = docRef.value.getActiveRow() ?? { ...row, loop: config };
+}
+
+/** 行设置表单修改：合并后写回文档 */
+function handleRowChange(patch: Partial<RowForm>) {
+  Object.assign(rowForm, patch);
+  applyRowLoop();
+}
+
+// ========== 导入 docx ==========
+
+/** 打开导入弹窗：按资源包清单决定是否提供浏览器处理，每次默认服务端 */
+async function openImport() {
+  ioCapabilities.value = await getUniverIoCapabilities('docs');
+  importMode.value = IO_MODE.SERVER;
+  importVisible.value = true;
+}
+
+/** 关闭导入弹窗并打开文件选择框 */
+function chooseImportFile() {
+  importVisible.value = false;
+  fileInputRef.value?.click();
+}
+
+/**
+ * 导入 docx：按选定的方式转成文档快照（不落库），载入替换当前内容，并列出不保留的元素；用户点保存才写库。
+ * 已加入的数据集保持不变。失败时明确提示，不换另一种方式
+ */
+async function uploadWord(evt: Event) {
+  const input = evt.target as HTMLInputElement;
+  const file = input.files?.[0];
+  // 清空 input，同一个文件可以再次选择
+  input.value = '';
+  if (!file) {
+    return;
+  }
+  if (file.name.split('.').pop()?.toLowerCase() !== 'docx') {
+    message.error('只支持上传 docx 文件');
+    return;
+  }
+  const mode = importMode.value;
+  importing.value = true;
+  try {
+    let snapshot: null | Record<string, any>;
+    let warnings: { message: string }[];
+    if (mode === IO_MODE.BROWSER) {
+      const runtime = await loadUniverDocsRuntime();
+      const result = await runtime.io.decodeDocx(
+        new Uint8Array(await file.arrayBuffer()),
+        file.name,
+      );
+      snapshot = result.snapshot;
+      warnings = result.warnings;
+    } else {
+      const result = await importDocument(AJ_REPORT_TYPE.WORD, file);
+      snapshot = parseDocSnapshot(result?.content);
+      warnings = result?.warnings ?? [];
+    }
+    if (!snapshot) {
+      message.error('读取 docx 文件内容失败');
+      return;
+    }
+    if (!(await createDoc(snapshot))) {
+      return;
+    }
+    const via = mode === IO_MODE.BROWSER ? '浏览器处理' : '服务端处理';
+    if (warnings.length > 0) {
+      showImportWarnings(via, warnings);
+    } else {
+      message.success(`已导入（${via}），点保存才写库`);
+    }
+  } catch (error: unknown) {
+    // 接口错误宿主已提示；浏览器解析等本地错误在此提示，不自动改用另一种方式
+    if (shouldNotify(error)) {
+      const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : '';
+      message.error(`导入失败：${error.message}${tip}`);
+    }
+  } finally {
+    importing.value = false;
+  }
+}
+
+// ========== 数据集 ==========
+
+/** 加载可选的数据集 */
+async function loadDataSetOptions() {
+  try {
+    dataSetOptions.value = (await getSimpleDataSetList()) || [];
+  } catch {
+    dataSetOptions.value = [];
+  }
+}
+
+/** 加入弹窗里勾选的数据集 */
+async function addSelectedDataSets() {
+  dataSetVisible.value = false;
+  for (const code of dataSetSelection.value) {
+    await addDataSet(code);
+  }
+}
+
+/**
+ * 按数据集编码取字段与参数并加入；已加入的不重复加
+ *
+ * @return 是否已加入（含之前已加入）；取不到数据集时为 false
+ */
+async function addDataSet(setCode: string) {
+  const data = await fetchDataSet(setCode);
+  if (!data) {
+    return false;
+  }
+  pushDataSet(data);
+  return true;
+}
+
+/** 取数据集的字段与参数；请求期间计入 pendingDataSets（不允许保存），失败时为 null */
+async function fetchDataSet(setCode: string) {
+  pendingDataSets.value++;
+  try {
+    return (await getDataSetByCode(setCode)) || null;
+  } catch {
+    return null;
+  } finally {
+    pendingDataSets.value--;
+  }
+}
+
+/** 加入取到的数据集；已加入的不重复加 */
+function pushDataSet(data: ReportAjDataSetApi.DataSetByCode) {
+  if (dataSet.value.some((item) => item.code === data.code)) {
+    return;
+  }
+  dataSet.value.push(data);
+  activeNames.value = [...activeNames.value, data.code];
+}
+
+/** 移除已加入的数据集 */
+function removeDataSet(target: BoundDataSet) {
+  dataSet.value = dataSet.value.filter((item) => item.code !== target.code);
+}
+
+// ========== 保存 ==========
+
+/** 保存：提交文档快照（带明细行配置），连同数据集编码、参数默认值、报表编号和版本号 */
+async function save() {
+  if (!reportCode || !reportId || wordVersion == null || !loaded.value) {
+    message.error('文档没有加载成功，不能保存');
+    return;
+  }
+  if (restoring.value || pendingDataSets.value > 0) {
+    // 按钮已禁用；快捷方式等其他入口同样拦住，避免提交不完整的数据集绑定
+    message.warning('数据集还在加载，加载完成后再保存');
+    return;
+  }
+  if (saving.value) {
+    return;
+  }
+  saving.value = true;
+  try {
+    const snapshot = docRef.value!.getSnapshot();
+    const setParams = buildSetParams(dataSet.value, savedSetParam);
+    // 版本号不一致（别人已保存，或报表已删除重建）时后端返回冲突提示，不覆盖；需刷新后再改
+    wordVersion = await designDocument({
+      reportId,
+      reportCode,
+      setCodes: dataSet.value.map((item) => item.code),
+      setParam: JSON.stringify(setParams),
+      content: JSON.stringify(snapshot),
+      version: wordVersion,
+    });
+    savedSetParam = setParams;
+    message.success('保存成功');
+  } catch (error: unknown) {
+    // 接口错误宿主已提示；文档未就绪等本地错误在此提示
+    if (shouldNotify(error)) {
+      message.error(error.message);
+    }
+  } finally {
+    saving.value = false;
+  }
+}
+
+onMounted(async () => {
+  if (!hasDesignPermission) {
+    return;
+  }
+  // 工作台由 workbench-designer 自己加载
+  if (designerMode === 'workbench') {
+    return;
+  }
+  await loadDataSetOptions();
+  await design();
+});
+</script>
+
+<template>
+  <WorkbenchDesigner v-if="designerMode === 'workbench'" />
+  <div
+    v-else
+    class="bg-background border-border box-border flex h-screen w-full overflow-hidden border"
+  >
+    <Result
+      v-if="!hasDesignPermission"
+      class="w-full"
+      status="warning"
+      title="无权限"
+      :sub-title="`您没有 Word 报表的设计权限（${AJ_PERMISSION.DOCUMENT.design}），请联系管理员`"
+    />
+    <template v-else>
+      <!-- 左侧：数据集及字段，字段拖进正文或双击插入到光标处 -->
+      <div
+        class="border-border box-border w-[230px] flex-none overflow-y-auto border-r p-5 text-sm"
+      >
+        <div class="leading-[30px]">
+          数据集管理
+          <Button
+            class="ml-5 align-middle !text-base"
+            type="link"
+            size="small"
+            @click="dataSetVisible = true"
+          >
+            <IconifyIcon icon="ep:circle-plus" />
+          </Button>
+        </div>
+        <Collapse v-model:active-key="activeNames" :bordered="false" ghost>
+          <CollapsePanel
+            v-for="item in dataSet"
+            :key="item.code"
+            :header="
+              item.unavailable ? `${item.name}（已停用或不可选）` : item.name
+            "
+          >
+            <template #extra>
+              <span @click.stop>
+                <Popconfirm
+                  :title="`确定删除${item.name}吗？`"
+                  @confirm="removeDataSet(item)"
+                >
+                  <Button type="link" size="small" class="text-foreground">
+                    <IconifyIcon icon="ep:close" />
+                  </Button>
+                </Popconfirm>
+              </span>
+            </template>
+            <div
+              v-if="item.unavailable"
+              class="text-muted-foreground ml-2.5 text-xs leading-5"
+            >
+              保存时保留该绑定，不能插入新字段；不再需要时删除
+            </div>
+            <div v-else class="ml-2.5">
+              <div
+                v-for="field in item.sampleFields"
+                :key="field"
+                class="relative m-0 block w-full cursor-pointer leading-[30px]"
+                draggable="true"
+                :title="`拖入正文，或双击插入 ${fieldToken(item.code, field)}`"
+                @dragstart="onFieldDragStart(item.code, field, $event)"
+                @dragend="onFieldDragEnd"
+                @dblclick="insertField(item.code, field)"
+              >
+                <div class="hover:bg-accent px-2.5">
+                  <span>{{ field }}</span>
+                </div>
+              </div>
+            </div>
+          </CollapsePanel>
+        </Collapse>
+        <div class="text-muted-foreground mt-2.5 text-xs leading-[18px]">
+          字段拖入正文、或双击插入到光标处，写成
+          #{数据集编码.字段}；表格里的明细行在右侧「行设置」里设置
+        </div>
+      </div>
+
+      <!-- 中间：工具栏与文档 -->
+      <div class="relative min-w-0 flex-auto">
+        <div class="absolute left-[3px] top-[5px] z-[100] flex items-center">
+          <Tooltip title="返回" placement="bottomLeft">
+            <Button
+              type="link"
+              size="small"
+              class="text-foreground !text-lg"
+              @click="goBack"
+            >
+              <IconifyIcon icon="ep:back" />
+            </Button>
+          </Tooltip>
+          <Tooltip title="预览" placement="bottomLeft">
+            <Button
+              type="link"
+              size="small"
+              class="text-foreground !text-lg"
+              @click="preview"
+            >
+              <IconifyIcon icon="ep:view" />
+            </Button>
+          </Tooltip>
+          <Tooltip :title="saveTip" placement="bottomLeft">
+            <Button
+              type="link"
+              size="small"
+              class="!text-lg"
+              :class="{ 'text-foreground': canSave }"
+              :loading="saving"
+              :disabled="!canSave"
+              @click="save"
+            >
+              <IconifyIcon v-if="!saving" icon="ep:document-checked" />
+            </Button>
+          </Tooltip>
+          <Tooltip title="导入docx" placement="bottomLeft">
+            <Button
+              type="link"
+              size="small"
+              class="text-foreground !text-lg"
+              :loading="importing"
+              @click="openImport"
+            >
+              <IconifyIcon v-if="!importing" icon="ep:upload" />
+            </Button>
+          </Tooltip>
+          <input
+            ref="fileInputRef"
+            class="hidden"
+            type="file"
+            accept=".docx"
+            @change="uploadWord"
+          />
+          <!-- 报表管理里的报表名称（只读）：名称在报表管理里修改 -->
+          <span
+            class="text-muted-foreground ml-3 max-w-[240px] truncate text-sm"
+          >
+            {{ reportName }}
+          </span>
+        </div>
+        <!-- 字段从左侧拖到正文上：插到光标处（先在正文里点一下放好光标） -->
+        <div
+          class="absolute inset-x-0 bottom-0 top-[45px]"
+          @dragover.capture="onDocDragOver"
+          @drop.capture="onDocDrop"
+        >
+          <UniverDoc ref="docRef" @selection="handleSelection" />
+        </div>
+      </div>
+
+      <!-- 右侧：当前位置与明细行设置 -->
+      <div
+        class="border-border box-border w-[230px] flex-none overflow-y-auto border-l p-5 text-sm"
+      >
+        <Tabs v-model:active-key="activeTab">
+          <TabPane key="first" tab="基础配置">
+            <Form
+              :colon="false"
+              :label-col="{ style: { width: '70px' } }"
+              label-align="left"
+            >
+              <FormItem label="当前位置">
+                <span class="text-muted-foreground text-[13px]">
+                  {{ positionText }}
+                </span>
+              </FormItem>
+            </Form>
+            <div class="text-muted-foreground text-xs leading-[18px]">
+              单值字段写成
+              #{数据集编码.字段}，预览、导出时服务端按数据集的第一行取值；表格里含字段的行可在「行设置」设为明细行
+            </div>
+          </TabPane>
+          <TabPane v-if="activeRow" key="row" tab="行设置">
+            <RowLoopForm
+              :active-row="activeRow"
+              :data-set-options="rowDataSetOptions"
+              :form="rowForm"
+              @change="handleRowChange"
+            />
+          </TabPane>
+        </Tabs>
+      </div>
+
+      <Modal
+        v-model:open="dataSetVisible"
+        title="数据集管理"
+        width="640px"
+        cancel-text="取 消"
+        ok-text="确定"
+        @ok="addSelectedDataSets"
+      >
+        <Table
+          class="w-full"
+          row-key="code"
+          size="small"
+          :columns="DATA_SET_COLUMNS"
+          :data-source="dataSetOptions"
+          :pagination="false"
+          :row-selection="{
+            selectedRowKeys: dataSetSelection,
+            onChange: (keys) => (dataSetSelection = keys.map(String)),
+          }"
+          :scroll="{ y: '60vh' }"
+        />
+      </Modal>
+
+      <!-- 导入 docx：按次选择处理方式，默认服务端；两种方式都只生成可预览的文档，点保存才写库 -->
+      <Modal
+        v-model:open="importVisible"
+        title="导入docx"
+        width="440px"
+        cancel-text="取 消"
+        ok-text="选择文件"
+        @ok="chooseImportFile"
+      >
+        <RadioGroup
+          v-model:value="importMode"
+          class="flex flex-col !items-start"
+        >
+          <Radio :value="IO_MODE.SERVER">
+            服务端处理（默认）：上传到后端，用 POI 解析
+          </Radio>
+          <Radio v-if="ioCapabilities.docxImport" :value="IO_MODE.BROWSER">
+            浏览器处理：用 yudao-univer 在本地解析，不上传文件
+          </Radio>
+        </RadioGroup>
+        <div class="text-muted-foreground mt-2.5 text-xs leading-[18px]">
+          导入后替换当前文档内容并列出不保留的元素，点「保存」才写库；处理失败时提示错误，不会自动换另一种方式
+        </div>
+      </Modal>
+    </template>
+  </div>
+</template>
