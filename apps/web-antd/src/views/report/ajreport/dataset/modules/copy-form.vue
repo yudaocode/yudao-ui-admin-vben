@@ -1,0 +1,69 @@
+<!-- 复制数据集：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 -->
+<script lang="ts" setup>
+import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { copyDataSet } from '#/api/report/ajreport/dataset';
+import { $t } from '#/locales';
+
+import { useCopyFormSchema } from '../data';
+
+const emit = defineEmits(['success']);
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+    formItemClass: 'col-span-2',
+    labelWidth: 100,
+  },
+  layout: 'horizontal',
+  schema: useCopyFormSchema(),
+  showDefaultActions: false,
+});
+
+const [Modal, modalApi] = useVbenModal({
+  async onConfirm() {
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    modalApi.lock();
+    const data = (await formApi.getValues()) as ReportAjDataSetApi.CopyReq;
+    try {
+      await copyDataSet(data);
+      // 关闭并提示
+      await modalApi.close();
+      emit('success');
+      message.success($t('ui.actionMessage.operationSuccess'));
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      return;
+    }
+    const row = modalApi.getData() as ReportAjDataSetApi.DataSet | undefined;
+    if (!row?.id) {
+      return;
+    }
+    await formApi.setValues({
+      id: row.id,
+      name: row.name,
+      code: `${row.code}_copy`,
+    });
+  },
+});
+</script>
+
+<template>
+  <Modal title="复制数据集" class="w-[480px]">
+    <Form class="mx-4" />
+  </Modal>
+</template>

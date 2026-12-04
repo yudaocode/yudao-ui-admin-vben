@@ -59,6 +59,7 @@ catalog:
   '@intlify/core-base': ^11.4.16
   '@intlify/unplugin-vue-i18n': ^11.2.7
   '@jspm/generator': ^2.17.0
+  '@kjgl77/datav-vue3': 1.7.4
   '@lucide/vue': ^1.60.0
   '@manypkg/get-packages': ^3.1.0
   '@mediapipe/tasks-vision': 1.0.1
@@ -140,6 +141,7 @@ catalog:
   diagram-js: ^15.24.1
   dotenv: ^17.4.2
   echarts: ^6.1.0
+  echarts-wordcloud: ^2.1.0
   element-plus: ^2.14.3
   es-toolkit: ^1.51.0
   eslint: ^10.10.0
@@ -174,6 +176,7 @@ catalog:
   markmap-view: ^0.18.12
   mediabunny: 1.61.1
   medium-zoom: ^1.1.0
+  mpegts.js: 1.8.2
   naive-ui: ^2.44.1
   nitropack: ^2.13.4
   nprogress: ^0.2.0

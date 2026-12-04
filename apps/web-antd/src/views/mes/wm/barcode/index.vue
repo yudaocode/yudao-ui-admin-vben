@@ -17,8 +17,10 @@ import {
   getBarcodePage,
 } from '#/api/mes/wm/barcode';
 import { $t } from '#/locales';
+import BizPrintDialog from '#/views/report/ajreport/print/components/biz-print-dialog.vue';
 
 import { Barcode, BarcodeDetail } from './components';
+import { buildBarcodePrintData } from './components/print-data';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -31,13 +33,17 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
+const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>();
+
 const checkedIds = ref<number[]>([]);
+const checkedRows = ref<MesWmBarcodeApi.Barcode[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
   records: MesWmBarcodeApi.Barcode[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
+  checkedRows.value = records;
 }
 
 /** 刷新表格 */
@@ -84,6 +90,7 @@ async function handleDeleteBatch() {
     await Promise.all(checkedIds.value.map((id) => deleteBarcode(id)));
     message.success($t('ui.actionMessage.deleteSuccess', ['']));
     checkedIds.value = [];
+    checkedRows.value = [];
     handleRefresh();
   } finally {
     hideLoading();
@@ -93,6 +100,42 @@ async function handleDeleteBatch() {
 /** 查看条码 */
 function handleView(row: MesWmBarcodeApi.Barcode) {
   barcodeDetailRef.value?.open(row);
+}
+
+/**
+ * 模板打印：只用勾选的已加载行（跳过尚无条码内容的行），不重新读取条码。
+ * 按条码配置绑定的打印模板编码批量打印，要求勾选行绑定同一个模板编码
+ */
+function handleTemplatePrint() {
+  const rows = checkedRows.value.filter((row) => row.content);
+  if (rows.length === 0) {
+    message.warning('勾选的条码都没有条码内容，无法打印');
+    return;
+  }
+  // 校验绑定：有未绑定的行，或绑定了不同模板，都不批量打印
+  const codes = new Set(rows.map((row) => row.printTemplateCode || ''));
+  if (codes.has('')) {
+    message.warning(
+      '勾选的条码中有业务类型未在条码配置中绑定打印模板，无法批量模板打印；可在条码配置中绑定模板，或在「查看」中逐条打印',
+    );
+    return;
+  }
+  if (codes.size > 1) {
+    message.warning(
+      `勾选的条码绑定了不同的打印模板（${[...codes].join('、')}），请按业务类型分开勾选后再打印`,
+    );
+    return;
+  }
+  if (rows.length < checkedRows.value.length) {
+    message.warning(
+      `已跳过 ${checkedRows.value.length - rows.length} 条无条码内容的记录`,
+    );
+  }
+  const printTime = new Date();
+  templatePrintRef.value?.open(
+    rows.map((row) => buildBarcodePrintData(row, printTime)),
+    rows[0]!.printTemplateCode!,
+  );
 }
 
 /** 跳转条码配置 */
@@ -153,6 +196,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <FormModal @success="handleRefresh" />
     <BarcodeDetail ref="barcodeDetailRef" />
+    <!-- 模板打印（HiPrint 打印模板）：勾选的已加载行 -->
+    <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
 
     <Grid table-title="条码列表">
       <template #toolbar-tools>
@@ -184,6 +229,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               auth: ['mes:wm-barcode-config:query'],
               onClick: handleConfig,
+            },
+            {
+              label: '模板打印',
+              type: 'primary',
+              auth: ['mes:wm-barcode:query'],
+              disabled: checkedRows.length === 0,
+              onClick: handleTemplatePrint,
             },
             {
               label: $t('ui.actionTitle.export'),

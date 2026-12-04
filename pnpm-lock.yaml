@@ -63,6 +63,9 @@ catalogs:
     '@jspm/generator':
       specifier: ^2.17.0
       version: 2.17.0
+    '@kjgl77/datav-vue3':
+      specifier: 1.7.4
+      version: 1.7.4
     '@lucide/vue':
       specifier: ^1.60.0
       version: 1.66.0
@@ -303,6 +306,9 @@ catalogs:
     echarts:
       specifier: ^6.1.0
       version: 6.1.0
+    echarts-wordcloud:
+      specifier: ^2.1.0
+      version: 2.1.0
     element-plus:
       specifier: ^2.14.3
       version: 2.14.5
@@ -405,6 +411,9 @@ catalogs:
     medium-zoom:
       specifier: ^1.1.0
       version: 1.1.0
+    mpegts.js:
+      specifier: 1.8.2
+      version: 1.8.2
     naive-ui:
       specifier: ^2.44.1
       version: 2.45.2
@@ -2204,6 +2213,9 @@ importers:
 
   packages/effects/plugins:
     dependencies:
+      '@kjgl77/datav-vue3':
+        specifier: 'catalog:'
+        version: 1.7.4(vue@3.5.41(typescript@6.0.3))
       '@tinyflow-ai/vue':
         specifier: 'catalog:'
         version: 1.3.7(@internationalized/date@3.12.3)(svelte@5.56.10(@typescript-eslint/types@8.72.1))(vue@3.5.41(typescript@6.0.3))
@@ -2282,9 +2294,21 @@ importers:
       codemirror:
         specifier: 'catalog:'
         version: 5.65.21
+      dayjs:
+        specifier: 'catalog:'
+        version: 1.11.23
       echarts:
         specifier: 'catalog:'
         version: 6.1.0
+      echarts-wordcloud:
+        specifier: 'catalog:'
+        version: 2.1.0(echarts@6.1.0)
+      element-plus:
+        specifier: 'catalog:'
+        version: 2.14.5(vue@3.5.41(typescript@6.0.3))
+      jsbarcode:
+        specifier: 'catalog:'
+        version: 3.12.3
       markdown-it:
         specifier: 'catalog:'
         version: 14.3.0
@@ -2300,9 +2324,24 @@ importers:
       markmap-view:
         specifier: 'catalog:'
         version: 0.18.12(markmap-common@0.18.9)
+      mpegts.js:
+        specifier: 'catalog:'
+        version: 1.8.2
+      qrcode:
+        specifier: 'catalog:'
+        version: 1.5.4
+      video.js:
+        specifier: 'catalog:'
+        version: 7.21.7
       vue:
         specifier: 3.5.41
         version: 3.5.41(typescript@6.0.3)
+      vue-dompurify-html:
+        specifier: 'catalog:'
+        version: 5.3.0(vue@3.5.41(typescript@6.0.3))
+      vuedraggable:
+        specifier: 'catalog:'
+        version: 4.1.0(vue@3.5.41(typescript@6.0.3))
       vxe-pc-ui:
         specifier: 'catalog:'
         version: 4.20.36(vue@3.5.41(typescript@6.0.3))
@@ -2316,6 +2355,9 @@ importers:
       '@types/markdown-it':
         specifier: 'catalog:'
         version: 14.2.0
+      '@types/qrcode':
+        specifier: 'catalog:'
+        version: 1.5.6
 
   packages/effects/request:
     dependencies:
@@ -4301,6 +4343,21 @@ packages:
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
     engines: {node: '>=18.0.0'}
 
+  '@jiaminghi/bezier-curve@0.0.9':
+    resolution: {integrity: sha512-u9xJPOEl6Dri2E9FfmJoGxYQY7vYJkURNX04Vj64tdi535tPrpkuf9Sm0lNr3QTKdHQh0DdNRsaa62FLQNQEEw==}
+
+  '@jiaminghi/c-render@0.4.3':
+    resolution: {integrity: sha512-FJfzj5hGj7MLqqqI2D7vEzHKbQ1Ynnn7PJKgzsjXaZpJzTqs2Yw5OSeZnm6l7Qj7jyPAP53lFvEQNH4o4j6s+Q==}
+
+  '@jiaminghi/charts@0.2.18':
+    resolution: {integrity: sha512-K+HXaOOeWG9OOY1VG6M4mBreeeIAPhb9X+khG651AbnwEwL6G2UtcAQ8GWCq6GzhczcLwwhIhuaHqRygwHC0sA==}
+
+  '@jiaminghi/color@1.1.3':
+    resolution: {integrity: sha512-ZY3hdorgODk4OSTbxyXBPxAxHPIVf9rPlKJyK1C1db46a50J0reFKpAvfZG8zMG3lvM60IR7Qawgcu4ZDO3+Hg==}
+
+  '@jiaminghi/transition@1.1.11':
+    resolution: {integrity: sha512-owBggipoHMikDHHDW5Gc7RZYlVuvxHADiU4bxfjBVkHDAmmck+fCkm46n2JzC3j33hWvP9nSCAeh37t6stgWeg==}
+
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -4340,6 +4397,9 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
+
+  '@kjgl77/datav-vue3@1.7.4':
+    resolution: {integrity: sha512-zYVTVKkklUxwtiNKS1qPBilm4rTW+WItfp0zVpaRAI8wgXkLSPbDR9xPq2+UcU/Jft7/DVdMfBp709E2ResuPQ==}
 
   '@livekit/mutex@1.1.1':
     resolution: {integrity: sha512-EsshAucklmpuUAfkABPxJNhzj9v2sG7JuzFDL4ML1oJQSV14sqrpTYnsaOudMAw9yOaW53NU3QQTlUQoRs4czw==}
@@ -8127,6 +8187,11 @@ packages:
   eastasianwidth@0.2.0:
     resolution: {integrity: sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==}
 
+  echarts-wordcloud@2.1.0:
+    resolution: {integrity: sha512-Kt1JmbcROgb+3IMI48KZECK2AP5lG6bSsOEs+AsuwaWJxQom31RTNd6NFYI01E/YaI1PFZeueaupjlmzSQasjQ==}
+    peerDependencies:
+      echarts: ^5.0.1
+
   echarts@6.1.0:
     resolution: {integrity: sha512-q0yaFPggC9FUdsWH4blavRWFmxdrIodbkoKNAjJudAI6CA9gNPxHtV2RcZNEepZVlk4yvBYkOkbk6HIVpIyHZA==}
 
@@ -8266,6 +8331,9 @@ packages:
 
   es-toolkit@1.52.0:
     resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
+
+  es6-promise@4.2.8:
+    resolution: {integrity: sha512-HJDGx5daxeIvxdBxvG2cb9g4tEvwIk3i8+nhX0yGrYmZUzbkdg8QbDevheDB8gd0//uPj4c1EQua8Q+MViT0/w==}
 
   esbuild@0.25.12:
     resolution: {integrity: sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==}
@@ -9857,6 +9925,10 @@ packages:
   mpd-parser@0.22.1:
     resolution: {integrity: sha512-fwBebvpyPUU8bOzvhX0VQZgSohncbgYwUyJJoTSNpmy7ccD2ryiCvM7oRkn/xQH5cv73/xU7rJSNCLjdGFor0Q==}
     hasBin: true
+
+  mpegts.js@1.8.2:
+    resolution: {integrity: sha512-cZYMa5muASH55wrS6JK5IGkUqnCA96c0f+WdnW91jIK9s/N6NzjmTQDJNYg9A5u/G2Q5nj2b3w1Zwzze/9guxA==}
+    engines: {node: '>=20.9.0'}
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -14513,6 +14585,28 @@ snapshots:
     dependencies:
       minipass: 7.1.3
 
+  '@jiaminghi/bezier-curve@0.0.9':
+    dependencies:
+      '@babel/runtime': 7.29.7
+
+  '@jiaminghi/c-render@0.4.3':
+    dependencies:
+      '@babel/runtime': 7.29.7
+      '@jiaminghi/bezier-curve': 0.0.9
+      '@jiaminghi/color': 1.1.3
+      '@jiaminghi/transition': 1.1.11
+
+  '@jiaminghi/charts@0.2.18':
+    dependencies:
+      '@babel/runtime': 7.29.7
+      '@jiaminghi/c-render': 0.4.3
+
+  '@jiaminghi/color@1.1.3': {}
+
+  '@jiaminghi/transition@1.1.11':
+    dependencies:
+      '@babel/runtime': 7.29.7
+
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
@@ -14568,6 +14662,16 @@ snapshots:
       keyv: 5.6.0
 
   '@keyv/serialize@1.1.1': {}
+
+  '@kjgl77/datav-vue3@1.7.4(vue@3.5.41(typescript@6.0.3))':
+    dependencies:
+      '@jiaminghi/c-render': 0.4.3
+      '@jiaminghi/charts': 0.2.18
+      '@jiaminghi/color': 1.1.3
+      '@vueuse/core': 10.11.1(vue@3.5.41(typescript@6.0.3))
+    transitivePeerDependencies:
+      - '@vue/composition-api'
+      - vue
 
   '@livekit/mutex@1.1.1': {}
 
@@ -15991,13 +16095,13 @@ snapshots:
 
   '@types/qrcode@1.5.6':
     dependencies:
-      '@types/node': 26.4.0
+      '@types/node': 26.6.6
 
   '@types/qs@6.15.1': {}
 
   '@types/readdir-glob@1.1.5':
     dependencies:
-      '@types/node': 26.4.0
+      '@types/node': 26.6.6
 
   '@types/resolve@1.20.2': {}
 
@@ -18226,6 +18330,10 @@ snapshots:
 
   eastasianwidth@0.2.0: {}
 
+  echarts-wordcloud@2.1.0(echarts@6.1.0):
+    dependencies:
+      echarts: 6.1.0
+
   echarts@6.1.0:
     dependencies:
       tslib: 2.3.0
@@ -18420,6 +18528,8 @@ snapshots:
   es-toolkit@1.51.0: {}
 
   es-toolkit@1.52.0: {}
+
+  es6-promise@4.2.8: {}
 
   esbuild@0.25.12:
     optionalDependencies:
@@ -20103,6 +20213,11 @@ snapshots:
       '@videojs/vhs-utils': 3.0.5
       '@xmldom/xmldom': 0.8.15
       global: 4.4.0
+
+  mpegts.js@1.8.2:
+    dependencies:
+      es6-promise: 4.2.8
+      events: 3.3.0
 
   mri@1.2.0: {}
 

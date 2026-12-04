@@ -56,9 +56,22 @@
     "./code-editor": {
       "types": "./src/code-editor/index.ts",
       "default": "./src/code-editor/index.ts"
+    },
+    "./ajreport": {
+      "types": "./src/ajreport/index.ts",
+      "default": "./src/ajreport/index.ts"
+    },
+    "./ajreport/runtime": {
+      "types": "./src/ajreport/runtime/index.ts",
+      "default": "./src/ajreport/runtime/index.ts"
+    },
+    "./ajreport/dashboard": {
+      "types": "./src/ajreport/runtime/dashboard/index.ts",
+      "default": "./src/ajreport/runtime/dashboard/index.ts"
     }
   },
   "dependencies": {
+    "@kjgl77/datav-vue3": "catalog:",
     "@tinyflow-ai/vue": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
@@ -85,18 +98,28 @@
     "@vueuse/motion": "catalog:",
     "@vxe-ui/core": "catalog:",
     "codemirror": "catalog:",
+    "dayjs": "catalog:",
     "echarts": "catalog:",
+    "echarts-wordcloud": "catalog:",
+    "element-plus": "catalog:",
+    "jsbarcode": "catalog:",
     "markdown-it": "catalog:",
     "markmap-common": "catalog:",
     "markmap-lib": "catalog:",
     "markmap-toolbar": "catalog:",
     "markmap-view": "catalog:",
+    "mpegts.js": "catalog:",
+    "qrcode": "catalog:",
+    "video.js": "catalog:",
     "vue": "catalog:",
+    "vue-dompurify-html": "catalog:",
+    "vuedraggable": "catalog:",
     "vxe-pc-ui": "catalog:",
     "vxe-table": "catalog:"
   },
   "devDependencies": {
     "@types/codemirror": "catalog:",
-    "@types/markdown-it": "catalog:"
+    "@types/markdown-it": "catalog:",
+    "@types/qrcode": "catalog:"
   }
 }

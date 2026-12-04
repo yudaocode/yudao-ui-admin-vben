@@ -15,15 +15,18 @@ import {
 
 import { createBarcode, getBarcodeByBusiness } from '#/api/mes/wm/barcode';
 import { useDescription } from '#/components/description';
+import BizPrintDialog from '#/views/report/ajreport/print/components/biz-print-dialog.vue';
 
 import { useBarcodeDetailSchema } from '../data';
 import MesWmBarcode from './barcode.vue';
+import { buildBarcodePrintData } from './print-data';
 
 defineOptions({ name: 'MesWmBarcodeDetail' });
 
 const open = ref(false);
 const barcodeRef = ref<InstanceType<typeof Barcode>>();
 const barcodeData = ref<Partial<MesWmBarcodeApi.Barcode>>({});
+const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -70,7 +73,22 @@ function escapeHtml(value: string) {
     .replaceAll('>', '&gt;');
 }
 
+/** 模板打印：用弹窗里已加载的条码数据构造打印数据，按绑定的模板编码自动预览 */
+function handleTemplatePrint() {
+  templatePrintRef.value?.open(
+    buildBarcodePrintData(barcodeData.value),
+    barcodeData.value.printTemplateCode!,
+  );
+}
+
+/** 打印条码：条码配置绑定了打印模板时按模板打印，否则走原条码打印 */
 function handlePrint() {
+  // 情况一：条码配置绑定了打印模板，按模板打印
+  if (barcodeData.value.printTemplateCode && barcodeData.value.content) {
+    handleTemplatePrint();
+    return;
+  }
+  // 情况二：未绑定（或条码未生成），走原条码打印
   const base64 = barcodeRef.value?.getImageBase64();
   if (!base64) {
     ElMessage.warning('条码生成失败，无法打印');
@@ -176,4 +194,7 @@ async function handleGenerate() {
       <ElButton @click="open = false">关闭</ElButton>
     </template>
   </ElDialog>
+
+  <!-- 模板打印（HiPrint 打印模板）：条码配置绑定了打印模板时，「打印」走这里 -->
+  <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
 </template>

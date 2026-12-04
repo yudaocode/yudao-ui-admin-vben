@@ -453,6 +453,15 @@ const OA_DICT = {
   OA_WORK_REPORT_TYPE: 'oa_work_report_type', // OA 工作汇报类型
 } as const;
 
+/** ========== REPORT - 报表模块 ========== */
+const REPORT_DICT = {
+  REPORT_AJ_DATA_SOURCE_TYPE: 'report_aj_data_source_type', // AJ 报表数据源类型
+  REPORT_AJ_DATA_SET_TYPE: 'report_aj_data_set_type', // AJ 报表数据集类型
+  REPORT_AJ_DATA_SET_TRANSFORM_TYPE: 'report_aj_data_set_transform_type', // AJ 报表数据转换类型
+  REPORT_AJ_REPORT_TYPE: 'report_aj_report_type', // AJ 报表类型
+  REPORT_AJ_SHARE_VALID_DAYS: 'report_aj_share_valid_days', // AJ 报表分享有效期
+} as const;
+
 /** 字典类型枚举 - 统一导出 */
 const DICT_TYPE = {
   ...AI_DICT,
@@ -472,6 +481,7 @@ const DICT_TYPE = {
   ...PAY_DICT,
   ...PMS_DICT,
   ...MALL_DICT,
+  ...REPORT_DICT,
   ...SYSTEM_DICT,
   ...COMMON_DICT,
 } as const;

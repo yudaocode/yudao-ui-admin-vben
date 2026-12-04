@@ -1,0 +1,164 @@
+<!--
+ * @Descripttion: 组件右键菜单
+ * @Author: qianlishi
+ * @Date: 2021-6-25 14:48:27
+ * @LastEditors: qianlishi
+ * @LastEditTime: 2021-12-13 17:38:44
+-->
+<script lang="ts" setup>
+import type { PropType } from 'vue';
+
+import { ref } from 'vue';
+
+import {
+  ElButton,
+  ElColorPicker,
+  ElDialog,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElTable,
+  ElTableColumn,
+} from 'element-plus';
+
+import Icon from '../../../shims/Icon.vue';
+
+//  色块的尺寸、圆角写在模板的 UnoCSS 类上，颜色是运行时的 :style；原 .color-box 规则已删（.color-box .title 无元素命中，此前已删）
+defineOptions({ name: 'CustomColorComponents' });
+
+const props = defineProps({
+  formData: {
+    type: Array as PropType<any[]>,
+    default: undefined,
+  },
+});
+const emit = defineEmits(['update:formData', 'change']);
+
+const predefineColors = [
+  '#ff4500',
+  '#ff8c00',
+  '#ffd700',
+  '#90ee90',
+  '#00ced1',
+  '#1e90ff',
+  '#c71585',
+];
+const colorValue = ref('');
+const dialogVisible = ref(false);
+const flag = ref(true); // true 新增， false 编辑
+const indexEditor = ref(-1); // 编辑第几个数据
+
+/** 回传修改后的数组 */
+const emitFormData = () => {
+  emit('update:formData', props.formData);
+  emit('change', props.formData);
+};
+
+/** 弹出框关闭 */
+const handleClose = () => {
+  dialogVisible.value = false;
+  colorValue.value = '';
+};
+
+/** 新增 */
+const handleAddClick = () => {
+  colorValue.value = '';
+  flag.value = true;
+  dialogVisible.value = true;
+};
+
+/** 确定 */
+const handleSaveClick = () => {
+  if (flag.value) {
+    // 新增
+    props.formData!.push({ color: colorValue.value });
+  } else {
+    // 编辑
+    props.formData![indexEditor.value].color = colorValue.value;
+  }
+  dialogVisible.value = false;
+  emitFormData();
+};
+
+/** 编辑 */
+const handleEditorClick = (index: number, row: any) => {
+  flag.value = false;
+  colorValue.value = row.color;
+  dialogVisible.value = true;
+  indexEditor.value = index;
+};
+
+/** 删除 */
+const handleDeleteClick = (index: number) => {
+  props.formData!.splice(index, 1);
+  emitFormData();
+};
+</script>
+<template>
+  <div>
+    <ElButton type="primary" size="small" plain @click="handleAddClick">
+      <Icon icon="ep:plus" />新增
+    </ElButton>
+    <ElTable :data="formData" class="w-full">
+      <ElTableColumn prop="color" label="颜色" align="center">
+        <template #default="scope">
+          <span
+            class="inline-block h-[20px] w-[20px] rounded-[5px]"
+            :style="{ background: scope.row.color }"
+          ></span>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn label="位置" align="center">
+        <template #default="scope">
+          <span
+            class="editor"
+            @click="handleEditorClick(scope.$index, scope.row)"
+          >
+            <Icon icon="ep:edit" /> 编辑
+          </span>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn label="操作" align="center">
+        <template #default="scope">
+          <span class="editor" @click="handleDeleteClick(scope.$index)">
+            <Icon icon="ep:delete" /> 删除
+          </span>
+        </template>
+      </ElTableColumn>
+    </ElTable>
+
+    <ElDialog
+      title="新增"
+      v-model="dialogVisible"
+      width="30%"
+      :before-close="handleClose"
+    >
+      <ElForm @submit.prevent>
+        <ElFormItem label="颜色">
+          <ElInput
+            v-model="colorValue"
+            class="!w-[200px]"
+            placeholder="请输入颜色"
+            size="small"
+          >
+            <template #append>
+              <ElColorPicker
+                v-model="colorValue"
+                :predefine="predefineColors"
+                size="small"
+              />
+            </template>
+          </ElInput>
+        </ElFormItem>
+      </ElForm>
+      <template #footer>
+        <span class="dialog-footer">
+          <ElButton size="small" @click="dialogVisible = false">取 消</ElButton>
+          <ElButton size="small" type="primary" @click="handleSaveClick">
+            确 定
+          </ElButton>
+        </span>
+      </template>
+    </ElDialog>
+  </div>
+</template>
