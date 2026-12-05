@@ -7,13 +7,13 @@
   显示与否（v-if）和折叠按钮留在 index.vue。拖入、点选、排序都只往外发事件，由 index.vue 处理。
 -->
 <script lang="ts" setup>
-// 不能叫 Draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable
 import type { PropType } from 'vue';
 
 import { computed, ref, watch } from 'vue';
 
+import { useSortable } from '@vben/hooks';
+
 import { ElInput, ElOption, ElSelect, ElTabPane, ElTabs } from 'element-plus';
-import AjLayerDraggable from 'vuedraggable';
 
 import Icon from '../../shims/Icon.vue';
 
@@ -41,7 +41,7 @@ const props = defineProps({
     required: true,
   },
 });
-defineEmits([
+const emit = defineEmits([
   'dragStart',
   'dragEnd',
   'update:layerWidget',
@@ -99,6 +99,60 @@ const filteredLayers = computed(() => {
           .includes(keyword) &&
         (!layerType.value || item.code === layerType.value),
     );
+});
+
+/** SortableJS 排序事件里用到的字段 */
+interface LayerSortEvent {
+  from: HTMLElement;
+  item: HTMLElement;
+  newIndex?: number;
+  oldIndex?: number;
+  preventDefault: () => void;
+}
+
+/**
+ * 图层拖动排序结束：SortableJS 已经移动了 DOM，先把条目放回原位，列表顺序仍交给 v-for 渲染；
+ * 再按原 vuedraggable 的顺序发事件：先 update:layerWidget（移动后的列表），再 layerSort（带 oldIndex、newIndex）
+ */
+const handleLayerUpdate = (evt: LayerSortEvent) => {
+  const { from, item, newIndex, oldIndex } = evt;
+  if (oldIndex === undefined || newIndex === undefined) {
+    return;
+  }
+  item.remove();
+  if (oldIndex === 0) {
+    from.children[0]?.before(item);
+  } else {
+    from.children[oldIndex - 1]?.after(item);
+  }
+  const list = [...props.layerWidget];
+  list.splice(newIndex, 0, ...list.splice(oldIndex, 1));
+  emit('update:layerWidget', list);
+  emit('layerSort', evt);
+};
+
+// 不用 vuedraggable：它的 UMD 包在模块初始化时调用 Function('return this')，严格 CSP（无 unsafe-eval）下会被拦截并上报
+/** 图层排序列表的容器；筛选图层时不渲染，每次重新出现都重新绑定 SortableJS */
+const layerListRef = ref<HTMLElement>();
+watch(layerListRef, async (el, _old, onCleanup) => {
+  let sortable: null | { destroy: () => void } = null;
+  let cleaned = false;
+  onCleanup(() => {
+    cleaned = true;
+    sortable?.destroy();
+  });
+  if (!el) {
+    return;
+  }
+  const { initializeSortable } = useSortable(el, {
+    animation: 300,
+    delay: 0,
+    onUpdate: (evt) => handleLayerUpdate(evt),
+  });
+  sortable = await initializeSortable();
+  if (cleaned) {
+    sortable.destroy();
+  }
 });
 </script>
 
@@ -191,33 +245,26 @@ const filteredLayers = computed(() => {
             没有匹配的图层
           </div>
         </template>
-        <!-- 不能叫 draggable：宿主的组件自动导入会把 <draggable> 解析成 src/components/Draggable，盖过这里局部注册的 vuedraggable -->
-        <AjLayerDraggable
-          v-else
-          :model-value="layerWidget"
-          item-key="key"
-          :animation="300"
-          @update:model-value="$emit('update:layerWidget', $event)"
-          @update="$emit('layerSort', $event)"
-        >
-          <template #item="{ element: item, index }">
-            <div
-              class="relative mb-[1px] h-[48px] w-full flex cursor-pointer items-center px-[6px] text-[12px]"
-              :class="widgetIndex === index ? 'is-active' : ''"
-              @click="$emit('layerClick', $event, index)"
+        <!-- 完整列表：可拖动排序（SortableJS 绑定在这个容器上） -->
+        <div v-else ref="layerListRef">
+          <div
+            v-for="(item, index) in layerWidget"
+            :key="item.key"
+            class="relative mb-[1px] h-[48px] w-full flex cursor-pointer items-center px-[6px] text-[12px]"
+            :class="widgetIndex === index ? 'is-active' : ''"
+            @click="$emit('layerClick', $event, index)"
+          >
+            <span
+              class="mr-[10px] block h-[30px] w-[53px] border border-[#3a4659] border-solid bg-[#282a30] text-center leading-[30px] text-[#409eff]"
             >
-              <span
-                class="mr-[10px] block h-[30px] w-[53px] border border-[#3a4659] border-solid bg-[#282a30] text-center leading-[30px] text-[#409eff]"
-              >
-                <i class="iconfont" :class="item.icon"></i>
-              </span>
-              <span class="!text-[12px]">{{ item.label }}</span>
-              <span v-if="item.groupId" :class="groupTagClass">
-                组{{ groupNumbers.get(item.groupId) }}
-              </span>
-            </div>
-          </template>
-        </AjLayerDraggable>
+              <i class="iconfont" :class="item.icon"></i>
+            </span>
+            <span class="!text-[12px]">{{ item.label }}</span>
+            <span v-if="item.groupId" :class="groupTagClass">
+              组{{ groupNumbers.get(item.groupId) }}
+            </span>
+          </div>
+        </div>
       </ElTabPane>
     </ElTabs>
   </div>
