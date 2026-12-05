@@ -11,7 +11,6 @@ import '@vben/styles/antdv-next';
 import { useTitle } from '@vueuse/core';
 
 import { $t, setupI18n } from '#/locales';
-import { setupFormCreate } from '#/plugins/form-create';
 
 import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';
@@ -59,8 +58,12 @@ async function bootstrap(namespace: string) {
   // 配置路由及路由守卫
   app.use(router);
 
-  // formCreate
-  setupFormCreate(app);
+  // formCreate 改为在使用表单的页面按需安装（见 #/plugins/form-create 的 useFormCreate），
+  // 这里提前声明其全局 mixin 的 props 与 emits，避免安装前已渲染（已缓存选项）的组件丢失 formCreateInject 与 fc.* 事件归属
+  app.mixin({
+    props: { formCreateInject: { default: undefined, type: null } },
+    emits: ['fc.updateValue', 'fc.el'],
+  });
 
   // 配置Motion插件
   const { MotionPlugin } = await import('@vben/plugins/motion');
