@@ -15,7 +15,7 @@ import RuntimeAlert from './runtime-alert.vue';
  * 打印模板的预览、浏览器打印与下载 PDF（模板管理样例预览与业务页共用）。
  * 运行时在组件内的宿主 iframe 里按需加载，渲染、打印都在 iframe 内完成；同一批先预览、后打印、下载 PDF，用同一份数据，不重新取数。
  * 运行时只取部署配置（VITE_AJREPORT_HIPRINT_BASE_URL），未配置时直接报错、不加载（fail-closed）。
- * 下载 PDF 只在调用 downloadPdf 时另建一个 PDF 专用宿主 iframe 加载 jspdf、canvg，用完即移除。
+ * 下载 PDF 只在调用 downloadPdf 时另建一个 PDF 专用宿主 iframe 加载 jspdf、canvg，用完即移除；调用方可用 cancelPdf 在触发下载前取消。
  * 不提供“已打印”状态：浏览器无法得知用户点了打印还是取消。
  */
 defineOptions({ name: 'AjPrintPreview' });
@@ -142,6 +142,15 @@ function print() {
 }
 
 let pdfHost: HiprintHost | null = null;
+let pdfContainer: HTMLElement | null = null;
+
+/** 移除 PDF 宿主：下载完成、失败或调用方取消时调用；移除后进行中的下载不再触发 */
+function releasePdfHost() {
+  pdfHost?.destroy();
+  pdfHost = null;
+  pdfContainer?.remove();
+  pdfContainer = null;
+}
 
 /** 下载 PDF：用预览时的同一份模板与数据，生成栅格 PDF（文字不可选） */
 async function downloadPdf(fileName: string) {
@@ -163,14 +172,23 @@ async function downloadPdf(fileName: string) {
     imageOrigins: props.imageOrigins,
   });
   pdfHost = current;
+  pdfContainer = container;
+  // 调用方已取消（cancelPdf）：停在下一步之前，不再生成、不触发下载
+  const ensureActive = () => {
+    if (pdfHost !== current) {
+      throw new HiprintRuntimeError('预览已关闭，PDF 下载已取消');
+    }
+  };
   try {
     // 加载 jspdf、canvg 与插件
     const hiprint = await current.load(runtime.pdfResources);
+    ensureActive();
     // 内联图片：先在 PDF 宿主里转成 data URL（上游栅格化用 XHR 取图，宿主 CSP 不放行连接）；读不到的列在 failedImages
     const preparedData = prepared.prepareData(props.data);
     const { failed: failedImages, images } = await current.inlineImages(
       prepared.imageSources(preparedData),
     );
+    ensureActive();
     const inlined = prepared.replaceImages(preparedData, images);
     const template = new hiprint.PrintTemplate({
       template: current.adopt(inlined.template),
@@ -198,7 +216,8 @@ async function downloadPdf(fileName: string) {
         reject(error);
       }
     });
-    // 在主文档触发下载
+    // 在主文档触发下载：触发前已取消则不下载；触发后交给浏览器，不再撤回
+    ensureActive();
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -214,12 +233,13 @@ async function downloadPdf(fileName: string) {
       violations: [...current.violations],
     };
   } finally {
-    // 清理 PDF 宿主
-    current.destroy();
-    pdfHost = null;
-    container.remove();
+    // 清理 PDF 宿主（已取消时已清理）
+    if (pdfHost === current) releasePdfHost();
   }
 }
+
+/** 取消进行中的 PDF 下载：只在触发下载前生效，下载已触发的不再撤回 */
+const cancelPdf = () => releasePdfHost();
 
 /** 关闭宿主 iframe，回收运行时 */
 function destroy() {
@@ -233,7 +253,7 @@ const getHost = () => host;
 
 onBeforeUnmount(destroy);
 
-defineExpose({ destroy, downloadPdf, getHost, print, render });
+defineExpose({ cancelPdf, destroy, downloadPdf, getHost, print, render });
 </script>
 
 <template>

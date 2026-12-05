@@ -8,10 +8,11 @@ import type {
 import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
 import type { ReportAjPrintApi } from '#/api/report/ajreport/print';
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { confirm } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import {
   AJ_PERMISSION,
@@ -109,6 +110,8 @@ const zoom = ref(1);
 const canvasRef = ref<HTMLElement>();
 const fileRef = ref<HTMLInputElement>();
 let designer: null | PrintDesigner = null;
+// 当前模板的请求（读取、画布加载、保存）：换模板或离开页面时作废，之前的请求返回后丢弃（不中止底层请求）
+let loadAbort = new AbortController();
 
 /** 管理端接口的错误已由全局拦截器提示；本地错误（含运行时、内容校验）需要页面自己提示 */
 function shouldNotify(error: unknown) {
@@ -171,7 +174,7 @@ const tryParams = ref<
   { description?: string; name: string; required?: boolean; value: string }[]
 >([]);
 const tryRows = ref<null | Record<string, any>[]>(null); // 试查结果；null 为还没试查
-// 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
+// 当前数据集的请求（字段与参数、试查）：切换数据集时作废，上一次还没返回的请求返回后丢弃（不中止底层请求）
 let dataSetAbort = new AbortController();
 
 /** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
@@ -214,7 +217,9 @@ async function loadDataSetMeta() {
   const signal = dataSetAbort.signal;
   dataSetMeta.value = null;
   tryRows.value = null;
-  // 清空选择时立即结束加载：上一次请求已中止，它的 finally 不会复位
+  // 上一个数据集的试查已作废，它的 finally 不会复位：这里放开试查
+  tryLoading.value = false;
+  // 清空选择时立即结束加载：上一次请求已作废，它的 finally 不会复位
   if (!setCode.value) {
     dataSetLoading.value = false;
     return;
@@ -296,6 +301,7 @@ async function handleTry() {
   const values = Object.fromEntries(
     tryParams.value.map((param) => [param.name, param.value]),
   );
+  // 换模板、换数据集时作废：本次结果、提示与 finally 都不再影响之后的试查
   const signal = dataSetAbort.signal;
   tryLoading.value = true;
   try {
@@ -321,6 +327,7 @@ async function handleTry() {
         (item) => item.code === setCode.value,
       );
       const detail = option ? await getDataSet(option.id) : null;
+      if (signal.aborted) return;
       if (!detail) {
         ElMessage.warning('数据集不存在或不可选，请重新选择');
         return;
@@ -341,9 +348,12 @@ async function handleTry() {
     if (!signal.aborted) tryRows.value = rows || [];
   } catch (error) {
     // 接口错误宿主已提示
-    if (shouldNotify(error)) ElMessage.error(errorText(error, '试查失败'));
+    if (!signal.aborted && shouldNotify(error)) {
+      ElMessage.error(errorText(error, '试查失败'));
+    }
   } finally {
-    tryLoading.value = false;
+    // 已作废的试查不复位：换数据集、换模板时已同步放开
+    if (!signal.aborted) tryLoading.value = false;
   }
 }
 
@@ -470,8 +480,43 @@ function handleChange() {
   refreshState();
 }
 
+/** 换模板（未保存修改已在路由守卫确认）：作废旧模板的请求、回收旧画布，清掉旧模板的状态，回到刚打开时的状态 */
+function resetTemplate() {
+  loadAbort.abort();
+  dataSetAbort.abort();
+  dataSetAbort = new AbortController();
+  designer?.destroy();
+  designer = null;
+  template.value = undefined;
+  version.value = 0;
+  loading.value = false;
+  ready.value = false;
+  saving.value = false;
+  dirty.value = false;
+  editedWhileSaving = false;
+  errorMessage.value = '';
+  droppedKeys.value = [];
+  selection.value = null;
+  panelOptions.value = {};
+  history.value = { canRedo: false, canUndo: false };
+  zoom.value = 1;
+  sample.value = {};
+  sampleDialogVisible.value = false;
+  fieldGroupsOpen.value = ['dataSet', 'sample'];
+  setCode.value = '';
+  dataSetMeta.value = null;
+  dataSetLoading.value = false;
+  dataSetVisible.value = false;
+  tryVisible.value = false;
+  tryLoading.value = false;
+  tryRows.value = null;
+}
+
 /** 加载模板 */
 async function loadTemplate() {
+  loadAbort.abort();
+  loadAbort = new AbortController();
+  const signal = loadAbort.signal;
   // 校验设计权限：没有权限不取详情、不加载画布
   if (!hasAccessByCodes([DESIGN_PERMISSION])) {
     errorMessage.value = '没有打印模板设计权限，不能打开设计器';
@@ -486,6 +531,7 @@ async function loadTemplate() {
   loading.value = true;
   try {
     const result = await getPrint(id);
+    if (signal.aborted) return;
     if (!result) {
       errorMessage.value = '打印模板不存在';
       return;
@@ -494,25 +540,31 @@ async function loadTemplate() {
     version.value = result.version ?? 0;
     // 数据集：先取可选列表，再加载已保存关联的字段与参数（不阻塞画布）
     setCode.value = result.setCode || '';
-    void loadDataSetOptions().then(loadDataSetMeta);
+    void loadDataSetOptions().then(() => {
+      if (!signal.aborted) return loadDataSetMeta();
+    });
     // 校验内容后再创建画布
     const content = validatePrintContent(JSON.parse(result.content || '{}'));
     const runtime = getConfiguredHiprintRuntime();
-    designer = new PrintDesigner(canvasRef.value!, runtime, {
+    const current = new PrintDesigner(canvasRef.value!, runtime, {
       onChange: handleChange,
       onSelect: (value) => {
         selection.value = value;
         refreshState();
       },
     });
-    await designer.mount(content);
-    droppedKeys.value = [...designer.droppedKeys];
+    designer = current;
+    await current.mount(content);
+    // 加载期间换了模板或离开页面：旧画布已回收
+    if (signal.aborted) return;
+    droppedKeys.value = [...current.droppedKeys];
     ready.value = true;
     refreshState();
   } catch (error) {
+    if (signal.aborted) return;
     errorMessage.value = errorText(error, '打印模板读取失败');
   } finally {
-    loading.value = false;
+    if (!signal.aborted) loading.value = false;
   }
 }
 
@@ -573,11 +625,14 @@ async function handleImport(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = '';
-  if (!file || !designer) return;
+  const current = designer;
+  if (!file || !current) return;
   // 浏览器内解析与结构检查，只替换画布；点「保存」才入库
   try {
     const parsed = await parsePrintFile(file);
-    droppedKeys.value = designer.replace(parsed.content);
+    // 解析期间换了模板：不导入到新模板
+    if (designer !== current) return;
+    droppedKeys.value = current.replace(parsed.content);
     parsed.warnings.forEach((item) => ElMessage.warning(item));
     markDirty();
     selection.value = null;
@@ -601,18 +656,22 @@ async function handleSave() {
     return;
   }
   editedWhileSaving = false;
+  const signal = loadAbort.signal;
   saving.value = true;
   try {
     const current = template.value;
     // 数据集：空串解除关联
     const savingSetCode = setCode.value || '';
     // 只保存版式和数据集关联；名称、备注在列表的编辑弹窗里改，与这里共用版本号
-    version.value = await designPrint({
+    const savedVersion = await designPrint({
       content: JSON.stringify(content),
       id: current.id!,
       setCode: savingSetCode,
       version: version.value,
     });
+    // 保存期间换了模板：结果属于旧模板，不再更新页面
+    if (signal.aborted) return;
+    version.value = savedVersion;
     // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表，与服务端保存的写法一致）
     template.value = { ...current, setCode: savingSetCode || undefined };
     droppedKeys.value = [];
@@ -625,9 +684,11 @@ async function handleSave() {
     }
   } catch (error) {
     // 版本冲突等接口错误宿主已提示
-    if (shouldNotify(error)) ElMessage.error(errorText(error, '保存失败'));
+    if (!signal.aborted && shouldNotify(error)) {
+      ElMessage.error(errorText(error, '保存失败'));
+    }
   } finally {
-    saving.value = false;
+    if (!signal.aborted) saving.value = false;
   }
 }
 
@@ -664,9 +725,30 @@ onMounted(() => {
   void loadTemplate();
 });
 
+/** 同一标签页换模板（改 query.id，含浏览器前进、后退）：有未保存修改时先确认，取消则不换模板、保留画布 */
+onBeforeRouteUpdate(async (to, from) => {
+  if (to.query.id === from.query.id || !dirty.value) return true;
+  return await confirm({
+    content: '当前模板有未保存的修改，切换后将丢失，确定切换吗？',
+  }).then(
+    () => true,
+    () => false,
+  );
+});
+
+/** 同一标签页改 query.id（含浏览器前进、后退）时组件复用、不重新挂载：回收旧画布、清掉旧模板后按新编号重新加载 */
+watch(
+  () => route.query.id,
+  () => {
+    resetTemplate();
+    void loadTemplate();
+  },
+);
+
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown);
   window.removeEventListener('beforeunload', handleBeforeUnload);
+  loadAbort.abort();
   dataSetAbort.abort();
   designer?.destroy();
   designer = null;
