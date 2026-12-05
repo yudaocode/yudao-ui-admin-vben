@@ -10,6 +10,7 @@ import { createContext } from '@vben-core/shadcn-ui';
 import { isString, mergeWithArrayOverride, set } from '@vben-core/shared/utils';
 
 import {
+  config as configZod,
   object,
   ZodIntersection,
   ZodNumber,
@@ -22,6 +23,11 @@ import { getDefaultsForSchema } from 'zod-defaults';
 
 import { getFormFieldSchemas } from './form-render/schema';
 import { useFormRuntime } from './form-runtime';
+
+// 关闭 zod 对象校验的 JIT：其首次构造 object 时以 new Function 探测 eval，
+// 严格 CSP（不含 unsafe-eval）下会上报 securitypolicyviolation；关闭后走普通校验路径，结果不变。
+// 需在构造任何 object schema 之前执行，本模块是表单内唯一构造 object 的位置
+configZod({ jitless: true });
 
 type ExtendFormProps = VbenFormProps & {
   formApi?: ExtendedFormApi<any, any, any>;
