@@ -21,23 +21,17 @@ import {
   watch,
 } from 'vue';
 
-import { ElResult, ElTabPane, ElTabs } from 'element-plus';
-
 import {
   provideLinkageScope,
   resetLinkage,
 } from '../components/core/linkage/linkageState';
 import { provideAjDashboardHost } from '../host/context';
 import Icon from '../shims/Icon.vue';
-import { isEmpty, isObject } from '../shims/is';
+import { isObject } from '../shims/is';
 import { cloneDeep } from '../shims/lodash';
 import { useMessage } from '../shims/message';
 import ContentMenu from './components/contentMenu.vue';
-import DesignerSidebar from './components/DesignerSidebar.vue';
-import DesignerToolbar from './components/DesignerToolbar.vue';
 import RulerTool from './components/RulerTool.vue'; // 大屏设计页面的标尺
-import DynamicForm from './components/setting/DynamicForm.vue';
-import ShortcutHelp from './components/ShortcutHelp.vue';
 import Widget from './components/WidgetShell.vue';
 import { useLayer } from './composables/useLayer';
 import { usePersist } from './composables/usePersist';
@@ -50,7 +44,8 @@ import '../components/styles/iconfont.scss';
 import '../components/styles/designer.scss';
 
 // 选中、图层（含编组）与撤销重做、取数与保存、吸附对齐、快捷键分别在 composables 下的 useSelection、useLayer、usePersist、useSnap、useShortcuts；
-// 本文件保留布局与缩放、标尺、从工具栏拖入、右侧配置面板
+// 本文件保留布局与缩放、标尺、画布、从工具栏拖入。左侧栏、顶部按钮区、右侧配置面板、快捷键帮助按宿主的组件库实现，
+// 由 host.designerUi 提供（见 host/ui.ts 的 AjDashboardDesignerUi），本文件只传状态、接事件
 defineOptions({ name: 'AjDashboardDesigner' });
 
 const props = defineProps({
@@ -70,6 +65,8 @@ const linkage = provideLinkageScope();
 const hasDesignPermission = props.host.hasPermission([
   'report:aj:dashboard:design',
 ]);
+// 设计器界面（宿主的组件库实现）；宿主页面没有传入时显示提示，不进入设计
+const designerUi = props.host.designerUi;
 
 // 网页宽度、中间区的高度（网页高度）：窗口大小或浏览器缩放（50%、125%、175% 等）变化时重新读取，
 // 否则中间区、右侧配置栏按打开时的尺寸占位，默认缩放比例也不跟着变
@@ -821,15 +818,25 @@ onBeforeUnmount(() => {
   <div
     class="layout aj-dashboard-designer box-border flex w-full h-full overflow-hidden"
   >
-    <ElResult
+    <component
+      :is="host.ui.Result"
       v-if="!hasDesignPermission"
       class="w-full"
-      icon="warning"
+      status="warning"
       title="无权限"
       sub-title="当前账号没有大屏设计权限（report:aj:dashboard:design）"
     />
+    <component
+      :is="host.ui.Result"
+      v-else-if="!designerUi"
+      class="w-full"
+      status="error"
+      title="缺少设计器界面"
+      sub-title="宿主页面没有传入 host.designerUi"
+    />
     <template v-else>
-      <DesignerSidebar
+      <component
+        :is="designerUi.DesignerSidebar"
         v-if="toolIsShow"
         v-model:layer-widget="layerWidget"
         :width="widthLeftForTools"
@@ -853,7 +860,8 @@ onBeforeUnmount(() => {
         class="layout-middle relative box-border items-center h-full text-center align-middle bg-[#242a30] border border-solid border-[#242a30]"
         :style="{ width: `${middleWidth}px`, height: `${middleHeight}px` }"
       >
-        <DesignerToolbar
+        <component
+          :is="designerUi.DesignerToolbar"
           ref="toolbarRef"
           :current-size-range-index="currentSizeRangeIndex"
           :default-size-index="defaultSize.index"
@@ -964,45 +972,16 @@ onBeforeUnmount(() => {
         class="inline-block h-full"
         :style="{ width: `${widthLeftForOptions}px` }"
       >
-        <ElTabs v-model="activeName" type="border-card" :stretch="true">
-          <ElTabPane
-            v-if="
-              !isEmpty(widgetOptions.setup) || !isEmpty(widgetOptions.collapse)
-            "
-            name="first"
-            label="配置"
-          >
-            <DynamicForm
-              :options="widgetOptions.setup"
-              :layer-widget="layerWidget"
-              :widget-index="widgetIndex"
-              :widget-params-config="widgetParamsConfig"
-              @on-changed="(val) => widgetValueChanged('setup', val)"
-            />
-          </ElTabPane>
-          <ElTabPane
-            v-if="!isEmpty(widgetOptions.data)"
-            name="second"
-            label="数据"
-          >
-            <!-- 数据面板按组件重建（见 dataPanelOwner）：面板上未点「刷新」的修改只属于这个组件 -->
-            <DynamicForm
-              :key="dataPanelOwner"
-              :options="widgetOptions.data"
-              @on-changed="(val) => widgetValueChanged('data', val)"
-            />
-          </ElTabPane>
-          <ElTabPane
-            v-if="!isEmpty(widgetOptions.position)"
-            name="third"
-            label="坐标"
-          >
-            <DynamicForm
-              :options="widgetOptions.position"
-              @on-changed="(val) => widgetValueChanged('position', val)"
-            />
-          </ElTabPane>
-        </ElTabs>
+        <component
+          :is="designerUi.DesignerOptionsPanel"
+          v-model:active-name="activeName"
+          :widget-options="widgetOptions"
+          :layer-widget="layerWidget"
+          :widget-index="widgetIndex"
+          :widget-params-config="widgetParamsConfig"
+          :data-panel-owner="dataPanelOwner"
+          @changed="widgetValueChanged"
+        />
       </div>
 
       <ContentMenu
@@ -1020,7 +999,7 @@ onBeforeUnmount(() => {
         @group-layer="groupLayer"
         @ungroup-layer="ungroupLayer"
       />
-      <ShortcutHelp v-model="shortcutHelpVisible" />
+      <component :is="designerUi.ShortcutHelp" v-model="shortcutHelpVisible" />
     </template>
   </div>
 </template>

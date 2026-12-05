@@ -33,8 +33,6 @@ import {
   watch,
 } from 'vue';
 
-import { ElResult } from 'element-plus';
-
 import { useAjShareAccessContext } from '../../../share-access-context';
 import { parseDashboardContent } from '../components/core/data/dashboardContent';
 import { DASHBOARD_REPORT_CODE_KEY } from '../components/core/data/reportCodeContext';
@@ -418,10 +416,12 @@ onBeforeUnmount(() => {
     :data-fit-mode="fitMode"
     :style="{ backgroundColor: dashboard.backgroundColor }"
   >
-    <ElResult
+    <!-- 整页状态按宿主的组件库显示（host.ui.Result） -->
+    <component
+      :is="host.ui.Result"
       v-if="!hasPermission"
       class="w-full"
-      icon="warning"
+      status="warning"
       title="无权限"
       sub-title="当前账号没有查看大屏的权限（report:aj:dashboard:query）"
     />

@@ -19,17 +19,7 @@ import {
   watch,
 } from 'vue';
 
-import {
-  ElButton,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElPagination,
-  ElRadio,
-  ElRadioGroup,
-} from 'element-plus';
-
+import { useAjDashboardHost } from '../../../host/context';
 import Icon from '../../../shims/Icon.vue';
 import { isEqual } from '../../../shims/lodash';
 import { useMessage } from '../../../shims/message';
@@ -247,17 +237,8 @@ const exportRows = computed<any[]>(() => {
   }
   return list.value || [];
 });
-const pagerStyle = computed(() => {
-  const color = optionsSetUp.value.bodyColor;
-  return {
-    '--el-pagination-bg-color': 'transparent',
-    '--el-pagination-button-bg-color': 'transparent',
-    '--el-pagination-button-disabled-bg-color': 'transparent',
-    '--el-pagination-text-color': color,
-    '--el-pagination-button-color': color,
-    '--el-pagination-button-disabled-color': color,
-  };
-});
+// 分页、导出弹窗按宿主的组件库显示（host.ui.widgets）：本组件算好页码、导出范围，处理翻页和导出
+const { TableExportDialog, TablePagination } = useAjDashboardHost().ui.widgets;
 
 /**
  * 静态数据分页：按当前页截取；页码超出（数据变少）时回到最后一页。
@@ -440,7 +421,7 @@ const handlePageChange = (page: number) => {
 // 导出对话框相关数据
 const exportDialogVisible = ref(false);
 const exporting = ref(false);
-const exportForm = reactive({
+const exportForm = reactive<{ fileName: string; format: 'csv' | 'excel' }>({
   fileName: '',
   format: 'excel',
 });
@@ -1049,14 +1030,11 @@ onBeforeUnmount(() => {
       >
         重试
       </span>
-      <!-- 颜色变量定义在 .el-pagination 自身上，覆盖值要写在同一元素上 -->
-      <ElPagination
-        :style="pagerStyle"
-        size="small"
-        layout="total, prev, pager, next"
+      <component
+        :is="TablePagination"
+        :color="optionsSetUp.bodyColor"
         :current-page="pageNo"
         :page-size="pagerPageSize"
-        :pager-count="5"
         :total="total"
         @current-change="handlePageChange"
       />
@@ -1077,138 +1055,23 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- 导出对话框 -->
-    <ElDialog
-      title="导出表格数据"
-      v-model="exportDialogVisible"
+    <!-- 导出对话框：动态数据分页时只有当前页在前端，导出当前页并写明范围；其余情况导出全部行 -->
+    <component
+      :is="TableExportDialog"
+      v-model:open="exportDialogVisible"
+      v-model:file-name="exportForm.fileName"
+      v-model:format="exportForm.format"
       :width="dialogWidth"
       :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      center
-      append-to-body
-      :z-index="9999"
-      class="aj-dashboard-table-export-dialog"
-    >
-      <ElForm :model="exportForm" label-width="100px" size="small">
-        <ElFormItem label="文件名称">
-          <ElInput
-            v-model="exportForm.fileName"
-            placeholder="请输入文件名称"
-            clearable
-          />
-        </ElFormItem>
-        <ElFormItem label="导出格式">
-          <ElRadioGroup v-model="exportForm.format">
-            <ElRadio value="excel">Excel格式(.xlsx)</ElRadio>
-            <ElRadio value="csv">CSV格式(.csv)</ElRadio>
-          </ElRadioGroup>
-        </ElFormItem>
-        <ElFormItem>
-          <div class="mt-[5px] rounded-[4px] bg-[#f5f7fa] px-[15px] py-[10px]">
-            <p
-              class="mx-0 my-[5px] flex items-center text-[13px] text-[#606266]"
-            >
-              <Icon icon="ep:info-filled" class="mr-[5px] text-[#409eff]" />
-              表格名称：数据表
-            </p>
-            <!-- 动态数据分页时只有当前页在前端，导出当前页并写明范围；其余情况导出全部行 -->
-            <p
-              v-if="isDynamicPage"
-              class="mx-0 my-[5px] flex items-center text-[13px] text-[#606266]"
-            >
-              <Icon icon="ep:tickets" class="mr-[5px] text-[#409eff]" />
-              导出范围：当前第 {{ pageNo }} 页 {{ exportRows.length }}行
-              {{ header.length }}列（共 {{ total }} 行）
-            </p>
-            <p
-              v-else
-              class="mx-0 my-[5px] flex items-center text-[13px] text-[#606266]"
-            >
-              <Icon icon="ep:tickets" class="mr-[5px] text-[#409eff]" />
-              数据总量：{{ exportRows.length }}行 {{ header.length }}列
-            </p>
-          </div>
-        </ElFormItem>
-      </ElForm>
-      <template #footer>
-        <span class="dialog-footer">
-          <ElButton size="small" @click="exportDialogVisible = false">
-            取 消
-          </ElButton>
-          <ElButton
-            size="small"
-            type="primary"
-            @click="confirmExport"
-            :loading="exporting"
-          >
-            确定导出
-          </ElButton>
-        </span>
-      </template>
-    </ElDialog>
+      :exporting="exporting"
+      :summary="{
+        columns: header.length,
+        currentPageOnly: isDynamicPage,
+        pageNo,
+        rows: exportRows.length,
+        total,
+      }"
+      @confirm="confirmExport"
+    />
   </div>
 </template>
-<style lang="scss">
-/*
- * 导出对话框：append-to-body 后对话框不在本组件 DOM 下，scoped 的 :deep 匹配不到，这里不用 scoped，
- * 全部限定在对话框自身的专属类 .aj-dashboard-table-export-dialog 下，只作用于本组件的导出对话框
- * 窄屏（≤ 576px）由 fullscreen 属性切到全屏，下面按 Element Plus 的 .is-fullscreen 调整内部布局，宽高仍由 Element Plus 控制
- */
-.el-dialog.aj-dashboard-table-export-dialog {
-  padding: 0;
-  border-radius: 6px;
-  box-shadow: 0 3px 10px rgb(0 0 0 / 30%);
-
-  @media screen and (width <= 768px) {
-    .el-form-item__label {
-      width: 80px !important;
-    }
-
-    .el-radio-group {
-      flex-wrap: wrap;
-    }
-  }
-
-  .el-dialog__header {
-    padding: 15px 20px;
-    border-bottom: 1px solid var(--el-border-color-lighter);
-  }
-
-  .el-dialog__body {
-    padding: 20px;
-  }
-
-  .el-dialog__footer {
-    padding: 10px 20px 15px;
-    border-top: 1px solid var(--el-border-color-lighter);
-  }
-
-  .el-form-item {
-    margin-bottom: 15px;
-  }
-
-  &.is-fullscreen {
-    display: flex;
-    flex-direction: column;
-    border-radius: 0;
-
-    .el-dialog__body {
-      flex: 1;
-      min-height: 0;
-      padding: 15px;
-      overflow-y: auto;
-    }
-
-    .el-radio-group {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-
-      .el-radio {
-        margin-right: 0;
-        margin-bottom: 10px;
-      }
-    }
-  }
-}
-</style>

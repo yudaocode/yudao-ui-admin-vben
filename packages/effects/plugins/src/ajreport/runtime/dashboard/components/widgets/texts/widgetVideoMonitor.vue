@@ -11,7 +11,7 @@ import {
   watch,
 } from 'vue';
 
-import { vLoading } from 'element-plus';
+import { VbenLoading } from '@vben-core/shadcn-ui';
 
 import { useMessage } from '../../../shims/message';
 import { useWidget } from '../../core/widgets/useWidget';
@@ -236,11 +236,11 @@ onBeforeUnmount(() => {
     :style="styleObj"
   >
     <div
-      class="h-full min-w-[200px] flex flex-[0.3] flex-col pr-[10px]"
+      class="relative h-full min-w-[200px] flex flex-[0.3] flex-col pr-[10px]"
       :style="videoListStyle2"
-      v-loading="loading"
       v-if="isShowList"
     >
+      <VbenLoading :spinning="loading" />
       <!-- video-check-list、check-box、list-active 也是 setProStyle、handleCheck 查找元素写 CSS 变量的选择器，不能去掉；
            悬停色、选中色、选中文字色取这些 CSS 变量（--hover-list-color、--hover-list-font-color），未写入时用默认色 -->
       <div

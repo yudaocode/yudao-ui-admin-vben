@@ -5,10 +5,8 @@ import type { LinkageParam } from '../../core/linkage/linkageState';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
-import { ElRadioButton, ElRadioGroup } from 'element-plus';
-
+import { useAjDashboardHost } from '../../../host/context';
 import { useWidget, widgetProps } from '../../core/widgets/useWidget';
-import AnjiSelect from './AnjiSelect.vue';
 
 defineOptions({ name: 'WidgetSelect' });
 
@@ -24,9 +22,11 @@ const {
   stopRefresh,
 } = useWidget(props, { setOptionsData });
 
-const selectValue = ref('');
+const selectValue = ref<any>('');
 const options = ref<any>({});
 const model = ref('1');
+// 单选按钮组、下拉框按宿主的组件库显示（host.ui.widgets.Select）：本组件算好选项、样式，处理选中后的联动
+const SelectView = useAjDashboardHost().ui.widgets.Select;
 
 const styleObj = computed(() => ({
   position: props.ispreview ? 'absolute' : 'static',
@@ -47,6 +47,60 @@ const EMPTY_LINKAGE_MESSAGE = { label: '', value: '' };
 const change = (val: unknown, item: LinkageMessage) => {
   const cleared = val === undefined || val === null || val === '';
   emitLinkage(cleared ? EMPTY_LINKAGE_MESSAGE : item); // 联动-源组件逻辑
+};
+
+/** 选项列表：静态数据、数据集返回的数组（或按键存的对象）都按值取 */
+const optionList = computed<any[]>(() => Object.values(options.value || {}));
+
+/** 展示方式：配置 model 为 '2' 时是单选按钮组，否则是下拉框（源 AnjiSelect） */
+const viewMode = computed(() => (model.value === '2' ? 'radio' : 'select'));
+
+/**
+ * 交给界面的选项：单选按钮保留原值；下拉框的值转成字符串（源 AnjiSelect 按 `${item.value}` 作选项值），
+ * 选中后再按 looseEqualsSelected 找回原选项
+ */
+const viewOptions = computed(() =>
+  optionList.value.map((item: any) => ({
+    label: item.label,
+    value: viewMode.value === 'radio' ? item.value : `${item.value}`,
+  })),
+);
+
+/** 界面上的选中值：下拉框同源 AnjiSelect 显示成字符串，空值为 '' */
+const viewValue = computed({
+  get: () => {
+    if (viewMode.value === 'radio') return selectValue.value;
+    return selectValue.value == null ? '' : `${selectValue.value}`;
+  },
+  set: (value) => {
+    selectValue.value = value;
+  },
+});
+
+/**
+ * 选项值与选中值按 `==` 的规则比较：选中值是选项 value 的字符串（清空时为 undefined），
+ * 选项值来自数据，可能是数字。与原 `item[props.option] == value` 对原始类型的结果相同（源 AnjiSelect）
+ */
+const looseEqualsSelected = (optionValue: unknown, value: unknown) => {
+  if (value === null || value === undefined || value === '')
+    return optionValue === null || optionValue === undefined;
+  if (typeof optionValue === 'string') return optionValue === value;
+  return (
+    optionValue !== null &&
+    optionValue !== undefined &&
+    Number(optionValue) === Number(value)
+  );
+};
+
+/** 界面选中（含清空）：找回原选项，向联动目标发送 */
+const handleViewChange = (value: unknown) => {
+  const item =
+    viewMode.value === 'radio'
+      ? optionList.value.find((option: any) => option.value === value)
+      : optionList.value.find((option: any) =>
+          looseEqualsSelected(option.value, value),
+        );
+  change(value, item);
 };
 
 // 联动收到的取数参数，只保存在本组件运行时：不写回 props，避免触发配置 watch 再取一次数；
@@ -126,90 +180,13 @@ onMounted(() => {
 });
 </script>
 <template>
-  <ElRadioGroup
-    class="el-radio-button-custom"
-    v-model="selectValue"
-    size="default"
-    :style="styleObj"
-    @change="
-      (val) =>
-        change(
-          val,
-          options.find((item: any) => item.value === val),
-        )
-    "
-    v-if="model === '2'"
-  >
-    <ElRadioButton
-      v-for="item in options"
-      :key="item.value"
-      :value="item.value"
-    >
-      {{ item.label }}
-    </ElRadioButton>
-  </ElRadioGroup>
-  <AnjiSelect
-    v-else
-    class="select"
-    :style="styleObj"
+  <component
+    :is="SelectView"
+    v-model="viewValue"
+    :mode="viewMode"
+    :options="viewOptions"
     :placeholder="placeholder"
-    v-model:value="selectValue"
-    :local-options="options"
-    label="label"
-    option="value"
-    @change="change"
+    :select-style="styleObj"
+    @change="handleViewChange"
   />
 </template>
-<style scoped lang="scss">
-.select {
-  :deep(.el-select) {
-    height: 100%;
-
-    .el-select__wrapper {
-      height: 100%;
-      color: inherit;
-      background: inherit;
-    }
-
-    .el-select__placeholder {
-      font-family: sans-serif;
-      font-size: 16px;
-      font-weight: normal;
-      color: inherit;
-    }
-
-    .el-select__selected-item {
-      color: inherit;
-    }
-  }
-}
-
-.el-radio-button-custom {
-  display: flex;
-  flex-direction: row;
-
-  :deep(.el-radio-button) {
-    flex: 1;
-    height: 100% !important;
-  }
-
-  :deep(.el-radio-button__inner) {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    width: 100% !important;
-    height: 100% !important;
-    padding: 0 !important;
-    font-size: 16px;
-    color: inherit;
-    background: inherit;
-  }
-
-  :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) {
-    color: #fff !important;
-    background-color: #40a0ffb3 !important;
-    border: 1px solid #fff !important;
-  }
-}
-</style>

@@ -10,8 +10,7 @@ import type { LinkageParam } from '../../core/linkage/linkageState';
 
 import { computed, onMounted, reactive } from 'vue';
 
-import { ElButton } from 'element-plus';
-
+import { useAjDashboardHost } from '../../../host/context';
 import { useMessage } from '../../../shims/message';
 import { useWidget, widgetProps } from '../../core/widgets/useWidget';
 
@@ -23,6 +22,8 @@ const { emitLinkage, registerLinkageTarget, objToOne } = useWidget(props, {
   setFormData,
 });
 const message = useMessage();
+// 按钮按宿主的组件库显示（host.ui.widgets.Button）：本组件算好样式、处理点击后的联动
+const ButtonView = useAjDashboardHost().ui.widgets.Button;
 
 const formData = reactive<Record<string, any>>({}); // 要提交的参数表单
 
@@ -92,8 +93,10 @@ onMounted(() => {
 
 <template>
   <div class="button">
-    <ElButton
-      :style="{
+    <component
+      :is="ButtonView"
+      :text="styleColor.text"
+      :button-style="{
         position: styleColor.position,
         width: styleColor.width,
         height: styleColor.height,
@@ -110,8 +113,6 @@ onMounted(() => {
         display: styleColor.display,
       }"
       @click="click"
-    >
-      {{ styleColor.text }}
-    </ElButton>
+    />
   </div>
 </template>

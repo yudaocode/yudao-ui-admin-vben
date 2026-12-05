@@ -1,5 +1,3 @@
-import type { UploadRequestOptions } from 'element-plus';
-
 import type { InjectionKey, Ref } from 'vue';
 
 import { onBeforeUnmount, provide, ref } from 'vue';
@@ -23,7 +21,7 @@ import {
 import { getToolByCode } from '../tools/index';
 
 /**
- * 保存前要先应用的面板修改：数据面板（DynamicComponents.vue）改了数据集、参数、字段用途但没点「刷新」时，
+ * 保存前要先应用的面板修改：数据面板（宿主的 DynamicComponents）改了数据集、参数、字段用途但没点「刷新」时，
  * 由它在这里登记，保存时先按「刷新」同样回传给组件，再保存。
  * 返回 false 表示有修改但现在还不能应用（新选的数据集还在加载或加载失败），这次不保存
  */
@@ -40,7 +38,7 @@ export const usePersist = (ctx: {
   dashboard: Ref<Record<string, any>>; // 大屏属性（标题、宽高、背景、刷新间隔）
   bigscreenWidth: Ref<number | string>;
   bigscreenHeight: Ref<number | string>;
-  toolbarRef: Ref; // 顶部工具栏（DesignerToolbar.vue），导入后清空已选文件
+  toolbarRef: Ref; // 顶部工具栏（宿主的 DesignerToolbar），导入后清空已选文件
   screenOptions: Ref<Record<string, any>>; // 本设计器的大屏根配置项，打开、导入时重建
   selectScreen: () => void; // 右侧面板切到大屏
   resetSelectionAfterWidgetsReplaced: () => void;
@@ -304,13 +302,13 @@ export const usePersist = (ctx: {
   };
 
   /**
-   * el-upload 的 http-request：POST /report/aj/dashboard/import，表单字段 reportCode、file
-   * 导入按钮和上传控件在顶部工具栏 DesignerToolbar.vue 里，结束后通过它清空已选文件
+   * 导入 ZIP：POST /report/aj/dashboard/import，表单字段 reportCode、file。
+   * 导入按钮和上传控件在宿主的顶部工具栏（DesignerToolbar）里，选中文件后调用本方法，结束后通过它清空已选文件
    */
-  const handleUpload = async (options: UploadRequestOptions) => {
+  const handleUpload = async (file: File) => {
     let imported = false;
     try {
-      await DashboardApi.importDashboard(reportCode, options.file);
+      await DashboardApi.importDashboard(reportCode, file);
       imported = true;
     } catch {
       // 失败时宿主请求封装已弹出具体原因（如「导入文件不合法：缺少 dashboard.json」），这里不再补弹。画布保持原样。

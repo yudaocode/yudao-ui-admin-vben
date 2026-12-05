@@ -4,7 +4,7 @@ import type { LinkageParam } from '../../core/linkage/linkageState';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { createImageViewer } from '../../../shims/image-viewer';
+import { useAjDashboardHost } from '../../../host/context';
 import { useWidget } from '../../core/widgets/useWidget';
 import { toTrustedImageUrl } from './imageUrl';
 
@@ -69,15 +69,12 @@ const zoomable = computed(
 const zoomLabel = computed(
   () => `放大查看${transStyle.value.layerName || '图片'}`,
 );
+const host = useAjDashboardHost();
 let closeViewer: (() => void) | undefined; // 当前打开的放大预览，组件卸载（离开页面、定时刷新重建）时一并关闭
 const handleZoom = () => {
   if (!zoomable.value) return;
   closeViewer?.();
-  closeViewer = createImageViewer({
-    urlList: [imageUrl.value],
-    hideOnClickModal: true,
-    zIndex: 9999,
-  });
+  closeViewer = host.ui.previewImage({ urlList: [imageUrl.value] });
 };
 onBeforeUnmount(() => closeViewer?.());
 
