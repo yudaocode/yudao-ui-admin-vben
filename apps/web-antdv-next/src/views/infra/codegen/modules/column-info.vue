@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { InfraCodegenApi } from '#/api/infra/codegen';
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { DictTypeSimpleRespVO } from '#/api/system/dict/type';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
@@ -58,7 +58,7 @@ defineExpose({
 });
 
 /** 初始化 */
-const dictTypeOptions = ref<SystemDictTypeApi.DictType[]>([]); // 字典类型选项
+const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]); // 字典类型选项
 
 onMounted(async () => {
   dictTypeOptions.value = await getSimpleDictTypeList();

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { DictTypeRespVO, DictTypeSaveReqVO } from '#/api/system/dict/type';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useTypeFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemDictTypeApi.DictType>();
+const formData = ref<DictTypeRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['字典类型'])
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemDictTypeApi.DictType;
+    const data = (await formApi.getValues()) as DictTypeSaveReqVO;
     try {
       await (formData.value?.id ? updateDictType(data) : createDictType(data));
       // 关闭并提示
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemDictTypeApi.DictType;
+    const data = modalApi.getData() as DictTypeRespVO;
     if (!data || !data.id) {
       return;
     }

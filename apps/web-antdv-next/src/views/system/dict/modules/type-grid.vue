@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { DictTypeRespVO } from '#/api/system/dict/type';
 
 import { ref } from 'vue';
 
@@ -54,12 +54,12 @@ function handleCreate() {
 }
 
 /** 编辑字典类型 */
-function handleEdit(row: SystemDictTypeApi.DictType) {
+function handleEdit(row: DictTypeRespVO) {
   typeFormModalApi.setData(row).open();
 }
 
 /** 删除字典类型 */
-async function handleDelete(row: SystemDictTypeApi.DictType) {
+async function handleDelete(row: DictTypeRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -94,7 +94,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemDictTypeApi.DictType[];
+  records: DictTypeRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -127,9 +127,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemDictTypeApi.DictType>,
+  } as VxeTableGridOptions<DictTypeRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: SystemDictTypeApi.DictType }) => {
+    cellClick: ({ row }: { row: DictTypeRespVO }) => {
       emit('select', row.type);
     },
     checkboxAll: handleRowCheckboxChange,

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDictDataApi } from '#/api/system/dict/data';
+import type { DictDataRespVO } from '#/api/system/dict/data';
 
 import { ref, watch } from 'vue';
 
@@ -62,12 +62,12 @@ function handleCreate() {
 }
 
 /** 编辑字典数据 */
-function handleEdit(row: SystemDictDataApi.DictData) {
+function handleEdit(row: DictDataRespVO) {
   dataFormModalApi.setData(row).open();
 }
 
 /** 删除字典数据 */
-async function handleDelete(row: SystemDictDataApi.DictData) {
+async function handleDelete(row: DictDataRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.label]),
   });
@@ -100,7 +100,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemDictDataApi.DictData[];
+  records: DictDataRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -133,7 +133,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemDictDataApi.DictData>,
+  } as VxeTableGridOptions<DictDataRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

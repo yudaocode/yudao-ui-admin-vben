@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDictDataApi } from '#/api/system/dict/data';
+import type { DictDataRespVO, DictDataSaveReqVO } from '#/api/system/dict/data';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import { useDataFormSchema } from '../data';
 defineOptions({ name: 'SystemDictDataForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemDictDataApi.DictData>();
+const formData = ref<DictDataRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['字典数据'])
@@ -48,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemDictDataApi.DictData;
+    const data = (await formApi.getValues()) as DictDataSaveReqVO;
     try {
       await (formData.value?.id ? updateDictData(data) : createDictData(data));
       // 关闭并提示
@@ -65,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemDictDataApi.DictData;
+    const data = modalApi.getData() as DictDataRespVO;
     if (!data || !data.id) {
       // 设置 dictType
       await formApi.setValues(data);

@@ -5,7 +5,7 @@ import type {
 } from '@vben/plugins/ajreport/runtime';
 
 import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { SystemDictTypeApi } from '#/api/system/dict/type';
+import type { DictTypeSimpleRespVO } from '#/api/system/dict/type';
 
 import { computed, ref, watch } from 'vue';
 
@@ -89,7 +89,7 @@ const paginationSheetId = ref<string | undefined>(undefined); // 为空时是第
 const paginationHeaderRows = ref<number | undefined>(1);
 const paginationPageSize = ref<number>(AJ_EXCEL_PAGE_SIZES[0] ?? 50);
 const rows = ref<ParamRow[]>([]);
-const dictTypes = ref<SystemDictTypeApi.DictType[]>([]);
+const dictTypes = ref<DictTypeSimpleRespVO[]>([]);
 
 /** 字典类型下拉选项 */
 const dictTypeOptions = computed(() =>
