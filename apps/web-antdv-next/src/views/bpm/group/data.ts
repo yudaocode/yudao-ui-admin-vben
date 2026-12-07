@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { h } from 'vue';
 
@@ -14,7 +14,7 @@ import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let userList: SystemUserApi.User[] = [];
+let userList: UserSimpleRespVO[] = [];
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

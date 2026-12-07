@@ -2,7 +2,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaFilePermissionApi } from '#/api/oa/file/permission';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { ref } from 'vue';
 
@@ -28,7 +28,7 @@ defineOptions({ name: 'OaFilePermissionList' });
 const emit = defineEmits(['success']);
 
 const nodeId = ref(0); // 文件节点编号
-const userList = ref<SystemUserApi.User[]>([]); // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]); // 用户列表
 const deptList = ref<DeptSimpleRespVO[]>([]); // 部门列表
 
 const [PermissionFormModal, permissionFormModalApi] = useVbenModal({

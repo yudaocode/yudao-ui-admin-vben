@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { onMounted, ref } from 'vue';
 
@@ -22,7 +22,7 @@ const {
 } = useCalendar();
 
 const userId = ref<number>();
-const userOptions = ref<SystemUserApi.User[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
 
 /** 查询当前月份的排班日历，按选中人员过滤 */
 function doFetch() {

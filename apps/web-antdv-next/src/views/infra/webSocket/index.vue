@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, onMounted, ref, watchEffect } from 'vue';
 
@@ -188,7 +188,7 @@ function getMessageTypeText(type?: string) {
 }
 
 /** 初始化 */
-const userList = ref<SystemUserApi.User[]>([]); // 用户列表
+const userList = ref<UserSimpleRespVO[]>([]); // 用户列表
 
 onMounted(async () => {
   userList.value = await getSimpleUserList();

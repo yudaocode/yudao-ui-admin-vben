@@ -3,7 +3,7 @@ import type { BpmProcessExpressionApi } from '#/api/bpm/processExpression';
 import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
 import type { PostSimpleRespVO } from '#/api/system/post';
 import type { RoleRespVO } from '#/api/system/role';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import {
   computed,
@@ -67,7 +67,7 @@ const bpmnInstances = () => (window as Record<string, any>)?.bpmnInstances;
 const roleOptions = ref<RoleRespVO[]>([]); // 角色列表
 const deptTreeOptions = ref<any>(); // 部门树
 const postOptions = ref<PostSimpleRespVO[]>([]); // 岗位列表
-const userOptions = ref<SystemUserApi.User[]>([]); // 用户列表
+const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
 const userGroupOptions = ref<BpmUserGroupApi.UserGroup[]>([]); // 用户组列表
 // @ts-expect-error: tree ref instance type is provided by the UI library at runtime
 const treeRef = ref<any>();

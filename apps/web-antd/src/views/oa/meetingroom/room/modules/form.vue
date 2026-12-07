@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
 
@@ -28,7 +28,7 @@ const getTitle = computed(() => {
 
 /** 选择负责人，回显联系方式 */
 function handleManagerChange(
-  user: SystemUserApi.User | SystemUserApi.User[] | undefined,
+  user: undefined | UserRespVO | UserRespVO[],
 ) {
   formApi.setFieldValue(
     'managerPhone',

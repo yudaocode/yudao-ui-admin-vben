@@ -10,7 +10,7 @@ import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { PostSimpleRespVO } from '#/api/system/post';
 import type { RoleRespVO } from '#/api/system/role';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, nextTick, ref, toRaw, unref, watch } from 'vue';
 
@@ -357,7 +357,7 @@ export type CopyTaskFormType = {
 export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([])); // 角色列表
   const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([])); // 岗位列表
-  const userOptions = inject<Ref<SystemUserApi.User[]>>('userList', ref([])); // 用户列表
+  const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([])); // 用户列表
   const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([])); // 部门列表
   const userGroupOptions = inject<Ref<BpmUserGroupApi.UserGroup[]>>(
     'userGroupList',

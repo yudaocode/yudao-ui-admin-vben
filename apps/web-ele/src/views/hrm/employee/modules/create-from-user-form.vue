@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { nextTick, ref } from 'vue';
 
@@ -97,7 +97,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 async function handleUserChange(
-  users: SystemUserApi.User | SystemUserApi.User[] | undefined,
+  users: undefined | UserRespVO | UserRespVO[],
 ) {
   const list = Array.isArray(users) ? users : [];
   if (users && !Array.isArray(users)) {

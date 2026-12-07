@@ -7,7 +7,7 @@ import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { PostSimpleRespVO } from '#/api/system/post';
 import type { RoleRespVO } from '#/api/system/role';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, onMounted, provide, ref, watch } from 'vue';
 
@@ -94,7 +94,7 @@ watch(
 
 const roleOptions = ref<RoleRespVO[]>([]); // 角色列表
 const postOptions = ref<PostSimpleRespVO[]>([]); // 岗位列表
-const userOptions = ref<SystemUserApi.User[]>([]); // 用户列表
+const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
 const deptOptions = ref<DeptSimpleRespVO[]>([]); // 部门列表
 const deptTreeOptions = ref();
 const userGroupOptions = ref<BpmUserGroupApi.UserGroup[]>([]); // 用户组列表

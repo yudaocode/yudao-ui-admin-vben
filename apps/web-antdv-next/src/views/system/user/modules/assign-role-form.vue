@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -52,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemUserApi.User;
+    const data = modalApi.getData() as UserRespVO;
     if (!data || !data.id) {
       return;
     }

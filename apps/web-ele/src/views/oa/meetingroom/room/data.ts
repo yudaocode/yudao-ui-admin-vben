@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { markRaw } from 'vue';
 
@@ -17,7 +17,7 @@ import { UserSelect } from '#/views/system/user/components';
 /** 新增/修改的表单 */
 export function useFormSchema(options: {
   onManagerChange: (
-    user: SystemUserApi.User | SystemUserApi.User[] | undefined,
+    user: undefined | UserRespVO | UserRespVO[],
   ) => void;
 }): VbenFormSchema[] {
   return [

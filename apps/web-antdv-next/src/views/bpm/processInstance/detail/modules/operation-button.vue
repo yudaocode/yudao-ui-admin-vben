@@ -3,7 +3,7 @@
 import type { FormInstance } from 'antdv-next';
 
 import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -69,7 +69,7 @@ const props = defineProps<{
   normalFormApi: any; // 流程表单 formCreate Api
   processDefinition: any; // 流程定义信息
   processInstance: any; // 流程实例信息
-  userOptions: SystemUserApi.User[];
+  userOptions: UserSimpleRespVO[];
   writableFields: string[]; // 流程表单可以编辑的字段
 }>(); // 当前登录的编号
 const emit = defineEmits(['success']);

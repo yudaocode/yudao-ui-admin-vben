@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { ref } from 'vue';
 
@@ -81,12 +81,12 @@ function handleImport() {
 }
 
 /** 编辑用户 */
-function handleEdit(row: SystemUserApi.User) {
+function handleEdit(row: UserRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除用户 */
-async function handleDelete(row: SystemUserApi.User) {
+async function handleDelete(row: UserRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.username]),
     duration: 0,
@@ -121,25 +121,25 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemUserApi.User[];
+  records: UserRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 重置密码 */
-function handleResetPassword(row: SystemUserApi.User) {
+function handleResetPassword(row: UserRespVO) {
   resetPasswordModalApi.setData(row).open();
 }
 
 /** 分配角色 */
-function handleAssignRole(row: SystemUserApi.User) {
+function handleAssignRole(row: UserRespVO) {
   assignRoleModalApi.setData(row).open();
 }
 
 /** 更新用户状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: SystemUserApi.User,
+  row: UserRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -183,7 +183,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemUserApi.User>,
+  } as VxeTableGridOptions<UserRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

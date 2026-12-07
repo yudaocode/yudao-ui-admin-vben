@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO, UserSaveReqVO } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemUserApi.User>();
+const formData = ref<UserRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['用户'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemUserApi.User;
+    const data = (await formApi.getValues()) as UserSaveReqVO;
     if (data.mobile === '') {
       data.mobile = undefined;
     }
@@ -62,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemUserApi.User;
+    const data = modalApi.getData() as UserRespVO;
     if (!data || !data.id) {
       return;
     }

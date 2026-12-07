@@ -400,7 +400,7 @@ async function loadPrintLookupMaps(formFieldsObj: FormFieldRule[]) {
     ),
     userMap: new Map(
       (userList ?? []).map(
-        (item) => [String(item.id), item.nickname ?? item.username] as const,
+        (item) => [String(item.id), item.nickname] as const,
       ),
     ),
   } satisfies PrintLookupMaps;

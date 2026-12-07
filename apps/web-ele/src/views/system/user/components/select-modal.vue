@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref, watch } from 'vue';
 
@@ -51,7 +51,7 @@ withDefaults(
 const emit = defineEmits<{
   cancel: [];
   closed: [];
-  confirm: [value: SystemUserApi.User[]];
+  confirm: [value: UserRespVO[]];
   'update:value': [value: number[]];
 }>();
 
@@ -63,7 +63,7 @@ const selectedDeptId = ref<number>();
 const deptSearchKeys = ref('');
 
 // 用户数据管理
-const userList = ref<SystemUserApi.User[]>([]); // 存储所有已知用户
+const userList = ref<UserRespVO[]>([]); // 存储所有已知用户
 const selectedUserIds = ref<number[]>([]);
 const transferRef = ref<any>();
 
@@ -119,7 +119,7 @@ const [Modal, modalApi] = useVbenModal<{ userIds?: number[] }>({
 // 左侧列表状态
 const leftListState = ref({
   searchValue: '',
-  dataSource: [] as SystemUserApi.User[],
+  dataSource: [] as UserRespVO[],
   pagination: {
     current: 1,
     pageSize: 10,
@@ -130,7 +130,7 @@ const leftListState = ref({
 // 右侧列表状态
 const rightListState = ref({
   searchValue: '',
-  dataSource: [] as SystemUserApi.User[],
+  dataSource: [] as UserRespVO[],
   pagination: {
     current: 1,
     pageSize: 10,

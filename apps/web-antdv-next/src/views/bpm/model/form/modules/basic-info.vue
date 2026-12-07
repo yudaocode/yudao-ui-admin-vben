@@ -5,7 +5,7 @@ import type { PropType } from 'vue';
 
 import type { BpmCategoryApi } from '#/api/bpm/category';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { ref, watch } from 'vue';
 
@@ -37,7 +37,7 @@ const props = defineProps({
     required: true,
   },
   userList: {
-    type: Array as PropType<SystemUserApi.User[]>,
+    type: Array as PropType<UserSimpleRespVO[]>,
     required: true,
   },
   deptList: {
@@ -59,10 +59,10 @@ const [DeptSelectModalComp, deptSelectModalApi] = useVbenModal({
 const formRef = ref(); // 表单引用
 const modelData = defineModel<any>(); // 创建本地数据副本
 
-const selectedStartUsers = ref<SystemUserApi.User[]>([]); // 选中的发起人
+const selectedStartUsers = ref<UserSimpleRespVO[]>([]); // 选中的发起人
 const selectedStartDepts = ref<DeptSimpleRespVO[]>([]); // 选中的发起部门
 
-const selectedManagerUsers = ref<SystemUserApi.User[]>([]); // 选中的流程管理员
+const selectedManagerUsers = ref<UserSimpleRespVO[]>([]); // 选中的流程管理员
 const currentSelectType = ref<'manager' | 'start'>('start');
 const selectedUsers = ref<number[]>(); // 选中的用户
 const rules: Record<string, Rule[]> = {
@@ -99,9 +99,9 @@ watch(
   () => modelData.value,
   (newVal) => {
     selectedStartUsers.value = newVal.startUserIds?.length
-      ? (props.userList.filter((user: SystemUserApi.User) =>
+      ? (props.userList.filter((user: UserSimpleRespVO) =>
           newVal.startUserIds.includes(user.id),
-        ) as SystemUserApi.User[])
+        ) as UserSimpleRespVO[])
       : [];
     selectedStartDepts.value = newVal.startDeptIds?.length
       ? (props.deptList.filter((dept: DeptSimpleRespVO) =>
@@ -109,9 +109,9 @@ watch(
         ) as DeptSimpleRespVO[])
       : [];
     selectedManagerUsers.value = newVal.managerUserIds?.length
-      ? (props.userList.filter((user: SystemUserApi.User) =>
+      ? (props.userList.filter((user: UserSimpleRespVO) =>
           newVal.managerUserIds.includes(user.id),
-        ) as SystemUserApi.User[])
+        ) as UserSimpleRespVO[])
       : [];
   },
   {
@@ -152,7 +152,7 @@ function openManagerUserSelect() {
 }
 
 /** 处理用户选择确认 */
-function handleUserSelectConfirm(userList: SystemUserApi.User[]) {
+function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
   modelData.value =
     currentSelectType.value === 'start'
       ? {
@@ -205,7 +205,7 @@ function handleStartUserTypeChange(value: SelectValue) {
 }
 
 /** 移除发起人 */
-function handleRemoveStartUser(user: SystemUserApi.User) {
+function handleRemoveStartUser(user: UserSimpleRespVO) {
   modelData.value = {
     ...modelData.value,
     startUserIds: modelData.value.startUserIds.filter(
@@ -225,7 +225,7 @@ function handleRemoveStartDept(dept: DeptSimpleRespVO) {
 }
 
 /** 移除管理员 */
-function handleRemoveManagerUser(user: SystemUserApi.User) {
+function handleRemoveManagerUser(user: UserSimpleRespVO) {
   modelData.value = {
     ...modelData.value,
     managerUserIds: modelData.value.managerUserIds.filter(

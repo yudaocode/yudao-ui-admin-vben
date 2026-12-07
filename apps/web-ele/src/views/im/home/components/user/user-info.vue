@@ -3,7 +3,7 @@ import type { CheckboxValueType } from 'element-plus';
 
 import type { User } from '../../types';
 
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, h, nextTick, ref, watch } from 'vue';
 
@@ -199,14 +199,14 @@ function handleAddFriend() {
   if (!props.user?.id) {
     return;
   }
-  const presetUser: SystemUserApi.UserSimple = {
+  const presetUser: UserSimpleRespVO = {
     id: props.user.id,
     nickname: props.user.nickname,
     avatar: props.user.avatar,
     sex: props.user.sex,
     deptId: props.user.deptId,
     deptName: props.user.deptName,
-  } as SystemUserApi.UserSimple;
+  } as UserSimpleRespVO;
   friendAddDialogRef.value?.open({
     presetUser,
     addSource: props.addSource,

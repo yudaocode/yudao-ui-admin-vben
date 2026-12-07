@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 
@@ -100,7 +100,7 @@ const auditIconsMap: {
   [BpmTaskStatusEnum.WAIT]: SvgBpmRunningIcon,
 };
 const activityNodes = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]); // 审批节点信息
-const userOptions = ref<SystemUserApi.User[]>([]); // 用户列表
+const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
 
 const fApi = ref<any>();
 const detailForm = ref({

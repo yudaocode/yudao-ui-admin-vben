@@ -4,7 +4,7 @@ import type { Ref } from 'vue';
 import type { SimpleFlowNode } from '../../consts';
 
 import type { DeptSimpleRespVO } from '#/api/system/dept';
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, ref } from 'vue';
 
@@ -36,7 +36,7 @@ const startUserIds = inject<Ref<any[]>>('startUserIds');
 // 可发起流程的部门编号
 const startDeptIds = inject<Ref<any[]>>('startDeptIds');
 // 用户列表
-const userOptions = inject<Ref<SystemUserApi.User[]>>('userList');
+const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList');
 // 部门列表
 const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList');
 // 当前节点

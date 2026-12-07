@@ -10,7 +10,7 @@
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue';
 
-import type { SystemUserApi } from '#/api/system/user';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, nextTick, onMounted, ref, toRaw, watch } from 'vue';
 
@@ -435,7 +435,7 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 //   };
 // }
 
-const userOptions = ref<SystemUserApi.User[]>([]); // 用户列表
+const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
 
 onMounted(async () => {
   // 获得用户列表
