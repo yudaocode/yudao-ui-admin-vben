@@ -1,0 +1,160 @@
+/**
+ * @form-create/antd-designer 暗黑模式主题适配
+ *
+ * 上游 @form-create/antd-designer 内置样式大量硬编码了亮色背景（#fff / #f5f5f5 / #ececec）
+ * 与深色文字（#262626 / #666），在 Vben5 暗黑主题（html.dark）下与 Ant Design Vue 暗色控件冲突，
+ * 导致白底白字或黑底黑字、边框刺眼等问题。
+ *
+ * 本文件仅在 html.dark 下生效，统一复用 Vben5 设计令牌，零侵入亮色模式。
+ */
+
+html.dark ._fc-designer,
+html.dark ._fc-designer .ant-layout,
+html.dark ._fc-designer .ant-layout-header,
+html.dark ._fc-designer .ant-layout-sider,
+html.dark ._fc-designer .ant-layout-content,
+html.dark ._fd-event-dialog .ant-layout-content,
+html.dark ._fd-event-dialog .ant-layout-sider {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+html.dark ._fc-l,
+html.dark ._fc-m,
+html.dark ._fc-r,
+html.dark ._fc-l-menu,
+html.dark ._fc-l-menu-form,
+html.dark ._fc-designer ._fc-l-tabs,
+html.dark ._fc-designer ._fc-r-tabs,
+html.dark ._fc-m-tools,
+html.dark ._fd-event-con ._fd-event-l,
+html.dark ._fd-event-con ._fd-event-r {
+  border-color: hsl(var(--border));
+}
+
+html.dark ._fc-l-group {
+  background-color: hsl(var(--background));
+  border-color: hsl(var(--border));
+}
+
+html.dark ._fc-l-label,
+html.dark ._fc-l-tab,
+html.dark ._fc-r-tab,
+html.dark ._fc-r-title,
+html.dark ._fc-struct-tree,
+html.dark ._fd-event-method > span:first-child > span,
+html.dark ._fd-fn-list-method > span:first-child > span {
+  color: hsl(var(--foreground));
+}
+
+html.dark ._fc-l-item {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+html.dark ._fc-l-item:hover {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+html.dark ._fc-l-close,
+html.dark ._fc-l-open,
+html.dark ._fc-r-close,
+html.dark ._fc-r-open {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+html.dark ._fc-r-tools-close,
+html.dark ._fd-event-title .fc-icon {
+  color: hsl(var(--muted-foreground));
+}
+
+/* 中间画布与占位区 */
+html.dark ._fc-m ._fc-m-con {
+  background-color: hsl(var(--background));
+}
+
+html.dark ._fc-m-drag,
+html.dark .draggable-drag,
+html.dark ._fc-m-input-handle,
+html.dark ._fd-draggable-drag.drag-holder {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+
+html.dark ._fc-child-empty,
+html.dark ._fd-aCard-drag.drag-holder,
+html.dark ._fd-aCollapsePanel-drag.drag-holder,
+html.dark ._fd-aTabPane-drag.drag-holder,
+html.dark ._fd-aTooltip-drag.drag-holder,
+html.dark ._fd-fcDialog-drag.drag-holder,
+html.dark ._fd-fcDrawer-drag.drag-holder,
+html.dark ._fd-fcInlineForm-drag.drag-holder,
+html.dark ._fd-group-drag.drag-holder,
+html.dark ._fd-stepFormItem-drag.drag-holder,
+html.dark ._fd-subForm-drag.drag-holder,
+html.dark ._fd-tableFormColumn-drag.drag-holder,
+html.dark ._fc-m .form-create ._fc-field-node,
+html.dark ._fc-m .form-create ._fc-l-item {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+/* 顶部工具条分隔线、扩展按钮与事件栏头 */
+html.dark ._fc-m-tools .line,
+html.dark ._fd-row-line {
+  background-color: hsl(var(--border));
+}
+
+html.dark ._fc-m-tools ._fd-m-extend,
+html.dark ._fd-event-con ._fd-event-head,
+html.dark ._fd-fn-tip {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+html.dark ._fd-menu-item {
+  border-color: transparent;
+  border-bottom-color: hsl(var(--border));
+}
+
+/* 内嵌 CodeMirror 与代码提示弹窗 */
+html.dark ._fc-designer .CodeMirror-gutters,
+html.dark ._fd-config-dialog .CodeMirror-gutters,
+html.dark ._fd-fn-ind {
+  background-color: hsl(var(--muted));
+  border-right-color: hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+html.dark ._fc-designer .CodeMirror-scroll,
+html.dark ._fd-config-dialog .CodeMirror-scroll {
+  background-color: hsl(var(--background));
+  caret-color: hsl(var(--foreground));
+  color: hsl(var(--foreground));
+}
+
+html.dark .CodeMirror-hints {
+  background-color: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+
+html.dark .CodeMirror-hint {
+  color: hsl(var(--foreground));
+}
+
+/* 边框/间距输入器 */
+html.dark ._fd-box-space-input,
+html.dark ._fd-box-space-input ._padding .fc-icon {
+  color: hsl(var(--foreground));
+}
+
+html.dark ._fd-box-space-input ._fd-input:focus,
+html.dark ._fd-box-space-input ._fd-input:hover {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--foreground));
+}
