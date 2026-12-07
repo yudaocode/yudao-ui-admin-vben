@@ -2,7 +2,7 @@
 import type { EditableMember } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { nextTick, onMounted, ref } from 'vue';
 
@@ -41,7 +41,7 @@ const emit = defineEmits(['success']); // 定义 success 事件，用于操作�
 
 const libraryId = ref(0); // 知识库编号
 const memberList = ref<EditableMember[]>([]); // 成员列表
-const deptTreeData = ref<SystemDeptApi.Dept[]>([]); // 部门树
+const deptTreeData = ref<DeptRespVO[]>([]); // 部门树
 const identityTypeOptions = useMemberIdentityTypeOptions(); // 成员类型选项
 const levelOptions = useMemberLevelOptions(); // 成员角色选项
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { ref } from 'vue';
@@ -65,7 +65,7 @@ async function handleExport() {
 
 /** 选择部门 */
 const searchDeptId = ref<number | undefined>(undefined);
-async function handleDeptSelect(dept?: SystemDeptApi.Dept) {
+async function handleDeptSelect(dept?: DeptSimpleRespVO) {
   searchDeptId.value = dept?.id;
   handleRefresh();
 }

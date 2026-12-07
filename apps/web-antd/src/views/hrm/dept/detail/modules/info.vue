@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { computed, ref } from 'vue';
 
@@ -11,7 +11,7 @@ import { useInfoSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{
-    dept: SystemDeptApi.Dept;
+    dept: DeptRespVO;
     leaderUserName?: string;
     parentDeptName?: string;
   }>(),

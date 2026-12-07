@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { ref } from 'vue';
 
@@ -39,17 +39,17 @@ function handleCreate() {
 }
 
 /** 添加下级部门 */
-function handleAppend(row: SystemDeptApi.Dept) {
+function handleAppend(row: DeptRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑部门 */
-function handleEdit(row: SystemDeptApi.Dept) {
+function handleEdit(row: DeptRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除部门 */
-async function handleDelete(row: SystemDeptApi.Dept) {
+async function handleDelete(row: DeptRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -84,7 +84,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemDeptApi.Dept[];
+  records: DeptRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -122,7 +122,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<SystemDeptApi.Dept>,
+  } as VxeTableGridOptions<DeptRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

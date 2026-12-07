@@ -2,7 +2,7 @@
 import type { Recordable } from '@vben/types';
 
 import type { SystemMenuApi } from '#/api/system/menu';
-import type { SystemRoleApi } from '#/api/system/role';
+import type { RoleRespVO } from '#/api/system/role';
 
 import { nextTick, ref } from 'vue';
 
@@ -76,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 加载菜单列表
     await loadMenuTree();
-    const data = modalApi.getData() as SystemRoleApi.Role;
+    const data = modalApi.getData() as RoleRespVO;
     if (!data || !data.id) {
       return;
     }

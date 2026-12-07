@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { nextTick, ref } from 'vue';
 
@@ -30,15 +30,15 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  confirm: [deptList: SystemDeptApi.Dept[]];
+  confirm: [deptList: DeptSimpleRespVO[]];
 }>();
 
 const deptTree = ref<any[]>([]); // 部门树形结构
 const selectedDeptIds = ref<number[]>([]); // 选中的部门 ID 列表
-const deptData = ref<SystemDeptApi.Dept[]>([]); // 部门数据
+const deptData = ref<DeptSimpleRespVO[]>([]); // 部门数据
 const treeRef = ref(); // Tree 组件引用
 
-const [Modal, modalApi] = useVbenModal<{ selectedList?: SystemDeptApi.Dept[] }>(
+const [Modal, modalApi] = useVbenModal<{ selectedList?: DeptSimpleRespVO[] }>(
   {
     async onConfirm() {
       // 获取选中的部门ID（selectedDeptIds 由 handleCheck 实时维护，
@@ -72,7 +72,7 @@ const [Modal, modalApi] = useVbenModal<{ selectedList?: SystemDeptApi.Dept[] }>(
         // 设置已选择的部门
         if (data.selectedList?.length) {
           const selectedIds = data.selectedList
-            .map((dept: SystemDeptApi.Dept) => dept.id)
+            .map((dept: DeptSimpleRespVO) => dept.id)
             .filter((id): id is number => id !== undefined);
           selectedDeptIds.value = selectedIds;
           treeRef.value.setCheckedKeys(selectedIds);

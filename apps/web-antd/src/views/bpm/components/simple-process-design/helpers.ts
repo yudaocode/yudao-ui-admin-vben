@@ -7,9 +7,9 @@ import type {
 } from './consts';
 
 import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemPostApi } from '#/api/system/post';
-import type { SystemRoleApi } from '#/api/system/role';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
+import type { PostSimpleRespVO } from '#/api/system/post';
+import type { RoleRespVO } from '#/api/system/role';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { inject, nextTick, ref, toRaw, unref, watch } from 'vue';
@@ -355,15 +355,15 @@ export type CopyTaskFormType = {
  * @description 节点表单数据。 用于审批节点、抄送节点
  */
 export function useNodeForm(nodeType: BpmNodeTypeEnum) {
-  const roleOptions = inject<Ref<SystemRoleApi.Role[]>>('roleList', ref([])); // 角色列表
-  const postOptions = inject<Ref<SystemPostApi.Post[]>>('postList', ref([])); // 岗位列表
+  const roleOptions = inject<Ref<RoleRespVO[]>>('roleList', ref([])); // 角色列表
+  const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([])); // 岗位列表
   const userOptions = inject<Ref<SystemUserApi.User[]>>('userList', ref([])); // 用户列表
-  const deptOptions = inject<Ref<SystemDeptApi.Dept[]>>('deptList', ref([])); // 部门列表
+  const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([])); // 部门列表
   const userGroupOptions = inject<Ref<BpmUserGroupApi.UserGroup[]>>(
     'userGroupList',
     ref([]),
   ); // 用户组列表
-  const deptTreeOptions = inject<Ref<SystemDeptApi.Dept[]>>(
+  const deptTreeOptions = inject<Ref<DeptSimpleRespVO[]>>(
     'deptTree',
     ref([]),
   ); // 部门树

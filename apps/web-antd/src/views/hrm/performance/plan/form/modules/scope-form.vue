@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -27,7 +27,7 @@ const model = defineModel<HrmPerformancePlanApi.PerformanceScope[]>({
   required: true,
 });
 
-const deptTree = ref<SystemDeptApi.Dept[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 
 const hasEmployeeDeptScope = computed(() =>
   model.value.some(

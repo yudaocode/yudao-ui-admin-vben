@@ -2,7 +2,7 @@
 import type { BpmCategoryApi } from '#/api/bpm/category';
 import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
 import type { BpmFormApi } from '#/api/bpm/form';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
@@ -107,7 +107,7 @@ const processData = ref<any>(); // 流程数据
 const formList = ref<BpmFormApi.Form[]>([]);
 const categoryList = ref<BpmCategoryApi.Category[]>([]);
 const userList = ref<SystemUserApi.User[]>([]);
-const deptList = ref<SystemDeptApi.Dept[]>([]);
+const deptList = ref<DeptSimpleRespVO[]>([]);
 
 provide('processData', processData);
 provide('modelData', formData);

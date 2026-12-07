@@ -2,7 +2,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeContentPermissionApi } from '#/api/pms/kb/content/permission';
 import type { PmsKnowledgeLibraryMemberApi } from '#/api/pms/kb/library/member';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
@@ -45,7 +45,7 @@ const libraryOpenStatus = ref(true); // 知识库是否公开
 const libraryMembers = ref<
   PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember[]
 >([]); // 私有知识库可选成员
-const deptTreeData = ref<SystemDeptApi.Dept[]>([]); // 部门树
+const deptTreeData = ref<DeptRespVO[]>([]); // 部门树
 const formData =
   reactive<PmsKnowledgeContentPermissionApi.KnowledgeContentPermission>({
     id: 0,

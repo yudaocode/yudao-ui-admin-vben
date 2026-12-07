@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO, DeptSaveReqVO } from '#/api/system/dept';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemDeptApi.Dept>();
+const formData = ref<DeptRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['部门'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemDeptApi.Dept;
+    const data = (await formApi.getValues()) as DeptSaveReqVO;
     try {
       await (formData.value?.id ? updateDept(data) : createDept(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemDeptApi.Dept;
+    const data = modalApi.getData() as Partial<DeptRespVO>;
     if (!data || !data.id) {
       // 设置上级
       await formApi.setValues(data);

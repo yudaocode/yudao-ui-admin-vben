@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemRoleApi } from '#/api/system/role';
+import type { RoleRespVO, RoleSaveReqVO } from '#/api/system/role';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemRoleApi.Role>();
+const formData = ref<RoleRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['角色'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemRoleApi.Role;
+    const data = (await formApi.getValues()) as RoleSaveReqVO;
     try {
       await (formData.value?.id ? updateRole(data) : createRole(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemRoleApi.Role;
+    const data = modalApi.getData() as RoleRespVO;
     if (!data || !data.id) {
       return;
     }

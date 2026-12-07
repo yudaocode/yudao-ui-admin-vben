@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -27,7 +27,7 @@ const tabs = useTabs();
 
 const deptId = parseId(route.params.id) as number;
 const loading = ref(true);
-const dept = ref<SystemDeptApi.Dept>({} as SystemDeptApi.Dept);
+const dept = ref<DeptRespVO>({} as DeptRespVO);
 const parentDeptName = ref<string>();
 const leaderUserName = ref<string>();
 const statistics = ref({

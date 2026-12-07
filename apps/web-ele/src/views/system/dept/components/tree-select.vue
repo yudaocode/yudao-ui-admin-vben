@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { onMounted, ref } from 'vue';
 
@@ -13,10 +13,10 @@ import { getSimpleDeptList } from '#/api/system/dept';
 defineOptions({ name: 'DeptTreeSelect' });
 
 const emit = defineEmits<{
-  select: [dept?: SystemDeptApi.Dept];
+  select: [dept?: DeptSimpleRespVO];
 }>();
 
-const deptList = ref<SystemDeptApi.Dept[]>([]); // 部门列表
+const deptList = ref<DeptSimpleRespVO[]>([]); // 部门列表
 const deptTree = ref<any[]>([]); // 部门树
 const loading = ref(false); // 加载状态
 const searchValue = ref(''); // 搜索值
@@ -35,7 +35,7 @@ function handleSearch(value: string) {
 }
 
 /** 选中部门：点击已选中的节点时取消选中 */
-function handleSelect(data: SystemDeptApi.Dept) {
+function handleSelect(data: DeptSimpleRespVO) {
   if (currentNodeId === data.id) {
     currentNodeId = undefined;
     treeRef.value?.setCurrentKey(undefined);

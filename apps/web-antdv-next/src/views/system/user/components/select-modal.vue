@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { TransferDirection, TransferKey } from 'antdv-next';
 
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
@@ -60,7 +60,7 @@ const emit = defineEmits<{
 
 // 部门树数据
 const deptTree = ref<any[]>([]);
-const deptList = ref<SystemDeptApi.Dept[]>([]);
+const deptList = ref<DeptSimpleRespVO[]>([]);
 const expandedKeys = ref<Key[]>([]);
 const selectedDeptId = ref<number>();
 const deptSearchKeys = ref('');

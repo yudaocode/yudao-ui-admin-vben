@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
-import type { SystemRoleApi } from '#/api/system/role';
+import type { DeptRespVO } from '#/api/system/dept';
+import type { RoleRespVO } from '#/api/system/role';
 
 import { nextTick, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import { useAssignDataPermissionFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const deptTree = ref<SystemDeptApi.Dept[]>([]); // 部门树
+const deptTree = ref<DeptRespVO[]>([]); // 部门树
 const deptLoading = ref(false); // 加载部门列表
 const isAllSelected = ref(false); // 全选状态
 const isExpanded = ref(false); // 展开状态
@@ -68,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as SystemRoleApi.Role;
+    const data = modalApi.getData() as RoleRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -92,7 +92,7 @@ async function loadDeptTree() {
   deptLoading.value = true;
   try {
     const data = await getDeptList();
-    deptTree.value = handleTree(data) as SystemDeptApi.Dept[];
+    deptTree.value = handleTree(data) as DeptRespVO[];
   } finally {
     deptLoading.value = false;
   }

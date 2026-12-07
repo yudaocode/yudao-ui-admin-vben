@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 
 import { computed } from 'vue';
 
@@ -14,7 +14,7 @@ import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{
-    dept: SystemDeptApi.Dept;
+    dept: DeptRespVO;
     leaderUserName?: string;
     loading?: boolean;
     parentDeptName?: string;

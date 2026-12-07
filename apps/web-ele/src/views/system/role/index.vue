@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemRoleApi } from '#/api/system/role';
+import type { RoleRespVO } from '#/api/system/role';
 
 import { ref } from 'vue';
 
@@ -56,17 +56,17 @@ function handleCreate() {
 }
 
 /** 编辑角色 */
-function handleEdit(row: SystemRoleApi.Role) {
+function handleEdit(row: RoleRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除角色 */
-async function handleDelete(row: SystemRoleApi.Role) {
+async function handleDelete(row: RoleRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteRole(row.id!);
+    await deleteRole(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     handleRefresh();
   } finally {
@@ -94,18 +94,18 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemRoleApi.Role[];
+  records: RoleRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
 /** 分配角色的数据权限 */
-function handleAssignDataPermission(row: SystemRoleApi.Role) {
+function handleAssignDataPermission(row: RoleRespVO) {
   assignDataPermissionFormApi.setData(row).open();
 }
 
 /** 分配角色的菜单权限 */
-function handleAssignMenu(row: SystemRoleApi.Role) {
+function handleAssignMenu(row: RoleRespVO) {
   assignMenuFormApi.setData(row).open();
 }
 
@@ -136,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemRoleApi.Role>,
+  } as VxeTableGridOptions<RoleRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

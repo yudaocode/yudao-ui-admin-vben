@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { TreeDataNode as DataNode } from 'antdv-next';
 
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { ref } from 'vue';
 
@@ -32,15 +32,20 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  confirm: [deptList: SystemDeptApi.Dept[]];
+  confirm: [deptList: DeptSimpleRespVO[]];
 }>();
 
 type checkedKeys = number[] | { checked: number[]; halfChecked: number[] };
 const deptTree = ref<DataNode[]>([]); // 部门树形结构
 const selectedDeptIds = ref<checkedKeys>([]); // 选中的部门 ID 列表
-const deptData = ref<SystemDeptApi.Dept[]>([]); // 部门数据
+const deptData = ref<DeptSimpleRespVO[]>([]); // 部门数据
 
-function buildDeptTreeNode(dept: SystemDeptApi.Dept): DataNode {
+/** 由精简列表构建的部门树节点 */
+interface DeptTreeNode extends DeptSimpleRespVO {
+  children?: DeptTreeNode[];
+}
+
+function buildDeptTreeNode(dept: DeptTreeNode): DataNode {
   return {
     ...dept,
     key: dept.id ?? dept.name,
@@ -49,7 +54,7 @@ function buildDeptTreeNode(dept: SystemDeptApi.Dept): DataNode {
   };
 }
 
-const [Modal, modalApi] = useVbenModal<{ selectedList?: SystemDeptApi.Dept[] }>(
+const [Modal, modalApi] = useVbenModal<{ selectedList?: DeptSimpleRespVO[] }>(
   {
     async onConfirm() {
       // 获取选中的部门 ID
@@ -83,7 +88,7 @@ const [Modal, modalApi] = useVbenModal<{ selectedList?: SystemDeptApi.Dept[] }>(
         // // 设置已选择的部门
         if (data.selectedList?.length) {
           const selectedIds = data.selectedList
-            .map((dept: SystemDeptApi.Dept) => dept.id)
+            .map((dept: DeptSimpleRespVO) => dept.id)
             .filter((id): id is number => id !== undefined);
           selectedDeptIds.value = props.checkStrictly
             ? {

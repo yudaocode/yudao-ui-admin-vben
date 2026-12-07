@@ -4,7 +4,7 @@ import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { reactive, ref, watch } from 'vue';
 
@@ -57,7 +57,7 @@ const emit = defineEmits(['success']);
 const formRef = ref();
 const formLoading = ref(false);
 const minEffectDate = ref<string>();
-const deptTree = ref<SystemDeptApi.Dept[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 const formData = ref<HrmSalaryEmployeeInfoApi.UpdateListReq>(
   createDefaultFormData(),
 );

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { OaFilePermissionApi } from '#/api/oa/file/permission';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, ref } from 'vue';
 
@@ -27,7 +27,7 @@ const emit = defineEmits(['success']);
 
 const formData = ref<OaFilePermissionApi.FilePermission>(); // 表单数据
 const subjectType = ref<number>(OA_FILE_SUBJECT_TYPE.USER); // 当前共享类型
-const deptTree = ref<SystemDeptApi.Dept[]>([]); // 部门树
+const deptTree = ref<DeptSimpleRespVO[]>([]); // 部门树
 
 const getTitle = computed(() => {
   return formData.value?.id

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { nextTick, ref } from 'vue';
@@ -238,7 +238,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 部门树节点点击 */
-function handleDeptNodeClick(dept?: SystemDeptApi.Dept) {
+function handleDeptNodeClick(dept?: DeptSimpleRespVO) {
   deptId.value = dept?.id;
   gridApi.query();
 }

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptRespVO } from '#/api/system/dept';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
@@ -35,12 +35,12 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         api: async () => {
-          const data: Partial<SystemDeptApi.Dept>[] = await getDeptList();
+          const data: DeptRespVO[] = await getDeptList();
           if (data.length === 0 || data.some((dept) => dept.parentId === 0)) {
             data.unshift({
               id: 0,
               name: '顶级部门',
-            });
+            } as DeptRespVO);
           }
           return handleTree(data);
         },
@@ -124,7 +124,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<SystemDeptApi.Dept>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<DeptRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

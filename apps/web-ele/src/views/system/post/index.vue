@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemPostApi } from '#/api/system/post';
+import type { PostRespVO } from '#/api/system/post';
 
 import { ref } from 'vue';
 
@@ -43,12 +43,12 @@ function handleCreate() {
 }
 
 /** 编辑岗位 */
-function handleEdit(row: SystemPostApi.Post) {
+function handleEdit(row: PostRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除岗位 */
-async function handleDelete(row: SystemPostApi.Post) {
+async function handleDelete(row: PostRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -81,7 +81,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemPostApi.Post[];
+  records: PostRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -113,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemPostApi.Post>,
+  } as VxeTableGridOptions<PostRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

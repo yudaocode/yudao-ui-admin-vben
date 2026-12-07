@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemPostApi } from '#/api/system/post';
+import type { PostRespVO, PostSaveReqVO } from '#/api/system/post';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemPostApi.Post>();
+const formData = ref<PostRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['岗位'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemPostApi.Post;
+    const data = (await formApi.getValues()) as PostSaveReqVO;
     try {
       await (formData.value?.id ? updatePost(data) : createPost(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemPostApi.Post;
+    const data = modalApi.getData() as PostRespVO;
     if (!data || !data.id) {
       return;
     }

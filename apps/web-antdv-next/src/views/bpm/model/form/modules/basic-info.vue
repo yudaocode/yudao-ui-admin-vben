@@ -4,7 +4,7 @@ import type { SelectValue } from 'antdv-next';
 import type { PropType } from 'vue';
 
 import type { BpmCategoryApi } from '#/api/bpm/category';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { SystemUserApi } from '#/api/system/user';
 
 import { ref, watch } from 'vue';
@@ -41,7 +41,7 @@ const props = defineProps({
     required: true,
   },
   deptList: {
-    type: Array as PropType<SystemDeptApi.Dept[]>,
+    type: Array as PropType<DeptSimpleRespVO[]>,
     required: true,
   },
 });
@@ -60,7 +60,7 @@ const formRef = ref(); // 表单引用
 const modelData = defineModel<any>(); // 创建本地数据副本
 
 const selectedStartUsers = ref<SystemUserApi.User[]>([]); // 选中的发起人
-const selectedStartDepts = ref<SystemDeptApi.Dept[]>([]); // 选中的发起部门
+const selectedStartDepts = ref<DeptSimpleRespVO[]>([]); // 选中的发起部门
 
 const selectedManagerUsers = ref<SystemUserApi.User[]>([]); // 选中的流程管理员
 const currentSelectType = ref<'manager' | 'start'>('start');
@@ -104,9 +104,9 @@ watch(
         ) as SystemUserApi.User[])
       : [];
     selectedStartDepts.value = newVal.startDeptIds?.length
-      ? (props.deptList.filter((dept: SystemDeptApi.Dept) =>
+      ? (props.deptList.filter((dept: DeptSimpleRespVO) =>
           newVal.startDeptIds.includes(dept.id),
-        ) as SystemDeptApi.Dept[])
+        ) as DeptSimpleRespVO[])
       : [];
     selectedManagerUsers.value = newVal.managerUserIds?.length
       ? (props.userList.filter((user: SystemUserApi.User) =>
@@ -134,7 +134,7 @@ function openStartDeptSelect() {
 }
 
 /** 处理部门选择确认 */
-function handleDeptSelectConfirm(depts: SystemDeptApi.Dept[]) {
+function handleDeptSelectConfirm(depts: DeptSimpleRespVO[]) {
   selectedStartDepts.value = depts;
   modelData.value = {
     ...modelData.value,
@@ -215,7 +215,7 @@ function handleRemoveStartUser(user: SystemUserApi.User) {
 }
 
 /** 移除部门 */
-function handleRemoveStartDept(dept: SystemDeptApi.Dept) {
+function handleRemoveStartDept(dept: DeptSimpleRespVO) {
   modelData.value = {
     ...modelData.value,
     startDeptIds: modelData.value.startDeptIds.filter(

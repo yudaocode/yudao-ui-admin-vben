@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { OaWorkReportApi } from '#/api/oa/workreport';
-import type { SystemDeptApi } from '#/api/system/dept';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
@@ -212,7 +212,7 @@ function handleReset() {
 }
 
 /** 选择部门 */
-function handleDeptSelect(dept?: SystemDeptApi.Dept) {
+function handleDeptSelect(dept?: DeptSimpleRespVO) {
   queryParams.deptId = dept?.id;
   getStatistics();
 }
