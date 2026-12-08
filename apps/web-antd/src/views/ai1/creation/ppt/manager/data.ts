@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiPptApi } from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -57,7 +57,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiPptApi.Ppt>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiPptRespVO>['columns'] {
   return [
     {
       field: 'id',

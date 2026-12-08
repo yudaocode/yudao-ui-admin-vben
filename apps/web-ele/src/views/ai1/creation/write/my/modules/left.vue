@@ -1,7 +1,7 @@
 <!-- AI 写作：左侧创作面板 -->
 <script setup lang="ts">
-import type { AiWriteApi } from '#/api/ai1/creation/write';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiWriteGenerateReqVO } from '#/api/ai1/creation/write';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, ref } from 'vue';
 
@@ -31,7 +31,7 @@ import {
   ElSwitch,
 } from 'element-plus';
 
-import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { ModelSelect } from '#/views/ai1/model/components';
 
 import Tag from './tag.vue';
 
@@ -42,8 +42,18 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'example', type: AiWriteTypeEnum): void;
   (e: 'reset'): void;
-  (e: 'submit', params: AiWriteApi.Write): void;
+  (e: 'submit', params: AiWriteGenerateReqVO): void;
 }>();
+
+/** 写作表单：模型各场景共用，提交时再合并 */
+type WriteFormData = Omit<
+  AiWriteGenerateReqVO,
+  'modelId' | 'originalContent' | 'prompt' | 'type'
+> & {
+  originalContent: string;
+  prompt: string;
+  type: AiWriteTypeEnum;
+};
 
 /** 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景 */
 const sceneOptions = computed(() =>
@@ -74,8 +84,8 @@ function toOptions(values: string[]) {
 }
 
 /** 场景的初始表单：字典选项默认“自动”，周报语气默认“专业” */
-function initData(type: AiWriteTypeEnum): AiWriteApi.Write {
-  const data: AiWriteApi.Write = {
+function initData(type: AiWriteTypeEnum): WriteFormData {
+  const data: WriteFormData = {
     type,
     prompt: '',
     originalContent: '',
@@ -109,12 +119,12 @@ function initData(type: AiWriteTypeEnum): AiWriteApi.Write {
 }
 
 const modelId = ref<number>(); // 模型：各场景共用
-const formData = ref<AiWriteApi.Write>(initData(AiWriteTypeEnum.WRITING)); // 当前场景的表单
+const formData = ref<WriteFormData>(initData(AiWriteTypeEnum.WRITING)); // 当前场景的表单
 const sceneParams = computed(() => formData.value.sceneParams!); // 当前场景的场景参数
-const recordFormData = {} as Record<AiWriteTypeEnum, AiWriteApi.Write>; // 切换场景时保留各场景已填的内容
+const recordFormData = {} as Record<AiWriteTypeEnum, WriteFormData>; // 切换场景时保留各场景已填的内容
 
 /** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
-function handleModelLoaded(list: AiModelApi.Model[]) {
+function handleModelLoaded(list: AiModelRespVO[]) {
   modelId.value ??= list[0]?.id;
 }
 
@@ -216,7 +226,7 @@ function handleSubmit() {
     ElMessage.warning(error);
     return;
   }
-  emit('submit', { ...formData.value, modelId: modelId.value });
+  emit('submit', { ...formData.value, modelId: modelId.value! });
 }
 </script>
 

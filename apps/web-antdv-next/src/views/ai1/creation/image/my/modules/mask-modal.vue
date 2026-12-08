@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiImageApi } from '#/api/ai1/creation/image';
+import type { AiImageRespVO } from '#/api/ai1/creation/image';
 
 import { nextTick, ref } from 'vue';
 
@@ -33,7 +33,7 @@ interface Stroke {
   points: { x: number; y: number }[]; // 原图坐标
 }
 
-const image = ref<AiImageApi.Image>(); // 来源图片
+const image = ref<AiImageRespVO>(); // 来源图片
 const prompt = ref(''); // 重绘提示词
 const tool = ref('brush'); // 工具：brush - 画笔；eraser - 橡皮擦
 const brushSize = ref(60); // 屏幕像素
@@ -183,7 +183,7 @@ const [Modal, modalApi] = useVbenModal({
       image.value = undefined;
       return;
     }
-    const source = modalApi.getData() as AiImageApi.Image;
+    const source = modalApi.getData() as AiImageRespVO;
     image.value = source;
     prompt.value = source?.prompt || '';
     strokes.value = [];

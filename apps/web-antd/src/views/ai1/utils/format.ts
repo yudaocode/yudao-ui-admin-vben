@@ -1,7 +1,10 @@
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
-import type { AiVideoApi } from '#/api/ai1/creation/video';
-import type { AiMcpApi } from '#/api/ai1/mcp';
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
+import type { AiVideoRespVO } from '#/api/ai1/creation/video';
+import type { AiMcpRespVO } from '#/api/ai1/mcp';
+import type {
+  AiSessionMessageRespVO,
+  SessionMessageChunk,
+} from '#/api/ai1/session/message';
 
 import {
   AI_REASONING_LEVEL_LABELS,
@@ -176,7 +179,7 @@ export function formatSessionMessageTokens(value?: null | number) {
 
 /** 格式化会话消息的附加信息：思考、工具、引用只给数量，附件只给文件名 */
 export function formatSessionMessageExtraText(
-  message: AiSessionMessageApi.SessionMessage,
+  message: AiSessionMessageRespVO,
 ) {
   const countPart = (type: string) =>
     (message.parts || []).filter((part) => part.type === type).length;
@@ -208,7 +211,7 @@ export function formatSessionMessageExtraText(
 
 /** 获得会话消息的知识引用文案：全部带知识库编号时按知识库计数，否则按引用条数计数；没有引用时为空 */
 export function getSessionKnowledgeLabel(
-  chunks?: AiSessionMessageApi.SessionMessageChunk[],
+  chunks?: SessionMessageChunk[],
 ) {
   const list = chunks || [];
   if (list.length === 0) {
@@ -246,7 +249,7 @@ export function getMusicTitle(title?: null | string): string {
 
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
 export function formatMcpDisplayUrl(
-  mcp: Pick<AiMcpApi.Mcp, 'transport' | 'url'>,
+  mcp: Pick<AiMcpRespVO, 'transport' | 'url'>,
 ): string {
   return mcp.transport === AiMcpTransportEnum.STDIO
     ? '本地进程'
@@ -291,7 +294,7 @@ export function formatDramaDuration(seconds?: number) {
 // ========== 【视频】相关 ==========
 
 /** 格式化生成参数：分辨率、比例、时长与其它参数一起展示，只展示有值的 */
-export function formatVideoOptions(video: AiVideoApi.Video) {
+export function formatVideoOptions(video: AiVideoRespVO) {
   const params = {
     resolution: video.resolution,
     ratio: video.ratio,
@@ -340,7 +343,7 @@ export function formatSpeechSpeed(speed?: number) {
 }
 
 /** 音色名字：推荐音色显示名字，其它显示音色本身 */
-export function getSpeechVoiceLabel(speech: Partial<AiSpeechApi.Speech>) {
+export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform || '']?.voices || [];
   const voice = voices.find((item) => item.value === speech.voice);
   return voice ? `${voice.name}（${voice.value}）` : speech.voice || '-';

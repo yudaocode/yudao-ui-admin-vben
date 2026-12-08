@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ import { ElFormItem, ElOption, ElSelect } from 'element-plus';
 defineOptions({ name: 'AiVideoModelSelect' });
 
 const props = defineProps<{
-  models: AiModelApi.Model[]; // 当前创作类型可用的模型
+  models: AiModelRespVO[]; // 当前创作类型可用的模型
 }>();
 
 const emit = defineEmits<{
@@ -23,7 +23,7 @@ const modelId = defineModel<number>(); // 选中的模型编号
 
 /** 可用的服务商 */
 const platformList = computed(() => [
-  ...new Set(props.models.map((item) => item.platform)),
+  ...new Set(props.models.map((item) => item.platform!)),
 ]);
 
 /** 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型 */

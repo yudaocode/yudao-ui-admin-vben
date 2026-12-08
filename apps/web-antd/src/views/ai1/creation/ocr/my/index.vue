@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import type { AiOcrApi } from '#/api/ai1/creation/ocr';
+import type { AiOcrRespVO } from '#/api/ai1/creation/ocr';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import {
   computed,
@@ -45,7 +46,7 @@ const imagePaneRef = ref<InstanceType<typeof ImagePane>>();
 // ========== 识别服务 ==========
 
 const modelLoading = ref(false);
-const models = ref<AiOcrApi.OcrModel[]>([]); // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
+const models = ref<AiModelRespVO[]>([]); // 可用的识别服务：后端已按启用、密钥、平台过滤并排序
 const modelId = ref<number>();
 
 async function getModelList() {
@@ -66,7 +67,7 @@ const file = ref<File>(); // 当前图片文件：只有本次上传的图片可
 const fileUrl = ref<string>(); // 当前图片上传到文件服务后的地址
 const objectUrl = ref<string>(); // 本地预览地址，切换图片时释放
 const fileName = ref<string>(); // 文件名
-const record = ref<AiOcrApi.Ocr>(); // 当前识别记录
+const record = ref<AiOcrRespVO>(); // 当前识别记录
 const recognizing = ref(false); // 识别中
 const requestError = ref<string>(); // 请求失败（未生成识别记录）的提示
 
@@ -237,7 +238,7 @@ function openHistory() {
 }
 
 /** 打开记录：没有本地文件，重新识别需要重新上传 */
-function openRecord(item: AiOcrApi.Ocr) {
+function openRecord(item: AiOcrRespVO) {
   if (item.id === record.value?.id) {
     historyDrawerApi.close();
     return;

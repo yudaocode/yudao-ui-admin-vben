@@ -5,9 +5,13 @@ import type {
   StoryboardFormData,
 } from './storyboard-fields';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -31,7 +35,7 @@ import {
   Switch,
 } from 'antdv-next';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { ImageUpload } from '#/components/upload';
 import { getDramaProps } from '#/views/ai1/utils/drama';
 import { getVideoModelCapability } from '#/views/ai1/utils/video';
@@ -39,7 +43,7 @@ import { getVideoModelCapability } from '#/views/ai1/utils/video';
 /** AI 短剧：镜头的编辑字段，单镜编辑区与新增镜头弹窗共用；按生成设置、镜头内容、提示词、参考素材分区 */
 defineOptions({ name: 'AiDramaStoryboardFields' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 
 const labelCol = { flex: '100px' };
 const wrapperCol = { flex: 'auto' };
@@ -58,7 +62,7 @@ const continuity = ref<ContinuityFormData>({
 const propsAuto = ref(true); // 道具按关联的镜头自动选择：提交时道具为空
 const manualStartFrameUrl = ref(''); // 手动起始帧：提交时转为连续性设置的 manualStartFrame
 const promptMode = ref<'edit' | 'read'>('read'); // 提示词：默认阅读
-const videoModels = ref<AiModelApi.Model[]>([]); // 视频模型列表：用于取所选模型可选的分辨率
+const videoModels = ref<AiModelRespVO[]>([]); // 视频模型列表：用于取所选模型可选的分辨率
 const loadedSnapshot = ref(''); // 加载时的快照：用于判断是否有未保存的修改
 const uploadKey = ref(0); // 上传组件的重建标记：加载镜头后重置
 
@@ -169,7 +173,7 @@ const dirty = computed(
  * @param draft 之前暂存的未保存修改：有时恢复它，未保存状态保留
  */
 function load(
-  storyboard?: AiDramaStoryboardApi.Storyboard,
+  storyboard?: AiDramaStoryboardRespVO,
   draft?: StoryboardFieldsState,
 ) {
   if (storyboard) {
@@ -247,7 +251,7 @@ function buildData() {
 defineExpose({ load, getState, buildData, dirty });
 
 onMounted(async () => {
-  videoModels.value = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+  videoModels.value = await getSimpleModelList(AiModelTypeEnum.VIDEO);
 });
 </script>
 

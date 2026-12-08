@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
+import type {
+  AiKnowledgeRespVO,
+  AiKnowledgeSaveReqVO,
+} from '#/api/ai1/knowledge';
 
 import { computed, ref } from 'vue';
 
@@ -80,7 +83,7 @@ const forms: { api: typeof basicFormApi; tab: TabKey }[] = [
 ];
 
 /** 默认表单数据，与后端缺省值一致 */
-function createDefaultFormData(): AiKnowledgeApi.Knowledge {
+function createDefaultFormData(): Partial<AiKnowledgeRespVO> {
   return {
     name: '',
     status: CommonStatusEnum.ENABLE,
@@ -92,7 +95,7 @@ function createDefaultFormData(): AiKnowledgeApi.Knowledge {
 }
 
 /** 设置三个页签的表单值、只读状态 */
-async function setFormValues(data: AiKnowledgeApi.Knowledge) {
+async function setFormValues(data: Partial<AiKnowledgeRespVO>) {
   for (const { api } of forms) {
     api.setState({
       commonConfig: { ...commonConfig, disabled: isDetail.value },
@@ -117,7 +120,7 @@ const [Modal, modalApi] = useVbenModal({
       const [basic, search, parse] = await Promise.all(
         forms.map(({ api }) => api.getValues()),
       );
-      const data = merge(basic, search, parse) as AiKnowledgeApi.Knowledge;
+      const data = merge(basic, search, parse) as AiKnowledgeSaveReqVO;
       await (formType.value === 'create'
         ? createKnowledgeMy(data)
         : updateKnowledgeMy(data));

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
+import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 
 import { onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
@@ -43,7 +43,7 @@ function handleRefresh() {
 
 /** 有全文索引重建中的库时，每 3 秒刷新一次状态，直到全部结束 */
 let indexPollingTimer: ReturnType<typeof setTimeout> | undefined;
-function scheduleIndexPolling(list: AiKnowledgeApi.Knowledge[]) {
+function scheduleIndexPolling(list: AiKnowledgeRespVO[]) {
   clearTimeout(indexPollingTimer);
   indexPollingTimer = undefined;
   if (
@@ -62,22 +62,22 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: AiKnowledgeApi.Knowledge) {
+function handleEdit(row: AiKnowledgeRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
 /** 文档管理：本人始终可新增、编辑、删除文档与分段 */
-function handleDocument(row: AiKnowledgeApi.Knowledge) {
+function handleDocument(row: AiKnowledgeRespVO) {
   router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: row.id } });
 }
 
 /** 跳转到文档召回测试页面 */
-function handleRetrieval(row: AiKnowledgeApi.Knowledge) {
+function handleRetrieval(row: AiKnowledgeRespVO) {
   router.push({ name: 'AiKnowledgeRetrieval', query: { knowledgeId: row.id } });
 }
 
 /** 重建全文索引 */
-async function handleRebuildIndex(row: AiKnowledgeApi.Knowledge) {
+async function handleRebuildIndex(row: AiKnowledgeRespVO) {
   try {
     await confirm(
       `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`,
@@ -91,7 +91,7 @@ async function handleRebuildIndex(row: AiKnowledgeApi.Knowledge) {
 }
 
 /** 删除 */
-async function handleDelete(row: AiKnowledgeApi.Knowledge) {
+async function handleDelete(row: AiKnowledgeRespVO) {
   const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : '';
   try {
     await confirm(`${agentTip}是否确认删除该知识库？`);
@@ -144,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiKnowledgeApi.Knowledge>,
+  } as VxeTableGridOptions<AiKnowledgeRespVO>,
 });
 
 onBeforeUnmount(() => {

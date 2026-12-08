@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +21,7 @@ defineOptions({ name: 'AiDramaShotVideoResult' });
 
 const props = defineProps<{
   modelText?: string; // 本镜使用的视频模型
-  storyboard: AiDramaStoryboardApi.Storyboard;
+  storyboard: AiDramaStoryboardRespVO;
 }>();
 /** command：更多中的操作，submission 提交记录、voice 镜头声音、importVideo 导入视频、material 素材成片 */
 const emit = defineEmits<{ command: [command: string] }>();

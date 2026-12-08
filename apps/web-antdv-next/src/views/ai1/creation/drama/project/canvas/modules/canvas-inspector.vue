@@ -5,8 +5,10 @@ import type {
   DramaCanvasNode,
 } from '../canvas';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed } from 'vue';
 
@@ -36,12 +38,12 @@ defineOptions({ name: 'AiDramaCanvasInspector' });
 
 const props = defineProps<{
   busy: boolean;
-  detail: AiDramaProjectApi.ProjectDetail;
+  detail: AiDramaProjectDetailRespVO;
   doc: DramaCanvasDocument;
-  imageModels: AiModelApi.Model[];
+  imageModels: AiModelRespVO[];
   node: DramaCanvasNode;
-  videoModels: AiModelApi.Model[];
-  voiceModels: AiModelApi.Model[];
+  videoModels: AiModelRespVO[];
+  voiceModels: AiModelRespVO[];
 }>();
 const emit = defineEmits<{
   close: [];

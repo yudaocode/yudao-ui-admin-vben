@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiPptApi } from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
 import {
   computed,
@@ -40,8 +40,7 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-import Outline from '../components/outline-form.vue';
-import Preview from '../components/preview.vue';
+import { PptOutlineForm, PptPreview } from '../components';
 import CreatePanel from './modules/create-panel.vue';
 
 /** AI PPT：用户创作页 */
@@ -54,17 +53,17 @@ const EXPORT_MENU_ITEMS = [
 ];
 
 const [PreviewModal, previewModalApi] = useVbenModal({
-  connectedComponent: Preview,
+  connectedComponent: PptPreview,
   destroyOnClose: true,
 });
 
 const [OutlineModal, outlineModalApi] = useVbenModal({
-  connectedComponent: Outline,
+  connectedComponent: PptOutlineForm,
   destroyOnClose: true,
 });
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiPptApi.Ppt[]>([]); // 列表的数据
+const list = ref<AiPptRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 /** 是否有生成中的任务：有则轮询刷新 */
@@ -94,7 +93,7 @@ async function getList(silent = false) {
 }
 
 /** 生成中的进度文案：分镜阶段没有页数；每页都有图时为单页重绘 */
-function getProgressText(item: AiPptApi.Ppt) {
+function getProgressText(item: AiPptRespVO) {
   if (!item.slideCount) {
     return '正在生成分镜…';
   }
@@ -111,18 +110,18 @@ function handleSubmitted() {
 }
 
 /** 预览 */
-function handlePreview(item: AiPptApi.Ppt) {
+function handlePreview(item: AiPptRespVO) {
   previewModalApi.setData({ id: item.id }).open();
 }
 
 /** 查看大纲 */
-function handleOutline(item: AiPptApi.Ppt) {
+function handleOutline(item: AiPptRespVO) {
   outlineModalApi.setData({ id: item.id }).open();
 }
 
 /** 继续生成 */
 const resumingId = ref<number>(); // 继续生成中的 PPT 编号
-async function handleResume(item: AiPptApi.Ppt) {
+async function handleResume(item: AiPptRespVO) {
   resumingId.value = item.id;
   try {
     await resumePptMy(item.id);
@@ -135,7 +134,7 @@ async function handleResume(item: AiPptApi.Ppt) {
 
 /** 导出：文件名取标题 */
 const exportingId = ref<number>(); // 导出中的 PPT 编号
-async function handleExport(item: AiPptApi.Ppt, format: string) {
+async function handleExport(item: AiPptRespVO, format: string) {
   exportingId.value = item.id;
   try {
     const data = await exportPptMy(item.id, format);
@@ -149,7 +148,7 @@ async function handleExport(item: AiPptApi.Ppt, format: string) {
 }
 
 /** 删除 */
-async function handleDelete(item: AiPptApi.Ppt) {
+async function handleDelete(item: AiPptRespVO) {
   try {
     await confirm('确定删除该 PPT 吗？图片文件不随任务删除。');
   } catch {

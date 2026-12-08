@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMemoryApi } from '#/api/ai1/memory';
+import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 
 import { ref } from 'vue';
 
@@ -40,17 +40,17 @@ function handleRefresh() {
 }
 
 /** 查看详情 */
-function handleDetail(row: AiMemoryApi.Memory) {
+function handleDetail(row: AiAgentMemoryRespVO) {
   detailModalApi.setData(row).open();
 }
 
 /** 修改长期记忆 */
-function handleEdit(row: AiMemoryApi.Memory) {
+function handleEdit(row: AiAgentMemoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除长期记忆 */
-async function handleDelete(row: AiMemoryApi.Memory) {
+async function handleDelete(row: AiAgentMemoryRespVO) {
   await confirm('删除后将根据历史对话重新生成该记忆，是否确认删除？');
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
@@ -86,7 +86,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: AiMemoryApi.Memory[];
+  records: AiAgentMemoryRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
 }
@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiMemoryApi.Memory>,
+  } as VxeTableGridOptions<AiAgentMemoryRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

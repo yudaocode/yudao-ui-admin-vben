@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiImageApi } from '#/api/ai1/creation/image';
+import type { AiImageRespVO } from '#/api/ai1/creation/image';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { AiImageStatusEnum } from '@vben/constants';
@@ -17,7 +17,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 defineOptions({ name: 'AiImageManager' });
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiImageApi.Image) {
+async function handlePublicStatus(row: AiImageRespVO) {
   const newStatus = !row.publicStatus;
   try {
     await confirm(`确认要将该图片设为【${newStatus ? '公开' : '不公开'}】吗？`);
@@ -56,7 +56,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiImageApi.Image>,
+  } as VxeTableGridOptions<AiImageRespVO>,
 });
 </script>
 

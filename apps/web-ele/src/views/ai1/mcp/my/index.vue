@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type { AiMcpRespVO } from '#/api/ai1/mcp';
 
 import { useRouter } from 'vue-router';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑 MCP */
-function handleEdit(row: AiMcpApi.Mcp) {
+function handleEdit(row: AiMcpRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除 MCP */
-async function handleDelete(row: AiMcpApi.Mcp) {
+async function handleDelete(row: AiMcpRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -55,7 +55,7 @@ async function handleDelete(row: AiMcpApi.Mcp) {
 }
 
 /** 删除确认文案：被 Agent 引用时提示 */
-function getDeleteConfirmTitle(row: AiMcpApi.Mcp) {
+function getDeleteConfirmTitle(row: AiMcpRespVO) {
   const agentTip = row.agentNames?.length
     ? `被 Agent【${row.agentNames.join('、')}】引用，`
     : '';
@@ -94,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiMcpApi.Mcp>,
+  } as VxeTableGridOptions<AiMcpRespVO>,
 });
 </script>
 

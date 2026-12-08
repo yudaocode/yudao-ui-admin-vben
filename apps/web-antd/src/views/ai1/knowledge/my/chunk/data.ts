@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiKnowledgeChunkApi } from '#/api/ai1/knowledge/chunk';
+import type { AiKnowledgeChunkRespVO } from '#/api/ai1/knowledge/chunk';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -45,7 +45,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: AiKnowledgeChunkApi.KnowledgeChunk,
+    row: AiKnowledgeChunkRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

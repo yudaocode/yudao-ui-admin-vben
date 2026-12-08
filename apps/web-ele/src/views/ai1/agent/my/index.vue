@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiAgentApi } from '#/api/ai1/agent';
+import type { AiAgentDraftRespVO, AiAgentRespVO } from '#/api/ai1/agent';
 
 import { useRouter } from 'vue-router';
 
@@ -48,17 +48,17 @@ function handleCreateDraft() {
 }
 
 /** 草稿生成成功：打开新增表单回填，确认后再保存 */
-function handleDraftSuccess(draft: AiAgentApi.AgentDraft) {
+function handleDraftSuccess(draft: AiAgentDraftRespVO) {
   formModalApi.setData({ draft }).open();
 }
 
 /** 编辑 Agent */
-function handleEdit(row: AiAgentApi.Agent) {
+function handleEdit(row: AiAgentRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除 Agent：已有会话、消息和长期记忆会保留 */
-async function handleDelete(row: AiAgentApi.Agent) {
+async function handleDelete(row: AiAgentRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -72,7 +72,7 @@ async function handleDelete(row: AiAgentApi.Agent) {
 }
 
 /** 开始对话 */
-function handleChat(row: AiAgentApi.Agent) {
+function handleChat(row: AiAgentRespVO) {
   router.push({ name: 'AiSession', query: { agentId: String(row.id) } });
 }
 
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiAgentApi.Agent>,
+  } as VxeTableGridOptions<AiAgentRespVO>,
 });
 </script>
 

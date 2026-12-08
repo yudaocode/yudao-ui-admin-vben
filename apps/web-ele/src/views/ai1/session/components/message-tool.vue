@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type { SessionMessageToolCall } from '#/api/ai1/session/message';
 
 import { computed, ref, watch } from 'vue';
 
@@ -10,7 +10,7 @@ import { IconifyIcon } from '@vben/icons';
 defineOptions({ name: 'AiSessionMessageTool' });
 
 const props = defineProps<{
-  toolCall: AiSessionMessageApi.SessionMessageToolCall; // 工具调用
+  toolCall: SessionMessageToolCall; // 工具调用
 }>();
 
 const expanded = ref(props.toolCall.status === AiToolCallStatusEnum.RUNNING); // 是否展开入参与结果；历史消息默认收起

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiVideoApi } from '#/api/ai1/creation/video';
+import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,8 +22,7 @@ import {
 
 import { getVideoMarketPage } from '#/api/ai1/creation/video';
 
-import DetailModal from '../components/detail.vue';
-import VideoList from '../my/modules/video-list.vue';
+import { VideoDetail, VideoList } from '../components';
 import { setPendingSameId } from '../same';
 
 /** AI 视频：视频市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
@@ -32,12 +31,12 @@ defineOptions({ name: 'AiVideoMarket' });
 const router = useRouter();
 
 const [Detail, detailApi] = useVbenModal({
-  connectedComponent: DetailModal,
+  connectedComponent: VideoDetail,
   destroyOnClose: true,
 });
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiVideoApi.Video[]>([]); // 列表的数据
+const list = ref<AiVideoRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -79,12 +78,12 @@ function resetQuery() {
 }
 
 /** 详情 */
-function openDetail(item: AiVideoApi.Video) {
+function openDetail(item: AiVideoRespVO) {
   detailApi.setData({ id: item.id }).open();
 }
 
 /** 做同款：记下作品编号后回到视频创作页，由创作页带入左侧表单 */
-function handleSame(item: AiVideoApi.Video) {
+function handleSame(item: AiVideoRespVO) {
   setPendingSameId(item.id);
   router.push('/ai1/creation/video');
 }

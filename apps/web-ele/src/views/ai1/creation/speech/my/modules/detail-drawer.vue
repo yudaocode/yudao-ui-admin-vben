@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { computed, ref, watch } from 'vue';
 
@@ -38,7 +38,7 @@ defineOptions({ name: 'AiSpeechDetailDrawer' });
 
 const props = withDefaults(
   defineProps<{
-    latest?: AiSpeechApi.Speech; // 列表轮询拿到的最新结果：同步更新正在查看的详情
+    latest?: AiSpeechRespVO; // 列表轮询拿到的最新结果：同步更新正在查看的详情
   }>(),
   {
     latest: undefined,
@@ -46,12 +46,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  again: [item: AiSpeechApi.Speech];
-  play: [item: AiSpeechApi.Speech];
+  again: [item: AiSpeechRespVO];
+  play: [item: AiSpeechRespVO];
 }>();
 
 const loading = ref(false); // 加载中
-const detail = ref<AiSpeechApi.Speech>(); // 详情
+const detail = ref<AiSpeechRespVO>(); // 详情
 
 const statusTagType = computed(() => {
   switch (detail.value?.status) {
@@ -71,7 +71,7 @@ let loadSeq = 0; // 加载序号：关闭或重新打开后，过期的响应不
 let targetId: number | undefined; // 当前打开的语音编号：首次加载过程中，列表轮询的结果也能应用
 
 /** 应用最新结果：成功、失败的终态不被旧的生成中结果覆盖 */
-function applyDetail(speech: AiSpeechApi.Speech) {
+function applyDetail(speech: AiSpeechRespVO) {
   if (
     detail.value?.id === speech.id &&
     !isSpeechRunning(detail.value) &&

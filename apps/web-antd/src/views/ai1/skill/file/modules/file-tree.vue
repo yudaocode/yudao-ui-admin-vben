@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillFileRespVO } from '#/api/ai1/skill';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -31,7 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   loaded: [ids: number[]]; // 文件树加载完成，携带现存的全部节点编号
-  select: [node?: AiSkillApi.SkillFile]; // 选中节点
+  select: [node?: AiSkillFileRespVO]; // 选中节点
 }>();
 
 const { hasAccessByCodes } = useAccess();
@@ -43,10 +43,10 @@ const loading = ref(false); // 树的加载中
 const treeData = ref<any[]>([]); // 树的数据
 const expandedKeys = ref<number[]>([]); // 展开的节点
 const selectedKeys = ref<number[]>([]); // 选中的节点
-const selectedNode = ref<AiSkillApi.SkillFile>(); // 当前选中的节点
+const selectedNode = ref<AiSkillFileRespVO>(); // 当前选中的节点
 
 /** 是否为目录节点 */
-function isDirectory(node: AiSkillApi.SkillFile) {
+function isDirectory(node: AiSkillFileRespVO) {
   return node.type === AiSkillFileTypeEnum.DIRECTORY;
 }
 
@@ -78,7 +78,7 @@ async function loadTree() {
 
 /** 点击节点：再次点击同一节点时保持选中 */
 function handleSelect(_keys: any[], info: any) {
-  const node = info.node.dataRef as AiSkillApi.SkillFile;
+  const node = info.node.dataRef as AiSkillFileRespVO;
   selectedNode.value = node;
   selectedKeys.value = [node.id];
   emit('select', node);
@@ -96,8 +96,8 @@ function allowDrop({ dragNode, dropNode, dropPosition }: any) {
 
 /** 拖拽完成 */
 async function handleDrop(info: any) {
-  const dragging = info.dragNode.dataRef as AiSkillApi.SkillFile;
-  const target = info.node.dataRef as AiSkillApi.SkillFile;
+  const dragging = info.dragNode.dataRef as AiSkillFileRespVO;
+  const target = info.node.dataRef as AiSkillFileRespVO;
   if (dragging.locked) {
     return;
   }

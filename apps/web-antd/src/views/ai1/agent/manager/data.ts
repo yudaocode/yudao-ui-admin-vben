@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiAgentApi } from '#/api/ai1/agent';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -54,7 +54,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiAgentApi.Agent>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiAgentRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -131,7 +131,7 @@ export function useGridColumns(): VxeTableGridOptions<AiAgentApi.Agent>['columns
 }
 
 /** Agent 已启用的能力标签 */
-export function getAgentAbilities(row: AiAgentApi.Agent): string[] {
+export function getAgentAbilities(row: AiAgentRespVO): string[] {
   const abilities: string[] = [];
   if (row.skillEnabled) abilities.push('SKILL');
   if (row.mcpEnabled) abilities.push('MCP');

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { AiWriteTypeEnum } from '@vben/constants';
 
-import type { AiWriteApi } from '#/api/ai1/creation/write';
+import type {
+  AiWriteGenerateReqVO,
+  AiWriteGenerateRespVO,
+} from '#/api/ai1/creation/write';
 
 import { nextTick, onBeforeUnmount, ref } from 'vue';
 
@@ -20,7 +23,7 @@ defineOptions({ name: 'AiWrite' });
 const writeResult = ref(''); // 写作结果
 const isWriting = ref(false); // 是否正在写作中
 const abortController = ref<AbortController>(); // 写作进行中 abort 控制器(控制 stream 写作)
-const writeResp = ref<AiWriteApi.WriteGenerateResp>(); // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空，不展示
+const writeResp = ref<AiWriteGenerateRespVO>(); // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空，不展示
 
 const rightRef = ref<InstanceType<typeof Right>>(); // 写作面板
 
@@ -31,7 +34,7 @@ function handleStopStream() {
 }
 
 /** 执行写作：不自动重试 */
-function handleSubmit(data: AiWriteApi.Write) {
+function handleSubmit(data: AiWriteGenerateReqVO) {
   if (isWriting.value) {
     return;
   }

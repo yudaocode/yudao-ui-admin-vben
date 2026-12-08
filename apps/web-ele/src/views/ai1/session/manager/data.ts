@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSessionApi } from '#/api/ai1/session';
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type { AiSessionRespVO } from '#/api/ai1/session';
+import type { AiSessionMessageRespVO } from '#/api/ai1/session/message';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -46,7 +46,7 @@ export function useGridFormSchema(agentId?: number): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiSessionApi.Session>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiSessionRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -154,7 +154,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
 }
 
 /** 会话消息列表的字段 */
-export function useMessageGridColumns(): VxeTableGridOptions<AiSessionMessageApi.SessionMessage>['columns'] {
+export function useMessageGridColumns(): VxeTableGridOptions<AiSessionMessageRespVO>['columns'] {
   return [
     {
       field: 'id',

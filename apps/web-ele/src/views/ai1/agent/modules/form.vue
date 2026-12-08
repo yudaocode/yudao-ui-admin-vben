@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { AiAgentApi } from '#/api/ai1/agent';
+import type {
+  AiAgentDraftRespVO,
+  AiAgentRespVO,
+  AiAgentSaveReqVO,
+} from '#/api/ai1/agent';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +21,7 @@ import { AGENT_FORM_DIVIDER_FIELDS, useFormSchema } from '../data';
 defineOptions({ name: 'AiAgentForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<Partial<AiAgentApi.Agent>>();
+const formData = ref<Partial<AiAgentRespVO>>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['Agent'])
@@ -47,7 +51,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 规范化接口数据：数组字段为空时补空数组，便于表单编辑 */
-function normalizeAgent(data: Partial<AiAgentApi.Agent>) {
+function normalizeAgent(data: Partial<AiAgentRespVO>) {
   return {
     ...data,
     presetQuestions: data.presetQuestions ?? [],
@@ -72,8 +76,8 @@ const [Modal, modalApi] = useVbenModal({
     );
     try {
       await (formData.value?.id
-        ? updateAgentMy(data as AiAgentApi.Agent)
-        : createAgentMy(data as AiAgentApi.Agent));
+        ? updateAgentMy(data as AiAgentSaveReqVO)
+        : createAgentMy(data as AiAgentSaveReqVO));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -91,7 +95,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as
       | undefined
       | {
-          draft?: AiAgentApi.AgentDraft;
+          draft?: AiAgentDraftRespVO;
           id?: number;
         };
     if (data?.draft) {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiModelRespVO, AiModelSaveReqVO } from '#/api/ai1/model';
 
 import { computed, ref } from 'vue';
 
@@ -31,7 +31,7 @@ interface ModelFormData {
 defineOptions({ name: 'ModelForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<AiModelApi.Model>();
+const formData = ref<AiModelRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['模型'])
@@ -60,7 +60,7 @@ const [Modal, modalApi] = useVbenModal({
     // 提交表单：复制一份再删除字段，避免提交失败后表单丢失聊天参数
     const values = await formApi.getValues();
     const { reasoningConfig, ...rest } = values;
-    const data = { ...rest } as AiModelApi.Model;
+    const data = { ...rest } as AiModelSaveReqVO;
     if (data.type === AiModelTypeEnum.CHAT) {
       // 思考配置：校验后转换为 reasoningConfig 整体提交
       const reasoningError = validateReasoningFormValue(reasoningConfig);
@@ -71,7 +71,8 @@ const [Modal, modalApi] = useVbenModal({
       Object.assign(data, buildReasoningSaveData(reasoningConfig));
     } else {
       delete data.temperature;
-      delete data.maxTokens;
+      delete data.contextTokens;
+      delete data.maxOutputTokens;
       delete data.inputModalities;
       delete data.reasoningConfig;
     }

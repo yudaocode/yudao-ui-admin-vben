@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { DirectorDocument } from '../director';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import { computed, onBeforeUnmount, ref } from 'vue';
 
@@ -27,7 +29,7 @@ import { captureVideo } from '../director-capture';
 /** AI 短剧 3D 导演：从参考视频提取动作。本地视频或项目已有视频 → 浏览器内 MediaPipe 识别姿态 → 可编辑的白模关键帧；不使用摄像头、麦克风，视频不上传 */
 defineOptions({ name: 'AiDramaDirectorCaptureDialog' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ import: [document: DirectorDocument] }>();
 
 const MAX_FILE_SIZE = 200 * 1024 * 1024;

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
+import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -42,7 +42,7 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 const loading = ref(true); // 列表的加载中
-const list = ref<AiKnowledgeApi.KnowledgeMarket[]>([]); // 列表的数据
+const list = ref<AiKnowledgeRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -75,7 +75,7 @@ function resetQuery() {
 }
 
 /** 查看 */
-function handleDetail(item: AiKnowledgeApi.KnowledgeMarket) {
+function handleDetail(item: AiKnowledgeRespVO) {
   formModalApi.setData({ type: 'detail', id: item.id }).open();
 }
 

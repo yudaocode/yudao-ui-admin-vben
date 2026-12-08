@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -40,12 +40,12 @@ function getStatusTagColor(status: number) {
 }
 
 /** 查看详情 */
-function handleDetail(row: AiSpeechApi.Speech) {
+function handleDetail(row: AiSpeechRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除语音 */
-async function handleDelete(row: AiSpeechApi.Speech) {
+async function handleDelete(row: AiSpeechRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiSpeechApi.Speech>,
+  } as VxeTableGridOptions<AiSpeechRespVO>,
 });
 </script>
 

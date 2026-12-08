@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiAsrApi } from '#/api/ai1/creation/asr';
+import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
 
 import { reactive, ref } from 'vue';
 
@@ -21,11 +21,11 @@ defineProps<{
 
 const emit = defineEmits<{
   deleted: [id: number]; // 删除记录
-  open: [item: AiAsrApi.Asr]; // 打开记录：恢复到工作台
+  open: [item: AiAsrRespVO]; // 打开记录：恢复到工作台
 }>();
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiAsrApi.Asr[]>([]); // 列表的数据
+const list = ref<AiAsrRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
@@ -50,7 +50,7 @@ async function getList() {
 }
 
 /** 删除：音频文件不随记录删除 */
-async function handleDelete(item: AiAsrApi.Asr) {
+async function handleDelete(item: AiAsrRespVO) {
   try {
     await confirm('确定删除该识别记录吗？');
   } catch {

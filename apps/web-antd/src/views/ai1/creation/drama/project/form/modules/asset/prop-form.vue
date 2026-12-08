@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaVisualAssetRespVO,
+  AiDramaVisualAssetSaveReqVO,
+} from '#/api/ai1/creation/drama/asset';
 
 import { ref } from 'vue';
 
@@ -104,7 +107,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const data =
-        (await formApi.getValues()) as AiDramaAssetApi.VisualAssetSaveReq;
+        (await formApi.getValues()) as AiDramaVisualAssetSaveReqVO;
       await (data.id
         ? updateDramaVisualAsset(data)
         : createDramaVisualAsset({ ...data, projectId: props.projectId }));
@@ -119,7 +122,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const asset = modalApi.getData() as AiDramaAssetApi.VisualAsset | undefined;
+    const asset = modalApi.getData() as AiDramaVisualAssetRespVO | undefined;
     isUpdate.value = !!asset?.id;
     await formApi.resetForm();
     await formApi.setValues({
@@ -133,7 +136,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 打开：传入道具时为编辑 */
-function open(asset?: AiDramaAssetApi.VisualAsset) {
+function open(asset?: AiDramaVisualAssetRespVO) {
   modalApi.setData(asset).open();
 }
 defineExpose({ open });

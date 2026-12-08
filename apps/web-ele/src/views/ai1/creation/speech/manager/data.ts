@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -92,7 +92,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiSpeechApi.Speech>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiSpeechRespVO>['columns'] {
   return [
     {
       field: 'id',

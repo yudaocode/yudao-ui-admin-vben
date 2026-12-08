@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSessionApi } from '#/api/ai1/session';
+import type { AiSessionRespVO } from '#/api/ai1/session';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -15,15 +15,15 @@ const props = defineProps<{
   activeId?: number; // 当前选中的会话编号
   fullscreen: boolean; // 是否全屏
   loading: boolean; // 会话列表加载中
-  sessionList: AiSessionApi.Session[]; // 会话列表（我的全部会话）
+  sessionList: AiSessionRespVO[]; // 会话列表（我的全部会话）
 }>();
 
 const emit = defineEmits<{
   create: []; // 新会话
-  delete: [session: AiSessionApi.Session]; // 删除会话
-  pin: [session: AiSessionApi.Session]; // 置顶、取消置顶
-  rename: [session: AiSessionApi.Session, title: string]; // 修改会话标题
-  select: [session: AiSessionApi.Session]; // 选中会话
+  delete: [session: AiSessionRespVO]; // 删除会话
+  pin: [session: AiSessionRespVO]; // 置顶、取消置顶
+  rename: [session: AiSessionRespVO, title: string]; // 修改会话标题
+  select: [session: AiSessionRespVO]; // 选中会话
   toggleFullscreen: []; // 切换全屏
 }>();
 
@@ -32,18 +32,18 @@ const emit = defineEmits<{
 interface SessionGroup {
   key: string; // 分组标识
   label: string; // 分组名称
-  list: AiSessionApi.Session[]; // 分组内的会话
+  list: AiSessionRespVO[]; // 分组内的会话
 }
 
 /** 分组：置顶在最前，其余按创建时间的自然日划分，7 天与 30 天都含今天，每条会话只出现一次，更早的按年月倒序，空组隐藏 */
 const groups = computed<SessionGroup[]>(() => {
   const today = dayjs().startOf('day');
-  const pinned: AiSessionApi.Session[] = [];
-  const todayList: AiSessionApi.Session[] = [];
-  const yesterdayList: AiSessionApi.Session[] = [];
-  const weekList: AiSessionApi.Session[] = [];
-  const monthList: AiSessionApi.Session[] = [];
-  const monthMap = new Map<string, AiSessionApi.Session[]>();
+  const pinned: AiSessionRespVO[] = [];
+  const todayList: AiSessionRespVO[] = [];
+  const yesterdayList: AiSessionRespVO[] = [];
+  const weekList: AiSessionRespVO[] = [];
+  const monthList: AiSessionRespVO[] = [];
+  const monthMap = new Map<string, AiSessionRespVO[]>();
   // 按最近活跃倒序
   const sorted = props.sessionList.toSorted(
     (a, b) =>
@@ -97,7 +97,7 @@ function setTitleInputRef(el: any) {
 }
 
 /** 编辑标题 */
-async function startEditTitle(session: AiSessionApi.Session) {
+async function startEditTitle(session: AiSessionRespVO) {
   editingId.value = session.id;
   editingTitle.value = session.title;
   await nextTick();
@@ -105,7 +105,7 @@ async function startEditTitle(session: AiSessionApi.Session) {
 }
 
 /** 保存标题 */
-function saveTitle(session: AiSessionApi.Session) {
+function saveTitle(session: AiSessionRespVO) {
   if (editingId.value !== session.id) {
     return;
   }

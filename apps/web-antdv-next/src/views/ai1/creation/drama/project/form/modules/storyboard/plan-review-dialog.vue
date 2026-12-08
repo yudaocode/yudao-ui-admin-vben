@@ -1,6 +1,10 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { computed, ref } from 'vue';
 
@@ -30,13 +34,13 @@ defineOptions({ name: 'AiDramaPlanReviewDialog' });
 
 const props = defineProps<{
   chatModelId?: number;
-  detail: AiDramaProjectApi.ProjectDetail;
+  detail: AiDramaProjectDetailRespVO;
 }>();
 const emit = defineEmits<{ success: [] }>();
 
 const visible = ref(false); // 弹窗是否打开
 const importing = ref(false); // 导入中
-const candidates = ref<AiDramaStoryboardApi.Storyboard[][]>([]); // 候选方案
+const candidates = ref<AiDramaStoryboardRespVO[][]>([]); // 候选方案
 const candidateIndex = ref(0); // 当前方案
 /** 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准 */
 const context = ref<{ projectId: number; scriptId?: number }>();
@@ -66,7 +70,7 @@ const totalDuration = computed(() =>
 );
 
 /** 原文场次：分镜规划返回的场次；没有时按镜头序号 */
-function getSceneNumber(item: AiDramaStoryboardApi.Storyboard): number {
+function getSceneNumber(item: AiDramaStoryboardRespVO): number {
   return (item.continuity?.sceneNumber as number) ?? item.sceneNo ?? 0;
 }
 
@@ -280,7 +284,7 @@ defineExpose({ open });
         <template #bodyCell="{ column, record, index }">
           <template v-if="column.key === 'index'">{{ index + 1 }}</template>
           <template v-else-if="column.key === 'sceneNumber'">
-            {{ getSceneNumber(record as AiDramaStoryboardApi.Storyboard) }}
+            {{ getSceneNumber(record as AiDramaStoryboardRespVO) }}
           </template>
           <template v-else-if="column.key === 'sceneNo'">
             <InputNumber

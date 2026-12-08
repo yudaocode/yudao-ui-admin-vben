@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiAgentApi } from '#/api/ai1/agent';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
@@ -17,7 +17,7 @@ import { getAgentAbilities, useGridColumns, useGridFormSchema } from './data';
 defineOptions({ name: 'AiAgent' });
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiAgentApi.Agent) {
+async function handlePublicStatus(row: AiAgentRespVO) {
   const publicStatus = !row.publicStatus;
   try {
     await confirm(
@@ -58,7 +58,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiAgentApi.Agent>,
+  } as VxeTableGridOptions<AiAgentRespVO>,
 });
 </script>
 

@@ -6,8 +6,8 @@ import type {
   UploadRequestOptions,
 } from 'element-plus';
 
-import type { AiMusicApi } from '#/api/ai1/creation/music';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
@@ -44,7 +44,7 @@ import {
   generateMusic,
   uploadMusic,
 } from '#/api/ai1/creation/music';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { useUpload } from '#/components/upload/use-upload';
 import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils/format';
 
@@ -66,7 +66,7 @@ const formData = reactive({
   title: '',
   extendSeconds: undefined as number | undefined,
 });
-const extendSource = ref<AiMusicApi.Music>(); // 续写来源；为空表示普通创作
+const extendSource = ref<AiMusicRespVO>(); // 续写来源；为空表示普通创作
 const isInspiration = computed(
   () =>
     !extendSource.value &&
@@ -75,14 +75,14 @@ const isInspiration = computed(
 
 // ========== 模型 ==========
 
-const modelList = ref<AiModelApi.Model[]>([]); // 音乐模型列表
+const modelList = ref<AiModelRespVO[]>([]); // 音乐模型列表
 const selectedModel = computed(() =>
   modelList.value.find((item) => item.id === formData.modelId),
 );
 
 /** 加载音乐模型：只取 Suno 平台，默认选中第一个 */
 async function loadModelList() {
-  modelList.value = await getModelSimpleList(
+  modelList.value = await getSimpleModelList(
     AiModelTypeEnum.MUSIC,
     AiPlatformEnum.SUNO,
   );
@@ -245,7 +245,7 @@ async function handleSubmit() {
 // ========== 续写 ==========
 
 /** 设置续写来源：起点默认原曲时长，名称、风格沿用原曲 */
-function setExtendSource(music: AiMusicApi.Music) {
+function setExtendSource(music: AiMusicRespVO) {
   extendSource.value = music;
   formData.extendSeconds =
     music.duration === undefined || music.duration === null

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMusicApi } from '#/api/ai1/creation/music';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { formatMusicDuration } from '#/views/ai1/utils/format';
 
 import { useDetailSchema } from '../data';
 
-const detail = ref<AiMusicApi.Music>(); // 详情数据
+const detail = ref<AiMusicRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   border: true,

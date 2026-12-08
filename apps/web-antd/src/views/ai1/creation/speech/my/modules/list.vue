@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { IconifyIcon } from '@vben/icons';
 import { formatDate } from '@vben/utils';
@@ -25,7 +25,7 @@ defineOptions({ name: 'AiSpeechList' });
 const props = withDefaults(
   defineProps<{
     currentId?: number; // 播放器当前的语音
-    list: AiSpeechApi.Speech[]; // 语音列表
+    list: AiSpeechRespVO[]; // 语音列表
     loading?: boolean; // 加载中
     playing?: boolean; // 播放器是否播放中
   }>(),
@@ -37,14 +37,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  again: [item: AiSpeechApi.Speech];
-  delete: [item: AiSpeechApi.Speech];
-  detail: [item: AiSpeechApi.Speech];
-  play: [item: AiSpeechApi.Speech];
+  again: [item: AiSpeechRespVO];
+  delete: [item: AiSpeechRespVO];
+  detail: [item: AiSpeechRespVO];
+  play: [item: AiSpeechRespVO];
 }>();
 
 /** 是否当前播放中 */
-function isPlaying(item: AiSpeechApi.Speech) {
+function isPlaying(item: AiSpeechRespVO) {
   return item.id === props.currentId && props.playing;
 }
 </script>

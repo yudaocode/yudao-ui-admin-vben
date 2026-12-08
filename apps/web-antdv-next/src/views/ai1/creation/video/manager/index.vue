@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiVideoApi } from '#/api/ai1/creation/video';
+import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { AiVideoStatusEnum } from '@vben/constants';
@@ -18,7 +18,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 defineOptions({ name: 'AiVideoManager' });
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiVideoApi.Video) {
+async function handlePublicStatus(row: AiVideoRespVO) {
   const newStatus = !row.publicStatus;
   try {
     await confirm(`确认要将该视频设为【${newStatus ? '公开' : '不公开'}】吗？`);
@@ -57,7 +57,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiVideoApi.Video>,
+  } as VxeTableGridOptions<AiVideoRespVO>,
 });
 </script>
 

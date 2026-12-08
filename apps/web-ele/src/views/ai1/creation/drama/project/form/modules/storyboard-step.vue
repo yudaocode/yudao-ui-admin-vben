@@ -1,7 +1,11 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -45,7 +49,7 @@ import {
   planDramaFrameList,
 } from '#/api/ai1/creation/drama/script';
 import { generateDramaStoryboardVideoBatch } from '#/api/ai1/creation/drama/storyboard';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import {
   getVideoModelCapability,
   isVideoModelOfType,
@@ -64,7 +68,7 @@ import StoryboardForm from './storyboard/storyboard-form.vue';
 /** AI 短剧：分镜与成片 */
 defineOptions({ name: 'AiDramaStoryboardStep' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ refresh: [] }>();
 
 const formRef = ref<InstanceType<typeof StoryboardForm>>();
@@ -74,11 +78,11 @@ const frameBatchRef = ref<InstanceType<typeof FrameBatchForm>>();
 const musicRef = ref<InstanceType<typeof MusicDialog>>();
 const motionFormRef = ref<InstanceType<typeof MotionReferenceForm>>();
 const generatingDetail = ref(''); // 生成中的镜头设计名称
-const chatModels = ref<AiModelApi.Model[]>([]); // 对话模型
+const chatModels = ref<AiModelRespVO[]>([]); // 对话模型
 const chatModelId = ref<number>(); // 对话模型
-const imageModels = ref<AiModelApi.Model[]>([]); // 绘画模型
+const imageModels = ref<AiModelRespVO[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 默认绘画模型
-const videoModels = ref<AiModelApi.Model[]>([]); // 视频模型
+const videoModels = ref<AiModelRespVO[]>([]); // 视频模型
 const videoModelId = ref<number>(); // 默认视频模型
 const resolution = ref<string>(); // 默认分辨率
 const generatingBatch = ref(false); // 批量生成视频中
@@ -171,7 +175,7 @@ const defaultModelText = computed(
 );
 
 /** 镜头的视频模型：生成时固定使用；名称取模型列表，已删除时取快照 */
-function getVideoModelText(storyboard: AiDramaStoryboardApi.Storyboard) {
+function getVideoModelText(storyboard: AiDramaStoryboardRespVO) {
   const name =
     videoModels.value.find((item) => item.id === storyboard.videoModelId)
       ?.name ||
@@ -232,11 +236,11 @@ async function handleBatchCommand(command: number | string) {
   }
   generatingBatch.value = true;
   try {
-    const count = await generateDramaStoryboardVideoBatch(
-      project.value.id,
-      videoModelId.value!,
-      resolution.value,
-    );
+    const count = await generateDramaStoryboardVideoBatch({
+      id: project.value.id,
+      modelId: videoModelId.value!,
+      resolution: resolution.value,
+    });
     ElMessage.success(count ? `已提交 ${count} 个镜头` : '没有需要生成的镜头');
     emit('refresh');
   } finally {
@@ -271,16 +275,16 @@ async function handleDeleteAudio(id: number) {
 }
 
 onMounted(async () => {
-  chatModels.value = await getModelSimpleList(AiModelTypeEnum.CHAT);
+  chatModels.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
   // Midjourney 不支持，不展示
-  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  const imageModelList = await getSimpleModelList(AiModelTypeEnum.IMAGE);
   imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
   imageModelId.value = imageModels.value[0]?.id;
-  const videoModelList = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+  const videoModelList = await getSimpleModelList(AiModelTypeEnum.VIDEO);
   videoModels.value = videoModelList.filter((item) =>
-    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform!, item.model!),
   );
   videoModelId.value = videoModels.value[0]?.id;
 });

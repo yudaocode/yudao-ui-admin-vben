@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillRespVO, AiSkillSaveReqVO } from '#/api/ai1/skill';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'AiSkillForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<AiSkillApi.Skill>();
+const formData = ref<AiSkillRespVO>();
 const isUpdate = ref(false); // 是否为修改
 const getTitle = computed(() => {
   return isUpdate.value
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as AiSkillApi.Skill;
+    const data = (await formApi.getValues()) as AiSkillSaveReqVO;
     try {
       await (isUpdate.value ? updateSkillMy(data) : createSkillMy(data));
       // 关闭并提示
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 根据新增/修改，切换名称的可编辑状态
-    const data = modalApi.getData() as AiSkillApi.Skill | undefined;
+    const data = modalApi.getData() as AiSkillRespVO | undefined;
     isUpdate.value = !!data?.id;
     formApi.setState({ schema: useFormSchema(isUpdate.value) });
     if (!data || !data.id) {

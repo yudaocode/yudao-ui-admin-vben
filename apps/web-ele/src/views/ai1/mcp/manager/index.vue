@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type { AiMcpRespVO } from '#/api/ai1/mcp';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 
@@ -22,12 +22,12 @@ const [PreviewModal, previewModalApi] = useVbenModal({
 });
 
 /** 预览：只读查看摘要与工具，不测试连接 */
-function handlePreview(row: AiMcpApi.Mcp) {
+function handlePreview(row: AiMcpRespVO) {
   previewModalApi.setData({ id: row.id }).open();
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiMcpApi.Mcp) {
+async function handlePublicStatus(row: AiMcpRespVO) {
   const publicStatus = !row.publicStatus;
   try {
     await confirm(
@@ -68,7 +68,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiMcpApi.Mcp>,
+  } as VxeTableGridOptions<AiMcpRespVO>,
 });
 </script>
 

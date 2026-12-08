@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillRespVO } from '#/api/ai1/skill';
 
 import { useRouter } from 'vue-router';
 
@@ -20,7 +20,7 @@ defineOptions({ name: 'AiSkill' });
 const router = useRouter();
 
 /** 预览：只读查看技能文件，审核权限可查看他人私有技能 */
-function handlePreview(row: AiSkillApi.Skill) {
+function handlePreview(row: AiSkillRespVO) {
   router.push({
     name: 'AiSkillFile',
     params: { skillId: row.id },
@@ -29,7 +29,7 @@ function handlePreview(row: AiSkillApi.Skill) {
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiSkillApi.Skill) {
+async function handlePublicStatus(row: AiSkillRespVO) {
   const publicStatus = !row.publicStatus;
   try {
     await confirm(
@@ -70,7 +70,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiSkillApi.Skill>,
+  } as VxeTableGridOptions<AiSkillRespVO>,
 });
 </script>
 

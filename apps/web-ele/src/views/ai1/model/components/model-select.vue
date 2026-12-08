@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElAvatar, ElOption, ElSelect } from 'element-plus';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 
 /** AI 模型选择器 */
 defineOptions({ name: 'AiModelSelect', inheritAttrs: false });
@@ -28,19 +28,19 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  loaded: [list: AiModelApi.Model[]];
+  loaded: [list: AiModelRespVO[]];
 }>();
 
 const modelValue = defineModel<number>(); // 选中的模型编号
 
-const list = ref<AiModelApi.Model[]>([]); // 模型列表
+const list = ref<AiModelRespVO[]>([]); // 模型列表
 const selectedModel = computed(() =>
   list.value.find((item) => item.id === modelValue.value),
 ); // 选中的模型
 
 /** 加载模型列表 */
 async function getList() {
-  const models = await getModelSimpleList(props.type, props.platform);
+  const models = await getSimpleModelList(props.type, props.platform);
   list.value = props.providerId
     ? models.filter((item) => item.providerId === props.providerId)
     : models;

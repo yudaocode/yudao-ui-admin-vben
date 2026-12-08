@@ -1,7 +1,9 @@
 <script lang="ts" setup>
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiDramaCharacterRespVO } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -36,14 +38,14 @@ import {
   undoDramaLocationImage,
   undoDramaVisualAssetImage,
 } from '#/api/ai1/creation/drama/asset';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import {
   getDramaProps,
   getSelectedImageUrl,
   hasDramaArchive,
 } from '#/views/ai1/utils/drama';
 
-import AssetImage from '../../../components/asset-image.vue';
+import { DramaAssetImage } from '../../../components';
 import CharacterDrawer from './asset/character-drawer.vue';
 import LocationForm from './asset/location-form.vue';
 import PropForm from './asset/prop-form.vue';
@@ -51,7 +53,7 @@ import PropForm from './asset/prop-form.vue';
 /** AI 短剧：第 3 步，资产配置（角色、场景、道具） */
 defineOptions({ name: 'AiDramaAssetStep' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ next: [step: number]; refresh: [] }>();
 
 const activeTab = ref('character'); // 当前标签
@@ -61,7 +63,7 @@ const propFormRef = ref<InstanceType<typeof PropForm>>();
 
 // ========== 绘画模型、出图 ==========
 
-const imageModels = ref<AiModelApi.Model[]>([]); // 绘画模型
+const imageModels = ref<AiModelRespVO[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 选中的绘画模型
 const generatingMissing = ref(false); // 是否批量补图中
 
@@ -97,11 +99,11 @@ async function handleGenerate(
 ) {
   const modelId = imageModelId.value!;
   if (type === 'appearance') {
-    await generateDramaAppearanceImage(id, modelId);
+    await generateDramaAppearanceImage({ id, modelId });
   } else if (type === 'location') {
-    await generateDramaLocationImage(id, modelId);
+    await generateDramaLocationImage({ id, modelId });
   } else {
-    await generateDramaVisualAssetImage(id, modelId);
+    await generateDramaVisualAssetImage({ id, modelId });
   }
   ElMessage.success('已提交出图');
   emit('refresh');
@@ -125,10 +127,10 @@ async function handleUndo(type: 'location' | 'visual_asset', id: number) {
 async function handleGenerateMissing() {
   generatingMissing.value = true;
   try {
-    const count = await generateDramaMissingImages(
-      props.detail.project.id,
-      imageModelId.value!,
-    );
+    const count = await generateDramaMissingImages({
+      id: props.detail.project.id,
+      modelId: imageModelId.value!,
+    });
     ElMessage.success(
       count ? `已提交 ${count} 个出图任务` : '没有需要补齐的图片',
     );
@@ -141,7 +143,7 @@ async function handleGenerateMissing() {
 // ========== 角色 ==========
 
 /** 获得角色选用的样音 */
-function getSelectedAudio(character: AiDramaAssetApi.Character) {
+function getSelectedAudio(character: AiDramaCharacterRespVO) {
   return character.audios.find((item) => item.id === character.sampleAudioId)
     ?.fileUrl;
 }
@@ -188,7 +190,7 @@ async function handleDeleteProp(id: number) {
 
 /** 初始化：Midjourney 不支持，不展示 */
 onMounted(async () => {
-  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  const imageModelList = await getSimpleModelList(AiModelTypeEnum.IMAGE);
   imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
@@ -288,7 +290,7 @@ onMounted(async () => {
                   :key="appearance.id"
                   class="text-center"
                 >
-                  <AssetImage
+                  <DramaAssetImage
                     :url="
                       getSelectedImageUrl(
                         appearance.imageUrls,
@@ -347,7 +349,7 @@ onMounted(async () => {
               :key="location.id"
               :body-style="{ padding: '12px' }"
             >
-              <AssetImage
+              <DramaAssetImage
                 :url="
                   getSelectedImageUrl(
                     location.imageUrls,
@@ -416,7 +418,7 @@ onMounted(async () => {
               :key="asset.id"
               :body-style="{ padding: '12px' }"
             >
-              <AssetImage
+              <DramaAssetImage
                 :url="asset.imageUrl"
                 :status="asset.status"
                 :error-message="asset.errorMessage"

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaStoryboardRespVO,
+  AiDramaVideoSubmissionRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { ref } from 'vue';
 
@@ -27,8 +30,8 @@ defineOptions({ name: 'AiDramaVideoSubmissionDialog' });
 const emit = defineEmits<{ success: [] }>();
 
 const loading = ref(false); // 加载中
-const storyboard = ref<AiDramaStoryboardApi.Storyboard>();
-const list = ref<AiDramaStoryboardApi.VideoSubmission[]>([]);
+const storyboard = ref<AiDramaStoryboardRespVO>();
+const list = ref<AiDramaVideoSubmissionRespVO[]>([]);
 
 const columns = [
   { title: '提交时间', key: 'createTime', width: 170 },
@@ -66,7 +69,7 @@ const columns = [
 const [Modal, modalApi] = useVbenModal({ footer: false });
 
 /** 提交结果未知：待处理，且没有服务商任务编号 */
-function isUnknown(row: AiDramaStoryboardApi.VideoSubmission) {
+function isUnknown(row: AiDramaVideoSubmissionRespVO) {
   return row.status === AiDramaStatusEnum.PENDING && !row.taskId;
 }
 
@@ -81,7 +84,7 @@ async function getList() {
 }
 
 /** 打开弹窗 */
-async function open(row: AiDramaStoryboardApi.Storyboard) {
+async function open(row: AiDramaStoryboardRespVO) {
   storyboard.value = row;
   list.value = [];
   modalApi.open();
@@ -96,7 +99,7 @@ async function refresh() {
 }
 
 /** 填写任务编号 */
-async function handleResolve(row: AiDramaStoryboardApi.VideoSubmission) {
+async function handleResolve(row: AiDramaVideoSubmissionRespVO) {
   let taskId: string | undefined;
   try {
     taskId = await prompt<string>({
@@ -115,13 +118,13 @@ async function handleResolve(row: AiDramaStoryboardApi.VideoSubmission) {
     message.warning('任务编号不能为空');
     return;
   }
-  await resolveDramaVideoSubmission(row.id, taskId);
+  await resolveDramaVideoSubmission({ id: row.id, taskId });
   message.success('已改为生成中，稍后自动查询结果');
   await refresh();
 }
 
 /** 确认失败 */
-async function handleConfirmFail(row: AiDramaStoryboardApi.VideoSubmission) {
+async function handleConfirmFail(row: AiDramaVideoSubmissionRespVO) {
   try {
     await confirm('确认已核对服务商没有创建该任务？确认后可重新生成');
   } catch {
@@ -134,7 +137,7 @@ async function handleConfirmFail(row: AiDramaStoryboardApi.VideoSubmission) {
 
 /** 使用此视频、恢复提交前的视频 */
 async function handleUse(
-  row: AiDramaStoryboardApi.VideoSubmission,
+  row: AiDramaVideoSubmissionRespVO,
   previous: boolean,
 ) {
   try {
@@ -174,7 +177,7 @@ async function handleUse(
         </template>
         <template v-else-if="column.key === 'status'">
           <Tag
-            v-if="isUnknown(record as AiDramaStoryboardApi.VideoSubmission)"
+            v-if="isUnknown(record as AiDramaVideoSubmissionRespVO)"
             color="warning"
           >
             结果未知
@@ -212,13 +215,13 @@ async function handleUse(
         </template>
         <template v-else-if="column.key === 'action'">
           <template
-            v-if="isUnknown(record as AiDramaStoryboardApi.VideoSubmission)"
+            v-if="isUnknown(record as AiDramaVideoSubmissionRespVO)"
           >
             <Button
               type="link"
               size="small"
               @click="
-                handleResolve(record as AiDramaStoryboardApi.VideoSubmission)
+                handleResolve(record as AiDramaVideoSubmissionRespVO)
               "
             >
               填写任务编号
@@ -229,7 +232,7 @@ async function handleUse(
               danger
               @click="
                 handleConfirmFail(
-                  record as AiDramaStoryboardApi.VideoSubmission,
+                  record as AiDramaVideoSubmissionRespVO,
                 )
               "
             >
@@ -246,7 +249,7 @@ async function handleUse(
             size="small"
             :disabled="isAiDramaRunning(storyboard?.videoStatus)"
             @click="
-              handleUse(record as AiDramaStoryboardApi.VideoSubmission, false)
+              handleUse(record as AiDramaVideoSubmissionRespVO, false)
             "
           >
             使用此视频
@@ -260,7 +263,7 @@ async function handleUse(
             size="small"
             :disabled="isAiDramaRunning(storyboard?.videoStatus)"
             @click="
-              handleUse(record as AiDramaStoryboardApi.VideoSubmission, true)
+              handleUse(record as AiDramaVideoSubmissionRespVO, true)
             "
           >
             恢复提交前

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type { AiMcpRespVO } from '#/api/ai1/mcp';
 
 import {
   AI_MCP_TRANSPORT_OPTIONS,
@@ -280,7 +280,7 @@ export function useGridFormSchema(manager = false): VbenFormSchema[] {
 /** 列表的字段：manager 为控制台 MCP 管理，否则为个人 MCP 配置 */
 export function useGridColumns(
   manager = false,
-): VxeTableGridOptions<AiMcpApi.Mcp>['columns'] {
+): VxeTableGridOptions<AiMcpRespVO>['columns'] {
   return [
     { field: 'id', title: '编号', width: 80 },
     { field: 'name', title: 'MCP 名称', minWidth: 140 },

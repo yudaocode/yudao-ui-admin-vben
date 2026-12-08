@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiPptApi } from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
 import { ref } from 'vue';
 
@@ -15,19 +15,18 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deletePpt, exportPpt, getPptPage } from '#/api/ai1/creation/ppt';
 import { $t } from '#/locales';
 
-import Outline from '../components/outline-form.vue';
-import Preview from '../components/preview.vue';
+import { PptOutlineForm, PptPreview } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'AiPptManager' });
 
 const [PreviewModal, previewModalApi] = useVbenModal({
-  connectedComponent: Preview,
+  connectedComponent: PptPreview,
   destroyOnClose: true,
 });
 
 const [OutlineModal, outlineModalApi] = useVbenModal({
-  connectedComponent: Outline,
+  connectedComponent: PptOutlineForm,
   destroyOnClose: true,
 });
 
@@ -37,18 +36,18 @@ function handleRefresh() {
 }
 
 /** 预览：只读 */
-function handlePreview(row: AiPptApi.Ppt) {
+function handlePreview(row: AiPptRespVO) {
   previewModalApi.setData({ id: row.id, readonly: true }).open();
 }
 
 /** 查看大纲：只读 */
-function handleOutline(row: AiPptApi.Ppt) {
+function handleOutline(row: AiPptRespVO) {
   outlineModalApi.setData({ id: row.id, readonly: true }).open();
 }
 
 /** 导出：文件名取标题 */
 const exportingId = ref<number>(); // 导出中的 PPT 编号
-async function handleExport(row: AiPptApi.Ppt, format: string) {
+async function handleExport(row: AiPptRespVO, format: string) {
   exportingId.value = row.id;
   try {
     const data = await exportPpt(row.id, format);
@@ -62,7 +61,7 @@ async function handleExport(row: AiPptApi.Ppt, format: string) {
 }
 
 /** 删除 PPT：只删除记录，图片文件不随之删除 */
-async function handleDelete(row: AiPptApi.Ppt) {
+async function handleDelete(row: AiPptRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -106,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiPptApi.Ppt>,
+  } as VxeTableGridOptions<AiPptRespVO>,
 });
 </script>
 

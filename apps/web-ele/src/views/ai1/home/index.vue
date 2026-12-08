@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { AiAgentApi } from '#/api/ai1/agent';
-import type { AiSessionApi } from '#/api/ai1/session';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
+import type { AiSessionRespVO } from '#/api/ai1/session';
 
 import { computed, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -9,7 +9,7 @@ import { Page } from '@vben/common-ui';
 
 import dayjs from 'dayjs';
 
-import { getAgentSimpleList } from '#/api/ai1/agent';
+import { getSimpleAgentList } from '#/api/ai1/agent';
 import { getSessionMyList } from '#/api/ai1/session';
 import { cachedSessionViewKeys } from '#/views/ai1/utils/session';
 
@@ -32,7 +32,7 @@ const usageRef = ref<InstanceType<typeof AiHomeUsage>>(); // 使用概览
 // ==================== 会话 ====================
 
 const sessionLoading = ref(true); // 会话的加载中
-const sessionList = ref<AiSessionApi.Session[]>([]); // 我的全部会话
+const sessionList = ref<AiSessionRespVO[]>([]); // 我的全部会话
 
 /** 最近会话：按最近活跃时间倒序 */
 const recentSessions = computed(() =>
@@ -42,7 +42,7 @@ const recentSessions = computed(() =>
     )
     .slice(0, RECENT_SESSION_SIZE),
 );
-const lastSession = computed<AiSessionApi.Session | undefined>(
+const lastSession = computed<AiSessionRespVO | undefined>(
   () => recentSessions.value[0],
 ); // 最后一条会话
 
@@ -91,19 +91,19 @@ function openSessionList() {
 }
 
 /** 继续会话：定位到指定会话 */
-function openSession(session: AiSessionApi.Session) {
+function openSession(session: AiSessionRespVO) {
   openSessionPage({ id: String(session.id) });
 }
 
 // ==================== 常用 Agent ====================
 
 const agentLoading = ref(true); // Agent 的加载中
-const agentList = ref<AiAgentApi.Agent[]>([]); // 当前可用的 Agent
+const agentList = ref<AiAgentRespVO[]>([]); // 当前可用的 Agent
 
 /** 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent */
 const commonAgents = computed(() => {
-  const result: AiAgentApi.Agent[] = [];
-  const add = (agent?: AiAgentApi.Agent) => {
+  const result: AiAgentRespVO[] = [];
+  const add = (agent?: AiAgentRespVO) => {
     if (agent && result.length < COMMON_AGENT_SIZE && !result.includes(agent)) {
       result.push(agent);
     }
@@ -121,7 +121,7 @@ const commonAgents = computed(() => {
 /** 加载当前可用的 Agent */
 async function getAgentList() {
   try {
-    agentList.value = await getAgentSimpleList();
+    agentList.value = await getSimpleAgentList();
   } catch {
     agentList.value = [];
   } finally {

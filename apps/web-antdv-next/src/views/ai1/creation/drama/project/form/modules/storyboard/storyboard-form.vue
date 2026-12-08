@@ -1,6 +1,10 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { nextTick, ref } from 'vue';
 
@@ -18,7 +22,7 @@ import StoryboardFields from './storyboard-fields.vue';
 /** AI 短剧：新增 / 编辑分镜；字段与单镜编辑区共用 */
 defineOptions({ name: 'AiDramaStoryboardForm' });
 
-defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ success: [id: number] }>();
 
 const editing = ref(false); // 是否编辑：否则为新增
@@ -46,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 打开表单：编辑时复制一份分镜，修改不影响列表；新增时默认排在最后 */
 async function open(
-  storyboard?: AiDramaStoryboardApi.Storyboard,
+  storyboard?: AiDramaStoryboardRespVO,
   defaultSceneNo?: number,
 ) {
   editing.value = !!storyboard;

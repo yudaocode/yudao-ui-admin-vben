@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiVideoApi } from '#/api/ai1/creation/video';
+import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
 import {
   computed,
@@ -26,10 +26,9 @@ import {
 } from '#/api/ai1/creation/video';
 import { $t } from '#/locales';
 
-import DetailModal from '../components/detail.vue';
+import { VideoDetail, VideoList } from '../components';
 import { setPendingSameId, takePendingSameId } from '../same';
 import CreatePanel from './modules/create-panel.vue';
-import VideoList from './modules/video-list.vue';
 
 /** AI 视频：用户创作页 */
 defineOptions({ name: 'AiVideo' });
@@ -42,14 +41,14 @@ const POLL_INTERVAL = 5000; // 有未结束作品时的刷新间隔
 const createPanelRef = ref<InstanceType<typeof CreatePanel>>();
 
 const [Detail, detailApi] = useVbenModal({
-  connectedComponent: DetailModal,
+  connectedComponent: VideoDetail,
   destroyOnClose: true,
 });
 
 // ========== 我的作品 ==========
 
 const myLoading = ref(false);
-const myList = ref<AiVideoApi.Video[]>([]);
+const myList = ref<AiVideoRespVO[]>([]);
 const myTotal = ref(0);
 const myQuery = reactive({
   pageNo: 1,
@@ -101,12 +100,12 @@ function openMarket() {
 // ========== 作品操作 ==========
 
 /** 详情 */
-function openDetail(item: AiVideoApi.Video) {
+function openDetail(item: AiVideoRespVO) {
   detailApi.setData({ id: item.id }).open();
 }
 
 /** 做同款：带回左侧表单 */
-async function handleSame(item: AiVideoApi.Video) {
+async function handleSame(item: AiVideoRespVO) {
   await createPanelRef.value?.applySame(item);
   message.success('已带入创作参数');
 }
@@ -134,7 +133,7 @@ async function applyPendingSame() {
 }
 
 /** 删除 */
-async function handleDelete(item: AiVideoApi.Video) {
+async function handleDelete(item: AiVideoRespVO) {
   try {
     await confirm('确认删除该作品？删除后不可恢复。');
   } catch {

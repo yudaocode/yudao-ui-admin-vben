@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaAppearanceRespVO,
+  AiDramaCharacterRespVO,
+  AiDramaCharacterSaveReqVO,
+} from '#/api/ai1/creation/drama/asset';
 
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -32,14 +36,14 @@ import {
 } from '#/api/ai1/creation/drama/asset';
 import { FileUpload } from '#/components/upload';
 
-import AssetImage from '../../../../components/asset-image.vue';
-import AudioGenerateForm from './audio-generate-form.vue';
+import { DramaAssetImage } from '../../../../components';
+import { DramaAudioGenerateForm } from '../../../components';
 
 /** AI 短剧：角色详情，基本信息、形象版本、样音 */
 defineOptions({ name: 'AiDramaCharacterDrawer' });
 
 const props = defineProps<{
-  characters: AiDramaAssetApi.Character[];
+  characters: AiDramaCharacterRespVO[];
   imageModelId?: number;
   projectId: number;
 }>();
@@ -237,7 +241,7 @@ async function handleSave() {
       ...(await formApi.getValues()),
       id: characterId.value,
       projectId: props.projectId,
-    } as AiDramaAssetApi.CharacterSaveReq;
+    } as AiDramaCharacterSaveReqVO;
     if (data.id) {
       await updateDramaCharacter(data);
     } else {
@@ -278,7 +282,7 @@ async function handleCreateAppearance() {
 }
 
 /** 保存形象设定 */
-async function handleSaveAppearance(appearance: AiDramaAssetApi.Appearance) {
+async function handleSaveAppearance(appearance: AiDramaAppearanceRespVO) {
   await updateDramaAppearance({
     id: appearance.id,
     ...appearanceForms[appearance.id],
@@ -289,7 +293,7 @@ async function handleSaveAppearance(appearance: AiDramaAssetApi.Appearance) {
 
 /** 选用候选图 */
 async function handleSelectCandidate(
-  appearance: AiDramaAssetApi.Appearance,
+  appearance: AiDramaAppearanceRespVO,
   index: number,
 ) {
   await updateDramaAppearance({
@@ -302,7 +306,7 @@ async function handleSelectCandidate(
 
 /** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
 async function handleDeleteCandidate(
-  appearance: AiDramaAssetApi.Appearance,
+  appearance: AiDramaAppearanceRespVO,
   index: number,
 ) {
   try {
@@ -324,7 +328,7 @@ async function handleUndoImage(id: number) {
 
 /** 出图 */
 async function handleGenerateImage(id: number) {
-  await generateDramaAppearanceImage(id, props.imageModelId!);
+  await generateDramaAppearanceImage({ id, modelId: props.imageModelId! });
   message.success('已提交出图');
   emit('refresh');
 }
@@ -447,7 +451,7 @@ async function handleDeleteAudio(id: number) {
             "
             @click="handleSelectCandidate(appearance, index)"
           >
-            <AssetImage :url="url" size="88px" />
+            <DramaAssetImage :url="url" size="88px" />
             <IconifyIcon
               icon="lucide:circle-x"
               class="text-destructive absolute right-1 top-1 size-4"
@@ -455,7 +459,7 @@ async function handleDeleteAudio(id: number) {
             />
           </div>
           <!-- 生成中、已失败：占位 -->
-          <AssetImage
+          <DramaAssetImage
             v-if="
               isAiDramaRunning(appearance.status) ||
               appearance.status === AiDramaStatusEnum.FAIL
@@ -510,7 +514,7 @@ async function handleDeleteAudio(id: number) {
           保存上传的样音
         </Button>
       </div>
-      <AudioGenerateForm
+      <DramaAudioGenerateForm
         :key="character.id"
         :project-id="projectId"
         :character-id="character.id"

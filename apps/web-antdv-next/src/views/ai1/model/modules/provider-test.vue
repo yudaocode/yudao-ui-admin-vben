@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelProviderApi } from '#/api/ai1/model/provider';
+import type { AiModelProviderConnectRespVO } from '#/api/ai1/model/provider';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { DictTag } from '#/components/dict-tag';
 defineOptions({ name: 'AiModelProviderTestForm' });
 
 const providerName = ref(''); // 模型供应商名称
-const result = ref<AiModelProviderApi.ProviderConnect>(); // 测试结果
+const result = ref<AiModelProviderConnectRespVO>(); // 测试结果
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { AiAgentApi } from '#/api/ai1/agent';
-import type { AiSessionApi } from '#/api/ai1/session';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
+import type { AiSessionRespVO } from '#/api/ai1/session';
 
 import { IconifyIcon } from '@vben/icons';
 
@@ -17,8 +17,8 @@ import { getAvatarStyle } from '../utils';
 defineOptions({ name: 'AiHomeAgentList' });
 
 const props = defineProps<{
-  agents: AiAgentApi.Agent[]; // 常用 Agent
-  lastSession?: AiSessionApi.Session; // 最后一条会话
+  agents: AiAgentRespVO[]; // 常用 Agent
+  lastSession?: AiSessionRespVO; // 最后一条会话
   loading: boolean; // Agent 的加载中
 }>();
 
@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>();
 
 /** 是否为上次会话使用的 Agent：常用排序以最近会话优先，只可能是第一个 */
-function isLastAgent(agent: AiAgentApi.Agent, index: number) {
+function isLastAgent(agent: AiAgentRespVO, index: number) {
   return (
     index === 0 && !!props.lastSession && agent.id === props.lastSession.agentId
   );

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { AiImageApi } from '#/api/ai1/creation/image';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiImageRespVO,
+  AiMidjourneyImagineReqVO,
+} from '#/api/ai1/creation/image';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, ref } from 'vue';
 
@@ -52,7 +55,7 @@ import {
 defineOptions({ name: 'AiImageMidjourneyForm' });
 
 const props = defineProps<{
-  model: AiModelApi.Model;
+  model: AiModelRespVO;
 }>();
 const emit = defineEmits<{
   submitted: [];
@@ -140,7 +143,7 @@ function handleVersionChange(key: string) {
 }
 
 /** 构建文生图、图生图、一致性的请求 */
-function buildImagineReqVO(): AiImageApi.ImageMidjourneyImagineReqVO {
+function buildImagineReqVO(): AiMidjourneyImagineReqVO {
   const data = formData.value;
   const current = version.value;
   const isImage = mode.value === AiImageModeEnum.MIDJOURNEY_IMAGE;
@@ -264,7 +267,7 @@ async function handleSubmit() {
 }
 
 /** 重新生成：按原记录的模式回填 */
-function setValues(image: AiImageApi.Image) {
+function setValues(image: AiImageRespVO) {
   const getImageUrls = (role: string) =>
     (image.inputImages || [])
       .filter((item) => item.role === role)

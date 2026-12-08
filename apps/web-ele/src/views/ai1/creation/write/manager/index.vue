@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWriteApi } from '#/api/ai1/creation/write';
+import type { AiWriteRespVO } from '#/api/ai1/creation/write';
 
 import { onMounted } from 'vue';
 
@@ -26,7 +26,7 @@ function handleRefresh() {
 }
 
 /** 删除写作记录 */
-async function handleDelete(row: AiWriteApi.Write) {
+async function handleDelete(row: AiWriteRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -67,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiWriteApi.Write>,
+  } as VxeTableGridOptions<AiWriteRespVO>,
 });
 
 /** 初始化列表关联数据 */

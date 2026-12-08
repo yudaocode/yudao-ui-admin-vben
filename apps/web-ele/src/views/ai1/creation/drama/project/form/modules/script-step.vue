@@ -1,8 +1,12 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaScriptApi } from '#/api/ai1/creation/drama/script';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type { AiDramaScriptRespVO } from '#/api/ai1/creation/drama/script';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -47,14 +51,14 @@ import {
   updateDramaScript,
 } from '#/api/ai1/creation/drama/script';
 import { getDramaStoryboardList } from '#/api/ai1/creation/drama/storyboard';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
 
 /** AI 短剧：剧本审阅 */
 defineOptions({ name: 'AiDramaScriptStep' });
 
 const props = defineProps<{
-  detail: AiDramaProjectApi.ProjectDetail;
+  detail: AiDramaProjectDetailRespVO;
 }>();
 const emit = defineEmits<{
   next: [step: number];
@@ -69,11 +73,11 @@ const formData = ref({
   sourceMaterial: '',
   content: '',
 });
-const versions = ref<AiDramaScriptApi.Script[]>([]); // 剧本版本，新的在前
+const versions = ref<AiDramaScriptRespVO[]>([]); // 剧本版本，新的在前
 const versionVisible = ref(false);
-const version = ref<AiDramaScriptApi.Script>(); // 只读查看的剧本版本
+const version = ref<AiDramaScriptRespVO>(); // 只读查看的剧本版本
 const historyVisible = ref(false); // 版本历史
-const chatModelList = ref<AiModelApi.Model[]>([]); // 对话模型
+const chatModelList = ref<AiModelRespVO[]>([]); // 对话模型
 const chatModelId = ref<number>();
 const note = ref('');
 const polishVisible = ref(false); // 是否展开打磨的修改意见
@@ -123,11 +127,11 @@ watch(
   { immediate: true },
 );
 
-const versionStoryboards = ref<AiDramaStoryboardApi.Storyboard[]>([]); // 只读查看的剧本版本的镜头
+const versionStoryboards = ref<AiDramaStoryboardRespVO[]>([]); // 只读查看的剧本版本的镜头
 const versionStoryboardLoading = ref(false);
 
 /** 打开剧本版本：只读查看正文与该版本的镜头 */
-async function openVersion(item: AiDramaScriptApi.Script) {
+async function openVersion(item: AiDramaScriptRespVO) {
   version.value = item;
   versionVisible.value = true;
   // 加载该版本的镜头：连续切换版本时，只保留最后打开的版本的结果
@@ -201,7 +205,7 @@ async function handleAnalyze() {
 
 /** 初始化 */
 onMounted(async () => {
-  chatModelList.value = await getModelSimpleList(AiModelTypeEnum.CHAT);
+  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
 });
 </script>
 

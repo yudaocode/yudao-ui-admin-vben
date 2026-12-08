@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiAsrApi } from '#/api/ai1/creation/asr';
+import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { useDetailSchema } from '../data';
 /** AI 语音识别管理：详情弹窗；只查看，不提供重新识别 */
 defineOptions({ name: 'AiAsrDetail' });
 
-const formData = ref<AiAsrApi.Asr>(); // 详情数据
+const formData = ref<AiAsrRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   bordered: true,

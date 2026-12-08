@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelProviderApi } from '#/api/ai1/model/provider';
+import type { AiModelProviderRespVO } from '#/api/ai1/model/provider';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import {
 
 import {
   deleteModelProvider,
-  getModelProviderSimpleList,
+  getSimpleModelProviderList,
 } from '#/api/ai1/model/provider';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
@@ -36,7 +36,7 @@ import ProviderTest from './provider-test.vue';
 defineOptions({ name: 'AiModelProviderList' });
 
 const emit = defineEmits<{
-  change: [provider?: AiModelProviderApi.Provider];
+  change: [provider?: AiModelProviderRespVO];
 }>();
 const loading = defineModel<boolean>('loading', { default: true }); // 列表的加载中
 
@@ -49,7 +49,7 @@ const [TestModal, testModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const list = ref<AiModelProviderApi.Provider[]>([]); // 列表的数据，包含禁用的供应商
+const list = ref<AiModelProviderRespVO[]>([]); // 列表的数据，包含禁用的供应商
 const keyword = ref(''); // 搜索关键词
 const selectedId = ref<number>(); // 选中的供应商编号
 
@@ -72,7 +72,7 @@ const filteredList = computed(() => {
 async function getList() {
   loading.value = true;
   try {
-    list.value = await getModelProviderSimpleList();
+    list.value = await getSimpleModelProviderList();
   } finally {
     loading.value = false;
   }
@@ -104,7 +104,7 @@ function handleCreate() {
 }
 
 /** 修改供应商 */
-function handleEdit(row: AiModelProviderApi.Provider) {
+function handleEdit(row: AiModelProviderRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
@@ -115,7 +115,7 @@ async function handleFormSuccess() {
 }
 
 /** 连通测试 */
-function handleTest(row: AiModelProviderApi.Provider) {
+function handleTest(row: AiModelProviderRespVO) {
   testModalApi.setData({ id: row.id, name: row.name }).open();
 }
 
@@ -124,7 +124,7 @@ function handleTest(row: AiModelProviderApi.Provider) {
  *
  * 删除的是当前选中项时，选中可见列表中的下一项（没有则上一项），都没有时由父组件展示空态；否则保留当前选中
  */
-async function handleDelete(row: AiModelProviderApi.Provider) {
+async function handleDelete(row: AiModelProviderRespVO) {
   try {
     await confirm($t('ui.actionMessage.deleteConfirm', [row.name]));
   } catch {

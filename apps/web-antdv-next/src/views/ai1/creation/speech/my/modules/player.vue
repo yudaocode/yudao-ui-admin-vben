@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue';
 
@@ -20,7 +20,7 @@ const emit = defineEmits<{
 const LOAD_ERROR_TEXT = '音频加载失败，请稍后重试或下载后播放';
 
 const audioRef = ref<HTMLAudioElement>();
-const current = ref<AiSpeechApi.Speech>(); // 当前语音
+const current = ref<AiSpeechRespVO>(); // 当前语音
 const playing = ref(false); // 是否播放中
 const currentTime = ref(0); // 当前进度（秒）
 const duration = ref(0); // 总时长（秒）
@@ -34,7 +34,7 @@ watch([() => current.value?.id, playing], ([id, value]) =>
  *
  * @param speech 语音
  */
-function play(speech: AiSpeechApi.Speech) {
+function play(speech: AiSpeechRespVO) {
   if (
     current.value?.id === speech.id &&
     current.value.audioUrl === speech.audioUrl

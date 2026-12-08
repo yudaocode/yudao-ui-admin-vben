@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { onBeforeUnmount, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { useDetailSchema } from '../data';
 /** AI 语音生成管理：详情弹窗；只查看，不提供再次生成 */
 defineOptions({ name: 'AiSpeechDetail' });
 
-const formData = ref<AiSpeechApi.Speech>(); // 详情数据
+const formData = ref<AiSpeechRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   bordered: true,

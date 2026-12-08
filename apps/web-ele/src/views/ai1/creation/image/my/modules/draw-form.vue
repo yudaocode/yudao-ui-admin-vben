@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { AiImageApi } from '#/api/ai1/creation/image';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiImageDrawReqVO, AiImageRespVO } from '#/api/ai1/creation/image';
+import type { AiModelRespVO } from '#/api/ai1/model';
 import type { ImageModelCapability } from '#/views/ai1/creation/image/constants';
 
 import { computed, ref } from 'vue';
@@ -37,7 +37,7 @@ defineOptions({ name: 'AiImageDrawForm' });
 
 const props = defineProps<{
   capability: ImageModelCapability;
-  model: AiModelApi.Model;
+  model: AiModelRespVO;
 }>();
 const emit = defineEmits<{
   submitted: [];
@@ -137,7 +137,7 @@ async function handleSubmit() {
   }
   const capability = props.capability;
   const isTier = capability.sizeMode === 'tier';
-  const reqVO: AiImageApi.ImageDrawReqVO = {
+  const reqVO: AiImageDrawReqVO = {
     modelId: props.model.id,
     prompt: data.prompt,
     negativePrompt: capability.negativePrompt
@@ -167,7 +167,7 @@ async function handleSubmit() {
 }
 
 /** 重新生成：回填参数；不在当前模型能力内的值不回填 */
-function setValues(image: AiImageApi.Image) {
+function setValues(image: AiImageRespVO) {
   const capability = props.capability;
   const data = buildInitialFormData();
   uploadKey.value++;

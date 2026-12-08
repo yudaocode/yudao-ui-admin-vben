@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaPublicRespVO } from '#/api/ai1/creation/drama/project';
 
 import { onMounted, reactive, ref } from 'vue';
 
@@ -25,18 +25,18 @@ import {
 } from '#/views/ai1/utils/drama';
 import { formatDramaDuration } from '#/views/ai1/utils/format';
 
-import PublicDetail from '../project/components/public-detail.vue';
+import { DramaProjectPublicDetail } from '../project/components';
 
 /** AI 短剧：短剧市场，展示管理员公开的成片；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiDramaMarket' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: PublicDetail,
+  connectedComponent: DramaProjectPublicDetail,
   destroyOnClose: true,
 });
 
 const loading = ref(true); // 列表的加载中
-const list = ref<AiDramaProjectApi.Public[]>([]); // 列表的数据
+const list = ref<AiDramaPublicRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const ASPECT_RATIO_OPTIONS = DRAMA_ASPECT_RATIOS.map((item) => ({
   label: item,
@@ -77,7 +77,7 @@ function resetQuery() {
 }
 
 /** 查看详情 */
-function handleDetail(item: AiDramaProjectApi.Public) {
+function handleDetail(item: AiDramaPublicRespVO) {
   detailModalApi.setData({ id: item.id }).open();
 }
 

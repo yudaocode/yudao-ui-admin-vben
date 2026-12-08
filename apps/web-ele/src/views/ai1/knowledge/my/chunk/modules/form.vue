@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 
-import type { AiKnowledgeChunkApi } from '#/api/ai1/knowledge/chunk';
+import type {
+  AiKnowledgeChunkRespVO,
+  AiKnowledgeChunkSaveReqVO,
+} from '#/api/ai1/knowledge/chunk';
 
 import { computed, ref } from 'vue';
 
@@ -28,7 +31,7 @@ type FormType = 'create' | 'update' | 'view';
 const formType = ref<FormType>('create'); // 表单的类型：view - 查看；create - 新增；update - 修改
 const isView = computed(() => formType.value === 'view');
 const formData = ref<
-  Partial<AiKnowledgeChunkApi.KnowledgeChunk> & { documentName?: string }
+  Partial<AiKnowledgeChunkRespVO> & { documentName?: string }
 >({});
 const formRef = ref<FormInstance>();
 const formRules: FormRules = {
@@ -53,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      const data = formData.value;
+      const data = formData.value as AiKnowledgeChunkSaveReqVO;
       await (formType.value === 'create'
         ? createKnowledgeChunk(data)
         : updateKnowledgeChunk(data));

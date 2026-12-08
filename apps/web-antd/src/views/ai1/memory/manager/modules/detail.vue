@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMemoryApi } from '#/api/ai1/memory';
+import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { useDetailSchema } from '../data';
 /** AI 长期记忆详情弹窗 */
 defineOptions({ name: 'AiMemoryDetail' });
 
-const memory = ref<AiMemoryApi.Memory>(); // 当前记忆
+const memory = ref<AiAgentMemoryRespVO>(); // 当前记忆
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -29,7 +29,7 @@ const [Modal, modalApi] = useVbenModal({
       memory.value = undefined;
       return;
     }
-    memory.value = modalApi.getData() as AiMemoryApi.Memory;
+    memory.value = modalApi.getData() as AiAgentMemoryRespVO;
   },
 });
 </script>

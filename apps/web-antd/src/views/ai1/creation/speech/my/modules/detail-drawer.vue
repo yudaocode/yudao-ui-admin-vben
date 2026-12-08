@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { ref, watch } from 'vue';
 
@@ -37,15 +37,15 @@ import {
 defineOptions({ name: 'AiSpeechDetailDrawer' });
 
 const props = defineProps<{
-  latest?: AiSpeechApi.Speech; // 列表轮询拿到的最新结果，用于同步更新详情
+  latest?: AiSpeechRespVO; // 列表轮询拿到的最新结果，用于同步更新详情
 }>();
 
 const emit = defineEmits<{
-  again: [item: AiSpeechApi.Speech];
-  play: [item: AiSpeechApi.Speech];
+  again: [item: AiSpeechRespVO];
+  play: [item: AiSpeechRespVO];
 }>();
 
-const detail = ref<AiSpeechApi.Speech>(); // 详情
+const detail = ref<AiSpeechRespVO>(); // 详情
 
 /** 状态的标签颜色 */
 function getStatusTagColor(status?: number) {
@@ -59,7 +59,7 @@ let loadSeq = 0; // 加载序号：关闭、重新打开时自增，丢弃过期
 let targetId: number | undefined; // 当前打开的语音编号：首次加载过程中，列表轮询的结果也能应用
 
 /** 应用最新结果：成功、失败的终态不被旧的生成中结果覆盖 */
-function applyDetail(speech: AiSpeechApi.Speech) {
+function applyDetail(speech: AiSpeechRespVO) {
   if (
     detail.value?.id === speech.id &&
     !isSpeechRunning(detail.value) &&

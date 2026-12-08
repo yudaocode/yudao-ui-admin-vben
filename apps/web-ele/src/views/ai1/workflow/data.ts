@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWorkflowApi } from '#/api/ai1/workflow';
+import type { AiWorkflowRespVO } from '#/api/ai1/workflow';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -18,7 +18,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiWorkflowApi.Workflow>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiWorkflowRespVO>['columns'] {
   return [
     {
       field: 'name',

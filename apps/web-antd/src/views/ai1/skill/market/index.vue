@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillRespVO } from '#/api/ai1/skill';
 
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -27,7 +27,7 @@ defineOptions({ name: 'AiSkillMarket' });
 const router = useRouter();
 
 const loading = ref(true); // 列表的加载中
-const list = ref<AiSkillApi.Skill[]>([]); // 列表的数据
+const list = ref<AiSkillRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -60,7 +60,7 @@ function resetQuery() {
 }
 
 /** 只读查看技能文件 */
-function handleView(item: AiSkillApi.Skill) {
+function handleView(item: AiSkillRespVO) {
   router.push({
     name: 'AiSkillFile',
     params: { skillId: item.id },

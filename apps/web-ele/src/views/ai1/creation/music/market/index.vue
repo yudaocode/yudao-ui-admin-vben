@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMusicApi } from '#/api/ai1/creation/music';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -18,9 +18,7 @@ import {
 
 import { getMusicMarketPage } from '#/api/ai1/creation/music';
 
-import Detail from '../my/modules/detail-drawer.vue';
-import MusicList from '../my/modules/music-list.vue';
-import MusicPlayer from '../my/modules/music-player.vue';
+import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components';
 
 /** AI 音乐：音乐市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiMusicMarket' });
@@ -28,7 +26,7 @@ defineOptions({ name: 'AiMusicMarket' });
 const route = useRoute();
 
 const [DetailDrawer, detailDrawerApi] = useVbenDrawer({
-  connectedComponent: Detail,
+  connectedComponent: MusicDetailDrawer,
   destroyOnClose: true,
 });
 
@@ -36,7 +34,7 @@ const playerRef = ref<InstanceType<typeof MusicPlayer>>();
 const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }); // 播放器状态
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiMusicApi.Music[]>([]); // 列表的数据
+const list = ref<AiMusicRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -76,7 +74,7 @@ function resetQuery() {
 }
 
 /** 播放：播放列表为当前列表中已完成的作品 */
-function handlePlay(item: AiMusicApi.Music) {
+function handlePlay(item: AiMusicRespVO) {
   playerRef.value?.play(
     item,
     list.value.filter((music) => music.status === item.status),
@@ -84,7 +82,7 @@ function handlePlay(item: AiMusicApi.Music) {
 }
 
 /** 详情 */
-function openDetail(item: AiMusicApi.Music) {
+function openDetail(item: AiMusicRespVO) {
   detailDrawerApi.setData({ id: item.id }).open();
 }
 

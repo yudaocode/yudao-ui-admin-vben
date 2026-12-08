@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWorkflowApi } from '#/api/ai1/workflow';
+import type { AiWorkflowRespVO } from '#/api/ai1/workflow';
 
 import { Page } from '@vben/common-ui';
 
@@ -78,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiWorkflowApi.Workflow>,
+  } as VxeTableGridOptions<AiWorkflowRespVO>,
 });
 </script>
 

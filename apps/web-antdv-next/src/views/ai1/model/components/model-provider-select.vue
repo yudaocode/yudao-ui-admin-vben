@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { AiModelProviderApi } from '#/api/ai1/model/provider';
+import type { AiModelProviderRespVO } from '#/api/ai1/model/provider';
 
 import { computed, onMounted, ref } from 'vue';
 
 import { Select } from 'antdv-next';
 
-import { getModelProviderSimpleList } from '#/api/ai1/model/provider';
+import { getSimpleModelProviderList } from '#/api/ai1/model/provider';
 
 /** AI 模型供应商选择器 */
 defineOptions({ name: 'AiModelProviderSelect', inheritAttrs: false });
@@ -16,7 +16,7 @@ withDefaults(defineProps<{ placeholder?: string }>(), {
 
 const modelValue = defineModel<number>(); // 选中的供应商编号
 
-const list = ref<AiModelProviderApi.Provider[]>([]); // 模型供应商列表
+const list = ref<AiModelProviderRespVO[]>([]); // 模型供应商列表
 const options = computed(() =>
   list.value.map((item) => ({ label: item.name, value: item.id! })),
 );
@@ -30,7 +30,7 @@ function filterOption(input: string, option: any) {
 
 /** 加载模型供应商列表 */
 onMounted(async () => {
-  list.value = await getModelProviderSimpleList();
+  list.value = await getSimpleModelProviderList();
 });
 </script>
 

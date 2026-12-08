@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ import { FormItem, Select } from 'antdv-next';
 defineOptions({ name: 'AiVideoModelSelect' });
 
 const props = defineProps<{
-  models: AiModelApi.Model[]; // 当前创作类型可用的模型
+  models: AiModelRespVO[]; // 当前创作类型可用的模型
 }>();
 
 const emit = defineEmits<{

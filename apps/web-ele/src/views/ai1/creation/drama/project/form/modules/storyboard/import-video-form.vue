@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { ref } from 'vue';
 
@@ -15,7 +17,7 @@ defineOptions({ name: 'AiDramaImportVideoForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const storyboard = ref<AiDramaStoryboardApi.Storyboard>();
+const storyboard = ref<AiDramaStoryboardRespVO>();
 const fileUrl = ref(''); // 视频文件
 const uploadKey = ref(0); // 上传组件的重建标记：每次打开清空已选文件
 
@@ -27,7 +29,10 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      await importDramaStoryboardVideo(storyboard.value!.id, fileUrl.value);
+      await importDramaStoryboardVideo({
+        id: storyboard.value!.id,
+        fileUrl: fileUrl.value,
+      });
       ElMessage.success('已导入');
       await modalApi.close();
       emit('success');
@@ -38,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 打开弹窗 */
-function open(row: AiDramaStoryboardApi.Storyboard) {
+function open(row: AiDramaStoryboardRespVO) {
   storyboard.value = row;
   fileUrl.value = '';
   uploadKey.value++;

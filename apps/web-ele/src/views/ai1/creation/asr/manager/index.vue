@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiAsrApi } from '#/api/ai1/creation/asr';
+import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { AiAsrStatusEnum } from '@vben/constants';
@@ -28,12 +28,12 @@ function handleRefresh() {
 }
 
 /** 查看详情 */
-function handleDetail(row: AiAsrApi.Asr) {
+function handleDetail(row: AiAsrRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除识别记录 */
-async function handleDelete(row: AiAsrApi.Asr) {
+async function handleDelete(row: AiAsrRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.fileName]),
   });
@@ -73,7 +73,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiAsrApi.Asr>,
+  } as VxeTableGridOptions<AiAsrRespVO>,
 });
 </script>
 

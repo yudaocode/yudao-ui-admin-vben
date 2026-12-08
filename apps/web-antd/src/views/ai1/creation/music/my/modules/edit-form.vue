@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMusicApi } from '#/api/ai1/creation/music';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 设置到 values
-    const data = modalApi.getData() as AiMusicApi.Music;
+    const data = modalApi.getData() as AiMusicRespVO;
     if (!data?.id) {
       return;
     }

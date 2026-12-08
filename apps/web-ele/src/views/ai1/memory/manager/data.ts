@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMemoryApi } from '#/api/ai1/memory';
+import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { formatDateTime } from '@vben/utils';
@@ -64,7 +64,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiMemoryApi.Memory>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiAgentMemoryRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

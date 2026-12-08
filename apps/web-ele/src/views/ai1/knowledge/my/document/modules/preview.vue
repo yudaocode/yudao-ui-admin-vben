@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { AiKnowledgeDocumentApi } from '#/api/ai1/knowledge/document';
+import type {
+  AiKnowledgeDocumentPreviewRespVO,
+} from '#/api/ai1/knowledge/document';
 
 import { computed, ref } from 'vue';
 
@@ -38,10 +40,10 @@ type PreviewType =
 const loading = ref(false);
 const activeTab = ref<PreviewType>(AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL);
 const docId = ref<number>();
-const doc = ref<AiKnowledgeDocumentApi.KnowledgeDocumentPreview>();
-const original = ref<AiKnowledgeDocumentApi.KnowledgeDocumentPreview>();
-const markdown = ref<AiKnowledgeDocumentApi.KnowledgeDocumentPreview>();
-const summaryResp = ref<AiKnowledgeDocumentApi.KnowledgeDocumentPreview>();
+const doc = ref<AiKnowledgeDocumentPreviewRespVO>();
+const original = ref<AiKnowledgeDocumentPreviewRespVO>();
+const markdown = ref<AiKnowledgeDocumentPreviewRespVO>();
+const summaryResp = ref<AiKnowledgeDocumentPreviewRespVO>();
 const summary = computed(() => summaryResp.value?.summary);
 
 const originType = computed(() => {
@@ -67,7 +69,7 @@ async function loadTab(type: PreviewType) {
     return;
   }
   const cache: Ref<
-    AiKnowledgeDocumentApi.KnowledgeDocumentPreview | undefined
+    AiKnowledgeDocumentPreviewRespVO | undefined
   > = {
     [AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL]: original,
     [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,

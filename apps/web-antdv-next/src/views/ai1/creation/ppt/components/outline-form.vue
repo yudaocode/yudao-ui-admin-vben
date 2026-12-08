@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiPptApi } from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO, AiPptSlide } from '#/api/ai1/creation/ppt';
 
 import { computed, ref } from 'vue';
 
@@ -15,8 +15,8 @@ import { formatPptLanguage } from '#/views/ai1/utils/format';
 defineOptions({ name: 'AiPptOutlineForm' });
 
 const loading = ref(false); // 弹窗的加载中
-const ppt = ref<AiPptApi.Ppt>(); // PPT 详情
-const slides = computed<AiPptApi.Slide[]>(() => ppt.value?.slides || []); // 分镜列表
+const ppt = ref<AiPptRespVO>(); // PPT 详情
+const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []); // 分镜列表
 const getTitle = computed(() =>
   ppt.value ? `查看大纲 · ${ppt.value.title}` : '查看大纲',
 );

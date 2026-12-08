@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectRespVO } from '#/api/ai1/creation/drama/project';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -61,7 +61,7 @@ function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-function useColumns(): VxeTableGridOptions<AiDramaProjectApi.Project>['columns'] {
+function useColumns(): VxeTableGridOptions<AiDramaProjectRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -127,7 +127,7 @@ function getList() {
 defineExpose({ getList });
 
 /** 删除项目 */
-async function handleDelete(row: AiDramaProjectApi.Project) {
+async function handleDelete(row: AiDramaProjectRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -167,7 +167,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiDramaProjectApi.Project>,
+  } as VxeTableGridOptions<AiDramaProjectRespVO>,
 });
 </script>
 

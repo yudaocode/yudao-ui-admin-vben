@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiImageApi } from '#/api/ai1/creation/image';
+import type { AiImageRespVO } from '#/api/ai1/creation/image';
 
 import {
   computed,
@@ -21,21 +21,20 @@ import { Button, Card, Empty, message, Pagination, Spin } from 'ant-design-vue';
 import { deleteImageMy, getImagePageMy } from '#/api/ai1/creation/image';
 import { $t } from '#/locales';
 
-import ImageCard from './card.vue';
-import Detail from './detail.vue';
+import { ImageCard, ImageDetail } from '../../components';
 import Mask from './mask-modal.vue';
 
 /** AI 绘图：作品区（创作页右侧的我的作品；与 AI PPT 右侧一致的分页，不搜索、不筛选） */
 defineOptions({ name: 'AiImageWorks' });
 
 const emit = defineEmits<{
-  regenerate: [image: AiImageApi.Image];
+  regenerate: [image: AiImageRespVO];
 }>();
 
 const router = useRouter();
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: ImageDetail,
   destroyOnClose: true,
 });
 
@@ -47,7 +46,7 @@ const [MaskModal, maskModalApi] = useVbenModal({
 const POLL_INTERVAL = 3000; // 有生成中任务时的刷新间隔
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiImageApi.Image[]>([]); // 列表的数据
+const list = ref<AiImageRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 /** 是否有生成中的任务 */
@@ -88,12 +87,12 @@ function openMarket() {
 }
 
 /** 详情 */
-function handleDetail(image: AiImageApi.Image) {
+function handleDetail(image: AiImageRespVO) {
   detailModalApi.setData({ id: image.id, scope: 'mine' }).open();
 }
 
 /** 删除 */
-async function handleDelete(image: AiImageApi.Image) {
+async function handleDelete(image: AiImageRespVO) {
   try {
     await confirm('确定删除该作品吗？派生作品与图片文件不随之删除。');
   } catch {
@@ -105,7 +104,7 @@ async function handleDelete(image: AiImageApi.Image) {
 }
 
 /** 局部重绘 */
-function handleInpaint(image: AiImageApi.Image) {
+function handleInpaint(image: AiImageRespVO) {
   maskModalApi.setData(image).open();
 }
 

@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { UploadFile, UploadInstance } from 'element-plus';
 
-import type { AiAsrApi } from '#/api/ai1/creation/asr';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
+import type { AiModelRespVO } from '#/api/ai1/model';
 import type { WavRecorder } from '#/views/ai1/utils/asr';
 
 import {
@@ -33,7 +33,7 @@ import {
 } from 'element-plus';
 
 import { recognizeAsr } from '#/api/ai1/creation/asr';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { useUpload } from '#/components/upload/use-upload';
 import {
   convertToWav,
@@ -55,7 +55,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 选择音频的最大字节数：在�
 // ========== 识别模型 ==========
 
 const modelLoading = ref(false);
-const models = ref<AiModelApi.Model[]>([]); // 可用的语音识别模型
+const models = ref<AiModelRespVO[]>([]); // 可用的语音识别模型
 const modelId = ref<number>();
 const model = computed(() =>
   models.value.find((item) => item.id === modelId.value),
@@ -65,7 +65,7 @@ const maxSeconds = computed(() => getAsrMaxSeconds(model.value?.platform)); // �
 async function getModelList() {
   modelLoading.value = true;
   try {
-    models.value = (await getModelSimpleList(AiModelTypeEnum.ASR)) || [];
+    models.value = (await getSimpleModelList(AiModelTypeEnum.ASR)) || [];
     modelId.value = models.value[0]?.id;
   } finally {
     modelLoading.value = false;
@@ -78,7 +78,7 @@ const audio = ref<Blob>(); // 当前音频：选择的文件，或录音的 WAV�
 const audioName = ref(''); // 音频名称，用于展示、下载的文件名
 const objectUrl = ref<string>(); // 本地预览地址，切换音频时释放
 const fileUrl = ref<string>(); // 当前音频转 WAV、上传到文件服务后的地址
-const record = ref<AiAsrApi.Asr>(); // 当前识别记录
+const record = ref<AiAsrRespVO>(); // 当前识别记录
 const recognizing = ref(false); // 识别中
 const requestError = ref<string>(); // 请求失败（未生成识别记录）的提示
 
@@ -362,7 +362,7 @@ function openHistory() {
 }
 
 /** 打开记录：展示识别结果；没有本地音频，重新识别需要重新上传或录音 */
-function openRecord(item: AiAsrApi.Asr) {
+function openRecord(item: AiAsrRespVO) {
   if (item.id === record.value?.id) {
     cancelRecord(); // 不替换当前内容，但放弃仍在进行的录音
     historyDrawerApi.close();

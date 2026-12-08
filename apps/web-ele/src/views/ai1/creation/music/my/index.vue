@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMusicApi } from '#/api/ai1/creation/music';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
 import {
   computed,
@@ -26,11 +26,9 @@ import {
 import { $t } from '#/locales';
 import { getMusicTitle } from '#/views/ai1/utils/format';
 
+import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components';
 import CreatePanel from './modules/create-panel.vue';
-import Detail from './modules/detail-drawer.vue';
 import EditForm from './modules/edit-form.vue';
-import MusicList from './modules/music-list.vue';
-import MusicPlayer from './modules/music-player.vue';
 
 /** AI 音乐：用户创作页 */
 defineOptions({ name: 'AiMusicIndex' });
@@ -41,7 +39,7 @@ const router = useRouter(); // 路由
 const POLL_INTERVAL = 5000; // 有未结束作品时的刷新间隔
 
 const [DetailDrawer, detailDrawerApi] = useVbenDrawer({
-  connectedComponent: Detail,
+  connectedComponent: MusicDetailDrawer,
   destroyOnClose: true,
 });
 
@@ -57,7 +55,7 @@ const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }); 
 // ========== 我的作品 ==========
 
 const myLoading = ref(false);
-const myList = ref<AiMusicApi.Music[]>([]);
+const myList = ref<AiMusicRespVO[]>([]);
 const myTotal = ref(0);
 const myQuery = reactive({ pageNo: 1, pageSize: 10 });
 const hasRunning = computed(() =>
@@ -99,7 +97,7 @@ function openMarket() {
 // ========== 作品操作 ==========
 
 /** 播放：播放列表为当前列表中已完成的作品 */
-function handlePlay(item: AiMusicApi.Music) {
+function handlePlay(item: AiMusicRespVO) {
   playerRef.value?.play(
     item,
     myList.value.filter((music) => music.status === item.status),
@@ -107,17 +105,17 @@ function handlePlay(item: AiMusicApi.Music) {
 }
 
 /** 详情 */
-function openDetail(item: AiMusicApi.Music) {
+function openDetail(item: AiMusicRespVO) {
   detailDrawerApi.setData({ id: item.id }).open();
 }
 
 /** 续写：带入左侧面板 */
-function handleExtend(item: AiMusicApi.Music) {
+function handleExtend(item: AiMusicRespVO) {
   createPanelRef.value?.setExtendSource(item);
 }
 
 /** 合并为完整歌曲 */
-async function handleConcat(item: AiMusicApi.Music) {
+async function handleConcat(item: AiMusicRespVO) {
   try {
     await confirm(
       `确认将续写作品《${getMusicTitle(item.title)}》与原曲合并为完整歌曲？` +
@@ -132,12 +130,12 @@ async function handleConcat(item: AiMusicApi.Music) {
 }
 
 /** 编辑名称与封面 */
-function openEdit(item: AiMusicApi.Music) {
+function openEdit(item: AiMusicRespVO) {
   editModalApi.setData(item).open();
 }
 
 /** 删除 */
-async function handleDelete(item: AiMusicApi.Music) {
+async function handleDelete(item: AiMusicRespVO) {
   const title = getMusicTitle(item.title);
   try {
     await confirm(`确认删除作品《${title}》？删除后不可恢复。`);

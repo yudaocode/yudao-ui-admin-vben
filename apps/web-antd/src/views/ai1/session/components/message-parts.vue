@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type { SessionMessagePart } from '#/api/ai1/session/message';
 
 import { AiSessionMessagePartTypeEnum } from '@vben/constants';
 
@@ -13,11 +13,11 @@ defineOptions({ name: 'AiSessionMessageParts' });
 
 const props = defineProps<{
   generating?: boolean; // 是否生成中，生成中时最后一个思考块展开
-  parts: AiSessionMessageApi.SessionMessagePart[]; // 消息片段
+  parts: SessionMessagePart[]; // 消息片段
 }>();
 
 /** 是否最后一个片段 */
-function isLastPart(part: AiSessionMessageApi.SessionMessagePart) {
+function isLastPart(part: SessionMessagePart) {
   return props.parts[props.parts.length - 1] === part;
 }
 </script>

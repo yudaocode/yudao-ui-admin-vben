@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
-import type { AiKnowledgeDocumentApi } from '#/api/ai1/knowledge/document';
+import type { AiKnowledgeDocumentRespVO } from '#/api/ai1/knowledge/document';
 
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -31,7 +31,7 @@ const props = defineProps({
 });
 
 const parent = inject('parent') as any;
-const documents = ref<AiKnowledgeDocumentApi.KnowledgeDocument[]>([]); // 实际导入的文档及其处理结果
+const documents = ref<AiKnowledgeDocumentRespVO[]>([]); // 实际导入的文档及其处理结果
 let pollingTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** 没有被导入的文件：跳过、不导入 */
@@ -45,7 +45,7 @@ const skippedItems = computed(
 );
 
 /** 判断文件处理是否结束（完成或失败） */
-function isFinished(doc: AiKnowledgeDocumentApi.KnowledgeDocument) {
+function isFinished(doc: AiKnowledgeDocumentRespVO) {
   return (
     doc.processStatus === KnowledgeDocumentProcessStatusEnum.SUCCESS ||
     doc.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL

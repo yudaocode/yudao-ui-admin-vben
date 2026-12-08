@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type {
+  SessionMessageChunk,
+  SessionMessageWebPage,
+} from '#/api/ai1/session/message';
 import type { AiSessionMessageItem } from '#/views/ai1/utils/session';
 
 import { computed, nextTick, ref, watch } from 'vue';
@@ -30,7 +33,7 @@ const type = defineModel<string>('type', { required: true }); // 来源类型，
 interface SourceDocument {
   key: string; // 分组标识
   name?: string; // 文档名称
-  chunks: AiSessionMessageApi.SessionMessageChunk[]; // 命中的分段，保持原顺序
+  chunks: SessionMessageChunk[]; // 命中的分段，保持原顺序
 }
 
 /** 知识引用的知识库 */
@@ -53,7 +56,7 @@ const knowledgeLabel = computed(() =>
 ); // 知识引用标签
 
 /** 网页的可点击地址：只有 http(s) 地址才生成链接 */
-function getWebPageHref(page: AiSessionMessageApi.SessionMessageWebPage) {
+function getWebPageHref(page: SessionMessageWebPage) {
   const url = (page.url || '').trim();
   return /^https?:\/\//i.test(url) && isOpenableUrl(url) ? url : undefined;
 }

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectRespVO } from '#/api/ai1/creation/drama/project';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -91,7 +91,7 @@ export function useProjectGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 项目列表的字段 */
-export function useProjectGridColumns(): VxeTableGridOptions<AiDramaProjectApi.Project>['columns'] {
+export function useProjectGridColumns(): VxeTableGridOptions<AiDramaProjectRespVO>['columns'] {
   return [
     {
       field: 'id',

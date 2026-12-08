@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSessionApi } from '#/api/ai1/session';
+import type { AiSessionRespVO } from '#/api/ai1/session';
 
 import { useRoute } from 'vue-router';
 
@@ -24,7 +24,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 /** 查看会话明细 */
-function handleDetail(row: AiSessionApi.Session) {
+function handleDetail(row: AiSessionRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -55,7 +55,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiSessionApi.Session>,
+  } as VxeTableGridOptions<AiSessionRespVO>,
 });
 </script>
 

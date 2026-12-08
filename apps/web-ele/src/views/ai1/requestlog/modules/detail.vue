@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiRequestLogApi } from '#/api/ai1/requestlog';
+import type { AiRequestLogRespVO } from '#/api/ai1/requestlog';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<AiRequestLogApi.RequestLog>(); // 详情数据
+const formData = ref<AiRequestLogRespVO>(); // 详情数据
 const loadFailed = ref(false); // 详情是否加载失败
 
 /** 格式化的响应元数据 */

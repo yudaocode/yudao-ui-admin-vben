@@ -1,6 +1,9 @@
 import type { AiReasoningPreset } from '@vben/constants';
 
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiModelReasoningConfigSaveReqVO,
+  AiModelRespVO,
+} from '#/api/ai1/model';
 
 import { formatReasoningOptions } from './format';
 
@@ -12,13 +15,13 @@ import { formatReasoningOptions } from './format';
  */
 
 /** 获得模型配置的思考档位：按配置顺序，含 off；未配置时为空数组 */
-export function getReasoningLevels(config?: AiModelApi.ModelReasoningConfig) {
+export function getReasoningLevels(config?: AiModelReasoningConfigSaveReqVO) {
   return (config?.levels ?? []).map((item) => item.level);
 }
 
 /** 计算思考档位：选中的档位在模型配置中时使用，否则用默认档位；未配置档位时返回 undefined，请求不带 reasoningLevel */
 export function resolveReasoningLevel(
-  config?: AiModelApi.ModelReasoningConfig,
+  config?: AiModelReasoningConfigSaveReqVO,
   selected?: string,
 ) {
   const levels = getReasoningLevels(config);
@@ -49,7 +52,7 @@ export interface AiReasoningFormValue {
   defaultLevel?: string; // 默认档位
 }
 
-type AiReasoningModelFields = Pick<AiModelApi.Model, 'reasoningConfig'>;
+type AiReasoningModelFields = Pick<AiModelRespVO, 'reasoningConfig'>;
 
 /** 解析思考参数 JSON 文本；不是 JSON 对象时返回 undefined */
 export function parseReasoningOptions(

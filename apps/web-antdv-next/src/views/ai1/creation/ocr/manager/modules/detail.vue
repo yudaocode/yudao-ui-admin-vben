@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiOcrApi } from '#/api/ai1/creation/ocr';
+import type { AiOcrRespVO } from '#/api/ai1/creation/ocr';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { useDetailSchema } from '../data';
 /** AI 文字识别管理：详情弹窗；只查看，不提供重新识别 */
 defineOptions({ name: 'AiOcrDetail' });
 
-const formData = ref<AiOcrApi.Ocr>(); // 详情数据
+const formData = ref<AiOcrRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   bordered: true,

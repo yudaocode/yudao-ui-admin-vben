@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiUsageApi } from '#/api/ai1/usage';
+import type { AiUsageReqVO, AiUsageSummaryRespVO } from '#/api/ai1/usage';
 
 import { computed, ref } from 'vue';
 
@@ -20,12 +20,12 @@ import {
 defineOptions({ name: 'AiUsageSummaryCard' });
 
 const props = defineProps<{
-  queryParams: AiUsageApi.UsageQuery; // 搜索条件
+  queryParams: AiUsageReqVO; // 搜索条件
 }>();
 
 const loading = ref(false); // 加载中
 const error = ref(false); // 是否加载失败
-const summary = ref<AiUsageApi.UsageSummary>(); // 汇总数据
+const summary = ref<AiUsageSummaryRespVO>(); // 汇总数据
 
 /** 指标卡：使用规模、请求、Token 各 4 张 */
 const cards = computed<

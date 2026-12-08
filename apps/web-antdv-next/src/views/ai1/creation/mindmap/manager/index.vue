@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMindmapApi } from '#/api/ai1/creation/mindmap';
+import type { AiMindMapRespVO } from '#/api/ai1/creation/mindmap';
 
 import { onMounted, ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteMindMap, getMindMapPage } from '#/api/ai1/creation/mindmap';
 import { $t } from '#/locales';
 
-import Right from '../my/modules/right.vue';
+import { MindMapRight } from '../components';
 import {
   refreshGridRelatedData,
   useGridColumns,
@@ -33,7 +33,7 @@ function handleRefresh() {
 }
 
 /** 删除思维导图记录 */
-async function handleDelete(row: AiMindmapApi.MindMap) {
+async function handleDelete(row: AiMindMapRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -47,10 +47,10 @@ async function handleDelete(row: AiMindmapApi.MindMap) {
   }
 }
 
-const previewData = ref<AiMindmapApi.MindMap>(); // 预览的思维导图
+const previewData = ref<AiMindMapRespVO>(); // 预览的思维导图
 
 /** 预览思维导图 */
-async function openPreview(row: AiMindmapApi.MindMap) {
+async function openPreview(row: AiMindMapRespVO) {
   previewData.value = row;
   drawerApi.open();
 }
@@ -83,7 +83,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiMindmapApi.MindMap>,
+  } as VxeTableGridOptions<AiMindMapRespVO>,
 });
 
 /** 初始化列表关联数据 */
@@ -100,7 +100,7 @@ onMounted(async () => {
     </template>
 
     <Drawer class="w-3/5">
-      <Right
+      <MindMapRight
         :content="previewData?.generatedContent"
         :input-tokens="previewData?.inputTokens"
         :output-tokens="previewData?.outputTokens"

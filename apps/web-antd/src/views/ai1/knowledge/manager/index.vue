@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
+import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -25,12 +25,12 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 /** 查看：只读展示知识库配置（复用知识库表单） */
-function handleDetail(row: AiKnowledgeApi.Knowledge) {
+function handleDetail(row: AiKnowledgeRespVO) {
   formModalApi.setData({ type: 'detail', id: row.id }).open();
 }
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiKnowledgeApi.Knowledge) {
+async function handlePublicStatus(row: AiKnowledgeRespVO) {
   const publicStatus = !row.publicStatus;
   try {
     await confirm(
@@ -71,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiKnowledgeApi.Knowledge>,
+  } as VxeTableGridOptions<AiKnowledgeRespVO>,
 });
 </script>
 

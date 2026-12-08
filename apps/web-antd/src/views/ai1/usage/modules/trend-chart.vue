@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
-import type { AiUsageApi } from '#/api/ai1/usage';
+import type { AiUsageReqVO, AiUsageTrendRespVO } from '#/api/ai1/usage';
 
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 
@@ -25,14 +25,14 @@ import { formatUsageRate, formatUsageTokens } from '#/views/ai1/utils/format';
 defineOptions({ name: 'AiUsageTrendChart' });
 
 const props = defineProps<{
-  queryParams: AiUsageApi.UsageQuery; // 搜索条件
+  queryParams: AiUsageReqVO; // 搜索条件
 }>();
 
 const trendTab = ref<'request' | 'token' | 'user'>('user'); // 趋势页签
 const granularity = ref<string>(AiUsageGranularityEnum.DAY); // 统计粒度
 const loading = ref(false); // 加载中
 const error = ref(false); // 是否加载失败
-const list = ref<AiUsageApi.UsageTrend[]>([]); // 趋势数据
+const list = ref<AiUsageTrendRespVO[]>([]); // 趋势数据
 const loaded = shallowRef<{ beginTime?: string[]; granularity: string }>({
   granularity: AiUsageGranularityEnum.DAY,
 }); // 已加载数据对应的粒度与时间范围：切换粒度后、新数据返回前，横轴仍按旧数据展示
@@ -70,14 +70,14 @@ const options = computed<EChartsOption>(() => {
     ? dayjs(beginTime[1]).startOf(unit).valueOf() + interval / 2
     : undefined;
   // 缺失的值保留为 null：折线断开、柱子留空，不把未知画成 0
-  const pick = (key: keyof AiUsageApi.UsageTrend) =>
+  const pick = (key: keyof AiUsageTrendRespVO) =>
     trends.map((item) => [
       parseTime(item.time),
       (item[key] as null | number | undefined) ?? null,
     ]);
   const line = (
     name: string,
-    key: keyof AiUsageApi.UsageTrend,
+    key: keyof AiUsageTrendRespVO,
     extra: object = {},
   ) => ({
     name,
@@ -86,7 +86,7 @@ const options = computed<EChartsOption>(() => {
     data: pick(key),
     ...extra,
   });
-  const tokenBar = (name: string, key: keyof AiUsageApi.UsageTrend) => ({
+  const tokenBar = (name: string, key: keyof AiUsageTrendRespVO) => ({
     name,
     type: 'bar' as const,
     stack: 'token',

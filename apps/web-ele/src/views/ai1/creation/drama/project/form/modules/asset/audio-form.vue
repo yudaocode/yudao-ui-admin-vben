@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaAudioRespVO } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import { ref } from 'vue';
 
@@ -19,7 +21,7 @@ import {
 /** AI 短剧：配乐、参考音频表单 */
 defineOptions({ name: 'AiDramaAudioForm' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ success: [] }>();
 
 const isUpdate = ref(false); // 是否编辑
@@ -147,7 +149,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values =
-        (await formApi.getValues()) as Partial<AiDramaAssetApi.Audio>;
+        (await formApi.getValues()) as Partial<AiDramaAudioRespVO>;
       await (values.id
         ? updateDramaAudio({
             id: values.id,
@@ -174,7 +176,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const audio = modalApi.getData() as AiDramaAssetApi.Audio | undefined;
+    const audio = modalApi.getData() as AiDramaAudioRespVO | undefined;
     isUpdate.value = !!audio?.id;
     await formApi.resetForm();
     await formApi.setValues({
@@ -190,7 +192,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 打开：传入音频时为编辑 */
-function open(audio?: AiDramaAssetApi.Audio) {
+function open(audio?: AiDramaAudioRespVO) {
   modalApi.setData(audio).open();
 }
 defineExpose({ open });

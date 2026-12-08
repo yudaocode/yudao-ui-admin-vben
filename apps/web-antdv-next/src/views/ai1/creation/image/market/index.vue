@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiImageApi } from '#/api/ai1/creation/image';
+import type { AiImageRespVO } from '#/api/ai1/creation/image';
 
 import { onMounted, reactive, ref } from 'vue';
 
@@ -9,19 +9,18 @@ import { Card, Empty, Pagination, Spin } from 'antdv-next';
 
 import { getImageMarketPage } from '#/api/ai1/creation/image';
 
-import ImageCard from '../my/modules/card.vue';
-import Detail from '../my/modules/detail.vue';
+import { ImageCard, ImageDetail } from '../components';
 
 /** AI 绘图：图片市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiImageMarket' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: ImageDetail,
   destroyOnClose: true,
 });
 
 const loading = ref(true); // 列表的加载中
-const list = ref<AiImageApi.Image[]>([]); // 列表的数据
+const list = ref<AiImageRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
@@ -38,7 +37,7 @@ async function getList() {
 }
 
 /** 详情 */
-function handleDetail(image: AiImageApi.Image) {
+function handleDetail(image: AiImageRespVO) {
   detailModalApi.setData({ id: image.id, scope: 'public' }).open();
 }
 

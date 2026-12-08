@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiModelApi } from '#/api/ai1/model';
-import type { AiModelProviderApi } from '#/api/ai1/model/provider';
+import type { AiModelRespVO } from '#/api/ai1/model';
+import type { AiModelProviderRespVO } from '#/api/ai1/model/provider';
 
 import { computed, ref } from 'vue';
 
@@ -38,13 +38,13 @@ const [ImportModal, importModalApi] = useVbenModal({
 // ========== 左侧：模型供应商 ==========
 
 const providerLoading = ref(true); // 供应商列表的加载中
-const selectedProvider = ref<AiModelProviderApi.Provider>(); // 选中的供应商
+const selectedProvider = ref<AiModelProviderRespVO>(); // 选中的供应商
 const isSelectedProviderEnabled = computed(
   () => selectedProvider.value?.status === CommonStatusEnum.ENABLE,
 );
 
 /** 选中的供应商变化或其数据已更新：回到第一页，刷新模型列表 */
-function handleProviderChange(provider?: AiModelProviderApi.Provider) {
+function handleProviderChange(provider?: AiModelProviderRespVO) {
   selectedProvider.value = provider;
   if (provider) {
     gridApi.reload();
@@ -69,7 +69,7 @@ function handleCreate() {
 }
 
 /** 修改模型 */
-function handleEdit(row: AiModelApi.Model) {
+function handleEdit(row: AiModelRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
@@ -80,7 +80,7 @@ function handleImport() {
 
 /** 验证模型：按类型实际调用一次，展示根因 */
 const testingId = ref<number>();
-async function handleTest(row: AiModelApi.Model) {
+async function handleTest(row: AiModelRespVO) {
   testingId.value = row.id;
   try {
     const result = await testModel(row.id);
@@ -96,7 +96,7 @@ async function handleTest(row: AiModelApi.Model) {
 }
 
 /** 删除模型 */
-async function handleDelete(row: AiModelApi.Model) {
+async function handleDelete(row: AiModelRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -143,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiModelApi.Model>,
+  } as VxeTableGridOptions<AiModelRespVO>,
 });
 </script>
 

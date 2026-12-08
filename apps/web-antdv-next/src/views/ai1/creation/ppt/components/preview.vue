@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { AiPptApi } from '#/api/ai1/creation/ppt';
+import type {
+  AiPptRespVO,
+  AiPptSlide,
+  AiPptSlideImage,
+} from '#/api/ai1/creation/ppt';
 
 import { computed, onBeforeUnmount, ref } from 'vue';
 
@@ -49,10 +53,10 @@ const EXPORT_MENU_ITEMS = [
 
 const readonly = ref(false); // 只读：管理端使用，没有修改、导出
 const loading = ref(false); // 弹窗的加载中
-const ppt = ref<AiPptApi.Ppt>(); // PPT 详情
+const ppt = ref<AiPptRespVO>(); // PPT 详情
 const currentIndex = ref(0); // 当前页（slides 的下标）
-const slides = computed<AiPptApi.Slide[]>(() => ppt.value?.slides || []); // 分镜列表
-const currentSlide = computed<AiPptApi.Slide | undefined>(
+const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []); // 分镜列表
+const currentSlide = computed<AiPptSlide | undefined>(
   () => slides.value[currentIndex.value],
 );
 const isRunning = computed(
@@ -126,7 +130,7 @@ async function getDetail(silent = false) {
 }
 
 /** 本页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词 */
-function getCurrentPrompt(slide: AiPptApi.Slide) {
+function getCurrentPrompt(slide: AiPptSlide) {
   const image = slide.images?.find((item) => item.url === slide.imageUrl);
   return image?.prompt || slide.imagePrompt;
 }
@@ -136,14 +140,14 @@ function getCurrentPrompt(slide: AiPptApi.Slide) {
 const [EditDrawer, editDrawerApi] = useVbenDrawer({
   footer: false,
 });
-const editPrompt = ref(''); // 编辑中的生图提示词
+const editPrompt = ref(''); // 编辑中的生图提示词；该页没有提示词时为空
 
 /** 修改本页：带入本页当前版本的提示词 */
 function handleEdit() {
   if (!currentSlide.value) {
     return;
   }
-  editPrompt.value = getCurrentPrompt(currentSlide.value);
+  editPrompt.value = getCurrentPrompt(currentSlide.value) ?? '';
   editDrawerApi.open();
 }
 
@@ -174,7 +178,7 @@ async function handleRedraw() {
 }
 
 /** 切换历史版本：立即设为当前，不重新生成 */
-async function handleSwitchImage(image: AiPptApi.SlideImage) {
+async function handleSwitchImage(image: AiPptSlideImage) {
   if (
     !ppt.value ||
     !currentSlide.value ||

@@ -3,7 +3,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 
 import {
   KnowledgeDedupStrategyEnum,
@@ -115,7 +115,7 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       label: '向量模型',
       component: 'ApiSelect',
       componentProps: {
-        api: () => getModelSimpleList(AiModelTypeEnum.EMBEDDING),
+        api: () => getSimpleModelList(AiModelTypeEnum.EMBEDDING),
         labelField: 'name',
         valueField: 'id',
         allowClear: true,
@@ -128,7 +128,7 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       label: '重排模型',
       component: 'ApiSelect',
       componentProps: {
-        api: () => getModelSimpleList(AiModelTypeEnum.RERANK),
+        api: () => getSimpleModelList(AiModelTypeEnum.RERANK),
         labelField: 'name',
         valueField: 'id',
         allowClear: true,
@@ -267,7 +267,7 @@ export function useParseFormSchema(): VbenFormSchema[] {
       label: '图片 OCR 模型',
       component: 'ApiSelect',
       componentProps: {
-        api: () => getModelSimpleList(AiModelTypeEnum.OCR),
+        api: () => getSimpleModelList(AiModelTypeEnum.OCR),
         labelField: 'name',
         valueField: 'id',
         allowClear: true,

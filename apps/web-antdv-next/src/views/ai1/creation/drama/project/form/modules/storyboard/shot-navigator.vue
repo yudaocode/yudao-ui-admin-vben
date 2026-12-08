@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type { AiDramaLocationRespVO } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { computed, ref } from 'vue';
 
@@ -14,9 +16,9 @@ import { DictTag } from '#/components/dict-tag';
 defineOptions({ name: 'AiDramaShotNavigator' });
 
 const props = defineProps<{
-  locations: AiDramaAssetApi.Location[];
+  locations: AiDramaLocationRespVO[];
   modelValue?: number; // 选中的镜头编号
-  storyboards: AiDramaStoryboardApi.Storyboard[];
+  storyboards: AiDramaStoryboardRespVO[];
 }>();
 const emit = defineEmits<{ 'update:modelValue': [id: number] }>();
 
@@ -35,7 +37,7 @@ const successCount = computed(
  */
 const groups = computed(() => {
   const result: {
-    items: AiDramaStoryboardApi.Storyboard[];
+    items: AiDramaStoryboardRespVO[];
     key: string;
     label: string;
   }[] = [];

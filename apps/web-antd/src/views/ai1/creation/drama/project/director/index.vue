@@ -12,7 +12,9 @@ import type {
   Vec3,
 } from './director';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -72,7 +74,7 @@ import DirectorViewport from './modules/director-viewport.vue';
 /** AI 短剧：3D 导演。画布预演节点的白模场景、人物动作、机位与时间轴；保存为导演工程，导出白模视频后可加入项目的动作参考 */
 defineOptions({ name: 'AiDramaDirector' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{
   refresh: [];
   saved: [nodeId: string, summary: string];

@@ -3,7 +3,9 @@ import type { Connection } from '@vue-flow/core';
 
 import type { DramaResourceKind } from '../canvas';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import { computed } from 'vue';
 
@@ -31,7 +33,7 @@ import {
 /** AI 短剧画布：资源关系图。按项目的角色形象、场景、道具、角色声音与镜头构建；连线即镜头的引用，连接、断开直接保存到分镜 */
 defineOptions({ name: 'AiDramaResourceGraph' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ refresh: [] }>();
 
 const { fitView } = useVueFlow(`drama-resource-${props.detail.project.id}`);

@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { MenuProps } from 'antdv-next';
 
-import type { AiAgentApi } from '#/api/ai1/agent';
-import type { AiModelApi } from '#/api/ai1/model';
-import type { AiSessionApi } from '#/api/ai1/session';
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
+import type { AiModelRespVO } from '#/api/ai1/model';
+import type { AiSessionRespVO } from '#/api/ai1/session';
+import type { SessionStreamHandlers } from '#/api/ai1/session/message';
 import type { AiSessionMessageItem } from '#/views/ai1/utils/session';
 
 import {
@@ -46,8 +46,8 @@ import {
   Tooltip,
 } from 'antdv-next';
 
-import { getAgentSimpleList } from '#/api/ai1/agent';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleAgentList } from '#/api/ai1/agent';
+import { getSimpleModelList } from '#/api/ai1/model';
 import {
   createSessionMy,
   deleteSessionMy,
@@ -68,9 +68,11 @@ import {
   getSessionMessageText,
 } from '#/views/ai1/utils/session';
 
-import SessionMemoryDrawer from '../components/memory-drawer.vue';
-import SessionMessageInput from '../components/message-input.vue';
-import SessionMessageSources from '../components/message-sources.vue';
+import {
+  SessionMemoryDrawer,
+  SessionMessageInput,
+  SessionMessageSources,
+} from '../components';
 import SessionMessageList from '../modules/message-list.vue';
 import SessionList from '../modules/session-list.vue';
 
@@ -112,7 +114,7 @@ watch(isFullscreen, (value) => {
 
 // ==================== Agent ====================
 
-const agentList = ref<AiAgentApi.Agent[]>([]); // Agent 列表
+const agentList = ref<AiAgentRespVO[]>([]); // Agent 列表
 const agentLoading = ref(false); // Agent 列表加载中
 const activeAgentId = ref<number>(); // 当前选中的 Agent 编号
 const activeAgent = computed(() =>
@@ -123,7 +125,7 @@ const activeAgent = computed(() =>
 async function getAgentList() {
   agentLoading.value = true;
   try {
-    agentList.value = await getAgentSimpleList();
+    agentList.value = await getSimpleAgentList();
   } finally {
     agentLoading.value = false;
   }
@@ -196,7 +198,7 @@ function resolveInitialAgentId(
 
 // ==================== 会话 ====================
 
-const sessionList = ref<AiSessionApi.Session[]>([]); // 会话列表
+const sessionList = ref<AiSessionRespVO[]>([]); // 会话列表
 const sessionLoading = ref(false); // 会话列表加载中
 const activeSessionId = ref<number>(); // 当前选中的会话编号，为空表示新会话
 const activeSession = computed(() =>
@@ -252,7 +254,7 @@ async function selectSession(sessionId: number) {
 
 /** 修改会话标题 */
 async function handleSessionRename(
-  session: AiSessionApi.Session,
+  session: AiSessionRespVO,
   title: string,
 ) {
   await updateSessionMy({ id: session.id, title });
@@ -261,7 +263,7 @@ async function handleSessionRename(
 }
 
 /** 置顶、取消置顶会话 */
-async function handleSessionPin(session: AiSessionApi.Session) {
+async function handleSessionPin(session: AiSessionRespVO) {
   const pinned = !session.pinned;
   await updateSessionMy({ id: session.id, pinned });
   message.success(pinned ? '已置顶' : '已取消置顶');
@@ -318,7 +320,7 @@ function handleMenuCommand(command: string) {
 }
 
 /** 删除会话 */
-async function handleSessionDelete(session: AiSessionApi.Session) {
+async function handleSessionDelete(session: AiSessionRespVO) {
   try {
     await confirm(`确认删除会话「${session.title}」？`);
     await deleteSessionMy(session.id);
@@ -346,7 +348,7 @@ const [MemoryDrawer, memoryDrawerApi] = useVbenDrawer({
   destroyOnClose: true,
 }); // 长期记忆抽屉
 
-const chatModelList = ref<AiModelApi.Model[]>([]); // 对话模型列表，用于读取思考档位
+const chatModelList = ref<AiModelRespVO[]>([]); // 对话模型列表，用于读取思考档位
 const reasoningLevel = ref<string>(); // 本轮思考档位
 const effectiveModel = computed(() => {
   const modelId = currentModelId.value || activeAgent.value?.modelId;
@@ -488,7 +490,7 @@ interface StreamState {
 /** 打开流的方法 */
 type StreamOpener = (
   controller: AbortController,
-  handlers: AiSessionMessageApi.SessionStreamHandlers,
+  handlers: SessionStreamHandlers,
 ) => Promise<void>;
 
 /** 发送预设问题 */
@@ -556,7 +558,7 @@ async function sendMessage(override?: {
     const seq = streamSeq; // 切换 Agent、会话时序号会变化
     streaming.value = true; // 防止重复发送
     try {
-      const sessionId = await createSessionMy(activeAgentId.value);
+      const sessionId = await createSessionMy({ agentId: activeAgentId.value });
       // 创建期间切换了 Agent 或会话，不再发送
       if (seq !== streamSeq) {
         return;
@@ -753,7 +755,7 @@ function createStreamHandlers(
   assistantMessage: AiSessionMessageItem,
   state: StreamState,
   seq: number,
-): AiSessionMessageApi.SessionStreamHandlers {
+): SessionStreamHandlers {
   return {
     onEvent: (event) => {
       if (seq !== streamSeq) {
@@ -990,7 +992,7 @@ let initialized = false; // 是否已初始化
 onMounted(async () => {
   const initialSessionId = parseId(route.query.id);
   const initialRawAgentId = route.query.agentId;
-  getModelSimpleList(AiModelTypeEnum.CHAT).then(
+  getSimpleModelList(AiModelTypeEnum.CHAT).then(
     (list) => (chatModelList.value = list),
   );
   await Promise.all([getAgentList(), getSessionList()]);

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiPptApi } from '#/api/ai1/creation/ppt';
+import type { AiPptSlide } from '#/api/ai1/creation/ppt';
 
 import { computed } from 'vue';
 
@@ -15,7 +15,7 @@ const props = withDefaults(
   defineProps<{
     preview?: boolean; // 是否可点击放大
     running?: boolean; // 任务是否生成中
-    slide: AiPptApi.Slide;
+    slide: AiPptSlide;
   }>(),
   { preview: false, running: false },
 );

@@ -1,4 +1,4 @@
-import type { AiDramaScriptApi } from '#/api/ai1/creation/drama/script';
+import type { AiDramaScriptCreateReqVO } from '#/api/ai1/creation/drama/script';
 
 import { computed, onBeforeUnmount, onMounted, shallowRef } from 'vue';
 
@@ -18,7 +18,7 @@ import { createDramaProjectStream } from '#/api/ai1/creation/drama/script';
 export interface DramaScriptCreateJob {
   id: number;
   identity: string; // 发起时的身份：登录用户 + 访问租户
-  form: AiDramaScriptApi.CreateReq; // 提交的表单：回到新建页时恢复
+  form: AiDramaScriptCreateReqVO; // 提交的表单：回到新建页时恢复
   status: 'fail' | 'running' | 'success';
   text: string; // 已接收的原文（JSON）
   startTime: number;
@@ -136,7 +136,7 @@ export function useScriptCreate() {
   const running = computed(() => job.value?.status === 'running');
 
   /** 发起生成：进行中时不重复提交 */
-  function start(form: AiDramaScriptApi.CreateReq) {
+  function start(form: AiDramaScriptCreateReqVO) {
     checkIdentity();
     if (running.value) {
       return;

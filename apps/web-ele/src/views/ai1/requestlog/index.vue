@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiRequestLogApi } from '#/api/ai1/requestlog';
+import type { AiRequestLogRespVO } from '#/api/ai1/requestlog';
 
 import { ref } from 'vue';
 
@@ -24,7 +24,7 @@ const [DetailDrawer, detailDrawerApi] = useVbenDrawer({
 const statisticsRef = ref<InstanceType<typeof Statistics>>(); // 统计组件
 
 /** 查看详情 */
-function handleDetail(row: AiRequestLogApi.RequestLog) {
+function handleDetail(row: AiRequestLogRespVO) {
   detailDrawerApi.setData({ id: row.id }).open();
 }
 
@@ -77,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiRequestLogApi.RequestLog>,
+  } as VxeTableGridOptions<AiRequestLogRespVO>,
 });
 </script>
 

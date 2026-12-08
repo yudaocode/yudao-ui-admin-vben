@@ -1,5 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { markRaw } from 'vue';
 
@@ -8,11 +8,10 @@ import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getAgentAdminSimpleList } from '#/api/ai1/agent';
-import { getKnowledgeSimpleList } from '#/api/ai1/knowledge';
-import { getMcpSimpleList } from '#/api/ai1/mcp';
-import { getSkillSimpleList } from '#/api/ai1/skill';
-import ModelProviderSelect from '#/views/ai1/model/components/model-provider-select.vue';
-import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { getSimpleKnowledgeList } from '#/api/ai1/knowledge';
+import { getSimpleMcpList } from '#/api/ai1/mcp';
+import { getSimpleSkillList } from '#/api/ai1/skill';
+import { ModelProviderSelect, ModelSelect } from '#/views/ai1/model/components';
 
 import PresetQuestions from './modules/preset-questions.vue';
 
@@ -241,14 +240,14 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Switch',
       rules: z.boolean().default(false),
     },
-    abilitySelect('skillIds', 'skillEnabled', 'SKILL', getSkillSimpleList),
+    abilitySelect('skillIds', 'skillEnabled', 'SKILL', getSimpleSkillList),
     {
       fieldName: 'mcpEnabled',
       label: 'MCP',
       component: 'Switch',
       rules: z.boolean().default(false),
     },
-    abilitySelect('mcpIds', 'mcpEnabled', 'MCP', getMcpSimpleList),
+    abilitySelect('mcpIds', 'mcpEnabled', 'MCP', getSimpleMcpList),
     {
       fieldName: 'knowledgeEnabled',
       label: '知识库',
@@ -259,7 +258,7 @@ export function useFormSchema(): VbenFormSchema[] {
       'knowledgeBaseIds',
       'knowledgeEnabled',
       '知识库',
-      getKnowledgeSimpleList,
+      getSimpleKnowledgeList,
     ),
     {
       fieldName: 'webSearchEnabled',
@@ -278,7 +277,7 @@ export function useFormSchema(): VbenFormSchema[] {
 
 /** 智能创建的表单：只生成草稿，不保存 */
 export function useDraftFormSchema(
-  onModelsLoaded: (list: AiModelApi.Model[]) => void,
+  onModelsLoaded: (list: AiModelRespVO[]) => void,
 ): VbenFormSchema[] {
   return [
     {

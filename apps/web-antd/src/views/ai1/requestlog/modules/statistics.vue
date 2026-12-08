@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiRequestLogApi } from '#/api/ai1/requestlog';
+import type { AiRequestLogStatisticsRespVO } from '#/api/ai1/requestlog';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { formatTokenCount } from '#/views/ai1/utils/format';
 defineOptions({ name: 'AiRequestLogStatistics' });
 
 const loading = ref(false); // 统计的加载中
-const statistics = ref<AiRequestLogApi.RequestLogStatistics>(); // 统计数据
+const statistics = ref<AiRequestLogStatisticsRespVO>(); // 统计数据
 
 /** 查询统计 */
 async function getStatistics(params: Record<string, any>) {

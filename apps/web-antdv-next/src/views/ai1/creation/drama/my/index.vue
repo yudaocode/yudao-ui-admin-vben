@@ -4,14 +4,14 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
-import MyList from '../project/components/my-list.vue';
+import { DramaProjectMyList } from '../project/components';
 
 /** AI 短剧：我的项目；新建、编辑项目跳转到独立路由的项目表单，公开项目在独立的短剧市场 */
 defineOptions({ name: 'AiDrama' });
 
 const router = useRouter();
 
-const myListRef = ref<InstanceType<typeof MyList>>(); // 我的项目
+const myListRef = ref<InstanceType<typeof DramaProjectMyList>>(); // 我的项目
 let activated = false; // 是否已激活过：首次激活时列表已自行加载
 
 /** 新建、编辑项目：同一个独立路由的项目表单，可刷新、返回 */
@@ -44,7 +44,7 @@ onActivated(() => {
       <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
     </template>
     <!-- 「新建项目」「短剧市场」在我的项目的工具栏，与其它列表的新增入口一致 -->
-    <MyList
+    <DramaProjectMyList
       ref="myListRef"
       @create="openForm()"
       @edit="openForm"

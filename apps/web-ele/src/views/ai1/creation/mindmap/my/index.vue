@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMindmapApi } from '#/api/ai1/creation/mindmap';
+import type { AiMindMapGenerateReqVO } from '#/api/ai1/creation/mindmap';
 import type { MindMapStatus } from '#/views/ai1/utils/mindmap';
 
 import { nextTick, onBeforeUnmount, ref } from 'vue';
@@ -11,13 +11,13 @@ import { ElMessage } from 'element-plus';
 
 import { generateMindMap } from '#/api/ai1/creation/mindmap';
 
+import { MindMapRight } from '../components';
 import Left from './modules/left.vue';
-import Right from './modules/right.vue';
 
 defineOptions({ name: 'AiMindMap' });
 
 const leftRef = ref<InstanceType<typeof Left>>(); // 左边组件
-const rightRef = ref<InstanceType<typeof Right>>(); // 右边组件
+const rightRef = ref<InstanceType<typeof MindMapRight>>(); // 右边组件
 
 // 以下状态只在当前页面内存：keep-alive 切换菜单保留，刷新、关闭页签、重新登录后不恢复
 const canvasContent = ref(MindMapContentExample); // 画布渲染的 Markdown；首次进入为内置示例
@@ -73,7 +73,7 @@ function finishClose() {
 }
 
 /** 提交 AI 生成：不自动重试 */
-function handleSubmit(data: AiMindmapApi.AiMindMapGenerateReqVO) {
+function handleSubmit(data: AiMindMapGenerateReqVO) {
   if (isGenerating.value) {
     return;
   }
@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
       </div>
       <!-- 右边生成思维导图区域 -->
       <div class="h-full min-w-0 flex-1">
-        <Right
+        <MindMapRight
           ref="rightRef"
           :content="canvasContent"
           :stream-content="streamContent"

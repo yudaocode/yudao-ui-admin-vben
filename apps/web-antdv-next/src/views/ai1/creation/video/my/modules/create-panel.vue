@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { AiVideoApi } from '#/api/ai1/creation/video';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiVideoOptions, AiVideoRespVO } from '#/api/ai1/creation/video';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
@@ -25,7 +25,7 @@ import {
 } from 'antdv-next';
 
 import { generateVideo } from '#/api/ai1/creation/video';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { FileUpload, ImageUpload } from '#/components/upload';
 import {
   getVideoInputRoles,
@@ -56,7 +56,7 @@ const formData = reactive({
   ratio: undefined as string | undefined,
   duration: undefined as number | undefined,
 });
-const options = ref<AiVideoApi.VideoOptions>({}); // 其它生成参数
+const options = ref<AiVideoOptions>({}); // 其它生成参数
 const inputs = reactive({
   first_frame: '',
   last_frame: '',
@@ -70,10 +70,10 @@ const inputs = reactive({
 
 // ========== 服务商、模型 ==========
 
-const allModels = ref<AiModelApi.Model[]>([]); // 全部视频模型
+const allModels = ref<AiModelRespVO[]>([]); // 全部视频模型
 const typeModels = computed(() =>
   allModels.value.filter((item) =>
-    isVideoModelOfType(formData.type, item.platform, item.model),
+    isVideoModelOfType(formData.type, item.platform!, item.model!),
   ),
 ); // 当前创作类型可用的模型
 const selectedModel = computed(() =>
@@ -170,7 +170,7 @@ function buildInputUrls() {
 }
 
 /** 构建生成参数：只提交模型、生成方式支持的，切换后不适用的、清空的都不提交 */
-function buildOptions(): AiVideoApi.VideoOptions {
+function buildOptions(): AiVideoOptions {
   const fields = capability.value.fields;
   return Object.fromEntries(
     Object.entries(options.value).filter(
@@ -266,7 +266,7 @@ const modelsLoaded = new Promise<void>((resolve) => {
 });
 
 /** 做同款：带回类型、模型、生成方式、提示词与参数，不带回输入文件；不再可选的参数重置为默认值 */
-async function applySame(video: AiVideoApi.Video) {
+async function applySame(video: AiVideoRespVO) {
   await modelsLoaded;
   formData.type = video.type;
   const model = allModels.value.find((item) => item.id === video.modelId);
@@ -312,7 +312,7 @@ defineExpose({ applySame });
 /** 初始化：加载视频模型 */
 onMounted(async () => {
   try {
-    allModels.value = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+    allModels.value = await getSimpleModelList(AiModelTypeEnum.VIDEO);
     handleTypeChange();
   } finally {
     resolveModelsLoaded();

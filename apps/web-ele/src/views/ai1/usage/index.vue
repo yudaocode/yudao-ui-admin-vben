@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiUsageApi } from '#/api/ai1/usage';
+import type { AiUsageReqVO } from '#/api/ai1/usage';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +22,7 @@ defineOptions({ name: 'AiUsage' });
 
 const route = useRoute(); // 路由：支持 ?agentId= 预填
 
-const searchParams = reactive<AiUsageApi.UsageQuery>({}); // 最近一次搜索的条件：子组件的切换与分页都基于它，避免带上未提交的表单值
+const searchParams = reactive<AiUsageReqVO>({}); // 最近一次搜索的条件：子组件的切换与分页都基于它，避免带上未提交的表单值
 
 const summaryRef = ref<InstanceType<typeof UsageSummaryCard>>(); // 汇总
 const trendRef = ref<InstanceType<typeof UsageTrendChart>>(); // 趋势
@@ -83,7 +83,7 @@ async function handleQuery() {
   if (queryDisabled.value) {
     return;
   }
-  const values = (await formApi.getValues()) as AiUsageApi.UsageQuery;
+  const values = (await formApi.getValues()) as AiUsageReqVO;
   if (!values.beginTime?.length) {
     ElMessage.warning('请选择时间范围');
     return;

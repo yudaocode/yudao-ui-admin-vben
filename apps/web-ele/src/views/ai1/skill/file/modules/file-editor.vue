@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillFileRespVO } from '#/api/ai1/skill';
 
 import {
   computed,
@@ -36,7 +36,7 @@ defineOptions({ name: 'AiSkillFileEditor' });
 const props = defineProps<{
   defaultPreview?: boolean; // 切换到 Markdown 文件时是否默认预览
   drafts: Record<number, string>; // 各文件未保存的内容，由父页面持有，key 为文件编号
-  file?: AiSkillApi.SkillFile; // 选中的节点
+  file?: AiSkillFileRespVO; // 选中的节点
   readonly?: boolean; // 是否只读
   skillId?: number; // 技能编号，AI 生成草稿使用
 }>();

@@ -9,7 +9,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Card, message } from 'antdv-next';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import {
   createWorkflow,
   getWorkflow,
@@ -65,7 +65,7 @@ async function initData() {
     formData.value = await getWorkflow(workflowId.value as any);
     workflowData.value = JSON.parse(formData.value.graph);
   }
-  const models = await getModelSimpleList(AiModelTypeEnum.CHAT);
+  const models = await getSimpleModelList(AiModelTypeEnum.CHAT);
   llmProvider.value = {
     llm: () =>
       models.map(({ id, name }) => ({

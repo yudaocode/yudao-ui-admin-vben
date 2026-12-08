@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiOcrApi } from '#/api/ai1/creation/ocr';
+import type { AiOcrRespVO } from '#/api/ai1/creation/ocr';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { AiOcrStatusEnum } from '@vben/constants';
@@ -28,12 +28,12 @@ function handleRefresh() {
 }
 
 /** 查看详情 */
-function handleDetail(row: AiOcrApi.Ocr) {
+function handleDetail(row: AiOcrRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除识别记录 */
-async function handleDelete(row: AiOcrApi.Ocr) {
+async function handleDelete(row: AiOcrRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.fileName]),
     duration: 0,
@@ -77,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiOcrApi.Ocr>,
+  } as VxeTableGridOptions<AiOcrRespVO>,
 });
 </script>
 

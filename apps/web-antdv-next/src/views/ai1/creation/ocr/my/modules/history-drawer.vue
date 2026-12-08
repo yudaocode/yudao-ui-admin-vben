@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiOcrApi } from '#/api/ai1/creation/ocr';
+import type { AiOcrRespVO } from '#/api/ai1/creation/ocr';
 
 import { reactive, ref } from 'vue';
 
@@ -29,11 +29,11 @@ defineProps<{
 
 const emit = defineEmits<{
   deleted: [id: number]; // 删除记录
-  open: [item: AiOcrApi.Ocr]; // 打开记录：恢复到工作台
+  open: [item: AiOcrRespVO]; // 打开记录：恢复到工作台
 }>();
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiOcrApi.Ocr[]>([]); // 列表的数据
+const list = ref<AiOcrRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
@@ -50,7 +50,7 @@ async function getList() {
 }
 
 /** 删除：图片文件不随记录删除 */
-async function handleDelete(item: AiOcrApi.Ocr) {
+async function handleDelete(item: AiOcrRespVO) {
   try {
     await confirm('确定删除该识别记录吗？');
   } catch {

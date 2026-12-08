@@ -8,7 +8,7 @@ import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -76,7 +76,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '模型',
       component: 'ApiSelect',
       componentProps: {
-        api: () => getModelSimpleList(AiModelTypeEnum.CHAT),
+        api: () => getSimpleModelList(AiModelTypeEnum.CHAT),
         labelField: 'name',
         valueField: 'id',
         showSearch: true,

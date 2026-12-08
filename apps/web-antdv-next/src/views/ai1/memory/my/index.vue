@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiAgentApi } from '#/api/ai1/agent';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -10,15 +10,15 @@ import { IconifyIcon } from '@vben/icons';
 import { Avatar, Empty, Input } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getAgentSimpleList } from '#/api/ai1/agent';
-import SessionMemoryDrawer from '#/views/ai1/session/components/memory-drawer.vue';
+import { getSimpleAgentList } from '#/api/ai1/agent';
+import { SessionMemoryDrawer } from '#/views/ai1/session/components';
 
 /** 我的记忆 */
 defineOptions({ name: 'AiMemoryMy' });
 
 const loading = ref(false); // 加载中
 const keyword = ref(''); // Agent 筛选关键词
-const agents = ref<AiAgentApi.Agent[]>([]); // 已开启记忆的可用 Agent
+const agents = ref<AiAgentRespVO[]>([]); // 已开启记忆的可用 Agent
 
 const [MemoryDrawer, memoryDrawerApi] = useVbenDrawer({
   connectedComponent: SessionMemoryDrawer,
@@ -32,7 +32,7 @@ const filteredAgents = computed(() => {
 });
 
 /** 打开个人记忆编辑 */
-function openMemory(agent: AiAgentApi.Agent) {
+function openMemory(agent: AiAgentRespVO) {
   if (!agent.id) {
     return;
   }
@@ -76,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: false,
       search: false,
     },
-  } as VxeTableGridOptions<AiAgentApi.Agent>,
+  } as VxeTableGridOptions<AiAgentRespVO>,
 });
 
 watch(filteredAgents, (list) => {
@@ -88,7 +88,7 @@ async function loadAgents() {
   loading.value = true;
   gridApi.setLoading(true);
   try {
-    const agentList = await getAgentSimpleList();
+    const agentList = await getSimpleAgentList();
     agents.value = agentList.filter((agent) => agent.memoryEnabled);
     await gridApi.grid?.reloadData(filteredAgents.value);
   } finally {

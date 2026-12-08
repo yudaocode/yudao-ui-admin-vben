@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMemoryApi } from '#/api/ai1/memory';
+import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 
 import { ref } from 'vue';
 
@@ -17,7 +17,7 @@ const MEMORY_MAX_LENGTH = 2000; // 记忆正文长度上限，与后端 @Size �
 
 const agentId = ref<number>(); // Agent 编号
 const loading = ref(false); // 加载中
-const memory = ref<AiMemoryApi.Memory>(); // 长期记忆
+const memory = ref<AiAgentMemoryRespVO>(); // 长期记忆
 const content = ref(''); // 编辑中的正文
 
 /** 加载长期记忆 */

@@ -6,8 +6,12 @@ import type {
   DramaCanvasNode,
 } from './canvas';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardSaveReqVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { ref } from 'vue';
 
@@ -52,7 +56,7 @@ import { getDramaCanvasInputs } from './canvas';
  * 业务编号写入节点后立即保存画布，避免失败重试时重复创建
  */
 export const useCanvasExecution = (options: {
-  detail: Ref<AiDramaProjectApi.ProjectDetail>;
+  detail: Ref<AiDramaProjectDetailRespVO>;
   doc: Ref<DramaCanvasDocument>;
   patch: (id: string, data: Partial<DramaCanvasData>) => void;
   persist: () => Promise<boolean>;
@@ -347,7 +351,7 @@ export const useCanvasExecution = (options: {
     }
 
     // 3. 保存
-    const data: AiDramaStoryboardApi.SaveReq = {
+    const data: AiDramaStoryboardSaveReqVO = {
       ...storyboard,
       title: node.data.title,
       sceneText: node.data.content || storyboard.sceneText,
@@ -455,14 +459,20 @@ export const useCanvasExecution = (options: {
         return fail('请选择绘画模型');
       }
       if (node.data.purpose === 'character') {
-        await generateDramaAppearanceImage(
-          business!.appearanceId!,
-          node.data.modelId,
-        );
+        await generateDramaAppearanceImage({
+          id: business!.appearanceId!,
+          modelId: node.data.modelId,
+        });
       } else if (node.data.purpose === 'location') {
-        await generateDramaLocationImage(business!.id, node.data.modelId);
+        await generateDramaLocationImage({
+          id: business!.id,
+          modelId: node.data.modelId,
+        });
       } else {
-        await generateDramaVisualAssetImage(business!.id, node.data.modelId);
+        await generateDramaVisualAssetImage({
+          id: business!.id,
+          modelId: node.data.modelId,
+        });
       }
       return;
     }
@@ -489,12 +499,12 @@ export const useCanvasExecution = (options: {
       if (!node.data.modelId) {
         return fail('请选择视频模型');
       }
-      await generateDramaStoryboardVideo(
-        business!.id,
-        node.data.modelId,
-        node.data.resolution,
-        crypto.randomUUID(),
-      );
+      await generateDramaStoryboardVideo({
+        id: business!.id,
+        modelId: node.data.modelId,
+        resolution: node.data.resolution,
+        requestId: crypto.randomUUID(),
+      });
     }
   };
 

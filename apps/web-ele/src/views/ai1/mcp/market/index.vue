@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type { AiMcpRespVO } from '#/api/ai1/mcp';
 
 import { onMounted, reactive, ref } from 'vue';
 
@@ -29,7 +29,7 @@ import { getMcpTransportLabel } from '../data';
 defineOptions({ name: 'AiMcpMarket' });
 
 const loading = ref(true); // 列表的加载中
-const list = ref<AiMcpApi.Mcp[]>([]); // 列表的数据
+const list = ref<AiMcpRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -62,12 +62,12 @@ function resetQuery() {
 }
 
 /** 查看 Tool */
-const detail = ref<AiMcpApi.Mcp>(); // 查看的 MCP
+const detail = ref<AiMcpRespVO>(); // 查看的 MCP
 const [DetailModal, detailModalApi] = useVbenModal({
   showConfirmButton: false,
   cancelText: '关闭',
 });
-function openDetail(item: AiMcpApi.Mcp) {
+function openDetail(item: AiMcpRespVO) {
   detail.value = item;
   detailModalApi.open();
 }

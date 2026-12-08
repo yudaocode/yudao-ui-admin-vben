@@ -1,8 +1,12 @@
 <script lang="ts" setup>
 import type { StoryboardFieldsState } from './storyboard-fields';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -29,7 +33,7 @@ import {
   updateDramaStoryboard,
   useDramaPreviousLastFrame,
 } from '#/api/ai1/creation/drama/storyboard';
-import AssetImage from '#/views/ai1/creation/drama/components/asset-image.vue';
+import { DramaAssetImage } from '#/views/ai1/creation/drama/components';
 import {
   getDramaStoryboardFrame,
   hasDramaArchive,
@@ -45,13 +49,13 @@ import VoiceDialog from './voice-dialog.vue';
 defineOptions({ name: 'AiDramaShotEditor' });
 
 const props = defineProps<{
-  detail: AiDramaProjectApi.ProjectDetail;
+  detail: AiDramaProjectDetailRespVO;
   imageModelId?: number; // 绘画模型：生成关键帧
   index: number; // 在当前镜头列表中的位置
   modelText?: string; // 本镜使用的视频模型
   resolution?: string; // 默认分辨率
   scriptChanged: boolean; // 剧本已修改：不能生成关键帧、视频
-  storyboard: AiDramaStoryboardApi.Storyboard;
+  storyboard: AiDramaStoryboardRespVO;
   total: number;
   videoModelId?: number; // 默认视频模型
 }>();
@@ -179,12 +183,12 @@ async function handleGenerateVideo() {
     if (saved) {
       await save();
     }
-    await generateDramaStoryboardVideo(
-      storyboardId,
-      videoModelId,
+    await generateDramaStoryboardVideo({
+      id: storyboardId,
+      modelId: videoModelId,
       resolution,
-      generateRequestId(),
-    );
+      requestId: generateRequestId(),
+    });
     message.success(saved ? '已保存镜头并提交生成' : '已提交生成');
     emit('refresh');
   } finally {
@@ -227,7 +231,10 @@ async function handleCommand(command: string) {
 
 /** 生成关键帧 */
 async function handleGenerateFrame() {
-  await generateDramaStoryboardFrame(props.storyboard.id, props.imageModelId!);
+  await generateDramaStoryboardFrame({
+    id: props.storyboard.id,
+    modelId: props.imageModelId!,
+  });
   message.success('已提交生成关键帧');
   emit('refresh');
 }
@@ -254,7 +261,11 @@ async function handleReviseFrame() {
     message.warning('修正说明不能为空');
     return;
   }
-  await generateDramaStoryboardFrame(storyboardId, imageModelId, revisePrompt);
+  await generateDramaStoryboardFrame({
+    id: storyboardId,
+    modelId: imageModelId,
+    revisePrompt,
+  });
   message.success('已提交修正构图');
   emit('refresh');
 }
@@ -320,7 +331,7 @@ async function handleUsePreviousLastFrame() {
     <!-- 起始帧：关键帧的生成、修正、撤销，承接上一镜；操作即时生效 -->
     <Divider title-placement="start">起始帧</Divider>
     <div class="flex flex-wrap items-start gap-3">
-      <AssetImage
+      <DramaAssetImage
         :url="frame?.imageUrl"
         :status="frame?.status"
         :error-message="frame?.errorMessage"

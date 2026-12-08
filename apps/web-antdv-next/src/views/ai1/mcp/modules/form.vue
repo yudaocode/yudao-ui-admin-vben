@@ -1,5 +1,10 @@
 <script lang="ts" setup>
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type {
+  AiMcpConnectRespVO,
+  AiMcpRespVO,
+  AiMcpSaveReqVO,
+  AiMcpTool,
+} from '#/api/ai1/mcp';
 
 import { computed, ref, watch } from 'vue';
 
@@ -41,8 +46,8 @@ const getTitle = computed(() =>
 const formValues = ref<Record<string, any>>({}); // 表单当前值，用于生成 MCP 配置预览
 
 const testing = ref(false); // 测试连接中
-const testResult = ref<AiMcpApi.McpConnect>(); // 本次打开后最近一次测试结果
-const tools = ref<AiMcpApi.McpTool[]>([]); // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
+const testResult = ref<AiMcpConnectRespVO>(); // 本次打开后最近一次测试结果
+const tools = ref<AiMcpTool[]>([]); // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>(); // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
 const selectedTools = ref<string[]>([]); // 勾选的工具
 
@@ -156,7 +161,7 @@ watch(previewConfig, (value) => {
 });
 
 /** 解析配置项：从已保存的 MCP 回显表单 */
-function parseFormValues(data: AiMcpApi.Mcp) {
+function parseFormValues(data: AiMcpRespVO) {
   const config = parseJsonObject(data.config) ?? {};
   const headers = isEmpty(config.headers) ? data.headers : config.headers;
   return {
@@ -178,7 +183,7 @@ function parseFormValues(data: AiMcpApi.Mcp) {
 /** 校验并组装请求：保存、测试连接共用；connectOnly 为 true 时（测试连接）只校验连接字段；校验不通过时返回 undefined */
 async function buildSubmitData(
   connectOnly = false,
-): Promise<AiMcpApi.Mcp | undefined> {
+): Promise<AiMcpSaveReqVO | undefined> {
   const values = await formApi.getValues();
   const isStdio = values.transport === AiMcpTransportEnum.STDIO;
   // 1. 校验表单：测试连接不要求名称、状态等保存字段
@@ -212,7 +217,7 @@ async function buildSubmitData(
     url: isStdio ? undefined : config?.url,
     headers: headers ?? {}, // 传空对象，确保能清空请求头
     config: JSON.stringify(config),
-  } as AiMcpApi.Mcp;
+  } as AiMcpSaveReqVO;
 }
 
 /** 测试连接：按当前表单（含未保存的修改）的连接配置试连，不保存配置 */
@@ -227,7 +232,7 @@ async function handleTest() {
   testing.value = true;
   try {
     testResult.value = await testMcp({
-      transport: data.transport,
+      transport: data.transport!,
       url: data.url,
       headers: data.headers,
       config: data.config,

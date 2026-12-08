@@ -6,7 +6,7 @@ import type {
   TreeInstance,
 } from 'element-plus';
 
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillFileRespVO } from '#/api/ai1/skill';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -38,7 +38,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   loaded: [ids: number[]]; // 文件树加载完成，携带现存的全部节点编号
-  select: [node?: AiSkillApi.SkillFile]; // 选中节点
+  select: [node?: AiSkillFileRespVO]; // 选中节点
 }>();
 
 /** el-tree 节点类型 */
@@ -51,12 +51,12 @@ const editable = computed(
 
 const treeRef = ref<TreeInstance>(); // 树组件 Ref
 const loading = ref(false); // 树的加载中
-const fileList = ref<AiSkillApi.SkillFile[]>([]); // 文件列表（平铺）
-const treeData = ref<AiSkillApi.SkillFile[]>([]); // 树的数据
-const selectedNode = ref<AiSkillApi.SkillFile>(); // 当前选中的节点
+const fileList = ref<AiSkillFileRespVO[]>([]); // 文件列表（平铺）
+const treeData = ref<AiSkillFileRespVO[]>([]); // 树的数据
+const selectedNode = ref<AiSkillFileRespVO>(); // 当前选中的节点
 
 /** 是否为目录节点 */
-function isDirectory(node: AiSkillApi.SkillFile) {
+function isDirectory(node: AiSkillFileRespVO) {
   return node.type === AiSkillFileTypeEnum.DIRECTORY;
 }
 
@@ -86,7 +86,7 @@ async function loadTree() {
 }
 
 /** 点击节点 */
-function handleNodeClick(data: AiSkillApi.SkillFile) {
+function handleNodeClick(data: AiSkillFileRespVO) {
   selectedNode.value = data;
   emit('select', data);
 }
@@ -104,7 +104,7 @@ function allowDrop(
   dropNode: TreeNode,
   type: AllowDropType,
 ) {
-  return type !== 'inner' || isDirectory(dropNode.data as AiSkillApi.SkillFile);
+  return type !== 'inner' || isDirectory(dropNode.data as AiSkillFileRespVO);
 }
 
 /** 拖拽完成 */
@@ -113,8 +113,8 @@ async function handleNodeDrop(
   dropNode: TreeNode,
   dropType: NodeDropType,
 ) {
-  const dragging = draggingNode.data as AiSkillApi.SkillFile;
-  const target = dropNode.data as AiSkillApi.SkillFile;
+  const dragging = draggingNode.data as AiSkillFileRespVO;
+  const target = dropNode.data as AiSkillFileRespVO;
   // 计算新的父目录：拖入内部为目标目录，否则与目标节点同级
   const parentId = dropType === 'inner' ? target.id : target.parentId;
   if (parentId === dragging.parentId) {

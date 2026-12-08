@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Rule } from 'antdv-next';
 
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import type { SpeechModel } from '#/views/ai1/utils/speech';
 
 import { computed, reactive, ref, watch } from 'vue';
@@ -187,7 +187,7 @@ async function handleSubmit() {
 }
 
 /** 再次生成：带入文本、音色、格式、语速；原模型已不可用时保留当前模型 */
-function fill(speech: AiSpeechApi.Speech) {
+function fill(speech: AiSpeechRespVO) {
   const available = props.models.some((item) => item.id === speech.modelId);
   if (available) {
     formData.modelId = speech.modelId;

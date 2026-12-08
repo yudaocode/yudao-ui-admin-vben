@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSessionApi } from '#/api/ai1/session';
+import type { AiSessionRespVO } from '#/api/ai1/session';
 
 import { IconifyIcon } from '@vben/icons';
 
@@ -17,14 +17,14 @@ defineOptions({ name: 'AiHomeRecentList' });
 
 defineProps<{
   loading: boolean; // 会话的加载中
-  sessions: AiSessionApi.Session[]; // 最近会话
+  sessions: AiSessionRespVO[]; // 最近会话
   total: number; // 我的会话总数
 }>();
 
 const emit = defineEmits<{
   more: []; // 全部会话
   new: []; // 新建会话
-  openSession: [session: AiSessionApi.Session]; // 继续会话
+  openSession: [session: AiSessionRespVO]; // 继续会话
 }>();
 </script>
 

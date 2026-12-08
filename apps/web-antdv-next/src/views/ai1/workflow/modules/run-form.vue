@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiWorkflowApi } from '#/api/ai1/workflow';
+import type { AiWorkflowRespVO } from '#/api/ai1/workflow';
 
 import { computed, ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { testWorkflow } from '#/api/ai1/workflow';
 /** AI 工作流运行弹窗：按保存的工作流定义运行 */
 defineOptions({ name: 'AiWorkflowRunForm' });
 
-const workflow = ref<AiWorkflowApi.Workflow>(); // 选中的工作流
+const workflow = ref<AiWorkflowRespVO>(); // 选中的工作流
 const parameters = ref('{}'); // 输入参数 JSON
 const result = ref<unknown>(); // 执行结果
 const running = ref(false); // 运行中
@@ -50,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    workflow.value = modalApi.getData() as AiWorkflowApi.Workflow | undefined;
+    workflow.value = modalApi.getData() as AiWorkflowRespVO | undefined;
     parameters.value = '{}';
     result.value = undefined;
   },

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiUsageApi } from '#/api/ai1/usage';
+import type { AiUsageDetailRespVO, AiUsageReqVO } from '#/api/ai1/usage';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +21,7 @@ import { useDetailColumns } from '../data';
 defineOptions({ name: 'AiUsageDetailTable' });
 
 const props = defineProps<{
-  queryParams: AiUsageApi.UsageQuery; // 搜索条件
+  queryParams: AiUsageReqVO; // 搜索条件
 }>();
 
 const dimension = ref<string>(AiUsageDimensionEnum.USER); // 明细维度
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<AiUsageApi.UsageDetail>,
+  } as VxeTableGridOptions<AiUsageDetailRespVO>,
 });
 
 const loading = computed(

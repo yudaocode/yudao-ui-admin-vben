@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSpeechApi } from '#/api/ai1/creation/speech';
+import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import type { SpeechModel } from '#/views/ai1/utils/speech';
 
 import {
@@ -23,7 +23,7 @@ import {
   getSpeechMy,
   getSpeechMyPage,
 } from '#/api/ai1/creation/speech';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { $t } from '#/locales';
 import { buildSpeechModels, isSpeechRunning } from '#/views/ai1/utils/speech';
 
@@ -45,7 +45,7 @@ const [DetailDrawer, detailDrawerApi] = useVbenDrawer({
 const createPanelRef = ref<InstanceType<typeof CreatePanel>>();
 const playerRef = ref<InstanceType<typeof SpeechPlayer>>();
 const playerState = ref<{ id?: number; playing: boolean }>({ playing: false }); // 播放器状态
-const latestSpeech = ref<AiSpeechApi.Speech>(); // 轮询拿到的最新结果，同步给详情抽屉
+const latestSpeech = ref<AiSpeechRespVO>(); // 轮询拿到的最新结果，同步给详情抽屉
 
 // ========== 模型 ==========
 
@@ -56,7 +56,7 @@ async function getModels() {
   modelLoading.value = true;
   try {
     models.value = buildSpeechModels(
-      await getModelSimpleList(AiModelTypeEnum.VOICE),
+      await getSimpleModelList(AiModelTypeEnum.VOICE),
     );
   } finally {
     modelLoading.value = false;
@@ -66,7 +66,7 @@ async function getModels() {
 // ========== 我的语音 ==========
 
 const loading = ref(false); // 列表的加载中
-const list = ref<AiSpeechApi.Speech[]>([]); // 列表的数据
+const list = ref<AiSpeechRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总页数
 const queryParams = reactive({
   pageNo: 1,
@@ -106,21 +106,21 @@ function handleSubmitted() {
 
 // ========== 操作 ==========
 
-function handlePlay(item: AiSpeechApi.Speech) {
+function handlePlay(item: AiSpeechRespVO) {
   playerRef.value?.play(item);
 }
 
-function openDetail(item: AiSpeechApi.Speech) {
+function openDetail(item: AiSpeechRespVO) {
   detailDrawerApi.setData({ id: item.id }).open();
 }
 
 /** 再次生成：带入左侧面板 */
-function handleAgain(item: AiSpeechApi.Speech) {
+function handleAgain(item: AiSpeechRespVO) {
   createPanelRef.value?.fill(item);
 }
 
 /** 删除：删除后刷新当前页 */
-async function handleDelete(item: AiSpeechApi.Speech) {
+async function handleDelete(item: AiSpeechRespVO) {
   try {
     await confirm('确认删除该语音？删除后不可恢复。');
   } catch {

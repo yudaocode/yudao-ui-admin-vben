@@ -1,15 +1,22 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  AiModelProviderImportModelsModel,
+  AiModelProviderRemoteModelRespVO,
+} from '#/api/ai1/model/provider';
 
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { ElMessage, ElTag } from 'element-plus';
+import { ElInputNumber, ElMessage, ElTag } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getModelSimpleList } from '#/api/ai1/model';
-import { getRemoteModelList, importModelList } from '#/api/ai1/model/provider';
+import {
+  getImportedModelList,
+  getRemoteModelList,
+  importModelList,
+} from '#/api/ai1/model/provider';
 
 import { useImportGridColumns, useImportGridFormSchema } from '../data';
 
@@ -21,8 +28,7 @@ const emit = defineEmits<{
 }>();
 
 /** 远程模型 */
-interface RemoteModel {
-  model: string; // 模型标识
+interface RemoteModel extends AiModelProviderRemoteModelRespVO {
   imported: boolean; // 是否已导入
 }
 
@@ -32,23 +38,23 @@ let remoteList: RemoteModel[] | undefined; // 远程模型缓存，关闭弹窗�
 async function loadRemoteList(providerId: number) {
   const [models, imported] = await Promise.all([
     getRemoteModelList(providerId),
-    getModelSimpleList(), // 已启用的模型，用于标记已导入
+    getImportedModelList(providerId), // 该供应商已有的模型，含已停用的，用于标记已导入
   ]);
-  const importedSet = new Set(
-    imported
-      .filter((item) => item.providerId === providerId)
-      .map((item) => item.model),
-  );
-  return models.map((model) => ({ model, imported: importedSet.has(model) }));
+  // 与后端导入时的判重一致：两边都去掉首尾空白再比较
+  const importedSet = new Set(imported.map((model) => model.trim()));
+  return models.map((item) => ({
+    ...item,
+    imported: importedSet.has(item.model.trim()),
+  }));
 }
 
-/** 获取已勾选的模型标识：当前列表的勾选 + 被搜索隐藏的保留勾选，按标识去重 */
+/** 获取已勾选的模型：当前列表的勾选 + 被搜索隐藏的保留勾选，按标识去重 */
 function getCheckedModels() {
   const records = [
     ...gridApi.grid.getCheckboxRecords(),
     ...gridApi.grid.getCheckboxReserveRecords(),
   ] as RemoteModel[];
-  return [...new Set(records.map((item) => item.model))];
+  return [...new Map(records.map((item) => [item.model, item])).values()];
 }
 
 /** 处理选择变化 */
@@ -140,12 +146,34 @@ const [Modal, modalApi] = useVbenModal({
       ElMessage.warning('请选择要导入的模型');
       return;
     }
+    // 导入接口要求每个模型带上下文窗口、输出 Token 上限
+    const models: AiModelProviderImportModelsModel[] = [];
+    for (const item of checkedModels) {
+      if (!item.contextTokens || !item.maxOutputTokens) {
+        // 缺填的模型不在本次查询结果里（被搜索隐藏）时：清空搜索并重新查询（query 保留勾选和已填的值），再滚动到该行。
+        // 用 getTableData().fullData 判断，它就是本次加载的数据；getRowById 读的行缓存会保留历史行
+        const loaded = gridApi.grid
+          .getTableData()
+          .fullData.some((row: RemoteModel) => row.model === item.model);
+        if (!loaded) {
+          await gridApi.formApi.reset();
+          await gridApi.query();
+          await gridApi.grid.scrollToRow(item);
+        }
+        ElMessage.warning(
+          `请填写模型 ${item.model} 的上下文窗口、输出 Token 上限`,
+        );
+        return;
+      }
+      models.push({
+        model: item.model,
+        contextTokens: item.contextTokens,
+        maxOutputTokens: item.maxOutputTokens,
+      });
+    }
     modalApi.lock();
     try {
-      const count = await importModelList({
-        providerId: data.id,
-        models: checkedModels,
-      });
+      const count = await importModelList({ providerId: data.id, models });
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -160,6 +188,28 @@ const [Modal, modalApi] = useVbenModal({
 <template>
   <Modal :confirm-text="confirmText" :confirm-disabled="checkedCount === 0">
     <Grid>
+      <template #contextTokens="{ row }">
+        <ElInputNumber
+          v-if="!row.imported"
+          v-model="row.contextTokens"
+          :min="1"
+          :precision="0"
+          :controls="false"
+          placeholder="必填"
+          class="!w-full"
+        />
+      </template>
+      <template #maxOutputTokens="{ row }">
+        <ElInputNumber
+          v-if="!row.imported"
+          v-model="row.maxOutputTokens"
+          :min="1"
+          :precision="0"
+          :controls="false"
+          placeholder="必填"
+          class="!w-full"
+        />
+      </template>
       <template #imported="{ row }">
         <ElTag v-if="row.imported" type="info">已导入</ElTag>
       </template>

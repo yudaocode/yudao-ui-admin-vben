@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import {
   computed,
@@ -58,7 +60,7 @@ const STEPS = [
 const POLL_INTERVAL = 5000; // 生成中的轮询间隔（毫秒）
 
 const loading = ref(false);
-const detail = ref<AiDramaProjectApi.ProjectDetail>();
+const detail = ref<AiDramaProjectDetailRespVO>();
 const step = ref<number>(AiDramaStepEnum.IDEA);
 const stepIndex = computed(() =>
   STEPS.findIndex((item) => item.value === step.value),

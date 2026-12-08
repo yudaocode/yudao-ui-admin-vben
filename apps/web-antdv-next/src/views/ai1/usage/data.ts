@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiUsageApi } from '#/api/ai1/usage';
+import type { AiUsageDetailRespVO } from '#/api/ai1/usage';
 
 import { AiModelTypeEnum, AiUsageDimensionEnum } from '@vben/constants';
 
 import dayjs from 'dayjs';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { useAgentFilterSchema } from '#/views/ai1/agent/data';
@@ -43,7 +43,7 @@ export function useUsageFormSchema(): VbenFormSchema[] {
       label: '模型',
       component: 'ApiSelect',
       componentProps: {
-        api: () => getModelSimpleList(AiModelTypeEnum.CHAT),
+        api: () => getSimpleModelList(AiModelTypeEnum.CHAT),
         labelField: 'name',
         valueField: 'id',
         showSearch: true,
@@ -72,9 +72,9 @@ export function useUsageFormSchema(): VbenFormSchema[] {
 /** 明细表格列配置 */
 export function useDetailColumns(
   dimension: string,
-): VxeTableGridOptions<AiUsageApi.UsageDetail>['columns'] {
+): VxeTableGridOptions<AiUsageDetailRespVO>['columns'] {
   let dimensionColumn: NonNullable<
-    VxeTableGridOptions<AiUsageApi.UsageDetail>['columns']
+    VxeTableGridOptions<AiUsageDetailRespVO>['columns']
   >[number];
   switch (dimension) {
     case AiUsageDimensionEnum.AGENT: {

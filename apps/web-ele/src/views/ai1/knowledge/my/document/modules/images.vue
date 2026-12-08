@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { AiKnowledgeDocumentApi } from '#/api/ai1/knowledge/document';
+import type {
+  AiKnowledgeDocumentImageRespVO,
+  AiKnowledgeDocumentRespVO,
+} from '#/api/ai1/knowledge/document';
 
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -25,9 +28,9 @@ defineOptions({ name: 'KnowledgeDocumentImages' });
 const router = useRouter();
 
 const loading = ref(false);
-const knowledgeDocument = ref<AiKnowledgeDocumentApi.KnowledgeDocument>();
-const images = ref<AiKnowledgeDocumentApi.KnowledgeDocumentImage[]>([]);
-const current = ref<AiKnowledgeDocumentApi.KnowledgeDocumentImage>();
+const knowledgeDocument = ref<AiKnowledgeDocumentRespVO>();
+const images = ref<AiKnowledgeDocumentImageRespVO[]>([]);
+const current = ref<AiKnowledgeDocumentImageRespVO>();
 
 const getModalTitle = computed(
   () => `文档图片 · ${knowledgeDocument.value?.name || ''}`,
@@ -37,7 +40,7 @@ const getModalTitle = computed(
 const groups = computed(() => {
   const map = new Map<
     number,
-    AiKnowledgeDocumentApi.KnowledgeDocumentImage[]
+    AiKnowledgeDocumentImageRespVO[]
   >();
   images.value.forEach((item) => {
     const key = item.pageNo ?? 0;
@@ -67,7 +70,7 @@ const stats = computed(() => [
 ]);
 
 /** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
-function getTitle(item: AiKnowledgeDocumentApi.KnowledgeDocumentImage) {
+function getTitle(item: AiKnowledgeDocumentImageRespVO) {
   return (
     [item.figureNo, item.figureTitle].filter(Boolean).join(' ') ||
     `图片 #${item.id}`
@@ -109,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const row = modalApi.getData() as AiKnowledgeDocumentApi.KnowledgeDocument;
+    const row = modalApi.getData() as AiKnowledgeDocumentRespVO;
     knowledgeDocument.value = row;
     images.value = [];
     current.value = undefined;

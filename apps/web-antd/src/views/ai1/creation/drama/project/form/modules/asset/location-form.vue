@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaLocationRespVO,
+  AiDramaLocationSaveReqVO,
+} from '#/api/ai1/creation/drama/asset';
 
 import { computed, ref } from 'vue';
 
@@ -16,13 +19,13 @@ import {
   updateDramaLocation,
 } from '#/api/ai1/creation/drama/asset';
 
-import AssetImage from '../../../../components/asset-image.vue';
+import { DramaAssetImage } from '../../../../components';
 
 /** AI 短剧：场景表单 */
 defineOptions({ name: 'AiDramaLocationForm' });
 
 const props = defineProps<{
-  locations: AiDramaAssetApi.Location[]; // 项目的场景：用于展示编辑中场景的最新候选图
+  locations: AiDramaLocationRespVO[]; // 项目的场景：用于展示编辑中场景的最新候选图
   projectId: number; // 项目编号
 }>();
 const emit = defineEmits<{ success: [] }>();
@@ -122,7 +125,7 @@ const [Modal, modalApi] = useVbenModal({
         ...(await formApi.getValues()),
         id: locationId.value,
         selectedIndex: selectedIndex.value,
-      } as AiDramaAssetApi.LocationSaveReq;
+      } as AiDramaLocationSaveReqVO;
       await (data.id
         ? updateDramaLocation(data)
         : createDramaLocation({ ...data, projectId: props.projectId }));
@@ -137,7 +140,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const location = modalApi.getData() as AiDramaAssetApi.Location | undefined;
+    const location = modalApi.getData() as AiDramaLocationRespVO | undefined;
     locationId.value = location?.id;
     selectedIndex.value = location?.selectedIndex;
     await formApi.resetForm();
@@ -153,7 +156,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 打开：传入场景时为编辑 */
-function open(location?: AiDramaAssetApi.Location) {
+function open(location?: AiDramaLocationRespVO) {
   modalApi.setData(location).open();
 }
 defineExpose({ open });
@@ -187,7 +190,7 @@ async function handleDeleteCandidate(index: number) {
           "
           @click="selectedIndex = index"
         >
-          <AssetImage :url="url" size="80px" />
+          <DramaAssetImage :url="url" size="80px" />
           <IconifyIcon
             icon="lucide:circle-x"
             class="text-destructive absolute right-1 top-1 size-4"

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMemoryApi } from '#/api/ai1/memory';
+import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -38,7 +38,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交请求：只提交正文，归属与归档进度由服务端维护
     const data = (await formApi.getValues()) as Pick<
-      AiMemoryApi.Memory,
+      AiAgentMemoryRespVO,
       'content' | 'id'
     >;
     try {
@@ -56,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const row = modalApi.getData() as AiMemoryApi.Memory;
+    const row = modalApi.getData() as AiAgentMemoryRespVO;
     if (!row?.id) {
       return;
     }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillFileRespVO } from '#/api/ai1/skill';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -31,7 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   loaded: [ids: number[]]; // 文件树加载完成，携带现存的全部节点编号
-  select: [node?: AiSkillApi.SkillFile]; // 选中节点
+  select: [node?: AiSkillFileRespVO]; // 选中节点
 }>();
 
 const { hasAccessByCodes } = useAccess();
@@ -40,14 +40,14 @@ const editable = computed(
 ); // 是否可编辑：非只读，且有修改权限
 
 const loading = ref(false); // 树的加载中
-const fileList = ref<AiSkillApi.SkillFile[]>([]); // 文件列表（平铺）
-const treeData = ref<AiSkillApi.SkillFile[]>([]); // 树的数据
+const fileList = ref<AiSkillFileRespVO[]>([]); // 文件列表（平铺）
+const treeData = ref<AiSkillFileRespVO[]>([]); // 树的数据
 const expandedKeys = ref<number[]>([]); // 展开的节点
 const selectedKeys = ref<number[]>([]); // 选中的节点
-const selectedNode = ref<AiSkillApi.SkillFile>(); // 当前选中的节点
+const selectedNode = ref<AiSkillFileRespVO>(); // 当前选中的节点
 
 /** 是否为目录节点 */
-function isDirectory(node: AiSkillApi.SkillFile) {
+function isDirectory(node: AiSkillFileRespVO) {
   return node.type === AiSkillFileTypeEnum.DIRECTORY;
 }
 

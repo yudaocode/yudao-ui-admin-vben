@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiMusicApi } from '#/api/ai1/creation/music';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
@@ -31,13 +33,13 @@ import {
 
 import { createDramaMusicAudio } from '#/api/ai1/creation/drama/asset';
 import { generateMusic, getMusicMyPage } from '#/api/ai1/creation/music';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
 
 /** AI 短剧：配乐；复用 AI 音乐生成，选用已完成的音乐作为配乐 */
 defineOptions({ name: 'AiDramaMusicDialog' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ success: [] }>();
 
 const POLL_INTERVAL = 5000; // 音乐生成中的轮询间隔（毫秒）
@@ -45,8 +47,8 @@ const POLL_INTERVAL = 5000; // 音乐生成中的轮询间隔（毫秒）
 const visible = ref(false); // 弹窗是否打开
 const loading = ref(false); // 列表加载中
 const generating = ref(false); // 生成中
-const list = ref<AiMusicApi.Music[]>([]); // 我的 AI 音乐
-const models = ref<AiModelApi.Model[]>([]); // 音乐模型
+const list = ref<AiMusicRespVO[]>([]); // 我的 AI 音乐
+const models = ref<AiModelRespVO[]>([]); // 音乐模型
 const storyboardIds = ref<number[]>([]); // 选用时使用的镜头
 const formRef = ref();
 const formData = reactive({
@@ -125,7 +127,7 @@ async function handleGenerate() {
 }
 
 /** 选用为配乐 */
-async function handleUse(row: AiMusicApi.Music) {
+async function handleUse(row: AiMusicRespVO) {
   await createDramaMusicAudio({
     projectId: props.detail.project.id,
     musicId: row.id,
@@ -163,7 +165,7 @@ async function open() {
     draftPrompt();
   }
   if (models.value.length === 0) {
-    models.value = await getModelSimpleList(
+    models.value = await getSimpleModelList(
       AiModelTypeEnum.MUSIC,
       AiPlatformEnum.SUNO,
     );
@@ -263,7 +265,7 @@ defineExpose({ open });
             :disabled="
               record.status !== AiMusicStatusEnum.SUCCESS || !record.audioUrl
             "
-            @click="handleUse(record as AiMusicApi.Music)"
+            @click="handleUse(record as AiMusicRespVO)"
           >
             选用
           </Button>

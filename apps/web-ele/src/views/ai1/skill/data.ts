@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillRespVO } from '#/api/ai1/skill';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -129,7 +129,7 @@ export function useGridFormSchema(manager = false): VbenFormSchema[] {
 /** 列表的字段：manager 为控制台 Skills 管理，否则为个人 Skills 配置 */
 export function useGridColumns(
   manager = false,
-): VxeTableGridOptions<AiSkillApi.Skill>['columns'] {
+): VxeTableGridOptions<AiSkillRespVO>['columns'] {
   return [
     { field: 'id', title: '编号', width: 80 },
     { field: 'name', title: '技能名称', minWidth: 150 },

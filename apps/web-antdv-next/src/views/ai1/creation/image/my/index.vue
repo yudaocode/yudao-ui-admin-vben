@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { AiImageApi } from '#/api/ai1/creation/image';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiImageRespVO } from '#/api/ai1/creation/image';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { AiModelTypeEnum } from '@vben/constants';
 
 import { Button, Card, Form, FormItem, message, Select, Tag } from 'antdv-next';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import {
   AiImagePlatformEnum,
   DOU_BAO_UNREGISTERED,
@@ -26,7 +26,7 @@ import Works from './modules/works.vue';
 defineOptions({ name: 'AiImage' });
 
 interface ModelItem {
-  model: AiModelApi.Model;
+  model: AiModelRespVO;
   disabledReason?: string; // 不可选的原因
   legacy?: boolean;
   unregistered?: boolean; // 未登记：按平台保守能力
@@ -46,8 +46,8 @@ const isMidjourney = computed(
 const selectedCapability = computed(() =>
   selectedModel.value
     ? getImageModelCapability(
-        selectedModel.value.platform,
-        selectedModel.value.model,
+        selectedModel.value.platform!,
+        selectedModel.value.model!,
       )
     : null,
 );
@@ -95,11 +95,11 @@ const disabledModels = computed(() =>
 );
 
 /** 构建模型的下拉项：能力标签、不可选原因 */
-function buildModelItem(model: AiModelApi.Model): ModelItem {
+function buildModelItem(model: AiModelRespVO): ModelItem {
   if (model.platform === AiImagePlatformEnum.MIDJOURNEY) {
     return { model, tags: ['五种模式', '按钮动作'] };
   }
-  const capability = getImageModelCapability(model.platform, model.model);
+  const capability = getImageModelCapability(model.platform!, model.model!);
   if (!capability) {
     return { model, disabledReason: DOU_BAO_UNREGISTERED, tags: [] };
   }
@@ -130,7 +130,7 @@ function handleSubmitted() {
 /** 重新生成：切换到原模型，回填参数 */
 const drawFormRef = ref<InstanceType<typeof DrawForm>>();
 const midjourneyFormRef = ref<InstanceType<typeof MidjourneyForm>>();
-async function handleRegenerate(image: AiImageApi.Image) {
+async function handleRegenerate(image: AiImageRespVO) {
   const item =
     models.value.find((item) => item.model.id === image.modelId) ||
     models.value.find(
@@ -155,9 +155,9 @@ async function handleRegenerate(image: AiImageApi.Image) {
 async function loadModels() {
   modelsError.value = false;
   try {
-    const list = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+    const list = await getSimpleModelList(AiModelTypeEnum.IMAGE);
     models.value = list
-      .filter((model) => isImagePlatform(model.platform))
+      .filter((model) => isImagePlatform(model.platform!))
       .map((model) => buildModelItem(model));
     if (!models.value.some((item) => item.model.id === modelId.value)) {
       modelId.value = models.value.find(

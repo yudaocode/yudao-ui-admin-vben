@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiAgentApi } from '#/api/ai1/agent';
+import type { AiAgentRespVO } from '#/api/ai1/agent';
 
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -32,7 +32,7 @@ defineOptions({ name: 'AiAgentMarket' });
 const router = useRouter();
 
 const loading = ref(true); // 列表的加载中
-const list = ref<AiAgentApi.Agent[]>([]); // 列表的数据
+const list = ref<AiAgentRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({
   pageNo: 1,
@@ -67,7 +67,7 @@ function resetQuery() {
 }
 
 /** 开始对话 */
-function handleChat(row: AiAgentApi.Agent) {
+function handleChat(row: AiAgentRespVO) {
   router.push({ name: 'AiSession', query: { agentId: String(row.id) } });
 }
 

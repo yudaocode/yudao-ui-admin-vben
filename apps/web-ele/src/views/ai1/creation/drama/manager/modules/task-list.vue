@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiDramaTaskApi } from '#/api/ai1/creation/drama/task';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiDramaTaskRespVO } from '#/api/ai1/creation/drama/task';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { ref } from 'vue';
 
@@ -21,7 +21,7 @@ import {
   syncDramaTask,
   updateDramaTaskFail,
 } from '#/api/ai1/creation/drama/task';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
 
 import {
@@ -43,8 +43,8 @@ const ACTIONS = {
   updateFail: { text: '标记失败', api: updateDramaTaskFail },
 };
 
-const models = ref<AiModelApi.Model[]>([]); // 模型列表，用于展示模型名
-const modelsPromise = getModelSimpleList()
+const models = ref<AiModelRespVO[]>([]); // 模型列表，用于展示模型名
+const modelsPromise = getSimpleModelList()
   .then((data) => {
     models.value = data;
   })
@@ -72,7 +72,7 @@ function handleRefresh() {
 }
 
 /** 任务操作：重新提交、同步状态、标记失败 */
-async function handleAction(action: TaskAction, row: AiDramaTaskApi.Task) {
+async function handleAction(action: TaskAction, row: AiDramaTaskRespVO) {
   const { text, api } = ACTIONS[action];
   // 成片合成没有保存原来的镜头选择、画幅、旁白、水印：明确告知按什么重新合成
   const tip =
@@ -84,7 +84,7 @@ async function handleAction(action: TaskAction, row: AiDramaTaskApi.Task) {
   } catch {
     return;
   }
-  await api(row.type, row.id);
+  await api({ type: row.type, id: row.id });
   ElMessage.success(`${text}成功`);
   handleRefresh();
 }
@@ -125,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiDramaTaskApi.Task>,
+  } as VxeTableGridOptions<AiDramaTaskRespVO>,
 });
 </script>
 

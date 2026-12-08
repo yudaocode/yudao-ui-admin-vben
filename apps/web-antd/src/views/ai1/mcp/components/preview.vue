@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type { AiMcpRespVO } from '#/api/ai1/mcp';
 
 import { ref } from 'vue';
 
@@ -20,14 +20,14 @@ defineOptions({ name: 'AiMcpPreview' });
 const props = withDefaults(
   defineProps<{
     emptyText?: string; // 没有已发现工具时的提示
-    getMcp: (id: number) => Promise<AiMcpApi.Mcp>; // 获取 MCP 详情的接口
+    getMcp: (id: number) => Promise<AiMcpRespVO>; // 获取 MCP 详情的接口
   }>(),
   {
     emptyText: '暂无已发现的工具',
   },
 );
 
-const preview = ref<AiMcpApi.Mcp>(); // 预览的 MCP
+const preview = ref<AiMcpRespVO>(); // 预览的 MCP
 
 const [Modal, modalApi] = useVbenModal({
   showConfirmButton: false,

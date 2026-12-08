@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiPptGenerateReqVO } from '#/api/ai1/creation/ppt';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
@@ -33,7 +34,7 @@ import {
 } from 'ant-design-vue';
 
 import { generatePpt } from '#/api/ai1/creation/ppt';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { useUpload } from '#/components/upload/use-upload';
 
 /** AI PPT：左侧创建表单 */
@@ -119,7 +120,7 @@ function handlePageCountChange(value: null | number | string) {
 
 // ========== 绘图模型 ==========
 
-const imageModels = ref<AiModelApi.Model[]>([]); // 可用的绘图模型：只列出支持整页文生图的平台
+const imageModels = ref<AiModelRespVO[]>([]); // 可用的绘图模型：只列出支持整页文生图的平台
 const imageModelsLoaded = ref(false); // 是否已加载：加载完仍为空时提示去配置
 const imageModelOptions = computed(() =>
   imageModels.value.map((item) => ({
@@ -131,9 +132,9 @@ const imageModelOptions = computed(() =>
 
 /** 加载绘图模型：默认选中第一个 */
 async function loadImageModels() {
-  const list = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  const list = await getSimpleModelList(AiModelTypeEnum.IMAGE);
   imageModels.value = list.filter((item) =>
-    AiPptImagePlatforms.includes(item.platform),
+    AiPptImagePlatforms.includes(item.platform!),
   );
   imageModelsLoaded.value = true;
   if (!formData.imageModelId && imageModels.value.length > 0) {
@@ -208,7 +209,7 @@ async function handleSubmit() {
   }
   submitting.value = true;
   try {
-    await generatePpt(formData);
+    await generatePpt(formData as AiPptGenerateReqVO); // 已校验必选绘图模型
     message.success('任务已提交，正在生成分镜');
     emit('submitted');
   } finally {

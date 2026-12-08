@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -25,16 +27,16 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { formatDramaDuration } from '#/views/ai1/utils/format';
 
-import ComposePanel from './compose-panel.vue';
+import { DramaComposePanel } from '../../../components';
 
 /** AI 短剧：成片条，默认收起；展开后左侧播放成片（待重新合成时为上次成片），右侧为合成设置 */
 defineOptions({ name: 'AiDramaComposeBar' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ refresh: [] }>();
 
 const expanded = ref(false); // 是否展开
-const panelRef = ref<InstanceType<typeof ComposePanel>>();
+const panelRef = ref<InstanceType<typeof DramaComposePanel>>();
 
 const project = computed(() => props.detail.project);
 /** 有成片文件：重新合成中、合成失败、待重新合成时，上次的成片仍可播放、下载 */
@@ -162,7 +164,7 @@ function handleDownload() {
         <ElEmpty v-else description="还没有成片" />
       </ElCol>
       <ElCol :span="14">
-        <ComposePanel
+        <DramaComposePanel
           ref="panelRef"
           :detail="detail"
           :hint="stale ? '合成输入已变更' : ''"

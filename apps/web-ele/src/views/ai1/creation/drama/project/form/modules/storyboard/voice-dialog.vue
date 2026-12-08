@@ -1,6 +1,11 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiDramaStoryboardApi } from '#/api/ai1/creation/drama/storyboard';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type {
+  AiDramaStoryboardRespVO,
+  AiDramaStoryboardVoiceRespVO,
+} from '#/api/ai1/creation/drama/storyboard';
 
 import { computed, ref } from 'vue';
 
@@ -26,13 +31,13 @@ import {
 /** AI 短剧：镜头声音；发言角色可手动指定，预览生成视频时带上的样音、参考音频 */
 defineOptions({ name: 'AiDramaVoiceDialog' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ success: [] }>();
 
 const loading = ref(false); // 加载中
 const saving = ref(false); // 保存中
-const storyboard = ref<AiDramaStoryboardApi.Storyboard>();
-const voice = ref<AiDramaStoryboardApi.StoryboardVoice>();
+const storyboard = ref<AiDramaStoryboardRespVO>();
+const voice = ref<AiDramaStoryboardVoiceRespVO>();
 const speakerIds = ref<number[]>([]); // 手动指定的发言角色
 
 const characterOptions = computed(() =>
@@ -55,7 +60,7 @@ async function loadVoice() {
 }
 
 /** 打开弹窗 */
-async function open(row: AiDramaStoryboardApi.Storyboard) {
+async function open(row: AiDramaStoryboardRespVO) {
   storyboard.value = row;
   voice.value = undefined;
   modalApi.open();
@@ -67,7 +72,10 @@ defineExpose({ open });
 async function save(characterIds?: number[]) {
   saving.value = true;
   try {
-    await updateDramaStoryboardSpeakers(storyboard.value!.id, characterIds);
+    await updateDramaStoryboardSpeakers({
+      id: storyboard.value!.id,
+      characterIds,
+    });
     ElMessage.success('已保存');
     emit('success');
     await loadVoice();

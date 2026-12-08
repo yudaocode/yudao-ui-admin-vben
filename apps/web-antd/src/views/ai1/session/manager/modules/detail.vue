@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSessionApi } from '#/api/ai1/session';
-import type { AiSessionMessageApi } from '#/api/ai1/session/message';
+import type { AiSessionRespVO } from '#/api/ai1/session';
+import type { AiSessionMessageRespVO } from '#/api/ai1/session/message';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { getSessionMessageText } from '#/views/ai1/utils/session';
 
 import { useDetailSchema, useMessageGridColumns } from '../data';
 
-const formData = ref<AiSessionApi.Session>(); // 当前查看的会话
+const formData = ref<AiSessionRespVO>(); // 当前查看的会话
 
 const { hasAccessByCodes } = useAccess();
 const showMessageGrid = computed(
@@ -54,7 +54,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<AiSessionMessageApi.SessionMessage>,
+  } as VxeTableGridOptions<AiSessionMessageRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as AiSessionApi.Session;
+    const data = modalApi.getData() as AiSessionRespVO;
     if (!data?.id) {
       return;
     }

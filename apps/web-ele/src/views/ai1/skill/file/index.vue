@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillFileRespVO, AiSkillRespVO } from '#/api/ai1/skill';
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
@@ -25,13 +25,13 @@ const tabs = useTabs();
 const skillId = Number(route.params.skillId) || undefined; // 技能编号
 const readonly = route.query.readonly === 'true'; // 是否只读：由入口页面决定，最终以后端校验为准
 const fromManager = route.query.from === 'manager'; // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
-const skill = ref<AiSkillApi.Skill>(); // 技能信息
-const selectedNode = ref<AiSkillApi.SkillFile>(); // 选中的节点
+const skill = ref<AiSkillRespVO>(); // 技能信息
+const selectedNode = ref<AiSkillFileRespVO>(); // 选中的节点
 const drafts = reactive<Record<number, string>>({}); // 各文件未保存的内容
 const dirtyIds = computed(() => Object.keys(drafts).map(Number)); // 有未保存修改的文件编号
 
 /** 选中节点 */
-function handleSelect(node?: AiSkillApi.SkillFile) {
+function handleSelect(node?: AiSkillFileRespVO) {
   selectedNode.value = node;
 }
 

@@ -1,7 +1,14 @@
 <script lang="ts" setup>
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
-import type { AiKnowledgeChunkApi } from '#/api/ai1/knowledge/chunk';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiKnowledgeRespVO,
+  AiKnowledgeSearchConfig,
+} from '#/api/ai1/knowledge';
+import type {
+  AiKnowledgeChunkSearchItem,
+  AiKnowledgeChunkSearchReqVO,
+  AiKnowledgeChunkSearchRespVO,
+} from '#/api/ai1/knowledge/chunk';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -31,7 +38,7 @@ import {
   searchKnowledgeChunk,
   searchKnowledgeChunkForCompare,
 } from '#/api/ai1/knowledge/chunk';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
 
 import {
@@ -42,18 +49,18 @@ import {
 /** 知识库召回测试：知识库列表行操作进入的独立页面 */
 defineOptions({ name: 'KnowledgeRetrieval' });
 
-type SearchConfigKey = keyof AiKnowledgeApi.KnowledgeSearchConfig;
+type SearchConfigKey = keyof AiKnowledgeSearchConfig;
 
 const route = useRoute();
 const router = useRouter();
 
 const knowledgeId = ref<number>();
-const knowledge = ref<AiKnowledgeApi.Knowledge>();
-const rerankModelList = ref<AiModelApi.Model[]>([]);
+const knowledge = ref<AiKnowledgeRespVO>();
+const rerankModelList = ref<AiModelRespVO[]>([]);
 const loading = ref(false); // 加载状态
 const saving = ref(false);
 const searched = ref(false);
-const resp = ref<AiKnowledgeChunkApi.KnowledgeChunkSearchResp>();
+const resp = ref<AiKnowledgeChunkSearchRespVO>();
 const queryContent = ref('');
 const rerankModelId = ref<number>();
 const expanded = reactive<Record<number, boolean>>({});
@@ -75,7 +82,7 @@ const fusionStrategyOptions = getDictOptions(
 );
 
 /** 库配置：只用于展示与 placeholder，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导，不套用默认值 */
-const libConfig = computed<AiKnowledgeApi.KnowledgeSearchConfig>(() => {
+const libConfig = computed<AiKnowledgeSearchConfig>(() => {
   const config = knowledge.value?.searchConfig || {};
   return {
     ...getDefaultSearchConfig(),
@@ -84,7 +91,7 @@ const libConfig = computed<AiKnowledgeApi.KnowledgeSearchConfig>(() => {
     rerankCandidateCount: config.rerankCandidateCount,
   };
 });
-const results = computed<AiKnowledgeChunkApi.KnowledgeChunkSearchItem[]>(
+const results = computed<AiKnowledgeChunkSearchItem[]>(
   () => resp.value?.list || [],
 );
 const modeLabel = computed(() =>
@@ -115,14 +122,14 @@ const stageCosts = computed(() => {
 });
 
 /** 仅保留有值的覆盖项 */
-function getEffectiveOverrides(): AiKnowledgeApi.KnowledgeSearchConfig {
+function getEffectiveOverrides(): AiKnowledgeSearchConfig {
   const data: Record<string, number> = {};
   Object.entries(overrides).forEach(([key, value]) => {
     if (value !== null && value !== undefined) {
       data[key] = value;
     }
   });
-  return data as AiKnowledgeApi.KnowledgeSearchConfig;
+  return data as AiKnowledgeSearchConfig;
 }
 const hasOverrides = computed(
   () =>
@@ -166,7 +173,7 @@ async function getRetrievalResult() {
 /** 对比的一列：未运行 / 检索中 / 失败 / 完成（完成后再区分无命中、已降级、有结果） */
 interface CompareColumn {
   status: 'done' | 'error' | 'idle' | 'loading';
-  resp?: AiKnowledgeChunkApi.KnowledgeChunkSearchResp;
+  resp?: AiKnowledgeChunkSearchRespVO;
   error?: string;
 }
 type CompareMode = 'HYBRID' | 'VECTOR';
@@ -231,7 +238,7 @@ async function handleCompare() {
   compareVisible.value = true;
   comparing.value = true;
   compareQuery.value = queryContent.value;
-  const req: AiKnowledgeChunkApi.KnowledgeChunkSearchReq = {
+  const req: AiKnowledgeChunkSearchReqVO = {
     knowledgeId: knowledgeId.value!,
     content: queryContent.value,
     searchConfig: getEffectiveOverrides(),
@@ -295,7 +302,7 @@ async function handleSaveConfig() {
 }
 
 /** 文档名、分段号、页码、章节跳到分段页，按 documentId、chunkId 定位 */
-function goChunk(item: AiKnowledgeChunkApi.KnowledgeChunkSearchItem) {
+function goChunk(item: AiKnowledgeChunkSearchItem) {
   router.push({
     name: 'AiKnowledgeChunk',
     query: { documentId: item.documentId, chunkId: item.chunkId },
@@ -316,7 +323,7 @@ onMounted(async () => {
     return;
   }
   knowledgeId.value = Number(route.query.knowledgeId);
-  rerankModelList.value = await getModelSimpleList(AiModelTypeEnum.RERANK);
+  rerankModelList.value = await getSimpleModelList(AiModelTypeEnum.RERANK);
   await loadKnowledge();
 });
 </script>

@@ -6,7 +6,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Input, Select, Tooltip } from 'ant-design-vue';
 
-import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { ModelSelect } from '#/views/ai1/model/components';
 import { getReasoningLevelLabel } from '#/views/ai1/utils/format';
 
 import SessionFileUpload from './file-upload.vue';

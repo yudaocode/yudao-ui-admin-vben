@@ -13,8 +13,10 @@ import type {
   DramaCanvasNode,
 } from './canvas';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiModelApi } from '#/api/ai1/model';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import {
   computed,
@@ -57,11 +59,10 @@ import {
   saveDramaCanvas,
 } from '#/api/ai1/creation/drama/canvas';
 import { getDramaProjectDetailMy } from '#/api/ai1/creation/drama/project';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { getSelectedImageUrl } from '#/views/ai1/utils/drama';
 import { isVideoModelOfType } from '#/views/ai1/utils/video';
 
-import ComposeForm from '../form/modules/storyboard/compose-form.vue';
 import {
   cloneDramaCanvasNodes,
   DRAMA_CANVAS_ADD_KINDS,
@@ -77,6 +78,7 @@ import {
 } from './canvas';
 import CanvasInspector from './modules/canvas-inspector.vue';
 import CanvasNodeCard from './modules/canvas-node-card.vue';
+import ComposeForm from './modules/compose-form.vue';
 import ResourceGraph from './modules/resource-graph.vue';
 import { useDramaAutoSave } from './use-auto-save';
 import { useCanvasExecution } from './use-canvas-execution';
@@ -88,7 +90,7 @@ import '@vue-flow/minimap/dist/style.css';
 /** AI 短剧：画布。节点创建、连接、编辑后保存为项目的画布文档；节点执行调用剧本、资产、分镜接口；资源关系图按项目业务数据构建 */
 defineOptions({ name: 'AiDramaCanvas' });
 
-const props = defineProps<{ detail: AiDramaProjectApi.ProjectDetail }>();
+const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 
 const emit = defineEmits<{ refresh: [] }>();
 
@@ -140,12 +142,12 @@ const directorRef = ref<{
 }>();
 const composeRef = ref<InstanceType<typeof ComposeForm>>();
 
-const imageModels = ref<AiModelApi.Model[]>([]);
-const videoModels = ref<AiModelApi.Model[]>([]);
-const voiceModels = ref<AiModelApi.Model[]>([]);
+const imageModels = ref<AiModelRespVO[]>([]);
+const videoModels = ref<AiModelRespVO[]>([]);
+const voiceModels = ref<AiModelRespVO[]>([]);
 
 /** 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来 */
-const detail = ref<AiDramaProjectApi.ProjectDetail>(props.detail);
+const detail = ref<AiDramaProjectDetailRespVO>(props.detail);
 watch(
   () => props.detail,
   (value) => (detail.value = value),
@@ -780,15 +782,15 @@ onMounted(async () => {
   window.addEventListener('beforeunload', handleBeforeUnload);
   await loadCanvas();
   // Midjourney 不支持，不展示
-  const imageModelList = await getModelSimpleList(AiModelTypeEnum.IMAGE);
+  const imageModelList = await getSimpleModelList(AiModelTypeEnum.IMAGE);
   imageModels.value = imageModelList.filter(
     (item) => item.platform !== AiPlatformEnum.MIDJOURNEY,
   );
-  const videoModelList = await getModelSimpleList(AiModelTypeEnum.VIDEO);
+  const videoModelList = await getSimpleModelList(AiModelTypeEnum.VIDEO);
   videoModels.value = videoModelList.filter((item) =>
-    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform, item.model),
+    isVideoModelOfType(AiVideoTypeEnum.GENERATE, item.platform!, item.model!),
   );
-  voiceModels.value = await getModelSimpleList(AiModelTypeEnum.VOICE);
+  voiceModels.value = await getSimpleModelList(AiModelTypeEnum.VOICE);
 });
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload);

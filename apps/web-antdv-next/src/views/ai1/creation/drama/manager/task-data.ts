@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiDramaTaskApi } from '#/api/ai1/creation/drama/task';
+import type { AiDramaTaskRespVO } from '#/api/ai1/creation/drama/task';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -65,7 +65,7 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
       label: '模型',
       component: 'ApiSelect',
       componentProps: {
-        api: getModelSimpleList,
+        api: getSimpleModelList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择模型',
@@ -90,7 +90,7 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
 /** 列表的字段；getModelName 根据模型编号获得模型名 */
 export function useTaskGridColumns(
   getModelName: (modelId?: number) => number | string,
-): VxeTableGridOptions<AiDramaTaskApi.Task>['columns'] {
+): VxeTableGridOptions<AiDramaTaskRespVO>['columns'] {
   return [
     {
       field: 'type',

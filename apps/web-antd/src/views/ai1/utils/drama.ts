@@ -1,8 +1,10 @@
 /**
  * AI 短剧：画幅、转场等选项，候选图、工作台步骤、任务状态用的工具方法
  */
-import type { AiDramaAssetApi } from '#/api/ai1/creation/drama/asset';
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaVisualAssetRespVO } from '#/api/ai1/creation/drama/asset';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
 
 import {
   AiDramaProjectStatusEnum,
@@ -46,7 +48,7 @@ export function getSelectedImageUrl(
 }
 
 /** 获得当前的道具：不含历史版本 */
-export function getDramaProps(visualAssets?: AiDramaAssetApi.VisualAsset[]) {
+export function getDramaProps(visualAssets?: AiDramaVisualAssetRespVO[]) {
   return (visualAssets || []).filter(
     (item) => item.kind === AiDramaVisualAssetKindEnum.PROP && !item.parentId,
   );
@@ -54,7 +56,7 @@ export function getDramaProps(visualAssets?: AiDramaAssetApi.VisualAsset[]) {
 
 /** 获得镜头的当前关键帧 */
 export function getDramaStoryboardFrame(
-  visualAssets: AiDramaAssetApi.VisualAsset[],
+  visualAssets: AiDramaVisualAssetRespVO[],
   storyboardId: number,
 ) {
   return visualAssets.find(
@@ -67,7 +69,7 @@ export function getDramaStoryboardFrame(
 
 /** 是否有历史版本：可撤销 */
 export function hasDramaArchive(
-  visualAssets: AiDramaAssetApi.VisualAsset[],
+  visualAssets: AiDramaVisualAssetRespVO[],
   id: number,
 ) {
   return visualAssets.some((item) => item.parentId === id);
@@ -78,7 +80,7 @@ export function hasDramaArchive(
  *
  * 没有剧本时为故事想法；剧本已修改时为剧本审阅；没有分镜时为资产配置；否则为分镜与成片
  */
-export function getDramaStep(detail: AiDramaProjectApi.ProjectDetail) {
+export function getDramaStep(detail: AiDramaProjectDetailRespVO) {
   if (!detail.script?.content) {
     return AiDramaStepEnum.IDEA;
   }
@@ -94,7 +96,7 @@ export function getDramaStep(detail: AiDramaProjectApi.ProjectDetail) {
 }
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
-export function hasDramaRunning(detail?: AiDramaProjectApi.ProjectDetail) {
+export function hasDramaRunning(detail?: AiDramaProjectDetailRespVO) {
   if (!detail) {
     return false;
   }

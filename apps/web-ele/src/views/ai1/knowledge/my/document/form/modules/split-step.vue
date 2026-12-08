@@ -3,9 +3,11 @@ import type { FormInstance, FormRules } from 'element-plus';
 
 import type { PropType } from 'vue';
 
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
-import type { AiKnowledgeDocumentApi } from '#/api/ai1/knowledge/document';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
+import type {
+  AiKnowledgeDocumentImportPreviewRespVO,
+} from '#/api/ai1/knowledge/document';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import {
   computed,
@@ -50,7 +52,7 @@ import {
   rechunkKnowledgeDocument,
   updateKnowledgeDocument,
 } from '#/api/ai1/knowledge/document';
-import { getModelSimpleList } from '#/api/ai1/model';
+import { getSimpleModelList } from '#/api/ai1/model';
 
 import {
   getDefaultParseConfig,
@@ -68,7 +70,7 @@ const props = defineProps({
     required: true,
   },
   knowledge: {
-    type: Object as PropType<AiKnowledgeApi.Knowledge>,
+    type: Object as PropType<AiKnowledgeRespVO>,
     default: undefined,
   },
 });
@@ -86,9 +88,9 @@ const splitLoading = ref(false); // 分段加载状态
 const currentFile = ref<any>(null); // 当前选中的文件
 const submitLoading = ref(false); // 提交按钮加载状态
 const ruleFormRef = ref<FormInstance>();
-const chatModelList = ref<AiModelApi.Model[]>([]); // 智能分段模型
+const chatModelList = ref<AiModelRespVO[]>([]); // 智能分段模型
 const previewList = ref<
-  AiKnowledgeDocumentApi.KnowledgeDocumentImportPreviewItem[]
+  AiKnowledgeDocumentImportPreviewRespVO[]
 >([]); // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
 const previewChanged = ref(false); // 是否因提交时结果变化而重新预览
 
@@ -469,7 +471,7 @@ async function handleSave() {
 
 /** 初始化 */
 onMounted(async () => {
-  chatModelList.value = await getModelSimpleList(AiModelTypeEnum.CHAT);
+  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
   if (
     !currentFile.value &&
     modelData.value.list &&

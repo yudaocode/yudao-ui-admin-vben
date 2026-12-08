@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiVideoApi } from '#/api/ai1/creation/video';
+import type { AiVideoOptions } from '#/api/ai1/creation/video';
 import type { VideoModelCapability } from '#/views/ai1/utils/video';
 
 import {
@@ -31,7 +31,7 @@ const props = defineProps<{
 const resolution = defineModel<string>('resolution'); // 分辨率
 const ratio = defineModel<string>('ratio'); // 比例
 const duration = defineModel<number>('duration'); // 时长（秒）
-const options = defineModel<AiVideoApi.VideoOptions>('options', {
+const options = defineModel<AiVideoOptions>('options', {
   required: true,
 }); // 其它生成参数
 

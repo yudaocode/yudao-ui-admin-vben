@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiKnowledgeChunkApi } from '#/api/ai1/knowledge/chunk';
+import type { AiKnowledgeChunkRespVO } from '#/api/ai1/knowledge/chunk';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -56,12 +56,12 @@ function openForm(type: 'create' | 'update' | 'view', id?: number) {
 }
 
 /** 删除 */
-async function handleDelete(row: AiKnowledgeChunkApi.KnowledgeChunk) {
+async function handleDelete(row: AiKnowledgeChunkRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
   try {
-    await deleteKnowledgeChunk(row.id);
+    await deleteKnowledgeChunk(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
     handleRefresh();
   } finally {
@@ -72,7 +72,7 @@ async function handleDelete(row: AiKnowledgeChunkApi.KnowledgeChunk) {
 /** 修改状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: AiKnowledgeChunkApi.KnowledgeChunk,
+  row: AiKnowledgeChunkRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用';
   try {
@@ -80,7 +80,7 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  await updateKnowledgeChunkStatus({ id: row.id, status: newStatus });
+  await updateKnowledgeChunkStatus({ id: row.id!, status: newStatus });
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
   return true;
@@ -123,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiKnowledgeChunkApi.KnowledgeChunk>,
+  } as VxeTableGridOptions<AiKnowledgeChunkRespVO>,
 });
 
 /** 初始化 */

@@ -24,8 +24,7 @@ import {
   getSessionWebPages,
 } from '#/views/ai1/utils/session';
 
-import SessionMessageFiles from '../components/message-files.vue';
-import SessionMessageParts from '../components/message-parts.vue';
+import { SessionMessageFiles, SessionMessageParts } from '../components';
 
 /** AI 会话消息列表 */
 defineOptions({ name: 'AiSessionMessageList' });

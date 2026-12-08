@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiAsrApi } from '#/api/ai1/creation/asr';
+import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -83,7 +83,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiAsrApi.Asr>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiAsrRespVO>['columns'] {
   return [
     {
       field: 'id',

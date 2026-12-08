@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiMusicApi } from '#/api/ai1/creation/music';
+import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
 import { onBeforeUnmount, onDeactivated, ref } from 'vue';
 
@@ -29,7 +29,7 @@ import { getMusicTitle } from '#/views/ai1/utils/format';
 import { useGridColumns, useGridFormSchema } from './data';
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiMusicApi.Music) {
+async function handlePublicStatus(row: AiMusicRespVO) {
   const newStatus = !row.publicStatus;
   try {
     await confirm(`确认要将该音乐设为【${newStatus ? '公开' : '不公开'}】吗？`);
@@ -46,12 +46,12 @@ const audioRef = ref<HTMLAudioElement>();
 const playingId = ref<number>(); // 正在播放的音乐编号
 
 /** 是否可播放：已完成且有音频 */
-function canPlay(row: AiMusicApi.Music) {
+function canPlay(row: AiMusicRespVO) {
   return row.status === AiMusicStatusEnum.SUCCESS && !!row.audioUrl;
 }
 
 /** 播放 / 暂停 */
-function handlePlay(row: AiMusicApi.Music) {
+function handlePlay(row: AiMusicRespVO) {
   const audio = audioRef.value;
   if (!audio || !canPlay(row)) {
     return;
@@ -101,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiMusicApi.Music>,
+  } as VxeTableGridOptions<AiMusicRespVO>,
 });
 
 onBeforeUnmount(stopPlay);

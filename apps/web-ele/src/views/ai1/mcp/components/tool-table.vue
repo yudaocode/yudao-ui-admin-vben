@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { TableInstance } from 'element-plus';
 
-import type { AiMcpApi } from '#/api/ai1/mcp';
+import type { AiMcpTool } from '#/api/ai1/mcp';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -18,7 +18,7 @@ const props = withDefaults(
     selectable?: boolean; // 是否可勾选
     selectionDisabled?: boolean; // 勾选是否禁用（工具列表已过期）
     showAllowed?: boolean; // 是否展示“允许使用”列
-    tools?: AiMcpApi.McpTool[]; // 工具列表
+    tools?: AiMcpTool[]; // 工具列表
   }>(),
   {
     allowedTools: () => [],
@@ -37,7 +37,7 @@ const tableRef = ref<TableInstance>(); // 表格 Ref
 let syncing = false; // 是否正在回显勾选：期间忽略 selection-change
 
 /** 勾选工具 */
-function handleSelectionChange(rows: AiMcpApi.McpTool[]) {
+function handleSelectionChange(rows: AiMcpTool[]) {
   if (syncing) {
     return;
   }
@@ -54,7 +54,7 @@ async function syncSelection() {
   if (!table) {
     return;
   }
-  const current = (table.getSelectionRows() as AiMcpApi.McpTool[])
+  const current = (table.getSelectionRows() as AiMcpTool[])
     .map((tool) => tool.name)
     .toSorted()
     .join('\n');

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaPublicRespVO } from '#/api/ai1/creation/drama/project';
 
 import { ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { formatDramaDuration } from '#/views/ai1/utils/format';
 defineOptions({ name: 'AiDramaPublicDetail' });
 
 const loading = ref(false); // 弹窗的加载中
-const detail = ref<AiDramaProjectApi.Public>(); // 公开项目详情
+const detail = ref<AiDramaPublicRespVO>(); // 公开项目详情
 
 /** 下载成片 */
 function handleDownload() {

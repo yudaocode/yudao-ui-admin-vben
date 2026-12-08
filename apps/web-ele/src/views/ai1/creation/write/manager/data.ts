@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWriteApi } from '#/api/ai1/creation/write';
+import type { AiWriteSceneParams } from '#/api/ai1/creation/write';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { DICT_TYPE } from '@vben/constants';
@@ -19,7 +19,7 @@ export async function refreshGridRelatedData() {
 }
 
 /** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空。后端未设置的键返回 null */
-function formatSceneParams(params?: AiWriteApi.SceneParams | null) {
+function formatSceneParams(params?: AiWriteSceneParams | null) {
   if (!params) {
     return '';
   }

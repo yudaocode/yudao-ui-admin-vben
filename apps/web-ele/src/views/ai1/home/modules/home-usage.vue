@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
-import type { AiUsageApi } from '#/api/ai1/usage';
+import type { AiUsageMyRespVO } from '#/api/ai1/usage';
 
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -44,7 +44,7 @@ const SHARE_TOP_SIZE = 4; // Agent 消息占比单独展示的个数，其余合
 const usageDays = ref<number>(AI_HOME_USAGE_DAYS[0]); // 统计天数
 const usageLoading = ref(false); // 使用概览的加载中
 const usageError = ref(false); // 使用概览是否加载失败
-const usage = ref<AiUsageApi.UsageMy>(); // 使用概览
+const usage = ref<AiUsageMyRespVO>(); // 使用概览
 
 const trendChartRef = ref<EchartsUIType>();
 const shareChartRef = ref<EchartsUIType>();

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiKnowledgeDocumentApi } from '#/api/ai1/knowledge/document';
+import type { AiKnowledgeDocumentRespVO } from '#/api/ai1/knowledge/document';
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -57,7 +57,7 @@ function handleRefresh() {
 }
 
 /** 存在处理中的文档时 5 秒后自动刷新 */
-function schedulePolling(list: AiKnowledgeDocumentApi.KnowledgeDocument[]) {
+function schedulePolling(list: AiKnowledgeDocumentRespVO[]) {
   clearTimeout(pollingTimer);
   if (list.some((item) => isKnowledgeDocumentUnfinished(item))) {
     pollingTimer = setTimeout(handleRefresh, 5000);
@@ -68,7 +68,7 @@ function schedulePolling(list: AiKnowledgeDocumentApi.KnowledgeDocument[]) {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: AiKnowledgeDocumentApi.KnowledgeDocument[];
+  records: AiKnowledgeDocumentRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
 }
@@ -106,22 +106,22 @@ function handleChunk(id: number) {
 }
 
 /** 预览原文 */
-function handlePreview(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
+function handlePreview(row: AiKnowledgeDocumentRespVO) {
   previewModalApi.setData({ id: row.id }).open();
 }
 
 /** 下载文档 */
-function handleDownload(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
+function handleDownload(row: AiKnowledgeDocumentRespVO) {
   window.open(row.url, '_blank');
 }
 
 /** 查看图片 */
-function handleImages(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
+function handleImages(row: AiKnowledgeDocumentRespVO) {
   imagesModalApi.setData(row).open();
 }
 
 /** 重新解析 */
-async function handleReparse(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
+async function handleReparse(row: AiKnowledgeDocumentRespVO) {
   const tip = row.processErrorMessage
     ? `上次失败原因：${row.processErrorMessage}。`
     : '';
@@ -138,7 +138,7 @@ async function handleReparse(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
 }
 
 /** 重新分段 */
-async function handleRechunk(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
+async function handleRechunk(row: AiKnowledgeDocumentRespVO) {
   const smartTip =
     row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART
       ? '智能分段会重新调用分段模型（会产生模型费用）。'
@@ -170,7 +170,7 @@ async function handleBatchReprocess() {
 }
 
 /** 删除 */
-async function handleDelete(row: AiKnowledgeDocumentApi.KnowledgeDocument) {
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
   try {
     await confirm(
       `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`,
@@ -244,7 +244,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiKnowledgeDocumentApi.KnowledgeDocument>,
+  } as VxeTableGridOptions<AiKnowledgeDocumentRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

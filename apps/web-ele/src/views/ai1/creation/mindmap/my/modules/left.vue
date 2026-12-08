@@ -1,7 +1,7 @@
 <!-- AI 思维导图：左侧创作面板 -->
 <script setup lang="ts">
-import type { AiMindmapApi } from '#/api/ai1/creation/mindmap';
-import type { AiModelApi } from '#/api/ai1/model';
+import type { AiMindMapGenerateReqVO } from '#/api/ai1/creation/mindmap';
+import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { reactive, ref } from 'vue';
 
@@ -17,14 +17,14 @@ import {
   ElTabs,
 } from 'element-plus';
 
-import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { ModelSelect } from '#/views/ai1/model/components';
 
 defineProps<{
   isGenerating: boolean; // 是否正在生成
 }>();
 
 const emits = defineEmits<{
-  (e: 'submit', data: AiMindmapApi.AiMindMapGenerateReqVO): void; // AI 生成
+  (e: 'submit', data: AiMindMapGenerateReqVO): void; // AI 生成
   (e: 'directGenerate', content: string): void; // 直接渲染已有 Markdown
 }>();
 
@@ -37,7 +37,7 @@ const promptError = ref(''); // 需求输入框下方的错误
 const markdown = ref(MindMapContentExample); // 已有 Markdown：首次进入为内置示例，只在当前页面内存
 
 /** 模型加载完成：未选择时选中第一个（列表与系统默认模型同排序，首个即系统默认） */
-function handleModelLoaded(list: AiModelApi.Model[]) {
+function handleModelLoaded(list: AiModelRespVO[]) {
   formData.modelId ??= list[0]?.id;
 }
 

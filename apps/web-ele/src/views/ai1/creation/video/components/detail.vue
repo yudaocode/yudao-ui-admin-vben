@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiVideoApi } from '#/api/ai1/creation/video';
+import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
 import { computed, ref } from 'vue';
 
@@ -24,12 +24,12 @@ import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '#/views/ai1/utils/video';
 defineOptions({ name: 'AiVideoDetail' });
 
 const emit = defineEmits<{
-  same: [item: AiVideoApi.Video];
+  same: [item: AiVideoRespVO];
 }>();
 
 const loading = ref(false); // 弹窗的加载中
 const scope = ref('mine'); // 详情的来源：mine - 创作页（我的、公开作品）；admin - 视频生成管理
-const detail = ref<AiVideoApi.Video | null>(); // 详情
+const detail = ref<AiVideoRespVO | null>(); // 详情
 
 const getTitle = computed(() =>
   scope.value === 'admin' ? '视频详情' : '作品详情',

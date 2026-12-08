@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { ProviderHeaderRow } from '../data';
 
-import type { AiModelProviderApi } from '#/api/ai1/model/provider';
+import type {
+  AiModelProviderRespVO,
+  AiModelProviderSaveReqVO,
+} from '#/api/ai1/model/provider';
 
 import { computed, ref } from 'vue';
 
@@ -24,7 +27,7 @@ import HeaderList from './provider-header-list.vue';
 defineOptions({ name: 'AiModelProviderForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<AiModelProviderApi.Provider>();
+const formData = ref<AiModelProviderRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['模型供应商'])
@@ -80,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!headers) {
       return;
     }
-    const data = { ...rest, headers } as AiModelProviderApi.Provider;
+    const data = { ...rest, headers } as AiModelProviderSaveReqVO;
     // 留空表示不修改密钥，不传该字段
     if (!data.apiKey) {
       delete data.apiKey;
@@ -104,7 +107,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as AiModelProviderApi.Provider;
+    const data = modalApi.getData() as AiModelProviderRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
-import type { AiModelApi } from '#/api/ai1/model';
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type {
+  AiDramaProjectDetailRespVO,
+} from '#/api/ai1/creation/drama/project';
+import type { AiModelRespVO } from '#/api/ai1/model';
+import type { AiSkillRespVO } from '#/api/ai1/skill';
 
 import {
   computed,
@@ -46,8 +48,8 @@ import {
   updateDramaProjectMy,
 } from '#/api/ai1/creation/drama/project';
 import { generateDramaScript } from '#/api/ai1/creation/drama/script';
-import { getModelSimpleList } from '#/api/ai1/model';
-import { getSkillSimpleList } from '#/api/ai1/skill';
+import { getSimpleModelList } from '#/api/ai1/model';
+import { getSimpleSkillList } from '#/api/ai1/skill';
 import { DRAMA_ASPECT_RATIOS } from '#/views/ai1/utils/drama';
 
 import { readJsonField, useScriptCreate } from './use-script-create';
@@ -56,7 +58,7 @@ import { readJsonField, useScriptCreate } from './use-script-create';
 defineOptions({ name: 'AiDramaIdeaStep' });
 
 const props = defineProps<{
-  detail?: AiDramaProjectApi.ProjectDetail;
+  detail?: AiDramaProjectDetailRespVO;
 }>();
 const emit = defineEmits<{
   created: [id: number];
@@ -100,8 +102,8 @@ const {
 } = useScriptCreate();
 // 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
 const creating = computed(() => !project && createRunning.value);
-const skillList = ref<AiSkillApi.Skill[]>([]); // 启用的技能
-const chatModelList = ref<AiModelApi.Model[]>([]); // 对话模型：高级设置的标题显示所选模型的名称
+const skillList = ref<AiSkillRespVO[]>([]); // 启用的技能
+const chatModelList = ref<AiModelRespVO[]>([]); // 对话模型：高级设置的标题显示所选模型的名称
 const chatModelId = ref<number>();
 if (!project && createJob.value) {
   const { modelId, ...form } = createJob.value.form;
@@ -269,8 +271,8 @@ async function handleGenerate() {
 /** 初始化 */
 onMounted(async () => {
   const [skills, models] = await Promise.all([
-    getSkillSimpleList(),
-    getModelSimpleList(AiModelTypeEnum.CHAT),
+    getSimpleSkillList(),
+    getSimpleModelList(AiModelTypeEnum.CHAT),
   ]);
   skillList.value = skills;
   chatModelList.value = models;

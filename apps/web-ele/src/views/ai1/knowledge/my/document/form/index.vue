@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiKnowledgeApi } from '#/api/ai1/knowledge';
+import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 
 import {
   getCurrentInstance,
@@ -38,7 +38,7 @@ const steps = [
   { title: '导入规则' },
   { title: '提交导入' },
 ];
-const knowledge = ref<AiKnowledgeApi.Knowledge>(); // 知识库，用于只读展示解析设置
+const knowledge = ref<AiKnowledgeRespVO>(); // 知识库，用于只读展示解析设置
 const formData = ref({
   knowledgeId: undefined as any, // 知识库编号
   id: undefined as any, // 编辑的文档编号(documentId)

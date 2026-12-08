@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSkillApi } from '#/api/ai1/skill';
+import type { AiSkillRespVO } from '#/api/ai1/skill';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -37,12 +37,12 @@ function handleCreate() {
 }
 
 /** 编辑技能 */
-function handleEdit(row: AiSkillApi.Skill) {
+function handleEdit(row: AiSkillRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除技能 */
-async function handleDelete(row: AiSkillApi.Skill) {
+async function handleDelete(row: AiSkillRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -57,7 +57,7 @@ async function handleDelete(row: AiSkillApi.Skill) {
 }
 
 /** 删除确认文案：被 Agent 引用时提示 */
-function getDeleteConfirmTitle(row: AiSkillApi.Skill) {
+function getDeleteConfirmTitle(row: AiSkillRespVO) {
   const agentTip = row.agentNames?.length
     ? `被 Agent【${row.agentNames.join('、')}】引用，`
     : '';
@@ -92,7 +92,7 @@ async function handleImportChange(event: Event) {
 }
 
 /** 打开文件管理：能否修改以后端校验为准 */
-function openFile(row: AiSkillApi.Skill) {
+function openFile(row: AiSkillRespVO) {
   router.push({
     name: 'AiSkillFile',
     params: { skillId: row.id },
@@ -132,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiSkillApi.Skill>,
+  } as VxeTableGridOptions<AiSkillRespVO>,
 });
 </script>
 

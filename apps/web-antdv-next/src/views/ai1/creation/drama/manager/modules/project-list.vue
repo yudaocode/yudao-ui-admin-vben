@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiDramaProjectApi } from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectRespVO } from '#/api/ai1/creation/drama/project';
 
 import { confirm } from '@vben/common-ui';
 import { AiDramaStatusEnum, DICT_TYPE } from '@vben/constants';
@@ -26,14 +26,17 @@ import {
 defineOptions({ name: 'AiDramaProjectList' });
 
 /** 公开 / 不公开 */
-async function handlePublicStatus(row: AiDramaProjectApi.Project) {
+async function handlePublicStatus(row: AiDramaProjectRespVO) {
   const newStatus = !row.publicStatus;
   try {
     await confirm(`确认要将该项目设为【${newStatus ? '公开' : '不公开'}】吗？`);
   } catch {
     return;
   }
-  await updateDramaProjectPublicStatus(row.id, newStatus);
+  await updateDramaProjectPublicStatus({
+    id: row.id,
+    publicStatus: newStatus,
+  });
   message.success($t('ui.actionMessage.operationSuccess'));
   await gridApi.query();
 }
@@ -65,7 +68,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiDramaProjectApi.Project>,
+  } as VxeTableGridOptions<AiDramaProjectRespVO>,
 });
 </script>
 
