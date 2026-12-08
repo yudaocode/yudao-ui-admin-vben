@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmPermissionApi } from '#/api/crm/permission';
+import type { CrmPermissionRespVO } from '#/api/crm/permission';
 
 import { ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
 
-import { message } from 'ant-design-vue';
+import { message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -31,7 +31,7 @@ const emits = defineEmits<{
   (e: 'quitTeam'): void;
 }>();
 
-const gridData = ref<CrmPermissionApi.Permission[]>([]);
+const gridData = ref<CrmPermissionRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -49,12 +49,8 @@ function handleRefresh() {
   gridApi.query();
 }
 
-const checkedRows = ref<CrmPermissionApi.Permission[]>([]);
-function setCheckedRows({
-  records,
-}: {
-  records: CrmPermissionApi.Permission[];
-}) {
+const checkedRows = ref<CrmPermissionRespVO[]>([]);
+function setCheckedRows({ records }: { records: CrmPermissionRespVO[] }) {
   if (records.some((item) => item.level === PermissionLevelEnum.OWNER)) {
     message.warning('不能选择负责人！');
     gridApi.grid.setAllCheckboxRow(false);
@@ -171,7 +167,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmPermissionApi.Permission>,
+  } as VxeTableGridOptions<CrmPermissionRespVO>,
   gridEvents: {
     checkboxAll: setCheckedRows,
     checkboxChange: setCheckedRows,

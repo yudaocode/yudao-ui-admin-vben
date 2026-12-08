@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmReceivableApi } from '#/api/crm/receivable';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -20,7 +20,7 @@ import { ACTION_ICON, TableAction } from '#/components/table-action';
 import { $t } from '#/locales';
 import { PermissionList } from '#/views/crm/permission';
 
-import ReceivableForm from '../modules/form.vue';
+import { ReceivableForm } from '../components';
 import { useDetailSchema } from './data';
 import Info from './modules/info.vue';
 
@@ -32,10 +32,8 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const receivableId = ref(0); // 回款编号
-const receivable = ref<CrmReceivableApi.Receivable>(
-  {} as CrmReceivableApi.Receivable,
-); // 回款详情
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
+const receivable = ref<CrmReceivableRespVO>({} as CrmReceivableRespVO); // 回款详情
+const logList = ref<OperateLogRespVO[]>([]); // 操作日志
 const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
 const activeTabName = ref('1'); // 选中 Tab 名
 

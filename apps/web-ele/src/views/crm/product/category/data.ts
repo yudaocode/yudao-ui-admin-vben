@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmProductCategoryApi } from '#/api/crm/product/category';
+import type { CrmProductCategoryRespVO } from '#/api/crm/product/category';
 
 import { handleTree } from '@vben/utils';
 
@@ -29,7 +29,7 @@ export function useFormSchema(): VbenFormSchema[] {
           data.unshift({
             id: 0,
             name: '顶级分类',
-          } as CrmProductCategoryApi.ProductCategory);
+          } as CrmProductCategoryRespVO);
           return handleTree(data);
         },
         labelField: 'name',
@@ -69,7 +69,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<CrmProductCategoryApi.ProductCategory>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<CrmProductCategoryRespVO>['columns'] {
   return [
     {
       field: 'name',

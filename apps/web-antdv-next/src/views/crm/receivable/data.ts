@@ -108,7 +108,7 @@ export function useFormSchema(): VbenFormSchema[] {
               void form.setFieldValue(
                 'price',
                 contract
-                  ? contract.totalPrice - contract.totalReceivablePrice
+                  ? (contract.totalPrice ?? 0) - (contract.totalReceivablePrice ?? 0)
                   : undefined,
               );
             },

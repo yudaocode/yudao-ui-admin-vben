@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmContractConfigApi } from '#/api/crm/contract/config';
+import type { CrmContractConfigSaveReqVO } from '#/api/crm/contract/config';
 
 import { onMounted } from 'vue';
 
@@ -37,7 +37,7 @@ async function handleSubmit() {
   if (!valid) {
     return;
   }
-  const data = (await formApi.getValues()) as CrmContractConfigApi.Config;
+  const data = (await formApi.getValues()) as CrmContractConfigSaveReqVO;
   if (!data.notifyEnabled) {
     data.notifyDays = undefined;
   }

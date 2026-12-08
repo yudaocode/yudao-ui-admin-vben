@@ -3,7 +3,10 @@ import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsProductApi } from '#/api/crm/statistics/product';
+import type {
+  CrmStatisticsProductCategoryRespVO,
+  CrmStatisticsProductSalesRespVO,
+} from '#/api/crm/statistics/product';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -40,7 +43,7 @@ enum ProductSalesRowTypeEnum {
   PRODUCT_SUMMARY = 'productSummary',
 }
 
-type ProductSalesRow = Partial<CrmStatisticsProductApi.ProductSalesRespVO> & {
+type ProductSalesRow = Partial<CrmStatisticsProductSalesRespVO> & {
   categoryRowspan?: number;
   index?: number;
   productRowspan?: number;
@@ -255,7 +258,7 @@ const [ProductCategoryGrid, productCategoryGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<CrmStatisticsProductApi.ProductCategoryRespVO>,
+  } as VxeTableGridOptions<CrmStatisticsProductCategoryRespVO>,
 });
 
 /** 转换为数值 */
@@ -264,18 +267,18 @@ function getNumber(value?: number) {
 }
 
 /** 获得分类分组 Key */
-function getCategoryKey(item: CrmStatisticsProductApi.ProductSalesRespVO) {
+function getCategoryKey(item: CrmStatisticsProductSalesRespVO) {
   return item.categoryId || `category-${item.categoryName}`;
 }
 
 /** 获得产品分组 Key */
-function getProductKey(item: CrmStatisticsProductApi.ProductSalesRespVO) {
+function getProductKey(item: CrmStatisticsProductSalesRespVO) {
   return item.productId;
 }
 
 /** 构建产品小计行 */
 function buildProductSummaryRow(
-  rows: CrmStatisticsProductApi.ProductSalesRespVO[],
+  rows: CrmStatisticsProductSalesRespVO[],
 ): ProductSalesRow {
   return {
     rowType: ProductSalesRowTypeEnum.PRODUCT_SUMMARY,
@@ -294,7 +297,7 @@ function buildProductSummaryRow(
 
 /** 构建分类小计行 */
 function buildCategorySummaryRow(
-  rows: CrmStatisticsProductApi.ProductSalesRespVO[],
+  rows: CrmStatisticsProductSalesRespVO[],
 ): ProductSalesRow {
   return {
     rowType: ProductSalesRowTypeEnum.CATEGORY_SUMMARY,
@@ -312,14 +315,12 @@ function buildCategorySummaryRow(
 }
 
 /** 按产品分组 */
-function buildProductGroups(
-  rows: CrmStatisticsProductApi.ProductSalesRespVO[],
-) {
-  const result: CrmStatisticsProductApi.ProductSalesRespVO[][] = [];
+function buildProductGroups(rows: CrmStatisticsProductSalesRespVO[]) {
+  const result: CrmStatisticsProductSalesRespVO[][] = [];
   let index = 0;
   while (index < rows.length) {
     const productKey = getProductKey(rows[index]!);
-    const productRows: CrmStatisticsProductApi.ProductSalesRespVO[] = [];
+    const productRows: CrmStatisticsProductSalesRespVO[] = [];
     while (index < rows.length && getProductKey(rows[index]!) === productKey) {
       productRows.push(rows[index]!);
       index++;
@@ -330,16 +331,14 @@ function buildProductGroups(
 }
 
 /** 构建列表展示数据 */
-function buildList(
-  data: CrmStatisticsProductApi.ProductSalesRespVO[],
-): ProductSalesRow[] {
+function buildList(data: CrmStatisticsProductSalesRespVO[]): ProductSalesRow[] {
   const result: ProductSalesRow[] = [];
   let index = 0;
   let rowIndex = 1;
   while (index < data.length) {
     const categoryStartIndex = result.length;
     const categoryKey = getCategoryKey(data[index]!);
-    const categoryRows: CrmStatisticsProductApi.ProductSalesRespVO[] = [];
+    const categoryRows: CrmStatisticsProductSalesRespVO[] = [];
 
     while (
       index < data.length &&
@@ -412,7 +411,7 @@ function spanMethod({ columnIndex, row }: any) {
 
 /** 获得产品分类销售分析图表 */
 function getProductCategoryChartOptions(
-  data: CrmStatisticsProductApi.ProductCategoryRespVO[],
+  data: CrmStatisticsProductCategoryRespVO[],
 ): EChartsOption {
   return {
     title: {

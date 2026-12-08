@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
 import { Divider } from 'antdv-next';
 
@@ -9,7 +9,7 @@ import { useFollowUpDetailSchema } from '#/views/crm/followup/data';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  business: CrmBusinessApi.Business; // 商机信息
+  business: CrmBusinessRespVO; // 商机信息
 }>();
 
 const [BaseDescription] = useDescription({

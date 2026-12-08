@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmContractApi } from '#/api/crm/contract';
+import type {
+  CrmContractRespVO,
+  CrmContractSaveReqVO,
+} from '#/api/crm/contract';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { ProductEditTable } from '#/views/crm/product/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmContractApi.Contract>();
+const formData = ref<CrmContractRespVO>();
 const productFormRef = ref<InstanceType<typeof ProductEditTable>>();
 const getTitle = computed(() => {
   return formData.value?.id
@@ -32,7 +35,7 @@ const getTitle = computed(() => {
 /** 更新产品列表 */
 async function handleUpdateProducts(products: any) {
   if (!formData.value) {
-    formData.value = {} as CrmContractApi.Contract;
+    formData.value = {} as CrmContractRespVO;
   }
   formData.value.products = products;
   const totalProductPrice =
@@ -101,7 +104,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmContractApi.Contract;
+    const data = (await formApi.getValues()) as CrmContractSaveReqVO;
     data.products = formData.value?.products;
     try {
       await (formData.value?.id ? updateContract(data) : createContract(data));
@@ -119,7 +122,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmContractApi.Contract;
+    const data = modalApi.getData() as CrmContractRespVO;
     if (!data || !data.id) {
       return;
     }

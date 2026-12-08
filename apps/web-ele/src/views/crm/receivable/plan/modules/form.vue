@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmReceivablePlanApi } from '#/api/crm/receivable/plan';
+import type {
+  CrmReceivablePlanRespVO,
+  CrmReceivablePlanSaveReqVO,
+} from '#/api/crm/receivable/plan';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +20,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmReceivablePlanApi.Plan>();
+const formData = ref<CrmReceivablePlanRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['回款计划'])
@@ -44,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmReceivablePlanApi.Plan;
+    const data = (await formApi.getValues()) as CrmReceivablePlanSaveReqVO;
     try {
       await (formData.value?.id
         ? updateReceivablePlan(data)
@@ -64,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     // 加载数据
-    const data = modalApi.getData() as CrmReceivablePlanApi.Plan;
+    const data = modalApi.getData() as CrmReceivablePlanRespVO;
     if (!data || !data.id) {
       // 设置到 values
       await formApi.setValues(data);

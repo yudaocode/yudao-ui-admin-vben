@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmBusinessStatusApi } from '#/api/crm/business/status';
+import type { CrmBusinessStatusRespVO } from '#/api/crm/business/status';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑商机状态 */
-function handleEdit(row: CrmBusinessStatusApi.BusinessStatus) {
+function handleEdit(row: CrmBusinessStatusRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除商机状态 */
-async function handleDelete(row: CrmBusinessStatusApi.BusinessStatus) {
+async function handleDelete(row: CrmBusinessStatusRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -74,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmBusinessStatusApi.BusinessStatus>,
+  } as VxeTableGridOptions<CrmBusinessStatusRespVO>,
 });
 </script>
 

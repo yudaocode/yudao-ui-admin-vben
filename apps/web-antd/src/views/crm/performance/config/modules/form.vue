@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmPerformanceConfigApi } from '#/api/crm/performance/config';
+import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
 import { computed, ref } from 'vue';
 
@@ -25,7 +25,7 @@ const yearTargetPrice = ref(0);
 const yearTargetPriceText = computed(() =>
   erpPriceInputFormatter(yearTargetPrice.value),
 );
-const formData = ref<CrmPerformanceConfigApi.PerformanceConfig>();
+const formData = ref<CrmPerformanceConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['业绩目标'])
@@ -81,8 +81,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     await formApi.reset();
-    const data =
-      modalApi.getData() as CrmPerformanceConfigApi.PerformanceConfig;
+    const data = modalApi.getData() as CrmPerformanceConfigRespVO;
     if (!data?.id) {
       await formApi.setValues(buildFormValues());
       return;
@@ -98,7 +97,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 构建表单默认值 */
-function buildFormValues(data?: CrmPerformanceConfigApi.PerformanceConfig) {
+function buildFormValues(data?: CrmPerformanceConfigRespVO) {
   const formValues: any = {
     objectId: undefined,
     objectType: PerformanceConfigObjectTypeEnum.DEPT,
@@ -118,7 +117,7 @@ function buildFormValues(data?: CrmPerformanceConfigApi.PerformanceConfig) {
 
 /** 构建提交数据 */
 function buildSubmitData(values: Record<string, any>) {
-  const data = { ...values } as CrmPerformanceConfigApi.PerformanceConfig & {
+  const data = { ...values } as CrmPerformanceConfigRespVO & {
     deptObjectId?: number;
     userObjectId?: number;
   };

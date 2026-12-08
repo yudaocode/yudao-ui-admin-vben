@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmReceivablePlanApi } from '#/api/crm/receivable/plan';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -19,10 +19,10 @@ import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
 import { PermissionList } from '#/views/crm/permission';
-import { ReceivablePlanDetailsInfo } from '#/views/crm/receivable/plan/components';
 
 import ReceivablePlanForm from '../modules/form.vue';
 import { useDetailSchema } from './data';
+import ReceivablePlanDetailsInfo from './modules/info.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -30,10 +30,10 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const receivablePlanId = ref(0); // 回款计划编号
-const receivablePlan = ref<CrmReceivablePlanApi.Plan>(
-  {} as CrmReceivablePlanApi.Plan,
+const receivablePlan = ref<CrmReceivablePlanRespVO>(
+  {} as CrmReceivablePlanRespVO,
 );
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
+const logList = ref<OperateLogRespVO[]>([]); // 操作日志
 const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
 const validateWrite = () => permissionListRef.value?.validateWrite; // 校验编辑权限
 

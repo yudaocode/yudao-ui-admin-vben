@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmProductApi } from '#/api/crm/product';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmProductRespVO } from '#/api/crm/product';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -29,8 +29,8 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const productId = ref(0); // 产品编号
-const product = ref<CrmProductApi.Product>({} as CrmProductApi.Product); // 产品详情
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
+const product = ref<CrmProductRespVO>({} as CrmProductRespVO); // 产品详情
+const logList = ref<OperateLogRespVO[]>([]); // 操作日志
 
 const [Descriptions] = useDescription({
   bordered: false,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmContactApi } from '#/api/crm/contact';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmContactRespVO } from '#/api/crm/contact';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -32,9 +32,9 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const contactId = ref(0); // 联系人编号
-const contact = ref<CrmContactApi.Contact>({} as CrmContactApi.Contact); // 联系人详情
+const contact = ref<CrmContactRespVO>({} as CrmContactRespVO); // 联系人详情
 const activeTabName = ref('1'); // 选中 Tab 名
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
+const logList = ref<OperateLogRespVO[]>([]); // 操作日志
 const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
 
 const [Descriptions] = useDescription({

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmBusinessApi } from '#/api/crm/business';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -35,8 +35,8 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const businessId = ref(0); // 商机编号
-const business = ref<CrmBusinessApi.Business>({} as CrmBusinessApi.Business); // 商机详情
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const business = ref<CrmBusinessRespVO>({} as CrmBusinessRespVO); // 商机详情
+const logList = ref<OperateLogRespVO[]>([]);
 const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
 
 const [Descriptions] = useDescription({

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmCustomerLimitConfigApi } from '#/api/crm/customer/limitConfig';
+import type { CrmCustomerLimitConfigRespVO } from '#/api/crm/customer/limitConfig';
 
 import { ref } from 'vue';
 
@@ -46,17 +46,12 @@ function handleCreate(type: LimitConfType) {
 }
 
 /** 编辑规则 */
-function handleEdit(
-  row: CrmCustomerLimitConfigApi.CustomerLimitConfig,
-  type: LimitConfType,
-) {
+function handleEdit(row: CrmCustomerLimitConfigRespVO, type: LimitConfType) {
   formModalApi.setData({ id: row.id, type }).open();
 }
 
 /** 删除规则 */
-async function handleDelete(
-  row: CrmCustomerLimitConfigApi.CustomerLimitConfig,
-) {
+async function handleDelete(row: CrmCustomerLimitConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -95,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmCustomerLimitConfigApi.CustomerLimitConfig>,
+  } as VxeTableGridOptions<CrmCustomerLimitConfigRespVO>,
 });
 </script>
 

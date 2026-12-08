@@ -2,7 +2,7 @@
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsCustomerApi } from '#/api/crm/statistics/customer';
+import type { CrmStatisticsRankRespVO } from '#/api/crm/statistics/rank';
 
 import { onMounted, ref } from 'vue';
 
@@ -64,7 +64,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<CrmStatisticsCustomerApi.CustomerSummaryByUserRespVO>,
+  } as VxeTableGridOptions<CrmStatisticsRankRespVO>,
 });
 
 /** tab 切换 */

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmProductCategoryApi } from '#/api/crm/product/category';
+import type { CrmProductCategoryRespVO } from '#/api/crm/product/category';
 
 import { ref } from 'vue';
 
@@ -41,17 +41,17 @@ function handleCreate() {
 }
 
 /** 添加下级分类 */
-function handleAppend(row: CrmProductCategoryApi.ProductCategory) {
+function handleAppend(row: CrmProductCategoryRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑分类 */
-function handleEdit(row: CrmProductCategoryApi.ProductCategory) {
+function handleEdit(row: CrmProductCategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分类 */
-async function handleDelete(row: CrmProductCategoryApi.ProductCategory) {
+async function handleDelete(row: CrmProductCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<CrmProductCategoryApi.ProductCategory>,
+  } as VxeTableGridOptions<CrmProductCategoryRespVO>,
 });
 </script>
 

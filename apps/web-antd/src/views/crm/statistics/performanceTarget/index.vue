@@ -3,7 +3,10 @@ import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsPerformanceTargetApi } from '#/api/crm/statistics/performanceTarget';
+import type {
+  CrmStatisticsPerformanceTargetReqVO,
+  CrmStatisticsPerformanceTargetRespVO,
+} from '#/api/crm/statistics/performanceTarget';
 
 import { onMounted, ref } from 'vue';
 
@@ -135,13 +138,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<CrmStatisticsPerformanceTargetApi.PerformanceTargetRespVO>,
+  } as VxeTableGridOptions<CrmStatisticsPerformanceTargetRespVO>,
 });
 
 /** 获取接口参数 */
 async function getApiParams() {
-  const values =
-    await formApi.getValues<CrmStatisticsPerformanceTargetApi.PerformanceTargetReqVO>();
+  const values = await formApi.getValues<CrmStatisticsPerformanceTargetReqVO>();
   return {
     ...values,
     year: Number(values.year),
@@ -156,7 +158,7 @@ function formatMonth(year: number, month: number) {
 /** 构建图表配置 */
 function getChartOptions(
   year: number,
-  data: CrmStatisticsPerformanceTargetApi.PerformanceTargetRespVO[],
+  data: CrmStatisticsPerformanceTargetRespVO[],
 ): EChartsOption {
   return {
     grid: {
@@ -225,9 +227,7 @@ function getChartOptions(
 }
 
 /** 统计合计行 */
-function buildSummaryRow(
-  data: CrmStatisticsPerformanceTargetApi.PerformanceTargetRespVO[],
-) {
+function buildSummaryRow(data: CrmStatisticsPerformanceTargetRespVO[]) {
   const targetTotal = data.reduce(
     (sum, item) => sum + Number(item.targetPrice || 0),
     0,

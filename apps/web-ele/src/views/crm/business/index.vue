@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -50,7 +50,7 @@ function handleChangeSceneType(key: number | string) {
 async function handleExport() {
   const formValues = await gridApi.formApi.getValues();
   const data = await exportBusiness({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...formValues,
   });
   downloadFileFromBlobPart({ fileName: '商机.xls', source: data });
@@ -62,12 +62,12 @@ function handleCreate() {
 }
 
 /** 编辑商机 */
-function handleEdit(row: CrmBusinessApi.Business) {
+function handleEdit(row: CrmBusinessRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除商机 */
-async function handleDelete(row: CrmBusinessApi.Business) {
+async function handleDelete(row: CrmBusinessRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -81,12 +81,12 @@ async function handleDelete(row: CrmBusinessApi.Business) {
 }
 
 /** 查看商机详情 */
-function handleDetail(row: CrmBusinessApi.Business) {
+function handleDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmBusinessApi.Business) {
+function handleCustomerDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -104,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getBusinessPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmBusinessApi.Business>,
+  } as VxeTableGridOptions<CrmBusinessRespVO>,
 });
 </script>
 

@@ -1,38 +1,55 @@
-import type { PageResult } from '@vben/request';
+import type { PageParam, PageResult } from '@vben/request';
+
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
 import { requestClient } from '#/api/request';
 
-export namespace CrmStatisticsFunnelApi {
-  /** 销售漏斗统计数据响应 */
-  export interface FunnelSummaryRespVO {
-    customerCount: number; // 客户数
-    businessCount: number; // 商机数
-    businessWinCount: number; // 赢单数
-  }
+/** CRM 销售漏斗 Request VO */
+export interface CrmStatisticsFunnelReqVO extends PageParam {
+  deptId?: number; // 部门 id
+  userId?: number; // 负责人用户 id
+  statusTypeId?: number; // 商机状态组编号
+  userIds?: number[]; // 负责人用户 id 集合
+  interval?: number; // 时间间隔类型，参见 DateIntervalEnum 枚举
+  times?: string[]; // 时间范围
+}
 
-  /** 商机分析(按日期)响应 */
-  export interface BusinessSummaryByDateRespVO {
-    time: string; // 时间
-    businessCreateCount: number; // 商机数
-    totalPrice: number | string; // 商机金额
-  }
+/** CRM 销售漏斗 Response VO */
+export interface CrmStatisticFunnelSummaryRespVO {
+  customerCount: number; // 客户数
+  businessCount: number; // 商机数
+  businessWinCount: number; // 赢单数
+}
 
-  /** 商机阶段统计响应 */
-  export interface BusinessSummaryByStatusRespVO {
-    statusId: number; // 商机阶段编号
-    statusName: string; // 商机阶段名称
-    statusPercent: number; // 赢单率
-    sort: number; // 排序
-    businessCount: number; // 商机数
-    totalPrice: number | string; // 商机金额
-  }
+/** CRM 商机结束状态统计 Response VO */
+export interface CrmStatisticsBusinessSummaryByEndStatusRespVO {
+  endStatus: number; // 结束状态
+  businessCount: number; // 商机数
+  totalPrice: number; // 商机总金额，单位：元
+}
 
-  /** 商机转化率分析(按日期)响应 */
-  export interface BusinessInversionRateSummaryByDateRespVO {
-    time: string; // 时间
-    businessCount: number; // 商机数量
-    businessWinCount: number; // 赢单商机数
-  }
+/** CRM 商机阶段统计 Response VO */
+export interface CrmStatisticsBusinessSummaryByStatusRespVO {
+  statusId: number; // 商机阶段编号
+  statusName: string; // 商机阶段名称
+  statusPercent: number; // 赢单率，百分比
+  sort: number; // 排序
+  businessCount: number; // 商机数
+  totalPrice: number; // 商机总金额，单位：元
+}
+
+/** CRM 新增商机分析(按日期) VO */
+export interface CrmStatisticsBusinessSummaryByDateRespVO {
+  time: string; // 时间轴
+  businessCreateCount: number; // 新增商机数量
+  totalPrice: number; // 新增商机金额
+}
+
+/** CRM 商机转化率分析(按日期) VO */
+export interface CrmStatisticsBusinessInversionRateSummaryByDateRespVO {
+  time: string; // 时间轴
+  businessCount: number; // 商机数量
+  businessWinCount: number; // 赢单商机数
 }
 
 export function getDatas(activeTabName: any, params: any) {
@@ -70,47 +87,53 @@ export function getChartDatas(activeTabName: any, params: any) {
 }
 
 /** 获取销售漏斗统计数据 */
-export function getFunnelSummary(params: any) {
-  return requestClient.get<CrmStatisticsFunnelApi.FunnelSummaryRespVO>(
+export function getFunnelSummary(params: CrmStatisticsFunnelReqVO) {
+  return requestClient.get<CrmStatisticFunnelSummaryRespVO>(
     '/crm/statistics-funnel/get-funnel-summary',
     { params },
   );
 }
 
 /** 获取商机结束状态统计 */
-export function getBusinessSummaryByEndStatus(params: any) {
-  return requestClient.get<Record<string, number>>(
+export function getBusinessSummaryByEndStatus(
+  params: CrmStatisticsFunnelReqVO,
+) {
+  return requestClient.get<CrmStatisticsBusinessSummaryByEndStatusRespVO[]>(
     '/crm/statistics-funnel/get-business-summary-by-end-status',
     { params },
   );
 }
 
 /** 获取商机阶段统计 */
-export function getBusinessSummaryByStatus(params: any) {
-  return requestClient.get<
-    CrmStatisticsFunnelApi.BusinessSummaryByStatusRespVO[]
-  >('/crm/statistics-funnel/get-business-summary-by-status', { params });
+export function getBusinessSummaryByStatus(params: CrmStatisticsFunnelReqVO) {
+  return requestClient.get<CrmStatisticsBusinessSummaryByStatusRespVO[]>(
+    '/crm/statistics-funnel/get-business-summary-by-status',
+    { params },
+  );
 }
 
 /** 获取新增商机分析(按日期) */
-export function getBusinessSummaryByDate(params: any) {
-  return requestClient.get<
-    CrmStatisticsFunnelApi.BusinessSummaryByDateRespVO[]
-  >('/crm/statistics-funnel/get-business-summary-by-date', { params });
+export function getBusinessSummaryByDate(params: CrmStatisticsFunnelReqVO) {
+  return requestClient.get<CrmStatisticsBusinessSummaryByDateRespVO[]>(
+    '/crm/statistics-funnel/get-business-summary-by-date',
+    { params },
+  );
 }
 
 /** 获取商机转化率分析(按日期) */
-export function getBusinessInversionRateSummaryByDate(params: any) {
+export function getBusinessInversionRateSummaryByDate(
+  params: CrmStatisticsFunnelReqVO,
+) {
   return requestClient.get<
-    CrmStatisticsFunnelApi.BusinessInversionRateSummaryByDateRespVO[]
+    CrmStatisticsBusinessInversionRateSummaryByDateRespVO[]
   >('/crm/statistics-funnel/get-business-inversion-rate-summary-by-date', {
     params,
   });
 }
 
 /** 获取商机列表(按日期) */
-export function getBusinessPageByDate(params: any) {
-  return requestClient.get<PageResult<any>>(
+export function getBusinessPageByDate(params: CrmStatisticsFunnelReqVO) {
+  return requestClient.get<PageResult<CrmBusinessRespVO>>(
     '/crm/statistics-funnel/get-business-page-by-date',
     { params },
   );

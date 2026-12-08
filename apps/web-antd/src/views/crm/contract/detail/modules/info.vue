@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmContractApi } from '#/api/crm/contract';
+import type { CrmContractRespVO } from '#/api/crm/contract';
 
 import { Divider } from 'ant-design-vue';
 
@@ -9,7 +9,7 @@ import { useFollowUpDetailSchema } from '#/views/crm/followup/data';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  contract: CrmContractApi.Contract; // 合同信息
+  contract: CrmContractRespVO; // 合同信息
 }>();
 
 const [BaseDescriptions] = useDescription({

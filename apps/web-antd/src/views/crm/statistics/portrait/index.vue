@@ -2,7 +2,12 @@
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsCustomerApi } from '#/api/crm/statistics/customer';
+import type {
+  CrmStatisticCustomerAreaRespVO,
+  CrmStatisticCustomerIndustryRespVO,
+  CrmStatisticCustomerLevelRespVO,
+  CrmStatisticCustomerSourceRespVO,
+} from '#/api/crm/statistics/portrait';
 
 import { onMounted, ref } from 'vue';
 
@@ -56,7 +61,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<CrmStatisticsCustomerApi.CustomerSummaryByUserRespVO>,
+  } as VxeTableGridOptions<
+    | CrmStatisticCustomerAreaRespVO
+    | CrmStatisticCustomerIndustryRespVO
+    | CrmStatisticCustomerLevelRespVO
+    | CrmStatisticCustomerSourceRespVO
+  >,
 });
 
 /** tab 切换 */

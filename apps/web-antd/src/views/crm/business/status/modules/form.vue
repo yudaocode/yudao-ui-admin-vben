@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { CrmBusinessStatusApi } from '#/api/crm/business/status';
+import type {
+  BusinessStatusType,
+  CrmBusinessStatusRespVO,
+  CrmBusinessStatusSaveReqVO,
+} from '#/api/crm/business/status';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -20,7 +24,12 @@ import { $t } from '#/locales';
 import { useFormColumns, useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmBusinessStatusApi.BusinessStatus>();
+/** 商机状态组表单：statuses 含前端默认结束状态行（endStatus、key） */
+type BusinessStatusGroupFormData = Omit<CrmBusinessStatusSaveReqVO, 'statuses'> & {
+  statuses: BusinessStatusType[];
+};
+
+const formData = ref<BusinessStatusGroupFormData>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['商机状态'])
@@ -48,11 +57,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as CrmBusinessStatusApi.BusinessStatus;
+    const data = (await formApi.getValues()) as CrmBusinessStatusSaveReqVO;
     try {
       if (formData.value?.statuses && formData.value.statuses.length > 0) {
-        data.statuses = formData.value.statuses.slice(0, -3);
+        data.statuses = formData.value.statuses.slice(
+          0,
+          -3,
+        ) as CrmBusinessStatusSaveReqVO['statuses'];
       }
       await (formData.value?.id
         ? updateBusinessStatus(data)
@@ -70,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmBusinessStatusApi.BusinessStatus;
+    const data = modalApi.getData() as CrmBusinessStatusRespVO;
     modalApi.lock();
     try {
       if (!data || !data.id) {

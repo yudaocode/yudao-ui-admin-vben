@@ -1,7 +1,7 @@
 import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
@@ -82,7 +82,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
 
 /** 商机状态更新表单 */
 export function useStatusFormSchema(
-  formData: Ref<CrmBusinessApi.Business | undefined>,
+  formData: Ref<CrmBusinessRespVO | undefined>,
 ): VbenFormSchema[] {
   return [
     {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmClueApi } from '#/api/crm/clue';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmClueRespVO } from '#/api/crm/clue';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -30,8 +30,8 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const clueId = ref(0); // 线索编号
-const clue = ref<CrmClueApi.Clue>({} as CrmClueApi.Clue); // 线索详情
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
+const clue = ref<CrmClueRespVO>({} as CrmClueRespVO); // 线索详情
+const logList = ref<OperateLogRespVO[]>([]); // 操作日志
 const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
 const activeTabName = ref('1'); // 选中 Tab 名
 

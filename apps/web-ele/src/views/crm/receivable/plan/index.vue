@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivablePlanApi } from '#/api/crm/receivable/plan';
+import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -24,7 +24,7 @@ import {
 } from '#/api/crm/receivable/plan';
 import { $t } from '#/locales';
 
-import ReceivableForm from '../modules/form.vue';
+import { ReceivableForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -56,7 +56,7 @@ function handleChangeSceneType(key: number | string) {
 async function handleExport() {
   const formValues = await gridApi.formApi.getValues();
   const data = await exportReceivablePlan({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...formValues,
   });
   downloadFileFromBlobPart({ fileName: '回款计划.xls', source: data });
@@ -68,12 +68,12 @@ function handleCreate() {
 }
 
 /** 编辑回款计划 */
-function handleEdit(row: CrmReceivablePlanApi.Plan) {
+function handleEdit(row: CrmReceivablePlanRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除回款计划 */
-async function handleDelete(row: CrmReceivablePlanApi.Plan) {
+async function handleDelete(row: CrmReceivablePlanRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.period]),
   });
@@ -87,17 +87,17 @@ async function handleDelete(row: CrmReceivablePlanApi.Plan) {
 }
 
 /** 创建回款计划 */
-function handleCreateReceivable(row: CrmReceivablePlanApi.Plan) {
+function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
   receivableFormModalApi.setData({ plan: row }).open();
 }
 
 /** 查看回款计划详情 */
-function handleDetail(row: CrmReceivablePlanApi.Plan) {
+function handleDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmReceivablePlanDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmReceivablePlanApi.Plan) {
+function handleCustomerDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getReceivablePlanPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -129,7 +129,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivablePlanApi.Plan>,
+  } as VxeTableGridOptions<CrmReceivablePlanRespVO>,
 });
 </script>
 

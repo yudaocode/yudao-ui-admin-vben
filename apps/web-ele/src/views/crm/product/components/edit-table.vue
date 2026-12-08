@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { CrmBusinessApi } from '#/api/crm/business';
-import type { CrmContractApi } from '#/api/crm/contract';
-import type { CrmProductApi } from '#/api/crm/product';
+import type { CrmBusinessProductRespVO } from '#/api/crm/business';
+import type { CrmContractProductRespVO } from '#/api/crm/contract';
+import type { CrmProductRespVO } from '#/api/crm/product';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
@@ -18,9 +18,7 @@ import { useProductEditTableColumns } from './data';
 
 const props = defineProps<{
   bizType: BizTypeEnum;
-  products?:
-    | CrmBusinessApi.BusinessProduct[]
-    | CrmContractApi.ContractProduct[];
+  products?: CrmBusinessProductRespVO[] | CrmContractProductRespVO[];
 }>();
 
 const emit = defineEmits(['update:products']);
@@ -160,7 +158,7 @@ watch(
 );
 
 /** 初始化 */
-const productOptions = ref<CrmProductApi.Product[]>([]); // 产品下拉选项
+const productOptions = ref<CrmProductRespVO[]>([]); // 产品下拉选项
 
 onMounted(async () => {
   productOptions.value = await getProductSimpleList();

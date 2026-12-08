@@ -1,2 +1,2 @@
-export { default as PermissionList } from './modules/list.vue';
-export { default as TransferForm } from './modules/transfer-form.vue';
+export { default as PermissionList } from './components/list.vue';
+export { default as TransferForm } from './components/transfer-form.vue';

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmFollowUpApi } from '#/api/crm/followup';
+import type {
+  CrmFollowUpRecordRespVO,
+  CrmFollowUpRecordSaveReqVO,
+} from '#/api/crm/followup';
 
 import { ref } from 'vue';
 
@@ -39,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmFollowUpApi.FollowUpRecord;
+    const data = (await formApi.getValues()) as CrmFollowUpRecordSaveReqVO;
     try {
       await createFollowUpRecord(data);
       // 关闭并提示
@@ -55,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmFollowUpApi.FollowUpRecord;
+    const data = modalApi.getData() as CrmFollowUpRecordRespVO;
     if (!data) {
       return;
     }

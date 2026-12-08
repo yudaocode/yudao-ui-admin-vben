@@ -1,7 +1,7 @@
 <!-- 待审核回款 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { useRouter } from 'vue-router';
 
@@ -16,7 +16,7 @@ import { AUDIT_STATUS } from '../data';
 const { push } = useRouter();
 
 /** 查看审批 */
-function handleProcessDetail(row: CrmReceivableApi.Receivable) {
+function handleProcessDetail(row: CrmReceivableRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -24,17 +24,17 @@ function handleProcessDetail(row: CrmReceivableApi.Receivable) {
 }
 
 /** 打开回款详情 */
-function handleDetail(row: CrmReceivableApi.Receivable) {
+function handleDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
 /** 打开客户详情 */
-function handleCustomerDetail(row: CrmReceivableApi.Receivable) {
+function handleCustomerDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
 /** 打开合同详情 */
-function handleContractDetail(row: CrmReceivableApi.Receivable) {
+function handleContractDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.contractId } });
 }
 
@@ -76,7 +76,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 
@@ -94,7 +94,7 @@ const [Grid] = useVbenVxeGrid({
     </template>
     <template #contractNo="{ row }">
       <ElButton type="primary" link @click="handleContractDetail(row)">
-        {{ row.contractNo }}
+        {{ row.contract?.no }}
       </ElButton>
     </template>
     <template #actions="{ row }">

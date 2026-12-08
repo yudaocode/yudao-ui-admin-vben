@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmClueApi } from '#/api/crm/clue';
+import type { CrmClueRespVO } from '#/api/crm/clue';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -39,7 +39,7 @@ function handleRefresh() {
 /** 导出表格 */
 async function handleExport() {
   const data = await exportClue({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...(await gridApi.formApi.getValues()),
   });
   downloadFileFromBlobPart({ fileName: '线索.xls', source: data });
@@ -51,12 +51,12 @@ function handleCreate() {
 }
 
 /** 编辑线索 */
-function handleEdit(row: CrmClueApi.Clue) {
+function handleEdit(row: CrmClueRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除线索 */
-async function handleDelete(row: CrmClueApi.Clue) {
+async function handleDelete(row: CrmClueRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -70,7 +70,7 @@ async function handleDelete(row: CrmClueApi.Clue) {
 }
 
 /** 查看线索详情 */
-function handleDetail(row: CrmClueApi.Clue) {
+function handleDetail(row: CrmClueRespVO) {
   push({ name: 'CrmClueDetail', params: { id: row.id } });
 }
 
@@ -94,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getCluePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmClueApi.Clue>,
+  } as VxeTableGridOptions<CrmClueRespVO>,
 });
 </script>
 

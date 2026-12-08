@@ -97,7 +97,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
               if (contract) {
                 void formApi?.setFieldValue(
                   'price',
-                  contract.totalPrice - contract.totalReceivablePrice,
+                  (contract.totalPrice ?? 0) - (contract.totalReceivablePrice ?? 0),
                 );
               }
             },

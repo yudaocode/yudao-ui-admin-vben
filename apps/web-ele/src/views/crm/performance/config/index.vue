@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmPerformanceConfigApi } from '#/api/crm/performance/config';
+import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -38,12 +38,12 @@ function handleCreate() {
 }
 
 /** 编辑业绩目标 */
-function handleEdit(row: CrmPerformanceConfigApi.PerformanceConfig) {
+function handleEdit(row: CrmPerformanceConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除业绩目标 */
-async function handleDelete(row: CrmPerformanceConfigApi.PerformanceConfig) {
+async function handleDelete(row: CrmPerformanceConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', ['业绩目标']),
   });
@@ -94,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmPerformanceConfigApi.PerformanceConfig>,
+  } as VxeTableGridOptions<CrmPerformanceConfigRespVO>,
 });
 </script>
 

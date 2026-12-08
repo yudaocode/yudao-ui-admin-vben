@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { CrmPermissionApi } from '#/api/crm/permission';
+import type { CrmCustomerTransferReqVO } from '#/api/crm/customer';
 
 import { computed } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'antdv-next';
+import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { transferBusiness } from '#/api/crm/business';
@@ -66,8 +66,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as CrmPermissionApi.BusinessTransferReqVO;
+    const data = (await formApi.getValues()) as CrmCustomerTransferReqVO;
     try {
       switch (bizType.value) {
         case BizTypeEnum.CRM_BUSINESS: {
@@ -91,14 +90,14 @@ const [Modal, modalApi] = useVbenModal({
           break;
         }
         default: {
-          message.error('【转移失败】没有转移接口');
+          ElMessage.error('【转移失败】没有转移接口');
           return;
         }
       }
       // 关闭并提示
       await modalApi.close();
       emit('success');
-      message.success($t('ui.actionMessage.operationSuccess'));
+      ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
       modalApi.unlock();
     }

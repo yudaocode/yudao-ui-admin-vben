@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmCustomerApi } from '#/api/crm/customer';
+import type {
+  CrmCustomerRespVO,
+  CrmCustomerSaveReqVO,
+} from '#/api/crm/customer';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +20,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmCustomerApi.Customer>();
+const formData = ref<CrmCustomerRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['客户'])
@@ -45,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmCustomerApi.Customer;
+    const data = (await formApi.getValues()) as CrmCustomerSaveReqVO;
     try {
       await (formData.value?.id ? updateCustomer(data) : createCustomer(data));
       // 关闭并提示
@@ -62,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmCustomerApi.Customer;
+    const data = modalApi.getData() as CrmCustomerRespVO;
     if (!data || !data.id) {
       return;
     }

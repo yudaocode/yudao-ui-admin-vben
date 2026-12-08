@@ -1,7 +1,7 @@
 <!-- 商机选择对话框：用于联系人详情中关联已有商机 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -30,8 +30,8 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmBusinessApi.Business[]>([]);
-function setCheckedRows({ records }: { records: CrmBusinessApi.Business[] }) {
+const checkedRows = ref<CrmBusinessRespVO[]>([]);
+function setCheckedRows({ records }: { records: CrmBusinessRespVO[] }) {
   checkedRows.value = records;
 }
 
@@ -46,12 +46,12 @@ function handleCreate() {
 }
 
 /** 查看商机详情 */
-function handleDetail(row: CrmBusinessApi.Business) {
+function handleDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmBusinessApi.Business) {
+function handleCustomerDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmBusinessApi.Business>,
+  } as VxeTableGridOptions<CrmBusinessRespVO>,
   gridEvents: {
     checkboxAll: setCheckedRows,
     checkboxChange: setCheckedRows,

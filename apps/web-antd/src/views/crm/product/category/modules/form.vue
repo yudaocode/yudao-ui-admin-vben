@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmProductCategoryApi } from '#/api/crm/product/category';
+import type {
+  CrmProductCategoryCreateReqVO,
+  CrmProductCategoryRespVO,
+} from '#/api/crm/product/category';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmProductCategoryApi.ProductCategory>();
+const formData = ref<CrmProductCategoryRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['产品分类'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as CrmProductCategoryApi.ProductCategory;
+    const data = (await formApi.getValues()) as CrmProductCategoryCreateReqVO;
     try {
       await (formData.value?.id
         ? updateProductCategory(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as CrmProductCategoryApi.ProductCategory;
+    let data = modalApi.getData() as CrmProductCategoryRespVO;
     if (!data || !data.id) {
       // 设置上级
       await formApi.setValues(data);

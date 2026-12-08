@@ -1,8 +1,8 @@
 <!-- 商机列表：用于【客户】【联系人】详情中，展示其关联的商机列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmBusinessApi } from '#/api/crm/business';
-import type { CrmContactApi } from '#/api/crm/contact';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
+import type { CrmContactBusinessReqVO } from '#/api/crm/contact';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -46,8 +46,8 @@ const [DetailListModal, detailListModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const checkedRows = ref<CrmBusinessApi.Business[]>([]);
-function setCheckedRows({ records }: { records: CrmBusinessApi.Business[] }) {
+const checkedRows = ref<CrmBusinessRespVO[]>([]);
+function setCheckedRows({ records }: { records: CrmBusinessRespVO[] }) {
   checkedRows.value = records;
 }
 
@@ -95,12 +95,12 @@ async function handleDeleteContactBusinessList() {
 }
 
 /** 查看商机详情 */
-function handleDetail(row: CrmBusinessApi.Business) {
+function handleDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmBusinessApi.Business) {
+function handleCustomerDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -109,7 +109,7 @@ async function handleCreateContactBusinessList(businessIds: number[]) {
   const data = {
     contactId: props.bizId,
     businessIds,
-  } as CrmContactApi.ContactBusinessReqVO;
+  } as CrmContactBusinessReqVO;
   await createContactBusinessList(data);
   handleRefresh();
 }
@@ -151,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmBusinessApi.Business>,
+  } as VxeTableGridOptions<CrmBusinessRespVO>,
   gridEvents: {
     checkboxAll: setCheckedRows,
     checkboxChange: setCheckedRows,

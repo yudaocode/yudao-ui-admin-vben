@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmCustomerLimitConfigApi } from '#/api/crm/customer/limitConfig';
+import type {
+  CrmCustomerLimitConfigRespVO,
+  CrmCustomerLimitConfigSaveReqVO,
+} from '#/api/crm/customer/limitConfig';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmCustomerLimitConfigApi.CustomerLimitConfig>();
+const formData = ref<CrmCustomerLimitConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['规则'])
@@ -49,8 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as CrmCustomerLimitConfigApi.CustomerLimitConfig;
+    const data = (await formApi.getValues()) as CrmCustomerLimitConfigSaveReqVO;
     try {
       await (formData.value?.id
         ? updateCustomerLimitConfig(data)
@@ -69,8 +71,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data =
-      modalApi.getData() as CrmCustomerLimitConfigApi.CustomerLimitConfig;
+    let data = modalApi.getData() as CrmCustomerLimitConfigRespVO;
     if (!data) {
       return;
     }

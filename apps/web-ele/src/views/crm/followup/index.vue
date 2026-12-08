@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmFollowUpApi } from '#/api/crm/followup';
+import type { CrmFollowUpRecordRespVO } from '#/api/crm/followup';
 
 import { watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -40,7 +40,7 @@ function handleCreate() {
 }
 
 /** 删除跟进记录 */
-async function handleDelete(row: CrmFollowUpApi.FollowUpRecord) {
+async function handleDelete(row: CrmFollowUpRecordRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -92,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<CrmFollowUpApi.FollowUpRecord>,
+  } as VxeTableGridOptions<CrmFollowUpRecordRespVO>,
 });
 
 /** 监听业务 ID 变化 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmContactApi } from '#/api/crm/contact';
+import type { CrmContactRespVO } from '#/api/crm/contact';
 
 import { Divider } from 'ant-design-vue';
 
@@ -9,7 +9,7 @@ import { useFollowUpDetailSchema } from '#/views/crm/followup/data';
 import { useDetailBaseSchema } from '../data';
 
 defineProps<{
-  contact: CrmContactApi.Contact;
+  contact: CrmContactRespVO;
 }>();
 
 const [BaseDescriptions] = useDescription({

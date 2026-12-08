@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmCustomerPoolConfigApi } from '#/api/crm/customer/poolConfig';
+import type { CrmCustomerPoolConfigSaveReqVO } from '#/api/crm/customer/poolConfig';
 
 import { onMounted } from 'vue';
 
@@ -38,8 +38,7 @@ async function handleSubmit() {
     return;
   }
   // 提交表单
-  const data =
-    (await formApi.getValues()) as CrmCustomerPoolConfigApi.CustomerPoolConfig;
+  const data = (await formApi.getValues()) as CrmCustomerPoolConfigSaveReqVO;
   if (!data.enabled) {
     data.contactExpireDays = undefined;
     data.dealExpireDays = undefined;

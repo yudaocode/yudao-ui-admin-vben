@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContractApi } from '#/api/crm/contract';
+import type { CrmContractRespVO } from '#/api/crm/contract';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -45,7 +45,7 @@ function handleChangeSceneType(key: number | string) {
 async function handleExport() {
   const formValues = await gridApi.formApi.getValues();
   const data = await exportContract({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...formValues,
   });
   downloadFileFromBlobPart({ fileName: '合同.xls', source: data });
@@ -57,12 +57,12 @@ function handleCreate() {
 }
 
 /** 编辑合同 */
-function handleEdit(row: CrmContractApi.Contract) {
+function handleEdit(row: CrmContractRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除合同 */
-async function handleDelete(row: CrmContractApi.Contract) {
+async function handleDelete(row: CrmContractRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -77,7 +77,7 @@ async function handleDelete(row: CrmContractApi.Contract) {
 }
 
 /** 提交审核 */
-async function handleSubmit(row: CrmContractApi.Contract) {
+async function handleSubmit(row: CrmContractRespVO) {
   const hideLoading = message.loading({
     content: '提交审核中...',
     duration: 0,
@@ -92,27 +92,27 @@ async function handleSubmit(row: CrmContractApi.Contract) {
 }
 
 /** 查看合同详情 */
-function handleDetail(row: CrmContractApi.Contract) {
+function handleDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmContractApi.Contract) {
+function handleCustomerDetail(row: CrmContractRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
 /** 查看联系人详情 */
-function handleContactDetail(row: CrmContractApi.Contract) {
+function handleContactDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.signContactId } });
 }
 
 /** 查看商机详情 */
-function handleBusinessDetail(row: CrmContractApi.Contract) {
+function handleBusinessDetail(row: CrmContractRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.businessId } });
 }
 
 /** 查看审批详情 */
-function handleProcessDetail(row: CrmContractApi.Contract) {
+function handleProcessDetail(row: CrmContractRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -133,7 +133,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getContractPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -147,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContractApi.Contract>,
+  } as VxeTableGridOptions<CrmContractRespVO>,
 });
 </script>
 

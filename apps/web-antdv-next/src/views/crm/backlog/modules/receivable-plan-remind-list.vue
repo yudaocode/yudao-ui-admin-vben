@@ -1,7 +1,7 @@
 <!-- 待回款提醒 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivablePlanApi } from '#/api/crm/receivable/plan';
+import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
 
 import { useRouter } from 'vue-router';
 
@@ -12,7 +12,7 @@ import { Button } from 'antdv-next';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getReceivablePlanPage } from '#/api/crm/receivable/plan';
 import { TableAction } from '#/components/table-action';
-import Form from '#/views/crm/receivable/modules/form.vue';
+import { ReceivableForm } from '#/views/crm/receivable/components';
 import { useGridColumns } from '#/views/crm/receivable/plan/data';
 
 import { RECEIVABLE_REMIND_TYPE } from '../data';
@@ -20,22 +20,22 @@ import { RECEIVABLE_REMIND_TYPE } from '../data';
 const { push } = useRouter();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ReceivableForm,
   destroyOnClose: true,
 });
 
 /** 打开回款详情 */
-function handleDetail(row: CrmReceivablePlanApi.Plan) {
+function handleDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmReceivablePlanDetail', params: { id: row.id } });
 }
 
 /** 打开客户详情 */
-function handleCustomerDetail(row: CrmReceivablePlanApi.Plan) {
+function handleCustomerDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
 /** 创建回款 */
-function handleCreateReceivable(row: CrmReceivablePlanApi.Plan) {
+function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
   formModalApi.setData({ plan: row }).open();
 }
 
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivablePlanApi.Plan>,
+  } as VxeTableGridOptions<CrmReceivablePlanRespVO>,
 });
 </script>
 

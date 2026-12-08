@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -25,14 +25,14 @@ import {
 } from '#/api/crm/receivable';
 import { $t } from '#/locales';
 
+import { ReceivableForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ReceivableForm,
   destroyOnClose: true,
 });
 
@@ -51,7 +51,7 @@ function handleChangeSceneType(key: number | string) {
 async function handleExport() {
   const formValues = await gridApi.formApi.getValues();
   const data = await exportReceivable({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...formValues,
   });
   downloadFileFromBlobPart({ fileName: '回款.xls', source: data });
@@ -63,12 +63,12 @@ function handleCreate() {
 }
 
 /** 编辑回款 */
-function handleEdit(row: CrmReceivableApi.Receivable) {
+function handleEdit(row: CrmReceivableRespVO) {
   formModalApi.setData({ receivable: row }).open();
 }
 
 /** 删除回款 */
-async function handleDelete(row: CrmReceivableApi.Receivable) {
+async function handleDelete(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
@@ -82,7 +82,7 @@ async function handleDelete(row: CrmReceivableApi.Receivable) {
 }
 
 /** 提交审核 */
-async function handleSubmit(row: CrmReceivableApi.Receivable) {
+async function handleSubmit(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: '提交审核中...',
   });
@@ -96,22 +96,22 @@ async function handleSubmit(row: CrmReceivableApi.Receivable) {
 }
 
 /** 查看回款详情 */
-function handleDetail(row: CrmReceivableApi.Receivable) {
+function handleDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmReceivableApi.Receivable) {
+function handleCustomerDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
 /** 查看合同详情 */
-function handleContractDetail(row: CrmReceivableApi.Receivable) {
+function handleContractDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.contractId } });
 }
 
 /** 查看审批详情 */
-function handleProcessDetail(row: CrmReceivableApi.Receivable) {
+function handleProcessDetail(row: CrmReceivableRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -132,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getReceivablePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -146,7 +146,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 

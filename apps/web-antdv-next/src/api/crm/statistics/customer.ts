@@ -1,105 +1,107 @@
 import { requestClient } from '#/api/request';
 
-export namespace CrmStatisticsCustomerApi {
-  /** 客户统计请求 */
-  export interface CustomerSummaryReqVO {
-    times: string[];
-    interval: number;
-    deptId: number;
-    userId: number;
-    userIds: number[];
-  }
+/** CRM 数据统计的员工客户分析 Request VO */
+export interface CrmStatisticsCustomerReqVO {
+  deptId?: number; // 部门 id
+  userId?: number; // 负责人用户 id
+  userIds?: number[]; // 负责人用户 id 集合
+  interval?: number; // 时间间隔类型，参见 DateIntervalEnum 枚举
+  times?: string[]; // 时间范围
+}
 
-  /** 客户总量分析(按日期)响应 */
-  export interface CustomerSummaryByDateRespVO {
-    time: string;
-    customerCreateCount: number;
-    customerDealCount: number;
-  }
+/** CRM 客户分析(按用户) 基础 VO */
+export interface CrmStatisticsCustomerByUserBaseRespVO {
+  ownerUserId: number; // 负责人编号
+  ownerUserName: string; // 负责人
+}
 
-  /** 客户总量分析(按用户)响应 */
-  export interface CustomerSummaryByUserRespVO {
-    ownerUserName: string;
-    customerCreateCount: number;
-    customerDealCount: number;
-    contractPrice: number;
-    receivablePrice: number;
-  }
+/** CRM 客户总量分析(按日期) VO */
+export interface CrmStatisticsCustomerSummaryByDateRespVO {
+  time: string; // 时间轴
+  customerCreateCount: number; // 新建客户数
+  customerDealCount: number; // 成交客户数
+}
 
-  /** 客户跟进次数分析(按日期)响应 */
-  export interface FollowUpSummaryByDateRespVO {
-    time: string;
-    followUpRecordCount: number;
-    followUpCustomerCount: number;
-  }
+/** CRM 客户总量分析(按用户) VO */
+export interface CrmStatisticsCustomerSummaryByUserRespVO extends CrmStatisticsCustomerByUserBaseRespVO {
+  customerCreateCount: number; // 新建客户数
+  customerDealCount: number; // 成交客户数
+  contractPrice: number; // 合同总金额
+  receivablePrice: number; // 回款金额
+}
 
-  /** 客户跟进次数分析(按用户)响应 */
-  export interface FollowUpSummaryByUserRespVO {
-    ownerUserName: string;
-    followupRecordCount: number;
-    followupCustomerCount: number;
-  }
+/** CRM 跟进次数分析(按日期) VO */
+export interface CrmStatisticsFollowUpSummaryByDateRespVO {
+  time: string; // 时间轴
+  followUpRecordCount: number; // 跟进次数
+  followUpCustomerCount: number; // 跟进客户数
+}
 
-  /** 客户跟进方式统计响应 */
-  export interface FollowUpSummaryByTypeRespVO {
-    followUpType: string;
-    followUpRecordCount: number;
-  }
+/** CRM 跟进次数分析(按用户) VO */
+export interface CrmStatisticsFollowUpSummaryByUserRespVO extends CrmStatisticsCustomerByUserBaseRespVO {
+  followUpRecordCount: number; // 跟进次数
+  followUpCustomerCount: number; // 跟进客户数
+}
 
-  /** 合同摘要信息响应 */
-  export interface CustomerContractSummaryRespVO {
-    customerName: string;
-    contractName: string;
-    totalPrice: number;
-    receivablePrice: number;
-    customerType: string;
-    customerSource: string;
-    ownerUserName: string;
-    creatorUserName: string;
-    createTime: Date;
-    orderDate: Date;
-  }
+/** CRM 跟进次数分析(按类型) VO */
+export interface CrmStatisticsFollowUpSummaryByTypeRespVO {
+  followUpType: number; // 跟进类型
+  followUpRecordCount: number; // 跟进次数
+}
 
-  /** 客户公海分析(按日期)响应 */
-  export interface PoolSummaryByDateRespVO {
-    time: string;
-    customerPutCount: number;
-    customerTakeCount: number;
-  }
+/** CRM 客户转化率分析 VO */
+export interface CrmStatisticsCustomerContractSummaryRespVO {
+  customerName: string; // 客户名称
+  contractName: string; // 合同名称
+  totalPrice: number; // 合同总金额
+  receivablePrice: number; // 回款金额
+  industryId: number; // 客户行业编号
+  source: number; // 客户来源编号
+  ownerUserId: number; // 负责人编号
+  ownerUserName: string; // 负责人
+  creator: string; // 创建人编号
+  creatorUserName: string; // 创建人
+  createTime: Date; // 创建时间
+  orderDate: Date; // 下单日期
+}
 
-  /** 客户公海分析(按用户)响应 */
-  export interface PoolSummaryByUserRespVO {
-    ownerUserName: string;
-    customerPutCount: number;
-    customerTakeCount: number;
-  }
+/** CRM 公海客户分析(按日期) VO */
+export interface CrmStatisticsPoolSummaryByDateRespVO {
+  time: string; // 时间轴
+  customerPutCount: number; // 进入公海客户数
+  customerTakeCount: number; // 公海领取客户数
+}
 
-  /** 客户成交周期(按日期)响应 */
-  export interface CustomerDealCycleByDateRespVO {
-    time: string;
-    customerDealCycle: number;
-  }
+/** CRM 公海客户分析(按用户) VO */
+export interface CrmStatisticsPoolSummaryByUserRespVO extends CrmStatisticsCustomerByUserBaseRespVO {
+  customerPutCount: number; // 进入公海客户数
+  customerTakeCount: number; // 公海领取客户数
+}
 
-  /** 客户成交周期(按用户)响应 */
-  export interface CustomerDealCycleByUserRespVO {
-    ownerUserName: string;
-    customerDealCycle: number;
-    customerDealCount: number;
-  }
+/** CRM 客户成交周期分析(按日期) VO */
+export interface CrmStatisticsCustomerDealCycleByDateRespVO {
+  time: string; // 时间轴
+  customerDealCycle: number; // 成交周期
+}
 
-  /** 客户成交周期(按地区)响应 */
-  export interface CustomerDealCycleByAreaRespVO {
-    areaName: string;
-    customerDealCycle: number;
-    customerDealCount: number;
-  }
+/** CRM 成交周期分析(按用户) VO */
+export interface CrmStatisticsCustomerDealCycleByUserRespVO extends CrmStatisticsCustomerByUserBaseRespVO {
+  customerDealCycle: number; // 成交周期
+  customerDealCount: number; // 成交客户数
+}
 
-  /** 客户成交周期(按产品)响应 */
-  export interface CustomerDealCycleByProductRespVO {
-    productName: string;
-    customerDealCycle: number;
-    customerDealCount: number;
-  }
+/** CRM 客户成交周期分析(按区域) VO */
+export interface CrmStatisticsCustomerDealCycleByAreaRespVO {
+  areaName: string; // 省份名称
+  customerDealCycle: number; // 成交周期
+  customerDealCount: number; // 成交客户数
+}
+
+/** CRM 客户成交周期分析(按产品) VO */
+export interface CrmStatisticsCustomerDealCycleByProductRespVO {
+  productName: string; // 产品名称
+  customerDealCycle: number; // 成交周期
+  customerDealCount: number; // 成交客户数
 }
 
 export function getDatas(activeTabName: any, params: any) {
@@ -167,111 +169,99 @@ export function getChartDatas(activeTabName: any, params: any) {
 }
 
 /** 客户总量分析(按日期) */
-export function getCustomerSummaryByDate(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerSummaryByDateRespVO[]
-  >('/crm/statistics-customer/get-customer-summary-by-date', { params });
+export function getCustomerSummaryByDate(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsCustomerSummaryByDateRespVO[]>(
+    '/crm/statistics-customer/get-customer-summary-by-date',
+    { params },
+  );
 }
 
 /** 客户总量分析(按用户) */
-export function getCustomerSummaryByUser(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerSummaryByUserRespVO[]
-  >('/crm/statistics-customer/get-customer-summary-by-user', { params });
+export function getCustomerSummaryByUser(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsCustomerSummaryByUserRespVO[]>(
+    '/crm/statistics-customer/get-customer-summary-by-user',
+    { params },
+  );
 }
 
 /** 客户跟进次数分析(按日期) */
-export function getFollowUpSummaryByDate(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.FollowUpSummaryByDateRespVO[]
-  >('/crm/statistics-customer/get-follow-up-summary-by-date', { params });
+export function getFollowUpSummaryByDate(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsFollowUpSummaryByDateRespVO[]>(
+    '/crm/statistics-customer/get-follow-up-summary-by-date',
+    { params },
+  );
 }
 
 /** 客户跟进次数分析(按用户) */
-export function getFollowUpSummaryByUser(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.FollowUpSummaryByUserRespVO[]
-  >('/crm/statistics-customer/get-follow-up-summary-by-user', { params });
+export function getFollowUpSummaryByUser(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsFollowUpSummaryByUserRespVO[]>(
+    '/crm/statistics-customer/get-follow-up-summary-by-user',
+    { params },
+  );
 }
 
 /** 获取客户跟进方式统计数 */
-export function getFollowUpSummaryByType(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.FollowUpSummaryByTypeRespVO[]
-  >('/crm/statistics-customer/get-follow-up-summary-by-type', { params });
+export function getFollowUpSummaryByType(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsFollowUpSummaryByTypeRespVO[]>(
+    '/crm/statistics-customer/get-follow-up-summary-by-type',
+    { params },
+  );
 }
 
 /** 合同摘要信息(客户转化率页面) */
-export function getContractSummary(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerContractSummaryRespVO[]
-  >('/crm/statistics-customer/get-contract-summary', { params });
+export function getContractSummary(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsCustomerContractSummaryRespVO[]>(
+    '/crm/statistics-customer/get-contract-summary',
+    { params },
+  );
 }
 
 /** 获取客户公海分析(按日期) */
-export function getPoolSummaryByDate(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<CrmStatisticsCustomerApi.PoolSummaryByDateRespVO[]>(
+export function getPoolSummaryByDate(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsPoolSummaryByDateRespVO[]>(
     '/crm/statistics-customer/get-pool-summary-by-date',
     { params },
   );
 }
 
 /** 获取客户公海分析(按用户) */
-export function getPoolSummaryByUser(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<CrmStatisticsCustomerApi.PoolSummaryByUserRespVO[]>(
+export function getPoolSummaryByUser(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsPoolSummaryByUserRespVO[]>(
     '/crm/statistics-customer/get-pool-summary-by-user',
     { params },
   );
 }
 
 /** 获取客户成交周期(按日期) */
-export function getCustomerDealCycleByDate(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerDealCycleByDateRespVO[]
-  >('/crm/statistics-customer/get-customer-deal-cycle-by-date', { params });
+export function getCustomerDealCycleByDate(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsCustomerDealCycleByDateRespVO[]>(
+    '/crm/statistics-customer/get-customer-deal-cycle-by-date',
+    { params },
+  );
 }
 
 /** 获取客户成交周期(按用户) */
-export function getCustomerDealCycleByUser(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerDealCycleByUserRespVO[]
-  >('/crm/statistics-customer/get-customer-deal-cycle-by-user', { params });
+export function getCustomerDealCycleByUser(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsCustomerDealCycleByUserRespVO[]>(
+    '/crm/statistics-customer/get-customer-deal-cycle-by-user',
+    { params },
+  );
 }
 
 /** 获取客户成交周期(按地区) */
-export function getCustomerDealCycleByArea(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
-) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerDealCycleByAreaRespVO[]
-  >('/crm/statistics-customer/get-customer-deal-cycle-by-area', { params });
+export function getCustomerDealCycleByArea(params: CrmStatisticsCustomerReqVO) {
+  return requestClient.get<CrmStatisticsCustomerDealCycleByAreaRespVO[]>(
+    '/crm/statistics-customer/get-customer-deal-cycle-by-area',
+    { params },
+  );
 }
 
 /** 获取客户成交周期(按产品) */
 export function getCustomerDealCycleByProduct(
-  params: CrmStatisticsCustomerApi.CustomerSummaryReqVO,
+  params: CrmStatisticsCustomerReqVO,
 ) {
-  return requestClient.get<
-    CrmStatisticsCustomerApi.CustomerDealCycleByProductRespVO[]
-  >('/crm/statistics-customer/get-customer-deal-cycle-by-product', { params });
+  return requestClient.get<CrmStatisticsCustomerDealCycleByProductRespVO[]>(
+    '/crm/statistics-customer/get-customer-deal-cycle-by-product',
+    { params },
+  );
 }

@@ -1,11 +1,14 @@
 <script lang="ts" setup>
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type {
+  CrmReceivableRespVO,
+  CrmReceivableSaveReqVO,
+} from '#/api/crm/receivable';
 
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
-import { ElMessage } from 'element-plus';
+import { message } from 'ant-design-vue';
 
 import { getContractSimpleList } from '#/api/crm/contract';
 import {
@@ -19,18 +22,18 @@ import { useFormSchema } from '../data';
 
 type ReceivablePrefillData = Partial<
   Pick<
-    CrmReceivableApi.Receivable,
+    CrmReceivableRespVO,
     'contractId' | 'customerId' | 'price' | 'returnType'
   >
 > & { id?: number };
 
 type ReceivableFormModalData = ReceivablePrefillData & {
   plan?: ReceivablePrefillData;
-  receivable?: Pick<CrmReceivableApi.Receivable, 'id'>;
+  receivable?: Pick<CrmReceivableRespVO, 'id'>;
 };
 
 const emit = defineEmits(['success']);
-const formData = ref<Partial<CrmReceivableApi.Receivable>>();
+const formData = ref<Partial<CrmReceivableRespVO>>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['回款'])
@@ -52,8 +55,8 @@ const [Form, formApi] = useVbenForm({
 /** 构建新增回款的预填表单 */
 async function buildCreateFormData(
   plan: ReceivablePrefillData,
-): Promise<Partial<CrmReceivableApi.Receivable>> {
-  const values: Partial<CrmReceivableApi.Receivable> = {
+): Promise<Partial<CrmReceivableRespVO>> {
+  const values: Partial<CrmReceivableRespVO> = {
     contractId: plan?.contractId,
     customerId: plan?.customerId,
   };
@@ -69,7 +72,8 @@ async function buildCreateFormData(
     const contracts = await getContractSimpleList(values.customerId);
     const contract = contracts.find((item) => item.id === values.contractId);
     if (contract) {
-      values.price = contract.totalPrice - contract.totalReceivablePrice;
+      values.price =
+        (contract.totalPrice ?? 0) - (contract.totalReceivablePrice ?? 0);
     }
   }
   return values;
@@ -83,7 +87,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmReceivableApi.Receivable;
+    const data = (await formApi.getValues()) as CrmReceivableSaveReqVO;
     try {
       await (formData.value?.id
         ? updateReceivable(data)
@@ -91,7 +95,7 @@ const [Modal, modalApi] = useVbenModal({
       // 关闭并提示
       await modalApi.close();
       emit('success');
-      ElMessage.success($t('ui.actionMessage.operationSuccess'));
+      message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
       modalApi.unlock();
     }

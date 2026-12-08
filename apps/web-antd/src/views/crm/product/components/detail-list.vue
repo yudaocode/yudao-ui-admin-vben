@@ -1,7 +1,8 @@
 <!-- 产品列表：用于【商机】【合同】详情中，展示它们关联的产品列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmProductApi } from '#/api/crm/product';
+import type { CrmBusinessProductRespVO } from '#/api/crm/business';
+import type { CrmContractProductRespVO } from '#/api/crm/contract';
 
 import { ref } from 'vue';
 
@@ -40,8 +41,8 @@ const [Grid] = useVbenVxeGrid({
             props.bizType === BizTypeEnum.CRM_BUSINESS
               ? await getBusiness(props.bizId)
               : await getContract(props.bizId);
-          discountPercent.value = data.discountPercent;
-          totalProductPrice.value = data.totalProductPrice;
+          discountPercent.value = data.discountPercent ?? 0;
+          totalProductPrice.value = data.totalProductPrice ?? 0;
           return data.products;
         },
       },
@@ -55,7 +56,7 @@ const [Grid] = useVbenVxeGrid({
       keyField: 'id',
       isHover: true,
     },
-  } as VxeTableGridOptions<CrmProductApi.Product>,
+  } as VxeTableGridOptions<CrmBusinessProductRespVO | CrmContractProductRespVO>,
 });
 </script>
 

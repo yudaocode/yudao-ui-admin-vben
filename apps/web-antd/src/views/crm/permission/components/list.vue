@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmPermissionApi } from '#/api/crm/permission';
+import type { CrmPermissionRespVO } from '#/api/crm/permission';
 
 import { ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
 
-import { ElMessage } from 'element-plus';
+import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -31,7 +31,7 @@ const emits = defineEmits<{
   (e: 'quitTeam'): void;
 }>();
 
-const gridData = ref<CrmPermissionApi.Permission[]>([]);
+const gridData = ref<CrmPermissionRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -49,14 +49,10 @@ function handleRefresh() {
   gridApi.query();
 }
 
-const checkedRows = ref<CrmPermissionApi.Permission[]>([]);
-function setCheckedRows({
-  records,
-}: {
-  records: CrmPermissionApi.Permission[];
-}) {
+const checkedRows = ref<CrmPermissionRespVO[]>([]);
+function setCheckedRows({ records }: { records: CrmPermissionRespVO[] }) {
   if (records.some((item) => item.level === PermissionLevelEnum.OWNER)) {
-    ElMessage.warning('不能选择负责人！');
+    message.warning('不能选择负责人！');
     gridApi.grid.setAllCheckboxRow(false);
     return;
   }
@@ -76,11 +72,11 @@ function handleCreate() {
 /** 编辑团队成员 */
 function handleEdit() {
   if (checkedRows.value.length === 0) {
-    ElMessage.error('请先选择团队成员后操作！');
+    message.error('请先选择团队成员后操作！');
     return;
   }
   if (checkedRows.value.length > 1) {
-    ElMessage.error('只能选择一个团队成员进行编辑！');
+    message.error('只能选择一个团队成员进行编辑！');
     return;
   }
   formModalApi
@@ -96,7 +92,7 @@ function handleEdit() {
 /** 删除团队成员 */
 async function handleDelete() {
   if (checkedRows.value.length === 0) {
-    ElMessage.error('请先选择团队成员后操作！');
+    message.error('请先选择团队成员后操作！');
     return;
   }
   try {
@@ -113,7 +109,7 @@ async function handleDelete() {
     throw new Error('移出失败');
   }
   // 提示并返回成功
-  ElMessage.success($t('ui.actionMessage.operationSuccess'));
+  message.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
   return true;
 }
@@ -128,7 +124,7 @@ async function handleQuit() {
         item.level === PermissionLevelEnum.OWNER,
     );
   if (permission) {
-    ElMessage.warning('负责人不能退出团队！');
+    message.warning('负责人不能退出团队！');
     return;
   }
 
@@ -136,11 +132,11 @@ async function handleQuit() {
     .getData()
     .find((item) => item.userId === userStore.userInfo?.id);
   if (!userPermission) {
-    ElMessage.warning('你不是团队成员！');
+    message.warning('你不是团队成员！');
     return;
   }
   await deleteSelfPermission(userPermission.id!);
-  ElMessage.success('退出团队成员成功！');
+  message.success('退出团队成员成功！');
   emits('quitTeam');
 }
 
@@ -171,7 +167,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmPermissionApi.Permission>,
+  } as VxeTableGridOptions<CrmPermissionRespVO>,
   gridEvents: {
     checkboxAll: setCheckedRows,
     checkboxChange: setCheckedRows,
@@ -241,7 +237,8 @@ watch(
             },
             {
               label: $t('common.delete'),
-              type: 'danger',
+              type: 'primary',
+              danger: true,
               icon: ACTION_ICON.DELETE,
               ifShow: validateOwnerUser,
               onClick: handleDelete,
@@ -249,7 +246,8 @@ watch(
             },
             {
               label: '退出团队',
-              type: 'danger',
+              type: 'primary',
+              danger: true,
               ifShow: !validateOwnerUser && gridData.length > 0,
               onClick: handleQuit,
             },

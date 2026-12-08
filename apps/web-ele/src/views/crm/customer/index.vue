@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmCustomerApi } from '#/api/crm/customer';
+import type { CrmCustomerRespVO } from '#/api/crm/customer';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -61,7 +61,7 @@ function handleImport() {
 async function handleExport() {
   const formValues = await gridApi.formApi.getValues();
   const data = await exportCustomer({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...formValues,
   });
   downloadFileFromBlobPart({ fileName: '客户.xls', source: data });
@@ -73,12 +73,12 @@ function handleCreate() {
 }
 
 /** 编辑客户 */
-function handleEdit(row: CrmCustomerApi.Customer) {
+function handleEdit(row: CrmCustomerRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除客户 */
-async function handleDelete(row: CrmCustomerApi.Customer) {
+async function handleDelete(row: CrmCustomerRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -92,7 +92,7 @@ async function handleDelete(row: CrmCustomerApi.Customer) {
 }
 
 /** 查看客户详情 */
-function handleDetail(row: CrmCustomerApi.Customer) {
+function handleDetail(row: CrmCustomerRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.id } });
 }
 
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getCustomerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -124,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmCustomerApi.Customer>,
+  } as VxeTableGridOptions<CrmCustomerRespVO>,
 });
 </script>
 

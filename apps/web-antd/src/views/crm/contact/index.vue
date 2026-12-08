@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContactApi } from '#/api/crm/contact';
+import type { CrmContactRespVO } from '#/api/crm/contact';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -44,7 +44,7 @@ function handleChangeSceneType(key: number | string) {
 async function handleExport() {
   const formValues = await gridApi.formApi.getValues();
   const data = await exportContact({
-    sceneType: sceneType.value,
+    sceneType: Number(sceneType.value),
     ...formValues,
   });
   downloadFileFromBlobPart({ fileName: '联系人.xls', source: data });
@@ -56,12 +56,12 @@ function handleCreate() {
 }
 
 /** 编辑联系人 */
-function handleEdit(row: CrmContactApi.Contact) {
+function handleEdit(row: CrmContactRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除联系人 */
-async function handleDelete(row: CrmContactApi.Contact) {
+async function handleDelete(row: CrmContactRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -76,12 +76,12 @@ async function handleDelete(row: CrmContactApi.Contact) {
 }
 
 /** 查看联系人详情 */
-function handleDetail(row: CrmContactApi.Contact) {
+function handleDetail(row: CrmContactRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
-function handleCustomerDetail(row: CrmContactApi.Contact) {
+function handleCustomerDetail(row: CrmContactRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getContactPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: sceneType.value,
+            sceneType: Number(sceneType.value),
             ...formValues,
           });
         },
@@ -113,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContactApi.Contact>,
+  } as VxeTableGridOptions<CrmContactRespVO>,
 });
 </script>
 

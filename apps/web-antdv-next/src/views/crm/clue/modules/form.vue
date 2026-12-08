@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmClueApi } from '#/api/crm/clue';
+import type { CrmClueRespVO, CrmClueSaveReqVO } from '#/api/crm/clue';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmClueApi.Clue>();
+const formData = ref<CrmClueRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['线索'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmClueApi.Clue;
+    const data = (await formApi.getValues()) as CrmClueSaveReqVO;
     try {
       await (formData.value?.id ? updateClue(data) : createClue(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmClueApi.Clue;
+    const data = modalApi.getData() as CrmClueRespVO;
     if (!data || !data.id) {
       return;
     }

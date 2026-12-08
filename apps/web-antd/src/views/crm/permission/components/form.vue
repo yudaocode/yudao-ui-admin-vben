@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { CrmPermissionApi } from '#/api/crm/permission';
+import type {
+  CrmPermissionRespVO,
+  CrmPermissionSaveReqVO,
+  CrmPermissionUpdateReqVO,
+} from '#/api/crm/permission';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +18,10 @@ import { $t } from '#/locales';
 import { useFormSchema } from './data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmPermissionApi.Permission>();
+/** 团队成员表单：ids 存在时为编辑（批量修改权限级别） */
+type PermissionFormData = Partial<CrmPermissionSaveReqVO> & { ids?: number[] };
+
+const formData = ref<PermissionFormData>();
 const getTitle = computed(() => {
   return formData.value?.ids
     ? $t('ui.actionTitle.edit', ['团队成员'])
@@ -34,7 +41,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal<CrmPermissionApi.Permission>({
+const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>({
   async onConfirm() {
     const { valid } = await formApi.validate();
     if (!valid) {
@@ -42,7 +49,8 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionApi.Permission>({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmPermissionApi.Permission;
+    const data = (await formApi.getValues()) as CrmPermissionSaveReqVO &
+      CrmPermissionUpdateReqVO;
     try {
       await (formData.value?.ids
         ? updatePermission(data)

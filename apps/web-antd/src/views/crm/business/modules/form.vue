@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { CrmBusinessApi } from '#/api/crm/business';
+import type {
+  CrmBusinessRespVO,
+  CrmBusinessSaveReqVO,
+} from '#/api/crm/business';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { ProductEditTable } from '#/views/crm/product/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmBusinessApi.Business>();
+const formData = ref<CrmBusinessRespVO>();
 const customerLocked = ref(false);
 const productFormRef = ref<InstanceType<typeof ProductEditTable>>();
 const getTitle = computed(() => {
@@ -32,7 +35,7 @@ const getTitle = computed(() => {
 
 async function handleUpdateProducts(products: any) {
   if (!formData.value) {
-    formData.value = {} as CrmBusinessApi.Business;
+    formData.value = {} as CrmBusinessRespVO;
   }
   formData.value.products = products;
   const totalProductPrice =
@@ -80,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmBusinessApi.Business;
+    const data = (await formApi.getValues()) as CrmBusinessSaveReqVO;
     data.products = formData.value?.products;
     try {
       await (formData.value?.id ? updateBusiness(data) : createBusiness(data));
@@ -99,7 +102,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmBusinessApi.Business;
+    const data = modalApi.getData() as CrmBusinessRespVO;
     customerLocked.value = !data?.id && !!data?.customerId;
     if (!data || !data.id) {
       await formApi.setValues(data ?? {});

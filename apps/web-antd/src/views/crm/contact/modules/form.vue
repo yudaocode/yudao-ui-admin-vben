@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CrmContactApi } from '#/api/crm/contact';
+import type { CrmContactRespVO, CrmContactSaveReqVO } from '#/api/crm/contact';
 
 import { computed, ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<CrmContactApi.Contact>();
+const formData = ref<CrmContactRespVO>();
 const customerLocked = ref(false);
 const getTitle = computed(() => {
   return formData.value?.id
@@ -41,7 +41,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as CrmContactApi.Contact;
+    const data = (await formApi.getValues()) as CrmContactSaveReqVO;
     try {
       await (formData.value?.id ? updateContact(data) : createContact(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as CrmContactApi.Contact;
+    const data = modalApi.getData() as CrmContactRespVO;
     customerLocked.value = !data?.id && !!data?.customerId;
     if (!data) {
       return;

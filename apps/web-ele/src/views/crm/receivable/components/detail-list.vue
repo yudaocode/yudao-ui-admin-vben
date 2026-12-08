@@ -1,7 +1,7 @@
 <!-- 回款列表：用于【客户】【合同】详情中，展示它们关联的回款列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmReceivableApi } from '#/api/crm/receivable';
+import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -14,8 +14,8 @@ import {
 } from '#/api/crm/receivable';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   contractId?: number; // 合同编号
@@ -43,12 +43,12 @@ function handleCreate() {
 }
 
 /** 编辑回款 */
-function handleEdit(row: CrmReceivableApi.Receivable) {
+function handleEdit(row: CrmReceivableRespVO) {
   formModalApi.setData({ receivable: row }).open();
 }
 
 /** 删除回款 */
-async function handleDelete(row: CrmReceivableApi.Receivable) {
+async function handleDelete(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmReceivableApi.Receivable>,
+  } as VxeTableGridOptions<CrmReceivableRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmProductApi } from '#/api/crm/product';
+import type { CrmProductRespVO } from '#/api/crm/product';
 
 import { useRouter } from 'vue-router';
 
@@ -39,7 +39,7 @@ async function handleExport() {
 }
 
 /** 打开详情 */
-function handleDetail(row: CrmProductApi.Product) {
+function handleDetail(row: CrmProductRespVO) {
   push({ name: 'CrmProductDetail', params: { id: row.id } });
 }
 
@@ -49,12 +49,12 @@ function handleCreate() {
 }
 
 /** 编辑产品 */
-function handleEdit(row: CrmProductApi.Product) {
+function handleEdit(row: CrmProductRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除产品 */
-async function handleDelete(row: CrmProductApi.Product) {
+async function handleDelete(row: CrmProductRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -95,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmProductApi.Product>,
+  } as VxeTableGridOptions<CrmProductRespVO>,
 });
 </script>
 

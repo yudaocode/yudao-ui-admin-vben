@@ -1,7 +1,7 @@
 <!-- 合同列表：用于【客户】【商机】【联系人】详情中，展示它们关联的合同列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmContractApi } from '#/api/crm/contract';
+import type { CrmContractRespVO } from '#/api/crm/contract';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -34,8 +34,8 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 /** 已选择的合同 */
-const checkedRows = ref<CrmContractApi.Contract[]>();
-function setCheckedRows({ records }: { records: CrmContractApi.Contract[] }) {
+const checkedRows = ref<CrmContractRespVO[]>();
+function setCheckedRows({ records }: { records: CrmContractRespVO[] }) {
   checkedRows.value = records;
 }
 
@@ -58,7 +58,7 @@ function handleCreate() {
 }
 
 /** 查看合同详情 */
-function handleDetail(row: CrmContractApi.Contract) {
+function handleDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.id } });
 }
 
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<CrmContractApi.Contract>,
+  } as VxeTableGridOptions<CrmContractRespVO>,
   gridEvents: {
     checkboxAll: setCheckedRows,
     checkboxChange: setCheckedRows,

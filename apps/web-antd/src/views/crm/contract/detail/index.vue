@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CrmContractApi } from '#/api/crm/contract';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { CrmContractRespVO } from '#/api/crm/contract';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -36,8 +36,8 @@ const tabs = useTabs();
 
 const loading = ref(false); // 加载中
 const contractId = ref(0); // 合同编号
-const contract = ref<CrmContractApi.Contract>({} as CrmContractApi.Contract); // 合同详情
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]); // 操作日志
+const contract = ref<CrmContractRespVO>({} as CrmContractRespVO); // 合同详情
+const logList = ref<OperateLogRespVO[]>([]); // 操作日志
 const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
 
 const [Descriptions] = useDescription({
