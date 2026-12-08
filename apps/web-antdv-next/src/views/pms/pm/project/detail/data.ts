@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkItemWorkLogApi } from '#/api/pms/pm/workitem/worklog';
+import type { PmsProjectWorkLogReportItemRespVO } from '#/api/pms/pm/workitem/worklog';
 
 import dayjs from 'dayjs';
 
@@ -8,7 +8,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 import { formatDateWithWeekday } from '#/views/pms/pm/utils/format';
 
 /** 工时报表行：迭代分组行包含工作项子行 */
-export type ReportRow = PmsWorkItemWorkLogApi.ProjectWorkLogReportItem & {
+export type ReportRow = PmsProjectWorkLogReportItemRespVO & {
   children?: ReportRow[];
   group?: boolean;
   rowKey: string;

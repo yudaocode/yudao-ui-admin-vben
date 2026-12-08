@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeContentPermissionApi } from '#/api/pms/kb/content/permission';
-import type { PmsKnowledgeLibraryMemberApi } from '#/api/pms/kb/library/member';
+import type {
+  PmsKnowledgeContentPermissionMemberRespVO,
+  PmsKnowledgeContentPermissionRespVO,
+} from '#/api/pms/kb/content/permission';
+import type { PmsKnowledgeLibraryMemberRespVO } from '#/api/pms/kb/library/member';
 import type { DeptRespVO } from '#/api/system/dept';
 
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
@@ -34,36 +37,35 @@ defineOptions({ name: 'PmsKnowledgeContentPermissionForm' });
 
 const emit = defineEmits(['success']);
 
-interface EditableMember
-  extends PmsKnowledgeContentPermissionApi.KnowledgeContentPermissionMember {
+interface EditableMember extends Omit<
+  PmsKnowledgeContentPermissionMemberRespVO,
+  'id'
+> {
+  id?: number; // 新增且未保存的协作者没有编号
   identityType: (typeof PmsKnowledgeContentIdentityType)[keyof typeof PmsKnowledgeContentIdentityType];
   ownerStatus?: boolean;
 }
 
 const creatorUserId = ref(0); // 权限拥有者用户编号
 const libraryOpenStatus = ref(true); // 知识库是否公开
-const libraryMembers = ref<
-  PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember[]
->([]); // 私有知识库可选成员
+const libraryMembers = ref<PmsKnowledgeLibraryMemberRespVO[]>([]); // 私有知识库可选成员
 const deptTreeData = ref<DeptRespVO[]>([]); // 部门树
-const formData =
-  reactive<PmsKnowledgeContentPermissionApi.KnowledgeContentPermission>({
-    id: 0,
-    libraryId: 0,
-    openStatus: true,
-    openLevel: PmsKnowledgeContentLevel.PREVIEW as number,
-    creatorUserId: 0,
-    currentUserLevel: 0,
-    members:
-      [] as PmsKnowledgeContentPermissionApi.KnowledgeContentPermissionMember[],
-  }); // 表单数据
+const formData = reactive<PmsKnowledgeContentPermissionRespVO>({
+  id: 0,
+  libraryId: 0,
+  openStatus: true,
+  openLevel: PmsKnowledgeContentLevel.PREVIEW as number,
+  creatorUserId: 0,
+  currentUserLevel: 0,
+  members: [] as PmsKnowledgeContentPermissionMemberRespVO[],
+}); // 表单数据
 const memberList = ref<EditableMember[]>([]); // 协作者列表
 // 可选用户成员
 const availableUserMembers = computed(() =>
   libraryMembers.value.filter(
     (
       member,
-    ): member is PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember & {
+    ): member is PmsKnowledgeLibraryMemberRespVO & {
       userId: number;
     } => member.userId !== undefined && member.userId !== creatorUserId.value,
   ),
@@ -73,7 +75,7 @@ const availableDeptMembers = computed(() =>
   libraryMembers.value.filter(
     (
       member,
-    ): member is PmsKnowledgeLibraryMemberApi.KnowledgeLibraryMember & {
+    ): member is PmsKnowledgeLibraryMemberRespVO & {
       deptId: number;
     } => member.deptId !== undefined,
   ),

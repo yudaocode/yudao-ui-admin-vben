@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { ref, watch } from 'vue';
 
@@ -33,7 +33,7 @@ const props = withDefaults(
 const emit = defineEmits(['update:modelValue']);
 
 const loading = ref(false); // 选项加载中
-const workItemList = ref<PmsWorkItemApi.WorkItem[]>([]); // 工作项选项
+const workItemList = ref<PmsWorkItemRespVO[]>([]); // 工作项选项
 
 /** 查询工作项选项 */
 async function getWorkItemList() {
@@ -43,14 +43,13 @@ async function getWorkItemList() {
   }
   loading.value = true;
   try {
-    const list = await getAllPageItems<PmsWorkItemApi.WorkItem>(
-      (pageNo, pageSize) =>
-        getWorkItemPage({
-          pageNo,
-          pageSize,
-          projectId: props.projectId,
-          type: props.type,
-        }),
+    const list = await getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) =>
+      getWorkItemPage({
+        pageNo,
+        pageSize,
+        projectId: props.projectId,
+        type: props.type,
+      }),
     );
     workItemList.value = list.filter(
       (workItem) => workItem.id !== props.excludeId,

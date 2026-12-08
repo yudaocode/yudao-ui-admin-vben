@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryTemplateApi } from '#/api/pms/kb/library/template';
+import type {
+  PmsKnowledgeLibraryTemplateDocumentSaveReqVO,
+  PmsKnowledgeLibraryTemplateSaveReqVO,
+} from '#/api/pms/kb/library/template';
 
 import { computed, markRaw, ref } from 'vue';
 
@@ -25,8 +28,7 @@ defineOptions({ name: 'PmsKnowledgeLibraryTemplateForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-type TemplateDocument =
-  PmsKnowledgeLibraryTemplateApi.KnowledgeLibraryTemplateDocument;
+type TemplateDocument = PmsKnowledgeLibraryTemplateDocumentSaveReqVO;
 
 const formType = ref<'create' | 'update'>('create');
 const documents = ref<TemplateDocument[]>([]);
@@ -212,7 +214,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = {
       ...values,
       documents: documents.value,
-    } as PmsKnowledgeLibraryTemplateApi.KnowledgeLibraryTemplateSaveReq;
+    } as PmsKnowledgeLibraryTemplateSaveReqVO;
     modalApi.lock();
     try {
       if (formType.value === 'create') {

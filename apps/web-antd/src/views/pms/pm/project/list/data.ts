@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
-import type { PmsProjectGroupApi } from '#/api/pms/pm/project/group';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
+import type { PmsProjectGroupRespVO } from '#/api/pms/pm/project/group';
 
 import { markRaw } from 'vue';
 
@@ -15,7 +15,7 @@ import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(
-  getGroups: () => PmsProjectGroupApi.ProjectGroup[],
+  getGroups: () => PmsProjectGroupRespVO[],
   isParticipatedScene: () => boolean,
 ): VbenFormSchema[] {
   return [
@@ -48,7 +48,7 @@ export function useGridFormSchema(
         allowClear: true,
         options: getGroups().map((group) => ({
           label: `${group.name}（${group.projectCount}）`,
-          value: group.id!,
+          value: group.id,
         })),
         placeholder: '请选择个人分组',
       }),
@@ -63,7 +63,7 @@ export function useGridFormSchema(
 /** 列表的字段 */
 export function useGridColumns(
   showFavorite: boolean,
-): VxeTableGridOptions<PmsProjectApi.Project>['columns'] {
+): VxeTableGridOptions<PmsProjectRespVO>['columns'] {
   return [
     {
       field: 'name',

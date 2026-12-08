@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -18,7 +18,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsProjectApi.Project>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsProjectRespVO>['columns'] {
   return [
     {
       field: 'name',

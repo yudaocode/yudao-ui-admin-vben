@@ -2,7 +2,7 @@ import type { KnowledgeTreeNode } from './types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeRecycleApi } from '#/api/pms/kb/recycle';
+import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 
 import { markRaw } from 'vue';
 
@@ -17,7 +17,7 @@ import {
   PmsKnowledgeUploadFileTypes,
 } from '#/views/pms/kb/utils/constants';
 
-import KnowledgeDocumentLabelSelect from './components/knowledge-document-label-select.vue';
+import KnowledgeDocumentLabelSelect from './modules/document-label-select.vue';
 import { getKnowledgeTreeNodeTypeName } from './types';
 
 /** 知识库主页列表的字段 */
@@ -95,7 +95,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
 /** 回收站列表的字段 */
 export function useRecycleGridColumns(
   activeType: number,
-): VxeTableGridOptions<PmsKnowledgeRecycleApi.KnowledgeRecycle>['columns'] {
+): VxeTableGridOptions<PmsKnowledgeRecycleRespVO>['columns'] {
   return [
     {
       field: 'name',

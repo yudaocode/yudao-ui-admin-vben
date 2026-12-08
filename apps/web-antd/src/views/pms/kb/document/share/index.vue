@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeDocumentShareApi } from '#/api/pms/kb/interaction/share';
+import type { PmsKnowledgeDocumentSharePublicRespVO } from '#/api/pms/kb/interaction/share';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -16,8 +16,7 @@ defineOptions({ name: 'PmsKnowledgeDocumentShare' });
 
 const route = useRoute(); // 当前路由
 const loading = ref(false); // 数据加载中
-const document =
-  ref<PmsKnowledgeDocumentShareApi.KnowledgeDocumentSharePublic>(); // 共享文档详情
+const document = ref<PmsKnowledgeDocumentSharePublicRespVO>(); // 共享文档详情
 
 /** 获得共享文档详情 */
 async function getDocument() {

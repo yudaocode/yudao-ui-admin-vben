@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectAnnouncementApi } from '#/api/pms/pm/project/announcement';
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
+import type { PmsProjectAnnouncementRespVO } from '#/api/pms/pm/project/announcement';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { markRaw } from 'vue';
 
@@ -15,7 +15,7 @@ import { UserSelect } from '#/views/system/user/components';
 /** 列表的字段 */
 export function useAnnouncementColumns(
   editable: boolean,
-): VxeTableGridOptions<PmsProjectAnnouncementApi.ProjectAnnouncement>['columns'] {
+): VxeTableGridOptions<PmsProjectAnnouncementRespVO>['columns'] {
   return [
     {
       align: 'left',
@@ -204,7 +204,7 @@ export function useProjectMemberFormSchema(
 /** 成员列表的字段 */
 export function useProjectMemberGridColumns(
   showAction: boolean,
-): VxeTableGridOptions<PmsProjectMemberApi.ProjectMember>['columns'] {
+): VxeTableGridOptions<PmsProjectMemberRespVO>['columns'] {
   return [
     {
       field: 'nickname',

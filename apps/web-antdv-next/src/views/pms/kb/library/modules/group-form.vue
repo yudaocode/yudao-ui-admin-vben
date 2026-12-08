@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeGroupApi } from '#/api/pms/kb/library/group';
+import type {
+  PmsKnowledgeGroupRespVO,
+  PmsKnowledgeGroupSaveReqVO,
+} from '#/api/pms/kb/library/group';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +17,6 @@ import {
   updateKnowledgeGroup,
 } from '#/api/pms/kb/library/group';
 import { $t } from '#/locales';
-import { PmsKnowledgeGroupType } from '#/views/pms/kb/utils/constants';
 
 import { useGroupFormSchema } from '../data';
 
@@ -22,7 +24,7 @@ defineOptions({ name: 'PmsKnowledgeGroupForm' });
 
 const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
 
-const formData = ref<PmsKnowledgeGroupApi.KnowledgeGroup>();
+const formData = ref<PmsKnowledgeGroupRespVO>();
 
 const getTitle = computed(() =>
   formData.value?.id
@@ -50,11 +52,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: PmsKnowledgeGroupApi.KnowledgeGroup = {
+    const data: PmsKnowledgeGroupSaveReqVO = {
       id: formData.value?.id,
       name: values.name.trim(),
-      sort: formData.value?.sort ?? 0,
-      type: formData.value?.type ?? PmsKnowledgeGroupType.CUSTOM,
     };
     try {
       await (formData.value?.id

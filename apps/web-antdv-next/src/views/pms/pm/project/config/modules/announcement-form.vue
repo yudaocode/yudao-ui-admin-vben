@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsProjectAnnouncementApi } from '#/api/pms/pm/project/announcement';
+import type { PmsProjectAnnouncementSaveReqVO } from '#/api/pms/pm/project/announcement';
 
 import { computed, ref } from 'vue';
 
@@ -53,7 +53,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const data =
-        (await formApi.getValues()) as PmsProjectAnnouncementApi.ProjectAnnouncement;
+        (await formApi.getValues()) as PmsProjectAnnouncementSaveReqVO;
       if (formType.value === 'create') {
         await createProjectAnnouncement(data);
         message.success('创建成功');

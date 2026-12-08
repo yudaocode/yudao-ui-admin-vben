@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
+import type { PmsKnowledgeLibraryRespVO } from '#/api/pms/kb/library';
 
 import { onMounted, ref } from 'vue';
 
@@ -36,7 +36,7 @@ const emit = defineEmits<{
 }>(); // 定义 modelValue 更新和 change 事件
 
 const loading = ref(false); // 知识库列表加载中
-const libraryList = ref<PmsKnowledgeLibraryApi.KnowledgeLibrary[]>([]); // 可访问的知识库列表
+const libraryList = ref<PmsKnowledgeLibraryRespVO[]>([]); // 可访问的知识库列表
 
 /** 处理选中值变化 */
 function handleChange(value: any) {
@@ -48,10 +48,9 @@ function handleChange(value: any) {
 async function getLibraryList() {
   loading.value = true;
   try {
-    libraryList.value =
-      await getAllPageItems<PmsKnowledgeLibraryApi.KnowledgeLibrary>(
-        (pageNo, pageSize) => getKnowledgeLibraryPage({ pageNo, pageSize }),
-      );
+    libraryList.value = await getAllPageItems<PmsKnowledgeLibraryRespVO>(
+      (pageNo, pageSize) => getKnowledgeLibraryPage({ pageNo, pageSize }),
+    );
   } finally {
     loading.value = false;
   }

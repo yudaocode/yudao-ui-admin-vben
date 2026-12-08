@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectTemplateApi } from '#/api/pms/pm/project/template';
+import type { PmsProjectTemplateRespVO } from '#/api/pms/pm/project/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -15,7 +15,7 @@ import {
 } from '#/api/pms/pm/project/template';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import ProjectTemplateForm from './project-template-form.vue';
+import ProjectTemplateForm from './modules/form.vue';
 
 defineOptions({ name: 'PmsProjectTemplate' });
 
@@ -67,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsProjectTemplateApi.ProjectTemplate>,
+  } as VxeTableGridOptions<PmsProjectTemplateRespVO>,
 });
 </script>
 

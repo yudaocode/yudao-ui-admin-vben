@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeDocumentLabelApi } from '#/api/pms/kb/content/document/label';
+import type { PmsKnowledgeDocumentLabelSaveReqVO } from '#/api/pms/kb/content/document/label';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +21,7 @@ defineOptions({ name: 'PmsKnowledgeLabelForm' });
 
 const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
 
-const formData = ref<PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel>();
+const formData = ref<PmsKnowledgeDocumentLabelSaveReqVO>();
 
 const getTitle = computed(() =>
   formData.value?.id
@@ -49,8 +49,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel = {
-      id: formData.value?.id ?? (undefined as unknown as number),
+    const data: PmsKnowledgeDocumentLabelSaveReqVO = {
+      id: formData.value?.id,
       name: values.name,
       color: values.color,
     };

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeInteractionApi } from '#/api/pms/kb/interaction/types';
+import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -34,7 +34,7 @@ function handleTypeChange() {
 }
 
 /** 打开内容详情 */
-function openItem(item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem) {
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.type === PmsKnowledgeObjectType.LIBRARY) {
     router.push(`/pms/kb/library/${item.libraryId}`);
     return;
@@ -53,9 +53,7 @@ function openItem(item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem) {
 }
 
 /** 取消关注并刷新列表 */
-async function removeFavorite(
-  item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem,
-) {
+async function removeFavorite(item: PmsKnowledgeInteractionItemRespVO) {
   await deleteKnowledgeFavorite(item.type, item.entityId);
   message.success('已取消关注');
   await gridApi.reload();
@@ -64,7 +62,7 @@ async function removeFavorite(
 /** 切换关注状态，取消确认时保持原值 */
 async function handleCancelFavorite(
   newStatus: boolean,
-  item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem,
+  item: PmsKnowledgeInteractionItemRespVO,
 ): Promise<boolean> {
   if (newStatus) return false;
   try {
@@ -106,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeInteractionApi.KnowledgeInteractionItem>,
+  } as VxeTableGridOptions<PmsKnowledgeInteractionItemRespVO>,
 });
 </script>
 

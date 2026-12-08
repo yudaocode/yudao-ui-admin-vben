@@ -1,4 +1,4 @@
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import dayjs from 'dayjs';
 
@@ -82,12 +82,12 @@ export function stripHtmlTags(content: string) {
 }
 
 /** 格式化项目工作项数量 */
-export function formatProjectWorkItemCounts(project: PmsProjectApi.Project) {
+export function formatProjectWorkItemCounts(project: PmsProjectRespVO) {
   return `${project.completedWorkItemCount}/${project.pendingWorkItemCount}/${project.processingWorkItemCount}`;
 }
 
 /** 计算项目工作项完成率 */
-export function formatProjectCompletionRate(project: PmsProjectApi.Project) {
+export function formatProjectCompletionRate(project: PmsProjectRespVO) {
   const total =
     project.pendingWorkItemCount +
     project.processingWorkItemCount +

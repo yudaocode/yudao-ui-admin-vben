@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
-import type { PmsKnowledgeDocumentLabelApi } from '#/api/pms/kb/content/document/label';
+import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
+import type { PmsKnowledgeDocumentLabelRespVO } from '#/api/pms/kb/content/document/label';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -31,9 +31,7 @@ defineOptions({ name: 'PmsKnowledgeDocumentLabel' });
 
 const router = useRouter(); // 路由
 const labelLoading = ref(true); // 标签列表加载中
-const labelList = ref<PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel[]>(
-  [],
-); // 标签列表
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]); // 标签列表
 const labelKeyword = ref(''); // 标签关键字
 const selectedLabelId = ref<number>(); // 当前标签编号
 const total = ref(0); // 文档总数
@@ -83,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeDocumentApi.KnowledgeDocument>,
+  } as VxeTableGridOptions<PmsKnowledgeDocumentRespVO>,
 });
 
 /** 获得标签列表 */
@@ -124,9 +122,7 @@ function clearSelectedLabel() {
 }
 
 /** 打开文档详情 */
-function openDocumentDetail(
-  document: PmsKnowledgeDocumentApi.KnowledgeDocument,
-) {
+function openDocumentDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push({
     path: `/pms/kb/library/${document.libraryId}`,
     query: { documentId: String(document.id) },

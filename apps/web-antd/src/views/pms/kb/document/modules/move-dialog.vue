@@ -1,7 +1,12 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
-import type { PmsKnowledgeFolderApi } from '#/api/pms/kb/content/folder';
+import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
+import type {
+  PmsKnowledgeFolderRespVO,
+  PmsKnowledgeTreeDocumentNodeRespVO,
+  PmsKnowledgeTreeFolderNodeRespVO,
+  PmsKnowledgeTreeRespVO,
+} from '#/api/pms/kb/content/folder';
 
 import { computed, markRaw, ref } from 'vue';
 
@@ -15,7 +20,7 @@ import {
   getKnowledgeTree,
   moveKnowledgeFolder,
 } from '#/api/pms/kb/content/folder';
-import KnowledgeLibrarySelect from '#/views/pms/kb/library/components/knowledge-library-select.vue';
+import { KnowledgeLibrarySelect } from '#/views/pms/kb/library/components';
 import { PmsKnowledgeRootId } from '#/views/pms/kb/utils/constants';
 import { canManageKnowledgeContent } from '#/views/pms/kb/utils/permission';
 
@@ -39,7 +44,7 @@ const sourceLibraryId = ref(0); // 源知识库编号
 const sourceParentId = ref(0); // 源父文件夹或父文档编号
 const sourceFolderId = ref(0); // 源文档所属文件夹编号
 const targetLibraryId = ref<number>(); // 目标知识库编号
-const targetTree = ref<PmsKnowledgeFolderApi.KnowledgeTree>(); // 目标知识库目录树
+const targetTree = ref<PmsKnowledgeTreeRespVO>(); // 目标知识库目录树
 
 // 内容移动目标选项
 const targetOptions = computed<TargetOption[]>(() => {
@@ -135,7 +140,7 @@ async function loadTargetTree() {
 
 /** 构建文件夹选项 */
 function buildFolderOption(
-  folder: PmsKnowledgeFolderApi.KnowledgeFolderTreeNode,
+  folder: PmsKnowledgeTreeFolderNodeRespVO,
 ): TargetOption {
   const isSourceOrDescendant =
     contentKind.value === 'folder' &&
@@ -163,7 +168,7 @@ function buildFolderOption(
 
 /** 构建文档选项 */
 function buildDocumentOption(
-  document: PmsKnowledgeDocumentApi.KnowledgeDocumentTreeNode,
+  document: PmsKnowledgeTreeDocumentNodeRespVO,
   folderId: number,
 ): TargetOption {
   const isSourceOrDescendant =
@@ -186,7 +191,7 @@ function buildDocumentOption(
 
 /** 判断目录树是否包含文件夹 */
 function containsFolder(
-  folder: PmsKnowledgeFolderApi.KnowledgeFolderTreeNode,
+  folder: PmsKnowledgeTreeFolderNodeRespVO,
   id: number,
 ): boolean {
   return (
@@ -197,9 +202,9 @@ function containsFolder(
 
 /** 查找文件夹 */
 function findFolder(
-  folders: PmsKnowledgeFolderApi.KnowledgeFolderTreeNode[],
+  folders: PmsKnowledgeTreeFolderNodeRespVO[],
   id: number,
-): PmsKnowledgeFolderApi.KnowledgeFolderTreeNode | undefined {
+): PmsKnowledgeTreeFolderNodeRespVO | undefined {
   for (const folder of folders) {
     if (folder.id === id) return folder;
     const child = findFolder(folder.children, id);
@@ -219,7 +224,7 @@ function isSourceFolderOrDescendant(targetId: number) {
 
 /** 判断目录树是否包含文档 */
 function containsDocument(
-  document: PmsKnowledgeDocumentApi.KnowledgeDocumentTreeNode,
+  document: PmsKnowledgeTreeDocumentNodeRespVO,
   id: number,
 ): boolean {
   return (
@@ -230,9 +235,9 @@ function containsDocument(
 
 /** 查找文档 */
 function findDocument(
-  documents: PmsKnowledgeDocumentApi.KnowledgeDocumentTreeNode[],
+  documents: PmsKnowledgeTreeDocumentNodeRespVO[],
   id: number,
-): PmsKnowledgeDocumentApi.KnowledgeDocumentTreeNode | undefined {
+): PmsKnowledgeTreeDocumentNodeRespVO | undefined {
   for (const document of documents) {
     if (document.id === id) return document;
     const child = findDocument(document.children, id);
@@ -255,8 +260,8 @@ function isSourceDocumentOrDescendant(targetId: number) {
 
 /** 收集文件夹中的文档 */
 function collectFolderDocuments(
-  folder: PmsKnowledgeFolderApi.KnowledgeFolderTreeNode,
-): PmsKnowledgeDocumentApi.KnowledgeDocumentTreeNode[] {
+  folder: PmsKnowledgeTreeFolderNodeRespVO,
+): PmsKnowledgeTreeDocumentNodeRespVO[] {
   return [
     ...folder.documents,
     ...folder.children.flatMap(collectFolderDocuments),
@@ -342,9 +347,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as {
-      content:
-        | PmsKnowledgeDocumentApi.KnowledgeDocument
-        | PmsKnowledgeFolderApi.KnowledgeFolder;
+      content: PmsKnowledgeDocumentRespVO | PmsKnowledgeFolderRespVO;
       kind: 'document' | 'folder';
     };
     // 1. 初始化待移动内容
@@ -354,7 +357,7 @@ const [Modal, modalApi] = useVbenModal({
     sourceParentId.value = data.content.parentId;
     sourceFolderId.value =
       data.kind === 'document'
-        ? (data.content as PmsKnowledgeDocumentApi.KnowledgeDocument).folderId
+        ? (data.content as PmsKnowledgeDocumentRespVO).folderId
         : PmsKnowledgeRootId;
 
     // 2. 重置目标位置表单

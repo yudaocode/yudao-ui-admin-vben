@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { markRaw } from 'vue';
 
@@ -9,8 +9,8 @@ import { getDictLabel, getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { Tinymce as RichTextarea } from '#/components/tinymce';
-import IterationSelect from '#/views/pms/pm/iteration/components/iteration-select.vue';
-import ProjectMemberSelect from '#/views/pms/pm/project/components/project-member-select.vue';
+import { IterationSelect } from '#/views/pms/pm/iteration/components';
+import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
 import {
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
@@ -19,7 +19,7 @@ import {
 } from '#/views/pms/pm/utils/constants';
 
 import WorkItemSelect from '../components/work-item-select.vue';
-import WorkItemLabelSelect from '../label/work-item-label-select.vue';
+import { WorkItemLabelSelect } from '../label/components';
 
 /** 工作项列表和看板共用的筛选表单 */
 export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
@@ -205,7 +205,7 @@ export function useWorkItemImportFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
   return [
     {
       field: 'serialNumber',
@@ -272,7 +272,7 @@ export function useGridColumns(): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['
 export function useWorkItemGridColumns(
   type: number,
   projectType: number,
-): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['columns'] {
+): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
   const workItemTypeName =
     getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-';
   return [

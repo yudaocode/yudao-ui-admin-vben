@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectGroupApi } from '#/api/pms/pm/project/group';
+import type { PmsProjectGroupRespVO } from '#/api/pms/pm/project/group';
 
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -29,7 +29,7 @@ const emit = defineEmits(['success']); // 定义 success 事件，用于项目�
 const { hasAccessByCodes } = useAccess();
 const sortLoading = ref(false); // 保存排序的加载中
 const sortChanged = ref(false); // 分组排序是否发生变化
-const groupList = ref<PmsProjectGroupApi.ProjectGroup[]>([]); // 项目分组列表
+const groupList = ref<PmsProjectGroupRespVO[]>([]); // 项目分组列表
 const gridWrapperRef = ref<HTMLElement>(); // 表格容器 Ref
 let sortable: Sortable | undefined; // 表格拖拽实例
 
@@ -59,7 +59,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       isHover: true,
     },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<PmsProjectGroupApi.ProjectGroup>,
+  } as VxeTableGridOptions<PmsProjectGroupRespVO>,
 });
 
 /** 项目分组发生变化 */
@@ -69,7 +69,7 @@ async function handleGroupChanged() {
 }
 
 /** 打开项目分组表单 */
-function openForm(group?: PmsProjectGroupApi.ProjectGroup) {
+function openForm(group?: PmsProjectGroupRespVO) {
   projectGroupFormModalApi.setData(group).open();
 }
 

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { PmsProjectGroupApi } from '#/api/pms/pm/project/group';
+import type {
+  PmsProjectGroupRespVO,
+  PmsProjectGroupSaveReqVO,
+} from '#/api/pms/pm/project/group';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ defineOptions({ name: 'PmsProjectGroupForm' });
 
 const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
 
-const formData = ref<PmsProjectGroupApi.ProjectGroup>(); // 表单数据
+const formData = ref<PmsProjectGroupRespVO>(); // 表单数据
 const getTitle = computed(() => (formData.value?.id ? '修改' : '新增')); // 弹窗标题
 
 const [Form, formApi] = useVbenForm({
@@ -43,11 +46,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     const values = await formApi.getValues();
     // 分组名称提交前去除首尾空格
-    const data: PmsProjectGroupApi.ProjectGroup = {
+    const data: PmsProjectGroupSaveReqVO = {
       id: formData.value?.id,
       name: values.name.trim(),
-      sort: formData.value?.sort,
-      type: formData.value?.type,
     };
     try {
       await (formData.value?.id
@@ -65,9 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as
-      | PmsProjectGroupApi.ProjectGroup
-      | undefined;
+    const data = modalApi.getData() as PmsProjectGroupRespVO | undefined;
     formData.value = data;
     await formApi.setValues({ name: data?.name ?? '' });
   },

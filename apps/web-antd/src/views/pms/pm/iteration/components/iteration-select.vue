@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsIterationApi } from '#/api/pms/pm/iteration';
+import type { PmsIterationRespVO } from '#/api/pms/pm/iteration';
 
 import { ref, watch } from 'vue';
 
@@ -33,13 +33,13 @@ const props = withDefaults(
 const emit = defineEmits(['update:modelValue']);
 
 const loading = ref(false); // 选项加载中
-const iterationList = ref<PmsIterationApi.Iteration[]>([]); // 迭代选项
+const iterationList = ref<PmsIterationRespVO[]>([]); // 迭代选项
 
 /** 查询项目迭代选项 */
 async function getIterationList(projectId: number) {
   loading.value = true;
   try {
-    iterationList.value = await getAllPageItems<PmsIterationApi.Iteration>(
+    iterationList.value = await getAllPageItems<PmsIterationRespVO>(
       (pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }),
     );
   } finally {

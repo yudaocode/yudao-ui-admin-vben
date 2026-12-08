@@ -1,15 +1,23 @@
 import type { PageParam, PageResult } from '@vben/request';
 
-import type { PmsKnowledgeInteractionApi } from '../types';
+import type { PmsKnowledgeInteractionItemRespVO } from '../types';
 
 import { requestClient } from '#/api/request';
 
+/** 知识收藏（关注）分页 Request VO */
+export interface PmsKnowledgeFavoritePageReqVO extends PageParam {
+  type?: number; // 对象类型
+}
+
+/** 知识收藏（关注）保存 Request VO */
+export interface PmsKnowledgeFavoriteSaveReqVO {
+  type: number; // 对象类型
+  entityId: number; // 对象编号
+}
+
 /** 关注知识对象 */
-export function createKnowledgeFavorite(data: {
-  entityId: number;
-  type: number;
-}) {
-  return requestClient.post<number>('/pms/kb/favorite/create', data);
+export function createKnowledgeFavorite(data: PmsKnowledgeFavoriteSaveReqVO) {
+  return requestClient.post<boolean>('/pms/kb/favorite/create', data);
 }
 
 /** 取消关注知识对象 */
@@ -20,17 +28,19 @@ export function deleteKnowledgeFavorite(type: number, entityId: number) {
 }
 
 /** 查询关注列表分页 */
-export function getKnowledgeFavoritePage(params: PageParam) {
-  return requestClient.get<
-    PageResult<PmsKnowledgeInteractionApi.KnowledgeInteractionItem>
-  >('/pms/kb/favorite/page', { params });
+export function getKnowledgeFavoritePage(
+  params: PmsKnowledgeFavoritePageReqVO,
+) {
+  return requestClient.get<PageResult<PmsKnowledgeInteractionItemRespVO>>(
+    '/pms/kb/favorite/page',
+    { params },
+  );
 }
 
 /** 查询指定知识库内的关注内容 */
 export function getKnowledgeFavoriteList(libraryId: number) {
-  return requestClient.get<
-    PmsKnowledgeInteractionApi.KnowledgeInteractionItem[]
-  >('/pms/kb/favorite/list', { params: { libraryId } });
+  return requestClient.get<PmsKnowledgeInteractionItemRespVO[]>(
+    '/pms/kb/favorite/list',
+    { params: { libraryId } },
+  );
 }
-
-export type { PmsKnowledgeInteractionApi } from '../types';

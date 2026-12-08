@@ -2,8 +2,11 @@
 import type { EChartsOption } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
-import type { PmsProjectGroupApi } from '#/api/pms/pm/project/group';
+import type {
+  PmsProjectOverviewTrendPointRespVO,
+  PmsProjectRespVO,
+} from '#/api/pms/pm/project';
+import type { PmsProjectGroupRespVO } from '#/api/pms/pm/project/group';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -57,12 +60,17 @@ import {
   formatProjectWorkItemCounts,
 } from '#/views/pms/pm/utils/format';
 
-import FavoriteTrendChart from './components/favorite-trend-chart.vue';
+import ProjectForm from '../components/project-form.vue';
 import ProjectGroupList from './components/group/project-group-list.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import ProjectForm from './modules/form.vue';
+import FavoriteTrendChart from './modules/favorite-trend-chart.vue';
 
 defineOptions({ name: 'PmsProjectList' });
+
+/** 星标项目：项目信息加上页面拼装的近十四日完成趋势 */
+interface FavoriteProject extends PmsProjectRespVO {
+  completedTrends?: PmsProjectOverviewTrendPointRespVO[];
+}
 
 const { hasAccessByCodes } = useAccess();
 const { push, replace } = useRouter(); // 路由
@@ -76,9 +84,9 @@ const PROJECT_SCENE_TAB_MAP: Record<number, string> = {
 }; // 项目范围与路由页签参数的映射
 const initialized = ref(false); // 页面是否完成初始化
 const favoriteLoading = ref(false); // 星标项目加载中
-const favoriteProjectList = ref<PmsProjectApi.Project[]>([]); // 星标项目列表
+const favoriteProjectList = ref<FavoriteProject[]>([]); // 星标项目列表
 const sceneType = ref<number>(getProjectSceneByRoute()); // 当前项目范围
-const groupList = ref<PmsProjectGroupApi.ProjectGroup[]>([]); // 当前用户的个人项目分组列表
+const groupList = ref<PmsProjectGroupRespVO[]>([]); // 当前用户的个人项目分组列表
 const isParticipatedScene = computed(
   () => sceneType.value === PmsProjectSceneType.PARTICIPATED,
 ); // 是否“我参与的项目”场景
@@ -87,9 +95,7 @@ const movableGroupList = computed(() =>
 ); // 可以移动到的个人分组
 
 /** 生成星标项目近十四日完成趋势图配置 */
-function getFavoriteTrendChartOptions(
-  project: PmsProjectApi.Project,
-): EChartsOption {
+function getFavoriteTrendChartOptions(project: FavoriteProject): EChartsOption {
   const trends = project.completedTrends || [];
   return {
     animation: false,
@@ -160,7 +166,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsProjectApi.Project>,
+  } as VxeTableGridOptions<PmsProjectRespVO>,
 });
 
 /** 查询星标项目列表 */
@@ -196,7 +202,7 @@ async function getGroupList() {
 }
 
 /** 打开项目详情 */
-function openProjectDetail(project: PmsProjectApi.Project) {
+function openProjectDetail(project: PmsProjectRespVO) {
   push({
     name: 'PmsProjectDetail',
     params: {
@@ -260,7 +266,7 @@ async function handleMoveGroup(projectId: number, groupId: number) {
 }
 
 /** 星标或取消星标项目 */
-async function handleCollect(project: PmsProjectApi.Project) {
+async function handleCollect(project: PmsProjectRespVO) {
   await (project.favoriteStatus
     ? deleteProjectFavorite(project.id)
     : createProjectFavorite(project.id));
@@ -270,7 +276,7 @@ async function handleCollect(project: PmsProjectApi.Project) {
 }
 
 /** 主动退出项目 */
-async function handleExit(project: PmsProjectApi.Project) {
+async function handleExit(project: PmsProjectRespVO) {
   try {
     // 退出的二次确认
     await confirm(
@@ -286,7 +292,7 @@ async function handleExit(project: PmsProjectApi.Project) {
 /** 处理项目生命周期操作 */
 async function handleProjectCommand(
   command: string,
-  project: PmsProjectApi.Project,
+  project: PmsProjectRespVO,
 ) {
   if (command === 'config') {
     openProjectConfig(project.id);

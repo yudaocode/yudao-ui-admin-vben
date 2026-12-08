@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
+import type { PmsKnowledgeLibrarySaveReqVO } from '#/api/pms/kb/library';
+import type { PmsKnowledgeLibraryTemplateRespVO } from '#/api/pms/kb/library/template';
 
 import { computed, ref } from 'vue';
 
@@ -17,8 +18,8 @@ import {
   updateKnowledgeLibrary,
 } from '#/api/pms/kb/library';
 
+import KnowledgeMemberForm from '../components/member-form.vue';
 import { useLibraryFormSchema } from '../data';
-import KnowledgeMemberForm from './member-form.vue';
 
 defineOptions({ name: 'PmsKnowledgeLibraryForm' });
 
@@ -27,10 +28,9 @@ const emit = defineEmits(['success']);
 const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 修改
 const templateSelecting = ref(false); // 是否正在选择知识库模板
 const templateLoading = ref(false); // 模板加载中
-const templateList = ref<PmsKnowledgeLibraryApi.KnowledgeLibraryTemplate[]>([]); // 知识库模板列表
+const templateList = ref<PmsKnowledgeLibraryTemplateRespVO[]>([]); // 知识库模板列表
 const selectedTemplateId = ref(0); // 0 表示空白知识库
-const formData =
-  ref<PmsKnowledgeLibraryApi.KnowledgeLibrary>(getDefaultFormData()); // 表单数据
+const formData = ref<PmsKnowledgeLibrarySaveReqVO>(getDefaultFormData()); // 表单数据
 const currentUserId = useUserStore().userInfo?.id; // 创建人用户编号，不能重复加入初始成员
 const dialogTitle = ref(''); // 弹窗标题
 const selectedTemplate = computed(() =>
@@ -113,7 +113,7 @@ function handleMemberSuccess() {
 }
 
 /** 获得默认表单数据 */
-function getDefaultFormData(): PmsKnowledgeLibraryApi.KnowledgeLibrary {
+function getDefaultFormData(): PmsKnowledgeLibrarySaveReqVO {
   return {
     id: undefined as unknown as number,
     name: '',

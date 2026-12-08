@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeDocumentShareApi } from '#/api/pms/kb/interaction/share';
+import type { PmsKnowledgeDocumentShareRespVO } from '#/api/pms/kb/interaction/share';
 
 import { computed, ref } from 'vue';
 
@@ -25,7 +25,7 @@ import { UserSelect } from '#/views/system/user/components';
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' });
 
 const documentId = ref<number>(); // 文档编号
-const share = ref<PmsKnowledgeDocumentShareApi.KnowledgeDocumentShare>(); // 文档分享信息
+const share = ref<PmsKnowledgeDocumentShareRespVO>(); // 文档分享信息
 const shareUserIds = ref<number[]>([]); // 分享成员用户编号
 const qrCodeDataUrl = ref(''); // 分享二维码图片数据
 

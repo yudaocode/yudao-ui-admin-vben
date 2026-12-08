@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
+import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
 
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -66,13 +66,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeDocumentApi.KnowledgeDocument>,
+  } as VxeTableGridOptions<PmsKnowledgeDocumentRespVO>,
 });
 
 /** 打开文档详情 */
-function openDocumentDetail(
-  document: PmsKnowledgeDocumentApi.KnowledgeDocument,
-) {
+function openDocumentDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push({
     path: `/pms/kb/library/${document.libraryId}`,
     query: { documentId: String(document.id) },

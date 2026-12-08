@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryTemplateApi } from '#/api/pms/kb/library/template';
+import type { PmsKnowledgeLibraryTemplateRespVO } from '#/api/pms/kb/library/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -74,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeLibraryTemplateApi.KnowledgeLibraryTemplate>,
+  } as VxeTableGridOptions<PmsKnowledgeLibraryTemplateRespVO>,
 });
 </script>
 

@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 /** 列表的字段 */
 export function useColumns(
   editable: boolean,
-): VxeTableGridOptions<PmsWorkItemApi.WorkItem>['columns'] {
+): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
   return [
     {
       field: 'status',

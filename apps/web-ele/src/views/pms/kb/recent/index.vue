@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeInteractionApi } from '#/api/pms/kb/interaction/types';
-import type { PmsKnowledgeViewRecordApi } from '#/api/pms/kb/interaction/view-record';
+import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
+import type { PmsKnowledgeRecentListRespVO } from '#/api/pms/kb/interaction/view-record';
 
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -20,9 +20,8 @@ import { useGridColumns } from './data';
 defineOptions({ name: 'PmsKnowledgeRecent' });
 
 const router = useRouter(); // 路由对象
-const activeTab =
-  ref<keyof PmsKnowledgeViewRecordApi.KnowledgeRecentList>('todayItems'); // 当前时间分组
-const recent = reactive<PmsKnowledgeViewRecordApi.KnowledgeRecentList>({
+const activeTab = ref<keyof PmsKnowledgeRecentListRespVO>('todayItems'); // 当前时间分组
+const recent = reactive<PmsKnowledgeRecentListRespVO>({
   todayItems: [],
   yesterdayItems: [],
   recent30DayItems: [],
@@ -54,7 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<PmsKnowledgeInteractionApi.KnowledgeInteractionItem>,
+  } as VxeTableGridOptions<PmsKnowledgeInteractionItemRespVO>,
 });
 
 /** 切换时间分组 */
@@ -63,7 +62,7 @@ async function handleTabChange() {
 }
 
 /** 打开内容详情 */
-function openItem(item: PmsKnowledgeInteractionApi.KnowledgeInteractionItem) {
+function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.documentId) {
     router.push({
       path: `/pms/kb/library/${item.libraryId}`,

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { PmsKnowledgeFolderSaveReqVO } from '#/api/pms/kb/content/folder';
+
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -47,17 +49,12 @@ const [Modal, modalApi] = useVbenModal({
     // 提交请求
     modalApi.lock();
     try {
-      const data = (await formApi.getValues()) as {
-        id?: number;
-        libraryId: number;
-        parentId: number;
-        title: string;
-      };
+      const data = (await formApi.getValues()) as PmsKnowledgeFolderSaveReqVO;
       if (formType.value === 'create') {
-        await createKnowledgeFolder(data as any);
+        await createKnowledgeFolder(data);
         ElMessage.success('创建成功');
       } else {
-        await updateKnowledgeFolder(data as any);
+        await updateKnowledgeFolder(data);
         ElMessage.success('更新成功');
       }
       await modalApi.close();

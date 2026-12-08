@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
-import type { PmsKnowledgeDocumentLabelApi } from '#/api/pms/kb/content/document/label';
+import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
+import type { PmsKnowledgeDocumentLabelRespVO } from '#/api/pms/kb/content/document/label';
 
 import { markRaw } from 'vue';
 
@@ -34,7 +34,7 @@ export function useLabelFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentApi.KnowledgeDocument>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentRespVO>['columns'] {
   return [
     {
       field: 'title',
@@ -63,7 +63,7 @@ export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentApi.Kn
 }
 
 /** 标签管理列表的字段 */
-export function useLabelManageGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel>['columns'] {
+export function useLabelManageGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentLabelRespVO>['columns'] {
   return [
     {
       field: 'name',

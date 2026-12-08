@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -28,14 +28,14 @@ function handleRefresh() {
 }
 
 /** 恢复回收站项目 */
-async function handleRestore(project: PmsProjectApi.Project) {
+async function handleRestore(project: PmsProjectRespVO) {
   await restoreProject(project.id);
   message.success('项目已恢复');
   handleRefresh();
 }
 
 /** 彻底删除回收站项目 */
-async function handleDelete(project: PmsProjectApi.Project) {
+async function handleDelete(project: PmsProjectRespVO) {
   await deleteProject(project.id);
   message.success('项目已彻底删除');
   handleRefresh();
@@ -71,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PmsProjectApi.Project>,
+  } as VxeTableGridOptions<PmsProjectRespVO>,
 });
 </script>
 

@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeRecycleApi } from '#/api/pms/kb/recycle';
+import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 
 import { DICT_TYPE } from '@vben/constants';
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeRecycleApi.KnowledgeRecycle>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeRecycleRespVO>['columns'] {
   return [
     {
       field: 'name',

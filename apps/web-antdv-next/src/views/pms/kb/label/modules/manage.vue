@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeDocumentLabelApi } from '#/api/pms/kb/content/document/label';
+import type { PmsKnowledgeDocumentLabelRespVO } from '#/api/pms/kb/content/document/label';
 
 import { nextTick } from 'vue';
 
@@ -46,20 +46,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel>,
+  } as VxeTableGridOptions<PmsKnowledgeDocumentLabelRespVO>,
 });
 
 /** 打开新增或编辑标签表单 */
-function openForm(label?: PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel) {
+function openForm(label?: PmsKnowledgeDocumentLabelRespVO) {
   knowledgeLabelFormModalApi
     .setData(label ? { id: label.id } : undefined)
     .open();
 }
 
 /** 删除文档标签 */
-async function handleDelete(
-  label: PmsKnowledgeDocumentLabelApi.KnowledgeDocumentLabel,
-) {
+async function handleDelete(label: PmsKnowledgeDocumentLabelRespVO) {
   // 发起删除
   await deleteKnowledgeDocumentLabel(label.id);
   message.success('删除成功');

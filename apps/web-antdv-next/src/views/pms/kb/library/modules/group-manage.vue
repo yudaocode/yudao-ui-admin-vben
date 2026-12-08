@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeGroupApi } from '#/api/pms/kb/library/group';
+import type { PmsKnowledgeGroupRespVO } from '#/api/pms/kb/library/group';
 
 import { ref } from 'vue';
 
@@ -53,11 +53,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<PmsKnowledgeGroupApi.KnowledgeGroup>,
+  } as VxeTableGridOptions<PmsKnowledgeGroupRespVO>,
 });
 
 /** 编辑知识库分组 */
-function handleEdit(row: PmsKnowledgeGroupApi.KnowledgeGroup) {
+function handleEdit(row: PmsKnowledgeGroupRespVO) {
   knowledgeGroupFormModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
@@ -67,9 +67,10 @@ async function handleSaveSort() {
   saving.value = true;
   try {
     await updateKnowledgeGroupSort(
-      (fullData as PmsKnowledgeGroupApi.KnowledgeGroup[]).map(
-        (group, index) => ({ id: group.id!, sort: index }),
-      ),
+      (fullData as PmsKnowledgeGroupRespVO[]).map((group, index) => ({
+        id: group.id!,
+        sort: index,
+      })),
     );
     message.success('排序保存成功');
     // 发送操作成功的事件
@@ -81,7 +82,7 @@ async function handleSaveSort() {
 }
 
 /** 删除知识库分组 */
-async function handleDelete(row: PmsKnowledgeGroupApi.KnowledgeGroup) {
+async function handleDelete(row: PmsKnowledgeGroupRespVO) {
   // 发起删除
   await deleteKnowledgeGroup(row.id!);
   message.success('删除成功');

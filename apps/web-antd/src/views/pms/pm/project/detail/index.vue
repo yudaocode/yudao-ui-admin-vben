@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -16,19 +16,21 @@ import {
   deleteProjectFavorite,
 } from '#/api/pms/pm/project/favorite';
 import { exitProject } from '#/api/pms/pm/project/member';
-import IterationList from '#/views/pms/pm/iteration/list/iteration-list.vue';
+import { IterationList } from '#/views/pms/pm/iteration/components';
 import {
   PmsProjectStatus,
   PmsProjectType,
   PmsWorkItemType,
 } from '#/views/pms/pm/utils/constants';
-import WorkItemAllList from '#/views/pms/pm/workitem/list/work-item-all-list.vue';
-import WorkItemList from '#/views/pms/pm/workitem/list/work-item-list.vue';
+import {
+  WorkItemAllList,
+  WorkItemList,
+} from '#/views/pms/pm/workitem/list/components';
 
-import PlanningBoard from './planning-board.vue';
-import ProjectGantt from './project-gantt.vue';
-import ProjectOverview from './project-overview.vue';
-import ProjectWorkLog from './project-work-log.vue';
+import ProjectGantt from './modules/gantt.vue';
+import ProjectOverview from './modules/overview.vue';
+import PlanningBoard from './modules/planning-board.vue';
+import ProjectWorkLog from './modules/work-log.vue';
 
 defineOptions({ name: 'PmsProjectDetail' });
 
@@ -46,7 +48,7 @@ type ProjectDetailTab =
 const { push, replace } = useRouter(); // 路由操作
 const route = useRoute(); // 当前路由
 const loading = ref(true); // 项目详情加载中
-const project = ref<PmsProjectApi.Project>({} as PmsProjectApi.Project); // 项目详情
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO); // 项目详情
 const activeTab = ref<ProjectDetailTab>('task'); // 当前项目详情页签
 const visitedTabs = ref(new Set<ProjectDetailTab>(['task'])); // 已激活过的页签，激活后保留挂载
 /** 页签是否已激活过（首次激活后保留挂载，避免重复请求和状态丢失） */

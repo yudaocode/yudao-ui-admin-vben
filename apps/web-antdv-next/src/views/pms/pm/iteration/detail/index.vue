@@ -2,9 +2,12 @@
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsIterationApi } from '#/api/pms/pm/iteration';
-import type { PmsProjectApi } from '#/api/pms/pm/project';
-import type { PmsWorkItemApi } from '#/api/pms/pm/workitem';
+import type {
+  PmsIterationOverviewRespVO,
+  PmsIterationRespVO,
+} from '#/api/pms/pm/iteration';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
+import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -44,8 +47,8 @@ import {
 } from '#/api/pms/pm/iteration';
 import { getProject } from '#/api/pms/pm/project';
 import { getWorkItemPage } from '#/api/pms/pm/workitem';
-import IterationForm from '#/views/pms/pm/iteration/list/modules/form.vue';
-import IterationStartForm from '#/views/pms/pm/iteration/list/modules/start-form.vue';
+import IterationForm from '#/views/pms/pm/iteration/components/iteration-form.vue';
+import IterationStartForm from '#/views/pms/pm/iteration/components/iteration-start-form.vue';
 import {
   PmsIterationOverviewCardOptions,
   PmsIterationStatus,
@@ -58,8 +61,10 @@ import {
   formatPmsDate,
   getIterationStatusTagType,
 } from '#/views/pms/pm/utils/format';
-import WorkItemAllList from '#/views/pms/pm/workitem/list/work-item-all-list.vue';
-import WorkItemList from '#/views/pms/pm/workitem/list/work-item-list.vue';
+import {
+  WorkItemAllList,
+  WorkItemList,
+} from '#/views/pms/pm/workitem/list/components';
 
 import {
   getDistributionChartOptions,
@@ -75,16 +80,16 @@ const route = useRoute(); // 当前路由
 const loading = ref(false); // 数据加载中
 const activeTab = ref<'items' | 'overview'>('overview'); // 当前详情页签
 const activeWorkItemTab = ref<'all' | 'defect' | 'requirement' | 'task'>('all'); // 当前事项类型页签
-const iteration = ref<PmsIterationApi.Iteration>(); // 当前迭代
-const project = ref<PmsProjectApi.Project>(); // 所属项目
-const workItemList = ref<PmsWorkItemApi.WorkItem[]>([]); // 迭代事项列表
+const iteration = ref<PmsIterationRespVO>(); // 当前迭代
+const project = ref<PmsProjectRespVO>(); // 所属项目
+const workItemList = ref<PmsWorkItemRespVO[]>([]); // 迭代事项列表
 const editable = computed(() =>
   Boolean(
     project.value?.writeStatus &&
     project.value.status === PmsProjectStatus.ACTIVE,
   ),
 ); // 是否允许编辑迭代
-const overview = ref<PmsIterationApi.IterationOverview>({
+const overview = ref<PmsIterationOverviewRespVO>({
   totalCount: 0,
   pendingCount: 0,
   processingCount: 0,
@@ -99,8 +104,7 @@ const overview = ref<PmsIterationApi.IterationOverview>({
 const cards = computed(() =>
   PmsIterationOverviewCardOptions.map((option) => ({
     label: option.label,
-    value:
-      overview.value[option.field as keyof PmsIterationApi.IterationOverview],
+    value: overview.value[option.field as keyof PmsIterationOverviewRespVO],
   })),
 ); // 状态统计卡片
 const typeDistribution = computed(() =>
@@ -149,7 +153,7 @@ const teamNames = computed(() => {
   return [...names];
 }); // 迭代参与成员
 
-type BurnDown = PmsIterationApi.IterationOverview['burnDowns'][number];
+type BurnDown = PmsIterationOverviewRespVO['burnDowns'][number];
 
 const [BurnDownGrid, burnDownGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -185,7 +189,7 @@ async function loadData() {
     // 并行加载页面所需数据
     const [currentOverview, currentWorkItems] = await Promise.all([
       getIterationOverview(currentIteration.id!),
-      getAllPageItems<PmsWorkItemApi.WorkItem>((pageNo, pageSize) =>
+      getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) =>
         getWorkItemPage({
           pageNo,
           pageSize,

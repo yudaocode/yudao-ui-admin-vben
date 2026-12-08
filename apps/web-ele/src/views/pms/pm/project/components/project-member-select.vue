@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { ref, watch } from 'vue';
 
@@ -30,7 +30,7 @@ const props = withDefaults(
 const emit = defineEmits(['update:modelValue', 'loaded']);
 
 const loading = ref(false); // 选项加载中
-const memberList = ref<PmsProjectMemberApi.ProjectMember[]>([]); // 项目成员选项
+const memberList = ref<PmsProjectMemberRespVO[]>([]); // 项目成员选项
 
 /** 查询项目成员选项 */
 async function getMemberList() {

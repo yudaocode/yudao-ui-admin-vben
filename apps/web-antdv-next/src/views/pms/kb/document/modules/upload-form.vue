@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsKnowledgeDocumentApi } from '#/api/pms/kb/content/document';
+import type { PmsKnowledgeDocumentCreateReqVO } from '#/api/pms/kb/content/document';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -85,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const data =
-        (await formApi.getValues()) as PmsKnowledgeDocumentApi.KnowledgeDocumentCreateReq;
+        (await formApi.getValues()) as PmsKnowledgeDocumentCreateReqVO;
       await createKnowledgeDocument(data);
       message.success('上传成功');
       // 3. 关闭弹窗并通知父组件刷新

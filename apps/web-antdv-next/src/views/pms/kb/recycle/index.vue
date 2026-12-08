@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeRecycleApi } from '#/api/pms/kb/recycle';
+import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -23,16 +23,14 @@ function handleRefresh() {
 }
 
 /** 恢复回收站记录 */
-async function handleRestore(row: PmsKnowledgeRecycleApi.KnowledgeRecycle) {
+async function handleRestore(row: PmsKnowledgeRecycleRespVO) {
   await restoreKnowledgeRecycle(row.id);
   message.success('恢复成功');
   handleRefresh();
 }
 
 /** 彻底删除回收站记录 */
-async function handlePermanentDelete(
-  row: PmsKnowledgeRecycleApi.KnowledgeRecycle,
-) {
+async function handlePermanentDelete(row: PmsKnowledgeRecycleRespVO) {
   await permanentDeleteKnowledgeRecycle(row.id);
   message.success('彻底删除成功');
   handleRefresh();
@@ -56,7 +54,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       isHover: true,
     },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<PmsKnowledgeRecycleApi.KnowledgeRecycle>,
+  } as VxeTableGridOptions<PmsKnowledgeRecycleRespVO>,
 });
 </script>
 

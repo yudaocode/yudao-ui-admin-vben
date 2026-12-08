@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsProjectApi } from '#/api/pms/pm/project';
+import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -13,10 +13,10 @@ import { message, Spin, Tabs } from 'antdv-next';
 import { getProject } from '#/api/pms/pm/project';
 import { PmsProjectStatus } from '#/views/pms/pm/utils/constants';
 
-import ProjectAnnouncementList from './project-announcement-list.vue';
-import ProjectBasicInfo from './project-basic-info.vue';
-import ProjectCollaborationConfig from './project-collaboration-config.vue';
-import ProjectMemberList from './project-member-list.vue';
+import ProjectAnnouncementList from './modules/announcement-list.vue';
+import ProjectBasicInfo from './modules/basic-info.vue';
+import ProjectCollaborationConfig from './modules/collaboration-config.vue';
+import ProjectMemberList from './modules/member-list.vue';
 
 defineOptions({ name: 'PmsProjectConfig' });
 
@@ -25,7 +25,7 @@ type ProjectConfigTab = 'announcement' | 'basic' | 'configuration' | 'member';
 const route = useRoute(); // 当前路由
 const { push, replace } = useRouter(); // 路由操作
 const loading = ref(false); // 项目设置加载中
-const project = ref<PmsProjectApi.Project>({} as PmsProjectApi.Project); // 项目详情
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO); // 项目详情
 const activeTab = ref<ProjectConfigTab>('basic'); // 当前配置页签
 const projectId = computed(() => parseId(route.params.id) as number); // 当前项目编号
 const editable = computed(

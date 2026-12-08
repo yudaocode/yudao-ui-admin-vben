@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PmsProjectMemberApi } from '#/api/pms/pm/project/member';
+import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +20,7 @@ const emit = defineEmits<{ success: [] }>(); // 定义 success 事件，用于�
 const formType = ref<'create' | 'update'>('create'); // 表单类型
 const projectId = ref<number>(); // 当前项目编号
 const projectName = ref(''); // 当前项目名称
-const currentMember = ref<PmsProjectMemberApi.ProjectMember>(); // 当前编辑成员
+const currentMember = ref<PmsProjectMemberRespVO>(); // 当前编辑成员
 const existingUserIds = ref<number[]>([]); // 已加入项目的用户编号
 const dialogTitle = computed(
   () =>
@@ -84,8 +84,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as {
       formType: 'create' | 'update';
-      member?: PmsProjectMemberApi.ProjectMember;
-      memberList: PmsProjectMemberApi.ProjectMember[];
+      member?: PmsProjectMemberRespVO;
+      memberList: PmsProjectMemberRespVO[];
       projectId: number;
       projectName: string;
     };

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PmsKnowledgeLibraryApi } from '#/api/pms/kb/library';
-import type { PmsKnowledgeGroupApi } from '#/api/pms/kb/library/group';
+import type { PmsKnowledgeLibraryRespVO } from '#/api/pms/kb/library';
+import type { PmsKnowledgeGroupRespVO } from '#/api/pms/kb/library/group';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -53,7 +53,7 @@ defineOptions({ name: 'PmsKnowledgeLibrary' });
 
 const router = useRouter(); // 路由
 const currentUserId = useUserStore().userInfo?.id; // 当前登录用户，用于判断创建人级操作
-const groupList = ref<PmsKnowledgeGroupApi.KnowledgeGroup[]>([]); // 知识库分组列表
+const groupList = ref<PmsKnowledgeGroupRespVO[]>([]); // 知识库分组列表
 const groupId = ref<number>(); // 当前知识库分组
 const moveTargetGroupList = computed(() =>
   groupList.value.filter((group) => group.type !== PmsKnowledgeGroupType.ALL),
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       isHover: true,
     },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<PmsKnowledgeLibraryApi.KnowledgeLibrary>,
+  } as VxeTableGridOptions<PmsKnowledgeLibraryRespVO>,
 });
 
 /** 刷新列表 */
@@ -124,14 +124,14 @@ function openDetail(id: number) {
 }
 
 /** 删除按钮操作 */
-async function handleDelete(library: PmsKnowledgeLibraryApi.KnowledgeLibrary) {
+async function handleDelete(library: PmsKnowledgeLibraryRespVO) {
   await deleteKnowledgeLibrary(library.id);
   ElMessage.success('删除成功');
   handleRefresh();
 }
 
 /** 退出按钮操作 */
-async function handleExit(library: PmsKnowledgeLibraryApi.KnowledgeLibrary) {
+async function handleExit(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 退出的二次确认
     await confirm(
@@ -147,9 +147,7 @@ async function handleExit(library: PmsKnowledgeLibraryApi.KnowledgeLibrary) {
 }
 
 /** 修改知识库关注状态 */
-async function handleFavoriteStatusChange(
-  library: PmsKnowledgeLibraryApi.KnowledgeLibrary,
-) {
+async function handleFavoriteStatusChange(library: PmsKnowledgeLibraryRespVO) {
   try {
     // 修改关注状态的二次确认
     const text = library.favoriteStatus ? '关注' : '取消关注';
