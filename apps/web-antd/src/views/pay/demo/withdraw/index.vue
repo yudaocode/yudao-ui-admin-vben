@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DemoWithdrawApi } from '#/api/pay/demo/withdraw';
+import type { PayDemoWithdrawRespVO } from '#/api/pay/demo/withdraw';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { fenToYuan } from '@vben/utils';
@@ -32,7 +32,7 @@ function handleCreate() {
 }
 
 /** 处理转账操作 */
-async function handleTransfer(row: DemoWithdrawApi.Withdraw) {
+async function handleTransfer(row: PayDemoWithdrawRespVO) {
   try {
     await confirm('确认发起转账？');
   } catch {
@@ -74,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<DemoWithdrawApi.Withdraw>,
+  } as VxeTableGridOptions<PayDemoWithdrawRespVO>,
 });
 </script>
 

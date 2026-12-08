@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayTransferApi } from '#/api/pay/transfer';
+import type { PayTransferRespVO } from '#/api/pay/transfer';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -36,7 +36,7 @@ async function handleExport() {
 }
 
 /** 查看转账详情 */
-function handleDetail(row: PayTransferApi.Transfer) {
+function handleDetail(row: PayTransferRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -70,7 +70,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayTransferApi.Transfer>,
+  } as VxeTableGridOptions<PayTransferRespVO>,
 });
 </script>
 

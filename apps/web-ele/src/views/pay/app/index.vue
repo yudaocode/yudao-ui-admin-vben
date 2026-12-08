@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { ActionItem, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayAppApi } from '#/api/pay/app';
+import type { PayAppPageItemRespVO } from '#/api/pay/app';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, PayChannelEnum } from '@vben/constants';
@@ -36,17 +36,17 @@ function handleCreate() {
 }
 
 /** 编辑应用 */
-function handleEdit(row: PayAppApi.App) {
+function handleEdit(row: PayAppPageItemRespVO) {
   appFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 创建/编辑渠道 */
-async function handleChannelForm(row: PayAppApi.App, payCode: string) {
+async function handleChannelForm(row: PayAppPageItemRespVO, payCode: string) {
   channelFormModalApi.setData({ appId: row.id, code: payCode }).open();
 }
 
 /** 删除应用 */
-async function handleDelete(row: PayAppApi.App) {
+async function handleDelete(row: PayAppPageItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -62,7 +62,7 @@ async function handleDelete(row: PayAppApi.App) {
 /** 更新应用状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: PayAppApi.App,
+  row: PayAppPageItemRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用';
   try {
@@ -82,7 +82,7 @@ async function handleStatusChange(
 
 /** 生成渠道配置按钮 */
 function createChannelConfigAction(
-  row: PayAppApi.App,
+  row: PayAppPageItemRespVO,
   channelCode: string,
 ): ActionItem[] {
   const exists = row.channelCodes?.includes(channelCode);
@@ -123,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayAppApi.App>,
+  } as VxeTableGridOptions<PayAppPageItemRespVO>,
 });
 </script>
 

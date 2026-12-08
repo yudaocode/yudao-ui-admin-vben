@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WalletRechargePackageApi } from '#/api/pay/wallet/rechargePackage';
+import type { WalletRechargePackageRespVO } from '#/api/pay/wallet/rechargePackage';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,14 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑套餐 */
-function handleEdit(row: WalletRechargePackageApi.WalletRechargePackage) {
+function handleEdit(row: WalletRechargePackageRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除套餐 */
-async function handleDelete(
-  row: WalletRechargePackageApi.WalletRechargePackage,
-) {
+async function handleDelete(row: WalletRechargePackageRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -80,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WalletRechargePackageApi.WalletRechargePackage>,
+  } as VxeTableGridOptions<WalletRechargePackageRespVO>,
 });
 </script>
 

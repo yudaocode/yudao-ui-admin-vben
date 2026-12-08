@@ -2,60 +2,103 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace PayRefundApi {
-  /** 退款订单信息 */
-  export interface Refund {
-    id: number;
-    no: string; // 支付退款单号
-    appName?: string; // 支付应用
-    merchantId: number;
-    appId: number;
-    channelId: number;
-    channelCode: string;
-    orderId: string;
-    tradeNo: string;
-    merchantOrderId: string;
-    merchantRefundNo: string;
-    merchantRefundId: string;
-    notifyUrl: string;
-    notifyStatus: number;
-    status: number;
-    payPrice: number;
-    refundPrice: number;
-    type: number;
-    payAmount: number;
-    refundAmount: number;
-    reason: string;
-    userIp: string;
-    channelOrderNo: string;
-    channelRefundNo: string;
-    channelErrorCode: string;
-    channelErrorMsg: string;
-    channelExtras: string;
-    expireTime: Date;
-    successTime: Date;
-    notifyTime: Date;
-    createTime: Date;
-    updateTime: Date;
-  }
+/** 退款订单分页 Request VO */
+export interface PayRefundPageReqVO extends PageParam {
+  appId?: number; // 应用编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId?: string; // 商户支付单号
+  merchantRefundId?: string; // 商户退款单号
+  channelOrderNo?: string; // 渠道支付单号
+  channelRefundNo?: string; // 渠道退款单号
+  status?: number; // 退款状态
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询退款订单列表 */
-export function getRefundPage(params: PageParam) {
-  return requestClient.get<PageResult<PayRefundApi.Refund>>(
+/** 退款订单 Excel 导出 Request VO，参数和 PayRefundPageReqVO 是一致的 */
+export interface PayRefundExportReqVO {
+  appId?: number; // 应用编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId?: string; // 商户支付单号
+  merchantRefundId?: string; // 商户退款单号
+  channelOrderNo?: string; // 渠道支付单号
+  channelRefundNo?: string; // 渠道退款单号
+  status?: number; // 退款状态
+  createTime?: string[]; // 创建时间
+}
+
+/** 退款订单分页查询 Response VO */
+export interface PayRefundPageItemRespVO {
+  id: number; // 支付订单编号
+  no: string; // 外部退款号
+  appId: number; // 应用编号
+  appName: string; // 应用名称
+  channelId: number; // 渠道编号
+  channelCode: string; // 渠道编码
+  orderId: number; // 订单编号
+  merchantOrderId: string; // 商户订单编号
+  merchantRefundId: string; // 商户退款订单号
+  notifyUrl: string; // 异步通知地址
+  status: number; // 退款状态
+  payPrice: number; // 支付金额
+  refundPrice: number; // 退款金额,单位分
+  reason: string; // 退款原因
+  userIp: string; // 用户 IP
+  channelOrderNo: string; // 渠道订单号
+  channelRefundNo?: string; // 渠道退款单号
+  successTime?: Date; // 退款成功时间
+  channelErrorCode?: string; // 调用渠道的错误码
+  channelErrorMsg?: string; // 调用渠道的错误提示
+  channelNotifyData?: string; // 支付渠道的额外参数
+  createTime: Date; // 创建时间
+}
+
+/** 退款订单的支付订单 */
+export interface PayRefundOrderRespVO {
+  subject: string; // 商品标题
+}
+
+/** 退款订单详情 Response VO */
+export interface PayRefundDetailsRespVO {
+  id: number; // 支付退款编号
+  no: string; // 外部退款号
+  appId: number; // 应用编号
+  appName: string; // 应用名称
+  channelId: number; // 渠道编号
+  channelCode: string; // 渠道编码
+  orderId: number; // 订单编号
+  merchantOrderId: string; // 商户订单编号
+  merchantRefundId: string; // 商户退款订单号
+  notifyUrl: string; // 异步通知地址
+  status: number; // 退款状态
+  payPrice: number; // 支付金额
+  refundPrice: number; // 退款金额,单位分
+  reason: string; // 退款原因
+  userIp: string; // 用户 IP
+  channelOrderNo: string; // 渠道订单号
+  channelRefundNo?: string; // 渠道退款单号
+  successTime?: Date; // 退款成功时间
+  channelErrorCode?: string; // 调用渠道的错误码
+  channelErrorMsg?: string; // 调用渠道的错误提示
+  channelNotifyData?: string; // 支付渠道的额外参数
+  order?: PayRefundOrderRespVO; // 支付订单（后端详情接口当前未填充）
+  createTime?: Date; // 创建时间
+  updateTime?: Date; // 更新时间
+}
+
+/** 获得退款订单分页 */
+export function getRefundPage(params: PayRefundPageReqVO) {
+  return requestClient.get<PageResult<PayRefundPageItemRespVO>>(
     '/pay/refund/page',
-    {
-      params,
-    },
+    { params },
   );
 }
 
-/** 查询退款订单详情 */
+/** 获得退款订单 */
 export function getRefund(id: number) {
-  return requestClient.get<PayRefundApi.Refund>(`/pay/refund/get?id=${id}`);
+  return requestClient.get<PayRefundDetailsRespVO>(`/pay/refund/get?id=${id}`);
 }
 
 /** 导出退款订单 */
-export function exportRefund(params: any) {
+export function exportRefund(params: PayRefundExportReqVO) {
   return requestClient.download('/pay/refund/export-excel', { params });
 }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayNotifyApi } from '#/api/pay/notify';
+import type { PayNotifyTaskRespVO } from '#/api/pay/notify';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -24,7 +24,7 @@ function handleRefresh() {
 }
 
 /** 查看详情 */
-function handleDetail(row: PayNotifyApi.NotifyTask) {
+function handleDetail(row: PayNotifyTaskRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -58,7 +58,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayNotifyApi.NotifyTask>,
+  } as VxeTableGridOptions<PayNotifyTaskRespVO>,
 });
 </script>
 <template>

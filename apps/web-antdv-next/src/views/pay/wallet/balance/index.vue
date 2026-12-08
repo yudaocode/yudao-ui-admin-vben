@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -22,7 +22,7 @@ function handleRefresh() {
 }
 
 /** 查看钱包 */
-function handleDetail(row: Required<PayWalletApi.Wallet>) {
+function handleDetail(row: Required<PayWalletRespVO>) {
   detailModalApi.setData(row).open();
 }
 
@@ -53,7 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayWalletApi.Wallet>,
+  } as VxeTableGridOptions<PayWalletRespVO>,
 });
 </script>
 

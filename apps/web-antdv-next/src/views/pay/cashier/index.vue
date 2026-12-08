@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PayOrderApi } from '#/api/pay/order';
+import type { PayOrderRespVO, PayOrderSubmitReqVO } from '#/api/pay/order';
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -36,7 +36,7 @@ const { closeCurrentTab } = useTabs();
 const id = ref(); // 支付单号
 const title = ref('支付订单');
 const returnUrl = ref<string>(); // 支付完的回调地址
-const payOrder = ref<PayOrderApi.Order>();
+const payOrder = ref<PayOrderRespVO>();
 const interval = ref<any>(undefined); // 定时任务，轮询是否完成支付
 
 const [Modal, modalApi] = useVbenModal({
@@ -156,7 +156,7 @@ async function submit(channelCode: string) {
       returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
       ...buildSubmitParam(channelCode),
     };
-    const data = await submitOrder(submitParam);
+    const data = await submitOrder(submitParam as PayOrderSubmitReqVO);
     // 直接返回已支付的情况，例如说扫码支付
     if (data.status === PayOrderStatusEnum.SUCCESS.status) {
       clearQueryInterval();

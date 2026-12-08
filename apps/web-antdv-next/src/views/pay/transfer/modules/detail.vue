@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PayTransferApi } from '#/api/pay/transfer';
+import type { PayTransferRespVO } from '#/api/pay/transfer';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<PayTransferApi.Transfer>();
+const formData = ref<PayTransferRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -25,7 +25,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as PayTransferApi.Transfer;
+    const data = modalApi.getData() as PayTransferRespVO;
     if (!data || !data.id) {
       return;
     }

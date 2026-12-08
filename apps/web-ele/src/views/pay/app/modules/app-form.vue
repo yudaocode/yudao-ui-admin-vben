@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PayAppApi } from '#/api/pay/app';
+import type { PayAppUpdateReqVO } from '#/api/pay/app';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { createApp, getApp, updateApp } from '#/api/pay/app';
 import { useAppFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<PayAppApi.App>();
+const formData = ref<PayAppUpdateReqVO>();
 const title = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['应用'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as PayAppApi.App;
+    const data = (await formApi.getValues()) as PayAppUpdateReqVO;
     try {
       await (formData.value?.id ? updateApp(data) : createApp(data));
       // 关闭并提示

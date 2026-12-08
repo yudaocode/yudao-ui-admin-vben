@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
-import type { WalletTransactionApi } from '#/api/pay/wallet/transaction';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
+import type { PayWalletTransactionRespVO } from '#/api/pay/wallet/transaction';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getTransactionPage } from '#/api/pay/wallet/transaction';
+import { getWalletTransactionPage } from '#/api/pay/wallet/transaction';
 
 import { useTransactionGridColumns } from '../data';
 
@@ -18,10 +18,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }) => {
-          return await getTransactionPage({
+          return await getWalletTransactionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            walletId: (modalApi.getData() as PayWalletApi.Wallet).id,
+            walletId: (modalApi.getData() as PayWalletRespVO).id,
           });
         },
       },
@@ -33,7 +33,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<WalletTransactionApi.Transaction>,
+  } as VxeTableGridOptions<PayWalletTransactionRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({

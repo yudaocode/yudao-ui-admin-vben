@@ -2,48 +2,80 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace WalletRechargePackageApi {
-  /** 充值套餐信息 */
-  export interface WalletRechargePackage {
-    id?: number;
-    name: string;
-    payPrice: number;
-    bonusPrice: number;
-    status: number;
-  }
+/** 充值套餐分页 Request VO */
+export interface WalletRechargePackagePageReqVO extends PageParam {
+  name?: string; // 套餐名
+  status?: number; // 状态
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询充值套餐列表 */
-export function getWalletRechargePackagePage(params: PageParam) {
-  return requestClient.get<
-    PageResult<WalletRechargePackageApi.WalletRechargePackage>
-  >('/pay/wallet-recharge-package/page', {
-    params,
-  });
+/** 充值套餐创建 Request VO */
+export interface WalletRechargePackageCreateReqVO {
+  name: string; // 套餐名
+  payPrice: number; // 支付金额
+  bonusPrice: number; // 赠送金额
+  status: number; // 状态
 }
 
-/** 查询充值套餐详情 */
+/** 充值套餐更新 Request VO */
+export interface WalletRechargePackageUpdateReqVO {
+  id: number; // 编号
+  name: string; // 套餐名
+  payPrice: number; // 支付金额
+  bonusPrice: number; // 赠送金额
+  status: number; // 状态
+}
+
+/** 充值套餐 Response VO */
+export interface WalletRechargePackageRespVO {
+  id: number; // 编号
+  name: string; // 套餐名
+  payPrice: number; // 支付金额
+  bonusPrice: number; // 赠送金额
+  status: number; // 状态
+  createTime: Date; // 创建时间
+}
+
+/** 获得钱包充值套餐分页 */
+export function getWalletRechargePackagePage(
+  params: WalletRechargePackagePageReqVO,
+) {
+  return requestClient.get<PageResult<WalletRechargePackageRespVO>>(
+    '/pay/wallet-recharge-package/page',
+    { params },
+  );
+}
+
+/** 获得钱包充值套餐 */
 export function getWalletRechargePackage(id: number) {
-  return requestClient.get<WalletRechargePackageApi.WalletRechargePackage>(
+  return requestClient.get<WalletRechargePackageRespVO>(
     `/pay/wallet-recharge-package/get?id=${id}`,
   );
 }
 
-/** 新增充值套餐 */
+/** 创建钱包充值套餐 */
 export function createWalletRechargePackage(
-  data: WalletRechargePackageApi.WalletRechargePackage,
+  data: WalletRechargePackageCreateReqVO,
 ) {
-  return requestClient.post('/pay/wallet-recharge-package/create', data);
+  return requestClient.post<number>(
+    '/pay/wallet-recharge-package/create',
+    data,
+  );
 }
 
-/** 修改充值套餐 */
+/** 更新钱包充值套餐 */
 export function updateWalletRechargePackage(
-  data: WalletRechargePackageApi.WalletRechargePackage,
+  data: WalletRechargePackageUpdateReqVO,
 ) {
-  return requestClient.put('/pay/wallet-recharge-package/update', data);
+  return requestClient.put<boolean>(
+    '/pay/wallet-recharge-package/update',
+    data,
+  );
 }
 
-/** 删除充值套餐 */
+/** 删除钱包充值套餐 */
 export function deleteWalletRechargePackage(id: number) {
-  return requestClient.delete(`/pay/wallet-recharge-package/delete?id=${id}`);
+  return requestClient.delete<boolean>(
+    `/pay/wallet-recharge-package/delete?id=${id}`,
+  );
 }

@@ -2,72 +2,157 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace PayOrderApi {
-  /** 支付订单信息 */
-  export interface Order {
-    id: number;
-    no: string;
-    price: number;
-    channelFeePrice: number;
-    refundPrice: number;
-    merchantId: number;
-    appId: number;
-    appName: string;
-    channelId: number;
-    channelCode: string;
-    merchantOrderId: string;
-    subject: string;
-    body: string;
-    notifyUrl: string;
-    notifyStatus: number;
-    amount: number;
-    channelFeeRate: number;
-    channelFeeAmount: number;
-    status: number;
-    userIp: string;
-    expireTime: Date;
-    successTime: Date;
-    notifyTime: Date;
-    successExtensionId: number;
-    refundStatus: number;
-    refundTimes: number;
-    refundAmount: number;
-    channelUserId: string;
-    channelOrderNo: string;
-    channelNotifyData: string;
-    createTime: Date;
-    updateTime: Date;
-  }
+/** 支付订单分页 Request VO */
+export interface PayOrderPageReqVO extends PageParam {
+  appId?: number; // 应用编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId?: string; // 商户订单编号
+  channelOrderNo?: string; // 渠道编号
+  no?: string; // 支付单号
+  status?: number; // 支付状态
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询支付订单列表 */
-export function getOrderPage(params: PageParam) {
-  return requestClient.get<PageResult<PayOrderApi.Order>>('/pay/order/page', {
-    params,
-  });
+/** 支付订单 Excel 导出 Request VO，参数和 PayOrderPageReqVO 是一致的 */
+export interface PayOrderExportReqVO {
+  appId?: number; // 应用编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId?: string; // 商户订单编号
+  channelOrderNo?: string; // 渠道编号
+  no?: string; // 支付单号
+  status?: number; // 支付状态
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询支付订单详情 */
+/** 支付订单 Response VO */
+export interface PayOrderRespVO {
+  id: number; // 支付订单编号
+  appId: number; // 应用编号
+  channelId?: number; // 渠道编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId: string; // 商户订单编号
+  subject: string; // 商品标题
+  body: string; // 商品描述
+  notifyUrl: string; // 异步通知地址
+  price: number; // 支付金额，单位：分
+  channelFeeRate?: number; // 渠道手续费，单位：百分比
+  channelFeePrice?: number; // 渠道手续金额，单位：分
+  status: number; // 支付状态
+  userIp: string; // 用户 IP
+  expireTime: Date; // 订单失效时间
+  successTime?: Date; // 订单支付成功时间
+  extensionId?: number; // 支付成功的订单拓展单编号
+  no?: string; // 支付订单号
+  refundPrice: number; // 退款总金额，单位：分
+  channelUserId?: string; // 渠道用户编号
+  channelOrderNo?: string; // 渠道订单号
+  createTime: Date; // 创建时间
+}
+
+/** 支付订单分页 Response VO */
+export interface PayOrderPageItemRespVO {
+  id: number; // 支付订单编号
+  appId: number; // 应用编号
+  appName?: string; // 应用名称
+  channelId?: number; // 渠道编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId: string; // 商户订单编号
+  subject: string; // 商品标题
+  body: string; // 商品描述
+  notifyUrl: string; // 异步通知地址
+  price: number; // 支付金额，单位：分
+  channelFeeRate?: number; // 渠道手续费，单位：百分比
+  channelFeePrice?: number; // 渠道手续金额，单位：分
+  status: number; // 支付状态
+  userIp: string; // 用户 IP
+  expireTime: Date; // 订单失效时间
+  successTime?: Date; // 订单支付成功时间
+  extensionId?: number; // 支付成功的订单拓展单编号
+  no?: string; // 支付订单号
+  refundPrice: number; // 退款总金额，单位：分
+  channelUserId?: string; // 渠道用户编号
+  channelOrderNo?: string; // 渠道订单号
+  createTime: Date; // 创建时间
+}
+
+/** 支付订单扩展 */
+export interface PayOrderExtensionRespVO {
+  no: string; // 支付订单号
+  channelNotifyData?: string; // 支付异步通知的内容
+}
+
+/** 支付订单详细信息 Response VO */
+export interface PayOrderDetailsRespVO {
+  id: number; // 支付订单编号
+  appId: number; // 应用编号
+  appName: string; // 应用名称
+  channelId?: number; // 渠道编号
+  channelCode?: string; // 渠道编码
+  merchantOrderId: string; // 商户订单编号
+  subject: string; // 商品标题
+  body: string; // 商品描述
+  notifyUrl: string; // 异步通知地址
+  price: number; // 支付金额，单位：分
+  channelFeeRate?: number; // 渠道手续费，单位：百分比
+  channelFeePrice?: number; // 渠道手续金额，单位：分
+  status: number; // 支付状态
+  userIp: string; // 用户 IP
+  expireTime: Date; // 订单失效时间
+  successTime?: Date; // 订单支付成功时间
+  extensionId?: number; // 支付成功的订单拓展单编号
+  no?: string; // 支付订单号
+  refundPrice: number; // 退款总金额，单位：分
+  channelUserId?: string; // 渠道用户编号
+  channelOrderNo?: string; // 渠道订单号
+  createTime: Date; // 创建时间
+  updateTime: Date; // 更新时间
+  extension?: PayOrderExtensionRespVO; // 支付订单扩展
+}
+
+/** 支付订单提交 Request VO */
+export interface PayOrderSubmitReqVO {
+  id: number; // 支付单编号
+  channelCode: string; // 支付渠道
+  channelExtras?: Record<string, string>; // 支付渠道的额外参数，例如说，微信公众号需要传递 openid 参数
+  displayMode?: string; // 展示模式
+  returnUrl?: string; // 回跳地址
+}
+
+/** 支付订单提交 Response VO */
+export interface PayOrderSubmitRespVO {
+  status: number; // 支付状态，参见 PayOrderStatusEnum 枚举
+  displayMode: string; // 展示模式，参见 PayDisplayModeEnum 枚举
+  displayContent: string; // 展示内容
+}
+
+/** 获得支付订单分页 */
+export function getOrderPage(params: PayOrderPageReqVO) {
+  return requestClient.get<PageResult<PayOrderPageItemRespVO>>(
+    '/pay/order/page',
+    { params },
+  );
+}
+
+/** 获得支付订单 */
 export function getOrder(id: number, sync?: boolean) {
-  return requestClient.get<PayOrderApi.Order>('/pay/order/get', {
-    params: {
-      id,
-      sync,
-    },
+  return requestClient.get<PayOrderRespVO>('/pay/order/get', {
+    params: { id, sync },
   });
 }
 
-/** 获得支付订单的明细 */
+/** 获得支付订单详情 */
 export function getOrderDetail(id: number) {
-  return requestClient.get<PayOrderApi.Order>(`/pay/order/get-detail?id=${id}`);
+  return requestClient.get<PayOrderDetailsRespVO>(
+    `/pay/order/get-detail?id=${id}`,
+  );
 }
 
 /** 提交支付订单 */
-export function submitOrder(data: any) {
-  return requestClient.post('/pay/order/submit', data);
+export function submitOrder(data: PayOrderSubmitReqVO) {
+  return requestClient.post<PayOrderSubmitRespVO>('/pay/order/submit', data);
 }
 
 /** 导出支付订单 */
-export function exportOrder(params: any) {
+export function exportOrder(params: PayOrderExportReqVO) {
   return requestClient.download('/pay/order/export-excel', { params });
 }

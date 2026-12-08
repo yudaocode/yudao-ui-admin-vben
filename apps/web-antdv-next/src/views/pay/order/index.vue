@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayOrderApi } from '#/api/pay/order';
+import type { PayOrderPageItemRespVO } from '#/api/pay/order';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -31,7 +31,7 @@ async function handleExport() {
 }
 
 /** 查看详情 */
-function handleDetail(row: PayOrderApi.Order) {
+function handleDetail(row: PayOrderPageItemRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -65,7 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayOrderApi.Order>,
+  } as VxeTableGridOptions<PayOrderPageItemRespVO>,
 });
 </script>
 

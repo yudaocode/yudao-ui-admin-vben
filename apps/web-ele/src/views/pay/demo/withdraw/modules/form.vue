@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { DemoWithdrawApi } from '#/api/pay/demo/withdraw';
+import type { PayDemoWithdrawCreateReqVO } from '#/api/pay/demo/withdraw';
 
 import { useVbenModal } from '@vben/common-ui';
 import { yuanToFen } from '@vben/utils';
@@ -35,7 +35,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as DemoWithdrawApi.Withdraw;
+    const data = (await formApi.getValues()) as PayDemoWithdrawCreateReqVO;
     try {
       await createDemoWithdraw({ ...data, price: yuanToFen(data.price) });
       // 关闭并提示

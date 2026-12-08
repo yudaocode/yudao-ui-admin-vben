@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { DemoOrderApi } from '#/api/pay/demo/order';
+import type { PayDemoOrderCreateReqVO } from '#/api/pay/demo/order';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -34,7 +34,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as DemoOrderApi.Order;
+    const data = (await formApi.getValues()) as PayDemoOrderCreateReqVO;
     try {
       await createDemoOrder(data);
       // 关闭并提示

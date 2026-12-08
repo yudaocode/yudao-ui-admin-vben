@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WalletRechargePackageApi } from '#/api/pay/wallet/rechargePackage';
+import type { WalletRechargePackageUpdateReqVO } from '#/api/pay/wallet/rechargePackage';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<WalletRechargePackageApi.WalletRechargePackage>();
+const formData = ref<WalletRechargePackageUpdateReqVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['充值套餐'])
@@ -48,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as WalletRechargePackageApi.WalletRechargePackage;
+      (await formApi.getValues()) as WalletRechargePackageUpdateReqVO;
     try {
       // 转换金额单位
       data.payPrice = yuanToFen(data.payPrice);
@@ -70,8 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data =
-      modalApi.getData() as WalletRechargePackageApi.WalletRechargePackage;
+    const data = modalApi.getData() as WalletRechargePackageUpdateReqVO;
     if (!data || !data.id) {
       return;
     }

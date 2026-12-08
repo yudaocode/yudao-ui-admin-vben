@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DemoOrderApi } from '#/api/pay/demo/order';
+import type { PayDemoOrderRespVO } from '#/api/pay/demo/order';
 
 import { useRouter } from 'vue-router';
 
@@ -32,7 +32,7 @@ function handleCreate() {
 }
 
 /** 支付按钮操作 */
-function handlePay(row: DemoOrderApi.Order) {
+function handlePay(row: PayDemoOrderRespVO) {
   router.push({
     name: 'PayCashier',
     query: {
@@ -43,7 +43,7 @@ function handlePay(row: DemoOrderApi.Order) {
 }
 
 /** 退款按钮操作 */
-async function handleRefund(row: DemoOrderApi.Order) {
+async function handleRefund(row: PayDemoOrderRespVO) {
   const hideLoading = message.loading({
     content: '退款中，请稍后...',
     duration: 0,
@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<DemoOrderApi.Order>,
+  } as VxeTableGridOptions<PayDemoOrderRespVO>,
 });
 </script>
 

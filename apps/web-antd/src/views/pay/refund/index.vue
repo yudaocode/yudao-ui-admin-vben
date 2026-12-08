@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayRefundApi } from '#/api/pay/refund';
+import type { PayRefundPageItemRespVO } from '#/api/pay/refund';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -31,7 +31,7 @@ async function handleExport() {
 }
 
 /** 查看详情 */
-function handleDetail(row: PayRefundApi.Refund) {
+function handleDetail(row: PayRefundPageItemRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -65,7 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayRefundApi.Refund>,
+  } as VxeTableGridOptions<PayRefundPageItemRespVO>,
 });
 </script>
 <template>

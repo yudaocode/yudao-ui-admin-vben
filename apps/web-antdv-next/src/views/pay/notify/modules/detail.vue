@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayNotifyApi } from '#/api/pay/notify';
+import type { PayNotifyTaskDetailRespVO } from '#/api/pay/notify';
 
 import { ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailLogColumns, useDetailSchema } from '../data';
 
-const formData = ref<PayNotifyApi.NotifyTask>();
+const formData = ref<PayNotifyTaskDetailRespVO>();
 
 const [Description] = useDescription({
   bordered: true,
@@ -48,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as PayNotifyApi.NotifyTask;
+    const data = modalApi.getData() as PayNotifyTaskDetailRespVO;
     if (!data || !data.id) {
       return;
     }

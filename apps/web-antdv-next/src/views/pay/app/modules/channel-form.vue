@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PayChannelApi } from '#/api/pay/channel';
+import type { PayChannelRespVO } from '#/api/pay/channel';
 
 import { computed, ref } from 'vue';
 
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as PayChannelApi.Channel;
+    const data = (await formApi.getValues()) as PayChannelRespVO;
     data.config = JSON.stringify(data.config || {});
     try {
       await (data.id ? updateChannel(data) : createChannel(data));

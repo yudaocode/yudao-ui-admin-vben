@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PayOrderApi } from '#/api/pay/order';
+import type { PayOrderDetailsRespVO } from '#/api/pay/order';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<PayOrderApi.Order>();
+const formData = ref<PayOrderDetailsRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -25,7 +25,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as PayOrderApi.Order;
+    const data = modalApi.getData() as PayOrderDetailsRespVO;
     if (!data || !data.id) {
       return;
     }
