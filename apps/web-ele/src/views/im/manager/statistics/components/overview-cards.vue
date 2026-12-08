@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerStatisticsApi } from '#/api/im/manager/statistics';
+import type { ImStatisticsManagerOverviewRespVO } from '#/api/im/manager/statistics';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'ImManagerStatisticsOverviewCards' });
 const props = withDefaults(
   defineProps<{
     loading?: boolean;
-    overview: Partial<ImManagerStatisticsApi.Overview>;
+    overview: Partial<ImStatisticsManagerOverviewRespVO>;
   }>(),
   { loading: false },
 );

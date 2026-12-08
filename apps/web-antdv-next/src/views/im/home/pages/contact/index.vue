@@ -27,11 +27,11 @@ import { UserInfo } from '../../components/user';
 import { useConversationStore } from '../../store/conversationStore';
 import { useFriendStore } from '../../store/friendStore';
 import { useGroupStore } from '../../store/groupStore';
-import FriendList from './friend-list.vue';
-import FriendRequestDetail from './friend-request-detail.vue';
-import FriendRequestList from './friend-request-list.vue';
-import GroupDetail from './group-detail.vue';
-import GroupList from './group-list.vue';
+import FriendList from './modules/friend-list.vue';
+import FriendRequestDetail from './modules/friend-request-detail.vue';
+import FriendRequestList from './modules/friend-request-list.vue';
+import GroupDetail from './modules/group-detail.vue';
+import GroupList from './modules/group-list.vue';
 
 defineOptions({ name: 'ImContactPage' });
 

@@ -20,7 +20,7 @@ import { GroupCreateDialog } from '../../components/group';
 import { useConversationStore } from '../../store/conversationStore';
 import { useGroupStore } from '../../store/groupStore';
 import { useImUiStore } from '../../store/uiStore';
-import { ConversationItem, MessagePanel } from './components';
+import { ConversationItem, MessagePanel } from './modules';
 
 defineOptions({ name: 'ImMessagePage' });
 

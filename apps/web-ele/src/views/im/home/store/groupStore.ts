@@ -8,8 +8,8 @@ import type {
   Message,
 } from '../types';
 
-import type { ImGroupApi } from '#/api/im/group';
-import type { ImGroupMemberApi } from '#/api/im/group/member';
+import type { ImGroupRespVO } from '#/api/im/group';
+import type { ImGroupMemberRespVO } from '#/api/im/group/member';
 
 import { CommonStatusEnum } from '@vben/constants';
 
@@ -50,9 +50,6 @@ import {
 import { getGroupDisplayName } from '../../utils/user';
 import { useConversationStore } from './conversationStore';
 import { useGroupRequestStore } from './groupRequestStore';
-
-type ImGroupRespVO = ImGroupApi.GroupRespVO;
-type ImGroupMemberRespVO = ImGroupMemberApi.GroupMemberRespVO;
 
 /** 在群列表拉取期间合并一次群事件尾随刷新 */
 function queueGroupListRefreshAfterPending(

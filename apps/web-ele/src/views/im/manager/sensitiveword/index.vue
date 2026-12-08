@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerSensitiveWordApi } from '#/api/im/manager/sensitiveword';
+import type { ImSensitiveWordRespVO } from '#/api/im/manager/sensitive-word';
 
 import { ref } from 'vue';
 
@@ -14,7 +14,7 @@ import {
   deleteManagerSensitiveWord,
   deleteManagerSensitiveWordList,
   getManagerSensitiveWordPage,
-} from '#/api/im/manager/sensitiveword';
+} from '#/api/im/manager/sensitive-word';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -38,12 +38,12 @@ function handleCreate() {
 }
 
 /** 编辑敏感词 */
-function handleEdit(row: ImManagerSensitiveWordApi.SensitiveWord) {
+function handleEdit(row: ImSensitiveWordRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除敏感词 */
-async function handleDelete(row: ImManagerSensitiveWordApi.SensitiveWord) {
+async function handleDelete(row: ImSensitiveWordRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.word]),
   });
@@ -62,7 +62,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ImManagerSensitiveWordApi.SensitiveWord[];
+  records: ImSensitiveWordRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
 }
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerSensitiveWordApi.SensitiveWord>,
+  } as VxeTableGridOptions<ImSensitiveWordRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

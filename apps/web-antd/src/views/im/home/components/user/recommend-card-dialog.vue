@@ -21,10 +21,10 @@ import { buildDefaultGroupName } from '../../../utils/group';
 import { serializeMessage } from '../../../utils/message';
 import { getGroupDisplayName, isGroupQuit } from '../../../utils/user';
 import { useMessageSender } from '../../composables/useMessageSender';
-import { FacePicker } from '../../pages/conversation/components/input';
 import { useConversationStore } from '../../store/conversationStore';
 import { useFriendStore } from '../../store/friendStore';
 import { useGroupStore } from '../../store/groupStore';
+import { FacePicker } from '../picker';
 import { ConversationPickerPanel, FriendPickerPanel } from '../picker';
 
 defineOptions({ name: 'ImRecommendCardDialog' });

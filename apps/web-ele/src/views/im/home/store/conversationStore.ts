@@ -8,7 +8,7 @@ import type {
   MessageDO,
 } from '../types';
 
-import type { ImConversationReadApi } from '#/api/im/conversation/read';
+import type { ImConversationReadRespVO } from '#/api/im/conversation/read';
 
 import { compareId, debounce } from '@vben/utils';
 
@@ -39,8 +39,6 @@ import {
 } from '../../utils/messageSync';
 import { runIncrementalPull } from '../../utils/pull';
 import { useMessageStore } from './messageStore';
-
-type ImConversationReadRespVO = ImConversationReadApi.ConversationReadRespVO;
 
 const PERSIST_DRAFT_DEBOUNCE_MS = 500;
 const pendingDraftConversations = new Map<Conversation, DbClient>();

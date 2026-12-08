@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ImManagerFacePackItemApi } from '#/api/im/manager/face/item';
+import type {
+  ImFacePackItemRespVO,
+  ImFacePackItemSaveReqVO,
+} from '#/api/im/manager/face/item';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { probeImageSize } from '#/views/im/manager/utils/format';
 import { useItemFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ImManagerFacePackItemApi.FacePackItem>();
+const formData = ref<ImFacePackItemRespVO>();
 const packId = ref(0);
 const lastUrl = ref('');
 const getTitle = computed(() => {
@@ -72,8 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as ImManagerFacePackItemApi.FacePackItem;
+    const data = (await formApi.getValues()) as ImFacePackItemSaveReqVO;
     try {
       data.packId = data.packId || packId.value;
       await (formData.value?.id

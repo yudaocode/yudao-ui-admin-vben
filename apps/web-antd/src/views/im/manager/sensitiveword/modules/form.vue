@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ImManagerSensitiveWordApi } from '#/api/im/manager/sensitiveword';
+import type {
+  ImSensitiveWordRespVO,
+  ImSensitiveWordSaveReqVO,
+} from '#/api/im/manager/sensitive-word';
 
 import { computed, ref } from 'vue';
 
@@ -12,13 +15,13 @@ import {
   createManagerSensitiveWord,
   getManagerSensitiveWord,
   updateManagerSensitiveWord,
-} from '#/api/im/manager/sensitiveword';
+} from '#/api/im/manager/sensitive-word';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ImManagerSensitiveWordApi.SensitiveWord>();
+const formData = ref<ImSensitiveWordRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id ? '修改敏感词' : '新增敏感词';
 });
@@ -43,8 +46,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as ImManagerSensitiveWordApi.SensitiveWord;
+    const data = (await formApi.getValues()) as ImSensitiveWordSaveReqVO;
     try {
       await (formData.value?.id
         ? updateManagerSensitiveWord(data)
@@ -62,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       return;
     }
-    const data = modalApi.getData() as ImManagerSensitiveWordApi.SensitiveWord;
+    const data = modalApi.getData() as ImSensitiveWordRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerStatisticsApi } from '#/api/im/manager/statistics';
+import type { ImStatisticsManagerOverviewRespVO } from '#/api/im/manager/statistics';
 
 import { onMounted, ref } from 'vue';
 
@@ -11,7 +11,7 @@ import { DistributionChart, OverviewCards, TrendChart } from './components';
 
 defineOptions({ name: 'ImManagerStatistics' });
 
-const overview = ref<Partial<ImManagerStatisticsApi.Overview>>({});
+const overview = ref<Partial<ImStatisticsManagerOverviewRespVO>>({});
 const loading = ref(false);
 
 /** 加载概览数据 */

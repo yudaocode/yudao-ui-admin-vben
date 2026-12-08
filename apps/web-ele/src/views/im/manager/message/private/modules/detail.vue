@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerPrivateMessageApi } from '#/api/im/manager/message/private';
+import type { ImPrivateMessageManagerRespVO } from '#/api/im/manager/message/private';
 
 import { ref } from 'vue';
 
@@ -15,15 +15,15 @@ import {
 } from '#/views/im/manager/utils/format';
 import { MESSAGE_PRIVATE_READ_ENABLED } from '#/views/im/utils/config';
 
-import { MessageContentPreview } from '../..';
+import { MessageContentPreview } from '../../components';
 
 const visible = ref(false);
-const detail = ref<ImManagerPrivateMessageApi.PrivateMessage>(
-  {} as ImManagerPrivateMessageApi.PrivateMessage,
+const detail = ref<ImPrivateMessageManagerRespVO>(
+  {} as ImPrivateMessageManagerRespVO,
 );
 
 /** 打开详情 */
-function open(row: ImManagerPrivateMessageApi.PrivateMessage) {
+function open(row: ImPrivateMessageManagerRespVO) {
   detail.value = row;
   visible.value = true;
 }

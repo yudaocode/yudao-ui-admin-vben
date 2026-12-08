@@ -1,5 +1,5 @@
-import type { ImGroupRequestApi } from '#/api/im/group/request';
-import type { ImManagerChannelApi } from '#/api/im/manager/channel';
+import type { ImGroupRequestRespVO } from '#/api/im/group/request';
+import type { ImChannelRespVO } from '#/api/im/manager/channel';
 
 // ==================== WebSocket 帧 / 事件 ====================
 
@@ -191,7 +191,7 @@ export interface SettingDO<T = unknown> {
 
 // 群实体（前端内部结构）
 export interface Group {
-  // ========== 后端字段（对齐 ImGroupApi.GroupRespVO） ==========
+  // ========== 后端字段（对齐 ImGroupRespVO） ==========
   id: number; // 群编号
   name: string; // 群名称
   avatar?: string; // 群头像
@@ -228,7 +228,7 @@ export type GroupDO = Omit<
 
 // 群成员实体（前端内部结构）
 export interface GroupMember {
-  // ========== 后端字段（对齐 ImGroupMemberApi.GroupMemberRespVO） ==========
+  // ========== 后端字段（对齐 ImGroupMemberRespVO） ==========
   id?: number; // 群成员关系记录编号
   groupId: number; // 群编号
   userId: number; // 用户编号
@@ -250,7 +250,7 @@ export type GroupMemberDO = GroupMember;
 
 // 好友实体（前端内部结构）
 export interface Friend {
-  // ========== 后端字段（对齐 ImFriendApi.FriendRespVO） ==========
+  // ========== 后端字段（对齐 ImFriendRespVO） ==========
   id?: number; // 好友关系记录编号（本地乐观新增时可能暂缺）
   friendUserId: number; // 好友用户编号（与 Conversation.targetId 对齐）
   nickname: string; // 好友昵称（对方真实昵称，永远不被备注覆盖；UI 显示走 displayName || nickname）
@@ -271,10 +271,10 @@ export interface Friend {
 export type FriendDO = Friend;
 
 /**
- * 好友申请记录（前端内部结构，对齐后端 ImFriendRequestApi.FriendRequestRespVO）
+ * 好友申请记录（前端内部结构，对齐后端 ImFriendRequestRespVO）
  */
 export interface FriendRequest {
-  // ========== 后端字段（对齐 ImFriendRequestApi.FriendRequestRespVO） ==========
+  // ========== 后端字段（对齐 ImFriendRequestRespVO） ==========
   id: number; // 申请编号
   fromUserId: number; // 发起方用户编号
   toUserId: number; // 接收方用户编号
@@ -296,10 +296,10 @@ export interface FriendRequest {
 export type FriendRequestDO = FriendRequest;
 
 /** 加群申请 IndexedDB 存储结构 */
-export type GroupRequestDO = ImGroupRequestApi.GroupRequestRespVO;
+export type GroupRequestDO = ImGroupRequestRespVO;
 
 /** 频道 IndexedDB 存储结构 */
-export type ChannelDO = ImManagerChannelApi.Channel;
+export type ChannelDO = ImChannelRespVO;
 
 // ==================== 用户名片 ====================
 

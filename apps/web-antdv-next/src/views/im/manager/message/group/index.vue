@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerGroupMessageApi } from '#/api/im/manager/message/group';
+import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -20,7 +20,7 @@ import {
   IM_AT_ALL_USER_ID,
 } from '#/views/im/utils/constants';
 
-import { MessageContentPreview } from '..';
+import { MessageContentPreview } from '../components';
 import { useGroupGridColumns, useGroupGridFormSchema } from '../data';
 import Detail from './modules/detail.vue';
 
@@ -30,7 +30,7 @@ const route = useRoute();
 const detailRef = ref<InstanceType<typeof Detail>>();
 
 /** 打开详情 */
-function handleDetail(row: ImManagerGroupMessageApi.GroupMessage) {
+function handleDetail(row: ImGroupMessageManagerRespVO) {
   detailRef.value?.open(row);
 }
 
@@ -62,7 +62,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerGroupMessageApi.GroupMessage>,
+  } as VxeTableGridOptions<ImGroupMessageManagerRespVO>,
 });
 
 onMounted(async () => {

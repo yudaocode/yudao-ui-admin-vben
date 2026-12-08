@@ -2,9 +2,9 @@ import type { DbClient } from '../../utils/db';
 import type { PulledMessage } from '../store/messageStore';
 import type { Message } from '../types';
 
-import type { ImChannelMessageApi } from '#/api/im/message/channel';
-import type { ImGroupMessageApi } from '#/api/im/message/group';
-import type { ImPrivateMessageApi } from '#/api/im/message/private';
+import type { ImChannelMessagePullRespVO } from '#/api/im/message/channel';
+import type { ImGroupMessageRespVO } from '#/api/im/message/group';
+import type { ImPrivateMessageRespVO } from '#/api/im/message/private';
 
 import { watch } from 'vue';
 
@@ -47,13 +47,9 @@ import { useMessageStore } from '../store/messageStore';
 import { useRtcStore } from '../store/rtcStore';
 import { useImWebSocketStore } from '../store/websocketStore';
 
-type ImPrivateMessageRespVO = ImPrivateMessageApi.PrivateMessageRespVO;
-type ImGroupMessageRespVO = ImGroupMessageApi.GroupMessageRespVO;
-type ImChannelMessageRespVO = ImChannelMessageApi.ChannelMessageRespVO;
-
 /** 三类消息 pull 接口返回的原始 VO 联合类型；runMinIdPull 只需 id 推进游标，具体分发在 applyPage 内按类型 cast */
 type PulledRawMessage =
-  | ImChannelMessageRespVO
+  | ImChannelMessagePullRespVO
   | ImGroupMessageRespVO
   | ImPrivateMessageRespVO;
 
@@ -129,7 +125,7 @@ export const useMessagePuller = () => {
   };
 
   /** 服务端频道消息 -> 本地 Message */
-  const convertChannelMessage = (message: ImChannelMessageRespVO): Message => {
+  const convertChannelMessage = (message: ImChannelMessagePullRespVO): Message => {
     return {
       id: message.id,
       clientMessageId: message.clientMessageId || generateClientMessageId(),
@@ -146,7 +142,7 @@ export const useMessagePuller = () => {
   };
 
   /** 频道：会话归属到 channelId；name / avatar 暂用占位，将来接入 channelStore 后再填真值 */
-  const convertChannelConversation = (message: ImChannelMessageRespVO) =>
+  const convertChannelConversation = (message: ImChannelMessagePullRespVO) =>
     buildChannelConversationStub(message.channelId);
 
   /** 私聊：会话归属到对端 userId */
@@ -217,7 +213,7 @@ export const useMessagePuller = () => {
         // 后端按 id 升序返回，且信号 id 一定 > 原消息 id（先更新 status 再插信号），所以原消息一定先到、recallMessage 找得到
         for (const raw of list) {
           if (isChannel) {
-            const message = raw as ImChannelMessageRespVO;
+            const message = raw as ImChannelMessagePullRespVO;
             pulledMessages.push({
               kind: 'insert',
               conversationInfo: convertChannelConversation(message),

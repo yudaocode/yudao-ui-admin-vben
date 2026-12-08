@@ -18,7 +18,7 @@ import type {
   ImRtcParticipantDisconnectedNotification,
 } from './rtcStore';
 
-import type { ImChannelMessageApi } from '#/api/im/message/channel';
+import type { ImChannelMessagePullRespVO } from '#/api/im/message/channel';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
@@ -62,8 +62,6 @@ import { useGroupRequestStore } from './groupRequestStore';
 import { useGroupStore } from './groupStore';
 import { useMessageStore } from './messageStore';
 import { useRtcStore } from './rtcStore';
-
-type ImChannelMessageRespVO = ImChannelMessageApi.ChannelMessageRespVO;
 
 /** FRIEND_DELETE 帧 payload 是否带 clear=true：clear 语义是清会话本身，跳过气泡渲染 */
 const isFriendDeleteWithClear = (
@@ -203,7 +201,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
     messageBuffer: [] as Array<
       | {
           conversationType: typeof ImConversationType.CHANNEL;
-          payload: ImChannelMessageRespVO;
+          payload: ImChannelMessagePullRespVO;
         }
       | {
           conversationType: typeof ImConversationType.GROUP;
@@ -343,7 +341,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
       };
       switch (notification.conversationType) {
         case ImConversationType.CHANNEL: {
-          this.dispatchChannelFrame(payload as ImChannelMessageRespVO);
+          this.dispatchChannelFrame(payload as ImChannelMessagePullRespVO);
           break;
         }
         case ImConversationType.GROUP: {
@@ -396,7 +394,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
     /**
      * 频道帧分发：按 payload.type 分到 READ（多端已读同步）或普通素材推送
      */
-    dispatchChannelFrame(websocketMessage: ImChannelMessageRespVO) {
+    dispatchChannelFrame(websocketMessage: ImChannelMessagePullRespVO) {
       if (websocketMessage.type === ImContentType.READ) {
         this.handleChannelRead(websocketMessage);
         return;
@@ -405,7 +403,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
     },
 
     /** 频道 READ：自己其它终端在某频道里标为已读，本端同步清零该频道未读 */
-    handleChannelRead(websocketMessage: ImChannelMessageRespVO) {
+    handleChannelRead(websocketMessage: ImChannelMessagePullRespVO) {
       void useConversationStore()
         .applyConversationReadList([
           {
@@ -423,7 +421,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
      * pull 与 WS 拿到同一条 id 时，messageStore.insertMessage 内部按 id 去重，不会重复
      */
     handleChannelMessage(
-      websocketMessage: ImChannelMessageRespVO,
+      websocketMessage: ImChannelMessagePullRespVO,
     ): Promise<void> {
       const conversationStore = useConversationStore();
       const messageStore = useMessageStore();

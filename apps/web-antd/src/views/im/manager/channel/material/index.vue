@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerChannelMaterialApi } from '#/api/im/manager/channel/material';
+import type { ImChannelMaterialRespVO } from '#/api/im/manager/channel/material';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -34,12 +34,12 @@ function handleCreate() {
 }
 
 /** 编辑素材 */
-function handleEdit(row: ImManagerChannelMaterialApi.Material) {
+function handleEdit(row: ImChannelMaterialRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除素材 */
-async function handleDelete(row: ImManagerChannelMaterialApi.Material) {
+async function handleDelete(row: ImChannelMaterialRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerChannelMaterialApi.Material>,
+  } as VxeTableGridOptions<ImChannelMaterialRespVO>,
 });
 </script>
 

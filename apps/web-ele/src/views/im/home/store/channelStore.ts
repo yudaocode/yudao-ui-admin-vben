@@ -1,7 +1,7 @@
 import type { DbClient } from '../../utils/db';
 import type { ChannelDO } from '../types';
 
-import type { ImManagerChannelApi } from '#/api/im/manager/channel';
+import type { ImChannelRespVO } from '#/api/im/manager/channel';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
@@ -16,8 +16,6 @@ import {
 } from '../../utils/resourceRequest';
 import { useConversationStore } from './conversationStore';
 
-type ImManagerChannelVO = ImManagerChannelApi.Channel;
-
 /**
  * IM 频道 Store
  *
@@ -26,12 +24,12 @@ type ImManagerChannelVO = ImManagerChannelApi.Channel;
  */
 export const useChannelStore = defineStore('imChannelStore', {
   state: () => ({
-    channels: [] as ImManagerChannelVO[],
+    channels: [] as ImChannelRespVO[],
     loaded: false,
   }),
 
   getters: {
-    getChannel(state): (id: number) => ImManagerChannelVO | undefined {
+    getChannel(state): (id: number) => ImChannelRespVO | undefined {
       return (id: number) => state.channels.find((c) => c.id === id);
     },
   },
@@ -56,7 +54,7 @@ export const useChannelStore = defineStore('imChannelStore', {
 
     /** 保存频道列表 */
     async saveChannelList(
-      channels: ImManagerChannelVO[],
+      channels: ImChannelRespVO[],
       db: DbClient = getDb(),
     ): Promise<void> {
       await db.transaction(['channels'], 'readwrite', async (tx) => {

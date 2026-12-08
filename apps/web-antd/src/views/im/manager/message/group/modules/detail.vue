@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerGroupMessageApi } from '#/api/im/manager/message/group';
+import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group';
 
 import { ref } from 'vue';
 
@@ -20,15 +20,15 @@ import {
   IM_AT_ALL_USER_ID,
 } from '#/views/im/utils/constants';
 
-import { MessageContentPreview } from '../..';
+import { MessageContentPreview } from '../../components';
 
 const visible = ref(false);
-const detail = ref<ImManagerGroupMessageApi.GroupMessage>(
-  {} as ImManagerGroupMessageApi.GroupMessage,
+const detail = ref<ImGroupMessageManagerRespVO>(
+  {} as ImGroupMessageManagerRespVO,
 );
 
 /** 打开详情 */
-function open(row: ImManagerGroupMessageApi.GroupMessage) {
+function open(row: ImGroupMessageManagerRespVO) {
   detail.value = row;
   visible.value = true;
 }

@@ -1,5 +1,8 @@
-import type { ImFacePackApi } from '#/api/im/face/pack';
-import type { ImFaceUserItemApi } from '#/api/im/face/userItem';
+import type { ImFacePackUserRespVO } from '#/api/im/face/pack';
+import type {
+  ImFaceUserItemRespVO,
+  ImFaceUserItemSaveReqVO,
+} from '#/api/im/face/user-item';
 
 import { ref } from 'vue';
 
@@ -10,17 +13,13 @@ import {
   createFaceUserItem as apiCreateFaceUserItem,
   deleteFaceUserItem as apiDeleteFaceUserItem,
   getFaceUserItemList as apiGetFaceUserItemList,
-} from '#/api/im/face/userItem';
+} from '#/api/im/face/user-item';
 
 import {
   ResourceRequestKey,
   ResourceRequestMode,
   runResourceRequest,
 } from '../../utils/resourceRequest';
-
-type ImFacePackUserVO = ImFacePackApi.FacePackUser;
-type ImFaceUserItemVO = ImFaceUserItemApi.FaceUserItem;
-type ImFaceUserItemSaveReqVO = ImFaceUserItemApi.FaceUserItemSaveReqVO;
 
 /**
  * IM 表情面板数据 store（系统表情包 + 个人表情）
@@ -31,9 +30,9 @@ type ImFaceUserItemSaveReqVO = ImFaceUserItemApi.FaceUserItemSaveReqVO;
  */
 export const useFaceStore = defineStore('imFace', () => {
   /** 系统表情包列表（含每个包的 items）；运营管理后台维护 */
-  const facePacks = ref<ImFacePackUserVO[]>([]);
+  const facePacks = ref<ImFacePackUserRespVO[]>([]);
   /** 个人表情包列表（用户长按「添加到表情」/ 上传产生） */
-  const faceUserItems = ref<ImFaceUserItemVO[]>([]);
+  const faceUserItems = ref<ImFaceUserItemRespVO[]>([]);
 
   /** 按需拉取系统表情包（已拉过则直接复用 cached promise） */
   async function ensureFacePackList(): Promise<void> {

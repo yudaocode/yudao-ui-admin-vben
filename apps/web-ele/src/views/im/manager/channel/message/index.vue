@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerChannelMessageApi } from '#/api/im/manager/channel/message';
+import type { ImChannelMessageRespVO } from '#/api/im/manager/channel/message';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -37,7 +37,7 @@ function handleSend() {
 }
 
 /** 删除频道消息 */
-async function handleDelete(row: ImManagerChannelMessageApi.ChannelMessage) {
+async function handleDelete(row: ImChannelMessageRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -77,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerChannelMessageApi.ChannelMessage>,
+  } as VxeTableGridOptions<ImChannelMessageRespVO>,
 });
 </script>
 

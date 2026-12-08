@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -30,14 +30,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: ImManagerGroupApi.Group | undefined];
+  change: [item: ImGroupManagerRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof GroupSelectDialog>>(); // 群选择弹窗
 const hovering = ref(false); // 鼠标是否悬停
-const selectedItem = ref<ImManagerGroupApi.Group>(); // 已选群
+const selectedItem = ref<ImGroupManagerRespVO>(); // 已选群
 
 /** 输入框显示文本 */
 const displayLabel = computed(() => selectedItem.value?.name ?? '');
@@ -91,7 +91,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: ImManagerGroupApi.Group[]) {
+function handleSelected(rows: ImGroupManagerRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

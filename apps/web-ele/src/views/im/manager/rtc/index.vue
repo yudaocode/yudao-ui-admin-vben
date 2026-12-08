@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerRtcApi } from '#/api/im/manager/rtc';
+import type { ImRtcCallManagerRespVO } from '#/api/im/manager/rtc';
 
 import { ref } from 'vue';
 
@@ -24,7 +24,7 @@ defineOptions({ name: 'ImManagerRtcCall' });
 const detailRef = ref<InstanceType<typeof Detail>>();
 
 /** 打开详情 */
-function handleDetail(row: ImManagerRtcApi.RtcCall) {
+function handleDetail(row: ImRtcCallManagerRespVO) {
   detailRef.value?.open(row);
 }
 
@@ -55,7 +55,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerRtcApi.RtcCall>,
+  } as VxeTableGridOptions<ImRtcCallManagerRespVO>,
 });
 </script>
 

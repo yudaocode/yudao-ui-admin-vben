@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ImManagerGroupApi } from '#/api/im/manager/group';
+import type {
+  ImGroupManagerRespVO,
+  ImGroupMemberManagerRespVO,
+} from '#/api/im/manager/group';
 
 import { computed, ref } from 'vue';
 
@@ -24,10 +27,10 @@ import {
 } from '#/views/im/manager/utils/format';
 
 const visible = ref(false);
-const detail = ref<ImManagerGroupApi.Group>({} as ImManagerGroupApi.Group);
+const detail = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
 const loading = ref(false);
 const activeOnly = ref(true);
-const memberList = ref<ImManagerGroupApi.GroupMember[]>([]);
+const memberList = ref<ImGroupMemberManagerRespVO[]>([]);
 
 const filteredMembers = computed(() =>
   activeOnly.value
@@ -36,7 +39,7 @@ const filteredMembers = computed(() =>
 );
 
 /** 打开详情 */
-async function open(row: ImManagerGroupApi.Group) {
+async function open(row: ImGroupManagerRespVO) {
   detail.value = row;
   visible.value = true;
   activeOnly.value = true;

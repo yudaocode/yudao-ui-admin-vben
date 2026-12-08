@@ -7,8 +7,8 @@ import type {
   FriendRequestDO,
 } from '../types';
 
-import type { ImFriendApi } from '#/api/im/friend';
-import type { ImFriendRequestApi } from '#/api/im/friend/request';
+import type { ImFriendRespVO } from '#/api/im/friend';
+import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '#/api/im/friend/request';
 
 import { CommonStatusEnum } from '@vben/constants';
 import { compareId } from '@vben/utils';
@@ -49,10 +49,6 @@ import {
 } from '../../utils/resourceRequest';
 import { getFriendDisplayName } from '../../utils/user';
 import { useConversationStore } from './conversationStore';
-
-type ImFriendRespVO = ImFriendApi.FriendRespVO;
-type ImFriendRequestApplyReqVO = ImFriendRequestApi.FriendRequestApplyReqVO;
-type ImFriendRequestRespVO = ImFriendRequestApi.FriendRequestRespVO;
 
 /** 在好友列表拉取期间合并一次关系事件尾随刷新 */
 function queueFriendListRefreshAfterPending(

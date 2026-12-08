@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ImManagerChannelApi } from '#/api/im/manager/channel';
+import type {
+  ImChannelRespVO,
+  ImChannelSaveReqVO,
+} from '#/api/im/manager/channel';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ImManagerChannelApi.Channel>();
+const formData = ref<ImChannelRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['频道'])
@@ -45,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as ImManagerChannelApi.Channel;
+    const data = (await formApi.getValues()) as ImChannelSaveReqVO;
     try {
       await (formData.value?.id
         ? updateManagerChannel(data)
@@ -62,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as ImManagerChannelApi.Channel;
+    const data = modalApi.getData() as ImChannelRespVO;
     if (!data || !data.id) {
       return;
     }

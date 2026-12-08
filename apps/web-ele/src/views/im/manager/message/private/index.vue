@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerPrivateMessageApi } from '#/api/im/manager/message/private';
+import type { ImPrivateMessageManagerRespVO } from '#/api/im/manager/message/private';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -13,7 +13,7 @@ import { getManagerPrivateMessagePage } from '#/api/im/manager/message/private';
 import { formatUserLabel } from '#/views/im/manager/utils/format';
 import { MESSAGE_PRIVATE_READ_ENABLED } from '#/views/im/utils/config';
 
-import { MessageContentPreview } from '..';
+import { MessageContentPreview } from '../components';
 import { usePrivateGridColumns, usePrivateGridFormSchema } from '../data';
 import Detail from './modules/detail.vue';
 
@@ -23,7 +23,7 @@ const route = useRoute();
 const detailRef = ref<InstanceType<typeof Detail>>();
 
 /** 打开详情 */
-function handleDetail(row: ImManagerPrivateMessageApi.PrivateMessage) {
+function handleDetail(row: ImPrivateMessageManagerRespVO) {
   detailRef.value?.open(row);
 }
 
@@ -55,7 +55,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerPrivateMessageApi.PrivateMessage>,
+  } as VxeTableGridOptions<ImPrivateMessageManagerRespVO>,
 });
 
 onMounted(async () => {

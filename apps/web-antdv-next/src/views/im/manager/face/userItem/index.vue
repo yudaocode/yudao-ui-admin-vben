@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerFaceUserItemApi } from '#/api/im/manager/face/userItem';
+import type { ImFaceUserItemManagerRespVO } from '#/api/im/manager/face/user-item';
 
 import { Page } from '@vben/common-ui';
 
@@ -10,7 +10,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteManagerFaceUserItem,
   getManagerFaceUserItemPage,
-} from '#/api/im/manager/face/userItem';
+} from '#/api/im/manager/face/user-item';
 import { $t } from '#/locales';
 import { formatUserLabel } from '#/views/im/manager/utils/format';
 
@@ -27,7 +27,7 @@ function handleRefresh() {
 }
 
 /** 删除用户表情 */
-async function handleDelete(row: ImManagerFaceUserItemApi.FaceUserItem) {
+async function handleDelete(row: ImFaceUserItemManagerRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name || row.id]),
     duration: 0,
@@ -68,7 +68,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerFaceUserItemApi.FaceUserItem>,
+  } as VxeTableGridOptions<ImFaceUserItemManagerRespVO>,
 });
 </script>
 

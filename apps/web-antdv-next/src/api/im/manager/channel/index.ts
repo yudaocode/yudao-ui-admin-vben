@@ -2,22 +2,37 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace ImManagerChannelApi {
-  /** 频道 */
-  export interface Channel {
-    id: number;
-    code: string;
-    name: string;
-    avatar?: string;
-    sort: number;
-    status: number;
-    createTime?: Date;
-  }
+/** 管理后台 - IM 频道分页 Request VO */
+export interface ImChannelPageReqVO extends PageParam {
+  code?: string; // 频道业务码
+  name?: string; // 频道名称
+  status?: number; // 状态，参见 CommonStatusEnum 枚举类
+}
+
+/** 管理后台 - IM 频道新增 / 修改 Request VO */
+export interface ImChannelSaveReqVO {
+  id?: number; // 编号（修改时必填）
+  code: string; // 频道业务码；唯一
+  name: string; // 频道名称
+  avatar?: string; // 频道头像
+  sort: number; // 排序
+  status: number; // 状态，参见 CommonStatusEnum 枚举类（0 启用 / 1 禁用）
+}
+
+/** 管理后台 - IM 频道 Response VO */
+export interface ImChannelRespVO {
+  id: number; // 编号
+  code: string; // 频道业务码
+  name: string; // 频道名称
+  avatar?: string; // 频道头像
+  sort: number; // 排序
+  status: number; // 状态，参见 CommonStatusEnum 枚举类
+  createTime: Date; // 创建时间
 }
 
 /** 获得频道分页 */
-export function getManagerChannelPage(params: PageParam) {
-  return requestClient.get<PageResult<ImManagerChannelApi.Channel>>(
+export function getManagerChannelPage(params: ImChannelPageReqVO) {
+  return requestClient.get<PageResult<ImChannelRespVO>>(
     '/im/manager/channel/page',
     { params },
   );
@@ -25,21 +40,18 @@ export function getManagerChannelPage(params: PageParam) {
 
 /** 获得频道详情 */
 export function getManagerChannel(id: number) {
-  return requestClient.get<ImManagerChannelApi.Channel>(
-    '/im/manager/channel/get',
-    {
-      params: { id },
-    },
-  );
+  return requestClient.get<ImChannelRespVO>('/im/manager/channel/get', {
+    params: { id },
+  });
 }
 
 /** 新增频道 */
-export function createManagerChannel(data: ImManagerChannelApi.Channel) {
+export function createManagerChannel(data: ImChannelSaveReqVO) {
   return requestClient.post<number>('/im/manager/channel/create', data);
 }
 
 /** 修改频道 */
-export function updateManagerChannel(data: ImManagerChannelApi.Channel) {
+export function updateManagerChannel(data: ImChannelSaveReqVO) {
   return requestClient.put<boolean>('/im/manager/channel/update', data);
 }
 
@@ -52,7 +64,7 @@ export function deleteManagerChannel(id: number) {
 
 /** 获得启用的频道精简列表（表单选择用） */
 export function getSimpleChannelList() {
-  return requestClient.get<ImManagerChannelApi.Channel[]>(
+  return requestClient.get<ImChannelRespVO[]>(
     '/im/manager/channel/simple-list',
   );
 }

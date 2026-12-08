@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ImManagerFacePackApi } from '#/api/im/manager/face/pack';
+import type { ImFacePackRespVO } from '#/api/im/manager/face/pack';
 
 import { ref } from 'vue';
 
@@ -42,17 +42,17 @@ function handleCreate() {
 }
 
 /** 编辑表情包 */
-function handleEdit(row: ImManagerFacePackApi.FacePack) {
+function handleEdit(row: ImFacePackRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 打开表情管理 */
-function handleItems(row: ImManagerFacePackApi.FacePack) {
+function handleItems(row: ImFacePackRespVO) {
   itemDrawerRef.value?.open(row);
 }
 
 /** 删除表情包 */
-async function handleDelete(row: ImManagerFacePackApi.FacePack) {
+async function handleDelete(row: ImFacePackRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -81,11 +81,7 @@ async function handleDeleteBatch() {
 }
 
 /** 表格选中变化 */
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: ImManagerFacePackApi.FacePack[];
-}) {
+function handleRowCheckboxChange({ records }: { records: ImFacePackRespVO[] }) {
   checkedIds.value = records.map((item) => item.id);
 }
 
@@ -116,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ImManagerFacePackApi.FacePack>,
+  } as VxeTableGridOptions<ImFacePackRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

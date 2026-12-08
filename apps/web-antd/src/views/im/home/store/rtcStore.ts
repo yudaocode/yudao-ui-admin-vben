@@ -4,7 +4,7 @@ import type {
   ImRtcParticipantStatusValue,
 } from '../../utils/constants';
 
-import type { ImRtcApi } from '#/api/im/rtc';
+import type { ImRtcCallRespVO, ImRtcGroupCallRespVO } from '#/api/im/rtc';
 
 import { computed, ref } from 'vue';
 
@@ -21,9 +21,6 @@ import {
 } from '../../utils/constants';
 import { useFriendStore } from './friendStore';
 import { useGroupStore } from './groupStore';
-
-type ImRtcCallRespVO = ImRtcApi.RtcCallRespVO;
-type ImRtcGroupCallRespVO = ImRtcApi.RtcGroupCallRespVO;
 
 type GroupActiveCallCache = {
   participantsLoaded?: boolean; // 是否已拉取完整参与者列表

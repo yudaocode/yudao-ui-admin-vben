@@ -1,37 +1,35 @@
 import { requestClient } from '#/api/request';
 
-export namespace ImFriendApi {
-  /** IM 好友 Response VO */
-  export interface FriendRespVO {
-    id: number; // 关系记录编号
-    friendUserId: number; // 好友的用户编号
-    silent?: boolean; // 是否免打扰
-    displayName?: string; // 好友展示备注（仅自己可见）
-    displayNamePinyin?: string; // 备注的拼音（小写无空格，前端按首字母分桶 / 拼音搜索）
-    addSource?: number; // 添加来源；参见 ImFriendAddSourceEnum
-    pinned?: boolean; // 是否置顶联系人
-    blocked?: boolean; // 是否拉黑
-    status?: number; // 好友状态（0=正常，1=已删除）
-    addTime?: string; // 添加好友时间
-    deleteTime?: string; // 删除好友时间
-    updateTime?: number; // 最近更新时间（毫秒时间戳，增量拉取游标用）
-    nickname?: string; // 好友昵称
-    nicknamePinyin?: string; // 昵称的拼音（小写无空格，前端按首字母分桶 / 拼音搜索）
-    avatar?: string; // 好友头像
-  }
+/** IM 好友 Response VO */
+export interface ImFriendRespVO {
+  id: number; // 关系记录编号
+  friendUserId: number; // 好友的用户编号
+  silent?: boolean; // 是否免打扰
+  displayName?: string; // 好友展示备注（仅自己可见）
+  displayNamePinyin?: string; // 好友展示备注的拼音（小写无空格）
+  addSource?: number; // 添加来源，参见 ImFriendAddSourceEnum 枚举
+  pinned?: boolean; // 是否置顶联系人
+  blocked?: boolean; // 是否拉黑（仅自己可见）
+  status?: number; // 好友状态
+  addTime?: string; // 添加好友时间
+  deleteTime?: string; // 删除好友时间
+  updateTime?: number; // 最近更新时间（增量拉取游标用）
+  nickname?: string; // 好友昵称（实时聚合自 AdminUser）
+  nicknamePinyin?: string; // 好友昵称的拼音（小写无空格）
+  avatar?: string; // 好友头像（实时聚合自 AdminUser）
+}
 
-  /** IM 好友更新 Request VO */
-  export interface FriendUpdateReqVO {
-    friendUserId: number; // 好友的用户编号
-    silent?: boolean; // 是否免打扰
-    displayName?: string; // 好友展示备注
-    pinned?: boolean; // 是否置顶联系人
-  }
+/** IM 好友更新 Request VO */
+export interface ImFriendUpdateReqVO {
+  friendUserId: number; // 好友的用户编号
+  silent?: boolean; // 是否免打扰；不传表示不修改
+  displayName?: string; // 好友展示备注（仅自己可见）；不传表示不修改，传空串表示清空
+  pinned?: boolean; // 是否置顶联系人；不传表示不修改
 }
 
 /** 获得当前登录用户的好友列表 */
 export function getMyFriendList() {
-  return requestClient.get<ImFriendApi.FriendRespVO[]>('/im/friend/list');
+  return requestClient.get<ImFriendRespVO[]>('/im/friend/list');
 }
 
 /** 增量拉取当前用户的好友关系（重连 / 离线补偿） */
@@ -40,14 +38,14 @@ export function pullMyFriendList(params: {
   lastUpdateTime?: number;
   limit: number;
 }) {
-  return requestClient.get<ImFriendApi.FriendRespVO[]>('/im/friend/pull', {
+  return requestClient.get<ImFriendRespVO[]>('/im/friend/pull', {
     params,
   });
 }
 
 /** 获得好友详情 */
 export function getFriend(friendUserId: number | string) {
-  return requestClient.get<ImFriendApi.FriendRespVO>('/im/friend/get', {
+  return requestClient.get<ImFriendRespVO>('/im/friend/get', {
     params: { friendUserId },
   });
 }
@@ -60,7 +58,7 @@ export function deleteFriend(friendUserId: number | string, clear: boolean) {
 }
 
 /** 更新好友信息（备注 / 免打扰 / 联系人置顶） */
-export function updateFriend(data: ImFriendApi.FriendUpdateReqVO) {
+export function updateFriend(data: ImFriendUpdateReqVO) {
   return requestClient.put<boolean>('/im/friend/update', data);
 }
 

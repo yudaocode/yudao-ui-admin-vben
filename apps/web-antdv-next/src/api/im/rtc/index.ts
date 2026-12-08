@@ -1,72 +1,66 @@
 import { requestClient } from '#/api/request';
 
-export namespace ImRtcApi {
-  /** 创建新通话请求 VO */
-  export interface RtcCallCreateReqVO {
-    conversationType: number;
-    mediaType: number;
-    groupId?: number;
-    inviteeIds: number[]; // 被邀请的用户编号集合；私聊必传 1 个对端，群聊必传至少 1 人
-  }
+/** 创建通话 Request VO */
+export interface ImRtcCallCreateReqVO {
+  conversationType: number; // 会话类型
+  mediaType: number; // 媒体类型
+  groupId?: number; // 群编号；群聊场景必填
+  inviteeIds: number[]; // 被邀请的用户编号集合；私聊必传 1 个对端，群聊必传至少 1 人
+}
 
-  /** 通话中追加邀请请求 VO；仅群通话可用 */
-  export interface RtcCallInviteReqVO {
-    room: string;
-    inviteeIds: number[];
-  }
+/** 通话中追加邀请 Request VO；仅群通话可用 */
+export interface ImRtcCallInviteReqVO {
+  room: string; // 业务通话编号
+  inviteeIds: number[]; // 新邀请的用户编号集合
+}
 
-  /** 通话会话 VO；create / join / accept / refreshToken 共用 */
-  export interface RtcCallRespVO {
-    room: string; // 业务通话编号（同时作为 LiveKit 房间名）
-    livekitUrl: string;
-    token?: string; // ENDED 状态时为 null（无需 connect LiveKit）
-    conversationType: number;
-    mediaType: number;
-    status: number;
-    endReason?: number; // 结束原因；仅 status=ENDED 时有值
-    inviterId: number;
-    groupId?: number;
-    inviteeIds?: number[];
-    joinedUserIds?: number[];
-  }
+/** 通话会话 Response VO；invite / accept / refreshToken 共用 */
+export interface ImRtcCallRespVO {
+  room: string; // 业务通话编号
+  livekitUrl: string; // LiveKit Server WebSocket 地址；前端 connect 用
+  token?: string; // LiveKit 接入 Token；需要时调 refreshToken 重新签发
+  conversationType: number; // 会话类型，参见 ImConversationTypeEnum 枚举类
+  mediaType: number; // 媒体类型，参见 ImCallMediaTypeEnum 枚举类
+  status: number; // 状态，参见 ImCallStatusEnum 枚举类
+  endReason?: number; // 结束原因；仅 status=ENDED 时有值，参见 ImRtcCallEndReasonEnum 枚举类
+  inviterId: number; // 发起人编号
+  groupId?: number; // 群编号；群通话才有
+  inviteeIds?: number[]; // 被邀请人编号集合
+  joinedUserIds?: number[]; // 已加入房间的成员编号集合
+}
 
-  /** 群活跃通话查询响应；不含 token */
-  export interface RtcGroupCallRespVO {
-    room: string;
-    groupId: number;
-    mediaType: number;
-    inviterId: number;
-    joinedUserIds?: number[];
-    inviteeIds?: number[];
-  }
+/** 群活跃通话 Response VO；不含 token，胶囊条仅展示用 */
+export interface ImRtcGroupCallRespVO {
+  room: string; // 业务通话编号
+  groupId: number; // 群编号
+  mediaType: number; // 媒体类型，参见 ImCallMediaTypeEnum 枚举类
+  inviterId: number; // 发起人编号
+  joinedUserIds?: number[]; // 已加入房间的用户编号集合
+  inviteeIds?: number[]; // 被邀请池；用于胶囊条展开时显示待加入头像
 }
 
 /** 创建新通话；私聊或群聊根据 conversationType 区分 */
-export function createCall(data: ImRtcApi.RtcCallCreateReqVO) {
-  return requestClient.post<ImRtcApi.RtcCallRespVO>('/im/rtc/create', data);
+export function createCall(data: ImRtcCallCreateReqVO) {
+  return requestClient.post<ImRtcCallRespVO>('/im/rtc/create', data);
 }
 
 /** 通话中追加邀请；仅群通话可用 */
-export function inviteCall(data: ImRtcApi.RtcCallInviteReqVO) {
+export function inviteCall(data: ImRtcCallInviteReqVO) {
   return requestClient.post<boolean>('/im/rtc/invite', data);
 }
 
 /** 加入已有群通话；用于胶囊条「加入」按钮 */
 export function joinCall(room: string) {
-  return requestClient.post<ImRtcApi.RtcCallRespVO>('/im/rtc/join', undefined, {
+  return requestClient.post<ImRtcCallRespVO>('/im/rtc/join', undefined, {
     params: { room },
   });
 }
 
 /** 接听通话 */
 export function acceptCall(room: string) {
-  return requestClient.post<ImRtcApi.RtcCallRespVO>(
-    '/im/rtc/accept',
-    undefined,
-    {
-      params: { room },
-    },
-  );
+  return requestClient.post<ImRtcCallRespVO>('/im/rtc/accept', undefined, {
+    params: { room },
+  });
 }
 
 /** 拒绝通话 */
@@ -101,7 +95,7 @@ export function noAnswerCallCheck(room: string) {
 
 /** 查询当前进行中的通话；目前仅群聊场景（胶囊条），返回 null 表示无活跃通话 */
 export function getActiveCall(groupId: number) {
-  return requestClient.get<ImRtcApi.RtcGroupCallRespVO | null>(
+  return requestClient.get<ImRtcGroupCallRespVO | null>(
     '/im/rtc/get-active-call',
     { params: { groupId } },
   );

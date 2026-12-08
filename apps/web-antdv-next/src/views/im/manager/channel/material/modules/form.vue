@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ImManagerChannelMaterialApi } from '#/api/im/manager/channel/material';
+import type {
+  ImChannelMaterialRespVO,
+  ImChannelMaterialSaveReqVO,
+} from '#/api/im/manager/channel/material';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ImManagerChannelMaterialApi.Material>();
+const formData = ref<ImChannelMaterialRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['素材'])
@@ -45,8 +48,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as ImManagerChannelMaterialApi.Material;
+    const data = (await formApi.getValues()) as ImChannelMaterialSaveReqVO;
     try {
       await (formData.value?.id
         ? updateManagerChannelMaterial(data)
@@ -64,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       return;
     }
-    const data = modalApi.getData() as ImManagerChannelMaterialApi.Material;
+    const data = modalApi.getData() as ImChannelMaterialRespVO;
     await formApi.setValues({ type: 1 });
     if (!data || !data.id) {
       return;

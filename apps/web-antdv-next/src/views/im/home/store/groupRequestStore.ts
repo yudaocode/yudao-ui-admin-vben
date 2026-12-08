@@ -1,7 +1,7 @@
 import type { DbClient } from '../../utils/db';
 import type { GroupRequestDO } from '../types';
 
-import type { ImGroupRequestApi } from '#/api/im/group/request';
+import type { ImGroupRequestRespVO } from '#/api/im/group/request';
 
 import { compareId } from '@vben/utils';
 
@@ -23,8 +23,6 @@ import {
   ResourceRequestMode,
   runResourceRequest,
 } from '../../utils/resourceRequest';
-
-type ImGroupRequestRespVO = ImGroupRequestApi.GroupRequestRespVO;
 
 /**
  * IM 加群申请 Store
