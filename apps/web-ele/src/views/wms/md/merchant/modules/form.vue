@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { WmsMerchantApi } from '#/api/wms/md/merchant';
+import type {
+  WmsMerchantRespVO,
+  WmsMerchantSaveReqVO,
+} from '#/api/wms/md/merchant';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'WmsMerchantForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<WmsMerchantApi.Merchant>();
+const formData = ref<WmsMerchantRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['往来企业'])
@@ -48,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as WmsMerchantApi.Merchant;
+    const data = (await formApi.getValues()) as WmsMerchantSaveReqVO;
     try {
       await (formData.value?.id ? updateMerchant(data) : createMerchant(data));
       // 关闭并提示
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsMerchantApi.Merchant;
+    const data = modalApi.getData() as WmsMerchantRespVO;
     if (!data || !data.id) {
       return;
     }

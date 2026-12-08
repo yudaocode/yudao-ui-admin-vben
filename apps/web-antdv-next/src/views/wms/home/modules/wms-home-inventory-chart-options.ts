@@ -1,6 +1,6 @@
 import type { EChartsOption } from '@vben/plugins/echarts';
 
-import type { WmsHomeStatisticsApi } from '#/api/wms/home';
+import type { WmsHomeInventorySummaryItemRankRespVO } from '#/api/wms/home';
 
 import { formatQuantity } from '#/views/wms/utils/format';
 
@@ -16,7 +16,7 @@ export function formatQuantityText(value?: number) {
 
 /** 转换库存排行接口数据为 ECharts 可消费的 name/value 数据 */
 export function buildInventoryChartItemList(
-  list: undefined | WmsHomeStatisticsApi.InventoryRankItem[],
+  list: undefined | WmsHomeInventorySummaryItemRankRespVO[],
   emptyName: string,
 ) {
   return (list || [])

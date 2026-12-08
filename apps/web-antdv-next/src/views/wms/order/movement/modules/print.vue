@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsMovementOrderApi } from '#/api/wms/order/movement';
-import type { WmsMovementOrderDetailApi } from '#/api/wms/order/movement/detail';
+import type { WmsMovementOrderRespVO } from '#/api/wms/order/movement';
+import type { WmsMovementOrderDetailRespVO } from '#/api/wms/order/movement/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -21,13 +21,13 @@ import {
   multiplyPrice,
 } from '#/views/wms/utils/format';
 
-interface PrintRow extends WmsMovementOrderDetailApi.MovementOrderDetail {
+interface PrintRow extends WmsMovementOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsMovementOrderPrint' });
 
-const printData = ref<WmsMovementOrderApi.MovementOrder>({});
+const printData = ref<Partial<WmsMovementOrderRespVO>>({});
 const tableColumnCount = 5;
 const printing = ref(false);
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { WmsItemBrandApi } from '#/api/wms/md/item/brand';
+import type { WmsItemBrandRespVO } from '#/api/wms/md/item/brand';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getItemBrandSimpleList } from '#/api/wms/md/item/brand';
+import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
 
 defineOptions({ name: 'WmsItemBrandSelect', inheritAttrs: false });
 
@@ -29,12 +29,12 @@ withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [brand: undefined | WmsItemBrandApi.ItemBrand];
+  change: [brand: undefined | WmsItemBrandRespVO];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const brandList = ref<WmsItemBrandApi.ItemBrand[]>([]);
+const brandList = ref<WmsItemBrandRespVO[]>([]);
 
 const options = computed(() =>
   brandList.value
@@ -59,7 +59,7 @@ function handleChange(value: SelectValue) {
 async function getList() {
   loading.value = true;
   try {
-    brandList.value = await getItemBrandSimpleList();
+    brandList.value = await getSimpleItemBrandList();
   } finally {
     loading.value = false;
   }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑仓库 */
-function handleEdit(row: WmsWarehouseApi.Warehouse) {
+function handleEdit(row: WmsWarehouseRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除仓库 */
-async function handleDelete(row: WmsWarehouseApi.Warehouse) {
+async function handleDelete(row: WmsWarehouseRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -87,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsWarehouseApi.Warehouse>,
+  } as VxeTableGridOptions<WmsWarehouseRespVO>,
 });
 </script>
 

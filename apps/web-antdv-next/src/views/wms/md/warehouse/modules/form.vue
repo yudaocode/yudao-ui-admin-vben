@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type {
+  WmsWarehouseRespVO,
+  WmsWarehouseSaveReqVO,
+} from '#/api/wms/md/warehouse';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'WmsWarehouseForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<WmsWarehouseApi.Warehouse>();
+const formData = ref<WmsWarehouseRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['仓库'])
@@ -48,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as WmsWarehouseApi.Warehouse;
+    const data = (await formApi.getValues()) as WmsWarehouseSaveReqVO;
     try {
       await (formData.value?.id
         ? updateWarehouse(data)
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsWarehouseApi.Warehouse;
+    const data = modalApi.getData() as WmsWarehouseRespVO;
     if (!data || !data.id) {
       await formApi.setValues({ sort: 0 });
       return;

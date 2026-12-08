@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsInventoryHistoryApi } from '#/api/wms/inventory/history';
+import type { WmsInventoryHistoryRespVO } from '#/api/wms/inventory/history';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -44,7 +44,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsInventoryHistoryApi.InventoryHistory>,
+  } as VxeTableGridOptions<WmsInventoryHistoryRespVO>,
 });
 </script>
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsHomeStatisticsApi } from '#/api/wms/home';
+import type { WmsHomeOrderStatusRespVO } from '#/api/wms/home';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,7 +22,7 @@ interface StatusItem {
 interface OrderSummaryItem {
   color: string;
   routeName: string;
-  statuses?: WmsHomeStatisticsApi.OrderStatus[];
+  statuses?: WmsHomeOrderStatusRespVO[];
   title: string;
   total?: number;
   type: number;

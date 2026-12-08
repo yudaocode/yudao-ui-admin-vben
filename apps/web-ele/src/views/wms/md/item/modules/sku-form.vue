@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import {
   WEIGHT_PRECISION,
 } from '#/views/wms/utils/format';
 
-interface SkuRow extends WmsItemSkuApi.ItemSku {
+interface SkuRow extends WmsItemSkuRespVO {
   seq: number;
 }
 
@@ -41,17 +41,17 @@ function buildEmptySku(): SkuRow {
     netWeight: undefined,
     costPrice: undefined,
     sellingPrice: undefined,
-  };
+  } as unknown as SkuRow;
 }
 
-function toSkuRow(sku: WmsItemSkuApi.ItemSku): SkuRow {
+function toSkuRow(sku: WmsItemSkuRespVO): SkuRow {
   return {
     ...sku,
     seq: nextSkuSeq(),
   };
 }
 
-function toSku(row: SkuRow): WmsItemSkuApi.ItemSku {
+function toSku(row: SkuRow): WmsItemSkuRespVO {
   const { seq: _seq, ...sku } = row;
   return sku;
 }
@@ -61,7 +61,7 @@ async function reloadGrid() {
   await gridApi.grid.reloadData(tableData.value);
 }
 
-async function setRows(skus?: WmsItemSkuApi.ItemSku[]) {
+async function setRows(skus?: WmsItemSkuRespVO[]) {
   skuSeq = 0;
   tableData.value = skus?.length
     ? skus.map((sku) => toSkuRow(sku))

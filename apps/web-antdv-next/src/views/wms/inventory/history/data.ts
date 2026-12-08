@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { getWarehouseSimpleList } from '#/api/wms/md/warehouse';
+import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 搜索表单 */
@@ -35,7 +35,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       componentProps: {
         allowClear: true,
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         labelField: 'name',
         placeholder: '请选择仓库',
         showSearch: true,

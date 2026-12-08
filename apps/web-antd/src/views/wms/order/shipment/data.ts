@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -317,7 +317,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
 }
 
 interface ShipmentFormSchemaOptions {
-  onWarehouseChange: (warehouse?: WmsWarehouseApi.Warehouse) => void;
+  onWarehouseChange: (warehouse?: WmsWarehouseRespVO) => void;
 }
 
 /** 表单的配置项 */

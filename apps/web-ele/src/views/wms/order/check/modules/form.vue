@@ -2,11 +2,14 @@
 import type { FormType } from '../data';
 
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsInventoryApi } from '#/api/wms/inventory';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
+import type {
+  WmsCheckOrderRespVO,
+  WmsCheckOrderSaveReqVO,
+} from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -49,12 +52,13 @@ import {
   useWarehouseFormSchema,
 } from '../data';
 
-interface CheckInventoryRow extends WmsInventoryApi.Inventory {
+interface CheckInventoryRow extends WmsInventoryRespVO {
   availableQuantity?: number;
   price?: number;
 }
 
-interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
+interface DetailRow extends WmsCheckOrderDetailRespVO {
+  availableQuantity?: number;
   actualPrice?: number;
   differencePrice?: number;
   differenceQuantity?: number;
@@ -67,9 +71,9 @@ const emit = defineEmits<{
   success: [];
 }>();
 
-const formData = ref<WmsCheckOrderApi.CheckOrder>({});
+const formData = ref<Partial<WmsCheckOrderRespVO>>({});
 const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsCheckOrderApi.CheckOrder>();
+const originalSubmitData = ref<WmsCheckOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>();
@@ -137,9 +141,7 @@ const [WarehouseForm, warehouseFormApi] = useVbenForm({
 
 /** 记录新增盘库单前置选择的仓库名称 */
 function handleWarehouseSelect(warehouse: unknown) {
-  warehouseName.value = (
-    warehouse as undefined | WmsWarehouseApi.Warehouse
-  )?.name;
+  warehouseName.value = (warehouse as undefined | WmsWarehouseRespVO)?.name;
 }
 
 /** 初始化新增盘库单草稿 */
@@ -204,7 +206,7 @@ function refreshDetailCalculatedFields(detail: DetailRow) {
 
 /** 标准化明细行，补齐本地序号和计算字段 */
 function normalizeDetail(
-  detail: WmsCheckOrderDetailApi.CheckOrderDetail & { actualPrice?: number },
+  detail: WmsCheckOrderDetailRespVO & { actualPrice?: number },
 ): DetailRow {
   detailSeq += 1;
   const row: DetailRow = {
@@ -235,11 +237,11 @@ function buildDetail(inventory: CheckInventoryRow): DetailRow {
     unit: inventory.unit,
     warehouseId: inventory.warehouseId,
     warehouseName: inventory.warehouseName,
-  });
+  } as unknown as WmsCheckOrderDetailRespVO);
 }
 
 /** 构建零库存盘库明细，用于盘点仓库内暂无库存的商品 */
-function buildZeroInventoryDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
+function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): DetailRow {
   return normalizeDetail({
     actualPrice: 0,
     availableQuantity: 0,
@@ -257,11 +259,11 @@ function buildZeroInventoryDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
     unit: sku.unit,
     warehouseId: formData.value.warehouseId,
     warehouseName: formData.value.warehouseName,
-  });
+  } as unknown as WmsCheckOrderDetailRespVO);
 }
 
 /** 设置盘库明细 */
-function setDetails(list?: WmsCheckOrderDetailApi.CheckOrderDetail[]) {
+function setDetails(list?: WmsCheckOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -310,7 +312,7 @@ function handleAddSkuInventory() {
 }
 
 /** 选择商品 SKU */
-async function handleSelectSku(skus: WmsItemSkuApi.ItemSku[]) {
+async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   if (skus.length === 0) {
     return;
   }
@@ -439,8 +441,11 @@ function buildSubmitDetails() {
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsCheckOrderApi.CheckOrder> {
-  const values = (await formApi.getValues()) as WmsCheckOrderApi.CheckOrder;
+async function buildSubmitData(): Promise<WmsCheckOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as Partial<
+      Pick<WmsCheckOrderRespVO, 'actualPrice' | 'totalPrice' | 'totalQuantity'>
+    > &
+    WmsCheckOrderSaveReqVO;
   const {
     actualPrice: _formActualPrice,
     details: _formDetails,

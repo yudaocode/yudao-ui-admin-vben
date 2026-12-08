@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +26,7 @@ import {
   useDetailSchema,
 } from '../data';
 
-interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
+interface DetailRow extends WmsCheckOrderDetailRespVO {
   actualPrice?: number;
   differencePrice?: number;
   differenceQuantity?: number;
@@ -34,7 +34,7 @@ interface DetailRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
 
 defineOptions({ name: 'WmsCheckOrderDetail' });
 
-const detailData = ref<WmsCheckOrderApi.CheckOrder>({});
+const detailData = ref<Partial<WmsCheckOrderRespVO>>({});
 
 /** 详情明细补齐实际金额和盈亏字段，便于表格与 footer 统一渲染 */
 const detailRows = computed<DetailRow[]>(() =>

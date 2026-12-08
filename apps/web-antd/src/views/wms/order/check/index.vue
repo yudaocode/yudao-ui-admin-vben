@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { reactive, ref } from 'vue';
 
@@ -54,9 +54,7 @@ import CheckOrderPrint from './modules/print.vue';
 defineOptions({ name: 'WmsCheckOrder' });
 
 const printRef = ref<InstanceType<typeof CheckOrderPrint>>();
-const detailMap = reactive<
-  Record<number, WmsCheckOrderDetailApi.CheckOrderDetail[]>
->({});
+const detailMap = reactive<Record<number, WmsCheckOrderDetailRespVO[]>>({});
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: CheckOrderForm,
@@ -87,25 +85,22 @@ function handleCreate() {
 }
 
 /** 编辑盘库单 */
-function handleEdit(row: WmsCheckOrderApi.CheckOrder) {
+function handleEdit(row: WmsCheckOrderRespVO) {
   formModalApi.setData({ id: row.id!, formType: 'update' }).open();
 }
 
 /** 查看盘库单详情 */
-function handleDetail(row: WmsCheckOrderApi.CheckOrder) {
+function handleDetail(row: WmsCheckOrderRespVO) {
   detailModalApi.setData({ id: row.id! }).open();
 }
 
 /** 获取已展开行的明细 */
-function getExpandedDetails(row: WmsCheckOrderApi.CheckOrder) {
+function getExpandedDetails(row: WmsCheckOrderRespVO) {
   return detailMap[row.id!] || [];
 }
 
 /** 展开列表行时懒加载盘库明细 */
-async function handleExpandChange(
-  row: WmsCheckOrderApi.CheckOrder,
-  expanded: boolean,
-) {
+async function handleExpandChange(row: WmsCheckOrderRespVO, expanded: boolean) {
   if (!expanded) {
     return;
   }
@@ -153,7 +148,7 @@ function getCheckOrderDeleteTip(status?: number) {
 }
 
 /** 删除盘库单 */
-async function handleDelete(row: WmsCheckOrderApi.CheckOrder) {
+async function handleDelete(row: WmsCheckOrderRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -205,14 +200,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsCheckOrderApi.CheckOrder>,
+  } as VxeTableGridOptions<WmsCheckOrderRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: WmsCheckOrderApi.CheckOrder;
+      row: WmsCheckOrderRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

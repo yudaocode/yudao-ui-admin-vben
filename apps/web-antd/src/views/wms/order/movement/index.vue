@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsMovementOrderApi } from '#/api/wms/order/movement';
-import type { WmsMovementOrderDetailApi } from '#/api/wms/order/movement/detail';
+import type { WmsMovementOrderRespVO } from '#/api/wms/order/movement';
+import type { WmsMovementOrderDetailRespVO } from '#/api/wms/order/movement/detail';
 
 import { reactive, ref } from 'vue';
 
@@ -47,9 +47,7 @@ import MovementOrderPrint from './modules/print.vue';
 defineOptions({ name: 'WmsMovementOrder' });
 
 const printRef = ref<InstanceType<typeof MovementOrderPrint>>();
-const detailMap = reactive<
-  Record<number, WmsMovementOrderDetailApi.MovementOrderDetail[]>
->({});
+const detailMap = reactive<Record<number, WmsMovementOrderDetailRespVO[]>>({});
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: MovementOrderForm,
@@ -80,30 +78,28 @@ function handleCreate() {
 }
 
 /** 编辑移库单 */
-function handleEdit(row: WmsMovementOrderApi.MovementOrder) {
+function handleEdit(row: WmsMovementOrderRespVO) {
   formModalApi.setData({ id: row.id!, formType: 'update' }).open();
 }
 
 /** 查看移库单详情 */
-function handleDetail(row: WmsMovementOrderApi.MovementOrder) {
+function handleDetail(row: WmsMovementOrderRespVO) {
   detailModalApi.setData({ id: row.id! }).open();
 }
 
 /** 计算单据明细金额 */
-function getDetailTotalPrice(
-  detail: WmsMovementOrderDetailApi.MovementOrderDetail,
-) {
+function getDetailTotalPrice(detail: WmsMovementOrderDetailRespVO) {
   return detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price);
 }
 
 /** 获取已展开行的明细 */
-function getExpandedDetails(row: WmsMovementOrderApi.MovementOrder) {
+function getExpandedDetails(row: WmsMovementOrderRespVO) {
   return detailMap[row.id!] || [];
 }
 
 /** 展开列表行时懒加载移库明细 */
 async function handleExpandChange(
-  row: WmsMovementOrderApi.MovementOrder,
+  row: WmsMovementOrderRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -153,7 +149,7 @@ function getMovementOrderDeleteTip(status?: number) {
 }
 
 /** 删除移库单 */
-async function handleDelete(row: WmsMovementOrderApi.MovementOrder) {
+async function handleDelete(row: WmsMovementOrderRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -205,14 +201,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsMovementOrderApi.MovementOrder>,
+  } as VxeTableGridOptions<WmsMovementOrderRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: WmsMovementOrderApi.MovementOrder;
+      row: WmsMovementOrderRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
 
@@ -22,22 +22,22 @@ import {
 defineOptions({ name: 'WmsItemSkuSelect' });
 
 const emit = defineEmits<{
-  change: [list: WmsItemSkuApi.ItemSku[]];
+  change: [list: WmsItemSkuRespVO[]];
 }>();
 
 const open = ref(false);
 const multiple = ref(true);
 const syncingSingleSelection = ref(false);
-const selectedRows = ref<WmsItemSkuApi.ItemSku[]>([]);
+const selectedRows = ref<WmsItemSkuRespVO[]>([]);
 const disabledSelectedIds = ref<Set<number>>(new Set());
 
 /** 判断 SKU 是否可勾选，已传入的业务明细 SKU 需要禁选 */
-function isRowSelectable({ row }: { row: WmsItemSkuApi.ItemSku }) {
+function isRowSelectable({ row }: { row: WmsItemSkuRespVO }) {
   return row.id === undefined || !disabledSelectedIds.value.has(row.id);
 }
 
 /** 单选模式下同步 VXE 勾选状态，避免跨页残留多选 */
-async function syncSingleSelection(row?: WmsItemSkuApi.ItemSku) {
+async function syncSingleSelection(row?: WmsItemSkuRespVO) {
   syncingSingleSelection.value = true;
   await nextTick();
   await gridApi.grid.clearCheckboxRow();
@@ -55,7 +55,7 @@ async function handleCheckboxChange({
   row,
 }: {
   checked: boolean;
-  row?: WmsItemSkuApi.ItemSku;
+  row?: WmsItemSkuRespVO;
 }) {
   if (syncingSingleSelection.value) {
     return;
@@ -78,12 +78,12 @@ function handleCheckboxAll() {
 }
 
 /** 合并当前页和跨页保留的勾选 */
-function getSelectedRows(): WmsItemSkuApi.ItemSku[] {
+function getSelectedRows(): WmsItemSkuRespVO[] {
   const rows = [
     ...gridApi.grid.getCheckboxReserveRecords(),
     ...gridApi.grid.getCheckboxRecords(),
-  ] as WmsItemSkuApi.ItemSku[];
-  const selected = new Map<number, WmsItemSkuApi.ItemSku>();
+  ] as WmsItemSkuRespVO[];
+  const selected = new Map<number, WmsItemSkuRespVO>();
   for (const row of rows) {
     if (row.id !== undefined && !disabledSelectedIds.value.has(row.id)) {
       selected.set(row.id, row);
@@ -127,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsItemSkuApi.ItemSku>,
+  } as VxeTableGridOptions<WmsItemSkuRespVO>,
   gridEvents: {
     checkboxAll: handleCheckboxAll,
     checkboxChange: handleCheckboxChange,

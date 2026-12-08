@@ -8,7 +8,7 @@ import { generateWmsCode } from '@vben/constants';
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { getItemBrandSimpleList } from '#/api/wms/md/item/brand';
+import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
 
 import { WmsItemBrandSelect } from './brand/components';
 import { WmsItemCategorySelect } from './category/components';
@@ -116,7 +116,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '商品品牌',
       component: 'ApiSelect',
       componentProps: {
-        api: getItemBrandSimpleList,
+        api: getSimpleItemBrandList,
         clearable: true,
         filterable: true,
         labelField: 'name',

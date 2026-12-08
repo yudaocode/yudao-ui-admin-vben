@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -7,7 +7,7 @@ import { handleTree } from '@vben/utils';
 
 import { TreeSelect } from 'ant-design-vue';
 
-import { getItemCategorySimpleList } from '#/api/wms/md/item/category';
+import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
 /** WMS 商品分类选择器 */
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false });
@@ -31,7 +31,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const categoryTree = ref<WmsItemCategoryApi.ItemCategory[]>([]);
+const categoryTree = ref<WmsItemCategoryRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -42,7 +42,7 @@ const selectValue = computed({
 
 /** 查询商品分类树 */
 async function getCategoryTree() {
-  const data = await getItemCategorySimpleList();
+  const data = await getSimpleItemCategoryList();
   categoryTree.value = handleTree(data, 'id', 'parentId');
 }
 

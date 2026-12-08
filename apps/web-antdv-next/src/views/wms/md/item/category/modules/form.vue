@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type {
+  WmsItemCategoryRespVO,
+  WmsItemCategorySaveReqVO,
+} from '#/api/wms/md/item/category';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'WmsItemCategoryForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<WmsItemCategoryApi.ItemCategory>();
+const formData = ref<Partial<WmsItemCategoryRespVO>>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['商品分类'])
@@ -49,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as WmsItemCategoryApi.ItemCategory;
+    const data = (await formApi.getValues()) as WmsItemCategorySaveReqVO;
     try {
       await (formData.value?.id
         ? updateItemCategory(data)
@@ -68,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsItemCategoryApi.ItemCategory;
+    const data = modalApi.getData() as Partial<WmsItemCategoryRespVO>;
     if (!data || !data.id) {
       formData.value = data;
       await formApi.setValues({

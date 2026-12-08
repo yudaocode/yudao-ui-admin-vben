@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsReceiptOrderApi } from '#/api/wms/order/receipt';
-import type { WmsReceiptOrderDetailApi } from '#/api/wms/order/receipt/detail';
+import type { WmsReceiptOrderRespVO } from '#/api/wms/order/receipt';
+import type { WmsReceiptOrderDetailRespVO } from '#/api/wms/order/receipt/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -21,13 +21,13 @@ import {
   multiplyPrice,
 } from '#/views/wms/utils/format';
 
-interface PrintRow extends WmsReceiptOrderDetailApi.ReceiptOrderDetail {
+interface PrintRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsReceiptOrderPrint' });
 
-const printData = ref<WmsReceiptOrderApi.ReceiptOrder>({});
+const printData = ref<Partial<WmsReceiptOrderRespVO>>({});
 const tableColumnCount = 5;
 const printing = ref(false);
 

@@ -2,9 +2,12 @@
 import type { FormType } from '../data';
 
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
-import type { WmsMovementOrderApi } from '#/api/wms/order/movement';
-import type { WmsMovementOrderDetailApi } from '#/api/wms/order/movement/detail';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
+import type {
+  WmsMovementOrderRespVO,
+  WmsMovementOrderSaveReqVO,
+} from '#/api/wms/order/movement';
+import type { WmsMovementOrderDetailRespVO } from '#/api/wms/order/movement/detail';
 import type { InventorySelectRow } from '#/views/wms/inventory/components';
 
 import { computed, nextTick, ref } from 'vue';
@@ -38,7 +41,8 @@ import { generateOrderNo } from '#/views/wms/utils/order';
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsMovementOrderDetailApi.MovementOrderDetail {
+interface DetailRow extends WmsMovementOrderDetailRespVO {
+  availableQuantity?: number;
   seq: number;
 }
 
@@ -48,9 +52,9 @@ const emit = defineEmits<{
   success: [];
 }>();
 
-const formData = ref<WmsMovementOrderApi.MovementOrder>({});
+const formData = ref<Partial<WmsMovementOrderRespVO>>({});
 const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsMovementOrderApi.MovementOrder>();
+const originalSubmitData = ref<WmsMovementOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const inventorySelectRef = ref<InstanceType<typeof WmsInventorySelect>>();
@@ -94,9 +98,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 标准化明细行，补齐本地序号和金额 */
-function normalizeDetail(
-  detail: WmsMovementOrderDetailApi.MovementOrderDetail,
-): DetailRow {
+function normalizeDetail(detail: WmsMovementOrderDetailRespVO): DetailRow {
   detailSeq += 1;
   return {
     ...detail,
@@ -125,11 +127,11 @@ function buildDetail(inventory: InventorySelectRow): DetailRow {
     targetWarehouseName: formData.value.targetWarehouseName,
     totalPrice: undefined,
     unit: inventory.unit,
-  });
+  } as unknown as WmsMovementOrderDetailRespVO);
 }
 
 /** 设置移库明细 */
-function setDetails(list?: WmsMovementOrderDetailApi.MovementOrderDetail[]) {
+function setDetails(list?: WmsMovementOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -143,8 +145,7 @@ async function refreshDetailFooter() {
 
 /** 添加商品明细 */
 async function handleAddDetail() {
-  const values =
-    (await formApi.getValues()) as WmsMovementOrderApi.MovementOrder;
+  const values = (await formApi.getValues()) as WmsMovementOrderSaveReqVO;
   if (!values.sourceWarehouseId || !values.targetWarehouseId) {
     message.warning('请先选择来源仓库和目标仓库');
     return;
@@ -203,18 +204,18 @@ function handleDeleteDetail(row: DetailRow) {
 }
 
 /** 来源仓库变化时清空移库明细 */
-function handleSourceWarehouseChange(warehouse?: WmsWarehouseApi.Warehouse) {
+function handleSourceWarehouseChange(warehouse?: WmsWarehouseRespVO) {
   formData.value.sourceWarehouseId = warehouse?.id;
   formData.value.sourceWarehouseName = warehouse?.name;
   setDetails([]);
 }
 
 /** 目标仓库变化时同步到移库明细 */
-function handleTargetWarehouseChange(warehouse?: WmsWarehouseApi.Warehouse) {
+function handleTargetWarehouseChange(warehouse?: WmsWarehouseRespVO) {
   formData.value.targetWarehouseId = warehouse?.id;
   formData.value.targetWarehouseName = warehouse?.name;
   for (const detail of details.value) {
-    detail.targetWarehouseId = warehouse?.id;
+    detail.targetWarehouseId = warehouse?.id as number;
     detail.targetWarehouseName = warehouse?.name;
   }
 }
@@ -244,8 +245,7 @@ function handleDetailTotalPriceChange(detail: DetailRow) {
 
 /** 校验商品明细 */
 async function validateDetails(required = false) {
-  const values =
-    (await formApi.getValues()) as WmsMovementOrderApi.MovementOrder;
+  const values = (await formApi.getValues()) as WmsMovementOrderSaveReqVO;
   if (values.sourceWarehouseId === values.targetWarehouseId) {
     message.error('来源仓库和目标仓库不能相同');
     return false;
@@ -287,9 +287,8 @@ function buildSubmitDetails() {
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsMovementOrderApi.MovementOrder> {
-  const values =
-    (await formApi.getValues()) as WmsMovementOrderApi.MovementOrder;
+async function buildSubmitData(): Promise<WmsMovementOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as WmsMovementOrderSaveReqVO;
   const {
     details: _details,
     totalPrice: _totalPrice,

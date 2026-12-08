@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsReceiptOrderApi } from '#/api/wms/order/receipt';
-import type { WmsReceiptOrderDetailApi } from '#/api/wms/order/receipt/detail';
+import type { WmsReceiptOrderRespVO } from '#/api/wms/order/receipt';
+import type { WmsReceiptOrderDetailRespVO } from '#/api/wms/order/receipt/detail';
 
 import { computed, ref } from 'vue';
 
@@ -20,13 +20,13 @@ import {
 
 import { getDetailFooter, useDetailSchema } from '../data';
 
-interface DetailRow extends WmsReceiptOrderDetailApi.ReceiptOrderDetail {
+interface DetailRow extends WmsReceiptOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsReceiptOrderDetail' });
 
-const detailData = ref<WmsReceiptOrderApi.ReceiptOrder>({});
+const detailData = ref<Partial<WmsReceiptOrderRespVO>>({});
 
 const detailRows = computed<DetailRow[]>(() =>
   (detailData.value.details || []).map((detail) => ({

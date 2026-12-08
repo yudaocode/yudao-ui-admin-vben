@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsItemApi } from '#/api/wms/md/item';
+import type { WmsItemRespVO, WmsItemSaveReqVO } from '#/api/wms/md/item';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import SkuForm from './sku-form.vue';
 defineOptions({ name: 'WmsItemForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<WmsItemApi.Item>();
+const formData = ref<WmsItemRespVO>();
 const skuFormRef = ref<any>();
 const getTitle = computed(() => {
   return formData.value?.id
@@ -38,7 +38,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-async function resetSkuForm(item?: WmsItemApi.Item) {
+async function resetSkuForm(item?: WmsItemRespVO) {
   await nextTick();
   await skuFormRef.value?.setRows(item?.skus);
 }
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as WmsItemApi.Item;
+    const data = (await formApi.getValues()) as WmsItemSaveReqVO;
     data.skus = skuFormRef.value?.getRows() || [];
     try {
       await (formData.value?.id ? updateItem(data) : createItem(data));
@@ -77,7 +77,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(formApi) });
     await resetSkuForm();
     // 加载数据
-    const data = modalApi.getData() as WmsItemApi.Item;
+    const data = modalApi.getData() as WmsItemRespVO;
     if (!data || !data.id) {
       return;
     }

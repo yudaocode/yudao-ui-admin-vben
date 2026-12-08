@@ -2,9 +2,12 @@
 import type { FormType } from '../data';
 
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
-import type { WmsShipmentOrderApi } from '#/api/wms/order/shipment';
-import type { WmsShipmentOrderDetailApi } from '#/api/wms/order/shipment/detail';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
+import type {
+  WmsShipmentOrderRespVO,
+  WmsShipmentOrderSaveReqVO,
+} from '#/api/wms/order/shipment';
+import type { WmsShipmentOrderDetailRespVO } from '#/api/wms/order/shipment/detail';
 import type { InventorySelectRow } from '#/views/wms/inventory/components';
 
 import { computed, nextTick, ref } from 'vue';
@@ -38,7 +41,8 @@ import { generateOrderNo } from '#/views/wms/utils/order';
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsShipmentOrderDetailApi.ShipmentOrderDetail {
+interface DetailRow extends WmsShipmentOrderDetailRespVO {
+  availableQuantity?: number;
   seq: number;
 }
 
@@ -48,9 +52,9 @@ const emit = defineEmits<{
   success: [];
 }>();
 
-const formData = ref<WmsShipmentOrderApi.ShipmentOrder>({});
+const formData = ref<Partial<WmsShipmentOrderRespVO>>({});
 const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsShipmentOrderApi.ShipmentOrder>();
+const originalSubmitData = ref<WmsShipmentOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const inventorySelectRef = ref<InstanceType<typeof WmsInventorySelect>>();
@@ -93,9 +97,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 标准化明细行，补齐本地序号和金额 */
-function normalizeDetail(
-  detail: WmsShipmentOrderDetailApi.ShipmentOrderDetail,
-): DetailRow {
+function normalizeDetail(detail: WmsShipmentOrderDetailRespVO): DetailRow {
   detailSeq += 1;
   return {
     ...detail,
@@ -122,11 +124,11 @@ function buildDetail(inventory: InventorySelectRow): DetailRow {
     unit: inventory.unit,
     warehouseId: inventory.warehouseId,
     warehouseName: inventory.warehouseName,
-  });
+  } as unknown as WmsShipmentOrderDetailRespVO);
 }
 
 /** 设置出库明细 */
-function setDetails(list?: WmsShipmentOrderDetailApi.ShipmentOrderDetail[]) {
+function setDetails(list?: WmsShipmentOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -140,8 +142,7 @@ async function refreshDetailFooter() {
 
 /** 添加商品明细 */
 async function handleAddDetail() {
-  const values =
-    (await formApi.getValues()) as WmsShipmentOrderApi.ShipmentOrder;
+  const values = (await formApi.getValues()) as WmsShipmentOrderSaveReqVO;
   if (!values.warehouseId) {
     message.warning('请先选择仓库');
     return;
@@ -200,7 +201,7 @@ function handleDeleteDetail(row: DetailRow) {
 }
 
 /** 仓库变化时清空出库明细 */
-function handleWarehouseChange(warehouse?: WmsWarehouseApi.Warehouse) {
+function handleWarehouseChange(warehouse?: WmsWarehouseRespVO) {
   if (initializing.value) {
     return;
   }
@@ -272,9 +273,8 @@ function buildSubmitDetails() {
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsShipmentOrderApi.ShipmentOrder> {
-  const values =
-    (await formApi.getValues()) as WmsShipmentOrderApi.ShipmentOrder;
+async function buildSubmitData(): Promise<WmsShipmentOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as WmsShipmentOrderSaveReqVO;
   const {
     details: _details,
     totalPrice: _totalPrice,

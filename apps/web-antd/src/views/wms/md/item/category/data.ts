@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { h } from 'vue';
 
@@ -11,7 +11,7 @@ import { handleTree } from '@vben/utils';
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { getItemCategorySimpleList } from '#/api/wms/md/item/category';
+import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
 /** 新增/修改商品分类的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
@@ -31,7 +31,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         api: async () => {
-          const data = await getItemCategorySimpleList();
+          const data = await getSimpleItemCategoryList();
           return [
             {
               id: 0,
@@ -139,7 +139,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<WmsItemCategoryApi.ItemCategory>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<WmsItemCategoryRespVO>['columns'] {
   return [
     {
       field: 'name',

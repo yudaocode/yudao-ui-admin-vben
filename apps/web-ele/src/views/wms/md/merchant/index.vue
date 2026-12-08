@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsMerchantApi } from '#/api/wms/md/merchant';
+import type { WmsMerchantRespVO } from '#/api/wms/md/merchant';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑往来企业 */
-function handleEdit(row: WmsMerchantApi.Merchant) {
+function handleEdit(row: WmsMerchantRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除往来企业 */
-async function handleDelete(row: WmsMerchantApi.Merchant) {
+async function handleDelete(row: WmsMerchantRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -87,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsMerchantApi.Merchant>,
+  } as VxeTableGridOptions<WmsMerchantRespVO>,
 });
 </script>
 

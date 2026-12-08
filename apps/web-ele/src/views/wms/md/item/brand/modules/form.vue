@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { WmsItemBrandApi } from '#/api/wms/md/item/brand';
+import type {
+  WmsItemBrandRespVO,
+  WmsItemBrandSaveReqVO,
+} from '#/api/wms/md/item/brand';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'WmsItemBrandForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<WmsItemBrandApi.ItemBrand>();
+const formData = ref<WmsItemBrandRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['商品品牌'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as WmsItemBrandApi.ItemBrand;
+    const data = (await formApi.getValues()) as WmsItemBrandSaveReqVO;
     try {
       await (formData.value?.id
         ? updateItemBrand(data)
@@ -64,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsItemBrandApi.ItemBrand;
+    const data = modalApi.getData() as WmsItemBrandRespVO;
     if (!data || !data.id) {
       return;
     }

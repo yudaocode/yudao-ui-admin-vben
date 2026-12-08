@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsInventoryApi } from '#/api/wms/inventory';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
 import { nextTick, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import {
   useInventorySelectGridFormSchema,
 } from '../index/data';
 
-export interface InventorySelectRow extends WmsInventoryApi.Inventory {
+export interface InventorySelectRow extends WmsInventoryRespVO {
   availableQuantity?: number;
   price?: number;
 }

@@ -2,9 +2,12 @@
 import type { FormType } from '../data';
 
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
-import type { WmsReceiptOrderApi } from '#/api/wms/order/receipt';
-import type { WmsReceiptOrderDetailApi } from '#/api/wms/order/receipt/detail';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
+import type {
+  WmsReceiptOrderRespVO,
+  WmsReceiptOrderSaveReqVO,
+} from '#/api/wms/order/receipt';
+import type { WmsReceiptOrderDetailRespVO } from '#/api/wms/order/receipt/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -36,7 +39,7 @@ import { generateOrderNo } from '#/views/wms/utils/order';
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsReceiptOrderDetailApi.ReceiptOrderDetail {
+interface DetailRow extends WmsReceiptOrderDetailRespVO {
   seq: number;
 }
 
@@ -46,9 +49,9 @@ const emit = defineEmits<{
   success: [];
 }>();
 
-const formData = ref<WmsReceiptOrderApi.ReceiptOrder>({});
+const formData = ref<Partial<WmsReceiptOrderRespVO>>({});
 const formType = ref<FormType>('create');
-const originalSubmitData = ref<WmsReceiptOrderApi.ReceiptOrder>();
+const originalSubmitData = ref<WmsReceiptOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
 const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>();
@@ -89,9 +92,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 标准化明细行，补齐本地序号和金额 */
-function normalizeDetail(
-  detail: WmsReceiptOrderDetailApi.ReceiptOrderDetail,
-): DetailRow {
+function normalizeDetail(detail: WmsReceiptOrderDetailRespVO): DetailRow {
   detailSeq += 1;
   return {
     ...detail,
@@ -102,7 +103,7 @@ function normalizeDetail(
 }
 
 /** 根据商品 SKU 构建新的入库明细 */
-function buildDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
+function buildDetail(sku: WmsItemSkuRespVO): DetailRow {
   return normalizeDetail({
     id: undefined,
     itemCode: sku.itemCode,
@@ -115,11 +116,11 @@ function buildDetail(sku: WmsItemSkuApi.ItemSku): DetailRow {
     skuName: sku.name,
     totalPrice: undefined,
     unit: sku.unit,
-  });
+  } as unknown as WmsReceiptOrderDetailRespVO);
 }
 
 /** 设置入库明细 */
-function setDetails(list?: WmsReceiptOrderDetailApi.ReceiptOrderDetail[]) {
+function setDetails(list?: WmsReceiptOrderDetailRespVO[]) {
   detailSeq = 0;
   details.value = (list || []).map((detail) => normalizeDetail(detail));
   void refreshDetailFooter();
@@ -140,7 +141,7 @@ function getSelectedSkuIds() {
 
 /** 添加商品明细 */
 async function handleAddDetail() {
-  const values = (await formApi.getValues()) as WmsReceiptOrderApi.ReceiptOrder;
+  const values = (await formApi.getValues()) as WmsReceiptOrderSaveReqVO;
   if (!values.warehouseId) {
     ElMessage.warning('请先选择仓库');
     return;
@@ -149,7 +150,7 @@ async function handleAddDetail() {
 }
 
 /** 选择商品 SKU */
-function handleSelectSku(skus: WmsItemSkuApi.ItemSku[]) {
+function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   if (skus.length === 0) {
     return;
   }
@@ -232,8 +233,8 @@ function buildSubmitDetails() {
 }
 
 /** 构建提交用的单据数据 */
-async function buildSubmitData(): Promise<WmsReceiptOrderApi.ReceiptOrder> {
-  const values = (await formApi.getValues()) as WmsReceiptOrderApi.ReceiptOrder;
+async function buildSubmitData(): Promise<WmsReceiptOrderSaveReqVO> {
+  const values = (await formApi.getValues()) as WmsReceiptOrderSaveReqVO;
   const {
     details: _details,
     totalPrice: _totalPrice,

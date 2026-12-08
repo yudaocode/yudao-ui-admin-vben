@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getWarehouseSimpleList } from '#/api/wms/md/warehouse';
+import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 
 defineOptions({ name: 'WmsWarehouseSelect', inheritAttrs: false });
 
@@ -29,12 +29,12 @@ withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [warehouse: undefined | WmsWarehouseApi.Warehouse];
+  change: [warehouse: undefined | WmsWarehouseRespVO];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const warehouseList = ref<WmsWarehouseApi.Warehouse[]>([]);
+const warehouseList = ref<WmsWarehouseRespVO[]>([]);
 
 const options = computed(() =>
   warehouseList.value
@@ -59,7 +59,7 @@ function handleChange(value: SelectValue) {
 async function getList() {
   loading.value = true;
   try {
-    warehouseList.value = await getWarehouseSimpleList();
+    warehouseList.value = await getSimpleWarehouseList();
   } finally {
     loading.value = false;
   }

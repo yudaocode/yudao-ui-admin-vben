@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsMovementOrderApi } from '#/api/wms/order/movement';
-import type { WmsMovementOrderDetailApi } from '#/api/wms/order/movement/detail';
+import type { WmsMovementOrderRespVO } from '#/api/wms/order/movement';
+import type { WmsMovementOrderDetailRespVO } from '#/api/wms/order/movement/detail';
 
 import { computed, ref } from 'vue';
 
@@ -20,13 +20,13 @@ import {
 
 import { getDetailFooter, useDetailSchema } from '../data';
 
-interface DetailRow extends WmsMovementOrderDetailApi.MovementOrderDetail {
+interface DetailRow extends WmsMovementOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsMovementOrderDetail' });
 
-const detailData = ref<WmsMovementOrderApi.MovementOrder>({});
+const detailData = ref<Partial<WmsMovementOrderRespVO>>({});
 
 const detailRows = computed<DetailRow[]>(() =>
   (detailData.value.details || []).map((detail) => ({

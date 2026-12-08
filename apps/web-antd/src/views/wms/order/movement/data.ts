@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsWarehouseApi } from '#/api/wms/md/warehouse';
+import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -267,8 +267,8 @@ export function useDetailSchema(): DescriptionItemSchema[] {
 }
 
 interface MovementFormSchemaOptions {
-  onSourceWarehouseChange: (warehouse?: WmsWarehouseApi.Warehouse) => void;
-  onTargetWarehouseChange: (warehouse?: WmsWarehouseApi.Warehouse) => void;
+  onSourceWarehouseChange: (warehouse?: WmsWarehouseRespVO) => void;
+  onTargetWarehouseChange: (warehouse?: WmsWarehouseRespVO) => void;
 }
 
 /** 表单的配置项 */

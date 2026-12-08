@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { ref } from 'vue';
 
@@ -43,17 +43,17 @@ function handleCreate() {
 }
 
 /** 添加下级分类 */
-function handleAppend(row: WmsItemCategoryApi.ItemCategory) {
+function handleAppend(row: WmsItemCategoryRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑分类 */
-function handleEdit(row: WmsItemCategoryApi.ItemCategory) {
+function handleEdit(row: WmsItemCategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分类 */
-async function handleDelete(row: WmsItemCategoryApi.ItemCategory) {
+async function handleDelete(row: WmsItemCategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -100,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<WmsItemCategoryApi.ItemCategory>,
+  } as VxeTableGridOptions<WmsItemCategoryRespVO>,
 });
 </script>
 

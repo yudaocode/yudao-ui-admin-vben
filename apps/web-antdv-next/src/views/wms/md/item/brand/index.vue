@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemBrandApi } from '#/api/wms/md/item/brand';
+import type { WmsItemBrandRespVO } from '#/api/wms/md/item/brand';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑商品品牌 */
-function handleEdit(row: WmsItemBrandApi.ItemBrand) {
+function handleEdit(row: WmsItemBrandRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除商品品牌 */
-async function handleDelete(row: WmsItemBrandApi.ItemBrand) {
+async function handleDelete(row: WmsItemBrandRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -88,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsItemBrandApi.ItemBrand>,
+  } as VxeTableGridOptions<WmsItemBrandRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsShipmentOrderApi } from '#/api/wms/order/shipment';
-import type { WmsShipmentOrderDetailApi } from '#/api/wms/order/shipment/detail';
+import type { WmsShipmentOrderRespVO } from '#/api/wms/order/shipment';
+import type { WmsShipmentOrderDetailRespVO } from '#/api/wms/order/shipment/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -21,13 +21,13 @@ import {
   multiplyPrice,
 } from '#/views/wms/utils/format';
 
-interface PrintRow extends WmsShipmentOrderDetailApi.ShipmentOrderDetail {
+interface PrintRow extends WmsShipmentOrderDetailRespVO {
   totalPrice?: number;
 }
 
 defineOptions({ name: 'WmsShipmentOrderPrint' });
 
-const printData = ref<WmsShipmentOrderApi.ShipmentOrder>({});
+const printData = ref<Partial<WmsShipmentOrderRespVO>>({});
 const tableColumnCount = 5;
 const printing = ref(false);
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsItemApi } from '#/api/wms/md/item';
-import type { WmsItemSkuApi } from '#/api/wms/md/item/sku';
+import type { WmsItemRespVO } from '#/api/wms/md/item';
+import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { ref } from 'vue';
 
@@ -23,7 +23,7 @@ import {
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-type ItemSkuRow = WmsItemSkuApi.ItemSku & { rowKey: string };
+type ItemSkuRow = Partial<WmsItemSkuRespVO> & { rowKey: string };
 
 defineOptions({ name: 'WmsItem' });
 
@@ -42,9 +42,9 @@ function handleRefresh() {
 }
 
 /** 展开商品 SKU 列表 */
-function buildItemSkuRows(items: WmsItemApi.Item[]) {
+function buildItemSkuRows(items: WmsItemRespVO[]) {
   return items.flatMap((item) => {
-    const skus: Partial<WmsItemSkuApi.ItemSku>[] = item.skus?.length
+    const skus: Partial<WmsItemSkuRespVO>[] = item.skus?.length
       ? item.skus
       : [{}];
     return skus.map((sku) => ({

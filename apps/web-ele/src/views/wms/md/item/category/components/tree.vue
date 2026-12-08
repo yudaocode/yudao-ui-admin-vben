@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WmsItemCategoryApi } from '#/api/wms/md/item/category';
+import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { onMounted, ref, watch } from 'vue';
 
@@ -8,7 +8,7 @@ import { handleTree } from '@vben/utils';
 
 import { ElInput, ElTree } from 'element-plus';
 
-import { getItemCategorySimpleList } from '#/api/wms/md/item/category';
+import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
 /** WMS 商品分类树组件 */
 defineOptions({ name: 'WmsItemCategoryTree' });
@@ -29,15 +29,15 @@ const emit = defineEmits<{
 const loading = ref(false);
 const filterText = ref('');
 const currentNodeId = ref<number>();
-const categoryList = ref<WmsItemCategoryApi.ItemCategory[]>([]);
-const categoryTree = ref<WmsItemCategoryApi.ItemCategory[]>([]);
+const categoryList = ref<WmsItemCategoryRespVO[]>([]);
+const categoryTree = ref<WmsItemCategoryRespVO[]>([]);
 const treeRef = ref<InstanceType<typeof ElTree>>();
 
 /** 加载分类树 */
 async function loadTree() {
   loading.value = true;
   try {
-    const data = await getItemCategorySimpleList();
+    const data = await getSimpleItemCategoryList();
     categoryList.value = data;
     categoryTree.value = handleTree(data, 'id', 'parentId');
   } finally {
@@ -54,7 +54,7 @@ function handleSearch(value: string) {
     if (!item.name?.includes(value)) {
       continue;
     }
-    let current: undefined | WmsItemCategoryApi.ItemCategory = item;
+    let current: undefined | WmsItemCategoryRespVO = item;
     while (current && !matchingIds.has(current.id!)) {
       matchingIds.add(current.id!);
       current = itemMap.get(current.parentId);
@@ -67,7 +67,7 @@ function handleSearch(value: string) {
 }
 
 /** 处理节点点击：支持点击同一节点取消选中 */
-function handleNodeClick(row: WmsItemCategoryApi.ItemCategory) {
+function handleNodeClick(row: WmsItemCategoryRespVO) {
   if (currentNodeId.value === row.id) {
     currentNodeId.value = undefined;
     treeRef.value?.setCurrentKey(undefined);

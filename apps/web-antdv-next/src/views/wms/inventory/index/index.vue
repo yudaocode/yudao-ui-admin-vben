@@ -2,7 +2,7 @@
 import type { InventoryDimension } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsInventoryApi } from '#/api/wms/inventory';
+import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 
 import { nextTick, ref } from 'vue';
 
@@ -16,7 +16,7 @@ import { formatQuantity } from '#/views/wms/utils/format';
 
 import { INVENTORY_DIMENSION, useGridColumns, useGridFormSchema } from './data';
 
-interface InventoryRow extends WmsInventoryApi.Inventory {
+interface InventoryRow extends WmsInventoryRespVO {
   skuWarehouseId?: string;
   warehouseItemId?: string;
 }
@@ -28,7 +28,7 @@ const currentDimension = ref<InventoryDimension>(INVENTORY_DIMENSION.WAREHOUSE);
 const filterZero = ref(false);
 
 /** 补充合并单元格需要的复合 key */
-function buildRows(items: WmsInventoryApi.Inventory[]) {
+function buildRows(items: WmsInventoryRespVO[]) {
   return items.map((item) => ({
     ...item,
     skuWarehouseId: `${item.skuId || 0}-${item.warehouseId || 0}`,

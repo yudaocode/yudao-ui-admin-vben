@@ -8,7 +8,7 @@ import { generateWmsCode } from '@vben/constants';
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { getItemBrandSimpleList } from '#/api/wms/md/item/brand';
+import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
 
 import { WmsItemBrandSelect } from './brand/components';
 import { WmsItemCategorySelect } from './category/components';
@@ -117,7 +117,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       componentProps: {
         allowClear: true,
-        api: getItemBrandSimpleList,
+        api: getSimpleItemBrandList,
         labelField: 'name',
         placeholder: '请选择商品品牌',
         showSearch: true,

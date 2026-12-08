@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsShipmentOrderApi } from '#/api/wms/order/shipment';
-import type { WmsShipmentOrderDetailApi } from '#/api/wms/order/shipment/detail';
+import type { WmsShipmentOrderRespVO } from '#/api/wms/order/shipment';
+import type { WmsShipmentOrderDetailRespVO } from '#/api/wms/order/shipment/detail';
 
 import { reactive, ref } from 'vue';
 
@@ -47,9 +47,7 @@ import ShipmentOrderPrint from './modules/print.vue';
 defineOptions({ name: 'WmsShipmentOrder' });
 
 const printRef = ref<InstanceType<typeof ShipmentOrderPrint>>();
-const detailMap = reactive<
-  Record<number, WmsShipmentOrderDetailApi.ShipmentOrderDetail[]>
->({});
+const detailMap = reactive<Record<number, WmsShipmentOrderDetailRespVO[]>>({});
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: ShipmentOrderForm,
@@ -80,30 +78,28 @@ function handleCreate() {
 }
 
 /** 编辑出库单 */
-function handleEdit(row: WmsShipmentOrderApi.ShipmentOrder) {
+function handleEdit(row: WmsShipmentOrderRespVO) {
   formModalApi.setData({ id: row.id!, formType: 'update' }).open();
 }
 
 /** 查看出库单详情 */
-function handleDetail(row: WmsShipmentOrderApi.ShipmentOrder) {
+function handleDetail(row: WmsShipmentOrderRespVO) {
   detailModalApi.setData({ id: row.id! }).open();
 }
 
 /** 计算单据明细金额 */
-function getDetailTotalPrice(
-  detail: WmsShipmentOrderDetailApi.ShipmentOrderDetail,
-) {
+function getDetailTotalPrice(detail: WmsShipmentOrderDetailRespVO) {
   return detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price);
 }
 
 /** 获取已展开行的明细 */
-function getExpandedDetails(row: WmsShipmentOrderApi.ShipmentOrder) {
+function getExpandedDetails(row: WmsShipmentOrderRespVO) {
   return detailMap[row.id!] || [];
 }
 
 /** 展开列表行时懒加载出库明细 */
 async function handleExpandChange(
-  row: WmsShipmentOrderApi.ShipmentOrder,
+  row: WmsShipmentOrderRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -153,7 +149,7 @@ function getShipmentOrderDeleteTip(status?: number) {
 }
 
 /** 删除出库单 */
-async function handleDelete(row: WmsShipmentOrderApi.ShipmentOrder) {
+async function handleDelete(row: WmsShipmentOrderRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
@@ -204,14 +200,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsShipmentOrderApi.ShipmentOrder>,
+  } as VxeTableGridOptions<WmsShipmentOrderRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: WmsShipmentOrderApi.ShipmentOrder;
+      row: WmsShipmentOrderRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

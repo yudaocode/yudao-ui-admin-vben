@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WmsCheckOrderApi } from '#/api/wms/order/check';
-import type { WmsCheckOrderDetailApi } from '#/api/wms/order/check/detail';
+import type { WmsCheckOrderRespVO } from '#/api/wms/order/check';
+import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -30,7 +30,7 @@ import {
   getOrderDifferencePrice,
 } from '../data';
 
-interface PrintRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
+interface PrintRow extends WmsCheckOrderDetailRespVO {
   actualPrice?: number;
   differencePrice?: number;
   differenceQuantity?: number;
@@ -38,7 +38,7 @@ interface PrintRow extends WmsCheckOrderDetailApi.CheckOrderDetail {
 
 defineOptions({ name: 'WmsCheckOrderPrint' });
 
-const printData = ref<WmsCheckOrderApi.CheckOrder>({});
+const printData = ref<Partial<WmsCheckOrderRespVO>>({});
 const tableColumnCount = 8;
 const printing = ref(false);
 

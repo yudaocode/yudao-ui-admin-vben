@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WmsReceiptOrderApi } from '#/api/wms/order/receipt';
-import type { WmsReceiptOrderDetailApi } from '#/api/wms/order/receipt/detail';
+import type { WmsReceiptOrderRespVO } from '#/api/wms/order/receipt';
+import type { WmsReceiptOrderDetailRespVO } from '#/api/wms/order/receipt/detail';
 
 import { reactive, ref } from 'vue';
 
@@ -47,9 +47,7 @@ import ReceiptOrderPrint from './modules/print.vue';
 defineOptions({ name: 'WmsReceiptOrder' });
 
 const printRef = ref<InstanceType<typeof ReceiptOrderPrint>>();
-const detailMap = reactive<
-  Record<number, WmsReceiptOrderDetailApi.ReceiptOrderDetail[]>
->({});
+const detailMap = reactive<Record<number, WmsReceiptOrderDetailRespVO[]>>({});
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: ReceiptOrderForm,
@@ -80,30 +78,28 @@ function handleCreate() {
 }
 
 /** 编辑入库单 */
-function handleEdit(row: WmsReceiptOrderApi.ReceiptOrder) {
+function handleEdit(row: WmsReceiptOrderRespVO) {
   formModalApi.setData({ id: row.id!, formType: 'update' }).open();
 }
 
 /** 查看入库单详情 */
-function handleDetail(row: WmsReceiptOrderApi.ReceiptOrder) {
+function handleDetail(row: WmsReceiptOrderRespVO) {
   detailModalApi.setData({ id: row.id! }).open();
 }
 
 /** 计算单据明细金额 */
-function getDetailTotalPrice(
-  detail: WmsReceiptOrderDetailApi.ReceiptOrderDetail,
-) {
+function getDetailTotalPrice(detail: WmsReceiptOrderDetailRespVO) {
   return detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price);
 }
 
 /** 获取已展开行的明细 */
-function getExpandedDetails(row: WmsReceiptOrderApi.ReceiptOrder) {
+function getExpandedDetails(row: WmsReceiptOrderRespVO) {
   return detailMap[row.id!] || [];
 }
 
 /** 展开列表行时懒加载入库明细 */
 async function handleExpandChange(
-  row: WmsReceiptOrderApi.ReceiptOrder,
+  row: WmsReceiptOrderRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -153,7 +149,7 @@ function getReceiptOrderDeleteTip(status?: number) {
 }
 
 /** 删除入库单 */
-async function handleDelete(row: WmsReceiptOrderApi.ReceiptOrder) {
+async function handleDelete(row: WmsReceiptOrderRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -205,14 +201,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<WmsReceiptOrderApi.ReceiptOrder>,
+  } as VxeTableGridOptions<WmsReceiptOrderRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: WmsReceiptOrderApi.ReceiptOrder;
+      row: WmsReceiptOrderRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

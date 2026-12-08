@@ -1,65 +1,70 @@
 import { requestClient } from '#/api/request';
 
-export namespace WmsHomeStatisticsApi {
-  export interface StatisticsReq {
-    goodsLimit?: number;
-    warehouseId?: number;
-    warehouseLimit?: number;
-  }
-
-  export interface OrderStatus {
-    count: number;
-    status: number;
-  }
-
-  export interface OrderSummary {
-    statuses: OrderStatus[];
-    total: number;
-    type: number;
-  }
-
-  export interface OrderTrend {
-    checkCount: number;
-    movementCount: number;
-    receiptCount: number;
-    shipmentCount: number;
-    time: number | string;
-  }
-
-  export interface InventoryRankItem {
-    id: number;
-    name: string;
-    quantity: number;
-  }
-
-  export interface InventorySummary {
-    goodsShareList: InventoryRankItem[];
-    totalQuantity: number;
-    warehouseDistributionList: InventoryRankItem[];
-  }
+/** 管理后台 - WMS 首页商品库存排行 Response VO */
+export interface WmsHomeInventorySummaryItemRankRespVO {
+  id: number; // 商品编号
+  name: string; // 商品名称
+  quantity: number; // 库存数量
 }
 
-export function getOrderSummary(params?: WmsHomeStatisticsApi.StatisticsReq) {
-  return requestClient.get<WmsHomeStatisticsApi.OrderSummary[]>(
+/** WMS 首页库存汇总统计 Response VO */
+export interface WmsHomeInventorySummaryRespVO {
+  totalQuantity: number; // 总库存数量
+  goodsShareList?: WmsHomeInventorySummaryItemRankRespVO[]; // 商品库存占比列表
+  warehouseDistributionList?: WmsHomeInventorySummaryWarehouseRankRespVO[]; // 仓库库存分布列表
+}
+
+/** 管理后台 - WMS 首页仓库库存排行 Response VO */
+export interface WmsHomeInventorySummaryWarehouseRankRespVO {
+  id: number; // 仓库编号
+  name: string; // 仓库名称
+  quantity: number; // 库存数量
+}
+
+/** WMS 首页单据状态统计 Response VO */
+export interface WmsHomeOrderStatusRespVO {
+  status: number; // 状态值
+  count: number; // 单据数量
+}
+
+/** WMS 首页单据汇总统计 Response VO */
+export interface WmsHomeOrderSummaryRespVO {
+  type: number; // 单据类型
+  total: number; // 单据总数
+  statuses?: WmsHomeOrderStatusRespVO[]; // 状态分布
+}
+
+/** WMS 首页单据趋势 Response VO */
+export interface WmsHomeOrderTrendRespVO {
+  time: number | string; // 时间
+  receiptCount: number; // 入库单数量
+  shipmentCount: number; // 出库单数量
+  movementCount: number; // 移库单数量
+  checkCount: number; // 盘库单数量
+}
+
+export interface StatisticsReq {
+  goodsLimit?: number;
+  warehouseId?: number;
+  warehouseLimit?: number;
+}
+
+export function getOrderSummary(params?: StatisticsReq) {
+  return requestClient.get<WmsHomeOrderSummaryRespVO[]>(
     '/wms/home-statistics/order-summary',
     { params },
   );
 }
 
-export function getOrderTrend(
-  days?: number,
-  params?: WmsHomeStatisticsApi.StatisticsReq,
-) {
-  return requestClient.get<WmsHomeStatisticsApi.OrderTrend[]>(
+export function getOrderTrend(days?: number, params?: StatisticsReq) {
+  return requestClient.get<WmsHomeOrderTrendRespVO[]>(
     '/wms/home-statistics/order-trend',
     { params: { ...params, days } },
   );
 }
 
-export function getInventorySummary(
-  params?: WmsHomeStatisticsApi.StatisticsReq,
-) {
-  return requestClient.get<WmsHomeStatisticsApi.InventorySummary>(
+export function getInventorySummary(params?: StatisticsReq) {
+  return requestClient.get<WmsHomeInventorySummaryRespVO>(
     '/wms/home-statistics/inventory-summary',
     { params },
   );

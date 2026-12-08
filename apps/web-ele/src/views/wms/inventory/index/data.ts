@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { getWarehouseSimpleList } from '#/api/wms/md/warehouse';
+import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 
 export const INVENTORY_DIMENSION = {
   ITEM: 'item',
@@ -61,7 +61,7 @@ export function useGridFormSchema(
       label: '仓库',
       component: 'ApiSelect',
       componentProps: {
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         clearable: true,
         filterable: true,
         labelField: 'name',
