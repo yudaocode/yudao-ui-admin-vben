@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type Barcode from './barcode.vue';
 
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
+import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
 
 import { ref } from 'vue';
 
@@ -19,7 +19,7 @@ defineOptions({ name: 'MesWmBarcodeDetail' });
 
 const open = ref(false);
 const barcodeRef = ref<InstanceType<typeof Barcode>>();
-const barcodeData = ref<Partial<MesWmBarcodeApi.Barcode>>({});
+const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({});
 const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>();
 
 const [Descriptions] = useDescription({
@@ -29,7 +29,7 @@ const [Descriptions] = useDescription({
   useCard: false,
 });
 
-function openModal(row: Partial<MesWmBarcodeApi.Barcode>) {
+function openModal(row: Partial<MesWmBarcodeRespVO>) {
   open.value = true;
   barcodeData.value = { ...row };
 }

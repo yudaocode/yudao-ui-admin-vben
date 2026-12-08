@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmOutsourceReceiptDetailApi } from '#/api/mes/wm/outsourcereceipt/detail';
+import type { MesWmOutsourceReceiptDetailRespVO } from '#/api/mes/wm/outsourcereceipt/detail';
 
 import { computed, watch } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useDetailGridColumns } from '../data';
 
 const props = defineProps<{
-  details: MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail[];
+  details: MesWmOutsourceReceiptDetailRespVO[];
   formType: FormType;
 }>();
 
@@ -35,16 +35,12 @@ function handleCreate() {
 }
 
 /** 编辑收货明细 */
-function handleEdit(
-  row: MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail,
-) {
+function handleEdit(row: MesWmOutsourceReceiptDetailRespVO) {
   emit('edit', row.id!);
 }
 
 /** 删除收货明细 */
-async function handleDelete(
-  row: MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail,
-) {
+async function handleDelete(row: MesWmOutsourceReceiptDetailRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.warehouseName]),
   });
@@ -75,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail>,
+  } as VxeTableGridOptions<MesWmOutsourceReceiptDetailRespVO>,
 });
 
 watch(

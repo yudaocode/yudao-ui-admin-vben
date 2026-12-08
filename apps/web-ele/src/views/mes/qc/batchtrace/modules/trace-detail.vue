@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 import { useDetailSchema } from '../data';
 import TraceList from './trace-list.vue';
 
-const detailData = ref<MesWmBatchApi.Batch>(); // 当前批次详情
+const detailData = ref<MesWmBatchRespVO>(); // 当前批次详情
 const subTabsName = ref<'backward' | 'forward'>('forward'); // 当前激活的追溯方向
 
 const [Descriptions] = useDescription({
@@ -27,7 +27,7 @@ const [Modal, modalApi] = useVbenModal({
       detailData.value = undefined;
       return;
     }
-    detailData.value = modalApi.getData() as MesWmBatchApi.Batch;
+    detailData.value = modalApi.getData() as MesWmBatchRespVO;
     subTabsName.value = 'forward';
   },
 });

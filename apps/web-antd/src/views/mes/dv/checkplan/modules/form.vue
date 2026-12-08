@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type {
+  MesDvCheckPlanRespVO,
+  MesDvCheckPlanSaveReqVO,
+} from '#/api/mes/dv/checkplan';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +29,7 @@ import SubjectList from './subject-list.vue';
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
 const subTabsName = ref('machinery');
-const formData = ref<MesDvCheckPlanApi.CheckPlan>();
+const formData = ref<MesDvCheckPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail');
 const getTitle = computed(() => {
   if (formType.value === 'detail') {
@@ -61,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesDvCheckPlanApi.CheckPlan;
+    const data = (await formApi.getValues()) as MesDvCheckPlanSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createCheckPlan(data);
@@ -69,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id: id as number,
           status: MesDvCheckPlanStatusEnum.PREPARE,
-        };
+        } as MesDvCheckPlanRespVO;
         await formApi.setValues({
           id,
           status: MesDvCheckPlanStatusEnum.PREPARE,
@@ -77,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
         formType.value = 'update';
       } else {
         await updateCheckPlan(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesDvCheckPlanRespVO;
       }
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));

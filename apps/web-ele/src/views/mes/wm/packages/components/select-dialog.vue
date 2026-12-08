@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
+import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
 
 import { nextTick, ref } from 'vue';
 
@@ -25,21 +25,21 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  selected: [rows: MesWmPackageApi.Package[]];
+  selected: [rows: MesWmPackageRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesWmPackageApi.Package[]>([]); // 已选装箱单
+const selectedRows = ref<MesWmPackageRespVO[]>([]); // 已选装箱单
 const preSelectedIds = ref<number[]>([]); // 预选装箱单编号
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesWmPackageApi.Package>();
+  const selectedMap = new Map<number, MesWmPackageRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesWmPackageApi.Package[];
+  ] as MesWmPackageRespVO[];
   records.forEach((row) => {
     if (row.id !== undefined && row.id !== null) {
       selectedMap.set(row.id, row);
@@ -54,19 +54,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesWmPackageApi.Package) {
+function handleRadioChange(row: MesWmPackageRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesWmPackageApi.Package) {
+async function toggleMultipleRow(row: MesWmPackageRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认；多选切换勾选 */
-async function handleCellDblclick({ row }: { row: MesWmPackageApi.Package }) {
+async function handleCellDblclick({ row }: { row: MesWmPackageRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -81,7 +81,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesWmPackageApi.Package[];
+  const rows = gridApi.grid.getData() as MesWmPackageRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -150,12 +150,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmPackageApi.Package>,
+  } as VxeTableGridOptions<MesWmPackageRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesWmPackageApi.Package }) => {
+    radioChange: ({ row }: { row: MesWmPackageRespVO }) => {
       handleRadioChange(row);
     },
   },

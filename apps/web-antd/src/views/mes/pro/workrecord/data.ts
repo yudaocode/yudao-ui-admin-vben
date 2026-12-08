@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkRecordApi } from '#/api/mes/pro/workrecord';
+import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
 
 import { markRaw } from 'vue';
 
@@ -57,7 +57,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProWorkRecordApi.WorkRecordLog>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProWorkRecordLogRespVO>['columns'] {
   return [
     {
       field: 'id',

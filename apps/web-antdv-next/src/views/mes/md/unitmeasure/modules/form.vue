@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesMdUnitMeasureApi } from '#/api/mes/md/unitmeasure';
+import type {
+  MesMdUnitMeasureRespVO,
+  MesMdUnitMeasureSaveReqVO,
+} from '#/api/mes/md/unitmeasure';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesMdUnitMeasureApi.UnitMeasure>();
+const formData = ref<MesMdUnitMeasureRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['计量单位'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesMdUnitMeasureApi.UnitMeasure;
+    const data = (await formApi.getValues()) as MesMdUnitMeasureSaveReqVO;
     if (data.primaryFlag) {
       data.primaryId = undefined;
       data.changeRate = undefined;
@@ -69,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MesMdUnitMeasureApi.UnitMeasure;
+    const data = modalApi.getData() as MesMdUnitMeasureRespVO;
     if (!data || !data.id) {
       return;
     }

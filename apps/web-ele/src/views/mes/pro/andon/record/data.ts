@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
-import type { MesProAndonRecordApi } from '#/api/mes/pro/andon/record';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
+import type { MesProAndonRecordRespVO } from '#/api/mes/pro/andon/record';
 
 import { markRaw } from 'vue';
 
@@ -78,7 +78,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProAndonRecordApi.AndonRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProAndonRecordRespVO>['columns'] {
   return [
     { field: 'workstationCode', title: '工作站编码', width: 140 },
     { field: 'workstationName', title: '工作站名称', minWidth: 140 },
@@ -226,7 +226,7 @@ export function useFormSchema(
           component: markRaw(AndonConfigSelect),
           componentProps: {
             // 选择呼叫原因后，自动填充对应的级别
-            onChange: async (config?: MesProAndonConfigApi.AndonConfig) => {
+            onChange: async (config?: MesProAndonConfigRespVO) => {
               await formApi?.setValues({
                 level: config?.level,
                 reason: config?.reason,

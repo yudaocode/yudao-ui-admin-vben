@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesProRouteProductApi } from '#/api/mes/pro/route/product';
+import type {
+  MesProRouteProductRespVO,
+  MesProRouteProductSaveReqVO,
+} from '#/api/mes/pro/route/product';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { useRouteProductFormSchema } from '../data';
 import ProductBomList from './product-bom-list.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesProRouteProductApi.RouteProduct>();
+const formData = ref<MesProRouteProductRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['工艺路线产品'])
@@ -59,8 +62,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProRouteProductApi.RouteProduct;
+    const data = (await formApi.getValues()) as MesProRouteProductSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateRouteProduct(data);

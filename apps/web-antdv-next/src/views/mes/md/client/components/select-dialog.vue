@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type { MesMdClientRespVO } from '#/api/mes/md/client';
 
 import { nextTick, ref } from 'vue';
 
@@ -19,26 +19,26 @@ import {
 defineOptions({ name: 'MdClientSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [rows: MesMdClientApi.Client[]];
+  selected: [rows: MesMdClientRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesMdClientApi.Client[]>([]); // 已选客户列表
+const selectedRows = ref<MesMdClientRespVO[]>([]); // 已选客户列表
 const preSelectedIds = ref<number[]>([]); // 预选客户编号列表
 
 /** 获取当前表格数据 */
 function getTableRows() {
-  return gridApi.grid.getTableData().fullData as MesMdClientApi.Client[];
+  return gridApi.grid.getTableData().fullData as MesMdClientRespVO[];
 }
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesMdClientApi.Client>();
+  const selectedMap = new Map<number, MesMdClientRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesMdClientApi.Client[];
+  ] as MesMdClientRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined && rowId !== null) {
@@ -54,19 +54,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选变化 */
-function handleRadioChange(row: MesMdClientApi.Client) {
+function handleRadioChange(row: MesMdClientRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesMdClientApi.Client) {
+async function toggleMultipleRow(row: MesMdClientRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击 */
-async function handleCellDblclick({ row }: { row: MesMdClientApi.Client }) {
+async function handleCellDblclick({ row }: { row: MesMdClientRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -141,12 +141,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdClientApi.Client>,
+  } as VxeTableGridOptions<MesMdClientRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesMdClientApi.Client }) => {
+    radioChange: ({ row }: { row: MesMdClientRespVO }) => {
       handleRadioChange(row);
     },
   },

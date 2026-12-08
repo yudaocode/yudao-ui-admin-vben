@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type { MesMdClientRespVO } from '#/api/mes/md/client';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -36,17 +36,17 @@ function handleCreate() {
 }
 
 /** 查看客户 */
-function handleDetail(row: MesMdClientApi.Client) {
+function handleDetail(row: MesMdClientRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑客户 */
-function handleEdit(row: MesMdClientApi.Client) {
+function handleEdit(row: MesMdClientRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除客户 */
-async function handleDelete(row: MesMdClientApi.Client) {
+async function handleDelete(row: MesMdClientRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdClientApi.Client>,
+  } as VxeTableGridOptions<MesMdClientRespVO>,
 });
 </script>
 

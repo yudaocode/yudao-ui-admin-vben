@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type {
+  MesMdWorkstationRespVO,
+  MesMdWorkstationSaveReqVO,
+} from '#/api/mes/md/workstation';
 
 import { computed, ref } from 'vue';
 
@@ -32,7 +35,7 @@ const workstationTabItems = [
   { key: 'tool', label: '工装夹具' },
   { key: 'worker', label: '人力资源' },
 ];
-const formData = ref<MesMdWorkstationApi.Workstation>();
+const formData = ref<MesMdWorkstationRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
@@ -82,16 +85,19 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesMdWorkstationApi.Workstation;
+    const data = (await formApi.getValues()) as MesMdWorkstationSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createWorkstation(data);
-        formData.value = { ...data, id };
+        formData.value = { ...data, id } as MesMdWorkstationRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateWorkstation(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = {
+          ...formData.value,
+          ...data,
+        } as MesMdWorkstationRespVO;
       }
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));

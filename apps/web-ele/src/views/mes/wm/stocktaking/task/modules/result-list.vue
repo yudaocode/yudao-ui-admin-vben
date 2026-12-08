@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingResultApi } from '#/api/mes/wm/stocktaking/task/result';
+import type { MesWmStockTakingTaskResultRespVO } from '#/api/mes/wm/stocktaking/task/result';
 
 import { computed } from 'vue';
 
@@ -41,12 +41,12 @@ function handleCreate() {
 }
 
 /** 编辑盘点结果 */
-function handleEdit(row: MesWmStockTakingResultApi.StockTakingResult) {
+function handleEdit(row: MesWmStockTakingTaskResultRespVO) {
   resultFormModalApi.setData({ id: row.id, taskId: props.taskId }).open();
 }
 
 /** 删除盘点结果 */
-async function handleDelete(row: MesWmStockTakingResultApi.StockTakingResult) {
+async function handleDelete(row: MesWmStockTakingTaskResultRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -85,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingResultApi.StockTakingResult>,
+  } as VxeTableGridOptions<MesWmStockTakingTaskResultRespVO>,
 });
 
 defineExpose({ refresh: handleRefresh });

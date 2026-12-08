@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { MesCalCalendarApi } from '#/api/mes/cal/calendar';
+import type { MesCalCalendarRespVO } from '#/api/mes/cal/calendar';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ import CalendarDateCell from './date-cell.vue';
 import CalendarLegend from './legend.vue';
 
 defineProps<{
-  calendarDayMap: Map<string, MesCalCalendarApi.CalendarDay>;
+  calendarDayMap: Map<string, MesCalCalendarRespVO>;
   holidaySet: Set<string>;
   loading?: boolean;
 }>();

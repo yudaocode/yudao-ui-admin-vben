@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvSubjectApi } from '#/api/mes/dv/subject';
+import type { MesDvSubjectRespVO } from '#/api/mes/dv/subject';
 
 import { h } from 'vue';
 
@@ -170,7 +170,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvSubjectApi.Subject>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvSubjectRespVO>['columns'] {
   return [
     {
       field: 'code',

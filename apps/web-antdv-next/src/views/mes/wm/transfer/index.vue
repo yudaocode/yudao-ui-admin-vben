@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmTransferApi } from '#/api/mes/wm/transfer';
+import type { MesWmTransferRespVO } from '#/api/mes/wm/transfer';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmTransferStatusEnum } from '@vben/constants';
@@ -36,32 +36,32 @@ function handleCreate() {
 }
 
 /** 查看转移单详情 */
-function handleDetail(row: MesWmTransferApi.Transfer) {
+function handleDetail(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑转移单 */
-function handleEdit(row: MesWmTransferApi.Transfer) {
+function handleEdit(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 到货确认 */
-function handleConfirm(row: MesWmTransferApi.Transfer) {
+function handleConfirm(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'confirm', id: row.id }).open();
 }
 
 /** 执行上架 */
-function handleStock(row: MesWmTransferApi.Transfer) {
+function handleStock(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 执行转移 */
-function handleFinish(row: MesWmTransferApi.Transfer) {
+function handleFinish(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除转移单 */
-async function handleDelete(row: MesWmTransferApi.Transfer) {
+async function handleDelete(row: MesWmTransferRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -76,7 +76,7 @@ async function handleDelete(row: MesWmTransferApi.Transfer) {
 }
 
 /** 取消转移单 */
-async function handleCancel(row: MesWmTransferApi.Transfer) {
+async function handleCancel(row: MesWmTransferRespVO) {
   await cancelTransfer(row.id!);
   message.success('取消成功');
   handleRefresh();
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmTransferApi.Transfer>,
+  } as VxeTableGridOptions<MesWmTransferRespVO>,
 });
 </script>
 

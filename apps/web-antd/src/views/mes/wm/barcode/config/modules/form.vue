@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmBarcodeConfigApi } from '#/api/mes/wm/barcode/config';
+import type {
+  MesWmBarcodeConfigRespVO,
+  MesWmBarcodeConfigSaveReqVO,
+} from '#/api/mes/wm/barcode/config';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmBarcodeConfigApi.BarcodeConfig>();
+const formData = ref<MesWmBarcodeConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['条码配置'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmBarcodeConfigApi.BarcodeConfig;
+    const data = (await formApi.getValues()) as MesWmBarcodeConfigSaveReqVO;
     try {
       await (formData.value?.id
         ? updateBarcodeConfig(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MesWmBarcodeConfigApi.BarcodeConfig;
+    const data = modalApi.getData() as MesWmBarcodeConfigRespVO;
     if (!data || !data.id) {
       return;
     }

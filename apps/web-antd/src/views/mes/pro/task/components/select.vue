@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -34,13 +34,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesProTaskApi.Task | undefined];
+  change: [item: MesProTaskRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 const attrs = useAttrs(); // 透传属性
 const dialogRef = ref<InstanceType<typeof ProTaskSelectDialog>>(); // 任务选择弹窗
 const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesProTaskApi.Task>(); // 选中的任务
+const selectedItem = ref<MesProTaskRespVO>(); // 选中的任务
 
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编号
 const showClear = computed(
@@ -104,7 +104,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的任务 */
-function handleSelected(rows: MesProTaskApi.Task[]) {
+function handleSelected(rows: MesProTaskRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSalesNoticeLineApi } from '#/api/mes/wm/salesnotice/line';
+import type { MesWmSalesNoticeLineRespVO } from '#/api/mes/wm/salesnotice/line';
 
 import { computed } from 'vue';
 
@@ -46,12 +46,12 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmSalesNoticeLineApi.SalesNoticeLine) {
+function handleEdit(row: MesWmSalesNoticeLineRespVO) {
   lineFormModalApi.setData({ id: row.id, noticeId: props.noticeId }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmSalesNoticeLineApi.SalesNoticeLine) {
+async function handleDelete(row: MesWmSalesNoticeLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmSalesNoticeLineApi.SalesNoticeLine>,
+  } as VxeTableGridOptions<MesWmSalesNoticeLineRespVO>,
 });
 </script>
 

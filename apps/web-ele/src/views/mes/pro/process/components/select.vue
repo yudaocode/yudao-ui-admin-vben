@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getProcessSimpleList } from '#/api/mes/pro/process';
+import { getSimpleProcessList } from '#/api/mes/pro/process';
 
 defineOptions({ name: 'ProProcessSelect', inheritAttrs: false });
 
@@ -25,13 +25,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProProcessApi.Process | undefined];
+  change: [item: MesProProcessRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProProcessApi.Process[]>([]);
-const filteredList = ref<MesProProcessApi.Process[]>([]);
-const selectedItem = ref<MesProProcessApi.Process>();
+const allList = ref<MesProProcessRespVO[]>([]);
+const filteredList = ref<MesProProcessRespVO[]>([]);
+const selectedItem = ref<MesProProcessRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -75,7 +75,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getProcessSimpleList();
+  allList.value = await getSimpleProcessList();
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -44,12 +44,12 @@ async function loadGanttPreview() {
 }
 
 /** 查看工单详情 */
-function handleDetail(row: MesProWorkOrderApi.WorkOrder) {
+function handleDetail(row: MesProWorkOrderRespVO) {
   scheduleModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 排产 */
-function handleSchedule(row: MesProWorkOrderApi.WorkOrder) {
+function handleSchedule(row: MesProWorkOrderRespVO) {
   scheduleModalApi.setData({ formType: 'schedule', id: row.id }).open();
 }
 
@@ -93,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesProWorkOrderApi.WorkOrder>,
+  } as VxeTableGridOptions<MesProWorkOrderRespVO>,
 });
 
 onMounted(loadGanttPreview);

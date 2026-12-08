@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
+import type { MesTmToolRespVO, MesTmToolSaveReqVO } from '#/api/mes/tm/tool';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
-const formData = ref<MesTmToolApi.Tool>();
+const formData = ref<MesTmToolRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
@@ -71,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesTmToolApi.Tool;
+    const data = (await formApi.getValues()) as MesTmToolSaveReqVO;
     try {
       await (data.id ? updateTool(data) : createTool(data));
       // 关闭并提示

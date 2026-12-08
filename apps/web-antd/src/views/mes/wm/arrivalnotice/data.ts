@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmArrivalNoticeApi } from '#/api/mes/wm/arrivalnotice';
-import type { MesWmArrivalNoticeLineApi } from '#/api/mes/wm/arrivalnotice/line';
+import type { MesWmArrivalNoticeRespVO } from '#/api/mes/wm/arrivalnotice';
+import type { MesWmArrivalNoticeLineRespVO } from '#/api/mes/wm/arrivalnotice/line';
 
 import { h, markRaw } from 'vue';
 
@@ -185,7 +185,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmArrivalNoticeApi.ArrivalNotice>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmArrivalNoticeRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -245,7 +245,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmArrivalNoticeApi.Arri
 /** 通知单行子表的字段 */
 export function useLineGridColumns(
   editable: boolean,
-): VxeTableGridOptions<MesWmArrivalNoticeLineApi.ArrivalNoticeLine>['columns'] {
+): VxeTableGridOptions<MesWmArrivalNoticeLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',

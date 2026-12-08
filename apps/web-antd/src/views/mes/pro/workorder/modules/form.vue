@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
-import type { MesProWorkOrderBomApi } from '#/api/mes/pro/workorder/bom';
+import type {
+  MesProWorkOrderRespVO,
+  MesProWorkOrderSaveReqVO,
+} from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderBomRespVO } from '#/api/mes/pro/workorder/bom';
 
 import { computed, ref } from 'vue';
 
@@ -28,7 +31,7 @@ import ItemList from './item-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesProWorkOrderApi.WorkOrder>();
+const formData = ref<MesProWorkOrderRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于确认时跳过未变更的保存请求
 const subTabsName = ref('bom'); // 当前选中的子表 Tab
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
@@ -110,8 +113,7 @@ async function handleConfirm() {
     if (isEditable.value) {
       const current = JSON.stringify(await formApi.getValues());
       if (current !== originalSnapshot.value) {
-        const data =
-          (await formApi.getValues()) as MesProWorkOrderApi.WorkOrder;
+        const data = (await formApi.getValues()) as MesProWorkOrderSaveReqVO;
         await updateWorkOrder({ ...formData.value, ...data });
         originalSnapshot.value = current;
       }
@@ -142,14 +144,12 @@ async function handleFinish() {
 }
 
 /** 从 BOM 物料行预填子工单：复用当前工单上下文，进入新增态 */
-async function handleGenerateWorkOrder(
-  bomRow: MesProWorkOrderBomApi.WorkOrderBom,
-) {
+async function handleGenerateWorkOrder(bomRow: MesProWorkOrderBomRespVO) {
   const current = formData.value;
   if (!current) {
     return;
   }
-  formData.value = { parentId: current.id };
+  formData.value = { parentId: current.id } as MesProWorkOrderRespVO;
   formType.value = 'create';
   subTabsName.value = 'bom';
   applySchema();
@@ -182,7 +182,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesProWorkOrderApi.WorkOrder;
+    const data = (await formApi.getValues()) as MesProWorkOrderSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateWorkOrder({ ...formData.value, ...data });
@@ -193,7 +193,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id,
           status: MesProWorkOrderStatusEnum.PREPARE,
-        };
+        } as MesProWorkOrderRespVO;
         formType.value = 'update';
         // 创建成功后切换编辑态，重挂 schema 让「工单状态」字段显现
         applySchema();
@@ -216,7 +216,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       formType: FormType;
       id?: number;
-      parentRow?: MesProWorkOrderApi.WorkOrder;
+      parentRow?: MesProWorkOrderRespVO;
     };
     formType.value = data.formType;
     subTabsName.value = 'bom';
@@ -233,7 +233,7 @@ const [Modal, modalApi] = useVbenModal({
     } else if (data?.parentRow) {
       // 新增子工单时，预填父工单信息
       const parent = data.parentRow;
-      formData.value = { parentId: parent.id };
+      formData.value = { parentId: parent.id } as MesProWorkOrderRespVO;
       await formApi.setValues({
         clientId: parent.clientId,
         orderSourceCode: parent.orderSourceCode,

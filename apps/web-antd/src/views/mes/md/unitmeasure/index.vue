@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdUnitMeasureApi } from '#/api/mes/md/unitmeasure';
+import type { MesMdUnitMeasureRespVO } from '#/api/mes/md/unitmeasure';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -40,12 +40,12 @@ function handleCreate() {
 }
 
 /** 编辑计量单位 */
-function handleEdit(row: MesMdUnitMeasureApi.UnitMeasure) {
+function handleEdit(row: MesMdUnitMeasureRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除计量单位 */
-async function handleDelete(row: MesMdUnitMeasureApi.UnitMeasure) {
+async function handleDelete(row: MesMdUnitMeasureRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdUnitMeasureApi.UnitMeasure>,
+  } as VxeTableGridOptions<MesMdUnitMeasureRespVO>,
 });
 </script>
 

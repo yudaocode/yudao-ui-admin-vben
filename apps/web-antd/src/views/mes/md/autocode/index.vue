@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdAutoCodeRuleApi } from '#/api/mes/md/autocode/rule';
+import type { MesMdAutoCodeRuleRespVO } from '#/api/mes/md/autocode/rule';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -34,12 +34,12 @@ function handleCreate() {
 }
 
 /** 编辑编码规则 */
-function handleEdit(row: MesMdAutoCodeRuleApi.AutoCodeRule) {
+function handleEdit(row: MesMdAutoCodeRuleRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除编码规则 */
-async function handleDelete(row: MesMdAutoCodeRuleApi.AutoCodeRule) {
+async function handleDelete(row: MesMdAutoCodeRuleRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdAutoCodeRuleApi.AutoCodeRule>,
+  } as VxeTableGridOptions<MesMdAutoCodeRuleRespVO>,
 });
 </script>
 

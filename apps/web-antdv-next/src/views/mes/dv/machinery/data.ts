@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
+import type { MesDvMachineryRespVO } from '#/api/mes/dv/machinery';
 
 import { h, markRaw } from 'vue';
 
@@ -210,7 +210,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvMachineryApi.Machinery>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvMachineryRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -323,7 +323,7 @@ export function useMachinerySelectGridFormSchema(): VbenFormSchema[] {
 /** 设备选择弹窗的字段 */
 export function useMachinerySelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesDvMachineryApi.Machinery>['columns'] {
+): VxeTableGridOptions<MesDvMachineryRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '设备编码', width: 120 },

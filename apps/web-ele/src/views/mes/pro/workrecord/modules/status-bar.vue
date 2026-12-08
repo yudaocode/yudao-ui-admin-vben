@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProWorkRecordApi } from '#/api/mes/pro/workrecord';
+import type { MesProWorkRecordRespVO } from '#/api/mes/pro/workrecord';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -21,7 +21,7 @@ const emit = defineEmits<{
   (e: 'change'): void;
 }>();
 
-const myWorkstation = ref<MesProWorkRecordApi.MyWorkRecord | null>(null); // 当前用户绑定的工作站状态
+const myWorkstation = ref<MesProWorkRecordRespVO | null>(null); // 当前用户绑定的工作站状态
 const clockInDialogVisible = ref(false); // 上工弹窗是否可见
 const selectedWorkstationId = ref<number>(); // 当前选中的工作站编号
 

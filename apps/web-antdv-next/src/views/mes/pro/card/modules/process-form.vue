@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesProCardProcessApi } from '#/api/mes/pro/card/process';
+import type {
+  MesProCardProcessRespVO,
+  MesProCardProcessSaveReqVO,
+} from '#/api/mes/pro/card/process';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useProcessFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesProCardProcessApi.CardProcess>();
+const formData = ref<MesProCardProcessRespVO>();
 const cardId = ref<number>(); // 所属流转卡编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProCardProcessApi.CardProcess;
-    data.cardId = cardId.value;
+    const data = (await formApi.getValues()) as MesProCardProcessSaveReqVO;
+    data.cardId = cardId.value as number;
     try {
       await (formData.value?.id
         ? updateCardProcess({ ...data, id: formData.value.id })

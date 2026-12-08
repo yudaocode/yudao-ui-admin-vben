@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type {
+  MesQcIndicatorRespVO,
+  MesQcIndicatorSaveReqVO,
+} from '#/api/mes/qc/indicator';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesQcIndicatorApi.Indicator>();
+const formData = ref<MesQcIndicatorRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['质检指标'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesQcIndicatorApi.Indicator;
+    const data = (await formApi.getValues()) as MesQcIndicatorSaveReqVO;
     try {
       await (formData.value?.id
         ? updateIndicator(data)
@@ -66,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     // 加载数据
-    const data = modalApi.getData() as MesQcIndicatorApi.Indicator;
+    const data = modalApi.getData() as MesQcIndicatorRespVO;
     if (!data || !data.id) {
       return;
     }

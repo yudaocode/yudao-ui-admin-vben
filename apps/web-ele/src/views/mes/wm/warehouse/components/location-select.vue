@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseLocationApi } from '#/api/mes/wm/warehouse/location';
+import type { MesWmWarehouseLocationRespVO } from '#/api/mes/wm/warehouse/location';
 
 import { computed, ref, useAttrs, watch, watchEffect } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 
 defineOptions({ name: 'WmWarehouseLocationSelect', inheritAttrs: false });
 
@@ -27,14 +27,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseLocationApi.WarehouseLocation | undefined];
+  change: [item: MesWmWarehouseLocationRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseLocationApi.WarehouseLocation[]>([]);
-const filteredList = ref<MesWmWarehouseLocationApi.WarehouseLocation[]>([]);
-const selectedItem = ref<MesWmWarehouseLocationApi.WarehouseLocation>(); // 当前选中的库区对象
+const allList = ref<MesWmWarehouseLocationRespVO[]>([]);
+const filteredList = ref<MesWmWarehouseLocationRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseLocationRespVO>(); // 当前选中的库区对象
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -74,7 +74,7 @@ watch(
 );
 
 watchEffect(async () => {
-  allList.value = await getWarehouseLocationSimpleList(props.warehouseId);
+  allList.value = await getSimpleWarehouseLocationList(props.warehouseId);
   filteredList.value = allList.value;
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);

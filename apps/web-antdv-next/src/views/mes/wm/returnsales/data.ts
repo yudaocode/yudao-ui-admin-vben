@@ -1,8 +1,8 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmReturnSalesApi } from '#/api/mes/wm/returnsales';
-import type { MesWmReturnSalesDetailApi } from '#/api/mes/wm/returnsales/detail';
-import type { MesWmReturnSalesLineApi } from '#/api/mes/wm/returnsales/line';
+import type { MesWmReturnSalesRespVO } from '#/api/mes/wm/returnsales';
+import type { MesWmReturnSalesDetailRespVO } from '#/api/mes/wm/returnsales/detail';
+import type { MesWmReturnSalesLineRespVO } from '#/api/mes/wm/returnsales/line';
 
 import { h, markRaw } from 'vue';
 
@@ -192,7 +192,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmReturnSalesApi.ReturnSales>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmReturnSalesRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -253,7 +253,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmReturnSalesApi.Return
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmReturnSalesLineApi.ReturnSalesLine>['columns'] {
+): VxeTableGridOptions<MesWmReturnSalesLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -389,7 +389,7 @@ export function useLineFormSchema(
 /** 上架明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmReturnSalesDetailApi.ReturnSalesDetail>['columns'] {
+): VxeTableGridOptions<MesWmReturnSalesDetailRespVO>['columns'] {
   return [
     {
       field: 'batchCode',

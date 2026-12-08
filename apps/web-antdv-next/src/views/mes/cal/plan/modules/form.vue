@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesCalPlanApi } from '#/api/mes/cal/plan';
+import type { MesCalPlanRespVO, MesCalPlanSaveReqVO } from '#/api/mes/cal/plan';
 
 import { computed, ref } from 'vue';
 
@@ -30,7 +30,7 @@ const planTabItems = [
   { key: 'shift', label: '班次' },
   { key: 'team', label: '班组' },
 ];
-const formData = ref<MesCalPlanApi.Plan>();
+const formData = ref<MesCalPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const canConfirm = computed(
   () =>
@@ -69,7 +69,7 @@ async function handleConfirmPlan() {
 
   modalApi.lock();
   try {
-    const data = (await formApi.getValues()) as MesCalPlanApi.Plan;
+    const data = (await formApi.getValues()) as MesCalPlanSaveReqVO;
     await updatePlan(data);
     await confirmPlan(formData.value.id);
     await modalApi.close();
@@ -92,7 +92,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesCalPlanApi.Plan;
+    const data = (await formApi.getValues()) as MesCalPlanSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createPlan(data);
@@ -100,12 +100,12 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id: id as number,
           status: MesCalPlanStatusEnum.PREPARE,
-        };
+        } as MesCalPlanRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updatePlan(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesCalPlanRespVO;
       }
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));

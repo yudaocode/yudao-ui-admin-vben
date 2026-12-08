@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBarcodeConfigApi } from '#/api/mes/wm/barcode/config';
+import type { MesWmBarcodeConfigRespVO } from '#/api/mes/wm/barcode/config';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -25,7 +25,7 @@ const [FormModal, formModalApi] = useVbenModal({
 /** 自动生成开关变更 */
 async function handleAutoGenerateChange(
   newValue: boolean,
-  row: MesWmBarcodeConfigApi.BarcodeConfig,
+  row: MesWmBarcodeConfigRespVO,
 ): Promise<boolean> {
   const text = newValue ? '启用' : '停用';
   try {
@@ -49,12 +49,12 @@ function handleCreate() {
 }
 
 /** 编辑条码配置 */
-function handleEdit(row: MesWmBarcodeConfigApi.BarcodeConfig) {
+function handleEdit(row: MesWmBarcodeConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除条码配置 */
-async function handleDelete(row: MesWmBarcodeConfigApi.BarcodeConfig) {
+async function handleDelete(row: MesWmBarcodeConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [
       row.contentFormat || `#${row.id}`,
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmBarcodeConfigApi.BarcodeConfig>,
+  } as VxeTableGridOptions<MesWmBarcodeConfigRespVO>,
 });
 </script>
 

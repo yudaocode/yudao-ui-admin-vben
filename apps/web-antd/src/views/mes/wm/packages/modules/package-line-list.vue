@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageLineApi } from '#/api/mes/wm/packages/line';
+import type { MesWmPackageLineRespVO } from '#/api/mes/wm/packages/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -37,12 +37,12 @@ function handleCreate() {
 }
 
 /** 编辑装箱明细 */
-function handleEdit(row: MesWmPackageLineApi.PackageLine) {
+function handleEdit(row: MesWmPackageLineRespVO) {
   lineFormModalApi.setData({ id: row.id, packageId: props.packageId }).open();
 }
 
 /** 删除装箱明细 */
-async function handleDelete(row: MesWmPackageLineApi.PackageLine) {
+async function handleDelete(row: MesWmPackageLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmPackageLineApi.PackageLine>,
+  } as VxeTableGridOptions<MesWmPackageLineRespVO>,
 });
 </script>
 

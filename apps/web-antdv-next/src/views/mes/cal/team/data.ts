@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { h } from 'vue';
 
@@ -127,7 +127,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesCalTeamApi.Team>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesCalTeamRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -190,7 +190,7 @@ export function useTeamSelectGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 班组选择弹窗字段 */
-export function useTeamSelectGridColumns(): VxeTableGridOptions<MesCalTeamApi.Team>['columns'] {
+export function useTeamSelectGridColumns(): VxeTableGridOptions<MesCalTeamRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50 },
     { field: 'code', title: '班组编码', minWidth: 140 },

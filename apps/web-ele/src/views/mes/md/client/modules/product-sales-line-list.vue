@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductSalesLineApi } from '#/api/mes/wm/productsales/line';
+import type { MesWmProductSalesLineRespVO } from '#/api/mes/wm/productsales/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -8,19 +8,19 @@ import { ElButton } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductSalesLinePage } from '#/api/mes/wm/productsales/line';
-import ItemForm from '#/views/mes/md/item/modules/form.vue';
+import { MdItemForm } from '#/views/mes/md/item/components';
 
 const props = defineProps<{
   clientId: number;
 }>();
 
 const [ItemFormModal, itemFormModalApi] = useVbenModal({
-  connectedComponent: ItemForm,
+  connectedComponent: MdItemForm,
   destroyOnClose: true,
 });
 
 /** 查看物料详情 */
-function handleViewItem(row: MesWmProductSalesLineApi.ProductSalesLine) {
+function handleViewItem(row: MesWmProductSalesLineRespVO) {
   itemFormModalApi.setData({ id: row.itemId, formType: 'detail' }).open();
 }
 
@@ -79,7 +79,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmProductSalesLineApi.ProductSalesLine>,
+  } as VxeTableGridOptions<MesWmProductSalesLineRespVO>,
 });
 </script>
 

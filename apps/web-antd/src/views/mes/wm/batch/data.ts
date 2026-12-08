@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -166,7 +166,7 @@ export function useBatchSelectGridFormSchema(): VbenFormSchema[] {
 /** 批次选择弹窗的字段 */
 export function useBatchSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesWmBatchApi.Batch>['columns'] {
+): VxeTableGridOptions<MesWmBatchRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

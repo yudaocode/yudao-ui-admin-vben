@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptApi } from '#/api/mes/wm/itemreceipt';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/itemreceipt';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/itemreceipt/line';
 
 import { nextTick, ref } from 'vue';
 
@@ -14,9 +14,16 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getItemReceipt } from '#/api/mes/wm/itemreceipt';
 import { getItemReceiptLinePage } from '#/api/mes/wm/itemreceipt/line';
 
+/** 后端入库单头无仓库/库区/库位名称，沿用原页面展示（为空时显示占位） */
+type ItemReceiptDetail = MesWmItemReceiptRespVO & {
+  areaName?: string;
+  locationName?: string;
+  warehouseName?: string;
+};
+
 const loading = ref(false); // 详情加载状态
 const receiptId = ref<number>(); // 当前采购入库单编号
-const receipt = ref<MesWmItemReceiptApi.ItemReceipt>(); // 当前采购入库单详情
+const receipt = ref<ItemReceiptDetail>(); // 当前采购入库单详情
 
 /** 格式化空值 */
 function formatEmpty(value: null | number | string | undefined) {
@@ -85,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>,
+  } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({

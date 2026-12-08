@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalTeamMemberApi } from '#/api/mes/cal/team/member';
+import type {
+  MesCalTeamMemberRespVO,
+  MesCalTeamMemberSaveReqVO,
+} from '#/api/mes/cal/team/member';
 
 import { computed, ref, watch } from 'vue';
 
@@ -29,7 +32,7 @@ const isEditable = computed(() =>
 ); // 是否可编辑
 const formOpen = ref(false); // 成员表单是否打开
 const formLoading = ref(false); // 成员表单提交中
-const list = ref<MesCalTeamMemberApi.TeamMember[]>([]); // 成员列表
+const list = ref<MesCalTeamMemberRespVO[]>([]); // 成员列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -108,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesCalTeamMemberApi.TeamMember>,
+  } as VxeTableGridOptions<MesCalTeamMemberRespVO>,
 });
 
 /** 加载成员列表 */
@@ -137,7 +140,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data = (await formApi.getValues()) as MesCalTeamMemberApi.TeamMember;
+    const data = (await formApi.getValues()) as MesCalTeamMemberSaveReqVO;
     await createTeamMember(data);
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));

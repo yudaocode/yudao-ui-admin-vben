@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorResultApi } from '#/api/mes/qc/indicatorresult';
+import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicatorresult';
 
 import { h } from 'vue';
 
@@ -72,7 +72,7 @@ export function useQcIndicatorResultFormSchema(
 }
 
 /** 检测结果列表的字段 */
-export function useQcIndicatorResultGridColumns(): VxeTableGridOptions<MesQcIndicatorResultApi.IndicatorResult>['columns'] {
+export function useQcIndicatorResultGridColumns(): VxeTableGridOptions<MesQcIndicatorResultRespVO>['columns'] {
   return [
     {
       field: 'code',

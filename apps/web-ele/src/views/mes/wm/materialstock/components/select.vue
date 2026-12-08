@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -37,14 +37,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmMaterialStockApi.MaterialStock | undefined];
+  change: [item: MesWmMaterialStockRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmMaterialStockSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmMaterialStockApi.MaterialStock>();
+const selectedItem = ref<MesWmMaterialStockRespVO>();
 
 const displayLabel = computed(() => {
   const item = selectedItem.value;
@@ -104,7 +104,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmMaterialStockApi.MaterialStock[]) {
+function handleSelected(rows: MesWmMaterialStockRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

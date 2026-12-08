@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationMachineApi } from '#/api/mes/md/workstation/machine';
+import type {
+  MesMdWorkstationMachineRespVO,
+  MesMdWorkstationMachineSaveReqVO,
+} from '#/api/mes/md/workstation/machine';
 
 import { computed, ref, watch } from 'vue';
 
@@ -10,7 +13,7 @@ import { message, Modal } from 'antdv-next';
 
 import { useVbenForm, z } from '#/adapter/form';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getMachinerySimpleList } from '#/api/mes/dv/machinery';
+import { getSimpleMachineryList } from '#/api/mes/dv/machinery';
 import {
   createWorkstationMachine,
   deleteWorkstationMachine,
@@ -33,7 +36,7 @@ const props = withDefaults(
 const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
 const formOpen = ref(false); // 设备资源表单是否打开
 const formLoading = ref(false); // 设备资源表单提交中
-const list = ref<MesMdWorkstationMachineApi.WorkstationMachine[]>([]); // 设备资源列表
+const list = ref<MesMdWorkstationMachineRespVO[]>([]); // 设备资源列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -56,7 +59,7 @@ const [Form, formApi] = useVbenForm({
       component: 'ApiSelect',
       componentProps: {
         allowClear: true,
-        api: getMachinerySimpleList,
+        api: getSimpleMachineryList,
         labelField: 'name',
         placeholder: '请选择设备',
         valueField: 'id',
@@ -133,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdWorkstationMachineApi.WorkstationMachine>,
+  } as VxeTableGridOptions<MesMdWorkstationMachineRespVO>,
 });
 
 /** 加载设备资源列表 */
@@ -166,7 +169,7 @@ async function submitForm() {
   formLoading.value = true;
   try {
     const data =
-      (await formApi.getValues()) as MesMdWorkstationMachineApi.WorkstationMachine;
+      (await formApi.getValues()) as MesMdWorkstationMachineSaveReqVO;
     await createWorkstationMachine(data);
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));

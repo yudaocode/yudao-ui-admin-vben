@@ -1,11 +1,11 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmProductSalesApi } from '#/api/mes/wm/productsales';
-import type { MesWmProductSalesDetailApi } from '#/api/mes/wm/productsales/detail';
-import type { MesWmProductSalesLineApi } from '#/api/mes/wm/productsales/line';
-import type { MesWmSalesNoticeApi } from '#/api/mes/wm/salesnotice';
-import type { MesWmSalesNoticeLineApi } from '#/api/mes/wm/salesnotice/line';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmProductSalesRespVO } from '#/api/mes/wm/productsales';
+import type { MesWmProductSalesDetailRespVO } from '#/api/mes/wm/productsales/detail';
+import type { MesWmProductSalesLineRespVO } from '#/api/mes/wm/productsales/line';
+import type { MesWmSalesNoticeRespVO } from '#/api/mes/wm/salesnotice';
+import type { MesWmSalesNoticeLineRespVO } from '#/api/mes/wm/salesnotice/line';
 
 import { h, markRaw } from 'vue';
 
@@ -126,7 +126,7 @@ export function useFormSchema(
       componentProps: {
         disabled: isHeaderReadonly(formType),
         // 选择发货通知单后，自动回填销售订单号、客户、收货人信息
-        onChange: async (notice?: MesWmSalesNoticeApi.SalesNotice) => {
+        onChange: async (notice?: MesWmSalesNoticeRespVO) => {
           if (!notice) {
             return;
           }
@@ -304,7 +304,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmProductSalesApi.ProductSales>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmProductSalesRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -390,7 +390,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmProductSalesApi.Produ
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmProductSalesLineApi.ProductSalesLine>['columns'] {
+): VxeTableGridOptions<MesWmProductSalesLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -474,7 +474,7 @@ export function useLineFormSchema(
       component: markRaw(WmSalesNoticeLineSelect),
       componentProps: {
         // 选择发货通知单行后，自动回填物料、数量、批次、是否检验
-        onChange: async (line?: MesWmSalesNoticeLineApi.SalesNoticeLine) => {
+        onChange: async (line?: MesWmSalesNoticeLineRespVO) => {
           await formApi?.setValues({
             batchCode: line?.batchCode,
             itemId: line?.itemId,
@@ -554,7 +554,7 @@ export function useLineFormSchema(
 /** 拣货明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmProductSalesDetailApi.ProductSalesDetail>['columns'] {
+): VxeTableGridOptions<MesWmProductSalesDetailRespVO>['columns'] {
   return [
     {
       field: 'warehouseName',
@@ -622,7 +622,7 @@ export function useDetailFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: markRaw(WmMaterialStockSelect),
       componentProps: {
         // 选择库存记录后，自动回填仓库/库区/库位/批次/数量
-        onChange: async (stock?: MesWmMaterialStockApi.MaterialStock) => {
+        onChange: async (stock?: MesWmMaterialStockRespVO) => {
           await formApi?.setValues({
             areaId: stock?.areaId,
             batchCode: stock?.batchCode,

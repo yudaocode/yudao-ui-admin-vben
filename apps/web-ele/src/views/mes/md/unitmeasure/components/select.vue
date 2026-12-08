@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesMdUnitMeasureApi } from '#/api/mes/md/unitmeasure';
+import type { MesMdUnitMeasureRespVO } from '#/api/mes/md/unitmeasure';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getUnitMeasureSimpleList } from '#/api/mes/md/unitmeasure';
+import { getSimpleUnitMeasureList } from '#/api/mes/md/unitmeasure';
 
 defineOptions({ name: 'MdUnitMeasureSelect', inheritAttrs: false });
 
@@ -25,13 +25,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesMdUnitMeasureApi.UnitMeasure | undefined];
+  change: [item: MesMdUnitMeasureRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesMdUnitMeasureApi.UnitMeasure[]>([]); // 计量单位列表
-const filteredList = ref<MesMdUnitMeasureApi.UnitMeasure[]>([]); // 过滤后的计量单位列表
-const selectedItem = ref<MesMdUnitMeasureApi.UnitMeasure>(); // 当前选中计量单位
+const allList = ref<MesMdUnitMeasureRespVO[]>([]); // 计量单位列表
+const filteredList = ref<MesMdUnitMeasureRespVO[]>([]); // 过滤后的计量单位列表
+const selectedItem = ref<MesMdUnitMeasureRespVO>(); // 当前选中计量单位
 
 const selectValue = computed({
   // 选择器绑定值
@@ -77,7 +77,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getUnitMeasureSimpleList();
+  allList.value = await getSimpleUnitMeasureList();
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });

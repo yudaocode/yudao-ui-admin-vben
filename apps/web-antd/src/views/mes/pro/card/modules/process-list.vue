@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardProcessApi } from '#/api/mes/pro/card/process';
+import type { MesProCardProcessRespVO } from '#/api/mes/pro/card/process';
 
 import { computed } from 'vue';
 
@@ -41,12 +41,12 @@ function handleCreate() {
 }
 
 /** 编辑工序记录 */
-function handleEdit(row: MesProCardProcessApi.CardProcess) {
+function handleEdit(row: MesProCardProcessRespVO) {
   processFormModalApi.setData({ cardId: props.cardId, id: row.id }).open();
 }
 
 /** 删除工序记录 */
-async function handleDelete(row: MesProCardProcessApi.CardProcess) {
+async function handleDelete(row: MesProCardProcessRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.processName]),
     duration: 0,
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesProCardProcessApi.CardProcess>,
+  } as VxeTableGridOptions<MesProCardProcessRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductReceiptApi } from '#/api/mes/wm/productreceipt';
+import type { MesWmProductReceiptRespVO } from '#/api/mes/wm/productreceipt';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmProductReceiptStatusEnum } from '@vben/constants';
@@ -36,27 +36,27 @@ function handleCreate() {
 }
 
 /** 查看产品入库单 */
-function handleDetail(row: MesWmProductReceiptApi.ProductReceipt) {
+function handleDetail(row: MesWmProductReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑产品入库单 */
-function handleEdit(row: MesWmProductReceiptApi.ProductReceipt) {
+function handleEdit(row: MesWmProductReceiptRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行上架 */
-function handleStock(row: MesWmProductReceiptApi.ProductReceipt) {
+function handleStock(row: MesWmProductReceiptRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 执行入库 */
-function handleFinish(row: MesWmProductReceiptApi.ProductReceipt) {
+function handleFinish(row: MesWmProductReceiptRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除产品入库单 */
-async function handleDelete(row: MesWmProductReceiptApi.ProductReceipt) {
+async function handleDelete(row: MesWmProductReceiptRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -71,7 +71,7 @@ async function handleDelete(row: MesWmProductReceiptApi.ProductReceipt) {
 }
 
 /** 取消产品入库单 */
-async function handleCancel(row: MesWmProductReceiptApi.ProductReceipt) {
+async function handleCancel(row: MesWmProductReceiptRespVO) {
   await cancelProductReceipt(row.id!);
   message.success('取消成功');
   handleRefresh();
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmProductReceiptApi.ProductReceipt>,
+  } as VxeTableGridOptions<MesWmProductReceiptRespVO>,
 });
 </script>
 

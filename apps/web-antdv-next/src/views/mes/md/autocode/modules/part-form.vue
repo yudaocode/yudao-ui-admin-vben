@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesMdAutoCodePartApi } from '#/api/mes/md/autocode/part';
+import type {
+  MesMdAutoCodePartRespVO,
+  MesMdAutoCodePartSaveReqVO,
+} from '#/api/mes/md/autocode/part';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { $t } from '#/locales';
 import { usePartFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesMdAutoCodePartApi.AutoCodePart>();
+const formData = ref<MesMdAutoCodePartRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['规则分段'])
@@ -40,7 +43,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 清理当前分段类型不需要的字段 */
-function normalizePartData(data: MesMdAutoCodePartApi.AutoCodePart) {
+function normalizePartData(data: MesMdAutoCodePartSaveReqVO) {
   if (data.type !== MesAutoCodePartTypeEnum.DATE) {
     data.dateFormat = undefined;
   }
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data = normalizePartData(
-      (await formApi.getValues()) as MesMdAutoCodePartApi.AutoCodePart,
+      (await formApi.getValues()) as MesMdAutoCodePartSaveReqVO,
     );
     try {
       await (formData.value?.id

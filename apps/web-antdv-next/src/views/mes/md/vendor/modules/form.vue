@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdVendorApi } from '#/api/mes/md/vendor';
+import type {
+  MesMdVendorRespVO,
+  MesMdVendorSaveReqVO,
+} from '#/api/mes/md/vendor';
 
 import { computed, ref } from 'vue';
 
@@ -24,7 +27,7 @@ const vendorTabItems = [
   { key: 'itemReceiptLine', label: '物料清单' },
   { key: 'itemReceipt', label: '采购记录' },
 ];
-const formData = ref<MesMdVendorApi.Vendor>();
+const formData = ref<MesMdVendorRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
@@ -62,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesMdVendorApi.Vendor;
+    const data = (await formApi.getValues()) as MesMdVendorSaveReqVO;
     try {
       await (formData.value?.id ? updateVendor(data) : createVendor(data));
       // 关闭并提示

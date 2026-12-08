@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckRecordApi } from '#/api/mes/dv/checkrecord';
+import type { MesDvCheckRecordRespVO } from '#/api/mes/dv/checkrecord';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvCheckRecordStatusEnum } from '@vben/constants';
@@ -35,17 +35,17 @@ function handleCreate() {
 }
 
 /** 查看点检记录 */
-function handleDetail(row: MesDvCheckRecordApi.CheckRecord) {
+function handleDetail(row: MesDvCheckRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑点检记录 */
-function handleEdit(row: MesDvCheckRecordApi.CheckRecord) {
+function handleEdit(row: MesDvCheckRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除点检记录 */
-async function handleDelete(row: MesDvCheckRecordApi.CheckRecord) {
+async function handleDelete(row: MesDvCheckRecordRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.machineryName]),
     duration: 0,
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvCheckRecordApi.CheckRecord>,
+  } as VxeTableGridOptions<MesDvCheckRecordRespVO>,
 });
 </script>
 <template>

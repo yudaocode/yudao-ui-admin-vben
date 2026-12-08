@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
+import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
 
 import { ref } from 'vue';
 
@@ -40,17 +40,17 @@ function handleCreate() {
 }
 
 /** 查看装箱单 */
-function handleDetail(row: MesWmPackageApi.Package) {
+function handleDetail(row: MesWmPackageRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑装箱单 */
-function handleEdit(row: MesWmPackageApi.Package) {
+function handleEdit(row: MesWmPackageRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除装箱单 */
-async function handleDelete(row: MesWmPackageApi.Package) {
+async function handleDelete(row: MesWmPackageRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesWmPackageApi.Package>,
+  } as VxeTableGridOptions<MesWmPackageRespVO>,
 });
 </script>
 

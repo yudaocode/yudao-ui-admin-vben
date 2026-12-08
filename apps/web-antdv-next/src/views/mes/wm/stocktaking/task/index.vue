@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingTaskApi } from '#/api/mes/wm/stocktaking/task';
+import type { MesWmStockTakingTaskRespVO } from '#/api/mes/wm/stocktaking/task';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmStockTakingTaskStatusEnum } from '@vben/constants';
@@ -36,34 +36,34 @@ function handleCreate() {
 }
 
 /** 查看盘点任务 */
-function handleDetail(row: MesWmStockTakingTaskApi.StockTakingTask) {
+function handleDetail(row: MesWmStockTakingTaskRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑盘点任务 */
-function handleEdit(row: MesWmStockTakingTaskApi.StockTakingTask) {
+function handleEdit(row: MesWmStockTakingTaskRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 提交盘点任务 */
-function handleSubmit(row: MesWmStockTakingTaskApi.StockTakingTask) {
+function handleSubmit(row: MesWmStockTakingTaskRespVO) {
   formModalApi.setData({ formType: 'submit', id: row.id }).open();
 }
 
 /** 执行盘点 */
-function handleExecute(row: MesWmStockTakingTaskApi.StockTakingTask) {
+function handleExecute(row: MesWmStockTakingTaskRespVO) {
   formModalApi.setData({ formType: 'execute', id: row.id }).open();
 }
 
 /** 取消盘点任务 */
-async function handleCancel(row: MesWmStockTakingTaskApi.StockTakingTask) {
+async function handleCancel(row: MesWmStockTakingTaskRespVO) {
   await cancelStockTaking(row.id!);
   message.success('取消成功');
   handleRefresh();
 }
 
 /** 删除盘点任务 */
-async function handleDelete(row: MesWmStockTakingTaskApi.StockTakingTask) {
+async function handleDelete(row: MesWmStockTakingTaskRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingTaskApi.StockTakingTask>,
+  } as VxeTableGridOptions<MesWmStockTakingTaskRespVO>,
 });
 
 const StatusEnum = MesWmStockTakingTaskStatusEnum;

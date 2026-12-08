@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcPendingInspectApi } from '#/api/mes/qc/pendinginspect';
+import type { MesQcPendingInspectRespVO } from '#/api/mes/qc/pendinginspect';
 
 import { markRaw } from 'vue';
 
@@ -43,7 +43,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcPendingInspectApi.PendingInspect>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcPendingInspectRespVO>['columns'] {
   return [
     {
       field: 'sourceDocType',

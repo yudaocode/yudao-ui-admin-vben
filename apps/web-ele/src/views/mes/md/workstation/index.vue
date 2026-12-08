@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
 
 import { ref } from 'vue';
 
@@ -40,17 +40,17 @@ function handleCreate() {
 }
 
 /** 查看工作站 */
-function handleDetail(row: MesMdWorkstationApi.Workstation) {
+function handleDetail(row: MesMdWorkstationRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑工作站 */
-function handleEdit(row: MesMdWorkstationApi.Workstation) {
+function handleEdit(row: MesMdWorkstationRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除工作站 */
-async function handleDelete(row: MesMdWorkstationApi.Workstation) {
+async function handleDelete(row: MesMdWorkstationRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -64,7 +64,7 @@ async function handleDelete(row: MesMdWorkstationApi.Workstation) {
 }
 
 /** 查看工作站条码 */
-function handleBarcode(row: MesMdWorkstationApi.Workstation) {
+function handleBarcode(row: MesMdWorkstationRespVO) {
   if (!row.id) {
     return;
   }
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdWorkstationApi.Workstation>,
+  } as VxeTableGridOptions<MesMdWorkstationRespVO>,
 });
 </script>
 

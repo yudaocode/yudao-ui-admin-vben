@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UploadFile } from 'antdv-next';
 
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type { MesMdClientImportRespVO } from '#/api/mes/md/client';
 
 import { useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = await formApi.getValues();
     try {
       const result = await importClient(data.file, data.updateSupport);
-      const importData = result as MesMdClientApi.ClientImportRespVO;
+      const importData = result as MesMdClientImportRespVO;
       let text = `上传成功数量：${importData.createCodes?.length || 0};`;
       for (const code of importData.createCodes || []) {
         text += `< ${code} >`;

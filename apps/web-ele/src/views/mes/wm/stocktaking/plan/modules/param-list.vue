@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanParamApi } from '#/api/mes/wm/stocktaking/plan/param';
+import type { MesWmStockTakingPlanParamRespVO } from '#/api/mes/wm/stocktaking/plan/param';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -37,14 +37,12 @@ function handleCreate() {
 }
 
 /** 编辑条件 */
-function handleEdit(row: MesWmStockTakingPlanParamApi.StockTakingPlanParam) {
+function handleEdit(row: MesWmStockTakingPlanParamRespVO) {
   paramFormModalApi.setData({ id: row.id, planId: props.planId }).open();
 }
 
 /** 删除条件 */
-async function handleDelete(
-  row: MesWmStockTakingPlanParamApi.StockTakingPlanParam,
-) {
+async function handleDelete(row: MesWmStockTakingPlanParamRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.valueName]),
   });
@@ -83,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingPlanParamApi.StockTakingPlanParam>,
+  } as VxeTableGridOptions<MesWmStockTakingPlanParamRespVO>,
 });
 </script>
 

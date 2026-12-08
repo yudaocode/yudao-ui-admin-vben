@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { handleTree } from '@vben/utils';
 
 import { ElTooltip, ElTreeSelect } from 'element-plus';
 
-import { getMachineryTypeSimpleList } from '#/api/mes/dv/machinery/type';
+import { getSimpleMachineryTypeList } from '#/api/mes/dv/machinery/type';
 
 const props = withDefaults(
   defineProps<{
@@ -25,18 +25,18 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesDvMachineryTypeApi.MachineryType | undefined];
+  change: [item: MesDvMachineryTypeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-type MachineryTypeNode = MesDvMachineryTypeApi.MachineryType & {
+type MachineryTypeNode = MesDvMachineryTypeRespVO & {
   children?: MachineryTypeNode[];
   disabled?: boolean;
 };
 
-const allList = ref<MesDvMachineryTypeApi.MachineryType[]>([]); // 设备类型列表
+const allList = ref<MesDvMachineryTypeRespVO[]>([]); // 设备类型列表
 const machineryTypeTree = ref<MachineryTypeNode[]>([]); // 设备类型树
-const selectedItem = ref<MesDvMachineryTypeApi.MachineryType>(); // 选中设备类型
+const selectedItem = ref<MesDvMachineryTypeRespVO>(); // 选中设备类型
 
 const selectValue = computed({
   // 选择器绑定值
@@ -47,9 +47,7 @@ const selectValue = computed({
 });
 
 /** 递归将有子节点的分支节点标记为 disabled */
-function markParentsDisabled(
-  nodes: MesDvMachineryTypeApi.MachineryType[],
-): MachineryTypeNode[] {
+function markParentsDisabled(nodes: MachineryTypeNode[]): MachineryTypeNode[] {
   return nodes.map((node) => {
     const children = node.children?.length
       ? markParentsDisabled(node.children)
@@ -74,7 +72,7 @@ function handleChange(value: number | undefined) {
 
 /** 查询设备类型树 */
 async function getMachineryTypeTree() {
-  allList.value = await getMachineryTypeSimpleList();
+  allList.value = await getSimpleMachineryTypeList();
   machineryTypeTree.value = markParentsDisabled(handleTree(allList.value));
   syncSelectedItem(props.modelValue);
 }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonRecordApi } from '#/api/mes/pro/andon/record';
+import type { MesProAndonRecordRespVO } from '#/api/mes/pro/andon/record';
 
 import { ref } from 'vue';
 
@@ -18,7 +18,7 @@ import {
 } from '#/api/mes/pro/andon/record';
 import { $t } from '#/locales';
 
-import ConfigList from '../config/modules/list.vue';
+import { AndonConfigList } from '../config/components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
@@ -27,7 +27,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const configModalRef = ref<InstanceType<typeof ConfigList>>();
+const configModalRef = ref<InstanceType<typeof AndonConfigList>>();
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -40,17 +40,17 @@ function handleCreate() {
 }
 
 /** 处置记录 */
-function handleHandle(row: MesProAndonRecordApi.AndonRecord) {
+function handleHandle(row: MesProAndonRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 详情 */
-function handleDetail(row: MesProAndonRecordApi.AndonRecord) {
+function handleDetail(row: MesProAndonRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 删除 */
-async function handleDelete(row: MesProAndonRecordApi.AndonRecord) {
+async function handleDelete(row: MesProAndonRecordRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.workstationName]),
     duration: 0,
@@ -96,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { isHover: true, keyField: 'id' },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<MesProAndonRecordApi.AndonRecord>,
+  } as VxeTableGridOptions<MesProAndonRecordRespVO>,
 });
 </script>
 
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
     <FormModal @success="handleRefresh" />
-    <ConfigList ref="configModalRef" />
+    <AndonConfigList ref="configModalRef" />
     <Grid table-title="安灯呼叫记录">
       <template #toolbar-tools>
         <TableAction

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmArrivalNoticeApi } from '#/api/mes/wm/arrivalnotice';
+import type {
+  MesWmArrivalNoticeRespVO,
+  MesWmArrivalNoticeSaveReqVO,
+} from '#/api/mes/wm/arrivalnotice';
 
 import { computed, ref } from 'vue';
 
@@ -24,7 +27,7 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmArrivalNoticeApi.ArrivalNotice>();
+const formData = ref<MesWmArrivalNoticeRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）
@@ -69,8 +72,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data =
-        (await formApi.getValues()) as MesWmArrivalNoticeApi.ArrivalNotice;
+      const data = (await formApi.getValues()) as MesWmArrivalNoticeSaveReqVO;
       await updateArrivalNotice({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -95,8 +97,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmArrivalNoticeApi.ArrivalNotice;
+    const data = (await formApi.getValues()) as MesWmArrivalNoticeSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateArrivalNotice({ ...formData.value, ...data });
@@ -107,7 +108,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id,
           status: MesWmArrivalNoticeStatusEnum.PREPARE,
-        };
+        } as MesWmArrivalNoticeRespVO;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

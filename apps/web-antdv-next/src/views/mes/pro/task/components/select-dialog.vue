@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -23,12 +23,12 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  selected: [rows: MesProTaskApi.Task[]];
+  selected: [rows: MesProTaskRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
-const selectedRows = ref<MesProTaskApi.Task[]>([]); // 已选任务列表
+const selectedRows = ref<MesProTaskRespVO[]>([]); // 已选任务列表
 const preSelectedIds = ref<number[]>([]); // 预选任务编号列表
 const externalWorkOrderId = ref<number>(); // 外部传入的默认工单过滤
 const externalWorkstationId = ref<number>(); // 外部传入的默认工位过滤
@@ -46,11 +46,11 @@ const statusTip = computed(() => {
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesProTaskApi.Task>();
+  const selectedMap = new Map<number, MesProTaskRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesProTaskApi.Task[];
+  ] as MesProTaskRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -66,19 +66,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: MesProTaskApi.Task) {
+function handleRadioChange(row: MesProTaskRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesProTaskApi.Task) {
+async function toggleMultipleRow(row: MesProTaskRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({ row }: { row: MesProTaskApi.Task }) {
+async function handleCellDblclick({ row }: { row: MesProTaskRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -93,7 +93,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesProTaskApi.Task[];
+  const rows = gridApi.grid.getData() as MesProTaskRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -153,12 +153,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProTaskApi.Task>,
+  } as VxeTableGridOptions<MesProTaskRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesProTaskApi.Task }) => {
+    radioChange: ({ row }: { row: MesProTaskRespVO }) => {
       handleRadioChange(row);
     },
   },

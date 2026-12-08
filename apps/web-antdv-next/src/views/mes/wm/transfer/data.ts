@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmTransferApi } from '#/api/mes/wm/transfer';
-import type { MesWmTransferDetailApi } from '#/api/mes/wm/transfer/detail';
-import type { MesWmTransferLineApi } from '#/api/mes/wm/transfer/line';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmTransferRespVO } from '#/api/mes/wm/transfer';
+import type { MesWmTransferDetailRespVO } from '#/api/mes/wm/transfer/detail';
+import type { MesWmTransferLineRespVO } from '#/api/mes/wm/transfer/line';
 
 import { h, markRaw } from 'vue';
 
@@ -280,7 +280,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmTransferApi.Transfer>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmTransferRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -339,7 +339,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmTransferApi.Transfer>
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmTransferLineApi.TransferLine>['columns'] {
+): VxeTableGridOptions<MesWmTransferLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -429,7 +429,7 @@ export function useLineFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: markRaw(WmMaterialStockSelect),
       componentProps: {
         // 选择库存后，自动回填物料/仓库位置/批次/数量
-        onChange: async (stock?: MesWmMaterialStockApi.MaterialStock) => {
+        onChange: async (stock?: MesWmMaterialStockRespVO) => {
           await formApi?.setValues({
             batchCode: stock?.batchCode,
             batchId: stock?.batchId,
@@ -536,7 +536,7 @@ export function useLineFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
 /** 调拨明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmTransferDetailApi.TransferDetail>['columns'] {
+): VxeTableGridOptions<MesWmTransferDetailRespVO>['columns'] {
   return [
     {
       field: 'toWarehouseName',

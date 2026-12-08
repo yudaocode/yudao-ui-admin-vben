@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteApi } from '#/api/mes/pro/route';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
-import type { MesProRouteProductApi } from '#/api/mes/pro/route/product';
-import type { MesProRouteProductBomApi } from '#/api/mes/pro/route/productbom';
+import type { MesProRouteRespVO } from '#/api/mes/pro/route';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
+import type { MesProRouteProductRespVO } from '#/api/mes/pro/route/product';
+import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/productbom';
 
 import { h, markRaw } from 'vue';
 
@@ -140,10 +140,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MesProRouteApi.Route,
+    row: MesProRouteRespVO,
   ) => PromiseLike<boolean | undefined>,
   statusEditable = true,
-): VxeTableGridOptions<MesProRouteApi.Route>['columns'] {
+): VxeTableGridOptions<MesProRouteRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -295,7 +295,7 @@ export function useRouteProcessFormSchema(
 }
 
 /** 工艺路线工序列表字段 */
-export function useRouteProcessGridColumns(): VxeTableGridOptions<MesProRouteProcessApi.RouteProcess>['columns'] {
+export function useRouteProcessGridColumns(): VxeTableGridOptions<MesProRouteProcessRespVO>['columns'] {
   return [
     { field: 'sort', title: '序号', width: 70, align: 'center', fixed: 'left' },
     { field: 'processCode', title: '工序编码', width: 140, fixed: 'left' },
@@ -347,7 +347,7 @@ export function useRouteProcessGridColumns(): VxeTableGridOptions<MesProRoutePro
 }
 
 /** 工艺路线产品列表字段 */
-export function useRouteProductGridColumns(): VxeTableGridOptions<MesProRouteProductApi.RouteProduct>['columns'] {
+export function useRouteProductGridColumns(): VxeTableGridOptions<MesProRouteProductRespVO>['columns'] {
   return [
     { field: 'itemCode', title: '产品物料编码', width: 150 },
     { field: 'itemName', title: '产品物料名称', width: 150 },
@@ -371,7 +371,7 @@ export function useRouteProductGridColumns(): VxeTableGridOptions<MesProRoutePro
 }
 
 /** 工艺路线产品 BOM 列表字段 */
-export function useRouteProductBomGridColumns(): VxeTableGridOptions<MesProRouteProductBomApi.RouteProductBom>['columns'] {
+export function useRouteProductBomGridColumns(): VxeTableGridOptions<MesProRouteProductBomRespVO>['columns'] {
   return [
     { field: 'itemCode', title: 'BOM 物料编码', width: 150 },
     { field: 'itemName', title: 'BOM 物料名称', width: 150 },

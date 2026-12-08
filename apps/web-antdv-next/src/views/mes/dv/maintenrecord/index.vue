@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMaintenRecordApi } from '#/api/mes/dv/maintenrecord';
+import type { MesDvMaintenRecordRespVO } from '#/api/mes/dv/maintenrecord';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvMaintenRecordStatusEnum } from '@vben/constants';
@@ -35,17 +35,17 @@ function handleCreate() {
 }
 
 /** 查看保养记录 */
-function handleDetail(row: MesDvMaintenRecordApi.MaintenRecord) {
+function handleDetail(row: MesDvMaintenRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑保养记录 */
-function handleEdit(row: MesDvMaintenRecordApi.MaintenRecord) {
+function handleEdit(row: MesDvMaintenRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除保养记录 */
-async function handleDelete(row: MesDvMaintenRecordApi.MaintenRecord) {
+async function handleDelete(row: MesDvMaintenRecordRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.machineryName]),
     duration: 0,
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvMaintenRecordApi.MaintenRecord>,
+  } as VxeTableGridOptions<MesDvMaintenRecordRespVO>,
 });
 </script>
 <template>

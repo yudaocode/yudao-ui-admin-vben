@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmReturnIssueDetailApi } from '#/api/mes/wm/returnissue/detail';
+import type {
+  MesWmReturnIssueDetailRespVO,
+  MesWmReturnIssueDetailSaveReqVO,
+} from '#/api/mes/wm/returnissue/detail';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useDetailFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [lineId: number] }>();
-const formData = ref<MesWmReturnIssueDetailApi.ReturnIssueDetail>();
+const formData = ref<MesWmReturnIssueDetailRespVO>();
 const issueId = ref<number>(); // 所属退料单编号
 const lineId = ref<number>(); // 所属退料单行编号
 
@@ -50,10 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmReturnIssueDetailApi.ReturnIssueDetail;
-    data.issueId = issueId.value;
-    data.lineId = lineId.value;
+    const data = (await formApi.getValues()) as MesWmReturnIssueDetailSaveReqVO;
+    data.issueId = issueId.value as number;
+    data.lineId = lineId.value as number;
     try {
       await (formData.value?.id
         ? updateReturnIssueDetail({ ...data, id: formData.value.id })

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmArrivalNoticeApi } from '#/api/mes/wm/arrivalnotice';
+import type { MesWmArrivalNoticeRespVO } from '#/api/mes/wm/arrivalnotice';
 
 import { nextTick, ref } from 'vue';
 
@@ -13,13 +13,13 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getArrivalNoticePage } from '#/api/mes/wm/arrivalnotice';
 
 const emit = defineEmits<{
-  selected: [rows: MesWmArrivalNoticeApi.ArrivalNotice[]];
+  selected: [rows: MesWmArrivalNoticeRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const multiple = ref(false); // 是否多选
 const fixedStatus = ref<number>(); // 固定状态筛选
-const selectedRows = ref<MesWmArrivalNoticeApi.ArrivalNotice[]>([]); // 已选通知单列表
+const selectedRows = ref<MesWmArrivalNoticeRespVO[]>([]); // 已选通知单列表
 const preSelectedIds = ref<number[]>([]); // 预选通知单编号列表
 
 /** 搜索表单 */
@@ -58,7 +58,7 @@ function useSearchSchema(): VbenFormSchema[] {
 /** 表格字段 */
 function useGridColumns(
   multipleSelect = false,
-): VxeTableGridOptions<MesWmArrivalNoticeApi.ArrivalNotice>['columns'] {
+): VxeTableGridOptions<MesWmArrivalNoticeRespVO>['columns'] {
   return [
     {
       type: multipleSelect ? 'checkbox' : 'radio',
@@ -104,11 +104,11 @@ function useGridColumns(
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesWmArrivalNoticeApi.ArrivalNotice>();
+  const selectedMap = new Map<number, MesWmArrivalNoticeRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesWmArrivalNoticeApi.ArrivalNotice[];
+  ] as MesWmArrivalNoticeRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -127,23 +127,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: MesWmArrivalNoticeApi.ArrivalNotice) {
+function handleRadioChange(row: MesWmArrivalNoticeRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesWmArrivalNoticeApi.ArrivalNotice) {
+async function toggleMultipleRow(row: MesWmArrivalNoticeRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({
-  row,
-}: {
-  row: MesWmArrivalNoticeApi.ArrivalNotice;
-}) {
+async function handleCellDblclick({ row }: { row: MesWmArrivalNoticeRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -158,7 +154,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesWmArrivalNoticeApi.ArrivalNotice[];
+  const rows = gridApi.grid.getData() as MesWmArrivalNoticeRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {
       continue;
@@ -214,12 +210,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmArrivalNoticeApi.ArrivalNotice>,
+  } as VxeTableGridOptions<MesWmArrivalNoticeRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesWmArrivalNoticeApi.ArrivalNotice }) => {
+    radioChange: ({ row }: { row: MesWmArrivalNoticeRespVO }) => {
       handleRadioChange(row);
     },
   },

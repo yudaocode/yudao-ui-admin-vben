@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesHomeApi } from '#/api/mes/home';
+import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 
 import { computed } from 'vue';
 
@@ -11,7 +11,7 @@ import { Card, Col, Divider, Row } from 'antdv-next';
 defineOptions({ name: 'MesHomeKpiCards' });
 
 const props = defineProps<{
-  summary: MesHomeApi.Summary;
+  summary: MesHomeSummaryRespVO;
 }>();
 
 const emit = defineEmits<{

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIpqcApi } from '#/api/mes/qc/ipqc';
+import type { MesQcIpqcRespVO } from '#/api/mes/qc/ipqc';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesQcStatusEnum } from '@vben/constants';
@@ -12,8 +12,8 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteIpqc, exportIpqc, getIpqcPage } from '#/api/mes/qc/ipqc';
 import { $t } from '#/locales';
 
+import Form from './components/form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -31,17 +31,17 @@ function handleCreate() {
 }
 
 /** 查看过程检验单 */
-function handleDetail(row: MesQcIpqcApi.Ipqc) {
+function handleDetail(row: MesQcIpqcRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑过程检验单 */
-function handleEdit(row: MesQcIpqcApi.Ipqc) {
+function handleEdit(row: MesQcIpqcRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除过程检验单 */
-async function handleDelete(row: MesQcIpqcApi.Ipqc) {
+async function handleDelete(row: MesQcIpqcRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -88,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcIpqcApi.Ipqc>,
+  } as VxeTableGridOptions<MesQcIpqcRespVO>,
 });
 </script>
 

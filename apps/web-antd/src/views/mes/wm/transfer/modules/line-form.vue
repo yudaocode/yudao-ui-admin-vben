@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmTransferLineApi } from '#/api/mes/wm/transfer/line';
+import type {
+  MesWmTransferLineRespVO,
+  MesWmTransferLineSaveReqVO,
+} from '#/api/mes/wm/transfer/line';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmTransferLineApi.TransferLine>();
+const formData = ref<MesWmTransferLineRespVO>();
 const transferId = ref<number>(); // 所属转移单编号
 
 const getTitle = computed(() => {
@@ -50,9 +53,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmTransferLineApi.TransferLine;
-    data.transferId = transferId.value;
+    const data = (await formApi.getValues()) as MesWmTransferLineSaveReqVO;
+    data.transferId = transferId.value as number;
     try {
       await (formData.value?.id
         ? updateTransferLine({ ...data, id: formData.value.id })

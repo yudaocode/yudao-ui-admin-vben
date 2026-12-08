@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvSubjectApi } from '#/api/mes/dv/subject';
+import type { MesDvSubjectSaveReqVO } from '#/api/mes/dv/subject';
 
 import { computed, ref } from 'vue';
 
@@ -51,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesDvSubjectApi.Subject;
+    const data = (await formApi.getValues()) as MesDvSubjectSaveReqVO;
     try {
       await (data.id ? updateSubject(data) : createSubject(data));
       // 关闭并提示

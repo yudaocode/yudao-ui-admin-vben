@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmOutsourceReceiptDetailApi } from '#/api/mes/wm/outsourcereceipt/detail';
+import type {
+  MesWmOutsourceReceiptDetailRespVO,
+  MesWmOutsourceReceiptDetailSaveReqVO,
+} from '#/api/mes/wm/outsourcereceipt/detail';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useDetailFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [lineId: number] }>();
-const formData = ref<MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail>();
+const formData = ref<MesWmOutsourceReceiptDetailRespVO>();
 const receiptId = ref<number>(); // 所属入库单编号
 const lineId = ref<number>(); // 所属入库单行编号
 const getTitle = computed(() => {
@@ -50,9 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail;
-    data.receiptId = receiptId.value;
-    data.lineId = lineId.value;
+      (await formApi.getValues()) as MesWmOutsourceReceiptDetailSaveReqVO;
+    data.receiptId = receiptId.value as number;
+    data.lineId = lineId.value as number;
     try {
       await (formData.value?.id
         ? updateOutsourceReceiptDetail({ ...data, id: formData.value.id })

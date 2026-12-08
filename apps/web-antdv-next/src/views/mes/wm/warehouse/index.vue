@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
+import type { MesWmWarehouseRespVO } from '#/api/mes/wm/warehouse';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -42,17 +42,17 @@ function handleCreate() {
 }
 
 /** 查看仓库详情 */
-function handleDetail(row: MesWmWarehouseApi.Warehouse) {
+function handleDetail(row: MesWmWarehouseRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑仓库 */
-function handleEdit(row: MesWmWarehouseApi.Warehouse) {
+function handleEdit(row: MesWmWarehouseRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除仓库 */
-async function handleDelete(row: MesWmWarehouseApi.Warehouse) {
+async function handleDelete(row: MesWmWarehouseRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -67,7 +67,7 @@ async function handleDelete(row: MesWmWarehouseApi.Warehouse) {
 }
 
 /** 跳转库区列表 */
-function handleOpenLocation(row: MesWmWarehouseApi.Warehouse) {
+function handleOpenLocation(row: MesWmWarehouseRespVO) {
   router.push({
     name: 'MesWmLocation',
     query: { warehouseId: String(row.id) },
@@ -75,7 +75,7 @@ function handleOpenLocation(row: MesWmWarehouseApi.Warehouse) {
 }
 
 /** 查看仓库条码 */
-function handleBarcode(row: MesWmWarehouseApi.Warehouse) {
+function handleBarcode(row: MesWmWarehouseRespVO) {
   barcodeDetailRef.value?.openByBusiness(
     row.id!,
     BarcodeBizTypeEnum.WAREHOUSE,
@@ -112,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmWarehouseApi.Warehouse>,
+  } as VxeTableGridOptions<MesWmWarehouseRespVO>,
 });
 
 /** 初始化列表关联数据 */

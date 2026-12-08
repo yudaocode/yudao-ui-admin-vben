@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmMiscReceiptLineApi } from '#/api/mes/wm/miscreceipt/line';
+import type {
+  MesWmMiscReceiptLineRespVO,
+  MesWmMiscReceiptLineSaveReqVO,
+} from '#/api/mes/wm/miscreceipt/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmMiscReceiptLineApi.MiscReceiptLine>();
+const formData = ref<MesWmMiscReceiptLineRespVO>();
 const receiptId = ref<number>(); // 所属入库单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmMiscReceiptLineApi.MiscReceiptLine;
-    data.receiptId = receiptId.value;
+    const data = (await formApi.getValues()) as MesWmMiscReceiptLineSaveReqVO;
+    data.receiptId = receiptId.value as number;
     try {
       await (formData.value?.id
         ? updateMiscReceiptLine({ ...data, id: formData.value.id })

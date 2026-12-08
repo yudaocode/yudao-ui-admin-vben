@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -31,12 +31,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  selected: [rows: MesWmMaterialStockApi.MaterialStock[]];
+  selected: [rows: MesWmMaterialStockRespVO[]];
 }>();
 
 const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
-const selectedRows = ref<MesWmMaterialStockApi.MaterialStock[]>([]);
+const selectedRows = ref<MesWmMaterialStockRespVO[]>([]);
 const preSelectedIds = ref<number[]>([]);
 const searchItemTypeId = ref<number>();
 
@@ -65,11 +65,11 @@ const alertTitle = computed(() => {
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesWmMaterialStockApi.MaterialStock>();
+  const selectedMap = new Map<number, MesWmMaterialStockRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesWmMaterialStockApi.MaterialStock[];
+  ] as MesWmMaterialStockRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -85,23 +85,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: MesWmMaterialStockApi.MaterialStock) {
+function handleRadioChange(row: MesWmMaterialStockRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesWmMaterialStockApi.MaterialStock) {
+async function toggleMultipleRow(row: MesWmMaterialStockRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 双击行：单选直接确认；多选切换勾选 */
-async function handleRowDblclick({
-  row,
-}: {
-  row: MesWmMaterialStockApi.MaterialStock;
-}) {
+async function handleRowDblclick({ row }: { row: MesWmMaterialStockRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -116,7 +112,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesWmMaterialStockApi.MaterialStock[];
+  const rows = gridApi.grid.getData() as MesWmMaterialStockRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -183,12 +179,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmMaterialStockApi.MaterialStock>,
+  } as VxeTableGridOptions<MesWmMaterialStockRespVO>,
   gridEvents: {
     cellDblclick: handleRowDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesWmMaterialStockApi.MaterialStock }) => {
+    radioChange: ({ row }: { row: MesWmMaterialStockRespVO }) => {
       handleRadioChange(row);
     },
   },

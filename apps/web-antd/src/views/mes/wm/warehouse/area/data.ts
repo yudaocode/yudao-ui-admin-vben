@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseAreaApi } from '#/api/mes/wm/warehouse/area';
+import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
 import { h } from 'vue';
 
@@ -15,8 +15,8 @@ import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
+import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
@@ -38,7 +38,7 @@ export function useFormSchema(
       component: 'ApiSelect',
       componentProps: {
         allowClear: true,
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择仓库',
@@ -55,7 +55,7 @@ export function useFormSchema(
         componentProps: (values) => ({
           allowClear: true,
           api: () =>
-            getWarehouseLocationSimpleList(values.warehouseId as number),
+            getSimpleWarehouseLocationList(values.warehouseId as number),
           // 改变 warehouseId 时强制刷新选项
           params: { warehouseId: values.warehouseId },
           disabled: !values.warehouseId,
@@ -262,7 +262,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmWarehouseAreaApi.WarehouseArea>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmWarehouseAreaRespVO>['columns'] {
   return [
     {
       field: 'code',

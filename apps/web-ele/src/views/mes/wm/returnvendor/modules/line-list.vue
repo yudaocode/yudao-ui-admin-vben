@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmReturnVendorDetailApi } from '#/api/mes/wm/returnvendor/detail';
-import type { MesWmReturnVendorLineApi } from '#/api/mes/wm/returnvendor/line';
+import type { MesWmReturnVendorDetailRespVO } from '#/api/mes/wm/returnvendor/detail';
+import type { MesWmReturnVendorLineRespVO } from '#/api/mes/wm/returnvendor/line';
 
 import { computed, reactive } from 'vue';
 
@@ -36,9 +36,7 @@ const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
 );
 const isStock = computed(() => props.formType === 'stock'); // 是否为拣货模式
-const detailMap = reactive<
-  Record<number, MesWmReturnVendorDetailApi.ReturnVendorDetail[]>
->({}); // 已展开行的拣货明细缓存
+const detailMap = reactive<Record<number, MesWmReturnVendorDetailRespVO[]>>({}); // 已展开行的拣货明细缓存
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,
@@ -66,14 +64,14 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmReturnVendorLineApi.ReturnVendorLine) {
+function handleEdit(row: MesWmReturnVendorLineRespVO) {
   lineFormModalApi
     .setData({ id: row.id, returnId: props.returnId, vendorId: props.vendorId })
     .open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmReturnVendorLineApi.ReturnVendorLine) {
+async function handleDelete(row: MesWmReturnVendorLineRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -87,7 +85,7 @@ async function handleDelete(row: MesWmReturnVendorLineApi.ReturnVendorLine) {
 }
 
 /** 拣货：直接打开明细创建表单 */
-function handlePicking(row: MesWmReturnVendorLineApi.ReturnVendorLine) {
+function handlePicking(row: MesWmReturnVendorLineRespVO) {
   openDetailForm(row.id!, row.itemId);
 }
 
@@ -99,7 +97,7 @@ function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
 }
 
 /** 获取已展开行的拣货明细 */
-function getExpandedDetails(row: MesWmReturnVendorLineApi.ReturnVendorLine) {
+function getExpandedDetails(row: MesWmReturnVendorLineRespVO) {
   return detailMap[row.id!] || [];
 }
 
@@ -110,7 +108,7 @@ async function loadLineDetails(lineId: number) {
 
 /** 展开行时懒加载拣货明细 */
 async function handleExpandChange(
-  row: MesWmReturnVendorLineApi.ReturnVendorLine,
+  row: MesWmReturnVendorLineRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -153,14 +151,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmReturnVendorLineApi.ReturnVendorLine>,
+  } as VxeTableGridOptions<MesWmReturnVendorLineRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: MesWmReturnVendorLineApi.ReturnVendorLine;
+      row: MesWmReturnVendorLineRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

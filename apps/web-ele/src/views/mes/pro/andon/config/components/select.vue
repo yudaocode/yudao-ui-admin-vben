@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -29,12 +29,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProAndonConfigApi.AndonConfig | undefined];
+  change: [item: MesProAndonConfigRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProAndonConfigApi.AndonConfig[]>([]);
-const filteredList = ref<MesProAndonConfigApi.AndonConfig[]>([]);
+const allList = ref<MesProAndonConfigRespVO[]>([]);
+const filteredList = ref<MesProAndonConfigRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,

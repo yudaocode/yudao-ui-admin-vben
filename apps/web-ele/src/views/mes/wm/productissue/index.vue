@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductIssueApi } from '#/api/mes/wm/productissue';
+import type { MesWmProductIssueRespVO } from '#/api/mes/wm/productissue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmProductIssueStatusEnum } from '@vben/constants';
@@ -37,34 +37,34 @@ function handleCreate() {
 }
 
 /** 查看领料出库单 */
-function handleDetail(row: MesWmProductIssueApi.ProductIssue) {
+function handleDetail(row: MesWmProductIssueRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑领料出库单 */
-function handleEdit(row: MesWmProductIssueApi.ProductIssue) {
+function handleEdit(row: MesWmProductIssueRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行拣货 */
-function handleStock(row: MesWmProductIssueApi.ProductIssue) {
+function handleStock(row: MesWmProductIssueRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 完成领料出库 */
-function handleFinish(row: MesWmProductIssueApi.ProductIssue) {
+function handleFinish(row: MesWmProductIssueRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 提交领料出库单 */
-async function handleSubmit(row: MesWmProductIssueApi.ProductIssue) {
+async function handleSubmit(row: MesWmProductIssueRespVO) {
   await submitProductIssue(row.id!);
   ElMessage.success('提交成功');
   handleRefresh();
 }
 
 /** 删除领料出库单 */
-async function handleDelete(row: MesWmProductIssueApi.ProductIssue) {
+async function handleDelete(row: MesWmProductIssueRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -78,7 +78,7 @@ async function handleDelete(row: MesWmProductIssueApi.ProductIssue) {
 }
 
 /** 取消领料出库单 */
-async function handleCancel(row: MesWmProductIssueApi.ProductIssue) {
+async function handleCancel(row: MesWmProductIssueRespVO) {
   await cancelProductIssue(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -117,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmProductIssueApi.ProductIssue>,
+  } as VxeTableGridOptions<MesWmProductIssueRespVO>,
 });
 </script>
 

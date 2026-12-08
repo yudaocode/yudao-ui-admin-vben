@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
@@ -36,19 +36,19 @@ function handleCreate() {
 }
 
 /** 查看盘点方案 */
-function handleDetail(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+function handleDetail(row: MesWmStockTakingPlanRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑盘点方案 */
-function handleEdit(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+function handleEdit(row: MesWmStockTakingPlanRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 更新盘点方案状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MesWmStockTakingPlanApi.StockTakingPlan,
+  row: MesWmStockTakingPlanRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -63,7 +63,7 @@ async function handleStatusChange(
 }
 
 /** 删除盘点方案 */
-async function handleDelete(row: MesWmStockTakingPlanApi.StockTakingPlan) {
+async function handleDelete(row: MesWmStockTakingPlanRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>,
+  } as VxeTableGridOptions<MesWmStockTakingPlanRespVO>,
 });
 
 const StatusEnum = CommonStatusEnum;

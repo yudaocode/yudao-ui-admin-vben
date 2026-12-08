@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { computed, watch } from 'vue';
 
@@ -50,12 +50,12 @@ function handleCreate() {
 }
 
 /** 编辑任务 */
-function handleEdit(row: MesProTaskApi.Task) {
+function handleEdit(row: MesProTaskRespVO) {
   taskFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除任务 */
-async function handleDelete(row: MesProTaskApi.Task) {
+async function handleDelete(row: MesProTaskRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesProTaskApi.Task>,
+  } as VxeTableGridOptions<MesProTaskRespVO>,
 });
 
 // 工序步骤切换时重新加载当前工序的任务

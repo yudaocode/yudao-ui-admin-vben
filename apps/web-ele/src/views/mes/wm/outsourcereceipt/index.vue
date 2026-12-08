@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmOutsourceReceiptApi } from '#/api/mes/wm/outsourcereceipt';
+import type { MesWmOutsourceReceiptRespVO } from '#/api/mes/wm/outsourcereceipt';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmOutsourceReceiptStatusEnum } from '@vben/constants';
@@ -36,27 +36,27 @@ function handleCreate() {
 }
 
 /** 查看外协入库单 */
-function handleDetail(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
+function handleDetail(row: MesWmOutsourceReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑外协入库单 */
-function handleEdit(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
+function handleEdit(row: MesWmOutsourceReceiptRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行上架 */
-function handleStock(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
+function handleStock(row: MesWmOutsourceReceiptRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 完成入库 */
-function handleFinish(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
+function handleFinish(row: MesWmOutsourceReceiptRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除外协入库单 */
-async function handleDelete(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
+async function handleDelete(row: MesWmOutsourceReceiptRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -70,7 +70,7 @@ async function handleDelete(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
 }
 
 /** 取消外协入库单 */
-async function handleCancel(row: MesWmOutsourceReceiptApi.OutsourceReceipt) {
+async function handleCancel(row: MesWmOutsourceReceiptRespVO) {
   await cancelOutsourceReceipt(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmOutsourceReceiptApi.OutsourceReceipt>,
+  } as VxeTableGridOptions<MesWmOutsourceReceiptRespVO>,
 });
 </script>
 

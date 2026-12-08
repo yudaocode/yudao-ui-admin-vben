@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
 
 import { ref, watch } from 'vue';
 
@@ -26,7 +26,7 @@ const props = defineProps<{
 }>();
 
 const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesProRouteProcessApi.RouteProcess[]>([]); // 工艺路线工序列表
+const list = ref<MesProRouteProcessRespVO[]>([]); // 工艺路线工序列表
 
 const [ProcessFormModal, processFormModalApi] = useVbenModal({
   connectedComponent: ProcessForm,
@@ -44,7 +44,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProRouteProcessApi.RouteProcess>,
+  } as VxeTableGridOptions<MesProRouteProcessRespVO>,
 });
 
 /** 加载工艺路线工序列表 */
@@ -65,12 +65,12 @@ function handleCreate() {
 }
 
 /** 编辑工艺路线工序 */
-function handleEdit(row: MesProRouteProcessApi.RouteProcess) {
+function handleEdit(row: MesProRouteProcessRespVO) {
   processFormModalApi.setData({ id: row.id, routeId: props.routeId }).open();
 }
 
 /** 删除工艺路线工序 */
-async function handleDelete(row: MesProRouteProcessApi.RouteProcess) {
+async function handleDelete(row: MesProRouteProcessRespVO) {
   await deleteRouteProcess(row.id!);
   message.success($t('ui.actionMessage.deleteSuccess', ['工艺路线工序']));
   await getList();

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdClientApi } from '#/api/mes/md/client';
+import type {
+  MesMdClientRespVO,
+  MesMdClientSaveReqVO,
+} from '#/api/mes/md/client';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import ClientProductSalesList from './product-sales-list.vue';
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
 const subTabsName = ref('productSalesLine'); // 当前子表页签
-const formData = ref<MesMdClientApi.Client>();
+const formData = ref<MesMdClientRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
@@ -56,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesMdClientApi.Client;
+    const data = (await formApi.getValues()) as MesMdClientSaveReqVO;
     try {
       await (formData.value?.id ? updateClient(data) : createClient(data));
       // 关闭并提示

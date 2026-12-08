@@ -1,8 +1,8 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmMiscIssueApi } from '#/api/mes/wm/miscissue';
-import type { MesWmMiscIssueLineApi } from '#/api/mes/wm/miscissue/line';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmMiscIssueRespVO } from '#/api/mes/wm/miscissue';
+import type { MesWmMiscIssueLineRespVO } from '#/api/mes/wm/miscissue/line';
 
 import { h, markRaw } from 'vue';
 
@@ -207,7 +207,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmMiscIssueApi.MiscIssue>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmMiscIssueRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -266,7 +266,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmMiscIssueApi.MiscIssu
 /** 出库单行子表的字段 */
 export function useLineGridColumns(
   editable = true,
-): VxeTableGridOptions<MesWmMiscIssueLineApi.MiscIssueLine>['columns'] {
+): VxeTableGridOptions<MesWmMiscIssueLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -351,7 +351,7 @@ export function useLineFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: markRaw(WmMaterialStockSelect),
       componentProps: {
         // 选择库存物资后，自动回填物料、批次号、仓库位置和最大可出库数量
-        onChange: async (stock?: MesWmMaterialStockApi.MaterialStock) => {
+        onChange: async (stock?: MesWmMaterialStockRespVO) => {
           await formApi?.setValues({
             areaId: stock?.areaId,
             batchCode: stock?.batchCode,

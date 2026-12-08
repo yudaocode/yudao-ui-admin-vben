@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckRecordLineApi } from '#/api/mes/dv/checkrecord/line';
+import type {
+  MesDvCheckRecordLineRespVO,
+  MesDvCheckRecordLineSaveReqVO,
+} from '#/api/mes/dv/checkrecord/line';
 
 import { computed, ref, watch } from 'vue';
 
@@ -151,13 +154,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvCheckRecordLineApi.CheckRecordLine>,
+  } as VxeTableGridOptions<MesDvCheckRecordLineRespVO>,
 });
 
 /** 打开点检明细表单 */
 async function openForm(
   type: 'create' | 'update',
-  row?: MesDvCheckRecordLineApi.CheckRecordLine,
+  row?: MesDvCheckRecordLineRespVO,
 ) {
   formOpen.value = true;
   lineFormType.value = type;
@@ -182,8 +185,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data =
-      (await formApi.getValues()) as MesDvCheckRecordLineApi.CheckRecordLine;
+    const data = (await formApi.getValues()) as MesDvCheckRecordLineSaveReqVO;
     await (data.id ? updateCheckRecordLine(data) : createCheckRecordLine(data));
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));

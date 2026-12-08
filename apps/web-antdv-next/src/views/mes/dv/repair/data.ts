@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type { MesDvRepairRespVO } from '#/api/mes/dv/repair';
 
 import { h, markRaw } from 'vue';
 
@@ -286,7 +286,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvRepairApi.Repair>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvRepairRespVO>['columns'] {
   return [
     {
       field: 'code',

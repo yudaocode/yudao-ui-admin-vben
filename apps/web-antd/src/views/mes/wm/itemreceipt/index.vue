@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptApi } from '#/api/mes/wm/itemreceipt';
+import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/itemreceipt';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmItemReceiptStatusEnum } from '@vben/constants';
@@ -36,27 +36,27 @@ function handleCreate() {
 }
 
 /** 查看采购入库单 */
-function handleDetail(row: MesWmItemReceiptApi.ItemReceipt) {
+function handleDetail(row: MesWmItemReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑采购入库单 */
-function handleEdit(row: MesWmItemReceiptApi.ItemReceipt) {
+function handleEdit(row: MesWmItemReceiptRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行上架 */
-function handleStock(row: MesWmItemReceiptApi.ItemReceipt) {
+function handleStock(row: MesWmItemReceiptRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 执行入库 */
-function handleFinish(row: MesWmItemReceiptApi.ItemReceipt) {
+function handleFinish(row: MesWmItemReceiptRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除采购入库单 */
-async function handleDelete(row: MesWmItemReceiptApi.ItemReceipt) {
+async function handleDelete(row: MesWmItemReceiptRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -71,7 +71,7 @@ async function handleDelete(row: MesWmItemReceiptApi.ItemReceipt) {
 }
 
 /** 取消采购入库单 */
-async function handleCancel(row: MesWmItemReceiptApi.ItemReceipt) {
+async function handleCancel(row: MesWmItemReceiptRespVO) {
   await cancelItemReceipt(row.id!);
   message.success('取消成功');
   handleRefresh();
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptApi.ItemReceipt>,
+  } as VxeTableGridOptions<MesWmItemReceiptRespVO>,
 });
 </script>
 

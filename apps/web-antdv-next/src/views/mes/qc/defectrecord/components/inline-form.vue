@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from './data';
 
-import type { MesQcDefectRecordApi } from '#/api/mes/qc/defectrecord';
+import type {
+  MesQcDefectRecordRespVO,
+  MesQcDefectRecordSaveReqVO,
+} from '#/api/mes/qc/defectrecord';
 
 import { computed, ref } from 'vue';
 
@@ -31,7 +34,7 @@ defineOptions({ name: 'DefectRecordInlineForm' });
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesQcDefectRecordApi.DefectRecord>();
+const formData = ref<MesQcDefectRecordRespVO>();
 
 const getTitle = computed(() =>
   formType.value === 'update'
@@ -64,9 +67,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const values =
-      (await formApi.getValues()) as MesQcDefectRecordApi.DefectRecord;
-    const payload: MesQcDefectRecordApi.DefectRecord = {
+    const values = (await formApi.getValues()) as MesQcDefectRecordSaveReqVO;
+    const payload: MesQcDefectRecordSaveReqVO = {
       ...values,
       lineId: formData.value.lineId,
       qcId: formData.value.qcId,
@@ -101,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
         lineId: data.lineId,
         qcId: data.qcId,
         qcType: data.qcType,
-      };
+      } as MesQcDefectRecordRespVO;
       await formApi.setValues({ quantity: 1 });
       return;
     }

@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { h } from 'vue';
 
@@ -154,7 +154,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvMachineryTypeApi.MachineryType>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvMachineryTypeRespVO>['columns'] {
   return [
     {
       field: 'name',

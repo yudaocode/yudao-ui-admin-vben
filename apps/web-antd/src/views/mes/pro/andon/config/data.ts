@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
 import { DICT_TYPE, MesProAndonLevelEnum } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -10,7 +10,7 @@ import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 安灯配置列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigApi.AndonConfig>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProAndonConfigRespVO>['columns'] {
   return [
     { field: 'reason', title: '呼叫原因', minWidth: 200 },
     {

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesProProcessContentApi } from '#/api/mes/pro/process/content';
+import type {
+  MesProProcessContentRespVO,
+  MesProProcessContentSaveReqVO,
+} from '#/api/mes/pro/process/content';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useContentFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesProProcessContentApi.ProcessContent>();
+const formData = ref<MesProProcessContentRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['工序步骤'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProProcessContentApi.ProcessContent;
+    const data = (await formApi.getValues()) as MesProProcessContentSaveReqVO;
     try {
       await (formData.value?.id
         ? updateProcessContent(data)

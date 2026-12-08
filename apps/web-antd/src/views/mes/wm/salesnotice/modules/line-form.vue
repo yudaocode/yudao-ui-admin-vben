@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmSalesNoticeLineApi } from '#/api/mes/wm/salesnotice/line';
+import type {
+  MesWmSalesNoticeLineRespVO,
+  MesWmSalesNoticeLineSaveReqVO,
+} from '#/api/mes/wm/salesnotice/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmSalesNoticeLineApi.SalesNoticeLine>();
+const formData = ref<MesWmSalesNoticeLineRespVO>();
 const noticeId = ref<number>(); // 所属通知单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmSalesNoticeLineApi.SalesNoticeLine;
-    data.noticeId = noticeId.value;
+    const data = (await formApi.getValues()) as MesWmSalesNoticeLineSaveReqVO;
+    data.noticeId = noticeId.value as number;
     try {
       await (formData.value?.id
         ? updateSalesNoticeLine({ ...data, id: formData.value.id })

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { MesDvSubjectApi } from '#/api/mes/dv/subject';
+import type { MesDvSubjectRespVO } from '#/api/mes/dv/subject';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getSubjectSimpleList } from '#/api/mes/dv/subject';
+import { getSimpleSubjectList } from '#/api/mes/dv/subject';
 
 defineOptions({ name: 'DvSubjectSelect' });
 
@@ -31,13 +31,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [row?: MesDvSubjectApi.Subject];
+  change: [row?: MesDvSubjectRespVO];
   'update:modelValue': [value?: number];
 }>();
-const list = ref<MesDvSubjectApi.Subject[]>([]); // 项目列表
+const list = ref<MesDvSubjectRespVO[]>([]); // 项目列表
 const filteredList = computed(() => {
   // 仅展示启用且类型匹配的项目，避免新建时带出禁用项目
-  const result: Array<MesDvSubjectApi.Subject & { disabled?: boolean }> =
+  const result: Array<MesDvSubjectRespVO & { disabled?: boolean }> =
     list.value.filter(
       (item) =>
         item.status === CommonStatusEnum.ENABLE &&
@@ -59,7 +59,7 @@ const filteredList = computed(() => {
 
 /** 加载项目列表 */
 async function getList() {
-  list.value = await getSubjectSimpleList();
+  list.value = await getSimpleSubjectList();
 }
 
 /** 处理选择变化 */

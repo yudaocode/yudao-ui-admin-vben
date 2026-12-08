@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -29,14 +29,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesQcIndicatorApi.Indicator | undefined];
+  change: [item: MesQcIndicatorRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs(); // 透传属性
 const dialogRef = ref<InstanceType<typeof QcIndicatorSelectDialog>>(); // 质检指标选择弹窗
 const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesQcIndicatorApi.Indicator>(); // 当前选中指标
+const selectedItem = ref<MesQcIndicatorRespVO>(); // 当前选中指标
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -90,7 +90,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesQcIndicatorApi.Indicator[]) {
+function handleSelected(rows: MesQcIndicatorRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/checkplan';
 import type { ActionItem } from '#/components/table-action/typing';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -38,17 +38,17 @@ function handleCreate() {
 }
 
 /** 查看点检计划 */
-function handleDetail(row: MesDvCheckPlanApi.CheckPlan) {
+function handleDetail(row: MesDvCheckPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑点检计划 */
-function handleEdit(row: MesDvCheckPlanApi.CheckPlan) {
+function handleEdit(row: MesDvCheckPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除点检计划 */
-async function handleDelete(row: MesDvCheckPlanApi.CheckPlan) {
+async function handleDelete(row: MesDvCheckPlanRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -68,21 +68,21 @@ async function handleExport() {
 }
 
 /** 启用点检计划 */
-async function handleEnable(row: MesDvCheckPlanApi.CheckPlan) {
+async function handleEnable(row: MesDvCheckPlanRespVO) {
   await enableCheckPlan(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
 }
 
 /** 停用点检计划 */
-async function handleDisable(row: MesDvCheckPlanApi.CheckPlan) {
+async function handleDisable(row: MesDvCheckPlanRespVO) {
   await disableCheckPlan(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();
 }
 
 /** 获取行操作按钮 */
-function getTableActions(row: MesDvCheckPlanApi.CheckPlan): ActionItem[] {
+function getTableActions(row: MesDvCheckPlanRespVO): ActionItem[] {
   const actions: ActionItem[] = [];
   if (row.status === MesDvCheckPlanStatusEnum.PREPARE) {
     actions.push(
@@ -159,7 +159,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvCheckPlanApi.CheckPlan>,
+  } as VxeTableGridOptions<MesDvCheckPlanRespVO>,
 });
 </script>
 <template>

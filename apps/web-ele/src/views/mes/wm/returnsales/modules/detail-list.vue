@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmReturnSalesDetailApi } from '#/api/mes/wm/returnsales/detail';
+import type { MesWmReturnSalesDetailRespVO } from '#/api/mes/wm/returnsales/detail';
 
 import { computed, watch } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useDetailGridColumns } from '../data';
 
 const props = defineProps<{
-  details: MesWmReturnSalesDetailApi.ReturnSalesDetail[];
+  details: MesWmReturnSalesDetailRespVO[];
   formType: FormType;
 }>();
 
@@ -27,12 +27,12 @@ const emit = defineEmits<{
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
 
 /** 编辑上架明细 */
-function handleEdit(row: MesWmReturnSalesDetailApi.ReturnSalesDetail) {
+function handleEdit(row: MesWmReturnSalesDetailRespVO) {
   emit('edit', row.id!);
 }
 
 /** 删除上架明细 */
-async function handleDelete(row: MesWmReturnSalesDetailApi.ReturnSalesDetail) {
+async function handleDelete(row: MesWmReturnSalesDetailRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.warehouseName]),
   });
@@ -63,7 +63,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesWmReturnSalesDetailApi.ReturnSalesDetail>,
+  } as VxeTableGridOptions<MesWmReturnSalesDetailRespVO>,
 });
 
 watch(

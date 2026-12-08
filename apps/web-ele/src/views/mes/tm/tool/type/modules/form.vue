@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type {
+  MesTmToolTypeRespVO,
+  MesTmToolTypeSaveReqVO,
+} from '#/api/mes/tm/tool/type';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
-const formData = ref<MesTmToolTypeApi.ToolType>();
+const formData = ref<MesTmToolTypeRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
@@ -59,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesTmToolTypeApi.ToolType;
+    const data = (await formApi.getValues()) as MesTmToolTypeSaveReqVO;
     try {
       await (data.id ? updateToolType(data) : createToolType(data));
       // 关闭并提示

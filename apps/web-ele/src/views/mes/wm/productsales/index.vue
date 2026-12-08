@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductSalesApi } from '#/api/mes/wm/productsales';
+import type { MesWmProductSalesRespVO } from '#/api/mes/wm/productsales';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmProductSalesStatusEnum } from '@vben/constants';
@@ -17,8 +17,8 @@ import {
 } from '#/api/mes/wm/productsales';
 import { $t } from '#/locales';
 
+import Form from './components/form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -36,32 +36,32 @@ function handleCreate() {
 }
 
 /** 查看销售出库单 */
-function handleDetail(row: MesWmProductSalesApi.ProductSales) {
+function handleDetail(row: MesWmProductSalesRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑销售出库单 */
-function handleEdit(row: MesWmProductSalesApi.ProductSales) {
+function handleEdit(row: MesWmProductSalesRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行拣货 */
-function handleStock(row: MesWmProductSalesApi.ProductSales) {
+function handleStock(row: MesWmProductSalesRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 填写运单 */
-function handleShipping(row: MesWmProductSalesApi.ProductSales) {
+function handleShipping(row: MesWmProductSalesRespVO) {
   formModalApi.setData({ formType: 'shipping', id: row.id }).open();
 }
 
 /** 执行出库 */
-function handleFinish(row: MesWmProductSalesApi.ProductSales) {
+function handleFinish(row: MesWmProductSalesRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除销售出库单 */
-async function handleDelete(row: MesWmProductSalesApi.ProductSales) {
+async function handleDelete(row: MesWmProductSalesRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -75,7 +75,7 @@ async function handleDelete(row: MesWmProductSalesApi.ProductSales) {
 }
 
 /** 取消销售出库单 */
-async function handleCancel(row: MesWmProductSalesApi.ProductSales) {
+async function handleCancel(row: MesWmProductSalesRespVO) {
   await cancelProductSales(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -114,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmProductSalesApi.ProductSales>,
+  } as VxeTableGridOptions<MesWmProductSalesRespVO>,
 });
 </script>
 

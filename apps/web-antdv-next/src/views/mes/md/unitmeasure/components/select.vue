@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdUnitMeasureApi } from '#/api/mes/md/unitmeasure';
+import type { MesMdUnitMeasureRespVO } from '#/api/mes/md/unitmeasure';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { parseId } from '@vben/utils';
 
 import { Select, Tag, Tooltip } from 'antdv-next';
 
-import { getUnitMeasureSimpleList } from '#/api/mes/md/unitmeasure';
+import { getSimpleUnitMeasureList } from '#/api/mes/md/unitmeasure';
 
 defineOptions({ name: 'MdUnitMeasureSelect', inheritAttrs: false });
 
@@ -27,13 +27,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesMdUnitMeasureApi.UnitMeasure | undefined];
+  change: [item: MesMdUnitMeasureRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesMdUnitMeasureApi.UnitMeasure[]>([]); // 计量单位列表
-const filteredList = ref<MesMdUnitMeasureApi.UnitMeasure[]>([]); // 过滤后的计量单位列表
-const selectedItem = ref<MesMdUnitMeasureApi.UnitMeasure>(); // 当前选中计量单位
+const allList = ref<MesMdUnitMeasureRespVO[]>([]); // 计量单位列表
+const filteredList = ref<MesMdUnitMeasureRespVO[]>([]); // 过滤后的计量单位列表
+const selectedItem = ref<MesMdUnitMeasureRespVO>(); // 当前选中计量单位
 const selectOptions = computed(() =>
   filteredList.value.map((item) => ({
     label: item.name,
@@ -53,7 +53,7 @@ const selectValue = computed({
 /** 前端按名称和编码过滤计量单位 */
 function handleFilter(input: string, option: any) {
   const keyword = input.toLowerCase();
-  const item = option?.raw as MesMdUnitMeasureApi.UnitMeasure | undefined;
+  const item = option?.raw as MesMdUnitMeasureRespVO | undefined;
   return Boolean(
     item?.name?.toLowerCase().includes(keyword) ||
     item?.code?.toLowerCase().includes(keyword),
@@ -83,7 +83,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getUnitMeasureSimpleList();
+  allList.value = await getSimpleUnitMeasureList();
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });

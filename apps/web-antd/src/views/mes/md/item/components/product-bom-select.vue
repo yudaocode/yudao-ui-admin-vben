@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdProductBomApi } from '#/api/mes/md/item/productBom';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -30,13 +30,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [bom: MesMdProductBomApi.ProductBom | undefined];
+  change: [bom: MesMdProductBomRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 const attrs = useAttrs(); // 透传属性
 const dialogRef = ref<InstanceType<typeof MdProductBomSelectDialog>>(); // BOM 物料选择弹窗
 const hovering = ref(false); // 是否悬停
-const selectedBom = ref<MesMdProductBomApi.ProductBom>(); // 当前选中的 BOM 物料
+const selectedBom = ref<MesMdProductBomRespVO>(); // 当前选中的 BOM 物料
 
 const displayLabel = computed(() => selectedBom.value?.bomItemName ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -106,7 +106,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的 BOM 物料 */
-function handleSelected(row: MesMdProductBomApi.ProductBom) {
+function handleSelected(row: MesMdProductBomRespVO) {
   selectedBom.value = row;
   emit('update:modelValue', row.bomItemId);
   emit('change', row);

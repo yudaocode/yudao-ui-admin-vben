@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcTemplateApi } from '#/api/mes/qc/template';
+import type { MesQcTemplateRespVO } from '#/api/mes/qc/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -36,17 +36,17 @@ function handleCreate() {
 }
 
 /** 查看质检方案 */
-function handleDetail(row: MesQcTemplateApi.Template) {
+function handleDetail(row: MesQcTemplateRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑质检方案 */
-function handleEdit(row: MesQcTemplateApi.Template) {
+function handleEdit(row: MesQcTemplateRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除质检方案 */
-async function handleDelete(row: MesQcTemplateApi.Template) {
+async function handleDelete(row: MesQcTemplateRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -93,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcTemplateApi.Template>,
+  } as VxeTableGridOptions<MesQcTemplateRespVO>,
 });
 </script>
 

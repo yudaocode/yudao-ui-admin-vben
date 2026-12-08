@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteProductApi } from '#/api/mes/pro/route/product';
+import type { MesProRouteProductRespVO } from '#/api/mes/pro/route/product';
 
 import { ref, watch } from 'vue';
 
@@ -28,7 +28,7 @@ const props = defineProps<{
 }>();
 
 const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesProRouteProductApi.RouteProduct[]>([]); // 工艺路线产品列表
+const list = ref<MesProRouteProductRespVO[]>([]); // 工艺路线产品列表
 
 const [ProductFormModal, productFormModalApi] = useVbenModal({
   connectedComponent: ProductForm,
@@ -46,7 +46,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProRouteProductApi.RouteProduct>,
+  } as VxeTableGridOptions<MesProRouteProductRespVO>,
 });
 
 /** 加载工艺路线产品列表 */
@@ -66,12 +66,12 @@ function handleCreate() {
 }
 
 /** 编辑工艺路线产品 */
-function handleEdit(row: MesProRouteProductApi.RouteProduct) {
+function handleEdit(row: MesProRouteProductRespVO) {
   productFormModalApi.setData({ id: row.id, routeId: props.routeId }).open();
 }
 
 /** 删除工艺路线产品 */
-async function handleDelete(row: MesProRouteProductApi.RouteProduct) {
+async function handleDelete(row: MesProRouteProductRespVO) {
   await deleteRouteProduct(row.id!);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['工艺路线产品']));
   await getList();

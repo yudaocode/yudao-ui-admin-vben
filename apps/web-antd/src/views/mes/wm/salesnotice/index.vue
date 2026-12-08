@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSalesNoticeApi } from '#/api/mes/wm/salesnotice';
+import type { MesWmSalesNoticeRespVO } from '#/api/mes/wm/salesnotice';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmSalesNoticeStatusEnum } from '@vben/constants';
@@ -35,22 +35,22 @@ function handleCreate() {
 }
 
 /** 查看发货通知单 */
-function handleDetail(row: MesWmSalesNoticeApi.SalesNotice) {
+function handleDetail(row: MesWmSalesNoticeRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑发货通知单 */
-function handleEdit(row: MesWmSalesNoticeApi.SalesNotice) {
+function handleEdit(row: MesWmSalesNoticeRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行出库 */
-function handleFinish(row: MesWmSalesNoticeApi.SalesNotice) {
+function handleFinish(row: MesWmSalesNoticeRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除发货通知单 */
-async function handleDelete(row: MesWmSalesNoticeApi.SalesNotice) {
+async function handleDelete(row: MesWmSalesNoticeRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmSalesNoticeApi.SalesNotice>,
+  } as VxeTableGridOptions<MesWmSalesNoticeRespVO>,
 });
 </script>
 

@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptDetailApi } from '#/api/mes/wm/itemreceipt/detail';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptDetailRespVO } from '#/api/mes/wm/itemreceipt/detail';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/itemreceipt/line';
 
 import { computed, reactive } from 'vue';
 
@@ -36,9 +36,7 @@ const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
 );
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
-const detailMap = reactive<
-  Record<number, MesWmItemReceiptDetailApi.ItemReceiptDetail[]>
->({}); // 已展开行的上架明细缓存
+const detailMap = reactive<Record<number, MesWmItemReceiptDetailRespVO[]>>({}); // 已展开行的上架明细缓存
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,
@@ -66,7 +64,7 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+function handleEdit(row: MesWmItemReceiptLineRespVO) {
   lineFormModalApi
     .setData({
       id: row.id,
@@ -77,7 +75,7 @@ function handleEdit(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+async function handleDelete(row: MesWmItemReceiptLineRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -91,7 +89,7 @@ async function handleDelete(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
 }
 
 /** 上架：直接打开明细创建表单 */
-function handleStock(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+function handleStock(row: MesWmItemReceiptLineRespVO) {
   openDetailForm(row.id!, row.itemId);
 }
 
@@ -103,7 +101,7 @@ function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
 }
 
 /** 获取已展开行的上架明细 */
-function getExpandedDetails(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+function getExpandedDetails(row: MesWmItemReceiptLineRespVO) {
   return detailMap[row.id!] || [];
 }
 
@@ -114,7 +112,7 @@ async function loadLineDetails(lineId: number) {
 
 /** 展开行时懒加载上架明细 */
 async function handleExpandChange(
-  row: MesWmItemReceiptLineApi.ItemReceiptLine,
+  row: MesWmItemReceiptLineRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -157,14 +155,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>,
+  } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: MesWmItemReceiptLineApi.ItemReceiptLine;
+      row: MesWmItemReceiptLineRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

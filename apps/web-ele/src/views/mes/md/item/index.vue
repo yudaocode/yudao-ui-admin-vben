@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemApi } from '#/api/mes/md/item';
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemRespVO } from '#/api/mes/md/item';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { ref } from 'vue';
 
@@ -23,8 +23,8 @@ import { $t } from '#/locales';
 import { MdItemTypeTree } from '#/views/mes/md/item/type/components';
 import { PrinterLabel } from '#/views/mes/wm/barcode/components';
 
+import Form from './components/form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 import ImportForm from './modules/import-form.vue';
 
 const itemTypeTreeRef = ref<InstanceType<typeof MdItemTypeTree>>();
@@ -51,17 +51,17 @@ function handleCreate() {
 }
 
 /** 查看物料 */
-function handleDetail(row: MesMdItemApi.Item) {
+function handleDetail(row: MesMdItemRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesMdItemApi.Item) {
+function handleEdit(row: MesMdItemRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesMdItemApi.Item) {
+async function handleDelete(row: MesMdItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -89,7 +89,7 @@ function handleImport() {
 }
 
 /** 分类树点击 */
-function handleTypeNodeClick(row: MesMdItemTypeApi.ItemType | undefined) {
+function handleTypeNodeClick(row: MesMdItemTypeRespVO | undefined) {
   selectedItemTypeId.value = row?.id;
   handleRefresh();
 }
@@ -97,7 +97,7 @@ function handleTypeNodeClick(row: MesMdItemTypeApi.ItemType | undefined) {
 /** 更新物料状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MesMdItemApi.Item,
+  row: MesMdItemRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -145,7 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdItemApi.Item>,
+  } as VxeTableGridOptions<MesMdItemRespVO>,
 });
 </script>
 

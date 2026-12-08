@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
+import type {
+  MesWmPackageRespVO,
+  MesWmPackageSaveReqVO,
+} from '#/api/mes/wm/packages';
 
 import { computed, ref } from 'vue';
 
@@ -25,7 +28,7 @@ import SubPackageList from './sub-package-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmPackageApi.Package>();
+const formData = ref<MesWmPackageRespVO>();
 const subTabsName = ref('subPackage'); // 子表当前 tab
 const packageTabItems = [
   { key: 'subPackage', label: '子箱' },
@@ -70,7 +73,7 @@ async function handleSubmit(): Promise<boolean> {
   if (!valid) {
     return false;
   }
-  const data = (await formApi.getValues()) as MesWmPackageApi.Package;
+  const data = (await formApi.getValues()) as MesWmPackageSaveReqVO;
   if (formData.value?.id) {
     await updatePackage({ ...data, id: formData.value.id });
     formData.value = { ...formData.value, ...data };
@@ -80,7 +83,7 @@ async function handleSubmit(): Promise<boolean> {
       ...data,
       id,
       status: MesWmPackageStatusEnum.PREPARE,
-    };
+    } as MesWmPackageRespVO;
     await formApi.setFieldValue('id', id);
     await formApi.setFieldValue('status', MesWmPackageStatusEnum.PREPARE);
     formType.value = 'update';
@@ -109,7 +112,7 @@ async function handleFinish() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data = (await formApi.getValues()) as MesWmPackageApi.Package;
+      const data = (await formApi.getValues()) as MesWmPackageSaveReqVO;
       await updatePackage({ ...data, id });
       originalSnapshot.value = current;
     }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectRecordApi } from '#/api/mes/qc/defectrecord';
+import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defectrecord';
 
 import { computed, ref } from 'vue';
 
@@ -62,7 +62,7 @@ function handleCreate() {
 }
 
 /** 编辑缺陷 */
-function handleEdit(row: MesQcDefectRecordApi.DefectRecord) {
+function handleEdit(row: MesQcDefectRecordRespVO) {
   if (!ctxData.value) {
     return;
   }
@@ -78,7 +78,7 @@ function handleEdit(row: MesQcDefectRecordApi.DefectRecord) {
 }
 
 /** 删除缺陷 */
-async function handleDelete(row: MesQcDefectRecordApi.DefectRecord) {
+async function handleDelete(row: MesQcDefectRecordRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesQcDefectRecordApi.DefectRecord>,
+  } as VxeTableGridOptions<MesQcDefectRecordRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({

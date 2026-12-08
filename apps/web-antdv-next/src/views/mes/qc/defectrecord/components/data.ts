@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectRecordApi } from '#/api/mes/qc/defectrecord';
+import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defectrecord';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -57,7 +57,7 @@ export function useDefectRecordInlineFormSchema(): VbenFormSchema[] {
 }
 
 /** 缺陷记录列表的字段 */
-export function useDefectRecordInlineGridColumns(): VxeTableGridOptions<MesQcDefectRecordApi.DefectRecord>['columns'] {
+export function useDefectRecordInlineGridColumns(): VxeTableGridOptions<MesQcDefectRecordRespVO>['columns'] {
   return [
     {
       field: 'name',

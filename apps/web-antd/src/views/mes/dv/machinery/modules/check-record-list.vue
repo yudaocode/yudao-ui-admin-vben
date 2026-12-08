@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckRecordApi } from '#/api/mes/dv/checkrecord';
+import type { MesDvCheckRecordRespVO } from '#/api/mes/dv/checkrecord';
 
 import { watch } from 'vue';
 
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvCheckRecordApi.CheckRecord>,
+  } as VxeTableGridOptions<MesDvCheckRecordRespVO>,
 });
 
 watch(

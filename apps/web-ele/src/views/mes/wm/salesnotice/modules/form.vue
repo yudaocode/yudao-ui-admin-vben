@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmSalesNoticeApi } from '#/api/mes/wm/salesnotice';
+import type {
+  MesWmSalesNoticeRespVO,
+  MesWmSalesNoticeSaveReqVO,
+} from '#/api/mes/wm/salesnotice';
 
 import { computed, ref } from 'vue';
 
@@ -24,7 +27,7 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmSalesNoticeApi.SalesNotice>();
+const formData = ref<MesWmSalesNoticeRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）
@@ -73,8 +76,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data =
-        (await formApi.getValues()) as MesWmSalesNoticeApi.SalesNotice;
+      const data = (await formApi.getValues()) as MesWmSalesNoticeSaveReqVO;
       await updateSalesNotice({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -104,7 +106,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesWmSalesNoticeApi.SalesNotice;
+    const data = (await formApi.getValues()) as MesWmSalesNoticeSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateSalesNotice({ ...formData.value, ...data });
@@ -115,7 +117,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id,
           status: MesWmSalesNoticeStatusEnum.PREPARE,
-        };
+        } as MesWmSalesNoticeRespVO;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

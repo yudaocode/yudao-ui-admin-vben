@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
 
 import { ref } from 'vue';
 
@@ -45,27 +45,27 @@ function handleCreate() {
 }
 
 /** 新增子工单 */
-function handleAddChild(row: MesProWorkOrderApi.WorkOrder) {
+function handleAddChild(row: MesProWorkOrderRespVO) {
   formModalApi.setData({ formType: 'create', parentRow: row }).open();
 }
 
 /** 查看工单详情 */
-function handleDetail(row: MesProWorkOrderApi.WorkOrder) {
+function handleDetail(row: MesProWorkOrderRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑工单 */
-function handleEdit(row: MesProWorkOrderApi.WorkOrder) {
+function handleEdit(row: MesProWorkOrderRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 完成工单 */
-function handleFinish(row: MesProWorkOrderApi.WorkOrder) {
+function handleFinish(row: MesProWorkOrderRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除工单 */
-async function handleDelete(row: MesProWorkOrderApi.WorkOrder) {
+async function handleDelete(row: MesProWorkOrderRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -80,14 +80,14 @@ async function handleDelete(row: MesProWorkOrderApi.WorkOrder) {
 }
 
 /** 取消工单 */
-async function handleCancel(row: MesProWorkOrderApi.WorkOrder) {
+async function handleCancel(row: MesProWorkOrderRespVO) {
   await cancelWorkOrder(row.id!);
   message.success('工单已取消');
   handleRefresh();
 }
 
 /** 查看工单条码 */
-function handleBarcode(row: MesProWorkOrderApi.WorkOrder) {
+function handleBarcode(row: MesProWorkOrderRespVO) {
   barcodeDetailRef.value?.openByBusiness(
     row.id!,
     BarcodeBizTypeEnum.WORKORDER,
@@ -136,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesProWorkOrderApi.WorkOrder>,
+  } as VxeTableGridOptions<MesProWorkOrderRespVO>,
 });
 </script>
 

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmReturnIssueApi } from '#/api/mes/wm/returnissue';
+import type {
+  MesWmReturnIssueRespVO,
+  MesWmReturnIssueSaveReqVO,
+} from '#/api/mes/wm/returnissue';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +29,7 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmReturnIssueApi.ReturnIssue>();
+const formData = ref<MesWmReturnIssueRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）
@@ -79,8 +82,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data =
-        (await formApi.getValues()) as MesWmReturnIssueApi.ReturnIssue;
+      const data = (await formApi.getValues()) as MesWmReturnIssueSaveReqVO;
       await updateReturnIssue({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -137,7 +139,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesWmReturnIssueApi.ReturnIssue;
+    const data = (await formApi.getValues()) as MesWmReturnIssueSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateReturnIssue({ ...formData.value, ...data });
@@ -148,7 +150,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id,
           status: MesWmReturnIssueStatusEnum.PREPARE,
-        };
+        } as MesWmReturnIssueRespVO;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

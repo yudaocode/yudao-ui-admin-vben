@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { watch } from 'vue';
 
@@ -29,7 +29,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesWmBatchApi.Batch>,
+  } as VxeTableGridOptions<MesWmBatchRespVO>,
 });
 
 /** 加载追溯列表 */

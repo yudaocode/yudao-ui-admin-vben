@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { markRaw } from 'vue';
@@ -67,7 +67,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmBatchApi.Batch>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmBatchRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -134,7 +134,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmBatchApi.Batch>['colu
 }
 
 /** 追溯明细列表的字段 */
-export function useTraceGridColumns(): VxeTableGridOptions<MesWmBatchApi.Batch>['columns'] {
+export function useTraceGridColumns(): VxeTableGridOptions<MesWmBatchRespVO>['columns'] {
   return [
     {
       field: 'workOrderCode',

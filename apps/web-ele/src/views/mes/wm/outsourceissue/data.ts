@@ -1,10 +1,10 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmOutsourceIssueApi } from '#/api/mes/wm/outsourceissue';
-import type { MesWmOutsourceIssueDetailApi } from '#/api/mes/wm/outsourceissue/detail';
-import type { MesWmOutsourceIssueLineApi } from '#/api/mes/wm/outsourceissue/line';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmOutsourceIssueRespVO } from '#/api/mes/wm/outsourceissue';
+import type { MesWmOutsourceIssueDetailRespVO } from '#/api/mes/wm/outsourceissue/detail';
+import type { MesWmOutsourceIssueLineRespVO } from '#/api/mes/wm/outsourceissue/line';
 
 import { h, markRaw } from 'vue';
 
@@ -110,7 +110,7 @@ export function useFormSchema(
       component: markRaw(ProWorkOrderSelect),
       componentProps: {
         // 选择外协工单后，自动回填供应商
-        onChange: async (workOrder?: MesProWorkOrderApi.WorkOrder) => {
+        onChange: async (workOrder?: MesProWorkOrderRespVO) => {
           await formApi?.setFieldValue('vendorId', workOrder?.vendorId);
         },
         status: MesProWorkOrderStatusEnum.CONFIRMED,
@@ -181,7 +181,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmOutsourceIssueApi.OutsourceIssue>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmOutsourceIssueRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -232,7 +232,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmOutsourceIssueApi.Out
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmOutsourceIssueLineApi.OutsourceIssueLine>['columns'] {
+): VxeTableGridOptions<MesWmOutsourceIssueLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -336,7 +336,7 @@ export function useLineFormSchema(): VbenFormSchema[] {
 /** 发料明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmOutsourceIssueDetailApi.OutsourceIssueDetail>['columns'] {
+): VxeTableGridOptions<MesWmOutsourceIssueDetailRespVO>['columns'] {
   return [
     {
       field: 'warehouseName',
@@ -388,7 +388,7 @@ export function useDetailFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: markRaw(WmMaterialStockSelect),
       componentProps: {
         // 选择库存记录后，自动回填仓库/库区/库位/批次/数量
-        onChange: async (stock?: MesWmMaterialStockApi.MaterialStock) => {
+        onChange: async (stock?: MesWmMaterialStockRespVO) => {
           await formApi?.setValues({
             areaId: stock?.areaId,
             batchCode: stock?.batchCode,

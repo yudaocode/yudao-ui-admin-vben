@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanApi } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/checkplan';
 
 import { h } from 'vue';
 
@@ -191,7 +191,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvCheckPlanApi.CheckPlan>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvCheckPlanRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -286,7 +286,7 @@ export function useCheckPlanSelectGridFormSchema(): VbenFormSchema[] {
 /** 点检方案选择弹窗的字段 */
 export function useCheckPlanSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesDvCheckPlanApi.CheckPlan>['columns'] {
+): VxeTableGridOptions<MesDvCheckPlanRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '计划编码', minWidth: 180 },

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
-import type { MesTmToolTypeApi } from '#/api/mes/tm/tool/type';
+import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
+import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { ref } from 'vue';
 
@@ -36,17 +36,17 @@ function handleCreate() {
 }
 
 /** 查看工具 */
-function handleDetail(row: MesTmToolApi.Tool) {
+function handleDetail(row: MesTmToolRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑工具 */
-function handleEdit(row: MesTmToolApi.Tool) {
+function handleEdit(row: MesTmToolRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除工具 */
-async function handleDelete(row: MesTmToolApi.Tool) {
+async function handleDelete(row: MesTmToolRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -69,7 +69,7 @@ async function handleExport() {
 }
 
 /** 工具类型选中变化 */
-function handleToolTypeSelect(row: MesTmToolTypeApi.ToolType | undefined) {
+function handleToolTypeSelect(row: MesTmToolTypeRespVO | undefined) {
   selectedToolTypeId.value = row?.id;
   handleRefresh();
 }
@@ -102,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesTmToolApi.Tool>,
+  } as VxeTableGridOptions<MesTmToolRespVO>,
 });
 </script>
 

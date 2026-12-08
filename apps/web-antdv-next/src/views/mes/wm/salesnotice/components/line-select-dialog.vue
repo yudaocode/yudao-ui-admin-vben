@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSalesNoticeLineApi } from '#/api/mes/wm/salesnotice/line';
+import type { MesWmSalesNoticeLineRespVO } from '#/api/mes/wm/salesnotice/line';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,17 +12,17 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalesNoticeLinePage } from '#/api/mes/wm/salesnotice/line';
 
 const emit = defineEmits<{
-  selected: [rows: MesWmSalesNoticeLineApi.SalesNoticeLine[]];
+  selected: [rows: MesWmSalesNoticeLineRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const noticeId = ref<number>(); // 所属通知单编号
 const syncingSingleSelection = ref(false); // 是否同步单选勾选状态
-const selectedRows = ref<MesWmSalesNoticeLineApi.SalesNoticeLine[]>([]); // 已选行列表
+const selectedRows = ref<MesWmSalesNoticeLineRespVO[]>([]); // 已选行列表
 const preSelectedIds = ref<number[]>([]); // 预选行编号列表
 
 /** 表格字段 */
-function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeLineApi.SalesNoticeLine>['columns'] {
+function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeLineRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
@@ -71,9 +71,7 @@ function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeLineApi.SalesNoti
 }
 
 /** 单选模式下同步 VXE 勾选状态 */
-async function syncSingleSelection(
-  row?: MesWmSalesNoticeLineApi.SalesNoticeLine,
-) {
+async function syncSingleSelection(row?: MesWmSalesNoticeLineRespVO) {
   syncingSingleSelection.value = true;
   await nextTick();
   await gridApi.grid.clearCheckboxRow();
@@ -91,7 +89,7 @@ async function handleCheckboxChange({
   row,
 }: {
   checked: boolean;
-  row?: MesWmSalesNoticeLineApi.SalesNoticeLine;
+  row?: MesWmSalesNoticeLineRespVO;
 }) {
   if (syncingSingleSelection.value) {
     return;
@@ -106,8 +104,7 @@ function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows =
-    gridApi.grid.getData() as MesWmSalesNoticeLineApi.SalesNoticeLine[];
+  const rows = gridApi.grid.getData() as MesWmSalesNoticeLineRespVO[];
   for (const row of rows) {
     if (row.id && preSelectedIds.value.includes(row.id)) {
       gridApi.grid.setCheckboxRow(row, true);
@@ -147,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmSalesNoticeLineApi.SalesNoticeLine>,
+  } as VxeTableGridOptions<MesWmSalesNoticeLineRespVO>,
   gridEvents: {
     checkboxChange: handleCheckboxChange,
   },

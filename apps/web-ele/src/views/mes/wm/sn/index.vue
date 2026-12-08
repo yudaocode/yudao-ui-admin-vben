@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSnApi } from '#/api/mes/wm/sn';
+import type { MesWmSnGroupRespVO } from '#/api/mes/wm/sn';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -47,18 +47,18 @@ async function handleExport() {
 }
 
 /** 导出批次明细 */
-async function handleExportDetail(row: MesWmSnApi.SnGroup) {
+async function handleExportDetail(row: MesWmSnGroupRespVO) {
   const data = await exportSnDetailExcel(row.uuid!);
   downloadFileFromBlobPart({ fileName: 'SN码明细.xls', source: data });
 }
 
 /** 查看 SN 码明细 */
-function handleDetail(row: MesWmSnApi.SnGroup) {
+function handleDetail(row: MesWmSnGroupRespVO) {
   detailModalApi.setData(row).open();
 }
 
 /** 删除 SN 码批次 */
-async function handleDelete(row: MesWmSnApi.SnGroup) {
+async function handleDelete(row: MesWmSnGroupRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.batchCode || row.itemName]),
   });
@@ -100,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmSnApi.SnGroup>,
+  } as VxeTableGridOptions<MesWmSnGroupRespVO>,
 });
 </script>
 

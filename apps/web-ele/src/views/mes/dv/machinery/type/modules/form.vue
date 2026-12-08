@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type {
+  MesDvMachineryTypeRespVO,
+  MesDvMachineryTypeSaveReqVO,
+} from '#/api/mes/dv/machinery/type';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesDvMachineryTypeApi.MachineryType>();
+const formData = ref<MesDvMachineryTypeRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['设备类型'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesDvMachineryTypeApi.MachineryType;
+    const data = (await formApi.getValues()) as MesDvMachineryTypeSaveReqVO;
     try {
       await (formData.value?.id
         ? updateMachineryType(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MesDvMachineryTypeApi.MachineryType;
+    const data = modalApi.getData() as MesDvMachineryTypeRespVO;
     formApi.setState({
       schema: useFormSchema(data?.id ? 'update' : 'create', formApi),
     });

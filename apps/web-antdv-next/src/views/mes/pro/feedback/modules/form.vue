@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProFeedbackApi } from '#/api/mes/pro/feedback';
+import type {
+  MesProFeedbackRespVO,
+  MesProFeedbackSaveReqVO,
+} from '#/api/mes/pro/feedback';
 
 import { computed, ref } from 'vue';
 
@@ -28,9 +31,13 @@ import { useFormSchema } from '../data';
 import ItemConsumeList from './item-consume-list.vue';
 import ProductProduceList from './product-produce-list.vue';
 
+/** 表单值：后端 SaveReqVO + 工序是否需检验（隐藏字段，用于数量对齐） */
+type FeedbackFormValues = MesProFeedbackSaveReqVO &
+  Pick<MesProFeedbackRespVO, 'checkFlag'>;
+
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesProFeedbackApi.Feedback>();
+const formData = ref<MesProFeedbackRespVO>();
 const userStore = useUserStore();
 const subTabsName = ref('itemConsume');
 const originalSnapshot = ref(''); // 表单原始数据快照，用于 submit 时跳过未变更的保存请求
@@ -84,7 +91,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 提交前对齐数量：根据 checkFlag 决定 uncheck/合格/不良归零策略 */
-function alignQuantity(data: MesProFeedbackApi.Feedback) {
+function alignQuantity(data: FeedbackFormValues) {
   if (data.checkFlag) {
     data.uncheckQuantity = data.feedbackQuantity;
     data.qualifiedQuantity = 0;
@@ -100,8 +107,8 @@ function alignQuantity(data: MesProFeedbackApi.Feedback) {
 }
 
 /** 读取并按提交规则对齐后的表单数据，用于快照和保存 */
-async function getAlignedData(): Promise<MesProFeedbackApi.Feedback> {
-  const data = (await formApi.getValues()) as MesProFeedbackApi.Feedback;
+async function getAlignedData(): Promise<FeedbackFormValues> {
+  const data = (await formApi.getValues()) as FeedbackFormValues;
   alignQuantity(data);
   return data;
 }
@@ -121,14 +128,17 @@ async function handleSave() {
       formData.value = {
         ...data,
         status: MesProFeedbackStatusEnum.PREPARE,
-      };
+      } as MesProFeedbackRespVO;
       formType.value = 'update';
       formApi.setState({ schema: useFormSchema(formType.value, formApi) });
       await formApi.setFieldValue('id', id);
       message.success($t('ui.actionMessage.operationSuccess'));
     } else {
       await updateFeedback(data);
-      formData.value = { ...formData.value, ...data };
+      formData.value = {
+        ...formData.value,
+        ...data,
+      } as MesProFeedbackRespVO;
       message.success($t('ui.actionMessage.operationSuccess'));
     }
     // 刷新快照（已对齐数量并补 id），后续 submit 用于判断是否需要再保存

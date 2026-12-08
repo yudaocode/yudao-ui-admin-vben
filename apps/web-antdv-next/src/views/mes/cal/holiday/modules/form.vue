@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesCalHolidayApi } from '#/api/mes/cal/holiday';
+import type { MesCalHolidaySaveReqVO } from '#/api/mes/cal/holiday';
 
 import { useVbenModal } from '@vben/common-ui';
 import { HolidayType } from '@vben/constants';
@@ -35,7 +35,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesCalHolidayApi.Holiday & {
+    const data = (await formApi.getValues()) as MesCalHolidaySaveReqVO & {
       dayDisplay?: string;
     };
     try {

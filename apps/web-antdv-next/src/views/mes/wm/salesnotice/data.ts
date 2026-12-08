@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmSalesNoticeApi } from '#/api/mes/wm/salesnotice';
-import type { MesWmSalesNoticeLineApi } from '#/api/mes/wm/salesnotice/line';
+import type { MesWmSalesNoticeRespVO } from '#/api/mes/wm/salesnotice';
+import type { MesWmSalesNoticeLineRespVO } from '#/api/mes/wm/salesnotice/line';
 
 import { h, markRaw } from 'vue';
 
@@ -187,7 +187,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeApi.SalesNotice>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -252,7 +252,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmSalesNoticeApi.SalesN
 /** 通知单行子表的字段 */
 export function useLineGridColumns(
   editable: boolean,
-): VxeTableGridOptions<MesWmSalesNoticeLineApi.SalesNoticeLine>['columns'] {
+): VxeTableGridOptions<MesWmSalesNoticeLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',

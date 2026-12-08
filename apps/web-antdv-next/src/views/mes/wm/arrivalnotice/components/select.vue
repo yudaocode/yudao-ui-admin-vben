@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmArrivalNoticeApi } from '#/api/mes/wm/arrivalnotice';
+import type { MesWmArrivalNoticeRespVO } from '#/api/mes/wm/arrivalnotice';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -31,14 +31,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmArrivalNoticeApi.ArrivalNotice | undefined];
+  change: [item: MesWmArrivalNoticeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmArrivalNoticeSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmArrivalNoticeApi.ArrivalNotice>();
+const selectedItem = ref<MesWmArrivalNoticeRespVO>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 
@@ -96,7 +96,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmArrivalNoticeApi.ArrivalNotice[]) {
+function handleSelected(rows: MesWmArrivalNoticeRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

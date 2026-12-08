@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { onMounted, ref } from 'vue';
 
@@ -17,7 +17,7 @@ const {
   watchMonth,
 } = useCalendar();
 
-const teamList = ref<MesCalTeamApi.Team[]>([]);
+const teamList = ref<MesCalTeamRespVO[]>([]);
 const selectedTeamId = ref<number>();
 
 /** 查询当前月份的排班日历，按选中班组过滤 */

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -30,17 +30,17 @@ function handleCreate() {
 }
 
 /** 查看班组 */
-function handleDetail(row: MesCalTeamApi.Team) {
+function handleDetail(row: MesCalTeamRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑班组 */
-function handleEdit(row: MesCalTeamApi.Team) {
+function handleEdit(row: MesCalTeamRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除班组 */
-async function handleDelete(row: MesCalTeamApi.Team) {
+async function handleDelete(row: MesCalTeamRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -87,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesCalTeamApi.Team>,
+  } as VxeTableGridOptions<MesCalTeamRespVO>,
 });
 </script>
 

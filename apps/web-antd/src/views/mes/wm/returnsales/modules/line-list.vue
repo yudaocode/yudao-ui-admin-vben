@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmReturnSalesDetailApi } from '#/api/mes/wm/returnsales/detail';
-import type { MesWmReturnSalesLineApi } from '#/api/mes/wm/returnsales/line';
+import type { MesWmReturnSalesDetailRespVO } from '#/api/mes/wm/returnsales/detail';
+import type { MesWmReturnSalesLineRespVO } from '#/api/mes/wm/returnsales/line';
 
 import { computed, reactive } from 'vue';
 
@@ -37,9 +37,7 @@ const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
 );
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
-const detailMap = reactive<
-  Record<number, MesWmReturnSalesDetailApi.ReturnSalesDetail[]>
->({}); // 已展开行的上架明细缓存
+const detailMap = reactive<Record<number, MesWmReturnSalesDetailRespVO[]>>({}); // 已展开行的上架明细缓存
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,
@@ -71,7 +69,7 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmReturnSalesLineApi.ReturnSalesLine) {
+function handleEdit(row: MesWmReturnSalesLineRespVO) {
   lineFormModalApi
     .setData({
       clientId: props.clientId,
@@ -83,7 +81,7 @@ function handleEdit(row: MesWmReturnSalesLineApi.ReturnSalesLine) {
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmReturnSalesLineApi.ReturnSalesLine) {
+async function handleDelete(row: MesWmReturnSalesLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
@@ -98,7 +96,7 @@ async function handleDelete(row: MesWmReturnSalesLineApi.ReturnSalesLine) {
 }
 
 /** 上架：直接打开明细创建表单 */
-function handleStock(row: MesWmReturnSalesLineApi.ReturnSalesLine) {
+function handleStock(row: MesWmReturnSalesLineRespVO) {
   openDetailForm(row.id!, row.itemId);
 }
 
@@ -110,7 +108,7 @@ function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
 }
 
 /** 获取已展开行的上架明细 */
-function getExpandedDetails(row: MesWmReturnSalesLineApi.ReturnSalesLine) {
+function getExpandedDetails(row: MesWmReturnSalesLineRespVO) {
   return detailMap[row.id!] || [];
 }
 
@@ -121,7 +119,7 @@ async function loadLineDetails(lineId: number) {
 
 /** 展开行时懒加载上架明细 */
 async function handleExpandChange(
-  row: MesWmReturnSalesLineApi.ReturnSalesLine,
+  row: MesWmReturnSalesLineRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -164,14 +162,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmReturnSalesLineApi.ReturnSalesLine>,
+  } as VxeTableGridOptions<MesWmReturnSalesLineRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: MesWmReturnSalesLineApi.ReturnSalesLine;
+      row: MesWmReturnSalesLineRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

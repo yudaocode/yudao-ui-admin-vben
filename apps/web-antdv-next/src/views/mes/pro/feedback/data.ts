@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProFeedbackApi } from '#/api/mes/pro/feedback';
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProFeedbackRespVO } from '#/api/mes/pro/feedback';
+import type { MesProTaskRespVO } from '#/api/mes/pro/task';
 
 import { h, markRaw } from 'vue';
 
@@ -114,7 +114,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProFeedbackApi.Feedback>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProFeedbackRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -286,7 +286,7 @@ export function useFormSchema(
       },
       // 任务变更：自动填充关联字段、产品信息、checkFlag
       componentProps: {
-        onChange: async (task?: MesProTaskApi.Task) => {
+        onChange: async (task?: MesProTaskRespVO) => {
           if (!task) {
             return;
           }

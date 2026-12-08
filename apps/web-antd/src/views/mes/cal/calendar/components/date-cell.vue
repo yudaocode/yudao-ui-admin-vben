@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesCalCalendarApi } from '#/api/mes/cal/calendar';
+import type { MesCalCalendarRespVO } from '#/api/mes/cal/calendar';
 
 import { computed } from 'vue';
 
@@ -10,7 +10,7 @@ import dayjs from 'dayjs';
 import { SolarDay } from 'tyme4ts';
 
 const props = defineProps<{
-  calendarDayMap: Map<string, MesCalCalendarApi.CalendarDay>; // 排班数据
+  calendarDayMap: Map<string, MesCalCalendarRespVO>; // 排班数据
   day: string; // 日期，格式 yyyy-MM-dd
   holidaySet: Set<string>; // 节假日集合
 }>();

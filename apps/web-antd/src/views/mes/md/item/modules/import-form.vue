@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FileType } from 'ant-design-vue/es/upload/interface';
 
-import type { MesMdItemApi } from '#/api/mes/md/item';
+import type { MesMdItemImportRespVO } from '#/api/mes/md/item';
 
 import { useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = await formApi.getValues();
     try {
       const result = await importItem(data.file, data.updateSupport);
-      const importData = result as MesMdItemApi.ItemImportRespVO;
+      const importData = result as MesMdItemImportRespVO;
       let text = `上传成功数量：${importData.createCodes?.length || 0};`;
       for (const code of importData.createCodes || []) {
         text += `< ${code} >`;

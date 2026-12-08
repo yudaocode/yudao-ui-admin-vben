@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseLocationApi } from '#/api/mes/wm/warehouse/location';
+import type { MesWmWarehouseLocationRespVO } from '#/api/mes/wm/warehouse/location';
 
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -71,17 +71,17 @@ function handleCreate() {
 }
 
 /** 查看库区详情 */
-function handleDetail(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleDetail(row: MesWmWarehouseLocationRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑库区 */
-function handleEdit(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleEdit(row: MesWmWarehouseLocationRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除库区 */
-async function handleDelete(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+async function handleDelete(row: MesWmWarehouseLocationRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -95,7 +95,7 @@ async function handleDelete(row: MesWmWarehouseLocationApi.WarehouseLocation) {
 }
 
 /** 跳转库位列表 */
-function handleOpenArea(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleOpenArea(row: MesWmWarehouseLocationRespVO) {
   router.push({
     name: 'MesWmArea',
     query: { locationId: String(row.id) },
@@ -103,7 +103,7 @@ function handleOpenArea(row: MesWmWarehouseLocationApi.WarehouseLocation) {
 }
 
 /** 查看库区条码 */
-function handleBarcode(row: MesWmWarehouseLocationApi.WarehouseLocation) {
+function handleBarcode(row: MesWmWarehouseLocationRespVO) {
   barcodeDetailRef.value?.openByBusiness(
     row.id!,
     BarcodeBizTypeEnum.LOCATION,
@@ -140,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmWarehouseLocationApi.WarehouseLocation>,
+  } as VxeTableGridOptions<MesWmWarehouseLocationRespVO>,
 });
 </script>
 

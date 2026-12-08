@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
+import type {
+  MesWmWarehouseRespVO,
+  MesWmWarehouseSaveReqVO,
+} from '#/api/mes/wm/warehouse';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +26,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmWarehouseApi.Warehouse>();
+const formData = ref<MesWmWarehouseRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const getTitle = computed(() => {
@@ -74,7 +77,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesWmWarehouseApi.Warehouse;
+    const data = (await formApi.getValues()) as MesWmWarehouseSaveReqVO;
     try {
       await (formData.value?.id
         ? updateWarehouse(data)

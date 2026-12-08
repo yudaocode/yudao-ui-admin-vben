@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -33,14 +33,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProWorkOrderApi.WorkOrder | undefined];
+  change: [item: MesProWorkOrderRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs(); // 透传属性
 const dialogRef = ref<InstanceType<typeof ProWorkOrderSelectDialog>>(); // 工单选择弹窗
 const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesProWorkOrderApi.WorkOrder>(); // 当前选中工单
+const selectedItem = ref<MesProWorkOrderRespVO>(); // 当前选中工单
 
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编码
 const showClear = computed(
@@ -95,7 +95,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesProWorkOrderApi.WorkOrder[]) {
+function handleSelected(rows: MesProWorkOrderRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
-import type { MesProWorkOrderBomApi } from '#/api/mes/pro/workorder/bom';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderBomRespVO } from '#/api/mes/pro/workorder/bom';
 
 import { computed } from 'vue';
 
@@ -27,12 +27,12 @@ import BomForm from './bom-form.vue';
 
 const props = defineProps<{
   formType: FormType;
-  workOrder: MesProWorkOrderApi.WorkOrder;
+  workOrder: MesProWorkOrderRespVO;
   workOrderId: number;
 }>();
 
 const emit = defineEmits<{
-  generateWorkOrder: [row: MesProWorkOrderBomApi.WorkOrderBom];
+  generateWorkOrder: [row: MesProWorkOrderBomRespVO];
 }>();
 
 const isEditable = computed(
@@ -68,7 +68,7 @@ function handleCreate() {
 }
 
 /** 编辑 BOM 物料 */
-function handleEdit(row: MesProWorkOrderBomApi.WorkOrderBom) {
+function handleEdit(row: MesProWorkOrderBomRespVO) {
   bomFormModalApi
     .setData({
       id: row.id,
@@ -79,7 +79,7 @@ function handleEdit(row: MesProWorkOrderBomApi.WorkOrderBom) {
 }
 
 /** 删除 BOM 物料 */
-async function handleDelete(row: MesProWorkOrderBomApi.WorkOrderBom) {
+async function handleDelete(row: MesProWorkOrderBomRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -93,12 +93,12 @@ async function handleDelete(row: MesProWorkOrderBomApi.WorkOrderBom) {
 }
 
 /** 从 BOM 行生成子工单（通知父组件） */
-function handleGenerateWorkOrder(row: MesProWorkOrderBomApi.WorkOrderBom) {
+function handleGenerateWorkOrder(row: MesProWorkOrderBomRespVO) {
   emit('generateWorkOrder', row);
 }
 
 /** 是否展示生成子工单按钮：已确认 + 自制 + 产品类型 BOM 行 */
-function showGenerate(row: MesProWorkOrderBomApi.WorkOrderBom) {
+function showGenerate(row: MesProWorkOrderBomRespVO) {
   return (
     isConfirmed.value &&
     props.workOrder.type === MesProWorkOrderTypeEnum.SELF &&
@@ -132,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesProWorkOrderBomApi.WorkOrderBom>,
+  } as VxeTableGridOptions<MesProWorkOrderBomRespVO>,
 });
 </script>
 

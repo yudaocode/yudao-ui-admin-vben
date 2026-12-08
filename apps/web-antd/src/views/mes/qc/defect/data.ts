@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectApi } from '#/api/mes/qc/defect';
+import type { MesQcDefectRespVO } from '#/api/mes/qc/defect';
 
 import { h } from 'vue';
 
@@ -135,7 +135,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcDefectApi.Defect>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcDefectRespVO>['columns'] {
   return [
     {
       field: 'code',

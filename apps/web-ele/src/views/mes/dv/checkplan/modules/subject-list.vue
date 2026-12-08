@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanSubjectApi } from '#/api/mes/dv/checkplan/subject';
+import type {
+  MesDvCheckPlanSubjectRespVO,
+  MesDvCheckPlanSubjectSaveReqVO,
+} from '#/api/mes/dv/checkplan/subject';
 
 import { computed, ref, watch } from 'vue';
 
@@ -27,7 +30,7 @@ const props = withDefaults(
 const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false);
 const formLoading = ref(false);
-const list = ref<MesDvCheckPlanSubjectApi.CheckPlanSubject[]>([]);
+const list = ref<MesDvCheckPlanSubjectRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -112,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesDvCheckPlanSubjectApi.CheckPlanSubject>,
+  } as VxeTableGridOptions<MesDvCheckPlanSubjectRespVO>,
 });
 
 /** 加载点检项目列表 */
@@ -142,7 +145,7 @@ async function submitForm() {
   formLoading.value = true;
   try {
     await createCheckPlanSubject(
-      (await formApi.getValues()) as MesDvCheckPlanSubjectApi.CheckPlanSubject,
+      (await formApi.getValues()) as MesDvCheckPlanSubjectSaveReqVO,
     );
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));

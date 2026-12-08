@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmArrivalNoticeLineApi } from '#/api/mes/wm/arrivalnotice/line';
+import type { MesWmArrivalNoticeLineRespVO } from '#/api/mes/wm/arrivalnotice/line';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,17 +12,17 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getArrivalNoticeLinePage } from '#/api/mes/wm/arrivalnotice/line';
 
 const emit = defineEmits<{
-  selected: [rows: MesWmArrivalNoticeLineApi.ArrivalNoticeLine[]];
+  selected: [rows: MesWmArrivalNoticeLineRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const noticeId = ref<number>(); // 所属通知单编号
 const syncingSingleSelection = ref(false); // 是否同步单选勾选状态
-const selectedRows = ref<MesWmArrivalNoticeLineApi.ArrivalNoticeLine[]>([]); // 已选行列表
+const selectedRows = ref<MesWmArrivalNoticeLineRespVO[]>([]); // 已选行列表
 const preSelectedIds = ref<number[]>([]); // 预选行编号列表
 
 /** 表格字段 */
-function useGridColumns(): VxeTableGridOptions<MesWmArrivalNoticeLineApi.ArrivalNoticeLine>['columns'] {
+function useGridColumns(): VxeTableGridOptions<MesWmArrivalNoticeLineRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
@@ -76,9 +76,7 @@ function useGridColumns(): VxeTableGridOptions<MesWmArrivalNoticeLineApi.Arrival
 }
 
 /** 单选模式下同步 VXE 勾选状态 */
-async function syncSingleSelection(
-  row?: MesWmArrivalNoticeLineApi.ArrivalNoticeLine,
-) {
+async function syncSingleSelection(row?: MesWmArrivalNoticeLineRespVO) {
   syncingSingleSelection.value = true;
   await nextTick();
   await gridApi.grid.clearCheckboxRow();
@@ -96,7 +94,7 @@ async function handleCheckboxChange({
   row,
 }: {
   checked: boolean;
-  row?: MesWmArrivalNoticeLineApi.ArrivalNoticeLine;
+  row?: MesWmArrivalNoticeLineRespVO;
 }) {
   if (syncingSingleSelection.value) {
     return;
@@ -111,8 +109,7 @@ function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows =
-    gridApi.grid.getData() as MesWmArrivalNoticeLineApi.ArrivalNoticeLine[];
+  const rows = gridApi.grid.getData() as MesWmArrivalNoticeLineRespVO[];
   for (const row of rows) {
     if (row.id && preSelectedIds.value.includes(row.id)) {
       gridApi.grid.setCheckboxRow(row, true);
@@ -152,7 +149,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmArrivalNoticeLineApi.ArrivalNoticeLine>,
+  } as VxeTableGridOptions<MesWmArrivalNoticeLineRespVO>,
   gridEvents: {
     checkboxChange: handleCheckboxChange,
   },

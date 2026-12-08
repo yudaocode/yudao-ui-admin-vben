@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdUnitMeasureApi } from '#/api/mes/md/unitmeasure';
+import type { MesMdUnitMeasureRespVO } from '#/api/mes/md/unitmeasure';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getUnitMeasureSimpleList } from '#/api/mes/md/unitmeasure';
+import { getSimpleUnitMeasureList } from '#/api/mes/md/unitmeasure';
 
 /** 新增/修改计量单位的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -55,8 +55,8 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         api: async () => {
-          const list = await getUnitMeasureSimpleList();
-          return list.filter((item) => item.primaryFlag === true);
+          const list = await getSimpleUnitMeasureList();
+          return list.filter((item) => item.primaryFlag);
         },
         labelField: 'name',
         placeholder: '请选择主单位',
@@ -140,7 +140,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdUnitMeasureApi.UnitMeasure>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdUnitMeasureRespVO>['columns'] {
   return [
     {
       field: 'code',

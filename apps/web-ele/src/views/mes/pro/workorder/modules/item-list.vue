@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderBomApi } from '#/api/mes/pro/workorder/bom';
+import type { MesProWorkOrderBomRespVO } from '#/api/mes/pro/workorder/bom';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getWorkOrderBomItemListByWorkOrderId } from '#/api/mes/pro/workorder/bom';
@@ -36,7 +36,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesProWorkOrderBomApi.WorkOrderBom>,
+  } as VxeTableGridOptions<MesProWorkOrderBomRespVO>,
 });
 </script>
 

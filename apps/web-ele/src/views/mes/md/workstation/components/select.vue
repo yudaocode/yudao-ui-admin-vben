@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -30,13 +30,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesMdWorkstationApi.Workstation | undefined];
+  change: [item: MesMdWorkstationRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 const attrs = useAttrs(); // 透传属性
 const dialogRef = ref<InstanceType<typeof MdWorkstationSelectDialog>>(); // 工作站选择弹窗
 const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesMdWorkstationApi.Workstation>(); // 选中的工作站
+const selectedItem = ref<MesMdWorkstationRespVO>(); // 选中的工作站
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -96,7 +96,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的工作站 */
-function handleSelected(rows: MesMdWorkstationApi.Workstation[]) {
+function handleSelected(rows: MesMdWorkstationRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

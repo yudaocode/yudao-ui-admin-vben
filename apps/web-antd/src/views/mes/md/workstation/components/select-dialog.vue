@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
 
 import { nextTick, ref } from 'vue';
 
@@ -25,21 +25,21 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  selected: [rows: MesMdWorkstationApi.Workstation[]];
+  selected: [rows: MesMdWorkstationRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const multiple = ref(true); // 是否多选
-const selectedRows = ref<MesMdWorkstationApi.Workstation[]>([]); // 已选工作站列表
+const selectedRows = ref<MesMdWorkstationRespVO[]>([]); // 已选工作站列表
 const preSelectedIds = ref<number[]>([]); // 预选工作站编号列表
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesMdWorkstationApi.Workstation>();
+  const selectedMap = new Map<number, MesMdWorkstationRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesMdWorkstationApi.Workstation[];
+  ] as MesMdWorkstationRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -58,23 +58,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: MesMdWorkstationApi.Workstation) {
+function handleRadioChange(row: MesMdWorkstationRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesMdWorkstationApi.Workstation) {
+async function toggleMultipleRow(row: MesMdWorkstationRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({
-  row,
-}: {
-  row: MesMdWorkstationApi.Workstation;
-}) {
+async function handleCellDblclick({ row }: { row: MesMdWorkstationRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -89,7 +85,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesMdWorkstationApi.Workstation[];
+  const rows = gridApi.grid.getData() as MesMdWorkstationRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {
       continue;
@@ -145,12 +141,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdWorkstationApi.Workstation>,
+  } as VxeTableGridOptions<MesMdWorkstationRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesMdWorkstationApi.Workstation }) => {
+    radioChange: ({ row }: { row: MesMdWorkstationRespVO }) => {
       handleRadioChange(row);
     },
   },

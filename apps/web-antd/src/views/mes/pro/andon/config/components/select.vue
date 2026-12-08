@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProAndonConfigApi } from '#/api/mes/pro/andon/config';
+import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -30,11 +30,11 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesProAndonConfigApi.AndonConfig | undefined];
+  change: [item: MesProAndonConfigRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesProAndonConfigApi.AndonConfig[]>([]);
+const allList = ref<MesProAndonConfigRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -46,7 +46,7 @@ const selectValue = computed({
 /** 前端过滤：按 reason 模糊匹配 */
 function handleFilter(input: string, option: any) {
   const keyword = input.toLowerCase();
-  const item = option?.item as MesProAndonConfigApi.AndonConfig | undefined;
+  const item = option?.item as MesProAndonConfigRespVO | undefined;
   return Boolean(item?.reason?.toLowerCase().includes(keyword));
 }
 

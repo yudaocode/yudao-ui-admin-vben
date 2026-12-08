@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmReturnSalesLineApi } from '#/api/mes/wm/returnsales/line';
+import type {
+  MesWmReturnSalesLineRespVO,
+  MesWmReturnSalesLineSaveReqVO,
+} from '#/api/mes/wm/returnsales/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmReturnSalesLineApi.ReturnSalesLine>();
+const formData = ref<MesWmReturnSalesLineRespVO>();
 const returnId = ref<number>(); // 所属退货单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmReturnSalesLineApi.ReturnSalesLine;
-    data.returnId = returnId.value;
+    const data = (await formApi.getValues()) as MesWmReturnSalesLineSaveReqVO;
+    data.returnId = returnId.value as number;
     try {
       await (formData.value?.id
         ? updateReturnSalesLine({ ...data, id: formData.value.id })

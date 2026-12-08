@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
+import type {
+  MesDvMachineryRespVO,
+  MesDvMachinerySaveReqVO,
+} from '#/api/mes/dv/machinery';
 
 import { computed, ref } from 'vue';
 
@@ -27,7 +30,7 @@ import RepairList from './repair-list.vue';
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
 const subTabsName = ref('check'); // 当前资源页签
-const formData = ref<MesDvMachineryApi.Machinery>();
+const formData = ref<MesDvMachineryRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
@@ -76,7 +79,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesDvMachineryApi.Machinery;
+    const data = (await formApi.getValues()) as MesDvMachinerySaveReqVO;
     try {
       await (data.id ? updateMachinery(data) : createMachinery(data));
       // 关闭并提示

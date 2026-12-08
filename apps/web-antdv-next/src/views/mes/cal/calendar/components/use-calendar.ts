@@ -1,6 +1,6 @@
 import type { Dayjs } from 'dayjs';
 
-import type { MesCalCalendarApi } from '#/api/mes/cal/calendar';
+import type { MesCalCalendarRespVO } from '#/api/mes/cal/calendar';
 
 import { ref, watch } from 'vue';
 
@@ -19,9 +19,7 @@ import { getHolidayList } from '#/api/mes/cal/holiday';
 export function useCalendar() {
   const loading = ref(false);
   const currentDate = ref<Dayjs>(dayjs());
-  const calendarDayMap = ref<Map<string, MesCalCalendarApi.CalendarDay>>(
-    new Map(),
-  );
+  const calendarDayMap = ref<Map<string, MesCalCalendarRespVO>>(new Map());
   const holidaySet = ref(new Set<string>());
 
   /** 计算当前月份的起止时间 */
@@ -64,7 +62,7 @@ export function useCalendar() {
     try {
       const { endDay, startDay } = getMonthRange();
       const list = await getCalendarList({ ...params, endDay, startDay });
-      const map = new Map<string, MesCalCalendarApi.CalendarDay>();
+      const map = new Map<string, MesCalCalendarRespVO>();
       for (const item of list || []) {
         const day = item.day ? dayjs(item.day).format('YYYY-MM-DD') : '';
         if (day) {

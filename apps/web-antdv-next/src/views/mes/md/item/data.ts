@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemApi } from '#/api/mes/md/item';
-import type { MesMdProductBomApi } from '#/api/mes/md/item/productBom';
+import type { MesMdItemRespVO } from '#/api/mes/md/item';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
 
 import { h, markRaw } from 'vue';
 
@@ -262,9 +262,9 @@ export function useImportFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MesMdItemApi.Item,
+    row: MesMdItemRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<MesMdItemApi.Item>['columns'] {
+): VxeTableGridOptions<MesMdItemRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {
@@ -372,7 +372,7 @@ export function useItemSelectGridFormSchema(): VbenFormSchema[] {
 /** 物料选择弹窗列表字段 */
 export function useItemSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesMdItemApi.Item>['columns'] {
+): VxeTableGridOptions<MesMdItemRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     {
@@ -426,56 +426,55 @@ export function useItemSelectGridColumns(
 /** 产品 BOM 子表字段 */
 export function useProductBomGridColumns(
   isReadOnly = false,
-): VxeTableGridOptions<MesMdProductBomApi.ProductBom>['columns'] {
-  const columns: VxeTableGridOptions<MesMdProductBomApi.ProductBom>['columns'] =
-    [
-      {
-        field: 'bomItemCode',
-        title: '物料编码',
-        minWidth: 160,
-        align: 'center',
+): VxeTableGridOptions<MesMdProductBomRespVO>['columns'] {
+  const columns: VxeTableGridOptions<MesMdProductBomRespVO>['columns'] = [
+    {
+      field: 'bomItemCode',
+      title: '物料编码',
+      minWidth: 160,
+      align: 'center',
+    },
+    {
+      field: 'bomItemName',
+      title: '物料名称',
+      minWidth: 160,
+      align: 'center',
+    },
+    {
+      field: 'bomItemSpecification',
+      title: '规格型号',
+      minWidth: 140,
+      align: 'center',
+    },
+    {
+      field: 'unitMeasureName',
+      title: '单位',
+      width: 80,
+      align: 'center',
+    },
+    {
+      field: 'itemOrProduct',
+      title: '物料/产品',
+      width: 110,
+      align: 'center',
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.MES_MD_ITEM_OR_PRODUCT },
       },
-      {
-        field: 'bomItemName',
-        title: '物料名称',
-        minWidth: 160,
-        align: 'center',
-      },
-      {
-        field: 'bomItemSpecification',
-        title: '规格型号',
-        minWidth: 140,
-        align: 'center',
-      },
-      {
-        field: 'unitMeasureName',
-        title: '单位',
-        width: 80,
-        align: 'center',
-      },
-      {
-        field: 'itemOrProduct',
-        title: '物料/产品',
-        width: 110,
-        align: 'center',
-        cellRender: {
-          name: 'CellDict',
-          props: { type: DICT_TYPE.MES_MD_ITEM_OR_PRODUCT },
-        },
-      },
-      {
-        field: 'quantity',
-        title: '用量比例',
-        width: 100,
-        align: 'center',
-      },
-      {
-        field: 'remark',
-        title: '备注',
-        minWidth: 140,
-        align: 'center',
-      },
-    ];
+    },
+    {
+      field: 'quantity',
+      title: '用量比例',
+      width: 100,
+      align: 'center',
+    },
+    {
+      field: 'remark',
+      title: '备注',
+      minWidth: 140,
+      align: 'center',
+    },
+  ];
 
   if (!isReadOnly) {
     columns.push({

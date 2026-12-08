@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesMdAutoCodeRuleApi } from '#/api/mes/md/autocode/rule';
+import type {
+  MesMdAutoCodeRuleRespVO,
+  MesMdAutoCodeRuleSaveReqVO,
+} from '#/api/mes/md/autocode/rule';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { useFormSchema } from '../data';
 import PartList from './part-list.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesMdAutoCodeRuleApi.AutoCodeRule>();
+const formData = ref<MesMdAutoCodeRuleRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['编码规则'])
@@ -40,7 +43,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 清理未启用补齐时的补齐字段 */
-function normalizeRuleData(data: MesMdAutoCodeRuleApi.AutoCodeRule) {
+function normalizeRuleData(data: MesMdAutoCodeRuleSaveReqVO) {
   if (!data.padded) {
     data.paddedChar = undefined;
     data.paddedMethod = undefined;
@@ -57,7 +60,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data = normalizeRuleData(
-      (await formApi.getValues()) as MesMdAutoCodeRuleApi.AutoCodeRule,
+      (await formApi.getValues()) as MesMdAutoCodeRuleSaveReqVO,
     );
     try {
       await (formData.value?.id
@@ -77,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MesMdAutoCodeRuleApi.AutoCodeRule;
+    const data = modalApi.getData() as MesMdAutoCodeRuleRespVO;
     if (!data?.id) {
       return;
     }

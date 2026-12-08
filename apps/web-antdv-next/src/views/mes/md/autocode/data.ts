@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdAutoCodePartApi } from '#/api/mes/md/autocode/part';
-import type { MesMdAutoCodeRuleApi } from '#/api/mes/md/autocode/rule';
+import type { MesMdAutoCodePartRespVO } from '#/api/mes/md/autocode/part';
+import type { MesMdAutoCodeRuleRespVO } from '#/api/mes/md/autocode/rule';
 
 import {
   CommonStatusEnum,
@@ -162,7 +162,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdAutoCodeRuleApi.AutoCodeRule>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdAutoCodeRuleRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -389,7 +389,7 @@ export function usePartFormSchema(): VbenFormSchema[] {
 }
 
 /** 编码规则分段的字段 */
-export function usePartGridColumns(): VxeTableGridOptions<MesMdAutoCodePartApi.AutoCodePart>['columns'] {
+export function usePartGridColumns(): VxeTableGridOptions<MesMdAutoCodePartRespVO>['columns'] {
   return [
     {
       field: 'sort',

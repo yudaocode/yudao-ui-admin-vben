@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { ref } from 'vue';
 
@@ -43,17 +43,17 @@ function handleCreate() {
 }
 
 /** 添加下级设备类型 */
-function handleAppend(row: MesDvMachineryTypeApi.MachineryType) {
+function handleAppend(row: MesDvMachineryTypeRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑设备类型 */
-function handleEdit(row: MesDvMachineryTypeApi.MachineryType) {
+function handleEdit(row: MesDvMachineryTypeRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除设备类型 */
-async function handleDelete(row: MesDvMachineryTypeApi.MachineryType) {
+async function handleDelete(row: MesDvMachineryTypeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesDvMachineryTypeApi.MachineryType>,
+  } as VxeTableGridOptions<MesDvMachineryTypeRespVO>,
 });
 </script>
 

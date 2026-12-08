@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesQcTemplateApi } from '#/api/mes/qc/template';
+import type {
+  MesQcTemplateRespVO,
+  MesQcTemplateSaveReqVO,
+} from '#/api/mes/qc/template';
 
 import { computed, ref } from 'vue';
 
@@ -24,7 +27,7 @@ import ItemList from './item-list.vue';
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 弹窗形态：新增/编辑/详情
 const subTabsName = ref('indicator'); // 当前激活的子表 tab
-const formData = ref<MesQcTemplateApi.Template>();
+const formData = ref<MesQcTemplateRespVO>();
 
 const getTitle = computed(() => {
   if (formType.value === 'detail') {
@@ -61,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesQcTemplateApi.Template;
+    const data = (await formApi.getValues()) as MesQcTemplateSaveReqVO;
     try {
       await (formData.value?.id ? updateTemplate(data) : createTemplate(data));
       // 关闭并提示

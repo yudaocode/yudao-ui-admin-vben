@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmPackageLineApi } from '#/api/mes/wm/packages/line';
+import type {
+  MesWmPackageLineRespVO,
+  MesWmPackageLineSaveReqVO,
+} from '#/api/mes/wm/packages/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmPackageLineApi.PackageLine>();
+const formData = ref<MesWmPackageLineRespVO>();
 const packageId = ref<number>();
 
 const getTitle = computed(() =>
@@ -49,8 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesWmPackageLineApi.PackageLine;
-    data.packageId = packageId.value;
+    const data = (await formApi.getValues()) as MesWmPackageLineSaveReqVO;
+    data.packageId = packageId.value as number;
     try {
       await (formData.value?.id
         ? updatePackageLine({ ...data, id: formData.value.id })

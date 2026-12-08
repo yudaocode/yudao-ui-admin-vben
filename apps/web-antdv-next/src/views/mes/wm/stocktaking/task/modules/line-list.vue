@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmStockTakingTaskLineApi } from '#/api/mes/wm/stocktaking/task/line';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmStockTakingTaskLineRespVO } from '#/api/mes/wm/stocktaking/task/line';
 
 import { computed, ref } from 'vue';
 
@@ -39,9 +39,7 @@ function handleAdd() {
 }
 
 /** 库存选择确认回调：将选中的库存记录批量创建为盘点行 */
-async function handleStockSelected(
-  rows: MesWmMaterialStockApi.MaterialStock[],
-) {
+async function handleStockSelected(rows: MesWmMaterialStockRespVO[]) {
   if (rows.length === 0) {
     return;
   }
@@ -62,9 +60,7 @@ async function handleStockSelected(
 }
 
 /** 删除盘点行 */
-async function handleDelete(
-  row: MesWmStockTakingTaskLineApi.StockTakingTaskLine,
-) {
+async function handleDelete(row: MesWmStockTakingTaskLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
@@ -104,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmStockTakingTaskLineApi.StockTakingTaskLine>,
+  } as VxeTableGridOptions<MesWmStockTakingTaskLineRespVO>,
 });
 
 defineExpose({ refresh: handleRefresh });

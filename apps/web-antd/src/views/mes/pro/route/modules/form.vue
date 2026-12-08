@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProRouteApi } from '#/api/mes/pro/route';
+import type {
+  MesProRouteRespVO,
+  MesProRouteSaveReqVO,
+} from '#/api/mes/pro/route';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import ProductList from './product-list.vue';
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
 const subTab = ref('process'); // 当前激活的子表 Tab
-const formData = ref<MesProRouteApi.Route>();
+const formData = ref<MesProRouteRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
@@ -56,17 +59,17 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesProRouteApi.Route;
+    const data = (await formApi.getValues()) as MesProRouteSaveReqVO;
     try {
       if (formType.value === 'create') {
         // 新增成功后切到编辑模式，方便继续维护组成工序、关联产品
         const id = await createRoute(data);
-        formData.value = { ...data, id };
+        formData.value = { ...data, id } as MesProRouteRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateRoute(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesProRouteRespVO;
       }
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));

@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMiscReceiptApi } from '#/api/mes/wm/miscreceipt';
-import type { MesWmMiscReceiptLineApi } from '#/api/mes/wm/miscreceipt/line';
+import type { MesWmMiscReceiptRespVO } from '#/api/mes/wm/miscreceipt';
+import type { MesWmMiscReceiptLineRespVO } from '#/api/mes/wm/miscreceipt/line';
 
 import { h, markRaw } from 'vue';
 
@@ -206,7 +206,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmMiscReceiptApi.MiscReceipt>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmMiscReceiptRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -265,7 +265,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmMiscReceiptApi.MiscRe
 /** 入库单行子表的字段 */
 export function useLineGridColumns(
   editable = true,
-): VxeTableGridOptions<MesWmMiscReceiptLineApi.MiscReceiptLine>['columns'] {
+): VxeTableGridOptions<MesWmMiscReceiptLineRespVO>['columns'] {
   return [
     {
       field: 'itemCode',

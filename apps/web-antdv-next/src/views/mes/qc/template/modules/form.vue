@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesQcTemplateApi } from '#/api/mes/qc/template';
+import type {
+  MesQcTemplateRespVO,
+  MesQcTemplateSaveReqVO,
+} from '#/api/mes/qc/template';
 
 import { computed, ref } from 'vue';
 
@@ -28,7 +31,7 @@ const templateTabItems = [
   { key: 'indicator', label: '检测指标项' },
   { key: 'item', label: '产品关联' },
 ];
-const formData = ref<MesQcTemplateApi.Template>();
+const formData = ref<MesQcTemplateRespVO>();
 
 const getTitle = computed(() => {
   if (formType.value === 'detail') {
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesQcTemplateApi.Template;
+    const data = (await formApi.getValues()) as MesQcTemplateSaveReqVO;
     try {
       await (formData.value?.id ? updateTemplate(data) : createTemplate(data));
       // 关闭并提示

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmSalesNoticeLineApi } from '#/api/mes/wm/salesnotice/line';
+import type { MesWmSalesNoticeLineRespVO } from '#/api/mes/wm/salesnotice/line';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -31,14 +31,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmSalesNoticeLineApi.SalesNoticeLine | undefined];
+  change: [item: MesWmSalesNoticeLineRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmSalesNoticeLineSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmSalesNoticeLineApi.SalesNoticeLine>();
+const selectedItem = ref<MesWmSalesNoticeLineRespVO>();
 
 const displayLabel = computed(() => {
   const item = selectedItem.value;
@@ -108,7 +108,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmSalesNoticeLineApi.SalesNoticeLine[]) {
+function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

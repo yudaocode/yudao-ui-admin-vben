@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdVendorApi } from '#/api/mes/md/vendor';
+import type { MesMdVendorRespVO } from '#/api/mes/md/vendor';
 
 import { h } from 'vue';
 
@@ -318,7 +318,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdVendorApi.Vendor>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdVendorRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -423,7 +423,7 @@ export function useVendorSelectGridFormSchema(): VbenFormSchema[] {
 /** 供应商选择弹窗的字段 */
 export function useVendorSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesMdVendorApi.Vendor>['columns'] {
+): VxeTableGridOptions<MesMdVendorRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     {

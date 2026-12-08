@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
 
 import { markRaw } from 'vue';
 
@@ -82,9 +82,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onFrozenChange: (
     newFrozen: boolean,
-    row: MesWmMaterialStockApi.MaterialStock,
+    row: MesWmMaterialStockRespVO,
   ) => Promise<boolean | undefined>,
-): VxeTableGridOptions<MesWmMaterialStockApi.MaterialStock>['columns'] {
+): VxeTableGridOptions<MesWmMaterialStockRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {
@@ -236,7 +236,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesWmMaterialStockApi.MaterialStock>['columns'] {
+): VxeTableGridOptions<MesWmMaterialStockRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProProcessContentApi } from '#/api/mes/pro/process/content';
+import type { MesProProcessContentRespVO } from '#/api/mes/pro/process/content';
 
 import { ref, watch } from 'vue';
 
@@ -26,7 +26,7 @@ const props = defineProps<{
 }>();
 
 const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
-const list = ref<MesProProcessContentApi.ProcessContent[]>([]);
+const list = ref<MesProProcessContentRespVO[]>([]);
 
 const [ContentFormModal, contentFormModalApi] = useVbenModal({
   connectedComponent: ContentForm,
@@ -47,7 +47,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProProcessContentApi.ProcessContent>,
+  } as VxeTableGridOptions<MesProProcessContentRespVO>,
 });
 
 /** 加载工序内容列表 */
@@ -68,14 +68,14 @@ function handleCreate() {
 }
 
 /** 编辑工序步骤 */
-function handleEdit(row: MesProProcessContentApi.ProcessContent) {
+function handleEdit(row: MesProProcessContentRespVO) {
   contentFormModalApi
     .setData({ id: row.id, processId: props.processId })
     .open();
 }
 
 /** 删除工序步骤 */
-async function handleDelete(row: MesProProcessContentApi.ProcessContent) {
+async function handleDelete(row: MesProProcessContentRespVO) {
   await deleteProcessContent(row.id!);
   message.success($t('ui.actionMessage.deleteSuccess', ['工序步骤']));
   await getList();

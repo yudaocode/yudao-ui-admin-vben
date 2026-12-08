@@ -1,7 +1,11 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProAndonRecordApi } from '#/api/mes/pro/andon/record';
+import type {
+  MesProAndonRecordCreateReqVO,
+  MesProAndonRecordRespVO,
+  MesProAndonRecordUpdateReqVO,
+} from '#/api/mes/pro/andon/record';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +27,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式：新增 / 处置 / 详情
-const formData = ref<MesProAndonRecordApi.AndonRecord>();
+const formData = ref<MesProAndonRecordRespVO>();
 const userStore = useUserStore();
 
 const isUpdate = computed(() => formType.value === 'update'); // 是否处置模式
@@ -53,12 +57,11 @@ const [Form, formApi] = useVbenForm({
 async function handleSave() {
   modalApi.lock();
   try {
-    const values =
-      (await formApi.getValues()) as MesProAndonRecordApi.AndonRecord;
+    const values = (await formApi.getValues()) as MesProAndonRecordUpdateReqVO;
     await updateAndonRecord({
       handlerUserId: values.handlerUserId,
       handleTime: values.handleTime,
-      id: formData.value?.id,
+      id: formData.value?.id as number,
       remark: values.remark,
       status: MesProAndonStatusEnum.ACTIVE,
     });
@@ -72,8 +75,7 @@ async function handleSave() {
 
 /** 处置：标记已处置（状态变为 HANDLED） */
 async function handleFinish() {
-  const values =
-    (await formApi.getValues()) as MesProAndonRecordApi.AndonRecord;
+  const values = (await formApi.getValues()) as MesProAndonRecordUpdateReqVO;
   if (!values.handleTime) {
     message.warning('标记已处置时，处置时间不能为空');
     return;
@@ -87,7 +89,7 @@ async function handleFinish() {
     await updateAndonRecord({
       handlerUserId: values.handlerUserId,
       handleTime: values.handleTime,
-      id: formData.value?.id,
+      id: formData.value?.id as number,
       remark: values.remark,
       status: MesProAndonStatusEnum.HANDLED,
     });
@@ -111,8 +113,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProAndonRecordApi.AndonRecord;
+    const data = (await formApi.getValues()) as MesProAndonRecordCreateReqVO;
     try {
       await createAndonRecord(data);
       // 关闭并提示
@@ -144,7 +145,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getAndonRecord(data.id);
-      const initial: MesProAndonRecordApi.AndonRecord = { ...formData.value };
+      const initial: MesProAndonRecordRespVO = { ...formData.value };
       // 处置模式下，默认填充处置时间和处置人，方便快速保存
       if (isUpdate.value) {
         if (!initial.handleTime) {

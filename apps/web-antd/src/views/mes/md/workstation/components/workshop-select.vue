@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdWorkshopApi } from '#/api/mes/md/workstation/workshop';
+import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { parseId } from '@vben/utils';
 
 import { Select, Tag, Tooltip } from 'ant-design-vue';
 
-import { getWorkshopSimpleList } from '#/api/mes/md/workstation/workshop';
+import { getSimpleWorkshopList } from '#/api/mes/md/workstation/workshop';
 
 defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false });
 
@@ -27,12 +27,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesMdWorkshopApi.Workshop | undefined];
+  change: [item: MesMdWorkshopRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesMdWorkshopApi.Workshop[]>([]);
-const selectedItem = ref<MesMdWorkshopApi.Workshop>();
+const allList = ref<MesMdWorkshopRespVO[]>([]);
+const selectedItem = ref<MesMdWorkshopRespVO>();
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -43,7 +43,7 @@ const selectValue = computed({
 
 function handleFilter(input: string, option: any) {
   const keyword = input.toLowerCase();
-  const item = option?.item as MesMdWorkshopApi.Workshop | undefined;
+  const item = option?.item as MesMdWorkshopRespVO | undefined;
   return Boolean(
     item?.name?.toLowerCase().includes(keyword) ||
     item?.code?.toLowerCase().includes(keyword),
@@ -73,7 +73,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getWorkshopSimpleList();
+  allList.value = await getSimpleWorkshopList();
   syncSelectedItem(props.modelValue);
 });
 </script>

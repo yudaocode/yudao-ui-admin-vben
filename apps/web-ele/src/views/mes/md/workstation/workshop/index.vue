@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkshopApi } from '#/api/mes/md/workstation/workshop';
+import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,17 +32,17 @@ function handleCreate() {
 }
 
 /** 查看车间 */
-function handleDetail(row: MesMdWorkshopApi.Workshop) {
+function handleDetail(row: MesMdWorkshopRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑车间 */
-function handleEdit(row: MesMdWorkshopApi.Workshop) {
+function handleEdit(row: MesMdWorkshopRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除车间 */
-async function handleDelete(row: MesMdWorkshopApi.Workshop) {
+async function handleDelete(row: MesMdWorkshopRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdWorkshopApi.Workshop>,
+  } as VxeTableGridOptions<MesMdWorkshopRespVO>,
 });
 </script>
 

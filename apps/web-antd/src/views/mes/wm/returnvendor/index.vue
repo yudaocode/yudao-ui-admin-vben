@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmReturnVendorApi } from '#/api/mes/wm/returnvendor';
+import type { MesWmReturnVendorRespVO } from '#/api/mes/wm/returnvendor';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmReturnVendorStatusEnum } from '@vben/constants';
@@ -36,27 +36,27 @@ function handleCreate() {
 }
 
 /** 查看供应商退货单 */
-function handleDetail(row: MesWmReturnVendorApi.ReturnVendor) {
+function handleDetail(row: MesWmReturnVendorRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑供应商退货单 */
-function handleEdit(row: MesWmReturnVendorApi.ReturnVendor) {
+function handleEdit(row: MesWmReturnVendorRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行拣货 */
-function handleStock(row: MesWmReturnVendorApi.ReturnVendor) {
+function handleStock(row: MesWmReturnVendorRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 完成退货 */
-function handleFinish(row: MesWmReturnVendorApi.ReturnVendor) {
+function handleFinish(row: MesWmReturnVendorRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除供应商退货单 */
-async function handleDelete(row: MesWmReturnVendorApi.ReturnVendor) {
+async function handleDelete(row: MesWmReturnVendorRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -71,7 +71,7 @@ async function handleDelete(row: MesWmReturnVendorApi.ReturnVendor) {
 }
 
 /** 取消供应商退货单 */
-async function handleCancel(row: MesWmReturnVendorApi.ReturnVendor) {
+async function handleCancel(row: MesWmReturnVendorRespVO) {
   await cancelReturnVendor(row.id!);
   message.success('取消成功');
   handleRefresh();
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmReturnVendorApi.ReturnVendor>,
+  } as VxeTableGridOptions<MesWmReturnVendorRespVO>,
 });
 </script>
 

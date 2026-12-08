@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesTmToolApi } from '#/api/mes/tm/tool';
+import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
 
 import { h, markRaw } from 'vue';
 
@@ -128,7 +128,7 @@ export function useFormSchema(
         min: 1,
         onChange: async (value?: number) => {
           const values = (await formApi?.getValues()) as
-            | MesTmToolApi.Tool
+            | MesTmToolRespVO
             | undefined;
           if (!values?.id) {
             await formApi?.setFieldValue('availableQuantity', value);
@@ -271,7 +271,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesTmToolApi.Tool>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesTmToolRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -395,7 +395,7 @@ export function useToolSelectGridFormSchema(): VbenFormSchema[] {
 /** 工具选择弹窗的字段 */
 export function useToolSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesTmToolApi.Tool>['columns'] {
+): VxeTableGridOptions<MesTmToolRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     { field: 'code', title: '工具编码', width: 120 },

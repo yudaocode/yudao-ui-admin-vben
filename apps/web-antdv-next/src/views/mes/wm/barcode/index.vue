@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
+import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -36,11 +36,11 @@ const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>();
 
 const checkedIds = ref<number[]>([]);
-const checkedRows = ref<MesWmBarcodeApi.Barcode[]>([]);
+const checkedRows = ref<MesWmBarcodeRespVO[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: MesWmBarcodeApi.Barcode[];
+  records: MesWmBarcodeRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
   checkedRows.value = records;
@@ -57,12 +57,12 @@ function handleCreate() {
 }
 
 /** 编辑条码 */
-function handleEdit(row: MesWmBarcodeApi.Barcode) {
+function handleEdit(row: MesWmBarcodeRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除条码 */
-async function handleDelete(row: MesWmBarcodeApi.Barcode) {
+async function handleDelete(row: MesWmBarcodeRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [
       row.bizName || row.bizCode || '',
@@ -98,7 +98,7 @@ async function handleDeleteBatch() {
 }
 
 /** 查看条码 */
-function handleView(row: MesWmBarcodeApi.Barcode) {
+function handleView(row: MesWmBarcodeRespVO) {
   barcodeDetailRef.value?.open(row);
 }
 
@@ -177,7 +177,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmBarcodeApi.Barcode>,
+  } as VxeTableGridOptions<MesWmBarcodeRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
 
 import { ref } from 'vue';
 
@@ -39,17 +39,17 @@ function handleCreate() {
 }
 
 /** 添加下级分类 */
-function handleAppend(row: MesMdItemTypeApi.ItemType) {
+function handleAppend(row: MesMdItemTypeRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑分类 */
-function handleEdit(row: MesMdItemTypeApi.ItemType) {
+function handleEdit(row: MesMdItemTypeRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分类 */
-async function handleDelete(row: MesMdItemTypeApi.ItemType) {
+async function handleDelete(row: MesMdItemTypeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -95,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<MesMdItemTypeApi.ItemType>,
+  } as VxeTableGridOptions<MesMdItemTypeRespVO>,
 });
 </script>
 

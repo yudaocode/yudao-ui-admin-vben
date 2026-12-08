@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
 
 import { computed, ref } from 'vue';
 
@@ -17,8 +17,8 @@ import TaskList from './task-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<'detail' | 'schedule'>('schedule');
-const workOrder = ref<MesProWorkOrderApi.WorkOrder>(); // 当前工单详情
-const routeProcessList = ref<MesProRouteProcessApi.RouteProcess[]>([]); // 工艺路线工序列表
+const workOrder = ref<MesProWorkOrderRespVO>(); // 当前工单详情
+const routeProcessList = ref<MesProRouteProcessRespVO[]>([]); // 工艺路线工序列表
 const activeProcessStep = ref(0); // 当前工序步骤索引
 const currentRouteId = ref(0); // 当前工艺路线编号
 

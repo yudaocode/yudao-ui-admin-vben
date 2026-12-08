@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
-import type { MesWmStockTakingPlanParamApi } from '#/api/mes/wm/stocktaking/plan/param';
+import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
+import type { MesWmStockTakingPlanParamRespVO } from '#/api/mes/wm/stocktaking/plan/param';
 
 import { h, markRaw } from 'vue';
 
@@ -182,9 +182,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MesWmStockTakingPlanApi.StockTakingPlan,
+    row: MesWmStockTakingPlanRespVO,
   ) => Promise<boolean | undefined>,
-): VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingPlanRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -261,7 +261,7 @@ export function useGridColumns(
 /** 盘点方案条件列表的字段 */
 export function useParamGridColumns(
   editable = true,
-): VxeTableGridOptions<MesWmStockTakingPlanParamApi.StockTakingPlanParam>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingPlanParamRespVO>['columns'] {
   return [
     {
       field: 'type',
@@ -412,7 +412,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesWmStockTakingPlanApi.StockTakingPlan>['columns'] {
+): VxeTableGridOptions<MesWmStockTakingPlanRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

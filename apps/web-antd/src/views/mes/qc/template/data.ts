@@ -1,8 +1,8 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcTemplateApi } from '#/api/mes/qc/template';
-import type { MesQcTemplateIndicatorApi } from '#/api/mes/qc/template/indicator';
-import type { MesQcTemplateItemApi } from '#/api/mes/qc/template/item';
+import type { MesQcTemplateRespVO } from '#/api/mes/qc/template';
+import type { MesQcTemplateIndicatorRespVO } from '#/api/mes/qc/template/indicator';
+import type { MesQcTemplateItemRespVO } from '#/api/mes/qc/template/item';
 
 import { h, markRaw } from 'vue';
 
@@ -149,7 +149,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcTemplateApi.Template>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcTemplateRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -198,7 +198,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcTemplateApi.Template>
 }
 
 /** 检测指标项子表的字段 */
-export function useIndicatorGridColumns(): VxeTableGridOptions<MesQcTemplateIndicatorApi.TemplateIndicator>['columns'] {
+export function useIndicatorGridColumns(): VxeTableGridOptions<MesQcTemplateIndicatorRespVO>['columns'] {
   return [
     {
       field: 'indicatorCode',
@@ -350,7 +350,7 @@ export function useIndicatorFormSchema(): VbenFormSchema[] {
 }
 
 /** 产品关联子表的字段 */
-export function useItemGridColumns(): VxeTableGridOptions<MesQcTemplateItemApi.TemplateItem>['columns'] {
+export function useItemGridColumns(): VxeTableGridOptions<MesQcTemplateItemRespVO>['columns'] {
   return [
     {
       field: 'itemCode',

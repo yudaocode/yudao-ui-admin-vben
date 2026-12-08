@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProProcessApi } from '#/api/mes/pro/process';
-import type { MesProProcessContentApi } from '#/api/mes/pro/process/content';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
+import type { MesProProcessContentRespVO } from '#/api/mes/pro/process/content';
 
 import { h } from 'vue';
 
@@ -143,7 +143,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProProcessApi.Process>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProProcessRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -263,7 +263,7 @@ export function useContentFormSchema(): VbenFormSchema[] {
 }
 
 /** 工序内容列表的字段 */
-export function useContentGridColumns(): VxeTableGridOptions<MesProProcessContentApi.ProcessContent>['columns'] {
+export function useContentGridColumns(): VxeTableGridOptions<MesProProcessContentRespVO>['columns'] {
   return [
     { field: 'sort', title: '序号', width: 80, align: 'center' },
     { field: 'content', title: '步骤说明', minWidth: 220 },

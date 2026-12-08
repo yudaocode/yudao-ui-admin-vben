@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvCheckRecordApi } from '#/api/mes/dv/checkrecord';
+import type {
+  MesDvCheckRecordRespVO,
+  MesDvCheckRecordSaveReqVO,
+} from '#/api/mes/dv/checkrecord';
 
 import { computed, ref } from 'vue';
 
@@ -24,7 +27,7 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesDvCheckRecordApi.CheckRecord>();
+const formData = ref<MesDvCheckRecordRespVO>();
 const isDetail = computed(() => formType.value === 'detail');
 const canSubmit = computed(
   () =>
@@ -62,7 +65,7 @@ async function handleSubmit() {
   modalApi.lock();
   try {
     await updateCheckRecord(
-      (await formApi.getValues()) as MesDvCheckRecordApi.CheckRecord,
+      (await formApi.getValues()) as MesDvCheckRecordSaveReqVO,
     );
     await submitCheckRecord(formData.value.id);
     await modalApi.close();
@@ -85,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesDvCheckRecordApi.CheckRecord;
+    const data = (await formApi.getValues()) as MesDvCheckRecordSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createCheckRecord(data);
@@ -93,12 +96,15 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id: id as number,
           status: MesDvCheckRecordStatusEnum.DRAFT,
-        };
+        } as MesDvCheckRecordRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateCheckRecord(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = {
+          ...formData.value,
+          ...data,
+        } as MesDvCheckRecordRespVO;
       }
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));

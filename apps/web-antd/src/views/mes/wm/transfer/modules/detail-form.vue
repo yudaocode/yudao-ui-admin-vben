@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmTransferDetailApi } from '#/api/mes/wm/transfer/detail';
+import type {
+  MesWmTransferDetailRespVO,
+  MesWmTransferDetailSaveReqVO,
+} from '#/api/mes/wm/transfer/detail';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useDetailFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [lineId: number] }>();
-const formData = ref<MesWmTransferDetailApi.TransferDetail>();
+const formData = ref<MesWmTransferDetailRespVO>();
 const transferId = ref<number>(); // 所属转移单编号
 const lineId = ref<number>(); // 所属转移单行编号
 
@@ -50,10 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmTransferDetailApi.TransferDetail;
-    data.transferId = transferId.value;
-    data.lineId = lineId.value;
+    const data = (await formApi.getValues()) as MesWmTransferDetailSaveReqVO;
+    data.transferId = transferId.value as number;
+    data.lineId = lineId.value as number;
     try {
       await (formData.value?.id
         ? updateTransferDetail({ ...data, id: formData.value.id })

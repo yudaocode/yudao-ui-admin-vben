@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmProductReceiptApi } from '#/api/mes/wm/productreceipt';
+import type {
+  MesWmProductReceiptRespVO,
+  MesWmProductReceiptSaveReqVO,
+} from '#/api/mes/wm/productreceipt';
 
 import { computed, ref } from 'vue';
 
@@ -27,7 +30,7 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmProductReceiptApi.ProductReceipt>();
+const formData = ref<MesWmProductReceiptRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）
@@ -80,8 +83,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data =
-        (await formApi.getValues()) as MesWmProductReceiptApi.ProductReceipt;
+      const data = (await formApi.getValues()) as MesWmProductReceiptSaveReqVO;
       await updateProductReceipt({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -151,8 +153,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmProductReceiptApi.ProductReceipt;
+    const data = (await formApi.getValues()) as MesWmProductReceiptSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateProductReceipt({ ...formData.value, ...data });
@@ -163,7 +164,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id,
           status: MesWmProductReceiptStatusEnum.PREPARE,
-        };
+        } as MesWmProductReceiptRespVO;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

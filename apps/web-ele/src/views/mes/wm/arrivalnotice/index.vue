@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmArrivalNoticeApi } from '#/api/mes/wm/arrivalnotice';
+import type { MesWmArrivalNoticeRespVO } from '#/api/mes/wm/arrivalnotice';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmArrivalNoticeStatusEnum } from '@vben/constants';
@@ -35,17 +35,17 @@ function handleCreate() {
 }
 
 /** 查看到货通知单 */
-function handleDetail(row: MesWmArrivalNoticeApi.ArrivalNotice) {
+function handleDetail(row: MesWmArrivalNoticeRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑到货通知单 */
-function handleEdit(row: MesWmArrivalNoticeApi.ArrivalNotice) {
+function handleEdit(row: MesWmArrivalNoticeRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除到货通知单 */
-async function handleDelete(row: MesWmArrivalNoticeApi.ArrivalNotice) {
+async function handleDelete(row: MesWmArrivalNoticeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -101,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmArrivalNoticeApi.ArrivalNotice>,
+  } as VxeTableGridOptions<MesWmArrivalNoticeRespVO>,
 });
 </script>
 

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmProductIssueLineApi } from '#/api/mes/wm/productissue/line';
+import type {
+  MesWmProductIssueLineRespVO,
+  MesWmProductIssueLineSaveReqVO,
+} from '#/api/mes/wm/productissue/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmProductIssueLineApi.ProductIssueLine>();
+const formData = ref<MesWmProductIssueLineRespVO>();
 const issueId = ref<number>(); // 所属领料单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmProductIssueLineApi.ProductIssueLine;
-    data.issueId = issueId.value;
+    const data = (await formApi.getValues()) as MesWmProductIssueLineSaveReqVO;
+    data.issueId = issueId.value as number;
     try {
       await (formData.value?.id
         ? updateProductIssueLine({ ...data, id: formData.value.id })

@@ -1,9 +1,9 @@
-import type { MesHomeApi } from '#/api/mes/home';
+import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 
 import { MesProWorkOrderStatusEnum } from '@vben/constants';
 
 /** 首页汇总统计默认值 */
-export const defaultSummary: MesHomeApi.Summary = {
+export const defaultSummary: MesHomeSummaryRespVO = {
   andonActiveCount: 0,
   machineryMaintenance: 0,
   machineryProducing: 0,

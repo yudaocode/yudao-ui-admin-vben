@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIpqcApi } from '#/api/mes/qc/ipqc';
-import type { MesQcIqcApi } from '#/api/mes/qc/iqc';
-import type { MesQcOqcApi } from '#/api/mes/qc/oqc';
-import type { MesQcPendingInspectApi } from '#/api/mes/qc/pendinginspect';
-import type { MesQcRqcApi } from '#/api/mes/qc/rqc';
+import type { MesQcIpqcRespVO } from '#/api/mes/qc/ipqc';
+import type { MesQcIqcRespVO } from '#/api/mes/qc/iqc';
+import type { MesQcOqcRespVO } from '#/api/mes/qc/oqc';
+import type { MesQcPendingInspectRespVO } from '#/api/mes/qc/pendinginspect';
+import type { MesQcRqcRespVO } from '#/api/mes/qc/rqc';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesQcTypeEnum } from '@vben/constants';
@@ -12,26 +12,26 @@ import { MesQcTypeEnum } from '@vben/constants';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPendingInspectPage } from '#/api/mes/qc/pendinginspect';
 
-import IpqcForm from '../ipqc/modules/form.vue';
-import IqcForm from '../iqc/modules/form.vue';
-import OqcForm from '../oqc/modules/form.vue';
-import RqcForm from '../rqc/modules/form.vue';
+import { QcIpqcForm } from '../ipqc/components';
+import { QcIqcForm } from '../iqc/components';
+import { QcOqcForm } from '../oqc/components';
+import { QcRqcForm } from '../rqc/components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 const [IqcFormModal, iqcFormModalApi] = useVbenModal({
-  connectedComponent: IqcForm,
+  connectedComponent: QcIqcForm,
   destroyOnClose: true,
 });
 const [IpqcFormModal, ipqcFormModalApi] = useVbenModal({
-  connectedComponent: IpqcForm,
+  connectedComponent: QcIpqcForm,
   destroyOnClose: true,
 });
 const [OqcFormModal, oqcFormModalApi] = useVbenModal({
-  connectedComponent: OqcForm,
+  connectedComponent: QcOqcForm,
   destroyOnClose: true,
 });
 const [RqcFormModal, rqcFormModalApi] = useVbenModal({
-  connectedComponent: RqcForm,
+  connectedComponent: QcRqcForm,
   destroyOnClose: true,
 });
 
@@ -41,8 +41,8 @@ function handleRefresh() {
 }
 
 /** 创建来料检验单（IQC） */
-function handleCreateIqc(row: MesQcPendingInspectApi.PendingInspect) {
-  const prefill: MesQcIqcApi.Iqc = {
+function handleCreateIqc(row: MesQcPendingInspectRespVO) {
+  const prefill: Partial<MesQcIqcRespVO> = {
     itemId: row.itemId,
     name: `${row.sourceDocCode} 来料检验单`,
     receivedQuantity: row.quantity,
@@ -57,8 +57,8 @@ function handleCreateIqc(row: MesQcPendingInspectApi.PendingInspect) {
 }
 
 /** 创建过程检验单（IPQC） */
-function handleCreateIpqc(row: MesQcPendingInspectApi.PendingInspect) {
-  const prefill: MesQcIpqcApi.Ipqc = {
+function handleCreateIpqc(row: MesQcPendingInspectRespVO) {
+  const prefill: Partial<MesQcIpqcRespVO> = {
     checkQuantity: row.quantity,
     inspectDate: row.recordTime,
     itemId: row.itemId,
@@ -75,8 +75,8 @@ function handleCreateIpqc(row: MesQcPendingInspectApi.PendingInspect) {
 }
 
 /** 创建出货检验单（OQC） */
-function handleCreateOqc(row: MesQcPendingInspectApi.PendingInspect) {
-  const prefill: MesQcOqcApi.Oqc = {
+function handleCreateOqc(row: MesQcPendingInspectRespVO) {
+  const prefill: Partial<MesQcOqcRespVO> = {
     clientId: row.clientId,
     itemId: row.itemId,
     name: `${row.sourceDocCode} 出货检验单`,
@@ -91,8 +91,8 @@ function handleCreateOqc(row: MesQcPendingInspectApi.PendingInspect) {
 }
 
 /** 创建退货检验单（RQC） */
-function handleCreateRqc(row: MesQcPendingInspectApi.PendingInspect) {
-  const prefill: MesQcRqcApi.Rqc = {
+function handleCreateRqc(row: MesQcPendingInspectRespVO) {
+  const prefill: Partial<MesQcRqcRespVO> = {
     checkQuantity: row.quantity,
     inspectDate: row.recordTime,
     itemId: row.itemId,
@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcPendingInspectApi.PendingInspect>,
+  } as VxeTableGridOptions<MesQcPendingInspectRespVO>,
 });
 </script>
 

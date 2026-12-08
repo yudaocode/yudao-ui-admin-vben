@@ -2,37 +2,69 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MesDvRepairApi {
-  /** MES 维修工单 */
-  export interface Repair {
-    id?: number; // 工单编号
-    code?: string; // 维修工单编码
-    name?: string; // 维修工单名称
-    machineryId?: number; // 设备编号
-    machineryCode?: string; // 设备编码
-    machineryName?: string; // 设备名称
-    machineryBrand?: string; // 品牌
-    machinerySpecification?: string; // 规格型号
-    requireDate?: Date | number; // 报修日期
-    finishDate?: Date | number; // 维修完成日期
-    confirmDate?: Date | number; // 验收日期
-    result?: number; // 维修结果
-    acceptedUserId?: number; // 维修人编号
-    acceptedUserNickname?: string; // 维修人名称
-    confirmUserId?: number; // 验收人编号
-    confirmUserNickname?: string; // 验收人名称
-    sourceDocType?: number; // 来源单据类型
-    sourceDocId?: number; // 来源单据编号
-    sourceDocCode?: string; // 来源单据编码
-    status?: number; // 状态
-    remark?: string; // 备注
-    createTime?: Date; // 创建时间
-  }
+/** MES 维修工单分页 Request VO */
+export interface MesDvRepairPageReqVO extends PageParam {
+  code?: string; // 维修工单编码
+  name?: string; // 维修工单名称
+  machineryId?: number; // 设备编号
+  result?: number; // 维修结果
+  status?: number; // 状态
+  requireDate?: string[]; // 报修日期
+}
+
+/** MES 维修工单确认完成 Request VO */
+export interface MesDvRepairConfirmReqVO {
+  id: number; // 编号
+  finishDate: Date; // 维修完成日期
+}
+
+/** MES 维修工单新增/修改 Request VO */
+export interface MesDvRepairSaveReqVO {
+  id?: number; // 编号
+  code: string; // 维修工单编码
+  name: string; // 维修工单名称
+  machineryId: number; // 设备编号
+  requireDate: Date | number; // 报修日期
+  finishDate?: Date | number; // 维修完成日期
+  confirmDate?: Date | number; // 验收日期
+  result?: number; // 维修结果
+  acceptedUserId?: number; // 维修人用户编号
+  confirmUserId?: number; // 验收人用户编号
+  sourceDocType?: number; // 来源单据类型
+  sourceDocId?: number; // 来源单据编号
+  sourceDocCode?: string; // 来源单据编码
+  remark?: string; // 备注
+}
+
+/** MES 维修工单 Response VO */
+export interface MesDvRepairRespVO {
+  id: number; // 编号
+  code: string; // 维修工单编码
+  name?: string; // 维修工单名称
+  machineryId: number; // 设备编号
+  machineryCode?: string; // 设备编码
+  machineryName?: string; // 设备名称
+  machineryBrand?: string; // 品牌
+  machinerySpecification?: string; // 规格型号
+  requireDate?: Date | number; // 报修日期
+  finishDate?: Date | number; // 维修完成日期
+  confirmDate?: Date | number; // 验收日期
+  result?: number; // 维修结果
+  acceptedUserId?: number; // 维修人用户编号
+  acceptedUserNickname?: string; // 维修人名称
+  confirmUserId?: number; // 验收人用户编号
+  confirmUserNickname?: string; // 验收人名称
+  sourceDocType?: number; // 来源单据类型
+  sourceDocId?: number; // 来源单据编号
+  sourceDocCode?: string; // 来源单据编码
+  status: number; // 状态
+  remark?: string; // 备注
+  createTime: Date; // 创建时间
 }
 
 /** 查询维修工单分页 */
-export function getRepairPage(params: PageParam) {
-  return requestClient.get<PageResult<MesDvRepairApi.Repair>>(
+export function getRepairPage(params: MesDvRepairPageReqVO) {
+  return requestClient.get<PageResult<MesDvRepairRespVO>>(
     '/mes/dv/repair/page',
     { params },
   );
@@ -40,42 +72,42 @@ export function getRepairPage(params: PageParam) {
 
 /** 查询维修工单详情 */
 export function getRepair(id: number) {
-  return requestClient.get<MesDvRepairApi.Repair>(
-    `/mes/dv/repair/get?id=${id}`,
-  );
+  return requestClient.get<MesDvRepairRespVO>(`/mes/dv/repair/get?id=${id}`);
 }
 
 /** 新增维修工单 */
-export function createRepair(data: MesDvRepairApi.Repair) {
+export function createRepair(data: MesDvRepairSaveReqVO) {
   return requestClient.post<number>('/mes/dv/repair/create', data);
 }
 
 /** 修改维修工单 */
-export function updateRepair(data: MesDvRepairApi.Repair) {
-  return requestClient.put('/mes/dv/repair/update', data);
+export function updateRepair(data: MesDvRepairSaveReqVO) {
+  return requestClient.put<boolean>('/mes/dv/repair/update', data);
 }
 
 /** 删除维修工单 */
 export function deleteRepair(id: number) {
-  return requestClient.delete(`/mes/dv/repair/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/mes/dv/repair/delete?id=${id}`);
 }
 
 /** 导出维修工单 */
-export function exportRepair(params: any) {
+export function exportRepair(params: MesDvRepairPageReqVO) {
   return requestClient.download('/mes/dv/repair/export-excel', { params });
 }
 
 /** 提交维修工单 */
 export function submitRepair(id: number) {
-  return requestClient.put(`/mes/dv/repair/submit?id=${id}`);
+  return requestClient.put<boolean>(`/mes/dv/repair/submit?id=${id}`);
 }
 
 /** 确认维修完成 */
-export function confirmRepair(data: MesDvRepairApi.Repair) {
-  return requestClient.put('/mes/dv/repair/confirm', data);
+export function confirmRepair(data: MesDvRepairConfirmReqVO) {
+  return requestClient.put<boolean>('/mes/dv/repair/confirm', data);
 }
 
 /** 完成验收 */
 export function finishRepair(id: number, result: number) {
-  return requestClient.put(`/mes/dv/repair/finish?id=${id}&result=${result}`);
+  return requestClient.put<boolean>(
+    `/mes/dv/repair/finish?id=${id}&result=${result}`,
+  );
 }

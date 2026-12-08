@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductIssueDetailApi } from '#/api/mes/wm/productissue/detail';
-import type { MesWmProductIssueLineApi } from '#/api/mes/wm/productissue/line';
+import type { MesWmProductIssueDetailRespVO } from '#/api/mes/wm/productissue/detail';
+import type { MesWmProductIssueLineRespVO } from '#/api/mes/wm/productissue/line';
 
 import { computed, reactive } from 'vue';
 
@@ -34,9 +34,7 @@ const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
 );
 const isStock = computed(() => props.formType === 'stock'); // 是否为拣货模式
-const detailMap = reactive<
-  Record<number, MesWmProductIssueDetailApi.ProductIssueDetail[]>
->({}); // 已展开行的拣货明细缓存
+const detailMap = reactive<Record<number, MesWmProductIssueDetailRespVO[]>>({}); // 已展开行的拣货明细缓存
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,
@@ -62,12 +60,12 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmProductIssueLineApi.ProductIssueLine) {
+function handleEdit(row: MesWmProductIssueLineRespVO) {
   lineFormModalApi.setData({ id: row.id, issueId: props.issueId }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmProductIssueLineApi.ProductIssueLine) {
+async function handleDelete(row: MesWmProductIssueLineRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -81,7 +79,7 @@ async function handleDelete(row: MesWmProductIssueLineApi.ProductIssueLine) {
 }
 
 /** 拣货：直接打开明细创建表单 */
-function handlePicking(row: MesWmProductIssueLineApi.ProductIssueLine) {
+function handlePicking(row: MesWmProductIssueLineRespVO) {
   openDetailForm(row.id!, row.itemId);
 }
 
@@ -93,7 +91,7 @@ function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
 }
 
 /** 获取已展开行的拣货明细 */
-function getExpandedDetails(row: MesWmProductIssueLineApi.ProductIssueLine) {
+function getExpandedDetails(row: MesWmProductIssueLineRespVO) {
   return detailMap[row.id!] || [];
 }
 
@@ -104,7 +102,7 @@ async function loadLineDetails(lineId: number) {
 
 /** 展开行时懒加载拣货明细 */
 async function handleExpandChange(
-  row: MesWmProductIssueLineApi.ProductIssueLine,
+  row: MesWmProductIssueLineRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -147,14 +145,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmProductIssueLineApi.ProductIssueLine>,
+  } as VxeTableGridOptions<MesWmProductIssueLineRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: MesWmProductIssueLineApi.ProductIssueLine;
+      row: MesWmProductIssueLineRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

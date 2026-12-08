@@ -1,8 +1,8 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdProductBomApi } from '#/api/mes/md/item/productBom';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
-import type { MesProWorkOrderBomApi } from '#/api/mes/pro/workorder/bom';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderBomRespVO } from '#/api/mes/pro/workorder/bom';
 
 import { h, markRaw } from 'vue';
 
@@ -321,7 +321,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProWorkOrderApi.WorkOrder>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProWorkOrderRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -433,7 +433,7 @@ export function useGridColumns(): VxeTableGridOptions<MesProWorkOrderApi.WorkOrd
 export function useBomGridColumns(
   editable: boolean,
   generatable: boolean,
-): VxeTableGridOptions<MesProWorkOrderBomApi.WorkOrderBom>['columns'] {
+): VxeTableGridOptions<MesProWorkOrderBomRespVO>['columns'] {
   return [
     {
       field: 'itemCode',
@@ -502,7 +502,7 @@ export function useBomFormSchema(
         itemId: productId,
         placeholder: '请选择物料',
         // BOM 物料选中后自动回填预计使用量
-        onChange: async (bom?: MesMdProductBomApi.ProductBom) => {
+        onChange: async (bom?: MesMdProductBomRespVO) => {
           await formApi?.setFieldValue('quantity', bom?.quantity ?? undefined);
         },
       },
@@ -614,7 +614,7 @@ export function useWorkOrderSelectGridFormSchema(): VbenFormSchema[] {
 /** 工单选择弹窗的字段 */
 export function useWorkOrderSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesProWorkOrderApi.WorkOrder>['columns'] {
+): VxeTableGridOptions<MesProWorkOrderRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',
@@ -698,7 +698,7 @@ export function useWorkOrderSelectGridColumns(
 }
 
 /** 工单物料需求子表的字段（只读） */
-export function useItemGridColumns(): VxeTableGridOptions<MesProWorkOrderBomApi.WorkOrderBom>['columns'] {
+export function useItemGridColumns(): VxeTableGridOptions<MesProWorkOrderBomRespVO>['columns'] {
   return [
     {
       field: 'itemCode',

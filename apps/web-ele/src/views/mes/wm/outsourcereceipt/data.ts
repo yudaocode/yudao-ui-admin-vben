@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderApi } from '#/api/mes/pro/workorder';
-import type { MesWmOutsourceReceiptApi } from '#/api/mes/wm/outsourcereceipt';
-import type { MesWmOutsourceReceiptDetailApi } from '#/api/mes/wm/outsourcereceipt/detail';
-import type { MesWmOutsourceReceiptLineApi } from '#/api/mes/wm/outsourcereceipt/line';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesWmOutsourceReceiptRespVO } from '#/api/mes/wm/outsourcereceipt';
+import type { MesWmOutsourceReceiptDetailRespVO } from '#/api/mes/wm/outsourcereceipt/detail';
+import type { MesWmOutsourceReceiptLineRespVO } from '#/api/mes/wm/outsourcereceipt/line';
 
 import { h, markRaw } from 'vue';
 
@@ -99,7 +99,7 @@ export function useFormSchema(
       component: markRaw(ProWorkOrderSelect),
       componentProps: {
         // 选择外协工单后，自动回填供应商
-        onChange: async (workOrder?: MesProWorkOrderApi.WorkOrder) => {
+        onChange: async (workOrder?: MesProWorkOrderRespVO) => {
           await formApi?.setFieldValue('vendorId', workOrder?.vendorId);
         },
         status: MesProWorkOrderStatusEnum.CONFIRMED,
@@ -204,7 +204,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmOutsourceReceiptApi.OutsourceReceipt>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmOutsourceReceiptRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -255,7 +255,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmOutsourceReceiptApi.O
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmOutsourceReceiptLineApi.OutsourceReceiptLine>['columns'] {
+): VxeTableGridOptions<MesWmOutsourceReceiptLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -411,7 +411,7 @@ export function useLineFormSchema(): VbenFormSchema[] {
 /** 入库明细子表的字段 */
 export function useDetailGridColumns(
   editable: boolean,
-): VxeTableGridOptions<MesWmOutsourceReceiptDetailApi.OutsourceReceiptDetail>['columns'] {
+): VxeTableGridOptions<MesWmOutsourceReceiptDetailRespVO>['columns'] {
   return [
     {
       field: 'warehouseName',

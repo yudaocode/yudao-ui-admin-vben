@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMiscReceiptApi } from '#/api/mes/wm/miscreceipt';
+import type { MesWmMiscReceiptRespVO } from '#/api/mes/wm/miscreceipt';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmMiscReceiptStatusEnum } from '@vben/constants';
@@ -36,22 +36,22 @@ function handleCreate() {
 }
 
 /** 查看杂项入库单 */
-function handleDetail(row: MesWmMiscReceiptApi.MiscReceipt) {
+function handleDetail(row: MesWmMiscReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑杂项入库单 */
-function handleEdit(row: MesWmMiscReceiptApi.MiscReceipt) {
+function handleEdit(row: MesWmMiscReceiptRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行入库 */
-function handleFinish(row: MesWmMiscReceiptApi.MiscReceipt) {
+function handleFinish(row: MesWmMiscReceiptRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除杂项入库单 */
-async function handleDelete(row: MesWmMiscReceiptApi.MiscReceipt) {
+async function handleDelete(row: MesWmMiscReceiptRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -65,7 +65,7 @@ async function handleDelete(row: MesWmMiscReceiptApi.MiscReceipt) {
 }
 
 /** 取消杂项入库单 */
-async function handleCancel(row: MesWmMiscReceiptApi.MiscReceipt) {
+async function handleCancel(row: MesWmMiscReceiptRespVO) {
   await cancelMiscReceipt(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -104,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmMiscReceiptApi.MiscReceipt>,
+  } as VxeTableGridOptions<MesWmMiscReceiptRespVO>,
 });
 </script>
 

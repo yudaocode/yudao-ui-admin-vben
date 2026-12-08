@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesMdItemTypeApi } from '#/api/mes/md/item/type';
+import type {
+  MesMdItemTypeRespVO,
+  MesMdItemTypeSaveReqVO,
+} from '#/api/mes/md/item/type';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesMdItemTypeApi.ItemType>();
+const formData = ref<MesMdItemTypeRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['物料分类'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesMdItemTypeApi.ItemType;
+    const data = (await formApi.getValues()) as MesMdItemTypeSaveReqVO;
     try {
       await (formData.value?.id ? updateItemType(data) : createItemType(data));
       // 关闭并提示
@@ -63,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MesMdItemTypeApi.ItemType;
+    const data = modalApi.getData() as MesMdItemTypeRespVO;
     formApi.setState({
       schema: useFormSchema(data?.id ? 'update' : 'create', formApi),
     });

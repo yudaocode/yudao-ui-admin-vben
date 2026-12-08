@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmStockTakingResultApi } from '#/api/mes/wm/stocktaking/task/result';
+import type {
+  MesWmStockTakingTaskResultRespVO,
+  MesWmStockTakingTaskResultSaveReqVO,
+} from '#/api/mes/wm/stocktaking/task/result';
 
 import { computed, ref } from 'vue';
 
@@ -8,7 +11,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getStockTakingTaskLineSimpleList } from '#/api/mes/wm/stocktaking/task/line';
+import { getSimpleStockTakingTaskLineList } from '#/api/mes/wm/stocktaking/task/line';
 import {
   createStockTakingResult,
   getStockTakingResult,
@@ -19,7 +22,7 @@ import { $t } from '#/locales';
 import { useResultFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmStockTakingResultApi.StockTakingResult>();
+const formData = ref<MesWmStockTakingTaskResultRespVO>();
 const taskId = ref<number>();
 const isExecute = ref(false); // 是否执行盘点模式（可选择盘点清单回填）
 
@@ -52,8 +55,8 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as MesWmStockTakingResultApi.StockTakingResult;
-    data.taskId = taskId.value;
+      (await formApi.getValues()) as MesWmStockTakingTaskResultSaveReqVO;
+    data.taskId = taskId.value as number;
     try {
       await (formData.value?.id
         ? updateStockTakingResult({ ...data, id: formData.value.id })
@@ -82,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
     // 执行盘点模式：加载盘点清单作为可选项，供选择后回填
     const taskLines =
       isExecute.value || !!data.id
-        ? await getStockTakingTaskLineSimpleList(data.taskId)
+        ? await getSimpleStockTakingTaskLineList(data.taskId)
         : [];
     formApi.setState({
       schema: useResultFormSchema(formApi, taskLines, isExecute.value),

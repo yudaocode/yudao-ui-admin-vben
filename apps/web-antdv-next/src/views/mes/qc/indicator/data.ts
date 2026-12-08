@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorApi } from '#/api/mes/qc/indicator';
+import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { h, markRaw } from 'vue';
 
@@ -171,7 +171,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcIndicatorApi.Indicator>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcIndicatorRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -254,7 +254,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
 /** 选择弹窗的字段 */
 export function useSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesQcIndicatorApi.Indicator>['columns'] {
+): VxeTableGridOptions<MesQcIndicatorRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

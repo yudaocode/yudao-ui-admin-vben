@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationApi } from '#/api/mes/md/workstation';
+import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
 
 import { h, markRaw } from 'vue';
 
@@ -15,9 +15,9 @@ import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/autocode/record';
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
-import { getWarehouseAreaSimpleList } from '#/api/mes/wm/warehouse/area';
-import { getWarehouseLocationSimpleList } from '#/api/mes/wm/warehouse/location';
+import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
+import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
+import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 
 import { MdWorkshopSelect } from './components';
@@ -105,7 +105,7 @@ export function useFormSchema(
       label: '仓库',
       component: 'ApiSelect',
       componentProps: {
-        api: getWarehouseSimpleList,
+        api: getSimpleWarehouseList,
         clearable: true,
         labelField: 'name',
         onChange: async () => {
@@ -125,7 +125,7 @@ export function useFormSchema(
         disabled: (values) => !values.warehouseId,
         async componentProps(values) {
           const list = values.warehouseId
-            ? await getWarehouseLocationSimpleList(values.warehouseId)
+            ? await getSimpleWarehouseLocationList(values.warehouseId)
             : [];
           return {
             clearable: true,
@@ -148,7 +148,7 @@ export function useFormSchema(
         disabled: (values) => !values.locationId,
         async componentProps(values) {
           const list = values.locationId
-            ? await getWarehouseAreaSimpleList(values.locationId)
+            ? await getSimpleWarehouseAreaList(values.locationId)
             : [];
           return {
             clearable: true,
@@ -234,7 +234,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesMdWorkstationApi.Workstation>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesMdWorkstationRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -320,7 +320,7 @@ export function useWorkstationSelectGridFormSchema(): VbenFormSchema[] {
 /** 工作站选择弹窗的字段 */
 export function useWorkstationSelectGridColumns(
   multiple = true,
-): VxeTableGridOptions<MesMdWorkstationApi.Workstation>['columns'] {
+): VxeTableGridOptions<MesMdWorkstationRespVO>['columns'] {
   return [
     { type: multiple ? 'checkbox' : 'radio', width: 50 },
     {

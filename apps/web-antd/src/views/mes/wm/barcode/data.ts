@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBarcodeApi } from '#/api/mes/wm/barcode';
-import type { MesWmBarcodeConfigApi } from '#/api/mes/wm/barcode/config';
+import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
+import type { MesWmBarcodeConfigRespVO } from '#/api/mes/wm/barcode/config';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -517,7 +517,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmBarcodeApi.Barcode>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmBarcodeRespVO>['columns'] {
   return [
     {
       type: 'checkbox',
@@ -610,9 +610,9 @@ export function useConfigGridFormSchema(): VbenFormSchema[] {
 export function useConfigGridColumns(
   onAutoGenerateChange: (
     newValue: boolean,
-    row: MesWmBarcodeConfigApi.BarcodeConfig,
+    row: MesWmBarcodeConfigRespVO,
   ) => Promise<boolean>,
-): VxeTableGridOptions<MesWmBarcodeConfigApi.BarcodeConfig>['columns'] {
+): VxeTableGridOptions<MesWmBarcodeConfigRespVO>['columns'] {
   return [
     {
       field: 'id',

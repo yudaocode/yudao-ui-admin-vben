@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectApi } from '#/api/mes/qc/defect';
+import type { MesQcDefectRespVO } from '#/api/mes/qc/defect';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -30,12 +30,12 @@ function handleCreate() {
 }
 
 /** 编辑缺陷类型 */
-function handleEdit(row: MesQcDefectApi.Defect) {
+function handleEdit(row: MesQcDefectRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除缺陷类型 */
-async function handleDelete(row: MesQcDefectApi.Defect) {
+async function handleDelete(row: MesQcDefectRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesQcDefectApi.Defect>,
+  } as VxeTableGridOptions<MesQcDefectRespVO>,
 });
 </script>
 

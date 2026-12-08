@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardApi } from '#/api/mes/pro/card';
-import type { MesProCardProcessApi } from '#/api/mes/pro/card/process';
+import type { MesProCardRespVO } from '#/api/mes/pro/card';
+import type { MesProCardProcessRespVO } from '#/api/mes/pro/card/process';
 
 import { h, markRaw } from 'vue';
 
@@ -177,7 +177,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesProCardApi.Card>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesProCardRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -246,7 +246,7 @@ export function useGridColumns(): VxeTableGridOptions<MesProCardApi.Card>['colum
 /** 工序记录子表的字段 */
 export function useProcessGridColumns(
   editable: boolean,
-): VxeTableGridOptions<MesProCardProcessApi.CardProcess>['columns'] {
+): VxeTableGridOptions<MesProCardProcessRespVO>['columns'] {
   return [
     {
       field: 'sort',
@@ -467,7 +467,7 @@ export function useCardSelectGridFormSchema(): VbenFormSchema[] {
 /** 流转卡选择弹窗的字段 */
 export function useCardSelectGridColumns(
   multiple = false,
-): VxeTableGridOptions<MesProCardApi.Card>['columns'] {
+): VxeTableGridOptions<MesProCardRespVO>['columns'] {
   return [
     {
       type: multiple ? 'checkbox' : 'radio',

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesHomeApi } from '#/api/mes/home';
+import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 
 import { computed } from 'vue';
 
@@ -10,7 +10,7 @@ import { Badge, Card } from 'antdv-next';
 defineOptions({ name: 'MesHomeAlertPanel' });
 
 const props = defineProps<{
-  summary: MesHomeApi.Summary;
+  summary: MesHomeSummaryRespVO;
 }>();
 
 const emit = defineEmits<{

@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIqcApi } from '#/api/mes/qc/iqc';
-import type { MesQcIqcLineApi } from '#/api/mes/qc/iqc/line';
+import type { MesQcIqcRespVO } from '#/api/mes/qc/iqc';
+import type { MesQcIqcLineRespVO } from '#/api/mes/qc/iqc/line';
 
 import { h, markRaw } from 'vue';
 
@@ -339,7 +339,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcIqcApi.Iqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcIqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -432,7 +432,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcIqcApi.Iqc>['columns'
 }
 
 /** 来料检验行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcIqcLineApi.IqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcIqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

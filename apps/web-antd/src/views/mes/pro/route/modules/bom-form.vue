@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesProRouteProductBomApi } from '#/api/mes/pro/route/productbom';
+import type {
+  MesProRouteProductBomRespVO,
+  MesProRouteProductBomSaveReqVO,
+} from '#/api/mes/pro/route/productbom';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useRouteProductBomFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesProRouteProductBomApi.RouteProductBom>();
+const formData = ref<MesProRouteProductBomRespVO>();
 const productId = ref<number>(0); // 当前产品物料编号，供 BOM 选择器筛选可用 BOM
 const getTitle = computed(() =>
   formData.value?.id
@@ -59,8 +62,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProRouteProductBomApi.RouteProductBom;
+    const data = (await formApi.getValues()) as MesProRouteProductBomSaveReqVO;
     try {
       await (formData.value?.id
         ? updateRouteProductBom(data)

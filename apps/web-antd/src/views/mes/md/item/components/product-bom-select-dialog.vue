@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdProductBomApi } from '#/api/mes/md/item/productBom';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
 
 import { nextTick, ref } from 'vue';
 
@@ -14,12 +14,12 @@ import { useProductBomGridColumns } from '../data';
 defineOptions({ name: 'MdProductBomSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [row: MesMdProductBomApi.ProductBom];
+  selected: [row: MesMdProductBomRespVO];
 }>();
 
 const open = ref(false); // 弹窗是否打开
-const list = ref<MesMdProductBomApi.ProductBom[]>([]); // BOM 子物料列表
-const selectedRow = ref<MesMdProductBomApi.ProductBom>(); // 当前选中的 BOM 行
+const list = ref<MesMdProductBomRespVO[]>([]); // BOM 子物料列表
+const selectedRow = ref<MesMdProductBomRespVO>(); // 当前选中的 BOM 行
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -46,14 +46,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdProductBomApi.ProductBom>,
+  } as VxeTableGridOptions<MesMdProductBomRespVO>,
   gridEvents: {
-    cellDblclick: ({ row }: { row: MesMdProductBomApi.ProductBom }) => {
+    cellDblclick: ({ row }: { row: MesMdProductBomRespVO }) => {
       selectedRow.value = row;
       gridApi.grid.setRadioRow(row);
       handleConfirm();
     },
-    radioChange: ({ row }: { row: MesMdProductBomApi.ProductBom }) => {
+    radioChange: ({ row }: { row: MesMdProductBomRespVO }) => {
       selectedRow.value = row;
     },
   },

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type {
+  MesDvRepairRespVO,
+  MesDvRepairSaveReqVO,
+} from '#/api/mes/dv/repair';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +29,7 @@ import LineList from './line-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesDvRepairApi.Repair>();
+const formData = ref<MesDvRepairRespVO>();
 const isDetail = computed(() => formType.value === 'detail');
 const isLineReadonly = computed(() =>
   // 明细只读：完成维修/验收/详情态明细均不可编辑
@@ -81,7 +84,7 @@ async function handleSubmit() {
 async function doSubmit() {
   modalApi.lock();
   try {
-    await updateRepair((await formApi.getValues()) as MesDvRepairApi.Repair);
+    await updateRepair((await formApi.getValues()) as MesDvRepairSaveReqVO);
     await submitRepair(formData.value!.id!);
     await modalApi.close();
     emit('success');
@@ -97,17 +100,17 @@ async function handleConfirm() {
   if (!valid || !formData.value?.id) {
     return;
   }
-  const values = (await formApi.getValues()) as MesDvRepairApi.Repair;
+  const values = (await formApi.getValues()) as MesDvRepairSaveReqVO;
   await doConfirm(values);
 }
 
 /** 执行完成维修 */
-async function doConfirm(values: MesDvRepairApi.Repair) {
+async function doConfirm(values: MesDvRepairSaveReqVO) {
   modalApi.lock();
   try {
     await confirmRepair({
       id: formData.value!.id,
-      finishDate: values.finishDate,
+      finishDate: values.finishDate as Date,
     });
     await modalApi.close();
     emit('success');
@@ -154,7 +157,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesDvRepairApi.Repair;
+    const data = (await formApi.getValues()) as MesDvRepairSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createRepair(data);
@@ -162,13 +165,13 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id: id as number,
           status: MesDvRepairStatusEnum.PREPARE,
-        };
+        } as MesDvRepairRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
         formApi.setState({ schema: useFormSchema('update', formApi) });
       } else {
         await updateRepair(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesDvRepairRespVO;
       }
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));

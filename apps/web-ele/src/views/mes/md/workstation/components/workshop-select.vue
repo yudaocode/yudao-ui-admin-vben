@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesMdWorkshopApi } from '#/api/mes/md/workstation/workshop';
+import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getWorkshopSimpleList } from '#/api/mes/md/workstation/workshop';
+import { getSimpleWorkshopList } from '#/api/mes/md/workstation/workshop';
 
 defineOptions({ name: 'MdWorkshopSelect', inheritAttrs: false });
 
@@ -25,13 +25,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesMdWorkshopApi.Workshop | undefined];
+  change: [item: MesMdWorkshopRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const allList = ref<MesMdWorkshopApi.Workshop[]>([]);
-const filteredList = ref<MesMdWorkshopApi.Workshop[]>([]);
-const selectedItem = ref<MesMdWorkshopApi.Workshop>(); // 选中的车间
+const allList = ref<MesMdWorkshopRespVO[]>([]);
+const filteredList = ref<MesMdWorkshopRespVO[]>([]);
+const selectedItem = ref<MesMdWorkshopRespVO>(); // 选中的车间
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -76,7 +76,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getWorkshopSimpleList();
+  allList.value = await getSimpleWorkshopList();
   filteredList.value = allList.value;
   syncSelectedItem(props.modelValue);
 });

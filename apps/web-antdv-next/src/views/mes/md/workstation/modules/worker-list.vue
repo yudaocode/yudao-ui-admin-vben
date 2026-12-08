@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationWorkerApi } from '#/api/mes/md/workstation/worker';
+import type {
+  MesMdWorkstationWorkerRespVO,
+  MesMdWorkstationWorkerSaveReqVO,
+} from '#/api/mes/md/workstation/worker';
 
 import { computed, ref, watch } from 'vue';
 
@@ -34,8 +37,8 @@ const props = withDefaults(
 const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
 const formOpen = ref(false); // 人力资源表单是否打开
 const formLoading = ref(false); // 人力资源表单提交中
-const formData = ref<MesMdWorkstationWorkerApi.WorkstationWorker>();
-const list = ref<MesMdWorkstationWorkerApi.WorkstationWorker[]>([]); // 人力资源列表
+const formData = ref<MesMdWorkstationWorkerRespVO>();
+const list = ref<MesMdWorkstationWorkerRespVO[]>([]); // 人力资源列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -140,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdWorkstationWorkerApi.WorkstationWorker>,
+  } as VxeTableGridOptions<MesMdWorkstationWorkerRespVO>,
 });
 
 /** 加载人力资源列表 */
@@ -155,7 +158,7 @@ async function getList() {
 }
 
 /** 打开人力资源表单 */
-async function openForm(row?: MesMdWorkstationWorkerApi.WorkstationWorker) {
+async function openForm(row?: MesMdWorkstationWorkerRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -174,8 +177,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data =
-      (await formApi.getValues()) as MesMdWorkstationWorkerApi.WorkstationWorker;
+    const data = (await formApi.getValues()) as MesMdWorkstationWorkerSaveReqVO;
     await (formData.value?.id
       ? updateWorkstationWorker(data)
       : createWorkstationWorker(data));

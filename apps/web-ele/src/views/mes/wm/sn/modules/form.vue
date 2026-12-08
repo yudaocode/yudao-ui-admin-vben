@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmSnApi } from '#/api/mes/wm/sn';
+import type { MesWmSnGenerateReqVO } from '#/api/mes/wm/sn';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -34,7 +34,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesWmSnApi.SnGenerate;
+    const data = (await formApi.getValues()) as MesWmSnGenerateReqVO;
     try {
       await generateSnCodes(data);
       // 关闭并提示

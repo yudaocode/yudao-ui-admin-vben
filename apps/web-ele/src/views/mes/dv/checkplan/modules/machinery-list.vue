@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanMachineryApi } from '#/api/mes/dv/checkplan/machinery';
+import type {
+  MesDvCheckPlanMachineryRespVO,
+  MesDvCheckPlanMachinerySaveReqVO,
+} from '#/api/mes/dv/checkplan/machinery';
 
 import { computed, ref, watch } from 'vue';
 
@@ -25,7 +28,7 @@ const props = withDefaults(
 const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false);
 const formLoading = ref(false);
-const list = ref<MesDvCheckPlanMachineryApi.CheckPlanMachinery[]>([]);
+const list = ref<MesDvCheckPlanMachineryRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -100,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesDvCheckPlanMachineryApi.CheckPlanMachinery>,
+  } as VxeTableGridOptions<MesDvCheckPlanMachineryRespVO>,
 });
 
 /** 加载点检设备列表 */
@@ -130,7 +133,7 @@ async function submitForm() {
   formLoading.value = true;
   try {
     await createCheckPlanMachinery(
-      (await formApi.getValues()) as MesDvCheckPlanMachineryApi.CheckPlanMachinery,
+      (await formApi.getValues()) as MesDvCheckPlanMachinerySaveReqVO,
     );
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));

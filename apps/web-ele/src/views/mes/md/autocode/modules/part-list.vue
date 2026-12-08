@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdAutoCodePartApi } from '#/api/mes/md/autocode/part';
+import type { MesMdAutoCodePartRespVO } from '#/api/mes/md/autocode/part';
 
 import { ref, watch } from 'vue';
 
@@ -24,7 +24,7 @@ const props = defineProps<{
   ruleId: number;
 }>();
 
-const list = ref<MesMdAutoCodePartApi.AutoCodePart[]>([]);
+const list = ref<MesMdAutoCodePartRespVO[]>([]);
 
 const [PartFormModal, partFormModalApi] = useVbenModal({
   connectedComponent: PartForm,
@@ -49,7 +49,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdAutoCodePartApi.AutoCodePart>,
+  } as VxeTableGridOptions<MesMdAutoCodePartRespVO>,
 });
 
 /** 加载编码规则分段 */
@@ -73,12 +73,12 @@ function handleCreate() {
 }
 
 /** 编辑编码规则分段 */
-function handleEdit(row: MesMdAutoCodePartApi.AutoCodePart) {
+function handleEdit(row: MesMdAutoCodePartRespVO) {
   partFormModalApi.setData({ id: row.id, ruleId: props.ruleId }).open();
 }
 
 /** 删除编码规则分段 */
-async function handleDelete(row: MesMdAutoCodePartApi.AutoCodePart) {
+async function handleDelete(row: MesMdAutoCodePartRespVO) {
   await deleteAutoCodePart(row.id!);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['编码规则分段']));
   await getList();

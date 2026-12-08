@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesQcTemplateIndicatorApi } from '#/api/mes/qc/template/indicator';
+import type {
+  MesQcTemplateIndicatorRespVO,
+  MesQcTemplateIndicatorSaveReqVO,
+} from '#/api/mes/qc/template/indicator';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useIndicatorFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesQcTemplateIndicatorApi.TemplateIndicator>();
+const formData = ref<MesQcTemplateIndicatorRespVO>();
 const templateId = ref<number>(); // 当前所属质检方案编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesQcTemplateIndicatorApi.TemplateIndicator;
-    data.templateId = templateId.value;
+    const data = (await formApi.getValues()) as MesQcTemplateIndicatorSaveReqVO;
+    data.templateId = templateId.value as number;
     try {
       await (formData.value?.id
         ? updateTemplateIndicator(data)
@@ -70,10 +72,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data =
-      modalApi.getData() as MesQcTemplateIndicatorApi.TemplateIndicator & {
-        templateId: number;
-      };
+    const data = modalApi.getData() as MesQcTemplateIndicatorRespVO & {
+      templateId: number;
+    };
     templateId.value = data.templateId;
     if (!data?.id) {
       return;

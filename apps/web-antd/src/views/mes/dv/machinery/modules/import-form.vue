@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FileType } from 'ant-design-vue/es/upload/interface';
 
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
+import type { MesDvMachineryImportRespVO } from '#/api/mes/dv/machinery';
 
 import { useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = await formApi.getValues();
     try {
       const result = await importMachinery(data.file, data.updateSupport);
-      const importData = result as MesDvMachineryApi.MachineryImportRespVO;
+      const importData = result as MesDvMachineryImportRespVO;
       let text = `上传成功数量：${importData.createCodes?.length || 0}；`;
       text += `更新成功数量：${importData.updateCodes?.length || 0}；`;
       text += `更新失败数量：${Object.keys(importData.failureCodes || {}).length}；`;

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductProduceLineApi } from '#/api/mes/wm/productproduce/line';
+import type { MesWmProductProduceLineRespVO } from '#/api/mes/wm/productproduce/line';
 
 import { watch } from 'vue';
 
@@ -56,7 +56,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: false,
       search: false,
     },
-  } as VxeTableGridOptions<MesWmProductProduceLineApi.ProductProduceLine>,
+  } as VxeTableGridOptions<MesWmProductProduceLineRespVO>,
 });
 
 watch(

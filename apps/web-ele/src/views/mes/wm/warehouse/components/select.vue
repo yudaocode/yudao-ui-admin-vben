@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
+import type { MesWmWarehouseRespVO } from '#/api/mes/wm/warehouse';
 
 import { computed, onMounted, ref, useAttrs, watch } from 'vue';
 
 import { ElOption, ElSelect, ElTag, ElTooltip } from 'element-plus';
 
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
+import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
 
 defineOptions({ name: 'WmWarehouseSelect', inheritAttrs: false });
 
@@ -25,14 +25,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseApi.Warehouse | undefined];
+  change: [item: MesWmWarehouseRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseApi.Warehouse[]>([]);
-const filteredList = ref<MesWmWarehouseApi.Warehouse[]>([]);
-const selectedItem = ref<MesWmWarehouseApi.Warehouse>(); // 当前选中的仓库对象
+const allList = ref<MesWmWarehouseRespVO[]>([]);
+const filteredList = ref<MesWmWarehouseRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseRespVO>(); // 当前选中的仓库对象
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -72,7 +72,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getWarehouseSimpleList();
+  allList.value = await getSimpleWarehouseList();
   filteredList.value = allList.value;
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);

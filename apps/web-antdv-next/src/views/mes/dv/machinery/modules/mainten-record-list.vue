@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMaintenRecordApi } from '#/api/mes/dv/maintenrecord';
+import type { MesDvMaintenRecordRespVO } from '#/api/mes/dv/maintenrecord';
 
 import { watch } from 'vue';
 
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvMaintenRecordApi.MaintenRecord>,
+  } as VxeTableGridOptions<MesDvMaintenRecordRespVO>,
 });
 
 watch(

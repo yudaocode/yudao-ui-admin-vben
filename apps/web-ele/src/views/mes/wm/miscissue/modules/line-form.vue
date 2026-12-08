@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmMiscIssueLineApi } from '#/api/mes/wm/miscissue/line';
+import type {
+  MesWmMiscIssueLineRespVO,
+  MesWmMiscIssueLineSaveReqVO,
+} from '#/api/mes/wm/miscissue/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmMiscIssueLineApi.MiscIssueLine>();
+const formData = ref<MesWmMiscIssueLineRespVO>();
 const issueId = ref<number>(); // 所属出库单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmMiscIssueLineApi.MiscIssueLine;
-    data.issueId = issueId.value;
+    const data = (await formApi.getValues()) as MesWmMiscIssueLineSaveReqVO;
+    data.issueId = issueId.value as number;
     try {
       await (formData.value?.id
         ? updateMiscIssueLine({ ...data, id: formData.value.id })

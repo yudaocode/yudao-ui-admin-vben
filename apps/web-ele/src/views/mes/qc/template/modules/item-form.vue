@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesQcTemplateItemApi } from '#/api/mes/qc/template/item';
+import type {
+  MesQcTemplateItemRespVO,
+  MesQcTemplateItemSaveReqVO,
+} from '#/api/mes/qc/template/item';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useItemFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesQcTemplateItemApi.TemplateItem>();
+const formData = ref<MesQcTemplateItemRespVO>();
 const templateId = ref<number>(); // 当前所属质检方案编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesQcTemplateItemApi.TemplateItem;
-    data.templateId = templateId.value;
+    const data = (await formApi.getValues()) as MesQcTemplateItemSaveReqVO;
+    data.templateId = templateId.value as number;
     try {
       await (formData.value?.id
         ? updateTemplateItem(data)
@@ -70,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MesQcTemplateItemApi.TemplateItem & {
+    const data = modalApi.getData() as MesQcTemplateItemRespVO & {
       templateId: number;
     };
     templateId.value = data.templateId;

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -15,12 +15,12 @@ import {
 } from '../data';
 
 const emit = defineEmits<{
-  selected: [rows: MesWmBatchApi.Batch[]];
+  selected: [rows: MesWmBatchRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
-const selectedRows = ref<MesWmBatchApi.Batch[]>([]); // 已选批次列表
+const selectedRows = ref<MesWmBatchRespVO[]>([]); // 已选批次列表
 const preSelectedIds = ref<number[]>([]); // 预选批次编号列表
 const externalItemId = ref<number>(); // 外部传入的默认物料过滤
 const externalClientId = ref<number>(); // 外部传入的默认客户过滤
@@ -46,11 +46,11 @@ const filterTip = computed(() => {
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {
-  const selectedMap = new Map<number, MesWmBatchApi.Batch>();
+  const selectedMap = new Map<number, MesWmBatchRespVO>();
   const records = [
     ...(gridApi.grid.getCheckboxReserveRecords?.() ?? []),
     ...(gridApi.grid.getCheckboxRecords?.() ?? []),
-  ] as MesWmBatchApi.Batch[];
+  ] as MesWmBatchRespVO[];
   records.forEach((row) => {
     const rowId = row.id;
     if (rowId !== undefined) {
@@ -66,19 +66,19 @@ function handleCheckboxSelectChange() {
 }
 
 /** 处理单选切换 */
-function handleRadioChange(row: MesWmBatchApi.Batch) {
+function handleRadioChange(row: MesWmBatchRespVO) {
   selectedRows.value = [row];
 }
 
 /** 多选模式下切换行勾选 */
-async function toggleMultipleRow(row: MesWmBatchApi.Batch) {
+async function toggleMultipleRow(row: MesWmBatchRespVO) {
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
 }
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
-async function handleCellDblclick({ row }: { row: MesWmBatchApi.Batch }) {
+async function handleCellDblclick({ row }: { row: MesWmBatchRespVO }) {
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -93,7 +93,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as MesWmBatchApi.Batch[];
+  const rows = gridApi.grid.getData() as MesWmBatchRespVO[];
   for (const row of rows) {
     if (
       row.id === undefined ||
@@ -152,12 +152,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmBatchApi.Batch>,
+  } as VxeTableGridOptions<MesWmBatchRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
     checkboxAll: handleCheckboxSelectChange,
     checkboxChange: handleCheckboxSelectChange,
-    radioChange: ({ row }: { row: MesWmBatchApi.Batch }) => {
+    radioChange: ({ row }: { row: MesWmBatchRespVO }) => {
       handleRadioChange(row);
     },
   },

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMaintenRecordLineApi } from '#/api/mes/dv/maintenrecord/line';
+import type {
+  MesDvMaintenRecordLineRespVO,
+  MesDvMaintenRecordLineSaveReqVO,
+} from '#/api/mes/dv/maintenrecord/line';
 
 import { computed, ref, watch } from 'vue';
 
@@ -146,13 +149,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvMaintenRecordLineApi.MaintenRecordLine>,
+  } as VxeTableGridOptions<MesDvMaintenRecordLineRespVO>,
 });
 
 /** 打开保养明细表单 */
 async function openForm(
   type: 'create' | 'update',
-  row?: MesDvMaintenRecordLineApi.MaintenRecordLine,
+  row?: MesDvMaintenRecordLineRespVO,
 ) {
   formOpen.value = true;
   lineFormType.value = type;
@@ -177,8 +180,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data =
-      (await formApi.getValues()) as MesDvMaintenRecordLineApi.MaintenRecordLine;
+    const data = (await formApi.getValues()) as MesDvMaintenRecordLineSaveReqVO;
     await (data.id
       ? updateMaintenRecordLine(data)
       : createMaintenRecordLine(data));

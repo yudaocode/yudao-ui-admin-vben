@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type {
+  MesProProcessRespVO,
+  MesProProcessSaveReqVO,
+} from '#/api/mes/pro/process';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +25,7 @@ import ContentList from './content-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
-const formData = ref<MesProProcessApi.Process>();
+const formData = ref<MesProProcessRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
@@ -60,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesProProcessApi.Process;
+    const data = (await formApi.getValues()) as MesProProcessSaveReqVO;
     try {
       await (formData.value?.id ? updateProcess(data) : createProcess(data));
       // 关闭并提示

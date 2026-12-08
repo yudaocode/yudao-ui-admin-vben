@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMachineryApi } from '#/api/mes/dv/machinery';
-import type { MesDvMachineryTypeApi } from '#/api/mes/dv/machinery/type';
+import type { MesDvMachineryRespVO } from '#/api/mes/dv/machinery';
+import type { MesDvMachineryTypeRespVO } from '#/api/mes/dv/machinery/type';
 
 import { ref } from 'vue';
 
@@ -40,7 +40,7 @@ const [ImportModal, importModalApi] = useVbenModal({
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
 
 /** 查看设备条码 */
-function handleBarcode(row: MesDvMachineryApi.Machinery) {
+function handleBarcode(row: MesDvMachineryRespVO) {
   barcodeDetailRef.value?.openByBusiness(row.id!, BarcodeBizTypeEnum.MACHINERY);
 }
 
@@ -55,17 +55,17 @@ function handleCreate() {
 }
 
 /** 查看设备 */
-function handleDetail(row: MesDvMachineryApi.Machinery) {
+function handleDetail(row: MesDvMachineryRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑设备 */
-function handleEdit(row: MesDvMachineryApi.Machinery) {
+function handleEdit(row: MesDvMachineryRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除设备 */
-async function handleDelete(row: MesDvMachineryApi.Machinery) {
+async function handleDelete(row: MesDvMachineryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -94,9 +94,7 @@ function handleImport() {
 }
 
 /** 按设备类型筛选 */
-function handleTypeNodeClick(
-  row: MesDvMachineryTypeApi.MachineryType | undefined,
-) {
+function handleTypeNodeClick(row: MesDvMachineryTypeRespVO | undefined) {
   selectedMachineryTypeId.value = row?.id;
   handleRefresh();
 }
@@ -134,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvMachineryApi.Machinery>,
+  } as VxeTableGridOptions<MesDvMachineryRespVO>,
 });
 </script>
 

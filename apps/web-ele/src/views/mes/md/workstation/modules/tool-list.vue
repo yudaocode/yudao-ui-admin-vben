@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdWorkstationToolApi } from '#/api/mes/md/workstation/tool';
+import type {
+  MesMdWorkstationToolRespVO,
+  MesMdWorkstationToolSaveReqVO,
+} from '#/api/mes/md/workstation/tool';
 
 import { computed, ref, watch } from 'vue';
 
@@ -16,7 +19,7 @@ import {
   getWorkstationToolList,
   updateWorkstationTool,
 } from '#/api/mes/md/workstation/tool';
-import { getToolTypeSimpleList } from '#/api/mes/tm/tool/type';
+import { getSimpleToolTypeList } from '#/api/mes/tm/tool/type';
 import { $t } from '#/locales';
 
 defineOptions({ name: 'MesMdWorkstationToolList' });
@@ -34,8 +37,8 @@ const props = withDefaults(
 const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
 const formOpen = ref(false); // 工装夹具表单是否打开
 const formLoading = ref(false); // 工装夹具表单提交中
-const formData = ref<MesMdWorkstationToolApi.WorkstationTool>();
-const list = ref<MesMdWorkstationToolApi.WorkstationTool[]>([]); // 工装夹具列表
+const formData = ref<MesMdWorkstationToolRespVO>();
+const list = ref<MesMdWorkstationToolRespVO[]>([]); // 工装夹具列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -62,7 +65,7 @@ const [Form, formApi] = useVbenForm({
       label: '工具类型',
       component: 'ApiSelect',
       componentProps: {
-        api: getToolTypeSimpleList,
+        api: getSimpleToolTypeList,
         clearable: true,
         labelField: 'name',
         placeholder: '请选择工具类型',
@@ -145,7 +148,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesMdWorkstationToolApi.WorkstationTool>,
+  } as VxeTableGridOptions<MesMdWorkstationToolRespVO>,
 });
 
 /** 加载工装夹具列表 */
@@ -160,7 +163,7 @@ async function getList() {
 }
 
 /** 打开工装夹具表单 */
-async function openForm(row?: MesMdWorkstationToolApi.WorkstationTool) {
+async function openForm(row?: MesMdWorkstationToolRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -179,8 +182,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data =
-      (await formApi.getValues()) as MesMdWorkstationToolApi.WorkstationTool;
+    const data = (await formApi.getValues()) as MesMdWorkstationToolSaveReqVO;
     await (formData.value?.id
       ? updateWorkstationTool(data)
       : createWorkstationTool(data));

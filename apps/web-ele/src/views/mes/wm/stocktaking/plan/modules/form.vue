@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmStockTakingPlanApi } from '#/api/mes/wm/stocktaking/plan';
+import type {
+  MesWmStockTakingPlanRespVO,
+  MesWmStockTakingPlanSaveReqVO,
+} from '#/api/mes/wm/stocktaking/plan';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +25,7 @@ import ParamList from './param-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesWmStockTakingPlanApi.StockTakingPlan>();
+const formData = ref<MesWmStockTakingPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail');
 const showParam = computed(
   () =>
@@ -64,8 +67,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmStockTakingPlanApi.StockTakingPlan;
+    const data = (await formApi.getValues()) as MesWmStockTakingPlanSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateStockTakingPlan({ ...data, id: formData.value.id });
@@ -76,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
       } else {
         // 新增成功后切换为编辑态，继续维护盘点参数
         const id = await createStockTakingPlan(data);
-        formData.value = { ...data, id };
+        formData.value = { ...data, id } as MesWmStockTakingPlanRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
         emit('success');

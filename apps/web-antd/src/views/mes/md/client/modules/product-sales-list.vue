@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductSalesApi } from '#/api/mes/wm/productsales';
+import type { MesWmProductSalesRespVO } from '#/api/mes/wm/productsales';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -9,19 +9,19 @@ import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductSalesPage } from '#/api/mes/wm/productsales';
-import ProductSalesForm from '#/views/mes/wm/productsales/modules/form.vue';
+import { WmProductSalesForm } from '#/views/mes/wm/productsales/components';
 
 const props = defineProps<{
   clientId: number;
 }>();
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: ProductSalesForm,
+  connectedComponent: WmProductSalesForm,
   destroyOnClose: true,
 });
 
 /** 查看销售出库单详情 */
-function handleViewSales(row: MesWmProductSalesApi.ProductSales) {
+function handleViewSales(row: MesWmProductSalesRespVO) {
   if (row.id) {
     detailModalApi.setData({ formType: 'detail', id: row.id }).open();
   }
@@ -82,7 +82,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmProductSalesApi.ProductSales>,
+  } as VxeTableGridOptions<MesWmProductSalesRespVO>,
 });
 </script>
 

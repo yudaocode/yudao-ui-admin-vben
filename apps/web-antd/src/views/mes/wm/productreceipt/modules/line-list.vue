@@ -2,8 +2,8 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductReceiptDetailApi } from '#/api/mes/wm/productreceipt/detail';
-import type { MesWmProductReceiptLineApi } from '#/api/mes/wm/productreceipt/line';
+import type { MesWmProductReceiptDetailRespVO } from '#/api/mes/wm/productreceipt/detail';
+import type { MesWmProductReceiptLineRespVO } from '#/api/mes/wm/productreceipt/line';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -36,9 +36,9 @@ const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
 );
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
-const detailMap = reactive<
-  Record<number, MesWmProductReceiptDetailApi.ProductReceiptDetail[]>
->({}); // 已展开行的上架明细缓存
+const detailMap = reactive<Record<number, MesWmProductReceiptDetailRespVO[]>>(
+  {},
+); // 已展开行的上架明细缓存
 const barcodeDetailRef = ref(); // 条码详情弹窗实例
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
@@ -65,14 +65,12 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmProductReceiptLineApi.ProductReceiptLine) {
+function handleEdit(row: MesWmProductReceiptLineRespVO) {
   lineFormModalApi.setData({ id: row.id, receiptId: props.receiptId }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(
-  row: MesWmProductReceiptLineApi.ProductReceiptLine,
-) {
+async function handleDelete(row: MesWmProductReceiptLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
@@ -87,12 +85,12 @@ async function handleDelete(
 }
 
 /** 上架：直接打开明细创建表单 */
-function handleStock(row: MesWmProductReceiptLineApi.ProductReceiptLine) {
+function handleStock(row: MesWmProductReceiptLineRespVO) {
   openDetailForm(row.id!, row.itemId);
 }
 
 /** 查看物料条码 */
-function handleBarcode(row: MesWmProductReceiptLineApi.ProductReceiptLine) {
+function handleBarcode(row: MesWmProductReceiptLineRespVO) {
   barcodeDetailRef.value?.openByBusiness(
     row.itemId,
     BarcodeBizTypeEnum.ITEM,
@@ -109,9 +107,7 @@ function openDetailForm(lineId: number, itemId?: number, detailId?: number) {
 }
 
 /** 获取已展开行的上架明细 */
-function getExpandedDetails(
-  row: MesWmProductReceiptLineApi.ProductReceiptLine,
-) {
+function getExpandedDetails(row: MesWmProductReceiptLineRespVO) {
   return detailMap[row.id!] || [];
 }
 
@@ -122,7 +118,7 @@ async function loadLineDetails(lineId: number) {
 
 /** 展开行时懒加载上架明细 */
 async function handleExpandChange(
-  row: MesWmProductReceiptLineApi.ProductReceiptLine,
+  row: MesWmProductReceiptLineRespVO,
   expanded: boolean,
 ) {
   if (!expanded) {
@@ -165,14 +161,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmProductReceiptLineApi.ProductReceiptLine>,
+  } as VxeTableGridOptions<MesWmProductReceiptLineRespVO>,
   gridEvents: {
     toggleRowExpand: ({
       expanded,
       row,
     }: {
       expanded: boolean;
-      row: MesWmProductReceiptLineApi.ProductReceiptLine;
+      row: MesWmProductReceiptLineRespVO;
     }) => {
       handleExpandChange(row, expanded);
     },

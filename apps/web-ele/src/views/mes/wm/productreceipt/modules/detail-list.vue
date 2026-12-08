@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductReceiptDetailApi } from '#/api/mes/wm/productreceipt/detail';
+import type { MesWmProductReceiptDetailRespVO } from '#/api/mes/wm/productreceipt/detail';
 
 import { computed, watch } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useDetailGridColumns } from '../data';
 
 const props = defineProps<{
-  details: MesWmProductReceiptDetailApi.ProductReceiptDetail[];
+  details: MesWmProductReceiptDetailRespVO[];
   formType: FormType;
 }>();
 
@@ -27,14 +27,12 @@ const emit = defineEmits<{
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
 
 /** 编辑上架明细 */
-function handleEdit(row: MesWmProductReceiptDetailApi.ProductReceiptDetail) {
+function handleEdit(row: MesWmProductReceiptDetailRespVO) {
   emit('edit', row.id!);
 }
 
 /** 删除上架明细 */
-async function handleDelete(
-  row: MesWmProductReceiptDetailApi.ProductReceiptDetail,
-) {
+async function handleDelete(row: MesWmProductReceiptDetailRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.warehouseName]),
   });
@@ -65,7 +63,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesWmProductReceiptDetailApi.ProductReceiptDetail>,
+  } as VxeTableGridOptions<MesWmProductReceiptDetailRespVO>,
 });
 
 watch(

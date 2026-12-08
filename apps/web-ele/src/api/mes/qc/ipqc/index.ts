@@ -2,85 +2,121 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MesQcIpqcApi {
-  /** MES 过程检验单 */
-  export interface Ipqc {
-    id?: number; // 编号
-    code?: string; // 检验单编号
-    name?: string; // 检验单名称
-    type?: number; // IPQC 检验类型
-    templateId?: number; // 检验模板 ID
-    sourceDocType?: number; // 来源单据类型
-    sourceDocId?: number; // 来源单据 ID
-    sourceLineId?: number; // 来源单据行 ID
-    sourceDocCode?: string; // 来源单据编号（关联查询）
-    workOrderId?: number; // 生产工单 ID
-    workOrderCode?: string; // 工单编号（关联查询）
-    workOrderName?: string; // 工单名称（关联查询）
-    taskId?: number; // 生产任务 ID
-    workstationId?: number; // 工位 ID
-    workstationName?: string; // 工位名称（关联查询）
-    processId?: number; // 工序 ID
-    processName?: string; // 工序名称（关联查询）
-    itemId?: number; // 产品物料 ID
-    itemCode?: string; // 产品物料编码（关联查询）
-    itemName?: string; // 产品物料名称（关联查询）
-    itemSpecification?: string; // 规格型号（关联查询）
-    unitName?: string; // 单位名称（关联查询）
-    checkQuantity?: number; // 检测数量
-    qualifiedQuantity?: number; // 合格品数量
-    unqualifiedQuantity?: number; // 不合格品数量
-    laborScrapQuantity?: number; // 工废数量
-    materialScrapQuantity?: number; // 料废数量
-    otherScrapQuantity?: number; // 其他废品数量
-    criticalRate?: number; // 致命缺陷率（%）
-    majorRate?: number; // 严重缺陷率（%）
-    minorRate?: number; // 轻微缺陷率（%）
-    criticalQuantity?: number; // 致命缺陷数量
-    majorQuantity?: number; // 严重缺陷数量
-    minorQuantity?: number; // 轻微缺陷数量
-    checkResult?: number; // 检测结果
-    inspectDate?: number; // 检测日期
-    inspectorUserId?: number; // 检测人员用户 ID
-    inspectorNickname?: string; // 检测人员昵称（关联查询）
-    status?: number; // 状态
-    remark?: string; // 备注
-  }
+/** MES 过程检验单分页 Request VO */
+export interface MesQcIpqcPageReqVO extends PageParam {
+  code?: string; // 检验单编号
+  type?: number; // IPQC 检验类型
+  workOrderId?: number; // 生产工单 ID
+  itemId?: number; // 产品物料 ID
+  checkResult?: number; // 检测结果
+  status?: number; // 状态
+  inspectorUserId?: number; // 检测人员用户 ID
+}
+
+/** MES 过程检验单新增/修改 Request VO */
+export interface MesQcIpqcSaveReqVO {
+  id?: number; // 编号
+  code: string; // 检验单编号
+  name: string; // 检验单名称
+  type: number; // IPQC 检验类型
+  sourceDocType?: number; // 来源单据类型
+  sourceDocId?: number; // 来源单据 ID
+  sourceLineId?: number; // 来源单据行 ID
+  workOrderId: number; // 生产工单 ID
+  taskId?: number; // 生产任务 ID
+  workstationId: number; // 工位 ID
+  processId?: number; // 工序 ID
+  itemId?: number; // 产品物料 ID
+  checkQuantity: number; // 检测数量
+  qualifiedQuantity: number; // 合格品数量
+  unqualifiedQuantity: number; // 不合格品数量
+  laborScrapQuantity: number; // 工废数量
+  materialScrapQuantity: number; // 料废数量
+  otherScrapQuantity: number; // 其他废品数量
+  checkResult?: number; // 检测结果
+  inspectDate?: number; // 检测日期
+  inspectorUserId?: number; // 检测人员用户 ID
+  remark?: string; // 备注
+}
+
+/** MES 过程检验单 Response VO */
+export interface MesQcIpqcRespVO {
+  id: number; // 编号
+  code: string; // 检验单编号
+  name: string; // 检验单名称
+  type: number; // IPQC 检验类型
+  templateId: number; // 检验模板 ID
+  sourceDocType?: number; // 来源单据类型
+  sourceDocId?: number; // 来源单据 ID
+  sourceLineId?: number; // 来源单据行 ID
+  sourceDocCode?: string; // 来源单据编号
+  workOrderId: number; // 生产工单 ID
+  workOrderCode?: string; // 工单编号
+  workOrderName?: string; // 工单名称
+  taskId?: number; // 生产任务 ID
+  workstationId: number; // 工位 ID
+  workstationName?: string; // 工位名称
+  processId?: number; // 工序 ID
+  processName?: string; // 工序名称
+  itemId: number; // 产品物料 ID
+  itemCode?: string; // 产品物料编码
+  itemName?: string; // 产品物料名称
+  itemSpecification?: string; // 规格型号
+  unitName?: string; // 单位名称
+  checkQuantity?: number; // 检测数量
+  qualifiedQuantity?: number; // 合格品数量
+  unqualifiedQuantity?: number; // 不合格品数量
+  laborScrapQuantity?: number; // 工废数量
+  materialScrapQuantity?: number; // 料废数量
+  otherScrapQuantity?: number; // 其他废品数量
+  criticalRate?: number; // 致命缺陷率（%）
+  majorRate?: number; // 严重缺陷率（%）
+  minorRate?: number; // 轻微缺陷率（%）
+  criticalQuantity?: number; // 致命缺陷数量
+  majorQuantity?: number; // 严重缺陷数量
+  minorQuantity?: number; // 轻微缺陷数量
+  checkResult?: number; // 检测结果
+  inspectDate?: number; // 检测日期
+  inspectorUserId?: number; // 检测人员用户 ID
+  inspectorNickname?: string; // 检测人员昵称
+  status: number; // 状态
+  remark?: string; // 备注
+  createTime: Date; // 创建时间
 }
 
 /** 查询过程检验单分页 */
-export function getIpqcPage(params: PageParam) {
-  return requestClient.get<PageResult<MesQcIpqcApi.Ipqc>>('/mes/qc/ipqc/page', {
+export function getIpqcPage(params: MesQcIpqcPageReqVO) {
+  return requestClient.get<PageResult<MesQcIpqcRespVO>>('/mes/qc/ipqc/page', {
     params,
   });
 }
 
 /** 查询过程检验单详情 */
 export function getIpqc(id: number) {
-  return requestClient.get<MesQcIpqcApi.Ipqc>(`/mes/qc/ipqc/get?id=${id}`);
+  return requestClient.get<MesQcIpqcRespVO>(`/mes/qc/ipqc/get?id=${id}`);
 }
 
 /** 新增过程检验单 */
-export function createIpqc(data: MesQcIpqcApi.Ipqc) {
-  return requestClient.post('/mes/qc/ipqc/create', data);
+export function createIpqc(data: MesQcIpqcSaveReqVO) {
+  return requestClient.post<number>('/mes/qc/ipqc/create', data);
 }
 
 /** 修改过程检验单 */
-export function updateIpqc(data: MesQcIpqcApi.Ipqc) {
-  return requestClient.put('/mes/qc/ipqc/update', data);
+export function updateIpqc(data: MesQcIpqcSaveReqVO) {
+  return requestClient.put<boolean>('/mes/qc/ipqc/update', data);
 }
 
 /** 完成过程检验单 */
 export function finishIpqc(id: number) {
-  return requestClient.put(`/mes/qc/ipqc/finish?id=${id}`);
+  return requestClient.put<boolean>(`/mes/qc/ipqc/finish?id=${id}`);
 }
 
 /** 删除过程检验单 */
 export function deleteIpqc(id: number) {
-  return requestClient.delete(`/mes/qc/ipqc/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/mes/qc/ipqc/delete?id=${id}`);
 }
 
 /** 导出过程检验单 */
-export function exportIpqc(params: any) {
+export function exportIpqc(params: MesQcIpqcPageReqVO) {
   return requestClient.download('/mes/qc/ipqc/export-excel', { params });
 }

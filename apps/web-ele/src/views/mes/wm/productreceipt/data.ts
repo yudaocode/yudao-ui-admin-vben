@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmProductReceiptApi } from '#/api/mes/wm/productreceipt';
-import type { MesWmProductReceiptDetailApi } from '#/api/mes/wm/productreceipt/detail';
-import type { MesWmProductReceiptLineApi } from '#/api/mes/wm/productreceipt/line';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmProductReceiptRespVO } from '#/api/mes/wm/productreceipt';
+import type { MesWmProductReceiptDetailRespVO } from '#/api/mes/wm/productreceipt/detail';
+import type { MesWmProductReceiptLineRespVO } from '#/api/mes/wm/productreceipt/line';
 
 import { h, markRaw } from 'vue';
 
@@ -160,7 +160,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmProductReceiptApi.ProductReceipt>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmProductReceiptRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -226,7 +226,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmProductReceiptApi.Pro
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmProductReceiptLineApi.ProductReceiptLine>['columns'] {
+): VxeTableGridOptions<MesWmProductReceiptLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -285,7 +285,7 @@ export function useLineFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: markRaw(WmMaterialStockSelect),
       componentProps: {
         // 选择库存记录后，自动回填物料/批次/数量
-        onChange: async (stock?: MesWmMaterialStockApi.MaterialStock) => {
+        onChange: async (stock?: MesWmMaterialStockRespVO) => {
           await formApi?.setValues({
             batchCode: stock?.batchCode,
             batchId: stock?.batchId,
@@ -363,7 +363,7 @@ export function useLineFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
 /** 上架明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmProductReceiptDetailApi.ProductReceiptDetail>['columns'] {
+): VxeTableGridOptions<MesWmProductReceiptDetailRespVO>['columns'] {
   return [
     {
       field: 'warehouseName',

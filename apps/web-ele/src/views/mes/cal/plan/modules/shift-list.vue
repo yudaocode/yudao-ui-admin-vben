@@ -2,7 +2,10 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalPlanShiftApi } from '#/api/mes/cal/plan/shift';
+import type {
+  MesCalPlanShiftRespVO,
+  MesCalPlanShiftSaveReqVO,
+} from '#/api/mes/cal/plan/shift';
 
 import { computed, ref, watch } from 'vue';
 
@@ -31,7 +34,7 @@ const shiftFormType = ref<'create' | 'update'>('create'); // 班次表单模式
 const formTitle = computed(() =>
   shiftFormType.value === 'create' ? '添加班次' : '修改班次',
 );
-const list = ref<MesCalPlanShiftApi.PlanShift[]>([]); // 班次列表
+const list = ref<MesCalPlanShiftRespVO[]>([]); // 班次列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -148,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesCalPlanShiftApi.PlanShift>,
+  } as VxeTableGridOptions<MesCalPlanShiftRespVO>,
 });
 
 /** 加载班次列表 */
@@ -165,7 +168,7 @@ async function getList() {
 /** 打开班次表单 */
 async function openForm(
   type: 'create' | 'update',
-  row?: MesCalPlanShiftApi.PlanShift,
+  row?: MesCalPlanShiftRespVO,
 ) {
   formOpen.value = true;
   shiftFormType.value = type;
@@ -181,7 +184,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data = (await formApi.getValues()) as MesCalPlanShiftApi.PlanShift;
+    const data = (await formApi.getValues()) as MesCalPlanShiftSaveReqVO;
     await (shiftFormType.value === 'create'
       ? createPlanShift(data)
       : updatePlanShift(data));

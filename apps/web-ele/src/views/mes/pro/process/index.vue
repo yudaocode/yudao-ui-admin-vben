@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProProcessApi } from '#/api/mes/pro/process';
+import type { MesProProcessRespVO } from '#/api/mes/pro/process';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -34,17 +34,17 @@ function handleCreate() {
 }
 
 /** 编辑生产工序 */
-function handleEdit(row: MesProProcessApi.Process) {
+function handleEdit(row: MesProProcessRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 查看生产工序详情 */
-function handleDetail(row: MesProProcessApi.Process) {
+function handleDetail(row: MesProProcessRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 删除生产工序 */
-async function handleDelete(row: MesProProcessApi.Process) {
+async function handleDelete(row: MesProProcessRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -90,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProProcessApi.Process>,
+  } as VxeTableGridOptions<MesProProcessRespVO>,
 });
 </script>
 

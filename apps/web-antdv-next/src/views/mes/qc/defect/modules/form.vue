@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesQcDefectApi } from '#/api/mes/qc/defect';
+import type {
+  MesQcDefectRespVO,
+  MesQcDefectSaveReqVO,
+} from '#/api/mes/qc/defect';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +17,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesQcDefectApi.Defect>();
+const formData = ref<MesQcDefectRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['缺陷类型'])
@@ -42,7 +45,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesQcDefectApi.Defect;
+    const data = (await formApi.getValues()) as MesQcDefectSaveReqVO;
     try {
       await (formData.value?.id ? updateDefect(data) : createDefect(data));
       // 关闭并提示
@@ -60,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     // 加载数据
-    const data = modalApi.getData() as MesQcDefectApi.Defect;
+    const data = modalApi.getData() as MesQcDefectRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcTemplateIndicatorApi } from '#/api/mes/qc/template/indicator';
+import type { MesQcTemplateIndicatorRespVO } from '#/api/mes/qc/template/indicator';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -37,12 +37,12 @@ function handleCreate() {
 }
 
 /** 编辑指标项 */
-function handleEdit(row: MesQcTemplateIndicatorApi.TemplateIndicator) {
+function handleEdit(row: MesQcTemplateIndicatorRespVO) {
   formModalApi.setData({ ...row, templateId: props.templateId }).open();
 }
 
 /** 删除指标项 */
-async function handleDelete(row: MesQcTemplateIndicatorApi.TemplateIndicator) {
+async function handleDelete(row: MesQcTemplateIndicatorRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.indicatorName]),
     duration: 0,
@@ -79,7 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesQcTemplateIndicatorApi.TemplateIndicator>,
+  } as VxeTableGridOptions<MesQcTemplateIndicatorRespVO>,
 });
 </script>
 

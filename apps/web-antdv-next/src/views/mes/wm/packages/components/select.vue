@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmPackageApi } from '#/api/mes/wm/packages';
+import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -33,14 +33,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmPackageApi.Package | undefined];
+  change: [item: MesWmPackageRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmPackageApi.Package>();
+const selectedItem = ref<MesWmPackageRespVO>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 
@@ -94,7 +94,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmPackageApi.Package[]) {
+function handleSelected(rows: MesWmPackageRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

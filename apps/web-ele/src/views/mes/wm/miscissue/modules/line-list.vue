@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMiscIssueLineApi } from '#/api/mes/wm/miscissue/line';
+import type { MesWmMiscIssueLineRespVO } from '#/api/mes/wm/miscissue/line';
 
 import { computed } from 'vue';
 
@@ -46,12 +46,12 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmMiscIssueLineApi.MiscIssueLine) {
+function handleEdit(row: MesWmMiscIssueLineRespVO) {
   lineFormModalApi.setData({ id: row.id, issueId: props.issueId }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmMiscIssueLineApi.MiscIssueLine) {
+async function handleDelete(row: MesWmMiscIssueLineRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -90,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmMiscIssueLineApi.MiscIssueLine>,
+  } as VxeTableGridOptions<MesWmMiscIssueLineRespVO>,
 });
 </script>
 

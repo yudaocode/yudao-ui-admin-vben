@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmOutsourceReceiptLineApi } from '#/api/mes/wm/outsourcereceipt/line';
+import type {
+  MesWmOutsourceReceiptLineRespVO,
+  MesWmOutsourceReceiptLineSaveReqVO,
+} from '#/api/mes/wm/outsourcereceipt/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmOutsourceReceiptLineApi.OutsourceReceiptLine>();
+const formData = ref<MesWmOutsourceReceiptLineRespVO>();
 const receiptId = ref<number>(); // 所属入库单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,10 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单（批次号由后端自动生成，不提交）
-    const data =
-      (await formApi.getValues()) as MesWmOutsourceReceiptLineApi.OutsourceReceiptLine;
-    data.receiptId = receiptId.value;
+    const data = (await formApi.getValues()) as {
+      batchCode?: string; // 表单只读展示字段，后端 SaveReqVO 无此字段
+    } & MesWmOutsourceReceiptLineSaveReqVO;
+    data.receiptId = receiptId.value as number;
     delete data.batchCode;
     try {
       await (formData.value?.id

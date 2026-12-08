@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesDvMaintenRecordApi } from '#/api/mes/dv/maintenrecord';
+import type {
+  MesDvMaintenRecordRespVO,
+  MesDvMaintenRecordSaveReqVO,
+} from '#/api/mes/dv/maintenrecord';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +29,7 @@ import LineList from './line-list.vue';
 const emit = defineEmits(['success']);
 const userStore = useUserStore();
 const formType = ref<FormType>('create');
-const formData = ref<MesDvMaintenRecordApi.MaintenRecord>();
+const formData = ref<MesDvMaintenRecordRespVO>();
 const isDetail = computed(() => formType.value === 'detail');
 const canSubmit = computed(
   () =>
@@ -64,7 +67,7 @@ async function handleSubmit() {
   modalApi.lock();
   try {
     await updateMaintenRecord(
-      (await formApi.getValues()) as MesDvMaintenRecordApi.MaintenRecord,
+      (await formApi.getValues()) as MesDvMaintenRecordSaveReqVO,
     );
     await submitMaintenRecord(formData.value.id);
     await modalApi.close();
@@ -87,8 +90,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesDvMaintenRecordApi.MaintenRecord;
+    const data = (await formApi.getValues()) as MesDvMaintenRecordSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createMaintenRecord(data);
@@ -96,12 +98,15 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id: id as number,
           status: MesDvMaintenRecordStatusEnum.PREPARE,
-        };
+        } as MesDvMaintenRecordRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateMaintenRecord(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = {
+          ...formData.value,
+          ...data,
+        } as MesDvMaintenRecordRespVO;
       }
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));

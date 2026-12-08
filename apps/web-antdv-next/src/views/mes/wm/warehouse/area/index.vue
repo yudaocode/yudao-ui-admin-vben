@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmWarehouseAreaApi } from '#/api/mes/wm/warehouse/area';
+import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
 
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -20,8 +20,8 @@ import { getWarehouseLocation } from '#/api/mes/wm/warehouse/location';
 import { $t } from '#/locales';
 
 import { BarcodeDetail } from '../../barcode/components';
+import Form from './components/form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const route = useRoute();
 
@@ -80,17 +80,17 @@ function handleCreate() {
 }
 
 /** 查看库位详情 */
-function handleDetail(row: MesWmWarehouseAreaApi.WarehouseArea) {
+function handleDetail(row: MesWmWarehouseAreaRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑库位 */
-function handleEdit(row: MesWmWarehouseAreaApi.WarehouseArea) {
+function handleEdit(row: MesWmWarehouseAreaRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除库位 */
-async function handleDelete(row: MesWmWarehouseAreaApi.WarehouseArea) {
+async function handleDelete(row: MesWmWarehouseAreaRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -105,7 +105,7 @@ async function handleDelete(row: MesWmWarehouseAreaApi.WarehouseArea) {
 }
 
 /** 查看库位条码 */
-function handleBarcode(row: MesWmWarehouseAreaApi.WarehouseArea) {
+function handleBarcode(row: MesWmWarehouseAreaRespVO) {
   barcodeDetailRef.value?.openByBusiness(
     row.id!,
     BarcodeBizTypeEnum.AREA,
@@ -142,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmWarehouseAreaApi.WarehouseArea>,
+  } as VxeTableGridOptions<MesWmWarehouseAreaRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMiscIssueApi } from '#/api/mes/wm/miscissue';
+import type { MesWmMiscIssueRespVO } from '#/api/mes/wm/miscissue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmMiscIssueStatusEnum } from '@vben/constants';
@@ -36,22 +36,22 @@ function handleCreate() {
 }
 
 /** 查看杂项出库单 */
-function handleDetail(row: MesWmMiscIssueApi.MiscIssue) {
+function handleDetail(row: MesWmMiscIssueRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑杂项出库单 */
-function handleEdit(row: MesWmMiscIssueApi.MiscIssue) {
+function handleEdit(row: MesWmMiscIssueRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行出库 */
-function handleFinish(row: MesWmMiscIssueApi.MiscIssue) {
+function handleFinish(row: MesWmMiscIssueRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除杂项出库单 */
-async function handleDelete(row: MesWmMiscIssueApi.MiscIssue) {
+async function handleDelete(row: MesWmMiscIssueRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.code]),
     duration: 0,
@@ -66,7 +66,7 @@ async function handleDelete(row: MesWmMiscIssueApi.MiscIssue) {
 }
 
 /** 取消杂项出库单 */
-async function handleCancel(row: MesWmMiscIssueApi.MiscIssue) {
+async function handleCancel(row: MesWmMiscIssueRespVO) {
   await cancelMiscIssue(row.id!);
   message.success('取消成功');
   handleRefresh();
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmMiscIssueApi.MiscIssue>,
+  } as VxeTableGridOptions<MesWmMiscIssueRespVO>,
 });
 </script>
 

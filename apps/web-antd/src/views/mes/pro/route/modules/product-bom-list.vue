@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteProcessApi } from '#/api/mes/pro/route/process';
-import type { MesProRouteProductBomApi } from '#/api/mes/pro/route/productbom';
+import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
+import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/productbom';
 
 import { ref, watch } from 'vue';
 
@@ -26,9 +26,9 @@ const props = defineProps<{
   routeId: number;
 }>();
 
-const processList = ref<MesProRouteProcessApi.RouteProcess[]>([]); // 工序列表（用于 Tab）
+const processList = ref<MesProRouteProcessRespVO[]>([]); // 工序列表（用于 Tab）
 const activeProcessId = ref<number>(); // 当前选中的工序 Tab
-const list = ref<MesProRouteProductBomApi.RouteProductBom[]>([]); // 当前工序下的 BOM 列表
+const list = ref<MesProRouteProductBomRespVO[]>([]); // 当前工序下的 BOM 列表
 
 const [BomFormModal, bomFormModalApi] = useVbenModal({
   connectedComponent: BomForm,
@@ -46,7 +46,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { isHover: true, keyField: 'id' },
     showOverflow: true,
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<MesProRouteProductBomApi.RouteProductBom>,
+  } as VxeTableGridOptions<MesProRouteProductBomRespVO>,
 });
 
 /** 加载路线下的工序列表，用于工序 Tab */
@@ -96,7 +96,7 @@ function handleCreate() {
 }
 
 /** 编辑 BOM */
-function handleEdit(row: MesProRouteProductBomApi.RouteProductBom) {
+function handleEdit(row: MesProRouteProductBomRespVO) {
   bomFormModalApi
     .setData({
       id: row.id,
@@ -108,7 +108,7 @@ function handleEdit(row: MesProRouteProductBomApi.RouteProductBom) {
 }
 
 /** 删除 BOM */
-async function handleDelete(row: MesProRouteProductBomApi.RouteProductBom) {
+async function handleDelete(row: MesProRouteProductBomRespVO) {
   await deleteRouteProductBom(row.id!);
   message.success($t('ui.actionMessage.deleteSuccess', ['BOM 物料']));
   await getList();

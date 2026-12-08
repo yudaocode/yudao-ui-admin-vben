@@ -2,38 +2,57 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MesProCardProcessApi {
-  /** MES 流转卡工序记录 */
-  export interface CardProcess {
-    id?: number; // 编号
-    cardId?: number; // 流转卡编号
-    sort?: number; // 序号
-    processId?: number; // 工序编号
-    processCode?: string; // 工序编码
-    processName?: string; // 工序名称
-    inputTime?: number; // 进入工序时间
-    outputTime?: number; // 出工序时间
-    inputQuantity?: number; // 投入数量
-    outputQuantity?: number; // 产出数量
-    unqualifiedQuantity?: number; // 不合格品数量
-    workstationId?: number; // 工位编号
-    workstationCode?: string; // 工位编码
-    workstationName?: string; // 工位名称
-    userId?: number; // 操作人编号
-    nickname?: string; // 操作人名称
-    ipqcId?: number; // 过程检验单编号
-    remark?: string; // 备注
-  }
+/** MES 流转卡工序记录分页 Request VO */
+export interface MesProCardProcessPageReqVO extends PageParam {
+  cardId?: number; // 流转卡编号
+  processId?: number; // 工序编号
+  workstationId?: number; // 工位编号
+  userId?: number; // 操作人编号
+}
 
-  /** MES 流转卡工序记录分页查询参数 */
-  export interface PageParams extends PageParam {
-    cardId?: number;
-  }
+/** MES 流转卡工序记录新增/修改 Request VO */
+export interface MesProCardProcessSaveReqVO {
+  id?: number; // 编号
+  cardId: number; // 流转卡编号
+  sort?: number; // 序号
+  processId?: number; // 工序编号
+  inputTime?: number; // 进入工序时间
+  outputTime?: number; // 出工序时间
+  inputQuantity?: number; // 投入数量
+  outputQuantity?: number; // 产出数量
+  unqualifiedQuantity?: number; // 不合格品数量
+  workstationId?: number; // 工位编号
+  userId?: number; // 操作人编号
+  ipqcId?: number; // 过程检验单编号
+  remark?: string; // 备注
+}
+
+/** MES 流转卡工序记录 Response VO */
+export interface MesProCardProcessRespVO {
+  id: number; // 编号
+  cardId?: number; // 流转卡编号
+  sort?: number; // 序号
+  processId?: number; // 工序编号
+  processCode?: string; // 工序编码
+  processName?: string; // 工序名称
+  inputTime?: number; // 进入工序时间
+  outputTime?: number; // 出工序时间
+  inputQuantity?: number; // 投入数量
+  outputQuantity?: number; // 产出数量
+  unqualifiedQuantity?: number; // 不合格品数量
+  workstationId?: number; // 工位编号
+  workstationCode?: string; // 工位编码
+  workstationName?: string; // 工位名称
+  userId?: number; // 操作人编号
+  nickname?: string; // 操作人名称
+  ipqcId?: number; // 过程检验单编号
+  remark?: string; // 备注
+  createTime: Date; // 创建时间
 }
 
 /** 查询流转卡工序记录分页 */
-export function getCardProcessPage(params: MesProCardProcessApi.PageParams) {
-  return requestClient.get<PageResult<MesProCardProcessApi.CardProcess>>(
+export function getCardProcessPage(params: MesProCardProcessPageReqVO) {
+  return requestClient.get<PageResult<MesProCardProcessRespVO>>(
     '/mes/pro/card-process/page',
     { params },
   );
@@ -41,22 +60,22 @@ export function getCardProcessPage(params: MesProCardProcessApi.PageParams) {
 
 /** 查询流转卡工序记录详情 */
 export function getCardProcess(id: number) {
-  return requestClient.get<MesProCardProcessApi.CardProcess>(
+  return requestClient.get<MesProCardProcessRespVO>(
     `/mes/pro/card-process/get?id=${id}`,
   );
 }
 
 /** 新增流转卡工序记录 */
-export function createCardProcess(data: MesProCardProcessApi.CardProcess) {
-  return requestClient.post('/mes/pro/card-process/create', data);
+export function createCardProcess(data: MesProCardProcessSaveReqVO) {
+  return requestClient.post<number>('/mes/pro/card-process/create', data);
 }
 
 /** 修改流转卡工序记录 */
-export function updateCardProcess(data: MesProCardProcessApi.CardProcess) {
-  return requestClient.put('/mes/pro/card-process/update', data);
+export function updateCardProcess(data: MesProCardProcessSaveReqVO) {
+  return requestClient.put<boolean>('/mes/pro/card-process/update', data);
 }
 
 /** 删除流转卡工序记录 */
 export function deleteCardProcess(id: number) {
-  return requestClient.delete(`/mes/pro/card-process/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/mes/pro/card-process/delete?id=${id}`);
 }

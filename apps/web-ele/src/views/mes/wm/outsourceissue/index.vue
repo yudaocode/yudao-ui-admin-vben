@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmOutsourceIssueApi } from '#/api/mes/wm/outsourceissue';
+import type { MesWmOutsourceIssueRespVO } from '#/api/mes/wm/outsourceissue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmOutsourceIssueStatusEnum } from '@vben/constants';
@@ -36,27 +36,27 @@ function handleCreate() {
 }
 
 /** 查看外协发料单 */
-function handleDetail(row: MesWmOutsourceIssueApi.OutsourceIssue) {
+function handleDetail(row: MesWmOutsourceIssueRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑外协发料单 */
-function handleEdit(row: MesWmOutsourceIssueApi.OutsourceIssue) {
+function handleEdit(row: MesWmOutsourceIssueRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行拣货 */
-function handleStock(row: MesWmOutsourceIssueApi.OutsourceIssue) {
+function handleStock(row: MesWmOutsourceIssueRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 执行领出 */
-function handleFinish(row: MesWmOutsourceIssueApi.OutsourceIssue) {
+function handleFinish(row: MesWmOutsourceIssueRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除外协发料单 */
-async function handleDelete(row: MesWmOutsourceIssueApi.OutsourceIssue) {
+async function handleDelete(row: MesWmOutsourceIssueRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -70,7 +70,7 @@ async function handleDelete(row: MesWmOutsourceIssueApi.OutsourceIssue) {
 }
 
 /** 取消外协发料单 */
-async function handleCancel(row: MesWmOutsourceIssueApi.OutsourceIssue) {
+async function handleCancel(row: MesWmOutsourceIssueRespVO) {
   await cancelOutsourceIssue(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmOutsourceIssueApi.OutsourceIssue>,
+  } as VxeTableGridOptions<MesWmOutsourceIssueRespVO>,
 });
 </script>
 

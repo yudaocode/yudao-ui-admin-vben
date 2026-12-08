@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMiscReceiptLineApi } from '#/api/mes/wm/miscreceipt/line';
+import type { MesWmMiscReceiptLineRespVO } from '#/api/mes/wm/miscreceipt/line';
 
 import { computed } from 'vue';
 
@@ -46,12 +46,12 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmMiscReceiptLineApi.MiscReceiptLine) {
+function handleEdit(row: MesWmMiscReceiptLineRespVO) {
   lineFormModalApi.setData({ id: row.id, receiptId: props.receiptId }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmMiscReceiptLineApi.MiscReceiptLine) {
+async function handleDelete(row: MesWmMiscReceiptLineRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.itemName]),
     duration: 0,
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmMiscReceiptLineApi.MiscReceiptLine>,
+  } as VxeTableGridOptions<MesWmMiscReceiptLineRespVO>,
 });
 </script>
 

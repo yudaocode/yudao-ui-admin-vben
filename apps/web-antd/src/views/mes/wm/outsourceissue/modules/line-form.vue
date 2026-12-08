@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmOutsourceIssueLineApi } from '#/api/mes/wm/outsourceissue/line';
+import type {
+  MesWmOutsourceIssueLineRespVO,
+  MesWmOutsourceIssueLineSaveReqVO,
+} from '#/api/mes/wm/outsourceissue/line';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useLineFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesWmOutsourceIssueLineApi.OutsourceIssueLine>();
+const formData = ref<MesWmOutsourceIssueLineRespVO>();
 const issueId = ref<number>(); // 所属发料单编号
 
 const getTitle = computed(() => {
@@ -50,8 +53,8 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as MesWmOutsourceIssueLineApi.OutsourceIssueLine;
-    data.issueId = issueId.value;
+      (await formApi.getValues()) as MesWmOutsourceIssueLineSaveReqVO;
+    data.issueId = issueId.value as number;
     try {
       await (formData.value?.id
         ? updateOutsourceIssueLine({ ...data, id: formData.value.id })

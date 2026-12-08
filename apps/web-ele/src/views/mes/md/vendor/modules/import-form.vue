@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UploadInstance, UploadRawFile } from 'element-plus';
 
-import type { MesMdVendorApi } from '#/api/mes/md/vendor';
+import type { MesMdVendorImportRespVO } from '#/api/mes/md/vendor';
 
 import { ref } from 'vue';
 
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = await formApi.getValues();
     try {
       const result = await importVendor(data.file, data.updateSupport);
-      const importData = result as MesMdVendorApi.VendorImportRespVO;
+      const importData = result as MesMdVendorImportRespVO;
       let text = `上传成功数量：${importData.createCodes?.length || 0};`;
       for (const code of importData.createCodes || []) {
         text += `< ${code} >`;

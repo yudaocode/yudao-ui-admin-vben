@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesCalTeamApi } from '#/api/mes/cal/team';
+import type { MesCalTeamRespVO, MesCalTeamSaveReqVO } from '#/api/mes/cal/team';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import MemberList from './member-list.vue';
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create'); // 表单模式
 const subTabsName = ref('member'); // 当前资源页签
-const formData = ref<MesCalTeamApi.Team>();
+const formData = ref<MesCalTeamRespVO>();
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const getTitle = computed(() => {
   if (formType.value === 'detail') {
@@ -56,16 +56,16 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesCalTeamApi.Team;
+    const data = (await formApi.getValues()) as MesCalTeamSaveReqVO;
     try {
       if (formType.value === 'create') {
         const id = await createTeam(data);
-        formData.value = { ...data, id: id as number };
+        formData.value = { ...data, id: id as number } as MesCalTeamRespVO;
         await formApi.setFieldValue('id', id);
         formType.value = 'update';
       } else {
         await updateTeam(data);
-        formData.value = { ...formData.value, ...data };
+        formData.value = { ...formData.value, ...data } as MesCalTeamRespVO;
       }
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));

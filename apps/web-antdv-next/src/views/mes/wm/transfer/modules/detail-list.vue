@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmTransferDetailApi } from '#/api/mes/wm/transfer/detail';
+import type { MesWmTransferDetailRespVO } from '#/api/mes/wm/transfer/detail';
 
 import { computed, watch } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useDetailGridColumns } from '../data';
 
 const props = defineProps<{
-  details: MesWmTransferDetailApi.TransferDetail[];
+  details: MesWmTransferDetailRespVO[];
   formType: FormType;
 }>();
 
@@ -27,12 +27,12 @@ const emit = defineEmits<{
 const isStock = computed(() => props.formType === 'stock'); // 是否为上架模式
 
 /** 编辑调拨明细 */
-function handleEdit(row: MesWmTransferDetailApi.TransferDetail) {
+function handleEdit(row: MesWmTransferDetailRespVO) {
   emit('edit', row.id!);
 }
 
 /** 删除调拨明细 */
-async function handleDelete(row: MesWmTransferDetailApi.TransferDetail) {
+async function handleDelete(row: MesWmTransferDetailRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.toWarehouseName]),
     duration: 0,
@@ -64,7 +64,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<MesWmTransferDetailApi.TransferDetail>,
+  } as VxeTableGridOptions<MesWmTransferDetailRespVO>,
 });
 
 watch(

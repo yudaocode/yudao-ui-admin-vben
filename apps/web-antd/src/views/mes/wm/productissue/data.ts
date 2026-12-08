@@ -1,9 +1,9 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
-import type { MesWmProductIssueApi } from '#/api/mes/wm/productissue';
-import type { MesWmProductIssueDetailApi } from '#/api/mes/wm/productissue/detail';
-import type { MesWmProductIssueLineApi } from '#/api/mes/wm/productissue/line';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmProductIssueRespVO } from '#/api/mes/wm/productissue';
+import type { MesWmProductIssueDetailRespVO } from '#/api/mes/wm/productissue/detail';
+import type { MesWmProductIssueLineRespVO } from '#/api/mes/wm/productissue/line';
 
 import { h, markRaw } from 'vue';
 
@@ -183,7 +183,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmProductIssueApi.ProductIssue>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmProductIssueRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -244,7 +244,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmProductIssueApi.Produ
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmProductIssueLineApi.ProductIssueLine>['columns'] {
+): VxeTableGridOptions<MesWmProductIssueLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -329,7 +329,7 @@ export function useLineFormSchema(): VbenFormSchema[] {
 /** 拣货明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmProductIssueDetailApi.ProductIssueDetail>['columns'] {
+): VxeTableGridOptions<MesWmProductIssueDetailRespVO>['columns'] {
   return [
     {
       field: 'batchCode',
@@ -394,7 +394,7 @@ export function useDetailFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: markRaw(WmMaterialStockSelect),
       componentProps: {
         // 选择库存记录后，自动回填仓库/库区/库位/批次/数量
-        onChange: async (stock?: MesWmMaterialStockApi.MaterialStock) => {
+        onChange: async (stock?: MesWmMaterialStockRespVO) => {
           await formApi?.setValues({
             areaId: stock?.areaId,
             batchCode: stock?.batchCode,

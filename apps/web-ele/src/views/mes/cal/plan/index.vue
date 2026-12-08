@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesCalPlanApi } from '#/api/mes/cal/plan';
+import type { MesCalPlanRespVO } from '#/api/mes/cal/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesCalPlanStatusEnum } from '@vben/constants';
@@ -31,17 +31,17 @@ function handleCreate() {
 }
 
 /** 查看排班计划 */
-function handleDetail(row: MesCalPlanApi.Plan) {
+function handleDetail(row: MesCalPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑排班计划 */
-function handleEdit(row: MesCalPlanApi.Plan) {
+function handleEdit(row: MesCalPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除排班计划 */
-async function handleDelete(row: MesCalPlanApi.Plan) {
+async function handleDelete(row: MesCalPlanRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesCalPlanApi.Plan>,
+  } as VxeTableGridOptions<MesCalPlanRespVO>,
 });
 </script>
 

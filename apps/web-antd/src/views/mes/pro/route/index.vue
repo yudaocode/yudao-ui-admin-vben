@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProRouteApi } from '#/api/mes/pro/route';
+import type { MesProRouteRespVO } from '#/api/mes/pro/route';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -41,19 +41,19 @@ function handleCreate() {
 }
 
 /** 编辑工艺路线（仅停用状态可编辑） */
-function handleEdit(row: MesProRouteApi.Route) {
+function handleEdit(row: MesProRouteRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 详情查看 */
-function handleDetail(row: MesProRouteApi.Route) {
+function handleDetail(row: MesProRouteRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 切换状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MesProRouteApi.Route,
+  row: MesProRouteRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -68,7 +68,7 @@ async function handleStatusChange(
 }
 
 /** 删除（仅停用状态可删除） */
-async function handleDelete(row: MesProRouteApi.Route) {
+async function handleDelete(row: MesProRouteRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -112,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       keyField: 'id',
     },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<MesProRouteApi.Route>,
+  } as VxeTableGridOptions<MesProRouteRespVO>,
 });
 </script>
 

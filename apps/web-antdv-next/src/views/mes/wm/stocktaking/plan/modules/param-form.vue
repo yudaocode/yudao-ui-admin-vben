@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmStockTakingPlanParamApi } from '#/api/mes/wm/stocktaking/plan/param';
+import type {
+  MesWmStockTakingPlanParamRespVO,
+  MesWmStockTakingPlanParamSaveReqVO,
+} from '#/api/mes/wm/stocktaking/plan/param';
 
 import { computed, ref } from 'vue';
 
@@ -47,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const values =
-      (await formApi.getValues()) as MesWmStockTakingPlanParamApi.StockTakingPlanParam;
+      (await formApi.getValues()) as MesWmStockTakingPlanParamSaveReqVO;
     // 质量状态校验 valueCode，其余类型校验 valueId
     const valueValid =
       values.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS
@@ -63,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       ...values,
       id: formId.value,
       planId: planId.value,
-    } as MesWmStockTakingPlanParamApi.StockTakingPlanParam;
+    } as MesWmStockTakingPlanParamRespVO;
     try {
       await (formId.value
         ? updateStockTakingPlanParam(data)

@@ -1,10 +1,10 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmArrivalNoticeApi } from '#/api/mes/wm/arrivalnotice';
-import type { MesWmArrivalNoticeLineApi } from '#/api/mes/wm/arrivalnotice/line';
-import type { MesWmItemReceiptApi } from '#/api/mes/wm/itemreceipt';
-import type { MesWmItemReceiptDetailApi } from '#/api/mes/wm/itemreceipt/detail';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmArrivalNoticeRespVO } from '#/api/mes/wm/arrivalnotice';
+import type { MesWmArrivalNoticeLineRespVO } from '#/api/mes/wm/arrivalnotice/line';
+import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/itemreceipt';
+import type { MesWmItemReceiptDetailRespVO } from '#/api/mes/wm/itemreceipt/detail';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/itemreceipt/line';
 
 import { h, markRaw } from 'vue';
 
@@ -112,7 +112,7 @@ export function useFormSchema(
       component: markRaw(WmArrivalNoticeSelect),
       componentProps: {
         // 选择到货通知单后，自动回填供应商和采购订单号
-        onChange: async (notice?: MesWmArrivalNoticeApi.ArrivalNotice) => {
+        onChange: async (notice?: MesWmArrivalNoticeRespVO) => {
           if (!notice) {
             return;
           }
@@ -196,7 +196,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesWmItemReceiptApi.ItemReceipt>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesWmItemReceiptRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -247,7 +247,7 @@ export function useGridColumns(): VxeTableGridOptions<MesWmItemReceiptApi.ItemRe
 export function useLineGridColumns(
   editable: boolean,
   stockable: boolean,
-): VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>['columns'] {
+): VxeTableGridOptions<MesWmItemReceiptLineRespVO>['columns'] {
   return [
     {
       type: 'expand',
@@ -317,9 +317,7 @@ export function useLineFormSchema(
       component: markRaw(WmArrivalNoticeLineSelect),
       componentProps: {
         // 选择到货通知单行后，自动回填物料和入库数量
-        onChange: async (
-          line?: MesWmArrivalNoticeLineApi.ArrivalNoticeLine,
-        ) => {
+        onChange: async (line?: MesWmArrivalNoticeLineRespVO) => {
           await formApi?.setValues({
             itemId: line?.itemId,
             receivedQuantity: line?.arrivalQuantity,
@@ -421,7 +419,7 @@ export function useLineFormSchema(
 /** 上架明细子表的字段 */
 export function useDetailGridColumns(
   stockable: boolean,
-): VxeTableGridOptions<MesWmItemReceiptDetailApi.ItemReceiptDetail>['columns'] {
+): VxeTableGridOptions<MesWmItemReceiptDetailRespVO>['columns'] {
   return [
     {
       field: 'warehouseName',

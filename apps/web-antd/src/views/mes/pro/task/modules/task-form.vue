@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProTaskApi } from '#/api/mes/pro/task';
+import type { MesProTaskRespVO, MesProTaskSaveReqVO } from '#/api/mes/pro/task';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useTaskFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesProTaskApi.Task>();
+const formData = ref<MesProTaskRespVO>();
 const context = ref<{
   colorCode?: string;
   itemId?: number;
@@ -51,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesProTaskApi.Task;
+    const data = (await formApi.getValues()) as MesProTaskSaveReqVO;
     try {
       await (formData.value?.id
         ? updateTask({ ...formData.value, ...data })

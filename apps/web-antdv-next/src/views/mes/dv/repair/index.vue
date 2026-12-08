@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairApi } from '#/api/mes/dv/repair';
+import type { MesDvRepairRespVO } from '#/api/mes/dv/repair';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvRepairStatusEnum } from '@vben/constants';
@@ -31,27 +31,27 @@ function handleCreate() {
 }
 
 /** 查看维修工单 */
-function handleDetail(row: MesDvRepairApi.Repair) {
+function handleDetail(row: MesDvRepairRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑维修工单 */
-function handleEdit(row: MesDvRepairApi.Repair) {
+function handleEdit(row: MesDvRepairRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 完成维修 */
-function handleConfirm(row: MesDvRepairApi.Repair) {
+function handleConfirm(row: MesDvRepairRespVO) {
   formModalApi.setData({ id: row.id, formType: 'confirm' }).open();
 }
 
 /** 验收维修 */
-function handleFinish(row: MesDvRepairApi.Repair) {
+function handleFinish(row: MesDvRepairRespVO) {
   formModalApi.setData({ id: row.id, formType: 'finish' }).open();
 }
 
 /** 删除维修工单 */
-async function handleDelete(row: MesDvRepairApi.Repair) {
+async function handleDelete(row: MesDvRepairRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesDvRepairApi.Repair>,
+  } as VxeTableGridOptions<MesDvRepairRespVO>,
 });
 </script>
 <template>

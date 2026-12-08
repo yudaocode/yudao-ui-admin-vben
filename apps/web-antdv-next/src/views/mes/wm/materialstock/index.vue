@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockApi } from '#/api/mes/wm/materialstock';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
 
 import { ref } from 'vue';
 
@@ -18,12 +18,12 @@ import {
 import { $t } from '#/locales';
 import { MdItemTypeTree } from '#/views/mes/md/item/type/components';
 import { WmBatchDetail } from '#/views/mes/wm/batch/components';
-import AreaForm from '#/views/mes/wm/warehouse/area/modules/form.vue';
+import { WmWarehouseAreaForm } from '#/views/mes/wm/warehouse/area/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 const [AreaModal, areaModalApi] = useVbenModal({
-  connectedComponent: AreaForm,
+  connectedComponent: WmWarehouseAreaForm,
   destroyOnClose: true,
 });
 
@@ -51,7 +51,7 @@ function handleTypeNodeClick(row: undefined | { id?: number }) {
 }
 
 /** 打开库位详情弹窗 */
-function handleOpenAreaDetail(row: MesWmMaterialStockApi.MaterialStock) {
+function handleOpenAreaDetail(row: MesWmMaterialStockRespVO) {
   if (!row.areaId) {
     return;
   }
@@ -59,7 +59,7 @@ function handleOpenAreaDetail(row: MesWmMaterialStockApi.MaterialStock) {
 }
 
 /** 打开批次详情弹窗 */
-function handleOpenBatchDetail(row: MesWmMaterialStockApi.MaterialStock) {
+function handleOpenBatchDetail(row: MesWmMaterialStockRespVO) {
   if (!row.batchId) {
     return;
   }
@@ -69,7 +69,7 @@ function handleOpenBatchDetail(row: MesWmMaterialStockApi.MaterialStock) {
 /** 处理冻结状态切换 */
 async function handleFrozenChange(
   newFrozen: boolean,
-  row: MesWmMaterialStockApi.MaterialStock,
+  row: MesWmMaterialStockRespVO,
 ): Promise<boolean | undefined> {
   const text = newFrozen ? '冻结' : '解冻';
   try {
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmMaterialStockApi.MaterialStock>,
+  } as VxeTableGridOptions<MesWmMaterialStockRespVO>,
 });
 </script>
 

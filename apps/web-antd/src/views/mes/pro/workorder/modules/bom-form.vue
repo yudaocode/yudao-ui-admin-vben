@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesProWorkOrderBomApi } from '#/api/mes/pro/workorder/bom';
+import type {
+  MesProWorkOrderBomRespVO,
+  MesProWorkOrderBomSaveReqVO,
+} from '#/api/mes/pro/workorder/bom';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useBomFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MesProWorkOrderBomApi.WorkOrderBom>();
+const formData = ref<MesProWorkOrderBomRespVO>();
 const workOrderId = ref<number>(); // 所属工单编号
 
 const getTitle = computed(() => {
@@ -49,9 +52,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesProWorkOrderBomApi.WorkOrderBom;
-    data.workOrderId = workOrderId.value;
+    const data = (await formApi.getValues()) as MesProWorkOrderBomSaveReqVO;
+    data.workOrderId = workOrderId.value as number;
     try {
       await (formData.value?.id
         ? updateWorkOrderBom({ ...data, id: formData.value.id })

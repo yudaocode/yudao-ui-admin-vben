@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkRecordApi } from '#/api/mes/pro/workrecord';
+import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -53,7 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProWorkRecordApi.WorkRecordLog>,
+  } as VxeTableGridOptions<MesProWorkRecordLogRespVO>,
 });
 </script>
 

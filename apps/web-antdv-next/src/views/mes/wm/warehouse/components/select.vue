@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import type { MesWmWarehouseApi } from '#/api/mes/wm/warehouse';
+import type { MesWmWarehouseRespVO } from '#/api/mes/wm/warehouse';
 
 import { computed, onMounted, ref, useAttrs, watch } from 'vue';
 
 import { Select, Tag, Tooltip } from 'antdv-next';
 
-import { getWarehouseSimpleList } from '#/api/mes/wm/warehouse';
+import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
 
 defineOptions({ name: 'WmWarehouseSelect', inheritAttrs: false });
 
@@ -25,13 +25,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmWarehouseApi.Warehouse | undefined];
+  change: [item: MesWmWarehouseRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
-const allList = ref<MesWmWarehouseApi.Warehouse[]>([]);
-const selectedItem = ref<MesWmWarehouseApi.Warehouse>();
+const allList = ref<MesWmWarehouseRespVO[]>([]);
+const selectedItem = ref<MesWmWarehouseRespVO>();
 const selectOptions = computed(() =>
   allList.value.map((item) => ({
     label: item.name,
@@ -54,7 +54,7 @@ function handleChange(val: any) {
 
 /** 前端过滤（name + code） */
 function filterOption(input: string, option: any) {
-  const item = option?.raw as MesWmWarehouseApi.Warehouse | undefined;
+  const item = option?.raw as MesWmWarehouseRespVO | undefined;
   if (!item) {
     return false;
   }
@@ -79,7 +79,7 @@ watch(
 );
 
 onMounted(async () => {
-  allList.value = await getWarehouseSimpleList();
+  allList.value = await getSimpleWarehouseList();
   if (props.modelValue !== null && props.modelValue !== undefined) {
     selectedItem.value = allList.value.find((o) => o.id === props.modelValue);
   }

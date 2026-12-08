@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmArrivalNoticeLineApi } from '#/api/mes/wm/arrivalnotice/line';
+import type { MesWmArrivalNoticeLineRespVO } from '#/api/mes/wm/arrivalnotice/line';
 
 import { computed } from 'vue';
 
@@ -46,12 +46,12 @@ function handleCreate() {
 }
 
 /** 编辑物料 */
-function handleEdit(row: MesWmArrivalNoticeLineApi.ArrivalNoticeLine) {
+function handleEdit(row: MesWmArrivalNoticeLineRespVO) {
   lineFormModalApi.setData({ id: row.id, noticeId: props.noticeId }).open();
 }
 
 /** 删除物料 */
-async function handleDelete(row: MesWmArrivalNoticeLineApi.ArrivalNoticeLine) {
+async function handleDelete(row: MesWmArrivalNoticeLineRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
@@ -90,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmArrivalNoticeLineApi.ArrivalNoticeLine>,
+  } as VxeTableGridOptions<MesWmArrivalNoticeLineRespVO>,
 });
 </script>
 

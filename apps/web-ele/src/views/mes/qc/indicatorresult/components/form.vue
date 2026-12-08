@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from './data';
 
-import type { MesQcIndicatorResultApi } from '#/api/mes/qc/indicatorresult';
+import type {
+  IndicatorResultDetail,
+  MesQcIndicatorResultSaveReqVO,
+} from '#/api/mes/qc/indicatorresult';
 
 import { computed, ref } from 'vue';
 
@@ -41,7 +44,7 @@ defineOptions({ name: 'QcIndicatorResultForm' });
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const items = ref<MesQcIndicatorResultApi.IndicatorResultDetail[]>([]);
+const items = ref<IndicatorResultDetail[]>([]);
 const ctxData = ref<CtxData>();
 
 const getTitle = computed(() =>
@@ -85,10 +88,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const head =
-      (await formApi.getValues()) as MesQcIndicatorResultApi.IndicatorResult;
+    const head = (await formApi.getValues()) as MesQcIndicatorResultSaveReqVO;
     const submitItems = items.value.map((item) => {
-      const submit: MesQcIndicatorResultApi.IndicatorResultDetail = {
+      const submit: IndicatorResultDetail = {
         id: item.id,
         indicatorId: item.indicatorId,
         remark: item.remark,
@@ -106,7 +108,7 @@ const [Modal, modalApi] = useVbenModal({
       }
       return submit;
     });
-    const payload: MesQcIndicatorResultApi.IndicatorResult = {
+    const payload: MesQcIndicatorResultSaveReqVO = {
       ...head,
       items: submitItems,
       qcId: ctxData.value.qcId,

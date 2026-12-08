@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckRecordApi } from '#/api/mes/dv/checkrecord';
+import type { MesDvCheckRecordRespVO } from '#/api/mes/dv/checkrecord';
 
 import { markRaw } from 'vue';
 
@@ -146,7 +146,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesDvCheckRecordApi.CheckRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesDvCheckRecordRespVO>['columns'] {
   return [
     { field: 'machineryCode', title: '设备编码', minWidth: 140 },
     {

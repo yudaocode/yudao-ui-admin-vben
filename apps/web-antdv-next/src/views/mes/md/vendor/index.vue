@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdVendorApi } from '#/api/mes/md/vendor';
+import type { MesMdVendorRespVO } from '#/api/mes/md/vendor';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -36,17 +36,17 @@ function handleCreate() {
 }
 
 /** 查看供应商 */
-function handleDetail(row: MesMdVendorApi.Vendor) {
+function handleDetail(row: MesMdVendorRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
 /** 编辑供应商 */
-function handleEdit(row: MesMdVendorApi.Vendor) {
+function handleEdit(row: MesMdVendorRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除供应商 */
-async function handleDelete(row: MesMdVendorApi.Vendor) {
+async function handleDelete(row: MesMdVendorRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesMdVendorApi.Vendor>,
+  } as VxeTableGridOptions<MesMdVendorRespVO>,
 });
 </script>
 

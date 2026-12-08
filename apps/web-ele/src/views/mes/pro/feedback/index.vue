@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProFeedbackApi } from '#/api/mes/pro/feedback';
+import type { MesProFeedbackRespVO } from '#/api/mes/pro/feedback';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProFeedbackStatusEnum } from '@vben/constants';
@@ -39,27 +39,27 @@ function handleCreate() {
 }
 
 /** 编辑生产报工 */
-function handleEdit(row: MesProFeedbackApi.Feedback) {
+function handleEdit(row: MesProFeedbackRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 提交生产报工 */
-function handleSubmit(row: MesProFeedbackApi.Feedback) {
+function handleSubmit(row: MesProFeedbackRespVO) {
   formModalApi.setData({ formType: 'submit', id: row.id }).open();
 }
 
 /** 审批生产报工 */
-function handleApprove(row: MesProFeedbackApi.Feedback) {
+function handleApprove(row: MesProFeedbackRespVO) {
   formModalApi.setData({ formType: 'approve', id: row.id }).open();
 }
 
 /** 详情生产报工 */
-function handleDetail(row: MesProFeedbackApi.Feedback) {
+function handleDetail(row: MesProFeedbackRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 删除生产报工 */
-async function handleDelete(row: MesProFeedbackApi.Feedback) {
+async function handleDelete(row: MesProFeedbackRespVO) {
   const hideLoading = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { isHover: true, keyField: 'id' },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<MesProFeedbackApi.Feedback>,
+  } as VxeTableGridOptions<MesProFeedbackRespVO>,
 });
 </script>
 

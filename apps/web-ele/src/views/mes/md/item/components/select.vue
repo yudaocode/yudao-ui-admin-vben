@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdItemApi } from '#/api/mes/md/item';
+import type { MesMdItemRespVO } from '#/api/mes/md/item';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -28,13 +28,13 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{
-  change: [item: MesMdItemApi.Item | undefined];
+  change: [item: MesMdItemRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 const attrs = useAttrs(); // 透传属性
 const dialogRef = ref<InstanceType<typeof MdItemSelectDialog>>(); // 物料选择弹窗
 const hovering = ref(false); // 是否悬停
-const selectedItem = ref<MesMdItemApi.Item>(); // 当前选中物料
+const selectedItem = ref<MesMdItemRespVO>(); // 当前选中物料
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
@@ -93,7 +93,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 回填选中的物料 */
-function handleSelected(rows: MesMdItemApi.Item[]) {
+function handleSelected(rows: MesMdItemRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MesWmReturnVendorDetailApi } from '#/api/mes/wm/returnvendor/detail';
+import type {
+  MesWmReturnVendorDetailRespVO,
+  MesWmReturnVendorDetailSaveReqVO,
+} from '#/api/mes/wm/returnvendor/detail';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useDetailFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [lineId: number] }>();
-const formData = ref<MesWmReturnVendorDetailApi.ReturnVendorDetail>();
+const formData = ref<MesWmReturnVendorDetailRespVO>();
 const returnId = ref<number>(); // 所属退货单编号
 const lineId = ref<number>(); // 所属退货单行编号
 
@@ -51,9 +54,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as MesWmReturnVendorDetailApi.ReturnVendorDetail;
-    data.returnId = returnId.value;
-    data.lineId = lineId.value;
+      (await formApi.getValues()) as MesWmReturnVendorDetailSaveReqVO;
+    data.returnId = returnId.value as number;
+    data.lineId = lineId.value as number;
     try {
       await (formData.value?.id
         ? updateReturnVendorDetail({ ...data, id: formData.value.id })

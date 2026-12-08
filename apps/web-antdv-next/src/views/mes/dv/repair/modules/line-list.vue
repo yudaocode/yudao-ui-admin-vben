@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvRepairLineApi } from '#/api/mes/dv/repair/line';
+import type {
+  MesDvRepairLineRespVO,
+  MesDvRepairLineSaveReqVO,
+} from '#/api/mes/dv/repair/line';
 
 import { computed, ref, watch } from 'vue';
 
@@ -138,13 +141,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesDvRepairLineApi.RepairLine>,
+  } as VxeTableGridOptions<MesDvRepairLineRespVO>,
 });
 
 /** 打开维修明细表单 */
 async function openForm(
   type: 'create' | 'update',
-  row?: MesDvRepairLineApi.RepairLine,
+  row?: MesDvRepairLineRespVO,
 ) {
   formOpen.value = true;
   lineFormType.value = type;
@@ -170,7 +173,7 @@ async function submitForm() {
   }
   formLoading.value = true;
   try {
-    const data = (await formApi.getValues()) as MesDvRepairLineApi.RepairLine;
+    const data = (await formApi.getValues()) as MesDvRepairLineSaveReqVO;
     await (data.id ? updateRepairLine(data) : createRepairLine(data));
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));

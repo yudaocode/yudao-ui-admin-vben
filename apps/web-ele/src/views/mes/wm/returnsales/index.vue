@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmReturnSalesApi } from '#/api/mes/wm/returnsales';
+import type { MesWmReturnSalesRespVO } from '#/api/mes/wm/returnsales';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmReturnSalesStatusEnum } from '@vben/constants';
@@ -36,22 +36,22 @@ function handleCreate() {
 }
 
 /** 查看销售退货单 */
-function handleDetail(row: MesWmReturnSalesApi.ReturnSales) {
+function handleDetail(row: MesWmReturnSalesRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑销售退货单 */
-function handleEdit(row: MesWmReturnSalesApi.ReturnSales) {
+function handleEdit(row: MesWmReturnSalesRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 执行上架 */
-function handleStock(row: MesWmReturnSalesApi.ReturnSales) {
+function handleStock(row: MesWmReturnSalesRespVO) {
   formModalApi.setData({ formType: 'stock', id: row.id }).open();
 }
 
 /** 执行退货 */
-function handleFinish(row: MesWmReturnSalesApi.ReturnSales) {
+function handleFinish(row: MesWmReturnSalesRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
@@ -61,7 +61,7 @@ function handleQc() {
 }
 
 /** 删除销售退货单 */
-async function handleDelete(row: MesWmReturnSalesApi.ReturnSales) {
+async function handleDelete(row: MesWmReturnSalesRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -75,7 +75,7 @@ async function handleDelete(row: MesWmReturnSalesApi.ReturnSales) {
 }
 
 /** 取消销售退货单 */
-async function handleCancel(row: MesWmReturnSalesApi.ReturnSales) {
+async function handleCancel(row: MesWmReturnSalesRespVO) {
   await cancelReturnSales(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -114,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmReturnSalesApi.ReturnSales>,
+  } as VxeTableGridOptions<MesWmReturnSalesRespVO>,
 });
 </script>
 

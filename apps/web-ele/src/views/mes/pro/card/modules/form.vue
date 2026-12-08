@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesProCardApi } from '#/api/mes/pro/card';
+import type { MesProCardRespVO, MesProCardSaveReqVO } from '#/api/mes/pro/card';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +26,7 @@ import ProcessList from './process-list.vue';
 
 const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
-const formData = ref<MesProCardApi.Card>();
+const formData = ref<MesProCardRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
 
@@ -89,7 +89,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data = (await formApi.getValues()) as MesProCardApi.Card;
+      const data = (await formApi.getValues()) as MesProCardSaveReqVO;
       await updateCard({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -130,14 +130,18 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MesProCardApi.Card;
+    const data = (await formApi.getValues()) as MesProCardSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateCard({ ...formData.value, ...data });
         formData.value = { ...formData.value, ...data };
       } else {
         const id = await createCard(data);
-        formData.value = { ...data, id, status: MesProCardStatusEnum.PREPARE };
+        formData.value = {
+          ...data,
+          id,
+          status: MesProCardStatusEnum.PREPARE,
+        } as MesProCardRespVO;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

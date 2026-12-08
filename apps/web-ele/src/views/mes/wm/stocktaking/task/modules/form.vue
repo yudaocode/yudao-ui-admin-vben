@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesWmStockTakingTaskApi } from '#/api/mes/wm/stocktaking/task';
+import type {
+  MesWmStockTakingTaskRespVO,
+  MesWmStockTakingTaskSaveReqVO,
+} from '#/api/mes/wm/stocktaking/task';
 
 import { computed, ref } from 'vue';
 
@@ -34,7 +37,7 @@ import ResultList from './result-list.vue';
 const emit = defineEmits(['success']);
 const userStore = useUserStore();
 const formType = ref<FormType>('create');
-const formData = ref<MesWmStockTakingTaskApi.StockTakingTask>();
+const formData = ref<MesWmStockTakingTaskRespVO>();
 const subTabsName = ref('lines'); // 子表当前 tab
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 
@@ -94,8 +97,7 @@ async function handleSubmit() {
   try {
     const current = JSON.stringify(await formApi.getValues());
     if (current !== originalSnapshot.value) {
-      const data =
-        (await formApi.getValues()) as MesWmStockTakingTaskApi.StockTakingTask;
+      const data = (await formApi.getValues()) as MesWmStockTakingTaskSaveReqVO;
       await updateStockTaking({ ...formData.value, ...data });
       originalSnapshot.value = current;
     }
@@ -136,8 +138,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MesWmStockTakingTaskApi.StockTakingTask;
+    const data = (await formApi.getValues()) as MesWmStockTakingTaskSaveReqVO;
     try {
       if (formData.value?.id) {
         await updateStockTaking({ ...formData.value, ...data });
@@ -148,7 +149,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
           id,
           status: MesWmStockTakingTaskStatusEnum.PREPARE,
-        };
+        } as MesWmStockTakingTaskRespVO;
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

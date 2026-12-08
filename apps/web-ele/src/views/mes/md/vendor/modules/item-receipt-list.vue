@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptLineApi } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/itemreceipt/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -21,7 +21,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 /** 查看采购入库单详情 */
-function handleViewReceipt(row: MesWmItemReceiptLineApi.ItemReceiptLine) {
+function handleViewReceipt(row: MesWmItemReceiptLineRespVO) {
   if (row.receiptId) {
     detailModalApi.setData({ id: row.receiptId }).open();
   }
@@ -87,7 +87,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MesWmItemReceiptLineApi.ItemReceiptLine>,
+  } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
 });
 </script>
 

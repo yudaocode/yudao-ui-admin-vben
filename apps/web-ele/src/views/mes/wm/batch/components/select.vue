@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -37,14 +37,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: MesWmBatchApi.Batch | undefined];
+  change: [item: MesWmBatchRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof WmBatchSelectDialog>>();
 const hovering = ref(false);
-const selectedItem = ref<MesWmBatchApi.Batch>();
+const selectedItem = ref<MesWmBatchRespVO>();
 
 const displayLabel = computed(() => selectedItem.value?.code ?? '');
 
@@ -104,7 +104,7 @@ function handleClick(event: MouseEvent) {
 }
 
 /** 弹窗选中回调 */
-function handleSelected(rows: MesWmBatchApi.Batch[]) {
+function handleSelected(rows: MesWmBatchRespVO[]) {
   const item = rows[0];
   if (!item) {
     return;

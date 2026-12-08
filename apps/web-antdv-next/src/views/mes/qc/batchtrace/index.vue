@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmBatchApi } from '#/api/mes/wm/batch';
+import type { MesWmBatchRespVO } from '#/api/mes/wm/batch';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -16,7 +16,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 /** 打开批次追溯详情 */
-function handleTrace(row: MesWmBatchApi.Batch) {
+function handleTrace(row: MesWmBatchRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -47,7 +47,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesWmBatchApi.Batch>,
+  } as VxeTableGridOptions<MesWmBatchRespVO>,
 });
 </script>
 

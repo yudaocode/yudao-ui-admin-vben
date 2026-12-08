@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcRqcApi } from '#/api/mes/qc/rqc';
-import type { MesQcRqcLineApi } from '#/api/mes/qc/rqc/line';
+import type { MesQcRqcRespVO } from '#/api/mes/qc/rqc';
+import type { MesQcRqcLineRespVO } from '#/api/mes/qc/rqc/line';
 
 import { h, markRaw } from 'vue';
 
@@ -337,7 +337,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MesQcRqcApi.Rqc>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MesQcRqcRespVO>['columns'] {
   return [
     {
       field: 'code',
@@ -428,7 +428,7 @@ export function useGridColumns(): VxeTableGridOptions<MesQcRqcApi.Rqc>['columns'
 }
 
 /** 退货检验单行子表的字段 */
-export function useLineGridColumns(): VxeTableGridOptions<MesQcRqcLineApi.RqcLine>['columns'] {
+export function useLineGridColumns(): VxeTableGridOptions<MesQcRqcLineRespVO>['columns'] {
   return [
     {
       field: 'indicatorName',

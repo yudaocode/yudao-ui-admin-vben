@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProCardApi } from '#/api/mes/pro/card';
+import type { MesProCardRespVO } from '#/api/mes/pro/card';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProCardStatusEnum } from '@vben/constants';
@@ -37,22 +37,22 @@ function handleCreate() {
 }
 
 /** 查看流转卡详情 */
-function handleDetail(row: MesProCardApi.Card) {
+function handleDetail(row: MesProCardRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 编辑流转卡 */
-function handleEdit(row: MesProCardApi.Card) {
+function handleEdit(row: MesProCardRespVO) {
   formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 完成流转卡 */
-function handleFinish(row: MesProCardApi.Card) {
+function handleFinish(row: MesProCardRespVO) {
   formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除流转卡 */
-async function handleDelete(row: MesProCardApi.Card) {
+async function handleDelete(row: MesProCardRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -66,7 +66,7 @@ async function handleDelete(row: MesProCardApi.Card) {
 }
 
 /** 取消流转卡 */
-async function handleCancel(row: MesProCardApi.Card) {
+async function handleCancel(row: MesProCardRespVO) {
   await cancelCard(row.id!);
   ElMessage.success('取消成功');
   handleRefresh();
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MesProCardApi.Card>,
+  } as VxeTableGridOptions<MesProCardRespVO>,
 });
 </script>
 
