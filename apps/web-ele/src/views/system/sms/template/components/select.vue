@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemSmsTemplateApi } from '#/api/system/sms/template';
+import type { SmsTemplateSimpleRespVO } from '#/api/system/sms/template';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemSmsTemplateApi.SmsTemplateSimple | undefined];
+  change: [template: SmsTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemSmsTemplateApi.SmsTemplateSimple[]>([]);
+const templateList = ref<SmsTemplateSimpleRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,

@@ -1,6 +1,6 @@
 import type { PageResult } from '@vben/request';
 
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { requestClient } from '#/api/request';
 
@@ -16,7 +16,7 @@ export namespace HrmOperateLogApi {
 
 /** 获得操作日志 */
 export function getOperateLogPage(params: HrmOperateLogApi.OperateLogQuery) {
-  return requestClient.get<PageResult<SystemOperateLogApi.OperateLog>>(
+  return requestClient.get<PageResult<OperateLogRespVO>>(
     '/hrm/operate-log/page',
     { params },
   );

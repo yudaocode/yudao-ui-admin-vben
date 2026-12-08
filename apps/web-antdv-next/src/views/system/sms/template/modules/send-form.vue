@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemSmsTemplateApi } from '#/api/system/sms/template';
+import type {
+  SmsTemplateRespVO,
+  SmsTemplateSendReqVO,
+} from '#/api/system/sms/template';
 
 import { ref } from 'vue';
 
@@ -13,7 +16,7 @@ import { sendSms } from '#/api/system/sms/template';
 import { useSendSmsFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemSmsTemplateApi.SmsTemplate>();
+const formData = ref<SmsTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -42,7 +45,7 @@ const [Modal, modalApi] = useVbenModal({
         paramsObj[param] = values[`param_${param}`];
       });
     }
-    const data: SystemSmsTemplateApi.SmsSendReqVO = {
+    const data: SmsTemplateSendReqVO = {
       mobile: values.mobile,
       templateCode: formData.value?.code || '',
       templateParams: paramsObj,
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 获取数据
-    const data = modalApi.getData() as SystemSmsTemplateApi.SmsTemplate;
+    const data = modalApi.getData() as SmsTemplateRespVO;
     if (!data) {
       return;
     }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemTenantApi } from '#/api/system/tenant';
+import type { TenantRespVO, TenantSaveReqVO } from '#/api/system/tenant';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemTenantApi.Tenant>();
+const formData = ref<TenantRespVO>();
 const getTitle = computed(() => {
   return formData.value
     ? $t('ui.actionTitle.edit', ['租户'])
@@ -41,7 +41,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemTenantApi.Tenant;
+    const data = (await formApi.getValues()) as TenantSaveReqVO;
     try {
       await (formData.value ? updateTenant(data) : createTenant(data));
       // 关闭并提示
@@ -58,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemTenantApi.Tenant;
+    const data = modalApi.getData() as TenantRespVO;
     if (!data || !data.id) {
       return;
     }

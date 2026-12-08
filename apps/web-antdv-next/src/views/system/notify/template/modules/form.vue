@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemNotifyTemplateApi } from '#/api/system/notify/template';
+import type {
+  NotifyTemplateRespVO,
+  NotifyTemplateSaveReqVO,
+} from '#/api/system/notify/template';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemNotifyTemplateApi.NotifyTemplate>();
+const formData = ref<NotifyTemplateRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['站内信模板'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as SystemNotifyTemplateApi.NotifyTemplate;
+    const data = (await formApi.getValues()) as NotifyTemplateSaveReqVO;
     try {
       await (formData.value?.id
         ? updateNotifyTemplate(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemNotifyTemplateApi.NotifyTemplate;
+    const data = modalApi.getData() as NotifyTemplateRespVO;
     if (!data || !data.id) {
       return;
     }

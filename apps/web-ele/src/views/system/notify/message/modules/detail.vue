@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemNotifyMessageApi } from '#/api/system/notify/message';
+import type { NotifyMessageRespVO } from '#/api/system/notify/message';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemNotifyMessageApi.NotifyMessage>();
+const formData = ref<NotifyMessageRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemNotifyMessageApi.NotifyMessage;
+    const data = modalApi.getData() as NotifyMessageRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@vben/layouts';
 
-import type { SystemTenantApi } from '#/api/system/tenant';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -170,7 +170,7 @@ function handleOpenImHome() {
 }
 
 // 租户列表
-const tenants = ref<SystemTenantApi.Tenant[]>([]);
+const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([]);
 const tenantEnable = computed(
   () => hasAccessByCodes(['system:tenant:visit']) && isTenantEnable(),
 );
@@ -183,7 +183,7 @@ async function handleGetTenantList() {
 }
 
 /** 处理租户切换 */
-async function handleTenantChange(tenant: SystemTenantApi.Tenant) {
+async function handleTenantChange(tenant: Pick<TenantRespVO, 'id' | 'name'>) {
   if (!tenant || !tenant.id) {
     ElMessage.error('切换租户失败');
     return;

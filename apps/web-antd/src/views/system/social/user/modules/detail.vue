@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SystemSocialUserApi } from '#/api/system/social/user';
+import type { SocialUserRespVO } from '#/api/system/social/user';
 
 import { ref } from 'vue';
 
@@ -11,7 +11,7 @@ import { $t } from '#/locales';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemSocialUserApi.SocialUser>();
+const formData = ref<SocialUserRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,

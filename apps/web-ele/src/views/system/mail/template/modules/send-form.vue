@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type {
+  MailTemplateRespVO,
+  MailTemplateSendReqVO,
+} from '#/api/system/mail/template';
 
 import { ref } from 'vue';
 
@@ -13,7 +16,7 @@ import { sendMail } from '#/api/system/mail/template';
 import { useSendMailFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemMailTemplateApi.MailTemplate>();
+const formData = ref<MailTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -42,7 +45,7 @@ const [Modal, modalApi] = useVbenModal({
         paramsObj[param] = values[`param_${param}`];
       });
     }
-    const data: SystemMailTemplateApi.MailSendReqVO = {
+    const data: MailTemplateSendReqVO = {
       toMails: values.toMails,
       ccMails: values.ccMails,
       bccMails: values.bccMails,
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 获取数据
-    const data = modalApi.getData() as SystemMailTemplateApi.MailTemplate;
+    const data = modalApi.getData() as MailTemplateRespVO;
     if (!data) {
       return;
     }

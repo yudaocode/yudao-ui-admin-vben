@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemOAuth2ClientApi } from '#/api/system/oauth2/client';
+import type { OAuth2ClientRespVO } from '#/api/system/oauth2/client';
 
 import { ref } from 'vue';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑 OAuth2 客户端 */
-function handleEdit(row: SystemOAuth2ClientApi.OAuth2Client) {
+function handleEdit(row: OAuth2ClientRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除 OAuth2 客户端 */
-async function handleDelete(row: SystemOAuth2ClientApi.OAuth2Client) {
+async function handleDelete(row: OAuth2ClientRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -76,7 +76,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemOAuth2ClientApi.OAuth2Client[];
+  records: OAuth2ClientRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemOAuth2ClientApi.OAuth2Client>,
+  } as VxeTableGridOptions<OAuth2ClientRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

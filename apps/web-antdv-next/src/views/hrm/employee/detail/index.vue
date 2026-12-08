@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -60,7 +60,7 @@ const loading = ref(true);
 const activeTab = ref('post');
 const postInfoRef = ref<InstanceType<typeof PostInfo>>();
 const employee = ref<HrmEmployeeApi.Employee>({} as HrmEmployeeApi.Employee);
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const logList = ref<OperateLogRespVO[]>([]);
 
 const changeableEntryStatuses = [
   HrmEmployeeEntryStatus.ACTIVE,

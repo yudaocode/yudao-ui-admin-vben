@@ -88,6 +88,20 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: z.boolean().default(false),
     },
     {
+      fieldName: 'timeout',
+      label: 'SMTP 读取超时',
+      component: 'InputNumber',
+      componentProps: {
+        class: '!w-full',
+        placeholder: '请输入 SMTP 读取超时',
+        min: 0,
+        max: 65_535,
+      },
+      help: '单位：毫秒，0 表示不限制',
+      defaultValue: 0,
+      rules: 'required',
+    },
+    {
       fieldName: 'remark',
       label: '备注',
       component: 'Textarea',

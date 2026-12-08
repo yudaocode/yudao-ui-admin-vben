@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSocialClientApi } from '#/api/system/social/client';
+import type { SocialClientRespVO } from '#/api/system/social/client';
 
 import { ref } from 'vue';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑社交客户端 */
-function handleEdit(row: SystemSocialClientApi.SocialClient) {
+function handleEdit(row: SocialClientRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除社交客户端 */
-async function handleDelete(row: SystemSocialClientApi.SocialClient) {
+async function handleDelete(row: SocialClientRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -74,7 +74,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemSocialClientApi.SocialClient[];
+  records: SocialClientRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -106,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSocialClientApi.SocialClient>,
+  } as VxeTableGridOptions<SocialClientRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

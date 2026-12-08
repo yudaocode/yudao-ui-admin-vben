@@ -3,7 +3,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
 import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -70,7 +70,7 @@ const activeTab = ref(
   route.query.tab === 'employees' ? 'employees' : 'details',
 );
 const plan = ref<HrmPerformancePlanApi.PerformancePlan>({ name: '' });
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const logList = ref<OperateLogRespVO[]>([]);
 const stageCountList = ref<HrmPerformancePlanApi.PerformanceStageCount[]>([]);
 const levelList = ref<string[]>([]);
 const checkedEmployeeIds = ref<number[]>([]);

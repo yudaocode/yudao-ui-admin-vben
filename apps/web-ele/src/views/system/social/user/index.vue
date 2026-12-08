@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSocialUserApi } from '#/api/system/social/user';
+import type { SocialUserRespVO } from '#/api/system/social/user';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -17,7 +17,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 /** 查看详情 */
-function handleDetail(row: SystemSocialUserApi.SocialUser) {
+function handleDetail(row: SocialUserRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -48,7 +48,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSocialUserApi.SocialUser>,
+  } as VxeTableGridOptions<SocialUserRespVO>,
 });
 </script>
 

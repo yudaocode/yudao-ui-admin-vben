@@ -1,18 +1,18 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemTenantPackageApi } from '#/api/system/tenant-package';
+import type { TenantPackageSimpleRespVO } from '#/api/system/tenant-package';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getTenantPackageList } from '#/api/system/tenant-package';
+import { getSimpleTenantPackageList } from '#/api/system/tenant-package';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let tenantPackageList: SystemTenantPackageApi.TenantPackage[] = [];
+let tenantPackageList: TenantPackageSimpleRespVO[] = [];
 export async function loadTenantPackageList() {
-  tenantPackageList = await getTenantPackageList();
+  tenantPackageList = await getSimpleTenantPackageList();
 }
 
 /** 新增/修改的表单 */
@@ -40,7 +40,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '租户套餐',
       component: 'ApiSelect',
       componentProps: {
-        api: getTenantPackageList,
+        api: getSimpleTenantPackageList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择租户套餐',

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
 import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -38,7 +38,7 @@ const candidate = ref<HrmRecruitCandidateApi.RecruitCandidate>(
   {} as HrmRecruitCandidateApi.RecruitCandidate,
 );
 const interviewList = ref<HrmRecruitInterviewApi.RecruitInterview[]>([]);
-const logList = ref<SystemOperateLogApi.OperateLog[]>([]);
+const logList = ref<OperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,

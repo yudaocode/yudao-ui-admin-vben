@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemMailAccountApi } from '#/api/system/mail/account';
+import type {
+  MailAccountRespVO,
+  MailAccountSaveReqVO,
+} from '#/api/system/mail/account';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemMailAccountApi.MailAccount>();
+const formData = ref<MailAccountRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['邮箱账号'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as SystemMailAccountApi.MailAccount;
+    const data = (await formApi.getValues()) as MailAccountSaveReqVO;
     try {
       await (formData.value?.id
         ? updateMailAccount(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemMailAccountApi.MailAccount;
+    const data = modalApi.getData() as MailAccountRespVO;
     if (!data || !data.id) {
       return;
     }

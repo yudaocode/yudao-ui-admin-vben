@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -29,7 +29,7 @@ async function handleExport() {
 }
 
 /** 查看操作日志详情 */
-function handleDetail(row: SystemOperateLogApi.OperateLog) {
+function handleDetail(row: OperateLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemOperateLogApi.OperateLog>,
+  } as VxeTableGridOptions<OperateLogRespVO>,
 });
 </script>
 

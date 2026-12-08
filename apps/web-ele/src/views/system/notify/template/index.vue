@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemNotifyTemplateApi } from '#/api/system/notify/template';
+import type { NotifyTemplateRespVO } from '#/api/system/notify/template';
 
 import { ref } from 'vue';
 
@@ -42,17 +42,17 @@ function handleCreate() {
 }
 
 /** 编辑站内信模板 */
-function handleEdit(row: SystemNotifyTemplateApi.NotifyTemplate) {
+function handleEdit(row: NotifyTemplateRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 发送测试站内信 */
-function handleSend(row: SystemNotifyTemplateApi.NotifyTemplate) {
+function handleSend(row: NotifyTemplateRespVO) {
   sendModalApi.setData(row).open();
 }
 
 /** 删除站内信模板 */
-async function handleDelete(row: SystemNotifyTemplateApi.NotifyTemplate) {
+async function handleDelete(row: NotifyTemplateRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -85,7 +85,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemNotifyTemplateApi.NotifyTemplate[];
+  records: NotifyTemplateRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -117,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemNotifyTemplateApi.NotifyTemplate>,
+  } as VxeTableGridOptions<NotifyTemplateRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

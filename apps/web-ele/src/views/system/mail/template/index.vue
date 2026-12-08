@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMailAccountApi } from '#/api/system/mail/account';
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type { MailAccountSimpleRespVO } from '#/api/system/mail/account';
+import type { MailTemplateRespVO } from '#/api/system/mail/template';
 
 import { onMounted, ref } from 'vue';
 
@@ -34,7 +34,7 @@ const [SendModal, sendModalApi] = useVbenModal({
 });
 
 /** 获取邮箱账号 */
-const accountList = ref<SystemMailAccountApi.MailAccount[]>([]);
+const accountList = ref<MailAccountSimpleRespVO[]>([]);
 function getAccountMail(accountId: number) {
   return accountList.value.find((account) => account.id === accountId)?.mail;
 }
@@ -50,17 +50,17 @@ function handleCreate() {
 }
 
 /** 编辑邮件模板 */
-function handleEdit(row: SystemMailTemplateApi.MailTemplate) {
+function handleEdit(row: MailTemplateRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 发送测试邮件 */
-function handleSend(row: SystemMailTemplateApi.MailTemplate) {
+function handleSend(row: MailTemplateRespVO) {
   sendModalApi.setData(row).open();
 }
 
 /** 删除邮件模板 */
-async function handleDelete(row: SystemMailTemplateApi.MailTemplate) {
+async function handleDelete(row: MailTemplateRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -93,7 +93,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemMailTemplateApi.MailTemplate[];
+  records: MailTemplateRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -125,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemMailTemplateApi.MailTemplate>,
+  } as VxeTableGridOptions<MailTemplateRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

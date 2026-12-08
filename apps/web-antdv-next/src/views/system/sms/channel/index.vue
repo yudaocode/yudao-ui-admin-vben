@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsChannelApi } from '#/api/system/sms/channel';
+import type { SmsChannelRespVO } from '#/api/system/sms/channel';
 
 import { ref } from 'vue';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑短信渠道 */
-function handleEdit(row: SystemSmsChannelApi.SmsChannel) {
+function handleEdit(row: SmsChannelRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除短信渠道 */
-async function handleDelete(row: SystemSmsChannelApi.SmsChannel) {
+async function handleDelete(row: SmsChannelRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.signature]),
     duration: 0,
@@ -73,11 +73,7 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemSmsChannelApi.SmsChannel[];
-}) {
+function handleRowCheckboxChange({ records }: { records: SmsChannelRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -108,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSmsChannelApi.SmsChannel>,
+  } as VxeTableGridOptions<SmsChannelRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

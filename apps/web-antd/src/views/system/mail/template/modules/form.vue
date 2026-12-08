@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type {
+  MailTemplateRespVO,
+  MailTemplateSaveReqVO,
+} from '#/api/system/mail/template';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemMailTemplateApi.MailTemplate>();
+const formData = ref<MailTemplateRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['邮件模板'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as SystemMailTemplateApi.MailTemplate;
+    const data = (await formApi.getValues()) as MailTemplateSaveReqVO;
     try {
       await (formData.value?.id
         ? updateMailTemplate(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemMailTemplateApi.MailTemplate;
+    const data = modalApi.getData() as MailTemplateRespVO;
     if (!data || !data.id) {
       return;
     }

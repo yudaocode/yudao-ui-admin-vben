@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsChannelApi } from '#/api/system/sms/channel';
+import type { SmsChannelSimpleRespVO } from '#/api/system/sms/channel';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -10,7 +10,7 @@ import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let channelList: SystemSmsChannelApi.SmsChannel[] = [];
+let channelList: SmsChannelSimpleRespVO[] = [];
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

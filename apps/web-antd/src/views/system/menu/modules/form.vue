@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemMenuApi } from '#/api/system/menu';
+import type { MenuRespVO, MenuSaveVO } from '#/api/system/menu';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemMenuApi.Menu>();
+const formData = ref<MenuRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['菜单'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemMenuApi.Menu;
+    const data = (await formApi.getValues()) as MenuSaveVO;
     try {
       await (formData.value?.id ? updateMenu(data) : createMenu(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemMenuApi.Menu;
+    const data = modalApi.getData() as MenuRespVO;
     if (!data || !data.id) {
       // 设置上级
       await formApi.setValues(data ?? {});

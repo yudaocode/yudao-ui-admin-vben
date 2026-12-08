@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemLoginLogApi } from '#/api/system/login-log';
+import type { LoginLogRespVO } from '#/api/system/login-log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -29,7 +29,7 @@ async function handleExport() {
 }
 
 /** 查看登录日志详情 */
-function handleDetail(row: SystemLoginLogApi.LoginLog) {
+function handleDetail(row: LoginLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemLoginLogApi.LoginLog>,
+  } as VxeTableGridOptions<LoginLogRespVO>,
 });
 </script>
 

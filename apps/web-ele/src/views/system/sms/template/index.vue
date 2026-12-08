@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsTemplateApi } from '#/api/system/sms/template';
+import type { SmsTemplateRespVO } from '#/api/system/sms/template';
 
 import { onMounted, ref } from 'vue';
 
@@ -53,17 +53,17 @@ function handleCreate() {
 }
 
 /** 编辑短信模板 */
-function handleEdit(row: SystemSmsTemplateApi.SmsTemplate) {
+function handleEdit(row: SmsTemplateRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 发送测试短信 */
-function handleSend(row: SystemSmsTemplateApi.SmsTemplate) {
+function handleSend(row: SmsTemplateRespVO) {
   sendModalApi.setData(row).open();
 }
 
 /** 删除短信模板 */
-async function handleDelete(row: SystemSmsTemplateApi.SmsTemplate) {
+async function handleDelete(row: SmsTemplateRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -96,7 +96,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemSmsTemplateApi.SmsTemplate[];
+  records: SmsTemplateRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -129,7 +129,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSmsTemplateApi.SmsTemplate>,
+  } as VxeTableGridOptions<SmsTemplateRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

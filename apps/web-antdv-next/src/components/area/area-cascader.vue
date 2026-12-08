@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { CascaderProps } from 'antdv-next';
 
-import type { SystemAreaApi } from '#/api/system/area';
+import type { AreaNodeRespVO } from '#/api/system/area';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -33,7 +33,7 @@ interface Props {
   showSearch?: boolean;
 }
 
-type AreaTreeNode = SystemAreaApi.Area & {
+type AreaTreeNode = AreaNodeRespVO & {
   children?: AreaTreeNode[];
 };
 

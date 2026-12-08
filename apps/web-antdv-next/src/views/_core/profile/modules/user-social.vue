@@ -1,6 +1,5 @@
 <script setup lang="tsx">
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSocialUserApi } from '#/api/system/social/user';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -20,11 +19,14 @@ import { Button, Card, Image, message } from 'antdv-next';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { socialAuthRedirect } from '#/api/core/auth';
 import {
+  bindSocialUser,
   getBindSocialUserList,
-  socialBind,
-  socialUnbind,
+  unbindSocialUser,
 } from '#/api/system/social/user';
 import { $t } from '#/locales';
+
+/** 已绑定的社交用户，接口只返回精简字段 */
+type BindSocialUser = Awaited<ReturnType<typeof getBindSocialUserList>>[number];
 
 const emit = defineEmits<{
   (e: 'update:activeName', v: string): void;
@@ -32,7 +34,7 @@ const emit = defineEmits<{
 
 const router = useRouter();
 /** 已经绑定的平台 */
-const bindList = ref<SystemSocialUserApi.SocialUser[]>([]);
+const bindList = ref<BindSocialUser[]>([]);
 const allBindList = computed<any[]>(() => {
   return Object.values(SystemUserSocialTypeEnum).map((social) => {
     const socialUser = bindList.value.find((item) => item.type === social.type);
@@ -71,7 +73,7 @@ function useGridColumns(): VxeTableGridOptions['columns'] {
       align: 'center',
       fixed: 'right',
       slots: {
-        default: ({ row }: { row: SystemSocialUserApi.SocialUser }) => {
+        default: ({ row }: { row: BindSocialUser }) => {
           return (
             <Button onClick={() => onUnbind(row)} type="link">
               解绑
@@ -109,11 +111,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 解绑账号 */
-function onUnbind(row: SystemSocialUserApi.SocialUser) {
+function onUnbind(row: BindSocialUser) {
   confirm(
     `确定解绑[${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, row.type)}]平台的[${row.openid}]账号吗？`,
   ).then(async () => {
-    await socialUnbind({ type: row.type, openid: row.openid });
+    await unbindSocialUser({ type: row.type, openid: row.openid });
     // 提示成功
     message.success($t('ui.actionMessage.operationSuccess'));
     await gridApi.reload();
@@ -152,7 +154,7 @@ async function bindSocial() {
   // 同步当前路由、标签页：history 路由时，它们仍带有 code 等参数，重新打开标签页会带回 code
   // 注意：Profile 路由的 fullPathKey 为 false，替换后更新原标签页，不会重建页面
   await router.replace(router.options.history.location);
-  await socialBind({ type, code, state });
+  await bindSocialUser({ type, code, state });
   // 提示成功
   message.success('绑定成功');
   emit('update:activeName', 'userSocial');

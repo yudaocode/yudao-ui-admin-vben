@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemNotifyTemplateApi } from '#/api/system/notify/template';
+import type {
+  NotifyTemplateRespVO,
+  NotifyTemplateSendReqVO,
+} from '#/api/system/notify/template';
 
 import { ref } from 'vue';
 
@@ -14,7 +17,7 @@ import { $t } from '#/locales';
 import { useSendNotifyFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemNotifyTemplateApi.NotifyTemplate>();
+const formData = ref<NotifyTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
         paramsObj[param] = values[`param_${param}`];
       });
     }
-    const data: SystemNotifyTemplateApi.NotifySendReqVO = {
+    const data: NotifyTemplateSendReqVO = {
       userId: values.userId,
       userType: values.userType,
       templateCode: formData.value?.code || '',
@@ -69,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 获取数据
-    const data = modalApi.getData() as SystemNotifyTemplateApi.NotifyTemplate;
+    const data = modalApi.getData() as NotifyTemplateRespVO;
     if (!data || !data.id) {
       return;
     }

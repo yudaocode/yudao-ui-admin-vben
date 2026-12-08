@@ -2,40 +2,46 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace SystemSocialUserApi {
-  /** 社交用户信息 */
-  export interface SocialUser {
-    id?: number;
-    type: number;
-    openid: string;
-    token: string;
-    rawTokenInfo: string;
-    nickname: string;
-    avatar: string;
-    rawUserInfo: string;
-    code: string;
-    state: string;
-    createTime?: Date;
-    updateTime?: Date;
-  }
-
-  /** 社交绑定请求 */
-  export interface SocialUserBindReqVO {
-    type: number;
-    code: string;
-    state: string;
-  }
-
-  /** 取消社交绑定请求 */
-  export interface SocialUserUnbindReqVO {
-    type: number;
-    openid: string;
-  }
+/** 社交用户分页 Request VO */
+export interface SocialUserPageReqVO extends PageParam {
+  type?: number; // 社交平台的类型，参见 SocialTypeEnum 枚举
+  nickname?: string; // 用户昵称
+  openid?: string; // 社交 openid
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询社交用户列表 */
-export function getSocialUserPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemSocialUserApi.SocialUser>>(
+/** 社交用户 Response VO */
+export interface SocialUserRespVO {
+  id: number; // 主键(自增策略)
+  type: number; // 社交平台的类型，参见 SocialTypeEnum 枚举
+  openid: string; // 社交 openid
+  token: string; // 社交 token
+  rawTokenInfo: string; // 原始 Token 数据，一般是 JSON 格式
+  nickname: string; // 用户昵称
+  avatar?: string; // 用户头像
+  rawUserInfo: string; // 原始用户数据，一般是 JSON 格式
+  code: string; // 最后一次的认证 code
+  state: string; // 最后一次的认证 state
+  createTime: Date; // 创建时间
+  updateTime: Date; // 更新时间
+}
+
+/** 社交绑定 Request VO，使用 code 授权码 */
+export interface SocialUserBindReqVO {
+  type: number; // 社交平台的类型，参见 SocialTypeEnum 枚举
+  code: string; // 授权码
+  state: string; // state
+}
+
+/** 取消社交绑定 Request VO */
+export interface SocialUserUnbindReqVO {
+  type: number; // 社交平台的类型，参见 SocialTypeEnum 枚举
+  openid: string; // 社交用户的 openid
+}
+
+/** 查询社交用户分页 */
+export function getSocialUserPage(params: SocialUserPageReqVO) {
+  return requestClient.get<PageResult<SocialUserRespVO>>(
     '/system/social-user/page',
     { params },
   );
@@ -43,24 +49,24 @@ export function getSocialUserPage(params: PageParam) {
 
 /** 查询社交用户详情 */
 export function getSocialUser(id: number) {
-  return requestClient.get<SystemSocialUserApi.SocialUser>(
+  return requestClient.get<SocialUserRespVO>(
     `/system/social-user/get?id=${id}`,
   );
 }
 
 /** 社交绑定，使用 code 授权码 */
-export function socialBind(data: SystemSocialUserApi.SocialUserBindReqVO) {
+export function bindSocialUser(data: SocialUserBindReqVO) {
   return requestClient.post<boolean>('/system/social-user/bind', data);
 }
 
 /** 取消社交绑定 */
-export function socialUnbind(data: SystemSocialUserApi.SocialUserUnbindReqVO) {
+export function unbindSocialUser(data: SocialUserUnbindReqVO) {
   return requestClient.delete<boolean>('/system/social-user/unbind', { data });
 }
 
 /** 获得绑定社交用户列表 */
 export function getBindSocialUserList() {
-  return requestClient.get<SystemSocialUserApi.SocialUser[]>(
-    '/system/social-user/get-bind-list',
-  );
+  return requestClient.get<
+    Pick<SocialUserRespVO, 'avatar' | 'id' | 'nickname' | 'openid' | 'type'>[]
+  >('/system/social-user/get-bind-list');
 }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemOperateLogApi } from '#/api/system/operate-log';
+import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemOperateLogApi.OperateLog>();
+const formData = ref<OperateLogRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemOperateLogApi.OperateLog;
+    const data = modalApi.getData() as OperateLogRespVO;
     if (!data || !data.id) {
       return;
     }

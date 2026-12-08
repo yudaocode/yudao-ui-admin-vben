@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemNotifyMessageApi } from '#/api/system/notify/message';
+import type { NotifyMessageRespVO } from '#/api/system/notify/message';
 
 import { ref } from 'vue';
 
@@ -30,12 +30,12 @@ function handleRefresh() {
 }
 
 /** 查看站内信详情 */
-function handleDetail(row: SystemNotifyMessageApi.NotifyMessage) {
+function handleDetail(row: NotifyMessageRespVO) {
   detailModalApi.setData(row).open();
 }
 
 /** 标记一条站内信已读 */
-async function handleRead(row: SystemNotifyMessageApi.NotifyMessage) {
+async function handleRead(row: NotifyMessageRespVO) {
   const hideLoading = message.loading({
     content: '正在标记已读...',
     duration: 0,
@@ -59,7 +59,7 @@ async function handleMarkRead() {
     return;
   }
 
-  const ids = rows.map((row: SystemNotifyMessageApi.NotifyMessage) => row.id);
+  const ids = rows.map((row: NotifyMessageRespVO) => row.id);
   const hideLoading = message.loading({
     content: '正在标记已读...',
     duration: 0,
@@ -79,7 +79,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemNotifyMessageApi.NotifyMessage[];
+  records: NotifyMessageRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
 }
@@ -129,11 +129,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
     },
     checkboxConfig: {
-      checkMethod: (params: { row: SystemNotifyMessageApi.NotifyMessage }) =>
+      checkMethod: (params: { row: NotifyMessageRespVO }) =>
         !params.row.readStatus,
       highlight: true,
     },
-  } as VxeTableGridOptions<SystemNotifyMessageApi.NotifyMessage>,
+  } as VxeTableGridOptions<NotifyMessageRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

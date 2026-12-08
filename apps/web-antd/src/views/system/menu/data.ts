@@ -2,7 +2,7 @@ import type { Recordable } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMenuApi } from '#/api/system/menu';
+import type { MenuRespVO } from '#/api/system/menu';
 
 import { h } from 'vue';
 
@@ -21,6 +21,54 @@ import { getMenuList } from '#/api/system/menu';
 import { $t } from '#/locales';
 import { componentKeys } from '#/router/routes';
 
+/** 上级菜单的树选择 schema：菜单表单、代码生成共用 */
+export function useParentMenuTreeSelectSchema(
+  componentProps: Recordable<any> = {},
+) {
+  return {
+    component: 'ApiTreeSelect' as const,
+    componentProps: {
+      allowClear: true,
+      api: async () => {
+        const data = await getMenuList();
+        data.unshift({
+          id: 0,
+          name: '顶级菜单',
+        } as MenuRespVO);
+        return handleTree(data);
+      },
+      labelField: 'name',
+      valueField: 'id',
+      childrenField: 'children',
+      placeholder: '请选择上级菜单',
+      filterTreeNode(input: string, node: Recordable<any>) {
+        if (!input || input.length === 0) {
+          return true;
+        }
+        const name: string = node.label ?? '';
+        if (!name) return false;
+        return name.includes(input) || $t(name).includes(input);
+      },
+      showSearch: true,
+      treeDefaultExpandedKeys: [0],
+      ...componentProps,
+    },
+    renderComponentContent() {
+      return {
+        title({ label, icon }: { icon: string; label: string }) {
+          const components = [];
+          if (!label) return '';
+          if (icon) {
+            components.push(h(IconifyIcon, { class: 'size-4', icon }));
+          }
+          components.push(h('span', { class: '' }, $t(label || '')));
+          return h('div', { class: 'flex items-center gap-1' }, components);
+        },
+      };
+    },
+  };
+}
+
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
@@ -35,46 +83,8 @@ export function useFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'parentId',
       label: '上级菜单',
-      component: 'ApiTreeSelect',
-      componentProps: {
-        allowClear: true,
-        api: async () => {
-          const data = await getMenuList();
-          data.unshift({
-            id: 0,
-            name: '顶级菜单',
-          } as SystemMenuApi.Menu);
-          return handleTree(data);
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
-        placeholder: '请选择上级菜单',
-        filterTreeNode(input: string, node: Recordable<any>) {
-          if (!input || input.length === 0) {
-            return true;
-          }
-          const name: string = node.label ?? '';
-          if (!name) return false;
-          return name.includes(input) || $t(name).includes(input);
-        },
-        showSearch: true,
-        treeDefaultExpandedKeys: [0],
-      },
+      ...useParentMenuTreeSelectSchema(),
       rules: 'selectRequired',
-      renderComponentContent() {
-        return {
-          title({ label, icon }: { icon: string; label: string }) {
-            const components = [];
-            if (!label) return '';
-            if (icon) {
-              components.push(h(IconifyIcon, { class: 'size-4', icon }));
-            }
-            components.push(h('span', { class: '' }, $t(label || '')));
-            return h('div', { class: 'flex items-center gap-1' }, components);
-          },
-        };
-      },
     },
     {
       fieldName: 'name',
@@ -294,8 +304,8 @@ export function useFormSchema(): VbenFormSchema[] {
 
 /** 列表的字段 */
 export function useGridColumns(
-  onStatusChange: (status: number, row: SystemMenuApi.Menu) => Promise<boolean>,
-): VxeTableGridOptions<SystemMenuApi.Menu>['columns'] {
+  onStatusChange: (status: number, row: MenuRespVO) => Promise<boolean>,
+): VxeTableGridOptions<MenuRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {

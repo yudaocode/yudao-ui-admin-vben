@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMailAccountApi } from '#/api/system/mail/account';
+import type { MailAccountRespVO } from '#/api/system/mail/account';
 
 import { ref } from 'vue';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑邮箱账号 */
-function handleEdit(row: SystemMailAccountApi.MailAccount) {
+function handleEdit(row: MailAccountRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除邮箱账号 */
-async function handleDelete(row: SystemMailAccountApi.MailAccount) {
+async function handleDelete(row: MailAccountRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.mail]),
     duration: 0,
@@ -76,7 +76,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemMailAccountApi.MailAccount[];
+  records: MailAccountRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemMailAccountApi.MailAccount>,
+  } as VxeTableGridOptions<MailAccountRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

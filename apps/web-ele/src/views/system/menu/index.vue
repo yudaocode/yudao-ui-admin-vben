@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMenuApi } from '#/api/system/menu';
+import type { MenuRespVO } from '#/api/system/menu';
 
 import { ref } from 'vue';
 
@@ -38,17 +38,17 @@ function handleCreate() {
 }
 
 /** 添加下级菜单 */
-function handleAppend(row: SystemMenuApi.Menu) {
+function handleAppend(row: MenuRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑菜单 */
-function handleEdit(row: SystemMenuApi.Menu) {
+function handleEdit(row: MenuRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除菜单 */
-async function handleDelete(row: SystemMenuApi.Menu) {
+async function handleDelete(row: MenuRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -62,7 +62,7 @@ async function handleDelete(row: SystemMenuApi.Menu) {
 }
 
 /** 切换菜单状态 */
-async function handleStatusChange(status: number, row: SystemMenuApi.Menu) {
+async function handleStatusChange(status: number, row: MenuRespVO) {
   const text = status === CommonStatusEnum.ENABLE ? '启用' : '停用';
   try {
     await confirm(`确认${text}菜单“${row.name}”吗？`);
@@ -113,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       transform: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<SystemMenuApi.Menu>,
+  } as VxeTableGridOptions<MenuRespVO>,
 });
 </script>
 

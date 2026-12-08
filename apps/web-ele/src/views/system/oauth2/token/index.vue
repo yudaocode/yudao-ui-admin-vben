@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemOAuth2TokenApi } from '#/api/system/oauth2/token';
+import type { OAuth2AccessTokenRespVO } from '#/api/system/oauth2/token';
 
 import { ref } from 'vue';
 
@@ -24,7 +24,7 @@ function handleRefresh() {
 }
 
 /** 删除 OAuth2 令牌 */
-async function handleDelete(row: SystemOAuth2TokenApi.OAuth2Token) {
+async function handleDelete(row: OAuth2AccessTokenRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', ['令牌']),
   });
@@ -57,7 +57,7 @@ const checkedIds = ref<string[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemOAuth2TokenApi.OAuth2Token[];
+  records: OAuth2AccessTokenRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.accessToken);
 }
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemOAuth2TokenApi.OAuth2Token>,
+  } as VxeTableGridOptions<OAuth2AccessTokenRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

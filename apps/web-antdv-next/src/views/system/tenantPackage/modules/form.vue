@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { SystemMenuApi } from '#/api/system/menu';
-import type { SystemTenantPackageApi } from '#/api/system/tenant-package';
+import type { MenuSimpleRespVO } from '#/api/system/menu';
+import type {
+  TenantPackageRespVO,
+  TenantPackageSaveReqVO,
+} from '#/api/system/tenant-package';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -14,7 +17,7 @@ import {
 import { Checkbox, message, Spin } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleMenusList } from '#/api/system/menu';
+import { getSimpleMenuList } from '#/api/system/menu';
 import {
   createTenantPackage,
   getTenantPackage,
@@ -25,13 +28,13 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemTenantPackageApi.TenantPackage>();
+const formData = ref<TenantPackageRespVO>();
 const getTitle = computed(() => {
   return formData.value
     ? $t('ui.actionTitle.edit', ['套餐'])
     : $t('ui.actionTitle.create', ['套餐']);
 });
-const menuTree = ref<SystemMenuApi.Menu[]>([]); // 菜单树
+const menuTree = ref<MenuSimpleRespVO[]>([]); // 菜单树
 const menuLoading = ref(false); // 加载菜单列表
 const isAllSelected = ref(false); // 全选状态
 const isExpanded = ref(false); // 展开状态
@@ -58,8 +61,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as SystemTenantPackageApi.TenantPackage;
+    const data = (await formApi.getValues()) as TenantPackageSaveReqVO;
     data.menuIds = getTreeValuesWithAncestors(
       menuTree.value,
       data.menuIds ?? [],
@@ -85,7 +87,7 @@ const [Modal, modalApi] = useVbenModal({
     // 加载菜单列表
     await loadMenuTree();
     // 加载数据
-    const data = modalApi.getData() as SystemTenantPackageApi.TenantPackage;
+    const data = modalApi.getData() as TenantPackageRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -111,8 +113,8 @@ const [Modal, modalApi] = useVbenModal({
 async function loadMenuTree() {
   menuLoading.value = true;
   try {
-    const data = await getSimpleMenusList();
-    menuTree.value = handleTree(data) as SystemMenuApi.Menu[];
+    const data = await getSimpleMenuList();
+    menuTree.value = handleTree(data) as MenuSimpleRespVO[];
     isExpanded.value = false;
     await nextTick();
     menuTreeRef.value?.collapseAll();

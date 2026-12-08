@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemSmsLogApi } from '#/api/system/sms/log';
+import type { SmsLogRespVO } from '#/api/system/sms/log';
 
 import { onMounted } from 'vue';
 
@@ -35,7 +35,7 @@ async function handleExport() {
 }
 
 /** 查看短信日志详情 */
-function handleDetail(row: SystemSmsLogApi.SmsLog) {
+function handleDetail(row: SmsLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -67,7 +67,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemSmsLogApi.SmsLog>,
+  } as VxeTableGridOptions<SmsLogRespVO>,
 });
 
 /** 初始化列表关联数据 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemMailLogApi } from '#/api/system/mail/log';
+import type { MailLogRespVO } from '#/api/system/mail/log';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemMailLogApi.MailLog>();
+const formData = ref<MailLogRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -25,7 +25,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemMailLogApi.MailLog;
+    const data = modalApi.getData() as MailLogRespVO;
     if (!data || !data.id) {
       return;
     }

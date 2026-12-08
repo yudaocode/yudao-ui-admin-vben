@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemMailTemplateApi } from '#/api/system/mail/template';
+import type { MailTemplateSimpleRespVO } from '#/api/system/mail/template';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemMailTemplateApi.MailTemplateSimple | undefined];
+  change: [template: MailTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemMailTemplateApi.MailTemplateSimple[]>([]);
+const templateList = ref<MailTemplateSimpleRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,

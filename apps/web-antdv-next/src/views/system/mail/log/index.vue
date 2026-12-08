@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemMailLogApi } from '#/api/system/mail/log';
+import type { MailLogRespVO } from '#/api/system/mail/log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -24,7 +24,7 @@ function handleRefresh() {
 }
 
 /** 查看邮件日志 */
-function handleDetail(row: SystemMailLogApi.MailLog) {
+function handleDetail(row: MailLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -55,7 +55,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemMailLogApi.MailLog>,
+  } as VxeTableGridOptions<MailLogRespVO>,
 });
 </script>
 <template>

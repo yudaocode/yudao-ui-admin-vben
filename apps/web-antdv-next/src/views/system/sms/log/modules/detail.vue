@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemSmsLogApi } from '#/api/system/sms/log';
+import type { SmsLogRespVO } from '#/api/system/sms/log';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemSmsLogApi.SmsLog>();
+const formData = ref<SmsLogRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemSmsLogApi.SmsLog;
+    const data = modalApi.getData() as SmsLogRespVO;
     if (!data || !data.id) {
       return;
     }

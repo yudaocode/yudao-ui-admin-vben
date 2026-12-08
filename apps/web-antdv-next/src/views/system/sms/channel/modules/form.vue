@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemSmsChannelApi } from '#/api/system/sms/channel';
+import type {
+  SmsChannelRespVO,
+  SmsChannelSaveReqVO,
+} from '#/api/system/sms/channel';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemSmsChannelApi.SmsChannel>();
+const formData = ref<SmsChannelRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['短信渠道'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemSmsChannelApi.SmsChannel;
+    const data = (await formApi.getValues()) as SmsChannelSaveReqVO;
     try {
       await (formData.value?.id
         ? updateSmsChannel(data)
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemSmsChannelApi.SmsChannel;
+    const data = modalApi.getData() as SmsChannelRespVO;
     if (!data || !data.id) {
       return;
     }

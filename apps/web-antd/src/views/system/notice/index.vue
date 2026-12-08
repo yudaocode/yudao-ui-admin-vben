@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemNoticeApi } from '#/api/system/notice';
+import type { NoticeRespVO } from '#/api/system/notice';
 
 import { ref } from 'vue';
 
@@ -42,12 +42,12 @@ function handleCreate() {
 }
 
 /** 编辑公告 */
-function handleEdit(row: SystemNoticeApi.Notice) {
+function handleEdit(row: NoticeRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除公告 */
-async function handleDelete(row: SystemNoticeApi.Notice) {
+async function handleDelete(row: NoticeRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -79,16 +79,12 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: SystemNoticeApi.Notice[];
-}) {
+function handleRowCheckboxChange({ records }: { records: NoticeRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 推送公告：弹出推送方式选择 */
-function handlePush(row: SystemNoticeApi.Notice) {
+function handlePush(row: NoticeRespVO) {
   pushModalApi.setData(row).open();
 }
 
@@ -119,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemNoticeApi.Notice>,
+  } as VxeTableGridOptions<NoticeRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

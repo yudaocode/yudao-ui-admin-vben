@@ -13,16 +13,10 @@ import {
   DropdownMenuTrigger,
 } from '@vben-core/shadcn-ui';
 
+/** 租户选项，只使用编号和名称 */
 interface Tenant {
   id?: number;
   name: string;
-  packageId: number;
-  contactName: string;
-  contactMobile: string;
-  accountCount: number;
-  expireTime: Date;
-  websites: string[];
-  status: number;
 }
 
 defineOptions({

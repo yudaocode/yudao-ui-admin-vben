@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemSmsTemplateApi } from '#/api/system/sms/template';
+import type {
+  SmsTemplateRespVO,
+  SmsTemplateSaveReqVO,
+} from '#/api/system/sms/template';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemSmsTemplateApi.SmsTemplate>();
+const formData = ref<SmsTemplateRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['短信模板'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as SystemSmsTemplateApi.SmsTemplate;
+    const data = (await formApi.getValues()) as SmsTemplateSaveReqVO;
     try {
       await (formData.value?.id
         ? updateSmsTemplate(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemSmsTemplateApi.SmsTemplate;
+    const data = modalApi.getData() as SmsTemplateRespVO;
     if (!data || !data.id) {
       return;
     }

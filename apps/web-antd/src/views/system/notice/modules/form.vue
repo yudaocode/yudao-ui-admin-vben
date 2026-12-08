@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemNoticeApi } from '#/api/system/notice';
+import type { NoticeRespVO, NoticeSaveReqVO } from '#/api/system/notice';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemNoticeApi.Notice>();
+const formData = ref<NoticeRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['公告'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as SystemNoticeApi.Notice;
+    const data = (await formApi.getValues()) as NoticeSaveReqVO;
     try {
       await (formData.value?.id ? updateNotice(data) : createNotice(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemNoticeApi.Notice;
+    const data = modalApi.getData() as NoticeRespVO;
     if (!data || !data.id) {
       return;
     }

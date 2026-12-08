@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Recordable } from '@vben/types';
 
-import type { SystemMenuApi } from '#/api/system/menu';
+import type { MenuSimpleRespVO } from '#/api/system/menu';
 import type { RoleRespVO } from '#/api/system/role';
 
 import { nextTick, ref } from 'vue';
@@ -17,7 +17,7 @@ import {
 import { Checkbox, message, Spin } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { getSimpleMenusList } from '#/api/system/menu';
+import { getSimpleMenuList } from '#/api/system/menu';
 import { assignRoleMenu, getRoleMenuList } from '#/api/system/permission';
 import { $t } from '#/locales';
 
@@ -25,7 +25,7 @@ import { useAssignMenuFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const menuTree = ref<SystemMenuApi.Menu[]>([]); // 菜单树
+const menuTree = ref<MenuSimpleRespVO[]>([]); // 菜单树
 const menuLoading = ref(false); // 加载菜单列表
 const isAllSelected = ref(false); // 全选状态
 const isExpanded = ref(false); // 展开状态
@@ -101,8 +101,8 @@ const [Modal, modalApi] = useVbenModal({
 async function loadMenuTree() {
   menuLoading.value = true;
   try {
-    const data = await getSimpleMenusList();
-    menuTree.value = handleTree(data) as SystemMenuApi.Menu[];
+    const data = await getSimpleMenuList();
+    menuTree.value = handleTree(data) as MenuSimpleRespVO[];
     isExpanded.value = false;
     await nextTick();
     menuTreeRef.value?.collapseAll();

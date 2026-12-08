@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { SystemSocialClientApi } from '#/api/system/social/client';
+import type {
+  SocialClientRespVO,
+  SocialClientSaveReqVO,
+} from '#/api/system/social/client';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<SystemSocialClientApi.SocialClient>();
+const formData = ref<SocialClientRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['社交客户端'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as SystemSocialClientApi.SocialClient;
+    const data = (await formApi.getValues()) as SocialClientSaveReqVO;
     try {
       await (formData.value?.id
         ? updateSocialClient(data)
@@ -66,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemSocialClientApi.SocialClient;
+    const data = modalApi.getData() as SocialClientRespVO;
     if (!data || !data.id) {
       return;
     }

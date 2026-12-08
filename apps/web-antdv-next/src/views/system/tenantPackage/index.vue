@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemTenantPackageApi } from '#/api/system/tenant-package';
+import type { TenantPackageRespVO } from '#/api/system/tenant-package';
 
 import { ref } from 'vue';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑租户套餐 */
-function handleEdit(row: SystemTenantPackageApi.TenantPackage) {
+function handleEdit(row: TenantPackageRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除租户套餐 */
-async function handleDelete(row: SystemTenantPackageApi.TenantPackage) {
+async function handleDelete(row: TenantPackageRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -76,7 +76,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: SystemTenantPackageApi.TenantPackage[];
+  records: TenantPackageRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemTenantPackageApi.TenantPackage>,
+  } as VxeTableGridOptions<TenantPackageRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SystemNotifyMessageApi } from '#/api/system/notify/message';
+import type { NotifyMessageRespVO } from '#/api/system/notify/message';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -22,7 +22,7 @@ function handleRefresh() {
 }
 
 /** 查看站内信详情 */
-function handleDetail(row: SystemNotifyMessageApi.NotifyMessage) {
+function handleDetail(row: NotifyMessageRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -53,7 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<SystemNotifyMessageApi.NotifyMessage>,
+  } as VxeTableGridOptions<NotifyMessageRespVO>,
 });
 </script>
 

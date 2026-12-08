@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemLoginLogApi } from '#/api/system/login-log';
+import type { LoginLogRespVO } from '#/api/system/login-log';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SystemLoginLogApi.LoginLog>();
+const formData = ref<LoginLogRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as SystemLoginLogApi.LoginLog;
+    const data = modalApi.getData() as LoginLogRespVO;
     if (!data || !data.id) {
       return;
     }

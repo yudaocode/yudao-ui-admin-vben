@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SelectValue } from 'antdv-next';
 
-import type { SystemNotifyTemplateApi } from '#/api/system/notify/template';
+import type { NotifyTemplateSimpleRespVO } from '#/api/system/notify/template';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -27,12 +27,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [template: SystemNotifyTemplateApi.NotifyTemplateSimple | undefined];
+  change: [template: NotifyTemplateSimpleRespVO | undefined];
   'update:modelValue': [value: string | undefined];
 }>();
 
 const loading = ref(false);
-const templateList = ref<SystemNotifyTemplateApi.NotifyTemplateSimple[]>([]);
+const templateList = ref<NotifyTemplateSimpleRespVO[]>([]);
 const options = computed(() =>
   templateList.value.map((template) => ({
     label: `${template.name}（${template.code}）`,
