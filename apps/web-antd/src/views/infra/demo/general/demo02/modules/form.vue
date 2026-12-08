@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { Demo02CategoryApi } from '#/api/infra/demo/demo02';
+import type {
+  Demo02CategoryRespVO,
+  Demo02CategorySaveReqVO,
+} from '#/api/infra/demo/demo02';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { $t } from '#/locales';
 const emit = defineEmits(['success']);
 
 const formRef = ref();
-const formData = ref<Partial<Demo02CategoryApi.Demo02Category>>({
+const formData = ref<Partial<Demo02CategorySaveReqVO>>({
   id: undefined,
   name: undefined,
   parentId: undefined,
@@ -51,11 +54,11 @@ function resetForm() {
 async function getDemo02CategoryTree() {
   demo02CategoryTree.value = [];
   const data = await getDemo02CategoryList({});
-  data.unshift({
-    id: 0,
-    name: '顶级示例分类',
-  });
-  demo02CategoryTree.value = handleTree(data);
+  // 虚拟根节点只有 id、name，不放进接口返回的列表类型
+  demo02CategoryTree.value = handleTree([
+    { id: 0, name: '顶级示例分类' },
+    ...data,
+  ]);
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -63,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value?.validate();
     modalApi.lock();
     // 提交表单
-    const data = formData.value as Demo02CategoryApi.Demo02Category;
+    const data = formData.value as Demo02CategorySaveReqVO;
     try {
       await (formData.value?.id
         ? updateDemo02Category(data)
@@ -84,7 +87,7 @@ const [Modal, modalApi] = useVbenModal({
     // 加载树数据（新增时 data 为空，也需要加载）
     await getDemo02CategoryTree();
     // 加载数据
-    let data = modalApi.getData() as Demo02CategoryApi.Demo02Category;
+    let data = modalApi.getData() as Demo02CategoryRespVO;
     if (!data) {
       return;
     }

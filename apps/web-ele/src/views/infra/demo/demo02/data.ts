@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo02CategoryApi } from '#/api/infra/demo/demo02';
+import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 
 import { handleTree } from '@vben/utils';
 
@@ -26,11 +26,8 @@ export function useFormSchema(): VbenFormSchema[] {
         clearable: true,
         api: async () => {
           const data = await getDemo02CategoryList({});
-          data.unshift({
-            id: 0,
-            name: '顶级示例分类',
-          });
-          return handleTree(data);
+          // 虚拟根节点只有 id、name，不放进接口返回的列表类型
+          return handleTree([{ id: 0, name: '顶级示例分类' }, ...data]);
         },
         labelField: 'name',
         valueField: 'id',
@@ -86,7 +83,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<Demo02CategoryApi.Demo02Category>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<Demo02CategoryRespVO>['columns'] {
   return [
     {
       field: 'id',

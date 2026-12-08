@@ -1,6 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type {
+  Demo03Course,
+  Demo03Grade,
+  Demo03StudentErpRespVO,
+} from '#/api/infra/demo/demo03/erp';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -102,7 +106,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Student>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<Demo03StudentErpRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -227,7 +231,7 @@ export function useDemo03CourseGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Course>['columns'] {
+export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03Course>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {
@@ -342,7 +346,7 @@ export function useDemo03GradeGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useDemo03GradeGridColumns(): VxeTableGridOptions<Demo03StudentApi.Demo03Grade>['columns'] {
+export function useDemo03GradeGridColumns(): VxeTableGridOptions<Demo03Grade>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo01ContactApi } from '#/api/infra/demo/demo01';
+import type { Demo01ContactRespVO } from '#/api/infra/demo/demo01';
 
 import { onMounted, reactive, ref } from 'vue';
 
@@ -39,7 +39,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 import Demo01ContactForm from './modules/form.vue';
 
 const loading = ref(true); // 列表的加载中
-const list = ref<Demo01ContactApi.Demo01Contact[]>([]); // 列表的数据
+const list = ref<Demo01ContactRespVO[]>([]); // 列表的数据
 
 const total = ref(0); // 列表的总页数
 const queryParams = reactive({
@@ -91,12 +91,12 @@ function handleCreate() {
 }
 
 /** 编辑示例联系人 */
-function handleEdit(row: Demo01ContactApi.Demo01Contact) {
+function handleEdit(row: Demo01ContactRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除示例联系人 */
-async function handleDelete(row: Demo01ContactApi.Demo01Contact) {
+async function handleDelete(row: Demo01ContactRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -135,7 +135,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo01ContactApi.Demo01Contact[];
+  records: Demo01ContactRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }

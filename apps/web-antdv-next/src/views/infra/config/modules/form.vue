@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraConfigApi } from '#/api/infra/config';
+import type { ConfigRespVO, ConfigSaveReqVO } from '#/api/infra/config';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<InfraConfigApi.Config>();
+const formData = ref<ConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['参数'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as InfraConfigApi.Config;
+    const data = (await formApi.getValues()) as ConfigSaveReqVO;
     try {
       await (formData.value?.id ? updateConfig(data) : createConfig(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as InfraConfigApi.Config;
+    const data = modalApi.getData() as ConfigRespVO;
     if (!data || !data.id) {
       return;
     }

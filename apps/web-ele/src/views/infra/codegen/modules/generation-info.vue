@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenColumnRespVO,
+  CodegenTableRespVO,
+} from '#/api/infra/codegen';
 
 import { computed, ref, watch } from 'vue';
 
@@ -16,11 +19,11 @@ import {
 } from '../data';
 
 const props = defineProps<{
-  columns?: InfraCodegenApi.CodegenColumn[];
-  table?: InfraCodegenApi.CodegenTableSaveReqVO;
+  columns?: CodegenColumnRespVO[];
+  table?: CodegenTableRespVO;
 }>();
 
-const tables = ref<InfraCodegenApi.CodegenTable[]>([]);
+const tables = ref<CodegenTableRespVO[]>([]);
 
 /** 计算当前模板类型 */
 const currentTemplateType = ref<number>();

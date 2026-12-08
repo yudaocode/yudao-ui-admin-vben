@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type { CodegenColumnRespVO } from '#/api/infra/codegen';
 import type { DictTypeSimpleRespVO } from '#/api/system/dict/type';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
@@ -12,7 +12,7 @@ import { getSimpleDictTypeList } from '#/api/system/dict/type';
 import { useCodegenColumnTableColumns } from '../data';
 
 const props = defineProps<{
-  columns?: InfraCodegenApi.CodegenColumn[];
+  columns?: CodegenColumnRespVO[];
 }>();
 
 /** 表格配置 */
@@ -53,8 +53,8 @@ watch(
 
 /** 提供获取表格数据的方法供父组件调用 */
 defineExpose({
-  getData: (): InfraCodegenApi.CodegenColumn[] =>
-    gridApi.grid.getData() as InfraCodegenApi.CodegenColumn[],
+  getData: (): CodegenColumnRespVO[] =>
+    gridApi.grid.getData() as CodegenColumnRespVO[],
 });
 
 /** 初始化 */

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo01ContactApi } from '#/api/infra/demo/demo01';
+import type { Demo01ContactRespVO } from '#/api/infra/demo/demo01';
 
 import { ref } from 'vue';
 
@@ -43,12 +43,12 @@ function handleCreate() {
 }
 
 /** 编辑示例联系人 */
-function handleEdit(row: Demo01ContactApi.Demo01Contact) {
+function handleEdit(row: Demo01ContactRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除示例联系人 */
-async function handleDelete(row: Demo01ContactApi.Demo01Contact) {
+async function handleDelete(row: Demo01ContactRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -83,7 +83,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo01ContactApi.Demo01Contact[];
+  records: Demo01ContactRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -117,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<Demo01ContactApi.Demo01Contact>,
+  } as VxeTableGridOptions<Demo01ContactRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

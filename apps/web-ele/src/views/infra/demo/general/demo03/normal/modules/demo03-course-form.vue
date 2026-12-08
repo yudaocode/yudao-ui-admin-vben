@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableInstance } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
+import type { Demo03Course } from '#/api/infra/demo/demo03/normal';
 
 import { h, ref, watch } from 'vue';
 
@@ -16,20 +16,20 @@ const props = defineProps<{
   studentId?: number; // 学生编号（主表的关联字段）
 }>();
 
-const list = ref<Demo03StudentApi.Demo03Course[]>([]); // 列表的数据
+const list = ref<Demo03Course[]>([]); // 列表的数据
 const tableRef = ref<VxeTableInstance>();
 /** 添加学生课程 */
 const onAdd = async () => {
-  await tableRef.value?.insertAt({} as Demo03StudentApi.Demo03Course, -1);
+  await tableRef.value?.insertAt({} as Demo03Course, -1);
 };
 
 /** 删除学生课程 */
-const handleDelete = async (row: Demo03StudentApi.Demo03Course) => {
+const handleDelete = async (row: Demo03Course) => {
   await tableRef.value?.remove(row);
 };
 
 /** 获取当前课程，新增课程不提交表格生成的临时编号 */
-function getData(): Demo03StudentApi.Demo03Course[] {
+function getData(): Demo03Course[] {
   const table = tableRef.value;
   if (!table) {
     return [];

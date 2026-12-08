@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { Demo03Course } from '#/api/infra/demo/demo03/inner';
 
 import { nextTick, watch } from 'vue';
 
@@ -27,7 +27,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       keyField: 'id',
       isHover: true,
     },
-  } as VxeTableGridOptions<Demo03StudentApi.Demo03Course>,
+  } as VxeTableGridOptions<Demo03Course>,
 });
 
 /** 刷新表格 */

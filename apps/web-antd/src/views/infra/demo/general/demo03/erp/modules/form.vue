@@ -2,7 +2,10 @@
 import type { Rule } from 'ant-design-vue/es/form';
 import type { Dayjs } from 'dayjs';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type {
+  Demo03StudentErpRespVO,
+  Demo03StudentErpSaveReqVO,
+} from '#/api/infra/demo/demo03/erp';
 
 import { computed, ref } from 'vue';
 
@@ -29,10 +32,7 @@ import { $t } from '#/locales';
 
 const emit = defineEmits(['success']);
 
-type Demo03StudentFormData = Omit<
-  Demo03StudentApi.Demo03Student,
-  'birthday'
-> & {
+type Demo03StudentFormData = Omit<Demo03StudentErpSaveReqVO, 'birthday'> & {
   birthday?: Dayjs | string;
 };
 
@@ -73,7 +73,7 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value?.validate();
     modalApi.lock();
     // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Student;
+    const data = formData.value as Demo03StudentErpSaveReqVO;
     try {
       await (formData.value?.id
         ? updateDemo03Student(data)
@@ -92,7 +92,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Student;
+    let data = modalApi.getData() as Demo03StudentErpRespVO;
     if (!data) {
       return;
     }

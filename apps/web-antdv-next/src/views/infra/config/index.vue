@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraConfigApi } from '#/api/infra/config';
+import type { ConfigRespVO } from '#/api/infra/config';
 
 import { ref } from 'vue';
 
@@ -43,12 +43,12 @@ function handleCreate() {
 }
 
 /** 编辑参数 */
-function handleEdit(row: InfraConfigApi.Config) {
+function handleEdit(row: ConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除参数 */
-async function handleDelete(row: InfraConfigApi.Config) {
+async function handleDelete(row: ConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -83,7 +83,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: InfraConfigApi.Config[];
+  records: ConfigRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraConfigApi.Config>,
+  } as VxeTableGridOptions<ConfigRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

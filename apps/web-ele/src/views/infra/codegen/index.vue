@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraCodegenApi } from '#/api/infra/codegen';
-import type { InfraDataSourceConfigApi } from '#/api/infra/data-source-config';
+import type { CodegenTableRespVO } from '#/api/infra/codegen';
+import type { DataSourceConfigRespVO } from '#/api/infra/data-source-config';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -27,9 +27,7 @@ import ImportTable from './modules/import-table.vue';
 import PreviewCode from './modules/preview-code.vue';
 
 const router = useRouter();
-const dataSourceConfigList = ref<InfraDataSourceConfigApi.DataSourceConfig[]>(
-  [],
-);
+const dataSourceConfigList = ref<DataSourceConfigRespVO[]>([]);
 
 /** 获取数据源名称 */
 const getDataSourceConfigName = (dataSourceConfigId: number) => {
@@ -59,17 +57,17 @@ function handleImport() {
 }
 
 /** 预览代码 */
-function handlePreview(row: InfraCodegenApi.CodegenTable) {
+function handlePreview(row: CodegenTableRespVO) {
   previewModalApi.setData(row).open();
 }
 
 /** 编辑表格 */
-function handleEdit(row: InfraCodegenApi.CodegenTable) {
+function handleEdit(row: CodegenTableRespVO) {
   router.push({ name: 'InfraCodegenEdit', query: { id: row.id } });
 }
 
 /** 删除代码生成配置 */
-async function handleDelete(row: InfraCodegenApi.CodegenTable) {
+async function handleDelete(row: CodegenTableRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.tableName]),
   });
@@ -102,13 +100,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: InfraCodegenApi.CodegenTable[];
+  records: CodegenTableRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 同步数据库 */
-async function handleSync(row: InfraCodegenApi.CodegenTable) {
+async function handleSync(row: CodegenTableRespVO) {
   await confirm(
     '确认要强制同步数据库结构到代码生成配置吗？这会覆盖已有字段配置。',
   );
@@ -125,7 +123,7 @@ async function handleSync(row: InfraCodegenApi.CodegenTable) {
 }
 
 /** 生成代码 */
-async function handleGenerate(row: InfraCodegenApi.CodegenTable) {
+async function handleGenerate(row: CodegenTableRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在生成代码...',
   });
@@ -171,7 +169,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraCodegenApi.CodegenTable>,
+  } as VxeTableGridOptions<CodegenTableRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

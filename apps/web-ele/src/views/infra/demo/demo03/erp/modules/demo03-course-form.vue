@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Course } from '#/api/infra/demo/demo03/erp';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useDemo03CourseFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<Demo03StudentApi.Demo03Course>();
+const formData = ref<Demo03Course>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['学生课程'])
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as Demo03StudentApi.Demo03Course;
+    const data = (await formApi.getValues()) as Demo03Course;
     data.studentId = formData.value?.studentId;
     try {
       await (formData.value?.id
@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Course;
+    let data = modalApi.getData() as Demo03Course;
     if (!data) {
       return;
     }

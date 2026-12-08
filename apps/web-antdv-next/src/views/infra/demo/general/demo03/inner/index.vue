@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { Demo03StudentInnerRespVO } from '#/api/infra/demo/demo03/inner';
 
 import { onMounted, reactive, ref } from 'vue';
 
@@ -46,7 +46,7 @@ import Demo03StudentForm from './modules/form.vue';
 const subTabsName = ref('demo03Course');
 
 const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Student[]>([]); // 列表的数据
+const list = ref<Demo03StudentInnerRespVO[]>([]); // 列表的数据
 
 const total = ref(0); // 列表的总页数
 const queryParams = reactive({
@@ -99,12 +99,12 @@ function handleCreate() {
 }
 
 /** 编辑学生 */
-function handleEdit(row: Demo03StudentApi.Demo03Student) {
+function handleEdit(row: Demo03StudentInnerRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生 */
-async function handleDelete(row: Demo03StudentApi.Demo03Student) {
+async function handleDelete(row: Demo03StudentInnerRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -140,7 +140,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Student[];
+  records: Demo03StudentInnerRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }

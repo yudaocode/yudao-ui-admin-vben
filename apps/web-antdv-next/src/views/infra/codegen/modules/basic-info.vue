@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type { CodegenTableRespVO } from '#/api/infra/codegen';
 
 import { watch } from 'vue';
 
@@ -8,7 +8,7 @@ import { useVbenForm } from '#/adapter/form';
 import { useBasicInfoFormSchema } from '../data';
 
 const props = defineProps<{
-  table: InfraCodegenApi.CodegenTable;
+  table: CodegenTableRespVO;
 }>();
 
 /** 表单实例 */

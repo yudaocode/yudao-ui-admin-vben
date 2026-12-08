@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { Demo01ContactApi } from '#/api/infra/demo/demo01';
+import type {
+  Demo01ContactRespVO,
+  Demo01ContactSaveReqVO,
+} from '#/api/infra/demo/demo01';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +26,7 @@ type Rule = any;
 const emit = defineEmits(['success']);
 
 const formRef = ref();
-const formData = ref<Partial<Demo01ContactApi.Demo01Contact>>({
+const formData = ref<Partial<Demo01ContactSaveReqVO>>({
   id: undefined,
   name: undefined,
   sex: undefined,
@@ -61,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value?.validate();
     modalApi.lock();
     // 提交表单
-    const data = formData.value as Demo01ContactApi.Demo01Contact;
+    const data = formData.value as Demo01ContactSaveReqVO;
     try {
       await (formData.value?.id
         ? updateDemo01Contact(data)
@@ -80,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as Demo01ContactApi.Demo01Contact;
+    let data = modalApi.getData() as Demo01ContactRespVO;
     if (!data) {
       return;
     }

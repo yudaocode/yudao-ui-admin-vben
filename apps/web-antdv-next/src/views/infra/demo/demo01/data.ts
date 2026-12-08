@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo01ContactApi } from '#/api/infra/demo/demo01';
+import type { Demo01ContactRespVO } from '#/api/infra/demo/demo01';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -99,7 +99,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<Demo01ContactApi.Demo01Contact>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<Demo01ContactRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

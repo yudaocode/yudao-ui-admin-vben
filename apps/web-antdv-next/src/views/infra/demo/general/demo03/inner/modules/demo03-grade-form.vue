@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/inner';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -13,7 +13,7 @@ const props = defineProps<{
 }>();
 
 const formRef = ref();
-const formData = ref<Partial<Demo03StudentApi.Demo03Grade>>({
+const formData = ref<Partial<Demo03Grade>>({
   id: undefined,
   studentId: undefined,
   name: undefined,

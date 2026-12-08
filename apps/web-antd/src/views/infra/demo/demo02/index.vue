@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo02CategoryApi } from '#/api/infra/demo/demo02';
+import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 
 import { ref } from 'vue';
 
@@ -42,17 +42,17 @@ function handleCreate() {
 }
 
 /** 编辑示例分类 */
-function handleEdit(row: Demo02CategoryApi.Demo02Category) {
+function handleEdit(row: Demo02CategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 添加下级示例分类 */
-function handleAppend(row: Demo02CategoryApi.Demo02Category) {
+function handleAppend(row: Demo02CategoryRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 删除示例分类 */
-async function handleDelete(row: Demo02CategoryApi.Demo02Category) {
+async function handleDelete(row: Demo02CategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<Demo02CategoryApi.Demo02Category>,
+  } as VxeTableGridOptions<Demo02CategoryRespVO>,
 });
 </script>
 

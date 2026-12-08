@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraJobApi } from '#/api/infra/job';
+import type { JobRespVO, JobSaveReqVO } from '#/api/infra/job';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<InfraJobApi.Job>();
+const formData = ref<JobRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['任务'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as InfraJobApi.Job;
+    const data = (await formApi.getValues()) as JobSaveReqVO;
     try {
       await (formData.value?.id ? updateJob(data) : createJob(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as InfraJobApi.Job;
+    const data = modalApi.getData() as JobRespVO;
     if (!data || !data.id) {
       return;
     }

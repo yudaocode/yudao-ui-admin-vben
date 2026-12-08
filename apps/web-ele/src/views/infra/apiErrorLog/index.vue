@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraApiErrorLogApi } from '#/api/infra/api-error-log';
+import type { ApiErrorLogRespVO } from '#/api/infra/api-error-log';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { InfraApiErrorLogProcessStatusEnum } from '@vben/constants';
@@ -36,7 +36,7 @@ async function handleExport() {
 }
 
 /** 查看 API 错误日志详情 */
-function handleDetail(row: InfraApiErrorLogApi.ApiErrorLog) {
+function handleDetail(row: ApiErrorLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -84,7 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraApiErrorLogApi.ApiErrorLog>,
+  } as VxeTableGridOptions<ApiErrorLogRespVO>,
 });
 </script>
 

@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue';
 
 import { DocAlert, IFrame, Page } from '@vben/common-ui';
 
-import { getConfigKey } from '#/api/infra/config';
+import { getConfigValueByKey } from '#/api/infra/config';
 
 const loading = ref(true); // 是否加载中
 const src = ref(`${import.meta.env.VITE_BASE_URL}/doc.html`); // Knife4j UI
@@ -12,7 +12,7 @@ const src = ref(`${import.meta.env.VITE_BASE_URL}/doc.html`); // Knife4j UI
 /** 初始化 */
 onMounted(async () => {
   try {
-    const data = await getConfigKey('url.swagger');
+    const data = await getConfigValueByKey('url.swagger');
     if (data && data.length > 0) {
       src.value = data;
     }

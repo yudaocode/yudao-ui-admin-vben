@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { Demo03Course } from '#/api/infra/demo/demo03/inner';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -14,7 +14,7 @@ const props = defineProps<{
 }>();
 
 const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Course[]>([]); // 列表的数据
+const list = ref<Demo03Course[]>([]); // 列表的数据
 /** 查询列表 */
 async function getList() {
   loading.value = true;

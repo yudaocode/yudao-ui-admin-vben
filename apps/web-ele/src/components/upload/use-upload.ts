@@ -1,6 +1,10 @@
 import type { Ref } from 'vue';
 
-import type { AxiosProgressEvent, InfraFileApi } from '#/api/infra/file';
+import type {
+  AxiosProgressEvent,
+  FileCreateReqVO,
+  FilePresignedUrlRespVO,
+} from '#/api/infra/file';
 
 import { computed, unref } from 'vue';
 
@@ -147,9 +151,9 @@ export function getUploadUrl(): string {
  * @param file 文件
  */
 function createFile0(
-  vo: InfraFileApi.FilePresignedUrlRespVO,
+  vo: FilePresignedUrlRespVO,
   file: File,
-): InfraFileApi.File {
+): FileCreateReqVO {
   const fileVO = {
     configId: vo.configId,
     url: vo.url,

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraJobApi } from '#/api/infra/job';
+import type { JobRespVO } from '#/api/infra/job';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<InfraJobApi.Job>(); // 任务详情
+const formData = ref<JobRespVO & { nextTimes?: Date[] }>(); // 任务详情
 const nextTimes = ref<Date[]>([]); // 下一次执行时间
 
 const [Descriptions] = useDescription({

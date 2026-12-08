@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraDataSourceConfigApi } from '#/api/infra/data-source-config';
+import type { DataSourceConfigRespVO } from '#/api/infra/data-source-config';
 
 import { ref } from 'vue';
 
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑数据源 */
-function handleEdit(row: InfraDataSourceConfigApi.DataSourceConfig) {
+function handleEdit(row: DataSourceConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除数据源 */
-async function handleDelete(row: InfraDataSourceConfigApi.DataSourceConfig) {
+async function handleDelete(row: DataSourceConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -76,7 +76,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: InfraDataSourceConfigApi.DataSourceConfig[];
+  records: DataSourceConfigRespVO[];
 }) {
   // 过滤掉id为 0 的主数据源
   checkedIds.value = records.map((item) => item.id!).filter((id) => id !== 0);
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: getDataSourceConfigList,
       },
     },
-  } as VxeTableGridOptions<InfraDataSourceConfigApi.DataSourceConfig>,
+  } as VxeTableGridOptions<DataSourceConfigRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

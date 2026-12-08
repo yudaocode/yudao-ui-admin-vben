@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { InfraDataSourceConfigApi } from '#/api/infra/data-source-config';
+import type {
+  DataSourceConfigRespVO,
+  DataSourceConfigSaveReqVO,
+} from '#/api/infra/data-source-config';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<InfraDataSourceConfigApi.DataSourceConfig>();
+const formData = ref<DataSourceConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['数据源'])
@@ -46,8 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as InfraDataSourceConfigApi.DataSourceConfig;
+    const data = (await formApi.getValues()) as DataSourceConfigSaveReqVO;
     try {
       await (formData.value?.id
         ? updateDataSourceConfig(data)
@@ -66,8 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data =
-      modalApi.getData() as InfraDataSourceConfigApi.DataSourceConfig;
+    const data = modalApi.getData() as DataSourceConfigRespVO;
     if (!data || !data.id) {
       return;
     }

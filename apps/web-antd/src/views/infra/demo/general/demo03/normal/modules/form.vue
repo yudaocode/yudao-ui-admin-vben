@@ -2,7 +2,10 @@
 import type { Rule } from 'ant-design-vue/es/form';
 import type { Dayjs } from 'dayjs';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
+import type {
+  Demo03StudentNormalRespVO,
+  Demo03StudentNormalSaveReqVO,
+} from '#/api/infra/demo/demo03/normal';
 
 import { computed, ref } from 'vue';
 
@@ -33,10 +36,7 @@ import Demo03GradeForm from './demo03-grade-form.vue';
 
 const emit = defineEmits(['success']);
 
-type Demo03StudentFormData = Omit<
-  Demo03StudentApi.Demo03Student,
-  'birthday'
-> & {
+type Demo03StudentFormData = Omit<Demo03StudentNormalSaveReqVO, 'birthday'> & {
   birthday?: Dayjs | string;
 };
 
@@ -93,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Student;
+    const data = formData.value as Demo03StudentNormalSaveReqVO;
     // 拼接子表的数据
     data.demo03courses = demo03CourseFormRef.value?.getData();
     data.demo03grade = demo03GradeFormRef.value?.getValues() as any;
@@ -115,7 +115,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Student;
+    let data = modalApi.getData() as Demo03StudentNormalRespVO;
     if (!data) {
       return;
     }

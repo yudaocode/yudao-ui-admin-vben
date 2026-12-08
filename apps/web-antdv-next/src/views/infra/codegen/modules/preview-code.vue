@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenPreviewRespVO,
+  CodegenTableRespVO,
+} from '#/api/infra/codegen';
 
 import { ref } from 'vue';
 
@@ -24,7 +27,7 @@ interface FileNode {
 /** 组件状态 */
 const loading = ref(false);
 const fileTree = ref<FileNode[]>([]);
-const previewFiles = ref<InfraCodegenApi.CodegenPreview[]>([]);
+const previewFiles = ref<CodegenPreviewRespVO[]>([]);
 const activeKey = ref<string>('');
 const selectedKeys = ref<string[]>([]);
 
@@ -91,7 +94,7 @@ function handleNodeClick(_: any[], e: any) {
 }
 
 /** 处理文件树 */
-function handleFiles(data: InfraCodegenApi.CodegenPreview[]): FileNode[] {
+function handleFiles(data: CodegenPreviewRespVO[]): FileNode[] {
   const exists: Record<string, boolean> = {};
   const files: FileNode[] = [];
 
@@ -188,7 +191,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    const row = modalApi.getData() as InfraCodegenApi.CodegenTable;
+    const row = modalApi.getData() as CodegenTableRespVO;
     if (!row) {
       return;
     }

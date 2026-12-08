@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { InfraFileConfigApi } from '#/api/infra/file-config';
+import type {
+  FileConfigRespVO,
+  FileConfigSaveReqVO,
+} from '#/api/infra/file-config';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<InfraFileConfigApi.FileConfig>();
+const formData = ref<FileConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['文件配置'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as InfraFileConfigApi.FileConfig;
+    const data = (await formApi.getValues()) as FileConfigSaveReqVO;
     try {
       await (formData.value?.id
         ? updateFileConfig(data)
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as InfraFileConfigApi.FileConfig;
+    const data = modalApi.getData() as FileConfigRespVO;
     if (!data || !data.id) {
       return;
     }

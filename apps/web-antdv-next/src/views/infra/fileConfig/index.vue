@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraFileConfigApi } from '#/api/infra/file-config';
+import type { FileConfigRespVO } from '#/api/infra/file-config';
 
 import { ref } from 'vue';
 
@@ -38,12 +38,12 @@ function handleCreate() {
 }
 
 /** 编辑文件配置 */
-function handleEdit(row: InfraFileConfigApi.FileConfig) {
+function handleEdit(row: FileConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 设为主配置 */
-async function handleMaster(row: InfraFileConfigApi.FileConfig) {
+async function handleMaster(row: FileConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.updating', [row.name]),
     duration: 0,
@@ -58,7 +58,7 @@ async function handleMaster(row: InfraFileConfigApi.FileConfig) {
 }
 
 /** 测试文件配置 */
-async function handleTest(row: InfraFileConfigApi.FileConfig) {
+async function handleTest(row: FileConfigRespVO) {
   const hideLoading = message.loading({
     content: '测试上传中...',
     duration: 0,
@@ -80,7 +80,7 @@ async function handleTest(row: InfraFileConfigApi.FileConfig) {
 }
 
 /** 删除文件配置 */
-async function handleDelete(row: InfraFileConfigApi.FileConfig) {
+async function handleDelete(row: FileConfigRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -114,7 +114,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: InfraFileConfigApi.FileConfig[];
+  records: FileConfigRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -146,7 +146,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraFileConfigApi.FileConfig>,
+  } as VxeTableGridOptions<FileConfigRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

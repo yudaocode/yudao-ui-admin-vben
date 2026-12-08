@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/inner';
+import type { Demo03Course } from '#/api/infra/demo/demo03/inner';
 
 import { nextTick, watch } from 'vue';
 
@@ -35,21 +35,21 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<Demo03StudentApi.Demo03Course>,
+  } as VxeTableGridOptions<Demo03Course>,
 });
 
 /** 添加学生课程 */
 async function handleAdd() {
-  await gridApi.grid.insertAt({} as Demo03StudentApi.Demo03Course, -1);
+  await gridApi.grid.insertAt({} as Demo03Course, -1);
 }
 
 /** 删除学生课程 */
-async function handleDelete(row: Demo03StudentApi.Demo03Course) {
+async function handleDelete(row: Demo03Course) {
   await gridApi.grid.remove(row);
 }
 
 /** 获取当前课程，新增课程不提交表格生成的临时编号 */
-function getData(): Demo03StudentApi.Demo03Course[] {
+function getData(): Demo03Course[] {
   const { fullData } = gridApi.grid.getTableData();
   const inserted = new Set(gridApi.grid.getInsertRecords());
   return fullData.map((row) =>

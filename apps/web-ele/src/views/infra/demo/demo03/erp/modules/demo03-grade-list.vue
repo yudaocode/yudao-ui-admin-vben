@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -42,12 +42,12 @@ function handleCreate() {
 }
 
 /** 编辑学生班级 */
-function handleEdit(row: Demo03StudentApi.Demo03Grade) {
+function handleEdit(row: Demo03Grade) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生班级 */
-async function handleDelete(row: Demo03StudentApi.Demo03Grade) {
+async function handleDelete(row: Demo03Grade) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -80,7 +80,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Grade[];
+  records: Demo03Grade[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       keyField: 'id',
       isHover: true,
     },
-  } as VxeTableGridOptions<Demo03StudentApi.Demo03Grade>,
+  } as VxeTableGridOptions<Demo03Grade>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

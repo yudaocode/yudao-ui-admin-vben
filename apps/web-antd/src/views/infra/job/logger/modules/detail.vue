@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraJobLogApi } from '#/api/infra/job-log';
+import type { JobLogRespVO } from '#/api/infra/job-log';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<InfraJobLogApi.JobLog>();
+const formData = ref<JobLogRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,

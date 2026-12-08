@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraRedisApi } from '#/api/infra/redis';
+import type { RedisMonitorRespVO } from '#/api/infra/redis';
 
 import { onMounted, ref } from 'vue';
 
@@ -13,7 +13,7 @@ import Commands from './modules/commands.vue';
 import Info from './modules/info.vue';
 import Memory from './modules/memory.vue';
 
-const redisData = ref<InfraRedisApi.RedisMonitorInfo>();
+const redisData = ref<RedisMonitorRespVO>();
 
 /** 统一加载 Redis 数据 */
 async function loadRedisData() {

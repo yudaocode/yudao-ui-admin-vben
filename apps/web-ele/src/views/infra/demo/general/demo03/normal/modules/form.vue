@@ -1,7 +1,11 @@
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus';
 
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
+import type {
+  Demo03Grade,
+  Demo03StudentNormalRespVO,
+  Demo03StudentNormalSaveReqVO,
+} from '#/api/infra/demo/demo03/normal';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -35,7 +39,7 @@ import Demo03GradeForm from './demo03-grade-form.vue';
 const emit = defineEmits(['success']);
 
 const formRef = ref();
-const formData = ref<Partial<Demo03StudentApi.Demo03Student>>({
+const formData = ref<Partial<Demo03StudentNormalSaveReqVO>>({
   id: undefined,
   name: undefined,
   sex: undefined,
@@ -87,11 +91,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = formData.value as Demo03StudentApi.Demo03Student;
+    const data = formData.value as Demo03StudentNormalSaveReqVO;
     // 拼接子表的数据
     data.demo03courses = demo03CourseFormRef.value?.getData();
     data.demo03grade =
-      demo03GradeFormRef.value?.getValues() as Demo03StudentApi.Demo03Grade;
+      demo03GradeFormRef.value?.getValues() as Demo03Grade;
     try {
       await (formData.value?.id
         ? updateDemo03Student(data)
@@ -110,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as Demo03StudentApi.Demo03Student;
+    let data = modalApi.getData() as Demo03StudentNormalRespVO;
     if (!data) {
       return;
     }

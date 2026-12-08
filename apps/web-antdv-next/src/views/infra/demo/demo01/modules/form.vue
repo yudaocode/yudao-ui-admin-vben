@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { Demo01ContactApi } from '#/api/infra/demo/demo01';
+import type {
+  Demo01ContactRespVO,
+  Demo01ContactSaveReqVO,
+} from '#/api/infra/demo/demo01';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<Demo01ContactApi.Demo01Contact>();
+const formData = ref<Demo01ContactRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['示例联系人'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as Demo01ContactApi.Demo01Contact;
+    const data = (await formApi.getValues()) as Demo01ContactSaveReqVO;
     try {
       await (formData.value?.id
         ? updateDemo01Contact(data)
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as Demo01ContactApi.Demo01Contact;
+    const data = modalApi.getData() as Demo01ContactRespVO;
     if (!data || !data.id) {
       return;
     }

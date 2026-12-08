@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenCreateListReqVO,
+  DatabaseTableRespVO,
+} from '#/api/infra/codegen';
 
 import { reactive } from 'vue';
 
@@ -9,7 +12,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { createCodegenList, getSchemaTableList } from '#/api/infra/codegen';
+import { createCodegenList, getDatabaseTableList } from '#/api/infra/codegen';
 import { $t } from '#/locales';
 import {
   useImportTableColumns,
@@ -21,7 +24,7 @@ const emit = defineEmits<{
   (e: 'success'): void;
 }>();
 
-const formData = reactive<InfraCodegenApi.CodegenCreateListReqVO>({
+const formData = reactive<CodegenCreateListReqVO>({
   dataSourceConfigId: 0,
   tableNames: [], // 已选择的表列表
 });
@@ -30,7 +33,7 @@ const formData = reactive<InfraCodegenApi.CodegenCreateListReqVO>({
 function handleCheckboxChange({
   records,
 }: {
-  records: InfraCodegenApi.DatabaseTable[];
+  records: DatabaseTableRespVO[];
 }) {
   formData.tableNames = records.map((item) => item.name);
 }
@@ -55,7 +58,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             return [];
           }
           formData.dataSourceConfigId = formValues.dataSourceConfigId;
-          return await getSchemaTableList({
+          return await getDatabaseTableList({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
@@ -77,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<InfraCodegenApi.DatabaseTable>,
+  } as VxeTableGridOptions<DatabaseTableRespVO>,
   gridEvents: {
     checkboxChange: handleCheckboxChange,
     checkboxAll: handleCheckboxChange,

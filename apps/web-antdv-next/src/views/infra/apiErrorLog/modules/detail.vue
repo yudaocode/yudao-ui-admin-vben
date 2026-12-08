@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraApiErrorLogApi } from '#/api/infra/api-error-log';
+import type { ApiErrorLogRespVO } from '#/api/infra/api-error-log';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<InfraApiErrorLogApi.ApiErrorLog>();
+const formData = ref<ApiErrorLogRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as InfraApiErrorLogApi.ApiErrorLog;
+    const data = modalApi.getData() as ApiErrorLogRespVO;
     if (!data || !data.id) {
       return;
     }

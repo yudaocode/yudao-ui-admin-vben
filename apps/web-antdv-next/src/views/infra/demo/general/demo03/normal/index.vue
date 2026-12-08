@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/normal';
+import type { Demo03StudentNormalRespVO } from '#/api/infra/demo/demo03/normal';
 
 import { onMounted, reactive, ref } from 'vue';
 
@@ -40,7 +40,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 import Demo03StudentForm from './modules/form.vue';
 
 const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Student[]>([]); // 列表的数据
+const list = ref<Demo03StudentNormalRespVO[]>([]); // 列表的数据
 
 const total = ref(0); // 列表的总页数
 const queryParams = reactive({
@@ -93,12 +93,12 @@ function handleCreate() {
 }
 
 /** 编辑学生 */
-function handle(row: Demo03StudentApi.Demo03Student) {
+function handle(row: Demo03StudentNormalRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生 */
-async function handleDelete(row: Demo03StudentApi.Demo03Student) {
+async function handleDelete(row: Demo03StudentNormalRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -137,7 +137,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Student[];
+  records: Demo03StudentNormalRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }

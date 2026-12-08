@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraJobApi } from '#/api/infra/job';
+import type { JobRespVO } from '#/api/infra/job';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -17,8 +17,8 @@ import {
   deleteJobList,
   exportJob,
   getJobPage,
-  runJob,
   syncJob,
+  triggerJob,
   updateJobStatus,
 } from '#/api/infra/job';
 import { $t } from '#/locales';
@@ -56,17 +56,17 @@ function handleCreate() {
 }
 
 /** 编辑任务 */
-function handleEdit(row: InfraJobApi.Job) {
+function handleEdit(row: JobRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看任务详情 */
-function handleDetail(row: InfraJobApi.Job) {
+function handleDetail(row: JobRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 更新任务状态 */
-async function handleUpdateStatus(row: InfraJobApi.Job) {
+async function handleUpdateStatus(row: JobRespVO) {
   const status =
     row.status === InfraJobStatusEnum.STOP
       ? InfraJobStatusEnum.NORMAL
@@ -88,14 +88,14 @@ async function handleUpdateStatus(row: InfraJobApi.Job) {
 }
 
 /** 执行一次任务 */
-async function handleTrigger(row: InfraJobApi.Job) {
+async function handleTrigger(row: JobRespVO) {
   await confirm(`确定执行一次 ${row.name} 吗？`);
   const hideLoading = message.loading({
     content: '正在执行中...',
     duration: 0,
   });
   try {
-    await runJob(row.id!);
+    await triggerJob(row.id!);
     handleRefresh();
     message.success($t('ui.actionMessage.operationSuccess'));
   } finally {
@@ -120,7 +120,7 @@ async function handleSyncJob() {
 }
 
 /** 跳转到任务日志 */
-function handleLog(row?: InfraJobApi.Job) {
+function handleLog(row?: JobRespVO) {
   push({
     name: 'InfraJobLog',
     query: row?.id ? { id: row.id } : {},
@@ -128,7 +128,7 @@ function handleLog(row?: InfraJobApi.Job) {
 }
 
 /** 删除任务 */
-async function handleDelete(row: InfraJobApi.Job) {
+async function handleDelete(row: JobRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -160,7 +160,7 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({ records }: { records: InfraJobApi.Job[] }) {
+function handleRowCheckboxChange({ records }: { records: JobRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -191,7 +191,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraJobApi.Job>,
+  } as VxeTableGridOptions<JobRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

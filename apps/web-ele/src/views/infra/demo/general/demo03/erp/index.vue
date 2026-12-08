@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03StudentErpRespVO } from '#/api/infra/demo/demo03/erp';
 
 import { h, onMounted, reactive, ref } from 'vue';
 
@@ -46,13 +46,13 @@ import Demo03StudentForm from './modules/form.vue';
 
 /** 子表的列表 */
 const subTabsName = ref('demo03Course');
-const selectDemo03Student = ref<Demo03StudentApi.Demo03Student>();
-async function onCellClick({ row }: { row: Demo03StudentApi.Demo03Student }) {
+const selectDemo03Student = ref<Demo03StudentErpRespVO>();
+async function onCellClick({ row }: { row: Demo03StudentErpRespVO }) {
   selectDemo03Student.value = row;
 }
 
 const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Student[]>([]); // 列表的数据
+const list = ref<Demo03StudentErpRespVO[]>([]); // 列表的数据
 
 const total = ref(0); // 列表的总页数
 const queryParams = reactive({
@@ -105,12 +105,12 @@ function handleCreate() {
 }
 
 /** 编辑学生 */
-function handleEdit(row: Demo03StudentApi.Demo03Student) {
+function handleEdit(row: Demo03StudentErpRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生 */
-async function handleDelete(row: Demo03StudentApi.Demo03Student) {
+async function handleDelete(row: Demo03StudentErpRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -142,7 +142,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Student[];
+  records: Demo03StudentErpRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }

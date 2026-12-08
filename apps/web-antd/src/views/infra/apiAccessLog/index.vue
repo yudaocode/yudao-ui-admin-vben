@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraApiAccessLogApi } from '#/api/infra/api-access-log';
+import type { ApiAccessLogRespVO } from '#/api/infra/api-access-log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -32,7 +32,7 @@ async function handleExport() {
 }
 
 /** 查看 API 访问日志详情 */
-function handleDetail(row: InfraApiAccessLogApi.ApiAccessLog) {
+function handleDetail(row: ApiAccessLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
@@ -63,7 +63,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraApiAccessLogApi.ApiAccessLog>,
+  } as VxeTableGridOptions<ApiAccessLogRespVO>,
 });
 </script>
 

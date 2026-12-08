@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraFileApi } from '#/api/infra/file';
+import type { FileRespVO } from '#/api/infra/file';
 
 import { ref } from 'vue';
 
@@ -39,7 +39,7 @@ function handleUpload() {
 }
 
 /** 预览文件：图片与其他文件统一在 FileViewer 弹窗中预览 */
-function handlePreview(row: InfraFileApi.File) {
+function handlePreview(row: FileRespVO) {
   previewModalApi
     .setData({
       downloadable: true,
@@ -52,7 +52,7 @@ function handlePreview(row: InfraFileApi.File) {
 
 /** 复制链接到剪贴板 */
 const { copy } = useClipboard({ legacy: true });
-async function handleCopyUrl(row: InfraFileApi.File) {
+async function handleCopyUrl(row: FileRespVO) {
   if (!row.url) {
     ElMessage.error('文件 URL 为空');
     return;
@@ -67,7 +67,7 @@ async function handleCopyUrl(row: InfraFileApi.File) {
 }
 
 /** 删除文件 */
-async function handleDelete(row: InfraFileApi.File) {
+async function handleDelete(row: FileRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name || row.path]),
   });
@@ -102,7 +102,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: InfraFileApi.File[];
+  records: FileRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -134,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraFileApi.File>,
+  } as VxeTableGridOptions<FileRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

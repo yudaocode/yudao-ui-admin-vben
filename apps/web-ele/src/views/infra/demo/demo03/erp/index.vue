@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03StudentErpRespVO } from '#/api/infra/demo/demo03/erp';
 
 import { ref } from 'vue';
 
@@ -25,7 +25,7 @@ import Form from './modules/form.vue';
 
 /** 子表的列表 */
 const subTabsName = ref('demo03Course');
-const selectDemo03Student = ref<Demo03StudentApi.Demo03Student>();
+const selectDemo03Student = ref<Demo03StudentErpRespVO>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -49,12 +49,12 @@ function handleCreate() {
 }
 
 /** 编辑学生 */
-function handleEdit(row: Demo03StudentApi.Demo03Student) {
+function handleEdit(row: Demo03StudentErpRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生 */
-async function handleDelete(row: Demo03StudentApi.Demo03Student) {
+async function handleDelete(row: Demo03StudentErpRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -87,7 +87,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Student[];
+  records: Demo03StudentErpRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -122,9 +122,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<Demo03StudentApi.Demo03Student>,
+  } as VxeTableGridOptions<Demo03StudentErpRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: Demo03StudentApi.Demo03Student }) => {
+    cellClick: ({ row }: { row: Demo03StudentErpRespVO }) => {
       selectDemo03Student.value = row;
     },
     checkboxAll: handleRowCheckboxChange,

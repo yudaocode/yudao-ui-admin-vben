@@ -1,21 +1,16 @@
-import type { Recordable } from '@vben/types';
-
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraCodegenApi } from '#/api/infra/codegen';
-import type { SystemMenuApi } from '#/api/system/menu';
-
-import { h } from 'vue';
+import type {
+  CodegenColumnRespVO,
+  CodegenTableRespVO,
+} from '#/api/infra/codegen';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
-import { IconifyIcon } from '@vben/icons';
-import { handleTree } from '@vben/utils';
 
 import { getDataSourceConfigList } from '#/api/infra/data-source-config';
-import { getMenuList } from '#/api/system/menu';
-import { $t } from '#/locales';
 import { getRangePickerDefaultProps } from '#/utils';
+import { useParentMenuTreeSelectSchema } from '#/views/system/menu/data';
 
 /** 导入数据库表的表单 */
 export function useImportTableFormSchema(): VbenFormSchema[] {
@@ -156,50 +151,10 @@ export function useGenerationInfoBaseFormSchema(): VbenFormSchema[] {
       fieldName: 'parentMenuId',
       label: '上级菜单',
       help: '分配到指定菜单下，例如 系统管理',
-      component: 'ApiTreeSelect',
-      componentProps: {
-        clearable: true,
-        api: async () => {
-          const data = await getMenuList();
-          data.unshift({
-            id: 0,
-            name: '顶级菜单',
-          } as SystemMenuApi.Menu);
-          return handleTree(data);
-        },
-        class: 'w-full',
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
-        placeholder: '请选择上级菜单',
-        checkStrictly: true,
-        filterNodeMethod(input: string, node: Recordable<any>) {
-          if (!input || input.length === 0) {
-            return true;
-          }
-          const name: string = node.label ?? '';
-          if (!name) return false;
-          return name.includes(input) || $t(name).includes(input);
-        },
-        filterable: true,
-        defaultExpandedKeys: [0],
-      },
+      ...useParentMenuTreeSelectSchema({ class: 'w-full' }),
       dependencies: {
         triggerFields: ['scene'],
         rules: (values) => (values.scene === 1 ? 'selectRequired' : null),
-      },
-      renderComponentContent() {
-        return {
-          title({ label, icon }: { icon: string; label: string }) {
-            const components = [];
-            if (!label) return '';
-            if (icon) {
-              components.push(h(IconifyIcon, { class: 'size-4', icon }));
-            }
-            components.push(h('span', { class: '' }, $t(label || '')));
-            return h('div', { class: 'flex items-center gap-1' }, components);
-          },
-        };
       },
     },
     {
@@ -228,7 +183,7 @@ export function useGenerationInfoBaseFormSchema(): VbenFormSchema[] {
 
 /** 树表信息 schema */
 export function useGenerationInfoTreeFormSchema(
-  columns: InfraCodegenApi.CodegenColumn[] = [],
+  columns: CodegenColumnRespVO[] = [],
 ): VbenFormSchema[] {
   return [
     {
@@ -279,8 +234,8 @@ export function useGenerationInfoTreeFormSchema(
 
 /** 主子表信息 schema */
 export function useGenerationInfoSubTableFormSchema(
-  columns: InfraCodegenApi.CodegenColumn[] = [],
-  tables: InfraCodegenApi.CodegenTable[] = [],
+  columns: CodegenColumnRespVO[] = [],
+  tables: CodegenTableRespVO[] = [],
 ): VbenFormSchema[] {
   return [
     {

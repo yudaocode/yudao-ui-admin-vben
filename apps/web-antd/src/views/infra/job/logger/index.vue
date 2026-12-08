@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { InfraJobLogApi } from '#/api/infra/job-log';
+import type { JobLogRespVO } from '#/api/infra/job-log';
 
 import { useRoute } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportJobLog, getJobLogPage } from '#/api/infra/job-log';
@@ -15,6 +15,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 
 const { query } = useRoute();
+const jobId = parseId(query.id); // 路由带入的任务编号
 
 const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: Detail,
@@ -25,13 +26,13 @@ const [DetailModal, detailModalApi] = useVbenModal({
 async function handleExport() {
   const data = await exportJobLog({
     ...(await gridApi.formApi.getValues()),
-    jobId: query.id,
+    jobId,
   });
   downloadFileFromBlobPart({ fileName: '任务日志.xls', source: data });
 }
 
 /** 查看日志详情 */
-function handleDetail(row: InfraJobLogApi.JobLog) {
+function handleDetail(row: JobLogRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -50,7 +51,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-            jobId: query.id,
+            jobId,
           });
         },
       },
@@ -63,7 +64,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<InfraJobLogApi.JobLog>,
+  } as VxeTableGridOptions<JobLogRespVO>,
 });
 </script>
 

@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { InfraCodegenApi } from '#/api/infra/codegen';
+import type {
+  CodegenDetailRespVO,
+  CodegenTableRespVO,
+  CodegenTableSaveReqVO,
+} from '#/api/infra/codegen';
 
 import { ref, unref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -9,7 +13,7 @@ import { useTabs } from '@vben/hooks';
 
 import { ElButton, ElLoading, ElMessage, ElStep, ElSteps } from 'element-plus';
 
-import { getCodegenTable, updateCodegenTable } from '#/api/infra/codegen';
+import { getCodegenDetail, updateCodegenTable } from '#/api/infra/codegen';
 import { $t } from '#/locales';
 
 import BasicInfo from '../modules/basic-info.vue';
@@ -20,8 +24,8 @@ const route = useRoute();
 const router = useRouter();
 const loading = ref(false);
 const currentStep = ref(0);
-const formData = ref<InfraCodegenApi.CodegenDetail>({
-  table: {} as InfraCodegenApi.CodegenTable,
+const formData = ref<CodegenDetailRespVO>({
+  table: {} as CodegenTableRespVO,
   columns: [],
 });
 
@@ -38,7 +42,7 @@ async function getDetail() {
   }
   loading.value = true;
   try {
-    formData.value = await getCodegenTable(id);
+    formData.value = await getCodegenDetail(id);
   } finally {
     loading.value = false;
   }
@@ -68,7 +72,11 @@ async function submitForm() {
     const columns = columnInfoRef.value?.getData() || unref(formData).columns;
     const generateInfo = await generateInfoRef.value?.getValues();
     await updateCodegenTable({
-      table: { ...unref(formData).table, ...basicInfo, ...generateInfo },
+      table: {
+        ...unref(formData).table,
+        ...basicInfo,
+        ...generateInfo,
+      } as CodegenTableSaveReqVO,
       columns,
     });
     // 关闭并提示

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { Demo02CategoryApi } from '#/api/infra/demo/demo02';
+import type {
+  Demo02CategoryRespVO,
+  Demo02CategorySaveReqVO,
+} from '#/api/infra/demo/demo02';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<Demo02CategoryApi.Demo02Category>();
+const formData = ref<Demo02CategoryRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['示例分类'])
@@ -47,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as Demo02CategoryApi.Demo02Category;
+      (await formApi.getValues()) as Demo02CategorySaveReqVO;
     try {
       await (formData.value?.id
         ? updateDemo02Category(data)
@@ -66,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as Demo02CategoryApi.Demo02Category;
+    const data = modalApi.getData() as Demo02CategoryRespVO;
     if (!data || !data.id) {
       // 设置上级
       await formApi.setValues(data);

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Demo03StudentApi } from '#/api/infra/demo/demo03/erp';
+import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { nextTick, onMounted, reactive, ref, watch } from 'vue';
 
@@ -47,12 +47,12 @@ function handleCreate() {
 }
 
 /** 编辑学生班级 */
-function handleEdit(row: Demo03StudentApi.Demo03Grade) {
+function handleEdit(row: Demo03Grade) {
   formModalApi.setData(row).open();
 }
 
 /** 删除学生班级 */
-async function handleDelete(row: Demo03StudentApi.Demo03Grade) {
+async function handleDelete(row: Demo03Grade) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -91,13 +91,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: Demo03StudentApi.Demo03Grade[];
+  records: Demo03Grade[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentApi.Demo03Grade[]>([]); // 列表的数据
+const list = ref<Demo03Grade[]>([]); // 列表的数据
 const total = ref(0); // 列表的总页数
 const queryFormRef = ref(); // 搜索的表单
 const queryParams = reactive({

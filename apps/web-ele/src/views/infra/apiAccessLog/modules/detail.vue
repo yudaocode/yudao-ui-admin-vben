@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraApiAccessLogApi } from '#/api/infra/api-access-log';
+import type { ApiAccessLogRespVO } from '#/api/infra/api-access-log';
 
 import { ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<InfraApiAccessLogApi.ApiAccessLog>();
+const formData = ref<ApiAccessLogRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as InfraApiAccessLogApi.ApiAccessLog;
+    const data = modalApi.getData() as ApiAccessLogRespVO;
     if (!data || !data.id) {
       return;
     }

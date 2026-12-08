@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraSseApi } from '#/api/infra/sse';
+import type { SseConfigRespVO } from '#/api/infra/sse';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -65,7 +65,7 @@ function getClientId() {
   return id;
 }
 
-const sseConfig = ref<InfraSseApi.SseConfig>();
+const sseConfig = ref<SseConfigRespVO>();
 const ssePath = computed(() => sseConfig.value?.ssePath || '/infra/sse');
 const clientId = getClientId();
 const connectionId = ref('');
