@@ -36,14 +36,14 @@ export interface PostSimpleRespVO {
   name: string; // 岗位名称
 }
 
-/** 查询岗位列表 */
+/** 查询岗位分页 */
 export function getPostPage(params: PostPageReqVO) {
   return requestClient.get<PageResult<PostRespVO>>('/system/post/page', {
     params,
   });
 }
 
-/** 获取岗位精简信息列表 */
+/** 查询岗位精简列表 */
 export function getSimplePostList() {
   return requestClient.get<PostSimpleRespVO[]>('/system/post/simple-list');
 }

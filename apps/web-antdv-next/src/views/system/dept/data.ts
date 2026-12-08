@@ -1,6 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DeptRespVO } from '#/api/system/dept';
+import type {
+  DeptRespVO,
+  DeptSaveReqVO,
+  DeptSimpleRespVO,
+} from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
@@ -8,7 +12,7 @@ import { getDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getDeptList } from '#/api/system/dept';
+import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 关联数据 */
@@ -18,7 +22,7 @@ export async function loadUserList() {
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<DeptSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -35,12 +39,9 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         api: async () => {
-          const data: DeptRespVO[] = await getDeptList();
+          const data = await getSimpleDeptList();
           if (data.length === 0 || data.some((dept) => dept.parentId === 0)) {
-            data.unshift({
-              id: 0,
-              name: '顶级部门',
-            } as DeptRespVO);
+            data.unshift({ id: 0, name: '顶级部门' } as DeptSimpleRespVO);
           }
           return handleTree(data);
         },
@@ -140,7 +141,7 @@ export function useGridColumns(): VxeTableGridOptions<DeptRespVO>['columns'] {
       title: '负责人',
       minWidth: 150,
       formatter: ({ cellValue }) =>
-        userList.find((user) => user.id === cellValue)?.nickname || '-',
+        userList.find((user) => user.id === cellValue)?.nickname ?? '',
     },
     {
       field: 'sort',

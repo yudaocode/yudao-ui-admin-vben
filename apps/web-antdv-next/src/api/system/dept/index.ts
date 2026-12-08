@@ -39,7 +39,7 @@ export interface DeptSimpleRespVO {
   parentId: number; // 父部门 ID
 }
 
-/** 查询部门精简信息列表 */
+/** 查询部门精简列表 */
 export async function getSimpleDeptList() {
   return requestClient.get<DeptSimpleRespVO[]>('/system/dept/simple-list');
 }

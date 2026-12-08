@@ -4,6 +4,7 @@ import type {
   Demo03Course,
   Demo03Grade,
   Demo03StudentInnerRespVO,
+  Demo03StudentInnerSaveReqVO,
 } from '#/api/infra/demo/demo03/inner';
 
 import { DICT_TYPE } from '@vben/constants';
@@ -12,7 +13,7 @@ import { getDictOptions } from '@vben/hooks';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<Demo03StudentInnerSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -154,8 +155,6 @@ export function useGridColumns(): VxeTableGridOptions<Demo03StudentInnerRespVO>[
   ];
 }
 
-// ==================== 子表（学生课程） ====================
-
 /** 新增/修改列表的字段 */
 export function useDemo03CourseGridEditColumns(): VxeTableGridOptions<Demo03Course>['columns'] {
   return [
@@ -212,10 +211,8 @@ export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03Course>[
   ];
 }
 
-// ==================== 子表（学生班级） ====================
-
 /** 新增/修改的表单 */
-export function useDemo03GradeFormSchema(): VbenFormSchema[] {
+export function useDemo03GradeFormSchema(): VbenFormSchema<Demo03Grade>[] {
   return [
     {
       fieldName: 'id',

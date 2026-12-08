@@ -25,26 +25,22 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
+/** 导出学生 */
 async function handleExport() {
   const data = await exportDemo03Student(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
 }
 
-/** 创建学生 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑学生 */
-function handleEdit(row: Demo03StudentNormalRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑学生 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除学生 */
@@ -54,8 +50,10 @@ async function handleDelete(row: Demo03StudentNormalRespVO) {
     duration: 0,
   });
   try {
-    await deleteDemo03Student(row.id!);
+    // 发起删除
+    await deleteDemo03Student(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -70,22 +68,24 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteDemo03StudentList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的学生编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: Demo03StudentNormalRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -127,7 +127,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="学生列表">
       <template #toolbar-tools>
         <TableAction
@@ -137,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:demo03-student:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -166,7 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['infra:demo03-student:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -183,5 +182,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -2,7 +2,6 @@
 import type { FormRules } from 'element-plus';
 
 import type {
-  Demo03Grade,
   Demo03StudentNormalRespVO,
   Demo03StudentNormalSaveReqVO,
 } from '#/api/infra/demo/demo03/normal';
@@ -78,7 +77,6 @@ const resetForm = () => {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formRef.value?.validate();
-    // 校验子表单
     if (!demo03CourseFormRef.value?.validate()) {
       subTabsName.value = 'demo03Course';
       return;
@@ -92,10 +90,8 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data = formData.value as Demo03StudentNormalSaveReqVO;
-    // 拼接子表的数据
-    data.demo03courses = demo03CourseFormRef.value?.getData();
-    data.demo03grade =
-      demo03GradeFormRef.value?.getValues() as Demo03Grade;
+    data.demo03Courses = demo03CourseFormRef.value?.getData();
+    data.demo03Grade = demo03GradeFormRef.value?.getValues();
     try {
       await (formData.value?.id
         ? updateDemo03Student(data)

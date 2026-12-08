@@ -2,7 +2,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
-import { nextTick, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { isEmpty } from '@vben/utils';
@@ -17,10 +17,7 @@ import {
 } from '#/api/infra/demo/demo03/erp';
 import { $t } from '#/locales';
 
-import {
-  useDemo03GradeGridColumns,
-  useDemo03GradeGridFormSchema,
-} from '../data';
+import { useDemo03GradeGridColumns } from '../data';
 import Demo03GradeForm from './demo03-grade-form.vue';
 
 const props = defineProps<{
@@ -32,18 +29,20 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建学生班级 */
-function handleCreate() {
+const checkedIds = ref<number[]>([]);
+
+/** 刷新子表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑学生班级 */
+function handleForm(id?: number) {
   if (!props.studentId) {
     message.warning('请先选择一个学生!');
     return;
   }
-  formModalApi.setData({ studentId: props.studentId }).open();
-}
-
-/** 编辑学生班级 */
-function handleEdit(row: Demo03Grade) {
-  formModalApi.setData(row).open();
+  formModalApi.setData({ id, studentId: props.studentId }).open();
 }
 
 /** 删除学生班级 */
@@ -53,9 +52,11 @@ async function handleDelete(row: Demo03Grade) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteDemo03Grade(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    await handleRefresh();
+    // 刷新子表
+    handleRefresh();
   } finally {
     hideLoading();
   }
@@ -69,41 +70,33 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteDemo03GradeList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
+    // 刷新子表
+    handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: Demo03Grade[];
-}) {
+/** 记录勾选的学生班级编号 */
+function handleRowCheckboxChange({ records }: { records: Demo03Grade[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
-  formOptions: {
-    schema: useDemo03GradeGridFormSchema(),
-  },
   gridOptions: {
     columns: useDemo03GradeGridColumns(),
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          if (!props.studentId) {
-            return [];
-          }
+        query: async ({ page }) => {
+          if (!props.studentId) return { list: [], total: 0 };
           return await getDemo03GradePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             studentId: props.studentId,
-            ...formValues,
           });
         },
       },
@@ -113,7 +106,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     toolbarConfig: {
       refresh: true,
-      search: true,
     },
     height: '600px',
     rowConfig: {
@@ -127,27 +119,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 刷新表格 */
-async function handleRefresh() {
-  await gridApi.query();
-}
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 随选中学生更新子表 */
 watch(
   () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
-    await nextTick();
-    await handleRefresh();
+  () => {
+    checkedIds.value = [];
+    gridApi.reload();
   },
-  { immediate: true },
 );
 </script>
 
 <template>
-  <FormModal @success="handleRefresh" />
   <Grid table-title="学生班级列表">
     <template #toolbar-tools>
       <TableAction
@@ -157,7 +139,7 @@ watch(
             type: 'primary',
             icon: ACTION_ICON.ADD,
             auth: ['infra:demo03-student:create'],
-            onClick: handleCreate,
+            onClick: () => handleForm(),
           },
           {
             label: $t('ui.actionTitle.deleteBatch'),
@@ -179,12 +161,12 @@ watch(
             type: 'link',
             icon: ACTION_ICON.EDIT,
             auth: ['infra:demo03-student:update'],
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),
-            danger: true,
             type: 'link',
+            danger: true,
             icon: ACTION_ICON.DELETE,
             auth: ['infra:demo03-student:delete'],
             popConfirm: {
@@ -196,4 +178,7 @@ watch(
       />
     </template>
   </Grid>
+
+  <!-- 表单弹窗 -->
+  <FormModal @success="handleRefresh" />
 </template>

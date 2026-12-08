@@ -4,6 +4,7 @@ import type {
   Demo03Course,
   Demo03Grade,
   Demo03StudentErpRespVO,
+  Demo03StudentErpSaveReqVO,
 } from '#/api/infra/demo/demo03/erp';
 
 import { DICT_TYPE } from '@vben/constants';
@@ -12,7 +13,7 @@ import { getDictOptions } from '@vben/hooks';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<Demo03StudentErpSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -155,10 +156,8 @@ export function useGridColumns(): VxeTableGridOptions<Demo03StudentErpRespVO>['c
   ];
 }
 
-// ==================== 子表（学生课程） ====================
-
 /** 新增/修改的表单 */
-export function useDemo03CourseFormSchema(): VbenFormSchema[] {
+export function useDemo03CourseFormSchema(): VbenFormSchema<Demo03Course>[] {
   return [
     {
       fieldName: 'id',
@@ -184,48 +183,6 @@ export function useDemo03CourseFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '请输入分数',
-      },
-    },
-  ];
-}
-
-/** 列表的搜索表单 */
-export function useDemo03CourseGridFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'studentId',
-      label: '学生编号',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入学生编号',
-      },
-    },
-    {
-      fieldName: 'name',
-      label: '名字',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入名字',
-      },
-    },
-    {
-      fieldName: 'score',
-      label: '分数',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入分数',
-      },
-    },
-    {
-      fieldName: 'createTime',
-      label: '创建时间',
-      component: 'RangePicker',
-      componentProps: {
-        ...getRangePickerDefaultProps(),
-        allowClear: true,
       },
     },
   ];
@@ -270,10 +227,8 @@ export function useDemo03CourseGridColumns(): VxeTableGridOptions<Demo03Course>[
   ];
 }
 
-// ==================== 子表（学生班级） ====================
-
 /** 新增/修改的表单 */
-export function useDemo03GradeFormSchema(): VbenFormSchema[] {
+export function useDemo03GradeFormSchema(): VbenFormSchema<Demo03Grade>[] {
   return [
     {
       fieldName: 'id',
@@ -299,48 +254,6 @@ export function useDemo03GradeFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         placeholder: '请输入班主任',
-      },
-    },
-  ];
-}
-
-/** 列表的搜索表单 */
-export function useDemo03GradeGridFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'studentId',
-      label: '学生编号',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入学生编号',
-      },
-    },
-    {
-      fieldName: 'name',
-      label: '名字',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入名字',
-      },
-    },
-    {
-      fieldName: 'teacher',
-      label: '班主任',
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        placeholder: '请输入班主任',
-      },
-    },
-    {
-      fieldName: 'createTime',
-      label: '创建时间',
-      component: 'RangePicker',
-      componentProps: {
-        ...getRangePickerDefaultProps(),
-        allowClear: true,
       },
     },
   ];

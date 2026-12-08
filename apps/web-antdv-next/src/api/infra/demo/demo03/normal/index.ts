@@ -17,8 +17,8 @@ export interface Demo03StudentNormalSaveReqVO {
   sex: number; // 性别
   birthday: number | string; // 出生日期
   description: string; // 简介
-  demo03courses?: Demo03Course[]; // 学生课程列表（提交键名沿用现有写法）
-  demo03grade?: Demo03Grade; // 学生班级（提交键名沿用现有写法）
+  demo03Courses?: Demo03Course[]; // 学生课程列表
+  demo03Grade?: Demo03Grade; // 学生班级
 }
 
 /** 学生 Response VO */
@@ -99,16 +99,12 @@ export function exportDemo03Student(params: Demo03StudentNormalPageReqVO) {
   });
 }
 
-// ==================== 子表（学生课程） ====================
-
 /** 获得学生课程列表 */
 export function getDemo03CourseListByStudentId(studentId: number) {
   return requestClient.get<Demo03Course[]>(
     `/infra/demo03-student-normal/demo03-course/list-by-student-id?studentId=${studentId}`,
   );
 }
-
-// ==================== 子表（学生班级） ====================
 
 /** 获得学生班级 */
 export function getDemo03GradeByStudentId(studentId: number) {

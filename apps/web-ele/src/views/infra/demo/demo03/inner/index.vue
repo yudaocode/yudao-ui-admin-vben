@@ -23,33 +23,27 @@ import Demo03CourseList from './modules/demo03-course-list.vue';
 import Demo03GradeList from './modules/demo03-grade-list.vue';
 import Form from './modules/form.vue';
 
-/** 子表的列表 */
-const subTabsName = ref('demo03Course');
-
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
+const subTabsName = ref('demo03Course');
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.reload();
+  return gridApi.query();
 }
 
-/** 导出表格 */
+/** 导出学生 */
 async function handleExport() {
   const data = await exportDemo03Student(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
 }
 
-/** 创建学生 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑学生 */
-function handleEdit(row: Demo03StudentInnerRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑学生 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除学生 */
@@ -58,8 +52,10 @@ async function handleDelete(row: Demo03StudentInnerRespVO) {
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
   try {
-    await deleteDemo03Student(row.id!);
+    // 发起删除
+    await deleteDemo03Student(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -73,22 +69,24 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteDemo03StudentList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的学生编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: Demo03StudentInnerRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -104,6 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
+          await gridApi.grid.clearRowExpand();
           return await getDemo03StudentPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
@@ -130,16 +129,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="学生列表">
       <template #expand_content="{ row }">
-        <!-- 子表的表单 -->
+        <!-- 子表的列表 -->
         <ElTabs v-model="subTabsName" class="mx-8">
           <ElTabPane name="demo03Course" label="学生课程">
-            <Demo03CourseList :student-id="row?.id" />
+            <Demo03CourseList :student-id="row.id" />
           </ElTabPane>
           <ElTabPane name="demo03Grade" label="学生班级">
-            <Demo03GradeList :student-id="row?.id" />
+            <Demo03GradeList :student-id="row.id" />
           </ElTabPane>
         </ElTabs>
       </template>
@@ -151,7 +149,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:demo03-student:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -180,7 +178,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['infra:demo03-student:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -197,5 +195,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

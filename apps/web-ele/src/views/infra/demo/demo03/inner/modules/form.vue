@@ -4,7 +4,7 @@ import type {
   Demo03StudentInnerSaveReqVO,
 } from '#/api/infra/demo/demo03/inner';
 
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -22,60 +22,53 @@ import { useFormSchema } from '../data';
 import Demo03CourseForm from './demo03-course-form.vue';
 import Demo03GradeForm from './demo03-grade-form.vue';
 
-const emit = defineEmits(['success']);
-const formData = ref<Demo03StudentInnerRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生'])
-    : $t('ui.actionTitle.create', ['学生']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-/** 子表的表单 */
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生`);
+const formData = ref<Partial<Demo03StudentInnerRespVO>>();
 const subTabsName = ref('demo03Course');
 const demo03CourseFormRef = ref<InstanceType<typeof Demo03CourseForm>>();
 const demo03GradeFormRef = ref<InstanceType<typeof Demo03GradeForm>>();
 
-const [Form, formApi] = useVbenForm({
+const [Form, formApi] = useVbenForm<Demo03StudentInnerSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
     },
     formItemClass: 'col-span-2',
-    labelWidth: 80,
   },
   layout: 'horizontal',
   schema: useFormSchema(),
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    if (!demo03CourseFormRef.value || !demo03GradeFormRef.value) return;
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    // 校验子表单
-    if (!demo03CourseFormRef.value?.validate()) {
+    if (!valid) return;
+    if (!demo03CourseFormRef.value.validate()) {
       subTabsName.value = 'demo03Course';
       return;
     }
-    const demo03GradeValid = await demo03GradeFormRef.value?.validate();
-    if (!demo03GradeValid) {
+    if (!(await demo03GradeFormRef.value.validate())) {
       subTabsName.value = 'demo03Grade';
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as Demo03StudentInnerSaveReqVO;
-    // 拼接子表的数据
-    data.demo03courses = demo03CourseFormRef.value?.getData();
-    data.demo03grade = await demo03GradeFormRef.value?.getValues();
     try {
+      // 提交请求
+      const data: Demo03StudentInnerSaveReqVO = {
+        ...(await formApi.getValues()),
+        demo03Courses: demo03CourseFormRef.value.getData(),
+        demo03Grade: await demo03GradeFormRef.value.getValues(),
+      };
       await (formData.value?.id
         ? updateDemo03Student(data)
         : createDemo03Student(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -87,39 +80,39 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    let data = modalApi.getData() as Demo03StudentInnerRespVO;
-    if (!data) {
-      return;
+    const data = modalApi.getData();
+    if (!data?.id) return;
+    formData.value = { id: data.id };
+    modalApi.lock();
+    try {
+      await nextTick();
+      const [student] = await Promise.all([
+        getDemo03Student(data.id),
+        demo03CourseFormRef.value!.load(data.id),
+        demo03GradeFormRef.value!.load(data.id),
+      ]);
+      formData.value = student;
+      await formApi.setValues(student);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    } finally {
+      modalApi.unlock();
     }
-    if (data.id) {
-      modalApi.lock();
-      try {
-        data = await getDemo03Student(data.id);
-      } finally {
-        modalApi.unlock();
-      }
-    }
-    // 设置到 values
-    formData.value = data;
-    await formApi.setValues(formData.value);
   },
 });
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
     <!-- 子表的表单 -->
     <ElTabs v-model="subTabsName">
       <ElTabPane name="demo03Course" label="学生课程">
-        <Demo03CourseForm
-          ref="demo03CourseFormRef"
-          :student-id="formData?.id"
-        />
+        <Demo03CourseForm ref="demo03CourseFormRef" />
       </ElTabPane>
       <ElTabPane name="demo03Grade" label="学生班级">
-        <Demo03GradeForm ref="demo03GradeFormRef" :student-id="formData?.id" />
+        <Demo03GradeForm ref="demo03GradeFormRef" />
       </ElTabPane>
     </ElTabs>
   </Modal>
