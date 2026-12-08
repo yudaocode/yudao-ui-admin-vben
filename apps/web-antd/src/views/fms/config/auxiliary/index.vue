@@ -28,7 +28,7 @@ import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
-import ItemForm from './components/auxiliary-item-form.vue';
+import { FmsAuxiliaryItemForm as ItemForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 import ImportForm from './modules/item-import-form.vue';
 import TypeForm from './modules/type-form.vue';

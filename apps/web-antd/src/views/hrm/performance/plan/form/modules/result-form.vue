@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 import { DatePicker, Form, Select, Switch } from 'ant-design-vue';
 
-import LevelForm from '#/views/hrm/performance/config/result-template/components/level-form.vue';
+import { LevelForm } from '#/views/hrm/performance/config/result-template/components';
 
 defineOptions({ name: 'HrmPerformancePlanResultForm' });
 

@@ -26,7 +26,7 @@ import {
   getTradeStatisticsAnalyse,
   getTradeStatisticsList,
 } from '#/api/mall/statistics/trade';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 import { $t } from '#/locales';
 
 import { getTradeTrendChartOptions } from './trend-chart-options';

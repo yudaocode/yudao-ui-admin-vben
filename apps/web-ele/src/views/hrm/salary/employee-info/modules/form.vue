@@ -37,14 +37,14 @@ import {
   updateSalaryEmployeeInfo,
 } from '#/api/hrm/salary/employee-info';
 import { $t } from '#/locales';
-import HrmEmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
+import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
 import {
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,
   HrmSalaryRecordType,
 } from '#/views/hrm/utils/constants';
 
-import ChangeTemplateSelect from '../components/change-template-select.vue';
+import { ChangeTemplateSelect } from '../components';
 import { useSalaryEditOptionGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' });

@@ -4,7 +4,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, message } from 'antdv-next';
 
-import FmsPrintPreview from '#/views/fms/components/print/preview.vue';
+import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildFmsTablePrintHtml } from '#/views/fms/utils/print';
 

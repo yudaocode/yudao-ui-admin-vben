@@ -6,11 +6,9 @@ import { ref } from 'vue';
 import { useVModel } from '@vueuse/core';
 import { Form, FormItem, Slider } from 'antdv-next';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import {
-  AppLinkInput,
-  MagicCubeEditor,
-} from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import MagicCubeEditor from '#/views/mall/promotion/components/magic-cube-editor/index.vue';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 

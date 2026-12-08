@@ -7,7 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, message } from 'ant-design-vue';
 
-import FmsPrintPreview from '#/views/fms/components/print/preview.vue';
+import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { formatPeriodLabel } from '#/views/fms/utils/format';
 import { buildFmsTablePrintHtml } from '#/views/fms/utils/print';

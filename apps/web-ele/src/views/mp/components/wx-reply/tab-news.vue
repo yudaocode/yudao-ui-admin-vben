@@ -8,7 +8,8 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElCol, ElDialog, ElRow } from 'element-plus';
 
-import { WxMaterialSelect, WxNews } from '#/views/mp/components';
+import WxMaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
+import WxNews from '#/views/mp/components/wx-news/wx-news.vue';
 
 defineOptions({ name: 'TabNews' });
 

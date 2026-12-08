@@ -17,7 +17,7 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-import ScheduleDialog from './components/schedule-dialog.vue';
+import { ScheduleDialog } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 

@@ -26,8 +26,10 @@ import {
 } from '#/api/fms/ledger';
 import { FmsAuxiliaryTypeSelect } from '#/views/fms/config/auxiliary/components';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
-import FmsLedgerMonthRangePicker from '#/views/fms/ledger/components/month-range-picker.vue';
-import FmsLedgerPrintButton from '#/views/fms/ledger/components/print-button.vue';
+import {
+  FmsLedgerMonthRangePicker,
+  FmsLedgerPrintButton,
+} from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 

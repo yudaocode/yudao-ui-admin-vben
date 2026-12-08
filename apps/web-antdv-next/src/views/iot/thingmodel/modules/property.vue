@@ -18,12 +18,10 @@ import { FormItem, Input, Radio, RadioGroup, Select } from 'antdv-next';
 
 import { ThingModelFormRules, validateBoolName } from '#/api/iot/thingmodel';
 
-import {
-  ThingModelArrayDataSpecs,
-  ThingModelEnumDataSpecs,
-  ThingModelNumberDataSpecs,
-  ThingModelStructDataSpecs,
-} from './data-specs';
+import ThingModelArrayDataSpecs from './data-specs/array.vue';
+import ThingModelEnumDataSpecs from './data-specs/enum.vue';
+import ThingModelNumberDataSpecs from './data-specs/number.vue';
+import ThingModelStructDataSpecs from './data-specs/struct.vue';
 
 const props = defineProps<{
   isParams?: boolean;

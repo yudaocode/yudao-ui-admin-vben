@@ -17,11 +17,9 @@ import {
   ElTooltip,
 } from 'element-plus';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import {
-  AppLinkInput,
-  InputWithColor,
-} from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import InputWithColor from '#/views/mall/promotion/components/input-with-color/index.vue';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 

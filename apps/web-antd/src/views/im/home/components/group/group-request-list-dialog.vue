@@ -11,7 +11,7 @@ import { getGroupRequestListByGroupId } from '#/api/im/group/request';
 import { ImGroupRequestHandleResult } from '#/views/im/utils/constants';
 
 import { useGroupRequestStore } from '../../store/groupRequestStore';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupRequestListDialog' });
 

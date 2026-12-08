@@ -9,7 +9,7 @@ import { ElButton, ElMessage } from 'element-plus';
 
 import { getMessagePage, sendMessage } from '#/api/mp/message';
 import { getUser } from '#/api/mp/user';
-import { WxReply } from '#/views/mp/components';
+import WxReply from '#/views/mp/components/wx-reply/wx-reply.vue';
 
 import MsgList from './msg-list.vue';
 

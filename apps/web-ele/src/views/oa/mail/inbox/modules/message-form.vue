@@ -23,7 +23,7 @@ import {
   sendMailMessage,
 } from '#/api/oa/mail/message';
 import { Tinymce } from '#/components/tinymce';
-import MailAddressSelect from '#/views/oa/mail/account/components/address-select.vue';
+import { MailAddressSelect } from '#/views/oa/mail/account/components';
 
 /** 写信表单 */
 defineOptions({ name: 'OaMailMessageForm' });

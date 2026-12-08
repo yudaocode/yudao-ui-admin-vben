@@ -26,7 +26,7 @@ import {
 } from 'element-plus';
 
 import { getHistoryDevicePropertyList } from '#/api/iot/device/device';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
 defineProps<{ deviceId: number }>();
 

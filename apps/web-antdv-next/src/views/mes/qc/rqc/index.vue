@@ -12,7 +12,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteRqc, exportRqc, getRqcPage } from '#/api/mes/qc/rqc';
 import { $t } from '#/locales';
 
-import Form from './components/form.vue';
+import { QcRqcForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 const [FormModal, formModalApi] = useVbenModal({

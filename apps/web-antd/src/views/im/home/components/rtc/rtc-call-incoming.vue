@@ -8,7 +8,7 @@ import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { useGroupCallMembers } from '../../composables/useGroupCallMembers';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 const props = defineProps<{
   accepting?: boolean;

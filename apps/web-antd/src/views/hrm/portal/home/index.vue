@@ -13,7 +13,7 @@ import { Col, Row, Spin } from 'ant-design-vue';
 import { getEmployee } from '#/api/hrm/portal/employee';
 import { getEmployeeHomeCalendar } from '#/api/hrm/portal/home/calendar';
 import { getUnreadSalarySlipSummary } from '#/api/hrm/portal/salary/slip';
-import HrmHomeCalendar from '#/views/hrm/home/components/calendar.vue';
+import { HrmHomeCalendar } from '#/views/hrm/home/components';
 import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
 

@@ -11,12 +11,10 @@ import {
   ElSwitch,
 } from 'element-plus';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import {
-  AppLinkInput,
-  Draggable,
-  InputWithColor,
-} from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import Draggable from '#/views/mall/promotion/components/draggable/index.vue';
+import InputWithColor from '#/views/mall/promotion/components/input-with-color/index.vue';
 
 /** 悬浮按钮属性面板 */
 defineOptions({ name: 'FloatingActionButtonProperty' });

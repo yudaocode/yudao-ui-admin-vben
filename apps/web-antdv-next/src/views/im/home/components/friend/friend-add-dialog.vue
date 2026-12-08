@@ -14,7 +14,7 @@ import { getCurrentUserId } from '#/views/im/utils/auth';
 import { ImFriendAddSource } from '../../../utils/constants';
 import { getGenderColor, getGenderIcon } from '../../../utils/user';
 import { useFriendStore } from '../../store/friendStore';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendAddDialog' });
 

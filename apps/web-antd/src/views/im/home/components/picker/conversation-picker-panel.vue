@@ -13,8 +13,8 @@ import {
   filterConversationsByKeyword,
   getConversationKey,
 } from '../../../utils/conversation';
-import { GroupAvatar } from '../group';
-import { UserAvatar } from '../user';
+import GroupAvatar from '../group/group-avatar.vue';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImConversationPickerPanel' });
 

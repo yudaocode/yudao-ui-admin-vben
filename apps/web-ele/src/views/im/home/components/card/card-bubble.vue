@@ -6,7 +6,7 @@ import { computed } from 'vue';
 import { isPrivateConversation } from '#/views/im/utils/constants';
 import { getCardLabelInfo } from '#/views/im/utils/message';
 
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImCardBubble' });
 

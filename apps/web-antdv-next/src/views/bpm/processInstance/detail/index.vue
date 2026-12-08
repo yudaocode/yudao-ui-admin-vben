@@ -43,7 +43,7 @@ import {
 } from '#/api/bpm/process-instance';
 import { resubmitTask } from '#/api/bpm/task';
 import { getSimpleUserList } from '#/api/system/user';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+import { DictTag } from '#/components/dict-tag';
 import { setConfAndFields2 } from '#/components/form-create';
 import { router } from '#/router';
 import { registerComponent } from '#/utils';

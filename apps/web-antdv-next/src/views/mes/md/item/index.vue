@@ -23,7 +23,7 @@ import { $t } from '#/locales';
 import { MdItemTypeTree } from '#/views/mes/md/item/type/components';
 import { PrinterLabel } from '#/views/mes/wm/barcode/components';
 
-import Form from './components/form.vue';
+import { MdItemForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 import ImportForm from './modules/import-form.vue';
 

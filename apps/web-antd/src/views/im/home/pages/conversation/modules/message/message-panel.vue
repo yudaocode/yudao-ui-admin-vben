@@ -36,17 +36,17 @@ import { useGroupStore } from '../../../../store/groupStore';
 import { useMessageStore } from '../../../../store/messageStore';
 import { useRtcStore } from '../../../../store/rtcStore';
 import { useImUiStore } from '../../../../store/uiStore';
-import {
-  ConversationGroupSide,
-  ConversationPrivateSide,
-} from '../conversation';
-import { MessageInput, MessageMultiSelectBar } from '../input';
-import { MessageForwardDialog, MessageMergeDetailDialog } from './forward';
+import ConversationGroupSide from '../conversation/conversation-group-side.vue';
+import ConversationPrivateSide from '../conversation/conversation-private-side.vue';
+import MessageInput from '../input/message-input.vue';
+import MessageMultiSelectBar from '../input/message-multi-select-bar.vue';
 import {
   IM_FORWARD_DIALOG_KEY,
   IM_MERGE_DETAIL_DIALOG_KEY,
   IM_RTC_REDIAL_KEY,
 } from './forward/keys';
+import MessageForwardDialog from './forward/message-forward-dialog.vue';
+import MessageMergeDetailDialog from './forward/message-merge-detail-dialog.vue';
 import GroupPinnedMessage from './group-pinned-message.vue';
 import GroupRequestPending from './group-request-pending.vue';
 import MessageHistory from './message-history.vue';

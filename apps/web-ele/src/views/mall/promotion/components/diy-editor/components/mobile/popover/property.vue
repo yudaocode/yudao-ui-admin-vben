@@ -10,8 +10,9 @@ import {
   ElTooltip,
 } from 'element-plus';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import { AppLinkInput, Draggable } from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import Draggable from '#/views/mall/promotion/components/draggable/index.vue';
 
 /** 弹窗广告属性面板 */
 defineOptions({ name: 'PopoverProperty' });

@@ -17,8 +17,8 @@ import {
 } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import RaterLevelSelect from '#/views/hrm/performance/components/rater-level-select.vue';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { RaterLevelSelect } from '#/views/hrm/performance/components';
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceQuotaSettingType,

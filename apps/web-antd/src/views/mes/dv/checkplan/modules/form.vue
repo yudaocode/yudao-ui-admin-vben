@@ -19,7 +19,7 @@ import {
   getCheckPlan,
   updateCheckPlan,
 } from '#/api/mes/dv/checkplan';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';

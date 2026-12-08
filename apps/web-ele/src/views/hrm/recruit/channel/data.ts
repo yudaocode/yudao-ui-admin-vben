@@ -10,7 +10,7 @@ import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
-import ChannelSelect from './components/channel-select.vue';
+import { ChannelSelect } from './components';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

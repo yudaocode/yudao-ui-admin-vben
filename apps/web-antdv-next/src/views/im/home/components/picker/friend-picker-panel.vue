@@ -7,10 +7,10 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Input, message } from 'antdv-next';
 
-import { PagedScroller } from '..';
 import { useFriendBuckets } from '../../composables/useFriendBuckets';
 import { useSelectedItems } from '../../composables/useSelectedItems';
-import { UserAvatar } from '../user';
+import PagedScroller from '../paged-scroller.vue';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendPickerPanel' });
 

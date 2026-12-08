@@ -7,7 +7,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { ImGroupMemberRole } from '../../../utils/constants';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupMemberItem' });
 

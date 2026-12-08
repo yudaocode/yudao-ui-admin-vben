@@ -44,7 +44,7 @@ import {
 } from '#/views/pms/pm/utils/constants';
 import { getWorkItemStatusTagType } from '#/views/pms/pm/utils/format';
 
-import WorkItemSelect from '../../components/work-item-select.vue';
+import { WorkItemSelect } from '../../components';
 import WorkItemForm from '../../list/components/work-item-form.vue';
 import { WorkItemStatusSelect } from '../../status/components';
 import { WorkItemWorkLogList } from '../../worklog/components';

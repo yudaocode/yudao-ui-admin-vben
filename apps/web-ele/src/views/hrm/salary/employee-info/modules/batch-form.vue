@@ -35,7 +35,7 @@ import {
   updateSalaryEmployeeInfoList,
 } from '#/api/hrm/salary/employee-info';
 import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
+import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
 import {
   HrmSalaryBatchAdjustType,
   HrmSalaryChangeReason,

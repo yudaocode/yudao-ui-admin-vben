@@ -18,7 +18,7 @@ import {
   HrmPerformanceUpperLimitType,
 } from '#/views/hrm/utils/constants';
 
-import ConfigEditor from '../components/config-editor.vue';
+import { ConfigEditor } from '../components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);

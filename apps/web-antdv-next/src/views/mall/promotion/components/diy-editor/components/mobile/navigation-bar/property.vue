@@ -14,8 +14,8 @@ import {
   Tooltip,
 } from 'antdv-next';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import { ColorInput } from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
 
 import NavigationBarCellProperty from './components/cell-property.vue';
 import { isNavigationBarAlwaysShow, isNavigationBarShowType } from './config';

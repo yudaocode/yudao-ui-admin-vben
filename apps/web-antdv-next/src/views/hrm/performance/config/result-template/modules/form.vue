@@ -14,7 +14,7 @@ import {
 } from '#/api/hrm/performance/config/result-template';
 import { $t } from '#/locales';
 
-import LevelForm from '../components/level-form.vue';
+import { LevelForm } from '../components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);

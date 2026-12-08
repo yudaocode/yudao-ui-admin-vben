@@ -9,7 +9,7 @@ import { Button, message, Modal } from 'antdv-next';
 
 import { transferGroupOwner } from '#/api/im/group';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupOwnerTransferDialog' });
 

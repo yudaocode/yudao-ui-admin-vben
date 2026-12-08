@@ -1,16 +1,12 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
+import type { PropertyAndValues, RuleConfig, SkuListSpu, SkuRow } from './type';
+
 import type {
   ProductSkuRespVO,
   ProductSkuSavePropertyReqVO,
 } from '#/api/mall/product/spu';
-import type {
-  PropertyAndValues,
-  RuleConfig,
-  SkuListSpu,
-  SkuRow,
-} from '#/views/mall/product/spu/components';
 
 import { ref, watch } from 'vue';
 

@@ -12,7 +12,7 @@ import { Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductStatisticsRankPage } from '#/api/mall/statistics/product';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
 /** 商品排行 */
 defineOptions({ name: 'ProductRankCard' });

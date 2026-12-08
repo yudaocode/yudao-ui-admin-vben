@@ -9,7 +9,7 @@ import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus';
 
 import { IotDataSinkTypeEnum } from '#/api/iot/rule/data/sink';
 
-import KeyValueEditor from './components/key-value-editor.vue';
+import { KeyValueEditor } from './components';
 
 const props = defineProps<{ modelValue: any }>();
 const emit = defineEmits(['update:modelValue']);

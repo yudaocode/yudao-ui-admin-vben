@@ -8,7 +8,7 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 import { addGroupAdmin, removeGroupAdmin } from '#/api/im/group';
 import { GROUP_ADMIN_MAX_COUNT } from '#/views/im/utils/config';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupAdminSetDialog' });
 

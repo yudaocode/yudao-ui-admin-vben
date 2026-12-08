@@ -5,7 +5,7 @@ import { useVModel } from '@vueuse/core';
 import { ElForm, ElFormItem } from 'element-plus';
 
 import { ImageUpload } from '#/components/upload/';
-import { AppLinkInput } from '#/views/mall/promotion/components';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 

@@ -5,7 +5,7 @@ import { markRaw } from 'vue';
 
 import { z } from '#/adapter/form';
 
-import ChangeOptionSelect from '../option/components/change-option-select.vue';
+import { ChangeOptionSelect } from '../option/components';
 
 /** 新增/修改调薪模板表单 */
 export function useFormSchema(): VbenFormSchema[] {

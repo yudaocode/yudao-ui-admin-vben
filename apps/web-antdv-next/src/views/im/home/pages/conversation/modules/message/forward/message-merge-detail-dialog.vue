@@ -12,7 +12,7 @@ import { useVoicePlayer } from '#/views/im/home/composables/useVoicePlayer';
 import { parseMessage } from '#/views/im/utils/message';
 import { formatMergeItemTime } from '#/views/im/utils/time';
 
-import { MessageBubble } from '..';
+import MessageBubble from '../message-bubble.vue';
 
 defineOptions({ name: 'ImMessageMergeDetailDialog' });
 

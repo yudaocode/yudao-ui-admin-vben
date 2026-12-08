@@ -14,7 +14,7 @@ import { ElTag } from 'element-plus';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 
-import OaOfficialDocTemplateSelect from '../template/components/template-select.vue';
+import { OaOfficialDocTemplateSelect } from '../template/components';
 
 /** 部门 ApiTreeSelect 配置 */
 function useDeptTreeSelectProps(multiple = false) {

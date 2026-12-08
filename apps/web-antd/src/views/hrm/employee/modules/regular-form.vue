@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import { regularEmployee } from '#/api/hrm/employee';
 import { HrmEmployeeChangeReason } from '#/views/hrm/utils/constants';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { useRegularFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeRegularForm' });

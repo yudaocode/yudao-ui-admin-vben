@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue';
 
-import ImageUpload from '#/components/upload/image-upload.vue';
+import { ImageUpload } from '#/components/upload';
 
 export function useImagesUpload() {
   return defineComponent({

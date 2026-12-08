@@ -15,7 +15,7 @@ import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportLedgerGeneral, getLedgerGeneralList } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/search-bar.vue';
+import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 

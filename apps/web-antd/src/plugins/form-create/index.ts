@@ -34,11 +34,13 @@ import {
 } from 'ant-design-vue';
 
 // ======================= 自定义组件 =======================
-import { useApiSelect } from '#/components/form-create';
-import AreaSelect from '#/components/form-create/components/area-select.vue';
-import DeptSelect from '#/components/form-create/components/dept-select.vue';
-import DictSelect from '#/components/form-create/components/dict-select.vue';
-import IframeComponent from '#/components/form-create/components/iframe.vue';
+import {
+  AreaSelect,
+  DeptSelect,
+  DictSelect,
+  IframeComponent,
+  useApiSelect,
+} from '#/components/form-create';
 import { useImagesUpload } from '#/components/form-create/components/use-images-upload';
 import { Tinymce } from '#/components/tinymce';
 import { FileUpload, ImageUpload } from '#/components/upload';

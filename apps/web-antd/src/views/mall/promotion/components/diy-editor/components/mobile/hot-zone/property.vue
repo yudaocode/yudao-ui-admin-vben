@@ -6,7 +6,7 @@ import { ref } from 'vue';
 import { useVModel } from '@vueuse/core';
 import { Button, Form, FormItem } from 'ant-design-vue';
 
-import UploadImg from '#/components/upload/image-upload.vue';
+import { ImageUpload as UploadImg } from '#/components/upload';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 import HotZoneEditDialog from './components/hot-zone-edit-dialog/index.vue';

@@ -26,7 +26,7 @@ import {
   FMS_SUBJECT_TYPE,
 } from '#/views/fms/utils/constants';
 
-import Form from './components/subject-form.vue';
+import { FmsSubjectForm as Form } from './components';
 import { useGridColumns } from './data';
 import ImportForm from './modules/import-form.vue';
 

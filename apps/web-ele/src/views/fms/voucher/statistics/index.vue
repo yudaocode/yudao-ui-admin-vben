@@ -20,7 +20,7 @@ import {
   exportVoucherStatistics,
   getVoucherStatisticsList,
 } from '#/api/fms/voucher/statistics';
-import FmsPrintPreview from '#/views/fms/components/print/preview.vue';
+import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
   buildPeriodFilename,

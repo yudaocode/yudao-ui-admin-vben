@@ -9,7 +9,7 @@ import { parseId } from '@vben/utils';
 import { Select } from 'antdv-next';
 
 import { getAndonConfigList } from '#/api/mes/pro/andon/config';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+import { DictTag } from '#/components/dict-tag';
 
 /** MES 安灯配置选择器：纯下拉，前端按 reason 过滤 */
 defineOptions({ name: 'AndonConfigSelect', inheritAttrs: false });

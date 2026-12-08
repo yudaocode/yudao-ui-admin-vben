@@ -4,8 +4,10 @@ import type { VideoPlayerProperty } from './config';
 import { useVModel } from '@vueuse/core';
 import { ElForm, ElFormItem, ElSlider, ElSwitch } from 'element-plus';
 
-import UploadFile from '#/components/upload/file-upload.vue';
-import UploadImg from '#/components/upload/image-upload.vue';
+import {
+  FileUpload as UploadFile,
+  ImageUpload as UploadImg,
+} from '#/components/upload';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 

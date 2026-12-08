@@ -27,7 +27,7 @@ import {
 } from '#/views/hrm/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import {
   createDefaultEmployeeFormData,
   useEmployeeEntryFormSchema,

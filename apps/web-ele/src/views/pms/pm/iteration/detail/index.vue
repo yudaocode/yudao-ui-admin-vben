@@ -49,8 +49,10 @@ import {
 } from '#/api/pms/pm/iteration';
 import { getProject } from '#/api/pms/pm/project';
 import { getWorkItemPage } from '#/api/pms/pm/workitem';
-import IterationForm from '#/views/pms/pm/iteration/components/iteration-form.vue';
-import IterationStartForm from '#/views/pms/pm/iteration/components/iteration-start-form.vue';
+import {
+  IterationForm,
+  IterationStartForm,
+} from '#/views/pms/pm/iteration/components';
 import {
   PmsIterationOverviewCardOptions,
   PmsIterationStatus,

@@ -60,8 +60,8 @@ import {
   formatProjectWorkItemCounts,
 } from '#/views/pms/pm/utils/format';
 
-import ProjectForm from '../components/project-form.vue';
-import ProjectGroupList from './components/group/project-group-list.vue';
+import { ProjectForm } from '../components';
+import { ProjectGroupList } from './components/group';
 import { useGridColumns, useGridFormSchema } from './data';
 import FavoriteTrendChart from './modules/favorite-trend-chart.vue';
 

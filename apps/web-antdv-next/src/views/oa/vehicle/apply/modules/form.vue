@@ -16,7 +16,7 @@ import {
 } from '#/api/oa/vehicle/apply';
 import { $t } from '#/locales';
 
-import OaVehicleSelect from '../../components/select.vue';
+import { OaVehicleSelect } from '../../components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);

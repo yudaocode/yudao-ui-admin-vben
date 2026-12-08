@@ -10,7 +10,7 @@ import { Badge } from 'ant-design-vue';
 import { useConversationStore } from '../store/conversationStore';
 import { useFriendStore } from '../store/friendStore';
 import { useImUiStore } from '../store/uiStore';
-import { UserAvatar } from './user';
+import UserAvatar from './user/user-avatar.vue';
 
 defineOptions({ name: 'ImToolBar' });
 

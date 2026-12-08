@@ -4,7 +4,7 @@ import type { OaMailFolderApi } from '#/api/oa/mail/folder';
 
 import { Button } from 'ant-design-vue';
 
-import MailAccountSelect from '../../account/components/select.vue';
+import { MailAccountSelect } from '../../account/components';
 
 /** 邮箱文件夹侧栏 */
 defineOptions({ name: 'OaMailFolderList' });

@@ -13,7 +13,7 @@ import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
 import { HrmAttendanceClockType } from '#/views/hrm/utils/constants';
 
 /** 部门多选 ApiTreeSelect 配置 */

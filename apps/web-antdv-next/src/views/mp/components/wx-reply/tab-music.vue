@@ -10,7 +10,7 @@ import { useAccessStore } from '@vben/stores';
 
 import { Button, Col, Input, message, Modal, Row, Upload } from 'antdv-next';
 
-import { WxMaterialSelect } from '#/views/mp/components';
+import WxMaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
 import { UploadType, useBeforeUpload } from '#/views/mp/hooks/useUpload';
 
 defineOptions({ name: 'TabMusic' });

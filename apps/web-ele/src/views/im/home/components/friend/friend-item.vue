@@ -2,7 +2,7 @@
 import type { FriendLite } from '../../types';
 
 import { useImUiStore } from '../../store/uiStore';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendItem' });
 

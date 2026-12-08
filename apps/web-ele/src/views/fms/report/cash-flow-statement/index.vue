@@ -31,10 +31,12 @@ import {
   updateCashFlowAdjustment,
   updateCashFlowStatement,
 } from '#/api/fms/report/cash-flow-statement';
-import FmsReportCheckAlert from '#/views/fms/report/components/check-alert.vue';
-import FmsReportFormulaForm from '#/views/fms/report/components/formula-form.vue';
-import FmsReportPeriodBar from '#/views/fms/report/components/period-bar.vue';
-import FmsReportPrintButton from '#/views/fms/report/components/print-button.vue';
+import {
+  FmsReportCheckAlert,
+  FmsReportFormulaForm,
+  FmsReportPeriodBar,
+  FmsReportPrintButton,
+} from '#/views/fms/report/components';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';

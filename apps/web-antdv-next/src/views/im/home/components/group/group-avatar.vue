@@ -11,7 +11,7 @@ import {
 import { getMemberDisplayName } from '../../../utils/user';
 import { useFriendStore } from '../../store/friendStore';
 import { useGroupStore } from '../../store/groupStore';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupAvatar' });
 

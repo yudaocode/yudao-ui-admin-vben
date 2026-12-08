@@ -38,7 +38,7 @@ import {
   formatHrmPerformanceCycleType,
 } from '#/views/hrm/utils/format-performance';
 
-import ProcessRecordTimeline from '../components/process-record-timeline.vue';
+import { ProcessRecordTimeline } from '../components';
 import { useScoreGridColumns } from '../data';
 
 defineOptions({ name: 'HrmPerformanceAssessmentDetail' });

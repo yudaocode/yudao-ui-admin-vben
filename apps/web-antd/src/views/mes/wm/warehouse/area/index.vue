@@ -20,7 +20,7 @@ import { getWarehouseLocation } from '#/api/mes/wm/warehouse/location';
 import { $t } from '#/locales';
 
 import { BarcodeDetail } from '../../barcode/components';
-import Form from './components/form.vue';
+import { WmWarehouseAreaForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 const route = useRoute();

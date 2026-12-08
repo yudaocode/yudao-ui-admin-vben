@@ -18,7 +18,7 @@ import {
   PmsWorkItemType,
 } from '#/views/pms/pm/utils/constants';
 
-import WorkItemSelect from '../components/work-item-select.vue';
+import { WorkItemSelect } from '../components';
 import { WorkItemLabelSelect } from '../label/components';
 
 /** 工作项列表和看板共用的筛选表单 */

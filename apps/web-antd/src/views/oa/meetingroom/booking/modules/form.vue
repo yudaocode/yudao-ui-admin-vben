@@ -17,7 +17,7 @@ import {
 } from '#/api/oa/meetingroom/booking';
 import { $t } from '#/locales';
 
-import RoomSelectDialog from '../../room/components/select-dialog.vue';
+import { RoomSelectDialog } from '../../room/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);

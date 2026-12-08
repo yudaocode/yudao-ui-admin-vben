@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useMediaStreamElement } from '../../composables/useMediaStreamElement';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 export interface CallParticipantVM {
   userId: number;

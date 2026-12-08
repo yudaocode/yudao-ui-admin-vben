@@ -18,7 +18,7 @@ import {
 } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
-import OaNoteCategorySelect from './components/category-select.vue';
+import { OaNoteCategorySelect } from './components';
 
 /** 新增/修改笔记的表单 */
 export function useFormSchema(): VbenFormSchema[] {

@@ -20,7 +20,7 @@ import {
 import { DeptTreeSelect } from '#/views/system/dept/components';
 import { UserSelect } from '#/views/system/user/components';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { useCreateFromUserGridColumns } from '../data';
 
 defineOptions({ name: 'HrmEmployeeCreateFromUserForm' });

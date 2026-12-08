@@ -17,9 +17,9 @@ import {
   Tooltip,
 } from 'antdv-next';
 
-import UploadImg from '#/components/upload/image-upload.vue';
+import { ImageUpload as UploadImg } from '#/components/upload';
 import { SpuShowcase } from '#/views/mall/product/spu/components';
-import { ColorInput } from '#/views/mall/promotion/components';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 

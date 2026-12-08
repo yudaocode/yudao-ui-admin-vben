@@ -34,8 +34,8 @@ import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_VOUCHER_STATUS } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
+import { FmsVoucherPrintForm } from '../components';
 import { buildVoucherListPrintHtml } from '../components/print';
-import FmsVoucherPrintForm from '../components/print-form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
 import FmsVoucherAttachmentForm from './modules/attachment-form.vue';
 import FmsVoucherImportForm from './modules/import-form.vue';

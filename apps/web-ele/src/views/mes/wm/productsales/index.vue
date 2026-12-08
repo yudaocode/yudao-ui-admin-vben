@@ -17,7 +17,7 @@ import {
 } from '#/api/mes/wm/productsales';
 import { $t } from '#/locales';
 
-import Form from './components/form.vue';
+import { WmProductSalesForm as Form } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 const [FormModal, formModalApi] = useVbenModal({

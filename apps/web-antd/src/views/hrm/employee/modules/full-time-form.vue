@@ -14,7 +14,7 @@ import {
   HrmEmployeeChangeReason,
 } from '#/views/hrm/utils/constants';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { useFullTimeFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeFullTimeForm' });

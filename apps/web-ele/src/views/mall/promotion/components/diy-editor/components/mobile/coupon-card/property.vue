@@ -27,9 +27,9 @@ import {
 } from 'element-plus';
 
 import { getCouponTemplateList } from '#/api/mall/promotion/coupon/couponTemplate';
-import UploadImg from '#/components/upload/image-upload.vue';
-import { ColorInput } from '#/views/mall/promotion/components';
-import CouponSelect from '#/views/mall/promotion/coupon/components/select.vue';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
+import { CouponSelect } from '#/views/mall/promotion/coupon/components';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 

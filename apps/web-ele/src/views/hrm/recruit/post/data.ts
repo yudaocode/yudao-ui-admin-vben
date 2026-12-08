@@ -13,7 +13,7 @@ import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { AreaCascader } from '#/components/area';
 import { DictTag } from '#/components/dict-tag';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
 import {
   AGE_UNLIMITED_VALUE,
   HrmEmployeeEntryStatus,

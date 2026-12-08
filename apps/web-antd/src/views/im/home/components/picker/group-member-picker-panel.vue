@@ -8,10 +8,11 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Input, message } from 'ant-design-vue';
 
-import { PagedScroller } from '..';
 import { useSelectedItems } from '../../composables/useSelectedItems';
-import { GroupMemberGrid, GroupMemberItem } from '../group';
-import { UserAvatar } from '../user';
+import GroupMemberGrid from '../group/group-member-grid.vue';
+import GroupMemberItem from '../group/group-member-item.vue';
+import PagedScroller from '../paged-scroller.vue';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupMemberPickerPanel' });
 

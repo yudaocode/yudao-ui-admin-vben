@@ -17,7 +17,7 @@ import { getOfficialDocTemplate } from '#/api/oa/officialdoc/template';
 import { useDescription } from '#/components/description';
 import { FileUpload } from '#/components/upload';
 
-import OfficialDocPreview from '../../components/preview.vue';
+import { OfficialDocPreview } from '../../components';
 import { useDetailSchema } from '../data';
 import Form from '../modules/form.vue';
 

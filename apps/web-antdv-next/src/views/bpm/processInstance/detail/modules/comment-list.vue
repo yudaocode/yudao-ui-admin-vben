@@ -11,7 +11,7 @@ import { formatDateTime } from '@vben/utils';
 import { Avatar, Empty } from 'antdv-next';
 
 import { getCommentListByProcessInstanceId } from '#/api/bpm/comment';
-import DictTag from '#/components/dict-tag/dict-tag.vue';
+import { DictTag } from '#/components/dict-tag';
 
 defineOptions({ name: 'BpmProcessInstanceCommentList' });
 

@@ -93,7 +93,7 @@ import {
   formatUppercaseMoney,
 } from '#/views/fms/utils/format';
 
-import FmsVoucherPrintForm from '../components/print-form.vue';
+import { FmsVoucherPrintForm } from '../components';
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';
 
 defineOptions({ name: 'FmsVoucherCreate' });

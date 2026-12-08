@@ -13,7 +13,7 @@ import { getCurrentUserId } from '#/views/im/utils/auth';
 import { useGroupCallMembers } from '../../composables/useGroupCallMembers';
 import { useGroupStore } from '../../store/groupStore';
 import { useRtcStore } from '../../store/rtcStore';
-import { UserAvatar } from '../user';
+import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImRtcGroupCallBanner' });
 

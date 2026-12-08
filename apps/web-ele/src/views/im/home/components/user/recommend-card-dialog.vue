@@ -9,7 +9,7 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
 
 import { createGroup } from '#/api/im/group';
-import { CardBubble } from '#/views/im/home/components/card';
+import CardBubble from '#/views/im/home/components/card/card-bubble.vue';
 
 import {
   ImContentType,
@@ -24,8 +24,9 @@ import { useMessageSender } from '../../composables/useMessageSender';
 import { useConversationStore } from '../../store/conversationStore';
 import { useFriendStore } from '../../store/friendStore';
 import { useGroupStore } from '../../store/groupStore';
-import { FacePicker } from '../picker';
-import { ConversationPickerPanel, FriendPickerPanel } from '../picker';
+import ConversationPickerPanel from '../picker/conversation-picker-panel.vue';
+import FacePicker from '../picker/face-picker.vue';
+import FriendPickerPanel from '../picker/friend-picker-panel.vue';
 
 defineOptions({ name: 'ImRecommendCardDialog' });
 

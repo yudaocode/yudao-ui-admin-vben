@@ -20,7 +20,7 @@ import {
   HrmSalarySlipTemplateOptionType,
 } from '#/views/hrm/utils/constants';
 
-import SalaryOptionSelect from '../../components/salary-option-select.vue';
+import { SalaryOptionSelect } from '../../components';
 import TemplateOptionEditor from './template-option-editor.vue';
 
 defineOptions({ name: 'HrmSalarySlipTemplateForm' });

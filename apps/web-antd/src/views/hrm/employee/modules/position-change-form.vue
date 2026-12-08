@@ -15,7 +15,7 @@ import {
 } from '#/api/hrm/employee';
 import { HrmEmployeeChangeReason } from '#/views/hrm/utils/constants';
 
-import EmployeeSelect from '../components/employee-select.vue';
+import { EmployeeSelect } from '../components';
 import { usePositionChangeFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeePositionChangeForm' });

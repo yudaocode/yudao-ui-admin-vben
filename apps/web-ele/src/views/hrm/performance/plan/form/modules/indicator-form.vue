@@ -6,8 +6,10 @@ import { computed, ref } from 'vue';
 import { ElEmpty, ElFormItem } from 'element-plus';
 
 import { getPerformanceAssessmentTemplate } from '#/api/hrm/performance/config/assessment-template';
-import ConfigEditor from '#/views/hrm/performance/config/assessment-template/components/config-editor.vue';
-import TemplateSelect from '#/views/hrm/performance/config/assessment-template/components/template-select.vue';
+import {
+  ConfigEditor,
+  TemplateSelect,
+} from '#/views/hrm/performance/config/assessment-template/components';
 import {
   cloneAssessmentConfig,
   createDefaultAssessmentConfig,

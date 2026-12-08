@@ -11,9 +11,9 @@ import { z } from '#/adapter/form';
 import { getRecruitEliminateReasonList } from '#/api/hrm/recruit/config';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import EmployeeSelect from '#/views/hrm/employee/components/employee-select.vue';
-import ChannelSelect from '#/views/hrm/recruit/channel/components/channel-select.vue';
-import PostSelect from '#/views/hrm/recruit/post/components/post-select.vue';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
+import { ChannelSelect } from '#/views/hrm/recruit/channel/components';
+import { PostSelect } from '#/views/hrm/recruit/post/components';
 import {
   HrmEmployeeEntryStatus,
   HrmRecruitCandidateStatus,

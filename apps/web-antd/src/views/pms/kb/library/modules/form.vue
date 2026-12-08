@@ -18,7 +18,7 @@ import {
   updateKnowledgeLibrary,
 } from '#/api/pms/kb/library';
 
-import KnowledgeMemberForm from '../components/member-form.vue';
+import { KnowledgeMemberForm } from '../components';
 import { useLibraryFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeLibraryForm' });

@@ -18,12 +18,10 @@ import {
 } from 'ant-design-vue';
 
 import appNavBarMp from '#/assets/imgs/diy/app-nav-bar-mp.png';
-import UploadImg from '#/components/upload/image-upload.vue';
-import {
-  AppLinkInput,
-  ColorInput,
-  MagicCubeEditor,
-} from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
+import MagicCubeEditor from '#/views/mall/promotion/components/magic-cube-editor/index.vue';
 
 /** 导航栏单元格属性面板 */
 defineOptions({ name: 'NavigationBarCellProperty' });

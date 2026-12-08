@@ -18,7 +18,7 @@ import {
 import { archiveProject, recycleProject } from '#/api/pms/pm/project';
 import { formatPmsDate } from '#/views/pms/pm/utils/format';
 
-import ProjectForm from '../../components/project-form.vue';
+import { ProjectForm } from '../../components';
 
 defineOptions({ name: 'PmsProjectBasicInfo' });
 

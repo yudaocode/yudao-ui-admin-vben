@@ -16,7 +16,7 @@ import dayjs from 'dayjs';
 import { ElCard, ElEmpty, ElOption, ElSelect } from 'element-plus';
 
 import { getDeviceMessageSummaryByDate } from '#/api/iot/statistics';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
 import { getMessageTrendChartOptions } from '../chart-options';
 

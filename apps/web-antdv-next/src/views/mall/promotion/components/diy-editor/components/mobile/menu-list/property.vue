@@ -4,12 +4,10 @@ import type { MenuListProperty } from './config';
 import { useVModel } from '@vueuse/core';
 import { Form, FormItem } from 'antdv-next';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import {
-  AppLinkInput,
-  Draggable,
-  InputWithColor,
-} from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import Draggable from '#/views/mall/promotion/components/draggable/index.vue';
+import InputWithColor from '#/views/mall/promotion/components/input-with-color/index.vue';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 import { EMPTY_MENU_LIST_ITEM_PROPERTY } from './config';

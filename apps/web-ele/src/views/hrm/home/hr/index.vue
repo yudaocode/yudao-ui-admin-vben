@@ -11,7 +11,7 @@ import { ElCol, ElRow } from 'element-plus';
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '#/api/hrm/home';
 import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 
-import HrmHomeCalendar from '../components/calendar.vue';
+import { HrmHomeCalendar } from '../components';
 import HrmHomeEmployeeSurvey from '../modules/employee-survey.vue';
 import HrmHomeRecruitSurvey from '../modules/recruit-survey.vue';
 import HrmHomeSalarySurvey from '../modules/salary-survey.vue';

@@ -9,7 +9,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElInputNumber, ElMessage } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import ItemSelect from '#/views/oa/supply/item/components/select-modal.vue';
+import { ItemSelect } from '#/views/oa/supply/item/components';
 
 import { useFormItemColumns } from '../data';
 

@@ -9,7 +9,7 @@ import { handleTree } from '@vben/utils';
 import { Button, Select, TreeSelect } from 'antdv-next';
 
 import { getSimpleDeptList } from '#/api/system/dept';
-import HrmEmployeeMultiSelect from '#/views/hrm/employee/components/employee-multi-select.vue';
+import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
 import {
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
   HrmEmployeeStatus,

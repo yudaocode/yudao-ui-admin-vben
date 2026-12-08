@@ -8,7 +8,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { AreaCascader } from '#/components/area';
-import InsuranceSchemeSelect from '#/views/hrm/insurance/scheme/components/insurance-scheme-select.vue';
+import { InsuranceSchemeSelect } from '#/views/hrm/insurance/scheme/components';
 import {
   formatHrmDate,
   formatHrmInsuranceProjectName,

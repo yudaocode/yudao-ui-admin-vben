@@ -10,7 +10,7 @@ import { createGroup } from '#/api/im/group';
 import { buildDefaultGroupName } from '../../../utils/group';
 import { useFriendStore } from '../../store/friendStore';
 import { useGroupStore } from '../../store/groupStore';
-import { FriendPickerPanel } from '../picker';
+import FriendPickerPanel from '../picker/friend-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupCreateDialog' });
 

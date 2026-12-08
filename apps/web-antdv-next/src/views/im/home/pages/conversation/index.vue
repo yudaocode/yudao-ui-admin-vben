@@ -20,7 +20,8 @@ import { GroupCreateDialog } from '../../components/group';
 import { useConversationStore } from '../../store/conversationStore';
 import { useGroupStore } from '../../store/groupStore';
 import { useImUiStore } from '../../store/uiStore';
-import { ConversationItem, MessagePanel } from './modules';
+import ConversationItem from './modules/conversation/conversation-item.vue';
+import MessagePanel from './modules/message/message-panel.vue';
 
 defineOptions({ name: 'ImMessagePage' });
 

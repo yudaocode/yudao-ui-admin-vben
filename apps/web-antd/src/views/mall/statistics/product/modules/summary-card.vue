@@ -26,7 +26,7 @@ import {
   getProductStatisticsAnalyse,
   getProductStatisticsList,
 } from '#/api/mall/statistics/product';
-import ShortcutDateRangePicker from '#/components/shortcut-date-range-picker/shortcut-date-range-picker.vue';
+import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 import { $t } from '#/locales';
 
 import { getProductSummaryChartOptions } from './summary-chart-options';

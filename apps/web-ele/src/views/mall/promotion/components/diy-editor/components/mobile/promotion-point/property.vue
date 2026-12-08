@@ -17,8 +17,8 @@ import {
   ElTooltip,
 } from 'element-plus';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import { ColorInput } from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
 import { PointShowcase } from '#/views/mall/promotion/point/components';
 
 import ComponentContainerProperty from '../../component-container-property.vue';

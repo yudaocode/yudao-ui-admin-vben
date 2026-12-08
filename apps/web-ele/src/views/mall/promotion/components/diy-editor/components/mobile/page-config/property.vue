@@ -4,8 +4,8 @@ import type { PageConfigProperty } from './config';
 import { useVModel } from '@vueuse/core';
 import { ElForm, ElFormItem, ElInput } from 'element-plus';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import { ColorInput } from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
 
 /** 导航栏属性面板 */
 defineOptions({ name: 'PageConfigProperty' });

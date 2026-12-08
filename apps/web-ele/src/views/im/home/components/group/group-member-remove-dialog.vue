@@ -7,7 +7,7 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { removeGroupMember } from '#/api/im/group/member';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupMemberRemoveDialog' });
 

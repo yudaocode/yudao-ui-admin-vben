@@ -51,7 +51,7 @@ import { serializeMessage, withQuotePayload } from '#/views/im/utils/message';
 import { getMemberDisplayName } from '#/views/im/utils/user';
 
 import { FacePicker } from '../../../../components/picker';
-import { ReplyPreview } from '../message';
+import ReplyPreview from '../message/reply-preview.vue';
 import MentionPicker from './mention-picker.vue';
 import VoiceRecorder from './voice-recorder.vue';
 

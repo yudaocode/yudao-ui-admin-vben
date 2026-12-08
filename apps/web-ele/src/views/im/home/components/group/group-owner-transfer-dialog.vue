@@ -9,7 +9,7 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { transferGroupOwner } from '#/api/im/group';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupOwnerTransferDialog' });
 

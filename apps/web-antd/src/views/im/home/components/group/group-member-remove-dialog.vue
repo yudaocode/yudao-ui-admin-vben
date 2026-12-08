@@ -7,7 +7,7 @@ import { Button, message, Modal } from 'ant-design-vue';
 
 import { removeGroupMember } from '#/api/im/group/member';
 
-import { GroupMemberPickerPanel } from '../picker';
+import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupMemberRemoveDialog' });
 

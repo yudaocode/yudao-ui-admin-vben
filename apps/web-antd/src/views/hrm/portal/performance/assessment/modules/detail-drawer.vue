@@ -16,7 +16,7 @@ import {
   getPerformanceAssessmentProcessRecordList,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import ProcessRecordTimeline from '#/views/hrm/performance/assessment/components/process-record-timeline.vue';
+import { ProcessRecordTimeline } from '#/views/hrm/performance/assessment/components';
 import { HrmPerformanceStageType } from '#/views/hrm/utils/constants';
 import {
   formatHrmDate,

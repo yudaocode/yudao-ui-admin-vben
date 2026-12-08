@@ -6,13 +6,11 @@ import { cloneDeep } from '@vben/utils';
 import { useVModel } from '@vueuse/core';
 import { Card, Form, FormItem, Radio, RadioGroup, Switch } from 'antdv-next';
 
-import UploadImg from '#/components/upload/image-upload.vue';
-import {
-  AppLinkInput,
-  ColorInput,
-  Draggable,
-  InputWithColor,
-} from '#/views/mall/promotion/components';
+import { ImageUpload as UploadImg } from '#/components/upload';
+import AppLinkInput from '#/views/mall/promotion/components/app-link-input/index.vue';
+import ColorInput from '#/views/mall/promotion/components/color-input/index.vue';
+import Draggable from '#/views/mall/promotion/components/draggable/index.vue';
+import InputWithColor from '#/views/mall/promotion/components/input-with-color/index.vue';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 import { EMPTY_MENU_SWIPER_ITEM_PROPERTY } from './config';

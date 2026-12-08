@@ -14,7 +14,7 @@ import {
 } from '#/api/hrm/home';
 import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 
-import HrmHomeCalendar from '../components/calendar.vue';
+import { HrmHomeCalendar } from '../components';
 import HrmTeamOverview from './modules/team-overview.vue';
 import HrmTeamSurvey from './modules/team-survey.vue';
 
