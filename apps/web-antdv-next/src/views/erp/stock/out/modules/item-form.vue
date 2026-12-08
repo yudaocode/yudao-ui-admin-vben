@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import type { ErpProductApi } from '#/api/erp/product/product';
-import type { ErpStockOutApi } from '#/api/erp/stock/out';
+import type { StockOutItemRow } from '../data';
+
+import type { ErpProductRespVO } from '#/api/erp/product/product';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -20,7 +21,7 @@ import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpStockOutApi.StockOutItem[];
+  items?: StockOutItemRow[];
   disabled?: boolean;
 }
 
@@ -31,8 +32,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits(['update:items']);
 
-const tableData = ref<ErpStockOutApi.StockOutItem[]>([]); // 表格数据
-const productOptions = ref<ErpProductApi.Product[]>([]); // 产品下拉选项
+const tableData = ref<StockOutItemRow[]>([]); // 表格数据
+const productOptions = ref<ErpProductRespVO[]>([]); // 产品下拉选项
 const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
 
 /** 获取表格合计数据 */
@@ -104,7 +105,7 @@ function handleAdd() {
 }
 
 /** 处理删除 */
-function handleDelete(row: ErpStockOutApi.StockOutItem) {
+function handleDelete(row: StockOutItemRow) {
   // TODO 芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -159,7 +160,7 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpStockOutApi.StockOutItem) {
+function initRow(row: StockOutItemRow) {
   row.totalPrice =
     row.productPrice !== null &&
     row.productPrice !== undefined &&

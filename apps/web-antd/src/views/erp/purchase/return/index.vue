@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { ErpPurchaseReturnRespVO } from '#/api/erp/purchase/return';
 
 import { ref } from 'vue';
 
@@ -38,7 +38,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpPurchaseReturnApi.PurchaseReturn[];
+  records: ErpPurchaseReturnRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -49,12 +49,12 @@ function handleCreate() {
 }
 
 /** 编辑采购退货 */
-function handleEdit(row: ErpPurchaseReturnApi.PurchaseReturn) {
+function handleEdit(row: ErpPurchaseReturnRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpPurchaseReturnApi.PurchaseReturn) {
+function handleDetail(row: ErpPurchaseReturnRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -75,7 +75,7 @@ async function handleDelete(ids: number[]) {
 
 /** 审批/反审批操作 */
 async function handleUpdateStatus(
-  row: ErpPurchaseReturnApi.PurchaseReturn,
+  row: ErpPurchaseReturnRespVO,
   status: number,
 ) {
   const hideLoading = message.loading({
@@ -124,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpPurchaseReturnApi.PurchaseReturn>,
+  } as VxeTableGridOptions<ErpPurchaseReturnRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

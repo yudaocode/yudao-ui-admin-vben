@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { PurchaseReturnItemRow } from '../data';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -19,7 +19,7 @@ import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpPurchaseReturnApi.PurchaseReturnItem[];
+  items?: PurchaseReturnItemRow[];
   disabled?: boolean;
   discountPercent?: number;
   otherPrice?: number;
@@ -39,7 +39,7 @@ const emit = defineEmits([
   'update:totalPrice',
 ]);
 
-const tableData = ref<ErpPurchaseReturnApi.PurchaseReturnItem[]>([]); // 表格数据
+const tableData = ref<PurchaseReturnItemRow[]>([]); // 表格数据
 const productOptions = ref<any[]>([]); // 产品下拉选项
 const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
 
@@ -84,9 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 为未选择仓库的明细回填默认仓库 */
-async function applyDefaultWarehouse(
-  items: ErpPurchaseReturnApi.PurchaseReturnItem[],
-) {
+async function applyDefaultWarehouse(items: PurchaseReturnItemRow[]) {
   if (props.disabled) return false;
   const warehouse = warehouseOptions.value.find((item) => item.defaultStatus);
   if (!warehouse) return false;
@@ -152,7 +150,7 @@ watch(
 );
 
 /** 处理删除 */
-function handleDelete(row: ErpPurchaseReturnApi.PurchaseReturnItem) {
+function handleDelete(row: PurchaseReturnItemRow) {
   // TODO @芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -163,9 +161,7 @@ function handleDelete(row: ErpPurchaseReturnApi.PurchaseReturnItem) {
 }
 
 /** 处理仓库变更 */
-async function handleWarehouseChange(
-  row: ErpPurchaseReturnApi.PurchaseReturnItem,
-) {
+async function handleWarehouseChange(row: PurchaseReturnItemRow) {
   const stockCount = await getWarehouseStockCount({
     productId: row.productId!,
     warehouseId: row.warehouseId!,
@@ -186,7 +182,7 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpPurchaseReturnApi.PurchaseReturnItem) {
+function initRow(row: PurchaseReturnItemRow) {
   if (
     row.productPrice !== null &&
     row.productPrice !== undefined &&

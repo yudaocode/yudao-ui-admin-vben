@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 // oxlint-disable unicorn/no-nested-ternary
-import type { FormType } from '../data';
+import type { FormType, PurchaseReturnItemRow } from '../data';
 
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
-import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
+import type {
+  ErpPurchaseReturnRespVO,
+  ErpPurchaseReturnSaveReqVO,
+} from '#/api/erp/purchase/return';
 
 import { computed, ref } from 'vue';
 
@@ -26,11 +29,12 @@ import PurchaseOrderSelect from './purchase-order-select.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  ErpPurchaseReturnApi.PurchaseReturn & {
+  Omit<Partial<ErpPurchaseReturnRespVO>, 'items'> & {
+    items?: PurchaseReturnItemRow[];
     accountId?: number;
     discountPercent?: number;
     fileUrl?: string;
-    order?: ErpPurchaseOrderApi.PurchaseOrder;
+    order?: ErpPurchaseOrderRespVO;
     orderId?: number;
     orderNo?: string;
     supplierId?: number;
@@ -85,7 +89,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新采购退货项 */
-function handleUpdateItems(items: ErpPurchaseReturnApi.PurchaseReturnItem[]) {
+function handleUpdateItems(items: PurchaseReturnItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -114,7 +118,7 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择采购订单 */
-function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
+function handleUpdateOrder(order: ErpPurchaseOrderRespVO) {
   formData.value = {
     ...formData.value,
     orderId: order.id,
@@ -134,7 +138,7 @@ function handleUpdateOrder(order: ErpPurchaseOrderApi.PurchaseOrder) {
   });
   formData.value.items = order.items!.filter(
     (item) => item.count && item.count > 0,
-  ) as ErpPurchaseReturnApi.PurchaseReturnItem[];
+  ) as PurchaseReturnItemRow[];
   formApi.setValues(formData.value, false);
 }
 
@@ -157,8 +161,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as ErpPurchaseReturnApi.PurchaseReturn;
+    const data = (await formApi.getValues()) as ErpPurchaseReturnSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createPurchaseReturn(data)
@@ -173,7 +176,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpPurchaseReturnApi.PurchaseReturn;
+      formData.value = {} as ErpPurchaseReturnRespVO;
       return;
     }
     // 加载数据

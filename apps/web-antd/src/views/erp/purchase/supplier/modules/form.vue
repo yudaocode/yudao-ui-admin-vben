@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ErpSupplierApi } from '#/api/erp/purchase/supplier';
+import type {
+  ErpSupplierRespVO,
+  ErpSupplierSaveReqVO,
+} from '#/api/erp/purchase/supplier';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ErpSupplierApi.Supplier>();
+const formData = ref<ErpSupplierRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['供应商'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpSupplierApi.Supplier;
+    const data = (await formApi.getValues()) as ErpSupplierSaveReqVO;
     try {
       await (formData.value?.id ? updateSupplier(data) : createSupplier(data));
       // 关闭并提示
@@ -63,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as ErpSupplierApi.Supplier;
+    const data = modalApi.getData() as ErpSupplierRespVO;
     if (!data || !data.id) {
       return;
     }

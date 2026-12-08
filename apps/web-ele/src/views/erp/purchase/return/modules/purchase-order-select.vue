@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
 
 import { ref } from 'vue';
 
@@ -25,10 +25,10 @@ defineProps({
 });
 
 const emit = defineEmits<{
-  'update:order': [order: ErpPurchaseOrderApi.PurchaseOrder];
+  'update:order': [order: ErpPurchaseOrderRespVO];
 }>();
 
-const order = ref<ErpPurchaseOrderApi.PurchaseOrder>(); // 选择的采购订单
+const order = ref<ErpPurchaseOrderRespVO>(); // 选择的采购订单
 const open = ref<boolean>(false); // 选择采购订单弹窗是否打开
 
 /** 表格配置 */
@@ -64,16 +64,16 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpPurchaseOrderApi.PurchaseOrder>,
+  } as VxeTableGridOptions<ErpPurchaseOrderRespVO>,
   gridEvents: {
-    radioChange: ({ row }: { row: ErpPurchaseOrderApi.PurchaseOrder }) => {
+    radioChange: ({ row }: { row: ErpPurchaseOrderRespVO }) => {
       handleSelectOrder(row);
     },
   },
 });
 
 /** 选择采购订单 */
-function handleSelectOrder(selectOrder: ErpPurchaseOrderApi.PurchaseOrder) {
+function handleSelectOrder(selectOrder: ErpPurchaseOrderRespVO) {
   order.value = selectOrder;
 }
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpFinancePaymentApi } from '#/api/erp/finance/payment';
+import type { ErpFinancePaymentRespVO } from '#/api/erp/finance/payment';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑付款单 */
-function handleEdit(row: ErpFinancePaymentApi.FinancePayment) {
+function handleEdit(row: ErpFinancePaymentRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -66,7 +66,7 @@ async function handleDelete(ids: number[]) {
 
 /** 审批/反审批操作 */
 async function handleUpdateStatus(
-  row: ErpFinancePaymentApi.FinancePayment,
+  row: ErpFinancePaymentRespVO,
   status: number,
 ) {
   const loadingInstance = ElLoading.service({
@@ -85,13 +85,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpFinancePaymentApi.FinancePayment[];
+  records: ErpFinancePaymentRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpFinancePaymentApi.FinancePayment) {
+function handleDetail(row: ErpFinancePaymentRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -122,7 +122,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpFinancePaymentApi.FinancePayment>,
+  } as VxeTableGridOptions<ErpFinancePaymentRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

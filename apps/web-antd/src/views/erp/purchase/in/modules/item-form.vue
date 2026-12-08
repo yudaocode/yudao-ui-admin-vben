@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
+import type { PurchaseInItemRow } from '../data';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -20,7 +20,7 @@ import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpPurchaseInApi.PurchaseInItem[];
+  items?: PurchaseInItemRow[];
   disabled?: boolean;
   discountPercent?: number;
   otherPrice?: number;
@@ -40,7 +40,7 @@ const emit = defineEmits([
   'update:totalPrice',
 ]);
 
-const tableData = ref<ErpPurchaseInApi.PurchaseInItem[]>([]); // 表格数据
+const tableData = ref<PurchaseInItemRow[]>([]); // 表格数据
 const productOptions = ref<any[]>([]); // 产品下拉选项
 const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
 
@@ -85,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 为未选择仓库的明细回填默认仓库 */
-async function applyDefaultWarehouse(items: ErpPurchaseInApi.PurchaseInItem[]) {
+async function applyDefaultWarehouse(items: PurchaseInItemRow[]) {
   if (props.disabled) return false;
   const warehouse = warehouseOptions.value.find((item) => item.defaultStatus);
   if (!warehouse) return false;
@@ -150,7 +150,7 @@ watch(
 );
 
 /** 处理删除 */
-function handleDelete(row: ErpPurchaseInApi.PurchaseInItem) {
+function handleDelete(row: PurchaseInItemRow) {
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
     tableData.value.splice(index, 1);
@@ -160,7 +160,7 @@ function handleDelete(row: ErpPurchaseInApi.PurchaseInItem) {
 }
 
 /** 处理仓库变更 */
-async function handleWarehouseChange(row: ErpPurchaseInApi.PurchaseInItem) {
+async function handleWarehouseChange(row: PurchaseInItemRow) {
   const stockCount = await getWarehouseStockCount({
     productId: row.productId!,
     warehouseId: row.warehouseId!,
@@ -182,7 +182,7 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpPurchaseInApi.PurchaseInItem) {
+function initRow(row: PurchaseInItemRow) {
   if (
     row.productPrice !== null &&
     row.productPrice !== undefined &&

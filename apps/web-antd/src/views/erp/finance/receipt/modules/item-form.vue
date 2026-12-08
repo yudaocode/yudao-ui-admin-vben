@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
-import type { ErpSaleOutApi } from '#/api/erp/sale/out';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { FinanceReceiptItemRow } from '../data';
+
+import type { ErpSaleOutRespVO } from '#/api/erp/sale/out';
+import type { ErpSaleReturnRespVO } from '#/api/erp/sale/return';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -17,7 +18,7 @@ import SaleOutSelect from './sale-out-select.vue';
 import SaleReturnSelect from './sale-return-select.vue';
 
 interface Props {
-  items?: ErpFinanceReceiptApi.FinanceReceiptItem[];
+  items?: FinanceReceiptItemRow[];
   customerId?: number;
   disabled?: boolean;
   discountPrice?: number;
@@ -36,7 +37,7 @@ const emit = defineEmits([
   'update:receiptPrice',
 ]);
 
-const tableData = ref<ErpFinanceReceiptApi.FinanceReceiptItem[]>([]); // 表格数据
+const tableData = ref<FinanceReceiptItemRow[]>([]); // 表格数据
 
 /** 获取表格合计数据 */
 const summaries = computed(() => {
@@ -119,11 +120,11 @@ function handleOpenSaleOut() {
   saleOutSelectRef.value?.open(props.customerId);
 }
 
-function handleAddSaleOut(rows: ErpSaleOutApi.SaleOut[]) {
+function handleAddSaleOut(rows: ErpSaleOutRespVO[]) {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
     const receiptedPrice = row.receiptPrice ?? 0;
-    const newItem: ErpFinanceReceiptApi.FinanceReceiptItem = {
+    const newItem: FinanceReceiptItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.SALE_OUT,
       bizNo: row.no ?? '',
@@ -147,11 +148,11 @@ function handleOpenSaleReturn() {
   saleReturnSelectRef.value?.open(props.customerId);
 }
 
-function handleAddSaleReturn(rows: ErpSaleReturnApi.SaleReturn[]) {
+function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
     const refundPrice = row.refundPrice ?? 0;
-    const newItem: ErpFinanceReceiptApi.FinanceReceiptItem = {
+    const newItem: FinanceReceiptItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.SALE_RETURN,
       bizNo: row.no ?? '',

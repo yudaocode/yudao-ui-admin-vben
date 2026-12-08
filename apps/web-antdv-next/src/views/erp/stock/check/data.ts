@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpStockCheckItemRespVO } from '#/api/erp/stock/check';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -308,3 +309,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 库存盘点明细表单行（后端明细字段 + 前端计算字段） */
+export type StockCheckItemRow = {
+  seq?: number; // 前端行号
+  productUnitId?: number; // 产品单位编号
+  totalPrice?: number; // 合计金额（前端计算）
+} & Partial<ErpStockCheckItemRespVO>;

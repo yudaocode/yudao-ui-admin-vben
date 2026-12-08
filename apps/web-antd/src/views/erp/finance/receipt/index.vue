@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
+import type { ErpFinanceReceiptRespVO } from '#/api/erp/finance/receipt';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑收款单 */
-function handleEdit(row: ErpFinanceReceiptApi.FinanceReceipt) {
+function handleEdit(row: ErpFinanceReceiptRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -67,7 +67,7 @@ async function handleDelete(ids: number[]) {
 
 /** 审批/反审批操作 */
 async function handleUpdateStatus(
-  row: ErpFinanceReceiptApi.FinanceReceipt,
+  row: ErpFinanceReceiptRespVO,
   status: number,
 ) {
   const hideLoading = message.loading({
@@ -87,13 +87,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpFinanceReceiptApi.FinanceReceipt[];
+  records: ErpFinanceReceiptRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpFinanceReceiptApi.FinanceReceipt) {
+function handleDetail(row: ErpFinanceReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -124,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpFinanceReceiptApi.FinanceReceipt>,
+  } as VxeTableGridOptions<ErpFinanceReceiptRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

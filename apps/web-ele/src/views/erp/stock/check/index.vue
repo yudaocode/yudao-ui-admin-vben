@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpStockCheckApi } from '#/api/erp/stock/check';
+import type { ErpStockCheckRespVO } from '#/api/erp/stock/check';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑库存盘点单 */
-function handleEdit(row: ErpStockCheckApi.StockCheck) {
+function handleEdit(row: ErpStockCheckRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -65,10 +65,7 @@ async function handleDelete(ids: number[]) {
 }
 
 /** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpStockCheckApi.StockCheck,
-  status: number,
-) {
+async function handleUpdateStatus(row: ErpStockCheckRespVO, status: number) {
   const loadingInstance = ElLoading.service({
     text: `${status === 20 ? '审批' : '反审批'}中...`,
   });
@@ -85,13 +82,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpStockCheckApi.StockCheck[];
+  records: ErpStockCheckRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpStockCheckApi.StockCheck) {
+function handleDetail(row: ErpStockCheckRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -122,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpStockCheckApi.StockCheck>,
+  } as VxeTableGridOptions<ErpStockCheckRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

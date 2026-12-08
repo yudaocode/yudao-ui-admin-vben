@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 // oxlint-disable unicorn/no-nested-ternary
-import type { FormType } from '../data';
+import type { FormType, SaleOutItemRow } from '../data';
 
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
-import type { ErpSaleOutApi } from '#/api/erp/sale/out';
+import type { ErpSaleOrderRespVO } from '#/api/erp/sale/order';
+import type { ErpSaleOutRespVO, ErpSaleOutSaveReqVO } from '#/api/erp/sale/out';
 
 import { computed, ref } from 'vue';
 
@@ -22,12 +22,13 @@ import SaleOrderSelect from './sale-order-select.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  ErpSaleOutApi.SaleOut & {
+  Omit<Partial<ErpSaleOutRespVO>, 'items'> & {
+    items?: SaleOutItemRow[];
     accountId?: number;
     customerId?: number;
     discountPercent?: number;
     fileUrl?: string;
-    order?: ErpSaleOrderApi.SaleOrder;
+    order?: ErpSaleOrderRespVO;
     orderId?: number;
     orderNo?: string;
   }
@@ -81,7 +82,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新销售出库项 */
-function handleUpdateItems(items: ErpSaleOutApi.SaleOutItem[]) {
+function handleUpdateItems(items: SaleOutItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -110,7 +111,7 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择销售订单 */
-function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
+function handleUpdateOrder(order: ErpSaleOrderRespVO) {
   formData.value = {
     ...formData.value,
     orderId: order.id,
@@ -131,7 +132,7 @@ function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
   });
   formData.value.items = order.items!.filter(
     (item) => item.count && item.count > 0,
-  ) as ErpSaleOutApi.SaleOutItem[];
+  ) as SaleOutItemRow[];
   formApi.setValues(formData.value, false);
 }
 
@@ -154,7 +155,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpSaleOutApi.SaleOut;
+    const data = (await formApi.getValues()) as ErpSaleOutSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createSaleOut(data)
@@ -169,7 +170,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpSaleOutApi.SaleOut;
+      formData.value = {} as ErpSaleOutRespVO;
       return;
     }
     // 加载数据

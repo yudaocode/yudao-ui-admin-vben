@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ErpWarehouseApi } from '#/api/erp/stock/warehouse';
+import type {
+  ErpWarehouseRespVO,
+  ErpWarehouseSaveReqVO,
+} from '#/api/erp/stock/warehouse';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ErpWarehouseApi.Warehouse>();
+const formData = ref<ErpWarehouseRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['仓库'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpWarehouseApi.Warehouse;
+    const data = (await formApi.getValues()) as ErpWarehouseSaveReqVO;
     try {
       await (formData.value?.id
         ? updateWarehouse(data)
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as ErpWarehouseApi.Warehouse;
+    const data = modalApi.getData() as ErpWarehouseRespVO;
     if (!data || !data.id) {
       return;
     }

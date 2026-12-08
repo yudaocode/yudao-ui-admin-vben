@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpWarehouseApi } from '#/api/erp/stock/warehouse';
+import type { ErpWarehouseRespVO } from '#/api/erp/stock/warehouse';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -128,7 +128,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onDefaultStatusChange?: (
     newStatus: boolean,
-    row: ErpWarehouseApi.Warehouse,
+    row: ErpWarehouseRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

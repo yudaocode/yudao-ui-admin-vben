@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, StockCheckItemRow } from '../data';
 
-import type { ErpStockCheckApi } from '#/api/erp/stock/check';
+import type {
+  ErpStockCheckRespVO,
+  ErpStockCheckSaveReqVO,
+} from '#/api/erp/stock/check';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,9 @@ import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<ErpStockCheckApi.StockCheck>();
+const formData = ref<
+  Omit<Partial<ErpStockCheckRespVO>, 'items'> & { items?: StockCheckItemRow[] }
+>();
 const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
 
@@ -49,11 +54,11 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新盘点单项 */
-function handleUpdateItems(items: ErpStockCheckApi.StockCheckItem[]) {
+function handleUpdateItems(items: StockCheckItemRow[]) {
   formData.value = {
     ...formData.value,
     items,
-  } as ErpStockCheckApi.StockCheck;
+  } as ErpStockCheckRespVO;
   formApi.setValues({
     items,
   });
@@ -78,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpStockCheckApi.StockCheck;
+    const data = (await formApi.getValues()) as ErpStockCheckSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createStockCheck(data)

@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpFinanceReceiptItemRespVO } from '#/api/erp/finance/receipt';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -598,3 +599,8 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 收款单明细表单行（后端明细字段 + 前端计算字段） */
+export type FinanceReceiptItemRow = {
+  row_id?: number; // 前端行号
+} & Partial<ErpFinanceReceiptItemRespVO>;

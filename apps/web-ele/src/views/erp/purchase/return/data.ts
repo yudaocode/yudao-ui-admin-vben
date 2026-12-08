@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpPurchaseReturnItemRespVO } from '#/api/erp/purchase/return';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -622,3 +623,12 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 采购退货明细表单行（后端明细字段 + 前端计算字段） */
+export type PurchaseReturnItemRow = {
+  seq?: number; // 前端行号
+  totalCount?: number; // 订单项原数量（前端计算）
+  returnCount?: number; // 已退货数量
+  totalProductPrice?: number; // 产品金额（前端计算）
+  totalPrice?: number; // 含税金额（前端计算）
+} & Partial<ErpPurchaseReturnItemRespVO>;

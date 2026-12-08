@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpStockMoveItemRespVO } from '#/api/erp/stock/move';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -308,3 +309,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 库存调拨明细表单行（后端明细字段 + 前端计算字段） */
+export type StockMoveItemRow = {
+  seq?: number; // 前端行号
+  totalPrice?: number; // 合计金额（前端计算）
+} & Partial<ErpStockMoveItemRespVO>;

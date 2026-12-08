@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, SaleOrderItemRow } from '../data';
 
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
+import type {
+  ErpSaleOrderRespVO,
+  ErpSaleOrderSaveReqVO,
+} from '#/api/erp/sale/order';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +25,9 @@ import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<Partial<ErpSaleOrderApi.SaleOrder>>();
+const formData = ref<
+  Omit<Partial<ErpSaleOrderRespVO>, 'items'> & { items?: SaleOrderItemRow[] }
+>();
 const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
 
@@ -56,7 +61,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新销售订单项 */
-function handleUpdateItems(items: ErpSaleOrderApi.SaleOrderItem[]) {
+function handleUpdateItems(items: SaleOrderItemRow[]) {
   formData.value = { ...formData.value, items };
   formApi.setValues({
     items,
@@ -96,7 +101,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpSaleOrderApi.SaleOrder;
+    const data = (await formApi.getValues()) as ErpSaleOrderSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createSaleOrder(data)

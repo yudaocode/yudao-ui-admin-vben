@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import type { ErpProductApi } from '#/api/erp/product/product';
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type { PurchaseOrderItemRow } from '../data';
+
+import type { ErpProductRespVO } from '#/api/erp/product/product';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -19,7 +20,7 @@ import { getStockCount } from '#/api/erp/stock/stock';
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpPurchaseOrderApi.PurchaseOrderItem[];
+  items?: PurchaseOrderItemRow[];
   disabled?: boolean;
   discountPercent?: number;
 }
@@ -36,8 +37,8 @@ const emit = defineEmits([
   'update:totalPrice',
 ]);
 
-const tableData = ref<ErpPurchaseOrderApi.PurchaseOrderItem[]>([]); // 表格数据
-const productOptions = ref<ErpProductApi.Product[]>([]); // 产品下拉选项
+const tableData = ref<PurchaseOrderItemRow[]>([]); // 表格数据
+const productOptions = ref<ErpProductRespVO[]>([]); // 产品下拉选项
 
 /** 获取表格合计数据 */
 const summaries = computed(() => {
@@ -138,7 +139,7 @@ function handleAdd() {
 }
 
 /** 处理删除 */
-function handleDelete(row: ErpPurchaseOrderApi.PurchaseOrderItem) {
+function handleDelete(row: PurchaseOrderItemRow) {
   // TODO 芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -177,7 +178,7 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpPurchaseOrderApi.PurchaseOrderItem) {
+function initRow(row: PurchaseOrderItemRow) {
   if (
     row.productPrice !== null &&
     row.productPrice !== undefined &&

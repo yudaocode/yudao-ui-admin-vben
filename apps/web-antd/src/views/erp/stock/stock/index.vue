@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpStockApi } from '#/api/erp/stock/stock';
+import type { ErpStockRespVO } from '#/api/erp/stock/stock';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -47,7 +47,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpStockApi.Stock>,
+  } as VxeTableGridOptions<ErpStockRespVO>,
 });
 </script>
 

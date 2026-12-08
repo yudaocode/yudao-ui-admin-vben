@@ -1,8 +1,11 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, PurchaseInItemRow } from '../data';
 
-import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type {
+  ErpPurchaseInRespVO,
+  ErpPurchaseInSaveReqVO,
+} from '#/api/erp/purchase/in';
+import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
 
 import { computed, ref } from 'vue';
 
@@ -25,12 +28,13 @@ import PurchaseOrderSelect from './purchase-order-select.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  ErpPurchaseInApi.PurchaseIn & {
+  Omit<Partial<ErpPurchaseInRespVO>, 'items'> & {
+    items?: PurchaseInItemRow[];
     accountId?: number;
     customerId?: number;
     discountPercent?: number;
     fileUrl?: string;
-    order?: ErpPurchaseOrderApi.PurchaseOrder;
+    order?: ErpPurchaseOrderRespVO;
     orderId?: number;
     orderNo?: string;
   }
@@ -86,7 +90,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新采购入库项 */
-const handleUpdateItems = (items: ErpPurchaseInApi.PurchaseInItem[]) => {
+const handleUpdateItems = (items: PurchaseInItemRow[]) => {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -115,7 +119,7 @@ const handleUpdateTotalPrice = (totalPrice: number) => {
 };
 
 /** 选择采购订单 */
-const handleUpdateOrder = (order: ErpPurchaseOrderApi.PurchaseOrder) => {
+const handleUpdateOrder = (order: ErpPurchaseOrderRespVO) => {
   formData.value = {
     ...formData.value,
     orderId: order.id,
@@ -135,7 +139,7 @@ const handleUpdateOrder = (order: ErpPurchaseOrderApi.PurchaseOrder) => {
   });
   formData.value.items = order.items!.filter(
     (item) => item.count && item.count > 0,
-  ) as ErpPurchaseInApi.PurchaseInItem[];
+  ) as PurchaseInItemRow[];
   formApi.setValues(formData.value, false);
 };
 
@@ -158,7 +162,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpPurchaseInApi.PurchaseIn;
+    const data = (await formApi.getValues()) as ErpPurchaseInSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createPurchaseIn(data)
@@ -173,7 +177,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpPurchaseInApi.PurchaseIn;
+      formData.value = {} as ErpPurchaseInRespVO;
       return;
     }
     // 加载数据

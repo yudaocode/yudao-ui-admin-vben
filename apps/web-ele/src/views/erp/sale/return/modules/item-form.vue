@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { SaleReturnItemRow } from '../data';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -19,7 +19,7 @@ import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 import { useFormItemColumns } from '../data';
 
 interface Props {
-  items?: ErpSaleReturnApi.SaleReturnItem[];
+  items?: SaleReturnItemRow[];
   disabled?: boolean;
   discountPercent?: number;
   otherPrice?: number;
@@ -39,7 +39,7 @@ const emit = defineEmits([
   'update:totalPrice',
 ]);
 
-const tableData = ref<ErpSaleReturnApi.SaleReturnItem[]>([]); // 表格数据
+const tableData = ref<SaleReturnItemRow[]>([]); // 表格数据
 const productOptions = ref<any[]>([]); // 产品下拉选项
 const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
 
@@ -84,7 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 为未选择仓库的明细回填默认仓库 */
-async function applyDefaultWarehouse(items: ErpSaleReturnApi.SaleReturnItem[]) {
+async function applyDefaultWarehouse(items: SaleReturnItemRow[]) {
   if (props.disabled) return false;
   const warehouse = warehouseOptions.value.find((item) => item.defaultStatus);
   if (!warehouse) return false;
@@ -150,7 +150,7 @@ watch(
 );
 
 /** 处理删除 */
-function handleDelete(row: ErpSaleReturnApi.SaleReturnItem) {
+function handleDelete(row: SaleReturnItemRow) {
   // TODO @芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -161,7 +161,7 @@ function handleDelete(row: ErpSaleReturnApi.SaleReturnItem) {
 }
 
 /** 处理仓库变更 */
-async function handleWarehouseChange(row: ErpSaleReturnApi.SaleReturnItem) {
+async function handleWarehouseChange(row: SaleReturnItemRow) {
   const stockCount = await getWarehouseStockCount({
     productId: row.productId!,
     warehouseId: row.warehouseId!,
@@ -182,7 +182,7 @@ function handleRowChange(row: any) {
 }
 
 /** 初始化行数据 */
-function initRow(row: ErpSaleReturnApi.SaleReturnItem) {
+function initRow(row: SaleReturnItemRow) {
   if (
     row.productPrice !== null &&
     row.productPrice !== undefined &&

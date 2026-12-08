@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpStockOutItemRespVO } from '#/api/erp/stock/out';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -334,3 +335,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 其它出库明细表单行（后端明细字段 + 前端计算字段） */
+export type StockOutItemRow = {
+  seq?: number; // 前端行号
+  productUnitId?: number; // 产品单位编号
+  totalPrice?: number; // 合计金额（前端计算）
+} & Partial<ErpStockOutItemRespVO>;

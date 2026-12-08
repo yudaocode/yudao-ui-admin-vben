@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, PurchaseOrderItemRow } from '../data';
 
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type {
+  ErpPurchaseOrderRespVO,
+  ErpPurchaseOrderSaveReqVO,
+} from '#/api/erp/purchase/order';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +25,11 @@ import { useFormSchema } from '../data';
 import PurchaseOrderItemForm from './item-form.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<Partial<ErpPurchaseOrderApi.PurchaseOrder>>();
+const formData = ref<
+  Omit<Partial<ErpPurchaseOrderRespVO>, 'items'> & {
+    items?: PurchaseOrderItemRow[];
+  }
+>();
 const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
 const itemFormRef = ref<InstanceType<typeof PurchaseOrderItemForm>>();
 
@@ -56,7 +63,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新采购订单项 */
-function handleUpdateItems(items: ErpPurchaseOrderApi.PurchaseOrderItem[]) {
+function handleUpdateItems(items: PurchaseOrderItemRow[]) {
   formData.value = { ...formData.value, items };
   formApi.setValues({
     items,
@@ -96,12 +103,11 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as ErpPurchaseOrderApi.PurchaseOrder;
+    const data = (await formApi.getValues()) as ErpPurchaseOrderSaveReqVO;
     data.items = formData.value?.items?.map((item) => ({
       ...item,
       id: formType.value === 'create' ? undefined : item.id, // 新增时不提交明细编号，编辑时保留已有编号
-    }));
+    })) as ErpPurchaseOrderSaveReqVO['items'];
     // 将文件数组转换为字符串
     if (data.fileUrl && Array.isArray(data.fileUrl)) {
       data.fileUrl = data.fileUrl.length > 0 ? data.fileUrl[0] : '';

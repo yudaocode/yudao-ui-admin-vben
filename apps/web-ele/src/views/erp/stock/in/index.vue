@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpStockInApi } from '#/api/erp/stock/in';
+import type { ErpStockInRespVO } from '#/api/erp/stock/in';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑其它入库单 */
-function handleEdit(row: ErpStockInApi.StockIn) {
+function handleEdit(row: ErpStockInRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -65,7 +65,7 @@ async function handleDelete(ids: number[]) {
 }
 
 /** 审批/反审批操作 */
-async function handleUpdateStatus(row: ErpStockInApi.StockIn, status: number) {
+async function handleUpdateStatus(row: ErpStockInRespVO, status: number) {
   const loadingInstance = ElLoading.service({
     text: `${status === 20 ? '审批' : '反审批'}中...`,
   });
@@ -79,16 +79,12 @@ async function handleUpdateStatus(row: ErpStockInApi.StockIn, status: number) {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: ErpStockInApi.StockIn[];
-}) {
+function handleRowCheckboxChange({ records }: { records: ErpStockInRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpStockInApi.StockIn) {
+function handleDetail(row: ErpStockInRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -119,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpStockInApi.StockIn>,
+  } as VxeTableGridOptions<ErpStockInRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

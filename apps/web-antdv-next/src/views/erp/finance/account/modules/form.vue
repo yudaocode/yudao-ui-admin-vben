@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ErpAccountApi } from '#/api/erp/finance/account';
+import type {
+  ErpAccountRespVO,
+  ErpAccountSaveReqVO,
+} from '#/api/erp/finance/account';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ErpAccountApi.Account>();
+const formData = ref<ErpAccountRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['结算账户'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpAccountApi.Account;
+    const data = (await formApi.getValues()) as ErpAccountSaveReqVO;
     try {
       await (formData.value?.id ? updateAccount(data) : createAccount(data));
       // 关闭并提示
@@ -63,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as ErpAccountApi.Account;
+    const data = modalApi.getData() as ErpAccountRespVO;
     if (!data || !data.id) {
       return;
     }

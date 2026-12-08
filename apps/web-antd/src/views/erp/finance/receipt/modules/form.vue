@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FinanceReceiptItemRow, FormType } from '../data';
 
-import type { ErpFinanceReceiptApi } from '#/api/erp/finance/receipt';
+import type {
+  ErpFinanceReceiptRespVO,
+  ErpFinanceReceiptSaveReqVO,
+} from '#/api/erp/finance/receipt';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +26,9 @@ import ItemForm from './item-form.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  ErpFinanceReceiptApi.FinanceReceipt & {
+  Omit<Partial<ErpFinanceReceiptRespVO>, 'items'> & {
+    items?: FinanceReceiptItemRow[];
+    bizNo?: string;
     fileUrl?: string;
   }
 >({
@@ -75,7 +80,7 @@ const [Form, formApi] = useVbenForm({
       if (changedFields.includes('discountPrice')) {
         formData.value.discountPrice = values.discountPrice;
         formData.value.receiptPrice =
-          formData.value.totalPrice - values.discountPrice;
+          formData.value.totalPrice! - values.discountPrice;
         formApi.setValues({
           receiptPrice: formData.value.receiptPrice,
         });
@@ -85,7 +90,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新收款项 */
-function handleUpdateItems(items: ErpFinanceReceiptApi.FinanceReceiptItem[]) {
+function handleUpdateItems(items: FinanceReceiptItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -127,8 +132,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as ErpFinanceReceiptApi.FinanceReceipt;
+    const data = (await formApi.getValues()) as ErpFinanceReceiptSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createFinanceReceipt(data)

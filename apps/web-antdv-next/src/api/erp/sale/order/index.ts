@@ -2,55 +2,95 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace ErpSaleOrderApi {
-  /** 销售订单信息 */
-  export interface SaleOrder {
-    id?: number; // 订单工单编号
-    no: string; // 销售订单号
-    customerId: number; // 客户编号
-    saleUserId?: number; // 销售人员编号
-    accountId?: number; // 收款账户编号
-    orderTime: Date; // 订单时间
-    totalCount: number; // 合计数量
-    totalPrice: number; // 合计金额，单位：元
-    status: number; // 状态
-    remark: string; // 备注
-    outCount: number; // 销售出库数量
-    fileUrl?: string; // 附件地址
-    inCount?: number; // 采购入库数量
-    returnCount: number; // 销售退货数量
-    totalProductPrice?: number; // 产品金额，单位：元
-    discountPercent?: number; // 优惠率，百分比
-    discountPrice?: number; // 优惠金额，单位：元
-    depositPrice?: number; // 定金金额，单位：元
-    items?: SaleOrderItem[]; // 销售订单产品明细列表
-  }
+/** ERP 销售订单分页 Request VO */
+export interface ErpSaleOrderPageReqVO extends PageParam {
+  no?: string; // 销售单编号
+  customerId?: number; // 客户编号
+  orderTime?: string[]; // 下单时间
+  remark?: string; // 备注
+  status?: number; // 销售状态
+  creator?: string; // 创建者
+  productId?: number; // 产品编号
+  outStatus?: number; // 出库状态
+  returnStatus?: number; // 退货状态
+  outEnable?: boolean; // 是否可出库
+  returnEnable?: boolean; // 是否可退货
+}
 
-  /** 销售订单项 */
-  export interface SaleOrderItem {
-    id?: number; // 订单项编号
-    seq?: number; // 前端行号
-    orderId?: number; // 采购订单编号
-    productId?: number; // 产品编号
-    productName?: string; // 产品名称
-    productBarCode?: string; // 产品条码
-    productUnitId?: number; // 产品单位编号
-    productUnitName?: string; // 产品单位名称
-    productPrice?: number; // 产品单价，单位：元
-    totalProductPrice?: number; // 产品总价，单位：元
-    count?: number; // 数量
-    totalPrice?: number; // 总价，单位：元
-    taxPercent?: number; // 税率，百分比
-    taxPrice?: number; // 税额，单位：元
-    totalTaxPrice?: number; // 含税总价，单位：元
-    remark?: string; // 备注
-    stockCount?: number; // 库存数量（显示字段）
-  }
+/** ERP 销售订单 Response VO */
+export interface ErpSaleOrderRespVO {
+  id: number; // 编号
+  no: string; // 销售单编号
+  status: number; // 销售状态
+  customerId: number; // 客户编号
+  customerName?: string; // 客户名称
+  accountId: number; // 结算账户编号
+  saleUserId?: number; // 销售员编号
+  orderTime: Date; // 下单时间
+  totalCount: number; // 合计数量
+  totalPrice: number; // 最终合计价格
+  totalProductPrice: number; // 合计产品价格，单位：元
+  totalTaxPrice: number; // 合计税额，单位：元
+  discountPercent: number; // 优惠率，百分比
+  discountPrice: number; // 优惠金额，单位：元
+  depositPrice: number; // 定金金额，单位：元
+  fileUrl?: string; // 附件地址
+  remark?: string; // 备注
+  creator?: string; // 创建人
+  creatorName?: string; // 创建人名称
+  createTime: Date; // 创建时间
+  items: ErpSaleOrderItemRespVO[]; // 订单项列表
+  productNames: string; // 产品信息
+  outCount: number; // 销售出库数量
+  returnCount: number; // 销售退货数量
+}
+
+/** ERP 销售订单项 Response VO */
+export interface ErpSaleOrderItemRespVO {
+  id: number; // 订单项编号
+  productId: number; // 产品编号
+  productUnitId: number; // 产品单位单位
+  productPrice?: number; // 产品单价
+  count: number; // 产品数量
+  taxPercent?: number; // 税率，百分比
+  taxPrice?: number; // 税额，单位：元
+  remark?: string; // 备注
+  outCount: number; // 销售出库数量
+  returnCount: number; // 销售退货数量
+  productName: string; // 产品名称
+  productBarCode: string; // 产品条码
+  productUnitName: string; // 产品单位名称
+  stockCount: number; // 库存数量
+}
+
+/** ERP 销售订单新增/修改 Request VO */
+export interface ErpSaleOrderSaveReqVO {
+  id?: number; // 编号
+  customerId: number; // 客户编号
+  orderTime: Date; // 下单时间
+  saleUserId?: number; // 销售员编号
+  accountId?: number; // 结算账户编号
+  discountPercent?: number; // 优惠率，百分比
+  depositPrice?: number; // 定金金额，单位：元
+  fileUrl?: string; // 附件地址
+  remark?: string; // 备注
+  items?: ErpSaleOrderItemSaveReqVO[]; // 订单清单列表
+}
+
+/** ERP 销售订单项新增/修改 Request VO */
+export interface ErpSaleOrderItemSaveReqVO {
+  id?: number; // 订单项编号
+  productId: number; // 产品编号
+  productUnitId: number; // 产品单位单位
+  productPrice?: number; // 产品单价
+  count: number; // 产品数量
+  taxPercent?: number; // 税率，百分比
+  remark?: string; // 备注
 }
 
 /** 查询销售订单分页 */
-export function getSaleOrderPage(params: PageParam) {
-  return requestClient.get<PageResult<ErpSaleOrderApi.SaleOrder>>(
+export function getSaleOrderPage(params: ErpSaleOrderPageReqVO) {
+  return requestClient.get<PageResult<ErpSaleOrderRespVO>>(
     '/erp/sale-order/page',
     { params },
   );
@@ -58,36 +98,34 @@ export function getSaleOrderPage(params: PageParam) {
 
 /** 查询销售订单详情 */
 export function getSaleOrder(id: number) {
-  return requestClient.get<ErpSaleOrderApi.SaleOrder>(
-    `/erp/sale-order/get?id=${id}`,
-  );
+  return requestClient.get<ErpSaleOrderRespVO>(`/erp/sale-order/get?id=${id}`);
 }
 
 /** 新增销售订单 */
-export function createSaleOrder(data: ErpSaleOrderApi.SaleOrder) {
-  return requestClient.post('/erp/sale-order/create', data);
+export function createSaleOrder(data: ErpSaleOrderSaveReqVO) {
+  return requestClient.post<number>('/erp/sale-order/create', data);
 }
 
 /** 修改销售订单 */
-export function updateSaleOrder(data: ErpSaleOrderApi.SaleOrder) {
-  return requestClient.put('/erp/sale-order/update', data);
+export function updateSaleOrder(data: ErpSaleOrderSaveReqVO) {
+  return requestClient.put<boolean>('/erp/sale-order/update', data);
 }
 
 /** 更新销售订单的状态 */
 export function updateSaleOrderStatus(id: number, status: number) {
-  return requestClient.put('/erp/sale-order/update-status', null, {
+  return requestClient.put<boolean>('/erp/sale-order/update-status', null, {
     params: { id, status },
   });
 }
 
 /** 删除销售订单 */
 export function deleteSaleOrder(ids: number[]) {
-  return requestClient.delete('/erp/sale-order/delete', {
+  return requestClient.delete<boolean>('/erp/sale-order/delete', {
     params: { ids: ids.join(',') },
   });
 }
 
 /** 导出销售订单 Excel */
-export function exportSaleOrder(params: any) {
+export function exportSaleOrder(params: ErpSaleOrderPageReqVO) {
   return requestClient.download('/erp/sale-order/export-excel', { params });
 }

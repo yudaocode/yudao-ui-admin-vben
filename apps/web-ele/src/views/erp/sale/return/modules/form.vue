@@ -1,8 +1,11 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FormType, SaleReturnItemRow } from '../data';
 
-import type { ErpSaleOrderApi } from '#/api/erp/sale/order';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { ErpSaleOrderRespVO } from '#/api/erp/sale/order';
+import type {
+  ErpSaleReturnRespVO,
+  ErpSaleReturnSaveReqVO,
+} from '#/api/erp/sale/return';
 
 import { computed, ref } from 'vue';
 
@@ -25,12 +28,13 @@ import SaleOrderSelect from './sale-order-select.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  ErpSaleReturnApi.SaleReturn & {
+  Omit<Partial<ErpSaleReturnRespVO>, 'items'> & {
+    items?: SaleReturnItemRow[];
     accountId?: number;
     customerId?: number;
     discountPercent?: number;
     fileUrl?: string;
-    order?: ErpSaleOrderApi.SaleOrder;
+    order?: ErpSaleOrderRespVO;
     orderId?: number;
     orderNo?: string;
   }
@@ -86,7 +90,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新销售退货项 */
-function handleUpdateItems(items: ErpSaleReturnApi.SaleReturnItem[]) {
+function handleUpdateItems(items: SaleReturnItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -115,7 +119,7 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择销售订单 */
-function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
+function handleUpdateOrder(order: ErpSaleOrderRespVO) {
   formData.value = {
     ...formData.value,
     orderId: order.id,
@@ -136,7 +140,7 @@ function handleUpdateOrder(order: ErpSaleOrderApi.SaleOrder) {
   });
   formData.value.items = order.items!.filter(
     (item) => item.count && item.count > 0,
-  ) as ErpSaleReturnApi.SaleReturnItem[];
+  ) as SaleReturnItemRow[];
   formApi.setValues(formData.value, false);
 }
 
@@ -159,7 +163,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpSaleReturnApi.SaleReturn;
+    const data = (await formApi.getValues()) as ErpSaleReturnSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createSaleReturn(data)
@@ -174,7 +178,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpSaleReturnApi.SaleReturn;
+      formData.value = {} as ErpSaleReturnRespVO;
       return;
     }
     // 加载数据

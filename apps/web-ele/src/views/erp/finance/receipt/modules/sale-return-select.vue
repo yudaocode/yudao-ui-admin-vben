@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { ErpSaleReturnRespVO } from '#/api/erp/sale/return';
 
 import { nextTick, ref } from 'vue';
 
@@ -12,12 +12,12 @@ import { getSaleReturnPage } from '#/api/erp/sale/return';
 import { useSaleReturnGridColumns, useSaleReturnGridFormSchema } from '../data';
 
 const emit = defineEmits<{
-  success: [rows: ErpSaleReturnApi.SaleReturn[]];
+  success: [rows: ErpSaleReturnRespVO[]];
 }>();
 
 const customerId = ref<number>(); // 客户ID
 const open = ref<boolean>(false); // 弹窗是否打开
-const selectedRows = ref<ErpSaleReturnApi.SaleReturn[]>([]); // 选中的行
+const selectedRows = ref<ErpSaleReturnRespVO[]>([]); // 选中的行
 
 /** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -54,16 +54,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSaleReturnApi.SaleReturn>,
+  } as VxeTableGridOptions<ErpSaleReturnRespVO>,
   gridEvents: {
-    checkboxChange: ({
-      records,
-    }: {
-      records: ErpSaleReturnApi.SaleReturn[];
-    }) => {
+    checkboxChange: ({ records }: { records: ErpSaleReturnRespVO[] }) => {
       selectedRows.value = records;
     },
-    checkboxAll: ({ records }: { records: ErpSaleReturnApi.SaleReturn[] }) => {
+    checkboxAll: ({ records }: { records: ErpSaleReturnRespVO[] }) => {
       selectedRows.value = records;
     },
   },

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { ErpPurchaseStatisticsApi } from '#/api/erp/statistics/purchase';
-import type { ErpSaleStatisticsApi } from '#/api/erp/statistics/sale';
+import type { ErpPurchaseSummaryRespVO } from '#/api/erp/statistics/purchase';
+import type { ErpSaleSummaryRespVO } from '#/api/erp/statistics/sale';
 
 import { onMounted, ref } from 'vue';
 
@@ -18,8 +18,8 @@ import TimeSummaryChart from './modules/time-summary-chart.vue';
 defineOptions({ name: 'ErpHome' });
 
 const loading = ref(false); // 加载中
-const saleSummary = ref<ErpSaleStatisticsApi.SaleSummaryRespVO>();
-const purchaseSummary = ref<ErpPurchaseStatisticsApi.PurchaseSummaryRespVO>();
+const saleSummary = ref<ErpSaleSummaryRespVO>();
+const purchaseSummary = ref<ErpPurchaseSummaryRespVO>();
 
 onMounted(async () => {
   loading.value = true;

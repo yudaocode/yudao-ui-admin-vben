@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpCustomerApi } from '#/api/erp/sale/customer';
+import type { ErpCustomerRespVO } from '#/api/erp/sale/customer';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -40,12 +40,12 @@ function handleCreate() {
 }
 
 /** 编辑客户 */
-function handleEdit(row: ErpCustomerApi.Customer) {
+function handleEdit(row: ErpCustomerRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除客户 */
-async function handleDelete(row: ErpCustomerApi.Customer) {
+async function handleDelete(row: ErpCustomerRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -85,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpCustomerApi.Customer>,
+  } as VxeTableGridOptions<ErpCustomerRespVO>,
 });
 </script>
 

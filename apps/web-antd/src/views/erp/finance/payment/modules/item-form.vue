@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import type { ErpFinancePaymentApi } from '#/api/erp/finance/payment';
-import type { ErpPurchaseInApi } from '#/api/erp/purchase/in';
-import type { ErpPurchaseReturnApi } from '#/api/erp/purchase/return';
+import type { FinancePaymentItemRow } from '../data';
+
+import type { ErpPurchaseInRespVO } from '#/api/erp/purchase/in';
+import type { ErpPurchaseReturnRespVO } from '#/api/erp/purchase/return';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -17,7 +18,7 @@ import PurchaseInSelect from './purchase-in-select.vue';
 import SaleReturnSelect from './sale-return-select.vue';
 
 interface Props {
-  items?: ErpFinancePaymentApi.FinancePaymentItem[];
+  items?: FinancePaymentItemRow[];
   supplierId?: number;
   disabled?: boolean;
   discountPrice?: number;
@@ -36,7 +37,7 @@ const emit = defineEmits([
   'update:paymentPrice',
 ]);
 
-const tableData = ref<ErpFinancePaymentApi.FinancePaymentItem[]>([]); // 表格数据
+const tableData = ref<FinancePaymentItemRow[]>([]); // 表格数据
 
 /** 获取表格合计数据 */
 const summaries = computed(() => {
@@ -119,11 +120,11 @@ const handleOpenPurchaseIn = () => {
   purchaseInSelectRef.value?.open(props.supplierId);
 };
 
-const handleAddPurchaseIn = (rows: ErpPurchaseInApi.PurchaseIn[]) => {
+const handleAddPurchaseIn = (rows: ErpPurchaseInRespVO[]) => {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
     const paidPrice = row.paymentPrice ?? 0;
-    const newItem: ErpFinancePaymentApi.FinancePaymentItem = {
+    const newItem: FinancePaymentItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.PURCHASE_IN,
       bizNo: row.no ?? '',
@@ -147,11 +148,11 @@ const handleOpenSaleReturn = () => {
   saleReturnSelectRef.value?.open(props.supplierId);
 };
 
-const handleAddSaleReturn = (rows: ErpPurchaseReturnApi.PurchaseReturn[]) => {
+const handleAddSaleReturn = (rows: ErpPurchaseReturnRespVO[]) => {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
     const refundPrice = row.refundPrice ?? 0;
-    const newItem: ErpFinancePaymentApi.FinancePaymentItem = {
+    const newItem: FinancePaymentItemRow = {
       bizId: row.id ?? 0,
       bizType: ErpBizType.PURCHASE_RETURN,
       bizNo: row.no ?? '',

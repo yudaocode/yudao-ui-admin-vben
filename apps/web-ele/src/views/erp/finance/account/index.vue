@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpAccountApi } from '#/api/erp/finance/account';
+import type { ErpAccountRespVO } from '#/api/erp/finance/account';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -41,12 +41,12 @@ function handleCreate() {
 }
 
 /** 编辑结算账户 */
-function handleEdit(row: ErpAccountApi.Account) {
+function handleEdit(row: ErpAccountRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除结算账户 */
-async function handleDelete(row: ErpAccountApi.Account) {
+async function handleDelete(row: ErpAccountRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -62,7 +62,7 @@ async function handleDelete(row: ErpAccountApi.Account) {
 /** 修改默认状态 */
 async function handleDefaultStatusChange(
   newStatus: boolean,
-  row: ErpAccountApi.Account,
+  row: ErpAccountRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus ? '设置' : '取消';
   try {
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpAccountApi.Account>,
+  } as VxeTableGridOptions<ErpAccountRespVO>,
 });
 </script>
 

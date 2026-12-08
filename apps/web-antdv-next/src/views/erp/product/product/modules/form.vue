@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ErpProductApi } from '#/api/erp/product/product';
+import type {
+  ErpProductRespVO,
+  ProductSaveReqVO,
+} from '#/api/erp/product/product';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ErpProductApi.Product>();
+const formData = ref<ErpProductRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['产品'])
@@ -45,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as ErpProductApi.Product;
+    const data = (await formApi.getValues()) as ProductSaveReqVO;
     try {
       await (formData.value?.id ? updateProduct(data) : createProduct(data));
       // 关闭并提示
@@ -62,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as ErpProductApi.Product;
+    const data = modalApi.getData() as ErpProductRespVO;
     if (!data || !data.id) {
       return;
     }

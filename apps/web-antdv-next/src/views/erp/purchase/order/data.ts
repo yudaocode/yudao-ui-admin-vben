@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { ErpPurchaseOrderItemRespVO } from '#/api/erp/purchase/order';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -450,3 +451,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
+
+/** 采购订单明细表单行（后端明细字段 + 前端计算字段） */
+export type PurchaseOrderItemRow = {
+  seq?: number; // 前端行号
+  orderId?: number; // 采购订单编号
+  totalProductPrice?: number; // 产品金额（前端计算）
+  totalPrice?: number; // 含税金额（前端计算）
+  totalTaxPrice?: number; // 含税总价（前端计算）
+} & Partial<ErpPurchaseOrderItemRespVO>;

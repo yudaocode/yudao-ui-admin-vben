@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpWarehouseApi } from '#/api/erp/stock/warehouse';
+import type { ErpWarehouseRespVO } from '#/api/erp/stock/warehouse';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -39,12 +39,12 @@ function handleCreate() {
 }
 
 /** 编辑仓库 */
-function handleEdit(row: ErpWarehouseApi.Warehouse) {
+function handleEdit(row: ErpWarehouseRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除仓库 */
-async function handleDelete(row: ErpWarehouseApi.Warehouse) {
+async function handleDelete(row: ErpWarehouseRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -60,7 +60,7 @@ async function handleDelete(row: ErpWarehouseApi.Warehouse) {
 /** 修改默认状态 */
 async function handleDefaultStatusChange(
   newStatus: boolean,
-  row: ErpWarehouseApi.Warehouse,
+  row: ErpWarehouseRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus ? '设置' : '取消';
   try {
@@ -108,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpWarehouseApi.Warehouse>,
+  } as VxeTableGridOptions<ErpWarehouseRespVO>,
 });
 </script>
 

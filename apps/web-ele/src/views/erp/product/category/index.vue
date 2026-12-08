@@ -1,6 +1,7 @@
 <script lang="ts" setup>
+import type { ProductCategoryTreeNode } from './data';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpProductCategoryApi } from '#/api/erp/product/category';
 
 import { ref } from 'vue';
 
@@ -49,17 +50,17 @@ function handleCreate() {
 }
 
 /** 添加下级分类 */
-function handleAppend(row: ErpProductCategoryApi.ProductCategory) {
+function handleAppend(row: ProductCategoryTreeNode) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
 /** 编辑分类 */
-function handleEdit(row: ErpProductCategoryApi.ProductCategory) {
+function handleEdit(row: ProductCategoryTreeNode) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分类 */
-async function handleDelete(row: ErpProductCategoryApi.ProductCategory) {
+async function handleDelete(row: ProductCategoryTreeNode) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -104,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<ErpProductCategoryApi.ProductCategory>,
+  } as VxeTableGridOptions<ProductCategoryTreeNode>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpStockOutApi } from '#/api/erp/stock/out';
+import type { ErpStockOutRespVO } from '#/api/erp/stock/out';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑其它出库单 */
-function handleEdit(row: ErpStockOutApi.StockOut) {
+function handleEdit(row: ErpStockOutRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -66,10 +66,7 @@ async function handleDelete(ids: number[]) {
 }
 
 /** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpStockOutApi.StockOut,
-  status: number,
-) {
+async function handleUpdateStatus(row: ErpStockOutRespVO, status: number) {
   const hideLoading = message.loading({
     content: `${status === 20 ? '审批' : '反审批'}中...`,
     duration: 0,
@@ -87,13 +84,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpStockOutApi.StockOut[];
+  records: ErpStockOutRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpStockOutApi.StockOut) {
+function handleDetail(row: ErpStockOutRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -124,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpStockOutApi.StockOut>,
+  } as VxeTableGridOptions<ErpStockOutRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

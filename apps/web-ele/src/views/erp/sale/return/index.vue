@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSaleReturnApi } from '#/api/erp/sale/return';
+import type { ErpSaleReturnRespVO } from '#/api/erp/sale/return';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑销售退货 */
-function handleEdit(row: ErpSaleReturnApi.SaleReturn) {
+function handleEdit(row: ErpSaleReturnRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -65,10 +65,7 @@ async function handleDelete(ids: number[]) {
 }
 
 /** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpSaleReturnApi.SaleReturn,
-  status: number,
-) {
+async function handleUpdateStatus(row: ErpSaleReturnRespVO, status: number) {
   const loadingInstance = ElLoading.service({
     text: `${status === 20 ? '审批' : '反审批'}中...`,
   });
@@ -85,13 +82,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpSaleReturnApi.SaleReturn[];
+  records: ErpSaleReturnRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpSaleReturnApi.SaleReturn) {
+function handleDetail(row: ErpSaleReturnRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -122,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSaleReturnApi.SaleReturn>,
+  } as VxeTableGridOptions<ErpSaleReturnRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

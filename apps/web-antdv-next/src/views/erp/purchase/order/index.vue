@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpPurchaseOrderApi } from '#/api/erp/purchase/order';
+import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
 
 import { ref } from 'vue';
 
@@ -46,7 +46,7 @@ function handleCreate() {
 }
 
 /** 编辑采购订单 */
-function handleEdit(row: ErpPurchaseOrderApi.PurchaseOrder) {
+function handleEdit(row: ErpPurchaseOrderRespVO) {
   formModalApi.setData({ formType: 'edit', id: row.id }).open();
 }
 
@@ -66,10 +66,7 @@ async function handleDelete(ids: number[]) {
 }
 
 /** 审批/反审批操作 */
-async function handleUpdateStatus(
-  row: ErpPurchaseOrderApi.PurchaseOrder,
-  status: number,
-) {
+async function handleUpdateStatus(row: ErpPurchaseOrderRespVO, status: number) {
   const hideLoading = message.loading({
     content: `${status === 20 ? '审批' : '反审批'}中...`,
     duration: 0,
@@ -87,13 +84,13 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ErpPurchaseOrderApi.PurchaseOrder[];
+  records: ErpPurchaseOrderRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看详情 */
-function handleDetail(row: ErpPurchaseOrderApi.PurchaseOrder) {
+function handleDetail(row: ErpPurchaseOrderRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
@@ -124,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpPurchaseOrderApi.PurchaseOrder>,
+  } as VxeTableGridOptions<ErpPurchaseOrderRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

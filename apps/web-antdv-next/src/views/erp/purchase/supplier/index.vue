@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ErpSupplierApi } from '#/api/erp/purchase/supplier';
+import type { ErpSupplierRespVO } from '#/api/erp/purchase/supplier';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑供应商 */
-function handleEdit(row: ErpSupplierApi.Supplier) {
+function handleEdit(row: ErpSupplierRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除供应商 */
-async function handleDelete(row: ErpSupplierApi.Supplier) {
+async function handleDelete(row: ErpSupplierRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ErpSupplierApi.Supplier>,
+  } as VxeTableGridOptions<ErpSupplierRespVO>,
 });
 </script>
 

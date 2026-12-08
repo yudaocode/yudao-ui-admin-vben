@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { FormType } from '../data';
+import type { FinancePaymentItemRow, FormType } from '../data';
 
-import type { ErpFinancePaymentApi } from '#/api/erp/finance/payment';
+import type {
+  ErpFinancePaymentRespVO,
+  ErpFinancePaymentSaveReqVO,
+} from '#/api/erp/finance/payment';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +26,8 @@ import ItemForm from './item-form.vue';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  ErpFinancePaymentApi.FinancePayment & {
+  Omit<Partial<ErpFinancePaymentRespVO>, 'items'> & {
+    items?: FinancePaymentItemRow[];
     fileUrl?: string;
   }
 >({
@@ -75,7 +79,7 @@ const [Form, formApi] = useVbenForm({
       if (changedFields.includes('discountPrice')) {
         formData.value.discountPrice = values.discountPrice;
         formData.value.paymentPrice =
-          formData.value.totalPrice - values.discountPrice;
+          formData.value.totalPrice! - values.discountPrice;
         formApi.setValues({
           paymentPrice: formData.value.paymentPrice,
         });
@@ -85,7 +89,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新付款项 */
-function handleUpdateItems(items: ErpFinancePaymentApi.FinancePaymentItem[]) {
+function handleUpdateItems(items: FinancePaymentItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
@@ -127,8 +131,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as ErpFinancePaymentApi.FinancePayment;
+    const data = (await formApi.getValues()) as ErpFinancePaymentSaveReqVO;
     try {
       await (formType.value === 'create'
         ? createFinancePayment(data)
@@ -143,7 +146,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpFinancePaymentApi.FinancePayment;
+      formData.value = {} as ErpFinancePaymentRespVO;
       return;
     }
     // 加载数据

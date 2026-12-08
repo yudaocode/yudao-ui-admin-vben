@@ -2,25 +2,43 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace ErpWarehouseApi {
-  /** 仓库信息 */
-  export interface Warehouse {
-    id?: number; // 仓库编号
-    name: string; // 仓库名称
-    address: string; // 仓库地址
-    sort: number; // 排序
-    remark: string; // 备注
-    principal: string; // 负责人
-    warehousePrice: number; // 仓储费，单位：元
-    truckagePrice: number; // 搬运费，单位：元
-    status: number; // 开启状态
-    defaultStatus: boolean; // 是否默认
-  }
+/** ERP 仓库分页 Request VO */
+export interface ErpWarehousePageReqVO extends PageParam {
+  name?: string; // 仓库名称
+  status?: number; // 开启状态，参见 CommonStatusEnum 枚举
+}
+
+/** ERP 仓库 Response VO */
+export interface ErpWarehouseRespVO {
+  id: number; // 仓库编号
+  name: string; // 仓库名称
+  address?: string; // 仓库地址
+  sort: number; // 排序
+  remark?: string; // 备注
+  principal?: string; // 负责人
+  warehousePrice?: number; // 仓储费，单位：元
+  truckagePrice?: number; // 搬运费，单位：元
+  status: number; // 开启状态
+  defaultStatus?: boolean; // 是否默认
+  createTime: Date; // 创建时间
+}
+
+/** ERP 仓库新增/修改 Request VO */
+export interface ErpWarehouseSaveReqVO {
+  id?: number; // 仓库编号
+  name: string; // 仓库名称
+  address?: string; // 仓库地址
+  sort: number; // 排序
+  remark?: string; // 备注
+  principal?: string; // 负责人
+  warehousePrice?: number; // 仓储费，单位：元
+  truckagePrice?: number; // 搬运费，单位：元
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询仓库分页 */
-export function getWarehousePage(params: PageParam) {
-  return requestClient.get<PageResult<ErpWarehouseApi.Warehouse>>(
+export function getWarehousePage(params: ErpWarehousePageReqVO) {
+  return requestClient.get<PageResult<ErpWarehouseRespVO>>(
     '/erp/warehouse/page',
     { params },
   );
@@ -28,26 +46,22 @@ export function getWarehousePage(params: PageParam) {
 
 /** 查询仓库精简列表 */
 export function getWarehouseSimpleList() {
-  return requestClient.get<ErpWarehouseApi.Warehouse[]>(
-    '/erp/warehouse/simple-list',
-  );
+  return requestClient.get<ErpWarehouseRespVO[]>('/erp/warehouse/simple-list');
 }
 
 /** 查询仓库详情 */
 export function getWarehouse(id: number) {
-  return requestClient.get<ErpWarehouseApi.Warehouse>(
-    `/erp/warehouse/get?id=${id}`,
-  );
+  return requestClient.get<ErpWarehouseRespVO>(`/erp/warehouse/get?id=${id}`);
 }
 
 /** 新增仓库 */
-export function createWarehouse(data: ErpWarehouseApi.Warehouse) {
-  return requestClient.post('/erp/warehouse/create', data);
+export function createWarehouse(data: ErpWarehouseSaveReqVO) {
+  return requestClient.post<number>('/erp/warehouse/create', data);
 }
 
 /** 修改仓库 */
-export function updateWarehouse(data: ErpWarehouseApi.Warehouse) {
-  return requestClient.put('/erp/warehouse/update', data);
+export function updateWarehouse(data: ErpWarehouseSaveReqVO) {
+  return requestClient.put<boolean>('/erp/warehouse/update', data);
 }
 
 /** 修改仓库默认状态 */
@@ -55,17 +69,21 @@ export function updateWarehouseDefaultStatus(
   id: number,
   defaultStatus: boolean,
 ) {
-  return requestClient.put('/erp/warehouse/update-default-status', null, {
-    params: { id, defaultStatus },
-  });
+  return requestClient.put<boolean>(
+    '/erp/warehouse/update-default-status',
+    null,
+    {
+      params: { id, defaultStatus },
+    },
+  );
 }
 
 /** 删除仓库 */
 export function deleteWarehouse(id: number) {
-  return requestClient.delete(`/erp/warehouse/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/erp/warehouse/delete?id=${id}`);
 }
 
 /** 导出仓库 Excel */
-export function exportWarehouse(params: any) {
+export function exportWarehouse(params: ErpWarehousePageReqVO) {
   return requestClient.download('/erp/warehouse/export-excel', { params });
 }
