@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftItem } from '#/api/mp/draft';
 
 import { ref } from 'vue';
 
@@ -52,7 +52,7 @@ async function handleCreate() {
 }
 
 /** 修改草稿 */
-async function handleEdit(row: MpDraftApi.DraftArticle) {
+async function handleEdit(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -70,7 +70,7 @@ async function handleEdit(row: MpDraftApi.DraftArticle) {
 }
 
 /** 删除草稿 */
-async function handleDelete(row: MpDraftApi.DraftArticle) {
+async function handleDelete(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -91,7 +91,7 @@ async function handleDelete(row: MpDraftApi.DraftArticle) {
 }
 
 /** 发布草稿 */
-async function handlePublish(row: MpDraftApi.DraftArticle) {
+async function handlePublish(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -141,6 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
           // 将 thumbUrl 转成 picUrl，保证 wx-news 组件可以预览封面
           drafts.list.forEach((draft: any) => {
@@ -167,7 +168,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpDraftApi.DraftArticle>,
+  } as VxeTableGridOptions<MpDraftItem>,
 });
 </script>
 

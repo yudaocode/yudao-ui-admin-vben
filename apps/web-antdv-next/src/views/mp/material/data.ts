@@ -1,9 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMaterialApi } from '#/api/mp/material';
+import type { MpMaterialRespVO } from '#/api/mp/material';
 
 /** 视频表格列配置 */
-export function useVideoGridColumns(): VxeTableGridOptions<MpMaterialApi.Material>['columns'] {
+export function useVideoGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['columns'] {
   return [
     {
       field: 'mediaId',
@@ -55,7 +55,7 @@ export function useVideoGridColumns(): VxeTableGridOptions<MpMaterialApi.Materia
 }
 
 /** 语音表格列配置 */
-export function useVoiceGridColumns(): VxeTableGridOptions<MpMaterialApi.Material>['columns'] {
+export function useVoiceGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['columns'] {
   return [
     {
       field: 'mediaId',
@@ -95,7 +95,7 @@ export function useVoiceGridColumns(): VxeTableGridOptions<MpMaterialApi.Materia
 }
 
 /** 图片表格列配置 */
-export function useImageGridColumns(): VxeTableGridOptions<MpMaterialApi.Material>['columns'] {
+export function useImageGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['columns'] {
   return [
     {
       field: 'mediaId',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMessageTemplateApi } from '#/api/mp/messageTemplate';
+import type { MpMessageTemplateRespVO } from '#/api/mp/message-template';
 
 import { ref } from 'vue';
 
@@ -13,7 +13,7 @@ import {
   deleteMessageTemplate,
   getMessageTemplateList,
   syncMessageTemplate,
-} from '#/api/mp/messageTemplate';
+} from '#/api/mp/message-template';
 import { $t } from '#/locales';
 import { WxAccountSelect } from '#/views/mp/components';
 
@@ -63,12 +63,12 @@ async function handleSync() {
 }
 
 /** 发送消息 */
-function handleSend(row: MpMessageTemplateApi.MessageTemplate) {
+function handleSend(row: MpMessageTemplateRespVO) {
   sendFormModalApi.setData(row).open();
 }
 
 /** 删除模板 */
-async function handleDelete(row: MpMessageTemplateApi.MessageTemplate) {
+async function handleDelete(row: MpMessageTemplateRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -116,7 +116,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpMessageTemplateApi.MessageTemplate>,
+  } as VxeTableGridOptions<MpMessageTemplateRespVO>,
 });
 </script>
 

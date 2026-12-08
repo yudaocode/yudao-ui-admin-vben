@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpFreePublishApi } from '#/api/mp/freePublish';
+import type { MpFreePublishItem } from '#/api/mp/freePublish';
 
 import { ref } from 'vue';
 
@@ -30,7 +30,7 @@ async function handleAccountChange(accountId: number) {
 }
 
 /** 删除文章 */
-async function handleDelete(row: MpFreePublishApi.FreePublish) {
+async function handleDelete(row: MpFreePublishItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -77,6 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
           // 将 thumbUrl 转成 picUrl，保证 wx-news 组件可以预览封面
           res.list.forEach((record: any) => {
@@ -88,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             }
           });
           return {
-            list: res.list as unknown as MpFreePublishApi.FreePublish[],
+            list: res.list,
             total: res.total,
           };
         },
@@ -102,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpFreePublishApi.FreePublish>,
+  } as VxeTableGridOptions<MpFreePublishItem>,
 });
 </script>
 

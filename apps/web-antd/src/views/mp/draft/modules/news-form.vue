@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftArticle } from '#/api/mp/draft';
 
 import { computed, ref } from 'vue';
 
@@ -19,14 +19,14 @@ defineOptions({ name: 'NewsForm' });
 const props = defineProps<{
   accountId: number;
   isCreating: boolean;
-  modelValue: MpDraftApi.NewsItem[] | null;
+  modelValue: MpDraftArticle[] | null;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftApi.NewsItem[]): void;
+  (e: 'update:modelValue', v: MpDraftArticle[]): void;
 }>();
 
-const newsList = computed<MpDraftApi.NewsItem[]>({
+const newsList = computed<MpDraftArticle[]>({
   get() {
     return props.modelValue === null
       ? [createEmptyNewsItem()]

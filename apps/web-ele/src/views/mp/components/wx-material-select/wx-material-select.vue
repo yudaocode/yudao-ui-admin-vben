@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMaterialApi } from '#/api/mp/material';
+import type { MpMaterialRespVO } from '#/api/mp/material';
 
 import { ref, watch } from 'vue';
 
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   (e: 'selectMaterial', item: any): void;
 }>();
 
-const voiceGridColumns: VxeTableGridOptions<MpMaterialApi.Material>['columns'] =
+const voiceGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] =
   [
     {
       field: 'mediaId',
@@ -68,7 +68,7 @@ const voiceGridColumns: VxeTableGridOptions<MpMaterialApi.Material>['columns'] =
     },
   ];
 
-const videoGridColumns: VxeTableGridOptions<MpMaterialApi.Material>['columns'] =
+const videoGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] =
   [
     {
       field: 'mediaId',
@@ -112,7 +112,7 @@ const videoGridColumns: VxeTableGridOptions<MpMaterialApi.Material>['columns'] =
     },
   ];
 
-const imageList = ref<MpMaterialApi.Material[]>([]);
+const imageList = ref<MpMaterialRespVO[]>([]);
 const imageLoading = ref(false);
 const imageTotal = ref(0);
 const imageCurrentPage = ref(1);
@@ -231,7 +231,7 @@ const [VoiceGrid, voiceGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MpMaterialApi.Material>,
+  } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
 const [VideoGrid, videoGridApi] = useVbenVxeGrid({
@@ -267,7 +267,7 @@ const [VideoGrid, videoGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MpMaterialApi.Material>,
+  } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
 function selectMaterialFun(item: any) {

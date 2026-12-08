@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpUserApi } from '#/api/mp/user';
+import type { MpUserRespVO, MpUserUpdateReqVO } from '#/api/mp/user';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MpUserApi.User>();
+const formData = ref<MpUserRespVO>();
 const getTitle = computed(() => {
   return $t('ui.actionTitle.edit', ['粉丝']);
 });
@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const values = (await formApi.getValues()) as MpUserApi.User;
+    const values = (await formApi.getValues()) as MpUserUpdateReqVO;
     try {
       await updateUser({ ...formData.value, ...values });
       // 关闭并提示

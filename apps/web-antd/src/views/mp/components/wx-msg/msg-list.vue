@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpUserApi } from '#/api/mp/user/index';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { preferences } from '@vben/preferences';
 import { formatDateTime } from '@vben/utils';
@@ -11,7 +11,7 @@ defineOptions({ name: 'MsgList' });
 const props = defineProps<{
   accountId: number;
   list: any[];
-  user: Partial<MpUserApi.User>;
+  user: Partial<MpUserRespVO> & { avatar?: string };
 }>();
 
 const SendFrom = {

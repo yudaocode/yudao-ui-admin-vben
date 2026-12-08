@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpTagApi } from '#/api/mp/tag';
+import type { MpTagCreateReqVO, MpTagRespVO, MpTagUpdateReqVO } from '#/api/mp/tag';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<MpTagApi.Tag>();
+const formData = ref<MpTagRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['标签'])
@@ -43,9 +43,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MpTagApi.Tag;
+    const values = await formApi.getValues();
     try {
-      await (formData.value?.id ? updateTag(data) : createTag(data));
+      await (formData.value?.id
+        ? updateTag(values as MpTagUpdateReqVO)
+        : createTag(values as MpTagCreateReqVO));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -60,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as { accountId: number; row: MpTagApi.Tag };
+    const data = modalApi.getData() as { accountId: number; row: MpTagRespVO };
     if (!data?.accountId) {
       return;
     }

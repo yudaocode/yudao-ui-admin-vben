@@ -1,10 +1,15 @@
-import type { MpStatisticsApi } from '#/api/mp/statistics';
+import type {
+  MpStatisticsInterfaceSummaryRespVO,
+  MpStatisticsUpstreamMessageRespVO,
+  MpStatisticsUserCumulateRespVO,
+  MpStatisticsUserSummaryRespVO,
+} from '#/api/mp/statistics';
 
 import { formatDate } from '@vben/utils';
 
 /** 用户增减数据图表配置项 */
 export function userSummaryOption(
-  data: MpStatisticsApi.StatisticsUserSummaryRespVO[],
+  data: MpStatisticsUserSummaryRespVO[],
   dates: string[],
 ): any {
   return {
@@ -51,7 +56,7 @@ export function userSummaryOption(
 
 /** 累计用户数据图表配置项 */
 export function userCumulateOption(
-  data: MpStatisticsApi.StatisticsUserCumulateRespVO[],
+  data: MpStatisticsUserCumulateRespVO[],
   dates: string[],
 ): any {
   return {
@@ -85,7 +90,7 @@ export function userCumulateOption(
 
 /** 消息发送概况数据图表配置项 */
 export function upstreamMessageOption(
-  data: MpStatisticsApi.StatisticsUpstreamMessageRespVO[],
+  data: MpStatisticsUpstreamMessageRespVO[],
   dates: string[],
 ): any {
   return {
@@ -133,7 +138,7 @@ export function upstreamMessageOption(
 
 /** 接口分析况数据图表配置项 */
 export function interfaceSummaryOption(
-  data: MpStatisticsApi.StatisticsInterfaceSummaryRespVO[],
+  data: MpStatisticsInterfaceSummaryRespVO[],
   dates: string[],
 ): any {
   return {

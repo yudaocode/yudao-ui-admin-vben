@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { MpAutoReplyRespVO } from '#/api/mp/auto-reply';
 import type { Reply } from '#/views/mp/components/wx-reply/types';
 
 import { computed, nextTick, ref } from 'vue';
@@ -9,7 +10,7 @@ import { AutoReplyMsgType, ReplyType } from '@vben/constants';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { createAutoReply, updateAutoReply } from '#/api/mp/autoReply';
+import { createAutoReply, updateAutoReply } from '#/api/mp/auto-reply';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
@@ -19,7 +20,7 @@ const emit = defineEmits(['success']);
 const formData = ref<{
   accountId?: number;
   msgType: AutoReplyMsgType;
-  row?: any;
+  row?: MpAutoReplyRespVO;
 }>();
 const getTitle = computed(() => {
   return formData.value?.row?.id
@@ -97,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       accountId?: number;
       msgType: AutoReplyMsgType;
-      row?: any;
+      row?: MpAutoReplyRespVO;
     };
     if (!data) {
       return;

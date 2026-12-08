@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MpMessageTemplateApi } from '#/api/mp/messageTemplate';
+import type {
+  MpMessageTemplateRespVO,
+  MpMessageTemplateSendReqVO,
+} from '#/api/mp/message-template';
 
 import { ref } from 'vue';
 
@@ -8,12 +11,12 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { sendMessageTemplate } from '#/api/mp/messageTemplate';
+import { sendMessageTemplate } from '#/api/mp/message-template';
 
 import { useSendFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MpMessageTemplateApi.MessageTemplate>();
+const formData = ref<MpMessageTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -36,7 +39,10 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 构建发送请求
     const values = await formApi.getValues();
-    const sendData: MpMessageTemplateApi.MessageTemplateSendVO = {
+    const sendData: MpMessageTemplateSendReqVO & {
+      miniProgramAppId?: string;
+      miniProgramPagePath?: string;
+    } = {
       id: formData.value?.id || 0,
       userId: values.userId,
       data: values.data || undefined,
@@ -79,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 获取数据
-    const data = modalApi.getData() as MpMessageTemplateApi.MessageTemplate;
+    const data = modalApi.getData() as MpMessageTemplateRespVO;
     if (!data) {
       return;
     }

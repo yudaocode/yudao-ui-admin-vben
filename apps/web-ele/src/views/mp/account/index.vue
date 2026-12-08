@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpAccountApi } from '#/api/mp/account';
+import type { MpAccountRespVO } from '#/api/mp/account';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 
@@ -34,12 +34,12 @@ function handleCreate() {
 }
 
 /** 编辑账号 */
-function handleEdit(row: MpAccountApi.Account) {
+function handleEdit(row: MpAccountRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除账号 */
-async function handleDelete(row: MpAccountApi.Account) {
+async function handleDelete(row: MpAccountRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -53,7 +53,7 @@ async function handleDelete(row: MpAccountApi.Account) {
 }
 
 /** 生成二维码 */
-async function handleGenerateQrCode(row: MpAccountApi.Account) {
+async function handleGenerateQrCode(row: MpAccountRespVO) {
   try {
     await confirm('是否确认生成公众号二维码？');
   } catch {
@@ -72,7 +72,7 @@ async function handleGenerateQrCode(row: MpAccountApi.Account) {
 }
 
 /** 清空 API 配额 */
-async function handleCleanQuota(row: MpAccountApi.Account) {
+async function handleCleanQuota(row: MpAccountRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在清空 API 配额',
   });
@@ -111,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpAccountApi.Account>,
+  } as VxeTableGridOptions<MpAccountRespVO>,
 });
 </script>
 

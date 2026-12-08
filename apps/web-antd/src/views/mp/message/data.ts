@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMessageApi } from '#/api/mp/message';
+import type { MpMessageRespVO } from '#/api/mp/message';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -48,7 +48,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MpMessageApi.Message>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<MpMessageRespVO>['columns'] {
   return [
     {
       field: 'createTime',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpAutoReplyApi } from '#/api/mp/autoReply';
+import type { MpAutoReplyRespVO } from '#/api/mp/auto-reply';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import {
   deleteAutoReply,
   getAutoReply,
   getAutoReplyPage,
-} from '#/api/mp/autoReply';
+} from '#/api/mp/auto-reply';
 import { $t } from '#/locales';
 import { WxAccountSelect } from '#/views/mp/components';
 
@@ -75,7 +75,7 @@ async function handleCreate() {
 }
 
 /** 修改自动回复 */
-async function handleEdit(row: MpAutoReplyApi.AutoReply) {
+async function handleEdit(row: MpAutoReplyRespVO) {
   const data = await getAutoReply(row.id!);
   formModalApi
     .setData({
@@ -87,7 +87,7 @@ async function handleEdit(row: MpAutoReplyApi.AutoReply) {
 }
 
 /** 删除自动回复 */
-async function handleDelete(row: MpAutoReplyApi.AutoReply) {
+async function handleDelete(row: MpAutoReplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', ['自动回复']),
   });
@@ -126,6 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageSize: page.pageSize,
             type: Number(msgType.value) as AutoReplyMsgType,
             ...formValues,
+            accountId: formValues.accountId,
           });
           replyCount.value = data.list.length;
           return data;
@@ -141,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpAutoReplyApi.AutoReply>,
+  } as VxeTableGridOptions<MpAutoReplyRespVO>,
 });
 </script>
 

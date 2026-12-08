@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { MpAccountApi } from '#/api/mp/account';
+import type {
+  MpAccountCreateReqVO,
+  MpAccountRespVO,
+  MpAccountUpdateReqVO,
+} from '#/api/mp/account';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +18,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MpAccountApi.Account>();
+const formData = ref<MpAccountRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['公众号账号'])
@@ -42,9 +46,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MpAccountApi.Account;
+    const values = await formApi.getValues();
     try {
-      await (formData.value?.id ? updateAccount(data) : createAccount(data));
+      await (formData.value?.id
+        ? updateAccount(values as MpAccountUpdateReqVO)
+        : createAccount(values as MpAccountCreateReqVO));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -59,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MpAccountApi.Account;
+    const data = modalApi.getData() as MpAccountRespVO;
     if (!data || !data.id) {
       return;
     }

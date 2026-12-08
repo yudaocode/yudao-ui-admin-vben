@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpUserApi } from '#/api/mp/user/index';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { nextTick, onMounted, reactive, ref, unref } from 'vue';
 
@@ -29,7 +29,7 @@ const queryParams = reactive({
   pageSize: 14, // 每页显示多少条
 });
 
-const user: Partial<MpUserApi.User> = reactive({
+const user: Partial<MpUserRespVO> & { avatar?: string } = reactive({
   accountId, // 公众号账号编号
   avatar: preferences.app.defaultAvatar,
   nickname: '用户', // 由于微信不再提供昵称，直接使用"用户"展示
@@ -49,7 +49,7 @@ const msgDivRef = ref<HTMLDivElement | null>(null); // 消息显示窗口ref，�
 /** 完成加载 */
 onMounted(async () => {
   const data = await getUser(props.userId);
-  user.nickname = data.nickname?.length > 0 ? data.nickname : user.nickname;
+  user.nickname = data.nickname && data.nickname.length > 0 ? data.nickname : user.nickname;
   user.avatar = data.headImageUrl || user.avatar;
   accountId.value = data.accountId;
   reply.value.accountId = data.accountId;
@@ -75,7 +75,7 @@ async function sendMsg() {
   const data = await sendMessage({
     ...reply.value,
     userId: props.userId,
-  } as any);
+  });
   sendLoading.value = false;
 
   list.value = [...list.value, data];

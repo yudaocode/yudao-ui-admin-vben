@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMaterialApi } from '#/api/mp/material';
+import type { MpMaterialRespVO } from '#/api/mp/material';
 
 import { ref } from 'vue';
 
@@ -25,10 +25,10 @@ import {
   useImageGridColumns,
   useVideoGridColumns,
   useVoiceGridColumns,
-} from './modules/data';
+} from './data';
 import { UploadType } from './modules/upload';
-import UploadFile from './modules/UploadFile.vue';
-import UploadVideo from './modules/UploadVideo.vue';
+import UploadFile from './modules/upload-file.vue';
+import UploadVideo from './modules/upload-video.vue';
 
 defineOptions({ name: 'MpMaterial' });
 
@@ -101,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpMaterialApi.Material>,
+  } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
 // 当 tab 切换时，更新 Grid 的 columns 和 rowConfig

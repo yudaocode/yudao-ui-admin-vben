@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UploadFiles, UploadProps, UploadRawFile } from 'element-plus';
 
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftArticle } from '#/api/mp/draft';
 
 import { computed, ref } from 'vue';
 
@@ -16,11 +16,11 @@ import { WxMaterialSelect } from '#/views/mp/components/';
 const props = defineProps<{
   accountId: number;
   isFirst: boolean;
-  modelValue: MpDraftApi.NewsItem;
+  modelValue: MpDraftArticle;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftApi.NewsItem): void;
+  (e: 'update:modelValue', v: MpDraftArticle): void;
 }>();
 
 const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-permanent`; // 上传永久素材的地址
@@ -28,7 +28,7 @@ const accessStore = useAccessStore();
 const HEADERS = computed(() => ({
   Authorization: `Bearer ${accessStore.accessToken}`,
 }));
-const newsItem = computed<MpDraftApi.NewsItem>({
+const newsItem = computed<MpDraftArticle>({
   get() {
     return props.modelValue;
   },

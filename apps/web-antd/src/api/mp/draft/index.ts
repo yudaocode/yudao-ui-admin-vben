@@ -2,59 +2,46 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MpDraftApi {
-  /** 草稿文章信息 */
-  export interface Article {
-    title: string;
-    author: string;
-    digest: string;
-    content: string;
-    contentSourceUrl: string;
-    thumbMediaId: string;
-    showCoverPic: number;
-    needOpenComment: number;
-    onlyFansCanComment: number;
-  }
+/** 公众号草稿分页 Request VO */
+export interface MpDraftPageReqVO extends PageParam {
+  accountId: number; // 公众号账号的编号
+}
 
-  /** 草稿信息 */
-  export interface Draft {
-    id?: number;
-    accountId: number;
-    mediaId: string;
-    articles: Article[];
-    createTime?: Date;
-  }
+/** 公众号草稿的图文条目，对应 WxJava WxMpDraftArticles。创建、更新请求和列表响应共用 */
+export interface MpDraftArticle {
+  title: string; // 标题
+  author: string; // 作者
+  digest: string; // 摘要
+  content: string; // 内容
+  contentSourceUrl: string; // 原文链接
+  thumbMediaId: string; // 封面图的素材编号
+  showCoverPic: number; // 是否显示封面
+  needOpenComment: number; // 是否打开评论
+  onlyFansCanComment: number; // 是否只有粉丝可以评论
+  url?: string; // 图文在微信侧的链接
+  thumbUrl: string; // 封面图地址，列表时后端按 thumbMediaId 回填
+  picUrl?: string; // 用于预览封面，前端自加，后端没有
+}
 
-  /** 图文项（包含预览字段） */
-  export interface NewsItem {
-    title: string;
-    thumbMediaId: string;
-    author: string;
-    digest: string;
-    showCoverPic: number;
-    content: string;
-    contentSourceUrl: string;
-    needOpenComment: number;
-    onlyFansCanComment: number;
-    thumbUrl: string;
-    picUrl?: string; // 用于预览封面
-  }
+/** 公众号草稿的图文列表，对应 WxJava WxMpDraftInfo */
+export interface MpDraftContent {
+  newsItem: MpDraftArticle[]; // 图文条目
+}
 
-  /** 图文列表 */
-  export interface NewsItemList {
-    newsItem: NewsItem[];
-  }
+/** 公众号草稿列表的一项，对应 WxJava WxMpDraftItem */
+export interface MpDraftItem {
+  mediaId: string; // 草稿的素材编号
+  content: MpDraftContent; // 图文内容
+  updateTime: number; // 更新时间，秒级时间戳
+}
 
-  /** 草稿文章（用于展示） */
-  export interface DraftArticle {
-    mediaId: string;
-    content: NewsItemList;
-    updateTime: number;
-  }
+/** 创建公众号草稿的请求体，对应 WxJava WxMpAddDraft */
+export interface MpDraftCreateReq {
+  articles: MpDraftArticle[]; // 图文条目
 }
 
 /** 创建空的图文项 */
-export function createEmptyNewsItem(): MpDraftApi.NewsItem {
+export function createEmptyNewsItem(): MpDraftArticle {
   return {
     title: '',
     thumbMediaId: '',
@@ -69,38 +56,35 @@ export function createEmptyNewsItem(): MpDraftApi.NewsItem {
   };
 }
 
-/** 查询草稿列表 */
-export function getDraftPage(params: PageParam) {
-  return requestClient.get<PageResult<MpDraftApi.Draft>>('/mp/draft/page', {
+/** 查询草稿分页 */
+export function getDraftPage(params: MpDraftPageReqVO) {
+  return requestClient.get<PageResult<MpDraftItem>>('/mp/draft/page', {
     params,
   });
 }
 
 /** 创建草稿 */
-export function createDraft(accountId: number, articles: MpDraftApi.Article[]) {
-  return requestClient.post(
-    '/mp/draft/create',
-    { articles },
-    {
-      params: { accountId },
-    },
-  );
+export function createDraft(accountId: number, articles: MpDraftArticle[]) {
+  const data: MpDraftCreateReq = { articles };
+  return requestClient.post<string>('/mp/draft/create', data, {
+    params: { accountId },
+  });
 }
 
 /** 更新草稿 */
 export function updateDraft(
   accountId: number,
   mediaId: string,
-  articles: MpDraftApi.Article[],
+  articles: MpDraftArticle[],
 ) {
-  return requestClient.put('/mp/draft/update', articles, {
+  return requestClient.put<boolean>('/mp/draft/update', articles, {
     params: { accountId, mediaId },
   });
 }
 
 /** 删除草稿 */
 export function deleteDraft(accountId: number, mediaId: string) {
-  return requestClient.delete('/mp/draft/delete', {
+  return requestClient.delete<boolean>('/mp/draft/delete', {
     params: { accountId, mediaId },
   });
 }

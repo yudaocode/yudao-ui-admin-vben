@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpTagApi } from '#/api/mp/tag';
+import type { MpTagRespVO } from '#/api/mp/tag';
 
 import { ref } from 'vue';
 
@@ -47,7 +47,7 @@ async function handleCreate() {
 }
 
 /** 编辑标签 */
-async function handleEdit(row: MpTagApi.Tag) {
+async function handleEdit(row: MpTagRespVO) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
   if (!accountId) {
@@ -58,7 +58,7 @@ async function handleEdit(row: MpTagApi.Tag) {
 }
 
 /** 删除标签 */
-async function handleDelete(row: MpTagApi.Tag) {
+async function handleDelete(row: MpTagRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -115,6 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
         },
       },
@@ -128,7 +129,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpTagApi.Tag>,
+  } as VxeTableGridOptions<MpTagRespVO>,
 });
 </script>
 

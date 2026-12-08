@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpTagApi } from '#/api/mp/tag';
-import type { MpUserApi } from '#/api/mp/user';
+import type { MpTagSimpleRespVO } from '#/api/mp/tag';
+import type { MpUserRespVO } from '#/api/mp/user';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpUser' });
 
-const tagList = ref<MpTagApi.SimpleTag[]>([]);
+const tagList = ref<MpTagSimpleRespVO[]>([]);
 
 onMounted(async () => {
   tagList.value = await getSimpleTagList();
@@ -46,7 +46,7 @@ async function handleAccountChange(accountId: number) {
 }
 
 /** 编辑用户 */
-function handleEdit(row: MpUserApi.User) {
+function handleEdit(row: MpUserRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
@@ -94,6 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
         },
       },
@@ -107,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MpUserApi.User>,
+  } as VxeTableGridOptions<MpUserRespVO>,
 });
 </script>
 

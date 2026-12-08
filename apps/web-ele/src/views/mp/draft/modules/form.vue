@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MpDraftApi } from '#/api/mp/draft';
+import type { MpDraftArticle } from '#/api/mp/draft';
 
 import { computed, ref } from 'vue';
 
@@ -16,9 +16,9 @@ const emit = defineEmits(['success']);
 const formData = ref<{
   accountId: number;
   mediaId?: string;
-  newsList?: MpDraftApi.NewsItem[];
+  newsList?: MpDraftArticle[];
 }>();
-const newsList = ref<MpDraftApi.NewsItem[]>([]);
+const newsList = ref<MpDraftArticle[]>([]);
 
 const getTitle = computed(() => {
   return formData.value?.mediaId ? '修改图文' : '新建图文';
@@ -62,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
       accountId: number;
       isCreating: boolean;
       mediaId?: string;
-      newsList?: MpDraftApi.NewsItem[];
+      newsList?: MpDraftArticle[];
     };
     if (!data) {
       return;

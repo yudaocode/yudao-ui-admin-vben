@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MpMessageApi } from '#/api/mp/message';
+import type { MpMessageRespVO } from '#/api/mp/message';
 
 import { ref } from 'vue';
 
@@ -65,6 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
+            accountId: formValues.accountId,
           });
         },
       },
@@ -79,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
     },
     showOverflow: 'tooltip',
-  } as VxeTableGridOptions<MpMessageApi.Message>,
+  } as VxeTableGridOptions<MpMessageRespVO>,
 });
 </script>
 

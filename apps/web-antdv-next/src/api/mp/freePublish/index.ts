@@ -2,40 +2,43 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MpFreePublishApi {
-  /** 图文文章内容 */
-  export interface FreePublishArticle {
-    title?: string;
-    thumbUrl?: string;
-    picUrl?: string;
-    url?: string;
-  }
-
-  /** 图文内容 */
-  export interface FreePublishContent {
-    newsItem?: FreePublishArticle[];
-  }
-
-  /** 自由发布文章信息 */
-  export interface FreePublish {
-    id?: number;
-    accountId: number;
-    mediaId: string;
-    articleId: string;
-    title: string;
-    author: string;
-    digest: string;
-    content?: FreePublishContent;
-    thumbUrl: string;
-    status: number;
-    publishTime?: Date;
-    createTime?: Date;
-  }
+/** 公众号已发布列表分页 Request VO */
+export interface MpFreePublishPageReqVO extends PageParam {
+  accountId: number; // 公众号账号的编号
 }
 
-/** 查询自由发布文章列表 */
-export function getFreePublishPage(params: PageParam) {
-  return requestClient.get<PageResult<MpFreePublishApi.FreePublish>>(
+/** 公众号已发布图文的条目，对应 WxJava WxMpFreePublishArticles */
+export interface MpFreePublishArticle {
+  title?: string; // 标题
+  author?: string; // 作者
+  digest?: string; // 摘要
+  content?: string; // 内容
+  contentSourceUrl?: string; // 原文链接
+  thumbMediaId?: string; // 封面图的素材编号
+  showCoverPic?: number; // 是否显示封面
+  needOpenComment?: number; // 是否打开评论
+  onlyFansCanComment?: number; // 是否只有粉丝可以评论
+  thumbUrl?: string; // 封面图地址，列表时后端按 thumbMediaId 回填
+  picUrl?: string; // 用于预览封面，前端自加，后端没有
+  url?: string; // 文章链接
+  isDeleted?: boolean; // 是否已删除
+}
+
+/** 公众号已发布图文的内容，对应 WxJava WxMpFreePublishInfo */
+export interface MpFreePublishContent {
+  newsItem?: MpFreePublishArticle[]; // 图文条目
+}
+
+/** 公众号已发布图文列表的一项，对应 WxJava WxMpFreePublishItem */
+export interface MpFreePublishItem {
+  articleId?: string; // 发布记录的编号
+  content?: MpFreePublishContent; // 图文内容
+  updateTime?: string; // 更新时间
+}
+
+/** 查询已发布图文分页 */
+export function getFreePublishPage(params: MpFreePublishPageReqVO) {
+  return requestClient.get<PageResult<MpFreePublishItem>>(
     '/mp/free-publish/page',
     {
       params,
@@ -43,16 +46,16 @@ export function getFreePublishPage(params: PageParam) {
   );
 }
 
-/** 删除自由发布文章 */
+/** 删除已发布图文 */
 export function deleteFreePublish(accountId: number, articleId: string) {
-  return requestClient.delete('/mp/free-publish/delete', {
+  return requestClient.delete<boolean>('/mp/free-publish/delete', {
     params: { accountId, articleId },
   });
 }
 
-/** 发布自由发布文章 */
+/** 发布草稿 */
 export function submitFreePublish(accountId: number, mediaId: string) {
-  return requestClient.post('/mp/free-publish/submit', null, {
+  return requestClient.post<string>('/mp/free-publish/submit', null, {
     params: { accountId, mediaId },
   });
 }
