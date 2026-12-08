@@ -1,8 +1,8 @@
 <!-- 模拟设备 -->
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { computed, ref, watch } from 'vue';
 
@@ -34,6 +34,7 @@ import {
 } from 'element-plus';
 
 import { sendDeviceMessage } from '#/api/iot/device/device';
+import { DataDefinition } from '#/views/iot/thingmodel/components';
 import {
   bytesToBase64,
   hexToBytes,
@@ -46,13 +47,12 @@ import {
   RAW_PAYLOAD_MAX_BYTES,
 } from '#/views/iot/utils/raw';
 
-import DataDefinition from '../../../../thingmodel/modules/components/data-definition.vue';
 import DeviceDetailsMessage from './message.vue';
 
 const props = defineProps<{
-  device: IotDeviceApi.Device;
-  product: IotProductApi.Product;
-  thingModelList: ThingModelApi.ThingModel[];
+  device: IotDeviceRespVO;
+  product: IotProductRespVO;
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 const { hasAccessByCodes } = useAccess();
@@ -104,12 +104,12 @@ function setFormValue(identifier: string, value: any) {
 }
 
 /** 获取属性数据类型 */
-function getPropertyDataType(row: ThingModelApi.ThingModel) {
+function getPropertyDataType(row: IotThingModelRespVO) {
   return row.property?.dataType;
 }
 
 /** 判断属性是否为数值类型 */
-function isNumberProperty(row: ThingModelApi.ThingModel) {
+function isNumberProperty(row: IotThingModelRespVO) {
   return [
     IoTDataSpecsDataTypeEnum.DOUBLE,
     IoTDataSpecsDataTypeEnum.FLOAT,
@@ -118,7 +118,7 @@ function isNumberProperty(row: ThingModelApi.ThingModel) {
 }
 
 /** 判断属性是否使用下拉选项 */
-function isSelectProperty(row: ThingModelApi.ThingModel) {
+function isSelectProperty(row: IotThingModelRespVO) {
   return [
     IoTDataSpecsDataTypeEnum.BOOL,
     IoTDataSpecsDataTypeEnum.ENUM,
@@ -126,7 +126,7 @@ function isSelectProperty(row: ThingModelApi.ThingModel) {
 }
 
 /** 获取属性选项 */
-function getPropertyOptions(row: ThingModelApi.ThingModel) {
+function getPropertyOptions(row: IotThingModelRespVO) {
   const list = row.property?.dataSpecsList || [];
   if (list.length > 0) {
     return list.map((item: any) => ({
@@ -144,14 +144,14 @@ function getPropertyOptions(row: ThingModelApi.ThingModel) {
 }
 
 /** 获取物模型选项原始值 */
-function getMatchedPropertyOption(row: ThingModelApi.ThingModel, value: any) {
+function getMatchedPropertyOption(row: IotThingModelRespVO, value: any) {
   return row.property?.dataSpecsList?.find(
     (item: any) => String(item.value) === String(value),
   );
 }
 
 /** 按物模型数据类型转换属性值 */
-function normalizePropertyValue(row: ThingModelApi.ThingModel, value: any) {
+function normalizePropertyValue(row: IotThingModelRespVO, value: any) {
   if (value === undefined || value === null || value === '') {
     return undefined;
   }
@@ -215,7 +215,7 @@ async function handlePropertyPost() {
 }
 
 // 事件上报
-async function handleEventPost(row: ThingModelApi.ThingModel) {
+async function handleEventPost(row: IotThingModelRespVO) {
   try {
     const valueStr = formData.value[row.identifier!];
     let eventValue: any;
@@ -304,7 +304,7 @@ async function handlePropertySet() {
 }
 
 // 服务调用
-async function handleServiceInvoke(row: ThingModelApi.ThingModel) {
+async function handleServiceInvoke(row: IotThingModelRespVO) {
   try {
     const valueStr = formData.value[row.identifier!];
     let inputParams: any = {};

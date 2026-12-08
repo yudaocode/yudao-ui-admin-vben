@@ -1,8 +1,8 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AlertRecordApi } from '#/api/iot/alert/record';
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotAlertRecordRespVO } from '#/api/iot/alert/record';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -13,8 +13,8 @@ import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let productList: IotProductApi.Product[] = [];
-let deviceList: IotDeviceApi.Device[] = [];
+let productList: IotProductRespVO[] = [];
+let deviceList: IotDeviceRespVO[] = [];
 export async function loadReferenceList() {
   [productList, deviceList] = await Promise.all([
     getSimpleProductList(),
@@ -111,7 +111,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AlertRecordApi.AlertRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotAlertRecordRespVO>['columns'] {
   return [
     {
       field: 'id',

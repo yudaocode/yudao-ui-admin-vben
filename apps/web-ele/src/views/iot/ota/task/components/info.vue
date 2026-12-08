@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { IoTOtaTaskApi } from '#/api/iot/ota/task';
+import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 
-import { Card } from 'ant-design-vue';
+import { ElCard } from 'element-plus';
 
 import { useDescription } from '#/components/description';
 
@@ -9,18 +9,18 @@ import { useDetailSchema } from '../data';
 
 defineProps<{
   loading?: boolean;
-  task?: IoTOtaTaskApi.Task;
+  task?: IotOtaTaskRespVO;
 }>();
 
 const [Description] = useDescription({
-  bordered: true,
+  border: true,
   column: 3,
   schema: useDetailSchema(),
 });
 </script>
 
 <template>
-  <Card title="任务信息" :loading="loading">
+  <ElCard v-loading="loading" header="任务信息">
     <Description :data="task" />
-  </Card>
+  </ElCard>
 </template>

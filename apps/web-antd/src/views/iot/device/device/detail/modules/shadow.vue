@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { TableColumnType } from 'ant-design-vue';
 
-import type { IotDeviceShadowApi } from '#/api/iot/device/shadow';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceShadowPropertyRespVO, IotDeviceShadowRespVO } from '#/api/iot/device/shadow';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -41,7 +41,7 @@ import {
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 const { hasAccessByCodes } = useAccess();
@@ -50,7 +50,7 @@ const loading = ref(false); // 加载中
 const updating = ref(false); // 下发期望中
 const resetting = ref(false); // 重置中
 const statusUpdating = ref(false); // 开关更新中
-const shadow = ref<IotDeviceShadowApi.Shadow>({
+const shadow = ref<IotDeviceShadowRespVO>({
   version: 0,
   shadowTime: 0,
   status: CommonStatusEnum.ENABLE,
@@ -144,7 +144,7 @@ async function handleStatusChange(checked: boolean | number | string) {
 }
 
 /** 期望值的输入方式，按物模型数据类型区分 */
-function getDesiredInputType(row: ThingModelApi.ThingModel) {
+function getDesiredInputType(row: IotThingModelRespVO) {
   switch (row.property?.dataType) {
     case IoTDataSpecsDataTypeEnum.ARRAY:
     case IoTDataSpecsDataTypeEnum.STRUCT: {
@@ -169,7 +169,7 @@ function getDesiredInputType(row: ThingModelApi.ThingModel) {
 }
 
 /** 布尔、枚举的可选值：保留物模型定义的原始类型 */
-function getSelectOptions(row: ThingModelApi.ThingModel) {
+function getSelectOptions(row: IotThingModelRespVO) {
   return (row.property?.dataSpecsList || []).map((item) => ({
     label: `${item.name}（${item.value}）`,
     value: item.value,
@@ -274,7 +274,7 @@ function isDelta(row: { desiredValue?: any; reportedValue?: any }) {
 }
 
 /** 差异行高亮 */
-function getRowClassName(record: IotDeviceShadowApi.ShadowProperty) {
+function getRowClassName(record: IotDeviceShadowPropertyRespVO) {
   return isDelta(record) ? 'shadow-delta-row' : '';
 }
 

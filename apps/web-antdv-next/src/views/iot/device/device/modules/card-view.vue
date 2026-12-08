@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PageParam } from '@vben/request';
 
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
 import { onMounted, ref } from 'vue';
 
@@ -51,7 +51,7 @@ const emit = defineEmits<{
 const { hasAccessByCodes } = useAccess();
 
 const loading = ref(false);
-const list = ref<IotDeviceApi.Device[]>([]);
+const list = ref<IotDeviceRespVO[]>([]);
 const total = ref(0);
 const queryParams = ref<Partial<PageParam>>({
   pageNo: 1,

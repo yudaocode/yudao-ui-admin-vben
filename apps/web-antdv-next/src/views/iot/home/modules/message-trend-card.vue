@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { IotStatisticsApi } from '#/api/iot/statistics';
+import type {
+  IotStatisticsDeviceMessageReqVO,
+  IotStatisticsDeviceMessageSummaryByDateRespVO,
+} from '#/api/iot/statistics';
 
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
@@ -23,7 +26,7 @@ const messageChartRef = ref();
 const { renderEcharts } = useEcharts(messageChartRef);
 
 const loading = ref(false); // 加载状态
-const messageData = ref<IotStatisticsApi.DeviceMessageSummaryByDateRespVO[]>(
+const messageData = ref<IotStatisticsDeviceMessageSummaryByDateRespVO[]>(
   [],
 ); // 消息趋势数据
 const isFirstMount = ref(true); // 首次挂载标记，用于跳过子组件 mount 时的默认 emit
@@ -41,7 +44,7 @@ function formatDateRangeWithTime(dates: [string, string]): [string, string] {
 }
 
 /** 查询参数 */
-const queryParams = reactive<IotStatisticsApi.DeviceMessageReqVO>({
+const queryParams = reactive<IotStatisticsDeviceMessageReqVO>({
   interval: 1, // 默认按天
   times: formatDateRangeWithTime(dateRange.value),
 });

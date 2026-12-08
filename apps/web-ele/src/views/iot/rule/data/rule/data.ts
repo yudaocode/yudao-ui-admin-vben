@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DataRuleApi } from '#/api/iot/rule/data/rule';
+import type { IotDataRuleRespVO } from '#/api/iot/rule/data/rule';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { getDataSinkSimpleList } from '#/api/iot/rule/data/sink';
+import { getSimpleDataSinkList } from '#/api/iot/rule/data/sink';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
@@ -86,7 +86,7 @@ export function useRuleFormSchema(): VbenFormSchema[] {
       label: '数据目的',
       component: 'ApiSelect',
       componentProps: {
-        api: getDataSinkSimpleList,
+        api: getSimpleDataSinkList,
         labelField: 'name',
         valueField: 'id',
         multiple: true,
@@ -135,7 +135,7 @@ export function useSourceConfigColumns(): VxeTableGridOptions['columns'] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<DataRuleApi.DataRule>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotDataRuleRespVO>['columns'] {
   return [
     {
       field: 'id',

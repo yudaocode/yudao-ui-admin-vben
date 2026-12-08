@@ -1,6 +1,6 @@
 <!-- 属性选择器组件 -->
 <script setup lang="ts">
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelTSLRespVO, ThingModelEvent, ThingModelParam, ThingModelProperty, ThingModelService } from '#/api/iot/thingmodel';
 
 import { computed, ref, watch } from 'vue';
 
@@ -48,11 +48,11 @@ interface PropertySelectorItem {
   range?: string;
   eventType?: string;
   callType?: string;
-  inputParams?: ThingModelApi.Param[];
-  outputParams?: ThingModelApi.Param[];
-  property?: ThingModelApi.Property;
-  event?: ThingModelApi.Event;
-  service?: ThingModelApi.Service;
+  inputParams?: ThingModelParam[];
+  outputParams?: ThingModelParam[];
+  property?: ThingModelProperty;
+  event?: ThingModelEvent;
+  service?: ThingModelService;
 }
 
 const localValue = useVModel(props, 'modelValue', emit);
@@ -138,7 +138,7 @@ async function loadThingModelTSL() {
 
 /** 把 TSL 树展平为 PropertySelectorItem[] */
 function parseThingModelData(
-  tsl?: null | ThingModelApi.ThingModelTSL,
+  tsl?: IotThingModelTSLRespVO | null,
 ): PropertySelectorItem[] {
   if (!tsl) return [];
   const properties = (tsl.properties ?? []).map<PropertySelectorItem>(
@@ -185,7 +185,7 @@ function parseThingModelData(
 
 /** 获取属性取值范围：数值型给 min~max；枚举 / 布尔给选项列表 */
 function getPropertyRange(
-  property: ThingModelApi.Property,
+  property: ThingModelProperty,
 ): string | undefined {
   const specs = property.dataSpecs;
   if (specs && specs.min !== undefined && specs.max !== undefined) {

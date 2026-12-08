@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -17,8 +17,8 @@ import { $t } from '#/locales';
 import { useAdvancedFormSchema, useBasicFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<IotDeviceApi.Device>();
-const products = ref<IotProductApi.Product[]>([]);
+const formData = ref<IotDeviceRespVO>();
+const products = ref<IotProductRespVO[]>([]);
 const activeKey = ref<string[]>([]);
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>();
 
@@ -148,7 +148,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = {
       ...basicValues,
       ...advancedValues,
-    } as IotDeviceApi.Device;
+    } as IotDeviceRespVO;
     try {
       await (formData.value?.id ? updateDevice(data) : createDevice(data));
       // 关闭并提示
@@ -166,7 +166,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as IotDeviceApi.Device;
+    const data = modalApi.getData() as IotDeviceRespVO;
     if (!data || !data.id) {
       return;
     }

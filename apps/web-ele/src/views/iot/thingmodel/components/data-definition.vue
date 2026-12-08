@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import {
   getEventTypeLabel,
@@ -8,7 +8,7 @@ import {
   IoTThingModelTypeEnum,
 } from '@vben/constants';
 
-defineProps<{ data: ThingModelApi.ThingModel }>();
+defineProps<{ data: IotThingModelRespVO }>();
 const NUMBER_TYPES = new Set<string>([
   IoTDataSpecsDataTypeEnum.DOUBLE,
   IoTDataSpecsDataTypeEnum.FLOAT,

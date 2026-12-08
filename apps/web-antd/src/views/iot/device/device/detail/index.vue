@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -15,7 +15,7 @@ import { message, Tabs } from 'ant-design-vue';
 
 import { getDevice } from '#/api/iot/device/device';
 import { getProduct, ProtocolTypeEnum } from '#/api/iot/product/product';
-import { getThingModelListByProductId } from '#/api/iot/thingmodel';
+import { getThingModelList } from '#/api/iot/thingmodel';
 
 import DeviceDetailConfig from './modules/config.vue';
 import DeviceDetailsHeader from './modules/header.vue';
@@ -33,10 +33,10 @@ const { hasAccessByCodes } = useAccess();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductApi.Product>({} as IotProductApi.Product);
-const device = ref<IotDeviceApi.Device>({} as IotDeviceApi.Device);
+const product = ref<IotProductRespVO>({} as IotProductRespVO);
+const device = ref<IotDeviceRespVO>({} as IotDeviceRespVO);
 const activeTab = ref('info');
-const thingModelList = ref<ThingModelApi.ThingModel[]>([]);
+const thingModelList = ref<IotThingModelRespVO[]>([]);
 
 /** 获取设备详情 */
 async function getDeviceData(deviceId: number) {
@@ -44,7 +44,7 @@ async function getDeviceData(deviceId: number) {
   try {
     device.value = await getDevice(deviceId);
     await getProductData(device.value.productId);
-    await getThingModelList(device.value.productId);
+    await loadThingModelList(device.value.productId);
   } catch {
     message.error('获取设备详情失败');
   } finally {
@@ -62,9 +62,9 @@ async function getProductData(productId: number) {
 }
 
 /** 获取物模型列表 */
-async function getThingModelList(productId: number) {
+async function loadThingModelList(productId: number) {
   try {
-    const data = await getThingModelListByProductId(productId);
+    const data = await getThingModelList({ productId });
     thingModelList.value = data || [];
   } catch {
     message.error('获取物模型列表失败');

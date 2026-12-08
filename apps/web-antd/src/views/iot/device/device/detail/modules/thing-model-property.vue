@@ -1,7 +1,7 @@
 <!-- 设备属性管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDevicePropertyDetailRespVO } from '#/api/iot/device/device';
 
 import {
   nextTick,
@@ -35,8 +35,8 @@ import DeviceDetailsThingModelPropertyHistory from './thing-model-property-histo
 const props = defineProps<{ deviceId: number }>();
 
 const loading = ref(true); // 列表的加载中
-const list = ref<IotDeviceApi.DevicePropertyDetail[]>([]); // 显示的列表数据
-const filterList = ref<IotDeviceApi.DevicePropertyDetail[]>([]); // 完整的数据列表
+const list = ref<IotDevicePropertyDetailRespVO[]>([]); // 显示的列表数据
+const filterList = ref<IotDevicePropertyDetailRespVO[]>([]); // 完整的数据列表
 const queryParams = reactive({
   keyword: '' as string,
 }); // 查询参数
@@ -45,7 +45,7 @@ let autoRefreshTimer: any = null; // 定时器
 const viewMode = ref<'card' | 'list'>('card'); // 视图模式状态
 
 /** Grid 列定义 */
-function useGridColumns(): VxeTableGridOptions<IotDeviceApi.DevicePropertyDetail>['columns'] {
+function useGridColumns(): VxeTableGridOptions<IotDevicePropertyDetailRespVO>['columns'] {
   return [
     {
       field: 'identifier',
@@ -104,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           if (queryParams.keyword.trim()) {
             const keyword = queryParams.keyword.toLowerCase();
             filteredData = data.filter(
-              (item: IotDeviceApi.DevicePropertyDetail) =>
+              (item: IotDevicePropertyDetailRespVO) =>
                 item.identifier?.toLowerCase().includes(keyword) ||
                 item.name?.toLowerCase().includes(keyword),
             );
@@ -126,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<IotDeviceApi.DevicePropertyDetail>,
+  } as VxeTableGridOptions<IotDevicePropertyDetailRespVO>,
 });
 
 // 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口
@@ -146,7 +146,7 @@ gridApi.query = async () => {
     if (queryParams.keyword.trim()) {
       const keyword = queryParams.keyword.toLowerCase();
       filteredData = dataArray.filter(
-        (item: IotDeviceApi.DevicePropertyDetail) =>
+        (item: IotDevicePropertyDetailRespVO) =>
           item.identifier?.toLowerCase().includes(keyword) ||
           item.name?.toLowerCase().includes(keyword),
       );
@@ -189,7 +189,7 @@ function handleFilter() {
   if (queryParams.keyword.trim()) {
     const keyword = queryParams.keyword.toLowerCase();
     list.value = filterList.value.filter(
-      (item: IotDeviceApi.DevicePropertyDetail) =>
+      (item: IotDevicePropertyDetailRespVO) =>
         item.identifier?.toLowerCase().includes(keyword) ||
         item.name?.toLowerCase().includes(keyword),
     );
@@ -231,7 +231,7 @@ function openHistory(deviceId: number, identifier: string, dataType: string) {
 }
 
 /** 格式化属性值和单位 */
-function formatValueWithUnit(item: IotDeviceApi.DevicePropertyDetail) {
+function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   if (item.value === null || item.value === undefined || item.value === '') {
     return '-';
   }

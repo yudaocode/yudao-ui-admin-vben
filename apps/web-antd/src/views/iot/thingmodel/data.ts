@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { DICT_TYPE, getDataTypeOptionsLabel } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -22,7 +22,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<ThingModelApi.ThingModel>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotThingModelRespVO>['columns'] {
   return [
     {
       field: 'type',

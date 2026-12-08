@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { IotProductApi } from '#/api/iot/product/product';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type {
+  IotThingModelRespVO,
+  IotThingModelSaveReqVO,
+} from '#/api/iot/thingmodel';
 
 import { computed, inject, ref } from 'vue';
 
@@ -32,10 +35,15 @@ import ThingModelService from './service.vue';
 
 const emit = defineEmits(['success']);
 
-const product = inject<Ref<IotProductApi.Product>>(IOT_PROVIDE_KEY.PRODUCT);
+/** 物模型表单数据：新增时功能名称、标识符等尚未填写，产品信息在提交时补全 */
+interface ThingModelFormData extends Partial<IotThingModelSaveReqVO> {
+  dataType?: string; // 数据类型，与所选功能的 dataType 一致；随提交发送，后端忽略该顶层字段
+}
+
+const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT);
 
 const formRef = ref();
-const formData = ref<ThingModelApi.ThingModel>(buildEmptyFormData());
+const formData = ref<ThingModelFormData>(buildEmptyFormData());
 
 const getTitle = computed(() =>
   formData.value.id
@@ -52,9 +60,12 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = cloneDeep(formData.value);
-    data.productId = product!.value.id;
-    data.productKey = product!.value.productKey;
+    // 表单校验已保证功能名称、标识符；产品信息来自当前产品详情
+    const data = {
+      ...cloneDeep(formData.value),
+      productId: product!.value.id,
+      productKey: product!.value.productKey,
+    } as IotThingModelSaveReqVO;
     fillExtraAttributes(data);
     try {
       await (data.id ? updateThingModel(data) : createThingModel(data));
@@ -90,7 +101,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 构造空白表单数据 */
-function buildEmptyFormData(): ThingModelApi.ThingModel {
+function buildEmptyFormData(): ThingModelFormData {
   return {
     type: IoTThingModelTypeEnum.PROPERTY,
     dataType: IoTDataSpecsDataTypeEnum.INT,
@@ -112,8 +123,8 @@ function buildEmptyFormData(): ThingModelApi.ThingModel {
 
 /** 回显数据时，规整各分支字段确保子表单可绑定 */
 function normalizeFormData(
-  result: ThingModelApi.ThingModel,
-): ThingModelApi.ThingModel {
+  result: IotThingModelRespVO,
+): ThingModelFormData {
   const next: any = { ...result, type: Number(result.type) };
   if (isEmpty(next.property)) {
     next.dataType = IoTDataSpecsDataTypeEnum.INT;

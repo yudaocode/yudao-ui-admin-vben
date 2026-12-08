@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -30,7 +30,7 @@ function generateProductKey(): string {
   return result;
 }
 
-const formData = ref<IotProductApi.Product>();
+const formData = ref<IotProductRespVO>();
 const activeKey = ref<string[]>([]);
 const getTitle = computed(() => {
   return formData.value?.id
@@ -87,7 +87,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = {
       ...basicValues,
       ...advancedValues,
-    } as IotProductApi.Product;
+    } as IotProductRespVO;
     try {
       await (formData.value?.id ? updateProduct(data) : createProduct(data));
       await modalApi.close();
@@ -107,7 +107,7 @@ const [Modal, modalApi] = useVbenModal({
       schema: useBasicFormSchema(formApi, generateProductKey),
     });
     // 加载数据
-    const data = modalApi.getData() as IotProductApi.Product;
+    const data = modalApi.getData() as IotProductRespVO;
     if (!data || !data.id) {
       // 新增：确保 Collapse 折叠，并设置默认值
       activeKey.value = [];

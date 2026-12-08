@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, ref } from 'vue';
 
@@ -26,16 +26,16 @@ import { DictTag } from '#/components/dict-tag';
 import { MapDialog } from '#/components/map';
 
 interface Props {
-  device: IotDeviceApi.Device;
-  product: IotProductApi.Product;
+  device: IotDeviceRespVO;
+  product: IotProductRespVO;
 }
 
 const props = defineProps<Props>();
 
 const authDialogVisible = ref(false);
 const authPasswordVisible = ref(false);
-const authInfo = ref<IotDeviceApi.DeviceAuthInfoRespVO>(
-  {} as IotDeviceApi.DeviceAuthInfoRespVO,
+const authInfo = ref<IotDeviceAuthInfoRespVO>(
+  {} as IotDeviceAuthInfoRespVO,
 );
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>();
 

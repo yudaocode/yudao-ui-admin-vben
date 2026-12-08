@@ -5,7 +5,7 @@ import type {
   UploadUserFile,
 } from 'element-plus';
 
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceImportRespVO } from '#/api/iot/device/device';
 
 import { ref } from 'vue';
 
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       const result = await importDevice(data.file, data.updateSupport);
       // 处理导入结果提示
-      const importData = result as IotDeviceApi.DeviceImportRespVO;
+      const importData = result as IotDeviceImportRespVO;
       if (importData) {
         let text = `上传成功数量：${importData.createDeviceNames?.length || 0};`;
         if (importData.createDeviceNames?.length) {

@@ -1,7 +1,7 @@
 <!-- 设备事件管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
@@ -27,7 +27,7 @@ import { getDeviceMessagePairPage } from '#/api/iot/device/device';
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 /** 查询参数 */
@@ -40,7 +40,7 @@ let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定�
 /** 事件类型的物模型数据 */
 const eventThingModels = computed(() => {
   return props.thingModelList.filter(
-    (item: ThingModelApi.ThingModel) =>
+    (item: IotThingModelRespVO) =>
       String(item.type) === String(IoTThingModelTypeEnum.EVENT),
   );
 });
@@ -130,7 +130,7 @@ function resetQuery() {
 function getEventName(identifier: string | undefined) {
   if (!identifier) return '-';
   const event = eventThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
   return event?.name || identifier;
 }
@@ -139,7 +139,7 @@ function getEventName(identifier: string | undefined) {
 function getEventType(identifier: string | undefined) {
   if (!identifier) return '-';
   const event = eventThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
   if (!event?.event?.type) return '-';
   return getEventTypeLabel(event.event.type) || '-';

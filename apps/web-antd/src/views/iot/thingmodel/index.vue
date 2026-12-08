@@ -2,8 +2,8 @@
 import type { Ref } from 'vue';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductApi } from '#/api/iot/product/product';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { computed, inject } from 'vue';
 
@@ -16,12 +16,12 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteThingModel, getThingModelPage } from '#/api/iot/thingmodel';
 import { $t } from '#/locales';
 
+import { DataDefinition } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import { DataDefinition } from './modules/components';
 import Form from './modules/form.vue';
 import Tsl from './modules/tsl.vue';
 
-const product = inject<Ref<IotProductApi.Product>>(IOT_PROVIDE_KEY.PRODUCT);
+const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT);
 const productId = computed(() => product?.value?.id);
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -45,12 +45,12 @@ function handleCreate() {
 }
 
 /** 编辑物模型 */
-function handleEdit(row: ThingModelApi.ThingModel) {
+function handleEdit(row: IotThingModelRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除物模型 */
-async function handleDelete(row: ThingModelApi.ThingModel) {
+async function handleDelete(row: IotThingModelRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -96,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ThingModelApi.ThingModel>,
+  } as VxeTableGridOptions<IotThingModelRespVO>,
 });
 </script>
 

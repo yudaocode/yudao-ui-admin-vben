@@ -1,8 +1,8 @@
 <!-- Modbus 点位表单弹窗 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { IotDeviceModbusPointApi } from '#/api/iot/device/modbus/point';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotDeviceModbusPointRespVO } from '#/api/iot/device/modbus/point';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { computed, h, ref } from 'vue';
 
@@ -23,20 +23,20 @@ import { ElMessage } from 'element-plus';
 
 import { useVbenForm, z } from '#/adapter/form';
 import {
-  createModbusPoint,
-  getModbusPoint,
-  updateModbusPoint,
+  createDeviceModbusPoint,
+  getDeviceModbusPoint,
+  updateDeviceModbusPoint,
 } from '#/api/iot/device/modbus/point';
 import { $t } from '#/locales';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<IotDeviceModbusPointApi.ModbusPoint>();
+const formData = ref<IotDeviceModbusPointRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id ? '编辑点位' : '新增点位';
 });
 const deviceId = ref<number>(0);
-const thingModelList = ref<ThingModelApi.ThingModel[]>([]);
+const thingModelList = ref<IotThingModelRespVO[]>([]);
 
 /** 筛选属性类型的物模型 */
 const propertyList = computed(() => {
@@ -47,7 +47,7 @@ const propertyList = computed(() => {
 
 /** 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP） */
 function isBitIndexVisible(
-  values: Partial<IotDeviceModbusPointApi.ModbusPoint>,
+  values: Partial<IotDeviceModbusPointRespVO>,
 ) {
   return (
     (values.functionCode === ModbusFunctionCodeEnum.READ_HOLDING_REGISTERS ||
@@ -301,7 +301,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as IotDeviceModbusPointApi.ModbusPoint;
+      (await formApi.getValues()) as IotDeviceModbusPointRespVO;
     try {
       data.deviceId = deviceId.value;
       // 位索引隐藏时（例如改了功能码、数据类型）不提交，后端会清空
@@ -309,8 +309,8 @@ const [Modal, modalApi] = useVbenModal({
         data.bitIndex = undefined;
       }
       await (formData.value?.id
-        ? updateModbusPoint(data)
-        : createModbusPoint(data));
+        ? updateDeviceModbusPoint(data)
+        : createDeviceModbusPoint(data));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -328,7 +328,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       deviceId: number;
       id?: number;
-      thingModelList: ThingModelApi.ThingModel[];
+      thingModelList: IotThingModelRespVO[];
     };
     if (!data) {
       return;
@@ -340,7 +340,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getModbusPoint(data.id);
+      formData.value = await getDeviceModbusPoint(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
     } finally {

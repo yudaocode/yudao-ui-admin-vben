@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UploadFile } from 'antdv-next';
 
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceImportRespVO } from '#/api/iot/device/device';
 
 import { alert, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -41,7 +41,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       const result = await importDevice(data.file, data.updateSupport);
       // 处理导入结果提示
-      const importData = result as IotDeviceApi.DeviceImportRespVO;
+      const importData = result as IotDeviceImportRespVO;
       if (importData) {
         let text = `上传成功数量：${importData.createDeviceNames?.length || 0};`;
         if (importData.createDeviceNames?.length) {

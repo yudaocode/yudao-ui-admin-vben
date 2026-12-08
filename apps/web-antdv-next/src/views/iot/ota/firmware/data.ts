@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { formatDateTime } from '@vben/utils';
@@ -9,7 +9,7 @@ import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let productList: IotProductApi.Product[] = [];
+let productList: IotProductRespVO[] = [];
 export async function loadProductList() {
   productList = await getSimpleProductList();
 }

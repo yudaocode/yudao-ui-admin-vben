@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { onMounted, provide, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -23,7 +23,7 @@ const router = useRouter();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductApi.Product>({} as IotProductApi.Product);
+const product = ref<IotProductRespVO>({} as IotProductRespVO);
 const activeTab = ref('info');
 
 /** 向子组件提供产品信息 */

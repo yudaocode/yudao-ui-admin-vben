@@ -1,6 +1,6 @@
 <!-- 设备配置 -->
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
 import { computed, ref, watchEffect } from 'vue';
 
@@ -11,7 +11,7 @@ import { Alert, Button, message, Popconfirm, Textarea } from 'ant-design-vue';
 import { sendDeviceMessage, updateDevice } from '#/api/iot/device/device';
 
 const props = defineProps<{
-  device: IotDeviceApi.Device;
+  device: IotDeviceRespVO;
 }>();
 
 const emit = defineEmits<{
@@ -113,7 +113,7 @@ async function updateDeviceConfig() {
     await updateDevice({
       id: props.device.id,
       config: JSON.stringify(config.value),
-    } as IotDeviceApi.Device);
+    } as IotDeviceRespVO);
     message.success('更新成功！');
     // 触发 success 事件
     emit('success');

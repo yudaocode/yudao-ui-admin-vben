@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IoTOtaTaskRecordApi } from '#/api/iot/ota/task/record';
+import type { IotOtaTaskRecordRespVO } from '#/api/iot/ota/task/record';
 
 import { computed, ref, watch } from 'vue';
 
@@ -44,7 +44,7 @@ async function handleTabChange(tabKey: number | string) {
 }
 
 /** 取消单条记录的升级 */
-async function handleCancelUpgrade(record: IoTOtaTaskRecordApi.TaskRecord) {
+async function handleCancelUpgrade(record: IotOtaTaskRecordRespVO) {
   await cancelOtaTaskRecord(record.id!);
   message.success('取消成功');
   await gridApi.query();
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<IoTOtaTaskRecordApi.TaskRecord>,
+  } as VxeTableGridOptions<IotOtaTaskRecordRespVO>,
 });
 
 /** taskId 变化时重新查询 */

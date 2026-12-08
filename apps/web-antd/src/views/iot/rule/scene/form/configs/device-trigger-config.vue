@@ -1,6 +1,6 @@
 <!-- 设备触发配置组件 -->
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleTrigger } from '#/api/iot/rule/scene';
 
 import { nextTick } from 'vue';
 
@@ -18,11 +18,11 @@ defineOptions({ name: 'DeviceTriggerConfig' });
 
 const props = defineProps<{
   index: number;
-  modelValue: RuleSceneApi.Trigger;
+  modelValue: IotSceneRuleTrigger;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: RuleSceneApi.Trigger): void;
+  (e: 'update:modelValue', value: IotSceneRuleTrigger): void;
   (e: 'triggerTypeChange', type: number): void;
 }>();
 
@@ -35,7 +35,7 @@ const maxConditionsPerGroup = 3; // 每组最多 3 个条件
  * 更新条件
  * @param condition 条件对象
  */
-function updateCondition(condition: RuleSceneApi.Trigger) {
+function updateCondition(condition: IotSceneRuleTrigger) {
   trigger.value = condition;
 }
 

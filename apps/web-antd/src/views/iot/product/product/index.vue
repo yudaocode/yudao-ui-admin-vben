@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductCategoryApi } from '#/api/iot/product/category';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductCategoryRespVO } from '#/api/iot/product/category';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { nextTick, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -27,7 +27,7 @@ import ProductCardView from './modules/card-view.vue';
 import Form from './modules/form.vue';
 
 const router = useRouter();
-const categoryList = ref<IotProductCategoryApi.ProductCategory[]>([]);
+const categoryList = ref<IotProductCategoryRespVO[]>([]);
 const viewMode = ref<'card' | 'list'>('card');
 const cardViewRef = ref();
 const queryParams = ref({
@@ -109,12 +109,12 @@ function handleCreate() {
 }
 
 /** 编辑产品 */
-function handleEdit(row: IotProductApi.Product) {
+function handleEdit(row: IotProductRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除产品 */
-async function handleDelete(row: IotProductApi.Product) {
+async function handleDelete(row: IotProductRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -151,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<IotProductApi.Product>,
+  } as VxeTableGridOptions<IotProductRespVO>,
 });
 
 /** 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口 */

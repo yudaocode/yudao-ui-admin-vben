@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DataSinkApi } from '#/api/iot/rule/data/sink';
+import type { IotDataSinkRespVO } from '#/api/iot/rule/data/sink';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -52,7 +52,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<DataSinkApi.DataSink>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotDataSinkRespVO>['columns'] {
   return [
     {
       field: 'id',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DataSinkApi } from '#/api/iot/rule/data/sink';
+import type { IotDataSinkRespVO } from '#/api/iot/rule/data/sink';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑数据目的 */
-function handleEdit(row: DataSinkApi.DataSink) {
+function handleEdit(row: IotDataSinkRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除数据目的 */
-async function handleDelete(row: DataSinkApi.DataSink) {
+async function handleDelete(row: IotDataSinkRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<DataSinkApi.DataSink>,
+  } as VxeTableGridOptions<IotDataSinkRespVO>,
 });
 </script>
 

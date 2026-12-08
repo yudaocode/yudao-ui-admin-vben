@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IoTOtaTaskApi } from '#/api/iot/ota/task';
+import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 
 import { Card } from 'antdv-next';
 
@@ -9,7 +9,7 @@ import { useDetailSchema } from '../data';
 
 defineProps<{
   loading?: boolean;
-  task?: IoTOtaTaskApi.Task;
+  task?: IotOtaTaskRespVO;
 }>();
 
 const [Description] = useDescription({

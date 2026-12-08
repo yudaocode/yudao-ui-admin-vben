@@ -21,6 +21,7 @@ import { Button, Popover, Tag, TextArea } from 'antdv-next';
 defineOptions({ name: 'JsonParamsInput' });
 
 const props = withDefaults(defineProps<Props>(), {
+  modelValue: '',
   type: JsonParamsInputTypeEnum.SERVICE,
   placeholder: JSON_PARAMS_INPUT_CONSTANTS.PLACEHOLDER,
 });
@@ -48,7 +49,7 @@ interface JsonParamsConfig {
 }
 
 interface Props {
-  modelValue: string;
+  modelValue?: string;
   config: JsonParamsConfig;
   type?: JsonParamsInputType;
   placeholder?: string;

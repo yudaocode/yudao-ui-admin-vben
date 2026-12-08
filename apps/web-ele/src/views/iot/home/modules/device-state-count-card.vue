@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotStatisticsApi } from '#/api/iot/statistics';
+import type { IotStatisticsSummaryRespVO } from '#/api/iot/statistics';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -13,7 +13,7 @@ defineOptions({ name: 'DeviceStateCountCard' });
 
 const props = defineProps<{
   loading?: boolean;
-  statsData: IotStatisticsApi.StatisticsSummaryRespVO;
+  statsData: IotStatisticsSummaryRespVO;
 }>();
 
 const deviceOnlineChartRef = ref();

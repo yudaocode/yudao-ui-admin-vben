@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,7 +20,7 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const productList = ref<IotProductApi.Product[]>([]);
+const productList = ref<IotProductRespVO[]>([]);
 
 /** 处理选择变化 */
 function handleChange(value: any) {

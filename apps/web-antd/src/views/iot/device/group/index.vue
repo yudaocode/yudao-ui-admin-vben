@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceGroupApi } from '#/api/iot/device/group';
+import type { IotDeviceGroupRespVO } from '#/api/iot/device/group';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑设备分组 */
-function handleEdit(row: IotDeviceGroupApi.DeviceGroup) {
+function handleEdit(row: IotDeviceGroupRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除设备分组 */
-async function handleDelete(row: IotDeviceGroupApi.DeviceGroup) {
+async function handleDelete(row: IotDeviceGroupRespVO) {
   if (row.deviceCount && row.deviceCount > 0) {
     message.warning(
       `分组「${row.name}」下存在 ${row.deviceCount} 台设备，无法删除`,
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IotDeviceGroupApi.DeviceGroup>,
+  } as VxeTableGridOptions<IotDeviceGroupRespVO>,
 });
 </script>
 

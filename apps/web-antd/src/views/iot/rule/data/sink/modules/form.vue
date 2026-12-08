@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { DataSinkApi } from '#/api/iot/rule/data/sink';
+import type { IotDataSinkSaveReqVO } from '#/api/iot/rule/data/sink';
 
 import { computed, ref } from 'vue';
 
@@ -32,7 +32,7 @@ import {
 const emit = defineEmits(['success']);
 
 const formRef = ref();
-const formData = ref<DataSinkApi.DataSink>(buildEmptyFormData());
+const formData = ref<IotDataSinkSaveReqVO>(buildEmptyFormData());
 
 const getTitle = computed(() =>
   formData.value.id
@@ -70,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      formData.value = await getDataSink(data.id);
+      formData.value = (await getDataSink(data.id)) as IotDataSinkSaveReqVO;
     } finally {
       modalApi.unlock();
     }
@@ -78,12 +78,12 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 构造空白表单数据 */
-function buildEmptyFormData(): DataSinkApi.DataSink {
+function buildEmptyFormData(): IotDataSinkSaveReqVO {
   return {
     status: CommonStatusEnum.ENABLE,
     type: IotDataSinkTypeEnum.HTTP,
     config: {} as any,
-  };
+  } as IotDataSinkSaveReqVO;
 }
 
 /** 类型切换时清空配置，子组件 onMounted 会按新类型重新初始化 */

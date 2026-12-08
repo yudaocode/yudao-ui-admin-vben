@@ -1,6 +1,6 @@
 <!-- 单个条件配置组件 -->
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
 import { computed, ref } from 'vue';
 
@@ -25,12 +25,12 @@ import CurrentTimeConditionConfig from './current-time-condition-config.vue';
 defineOptions({ name: 'ConditionConfig' });
 
 const props = defineProps<{
-  modelValue: RuleSceneApi.TriggerCondition;
+  modelValue: IotSceneRuleTriggerCondition;
   triggerType: number;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: RuleSceneApi.TriggerCondition): void;
+  (e: 'update:modelValue', value: IotSceneRuleTriggerCondition): void;
 }>();
 
 /** 获取设备状态选项 */
@@ -84,7 +84,7 @@ function updateConditionField(field: any, value: any) {
  * 更新整个条件对象
  * @param newCondition 新的条件对象
  */
-function updateCondition(newCondition: RuleSceneApi.TriggerCondition) {
+function updateCondition(newCondition: IotSceneRuleTriggerCondition) {
   condition.value = newCondition;
   emit('update:modelValue', condition.value);
 }

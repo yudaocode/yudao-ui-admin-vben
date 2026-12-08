@@ -1,6 +1,6 @@
 <!-- 当前时间条件配置组件 -->
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
 import { computed, watch } from 'vue';
 
@@ -23,11 +23,11 @@ import {
 defineOptions({ name: 'CurrentTimeConditionConfig' });
 
 const props = defineProps<{
-  modelValue: RuleSceneApi.TriggerCondition;
+  modelValue: IotSceneRuleTriggerCondition;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: RuleSceneApi.TriggerCondition): void;
+  (e: 'update:modelValue', value: IotSceneRuleTriggerCondition): void;
 }>();
 
 const condition = useVModel(props, 'modelValue', emit);

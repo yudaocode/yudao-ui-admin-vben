@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { NumberDictDataType } from '@vben/hooks';
 
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -20,7 +20,7 @@ const router = useRouter();
 const mapContainerRef = ref<HTMLElement>(); // 地图容器节点
 let mapInstance: any = null; // 百度地图实例
 const loading = ref(true); // 加载状态
-const deviceList = ref<IotDeviceApi.Device[]>([]); // 设备分布列表
+const deviceList = ref<IotDeviceRespVO[]>([]); // 设备分布列表
 
 const hasData = computed(() => deviceList.value.length > 0); // 是否有数据
 

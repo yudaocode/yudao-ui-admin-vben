@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotDeviceGroupApi } from '#/api/iot/device/group';
+import type { IotDeviceGroupRespVO } from '#/api/iot/device/group';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<IotDeviceGroupApi.DeviceGroup>();
+const formData = ref<IotDeviceGroupRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['设备分组'])
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as IotDeviceGroupApi.DeviceGroup;
+    const data = (await formApi.getValues()) as IotDeviceGroupRespVO;
     try {
       await (formData.value?.id
         ? updateDeviceGroup(data)
@@ -65,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as IotDeviceGroupApi.DeviceGroup;
+    const data = modalApi.getData() as IotDeviceGroupRespVO;
     if (!data || !data.id) {
       return;
     }

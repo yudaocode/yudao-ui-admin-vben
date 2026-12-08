@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductCategoryApi } from '#/api/iot/product/category';
+import type { IotProductCategoryRespVO } from '#/api/iot/product/category';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<IotProductCategoryApi.ProductCategory>();
+const formData = ref<IotProductCategoryRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['产品分类'])
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as IotProductCategoryApi.ProductCategory;
+      (await formApi.getValues()) as IotProductCategoryRespVO;
     try {
       await (formData.value?.id
         ? updateProductCategory(data)
@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as IotProductCategoryApi.ProductCategory;
+    const data = modalApi.getData() as IotProductCategoryRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IoTOtaFirmwareApi } from '#/api/iot/ota/firmware';
+import type { IotOtaFirmwareRespVO } from '#/api/iot/ota/firmware';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -10,15 +10,14 @@ import { parseId } from '@vben/utils';
 import { getOtaFirmware } from '#/api/iot/ota/firmware';
 import { getOtaTaskRecordStatusStatistics } from '#/api/iot/ota/task/record';
 
-import OtaTaskList from '../../task/modules/list.vue';
-import UpgradeStatistics from '../../task/modules/statistics.vue';
+import { OtaTaskList, UpgradeStatistics } from '../../task/components';
 import FirmwareInfo from './modules/info.vue';
 
 const route = useRoute();
 
 const firmwareId = ref(parseId(route.params.id) as number);
 const firmwareLoading = ref(false);
-const firmware = ref<IoTOtaFirmwareApi.Firmware>();
+const firmware = ref<IotOtaFirmwareRespVO>();
 
 const firmwareStatisticsLoading = ref(false);
 const firmwareStatistics = ref<Record<string, number>>({});

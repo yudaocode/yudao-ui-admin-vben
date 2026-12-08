@@ -1,6 +1,6 @@
 <!-- 数据解析 -->
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO, IotProductScriptDebugReqVO, IotProductScriptDebugRespVO } from '#/api/iot/product/product';
 
 import { computed, ref, watch } from 'vue';
 
@@ -30,7 +30,7 @@ import {
 } from '#/views/iot/utils/raw';
 
 interface Props {
-  product: IotProductApi.Product;
+  product: IotProductRespVO;
 }
 
 const props = defineProps<Props>();
@@ -156,7 +156,7 @@ const debugDirection = ref<'decode' | 'encode'>('decode'); // 调试方向
 const debugInputHex = ref(''); // 上行解码：输入 HEX
 const debugInputJson = ref(''); // 下行编码：输入 JSON 消息
 const debugLoading = ref(false); // 调试中
-const debugResult = ref<IotProductApi.ProductScriptDebugResp>(); // 调试结果
+const debugResult = ref<IotProductScriptDebugRespVO>(); // 调试结果
 // 调试结果对应的方向
 const debugResultDirection = ref<'decode' | 'encode'>('decode');
 
@@ -175,7 +175,7 @@ async function handleDebug() {
     message.warning('请先输入脚本内容');
     return;
   }
-  const data: IotProductApi.ProductScriptDebugReq = {
+  const data: IotProductScriptDebugReqVO = {
     id: props.product.id!,
     scriptContent: editorContent.value,
     direction: debugDirection.value,

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { DataRuleApi } from '#/api/iot/rule/data/rule';
+import type { IotDataRuleRespVO } from '#/api/iot/rule/data/rule';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑规则 */
-function handleEdit(row: DataRuleApi.DataRule) {
+function handleEdit(row: IotDataRuleRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除规则 */
-async function handleDelete(row: DataRuleApi.DataRule) {
+async function handleDelete(row: IotDataRuleRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<DataRuleApi.DataRule>,
+  } as VxeTableGridOptions<IotDataRuleRespVO>,
 });
 </script>
 

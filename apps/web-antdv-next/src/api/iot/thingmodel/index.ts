@@ -8,109 +8,139 @@ import { requestClient } from '#/api/request';
 
 type FormItemRule = NonNullable<FormItemProps['rules']>[number];
 
-export namespace ThingModelApi {
-  /** IoT 物模型数据 */
-  export interface ThingModel {
-    id?: number;
-    productId?: number;
-    productKey?: string;
-    identifier?: string;
-    name?: string;
-    description?: string;
-    dataType?: string;
-    type?: number; // 参见 IoTThingModelTypeEnum 枚举类
-    property?: Property;
-    event?: Event;
-    service?: Service;
-  }
-
-  /** IoT 物模型属性 */
-  export interface Property {
-    identifier?: string;
-    name?: string;
-    accessMode?: string;
-    required?: boolean;
-    dataType?: string;
-    description?: string;
-    dataSpecs?: ThingModelDataSpecs;
-    dataSpecsList?: ThingModelPropertyDataSpecs[];
-  }
-
-  /** IoT 物模型服务 */
-  export interface Service {
-    identifier?: string;
-    name?: string;
-    required?: boolean;
-    callType?: string;
-    description?: string;
-    inputParams?: Param[];
-    outputParams?: Param[];
-    method?: string;
-  }
-
-  /** IoT 物模型事件 */
-  export interface Event {
-    identifier?: string;
-    name?: string;
-    required?: boolean;
-    type?: string;
-    dataType?: string;
-    description?: string;
-    outputParams?: Param[];
-    method?: string;
-  }
-
-  /** IoT 物模型参数 */
-  export interface Param {
-    identifier?: string;
-    name?: string;
-    direction?: string;
-    paraOrder?: number;
-    dataType?: string;
-    dataSpecs?: ThingModelDataSpecs;
-    dataSpecsList?: ThingModelPropertyDataSpecs[];
-  }
-
-  /** IoT 物模型 TSL（树形）响应 */
-  export interface ThingModelTSL {
-    productId?: number;
-    productKey?: string;
-    properties?: Property[];
-    events?: Event[];
-    services?: Service[];
-  }
-
-  /** IoT 数据定义（数值型） */
-  export interface ThingModelDataSpecs {
-    accessMode?: string;
-    childDataType?: string;
-    dataSpecs?: ThingModelDataSpecs;
-    dataSpecsList?: ThingModelPropertyDataSpecs[];
-    dataType?: string;
-    defaultValue?: string;
-    description?: string;
-    identifier?: string;
-    length?: number | string;
-    min?: number | string;
-    max?: number | string;
-    name?: string;
-    precise?: string;
-    required?: boolean;
-    size?: number | string;
-    step?: number | string;
-    unit?: string;
-    unitName?: string;
-    value?: number | string;
-  }
-
-  /** IoT 数据定义（数值型） */
-  export type DataSpecsNumberData = ThingModelDataSpecs;
-
-  /** IoT 数据定义（枚举/布尔型） */
-  export type DataSpecsEnumOrBoolData = ThingModelDataSpecs;
-
-  export type ThingModelPropertyDataSpecs = Property & ThingModelDataSpecs;
+/** IoT 产品物模型分页 Request VO */
+export interface IotThingModelPageReqVO extends PageParam {
+  productId: number; // 产品编号
+  identifier?: string; // 功能标识
+  name?: string; // 功能名称
+  type?: number; // 功能类型
 }
+
+/** IoT 产品物模型列表 Request VO */
+export interface IotThingModelListReqVO {
+  productId: number; // 产品编号
+  identifier?: string; // 功能标识
+  name?: string; // 功能名称
+  type?: number; // 功能类型
+}
+
+/** IoT 产品物模型新增/修改 Request VO */
+export interface IotThingModelSaveReqVO {
+  id?: number; // 编号
+  productId: number; // 产品ID
+  productKey: string; // 产品标识
+  identifier: string; // 功能标识
+  name: string; // 功能名称
+  description?: string; // 功能描述
+  type: number; // 功能类型，参见 IoTThingModelTypeEnum 枚举类
+  property?: ThingModelProperty; // 属性
+  service?: ThingModelService; // 服务
+  event?: ThingModelEvent; // 事件
+}
+
+/** IoT 产品物模型 Response VO */
+export interface IotThingModelRespVO {
+  id?: number; // 编号
+  productId?: number; // 产品编号
+  productKey?: string; // 产品标识
+  identifier?: string; // 功能标识
+  name?: string; // 功能名称
+  description?: string; // 功能描述
+  type?: number; // 功能类型，参见 IoTThingModelTypeEnum 枚举类
+  property?: ThingModelProperty; // 属性
+  event?: ThingModelEvent; // 事件
+  service?: ThingModelService; // 服务
+  createTime?: Date; // 创建时间
+}
+
+/** IoT 产品物模型 TSL Response VO */
+export interface IotThingModelTSLRespVO {
+  productId?: number; // 产品编号
+  productKey?: string; // 产品标识
+  properties?: ThingModelProperty[]; // 属性列表
+  events?: ThingModelEvent[]; // 事件列表
+  services?: ThingModelService[]; // 服务列表
+}
+
+/** IoT 物模型属性 */
+export interface ThingModelProperty {
+  identifier?: string;
+  name?: string;
+  accessMode?: string;
+  required?: boolean;
+  dataType?: string;
+  description?: string;
+  dataSpecs?: ThingModelDataSpecs;
+  dataSpecsList?: ThingModelPropertyDataSpecs[];
+}
+
+/** IoT 物模型服务 */
+export interface ThingModelService {
+  identifier?: string;
+  name?: string;
+  required?: boolean;
+  callType?: string;
+  description?: string;
+  inputParams?: ThingModelParam[];
+  outputParams?: ThingModelParam[];
+  method?: string;
+}
+
+/** IoT 物模型事件 */
+export interface ThingModelEvent {
+  identifier?: string;
+  name?: string;
+  required?: boolean;
+  type?: string;
+  dataType?: string;
+  description?: string;
+  outputParams?: ThingModelParam[];
+  method?: string;
+}
+
+/** IoT 物模型参数 */
+export interface ThingModelParam {
+  identifier?: string;
+  name?: string;
+  direction?: string;
+  paraOrder?: number;
+  dataType?: string;
+  dataSpecs?: ThingModelDataSpecs;
+  dataSpecsList?: ThingModelPropertyDataSpecs[];
+}
+
+/** IoT 物模型数据定义 */
+export interface ThingModelDataSpecs {
+  accessMode?: string;
+  childDataType?: string;
+  dataSpecs?: ThingModelDataSpecs;
+  dataSpecsList?: ThingModelPropertyDataSpecs[];
+  dataType?: string;
+  defaultValue?: string;
+  description?: string;
+  identifier?: string;
+  length?: number | string;
+  min?: number | string;
+  max?: number | string;
+  name?: string;
+  precise?: string;
+  required?: boolean;
+  size?: number | string;
+  step?: number | string;
+  unit?: string;
+  unitName?: string;
+  value?: number | string;
+}
+
+/** IoT 物模型数据定义（数值型） */
+export type DataSpecsNumberData = ThingModelDataSpecs;
+
+/** IoT 物模型数据定义（枚举/布尔型） */
+export type DataSpecsEnumOrBoolData = ThingModelDataSpecs;
+
+/** IoT 物模型属性数据定义（属性 + 数据定义合并形态） */
+export type ThingModelPropertyDataSpecs = ThingModelDataSpecs &
+  ThingModelProperty;
 
 /** 生成「必填 + 数字」类校验器：拼到 size / length / 枚举值上 */
 function buildRequiredNumberValidator(label: string) {
@@ -219,8 +249,8 @@ export const ThingModelFormRules: Record<string, FormItemRule[]> = {
 export const validateBoolName = buildIdentifierLikeNameValidator('布尔值名称');
 
 /** 查询产品物模型分页 */
-export function getThingModelPage(params: PageParam) {
-  return requestClient.get<PageResult<ThingModelApi.ThingModel>>(
+export function getThingModelPage(params: IotThingModelPageReqVO) {
+  return requestClient.get<PageResult<IotThingModelRespVO>>(
     '/iot/thing-model/page',
     { params },
   );
@@ -228,42 +258,36 @@ export function getThingModelPage(params: PageParam) {
 
 /** 查询产品物模型详情 */
 export function getThingModel(id: number) {
-  return requestClient.get<ThingModelApi.ThingModel>(
+  return requestClient.get<IotThingModelRespVO>(
     `/iot/thing-model/get?id=${id}`,
   );
 }
 
-/** 根据产品 ID 查询物模型列表 */
-export function getThingModelListByProductId(productId: number) {
-  return requestClient.get<ThingModelApi.ThingModel[]>(
-    '/iot/thing-model/list',
-    {
-      params: { productId },
-    },
-  );
+/** 获得产品物模型列表 */
+export function getThingModelList(params: IotThingModelListReqVO) {
+  return requestClient.get<IotThingModelRespVO[]>('/iot/thing-model/list', {
+    params,
+  });
 }
 
-/** 新增物模型 */
-export function createThingModel(data: ThingModelApi.ThingModel) {
-  return requestClient.post('/iot/thing-model/create', data);
+/** 新增产品物模型 */
+export function createThingModel(data: IotThingModelSaveReqVO) {
+  return requestClient.post<number>('/iot/thing-model/create', data);
 }
 
-/** 修改物模型 */
-export function updateThingModel(data: ThingModelApi.ThingModel) {
-  return requestClient.put('/iot/thing-model/update', data);
+/** 修改产品物模型 */
+export function updateThingModel(data: IotThingModelSaveReqVO) {
+  return requestClient.put<boolean>('/iot/thing-model/update', data);
 }
 
-/** 删除物模型 */
+/** 删除产品物模型 */
 export function deleteThingModel(id: number) {
-  return requestClient.delete(`/iot/thing-model/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/iot/thing-model/delete?id=${id}`);
 }
 
-/** 获取物模型 TSL */
+/** 获得产品物模型 TSL */
 export function getThingModelTSLByProductId(productId: number) {
-  return requestClient.get<ThingModelApi.ThingModelTSL>(
-    '/iot/thing-model/get-tsl',
-    {
-      params: { productId },
-    },
-  );
+  return requestClient.get<IotThingModelTSLRespVO>('/iot/thing-model/get-tsl', {
+    params: { productId },
+  });
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
 import { nextTick } from 'vue';
 
@@ -13,11 +13,11 @@ import { Button, Tag } from 'ant-design-vue';
 import SubConditionGroupConfig from './sub-condition-group-config.vue';
 
 const props = defineProps<{
-  modelValue?: RuleSceneApi.TriggerCondition[][];
+  modelValue?: IotSceneRuleTriggerCondition[][];
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: RuleSceneApi.TriggerCondition[][]): void;
+  (e: 'update:modelValue', value: IotSceneRuleTriggerCondition[][]): void;
 }>();
 
 const conditionGroups = useVModel(props, 'modelValue', emit);
@@ -49,7 +49,7 @@ function removeConditionGroup(index: number) {
 /** 更新条件组 */
 function updateConditionGroup(
   index: number,
-  group: RuleSceneApi.TriggerCondition[],
+  group: IotSceneRuleTriggerCondition[],
 ) {
   if (conditionGroups.value) {
     conditionGroups.value[index] = group;
@@ -140,7 +140,7 @@ function updateConditionGroup(
             :trigger-type="IotRuleSceneTriggerTypeEnum.TIMER"
             :max-conditions="maxConditionsPerGroup"
             @update:model-value="
-              (value: RuleSceneApi.TriggerCondition[]) =>
+              (value: IotSceneRuleTriggerCondition[]) =>
                 updateConditionGroup(groupIndex, value)
             "
           />

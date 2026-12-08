@@ -1,7 +1,7 @@
-import type { IotStatisticsApi } from '#/api/iot/statistics';
+import type { IotStatisticsSummaryRespVO } from '#/api/iot/statistics';
 
 /** 统计数据 */
-export type StatsData = IotStatisticsApi.StatisticsSummaryRespVO;
+export type StatsData = IotStatisticsSummaryRespVO;
 
 /** 默认统计数据；用 -1 作为「未加载」哨兵，避免与「真 0 设备」混淆 */
 export const defaultStatsData: StatsData = {

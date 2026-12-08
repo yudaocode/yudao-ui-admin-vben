@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { h } from 'vue';
 
@@ -200,7 +200,7 @@ export function useAdvancedFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<IotProductApi.Product>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotProductRespVO>['columns'] {
   return [
     {
       field: 'id',

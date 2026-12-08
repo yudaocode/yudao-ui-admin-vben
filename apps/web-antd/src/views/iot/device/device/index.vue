@@ -2,9 +2,9 @@
 import type { PageParam } from '@vben/request';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotDeviceGroupApi } from '#/api/iot/device/group';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotDeviceGroupRespVO } from '#/api/iot/device/group';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { nextTick, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -29,7 +29,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteDevice,
   deleteDeviceList,
-  exportDeviceExcel,
+  exportDevice,
   getDevicePage,
 } from '#/api/iot/device/device';
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
@@ -44,8 +44,8 @@ import DeviceImportForm from './modules/import-form.vue';
 
 const route = useRoute();
 const router = useRouter();
-const products = ref<IotProductApi.Product[]>([]);
-const deviceGroups = ref<IotDeviceGroupApi.DeviceGroup[]>([]);
+const products = ref<IotProductRespVO[]>([]);
+const deviceGroups = ref<IotDeviceGroupRespVO[]>([]);
 const viewMode = ref<'card' | 'list'>('card');
 const cardViewRef = ref();
 const checkedIds = ref<number[]>([]);
@@ -123,7 +123,7 @@ async function handleViewModeChange(mode: 'card' | 'list') {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportDeviceExcel({
+  const data = await exportDevice({
     ...queryParams.value,
     pageNo: 1,
     pageSize: 999_999,
@@ -164,12 +164,12 @@ function handleCreate() {
 }
 
 /** 编辑设备 */
-function handleEdit(row: IotDeviceApi.Device) {
+function handleEdit(row: IotDeviceRespVO) {
   deviceFormModalApi.setData(row).open();
 }
 
 /** 删除设备 */
-async function handleDelete(row: IotDeviceApi.Device) {
+async function handleDelete(row: IotDeviceRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.deviceName]),
     duration: 0,
@@ -221,7 +221,7 @@ function handleImport() {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: IotDeviceApi.Device[];
+  records: IotDeviceRespVO[];
 }) {
   checkedIds.value = [
     ...new Set(
@@ -266,7 +266,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<IotDeviceApi.Device>,
+  } as VxeTableGridOptions<IotDeviceRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

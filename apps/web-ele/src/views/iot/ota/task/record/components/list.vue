@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IoTOtaTaskRecordApi } from '#/api/iot/ota/task/record';
+import type { IotOtaTaskRecordRespVO } from '#/api/iot/ota/task/record';
 
 import { computed, ref, watch } from 'vue';
 
 import { IoTOtaTaskRecordStatusEnum } from '@vben/constants';
 
-import { Card, message, Tabs } from 'ant-design-vue';
+import { ElCard, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -44,9 +44,9 @@ async function handleTabChange(tabKey: number | string) {
 }
 
 /** 取消单条记录的升级 */
-async function handleCancelUpgrade(record: IoTOtaTaskRecordApi.TaskRecord) {
+async function handleCancelUpgrade(record: IotOtaTaskRecordRespVO) {
   await cancelOtaTaskRecord(record.id!);
-  message.success('取消成功');
+  ElMessage.success('取消成功');
   await gridApi.query();
   emit('success');
 }
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<IoTOtaTaskRecordApi.TaskRecord>,
+  } as VxeTableGridOptions<IotOtaTaskRecordRespVO>,
 });
 
 /** taskId 变化时重新查询 */
@@ -97,18 +97,23 @@ watch(
 </script>
 
 <template>
-  <Card title="升级设备记录">
-    <Tabs v-model:active-key="activeTab" @change="handleTabChange" class="mb-4">
-      <Tabs.TabPane v-for="tab in statusTabs" :key="tab.key" :tab="tab.label" />
-    </Tabs>
+  <ElCard header="升级设备记录">
+    <ElTabs v-model="activeTab" @tab-change="handleTabChange" class="mb-4">
+      <ElTabPane
+        v-for="tab in statusTabs"
+        :key="tab.key"
+        :name="tab.key"
+        :label="tab.label"
+      />
+    </ElTabs>
     <Grid>
       <template #actions="{ row }">
         <TableAction
           :actions="[
             {
               label: $t('common.cancel'),
-              type: 'link',
-              danger: true,
+              type: 'danger',
+              link: true,
               icon: ACTION_ICON.DELETE,
               auth: ['iot:ota-task-record:cancel'],
               ifShow: [
@@ -125,5 +130,5 @@ watch(
         />
       </template>
     </Grid>
-  </Card>
+  </ElCard>
 </template>

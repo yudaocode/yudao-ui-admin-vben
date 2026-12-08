@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, inject, ref, watch } from 'vue';
 
@@ -12,7 +12,7 @@ import { RadioButton, RadioGroup, TextArea } from 'antdv-next';
 
 import { getThingModelTSLByProductId } from '#/api/iot/thingmodel';
 
-const product = inject<Ref<IotProductApi.Product>>(IOT_PROVIDE_KEY.PRODUCT);
+const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT);
 
 const viewMode = ref<'editor' | 'view'>('view');
 const thingModelTSL = ref<any>({});

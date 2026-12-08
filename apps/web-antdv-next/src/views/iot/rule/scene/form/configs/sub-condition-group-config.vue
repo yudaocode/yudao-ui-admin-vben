@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
 import { computed, nextTick } from 'vue';
 
@@ -20,12 +20,12 @@ defineOptions({ name: 'SubConditionGroupConfig' });
 
 const props = defineProps<{
   maxConditions?: number;
-  modelValue: RuleSceneApi.TriggerCondition[];
+  modelValue: IotSceneRuleTriggerCondition[];
   triggerType: number;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: RuleSceneApi.TriggerCondition[]): void;
+  (e: 'update:modelValue', value: IotSceneRuleTriggerCondition[]): void;
 }>();
 
 const subGroup = useVModel(props, 'modelValue', emit);
@@ -44,7 +44,7 @@ async function addCondition() {
     return;
   }
 
-  const newCondition: RuleSceneApi.TriggerCondition = {
+  const newCondition: IotSceneRuleTriggerCondition = {
     type: IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY, // 默认为设备属性
     productId: undefined,
     deviceId: undefined,
@@ -77,7 +77,7 @@ function removeCondition(index: number) {
  */
 function updateCondition(
   index: number,
-  condition: RuleSceneApi.TriggerCondition,
+  condition: IotSceneRuleTriggerCondition,
 ) {
   if (subGroup.value) {
     subGroup.value[index] = condition;
@@ -142,7 +142,7 @@ function updateCondition(
             <ConditionConfig
               :model-value="condition"
               @update:model-value="
-                (value: RuleSceneApi.TriggerCondition) =>
+                (value: IotSceneRuleTriggerCondition) =>
                   updateCondition(conditionIndex, value)
               "
               :trigger-type="triggerType"

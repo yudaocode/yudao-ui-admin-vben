@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IoTOtaTaskApi } from '#/api/iot/ota/task';
+import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IoTOtaTaskStatusEnum } from '@vben/constants';
 
-import { Input, message } from 'antdv-next';
+import { Input, message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { cancelOtaTask, getOtaTaskPage } from '#/api/iot/ota/task';
@@ -55,12 +55,12 @@ function handleCreate() {
 }
 
 /** 查看任务详情 */
-function handleDetail(row: IoTOtaTaskApi.Task) {
+function handleDetail(row: IotOtaTaskRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 取消任务 */
-async function handleCancel(row: IoTOtaTaskApi.Task) {
+async function handleCancel(row: IotOtaTaskRespVO) {
   await cancelOtaTask(row.id!);
   message.success('取消成功');
   await handleRefresh();
@@ -90,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<IoTOtaTaskApi.Task>,
+  } as VxeTableGridOptions<IotOtaTaskRespVO>,
 });
 </script>
 

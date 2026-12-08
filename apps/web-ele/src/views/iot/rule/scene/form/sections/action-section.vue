@@ -1,6 +1,6 @@
 <!-- 执行器配置组件 -->
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleAction } from '#/api/iot/rule/scene';
 
 import {
   getActionTypeLabel,
@@ -28,11 +28,11 @@ import DeviceControlConfig from '../configs/device-control-config.vue';
 defineOptions({ name: 'ActionSection' });
 
 const props = defineProps<{
-  actions: RuleSceneApi.Action[];
+  actions: IotSceneRuleAction[];
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:actions', value: RuleSceneApi.Action[]): void;
+  (e: 'update:actions', value: IotSceneRuleAction[]): void;
 }>();
 
 const actions = useVModel(props, 'actions', emit);
@@ -75,7 +75,7 @@ function isAlertAction(type: number): boolean {
  * 创建默认的执行器数据
  * @returns 默认执行器对象
  */
-function createDefaultActionData(): RuleSceneApi.Action {
+function createDefaultActionData(): IotSceneRuleAction {
   return {
     type: IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET, // 默认为设备属性设置
     productId: undefined,
@@ -108,7 +108,7 @@ function removeAction(index: number) {
  * @param type 执行器类型
  */
 function updateActionType(index: number, type: number) {
-  const action = actions.value[index] as RuleSceneApi.Action;
+  const action = actions.value[index] as IotSceneRuleAction;
   onActionTypeChange(action, type); // 须在赋新值前调用 ，内部依赖 action.type 旧值
   action.type = type;
 }
@@ -118,7 +118,7 @@ function updateActionType(index: number, type: number) {
  * @param index 执行器索引
  * @param action 执行器对象
  */
-function updateAction(index: number, action: RuleSceneApi.Action) {
+function updateAction(index: number, action: IotSceneRuleAction) {
   actions.value[index] = action;
 }
 
@@ -136,7 +136,7 @@ function updateActionAlertConfig(index: number, alertConfigId?: number) {
  * @param action 执行器对象
  * @param type 执行器类型
  */
-function onActionTypeChange(action: RuleSceneApi.Action, type: number) {
+function onActionTypeChange(action: IotSceneRuleAction, type: number) {
   if (isDeviceAction(type)) {
     // 设备控制类型：清理告警配置，确保设备参数存在
     action.alertConfigId = undefined;

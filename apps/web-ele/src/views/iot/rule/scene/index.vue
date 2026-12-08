@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleRespVO } from '#/api/iot/rule/scene';
 
 import { ref } from 'vue';
 
@@ -60,12 +60,12 @@ function handleCreate() {
 }
 
 /** 编辑场景规则 */
-function handleEdit(row: RuleSceneApi.SceneRule) {
+function handleEdit(row: IotSceneRuleRespVO) {
   formDrawerApi.setData(row).open();
 }
 
 /** 启用/停用场景规则 */
-async function handleToggleStatus(row: RuleSceneApi.SceneRule) {
+async function handleToggleStatus(row: IotSceneRuleRespVO) {
   const newStatus =
     row.status === CommonStatusEnum.ENABLE
       ? CommonStatusEnum.DISABLE
@@ -85,7 +85,7 @@ async function handleToggleStatus(row: RuleSceneApi.SceneRule) {
 }
 
 /** 删除场景规则 */
-async function handleDelete(row: RuleSceneApi.SceneRule) {
+async function handleDelete(row: IotSceneRuleRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -99,7 +99,7 @@ async function handleDelete(row: RuleSceneApi.SceneRule) {
 }
 
 /** 判断规则是否包含定时触发器 */
-function hasTimerTrigger(row: RuleSceneApi.SceneRule): boolean {
+function hasTimerTrigger(row: IotSceneRuleRespVO): boolean {
   return (
     row.triggers?.some(
       (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
@@ -108,7 +108,7 @@ function hasTimerTrigger(row: RuleSceneApi.SceneRule): boolean {
 }
 
 /** 触发条件摘要文本（拼接所有触发器） */
-function getTriggerSummary(row: RuleSceneApi.SceneRule): string {
+function getTriggerSummary(row: IotSceneRuleRespVO): string {
   if (!row.triggers?.length) return '无触发器';
   return row.triggers
     .map((trigger) => {
@@ -135,7 +135,7 @@ function getTriggerSummary(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 执行动作摘要文本（拼接所有动作） */
-function getActionSummary(row: RuleSceneApi.SceneRule): string {
+function getActionSummary(row: IotSceneRuleRespVO): string {
   if (!row.actions?.length) return '无执行器';
   return row.actions
     .map((action) => {
@@ -154,7 +154,7 @@ function getActionSummary(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 取定时触发器的 CRON 频率描述 */
-function getCronFrequency(row: RuleSceneApi.SceneRule): string {
+function getCronFrequency(row: IotSceneRuleRespVO): string {
   const timerTrigger = row.triggers?.find(
     (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
   );
@@ -164,7 +164,7 @@ function getCronFrequency(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 取定时触发器原始 CRON 表达式 */
-function getCronExpression(row: RuleSceneApi.SceneRule): string {
+function getCronExpression(row: IotSceneRuleRespVO): string {
   const timerTrigger = row.triggers?.find(
     (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
   );
@@ -172,7 +172,7 @@ function getCronExpression(row: RuleSceneApi.SceneRule): string {
 }
 
 /** 取定时触发器下次执行时间 */
-function getNextExecutionTime(row: RuleSceneApi.SceneRule): Date | null {
+function getNextExecutionTime(row: IotSceneRuleRespVO): Date | null {
   const timerTrigger = row.triggers?.find(
     (trigger) => trigger.type === IotRuleSceneTriggerTypeEnum.TIMER,
   );
@@ -182,7 +182,7 @@ function getNextExecutionTime(row: RuleSceneApi.SceneRule): Date | null {
 }
 
 /** 刷新规则统计卡片数据 */
-function updateStatistics(rows: RuleSceneApi.SceneRule[], total?: number) {
+function updateStatistics(rows: IotSceneRuleRespVO[], total?: number) {
   statistics.value = {
     total: total ?? rows.length,
     enabled: rows.filter((item) => item.status === CommonStatusEnum.ENABLE)
@@ -222,7 +222,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<RuleSceneApi.SceneRule>,
+  } as VxeTableGridOptions<IotSceneRuleRespVO>,
 });
 </script>
 

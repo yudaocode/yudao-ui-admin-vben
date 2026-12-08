@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IoTOtaFirmwareApi } from '#/api/iot/ota/firmware';
+import type { IotOtaFirmwareRespVO } from '#/api/iot/ota/firmware';
 
 import { useRouter } from 'vue-router';
 
@@ -39,12 +39,12 @@ function handleCreate() {
 }
 
 /** 编辑固件 */
-function handleEdit(row: IoTOtaFirmwareApi.Firmware) {
+function handleEdit(row: IotOtaFirmwareRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除固件 */
-async function handleDelete(row: IoTOtaFirmwareApi.Firmware) {
+async function handleDelete(row: IotOtaFirmwareRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -61,7 +61,7 @@ async function handleDelete(row: IoTOtaFirmwareApi.Firmware) {
 }
 
 /** 查看固件详情 */
-function handleDetail(row: IoTOtaFirmwareApi.Firmware) {
+function handleDetail(row: IotOtaFirmwareRespVO) {
   push({ name: 'IoTOtaFirmwareDetail', params: { id: row.id } });
 }
 
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IoTOtaFirmwareApi.Firmware>,
+  } as VxeTableGridOptions<IotOtaFirmwareRespVO>,
 });
 </script>
 

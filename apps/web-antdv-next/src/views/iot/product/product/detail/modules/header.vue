@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { useRouter } from 'vue-router';
 
@@ -24,7 +24,7 @@ import {
 import Form from '../../modules/form.vue';
 
 interface Props {
-  product: IotProductApi.Product;
+  product: IotProductRespVO;
   loading?: boolean;
 }
 
@@ -63,26 +63,26 @@ function goToDeviceList(productId: number) {
 }
 
 /** 打开编辑表单 */
-function openEditForm(row: IotProductApi.Product) {
+function openEditForm(row: IotProductRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 发布产品 */
-async function handlePublish(product: IotProductApi.Product) {
+async function handlePublish(product: IotProductRespVO) {
   await updateProductStatus(product.id!, ProductStatusEnum.PUBLISHED);
   message.success('发布成功');
   emit('refresh');
 }
 
 /** 撤销发布 */
-async function handleUnpublish(product: IotProductApi.Product) {
+async function handleUnpublish(product: IotProductRespVO) {
   await updateProductStatus(product.id!, ProductStatusEnum.UNPUBLISHED);
   message.success('撤销发布成功');
   emit('refresh');
 }
 
 /** 同步物模型超级表结构 */
-async function handleSyncPropertyTable(product: IotProductApi.Product) {
+async function handleSyncPropertyTable(product: IotProductRespVO) {
   await syncProductPropertyTable(product.id!);
   message.success('同步成功');
 }

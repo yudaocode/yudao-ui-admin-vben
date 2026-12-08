@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { IoTOtaFirmwareApi } from '#/api/iot/ota/firmware';
+import type {
+  IotOtaFirmwareCreateReqVO,
+  IotOtaFirmwareRespVO,
+} from '#/api/iot/ota/firmware';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<IoTOtaFirmwareApi.Firmware>();
+const formData = ref<IotOtaFirmwareRespVO>();
 
 const getTitle = computed(() => {
   return formData.value?.id
@@ -48,18 +51,16 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单：编辑态只提交 id / name / description，其它字段固定不变
-    const values = (await formApi.getValues()) as IoTOtaFirmwareApi.Firmware;
-    const data: IoTOtaFirmwareApi.Firmware = formData.value?.id
-      ? {
-          id: formData.value.id,
-          name: values.name,
-          description: values.description,
-        }
-      : values;
+    const values =
+      (await formApi.getValues()) as IotOtaFirmwareCreateReqVO;
     try {
       await (formData.value?.id
-        ? updateOtaFirmware(data)
-        : createOtaFirmware(data));
+        ? updateOtaFirmware({
+            id: formData.value.id,
+            name: values.name,
+            description: values.description,
+          })
+        : createOtaFirmware(values));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -74,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as IoTOtaFirmwareApi.Firmware;
+    const data = modalApi.getData() as IotOtaFirmwareRespVO;
     if (!data || !data.id) {
       return;
     }

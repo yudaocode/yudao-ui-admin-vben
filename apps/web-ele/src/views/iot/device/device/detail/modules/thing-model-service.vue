@@ -1,7 +1,7 @@
 <!-- 设备服务调用 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
 
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
@@ -27,7 +27,7 @@ import { getDeviceMessagePairPage } from '#/api/iot/device/device';
 
 const props = defineProps<{
   deviceId: number;
-  thingModelList: ThingModelApi.ThingModel[];
+  thingModelList: IotThingModelRespVO[];
 }>();
 
 /** 查询参数 */
@@ -40,7 +40,7 @@ let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定�
 /** 服务类型的物模型数据 */
 const serviceThingModels = computed(() => {
   return props.thingModelList.filter(
-    (item: ThingModelApi.ThingModel) =>
+    (item: IotThingModelRespVO) =>
       String(item.type) === String(IoTThingModelTypeEnum.SERVICE),
   );
 });
@@ -143,7 +143,7 @@ function resetQuery() {
 function getServiceName(identifier: string | undefined) {
   if (!identifier) return '-';
   const service = serviceThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
   return service?.name || identifier;
 }
@@ -152,7 +152,7 @@ function getServiceName(identifier: string | undefined) {
 function getCallType(identifier: string | undefined) {
   if (!identifier) return '-';
   const service = serviceThingModels.value.find(
-    (item: ThingModelApi.ThingModel) => item.identifier === identifier,
+    (item: IotThingModelRespVO) => item.identifier === identifier,
   );
   if (!service?.service?.callType) return '-';
   return getThingModelServiceCallTypeLabel(service.service.callType) || '-';

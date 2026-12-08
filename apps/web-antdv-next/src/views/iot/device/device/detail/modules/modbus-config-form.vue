@@ -1,6 +1,6 @@
 <!-- Modbus 连接配置弹窗 -->
 <script lang="ts" setup>
-import type { IotDeviceModbusConfigApi } from '#/api/iot/device/modbus/config';
+import type { IotDeviceModbusConfigRespVO } from '#/api/iot/device/modbus/config';
 
 import { computed, ref } from 'vue';
 
@@ -16,13 +16,13 @@ import { getDictOptions } from '@vben/hooks';
 import { message } from 'antdv-next';
 
 import { useVbenForm, z } from '#/adapter/form';
-import { saveModbusConfig } from '#/api/iot/device/modbus/config';
+import { saveDeviceModbusConfig } from '#/api/iot/device/modbus/config';
 import { ProtocolTypeEnum } from '#/api/iot/product/product';
 import { $t } from '#/locales';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<IotDeviceModbusConfigApi.ModbusConfig>();
+const formData = ref<IotDeviceModbusConfigRespVO>();
 const deviceId = ref<number>(0);
 const protocolType = ref<string>('');
 
@@ -191,10 +191,10 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as IotDeviceModbusConfigApi.ModbusConfig;
+      (await formApi.getValues()) as IotDeviceModbusConfigRespVO;
     try {
       data.deviceId = deviceId.value;
-      await saveModbusConfig(data);
+      await saveDeviceModbusConfig(data);
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -210,7 +210,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 加载数据
     const data = modalApi.getData() as {
-      config?: IotDeviceModbusConfigApi.ModbusConfig;
+      config?: IotDeviceModbusConfigRespVO;
       deviceId: number;
       protocolType: string;
     };

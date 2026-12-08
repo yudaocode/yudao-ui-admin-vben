@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
+import type { IotDeviceUpdateGroupReqVO } from '#/api/iot/device/device';
 
 import { computed, ref } from 'vue';
 
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
       await updateDeviceGroup({
         ids: deviceIds.value,
         groupIds: data.groupIds as number[],
-      } as IotDeviceApi.DeviceUpdateGroupReqVO);
+      } as IotDeviceUpdateGroupReqVO);
       // 关闭并提示
       await modalApi.close();
       emit('success');

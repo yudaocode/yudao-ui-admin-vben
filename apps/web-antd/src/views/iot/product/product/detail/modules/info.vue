@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { Button, Card, Descriptions, message } from 'ant-design-vue';
 import { DictTag } from '#/components/dict-tag';
 
 interface Props {
-  product: IotProductApi.Product;
+  product: IotProductRespVO;
 }
 
 defineProps<Props>();

@@ -1,4 +1,8 @@
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type {
+  IotSceneRuleAction,
+  IotSceneRuleTrigger,
+  IotSceneRuleTriggerCondition,
+} from '#/api/iot/rule/scene';
 
 import {
   IotRuleSceneActionTypeEnum,
@@ -104,7 +108,7 @@ function isActionParamsJsonValid(params?: unknown): boolean {
  * @returns 错误信息，通过则返回 null
  */
 export function validateTriggerCondition(
-  condition: RuleSceneApi.TriggerCondition,
+  condition: IotSceneRuleTriggerCondition,
   path: string,
 ): null | string {
   if (!condition.type) {
@@ -192,7 +196,7 @@ export function validateTriggerCondition(
  * @returns 错误信息，通过则返回 null
  */
 export function validateTriggerConditionGroups(
-  groups: RuleSceneApi.TriggerCondition[][] | undefined,
+  groups: IotSceneRuleTriggerCondition[][] | undefined,
   triggerIndex: number,
 ): null | string {
   if (!groups?.length) {
@@ -232,7 +236,7 @@ export function validateTriggerConditionGroups(
  * @returns 错误信息，通过则返回 null
  */
 export function validateTriggerItem(
-  trigger: RuleSceneApi.Trigger,
+  trigger: IotSceneRuleTrigger,
   index: number,
 ): null | string {
   const prefix = `触发器 ${index + 1}`;
@@ -300,7 +304,7 @@ export function validateTriggerItem(
  * @returns 错误信息，通过则返回 null
  */
 export function validateSceneRuleTriggers(
-  triggers?: RuleSceneApi.Trigger[],
+  triggers?: IotSceneRuleTrigger[],
 ): null | string {
   if (!triggers?.length) {
     return '至少需要一个触发器';
@@ -327,7 +331,7 @@ export function validateSceneRuleTriggers(
  * @returns 错误信息，通过则返回 null
  */
 export function validateActionItem(
-  action: RuleSceneApi.Action,
+  action: IotSceneRuleAction,
   index: number,
 ): null | string {
   const prefix = `执行器 ${index + 1}`;
@@ -384,7 +388,7 @@ export function validateActionItem(
  * @returns 错误信息，通过则返回 null
  */
 export function validateSceneRuleActions(
-  actions?: RuleSceneApi.Action[],
+  actions?: IotSceneRuleAction[],
 ): null | string {
   if (!actions?.length) {
     return '至少需要一个执行器';

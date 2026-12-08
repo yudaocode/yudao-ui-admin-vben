@@ -12,7 +12,7 @@ import { Button, message, Select } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
-import { getThingModelListByProductId } from '#/api/iot/thingmodel';
+import { getThingModelList } from '#/api/iot/thingmodel';
 
 import { useSourceConfigColumns } from '../data';
 
@@ -90,7 +90,7 @@ async function loadThingModel(productId: number) {
     return;
   }
   try {
-    const thingModels = await getThingModelListByProductId(productId);
+    const thingModels = await getThingModelList({ productId });
     thingModelCache.value.set(productId, thingModels);
   } catch (error) {
     console.error('加载物模型失败:', error);

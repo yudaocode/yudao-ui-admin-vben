@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AlertConfigApi } from '#/api/iot/alert/config';
+import type { IotAlertConfigRespVO } from '#/api/iot/alert/config';
 
 import { markRaw } from 'vue';
 
@@ -11,7 +11,7 @@ import {
 } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { getSimpleRuleSceneList } from '#/api/iot/rule/scene';
+import { getSimpleSceneRuleList } from '#/api/iot/rule/scene';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { MailTemplateSelect } from '#/views/system/mail/template/components';
@@ -78,7 +78,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '关联场景联动规则',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleRuleSceneList,
+        api: getSimpleSceneRuleList,
         labelField: 'name',
         valueField: 'id',
         multiple: true,
@@ -206,7 +206,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AlertConfigApi.AlertConfig>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<IotAlertConfigRespVO>['columns'] {
   return [
     {
       field: 'id',

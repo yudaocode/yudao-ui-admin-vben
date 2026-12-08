@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IoTOtaTaskApi } from '#/api/iot/ota/task';
+import type { IotOtaTaskRespVO } from '#/api/iot/ota/task';
 
 import { ref } from 'vue';
 
@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { getOtaTask } from '#/api/iot/ota/task';
 import { getOtaTaskRecordStatusStatistics } from '#/api/iot/ota/task/record';
 
-import OtaTaskRecordList from '../record/modules/list.vue';
+import { OtaTaskRecordList } from '../record/components';
 import TaskInfo from './info.vue';
 import UpgradeStatistics from './statistics.vue';
 
@@ -16,7 +16,7 @@ const emit = defineEmits(['success']);
 
 const taskId = ref<number>();
 const taskLoading = ref(false);
-const task = ref<IoTOtaTaskApi.Task>();
+const task = ref<IotOtaTaskRespVO>();
 
 const taskStatisticsLoading = ref(false);
 const taskStatistics = ref<Record<string, number>>({});

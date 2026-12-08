@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotProductCategoryApi } from '#/api/iot/product/category';
+import type { IotProductCategoryRespVO } from '#/api/iot/product/category';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑分类 */
-function handleEdit(row: IotProductCategoryApi.ProductCategory) {
+function handleEdit(row: IotProductCategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分类 */
-async function handleDelete(row: IotProductCategoryApi.ProductCategory) {
+async function handleDelete(row: IotProductCategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -78,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<IotProductCategoryApi.ProductCategory>,
+  } as VxeTableGridOptions<IotProductCategoryRespVO>,
 });
 </script>
 

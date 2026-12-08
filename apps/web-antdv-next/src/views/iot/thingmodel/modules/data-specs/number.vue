@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { ThingModelApi } from '#/api/iot/thingmodel';
+import type { DataSpecsNumberData } from '#/api/iot/thingmodel';
 
 import { computed } from 'vue';
 
@@ -18,7 +18,7 @@ const dataSpecs = useVModel(
   props,
   'modelValue',
   emits,
-) as Ref<ThingModelApi.DataSpecsNumberData>;
+) as Ref<DataSpecsNumberData>;
 
 /** 单位字典选项 */
 const unitOptions = computed(() =>

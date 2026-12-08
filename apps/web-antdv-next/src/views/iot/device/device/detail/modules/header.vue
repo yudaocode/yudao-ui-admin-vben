@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { IotDeviceApi } from '#/api/iot/device/device';
-import type { IotProductApi } from '#/api/iot/product/product';
+import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { useRouter } from 'vue-router';
 
@@ -17,8 +17,8 @@ import {
 import DeviceForm from '../../modules/form.vue';
 
 interface Props {
-  product: IotProductApi.Product;
-  device: IotDeviceApi.Device;
+  product: IotProductRespVO;
+  device: IotDeviceRespVO;
   loading?: boolean;
 }
 
@@ -56,7 +56,7 @@ function goToProductDetail(productId: number | undefined) {
 }
 
 /** 打开编辑表单 */
-function openEditForm(row: IotDeviceApi.Device) {
+function openEditForm(row: IotDeviceRespVO) {
   formModalApi.setData(row).open();
 }
 </script>

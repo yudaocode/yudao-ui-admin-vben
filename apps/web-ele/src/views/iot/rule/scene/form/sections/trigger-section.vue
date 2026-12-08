@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type {
+  IotSceneRuleTrigger,
+  IotSceneRuleTriggerCondition,
+} from '#/api/iot/rule/scene';
 
 import { onMounted } from 'vue';
 
@@ -23,11 +26,11 @@ import TimerConditionGroupConfig from '../configs/timer-condition-group-config.v
 defineOptions({ name: 'TriggerSection' });
 
 const props = defineProps<{
-  triggers: RuleSceneApi.Trigger[];
+  triggers: IotSceneRuleTrigger[];
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:triggers', value: RuleSceneApi.Trigger[]): void;
+  (e: 'update:triggers', value: IotSceneRuleTrigger[]): void;
 }>();
 
 const triggers = useVModel(props, 'triggers', emit);
@@ -44,7 +47,7 @@ function getTriggerTagType(
 
 /** 添加触发器 */
 function addTrigger() {
-  const newTrigger: RuleSceneApi.Trigger = {
+  const newTrigger: IotSceneRuleTrigger = {
     type: IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE,
     productId: undefined,
     deviceId: undefined,
@@ -84,7 +87,7 @@ function updateTriggerType(index: number, type: number) {
  */
 function updateTriggerDeviceConfig(
   index: number,
-  newTrigger: RuleSceneApi.Trigger,
+  newTrigger: IotSceneRuleTrigger,
 ) {
   triggers.value[index] = newTrigger;
 }
@@ -105,7 +108,7 @@ function updateTriggerCronConfig(index: number, cronExpression?: string) {
  */
 function updateTriggerConditionGroups(
   index: number,
-  conditionGroups: RuleSceneApi.TriggerCondition[][],
+  conditionGroups: IotSceneRuleTriggerCondition[][],
 ) {
   triggers.value[index]!.conditionGroups = conditionGroups;
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RuleSceneApi } from '#/api/iot/rule/scene';
+import type { IotSceneRuleTrigger } from '#/api/iot/rule/scene';
 
 import { computed, ref } from 'vue';
 
@@ -32,12 +32,12 @@ import PropertySelector from '../selectors/property-selector.vue';
 defineOptions({ name: 'MainConditionInnerConfig' });
 
 const props = defineProps<{
-  modelValue: RuleSceneApi.Trigger;
+  modelValue: IotSceneRuleTrigger;
   triggerType: number;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: RuleSceneApi.Trigger): void;
+  (e: 'update:modelValue', value: IotSceneRuleTrigger): void;
   (e: 'triggerTypeChange', value: number): void;
 }>();
 

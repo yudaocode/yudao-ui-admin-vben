@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { DataRuleApi } from '#/api/iot/rule/data/rule';
+import type {
+  IotDataRuleRespVO,
+  IotDataRuleSaveReqVO,
+} from '#/api/iot/rule/data/rule';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { useRuleFormSchema } from '../data';
 import SourceConfigForm from './source-config-form.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<DataRuleApi.DataRule>();
+const formData = ref<IotDataRuleRespVO>();
 const sourceConfigRef = ref<InstanceType<typeof SourceConfigForm>>();
 const getTitle = computed(() => {
   return formData.value?.id
@@ -54,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as DataRuleApi.DataRule;
+    const data = (await formApi.getValues()) as IotDataRuleSaveReqVO;
     data.sourceConfigs = sourceConfigRef.value?.getData() || [];
     try {
       await (formData.value?.id ? updateDataRule(data) : createDataRule(data));
@@ -72,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as DataRuleApi.DataRule;
+    const data = modalApi.getData() as IotDataRuleRespVO;
     if (!data || !data.id) {
       return;
     }

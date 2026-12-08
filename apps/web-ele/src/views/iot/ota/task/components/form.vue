@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { IoTOtaTaskApi } from '#/api/iot/ota/task';
+import type { IotOtaTaskCreateReqVO } from '#/api/iot/ota/task';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { getDeviceListByProductId } from '#/api/iot/device/device';
@@ -35,13 +35,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as IoTOtaTaskApi.Task;
+    const data = (await formApi.getValues()) as IotOtaTaskCreateReqVO;
     try {
       await createOtaTask(data);
       // 关闭并提示
       await modalApi.close();
       emit('success');
-      message.success($t('ui.actionMessage.operationSuccess'));
+      ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
       modalApi.unlock();
     }
@@ -70,9 +70,7 @@ const [Modal, modalApi] = useVbenModal({
           fieldName: 'deviceIds',
           componentProps: {
             options: devices.map((device) => ({
-              label: device.nickname
-                ? `${device.deviceName} (${device.nickname})`
-                : device.deviceName,
+              label: device.deviceName,
               value: device.id,
             })),
           },

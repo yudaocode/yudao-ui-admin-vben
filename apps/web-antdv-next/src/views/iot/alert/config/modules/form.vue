@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { AlertConfigApi } from '#/api/iot/alert/config';
+import type {
+  IotAlertConfigRespVO,
+  IotAlertConfigSaveReqVO,
+} from '#/api/iot/alert/config';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<AlertConfigApi.AlertConfig>();
+const formData = ref<IotAlertConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['告警配置'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as AlertConfigApi.AlertConfig;
+    const data = (await formApi.getValues()) as IotAlertConfigSaveReqVO;
     try {
       await (formData.value?.id
         ? updateAlertConfig(data)
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as AlertConfigApi.AlertConfig;
+    const data = modalApi.getData() as IotAlertConfigRespVO;
     if (!data || !data.id) {
       return;
     }

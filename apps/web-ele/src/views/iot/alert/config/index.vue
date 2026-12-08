@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AlertConfigApi } from '#/api/iot/alert/config';
+import type { IotAlertConfigRespVO } from '#/api/iot/alert/config';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -31,12 +31,12 @@ function handleCreate() {
 }
 
 /** 编辑告警配置 */
-function handleEdit(row: AlertConfigApi.AlertConfig) {
+function handleEdit(row: IotAlertConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除告警配置 */
-async function handleDelete(row: AlertConfigApi.AlertConfig) {
+async function handleDelete(row: IotAlertConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -76,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AlertConfigApi.AlertConfig>,
+  } as VxeTableGridOptions<IotAlertConfigRespVO>,
 });
 </script>
 
