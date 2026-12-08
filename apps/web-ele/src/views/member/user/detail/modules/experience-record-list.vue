@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberExperienceRecordApi } from '#/api/member/experience-record';
+import type { MemberExperienceRecordRespVO } from '#/api/member/experience-record';
 
 import { h } from 'vue';
 
@@ -141,7 +141,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberExperienceRecordApi.ExperienceRecord>,
+  } as VxeTableGridOptions<MemberExperienceRecordRespVO>,
 });
 </script>
 

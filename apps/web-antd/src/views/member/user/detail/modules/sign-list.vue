@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberSignInRecordApi } from '#/api/member/signin/record';
+import type { MemberSignInRecordRespVO } from '#/api/member/signin/record';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSignInRecordPage } from '#/api/member/signin/record';
@@ -56,7 +56,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberSignInRecordApi.SignInRecord>,
+  } as VxeTableGridOptions<MemberSignInRecordRespVO>,
 });
 </script>
 

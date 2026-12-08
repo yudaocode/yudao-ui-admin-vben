@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MemberLevelApi } from '#/api/member/level';
+import type { MemberLevelUpdateReqVO } from '#/api/member/level';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MemberLevelApi.Level>();
+const formData = ref<MemberLevelUpdateReqVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['等级'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MemberLevelApi.Level;
+    const data = (await formApi.getValues()) as MemberLevelUpdateReqVO;
     try {
       await (formData.value?.id ? updateLevel(data) : createLevel(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MemberLevelApi.Level;
+    const data = modalApi.getData() as MemberLevelUpdateReqVO;
     if (!data || !data.id) {
       return;
     }

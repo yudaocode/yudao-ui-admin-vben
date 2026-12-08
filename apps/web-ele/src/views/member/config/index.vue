@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MemberConfigApi } from '#/api/member/config';
+import type { MemberConfigRespVO } from '#/api/member/config';
 
 import { onMounted, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 
 import { schema } from './data';
 
-const formData = ref<MemberConfigApi.Config>();
+const formData = ref<MemberConfigRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -32,7 +32,7 @@ async function handleSubmit() {
     return;
   }
   // 提交表单
-  const data = (await formApi.getValues()) as MemberConfigApi.Config;
+  const data = (await formApi.getValues()) as MemberConfigRespVO;
   // 转换金额单位
   data.pointTradeDeductUnitPrice = yuanToFen(data.pointTradeDeductUnitPrice);
   await saveConfig(data);

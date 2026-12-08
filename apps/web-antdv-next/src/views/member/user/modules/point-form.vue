@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MemberUserApi } from '#/api/member/user';
+import type { MemberUserRespVO } from '#/api/member/user';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { usePointFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MemberUserApi.User>();
+const formData = ref<MemberUserRespVO>();
 const getTitle = computed(() => {
   return $t('ui.actionTitle.edit', ['用户积分']);
 });
@@ -69,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MemberUserApi.User;
+    const data = modalApi.getData() as MemberUserRespVO;
     if (!data || !data.id) {
       return;
     }

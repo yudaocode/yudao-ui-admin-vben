@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { MemberUserApi } from '#/api/member/user';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
+import type { MemberUserRespVO } from '#/api/member/user';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -15,12 +15,11 @@ import { getUser } from '#/api/member/user';
 import { getWallet } from '#/api/pay/wallet/balance';
 import { $t } from '#/locales';
 
+import { AccountInfo, BasicInfo } from '../components';
 import Form from '../modules/form.vue';
-import AccountInfo from './modules/account-info.vue';
 import AddressList from './modules/address-list.vue';
 import AfterSaleList from './modules/after-sale-list.vue';
 import BalanceList from './modules/balance-list.vue';
-import BasicInfo from './modules/basic-info.vue';
 import BrokerageList from './modules/brokerage-list.vue';
 import CouponList from './modules/coupon-list.vue';
 import ExperienceRecordList from './modules/experience-record-list.vue';
@@ -38,8 +37,8 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 const userId = parseId(route.query.id) as number;
-const user = ref<MemberUserApi.User>();
-const wallet = ref<PayWalletApi.Wallet>();
+const user = ref<MemberUserRespVO>();
+const wallet = ref<PayWalletRespVO>();
 const activeName = ref('PointList');
 
 /** 获取会员详情 */

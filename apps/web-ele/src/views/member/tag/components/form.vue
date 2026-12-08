@@ -1,24 +1,20 @@
 <script lang="ts" setup>
-import type { MemberTagApi } from '#/api/member/tag';
+import type { MemberTagUpdateReqVO } from '#/api/member/tag';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  createMemberTag,
-  getMemberTag,
-  updateMemberTag,
-} from '#/api/member/tag';
+import { createTag, getMemberTag, updateTag } from '#/api/member/tag';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MemberTagApi.Tag>();
+const formData = ref<MemberTagUpdateReqVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['会员标签'])
@@ -46,15 +42,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MemberTagApi.Tag;
+    const data = (await formApi.getValues()) as MemberTagUpdateReqVO;
     try {
-      await (formData.value?.id
-        ? updateMemberTag(data)
-        : createMemberTag(data));
+      await (formData.value?.id ? updateTag(data) : createTag(data));
       // 关闭并提示
       await modalApi.close();
       emit('success');
-      message.success($t('ui.actionMessage.operationSuccess'));
+      ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
       modalApi.unlock();
     }
@@ -65,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MemberTagApi.Tag;
+    const data = modalApi.getData() as MemberTagUpdateReqVO;
     if (!data || !data.id) {
       return;
     }

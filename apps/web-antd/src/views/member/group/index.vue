@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberGroupApi } from '#/api/member/group';
+import type { MemberGroupRespVO } from '#/api/member/group';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑分组 */
-function handleEdit(row: MemberGroupApi.Group) {
+function handleEdit(row: MemberGroupRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分组 */
-async function handleDelete(row: MemberGroupApi.Group) {
+async function handleDelete(row: MemberGroupRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberGroupApi.Group>,
+  } as VxeTableGridOptions<MemberGroupRespVO>,
 });
 </script>
 

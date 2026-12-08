@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberLevelApi } from '#/api/member/level';
+import type { MemberLevelRespVO } from '#/api/member/level';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑等级 */
-function handleEdit(row: MemberLevelApi.Level) {
+function handleEdit(row: MemberLevelRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除等级 */
-async function handleDelete(row: MemberLevelApi.Level) {
+async function handleDelete(row: MemberLevelRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberLevelApi.Level>,
+  } as VxeTableGridOptions<MemberLevelRespVO>,
 });
 </script>
 

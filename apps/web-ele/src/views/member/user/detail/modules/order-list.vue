@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { TradeOrderPageItemRespVO } from '#/api/mall/trade/order';
 
 import { useRouter } from 'vue-router';
 
@@ -33,7 +33,7 @@ function useGridFormSchema() {
 }
 
 /** 详情 */
-function handleDetail(row: MallOrderApi.Order) {
+function handleDetail(row: TradeOrderPageItemRespVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.id } });
 }
 
@@ -72,7 +72,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.Order>,
+  } as VxeTableGridOptions<TradeOrderPageItemRespVO>,
 });
 </script>
 

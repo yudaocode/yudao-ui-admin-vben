@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MemberUserApi } from '#/api/member/user';
+import type { MemberUserRespVO } from '#/api/member/user';
 
 import { h } from 'vue';
 
@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
 
 const props = withDefaults(
-  defineProps<{ mode?: 'kefu' | 'member'; user: MemberUserApi.User }>(),
+  defineProps<{ mode?: 'kefu' | 'member'; user: MemberUserRespVO }>(),
   {
     mode: 'member',
   },

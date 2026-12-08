@@ -3,7 +3,7 @@ import type {
   VxeGridPropTypes,
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBrokerageUserPage } from '#/api/mall/trade/brokerage/user';
@@ -112,7 +112,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageUserApi.BrokerageUser>,
+  } as VxeTableGridOptions<BrokerageUserRespVO>,
 });
 </script>
 

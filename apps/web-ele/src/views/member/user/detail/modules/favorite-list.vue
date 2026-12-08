@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallFavoriteApi } from '#/api/mall/product/favorite';
+import type { ProductFavoriteRespVO } from '#/api/mall/product/favorite';
 
 import { DICT_TYPE } from '@vben/constants';
 
@@ -89,7 +89,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallFavoriteApi.Favorite>,
+  } as VxeTableGridOptions<ProductFavoriteRespVO>,
 });
 </script>
 

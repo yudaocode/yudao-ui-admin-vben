@@ -1,20 +1,20 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberTagApi } from '#/api/member/tag';
+import type { MemberTagRespVO } from '#/api/member/tag';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteMemberTag, getMemberTagPage } from '#/api/member/tag';
+import { deleteTag, getTagPage } from '#/api/member/tag';
 import { $t } from '#/locales';
 
+import { TagForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: TagForm,
   destroyOnClose: true,
 });
 
@@ -29,18 +29,18 @@ function handleCreate() {
 }
 
 /** 编辑会员标签 */
-function handleEdit(row: MemberTagApi.Tag) {
+function handleEdit(row: MemberTagRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除会员标签 */
-async function handleDelete(row: MemberTagApi.Tag) {
+async function handleDelete(row: MemberTagRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteMemberTag(row.id as number);
+    await deleteTag(row.id as number);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     handleRefresh();
   } finally {
@@ -59,7 +59,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          return await getMemberTagPage({
+          return await getTagPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberTagApi.Tag>,
+  } as VxeTableGridOptions<MemberTagRespVO>,
 });
 </script>
 

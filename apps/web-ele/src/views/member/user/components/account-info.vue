@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { MemberUserApi } from '#/api/member/user';
-import type { PayWalletApi } from '#/api/pay/wallet/balance';
+import type { MemberUserRespVO } from '#/api/member/user';
+import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
 import { fenToYuan } from '@vben/utils';
 
@@ -11,8 +11,8 @@ import { useDescription } from '#/components/description';
 const props = withDefaults(
   defineProps<{
     mode?: 'kefu' | 'member';
-    user: MemberUserApi.User;
-    wallet: PayWalletApi.Wallet;
+    user: MemberUserRespVO;
+    wallet: PayWalletRespVO;
   }>(),
   {
     mode: 'member',

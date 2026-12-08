@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberPointRecordApi } from '#/api/member/point/record';
+import type { MemberPointRecordRespVO } from '#/api/member/point/record';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getRecordPage } from '#/api/member/point/record';
+import { getPointRecordPage } from '#/api/member/point/record';
 import {
   useGridColumns as usePointGridColumns,
   useGridFormSchema as usePointGridFormSchema,
@@ -42,7 +42,7 @@ const [Grid] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          return await getRecordPage({
+          return await getPointRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
@@ -59,7 +59,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberPointRecordApi.Record>,
+  } as VxeTableGridOptions<MemberPointRecordRespVO>,
 });
 </script>
 

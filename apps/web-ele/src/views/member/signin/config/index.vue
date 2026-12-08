@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberSignInConfigApi } from '#/api/member/signin/config';
+import type { MemberSignInConfigRespVO } from '#/api/member/signin/config';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑签到配置 */
-function handleEdit(row: MemberSignInConfigApi.SignInConfig) {
+function handleEdit(row: MemberSignInConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除签到配置 */
-async function handleDelete(row: MemberSignInConfigApi.SignInConfig) {
+async function handleDelete(row: MemberSignInConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
   });
@@ -72,7 +72,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MemberSignInConfigApi.SignInConfig>,
+  } as VxeTableGridOptions<MemberSignInConfigRespVO>,
 });
 </script>
 

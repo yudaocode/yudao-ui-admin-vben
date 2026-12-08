@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MemberUserApi } from '#/api/member/user';
+import type { MemberUserRespVO } from '#/api/member/user';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -52,29 +52,29 @@ function handleRefresh() {
 }
 
 /** 编辑会员 */
-function handleEdit(row: MemberUserApi.User) {
+function handleEdit(row: MemberUserRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 修改会员等级 */
-function handleUpdateLevel(row: MemberUserApi.User) {
+function handleUpdateLevel(row: MemberUserRespVO) {
   levelFormModalApi.setData(row).open();
 }
 
 /** 修改会员积分 */
-function handleUpdatePoint(row: MemberUserApi.User) {
+function handleUpdatePoint(row: MemberUserRespVO) {
   pointFormModalApi.setData(row).open();
 }
 
 /** 修改会员余额 */
-function handleUpdateBalance(row: MemberUserApi.User) {
+function handleUpdateBalance(row: MemberUserRespVO) {
   balanceFormModalApi.setData(row).open();
 }
 
 /** 发送优惠券 */
 async function handleSendCoupon() {
   const userIds = (gridApi.grid?.getCheckboxRecords() ?? []).map(
-    (row: MemberUserApi.User) => row.id!,
+    (row: MemberUserRespVO) => row.id!,
   );
   if (userIds.length === 0) {
     return;
@@ -87,16 +87,12 @@ async function handleSendCoupon() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: MemberUserApi.User[];
-}) {
+function handleRowCheckboxChange({ records }: { records: MemberUserRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
 /** 查看会员详情 */
-function handleViewDetail(row: MemberUserApi.User) {
+function handleViewDetail(row: MemberUserRespVO) {
   router.push({
     name: 'MemberUserDetail',
     query: {
@@ -133,7 +129,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MemberUserApi.User>,
+  } as VxeTableGridOptions<MemberUserRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

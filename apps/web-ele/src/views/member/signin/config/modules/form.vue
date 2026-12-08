@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MemberSignInConfigApi } from '#/api/member/signin/config';
+import type { MemberSignInConfigUpdateReqVO } from '#/api/member/signin/config';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MemberSignInConfigApi.SignInConfig>();
+const formData = ref<MemberSignInConfigUpdateReqVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['签到配置'])
@@ -45,8 +45,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MemberSignInConfigApi.SignInConfig;
+    const data = (await formApi.getValues()) as MemberSignInConfigUpdateReqVO;
     if (!((data.point ?? 0) > 0 || (data.experience ?? 0) > 0)) {
       ElMessage.error('奖励积分与奖励经验至少配置一个');
       return;
@@ -70,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MemberSignInConfigApi.SignInConfig;
+    const data = modalApi.getData() as MemberSignInConfigUpdateReqVO;
     if (!data || !data.id) {
       return;
     }

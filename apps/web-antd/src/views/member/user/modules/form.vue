@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MemberUserApi } from '#/api/member/user';
+import type { MemberUserUpdateReqVO } from '#/api/member/user';
 
 import { computed, ref } from 'vue';
 
@@ -12,11 +12,11 @@ import { getSimpleTagList } from '#/api/member/tag';
 import { getUser, updateUser } from '#/api/member/user';
 import { $t } from '#/locales';
 
-import TagForm from '../../tag/modules/form.vue';
+import { TagForm } from '../../tag/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MemberUserApi.User>();
+const formData = ref<MemberUserUpdateReqVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['会员'])
@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MemberUserApi.User;
+    const data = (await formApi.getValues()) as MemberUserUpdateReqVO;
     try {
       await updateUser(data);
       // 关闭并提示
@@ -83,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MemberUserApi.User;
+    const data = modalApi.getData() as MemberUserUpdateReqVO;
     if (!data || !data.id) {
       return;
     }

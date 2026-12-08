@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MemberUserApi } from '#/api/member/user';
+import type { MemberUserRespVO } from '#/api/member/user';
 
 import { ref } from 'vue';
 
@@ -73,7 +73,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MemberUserApi.User;
+    const data = modalApi.getData() as MemberUserRespVO;
     if (!data || !data.id) {
       return;
     }
