@@ -1,10 +1,10 @@
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { TradeTrendSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { fenToYuan } from '@vben/utils';
 
 /** 交易趋势折线图配置 */
 export function getTradeTrendChartOptions(
-  data: MallTradeStatisticsApi.TradeTrendSummaryRespVO[],
+  data: TradeTrendSummaryRespVO[],
 ): any {
   // 处理数据：将分转换为元
   const processedData = data.map((item) => ({

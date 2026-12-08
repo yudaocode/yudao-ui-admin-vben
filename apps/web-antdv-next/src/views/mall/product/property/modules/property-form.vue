@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyRespVO, ProductPropertySaveReqVO } from '#/api/mall/product/property';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { usePropertyFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallPropertyApi.Property>();
+const formData = ref<ProductPropertyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['属性'])
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallPropertyApi.Property;
+    const data = (await formApi.getValues()) as ProductPropertySaveReqVO;
     try {
       await (formData.value?.id ? updateProperty(data) : createProperty(data));
       // 关闭并提示
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallPropertyApi.Property;
+    const data = modalApi.getData() as ProductPropertyRespVO;
     if (!data || !data.id) {
       return;
     }

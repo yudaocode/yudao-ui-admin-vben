@@ -1,5 +1,5 @@
-<script generic="T extends MallSpuApi.Spu" lang="ts" setup>
-import type { MallSpuApi, RuleConfig, SpuProperty } from './type';
+<script generic="T extends ProductSpuRespVO" lang="ts" setup>
+import type { ProductSpuRespVO, RuleConfig, SpuProperty } from './type';
 
 import { ref, watch } from 'vue';
 
@@ -30,7 +30,7 @@ const emit = defineEmits<{
   (e: 'delete', spuId: number): void;
 }>();
 
-const spuData = ref<MallSpuApi.Spu[]>([]); // spu 详情数据列表
+const spuData = ref<ProductSpuRespVO[]>([]); // spu 详情数据列表
 const skuListRef = ref<InstanceType<typeof SkuList> | undefined>(); // 商品属性列表Ref
 const spuPropertyList = ref<SpuProperty<T>[]>([]); // spuId 对应的 sku 的属性列表
 const expandRowKeys = ref<string[]>([]); // 控制展开行需要设置 row-key 属性才能使用，该属性为展开行的 keys 数组。
@@ -74,7 +74,7 @@ watch(
   () => props.spuList,
   (data) => {
     if (!data) return;
-    spuData.value = data as MallSpuApi.Spu[];
+    spuData.value = data as ProductSpuRespVO[];
   },
   {
     deep: true,

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
-import type { MallDiyTemplateApi } from '#/api/mall/promotion/diy/template';
+import type {
+  DiyPagePropertyRespVO,
+  DiyPagePropertyUpdateRequestVO,
+} from '#/api/mall/promotion/diy/page';
+import type { DiyTemplatePropertyRespVO } from '#/api/mall/promotion/diy/template';
 import type { DiyComponentLibrary } from '#/views/mall/promotion/components'; // 商城的 DIY 组件，在 DiyEditor 目录下
 
 import { onMounted, ref } from 'vue';
@@ -36,14 +39,12 @@ const templateItems = ref([
   { key: 2, name: '我的', icon: 'lucide:user' },
 ]); // 左上角工具栏操作按钮
 
-const formData = ref<MallDiyTemplateApi.DiyTemplateProperty>();
-const currentFormData = ref<
-  MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty
->({
+const formData = ref<DiyTemplatePropertyRespVO>();
+const currentFormData = ref<DiyPagePropertyRespVO | DiyTemplatePropertyRespVO>({
   property: '',
-} as MallDiyPageApi.DiyPage); // 当前编辑的属性
+} as unknown as DiyPagePropertyRespVO); // 当前编辑的属性
 const currentFormDataMap = ref<
-  Map<string, MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty>
+  Map<string, DiyPagePropertyRespVO | DiyTemplatePropertyRespVO>
 >(new Map()); // templateItem 对应的缓存
 
 const previewUrl = ref(''); // 商城 H5 预览地址
@@ -86,8 +87,8 @@ function handleTemplateItemChange(valObj: any) {
   if (val === 0) {
     libs.value = templateLibs;
     currentFormData.value = (isEmpty(data) ? formData.value : data) as
-      | MallDiyPageApi.DiyPage
-      | MallDiyTemplateApi.DiyTemplateProperty;
+      | DiyPagePropertyRespVO
+      | DiyTemplatePropertyRespVO;
     return;
   }
 
@@ -96,11 +97,10 @@ function handleTemplateItemChange(valObj: any) {
   currentFormData.value = (
     isEmpty(data)
       ? formData.value!.pages.find(
-          (page: MallDiyPageApi.DiyPage) =>
-            page.name === templateItems.value[val]?.name,
+          (page: DiyPagePropertyRespVO) => page.name === templateItems.value[val]?.name,
         )
       : data
-  ) as MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty;
+  ) as DiyPagePropertyRespVO | DiyTemplatePropertyRespVO;
 }
 
 /** 提交表单 */
@@ -122,7 +122,9 @@ async function submitForm() {
       // 提交页面属性
       // 情况二：提交当前正在编辑的页面
       if (currentFormData.value?.name.includes(templateItem.name)) {
-        await updateDiyPageProperty(currentFormData.value!);
+        await updateDiyPageProperty(
+          currentFormData.value as DiyPagePropertyUpdateRequestVO,
+        );
         continue;
       }
       // 情况三：提交页面编辑缓存
@@ -151,11 +153,11 @@ function recoverPageIndex() {
 
   // 重新初始化数据
   currentFormData.value = formData.value as
-    | MallDiyPageApi.DiyPage
-    | MallDiyTemplateApi.DiyTemplateProperty;
+    | DiyPagePropertyRespVO
+    | DiyTemplatePropertyRespVO;
   currentFormDataMap.value = new Map<
     string,
-    MallDiyPageApi.DiyPage | MallDiyTemplateApi.DiyTemplateProperty
+    DiyPagePropertyRespVO | DiyTemplatePropertyRespVO
   >();
   // 切换页面
   if (pageIndex !== selectedTemplateItem.value) {
@@ -170,7 +172,7 @@ onMounted(async () => {
     return;
   }
   // 查询详情
-  formData.value = {} as MallDiyTemplateApi.DiyTemplateProperty;
+  formData.value = {} as DiyTemplatePropertyRespVO;
   await getPageDetail(route.params.id);
   // 恢复重置前的页面
   recoverPageIndex();

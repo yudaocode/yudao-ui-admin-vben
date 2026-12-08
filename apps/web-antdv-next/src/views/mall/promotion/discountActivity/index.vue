@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDiscountActivityApi } from '#/api/mall/promotion/discount/discountActivity';
+import type { DiscountActivityRespVO } from '#/api/mall/promotion/discount/discountActivity';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -35,12 +35,12 @@ function handleCreate() {
 }
 
 /** 编辑满减活动 */
-function handleEdit(row: MallDiscountActivityApi.DiscountActivity) {
+function handleEdit(row: DiscountActivityRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 关闭满减活动 */
-async function handleClose(row: MallDiscountActivityApi.DiscountActivity) {
+async function handleClose(row: DiscountActivityRespVO) {
   await confirm('确认关闭该限时折扣活动吗？');
   const hideLoading = message.loading({
     content: '正在关闭中...',
@@ -56,7 +56,7 @@ async function handleClose(row: MallDiscountActivityApi.DiscountActivity) {
 }
 
 /** 删除满减活动 */
-async function handleDelete(row: MallDiscountActivityApi.DiscountActivity) {
+async function handleDelete(row: DiscountActivityRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -99,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDiscountActivityApi.DiscountActivity>,
+  } as VxeTableGridOptions<DiscountActivityRespVO>,
 });
 </script>
 

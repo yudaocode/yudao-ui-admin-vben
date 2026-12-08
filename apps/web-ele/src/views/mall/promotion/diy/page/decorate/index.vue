@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
+import type {
+  DiyPagePropertyRespVO,
+  DiyPagePropertyUpdateRequestVO,
+} from '#/api/mall/promotion/diy/page';
 
 import { onMounted, ref, unref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -17,7 +20,7 @@ defineOptions({ name: 'DiyPageDecorate' });
 
 const route = useRoute();
 
-const formData = ref<MallDiyPageApi.DiyPage>();
+const formData = ref<DiyPagePropertyRespVO>();
 
 /** 获取详情 */
 async function getPageDetail(id: any) {
@@ -37,7 +40,7 @@ async function submitForm() {
     text: '保存中...',
   });
   try {
-    await updateDiyPageProperty(unref(formData)!);
+    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO);
     ElMessage.success('保存成功');
   } finally {
     loadingInstance.close();
@@ -50,7 +53,7 @@ onMounted(() => {
     ElMessage.warning('参数错误，页面编号不能为空！');
     return;
   }
-  formData.value = {} as MallDiyPageApi.DiyPage;
+  formData.value = {} as DiyPagePropertyRespVO;
   getPageDetail(route.params.id);
 });
 </script>

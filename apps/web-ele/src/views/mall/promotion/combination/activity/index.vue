@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCombinationActivityApi } from '#/api/mall/promotion/combination/combinationActivity';
+import type { CombinationActivityPageItemRespVO } from '#/api/mall/promotion/combination/combinationActivity';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -35,14 +35,12 @@ function handleCreate() {
 }
 
 /** 编辑拼团活动 */
-function handleEdit(row: MallCombinationActivityApi.CombinationActivity) {
+function handleEdit(row: CombinationActivityPageItemRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 关闭拼团活动 */
-async function handleClose(
-  row: MallCombinationActivityApi.CombinationActivity,
-) {
+async function handleClose(row: CombinationActivityPageItemRespVO) {
   await confirm('确认关闭该拼团活动吗？');
   const loadingInstance = ElLoading.service({
     text: '关闭中...',
@@ -57,9 +55,7 @@ async function handleClose(
 }
 
 /** 删除拼团活动 */
-async function handleDelete(
-  row: MallCombinationActivityApi.CombinationActivity,
-) {
+async function handleDelete(row: CombinationActivityPageItemRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -99,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCombinationActivityApi.CombinationActivity>,
+  } as VxeTableGridOptions<CombinationActivityPageItemRespVO>,
 });
 </script>
 

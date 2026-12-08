@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
@@ -31,7 +31,7 @@ function handleRefresh() {
 }
 
 /** 编辑优惠券模板 */
-function handleEdit(row: MallCouponTemplateApi.CouponTemplate) {
+function handleEdit(row: CouponTemplateRespVO) {
   formModalApi.setData(row).open();
 }
 
@@ -41,7 +41,7 @@ function handleCreate() {
 }
 
 /** 删除优惠券模板 */
-async function handleDelete(row: MallCouponTemplateApi.CouponTemplate) {
+async function handleDelete(row: CouponTemplateRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -57,7 +57,7 @@ async function handleDelete(row: MallCouponTemplateApi.CouponTemplate) {
 /** 优惠券模板状态修改 */
 async function handleStatusChange(
   newStatus: number,
-  row: MallCouponTemplateApi.CouponTemplate,
+  row: CouponTemplateRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -100,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCouponTemplateApi.CouponTemplate>,
+  } as VxeTableGridOptions<CouponTemplateRespVO>,
 });
 </script>
 

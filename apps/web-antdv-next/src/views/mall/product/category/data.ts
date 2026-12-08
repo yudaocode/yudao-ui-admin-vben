@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -31,7 +31,7 @@ export function useFormSchema(): VbenFormSchema[] {
           data.unshift({
             id: 0,
             name: '顶级分类',
-          } as MallCategoryApi.Category);
+          } as ProductCategoryRespVO);
           return handleTree(data);
         },
         labelField: 'name',
@@ -101,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<MallCategoryApi.Category>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<ProductCategoryRespVO>['columns'] {
   return [
     {
       field: 'name',

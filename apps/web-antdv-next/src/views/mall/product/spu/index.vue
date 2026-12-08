@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -14,9 +14,9 @@ import { message, Tabs } from 'antdv-next';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteSpu,
-  exportSpu,
+  exportSpuList,
+  getSpuCount,
   getSpuPage,
-  getTabsCount,
   updateStatus,
 } from '#/api/mall/product/spu';
 import { $t } from '#/locales';
@@ -68,7 +68,7 @@ async function handleRefresh() {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportSpu({
+  const data = await exportSpuList({
     ...(await gridApi.formApi.getValues()),
     tabType: Number(tabType.value),
   });
@@ -77,7 +77,7 @@ async function handleExport() {
 
 /** 获得每个 Tab 的数量 */
 async function getTabCount(params?: Record<string, any>) {
-  const res = await getTabsCount(params ?? (await gridApi.formApi.getValues()));
+  const res = await getSpuCount(params ?? (await gridApi.formApi.getValues()));
   for (const objName in res) {
     const index = Number(objName);
     if (tabsData.value[index]) {
@@ -92,12 +92,12 @@ function handleCreate() {
 }
 
 /** 编辑商品 */
-function handleEdit(row: MallSpuApi.Spu) {
+function handleEdit(row: ProductSpuRespVO) {
   push({ name: 'ProductSpuEdit', params: { id: row.id } });
 }
 
 /** 删除商品 */
-async function handleDelete(row: MallSpuApi.Spu) {
+async function handleDelete(row: ProductSpuRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -114,7 +114,7 @@ async function handleDelete(row: MallSpuApi.Spu) {
 /** 更新状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MallSpuApi.Spu,
+  row: ProductSpuRespVO,
 ): Promise<boolean | undefined> {
   if (row.status! < 0) {
     return false;
@@ -137,7 +137,7 @@ async function handleStatusChange(
 }
 
 /** 添加到仓库 / 回收站的状态 */
-async function handleStatus02Change(row: MallSpuApi.Spu, newStatus: number) {
+async function handleStatus02Change(row: ProductSpuRespVO, newStatus: number) {
   const text =
     newStatus === ProductSpuStatusEnum.RECYCLE.status
       ? '加入到回收站'
@@ -157,7 +157,7 @@ async function handleStatus02Change(row: MallSpuApi.Spu, newStatus: number) {
 }
 
 /** 查看商品详情 */
-function handleDetail(row: MallSpuApi.Spu) {
+function handleDetail(row: ProductSpuRespVO) {
   push({ name: 'ProductSpuDetail', params: { id: row.id } });
 }
 
@@ -191,7 +191,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallSpuApi.Spu>,
+  } as VxeTableGridOptions<ProductSpuRespVO>,
 });
 
 function onChangeTab(key: any) {

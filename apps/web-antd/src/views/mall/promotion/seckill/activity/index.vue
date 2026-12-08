@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSeckillActivityApi } from '#/api/mall/promotion/seckill/seckillActivity';
+import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckillActivity';
 
 import { onMounted } from 'vue';
 
@@ -14,7 +14,7 @@ import {
   deleteSeckillActivity,
   getSeckillActivityPage,
 } from '#/api/mall/promotion/seckill/seckillActivity';
-import { getSimpleSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
+import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -34,7 +34,7 @@ function handleRefresh() {
 }
 
 /** 编辑活动 */
-function handleEdit(row: MallSeckillActivityApi.SeckillActivity) {
+function handleEdit(row: SeckillActivityRespVO) {
   formModalApi.setData(row).open();
 }
 
@@ -44,7 +44,7 @@ function handleCreate() {
 }
 
 /** 关闭活动 */
-async function handleClose(row: MallSeckillActivityApi.SeckillActivity) {
+async function handleClose(row: SeckillActivityRespVO) {
   const hideLoading = message.loading({
     content: '活动关闭中...',
     duration: 0,
@@ -61,7 +61,7 @@ async function handleClose(row: MallSeckillActivityApi.SeckillActivity) {
 }
 
 /** 删除活动 */
-async function handleDelete(row: MallSeckillActivityApi.SeckillActivity) {
+async function handleDelete(row: SeckillActivityRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -104,13 +104,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallSeckillActivityApi.SeckillActivity>,
+  } as VxeTableGridOptions<SeckillActivityRespVO>,
 });
 
 /** 初始化 */
 onMounted(async () => {
   // 获得秒杀时间段配置
-  const configList = await getSimpleSeckillConfigList();
+  const configList = await getSeckillConfigList();
   setConfigList(configList);
 });
 </script>

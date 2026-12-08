@@ -2,20 +2,26 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallBargainHelpApi {
-  /** 砍价记录 */
-  export interface BargainHelp {
-    id: number; // 记录编号
-    record: number; // 砍价记录编号
-    userId: number; // 用户编号
-    reducePrice: number; // 砍掉金额
-    endTime: Date; // 结束时间
-  }
+/** 砍价助力分页 Request VO */
+export interface BargainHelpPageReqVO extends PageParam {
+  recordId?: number; // 砍价记录编号
 }
 
-/** 查询砍价记录列表 */
-export function getBargainHelpPage(params: PageParam) {
-  return requestClient.get<PageResult<MallBargainHelpApi.BargainHelp>>(
+/** 砍价助力 Response VO */
+export interface BargainHelpRespVO {
+  userId: number; // 用户编号
+  activityId: number; // 砍价活动名称
+  recordId: number; // 砍价记录编号
+  reducePrice: number; // 减少砍价，单位：分
+  id: number; // 砍价助力编号
+  createTime: Date; // 创建时间
+  nickname?: string; // 用户昵称
+  avatar: string; // 用户头像
+}
+
+/** 获得砍价助力分页 */
+export function getBargainHelpPage(params: BargainHelpPageReqVO) {
+  return requestClient.get<PageResult<BargainHelpRespVO>>(
     '/promotion/bargain-help/page',
     { params },
   );

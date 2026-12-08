@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridPropTypes } from '#/adapter/vxe-table';
-import type { MallDeliveryPickUpStoreApi } from '#/api/mall/trade/delivery/pickUpStore';
+import type { DeliveryPickUpStoreSimpleRespVO } from '#/api/mall/trade/delivery/pickUpStore';
 
 import { markRaw } from 'vue';
 
@@ -14,7 +14,7 @@ import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let pickUpStoreList: MallDeliveryPickUpStoreApi.DeliveryPickUpStore[] = [];
+let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = [];
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

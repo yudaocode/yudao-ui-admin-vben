@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDeliveryExpressApi } from '#/api/mall/trade/delivery/express';
+import type { DeliveryExpressRespVO } from '#/api/mall/trade/delivery/express';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -10,7 +10,7 @@ import { ElLoading, ElMessage } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteDeliveryExpress,
-  exportDeliveryExpress,
+  exportDeliveryExpressExcel,
   getDeliveryExpressPage,
 } from '#/api/mall/trade/delivery/express';
 import { $t } from '#/locales';
@@ -30,7 +30,9 @@ function handleRefresh() {
 
 /** 导出表格 */
 async function handleExport() {
-  const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
+  const data = await exportDeliveryExpressExcel(
+    await gridApi.formApi.getValues(),
+  );
   downloadFileFromBlobPart({ fileName: '快递公司.xls', source: data });
 }
 
@@ -40,12 +42,12 @@ function handleCreate() {
 }
 
 /** 编辑快递公司 */
-function handleEdit(row: MallDeliveryExpressApi.DeliveryExpress) {
+function handleEdit(row: DeliveryExpressRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除快递公司 */
-async function handleDelete(row: MallDeliveryExpressApi.DeliveryExpress) {
+async function handleDelete(row: DeliveryExpressRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -85,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDeliveryExpressApi.DeliveryExpress>,
+  } as VxeTableGridOptions<DeliveryExpressRespVO>,
 });
 </script>
 

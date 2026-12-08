@@ -1,6 +1,14 @@
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallPointActivityApi } from '#/api/mall/promotion/point';
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+import type {
+  PointActivityRespVO,
+  PointActivitySaveReqVO,
+  PointProductRespVO,
+  PointProductSaveReqVO,
+} from '#/api/mall/promotion/point';
 import type {
   RuleConfig,
   SpuProperty,
@@ -15,7 +23,7 @@ import { ElButton, ElInputNumber, ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { VxeColumn } from '#/adapter/vxe-table';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 import {
   createPointActivity,
   getPointActivity,
@@ -31,7 +39,7 @@ import {
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallPointActivityApi.PointActivity>();
+const formData = ref<PointActivityRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['积分活动'])
@@ -74,8 +82,8 @@ const ruleConfig: RuleConfig[] = [
   },
 ]; // SKU 规则配置
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 选择的 SPU 列表
-const spuPropertyList = ref<SpuProperty<MallSpuApi.Spu>[]>([]); // SPU 属性列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 选择的 SPU 列表
+const spuPropertyList = ref<SpuProperty<ProductSpuRespVO>[]>([]); // SPU 属性列表
 
 /** 打开商品选择器 */
 function openSpuSelect() {
@@ -92,9 +100,9 @@ async function handleSpuSelected(spuId: number, skuIds?: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIds?: number[],
-  products?: MallPointActivityApi.PointProduct[],
+  products?: PointProductRespVO[],
 ) {
-  const res = await getSpu(spuId);
+  const res = await getSpuDetail(spuId);
   if (!res) {
     return;
   }
@@ -108,7 +116,7 @@ async function getSpuDetails(
       : res.skus?.filter((sku) => skuIds.includes(sku.id!));
   // 为每个 SKU 配置积分商城相关的配置
   selectSkus?.forEach((sku) => {
-    let config: MallPointActivityApi.PointProduct = {
+    let config: Partial<PointProductSaveReqVO> = {
       skuId: sku.id!,
       stock: 0,
       price: 0,
@@ -125,14 +133,14 @@ async function getSpuDetails(
     }
     // 动态添加 productConfig 属性到 SKU
     (
-      sku as MallSpuApi.Sku & {
-        productConfig: MallPointActivityApi.PointProduct;
+      sku as ProductSkuRespVO & {
+        productConfig: Partial<PointProductSaveReqVO>;
       }
     ).productConfig = config;
   });
   res.skus = selectSkus;
 
-  const spuProperties: SpuProperty<MallSpuApi.Spu>[] = [
+  const spuProperties: SpuProperty<ProductSpuRespVO>[] = [
     {
       spuId: res.id!,
       spuDetail: res,
@@ -156,7 +164,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 获取积分商城商品配置（深拷贝避免直接修改原对象）
-      const products: MallPointActivityApi.PointProduct[] = cloneDeep(
+      const products: Partial<PointProductSaveReqVO>[] = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
       // 价格需要转为分
@@ -164,9 +172,8 @@ const [Modal, modalApi] = useVbenModal({
         item.price = convertToInteger(item.price);
       });
       // 提交表单
-      const data =
-        (await formApi.getValues()) as MallPointActivityApi.PointActivity;
-      data.products = products;
+      const data = (await formApi.getValues()) as PointActivitySaveReqVO;
+      data.products = products as PointProductSaveReqVO[];
       await (formData.value?.id
         ? updatePointActivity(data)
         : createPointActivity(data));
@@ -187,7 +194,7 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     // 加载数据
-    const data = modalApi.getData() as MallPointActivityApi.PointActivity;
+    const data = modalApi.getData() as PointActivityRespVO;
     if (!data || !data.id) {
       return;
     }

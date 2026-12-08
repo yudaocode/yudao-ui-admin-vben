@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCommentApi } from '#/api/mall/product/comment';
+import type { ProductCommentRespVO } from '#/api/mall/product/comment';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -150,7 +150,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: boolean,
-    row: MallCommentApi.Comment,
+    row: ProductCommentRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

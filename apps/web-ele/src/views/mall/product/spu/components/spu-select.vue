@@ -2,8 +2,11 @@
 import type { PropertyAndValues } from './type';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -13,7 +16,7 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
-import { getSpu, getSpuPage } from '#/api/mall/product/spu';
+import { getSpuDetail, getSpuPage } from '#/api/mall/product/spu';
 
 import { getPropertyList } from './property-util';
 import SkuList from './sku-list.vue';
@@ -38,10 +41,10 @@ interface SpuSelectProps {
 }
 
 // ============ 数据状态 ============
-const categoryList = ref<MallCategoryApi.Category[]>([]); // 分类列表
-const categoryTreeList = ref<MallCategoryApi.Category[]>([]); // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
+const categoryTreeList = ref<ProductCategoryRespVO[]>([]); // 分类树
 const propertyList = ref<PropertyAndValues[]>([]); // 商品属性列表
-const spuData = ref<MallSpuApi.Spu>(); // 当前展开的商品详情
+const spuData = ref<ProductSpuRespVO>(); // 当前展开的商品详情
 const isExpand = ref(false); // 控制 SKU 列表显示
 
 // ============ 商品选择相关 ============
@@ -50,7 +53,7 @@ const selectedSkuIds = ref<number[]>([]); // 选中的商品 skuIds
 const skuListRef = ref<InstanceType<typeof SkuList>>(); // 商品属性选择 Ref
 
 /** 处理 SKU 选择变化 */
-function selectSku(val: MallSpuApi.Sku[]) {
+function selectSku(val: ProductSkuRespVO[]) {
   const skuTable = skuListRef.value?.getSkuTableRef();
   if (selectedSpuId.value === 0) {
     ElMessage.warning('请先选择商品再选择相应的规格！！！');
@@ -85,7 +88,7 @@ function selectSku(val: MallSpuApi.Sku[]) {
 }
 
 /** 处理 SPU 选择变化 */
-function selectSpu(row: MallSpuApi.Spu) {
+function selectSpu(row: ProductSpuRespVO) {
   if (!row) {
     selectedSpuId.value = 0;
     return;
@@ -100,8 +103,8 @@ function selectSpu(row: MallSpuApi.Spu) {
 
 /** 处理行展开变化 */
 async function expandChange(
-  row: MallSpuApi.Spu,
-  expandedRows?: MallSpuApi.Spu[],
+  row: ProductSpuRespVO,
+  expandedRows?: ProductSpuRespVO[],
 ) {
   // 判断需要展开的 spuId === 选择的 spuId。如果选择了 A 就展开 A 的 skuList。如果选择了 A 手动展开 B 则阻断
   // 目的：防止误选 sku
@@ -112,7 +115,7 @@ async function expandChange(
       if (row.id !== undefined) {
         const tableData = gridApi.grid.getTableData().fullData;
         const selectedRow = tableData.find(
-          (item: MallSpuApi.Spu) => item.id === selectedSpuId.value,
+          (item) => item.id === selectedSpuId.value,
         );
         if (selectedRow) {
           // 关闭当前行，重新展开选中行
@@ -137,7 +140,7 @@ async function expandChange(
   if (row.id === undefined) {
     return;
   }
-  const res = (await getSpu(row.id)) as MallSpuApi.Spu;
+  const res = (await getSpuDetail(row.id)) as ProductSpuRespVO;
   res.skus?.forEach((item) => {
     if (typeof item.price === 'number') {
       item.price = Math.round(item.price * 100);
@@ -208,7 +211,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   },
   gridEvents: {
-    radioChange: ({ row, $grid }: { $grid: any; row: MallSpuApi.Spu }) => {
+    radioChange: ({ row, $grid }: { $grid: any; row: ProductSpuRespVO }) => {
       selectSpu(row);
       if (props.isSelectSku) {
         $grid.clearRowExpand();
@@ -224,9 +227,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       row: unknown;
     }) => {
       if (expanded) {
-        expandChange(row as MallSpuApi.Spu, [row as MallSpuApi.Spu]);
+        expandChange(row as ProductSpuRespVO, [row as ProductSpuRespVO]);
       } else {
-        expandChange(row as MallSpuApi.Spu, []);
+        expandChange(row as ProductSpuRespVO, []);
       }
     },
   },
@@ -285,7 +288,7 @@ onMounted(async () => {
     categoryList.value,
     'id',
     'parentId',
-  ) as MallCategoryApi.Category[];
+  ) as ProductCategoryRespVO[];
 });
 </script>
 

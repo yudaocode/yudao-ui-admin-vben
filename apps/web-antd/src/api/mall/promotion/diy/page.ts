@@ -2,54 +2,94 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallDiyPageApi {
-  /** 装修页面 */
-  export interface DiyPage {
-    id?: number; // 页面编号
-    templateId?: number; // 模板编号
-    name: string; // 页面名称
-    remark: string; // 备注
-    previewPicUrls: string[]; // 预览图片地址数组
-    property: string; // 页面属性
-  }
+/** 装修页面分页 Request VO */
+export interface DiyPagePageReqVO extends PageParam {
+  name?: string; // 页面名称
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询装修页面列表 */
-export function getDiyPagePage(params: PageParam) {
-  return requestClient.get<PageResult<MallDiyPageApi.DiyPage>>(
+/** 装修页面 Response VO */
+export interface DiyPageRespVO {
+  templateId?: number; // 装修模板编号
+  name: string; // 页面名称
+  remark?: string; // 备注
+  previewPicUrls?: string[]; // 预览图
+  id: number; // 装修页面编号
+  createTime: Date; // 创建时间
+}
+
+/** 装修页面创建 Request VO */
+export interface DiyPageCreateReqVO {
+  templateId?: number; // 装修模板编号
+  name: string; // 页面名称
+  remark?: string; // 备注
+  previewPicUrls?: string[]; // 预览图
+}
+
+/** 装修页面更新 Request VO */
+export interface DiyPageUpdateReqVO {
+  templateId?: number; // 装修模板编号
+  name: string; // 页面名称
+  remark?: string; // 备注
+  previewPicUrls?: string[]; // 预览图
+  id: number; // 装修页面编号
+}
+
+/** 装修页面属性 Response VO */
+export interface DiyPagePropertyRespVO {
+  templateId?: number; // 装修模板编号
+  name: string; // 页面名称
+  remark?: string; // 备注
+  previewPicUrls?: string[]; // 预览图
+  id: number; // 装修页面编号
+  property?: string; // 页面属性
+}
+
+/** 装修页面属性更新 Request VO */
+export interface DiyPagePropertyUpdateRequestVO {
+  id: number; // 装修页面编号
+  property: string; // 页面属性，JSON 格式
+}
+
+/** 获得装修页面分页 */
+export function getDiyPagePage(params: DiyPagePageReqVO) {
+  return requestClient.get<PageResult<DiyPageRespVO>>(
     '/promotion/diy-page/page',
     { params },
   );
 }
 
-/** 查询装修页面详情 */
+/** 获得装修页面 */
 export function getDiyPage(id: number) {
-  return requestClient.get<MallDiyPageApi.DiyPage>(
-    `/promotion/diy-page/get?id=${id}`,
-  );
+  return requestClient.get<DiyPageRespVO>(`/promotion/diy-page/get?id=${id}`);
 }
 
-/** 新增装修页面 */
-export function createDiyPage(data: MallDiyPageApi.DiyPage) {
-  return requestClient.post('/promotion/diy-page/create', data);
+/** 创建装修页面 */
+export function createDiyPage(data: DiyPageCreateReqVO) {
+  return requestClient.post<number>('/promotion/diy-page/create', data);
 }
 
-/** 修改装修页面 */
-export function updateDiyPage(data: MallDiyPageApi.DiyPage) {
-  return requestClient.put('/promotion/diy-page/update', data);
+/** 更新装修页面 */
+export function updateDiyPage(data: DiyPageUpdateReqVO) {
+  return requestClient.put<boolean>('/promotion/diy-page/update', data);
 }
 
 /** 删除装修页面 */
 export function deleteDiyPage(id: number) {
-  return requestClient.delete(`/promotion/diy-page/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/promotion/diy-page/delete?id=${id}`);
 }
 
 /** 获得装修页面属性 */
 export function getDiyPageProperty(id: number) {
-  return requestClient.get(`/promotion/diy-page/get-property?id=${id}`);
+  return requestClient.get<DiyPagePropertyRespVO>(
+    `/promotion/diy-page/get-property?id=${id}`,
+  );
 }
 
 /** 更新装修页面属性 */
-export function updateDiyPageProperty(data: MallDiyPageApi.DiyPage) {
-  return requestClient.put('/promotion/diy-page/update-property', data);
+export function updateDiyPageProperty(data: DiyPagePropertyUpdateRequestVO) {
+  return requestClient.put<boolean>(
+    '/promotion/diy-page/update-property',
+    data,
+  );
 }

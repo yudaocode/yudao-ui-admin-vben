@@ -2,69 +2,130 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallCouponTemplateApi {
-  /** 优惠券模板 */
-  export interface CouponTemplate {
-    id: number; // 模板编号
-    name: string; // 模板名称
-    status: number; // 状态
-    totalCount: number; // 发放数量
-    takeLimitCount: number; // 每人限领个数
-    takeType: number; // 领取方式
-    usePrice: number; // 使用门槛
-    productScope: number; // 商品范围
-    productScopeValues: number[]; // 商品范围值
-    validityType: number; // 有效期类型
-    validStartTime: Date; // 固定日期-生效开始时间
-    validEndTime: Date; // 固定日期-生效结束时间
-    fixedStartTerm: number; // 领取日期-开始天数
-    fixedEndTerm: number; // 领取日期-结束天数
-    discountType: number; // 优惠类型
-    discountPercent?: number; // 折扣百分比
-    discountPrice: number; // 优惠金额
-    discountLimitPrice?: number; // 折扣上限
-    takeCount: number; // 已领取数量
-    useCount: number; // 已使用数量
-  }
+/** 优惠劵模板创建 Request VO */
+export interface CouponTemplateCreateReqVO {
+  name: string; // 优惠劵名
+  description?: string; // 优惠券说明
+  totalCount: number; // 发行总量
+  takeLimitCount: number; // 每人限领个数
+  takeType: number; // 领取方式
+  usePrice: number; // 是否设置满多少金额可用
+  productScope: number; // 商品范围
+  productScopeValues?: number[]; // 商品范围编号的数组
+  validityType: number; // 生效日期类型
+  validStartTime?: Date; // 固定日期 - 生效开始时间
+  validEndTime?: Date; // 固定日期 - 生效结束时间
+  fixedStartTerm?: number; // 领取日期 - 开始天数
+  fixedEndTerm?: number; // 领取日期 - 结束天数
+  discountType: number; // 优惠类型
+  discountPercent?: number; // 折扣百分比
+  discountPrice?: number; // 优惠金额
+  discountLimitPrice?: number; // 折扣上限
+}
+
+/** 优惠劵模板更新 Request VO */
+export interface CouponTemplateUpdateReqVO {
+  name: string; // 优惠劵名
+  description?: string; // 优惠券说明
+  totalCount: number; // 发行总量
+  takeLimitCount: number; // 每人限领个数
+  takeType: number; // 领取方式
+  usePrice: number; // 是否设置满多少金额可用
+  productScope: number; // 商品范围
+  productScopeValues?: number[]; // 商品范围编号的数组
+  validityType: number; // 生效日期类型
+  validStartTime?: Date; // 固定日期 - 生效开始时间
+  validEndTime?: Date; // 固定日期 - 生效结束时间
+  fixedStartTerm?: number; // 领取日期 - 开始天数
+  fixedEndTerm?: number; // 领取日期 - 结束天数
+  discountType: number; // 优惠类型
+  discountPercent?: number; // 折扣百分比
+  discountPrice?: number; // 优惠金额
+  discountLimitPrice?: number; // 折扣上限
+  id: number; // 模板编号
+}
+
+/** 优惠劵模板更新状态 Request VO */
+export interface CouponTemplateUpdateStatusReqVO {
+  id: number; // 优惠劵模板编号
+  status: number; // 状态
+}
+
+/** 优惠劵模板 Response VO */
+export interface CouponTemplateRespVO {
+  name: string; // 优惠劵名
+  description?: string; // 优惠券说明
+  totalCount: number; // 发行总量
+  takeLimitCount: number; // 每人限领个数
+  takeType: number; // 领取方式
+  usePrice: number; // 是否设置满多少金额可用
+  productScope: number; // 商品范围
+  productScopeValues?: number[]; // 商品范围编号的数组
+  validityType: number; // 生效日期类型
+  validStartTime?: Date; // 固定日期 - 生效开始时间
+  validEndTime?: Date; // 固定日期 - 生效结束时间
+  fixedStartTerm?: number; // 领取日期 - 开始天数
+  fixedEndTerm?: number; // 领取日期 - 结束天数
+  discountType: number; // 优惠类型
+  discountPercent?: number; // 折扣百分比
+  discountPrice?: number; // 优惠金额
+  discountLimitPrice?: number; // 折扣上限
+  id: number; // 模板编号
+  status: number; // 状态
+  takeCount: number; // 领取优惠券的数量
+  useCount: number; // 使用优惠券的次数
+  createTime: Date; // 创建时间
+}
+
+/** 优惠劵模板分页 Request VO */
+export interface CouponTemplatePageReqVO extends PageParam {
+  name?: string; // 优惠劵名
+  status?: number; // 状态
+  discountType?: number; // 优惠类型
+  createTime?: string[]; // 创建时间
+  canTakeTypes?: number[]; // 可以领取的类型
+  productScope?: number; // 商品范围
+  productScopeValue?: number; // 商品范围编号
 }
 
 /** 创建优惠劵模板 */
-export function createCouponTemplate(
-  data: MallCouponTemplateApi.CouponTemplate,
-) {
-  return requestClient.post('/promotion/coupon-template/create', data);
+export function createCouponTemplate(data: CouponTemplateCreateReqVO) {
+  return requestClient.post<number>('/promotion/coupon-template/create', data);
 }
 
 /** 更新优惠劵模板 */
-export function updateCouponTemplate(
-  data: MallCouponTemplateApi.CouponTemplate,
-) {
-  return requestClient.put('/promotion/coupon-template/update', data);
+export function updateCouponTemplate(data: CouponTemplateUpdateReqVO) {
+  return requestClient.put<boolean>('/promotion/coupon-template/update', data);
 }
 
-/** 更新优惠劵模板的状态 */
+/** 更新优惠劵模板状态 */
 export function updateCouponTemplateStatus(id: number, status: number) {
-  return requestClient.put('/promotion/coupon-template/update-status', {
-    id,
-    status,
-  });
+  return requestClient.put<boolean>(
+    '/promotion/coupon-template/update-status',
+    {
+      id,
+      status,
+    },
+  );
 }
 
 /** 删除优惠劵模板 */
 export function deleteCouponTemplate(id: number) {
-  return requestClient.delete(`/promotion/coupon-template/delete?id=${id}`);
+  return requestClient.delete<boolean>(
+    `/promotion/coupon-template/delete?id=${id}`,
+  );
 }
 
 /** 获得优惠劵模板 */
 export function getCouponTemplate(id: number) {
-  return requestClient.get<MallCouponTemplateApi.CouponTemplate>(
+  return requestClient.get<CouponTemplateRespVO>(
     `/promotion/coupon-template/get?id=${id}`,
   );
 }
 
 /** 获得优惠劵模板分页 */
-export function getCouponTemplatePage(params: PageParam) {
-  return requestClient.get<PageResult<MallCouponTemplateApi.CouponTemplate>>(
+export function getCouponTemplatePage(params: CouponTemplatePageReqVO) {
+  return requestClient.get<PageResult<CouponTemplateRespVO>>(
     '/promotion/coupon-template/page',
     { params },
   );
@@ -72,7 +133,7 @@ export function getCouponTemplatePage(params: PageParam) {
 
 /** 获得优惠劵模板列表 */
 export function getCouponTemplateList(ids: number[]) {
-  return requestClient.get<MallCouponTemplateApi.CouponTemplate[]>(
+  return requestClient.get<CouponTemplateRespVO[]>(
     `/promotion/coupon-template/list?ids=${ids.join(',')}`,
   );
 }

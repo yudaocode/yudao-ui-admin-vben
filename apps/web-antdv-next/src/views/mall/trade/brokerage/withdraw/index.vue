@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageWithdrawApi } from '#/api/mall/trade/brokerage/withdraw';
+import type { BrokerageWithdrawRespVO } from '#/api/mall/trade/brokerage/withdraw';
 
 import { confirm, Page, prompt } from '@vben/common-ui';
 import {
@@ -32,7 +32,7 @@ function handleRefresh() {
 }
 
 /** 审核通过 */
-async function handleApprove(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
+async function handleApprove(row: BrokerageWithdrawRespVO) {
   await confirm('确定要审核通过吗？');
   const hideLoading = message.loading({
     content: '审核通过中 ...',
@@ -48,7 +48,7 @@ async function handleApprove(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
 }
 
 /** 审核驳回 */
-async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
+async function handleReject(row: BrokerageWithdrawRespVO) {
   let val: string | undefined;
   try {
     val = await prompt<string>({
@@ -67,9 +67,7 @@ async function handleReject(row: MallBrokerageWithdrawApi.BrokerageWithdraw) {
 }
 
 /** 重新转账 */
-async function handleRetryTransfer(
-  row: MallBrokerageWithdrawApi.BrokerageWithdraw,
-) {
+async function handleRetryTransfer(row: BrokerageWithdrawRespVO) {
   await confirm('确定要重新转账吗？');
   const hideLoading = message.loading({
     content: '审核通过中 ...',
@@ -114,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageWithdrawApi.BrokerageWithdraw>,
+  } as VxeTableGridOptions<BrokerageWithdrawRespVO>,
 });
 </script>
 

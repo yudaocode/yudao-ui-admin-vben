@@ -1,5 +1,5 @@
 /*  eslint-disable vue/one-component-per-file */
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { defineComponent } from 'vue';
 
@@ -14,7 +14,7 @@ export const CouponValidTerm = defineComponent({
   name: 'CouponValidTerm',
   props: {
     coupon: {
-      type: Object as () => MallCouponTemplateApi.CouponTemplate,
+      type: Object as () => CouponTemplateRespVO,
       required: true,
     },
   },
@@ -36,7 +36,7 @@ export const CouponDiscount = defineComponent({
   name: 'CouponDiscount',
   props: {
     coupon: {
-      type: Object as () => MallCouponTemplateApi.CouponTemplate,
+      type: Object as () => CouponTemplateRespVO,
       required: true,
     },
   },
@@ -64,7 +64,7 @@ export const CouponDiscountDesc = defineComponent({
   name: 'CouponDiscountDesc',
   props: {
     coupon: {
-      type: Object as () => MallCouponTemplateApi.CouponTemplate,
+      type: Object as () => CouponTemplateRespVO,
       required: true,
     },
   },

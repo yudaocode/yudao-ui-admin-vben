@@ -41,7 +41,7 @@ defineOptions({
 
 /** 定义属性 */
 const props = defineProps({
-  modelValue: { type: [String, Object], required: true }, // 页面配置，支持 Json 字符串
+  modelValue: { type: [String, Object], default: undefined }, // 页面配置，支持 Json 字符串；新页面的 property 可能为空
   title: { type: String, default: '' }, // 标题
   libs: { type: Array<DiyComponentLibrary>, default: () => [] }, // 组件库
   showNavigationBar: { type: Boolean, default: true }, // 是否显示顶部导航栏

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallArticleCategoryApi } from '#/api/mall/promotion/article/category';
+import type { ArticleCategoryRespVO } from '#/api/mall/promotion/article/category';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑分类 */
-function handleEdit(row: MallArticleCategoryApi.ArticleCategory) {
+function handleEdit(row: ArticleCategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除分类 */
-async function handleDelete(row: MallArticleCategoryApi.ArticleCategory) {
+async function handleDelete(row: ArticleCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -77,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallArticleCategoryApi.ArticleCategory>,
+  } as VxeTableGridOptions<ArticleCategoryRespVO>,
 });
 </script>
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
+import type { DiyPageRespVO, DiyPageUpdateReqVO } from '#/api/mall/promotion/diy/page';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallDiyPageApi.DiyPage>();
+const formData = ref<DiyPageRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['装修页面'])
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallDiyPageApi.DiyPage;
+    const data = (await formApi.getValues()) as DiyPageUpdateReqVO;
     try {
       await (formData.value?.id ? updateDiyPage(data) : createDiyPage(data));
       // 关闭并提示
@@ -61,7 +61,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallDiyPageApi.DiyPage;
+    const data = modalApi.getData() as DiyPageRespVO;
     if (!data || !data.id) {
       return;
     }

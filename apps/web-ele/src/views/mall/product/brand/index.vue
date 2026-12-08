@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrandApi } from '#/api/mall/product/brand';
+import type { ProductBrandRespVO } from '#/api/mall/product/brand';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑品牌 */
-function handleEdit(row: MallBrandApi.Brand) {
+function handleEdit(row: ProductBrandRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除品牌 */
-async function handleDelete(row: MallBrandApi.Brand) {
+async function handleDelete(row: ProductBrandRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -74,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrandApi.Brand>,
+  } as VxeTableGridOptions<ProductBrandRespVO>,
 });
 </script>
 

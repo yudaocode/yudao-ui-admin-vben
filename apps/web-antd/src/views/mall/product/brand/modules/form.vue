@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallBrandApi } from '#/api/mall/product/brand';
+import type { ProductBrandRespVO, ProductBrandUpdateReqVO } from '#/api/mall/product/brand';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<MallBrandApi.Brand>();
+const formData = ref<ProductBrandRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['商品品牌'])
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallBrandApi.Brand;
+    const data = (await formApi.getValues()) as ProductBrandUpdateReqVO;
     try {
       await (formData.value?.id ? updateBrand(data) : createBrand(data));
       // 关闭并提示
@@ -60,7 +60,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallBrandApi.Brand;
+    const data = modalApi.getData() as ProductBrandRespVO;
     if (!data || !data.id) {
       return;
     }

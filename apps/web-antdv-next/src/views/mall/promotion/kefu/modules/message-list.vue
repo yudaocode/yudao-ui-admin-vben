@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { Emoji } from './tools/emoji';
 
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
-import type { MallKefuMessageApi } from '#/api/mall/promotion/kefu/message';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
+import type {
+  KeFuMessageRespVO,
+  KeFuMessageSendReqVO,
+} from '#/api/mall/promotion/kefu/message';
 
 import { computed, reactive, ref, toRefs, unref, watch } from 'vue';
 
@@ -33,10 +36,8 @@ dayjs.extend(relativeTime);
 
 const message = ref(''); // 消息弹窗
 const { replaceEmoji } = useEmoji();
-const messageList = ref<MallKefuMessageApi.Message[]>([]); // 消息列表
-const conversation = ref<MallKefuConversationApi.Conversation>(
-  {} as MallKefuConversationApi.Conversation,
-); // 用户会话
+const messageList = ref<KeFuMessageRespVO[]>([]); // 消息列表
+const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
 const showNewMessageTip = ref(false); // 显示有新消息提示
 const queryParams = reactive({
   conversationId: 0,
@@ -122,7 +123,7 @@ async function refreshMessageList(message?: any) {
 }
 
 /** 获得新会话的消息列表, 点击切换时，读取缓存；然后异步获取新消息，merge 下； */
-async function getNewMessageList(val: MallKefuConversationApi.Conversation) {
+async function getNewMessageList(val: KeFuConversationRespVO) {
   // 1. 缓存当前会话消息列表
   kefuStore.saveMessageList(conversation.value.id, messageList.value);
   // 2.1 会话切换,重置相关参数
@@ -183,7 +184,7 @@ async function handleSendMessage(event: any) {
 }
 
 /** 真正发送消息 【共用】*/
-async function sendMessage(msg: MallKefuMessageApi.MessageSend) {
+async function sendMessage(msg: KeFuMessageSendReqVO) {
   // 发送消息
   await sendKeFuMessage(msg);
   message.value = '';
@@ -247,7 +248,7 @@ async function handleOldMessage() {
 }
 
 /** 是否显示时间 */
-function showTime(item: MallKefuMessageApi.Message, index: number) {
+function showTime(item: KeFuMessageRespVO, index: number) {
   if (unref(messageList.value)[index + 1]) {
     const dateString = dayjs(
       unref(messageList.value)[index + 1]!.createTime,

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCombinationRecordApi } from '#/api/mall/promotion/combination/combinationRecord';
+import type { CombinationRecordSummaryVO } from '#/api/mall/promotion/combination/combinationRecord';
 
 import { onMounted, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import CombinationUserList from './modules/list.vue';
 
 defineOptions({ name: 'PromotionCombinationRecord' });
 
-const summary = ref<MallCombinationRecordApi.RecordSummary>();
+const summary = ref<CombinationRecordSummaryVO>();
 onMounted(async () => {
   summary.value = await getCombinationRecordSummary();
 });

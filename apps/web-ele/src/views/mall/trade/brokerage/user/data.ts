@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
@@ -51,7 +51,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onBrokerageEnabledChange?: (
     newEnabled: boolean,
-    row: MallBrokerageUserApi.BrokerageUser,
+    row: BrokerageUserRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   const { hasAccessByCodes } = useAccess();

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +26,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 const formData = ref<
-  Partial<MallCouponTemplateApi.CouponTemplate> & {
+  Partial<CouponTemplateRespVO> & {
     productCategoryIds?: number | number[];
     productSpuIds?: number[];
   }
@@ -84,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallCouponTemplateApi.CouponTemplate;
+    const data = modalApi.getData() as CouponTemplateRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -114,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
 /** 处理提交数据 */
 async function processSubmitData(
   formValues: any,
-): Promise<MallCouponTemplateApi.CouponTemplate> {
+): Promise<CouponTemplateRespVO> {
   let productScopeValues: number[] = [];
   switch (formValues.productScope) {
     case PromotionProductScopeEnum.CATEGORY.scope: {
@@ -159,9 +159,7 @@ async function processSubmitData(
 }
 
 /** 处理加载的数据 */
-async function processLoadData(
-  data: MallCouponTemplateApi.CouponTemplate,
-): Promise<any> {
+async function processLoadData(data: CouponTemplateRespVO): Promise<any> {
   return {
     ...data,
     // 金额转换：分转元

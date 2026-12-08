@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { MallDeliveryExpressTemplateApi } from '#/api/mall/trade/delivery/expressTemplate';
-import type { SystemAreaApi } from '#/api/system/area';
+import type { DeliveryExpressTemplateChargeBaseVO } from '#/api/mall/trade/delivery/expressTemplate';
+import type { AreaNodeRespVO } from '#/api/system/area';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -11,9 +11,9 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { CHARGE_MODE_TITLE_MAP, useChargesColumns } from '../data';
 
 interface Props {
-  items?: MallDeliveryExpressTemplateApi.DeliveryExpressTemplateCharge[];
+  items?: DeliveryExpressTemplateChargeBaseVO[];
   chargeMode?: number;
-  areaTree?: SystemAreaApi.Area[];
+  areaTree?: AreaNodeRespVO[];
 }
 
 const props = withDefaults(defineProps<Props>(), {

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBannerApi } from '#/api/mall/promotion/banner';
+import type { BannerRespVO } from '#/api/mall/promotion/banner';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑 Banner */
-function handleEdit(row: MallBannerApi.Banner) {
+function handleEdit(row: BannerRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除 Banner */
-async function handleDelete(row: MallBannerApi.Banner) {
+async function handleDelete(row: BannerRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBannerApi.Banner>,
+  } as VxeTableGridOptions<BannerRespVO>,
 });
 </script>
 

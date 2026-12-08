@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageUserApi } from '#/api/mall/trade/brokerage/user';
+import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
@@ -53,22 +53,22 @@ function handleCreate() {
 }
 
 /** 修改分销员 */
-function handleUpdateForm(row: MallBrokerageUserApi.BrokerageUser) {
+function handleUpdateForm(row: BrokerageUserRespVO) {
   updateModalApi.setData(row).open();
 }
 
 /** 打开推广人列表 */
-function handleOpenUserList(row: MallBrokerageUserApi.BrokerageUser) {
+function handleOpenUserList(row: BrokerageUserRespVO) {
   userListModalApi.setData(row).open();
 }
 
 /** 打开推广订单列表 */
-function handleOpenOrderList(row: MallBrokerageUserApi.BrokerageUser) {
+function handleOpenOrderList(row: BrokerageUserRespVO) {
   orderListModalApi.setData(row).open();
 }
 
 /** 清除上级推广人 */
-async function handleClearBindUser(row: MallBrokerageUserApi.BrokerageUser) {
+async function handleClearBindUser(row: BrokerageUserRespVO) {
   try {
     await confirm('确定清除该用户的上级推广人吗？');
   } catch {
@@ -90,7 +90,7 @@ async function handleClearBindUser(row: MallBrokerageUserApi.BrokerageUser) {
 /** 更新推广资格 */
 async function handleBrokerageEnabledChange(
   newEnabled: boolean,
-  row: MallBrokerageUserApi.BrokerageUser,
+  row: BrokerageUserRespVO,
 ): Promise<boolean | undefined> {
   const text = newEnabled ? '开通' : '关闭';
   try {
@@ -136,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageUserApi.BrokerageUser>,
+  } as VxeTableGridOptions<BrokerageUserRespVO>,
 });
 </script>
 

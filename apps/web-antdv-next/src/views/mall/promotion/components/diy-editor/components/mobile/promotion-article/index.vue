@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type { ArticleRespVO } from '#/api/mall/promotion/article';
 
 import { ref, watch } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'PromotionArticle' });
 
 const props = defineProps<{ property: PromotionArticleProperty }>(); // 定义属性
 
-const article = ref<MallArticleApi.Article>(); // 商品列表
+const article = ref<ArticleRespVO>(); // 商品列表
 
 watch(
   () => props.property.id,

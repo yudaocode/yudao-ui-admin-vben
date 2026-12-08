@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 
 import { ref } from 'vue';
 
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallOrderApi.Order;
+    const data = modalApi.getData() as TradeOrderDetailRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -1,3 +1,8 @@
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+
 /** 商品属性及其值的树形结构（用于前端展示和操作） */
 export interface PropertyAndValues {
   id: number;
@@ -27,6 +32,14 @@ export interface SpuProperty<T> {
   spuId: number;
 }
 
+/** SKU 编辑行：新增的行尚无编号 */
+export type SkuRow = Omit<ProductSkuRespVO, 'id'> & { id?: number };
+
+/** SkuList 的商品数据：商品表单（保存结构）与活动配置（详情结构）共用 */
+export type SkuListSpu = Partial<Omit<ProductSpuRespVO, 'skus'>> & {
+  skus?: SkuRow[];
+};
+
 // Re-export for use in generic constraint
 
-export { type MallSpuApi } from '#/api/mall/product/spu';
+export type { ProductSpuRespVO } from '#/api/mall/product/spu';

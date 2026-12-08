@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridPropTypes } from '#/adapter/vxe-table';
-import type { MallArticleCategoryApi } from '#/api/mall/promotion/article/category';
+import type { ArticleCategorySimpleRespVO } from '#/api/mall/promotion/article/category';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -10,7 +10,7 @@ import { getSimpleArticleCategoryList } from '#/api/mall/promotion/article/categ
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
-let categoryList: MallArticleCategoryApi.ArticleCategory[] = [];
+let categoryList: ArticleCategorySimpleRespVO[] = [];
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

@@ -5,7 +5,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
+import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -86,7 +86,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择秒杀时段',
         mode: 'multiple',
-        api: getSimpleSeckillConfigList,
+        api: getSeckillConfigList,
         labelField: 'name',
         valueField: 'id',
         class: 'w-full',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBargainHelpApi } from '#/api/mall/promotion/bargain/bargainHelp';
+import type { BargainHelpRespVO } from '#/api/mall/promotion/bargain/bargainHelp';
 
 import { computed, ref } from 'vue';
 
@@ -56,7 +56,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<MallBargainHelpApi.BargainHelp>,
+  } as VxeTableGridOptions<BargainHelpRespVO>,
 });
 </script>
 

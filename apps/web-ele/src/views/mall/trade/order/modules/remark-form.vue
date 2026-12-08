@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type {
+  TradeOrderDeliveryReqVO,
+  TradeOrderDetailRespVO,
+  TradeOrderRemarkReqVO,
+} from '#/api/mall/trade/order';
 
 import { ref } from 'vue';
 
@@ -15,7 +19,7 @@ import { useRemarkFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<MallOrderApi.OrderUpdateDeliveryReqVO>();
+const formData = ref<TradeOrderDeliveryReqVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,8 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MallOrderApi.OrderUpdateRemarkReqVO;
+    const data = (await formApi.getValues()) as TradeOrderRemarkReqVO;
     try {
       await updateOrderRemark(data);
       // 关闭并提示
@@ -56,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallOrderApi.Order;
+    const data = modalApi.getData() as TradeOrderDetailRespVO;
     if (!data || !data.id) {
       return;
     }

@@ -2,8 +2,8 @@ import type { Ref } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type { ProductSkuSavePropertyReqVO } from '#/api/mall/product/spu';
 
 import { computed } from 'vue';
 
@@ -13,7 +13,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(
-  categoryTreeList: Ref<MallCategoryApi.Category[] | unknown[]>,
+  categoryTreeList: Ref<ProductCategoryRespVO[] | unknown[]>,
 ): VbenFormSchema[] {
   return [
     {
@@ -150,8 +150,9 @@ export function useSkuGridColumns(): VxeGridProps['columns'] {
       align: 'center',
       formatter: ({ cellValue }) => {
         return (
-          cellValue?.map((p: MallSpuApi.Property) => p.valueName)?.join(' ') ||
-          '-'
+          cellValue
+            ?.map((p: ProductSkuSavePropertyReqVO) => p.valueName)
+            ?.join(' ') || '-'
         );
       },
     },

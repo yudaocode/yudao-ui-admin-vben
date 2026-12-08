@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { MallCommentApi } from '#/api/mall/product/comment';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductCommentCreateReqVO, ProductCommentRespVO } from '#/api/mall/product/comment';
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
 
 import { computed, ref } from 'vue';
 
@@ -10,7 +13,7 @@ import { Button, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createComment, getComment } from '#/api/mall/product/comment';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 import { $t } from '#/locales';
 import {
   SkuTableSelect,
@@ -21,7 +24,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<Partial<MallCommentApi.Comment>>({
+const formData = ref<Partial<ProductCommentRespVO>>({
   descriptionScores: 5,
   benefitScores: 5,
 });
@@ -45,10 +48,10 @@ const [Form, formApi] = useVbenForm({
 });
 
 const skuTableSelectRef = ref<InstanceType<typeof SkuTableSelect>>();
-const selectedSku = ref<MallSpuApi.Sku>();
+const selectedSku = ref<ProductSkuRespVO>();
 
 /** 处理商品的选择变化 */
-async function handleSpuChange(spu?: MallSpuApi.Spu | null) {
+async function handleSpuChange(spu?: null | ProductSpuRespVO) {
   // 处理商品选择：如果 spu 为 null 或 id 为 0，表示清空选择
   const spuId = spu && spu.id ? spu.id : undefined;
   formData.value.spuId = spuId;
@@ -62,7 +65,7 @@ async function handleSpuChange(spu?: MallSpuApi.Spu | null) {
 /** 打开商品规格的选择弹框 */
 async function openSkuSelect() {
   const currentValues =
-    (await formApi.getValues()) as Partial<MallCommentApi.Comment>;
+    (await formApi.getValues()) as Partial<ProductCommentRespVO>;
   const currentSpuId = currentValues.spuId ?? formData.value?.spuId;
   if (!currentSpuId) {
     message.warning('请先选择商品');
@@ -72,7 +75,7 @@ async function openSkuSelect() {
 }
 
 /** 处理商品规格的选择 */
-async function handleSkuSelected(sku: MallSpuApi.Sku) {
+async function handleSkuSelected(sku: ProductSkuRespVO) {
   selectedSku.value = sku;
   formData.value.skuId = sku.id;
   await formApi.setFieldValue('skuId', sku.id);
@@ -86,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallCommentApi.Comment;
+    const data = (await formApi.getValues()) as ProductCommentCreateReqVO;
     try {
       await createComment(data);
       // 关闭并提示
@@ -105,7 +108,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallCommentApi.Comment;
+    const data = modalApi.getData() as ProductCommentRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -117,7 +120,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues(formData.value);
       // 回显已选的商品规格
       if (formData.value?.spuId && formData.value?.skuId) {
-        const spu = await getSpu(formData.value.spuId);
+        const spu = await getSpuDetail(formData.value.spuId);
         const sku = spu.skus?.find((item) => item.id === formData.value!.skuId);
         if (sku) {
           selectedSku.value = sku;

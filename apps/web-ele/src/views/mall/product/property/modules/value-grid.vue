@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyValueRespVO } from '#/api/mall/product/property';
 
 import { watch } from 'vue';
 
@@ -41,12 +41,12 @@ function handleCreate() {
 }
 
 /** 编辑属性值 */
-function handleEdit(row: MallPropertyApi.PropertyValue) {
+function handleEdit(row: ProductPropertyValueRespVO) {
   valueFormModalApi.setData(row).open();
 }
 
 /** 删除属性值 */
-async function handleDelete(row: MallPropertyApi.PropertyValue) {
+async function handleDelete(row: ProductPropertyValueRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -87,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallPropertyApi.PropertyValue>,
+  } as VxeTableGridOptions<ProductPropertyValueRespVO>,
 });
 
 /** 监听 propertyId 变化，重新查询 */

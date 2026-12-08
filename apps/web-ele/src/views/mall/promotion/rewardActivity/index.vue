@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallRewardActivityApi } from '#/api/mall/promotion/reward/rewardActivity';
+import type { RewardActivityRespVO } from '#/api/mall/promotion/reward/rewardActivity';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
@@ -36,12 +36,12 @@ function handleCreate() {
 }
 
 /** 编辑满减送活动 */
-function handleEdit(row: MallRewardActivityApi.RewardActivity) {
+function handleEdit(row: RewardActivityRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 关闭满减送活动 */
-async function handleClose(row: MallRewardActivityApi.RewardActivity) {
+async function handleClose(row: RewardActivityRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.closing', [row.name]),
   });
@@ -55,7 +55,7 @@ async function handleClose(row: MallRewardActivityApi.RewardActivity) {
 }
 
 /** 删除满减送活动 */
-async function handleDelete(row: MallRewardActivityApi.RewardActivity) {
+async function handleDelete(row: RewardActivityRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -95,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallRewardActivityApi.RewardActivity>,
+  } as VxeTableGridOptions<RewardActivityRespVO>,
 });
 </script>
 

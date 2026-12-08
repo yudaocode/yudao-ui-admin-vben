@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CouponTemplateTakeTypeEnum } from '@vben/constants';
@@ -14,7 +14,7 @@ import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/couponTemplat
 import { useFormSchema, useGridColumns } from './send-form-data';
 
 /** 发送优惠券 */
-async function handleSendCoupon(row: MallCouponTemplateApi.CouponTemplate) {
+async function handleSendCoupon(row: CouponTemplateRespVO) {
   modalApi.lock();
   try {
     await sendCoupon({
@@ -56,7 +56,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeGridProps<MallCouponTemplateApi.CouponTemplate>,
+  } as VxeGridProps<CouponTemplateRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal<{ userIds: number[] }>({

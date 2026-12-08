@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 
 import { ref } from 'vue';
 
@@ -19,7 +19,7 @@ const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen) {
     if (!isOpen) return;
     const data = modalApi.getData() as {
-      order: MallOrderApi.Order;
+      order: TradeOrderDetailRespVO;
       pickUpVerifyCode: string;
     };
     orderId.value = data.order.id!;

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
@@ -20,7 +20,7 @@ import { useEmoji } from './tools/emoji';
 
 /** 打开右侧的消息列表 */
 const emits = defineEmits<{
-  (e: 'change', v: MallKefuConversationApi.Conversation): void;
+  (e: 'change', v: KeFuConversationRespVO): void;
 }>();
 const kefuStore = useMallKefuStore(); // 客服缓存
 const { replaceEmoji } = useEmoji();
@@ -39,7 +39,7 @@ function calculationLastMessageTime() {
 }
 defineExpose({ calculationLastMessageTime });
 
-function openRightMessage(item: MallKefuConversationApi.Conversation) {
+function openRightMessage(item: KeFuConversationRespVO) {
   // 同一个会话则不处理
   if (activeConversationId.value === item.id) {
     return;
@@ -85,15 +85,12 @@ const getConversationDisplayText = computed(
 // ======================= 右键菜单 =======================
 const showRightMenu = ref(false); // 显示右键菜单
 const rightMenuStyle = ref<any>({}); // 右键菜单 Style
-const rightClickConversation = ref<MallKefuConversationApi.Conversation>(
-  {} as MallKefuConversationApi.Conversation,
+const rightClickConversation = ref<KeFuConversationRespVO>(
+  {} as KeFuConversationRespVO,
 ); // 右键选中的会话对象
 
 /** 打开右键菜单 */
-function rightClick(
-  mouseEvent: PointerEvent,
-  item: MallKefuConversationApi.Conversation,
-) {
+function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
   rightClickConversation.value = item;
   // 显示右键菜单
   showRightMenu.value = true;
@@ -114,7 +111,7 @@ async function updateConversationPinnedFn(pinned: boolean) {
   // 1. 会话置顶/取消置顶
   await updateConversationPinned({
     id: rightClickConversation.value.id,
-    pinned,
+    adminPinned: pinned,
   });
   ElMessage.success(pinned ? '置顶成功' : '取消置顶成功');
   // 2. 关闭右键菜单，更新会话列表

@@ -1,6 +1,6 @@
 <!-- 秒杀活动橱窗组件：用于展示和选择秒杀活动 -->
 <script lang="ts" setup>
-import type { MallSeckillActivityApi } from '#/api/mall/promotion/seckill/seckillActivity';
+import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckillActivity';
 
 import { computed, ref, watch } from 'vue';
 
@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<SeckillShowcaseProps>(), {
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const activityList = ref<MallSeckillActivityApi.SeckillActivity[]>([]); // 已选择的活动列表
+const activityList = ref<SeckillActivityRespVO[]>([]); // 已选择的活动列表
 const seckillTableSelectRef = ref<InstanceType<typeof SeckillTableSelect>>(); // 活动选择表格组件引用
 const isMultiple = computed(() => props.limit !== 1); // 是否为多选模式
 
@@ -76,9 +76,7 @@ function handleOpenActivitySelect() {
 
 /** 选择活动后触发 */
 function handleActivitySelected(
-  activities:
-    | MallSeckillActivityApi.SeckillActivity
-    | MallSeckillActivityApi.SeckillActivity[],
+  activities: SeckillActivityRespVO | SeckillActivityRespVO[],
 ) {
   activityList.value = Array.isArray(activities) ? activities : [activities];
   emitActivityChange();

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSpuSaveReqVO } from '#/api/mall/product/spu';
 import type {
   PropertyAndValues,
   RuleConfig,
@@ -15,7 +15,7 @@ import { convertToInteger, formatToFraction } from '@vben/utils';
 import { Button, Card, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createSpu, getSpu, updateSpu } from '#/api/mall/product/spu';
+import { createSpu, getSpuDetail, updateSpu } from '#/api/mall/product/spu';
 import { getPropertyList, SkuList } from '#/views/mall/product/spu/components';
 
 import {
@@ -37,7 +37,7 @@ const isDetail = ref(name === 'ProductSpuDetail'); // 是否查看详情
 const initializingForm = ref(false); // 详情回填时不触发 SKU 重置逻辑
 const skuListRef = ref(); // 商品属性列表 Ref
 
-const formData = ref<MallSpuApi.Spu>({
+const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',
   categoryId: undefined,
   keyword: '',
@@ -202,7 +202,7 @@ async function handleSubmit() {
       return;
     }
   }
-  const values: MallSpuApi.Spu = Object.assign(
+  const values: ProductSpuSaveReqVO = Object.assign(
     {},
     ...(await Promise.all(forms.map(([, api]) => api.getValues()))),
   );
@@ -264,7 +264,7 @@ async function getDetail() {
   propertyList.value = getPropertyList(formData.value);
   formLoading.value = true;
   try {
-    const res = await getSpu(spuId.value!);
+    const res = await getSpuDetail(spuId.value!);
     // 金额转换：分转元
     res.skus = res.skus?.map((item) => ({
       ...item,

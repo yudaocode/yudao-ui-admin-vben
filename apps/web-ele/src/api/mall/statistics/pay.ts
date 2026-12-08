@@ -1,16 +1,11 @@
 import { requestClient } from '#/api/request';
 
-export namespace MallPayStatisticsApi {
-  /** 支付统计 */
-  export interface PaySummaryResp {
-    /** 充值金额，单位分 */
-    rechargePrice: number;
-  }
+/** 支付统计 Response VO */
+export interface PaySummaryRespVO {
+  rechargePrice: number; // 充值金额，单位分
 }
 
-/** 获取钱包充值金额 */
+/** 获取充值金额 */
 export function getWalletRechargePrice() {
-  return requestClient.get<MallPayStatisticsApi.PaySummaryResp>(
-    '/statistics/pay/summary',
-  );
+  return requestClient.get<PaySummaryRespVO>('/statistics/pay/summary');
 }

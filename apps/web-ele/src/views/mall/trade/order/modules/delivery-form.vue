@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type {
+  TradeOrderDeliveryReqVO,
+  TradeOrderDetailRespVO,
+} from '#/api/mall/trade/order';
 
 import { ref } from 'vue';
 
@@ -50,7 +53,7 @@ const [Modal, modalApi] = useVbenModal({
       data.logisticsNo = '';
     }
     try {
-      await deliveryOrder(data as MallOrderApi.OrderUpdateDeliveryReqVO);
+      await deliveryOrder(data as TradeOrderDeliveryReqVO);
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -64,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallOrderApi.Order;
+    const data = modalApi.getData() as TradeOrderDetailRespVO;
     if (!data || !data.id) {
       return;
     }

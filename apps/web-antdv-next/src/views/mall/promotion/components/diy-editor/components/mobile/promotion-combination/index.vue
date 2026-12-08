@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PromotionCombinationProperty } from './config';
 
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallCombinationActivityApi } from '#/api/mall/promotion/combination/combinationActivity';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
+import type { CombinationActivityRespVO } from '#/api/mall/promotion/combination/combinationActivity';
 
 import { ref, watch } from 'vue';
 
@@ -10,7 +10,7 @@ import { fenToYuan, isIdType, parseId } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
-import { getSpuDetailList } from '#/api/mall/product/spu';
+import { getSpuList } from '#/api/mall/product/spu';
 import { getCombinationActivityListByIds } from '#/api/mall/promotion/combination/combinationActivity';
 
 /** 拼团卡片 */
@@ -18,11 +18,9 @@ defineOptions({ name: 'PromotionCombination' });
 
 const props = defineProps<{ property: PromotionCombinationProperty }>();
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 商品列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 商品列表
 const spuIdList = ref<number[]>([]);
-const combinationActivityList = ref<
-  MallCombinationActivityApi.CombinationActivity[]
->([]);
+const combinationActivityList = ref<CombinationActivityRespVO[]>([]);
 
 watch(
   () => props.property.activityIds,
@@ -43,7 +41,7 @@ watch(
           .map((spuId) => parseId(spuId))
           .filter((spuId) => isIdType(spuId));
         if (spuIdList.value.length > 0) {
-          spuList.value = await getSpuDetailList(spuIdList.value);
+          spuList.value = await getSpuList(spuIdList.value);
         }
 
         // 更新 SPU 的最低价格

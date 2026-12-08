@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBargainActivityApi } from '#/api/mall/promotion/bargain/bargainActivity';
+import type { BargainActivityRespVO } from '#/api/mall/promotion/bargain/bargainActivity';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -35,12 +35,12 @@ function handleCreate() {
 }
 
 /** 编辑砍价活动 */
-function handleEdit(row: MallBargainActivityApi.BargainActivity) {
+function handleEdit(row: BargainActivityRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 关闭砍价活动 */
-async function handleClose(row: MallBargainActivityApi.BargainActivity) {
+async function handleClose(row: BargainActivityRespVO) {
   await confirm('确认关闭该砍价活动吗？');
   const hideLoading = message.loading({
     content: '关闭中...',
@@ -56,7 +56,7 @@ async function handleClose(row: MallBargainActivityApi.BargainActivity) {
 }
 
 /** 删除砍价活动 */
-async function handleDelete(row: MallBargainActivityApi.BargainActivity) {
+async function handleDelete(row: BargainActivityRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBargainActivityApi.BargainActivity>,
+  } as VxeTableGridOptions<BargainActivityRespVO>,
 });
 </script>
 

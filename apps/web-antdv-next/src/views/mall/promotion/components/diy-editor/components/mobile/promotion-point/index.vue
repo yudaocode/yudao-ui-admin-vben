@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { PromotionPointProperty } from './config';
 
-import type { MallPointActivityApi } from '#/api/mall/promotion/point';
+import type {
+  PointActivityRespVO,
+  SpuExtensionWithPoint,
+} from '#/api/mall/promotion/point';
 
 import { ref, watch } from 'vue';
 
@@ -9,7 +12,7 @@ import { fenToYuan } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
-import { getSpuDetailList } from '#/api/mall/product/spu';
+import { getSpuList } from '#/api/mall/product/spu';
 import { getPointActivityListByIds } from '#/api/mall/promotion/point';
 
 /** 积分商城卡片 */
@@ -17,9 +20,9 @@ defineOptions({ name: 'PromotionPoint' });
 
 const props = defineProps<{ property: PromotionPointProperty }>();
 
-const spuList = ref<MallPointActivityApi.SpuExtensionWithPoint[]>([]); // 商品列表
+const spuList = ref<SpuExtensionWithPoint[]>([]); // 商品列表
 const spuIdList = ref<number[]>([]);
-const pointActivityList = ref<MallPointActivityApi.PointActivity[]>([]);
+const pointActivityList = ref<PointActivityRespVO[]>([]);
 
 watch(
   () => props.property.activityIds,
@@ -38,9 +41,9 @@ watch(
           (activity) => activity.spuId,
         );
         if (spuIdList.value.length > 0) {
-          spuList.value = (await getSpuDetailList(
+          spuList.value = (await getSpuList(
             spuIdList.value,
-          )) as MallPointActivityApi.SpuExtensionWithPoint[];
+          )) as SpuExtensionWithPoint[];
         }
 
         // 更新 SPU 的最低兑换积分和所需兑换金额

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type {
+  TradeOrderDetailRespVO,
+  TradeOrderSummaryRespVO,
+} from '#/api/mall/trade/order';
 
 import { ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { loadPickUpStoreList, useGridColumns, useGridFormSchema } from './data';
 import PickUpForm from './modules/pick-up-form.vue';
 
 // TODO @芋艿：风格和 antd 不一致；
-const summary = ref<MallOrderApi.OrderSummaryRespVO>();
+const summary = ref<TradeOrderSummaryRespVO>();
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -193,7 +196,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.Order>,
+  } as VxeTableGridOptions<TradeOrderDetailRespVO>,
 });
 </script>
 

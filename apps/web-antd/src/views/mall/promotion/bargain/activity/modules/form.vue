@@ -1,6 +1,13 @@
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallBargainActivityApi } from '#/api/mall/promotion/bargain/bargainActivity';
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+import type {
+  BargainActivityRespVO,
+  BargainActivityUpdateReqVO,
+  BargainProduct,
+} from '#/api/mall/promotion/bargain/bargainActivity';
 import type {
   RuleConfig,
   SpuProperty,
@@ -15,7 +22,7 @@ import { Button, InputNumber, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { VxeColumn } from '#/adapter/vxe-table';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 import {
   createBargainActivity,
   getBargainActivity,
@@ -34,7 +41,7 @@ defineOptions({ name: 'PromotionBargainActivityForm' });
 
 const emit = defineEmits(['success']);
 
-const formData = ref<MallBargainActivityApi.BargainActivity>();
+const formData = ref<BargainActivityRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['砍价活动'])
@@ -76,8 +83,8 @@ const ruleConfig: RuleConfig[] = [
   },
 ];
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 选择的 SPU 列表
-const spuPropertyList = ref<SpuProperty<MallSpuApi.Spu>[]>([]); // SPU 属性列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 选择的 SPU 列表
+const spuPropertyList = ref<SpuProperty<ProductSpuRespVO>[]>([]); // SPU 属性列表
 
 /** 打开商品选择器 */
 function openSpuSelect() {
@@ -94,9 +101,9 @@ async function handleSpuSelected(spuId: number, skuIds?: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIds?: number[],
-  products?: MallBargainActivityApi.BargainProduct[],
+  products?: BargainProduct[],
 ) {
-  const res = await getSpu(spuId);
+  const res = await getSpuDetail(spuId);
   if (!res) {
     return;
   }
@@ -111,7 +118,7 @@ async function getSpuDetails(
 
   // 为每个 SKU 配置砍价活动相关的配置
   selectSkus?.forEach((sku) => {
-    let config: MallBargainActivityApi.BargainProduct = {
+    let config: BargainProduct = {
       spuId: res.id!,
       skuId: sku.id!,
       bargainFirstPrice: 1,
@@ -134,14 +141,14 @@ async function getSpuDetails(
     }
     // 动态添加 productConfig 属性到 SKU
     (
-      sku as MallSpuApi.Sku & {
-        productConfig: MallBargainActivityApi.BargainProduct;
+      sku as ProductSkuRespVO & {
+        productConfig: BargainProduct;
       }
     ).productConfig = config;
   });
   res.skus = selectSkus;
 
-  const spuProperties: SpuProperty<MallSpuApi.Spu>[] = [
+  const spuProperties: SpuProperty<ProductSpuRespVO>[] = [
     {
       spuId: res.id!,
       spuDetail: res,
@@ -165,7 +172,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 获取砍价商品配置（深拷贝避免直接修改原对象）
-      const products: MallBargainActivityApi.BargainProduct[] = cloneDeep(
+      const products: BargainProduct[] = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
       if (products.length === 0) {
@@ -193,7 +200,7 @@ const [Modal, modalApi] = useVbenModal({
             : undefined,
         // 合并砍价商品配置（砍价活动只有一个商品）
         ...products[0],
-      } as MallBargainActivityApi.BargainActivity;
+      } as BargainActivityUpdateReqVO;
 
       await (formData.value?.id
         ? updateBargainActivity(data)
@@ -215,7 +222,7 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     // 加载数据
-    const data = modalApi.getData() as MallBargainActivityApi.BargainActivity;
+    const data = modalApi.getData() as BargainActivityRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -225,7 +232,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getBargainActivity(data.id);
       // 对齐活动商品处理结构
       await getSpuDetails(
-        formData.value.spuId,
+        formData.value.spuId!,
         [formData.value.skuId],
         [
           {

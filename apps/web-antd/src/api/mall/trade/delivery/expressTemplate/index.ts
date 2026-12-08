@@ -2,72 +2,121 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallDeliveryExpressTemplateApi {
-  /** 快递运费模板 */
-  export interface DeliveryExpressTemplate {
-    id: number; // 编号
-    name: string; // 模板名称
-    chargeMode: number; // 计费方式
-    sort: number; // 排序
-    charges: DeliveryExpressTemplateCharge[]; // 计费区域列表
-    frees: DeliveryExpressTemplateFree[]; // 包邮区域列表
-  }
-
-  /** 运费模板计费 */
-  export interface DeliveryExpressTemplateCharge {
-    areaIds: number[]; // 区域编号列表
-    startCount: number; // 首件数量
-    startPrice: number; // 首件价格，单位：分
-    extraCount: number; // 续件数量
-    extraPrice: number; // 续件价格，单位：分
-  }
-
-  /** 运费模板包邮 */
-  export interface DeliveryExpressTemplateFree {
-    areaIds: number[]; // 区域编号列表
-    freeCount: number; // 包邮件数
-    freePrice: number; // 包邮金额，单位：分
-  }
+/** 快递运费模板分页 Request VO */
+export interface DeliveryExpressTemplatePageReqVO extends PageParam {
+  name?: string; // 模板名称
+  chargeMode?: number; // 配送计费方式 1:按件 2:按重量 3:按体积
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询快递运费模板列表 */
-export function getDeliveryExpressTemplatePage(params: PageParam) {
-  return requestClient.get<
-    PageResult<MallDeliveryExpressTemplateApi.DeliveryExpressTemplate>
-  >('/trade/delivery/express-template/page', { params });
+/** 快递运费模板 Response VO */
+export interface DeliveryExpressTemplateRespVO {
+  name: string; // 模板名称
+  chargeMode: number; // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number; // 排序
+  id: number; // 编号，自增
+  createTime: Date; // 创建时间
 }
 
-/** 查询快递运费模板详情 */
+/** 快递运费模板的详细 Response VO */
+export interface DeliveryExpressTemplateDetailRespVO {
+  name: string; // 模板名称
+  chargeMode: number; // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number; // 排序
+  id: number; // 编号
+  charges: DeliveryExpressTemplateChargeBaseVO[]; // 运费模板运费设置
+  frees: DeliveryExpressTemplateFreeBaseVO[]; // 运费模板包邮区域
+}
+
+/** DeliveryExpressTemplateChargeBaseVO */
+export interface DeliveryExpressTemplateChargeBaseVO {
+  id?: number; // 编号
+  areaIds: number[]; // 区域编号列表
+  startCount: number; // 首件数量
+  startPrice: number; // 起步价
+  extraCount: number; // 续件数量
+  extraPrice: number; // 额外价
+}
+
+/** DeliveryExpressTemplateFreeBaseVO */
+export interface DeliveryExpressTemplateFreeBaseVO {
+  areaIds: number[]; // 区域编号列表
+  freePrice: number; // 包邮金额
+  freeCount: number; // 包邮件数
+}
+
+/** 模版精简信息 Response VO */
+export interface DeliveryExpressTemplateSimpleRespVO {
+  id: number; // 模版编号
+  name: string; // 模板名称
+}
+
+/** 快递运费模板创建 Request VO */
+export interface DeliveryExpressTemplateCreateReqVO {
+  name: string; // 模板名称
+  chargeMode: number; // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number; // 排序
+  charges?: DeliveryExpressTemplateChargeBaseVO[]; // 区域运费列表
+  frees?: DeliveryExpressTemplateFreeBaseVO[]; // 包邮区域列表
+}
+
+/** 快递运费模板更新 Request VO */
+export interface DeliveryExpressTemplateUpdateReqVO {
+  name: string; // 模板名称
+  chargeMode: number; // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number; // 排序
+  id: number; // 编号
+  charges?: DeliveryExpressTemplateChargeBaseVO[]; // 区域运费列表
+  frees?: DeliveryExpressTemplateFreeBaseVO[]; // 包邮区域列表
+}
+
+/** 获得快递运费模板分页 */
+export function getDeliveryExpressTemplatePage(
+  params: DeliveryExpressTemplatePageReqVO,
+) {
+  return requestClient.get<PageResult<DeliveryExpressTemplateRespVO>>(
+    '/trade/delivery/express-template/page',
+    { params },
+  );
+}
+
+/** 获得快递运费模板 */
 export function getDeliveryExpressTemplate(id: number) {
-  return requestClient.get<MallDeliveryExpressTemplateApi.DeliveryExpressTemplate>(
+  return requestClient.get<DeliveryExpressTemplateDetailRespVO>(
     `/trade/delivery/express-template/get?id=${id}`,
   );
 }
 
-/** 查询快递运费模板详情 */
+/** 获取快递模版精简信息列表 */
 export function getSimpleTemplateList() {
-  return requestClient.get<
-    MallDeliveryExpressTemplateApi.DeliveryExpressTemplate[]
-  >('/trade/delivery/express-template/list-all-simple');
+  return requestClient.get<DeliveryExpressTemplateSimpleRespVO[]>(
+    '/trade/delivery/express-template/list-all-simple',
+  );
 }
 
-/** 新增快递运费模板 */
+/** 创建快递运费模板 */
 export function createDeliveryExpressTemplate(
-  data: MallDeliveryExpressTemplateApi.DeliveryExpressTemplate,
+  data: DeliveryExpressTemplateCreateReqVO,
 ) {
-  return requestClient.post('/trade/delivery/express-template/create', data);
+  return requestClient.post<number>(
+    '/trade/delivery/express-template/create',
+    data,
+  );
 }
 
-/** 修改快递运费模板 */
+/** 更新快递运费模板 */
 export function updateDeliveryExpressTemplate(
-  data: MallDeliveryExpressTemplateApi.DeliveryExpressTemplate,
+  data: DeliveryExpressTemplateUpdateReqVO,
 ) {
-  return requestClient.put('/trade/delivery/express-template/update', data);
+  return requestClient.put<boolean>(
+    '/trade/delivery/express-template/update',
+    data,
+  );
 }
 
 /** 删除快递运费模板 */
 export function deleteDeliveryExpressTemplate(id: number) {
-  return requestClient.delete(
+  return requestClient.delete<boolean>(
     `/trade/delivery/express-template/delete?id=${id}`,
   );
 }

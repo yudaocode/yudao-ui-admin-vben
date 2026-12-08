@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDeliveryExpressApi } from '#/api/mall/trade/delivery/express';
-import type { MallDeliveryPickUpStoreApi } from '#/api/mall/trade/delivery/pickUpStore';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { DeliveryExpressSimpleRespVO } from '#/api/mall/trade/delivery/express';
+import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pickUpStore';
+import type {
+  TradeOrderDetailItemRespVO,
+  TradeOrderDetailRespVO,
+} from '#/api/mall/trade/order';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -22,9 +25,9 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
 import { getDeliveryPickUpStore } from '#/api/mall/trade/delivery/pickUpStore';
 import {
-  getExpressTrackList,
-  getOrder,
-  pickUpOrder,
+  getOrderDetail,
+  getOrderExpressTrackList,
+  pickUpOrderById,
 } from '#/api/mall/trade/order';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
@@ -60,14 +63,12 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const orderId = ref(0);
-const order = ref<MallOrderApi.Order>({
+const order = ref<TradeOrderDetailRespVO>({
   logs: [],
-});
-const deliveryExpressList = ref<MallDeliveryExpressApi.DeliveryExpress[]>([]);
+} as unknown as TradeOrderDetailRespVO);
+const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([]);
 const expressTrackList = ref<any[]>([]);
-const pickUpStore = ref<
-  MallDeliveryPickUpStoreApi.DeliveryPickUpStore | undefined
->();
+const pickUpStore = ref<DeliveryPickUpStoreRespVO | undefined>();
 
 const [OrderInfoDescriptions] = useDescription({
   title: '订单信息',
@@ -121,7 +122,7 @@ const [ProductGrid, productGridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.OrderItem>,
+  } as VxeTableGridOptions<TradeOrderDetailItemRespVO>,
 });
 
 const [ExpressTrackGrid, expressTrackGridApi] = useVbenVxeGrid({
@@ -178,7 +179,7 @@ const [PriceFormModal, priceFormModalApi] = useVbenModal({
 async function getDetail() {
   loading.value = true;
   try {
-    const res = await getOrder(orderId.value);
+    const res = await getOrderDetail(orderId.value);
     if (res === null) {
       message.error('交易订单不存在');
       handleBack();
@@ -192,7 +193,7 @@ async function getDetail() {
     if (res.deliveryType === DeliveryTypeEnum.EXPRESS.type) {
       deliveryExpressList.value = await getSimpleDeliveryExpressList();
       if (res.logisticsId) {
-        expressTrackList.value = await getExpressTrackList(res.id!);
+        expressTrackList.value = await getOrderExpressTrackList(res.id!);
         expressTrackGridApi.setGridOptions({
           data: expressTrackList.value || [],
         });
@@ -233,7 +234,7 @@ const handlePickUp = async () => {
     duration: 0,
   });
   try {
-    await pickUpOrder(order.value.id!);
+    await pickUpOrderById(order.value.id!);
     message.success('核销成功');
     await getDetail();
   } finally {

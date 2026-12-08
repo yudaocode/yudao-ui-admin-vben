@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
+import type { MemberSexStatisticsRespVO } from '#/api/mall/statistics/member';
 
 import { onMounted, ref } from 'vue';
 
@@ -31,8 +31,7 @@ async function loadMemberSexStatisticsList() {
     dictDataList.push({ label: '未知', value: null } as any);
     const chartData = dictDataList.map((dictData: any) => {
       const userCount = list.find(
-        (item: MallMemberStatisticsApi.SexStatisticsRespVO) =>
-          item.sex === dictData.value,
+        (item: MemberSexStatisticsRespVO) => item.sex === dictData.value,
       )?.userCount;
       return {
         name: dictData.label,

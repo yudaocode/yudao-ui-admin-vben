@@ -1,10 +1,15 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type {
+  ProductSkuRespVO,
+  ProductSkuSavePropertyReqVO,
+} from '#/api/mall/product/spu';
 import type {
   PropertyAndValues,
   RuleConfig,
+  SkuListSpu,
+  SkuRow,
 } from '#/views/mall/product/spu/components';
 
 import { ref, watch } from 'vue';
@@ -36,11 +41,11 @@ const props = withDefaults(
     isComponent?: boolean; // 是否作为 sku 选择组件
     isDetail?: boolean; // 是否作为 sku 详情组件
     propertyList?: PropertyAndValues[];
-    propFormData?: MallSpuApi.Spu;
+    propFormData?: SkuListSpu;
     ruleConfig?: RuleConfig[];
   }>(),
   {
-    propFormData: () => ({}) as MallSpuApi.Spu,
+    propFormData: () => ({}) as SkuListSpu,
     propertyList: () => [],
     ruleConfig: () => [],
     isBatch: false,
@@ -51,16 +56,16 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: 'selectionChange', value: MallSpuApi.Sku[]): void;
+  (e: 'selectionChange', value: ProductSkuRespVO[]): void;
 }>();
 
 const { isBatch, isDetail, isComponent, isActivityComponent } = props;
 
-const formData: Ref<MallSpuApi.Spu | undefined> = ref<MallSpuApi.Spu>();
+const formData: Ref<SkuListSpu | undefined> = ref<SkuListSpu>();
 const tableHeaders = ref<{ label: string; prop: string }[]>([]);
 
 /** 创建空 SKU 数据 */
-function createEmptySku(): MallSpuApi.Sku {
+function createEmptySku(): SkuRow {
   return {
     name: '', // SKU 名称，提交时会自动使用 SPU 名称
     price: 0,
@@ -81,12 +86,12 @@ function formatDetailMoney(value: null | number | string | undefined) {
   return Number.isFinite(amount) ? amount.toFixed(2) : '0.00';
 }
 
-const skuList = ref<MallSpuApi.Sku[]>([createEmptySku()]);
+const skuList = ref<SkuRow[]>([createEmptySku()]);
 
 /** 批量添加 */
 function batchAdd() {
   validateProperty();
-  formData.value!.skus!.forEach((item: MallSpuApi.Sku) => {
+  formData.value!.skus!.forEach((item: SkuRow) => {
     copyValueToTarget(item, skuList.value[0]);
   });
 }
@@ -104,9 +109,9 @@ function validateProperty() {
 }
 
 /** 删除 SKU */
-function deleteSku(row: MallSpuApi.Sku) {
+function deleteSku(row: SkuRow) {
   const index = formData.value!.skus!.findIndex(
-    (sku: MallSpuApi.Sku) =>
+    (sku: SkuRow) =>
       JSON.stringify(sku.properties) === JSON.stringify(row.properties),
   );
   if (index !== -1) {
@@ -141,10 +146,11 @@ function validateSku() {
  * 选择时触发
  *
  * @param {object} param0 参数对象
- * @param {MallSpuApi.Sku[]} param0.records 传递过来的选中的 sku 是一个数组
+ * @param {SkuRow[]} param0.records 传递过来的选中的 sku 是一个数组
  */
-function handleSelectionChange({ records }: { records: MallSpuApi.Sku[] }) {
-  emit('selectionChange', records);
+function handleSelectionChange({ records }: { records: SkuRow[] }) {
+  // 选择模式下的 SKU 均为已保存数据，带有编号
+  emit('selectionChange', records as ProductSkuRespVO[]);
 }
 
 /** 将传进来的值赋值给 skuList */
@@ -189,7 +195,7 @@ function generateTableData(propertyList: PropertyAndValues[]) {
 
     // 如果存在属性相同的 sku 则不做处理
     const exists = formData.value!.skus!.some(
-      (sku: MallSpuApi.Sku) =>
+      (sku: SkuRow) =>
         JSON.stringify(sku.properties) === JSON.stringify(row.properties),
     );
 
@@ -202,9 +208,9 @@ function generateTableData(propertyList: PropertyAndValues[]) {
 /** 生成 skus 前置校验 */
 function validateData(propertyList: PropertyAndValues[]): boolean {
   const skuPropertyIds: number[] = [];
-  formData.value!.skus!.forEach((sku: MallSpuApi.Sku) =>
+  formData.value!.skus!.forEach((sku: SkuRow) =>
     sku.properties
-      ?.map((property: MallSpuApi.Property) => property.propertyId)
+      ?.map((property: ProductSkuSavePropertyReqVO) => property.propertyId)
       ?.forEach((propertyId?: number) => {
         if (!skuPropertyIds.includes(propertyId!)) {
           skuPropertyIds.push(propertyId!);
@@ -217,14 +223,14 @@ function validateData(propertyList: PropertyAndValues[]): boolean {
 
 /** 构建所有排列组合 */
 function build(
-  propertyValuesList: MallSpuApi.Property[][],
-): (MallSpuApi.Property | MallSpuApi.Property[])[] {
+  propertyValuesList: ProductSkuSavePropertyReqVO[][],
+): (ProductSkuSavePropertyReqVO | ProductSkuSavePropertyReqVO[])[] {
   if (propertyValuesList.length === 0) {
     return [];
   } else if (propertyValuesList.length === 1) {
     return propertyValuesList[0] || [];
   } else {
-    const result: MallSpuApi.Property[][] = [];
+    const result: ProductSkuSavePropertyReqVO[][] = [];
     const rest = build(propertyValuesList.slice(1));
     const firstList = propertyValuesList[0];
     if (!firstList) {
@@ -235,9 +241,12 @@ function build(
       for (const element_ of rest) {
         // 第一次不是数组结构，后面的都是数组结构
         if (Array.isArray(element_)) {
-          result.push([element!, ...(element_ as MallSpuApi.Property[])]);
+          result.push([
+            element!,
+            ...(element_ as ProductSkuSavePropertyReqVO[]),
+          ]);
         } else {
-          result.push([element!, element_ as MallSpuApi.Property]);
+          result.push([element!, element_ as ProductSkuSavePropertyReqVO]);
         }
       }
     }

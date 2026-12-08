@@ -1,6 +1,6 @@
 <!-- 积分商城活动橱窗组件：用于展示和选择积分商城活动 -->
 <script lang="ts" setup>
-import type { MallPointActivityApi } from '#/api/mall/promotion/point';
+import type { PointActivityRespVO } from '#/api/mall/promotion/point';
 
 import { computed, ref, watch } from 'vue';
 
@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<PointShowcaseProps>(), {
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const pointActivityList = ref<MallPointActivityApi.PointActivity[]>([]); // 已选择的活动列表
+const pointActivityList = ref<PointActivityRespVO[]>([]); // 已选择的活动列表
 const pointTableSelectRef = ref<InstanceType<typeof TableSelect>>(); // 活动选择表格组件引用
 const isMultiple = computed(() => props.limit !== 1); // 是否为多选模式
 
@@ -76,9 +76,7 @@ function handleOpenActivitySelect() {
 
 /** 选择活动后触发 */
 function handleActivitySelected(
-  activities:
-    | MallPointActivityApi.PointActivity
-    | MallPointActivityApi.PointActivity[],
+  activities: PointActivityRespVO | PointActivityRespVO[],
 ) {
   pointActivityList.value = Array.isArray(activities)
     ? activities

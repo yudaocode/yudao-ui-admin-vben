@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
@@ -80,7 +80,7 @@ watch(
 );
 // ======================= WebSocket end =======================
 
-function handleChange(conversation: MallKefuConversationApi.Conversation) {
+function handleChange(conversation: KeFuConversationRespVO) {
   messageListRef.value?.getNewMessageList(conversation);
   memberInfoRef.value?.initHistory(conversation);
 }

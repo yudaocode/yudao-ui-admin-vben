@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDiyTemplateApi } from '#/api/mall/promotion/diy/template';
+import type { DiyTemplateRespVO } from '#/api/mall/promotion/diy/template';
 
 import { useRouter } from 'vue-router';
 
@@ -39,17 +39,17 @@ function handleCreate() {
 }
 
 /** 编辑 DIY 模板 */
-function handleEdit(row: MallDiyTemplateApi.DiyTemplate) {
+function handleEdit(row: DiyTemplateRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 装修模板 */
-function handleDecorate(row: MallDiyTemplateApi.DiyTemplate) {
+function handleDecorate(row: DiyTemplateRespVO) {
   router.push({ name: 'DiyTemplateDecorate', params: { id: row.id } });
 }
 
 /** 使用模板 */
-async function handleUse(row: MallDiyTemplateApi.DiyTemplate) {
+async function handleUse(row: DiyTemplateRespVO) {
   await confirm(`是否使用模板"${row.name}"?`);
   const loadingInstance = ElLoading.service({
     text: `正在使用模板"${row.name}"...`,
@@ -64,7 +64,7 @@ async function handleUse(row: MallDiyTemplateApi.DiyTemplate) {
 }
 
 /** 删除 DIY 模板 */
-async function handleDelete(row: MallDiyTemplateApi.DiyTemplate) {
+async function handleDelete(row: DiyTemplateRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -104,7 +104,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDiyTemplateApi.DiyTemplate>,
+  } as VxeTableGridOptions<DiyTemplateRespVO>,
 });
 </script>
 

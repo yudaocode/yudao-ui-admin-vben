@@ -2,81 +2,142 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallSeckillActivityApi {
-  /** 秒杀商品 */
-  export interface SeckillProduct {
-    skuId: number; // 商品 SKU 编号
-    spuId: number; // 商品 SPU 编号
-    seckillPrice: number; // 秒杀价格
-    stock: number; // 秒杀库存
-  }
-
-  /** 秒杀活动 */
-  export interface SeckillActivity {
-    id?: number; // 活动编号
-    spuId?: number; // 商品 SPU 编号
-    name?: string; // 活动名称
-    status?: number; // 活动状态
-    remark?: string; // 备注
-    startTime?: Date; // 开始时间
-    endTime?: Date; // 结束时间
-    sort?: number; // 排序
-    configIds?: string; // 配置编号
-    orderCount?: number; // 订单数量
-    userCount?: number; // 用户数量
-    totalPrice?: number; // 总金额
-    totalLimitCount?: number; // 总限购数量
-    singleLimitCount?: number; // 单次限购数量
-    stock?: number; // 秒杀库存
-    totalStock?: number; // 秒杀总库存
-    seckillPrice?: number; // 秒杀价格
-    products?: SeckillProduct[]; // 秒杀商品列表
-    picUrl?: string; // 商品图片
-  }
+/** 秒杀活动分页 Request VO */
+export interface SeckillActivityPageReqVO extends PageParam {
+  name?: string; // 秒杀活动名称
+  status?: number; // 活动状态
+  configId?: number; // 秒杀时段id
+  createTime?: string[]; // 创建时间
 }
 
-/** 查询秒杀活动列表 */
-export function getSeckillActivityPage(params: PageParam) {
-  return requestClient.get<PageResult<MallSeckillActivityApi.SeckillActivity>>(
+/** 秒杀活动 Response VO */
+export interface SeckillActivityRespVO {
+  spuId: number; // 秒杀活动商品 id
+  name: string; // 秒杀活动名称
+  remark?: string; // 备注
+  startTime: Date; // 活动开始时间
+  endTime: Date; // 活动结束时间
+  sort: number; // 排序
+  configIds: number[]; // 秒杀时段 id
+  totalLimitCount: number; // 总限购数量
+  singleLimitCount: number; // 单次限够数量
+  id: number; // 秒杀活动 id
+  products: SeckillProductRespVO[]; // 秒杀商品
+  status: number; // 活动状态
+  totalPrice: number; // 订单实付金额，单位：分
+  stock: number; // 秒杀库存
+  totalStock: number; // 秒杀总库存
+  orderCount: number; // 新增订单数
+  userCount: number; // 付款人数
+  createTime: Date; // 创建时间
+  spuName: string; // 商品名称
+  picUrl: string; // 商品主图
+  marketPrice: number; // 商品市场价，单位：分
+  seckillPrice: number; // 秒杀金额，单位：分
+}
+
+/** 秒杀参与商品 Response VO */
+export interface SeckillProductRespVO {
+  skuId: number; // 商品sku_id
+  seckillPrice: number; // 秒杀金额，单位：分
+  stock: number; // 秒杀库存
+  id: number; // 秒杀参与商品编号
+  createTime: Date; // 创建时间
+}
+
+/** 秒杀活动的详细 Response VO */
+export interface SeckillActivityDetailRespVO {
+  spuId: number; // 秒杀活动商品 id
+  name: string; // 秒杀活动名称
+  remark?: string; // 备注
+  startTime: Date; // 活动开始时间
+  endTime: Date; // 活动结束时间
+  sort: number; // 排序
+  configIds: number[]; // 秒杀时段 id
+  totalLimitCount: number; // 总限购数量
+  singleLimitCount: number; // 单次限够数量
+  id: number; // 秒杀活动id
+  products: SeckillProductRespVO[]; // 秒杀商品
+}
+
+/** 秒杀活动创建 Request VO */
+export interface SeckillActivityCreateReqVO {
+  spuId: number; // 秒杀活动商品 id
+  name: string; // 秒杀活动名称
+  remark?: string; // 备注
+  startTime: Date; // 活动开始时间
+  endTime: Date; // 活动结束时间
+  sort: number; // 排序
+  configIds: number[]; // 秒杀时段 id
+  totalLimitCount?: number; // 总限购数量
+  singleLimitCount?: number; // 单次限够数量
+  products?: SeckillProductBaseVO[]; // 秒杀商品
+}
+
+/** SeckillProductBaseVO */
+export interface SeckillProductBaseVO {
+  skuId: number; // 商品sku_id
+  seckillPrice: number; // 秒杀金额，单位：分
+  stock: number; // 秒杀库存
+}
+
+/** 秒杀活动更新 Request VO */
+export interface SeckillActivityUpdateReqVO {
+  spuId: number; // 秒杀活动商品 id
+  name: string; // 秒杀活动名称
+  remark?: string; // 备注
+  startTime: Date; // 活动开始时间
+  endTime: Date; // 活动结束时间
+  sort: number; // 排序
+  configIds: number[]; // 秒杀时段 id
+  totalLimitCount?: number; // 总限购数量
+  singleLimitCount?: number; // 单次限够数量
+  id?: number; // 秒杀活动id
+  products?: SeckillProductBaseVO[]; // 秒杀商品
+}
+
+/** 获得秒杀活动分页 */
+export function getSeckillActivityPage(params: SeckillActivityPageReqVO) {
+  return requestClient.get<PageResult<SeckillActivityRespVO>>(
     '/promotion/seckill-activity/page',
     { params },
   );
 }
 
-/** 查询秒杀活动列表，基于活动编号数组 */
+/** 获得秒杀活动列表，基于活动编号数组 */
 export function getSeckillActivityListByIds(ids: number[]) {
-  return requestClient.get<MallSeckillActivityApi.SeckillActivity[]>(
+  return requestClient.get<SeckillActivityRespVO[]>(
     `/promotion/seckill-activity/list-by-ids?ids=${ids.join(',')}`,
   );
 }
 
-/** 查询秒杀活动详情 */
+/** 获得秒杀活动 */
 export function getSeckillActivity(id: number) {
-  return requestClient.get<MallSeckillActivityApi.SeckillActivity>(
+  return requestClient.get<SeckillActivityDetailRespVO>(
     `/promotion/seckill-activity/get?id=${id}`,
   );
 }
 
-/** 新增秒杀活动 */
-export function createSeckillActivity(
-  data: MallSeckillActivityApi.SeckillActivity,
-) {
-  return requestClient.post('/promotion/seckill-activity/create', data);
+/** 创建秒杀活动 */
+export function createSeckillActivity(data: SeckillActivityCreateReqVO) {
+  return requestClient.post<number>('/promotion/seckill-activity/create', data);
 }
 
-/** 修改秒杀活动 */
-export function updateSeckillActivity(
-  data: MallSeckillActivityApi.SeckillActivity,
-) {
-  return requestClient.put('/promotion/seckill-activity/update', data);
+/** 更新秒杀活动 */
+export function updateSeckillActivity(data: SeckillActivityUpdateReqVO) {
+  return requestClient.put<boolean>('/promotion/seckill-activity/update', data);
 }
 
 /** 关闭秒杀活动 */
 export function closeSeckillActivity(id: number) {
-  return requestClient.put(`/promotion/seckill-activity/close?id=${id}`);
+  return requestClient.put<boolean>(
+    `/promotion/seckill-activity/close?id=${id}`,
+  );
 }
 
 /** 删除秒杀活动 */
 export function deleteSeckillActivity(id: number) {
-  return requestClient.delete(`/promotion/seckill-activity/delete?id=${id}`);
+  return requestClient.delete<boolean>(
+    `/promotion/seckill-activity/delete?id=${id}`,
+  );
 }

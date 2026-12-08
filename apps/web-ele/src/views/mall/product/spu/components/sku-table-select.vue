@@ -1,13 +1,13 @@
 <!-- SKU 选择弹窗组件 -->
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSkuRespVO } from '#/api/mall/product/spu';
 
 import { ref } from 'vue';
 
 import { ElDialog } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 
 import { useSkuGridColumns } from './spu-select-data';
 
@@ -16,7 +16,7 @@ interface SpuData {
 }
 
 const emit = defineEmits<{
-  change: [sku: MallSpuApi.Sku];
+  change: [sku: ProductSkuRespVO];
 }>();
 
 const visible = ref(false);
@@ -41,7 +41,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
   gridEvents: {
     radioChange: () => {
-      const selectedRow = gridApi.grid.getRadioRecord() as MallSpuApi.Sku;
+      const selectedRow = gridApi.grid.getRadioRecord() as ProductSkuRespVO;
       if (selectedRow) {
         emit('change', selectedRow);
         // 关闭弹窗
@@ -72,7 +72,7 @@ async function openModal(data?: SpuData) {
     gridApi.grid?.reloadData([]);
     return;
   }
-  const spu = await getSpu(spuId.value);
+  const spu = await getSpuDetail(spuId.value);
   gridApi.grid?.reloadData(spu.skus || []);
 }
 

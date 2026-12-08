@@ -1,6 +1,12 @@
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallDiscountActivityApi } from '#/api/mall/promotion/discount/discountActivity';
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+import type {
+  DiscountActivityProductVO,
+  DiscountActivityRespVO,
+} from '#/api/mall/promotion/discount/discountActivity';
 import type {
   PropertyAndValues,
   RuleConfig,
@@ -22,7 +28,7 @@ import {
 import { Button, InputNumber, message } from 'ant-design-vue';
 
 import { VxeColumn } from '#/adapter/vxe-table';
-import { getSpuDetailList } from '#/api/mall/product/spu';
+import { getSpuList } from '#/api/mall/product/spu';
 import {
   createDiscountActivity,
   getDiscountActivity,
@@ -42,7 +48,7 @@ defineOptions({ name: 'DiscountActivityForm' });
 const emit = defineEmits(['success']);
 
 // ================= 表单相关 =================
-const formData = ref<Partial<MallDiscountActivityApi.DiscountActivity>>({});
+const formData = ref<Partial<DiscountActivityRespVO>>({});
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['限时折扣活动'])
@@ -64,12 +70,12 @@ const [Form, formApi] = useVbenForm({
 
 // ================= 商品选择相关 =================
 /** SKU 扩展类型 */
-interface SkuExtension extends MallSpuApi.Sku {
-  productConfig: MallDiscountActivityApi.DiscountProduct;
+interface SkuExtension extends ProductSkuRespVO {
+  productConfig: DiscountActivityProductVO;
 }
 
 /** SPU 扩展类型 */
-interface SpuExtension extends MallSpuApi.Spu {
+interface SpuExtension extends ProductSpuRespVO {
   skus?: SkuExtension[];
 }
 
@@ -102,7 +108,7 @@ function handleSpuSelected(spuId: number, skuIds?: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIdArr?: number[],
-  products?: MallDiscountActivityApi.DiscountProduct[],
+  products?: DiscountActivityProductVO[],
   type?: string,
 ) {
   // 如果已经包含该 SPU 则跳过
@@ -114,7 +120,7 @@ async function getSpuDetails(
   }
   spuIdList.value.push(spuId);
 
-  const res = (await getSpuDetailList([spuId])) as SpuExtension[];
+  const res = (await getSpuList([spuId])) as SpuExtension[];
   if (res.length === 0) {
     return;
   }
@@ -128,7 +134,7 @@ async function getSpuDetails(
 
   // 为每个 SKU 添加折扣配置
   selectSkus?.forEach((sku) => {
-    let config: MallDiscountActivityApi.DiscountProduct = {
+    let config: DiscountActivityProductVO = {
       skuId: sku.id!,
       spuId: spu.id!,
       discountType: 1,
@@ -180,7 +186,7 @@ function handleDeleteSpu(spuId: number) {
 
 /** 处理 SKU 优惠金额变动 */
 function handleSkuDiscountPriceChange(row: SkuExtension) {
-  if (row.productConfig.discountPrice <= 0) {
+  if (row.productConfig.discountPrice! <= 0) {
     return;
   }
   // 设置优惠类型：满减
@@ -188,7 +194,7 @@ function handleSkuDiscountPriceChange(row: SkuExtension) {
   // 计算折扣百分比
   const price = typeof row.price === 'number' ? row.price : Number(row.price);
   const percent = erpCalculatePercentage(
-    price - yuanToFen(row.productConfig.discountPrice),
+    price - yuanToFen(row.productConfig.discountPrice!),
     price,
   );
   row.productConfig.discountPercent =
@@ -198,8 +204,8 @@ function handleSkuDiscountPriceChange(row: SkuExtension) {
 /** 处理 SKU 折扣百分比变动 */
 function handleSkuDiscountPercentChange(row: SkuExtension) {
   if (
-    row.productConfig.discountPercent <= 0 ||
-    row.productConfig.discountPercent >= 100
+    row.productConfig.discountPercent! <= 0 ||
+    row.productConfig.discountPercent! >= 100
   ) {
     return;
   }
@@ -208,7 +214,7 @@ function handleSkuDiscountPercentChange(row: SkuExtension) {
   // 计算优惠金额
   const price = typeof row.price === 'number' ? row.price : Number(row.price);
   row.productConfig.discountPrice = Number(
-    formatToFraction(price - price * (row.productConfig.discountPercent / 100)),
+    formatToFraction(price - price * (row.productConfig.discountPercent! / 100)),
   );
 }
 
@@ -238,7 +244,7 @@ const [Modal, modalApi] = useVbenModal({
       // 获取折扣商品配置
       const products = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
-      ) as MallDiscountActivityApi.DiscountProduct[];
+      ) as DiscountActivityProductVO[];
       // 转换金额为分
       products.forEach((item) => {
         item.discountPercent = convertToInteger(item.discountPercent);
@@ -246,7 +252,7 @@ const [Modal, modalApi] = useVbenModal({
       });
       const data = cloneDeep(
         await formApi.getValues(),
-      ) as MallDiscountActivityApi.DiscountActivity;
+      ) as DiscountActivityRespVO;
       data.products = products;
       // 提交请求
       await (formData.value?.id
@@ -266,7 +272,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallDiscountActivityApi.DiscountActivity;
+    const data = modalApi.getData() as DiscountActivityRespVO;
     if (!data || !data.id) {
       return;
     }
@@ -277,10 +283,7 @@ const [Modal, modalApi] = useVbenModal({
       // 加载商品详情
       if (activityData.products && activityData.products.length > 0) {
         // 按 spuId 分组
-        const spuProductsMap = new Map<
-          number,
-          MallDiscountActivityApi.DiscountProduct[]
-        >();
+        const spuProductsMap = new Map<number, DiscountActivityProductVO[]>();
         for (const product of activityData.products) {
           const spuId = product.spuId;
           if (!spuProductsMap.has(spuId)) {

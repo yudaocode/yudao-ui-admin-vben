@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { ref } from 'vue';
 
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'change', v: MallCouponTemplateApi.CouponTemplate[]): void;
+  (e: 'change', v: CouponTemplateRespVO[]): void;
 }>();
 
 const visible = ref(false); // 弹窗显示状态
@@ -51,7 +51,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCouponTemplateApi.CouponTemplate>,
+  } as VxeTableGridOptions<CouponTemplateRespVO>,
 });
 
 /** 打开弹窗 */
@@ -63,7 +63,7 @@ async function open() {
 /** 确认选择 */
 function handleConfirm() {
   const selectedRecords = (gridApi.grid?.getCheckboxRecords() ||
-    []) as MallCouponTemplateApi.CouponTemplate[];
+    []) as CouponTemplateRespVO[];
   emit('change', selectedRecords);
   closeModal();
 }

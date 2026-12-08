@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { TradeSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { onMounted, ref } from 'vue';
 
@@ -9,7 +9,7 @@ import { fenToYuan } from '@vben/utils';
 
 import { Col, Row } from 'ant-design-vue';
 
-import { getTradeStatisticsSummary } from '#/api/mall/statistics/trade';
+import { getTradeSummaryComparison } from '#/api/mall/statistics/trade';
 
 import TradeTrendCard from './modules/trend-card.vue';
 
@@ -17,8 +17,7 @@ import TradeTrendCard from './modules/trend-card.vue';
 defineOptions({ name: 'TradeStatistics' });
 
 const loading = ref(true); // 加载中
-const summary =
-  ref<DataComparisonRespVO<MallTradeStatisticsApi.TradeSummaryRespVO>>(); // 交易统计数据
+const summary = ref<DataComparisonRespVO<TradeSummaryRespVO>>(); // 交易统计数据
 
 /** 计算环比百分比 */
 function calculateRelativeRate(value?: number, reference?: number): string {
@@ -32,7 +31,7 @@ function calculateRelativeRate(value?: number, reference?: number): string {
 
 /** 查询交易统计 */
 async function loadTradeStatisticsSummary() {
-  summary.value = await getTradeStatisticsSummary();
+  summary.value = await getTradeSummaryComparison();
 }
 
 /** 初始化 */

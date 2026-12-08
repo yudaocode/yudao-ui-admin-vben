@@ -1,4 +1,4 @@
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import {
   CouponTemplateValidityTypeEnum,
@@ -7,7 +7,7 @@ import {
 import { floatToFixed2, formatDate } from '@vben/utils';
 
 /** 格式化【优惠金额/折扣】 */
-export function discountFormat(row: MallCouponTemplateApi.CouponTemplate) {
+export function discountFormat(row: CouponTemplateRespVO) {
   if (row.discountType === PromotionDiscountTypeEnum.PRICE.type) {
     return `¥${floatToFixed2(row.discountPrice)}`;
   }
@@ -18,9 +18,7 @@ export function discountFormat(row: MallCouponTemplateApi.CouponTemplate) {
 }
 
 /** 格式化【领取上限】 */
-export function takeLimitCountFormat(
-  row: MallCouponTemplateApi.CouponTemplate,
-) {
+export function takeLimitCountFormat(row: CouponTemplateRespVO) {
   if (row.takeLimitCount) {
     if (row.takeLimitCount === -1) {
       return '无领取限制';
@@ -32,7 +30,7 @@ export function takeLimitCountFormat(
 }
 
 /** 格式化【有效期限】 */
-export function validityTypeFormat(row: MallCouponTemplateApi.CouponTemplate) {
+export function validityTypeFormat(row: CouponTemplateRespVO) {
   if (row.validityType === CouponTemplateValidityTypeEnum.DATE.type) {
     return `${formatDate(row.validStartTime)} 至 ${formatDate(row.validEndTime)}`;
   }
@@ -43,7 +41,7 @@ export function validityTypeFormat(row: MallCouponTemplateApi.CouponTemplate) {
 }
 
 /** 格式化【totalCount】 */
-export function totalCountFormat(row: MallCouponTemplateApi.CouponTemplate) {
+export function totalCountFormat(row: CouponTemplateRespVO) {
   if (row.totalCount === -1) {
     return '不限制';
   }
@@ -51,7 +49,7 @@ export function totalCountFormat(row: MallCouponTemplateApi.CouponTemplate) {
 }
 
 /** 格式化【剩余数量】 */
-export function remainedCountFormat(row: MallCouponTemplateApi.CouponTemplate) {
+export function remainedCountFormat(row: CouponTemplateRespVO) {
   if (row.totalCount === -1) {
     return '不限制';
   }
@@ -59,6 +57,6 @@ export function remainedCountFormat(row: MallCouponTemplateApi.CouponTemplate) {
 }
 
 /** 格式化【最低消费】 */
-export function usePriceFormat(row: MallCouponTemplateApi.CouponTemplate) {
+export function usePriceFormat(row: CouponTemplateRespVO) {
   return `¥${floatToFixed2(row.usePrice)}`;
 }

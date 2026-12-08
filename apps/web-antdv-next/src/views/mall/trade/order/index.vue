@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -46,17 +46,17 @@ function handleRefresh() {
 }
 
 /** 详情 */
-function handleDetail(row: MallOrderApi.Order) {
+function handleDetail(row: TradeOrderDetailRespVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.id } });
 }
 
 /** 发货 */
-function handleDelivery(row: MallOrderApi.Order) {
+function handleDelivery(row: TradeOrderDetailRespVO) {
   deliveryFormModalApi.setData(row).open();
 }
 
 /** 备注 */
-function handleRemark(row: MallOrderApi.Order) {
+function handleRemark(row: TradeOrderDetailRespVO) {
   remarkFormModalApi.setData(row).open();
 }
 
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.Order>,
+  } as VxeTableGridOptions<TradeOrderDetailRespVO>,
 });
 
 /** 初始化列表关联数据 */

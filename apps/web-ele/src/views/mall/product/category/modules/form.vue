@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallCategoryApi } from '#/api/mall/product/category';
+import type { ProductCategoryRespVO, ProductCategorySaveReqVO } from '#/api/mall/product/category';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallCategoryApi.Category>();
+const formData = ref<ProductCategoryRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['商品分类'])
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallCategoryApi.Category;
+    const data = (await formApi.getValues()) as ProductCategorySaveReqVO;
     try {
       await (formData.value?.id ? updateCategory(data) : createCategory(data));
       // 关闭并提示
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    let data = modalApi.getData() as MallCategoryApi.Category;
+    let data = modalApi.getData() as ProductCategoryRespVO;
     if (!data) {
       return;
     }

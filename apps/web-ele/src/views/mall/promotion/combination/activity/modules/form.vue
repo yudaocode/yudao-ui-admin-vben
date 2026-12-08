@@ -1,6 +1,14 @@
 <script lang="ts" setup>
-import type { MallSpuApi } from '#/api/mall/product/spu';
-import type { MallCombinationActivityApi } from '#/api/mall/promotion/combination/combinationActivity';
+import type {
+  ProductSkuRespVO,
+  ProductSpuRespVO,
+} from '#/api/mall/product/spu';
+import type {
+  CombinationActivityRespVO,
+  CombinationActivityUpdateReqVO,
+  CombinationProductBaseVO,
+  CombinationProductRespVO,
+} from '#/api/mall/promotion/combination/combinationActivity';
 import type {
   RuleConfig,
   SpuProperty,
@@ -15,7 +23,7 @@ import { ElButton, ElInputNumber, ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { VxeColumn } from '#/adapter/vxe-table';
-import { getSpu } from '#/api/mall/product/spu';
+import { getSpuDetail } from '#/api/mall/product/spu';
 import {
   createCombinationActivity,
   getCombinationActivity,
@@ -34,7 +42,7 @@ defineOptions({ name: 'CombinationActivityForm' });
 
 const emit = defineEmits(['success']);
 
-const formData = ref<MallCombinationActivityApi.CombinationActivity>();
+const formData = ref<CombinationActivityRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['拼团活动'])
@@ -66,8 +74,8 @@ const ruleConfig: RuleConfig[] = [
   },
 ];
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 选择的 SPU 列表
-const spuPropertyList = ref<SpuProperty<MallSpuApi.Spu>[]>([]); // SPU 属性列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 选择的 SPU 列表
+const spuPropertyList = ref<SpuProperty<ProductSpuRespVO>[]>([]); // SPU 属性列表
 
 /** 打开商品选择器 */
 function openSpuSelect() {
@@ -84,9 +92,9 @@ async function handleSpuSelected(spuId: number, skuIds?: number[]) {
 async function getSpuDetails(
   spuId: number,
   skuIds?: number[],
-  products?: MallCombinationActivityApi.CombinationProduct[],
+  products?: CombinationProductRespVO[],
 ) {
-  const res = await getSpu(spuId);
+  const res = await getSpuDetail(spuId);
   if (!res) {
     return;
   }
@@ -101,7 +109,7 @@ async function getSpuDetails(
 
   // 为每个 SKU 配置拼团活动相关的配置
   selectSkus?.forEach((sku) => {
-    let config: MallCombinationActivityApi.CombinationProduct = {
+    let config: CombinationProductBaseVO = {
       spuId: res.id!,
       skuId: sku.id!,
       combinationPrice: 0,
@@ -119,14 +127,14 @@ async function getSpuDetails(
     }
     // 动态添加 productConfig 属性到 SKU
     (
-      sku as MallSpuApi.Sku & {
-        productConfig: MallCombinationActivityApi.CombinationProduct;
+      sku as ProductSkuRespVO & {
+        productConfig: CombinationProductBaseVO;
       }
     ).productConfig = config;
   });
   res.skus = selectSkus;
 
-  const spuProperties: SpuProperty<MallSpuApi.Spu>[] = [
+  const spuProperties: SpuProperty<ProductSpuRespVO>[] = [
     {
       spuId: res.id!,
       spuDetail: res,
@@ -150,8 +158,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 获取拼团商品配置（深拷贝避免直接修改原对象）
-      const products: MallCombinationActivityApi.CombinationProduct[] =
-        cloneDeep(spuAndSkuListRef.value?.getSkuConfigs('productConfig') || []);
+      const products: CombinationProductBaseVO[] = cloneDeep(
+        spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
+      );
       if (products.length === 0) {
         ElMessage.error('请选择拼团商品');
         return;
@@ -166,7 +175,7 @@ const [Modal, modalApi] = useVbenModal({
       const data = {
         ...values,
         products,
-      } as MallCombinationActivityApi.CombinationActivity;
+      } as CombinationActivityUpdateReqVO;
 
       await (formData.value?.id
         ? updateCombinationActivity(data)
@@ -188,8 +197,7 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     // 加载数据
-    const data =
-      modalApi.getData() as MallCombinationActivityApi.CombinationActivity;
+    const data = modalApi.getData() as CombinationActivityRespVO;
     if (!data || !data.id) {
       return;
     }

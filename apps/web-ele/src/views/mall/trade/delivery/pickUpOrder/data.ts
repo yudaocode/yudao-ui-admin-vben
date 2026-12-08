@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridPropTypes } from '#/adapter/vxe-table';
-import type { MallDeliveryPickUpStoreApi } from '#/api/mall/trade/delivery/pickUpStore';
+import type { DeliveryPickUpStoreSimpleRespVO } from '#/api/mall/trade/delivery/pickUpStore';
 
 import { ref } from 'vue';
 
@@ -12,9 +12,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
 const userStore = useUserStore();
-const pickUpStoreList = ref<MallDeliveryPickUpStoreApi.DeliveryPickUpStore[]>(
-  [],
-);
+const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([]);
 export async function loadPickUpStoreList() {
   const stores = await getSimpleDeliveryPickUpStoreList();
   const userId = userStore.userInfo?.id;

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
-import type { MallTradeStatisticsApi } from '#/api/mall/statistics/trade';
+import type { MemberCountRespVO } from '#/api/mall/statistics/member';
+import type { TradeOrderSummaryRespVO } from '#/api/mall/statistics/trade';
 
 import { onMounted, ref } from 'vue';
 
@@ -13,8 +13,7 @@ import { Col, Row } from 'antdv-next';
 import { getUserCountComparison } from '#/api/mall/statistics/member';
 import { getOrderComparison } from '#/api/mall/statistics/trade';
 
-import MemberFunnelCard from '../statistics/member/modules/funnel-card.vue';
-import MemberTerminalCard from '../statistics/member/modules/terminal-card.vue';
+import { MemberFunnelCard, MemberTerminalCard } from '../statistics/member/components';
 import ComparisonCard from './modules/comparison-card.vue';
 import MemberStatisticsCard from './modules/member-statistics-card.vue';
 import OperationDataCard from './modules/operation-data-card.vue';
@@ -25,10 +24,8 @@ import TradeTrendCard from './modules/trade-trend-card.vue';
 defineOptions({ name: 'MallHome' });
 
 const loading = ref(true); // 加载中
-const orderComparison =
-  ref<DataComparisonRespVO<MallTradeStatisticsApi.TradeOrderSummaryRespVO>>(); // 交易对照数据
-const userComparison =
-  ref<DataComparisonRespVO<MallMemberStatisticsApi.MemberCountRespVO>>(); // 用户对照数据
+const orderComparison = ref<DataComparisonRespVO<TradeOrderSummaryRespVO>>(); // 交易对照数据
+const userComparison = ref<DataComparisonRespVO<MemberCountRespVO>>(); // 用户对照数据
 
 /** 查询交易对照卡片数据 */
 async function loadOrderComparison() {

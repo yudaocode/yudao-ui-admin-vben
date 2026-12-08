@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type { ArticleRespVO, ArticleUpdateReqVO } from '#/api/mall/promotion/article';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<Partial<MallArticleApi.Article>>({});
+const formData = ref<Partial<ArticleRespVO>>({});
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['文章'])
@@ -52,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallArticleApi.Article;
+    const data = (await formApi.getValues()) as ArticleUpdateReqVO;
     try {
       await (formData.value?.id ? updateArticle(data) : createArticle(data));
       // 关闭并提示
@@ -69,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallArticleApi.Article;
+    const data = modalApi.getData() as ArticleRespVO;
     if (!data || !data.id) {
       return;
     }

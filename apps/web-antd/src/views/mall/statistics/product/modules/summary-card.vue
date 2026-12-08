@@ -4,7 +4,7 @@ import type { Dayjs } from 'dayjs';
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
-import type { MallProductStatisticsApi } from '#/api/mall/statistics/product';
+import type { ProductStatisticsRespVO } from '#/api/mall/statistics/product';
 
 import { ref } from 'vue';
 
@@ -36,8 +36,7 @@ defineOptions({ name: 'ProductSummaryCard' });
 
 const trendLoading = ref(true); // 商品状态加载中
 const exportLoading = ref(false); // 导出的加载中
-const trendSummary =
-  ref<DataComparisonRespVO<MallProductStatisticsApi.ProductStatisticsRespVO>>(); // 商品状况统计数据
+const trendSummary = ref<DataComparisonRespVO<ProductStatisticsRespVO>>(); // 商品状况统计数据
 const searchTimes = ref<string[]>([]);
 
 const chartRef = ref<EchartsUIType>();

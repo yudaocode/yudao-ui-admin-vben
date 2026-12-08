@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CouponCardProperty } from './config';
 
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { ref, watch } from 'vue';
 
@@ -42,7 +42,7 @@ const emit = defineEmits(['update:modelValue']);
 
 const formData = useVModel(props, 'modelValue', emit);
 
-const couponList = ref<MallCouponTemplateApi.CouponTemplate[]>([]); // 已选择的优惠券列表
+const couponList = ref<CouponTemplateRespVO[]>([]); // 已选择的优惠券列表
 
 const [CouponSelectModal, couponSelectModalApi] = useVbenModal({
   connectedComponent: CouponSelect,
@@ -55,9 +55,7 @@ const handleAddCoupon = () => {
 };
 
 /** 处理优惠劵选择 */
-const handleCouponSelect = (
-  selectedCoupons: MallCouponTemplateApi.CouponTemplate[],
-) => {
+const handleCouponSelect = (selectedCoupons: CouponTemplateRespVO[]) => {
   couponList.value = selectedCoupons;
   formData.value.couponIds = selectedCoupons.map((coupon) => coupon.id);
 };

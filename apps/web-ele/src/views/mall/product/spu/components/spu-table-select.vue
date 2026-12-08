@@ -2,8 +2,8 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -25,19 +25,19 @@ const props = withDefaults(defineProps<SpuTableSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [spu: MallSpuApi.Spu | MallSpuApi.Spu[]];
+  change: [spu: ProductSpuRespVO | ProductSpuRespVO[]];
 }>();
 
-const categoryList = ref<MallCategoryApi.Category[]>([]); // 分类列表
+const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
 const categoryTreeList = ref<any[]>([]); // 分类树
 
 /** 弹窗显示状态 */
 const visible = ref(false);
-const initData = ref<MallSpuApi.Spu | MallSpuApi.Spu[]>();
+const initData = ref<ProductSpuRespVO | ProductSpuRespVO[]>();
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
-  const selectedRow = gridApi.grid.getRadioRecord() as MallSpuApi.Spu;
+  const selectedRow = gridApi.grid.getRadioRecord() as ProductSpuRespVO;
   if (selectedRow) {
     emit('change', selectedRow);
     closeModal();
@@ -163,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 打开弹窗 */
-async function openModal(data?: MallSpuApi.Spu | MallSpuApi.Spu[]) {
+async function openModal(data?: ProductSpuRespVO | ProductSpuRespVO[]) {
   initData.value = data;
   visible.value = true;
   // 等待 Grid 组件完全初始化后再查询数据
@@ -177,7 +177,7 @@ async function openModal(data?: MallSpuApi.Spu | MallSpuApi.Spu[]) {
         const tableData = gridApi.grid.getTableData().fullData;
         data.forEach((spu) => {
           const row = tableData.find(
-            (item: MallSpuApi.Spu) => item.id === spu.id,
+            (item) => item.id === spu.id,
           );
           if (row) {
             gridApi.grid.setCheckboxRow(row, true);
@@ -188,7 +188,7 @@ async function openModal(data?: MallSpuApi.Spu | MallSpuApi.Spu[]) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         const row = tableData.find(
-          (item: MallSpuApi.Spu) => item.id === data.id,
+          (item) => item.id === data.id,
         );
         if (row) {
           gridApi.grid.setRadioRow(row);
@@ -212,7 +212,7 @@ function handleConfirm() {
   const selectedRows = [
     ...gridApi.grid.getCheckboxReserveRecords(),
     ...gridApi.grid.getCheckboxRecords(),
-  ] as MallSpuApi.Spu[];
+  ] as ProductSpuRespVO[];
   emit('change', selectedRows);
   closeModal();
 }

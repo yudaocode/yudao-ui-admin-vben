@@ -7,7 +7,7 @@ import { fenToYuan } from '@vben/utils';
 
 import { Card } from 'ant-design-vue';
 
-import { getTabsCount } from '#/api/mall/product/spu';
+import { getSpuCount } from '#/api/mall/product/spu';
 import { getWalletRechargePrice } from '#/api/mall/statistics/pay';
 import { getOrderCount } from '#/api/mall/statistics/trade';
 
@@ -70,7 +70,7 @@ async function loadOrderData() {
 
 /** 查询商品数据 */
 async function loadProductData() {
-  const productCount = await getTabsCount();
+  const productCount = await getSpuCount();
   data.productForSale.value = productCount['0'] || 0;
   data.productInWarehouse.value = productCount['1'] || 0;
   data.productAlertStock.value = productCount['3'] || 0;

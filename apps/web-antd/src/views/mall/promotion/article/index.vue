@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type { ArticleRespVO } from '#/api/mall/promotion/article';
 
 import { onMounted } from 'vue';
 
@@ -35,12 +35,12 @@ function handleCreate() {
 }
 
 /** 编辑文章 */
-function handleEdit(row: MallArticleApi.Article) {
+function handleEdit(row: ArticleRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除文章 */
-async function handleDelete(row: MallArticleApi.Article) {
+async function handleDelete(row: ArticleRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallArticleApi.Article>,
+  } as VxeTableGridOptions<ArticleRespVO>,
 });
 
 /** 初始化列表关联数据 */

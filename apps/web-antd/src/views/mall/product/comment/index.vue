@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallCommentApi } from '#/api/mall/product/comment';
+import type { ProductCommentRespVO } from '#/api/mall/product/comment';
 
 import { confirm, DocAlert, Page, prompt, useVbenModal } from '@vben/common-ui';
 
@@ -8,8 +8,8 @@ import { message, Rate, Textarea } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  commentReply,
   getCommentPage,
-  replyComment,
   updateCommentVisible,
 } from '#/api/mall/product/comment';
 import { $t } from '#/locales';
@@ -33,7 +33,7 @@ function handleCreate() {
 }
 
 /** 回复评价 */
-async function handleReply(row: MallCommentApi.Comment) {
+async function handleReply(row: ProductCommentRespVO) {
   let val: string | undefined;
   try {
     val = await prompt<string>({
@@ -49,14 +49,14 @@ async function handleReply(row: MallCommentApi.Comment) {
     return;
   }
   if (!val) return;
-  await replyComment({ id: row.id!, replyContent: val });
+  await commentReply({ id: row.id!, replyContent: val });
   handleRefresh();
 }
 
 /** 更新状态 */
 async function handleStatusChange(
   newStatus: boolean,
-  row: MallCommentApi.Comment,
+  row: ProductCommentRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus ? '展示' : '隐藏';
   try {
@@ -101,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallCommentApi.Comment>,
+  } as VxeTableGridOptions<ProductCommentRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
-import type { MallRewardActivityApi } from '#/api/mall/promotion/reward/rewardActivity';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { RewardActivityRuleVO } from '#/api/mall/promotion/reward/rewardActivity';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
@@ -17,7 +17,7 @@ import { discountFormat } from '#/views/mall/promotion/coupon/formatter';
 defineOptions({ name: 'RewardRuleCouponSelect' });
 
 const props = defineProps<{
-  modelValue: MallRewardActivityApi.RewardRule;
+  modelValue: RewardActivityRuleVO;
 }>();
 
 const emits = defineEmits<{
@@ -25,7 +25,7 @@ const emits = defineEmits<{
 }>();
 
 /** 选择赠送的优惠类型拓展 */
-interface GiveCoupon extends MallCouponTemplateApi.CouponTemplate {
+interface GiveCoupon extends CouponTemplateRespVO {
   giveCount?: number;
 }
 

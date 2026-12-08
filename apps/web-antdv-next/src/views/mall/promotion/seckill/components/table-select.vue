@@ -2,8 +2,11 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallSeckillActivityApi } from '#/api/mall/promotion/seckill/seckillActivity';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type {
+  SeckillActivityRespVO,
+  SeckillProductRespVO,
+} from '#/api/mall/promotion/seckill/seckillActivity';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,20 +28,15 @@ const props = withDefaults(defineProps<SeckillTableSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [
-    activity:
-      | MallSeckillActivityApi.SeckillActivity
-      | MallSeckillActivityApi.SeckillActivity[],
-  ];
+  change: [activity: SeckillActivityRespVO | SeckillActivityRespVO[]];
 }>();
 
-const categoryList = ref<MallCategoryApi.Category[]>([]); // 分类列表
+const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
 const categoryTreeList = ref<any[]>([]); // 分类树
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
-  const selectedRow =
-    gridApi.grid.getRadioRecord() as MallSeckillActivityApi.SeckillActivity;
+  const selectedRow = gridApi.grid.getRadioRecord() as SeckillActivityRespVO;
   if (selectedRow) {
     emit('change', selectedRow);
     modalApi.close();
@@ -49,9 +47,7 @@ function handleRadioChange() {
  * 格式化秒杀价格
  * @param products
  */
-const formatSeckillPrice = (
-  products: MallSeckillActivityApi.SeckillProduct[],
-) => {
+const formatSeckillPrice = (products: SeckillProductRespVO[]) => {
   if (!products || products.length === 0) return '-';
   const seckillPrice = Math.min(
     ...products.map((item) => item.seckillPrice || 0),
@@ -210,7 +206,7 @@ const [Modal, modalApi] = useVbenModal({
     const selectedRows = [
       ...gridApi.grid.getCheckboxReserveRecords(),
       ...gridApi.grid.getCheckboxRecords(),
-    ] as MallSeckillActivityApi.SeckillActivity[];
+    ] as SeckillActivityRespVO[];
     emit('change', selectedRows);
     modalApi.close();
   },
@@ -226,15 +222,14 @@ const [Modal, modalApi] = useVbenModal({
     await gridApi.query();
     // 2. 设置已选中行
     const data = modalApi.getData() as
-      | MallSeckillActivityApi.SeckillActivity
-      | MallSeckillActivityApi.SeckillActivity[];
+      | SeckillActivityRespVO
+      | SeckillActivityRespVO[];
     if (props.multiple && Array.isArray(data) && data.length > 0) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         data.forEach((activity) => {
           const row = tableData.find(
-            (item: MallSeckillActivityApi.SeckillActivity) =>
-              item.id === activity.id,
+            (item) => item.id === activity.id,
           );
           if (row) {
             gridApi.grid.setCheckboxRow(row, true);
@@ -245,7 +240,7 @@ const [Modal, modalApi] = useVbenModal({
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         const row = tableData.find(
-          (item: MallSeckillActivityApi.SeckillActivity) => item.id === data.id,
+          (item) => item.id === data.id,
         );
         if (row) {
           gridApi.grid.setRadioRow(row);
@@ -257,11 +252,7 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 对外暴露的方法 */
 defineExpose({
-  open: (
-    data?:
-      | MallSeckillActivityApi.SeckillActivity
-      | MallSeckillActivityApi.SeckillActivity[],
-  ) => {
+  open: (data?: SeckillActivityRespVO | SeckillActivityRespVO[]) => {
     modalApi.setData(data).open();
   },
 });

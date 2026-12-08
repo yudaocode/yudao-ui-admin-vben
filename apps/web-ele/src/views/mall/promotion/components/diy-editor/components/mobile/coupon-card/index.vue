@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CouponCardProperty } from './config';
 
-import type { MallCouponTemplateApi } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
 
 import { onMounted, ref, watch } from 'vue';
 
@@ -21,7 +21,7 @@ defineOptions({ name: 'CouponCard' });
 /** 定义属性 */
 const props = defineProps<{ property: CouponCardProperty }>();
 
-const couponList = ref<MallCouponTemplateApi.CouponTemplate[]>([]); // 优惠劵列表
+const couponList = ref<CouponTemplateRespVO[]>([]); // 优惠劵列表
 const phoneWidth = ref(375); // 手机宽度
 const containerRef = ref(); // 容器引用
 const scrollbarWidth = ref('100%'); // 滚动条宽度

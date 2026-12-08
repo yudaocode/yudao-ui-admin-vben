@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { MallDeliveryPickUpStoreApi } from '#/api/mall/trade/delivery/pickUpStore';
+import type {
+  DeliveryPickUpStoreRespVO,
+  DeliveryPickUpStoreUpdateReqVO,
+} from '#/api/mall/trade/delivery/pickUpStore';
 
 import { computed, ref } from 'vue';
 
@@ -25,7 +28,8 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallDeliveryPickUpStoreApi.DeliveryPickUpStore>();
+// rangeTime：仅前端使用的营业时间段，提交时由 fieldMappingTime 拆分为 openingTime/closingTime
+const formData = ref<DeliveryPickUpStoreRespVO & { rangeTime?: dayjs.Dayjs[] }>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['门店'])
@@ -77,8 +81,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MallDeliveryPickUpStoreApi.DeliveryPickUpStore;
+    const data = (await formApi.getValues()) as DeliveryPickUpStoreUpdateReqVO;
     try {
       await (formData.value?.id
         ? updateDeliveryPickUpStore(data)
@@ -97,8 +100,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data =
-      modalApi.getData() as MallDeliveryPickUpStoreApi.DeliveryPickUpStore;
+    const data = modalApi.getData() as DeliveryPickUpStoreRespVO;
     if (!data || !data.id) {
       return;
     }

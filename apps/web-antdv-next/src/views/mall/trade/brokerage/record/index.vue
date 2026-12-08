@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallBrokerageRecordApi } from '#/api/mall/trade/brokerage/record';
+import type { BrokerageRecordRespVO } from '#/api/mall/trade/brokerage/record';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
@@ -38,7 +38,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallBrokerageRecordApi.BrokerageRecord>,
+  } as VxeTableGridOptions<BrokerageRecordRespVO>,
 });
 </script>
 

@@ -2,80 +2,154 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallCombinationActivityApi {
-  /** 拼团活动 */
-  export interface CombinationActivity {
-    id?: number; // 活动编号
-    name?: string; // 活动名称
-    spuId?: number; // 商品 SPU 编号
-    spuName?: string; // 商品 SPU 名称
-    totalLimitCount?: number; // 总限购数量
-    singleLimitCount?: number; // 单次限购数量
-    startTime?: Date; // 开始时间
-    endTime?: Date; // 结束时间
-    userSize?: number; // 用户数量
-    totalCount?: number; // 总数量
-    successCount?: number; // 成功数量
-    orderUserCount?: number; // 订单用户数量
-    virtualGroup?: number; // 虚拟成团
-    status?: number; // 状态
-    limitDuration?: number; // 限制时长
-    combinationPrice?: number; // 拼团价格
-    products: CombinationProduct[]; // 商品列表
-    picUrl?: string; // 商品图片
-  }
-
-  /** 拼团活动所需属性 */
-  export interface CombinationProduct {
-    spuId: number; // 商品 SPU 编号
-    skuId: number; // 商品 SKU 编号
-    combinationPrice: number; // 拼团价格
-  }
+/** 拼团活动分页 Request VO */
+export interface CombinationActivityPageReqVO extends PageParam {
+  name?: string; // 拼团名称
+  status?: number; // 活动状态
 }
 
-/** 查询拼团活动列表 */
-export function getCombinationActivityPage(params: PageParam) {
-  return requestClient.get<
-    PageResult<MallCombinationActivityApi.CombinationActivity>
-  >('/promotion/combination-activity/page', { params });
+/** 拼团活动的分页项 Response VO */
+export interface CombinationActivityPageItemRespVO {
+  name: string; // 拼团名称
+  spuId: number; // 商品 SPU 编号
+  totalLimitCount: number; // 总限购数量
+  singleLimitCount: number; // 单次限购数量
+  startTime: Date; // 活动时间
+  endTime: Date; // 活动时间
+  userSize: number; // 开团人数
+  virtualGroup: boolean; // 虚拟成团
+  limitDuration: number; // 限制时长（小时）
+  id: number; // 活动编号
+  createTime: Date; // 创建时间
+  status: number; // 活动状态
+  products: CombinationProductRespVO[]; // 拼团商品
+  spuName: string; // 商品名称
+  picUrl: string; // 商品主图
+  marketPrice: number; // 商品市场价，单位：分
+  groupCount: number; // 开团组数
+  groupSuccessCount: number; // 成团组数
+  recordCount: number; // 购买次数
 }
 
-/** 查询拼团活动详情 */
+/** 拼团商品 Response VO */
+export interface CombinationProductRespVO {
+  spuId: number; // 商品 spuId
+  skuId: number; // 商品 skuId
+  combinationPrice: number; // 拼团价格，单位分
+  id: number; // 编号
+  createTime: Date; // 创建时间
+}
+
+/** 拼团活动 Response VO */
+export interface CombinationActivityRespVO {
+  name: string; // 拼团名称
+  spuId: number; // 商品 SPU 编号
+  totalLimitCount: number; // 总限购数量
+  singleLimitCount: number; // 单次限购数量
+  startTime: Date; // 活动时间
+  endTime: Date; // 活动时间
+  virtualGroup: boolean; // 虚拟成团
+  limitDuration: number; // 限制时长（小时）
+  id: number; // 活动编号
+  createTime: Date; // 创建时间
+  userSize: number; // 开团人数
+  products: CombinationProductRespVO[]; // 拼团商品
+  spuName: string; // 商品 SPU 名字
+  picUrl: string; // 商品图片
+  marketPrice: number; // 商品市场价，单位：分
+  combinationPrice: number; // 拼团金额，单位：分
+}
+
+/** 拼团活动创建 Request VO */
+export interface CombinationActivityCreateReqVO {
+  name: string; // 拼团名称
+  spuId: number; // 商品 SPU 编号
+  totalLimitCount: number; // 总限购数量
+  singleLimitCount: number; // 单次限购数量
+  startTime: Date; // 活动时间
+  endTime: Date; // 活动时间
+  userSize: number; // 开团人数
+  virtualGroup: boolean; // 虚拟成团
+  limitDuration: number; // 限制时长（小时）
+  products?: CombinationProductBaseVO[]; // 拼团商品
+}
+
+/** CombinationProductBaseVO */
+export interface CombinationProductBaseVO {
+  spuId: number; // 商品 spuId
+  skuId: number; // 商品 skuId
+  combinationPrice: number; // 拼团价格，单位分
+}
+
+/** 拼团活动更新 Request VO */
+export interface CombinationActivityUpdateReqVO {
+  name: string; // 拼团名称
+  spuId: number; // 商品 SPU 编号
+  totalLimitCount: number; // 总限购数量
+  singleLimitCount: number; // 单次限购数量
+  startTime: Date; // 活动时间
+  endTime: Date; // 活动时间
+  userSize: number; // 开团人数
+  virtualGroup: boolean; // 虚拟成团
+  limitDuration: number; // 限制时长（小时）
+  id: number; // 活动编号
+  products?: CombinationProductBaseVO[]; // 拼团商品
+}
+
+/** 获得拼团活动分页 */
+export function getCombinationActivityPage(
+  params: CombinationActivityPageReqVO,
+) {
+  return requestClient.get<PageResult<CombinationActivityPageItemRespVO>>(
+    '/promotion/combination-activity/page',
+    { params },
+  );
+}
+
+/** 获得拼团活动 */
 export function getCombinationActivity(id: number) {
-  return requestClient.get<MallCombinationActivityApi.CombinationActivity>(
+  return requestClient.get<CombinationActivityRespVO>(
     `/promotion/combination-activity/get?id=${id}`,
   );
 }
 
 /** 获得拼团活动列表，基于活动编号数组 */
 export function getCombinationActivityListByIds(ids: number[]) {
-  return requestClient.get<MallCombinationActivityApi.CombinationActivity[]>(
+  return requestClient.get<CombinationActivityRespVO[]>(
     `/promotion/combination-activity/list-by-ids?ids=${ids.join(',')}`,
   );
 }
 
-/** 新增拼团活动 */
+/** 创建拼团活动 */
 export function createCombinationActivity(
-  data: MallCombinationActivityApi.CombinationActivity,
+  data: CombinationActivityCreateReqVO,
 ) {
-  return requestClient.post('/promotion/combination-activity/create', data);
+  return requestClient.post<number>(
+    '/promotion/combination-activity/create',
+    data,
+  );
 }
 
-/** 修改拼团活动 */
+/** 更新拼团活动 */
 export function updateCombinationActivity(
-  data: MallCombinationActivityApi.CombinationActivity,
+  data: CombinationActivityUpdateReqVO,
 ) {
-  return requestClient.put('/promotion/combination-activity/update', data);
+  return requestClient.put<boolean>(
+    '/promotion/combination-activity/update',
+    data,
+  );
 }
 
 /** 关闭拼团活动 */
 export function closeCombinationActivity(id: number) {
-  return requestClient.put(`/promotion/combination-activity/close?id=${id}`);
+  return requestClient.put<boolean>(
+    `/promotion/combination-activity/close?id=${id}`,
+  );
 }
 
 /** 删除拼团活动 */
 export function deleteCombinationActivity(id: number) {
-  return requestClient.delete(
+  return requestClient.delete<boolean>(
     `/promotion/combination-activity/delete?id=${id}`,
   );
 }

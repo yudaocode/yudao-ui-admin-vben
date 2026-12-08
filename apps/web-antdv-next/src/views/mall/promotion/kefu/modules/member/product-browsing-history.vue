@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallKefuConversationApi } from '#/api/mall/promotion/kefu/conversation';
+import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -23,7 +23,7 @@ const skipGetMessageList = computed(() => {
 }); // 跳过消息获取
 
 /** 获得浏览记录 */
-async function getHistoryList(val: MallKefuConversationApi.Conversation) {
+async function getHistoryList(val: KeFuConversationRespVO) {
   queryParams.userId = val.userId;
   const res = await getBrowseHistoryPage(queryParams);
   total.value = res.total;

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyRespVO } from '#/api/mall/product/property';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -31,12 +31,12 @@ function handleCreate() {
 }
 
 /** 编辑属性 */
-function handleEdit(row: MallPropertyApi.Property) {
+function handleEdit(row: ProductPropertyRespVO) {
   propertyFormModalApi.setData(row).open();
 }
 
 /** 删除属性 */
-async function handleDelete(row: MallPropertyApi.Property) {
+async function handleDelete(row: ProductPropertyRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -78,9 +78,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallPropertyApi.Property>,
+  } as VxeTableGridOptions<ProductPropertyRespVO>,
   gridEvents: {
-    cellClick: ({ row }: { row: MallPropertyApi.Property }) => {
+    cellClick: ({ row }: { row: ProductPropertyRespVO }) => {
       emit('select', row.id);
     },
   },

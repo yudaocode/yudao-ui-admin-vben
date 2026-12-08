@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
+import type { MemberSummaryRespVO } from '#/api/mall/statistics/member';
 
 import { onMounted, ref } from 'vue';
 
@@ -10,16 +10,15 @@ import { Col, Row } from 'antdv-next';
 
 import { getMemberSummary } from '#/api/mall/statistics/member';
 
+import { MemberFunnelCard, MemberTerminalCard } from './components';
 import MemberAreaCard from './modules/area-card.vue';
-import MemberFunnelCard from './modules/funnel-card.vue';
 import MemberSexCard from './modules/sex-card.vue';
-import MemberTerminalCard from './modules/terminal-card.vue';
 
 /** 会员统计 */
 defineOptions({ name: 'MemberStatistics' });
 
 const loading = ref(true); // 加载中
-const summary = ref<MallMemberStatisticsApi.SummaryRespVO>(); // 会员统计数据
+const summary = ref<MemberSummaryRespVO>(); // 会员统计数据
 
 /** 查询会员统计 */
 async function loadMemberSummary() {

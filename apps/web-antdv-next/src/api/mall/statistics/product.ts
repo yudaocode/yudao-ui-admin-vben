@@ -1,53 +1,58 @@
 import type { PageParam, PageResult } from '@vben/request';
 
-import type { DataComparisonRespVO } from './common';
+import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 
 import { requestClient } from '#/api/request';
 
-export namespace MallProductStatisticsApi {
-  /** 商品统计数据 */
-  export interface ProductStatisticsRespVO {
-    id: number; // 编号
-    day: string; // 统计日期
-    spuId: number; // 商品 SPU 编号
-    spuName: string; // 商品 SPU 名称
-    spuPicUrl: string; // 商品 SPU 图片
-    browseCount: number; // 浏览次数
-    browseUserCount: number; // 浏览人数
-    favoriteCount: number; // 收藏次数
-    cartCount: number; // 加购次数
-    orderCount: number; // 下单次数
-    orderPayCount: number; // 支付次数
-    orderPayPrice: number; // 支付金额
-    afterSaleCount: number; // 售后次数
-    afterSaleRefundPrice: number; // 退款金额
-    browseConvertPercent: number; // 浏览转化率
-  }
+/** 商品统计分析 Request VO */
+export interface ProductStatisticsReqVO {
+  times?: string[]; // 统计时间范围
+}
+
+/** 商品统计 Response VO */
+export interface ProductStatisticsRespVO {
+  id: number; // 编号，主键自增
+  time: Date; // 统计日期
+  spuId: number; // 商品SPU编号
+  name: string; // 商品名称
+  picUrl: string; // 商品封面图
+  browseCount: number; // 浏览量
+  browseUserCount: number; // 访客量
+  favoriteCount: number; // 收藏数量
+  cartCount: number; // 加购数量
+  orderCount: number; // 下单件数
+  orderPayCount: number; // 支付件数
+  orderPayPrice: number; // 支付金额，单位：分
+  afterSaleCount: number; // 退款件数
+  afterSaleRefundPrice: number; // 退款金额，单位：分
+  browseConvertPercent: number; // 访客支付转化率（百分比）
 }
 
 /** 获得商品统计分析 */
-export function getProductStatisticsAnalyse(params: any) {
-  return requestClient.get<
-    DataComparisonRespVO<MallProductStatisticsApi.ProductStatisticsRespVO>
-  >('/statistics/product/analyse', { params });
+export function getProductStatisticsAnalyse(params: ProductStatisticsReqVO) {
+  return requestClient.get<DataComparisonRespVO<ProductStatisticsRespVO>>(
+    '/statistics/product/analyse',
+    { params },
+  );
 }
 
-/** 获得商品状况明细 */
-export function getProductStatisticsList(params: any) {
-  return requestClient.get<MallProductStatisticsApi.ProductStatisticsRespVO[]>(
+/** 获得商品统计明细（日期维度） */
+export function getProductStatisticsList(params: ProductStatisticsReqVO) {
+  return requestClient.get<ProductStatisticsRespVO[]>(
     '/statistics/product/list',
     { params },
   );
 }
 
-/** 导出获得商品状况明细 Excel */
-export function exportProductStatisticsExcel(params: any) {
+/** 导出获得商品统计明细 Excel（日期维度） */
+export function exportProductStatisticsExcel(params: ProductStatisticsReqVO) {
   return requestClient.download('/statistics/product/export-excel', { params });
 }
 
-/** 获得商品排行榜分页 */
+/** 获得商品统计排行榜分页（商品维度） */
 export function getProductStatisticsRankPage(params: PageParam) {
-  return requestClient.get<
-    PageResult<MallProductStatisticsApi.ProductStatisticsRespVO>
-  >('/statistics/product/rank-page', { params });
+  return requestClient.get<PageResult<ProductStatisticsRespVO>>(
+    '/statistics/product/rank-page',
+    { params },
+  );
 }

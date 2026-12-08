@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDeliveryExpressTemplateApi } from '#/api/mall/trade/delivery/expressTemplate';
+import type { DeliveryExpressTemplateRespVO } from '#/api/mall/trade/delivery/expressTemplate';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,16 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑快递模板 */
-function handleEdit(
-  row: MallDeliveryExpressTemplateApi.DeliveryExpressTemplate,
-) {
+function handleEdit(row: DeliveryExpressTemplateRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除快递模板 */
-async function handleDelete(
-  row: MallDeliveryExpressTemplateApi.DeliveryExpressTemplate,
-) {
+async function handleDelete(row: DeliveryExpressTemplateRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -82,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDeliveryExpressTemplateApi.DeliveryExpressTemplate>,
+  } as VxeTableGridOptions<DeliveryExpressTemplateRespVO>,
 });
 </script>
 

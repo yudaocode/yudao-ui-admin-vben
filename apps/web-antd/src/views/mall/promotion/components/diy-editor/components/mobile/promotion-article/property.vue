@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type { ArticleRespVO } from '#/api/mall/promotion/article';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,7 +20,7 @@ const props = defineProps<{ modelValue: PromotionArticleProperty }>();
 const emit = defineEmits(['update:modelValue']);
 const formData = useVModel(props, 'modelValue', emit);
 
-const articles = ref<MallArticleApi.Article[]>([]); // 文章列表
+const articles = ref<ArticleRespVO[]>([]); // 文章列表
 const loading = ref(false); // 加载中
 
 /** 查询文章列表 */

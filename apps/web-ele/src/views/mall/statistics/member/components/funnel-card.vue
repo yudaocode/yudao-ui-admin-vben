@@ -5,7 +5,7 @@ import { ref } from 'vue';
 
 import { fenToYuan } from '@vben/utils';
 
-import { Card } from 'antdv-next';
+import { ElCard } from 'element-plus';
 
 import { getMemberAnalyse } from '#/api/mall/statistics/member';
 import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
@@ -23,8 +23,9 @@ async function loadData(times: [Dayjs, Dayjs]) {
   }
   loading.value = true;
   try {
+    // times 为日期对象，由 getMemberAnalyse 内部统一格式化
     analyseData.value = await getMemberAnalyse({
-      times,
+      times: times as unknown as string[],
     });
   } finally {
     loading.value = false;
@@ -46,8 +47,8 @@ const calculateRelativeRate = (value?: number, reference?: number) => {
 </script>
 
 <template>
-  <Card variant="borderless" :loading="loading">
-    <template #title>
+  <ElCard v-loading="loading">
+    <template #header>
       <div class="flex items-center justify-between">
         <span>会员概览</span>
         <ShortcutDateRangePicker @change="handleTimeRangeChange" />
@@ -143,5 +144,5 @@ const calculateRelativeRate = (value?: number, reference?: number) => {
         </div>
       </div>
     </div>
-  </Card>
+  </ElCard>
 </template>

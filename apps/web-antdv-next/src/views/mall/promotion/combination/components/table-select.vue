@@ -2,8 +2,11 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { MallCategoryApi } from '#/api/mall/product/category';
-import type { MallCombinationActivityApi } from '#/api/mall/promotion/combination/combinationActivity';
+import type { ProductCategoryRespVO } from '#/api/mall/product/category';
+import type {
+  CombinationActivityRespVO,
+  CombinationProductRespVO,
+} from '#/api/mall/promotion/combination/combinationActivity';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,20 +28,16 @@ const props = withDefaults(defineProps<CombinationTableSelectProps>(), {
 });
 
 const emit = defineEmits<{
-  change: [
-    activity:
-      | MallCombinationActivityApi.CombinationActivity
-      | MallCombinationActivityApi.CombinationActivity[],
-  ];
+  change: [activity: CombinationActivityRespVO | CombinationActivityRespVO[]];
 }>();
 
-const categoryList = ref<MallCategoryApi.Category[]>([]); // 分类列表
+const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
 const categoryTreeList = ref<any[]>([]); // 分类树
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
   const selectedRow =
-    gridApi.grid.getRadioRecord() as MallCombinationActivityApi.CombinationActivity;
+    gridApi.grid.getRadioRecord() as CombinationActivityRespVO;
   if (selectedRow) {
     emit('change', selectedRow);
     modalApi.close();
@@ -49,9 +48,7 @@ function handleRadioChange() {
  * 格式化拼团价格
  * @param products
  */
-const formatCombinationPrice = (
-  products: MallCombinationActivityApi.CombinationProduct[],
-) => {
+const formatCombinationPrice = (products: CombinationProductRespVO[]) => {
   if (!products || products.length === 0) return '-';
   const combinationPrice = Math.min(
     ...products.map((item) => item.combinationPrice || 0),
@@ -217,7 +214,7 @@ const [Modal, modalApi] = useVbenModal({
     const selectedRows = [
       ...gridApi.grid.getCheckboxReserveRecords(),
       ...gridApi.grid.getCheckboxRecords(),
-    ] as MallCombinationActivityApi.CombinationActivity[];
+    ] as CombinationActivityRespVO[];
     emit('change', selectedRows);
     modalApi.close();
   },
@@ -233,12 +230,12 @@ const [Modal, modalApi] = useVbenModal({
     await gridApi.query();
     // 2. 设置已选中行
     const data = modalApi.getData() as
-      | MallCombinationActivityApi.CombinationActivity
-      | MallCombinationActivityApi.CombinationActivity[];
+      | CombinationActivityRespVO
+      | CombinationActivityRespVO[];
     if (props.multiple && Array.isArray(data) && data.length > 0) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData()
-          .fullData as MallCombinationActivityApi.CombinationActivity[];
+          .fullData as CombinationActivityRespVO[];
         data.forEach((activity) => {
           const row = tableData.find((item) => item.id === activity.id);
           if (row) {
@@ -249,7 +246,7 @@ const [Modal, modalApi] = useVbenModal({
     } else if (!props.multiple && data && !Array.isArray(data)) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData()
-          .fullData as MallCombinationActivityApi.CombinationActivity[];
+          .fullData as CombinationActivityRespVO[];
         const row = tableData.find((item) => item.id === data.id);
         if (row) {
           gridApi.grid.setRadioRow(row);
@@ -261,11 +258,7 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 对外暴露的方法 */
 defineExpose({
-  open: (
-    data?:
-      | MallCombinationActivityApi.CombinationActivity
-      | MallCombinationActivityApi.CombinationActivity[],
-  ) => {
+  open: (data?: CombinationActivityRespVO | CombinationActivityRespVO[]) => {
     modalApi.setData(data).open();
   },
 });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallAfterSaleApi } from '#/api/mall/trade/afterSale';
-import type { MallOrderApi } from '#/api/mall/trade/order';
+import type { AfterSaleDetailRespVO } from '#/api/mall/trade/afterSale';
+import type { TradeOrderDetailItemRespVO } from '#/api/mall/trade/order';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -17,7 +17,7 @@ import { message, Tag } from 'antdv-next';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   agreeAfterSale,
-  getAfterSale,
+  getAfterSaleDetail,
   receiveAfterSale,
   refundAfterSale,
   refuseAfterSale,
@@ -43,11 +43,11 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const afterSaleId = ref(0);
-const afterSale = ref<MallAfterSaleApi.AfterSale>({
+const afterSale = ref<AfterSaleDetailRespVO>({
   order: {},
   orderItem: {},
   logs: [],
-});
+} as unknown as AfterSaleDetailRespVO);
 
 const [OrderDescriptions] = useDescription({
   title: '订单信息',
@@ -89,7 +89,7 @@ const [ProductGrid, productGridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallOrderApi.OrderItem>,
+  } as VxeTableGridOptions<TradeOrderDetailItemRespVO>,
 });
 
 const [OperateLogGrid, operateLogGridApi] = useVbenVxeGrid({
@@ -116,7 +116,7 @@ const [DisagreeModal, disagreeModalApi] = useVbenModal({
 async function getDetail() {
   loading.value = true;
   try {
-    const res = await getAfterSale(afterSaleId.value);
+    const res = await getAfterSaleDetail(afterSaleId.value);
     if (res === null) {
       message.error('售后订单不存在');
       handleBack();

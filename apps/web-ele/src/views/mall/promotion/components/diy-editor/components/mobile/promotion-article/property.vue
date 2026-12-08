@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
-import type { MallArticleApi } from '#/api/mall/promotion/article';
+import type { ArticleRespVO } from '#/api/mall/promotion/article';
 
 import { onMounted, ref } from 'vue';
 
 import { useVModel } from '@vueuse/core';
 import { ElForm, ElFormItem, ElOption, ElSelect } from 'element-plus';
 
-import { getArticlePage } from '#/api/mall/promotion/article/index';
+import { getArticlePage } from '#/api/mall/promotion/article';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
@@ -21,7 +21,7 @@ const emit = defineEmits(['update:modelValue']);
 
 const formData = useVModel(props, 'modelValue', emit);
 
-const articles = ref<MallArticleApi.Article[]>([]); // 文章列表
+const articles = ref<ArticleRespVO[]>([]); // 文章列表
 const loading = ref(false); // 加载中
 
 /** 查询文章列表 */

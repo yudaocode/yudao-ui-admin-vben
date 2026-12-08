@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyValueRespVO, ProductPropertyValueSaveReqVO } from '#/api/mall/product/property';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +20,7 @@ import { useValueFormSchema } from '../data';
 defineOptions({ name: 'MallPropertyValueForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<MallPropertyApi.PropertyValue>();
+const formData = ref<ProductPropertyValueRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['属性值'])
@@ -48,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallPropertyApi.PropertyValue;
+    const data = (await formApi.getValues()) as ProductPropertyValueSaveReqVO;
     try {
       await (formData.value?.id
         ? updatePropertyValue(data)
@@ -67,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallPropertyApi.PropertyValue;
+    const data = modalApi.getData() as ProductPropertyValueRespVO;
     if (!data || !data.id) {
       // 设置 propertyId
       await formApi.setValues(data);

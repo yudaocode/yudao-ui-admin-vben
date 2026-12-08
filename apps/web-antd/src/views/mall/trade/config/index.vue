@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallTradeConfigApi } from '#/api/mall/trade/config';
+import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '#/api/mall/trade/config';
 
 import { onMounted, ref } from 'vue';
 
@@ -9,17 +9,17 @@ import { fenToYuan, yuanToFen } from '@vben/utils';
 import { Card, message, Tabs } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { getTradeConfig, saveTradeConfig } from '#/api/mall/trade/config';
+import { getConfig, updateConfig } from '#/api/mall/trade/config';
 import { $t } from '#/locales';
 
 import { schema } from './data';
 
 const activeKey = ref('afterSale');
-const formData = ref<MallTradeConfigApi.Config & { type?: string }>();
+const formData = ref<TradeConfigRespVO & { type?: string }>();
 
 /** 获取配置 */
 async function getConfigInfo() {
-  const res = await getTradeConfig();
+  const res = await getConfig();
   if (!res) {
     return;
   }
@@ -52,11 +52,11 @@ async function handleSubmit() {
     return;
   }
   // 提交表单
-  const data = (await formApi.getValues()) as MallTradeConfigApi.Config;
+  const data = (await formApi.getValues()) as TradeConfigSaveReqVO;
   // 转换金额单位
   data.deliveryExpressFreePrice = yuanToFen(data.deliveryExpressFreePrice!);
   data.brokerageWithdrawMinPrice = yuanToFen(data.brokerageWithdrawMinPrice!);
-  await saveTradeConfig(data);
+  await updateConfig(data);
   message.success($t('ui.actionMessage.operationSuccess'));
 }
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSeckillConfigApi } from '#/api/mall/promotion/seckill/seckillConfig';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckillConfig';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 
@@ -33,12 +33,12 @@ function handleCreate() {
 }
 
 /** 编辑秒杀时段 */
-function handleEdit(row: MallSeckillConfigApi.SeckillConfig) {
+function handleEdit(row: SeckillConfigRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除秒杀时段 */
-async function handleDelete(row: MallSeckillConfigApi.SeckillConfig) {
+async function handleDelete(row: SeckillConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -54,7 +54,7 @@ async function handleDelete(row: MallSeckillConfigApi.SeckillConfig) {
 /** 修改状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: MallSeckillConfigApi.SeckillConfig,
+  row: SeckillConfigRespVO,
 ): Promise<boolean | undefined> {
   // 二次确认
   const text = row.status === 0 ? '启用' : '停用';
@@ -96,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallSeckillConfigApi.SeckillConfig>,
+  } as VxeTableGridOptions<SeckillConfigRespVO>,
 });
 </script>
 

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { MallAfterSaleApi } from '#/api/mall/trade/afterSale';
+import type {
+  AfterSaleDetailRespVO,
+  AfterSaleDisagreeReqVO,
+} from '#/api/mall/trade/afterSale';
 
 import { ref } from 'vue';
 
@@ -14,7 +17,7 @@ import { disagreeAfterSale } from '#/api/mall/trade/afterSale';
 import { useDisagreeFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallAfterSaleApi.AfterSale>();
+const formData = ref<AfterSaleDetailRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,8 +41,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     try {
-      const data =
-        (await formApi.getValues()) as MallAfterSaleApi.AfterSaleDisagreeReqVO;
+      const data = (await formApi.getValues()) as AfterSaleDisagreeReqVO;
       await disagreeAfterSale(data);
       // 关闭并提示
       await modalApi.close();
@@ -56,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 加载数据
     const data = modalApi.getData() as {
-      afterSale: MallAfterSaleApi.AfterSale;
+      afterSale: AfterSaleDetailRespVO;
     };
     if (!data?.afterSale) {
       return;

@@ -1,12 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallMemberStatisticsApi } from '#/api/mall/statistics/member';
+import type { MemberAreaStatisticsRespVO } from '#/api/mall/statistics/member';
 
 import { fenToYuan } from '@vben/utils';
 
 /** 会员地域分布图表配置 */
-export function getAreaChartOptions(
-  data: MallMemberStatisticsApi.AreaStatisticsRespVO[],
-): any {
+export function getAreaChartOptions(data: MemberAreaStatisticsRespVO[]): any {
   if (!data || data.length === 0) {
     return {
       title: {

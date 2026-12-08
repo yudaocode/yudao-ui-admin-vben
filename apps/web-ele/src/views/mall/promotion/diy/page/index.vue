@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDiyPageApi } from '#/api/mall/promotion/diy/page';
+import type { DiyPageRespVO } from '#/api/mall/promotion/diy/page';
 
 import { useRouter } from 'vue-router';
 
@@ -35,17 +35,17 @@ function handleCreate() {
 }
 
 /** 编辑 DIY 页面 */
-function handleEdit(row: MallDiyPageApi.DiyPage) {
+function handleEdit(row: DiyPageRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 装修页面 */
-function handleDecorate(row: MallDiyPageApi.DiyPage) {
+function handleDecorate(row: DiyPageRespVO) {
   push({ name: 'DiyPageDecorate', params: { id: row.id } });
 }
 
 /** 删除 DIY 页面 */
-async function handleDelete(row: MallDiyPageApi.DiyPage) {
+async function handleDelete(row: DiyPageRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -85,7 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDiyPageApi.DiyPage>,
+  } as VxeTableGridOptions<DiyPageRespVO>,
 });
 </script>
 

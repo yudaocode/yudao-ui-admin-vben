@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ProductCardProperty } from './config';
 
-import type { MallSpuApi } from '#/api/mall/product/spu';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { ref, watch } from 'vue';
 
@@ -9,19 +9,19 @@ import { fenToYuan } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
-import { getSpuDetailList } from '#/api/mall/product/spu';
+import { getSpuList } from '#/api/mall/product/spu';
 
 /** 商品卡片 */
 defineOptions({ name: 'ProductCard' });
 
 const props = defineProps<{ property: ProductCardProperty }>();
 
-const spuList = ref<MallSpuApi.Spu[]>([]); // 商品列表
+const spuList = ref<ProductSpuRespVO[]>([]); // 商品列表
 
 watch(
   () => props.property.spuIds,
   async () => {
-    spuList.value = await getSpuDetailList(props.property.spuIds);
+    spuList.value = await getSpuList(props.property.spuIds);
   },
   {
     immediate: true,

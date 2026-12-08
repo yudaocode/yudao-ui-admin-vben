@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallKefuMessageApi } from '#/api/mall/promotion/kefu/message';
+import type { KeFuMessageRespVO } from '#/api/mall/promotion/kefu/message';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -9,7 +9,7 @@ import { fenToYuan, isObject, jsonParse } from '@vben/utils';
 import ProductItem from './product-item.vue';
 
 const props = defineProps<{
-  message?: MallKefuMessageApi.Message;
+  message?: KeFuMessageRespVO;
   order?: any;
 }>();
 

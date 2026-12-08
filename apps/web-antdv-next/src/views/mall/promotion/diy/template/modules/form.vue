@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallDiyTemplateApi } from '#/api/mall/promotion/diy/template';
+import type { DiyTemplateRespVO, DiyTemplateUpdateReqVO } from '#/api/mall/promotion/diy/template';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<MallDiyTemplateApi.DiyTemplate>();
+const formData = ref<DiyTemplateRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['装修模板'])
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as MallDiyTemplateApi.DiyTemplate;
+    const data = (await formApi.getValues()) as DiyTemplateUpdateReqVO;
     try {
       await (formData.value?.id
         ? updateDiyTemplate(data)
@@ -63,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallDiyTemplateApi.DiyTemplate;
+    const data = modalApi.getData() as DiyTemplateRespVO;
     if (!data || !data.id) {
       return;
     }

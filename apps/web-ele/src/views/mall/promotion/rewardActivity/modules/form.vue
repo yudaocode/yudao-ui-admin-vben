@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { MallRewardActivityApi } from '#/api/mall/promotion/reward/rewardActivity';
+import type {
+  RewardActivityRespVO,
+  RewardActivityRuleVO,
+  RewardActivityUpdateReqVO,
+} from '#/api/mall/promotion/reward/rewardActivity';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +19,7 @@ import { ElMessage } from 'element-plus';
 import { useVbenForm } from '#/adapter/form';
 import {
   createRewardActivity,
-  getReward,
+  getRewardActivity,
   updateRewardActivity,
 } from '#/api/mall/promotion/reward/rewardActivity';
 import { $t } from '#/locales';
@@ -27,19 +31,23 @@ import RewardRule from './reward-rule.vue';
 
 const emit = defineEmits(['success']);
 
-const createDefaultFormData =
-  (): Partial<MallRewardActivityApi.RewardActivity> => ({
-    conditionType: PromotionConditionTypeEnum.PRICE.type,
-    productScope: PromotionProductScopeEnum.ALL.scope,
-    productScopeValues: [],
-    productCategoryIds: [],
-    productSpuIds: [],
-    rules: [],
-  });
+/** 表单数据：后端 VO + 仅前端使用的活动时间段、商品/分类选择 */
+type RewardActivityFormData = Partial<RewardActivityUpdateReqVO> & {
+  productCategoryIds?: number[];
+  productSpuIds?: number[];
+  startAndEndTime?: any[];
+};
 
-const formData = ref<Partial<MallRewardActivityApi.RewardActivity>>(
-  createDefaultFormData(),
-);
+const createDefaultFormData = (): RewardActivityFormData => ({
+  conditionType: PromotionConditionTypeEnum.PRICE.type,
+  productScope: PromotionProductScopeEnum.ALL.scope,
+  productScopeValues: [],
+  productCategoryIds: [],
+  productSpuIds: [],
+  rules: [],
+});
+
+const formData = ref<RewardActivityFormData>(createDefaultFormData());
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['满减送'])
@@ -111,9 +119,7 @@ const [Modal, modalApi] = useVbenModal({
         delete data.startAndEndTime;
       }
       // 深拷贝 rules 避免修改原始数据
-      const rules = cloneDeep(
-        data.rules,
-      ) as unknown as MallRewardActivityApi.RewardRule[];
+      const rules = cloneDeep(data.rules) as unknown as RewardActivityRuleVO[];
       rules.forEach((item: any) => {
         item.discountPrice = convertToInteger(item.discountPrice || 0);
         if (data.conditionType === PromotionConditionTypeEnum.PRICE.type) {
@@ -122,8 +128,8 @@ const [Modal, modalApi] = useVbenModal({
       });
       data.rules = rules;
       await (data.id
-        ? updateRewardActivity(data as MallRewardActivityApi.RewardActivity)
-        : createRewardActivity(data as MallRewardActivityApi.RewardActivity));
+        ? updateRewardActivity(data as RewardActivityUpdateReqVO)
+        : createRewardActivity(data as RewardActivityUpdateReqVO));
       // 关闭并提示
       await modalApi.close();
       emit('success');
@@ -138,7 +144,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallRewardActivityApi.RewardActivity;
+    const data = modalApi.getData() as RewardActivityRespVO;
     if (!data || !data.id) {
       formData.value = createDefaultFormData();
       await formApi.setValues(formData.value);
@@ -146,9 +152,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      const result = {
+      const result: RewardActivityFormData = {
         ...createDefaultFormData(),
-        ...(await getReward(data.id)),
+        ...(await getRewardActivity(data.id)),
       };
       switch (result.productScope) {
         case PromotionProductScopeEnum.CATEGORY.scope: {

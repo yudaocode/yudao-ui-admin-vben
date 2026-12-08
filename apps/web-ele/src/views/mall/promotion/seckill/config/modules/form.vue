@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MallSeckillConfigApi } from '#/api/mall/promotion/seckill/seckillConfig';
+import type { SeckillConfigRespVO, SeckillConfigUpdateReqVO } from '#/api/mall/promotion/seckill/seckillConfig';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<MallSeckillConfigApi.SeckillConfig>();
+const formData = ref<SeckillConfigRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['秒杀时段'])
@@ -47,8 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as MallSeckillConfigApi.SeckillConfig;
+    const data = (await formApi.getValues()) as SeckillConfigUpdateReqVO;
     try {
       await (formData.value?.id
         ? updateSeckillConfig(data)
@@ -67,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as MallSeckillConfigApi.SeckillConfig;
+    const data = modalApi.getData() as SeckillConfigRespVO;
     if (!data || !data.id) {
       return;
     }

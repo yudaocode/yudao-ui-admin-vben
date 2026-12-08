@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallSeckillConfigApi } from '#/api/mall/promotion/seckill/seckillConfig';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckillConfig';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -97,7 +97,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: MallSeckillConfigApi.SeckillConfig,
+    row: SeckillConfigRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

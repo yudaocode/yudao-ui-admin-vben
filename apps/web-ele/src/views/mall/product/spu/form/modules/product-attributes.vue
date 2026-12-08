@@ -1,6 +1,6 @@
 <!-- 商品发布 - 库存价格 - 属性列表 -->
 <script lang="ts" setup>
-import type { MallPropertyApi } from '#/api/mall/product/property';
+import type { ProductPropertyValueRespVO } from '#/api/mall/product/property';
 import type { PropertyAndValues } from '#/views/mall/product/spu/components';
 
 import { computed, ref, watch } from 'vue';
@@ -58,7 +58,7 @@ interface InputRefItem {
 
 const inputRef = ref<InputRefItem[]>([]); // 标签输入框 Ref
 const attributeList = ref<PropertyAndValues[]>([]); // 商品属性列表
-const attributeOptions = ref<MallPropertyApi.PropertyValue[]>([]); // 商品属性值下拉框
+const attributeOptions = ref<ProductPropertyValueRespVO[]>([]); // 商品属性值下拉框
 
 /** 解决 ref 在 v-for 中的获取问题*/
 function setInputRef(el: any) {

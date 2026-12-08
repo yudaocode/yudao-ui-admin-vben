@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MallDeliveryPickUpStoreApi } from '#/api/mall/trade/delivery/pickUpStore';
+import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pickUpStore';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -38,19 +38,17 @@ function handleCreate() {
 }
 
 /** 编辑门店 */
-function handleEdit(row: MallDeliveryPickUpStoreApi.DeliveryPickUpStore) {
+function handleEdit(row: DeliveryPickUpStoreRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 绑定店员 */
-function handleBind(row: MallDeliveryPickUpStoreApi.DeliveryPickUpStore) {
+function handleBind(row: DeliveryPickUpStoreRespVO) {
   bindFormModalApi.setData(row).open();
 }
 
 /** 删除门店 */
-async function handleDelete(
-  row: MallDeliveryPickUpStoreApi.DeliveryPickUpStore,
-) {
+async function handleDelete(row: DeliveryPickUpStoreRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -90,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<MallDeliveryPickUpStoreApi.DeliveryPickUpStore>,
+  } as VxeTableGridOptions<DeliveryPickUpStoreRespVO>,
 });
 </script>
 
