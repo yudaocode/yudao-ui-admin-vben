@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
-import type { AjShareDocumentVO } from '@vben/plugins/ajreport';
+import type { AjShareDocumentRespVO } from '@vben/plugins/ajreport';
 import type {
   AjPdfRenderWarning,
   AjPdfViewHandle,
@@ -376,7 +376,7 @@ let browserRuntime: null | UniverPdfRuntime = null;
  */
 async function render() {
   // 1. 已填快照
-  let data: AjShareDocumentVO | null;
+  let data: AjShareDocumentRespVO | null;
   try {
     data = props.shareToken
       ? await withShareToken((token) =>
@@ -387,7 +387,7 @@ async function render() {
       : ((await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText,
-        })) as AjShareDocumentVO | null);
+        })) as AjShareDocumentRespVO | null);
   } catch (error: any) {
     // 已离开页面、分享会话已中断：不再更新页面
     if (unmounted || isAjShareSessionStale(error)) {

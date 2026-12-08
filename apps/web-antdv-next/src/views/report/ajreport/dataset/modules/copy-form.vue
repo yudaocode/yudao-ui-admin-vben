@@ -1,6 +1,9 @@
 <!-- 复制数据集：新编码默认为「原编码_copy」，可以改；不截断，超过 50 个字符时按表单规则提示 -->
 <script lang="ts" setup>
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type {
+  AjDataSetCopyReqVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/dataset';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -34,7 +37,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as ReportAjDataSetApi.CopyReq;
+    const data = (await formApi.getValues()) as AjDataSetCopyReqVO;
     try {
       await copyDataSet(data);
       // 关闭并提示
@@ -49,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const row = modalApi.getData() as ReportAjDataSetApi.DataSet | undefined;
+    const row = modalApi.getData() as AjDataSetRespVO | undefined;
     if (!row?.id) {
       return;
     }

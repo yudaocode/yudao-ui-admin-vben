@@ -4,7 +4,7 @@ import type {
   AjExcelViewConfig,
 } from '@vben/plugins/ajreport/runtime';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/dataset';
 import type { DictTypeSimpleRespVO } from '#/api/system/dict/type';
 
 import { computed, ref, watch } from 'vue';
@@ -42,7 +42,7 @@ defineOptions({ name: 'ReportAjExcelViewConfigDialog' });
 const props = withDefaults(
   defineProps<{
     config: AjExcelViewConfig; // 当前查看设置
-    dataSets: ReportAjDataSetApi.DataSetByCode[]; // 可编辑参数的数据集（不含不可选的）
+    dataSets: AjDataSetCodeRespVO[]; // 可编辑参数的数据集（不含不可选的）
     sheets?: { hidden?: boolean; id: string; name: string }[]; // 工作簿里的工作表，展示分页选择用（隐藏的不列出）
   }>(),
   { sheets: () => [] },

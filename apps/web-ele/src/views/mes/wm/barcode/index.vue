@@ -17,7 +17,7 @@ import {
   getBarcodePage,
 } from '#/api/mes/wm/barcode';
 import { $t } from '#/locales';
-import BizPrintDialog from '#/views/report/ajreport/print/components/biz-print-dialog.vue';
+import { BizPrintDialog } from '#/views/report/ajreport/print/components';
 
 import { Barcode, BarcodeDetail } from './components';
 import { buildBarcodePrintData } from './components/print-data';

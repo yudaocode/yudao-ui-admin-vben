@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjShareApi } from '#/api/report/ajreport/share';
+import type { AjShareRespVO } from '#/api/report/ajreport/share';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -101,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 分享列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<ReportAjShareApi.Share>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AjShareRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

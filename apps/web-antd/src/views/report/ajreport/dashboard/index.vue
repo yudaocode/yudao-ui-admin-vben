@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { onMounted } from 'vue';
 
@@ -17,10 +17,10 @@ import {
 } from '#/api/report/ajreport/dashboard';
 import { $t } from '#/locales';
 
-import ReportCard from '../components/report-card.vue';
+import { ReportCard } from '../components';
 import { useReportPage } from '../components/report-page';
 import { useReportCardList } from '../components/use-card-list';
-import ShareForm from '../share/modules/share-form.vue';
+import { ShareForm } from '../share/components';
 import { useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';
@@ -86,17 +86,17 @@ function handleCreate() {
 }
 
 /** 编辑大屏 */
-function handleEdit(row: ReportAjReportApi.Report) {
+function handleEdit(row: AjReportRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 复制大屏 */
-function handleCopy(row: ReportAjReportApi.Report) {
+function handleCopy(row: AjReportRespVO) {
   copyFormModalApi.setData(row).open();
 }
 
 /** 分享大屏 */
-function handleShare(row: ReportAjReportApi.Report) {
+function handleShare(row: AjReportRespVO) {
   shareFormModalApi
     .setData({
       reportCode: row.code,
@@ -107,7 +107,7 @@ function handleShare(row: ReportAjReportApi.Report) {
 }
 
 /** 删除大屏：后端连带删除大屏内容，并同时撤销该大屏的全部分享 */
-async function handleDelete(row: ReportAjReportApi.Report) {
+async function handleDelete(row: AjReportRespVO) {
   await confirm(
     `是否确认删除大屏「${row.name}」？删除会同时撤销该大屏的全部分享，分享链接将无法访问。`,
   );
@@ -125,10 +125,7 @@ async function handleDelete(row: ReportAjReportApi.Report) {
 }
 
 /** 打开预览、设计页 */
-function handleOpenPage(
-  row: ReportAjReportApi.Report,
-  page: 'designer' | 'viewer',
-) {
+function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(AJ_REPORT_TYPE.DASHBOARD, page, { reportCode: row.code });
 }
 

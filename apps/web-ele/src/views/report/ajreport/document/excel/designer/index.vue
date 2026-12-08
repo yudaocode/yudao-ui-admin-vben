@@ -6,8 +6,11 @@ import type {
 
 import type { BoundDataSet } from './designer-shared';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type {
+  AjDataSetCodeRespVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/dataset';
+import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -130,7 +133,7 @@ const {
   },
 });
 
-const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false); // 数据集选择弹窗
 const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
@@ -201,7 +204,7 @@ async function design() {
     return;
   }
   // 按报表编码取详情（没有保存过内容时只有报表基本信息）
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = await getDocumentDesign(reportCode);
   } catch {
@@ -378,7 +381,7 @@ function preview() {
 }
 
 /** 数据集弹窗表格的勾选变化 */
-function onSelectionChange(rows: ReportAjDataSetApi.DataSetSimple[]) {
+function onSelectionChange(rows: AjDataSetRespVO[]) {
   dataSetSelection.value = rows.map((row) => row.code);
 }
 
@@ -396,7 +399,7 @@ async function addSelectedDataSets() {
  * @return 是否已加入（含之前已加入）；取不到数据集时为 false
  */
 async function addDataSet(setCode: string) {
-  let data: null | ReportAjDataSetApi.DataSetByCode;
+  let data: AjDataSetCodeRespVO | null;
   try {
     data = (await getDataSetByCode(setCode)) || null;
   } catch {

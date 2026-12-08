@@ -1,6 +1,9 @@
 import type { PageResult } from '@vben/request';
 
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type {
+  AjReportPageReqVO,
+  AjReportRespVO,
+} from '#/api/report/ajreport/report';
 
 import { ref } from 'vue';
 
@@ -12,15 +15,13 @@ import { ref } from 'vue';
  * @param defaultPageSize 每页条数（大屏同源为 8，其余为 10）
  */
 export function useReportCardList(
-  fetchPage: (
-    params: ReportAjReportApi.ReportPageReq,
-  ) => Promise<PageResult<ReportAjReportApi.Report>>,
+  fetchPage: (params: AjReportPageReqVO) => Promise<PageResult<AjReportRespVO>>,
   getQuery: () => Promise<Record<string, any>>,
   defaultPageSize = 10,
 ) {
   const loading = ref(true); // 列表的加载中
   const total = ref(0); // 列表的总条数
-  const list = ref<ReportAjReportApi.Report[]>([]); // 列表的数据
+  const list = ref<AjReportRespVO[]>([]); // 列表的数据
   const pageNo = ref(1);
   const pageSize = ref(defaultPageSize);
   let queryParams: Record<string, any> | undefined; // 最后一次提交的搜索条件

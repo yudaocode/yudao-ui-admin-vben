@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjShareApi } from '#/api/report/ajreport/share';
+import type { AjShareRespVO } from '#/api/report/ajreport/share';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -39,7 +39,7 @@ function handleRefresh() {
 }
 
 /** 复制链接 */
-async function handleCopyUrl(row: ReportAjShareApi.Share) {
+async function handleCopyUrl(row: AjShareRespVO) {
   try {
     await copy(toShareUrl(row.url));
     ElMessage.success('已将url路径复制至剪切板！');
@@ -49,14 +49,14 @@ async function handleCopyUrl(row: ReportAjShareApi.Share) {
 }
 
 /** 延期 */
-async function handleDelay(row: ReportAjShareApi.Share, days: number) {
+async function handleDelay(row: AjShareRespVO, days: number) {
   await delayShare({ id: row.id!, validDays: days });
   ElMessage.success('延期成功！');
   handleRefresh();
 }
 
 /** 删除分享 */
-async function handleDelete(row: ReportAjShareApi.Share) {
+async function handleDelete(row: AjShareRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
@@ -86,11 +86,7 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: ReportAjShareApi.Share[];
-}) {
+function handleRowCheckboxChange({ records }: { records: AjShareRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -123,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ReportAjShareApi.Share>,
+  } as VxeTableGridOptions<AjShareRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

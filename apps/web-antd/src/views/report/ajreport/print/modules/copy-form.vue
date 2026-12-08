@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { ref } from 'vue';
 
@@ -58,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // row 是打印分页的列表行（共用报表列表的字段），只用编号、编码、名称
-    const row = modalApi.getData() as ReportAjReportApi.Report;
+    const row = modalApi.getData() as AjReportRespVO;
     sourceId.value = row.id;
     await formApi.setValues({
       sourceName: `${row.name}（${row.code}）`,

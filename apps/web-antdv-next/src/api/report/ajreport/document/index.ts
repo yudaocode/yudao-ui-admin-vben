@@ -1,63 +1,63 @@
 import type { PageResult } from '@vben/request';
 
-import type { ReportAjReportApi } from '../report';
+import type {
+  AjReportCopyReqVO,
+  AjReportPageReqVO,
+  AjReportRespVO,
+  AjReportSaveReqVO,
+} from '../report';
 
 import { requestClient } from '#/api/request';
 
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants';
 
-export namespace ReportAjDocumentApi {
-  /** 数据报表设计内容（Excel、Word、PDF 共用）：设计详情是模板，预览是填好数据的结果 */
-  export interface DocumentDesign {
-    id?: number;
-    reportId?: number; // 报表编号：还没保存过内容时也返回，保存设计时带回
-    reportCode: string;
-    reportName?: string;
-    reportType?: string; // 报表类型：excel、word、pdf
-    setCodes?: string[]; // 数据集编码
-    setParam?: string; // 查询参数 JSON：{ 数据集编码: { 参数名: 值 } }；预览返回本次实际使用的参数
-    content?: string; // Univer 快照 JSON
-    version?: number; // 版本号：始终返回，0 是合法值；保存设计时带回
-    createTime?: Date;
-    updateTime?: Date;
-  }
+/** 数据报表设计内容 Response VO（Excel、Word、PDF 共用）：设计详情是模板，预览是填好数据的结果 */
+export interface AjDocumentDesignRespVO {
+  id?: number; // 编号
+  reportId?: number; // 报表编号：还没保存过内容时也返回，保存设计时带回
+  reportCode: string; // 报表编码
+  reportName?: string; // 报表名称
+  reportType?: string; // 报表类型：excel、word、pdf
+  setCodes?: string[]; // 数据集编码
+  setParam?: string; // 查询参数 JSON：{ 数据集编码: { 参数名: 值 } }；预览返回本次实际使用的参数
+  content?: string; // Univer 快照 JSON
+  version?: number; // 版本号：始终返回，0 是合法值；保存设计时带回
+  createTime?: Date; // 创建时间
+  updateTime?: Date; // 更新时间
+}
 
-  /** 保存数据报表设计请求 */
-  export interface DocumentDesignReq {
-    reportId: number; // 取自设计详情：报表删除后同编码重建时拒绝旧设计器保存
-    reportCode: string;
-    setCodes: string[]; // 数据集编码：非空白、不含逗号，拼接后 ≤ 255 字符
-    setParam: string; // 查询参数 JSON，≤ 1024 字符
-    content: string; // Univer 快照 JSON
-    version: number; // 取自设计详情或上次保存的返回值，0 是合法值
-  }
+/** 数据报表保存设计 Request VO */
+export interface AjDocumentDesignReqVO {
+  reportId: number; // 取自设计详情：报表删除后同编码重建时拒绝旧设计器保存
+  reportCode: string; // 报表编码
+  setCodes: string[]; // 数据集编码：非空白、不含逗号，拼接后 ≤ 255 字符
+  setParam: string; // 查询参数 JSON，≤ 1024 字符
+  content: string; // Univer 快照 JSON
+  version: number; // 取自设计详情或上次保存的返回值，0 是合法值
+}
 
-  /** 数据报表预览、导出、打印请求 */
-  export interface DocumentPreviewReq {
-    reportCode: string;
-    setParam?: string; // 查询参数 JSON
-    exportType?: string; // 导出类型：Excel 报表导出必填，见 AJ_EXCEL_EXPORT_TYPE；Word、PDF 不传
-  }
+/** 数据报表预览、导出、打印 Request VO */
+export interface AjDocumentPreviewReqVO {
+  reportCode: string; // 报表编码
+  setParam?: string; // 查询参数 JSON
+  exportType?: string; // 导出类型：Excel 报表导出必填，见 AJ_EXCEL_EXPORT_TYPE；Word、PDF 不传
+}
 
-  /** 导入提示：不保留、降级或去掉的内容 */
-  export interface DocumentImportWarning {
-    code: string;
-    message: string;
-    count?: number;
-  }
-
-  /** 导入结果：转换后的快照（未保存）与提示 */
-  export interface DocumentImportResp {
-    content: string;
-    fileName?: string; // 只有 PDF 返回
-    pageCount?: number; // 只有 PDF 返回
-    warnings: DocumentImportWarning[];
-  }
+/** 数据报表导入 Response VO：转换后的快照（未保存）与提示 */
+export interface AjDocumentImportRespVO {
+  content: string; // 转换出的设计内容 JSON，未保存
+  fileName?: string; // 只有 PDF 返回
+  pageCount?: number; // 只有 PDF 返回
+  warnings: {
+    code: string; // 类型
+    message: string; // 说明
+    count?: number; // 个数
+  }[]; // 不保留、降级或去掉的内容
 }
 
 /** 查询数据报表分页 */
-export function getDocumentPage(params: ReportAjReportApi.ReportPageReq) {
-  return requestClient.get<PageResult<ReportAjReportApi.Report>>(
+export function getDocumentPage(params: AjReportPageReqVO) {
+  return requestClient.get<PageResult<AjReportRespVO>>(
     '/report/aj/document/page',
     { params },
   );
@@ -65,18 +65,16 @@ export function getDocumentPage(params: ReportAjReportApi.ReportPageReq) {
 
 /** 查询数据报表详情：基本信息、可见范围，不含设计内容 */
 export function getDocument(id: number) {
-  return requestClient.get<ReportAjReportApi.Report>(
-    `/report/aj/document/get?id=${id}`,
-  );
+  return requestClient.get<AjReportRespVO>(`/report/aj/document/get?id=${id}`);
 }
 
 /** 新增数据报表 */
-export function createDocument(data: ReportAjReportApi.Report) {
+export function createDocument(data: AjReportSaveReqVO) {
   return requestClient.post<number>('/report/aj/document/create', data);
 }
 
 /** 修改数据报表：必须带 version */
-export function updateDocument(data: ReportAjReportApi.Report) {
+export function updateDocument(data: AjReportSaveReqVO) {
   return requestClient.put<boolean>('/report/aj/document/update', data);
 }
 
@@ -93,26 +91,26 @@ export function deleteDocumentList(ids: number[]) {
 }
 
 /** 复制数据报表：分享不复制 */
-export function copyDocument(data: ReportAjReportApi.ReportCopyReq) {
+export function copyDocument(data: AjReportCopyReqVO) {
   return requestClient.post<number>('/report/aj/document/copy', data);
 }
 
 /** 查询数据报表设计内容 */
 export function getDocumentDesign(reportCode: string) {
-  return requestClient.get<null | ReportAjDocumentApi.DocumentDesign>(
+  return requestClient.get<AjDocumentDesignRespVO | null>(
     '/report/aj/document/get-design',
     { params: { reportCode } },
   );
 }
 
 /** 保存数据报表设计：返回新的版本号 */
-export function designDocument(data: ReportAjDocumentApi.DocumentDesignReq) {
+export function designDocument(data: AjDocumentDesignReqVO) {
   return requestClient.put<number>('/report/aj/document/design', data);
 }
 
 /** 预览数据报表：PDF 报表只返回填好数据的快照，由浏览器生成 PDF */
-export function previewDocument(data: ReportAjDocumentApi.DocumentPreviewReq) {
-  return requestClient.post<ReportAjDocumentApi.DocumentDesign>(
+export function previewDocument(data: AjDocumentPreviewReqVO) {
+  return requestClient.post<AjDocumentDesignRespVO>(
     '/report/aj/document/preview',
     data,
     { timeout: AJ_DATA_REQUEST_TIMEOUT },
@@ -121,7 +119,7 @@ export function previewDocument(data: ReportAjDocumentApi.DocumentPreviewReq) {
 
 /** 导入文件：只转换成 type 对应的快照，不保存 */
 export function importDocument(type: string, file: File) {
-  return requestClient.upload<ReportAjDocumentApi.DocumentImportResp>(
+  return requestClient.upload<AjDocumentImportRespVO>(
     `/report/aj/document/import?type=${encodeURIComponent(type)}`,
     { file },
     { timeout: AJ_DATA_REQUEST_TIMEOUT },
@@ -129,7 +127,7 @@ export function importDocument(type: string, file: File) {
 }
 
 /** 导出数据报表：返回文件流 */
-export function exportDocument(data: ReportAjDocumentApi.DocumentPreviewReq) {
+export function exportDocument(data: AjDocumentPreviewReqVO) {
   return requestClient.download('/report/aj/document/export', {
     data,
     method: 'POST',
@@ -138,7 +136,7 @@ export function exportDocument(data: ReportAjDocumentApi.DocumentPreviewReq) {
 }
 
 /** 打印数据报表：目前只支持 Word 报表，返回 PDF 文件流 */
-export function printDocument(data: ReportAjDocumentApi.DocumentPreviewReq) {
+export function printDocument(data: AjDocumentPreviewReqVO) {
   return requestClient.download('/report/aj/document/print', {
     data,
     method: 'POST',

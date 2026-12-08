@@ -1,5 +1,4 @@
 import type {
-  AjDashboardContentVO,
   AjDashboardDataPageRespVO,
   AjDashboardDataRespVO,
   AjDashboardDesignRespVO,
@@ -7,34 +6,35 @@ import type {
 } from '@vben/plugins/ajreport';
 import type { PageResult } from '@vben/request';
 
-import type { ReportAjReportApi } from '../report';
+import type {
+  AjReportCopyReqVO,
+  AjReportPageReqVO,
+  AjReportRespVO,
+  AjReportSaveReqVO,
+} from '../report';
 
 import { requestClient } from '#/api/request';
 
 import { AJ_DATA_REQUEST_TIMEOUT } from '../constants';
 
-export namespace ReportAjDashboardApi {
-  /** 大屏设计内容：保存请求的 content、详情的 content 都是它的 JSON 串，后端原样存取 */
-  export type DashboardContent = AjDashboardContentVO;
+/** 大屏设计内容（AjDashboardContentVO）：保存请求的 content、详情的 content 都是它的 JSON 串，后端原样存取；大屏设计详情（AjDashboardDesignRespVO）读设计、后台预览、匿名分享共用 */
+export type {
+  AjDashboardContentVO,
+  AjDashboardDesignRespVO,
+  AjDashboardGetDataReqVO,
+} from '@vben/plugins/ajreport';
 
-  /** 大屏设计详情（读设计、后台预览、匿名分享共用） */
-  export type DashboardDesign = AjDashboardDesignRespVO;
-
-  /** 保存大屏设计请求 */
-  export interface DashboardDesignReq {
-    reportId: number; // 取自设计详情
-    reportCode: string;
-    version: number; // 取自设计详情或上次保存的返回值
-    content: string; // 设计内容 JSON 串，由设计器生成，后端原样保存
-  }
-
-  /** 组件取数请求 */
-  export type DashboardGetDataReq = AjDashboardGetDataReqVO;
+/** 大屏保存设计 Request VO */
+export interface AjDashboardDesignReqVO {
+  reportId: number; // 取自设计详情
+  reportCode: string; // 报表编码
+  version: number; // 取自设计详情或上次保存的返回值
+  content: string; // 设计内容 JSON 串（AjDashboardContentVO），由设计器生成
 }
 
 /** 查询大屏分页 */
-export function getDashboardPage(params: ReportAjReportApi.ReportPageReq) {
-  return requestClient.get<PageResult<ReportAjReportApi.Report>>(
+export function getDashboardPage(params: AjReportPageReqVO) {
+  return requestClient.get<PageResult<AjReportRespVO>>(
     '/report/aj/dashboard/page',
     { params },
   );
@@ -42,19 +42,18 @@ export function getDashboardPage(params: ReportAjReportApi.ReportPageReq) {
 
 /** 查询大屏详情：基本信息、可见范围，不含设计内容 */
 export function getDashboard(id: number) {
-  return requestClient.get<ReportAjReportApi.Report>(
-    '/report/aj/dashboard/get',
-    { params: { id } },
-  );
+  return requestClient.get<AjReportRespVO>('/report/aj/dashboard/get', {
+    params: { id },
+  });
 }
 
 /** 新增大屏 */
-export function createDashboard(data: ReportAjReportApi.Report) {
+export function createDashboard(data: AjReportSaveReqVO) {
   return requestClient.post<number>('/report/aj/dashboard/create', data);
 }
 
 /** 修改大屏：必须带 version */
-export function updateDashboard(data: ReportAjReportApi.Report) {
+export function updateDashboard(data: AjReportSaveReqVO) {
   return requestClient.put<boolean>('/report/aj/dashboard/update', data);
 }
 
@@ -64,20 +63,20 @@ export function deleteDashboard(id: number) {
 }
 
 /** 复制大屏：分享不复制 */
-export function copyDashboard(data: ReportAjReportApi.ReportCopyReq) {
+export function copyDashboard(data: AjReportCopyReqVO) {
   return requestClient.post<number>('/report/aj/dashboard/copy', data);
 }
 
 /** 查询大屏设计内容 */
 export function getDashboardDesign(reportCode: string) {
-  return requestClient.get<ReportAjDashboardApi.DashboardDesign>(
+  return requestClient.get<AjDashboardDesignRespVO>(
     '/report/aj/dashboard/get-design',
     { params: { reportCode } },
   );
 }
 
 /** 保存大屏设计：返回新的版本号 */
-export function designDashboard(data: ReportAjDashboardApi.DashboardDesignReq) {
+export function designDashboard(data: AjDashboardDesignReqVO) {
   return requestClient.put<number>('/report/aj/dashboard/design', data);
 }
 

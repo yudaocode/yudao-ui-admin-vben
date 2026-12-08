@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { onMounted } from 'vue';
 
@@ -14,10 +14,10 @@ import { ACTION_ICON, TableAction } from '#/adapter/vxe-table';
 import { deletePrint, getPrintPage } from '#/api/report/ajreport/print';
 import { $t } from '#/locales';
 
-import ReportCard from '../components/report-card.vue';
+import { ReportCard } from '../components';
 import { useReportPage } from '../components/report-page';
 import { useReportCardList } from '../components/use-card-list';
-import ShareForm from '../share/modules/share-form.vue';
+import { ShareForm } from '../share/components';
 import { useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';
@@ -82,17 +82,17 @@ function handleCreate() {
 }
 
 /** 编辑打印模板 */
-function handleEdit(row: ReportAjReportApi.Report) {
+function handleEdit(row: AjReportRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 复制打印模板 */
-function handleCopy(row: ReportAjReportApi.Report) {
+function handleCopy(row: AjReportRespVO) {
   copyFormModalApi.setData(row).open();
 }
 
 /** 分享：打印模板的编码、类型传给分享弹窗（需 report:aj:print:share） */
-function handleShare(row: ReportAjReportApi.Report) {
+function handleShare(row: AjReportRespVO) {
   shareFormModalApi
     .setData({
       reportCode: row.code,
@@ -103,7 +103,7 @@ function handleShare(row: ReportAjReportApi.Report) {
 }
 
 /** 删除打印模板 */
-async function handleDelete(row: ReportAjReportApi.Report) {
+async function handleDelete(row: AjReportRespVO) {
   await confirm(`是否确认删除打印模板「${row.name}」？`);
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
@@ -119,10 +119,7 @@ async function handleDelete(row: ReportAjReportApi.Report) {
 }
 
 /** 在新窗口打开设计器、预览打印页：打印模板用 id 作查询参数 */
-function handleOpenPage(
-  row: ReportAjReportApi.Report,
-  page: 'designer' | 'viewer',
-) {
+function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(AJ_REPORT_TYPE.PRINT, page, { id: row.id });
 }
 

@@ -1,6 +1,6 @@
 <!-- 数据预览：展示已保存的结果样例 sampleResult -->
 <script lang="ts" setup>
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { AjDataSetRespVO } from '#/api/report/ajreport/dataset';
 
 import { ref } from 'vue';
 
@@ -24,7 +24,7 @@ const [Modal, modalApi] = useVbenModal({
       sampleResult.value = {};
       return;
     }
-    const row = modalApi.getData() as ReportAjDataSetApi.DataSet | undefined;
+    const row = modalApi.getData() as AjDataSetRespVO | undefined;
     if (!row?.id) {
       return;
     }

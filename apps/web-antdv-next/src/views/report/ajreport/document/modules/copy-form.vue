@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { ref } from 'vue';
 
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
       sourceId.value = undefined;
       return;
     }
-    const row = modalApi.getData() as ReportAjReportApi.Report;
+    const row = modalApi.getData() as AjReportRespVO;
     sourceId.value = row.id;
     // 新编码默认为「原编码_copy」，可以改
     await formApi.setValues({ name: row.name, code: `${row.code}_copy` });

@@ -1,6 +1,6 @@
 import type { AjBoundDataSet } from '@vben/plugins/ajreport/runtime';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/dataset';
 
 /**
  * Excel 设计器的纯业务逻辑在公共运行时（@vben/plugins/ajreport/runtime 的 designer/），各 Vben 变体共用；
@@ -16,4 +16,4 @@ export {
 } from '@vben/plugins/ajreport/runtime';
 
 /** 已加入的数据集；unavailable 表示已登记但不在可选列表（已停用或不可选），只保留绑定，不加载字段与参数 */
-export type BoundDataSet = AjBoundDataSet<ReportAjDataSetApi.DataSetByCode>;
+export type BoundDataSet = AjBoundDataSet<AjDataSetCodeRespVO>;

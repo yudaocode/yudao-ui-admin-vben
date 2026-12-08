@@ -1,4 +1,7 @@
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type {
+  AjDataSetParam,
+  AjDataSetTransform,
+} from '#/api/report/ajreport/dataset';
 
 /**
  * AJ 数据集页面用到的常量、类型：只在数据集作用域内使用
@@ -7,9 +10,9 @@ import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
  */
 
 /** 参数行：nameLocked 表示分页参数名不可改，仅前端使用，提交时去掉 */
-export type ParamRow = ReportAjDataSetApi.Param & { nameLocked?: boolean };
+export type ParamRow = AjDataSetParam & { nameLocked?: boolean };
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
-export type TransformRow = ReportAjDataSetApi.Transform & { key: number };
+export type TransformRow = AjDataSetTransform & { key: number };
 
 /** 数据集权限码 */
 export const AJ_DATA_SET_PERMISSION = {

@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { ReportAjDataSourceApi } from '#/api/report/ajreport/datasource';
+import type {
+  AjDataSourceRespVO,
+  AjDataSourceSaveReqVO,
+  AjDataSourceTypeRespVO,
+} from '#/api/report/ajreport/datasource';
 
 import { computed, ref } from 'vue';
 
@@ -29,7 +33,7 @@ import {
 } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<ReportAjDataSourceApi.DataSource>();
+const formData = ref<AjDataSourceRespVO>();
 const isUpdate = ref(false); // 打开时即确定，避免修改时详情返回前标题显示为新增
 const getTitle = computed(() => {
   return isUpdate.value
@@ -37,7 +41,7 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['数据源']);
 });
 
-const typeList = ref<ReportAjDataSourceApi.Type[]>([]); // 各类型的连接项定义：只按 type 取 fields
+const typeList = ref<AjDataSourceTypeRespVO[]>([]); // 各类型的连接项定义：只按 type 取 fields
 const currentType = ref<string>(); // 当前选中的类型
 const testLoading = ref(false); // 测试连接中
 const testPassed = ref(false); // 当前连接配置是否已测试通过：同源，测试成功后方可保存
@@ -116,7 +120,7 @@ function buildConfig(values: Record<string, any>) {
 }
 
 /** 按已保存的数据生成表单值：以类型默认值为底回填已保存的值；口令不回显，一律置空；鉴权请求头、请求体同口令 */
-function buildFormValues(data: ReportAjDataSourceApi.DataSource) {
+function buildFormValues(data: AjDataSourceRespVO) {
   const saved: Record<string, any> = data.config ? JSON.parse(data.config) : {};
   const { config: _config, ...rest } = data;
   const values: Record<string, any> = {
@@ -177,7 +181,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const values = await formApi.getValues();
-    const data: ReportAjDataSourceApi.DataSource = {
+    const data: AjDataSourceSaveReqVO = {
       id: values.id,
       version: values.version,
       code: values.code,
@@ -204,7 +208,7 @@ const [Modal, modalApi] = useVbenModal({
       testPassed.value = false;
       return;
     }
-    const data = modalApi.getData() as null | ReportAjDataSourceApi.DataSource;
+    const data = modalApi.getData() as AjDataSourceRespVO | null;
     isUpdate.value = !!data?.id;
     modalApi.lock();
     try {

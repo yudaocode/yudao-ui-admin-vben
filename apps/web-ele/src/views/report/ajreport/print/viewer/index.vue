@@ -7,7 +7,8 @@ import type {
   PrintSampleData,
 } from '@vben/plugins/ajreport/runtime';
 
-import type { ReportAjPrintApi } from '#/api/report/ajreport/print';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/dataset';
+import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -78,7 +79,7 @@ const { hasAccessByCodes } = useAccess();
 
 const shareName = ref(props.fileName); // 分享：模板名称，取到模板后换成服务端返回的
 
-const template = ref<ReportAjPrintApi.Print>();
+const template = ref<AjPrintRespVO>();
 const content = ref<PrintContent>();
 const data = ref<PrintSampleData>();
 const loadError = ref('');
@@ -90,7 +91,7 @@ const renderKey = ref(0);
 const state = ref<{ pageCount: number }>();
 const previewRef = ref<InstanceType<typeof PrintPreview>>();
 const source = ref<(typeof SOURCE)[keyof typeof SOURCE]>(SOURCE.SAMPLE);
-const dataSet = ref<null | ReportAjPrintApi.PrintDataSet>(null); // 模板关联的数据集：字段、查询参数
+const dataSet = ref<AjDataSetCodeRespVO | null>(null); // 模板关联的数据集：字段、查询参数
 const dataSetLoading = ref(false);
 const dataSetParams = ref<
   { description?: string; name: string; required?: boolean; value: string }[]

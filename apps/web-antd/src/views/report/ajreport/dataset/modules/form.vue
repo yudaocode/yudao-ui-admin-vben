@@ -6,8 +6,13 @@ import type {
   TransformRow,
 } from '../constants';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDataSourceApi } from '#/api/report/ajreport/datasource';
+import type {
+  AjDataSetParam,
+  AjDataSetRespVO,
+  AjDataSetSaveReqVO,
+  AjDataSetTransform,
+} from '#/api/report/ajreport/dataset';
+import type { AjDataSourceRespVO } from '#/api/report/ajreport/datasource';
 
 import { computed, ref, watch } from 'vue';
 
@@ -80,7 +85,7 @@ const getTitle = computed(
     `${isUpdate.value ? '编辑数据集' : '新增数据集'}${isSql.value ? '（SQL）' : '（HTTP）'}`,
 );
 
-const dataSources = ref<ReportAjDataSourceApi.DataSource[]>([]); // 数据源精简列表（含 type）
+const dataSources = ref<AjDataSourceRespVO[]>([]); // 数据源精简列表（含 type）
 const currentSourceCode = ref<string>(); // 当前选择的数据源编码
 const currentCode = ref<string>(); // 当前的数据集编码：校验参数规则时提交给脚本
 const params = ref<ParamRow[]>([]);
@@ -267,7 +272,7 @@ function buildQuery(values: Record<string, any>): string {
 let rowKey = 0;
 
 /** 详情回填：HTTP 类型的 query 是请求配置 JSON，拆到 http 字段编辑 */
-function buildFormValues(data: ReportAjDataSetApi.DataSet) {
+function buildFormValues(data: AjDataSetRespVO) {
   const isHttp = data.type === AJ_DATA_SET_TYPE.HTTP;
   const http = isHttp ? parseHttpConfig(data.query) : createHttpConfig();
   params.value = (data.params ?? []).map((item) => ({
@@ -301,7 +306,7 @@ function buildFormValues(data: ReportAjDataSetApi.DataSet) {
 }
 
 /** 提交时去掉前端字段（nameLocked）和回填带来的 sort：顺序以列表为准，保存时按提交顺序重新编号 */
-function buildParams(): ReportAjDataSetApi.Param[] {
+function buildParams(): AjDataSetParam[] {
   return params.value.map(
     ({ nameLocked: _nameLocked, sort: _sort, ...row }) => ({
       ...row,
@@ -311,7 +316,7 @@ function buildParams(): ReportAjDataSetApi.Param[] {
   );
 }
 
-function buildTransforms(): ReportAjDataSetApi.Transform[] {
+function buildTransforms(): AjDataSetTransform[] {
   return transforms.value.map(({ key: _key, sort: _sort, ...row }) => row);
 }
 
@@ -502,7 +507,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const values = await formApi.getValues();
-    const data: ReportAjDataSetApi.DataSet = {
+    const data: AjDataSetSaveReqVO = {
       id: values.id,
       version: values.version,
       code: values.code,

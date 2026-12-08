@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportUReportFileApi } from '#/api/report/ureport';
+import type { UReport2FileRespVO } from '#/api/report/ureport';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -31,17 +31,17 @@ function handleCreate() {
 }
 
 /** 设计报表 */
-function handleDesign(row: ReportUReportFileApi.UReportFile) {
+function handleDesign(row: UReport2FileRespVO) {
   frameModalApi.setData({ type: 'design', name: row.name }).open();
 }
 
 /** 预览报表 */
-function handlePreview(row: ReportUReportFileApi.UReportFile) {
+function handlePreview(row: UReport2FileRespVO) {
   frameModalApi.setData({ type: 'preview', name: row.name }).open();
 }
 
 /** 删除报表 */
-async function handleDelete(row: ReportUReportFileApi.UReportFile) {
+async function handleDelete(row: UReport2FileRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ReportUReportFileApi.UReportFile>,
+  } as VxeTableGridOptions<UReport2FileRespVO>,
 });
 </script>
 

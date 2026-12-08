@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -27,10 +27,10 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-import ReportCard from '../components/report-card.vue';
+import { ReportCard } from '../components';
 import { useReportPage } from '../components/report-page';
 import { useReportCardList } from '../components/use-card-list';
-import ShareForm from '../share/modules/share-form.vue';
+import { ShareForm } from '../share/components';
 import { DOCUMENT_TYPE_ICONS, useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';
@@ -120,17 +120,17 @@ function handleCreate() {
 }
 
 /** 编辑报表 */
-function handleEdit(row: ReportAjReportApi.Report) {
+function handleEdit(row: AjReportRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 复制报表 */
-function handleCopy(row: ReportAjReportApi.Report) {
+function handleCopy(row: AjReportRespVO) {
   copyFormModalApi.setData(row).open();
 }
 
 /** 分享报表 */
-function handleShare(row: ReportAjReportApi.Report) {
+function handleShare(row: AjReportRespVO) {
   shareFormModalApi
     .setData({
       reportCode: row.code,
@@ -144,7 +144,7 @@ const DELETE_CONFIRM =
   '删除报表会同时删除报表内容，并同时撤销该报表的全部分享，是否确认删除？';
 
 /** 删除报表：后端会连带删除报表内容，并同时撤销该报表的全部分享 */
-async function handleDelete(row: ReportAjReportApi.Report) {
+async function handleDelete(row: AjReportRespVO) {
   await confirm(DELETE_CONFIRM);
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
@@ -176,10 +176,7 @@ async function handleDeleteBatch() {
 }
 
 /** 打开预览、设计页 */
-function handleOpenPage(
-  row: ReportAjReportApi.Report,
-  page: 'designer' | 'viewer',
-) {
+function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(row.type, page, { reportCode: row.code });
 }
 

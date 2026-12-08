@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjDataSourceApi } from '#/api/report/ajreport/datasource';
+import type { AjDataSourceRespVO } from '#/api/report/ajreport/datasource';
 
 import { ref } from 'vue';
 
@@ -38,12 +38,12 @@ function handleCreate() {
 }
 
 /** 编辑数据源 */
-function handleEdit(row: ReportAjDataSourceApi.DataSource) {
+function handleEdit(row: AjDataSourceRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除数据源 */
-async function handleDelete(row: ReportAjDataSourceApi.DataSource) {
+async function handleDelete(row: AjDataSourceRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -76,7 +76,7 @@ const checkedIds = ref<number[]>([]);
 function handleRowCheckboxChange({
   records,
 }: {
-  records: ReportAjDataSourceApi.DataSource[];
+  records: AjDataSourceRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -110,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ReportAjDataSourceApi.DataSource>,
+  } as VxeTableGridOptions<AjDataSourceRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

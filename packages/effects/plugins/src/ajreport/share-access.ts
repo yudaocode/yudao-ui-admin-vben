@@ -3,12 +3,12 @@ import type {
   AjDashboardDataRespVO,
   AjDashboardDesignRespVO,
   AjDashboardGetDataReqVO,
-  AjShareAccessInfoVO,
-  AjShareAccessTokenVO,
   AjShareDocumentReqVO,
-  AjShareDocumentVO,
+  AjShareDocumentRespVO,
+  AjShareInfoRespVO,
   AjSharePrintReqVO,
-  AjSharePrintVO,
+  AjSharePrintRespVO,
+  AjShareVerifyRespVO,
 } from './types';
 
 /**
@@ -146,7 +146,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
   return {
     /** 获得分享信息：不存在、已禁用、已过期时统一返回链接已失效 */
     getShareAccessInfo(code: string) {
-      return send<AjShareAccessInfoVO>({
+      return send<AjShareInfoRespVO>({
         method: 'GET',
         url: '/report/aj/share-access/get',
         params: { code },
@@ -154,7 +154,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
     },
     /** 校验分享码，换取访问令牌：没有分享码时 password 传空串 */
     verifyShareAccess(code: string, password?: string) {
-      return send<AjShareAccessTokenVO>({
+      return send<AjShareVerifyRespVO>({
         method: 'POST',
         url: '/report/aj/share-access/verify',
         body: { code, password: password || '' },
@@ -191,7 +191,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
     },
     /** 获得数据报表（匿名）：还没保存过内容时返回空 */
     getShareDocument(shareToken: string) {
-      return send<AjShareDocumentVO | null>({
+      return send<AjShareDocumentRespVO | null>({
         method: 'GET',
         url: '/report/aj/share-access/document',
         shareToken,
@@ -199,7 +199,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
     },
     /** 预览数据报表（匿名） */
     previewShareDocument(shareToken: string, data: AjShareDocumentReqVO) {
-      return send<AjShareDocumentVO>({
+      return send<AjShareDocumentRespVO>({
         method: 'POST',
         url: '/report/aj/share-access/document-preview',
         body: data,
@@ -226,7 +226,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
     },
     /** 获得打印模板（匿名） */
     getSharePrint(shareToken: string) {
-      return send<AjSharePrintVO | null>({
+      return send<AjSharePrintRespVO | null>({
         method: 'GET',
         url: '/report/aj/share-access/print',
         shareToken,

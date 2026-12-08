@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjPrintApi } from '#/api/report/ajreport/print';
+import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +21,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'ReportAjPrintForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<ReportAjPrintApi.Print>();
+const formData = ref<AjPrintRespVO>();
 const getTitle = computed(() =>
   formData.value?.id ? '编辑打印模板' : '新增打印模板',
 );

@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjDataSourceApi } from '#/api/report/ajreport/datasource';
+import type {
+  AjDataSourceRespVO,
+  AjDataSourceTypeRespVO,
+} from '#/api/report/ajreport/datasource';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -50,7 +53,7 @@ export function getAuthFieldName(
  */
 export function getConnectionDefaultValues(
   type: string,
-  fields: ReportAjDataSourceApi.TypeField[],
+  fields: AjDataSourceTypeRespVO['fields'],
 ) {
   const values: Record<string, boolean | string> = {
     [getAuthFieldName('enabled')]: false,
@@ -69,7 +72,7 @@ export function getConnectionDefaultValues(
 
 /** 连接项的表单 schema */
 function useConfigFormSchema(
-  typeList: ReportAjDataSourceApi.Type[],
+  typeList: AjDataSourceTypeRespVO[],
   isUpdate: boolean,
 ): VbenFormSchema[] {
   const schema: VbenFormSchema[] = [];
@@ -217,7 +220,7 @@ function useAuthFormSchema(isUpdate: boolean): VbenFormSchema[] {
 
 /** 新增/修改的表单 */
 export function useFormSchema(
-  typeList: ReportAjDataSourceApi.Type[] = [],
+  typeList: AjDataSourceTypeRespVO[] = [],
   isUpdate = false,
   onTypeChange?: (type: string) => void,
 ): VbenFormSchema[] {
@@ -335,7 +338,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<ReportAjDataSourceApi.DataSource>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AjDataSourceRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

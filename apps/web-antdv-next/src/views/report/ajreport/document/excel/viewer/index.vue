@@ -113,7 +113,7 @@ interface ParamGroup {
 
 type SetParam = Record<string, null | Record<string, any>>;
 
-/** 预览、读模板返回的内容：管理端（DocumentDesign）与匿名（AjShareDocumentVO）都满足 */
+/** 预览、读模板返回的内容：管理端（DocumentDesign）与匿名（AjShareDocumentRespVO）都满足 */
 interface DocumentContent {
   content?: string;
   reportType?: string;

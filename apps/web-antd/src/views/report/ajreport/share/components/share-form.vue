@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjShareApi } from '#/api/report/ajreport/share';
+import type { AjShareCreateReqVO } from '#/api/report/ajreport/share';
 
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { AJ_REPORT_TYPE, resolveShareUrl } from '@vben/plugins/ajreport';
 
 import { useClipboard } from '@vueuse/core';
-import { Button, Input, message } from 'antdv-next';
+import { Button, Input, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createShare } from '#/api/report/ajreport/share';
@@ -81,7 +81,7 @@ async function submitForm() {
   try {
     const values = await formApi.getValues();
     // 没开启分享码时不提交自定义分享码
-    const data: ReportAjShareApi.ShareCreateReq = {
+    const data: AjShareCreateReqVO = {
       reportCode: target.value.reportCode,
       validDays: values.validDays,
       passwordEnabled: !!values.passwordEnabled,

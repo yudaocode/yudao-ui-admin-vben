@@ -2,7 +2,7 @@
 import type { UploadRequestOptions } from 'element-plus';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
+import type { AjDataSetRespVO } from '#/api/report/ajreport/dataset';
 
 import { ref } from 'vue';
 
@@ -75,22 +75,22 @@ function handleCreate(type: number | string) {
 }
 
 /** 编辑数据集 */
-function handleEdit(row: ReportAjDataSetApi.DataSet) {
+function handleEdit(row: AjDataSetRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 数据预览：展示已保存的结果样例 */
-function handlePreview(row: ReportAjDataSetApi.DataSet) {
+function handlePreview(row: AjDataSetRespVO) {
   previewModalApi.setData(row).open();
 }
 
 /** 复制数据集 */
-function handleCopy(row: ReportAjDataSetApi.DataSet) {
+function handleCopy(row: AjDataSetRespVO) {
   copyFormModalApi.setData(row).open();
 }
 
 /** 删除数据集 */
-async function handleDelete(row: ReportAjDataSetApi.DataSet) {
+async function handleDelete(row: AjDataSetRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -151,11 +151,7 @@ async function handleImport(options: UploadRequestOptions) {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: ReportAjDataSetApi.DataSet[];
-}) {
+function handleRowCheckboxChange({ records }: { records: AjDataSetRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -188,7 +184,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<ReportAjDataSetApi.DataSet>,
+  } as VxeTableGridOptions<AjDataSetRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

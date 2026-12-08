@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { useRoute } from 'vue-router';
@@ -265,14 +265,14 @@ function buildUrlSetParam(declared: SetParam) {
  * @return 是否预览成功
  */
 async function preview() {
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = props.shareToken
       ? ((await withShareToken((token) =>
           shareAccessApi.previewShareDocument(token, {
             setParam: setParamText,
           }),
-        )) as null | ReportAjDocumentApi.DocumentDesign)
+        )) as AjDocumentDesignRespVO | null)
       : await previewDocument({
           reportCode: currentReportCode.value,
           setParam: setParamText,
@@ -339,7 +339,7 @@ async function loadTemplate(mergeUrl: boolean) {
   if (props.shareToken) {
     return false;
   }
-  let detail: null | ReportAjDocumentApi.DocumentDesign;
+  let detail: AjDocumentDesignRespVO | null;
   try {
     detail = await getDocumentDesign(currentReportCode.value);
   } catch {

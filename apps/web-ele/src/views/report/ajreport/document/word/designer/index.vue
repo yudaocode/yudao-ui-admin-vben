@@ -7,8 +7,11 @@ import type {
 
 import type { BoundDataSet, RowForm } from './designer-shared';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type {
+  AjDataSetCodeRespVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/dataset';
+import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -126,7 +129,7 @@ const saveTip = computed(() => {
   return '保存';
 });
 
-const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false); // 数据集选择弹窗
 const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
@@ -193,7 +196,7 @@ async function design() {
     ElMessage.error('缺少报表编码 reportCode');
     return;
   }
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = await getDocumentDesign(reportCode);
   } catch {
@@ -446,7 +449,7 @@ async function loadDataSetOptions() {
 }
 
 /** 数据集弹窗表格的勾选变化 */
-function onSelectionChange(rows: ReportAjDataSetApi.DataSetSimple[]) {
+function onSelectionChange(rows: AjDataSetRespVO[]) {
   dataSetSelection.value = rows.map((row) => row.code);
 }
 
@@ -485,7 +488,7 @@ async function fetchDataSet(setCode: string) {
 }
 
 /** 加入取到的数据集；已加入的不重复加 */
-function pushDataSet(data: ReportAjDataSetApi.DataSetByCode) {
+function pushDataSet(data: AjDataSetCodeRespVO) {
   if (dataSet.value.some((item) => item.code === data.code)) {
     return;
   }

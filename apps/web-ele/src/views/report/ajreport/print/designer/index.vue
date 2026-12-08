@@ -5,8 +5,11 @@ import type {
   PrintSampleData,
 } from '@vben/plugins/ajreport/runtime';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjPrintApi } from '#/api/report/ajreport/print';
+import type {
+  AjDataSetCodeRespVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/dataset';
+import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -94,7 +97,7 @@ const ZOOM_OPTIONS = ZOOMS.map((item) => ({
   value: item,
 }));
 
-const template = ref<ReportAjPrintApi.Print>();
+const template = ref<AjPrintRespVO>();
 const version = ref(0);
 const loading = ref(false);
 const ready = ref(false);
@@ -157,13 +160,9 @@ function applySample() {
 
 // ========== 数据集 ==========
 
-type DataSetMeta =
-  | ReportAjDataSetApi.DataSetByCode
-  | ReportAjPrintApi.PrintDataSet;
-
-const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const setCode = ref(''); // 当前选择的数据集编码，空为不关联
-const dataSetMeta = ref<DataSetMeta | null>(null); // 字段、查询参数
+const dataSetMeta = ref<AjDataSetCodeRespVO | null>(null); // 字段、查询参数
 const dataSetLoading = ref(false);
 const tryVisible = ref(false);
 const tryLoading = ref(false);

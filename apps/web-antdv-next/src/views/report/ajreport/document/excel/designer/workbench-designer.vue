@@ -8,8 +8,14 @@ import type {
 
 import type { BoundDataSet } from './designer-shared';
 
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDocumentApi } from '#/api/report/ajreport/document';
+import type {
+  AjDataSetCodeRespVO,
+  AjDataSetRespVO,
+} from '#/api/report/ajreport/dataset';
+import type {
+  AjDocumentDesignReqVO,
+  AjDocumentDesignRespVO,
+} from '#/api/report/ajreport/document';
 
 import {
   computed,
@@ -114,7 +120,7 @@ const {
   useSelectionAsChartRange,
 } = useExcelChart(() => frameRef.value);
 
-const dataSetOptions = ref<ReportAjDataSetApi.DataSetSimple[]>([]); // 可选的数据集（仅开启的）
+const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false); // 数据集选择弹窗
 const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]);
@@ -149,7 +155,7 @@ const ADDABLE_COLUMNS = [
 /** 开发环境的调试信息（只读）：最近一次的保存请求体、合同摘要、被拦截的组件命令 */
 const debug = reactive<{
   blocked: UniverWorkbenchBlocked[];
-  lastPayload: null | ReportAjDocumentApi.DocumentDesignReq;
+  lastPayload: AjDocumentDesignReqVO | null;
   lastSummary: null | UniverWorkbenchContractSummary;
 }>({ lastPayload: null, lastSummary: null, blocked: [] });
 if (import.meta.env.DEV) {
@@ -246,7 +252,7 @@ async function design() {
     message.error('缺少报表编码 reportCode');
     return;
   }
-  let data: null | ReportAjDocumentApi.DocumentDesign;
+  let data: AjDocumentDesignRespVO | null;
   try {
     data = await getDocumentDesign(reportCode);
   } catch {
@@ -366,7 +372,7 @@ async function save() {
       savedSetParam,
       viewConfig.value,
     );
-    const payload: ReportAjDocumentApi.DocumentDesignReq = {
+    const payload: AjDocumentDesignReqVO = {
       reportId,
       reportCode,
       setCodes: dataSet.value.map((item) => item.code),
@@ -407,7 +413,7 @@ async function addSelectedDataSets() {
 
 /** 按数据集编码取字段与参数并加入；已加入的不重复加 */
 async function addDataSet(setCode: string) {
-  let data: null | ReportAjDataSetApi.DataSetByCode;
+  let data: AjDataSetCodeRespVO | null;
   try {
     data = (await getDataSetByCode(setCode)) || null;
   } catch {

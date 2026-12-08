@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ReportAjShareApi } from '#/api/report/ajreport/share';
+import type { AjShareCreateReqVO } from '#/api/report/ajreport/share';
 
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { AJ_REPORT_TYPE, resolveShareUrl } from '@vben/plugins/ajreport';
 
 import { useClipboard } from '@vueuse/core';
-import { ElButton, ElInput, ElMessage } from 'element-plus';
+import { Button, Input, message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { createShare } from '#/api/report/ajreport/share';
@@ -65,9 +65,9 @@ const [Form, formApi] = useVbenForm({
 async function copy(text: string) {
   try {
     await copyText(text);
-    ElMessage.success('复制成功');
+    message.success('复制成功');
   } catch {
-    ElMessage.error('复制失败，请手动复制');
+    message.error('复制失败，请手动复制');
   }
 }
 
@@ -81,7 +81,7 @@ async function submitForm() {
   try {
     const values = await formApi.getValues();
     // 没开启分享码时不提交自定义分享码
-    const data: ReportAjShareApi.ShareCreateReq = {
+    const data: AjShareCreateReqVO = {
       reportCode: target.value.reportCode,
       validDays: values.validDays,
       passwordEnabled: !!values.passwordEnabled,
@@ -97,7 +97,7 @@ async function submitForm() {
     modalApi.setState({
       confirmText: result.value.password ? '复制链接和分享码' : '复制链接',
     });
-    ElMessage.success('创建成功');
+    message.success('创建成功');
   } finally {
     modalApi.unlock();
   }
@@ -128,15 +128,15 @@ const [Modal, modalApi] = useVbenModal({
       <div class="flex items-center gap-3">
         <span class="w-[68px] shrink-0 text-right">链接</span>
         <div class="flex w-full gap-2">
-          <ElInput :model-value="result.url" readonly />
-          <ElButton @click="copy(result.url)">复制</ElButton>
+          <Input :value="result.url" readonly />
+          <Button @click="copy(result.url)">复制</Button>
         </div>
       </div>
       <div v-if="result.password" class="flex items-center gap-3">
         <span class="w-[68px] shrink-0 text-right">分享码</span>
         <div class="flex w-full gap-2">
-          <ElInput :model-value="result.password" readonly />
-          <ElButton @click="copy(result.password)">复制</ElButton>
+          <Input :value="result.password" readonly />
+          <Button @click="copy(result.password)">复制</Button>
         </div>
       </div>
       <!-- 二维码：内容同复制的链接，不含分享码；设置了分享码时扫码后仍要输入 -->

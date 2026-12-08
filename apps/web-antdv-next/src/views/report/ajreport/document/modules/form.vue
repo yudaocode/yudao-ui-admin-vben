@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ReportAjReportApi } from '#/api/report/ajreport/report';
+import type {
+  AjReportRespVO,
+  AjReportSaveReqVO,
+} from '#/api/report/ajreport/report';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +25,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'ReportAjDocumentForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<ReportAjReportApi.Report>();
+const formData = ref<AjReportRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['报表'])
@@ -55,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
         groupName: '',
         ...formData.value,
         ...(await formApi.getValues()),
-      } as ReportAjReportApi.Report);
+      } as AjReportSaveReqVO);
       await (formData.value?.id ? updateDocument(data) : createDocument(data));
       await modalApi.close();
       emit('success');
@@ -69,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as ReportAjReportApi.Report;
+    const data = modalApi.getData() as AjReportRespVO;
     if (!data || !data.id) {
       return;
     }

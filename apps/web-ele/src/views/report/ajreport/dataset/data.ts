@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { ReportAjDataSetApi } from '#/api/report/ajreport/dataset';
-import type { ReportAjDataSourceApi } from '#/api/report/ajreport/datasource';
+import type { AjDataSetRespVO } from '#/api/report/ajreport/dataset';
+import type { AjDataSourceRespVO } from '#/api/report/ajreport/datasource';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -20,7 +20,7 @@ import {
 } from './constants';
 
 /** 数据源下拉的选项：值为数据源编码 */
-export function toDataSourceOptions(list: ReportAjDataSourceApi.DataSource[]) {
+export function toDataSourceOptions(list: AjDataSourceRespVO[]) {
   return list.map((item) => ({
     label: `${item.name}[${item.code}]`,
     value: item.code,
@@ -362,7 +362,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<ReportAjDataSetApi.DataSet>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AjDataSetRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

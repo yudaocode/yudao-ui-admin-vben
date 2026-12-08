@@ -15,7 +15,7 @@ import {
 
 import { createBarcode, getBarcodeByBusiness } from '#/api/mes/wm/barcode';
 import { useDescription } from '#/components/description';
-import BizPrintDialog from '#/views/report/ajreport/print/components/biz-print-dialog.vue';
+import { BizPrintDialog } from '#/views/report/ajreport/print/components';
 
 import { useBarcodeDetailSchema } from '../data';
 import MesWmBarcode from './barcode.vue';
