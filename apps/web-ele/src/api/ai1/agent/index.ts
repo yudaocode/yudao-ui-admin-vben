@@ -160,10 +160,9 @@ export function getAgentPage(params: AiAgentPageReqVO) {
 
 /** 获得 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
 export function getAgentAdminSimpleList(status?: number) {
-  return requestClient.get<Pick<AiAgentRespVO, 'avatar' | 'id' | 'name'>[]>(
-    '/ai1/agent/admin-simple-list',
-    { params: { status } },
-  );
+  return requestClient.get<AiAgentRespVO[]>('/ai1/agent/admin-simple-list', {
+    params: { status },
+  });
 }
 
 /** 更新 Agent 状态 */

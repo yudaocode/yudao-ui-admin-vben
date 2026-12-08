@@ -19,7 +19,7 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-import KnowledgeForm from '../components/knowledge-form.vue';
+import { KnowledgeForm } from '../components';
 import {
   KnowledgeRetrievalModeEnum,
   KnowledgeSearchIndexStatusEnum,

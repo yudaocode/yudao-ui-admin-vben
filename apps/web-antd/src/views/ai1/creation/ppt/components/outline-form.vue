@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiPptRespVO, AiPptSlide } from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
 import { computed, ref } from 'vue';
 
@@ -11,12 +11,14 @@ import { Empty, Spin } from 'ant-design-vue';
 import { getPpt, getPptMy } from '#/api/ai1/creation/ppt';
 import { formatPptLanguage } from '#/views/ai1/utils/format';
 
+type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
+
 /** AI PPT：查看大纲弹窗（素材 + 分镜），只读 */
 defineOptions({ name: 'AiPptOutlineForm' });
 
 const loading = ref(false); // 弹窗的加载中
 const ppt = ref<AiPptRespVO>(); // PPT 详情
-const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []); // 分镜列表
+const slides = computed<Slide[]>(() => ppt.value?.slides || []); // 分镜列表
 const getTitle = computed(() =>
   ppt.value ? `查看大纲 · ${ppt.value.title}` : '查看大纲',
 );

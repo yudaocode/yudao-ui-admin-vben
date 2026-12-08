@@ -1,9 +1,5 @@
 <script lang="ts" setup>
-import type {
-  AiPptRespVO,
-  AiPptSlide,
-  AiPptSlideImage,
-} from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
 import { computed, onBeforeUnmount, ref } from 'vue';
 
@@ -40,6 +36,9 @@ import { DictTag } from '#/components/dict-tag';
 
 import SlideImage from './slide-image.vue';
 
+type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
+type SlideImageVersion = NonNullable<Slide['images']>[number]; // 幻灯片的一个图片版本
+
 /** AI PPT：预览弹窗；用户侧可修改本页、导出，管理端只读 */
 defineOptions({ name: 'AiPptPreview' });
 
@@ -53,8 +52,8 @@ const readonly = ref(false); // 只读：管理端使用，没有修改、导出
 const loading = ref(false); // 弹窗的加载中
 const ppt = ref<AiPptRespVO>(); // PPT 详情
 const currentIndex = ref(0); // 当前页（slides 的下标）
-const slides = computed<AiPptSlide[]>(() => ppt.value?.slides || []); // 分镜列表
-const currentSlide = computed<AiPptSlide | undefined>(
+const slides = computed<Slide[]>(() => ppt.value?.slides || []); // 分镜列表
+const currentSlide = computed<Slide | undefined>(
   () => slides.value[currentIndex.value],
 );
 const isRunning = computed(
@@ -128,7 +127,7 @@ async function getDetail(silent = false) {
 }
 
 /** 本页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词 */
-function getCurrentPrompt(slide: AiPptSlide) {
+function getCurrentPrompt(slide: Slide) {
   const image = slide.images?.find((item) => item.url === slide.imageUrl);
   return image?.prompt || slide.imagePrompt;
 }
@@ -176,7 +175,7 @@ async function handleRedraw() {
 }
 
 /** 切换历史版本：立即设为当前，不重新生成 */
-async function handleSwitchImage(image: AiPptSlideImage) {
+async function handleSwitchImage(image: SlideImageVersion) {
   if (
     !ppt.value ||
     !currentSlide.value ||

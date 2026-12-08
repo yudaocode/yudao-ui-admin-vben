@@ -20,7 +20,7 @@ import {
 import { getMcpMarketPage } from '#/api/ai1/mcp';
 import { MarketCard } from '#/views/ai1/components';
 
-import ToolTable from '../components/tool-table.vue';
+import { ToolTable } from '../components';
 import { getMcpTransportLabel } from '../data';
 
 /** AI MCP 市场 */

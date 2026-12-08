@@ -20,7 +20,7 @@ import { useVbenForm } from '#/adapter/form';
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '#/api/ai1/mcp';
 import { $t } from '#/locales';
 
-import ToolTable from '../components/tool-table.vue';
+import { ToolTable } from '../components';
 import { parseJsonObject, useFormSchema } from '../data';
 
 /** AI MCP 表单：位于“MCP 配置 → 个人”，保存为私有；公开、下架由管理员在控制台操作 */

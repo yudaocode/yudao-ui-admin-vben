@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
-  AiModelProviderImportModelsModel,
+  AiModelProviderImportModelsReqVO,
   AiModelProviderRemoteModelRespVO,
 } from '#/api/ai1/model/provider';
 
@@ -147,7 +147,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 导入接口要求每个模型带上下文窗口、输出 Token 上限
-    const models: AiModelProviderImportModelsModel[] = [];
+    const models: AiModelProviderImportModelsReqVO['models'] = [];
     for (const item of checkedModels) {
       if (!item.contextTokens || !item.maxOutputTokens) {
         // 缺填的模型不在本次查询结果里（被搜索隐藏）时：清空搜索并重新查询（query 保留勾选和已填的值），再滚动到该行。

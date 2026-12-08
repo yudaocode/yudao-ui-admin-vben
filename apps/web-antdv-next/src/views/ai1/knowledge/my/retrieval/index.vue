@@ -4,7 +4,6 @@ import type {
   AiKnowledgeSearchConfig,
 } from '#/api/ai1/knowledge';
 import type {
-  AiKnowledgeChunkSearchItem,
   AiKnowledgeChunkSearchReqVO,
   AiKnowledgeChunkSearchRespVO,
 } from '#/api/ai1/knowledge/chunk';
@@ -47,6 +46,8 @@ import {
   getDefaultSearchConfig,
   KnowledgeRetrievalModeEnum,
 } from '../../constants';
+
+type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number]; // 召回命中结果
 
 /** 知识库召回测试：知识库列表行操作进入的独立页面 */
 defineOptions({ name: 'KnowledgeRetrieval' });
@@ -93,9 +94,7 @@ const libConfig = computed<AiKnowledgeSearchConfig>(() => {
     rerankCandidateCount: config.rerankCandidateCount,
   };
 });
-const results = computed<AiKnowledgeChunkSearchItem[]>(
-  () => resp.value?.list || [],
-);
+const results = computed<SearchItem[]>(() => resp.value?.list || []);
 const modeLabel = computed(() =>
   getDictLabel(
     DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE,
@@ -304,7 +303,7 @@ async function handleSaveConfig() {
 }
 
 /** 文档名、分段号、页码、章节跳到分段页，按 documentId、chunkId 定位 */
-function goChunk(item: AiKnowledgeChunkSearchItem) {
+function goChunk(item: SearchItem) {
   router.push({
     name: 'AiKnowledgeChunk',
     query: { documentId: item.documentId, chunkId: item.chunkId },

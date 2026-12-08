@@ -10,7 +10,7 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getMcp, getMcpPage, updateMcpPublicStatus } from '#/api/ai1/mcp';
 import { $t } from '#/locales';
 
-import Preview from '../components/preview.vue';
+import { Preview } from '../components';
 import { useGridColumns, useGridFormSchema } from '../data';
 
 /** 控制台 MCP 管理：只保留查询与公开/不公开；新建、编辑、测试、授权由用户在【MCP 配置】完成 */

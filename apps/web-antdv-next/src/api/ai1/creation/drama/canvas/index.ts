@@ -2,24 +2,16 @@ import { requestClient } from '#/api/request';
 
 /** 画布文档：节点、连线；预演节点打开 3D 导演 */
 export interface DramaCanvasDocument {
-  schema: 1;
+  schema: 1; // 文档结构版本
   nodes: {
-    data: Record<string, any>;
-    id: string;
-    // 画布节点类型，存在画布 JSON 文档里，后端按字符串集合校验；与视觉资产的整数 kind 是两套
-    kind:
-      | 'audio'
-      | 'group'
-      | 'image'
-      | 'previs'
-      | 'script'
-      | 'text'
-      | 'video';
-    parentId?: string;
-    position: { x: number; y: number };
-  }[];
-  edges: { id: string; source: string; target: string }[];
-  viewport?: { x: number; y: number; zoom: number };
+    data: Record<string, any>; // 节点数据
+    id: string; // 节点编号
+    kind: 'audio' | 'group' | 'image' | 'previs' | 'script' | 'text' | 'video'; // 画布节点类型，与视觉资产的整数 kind 不同
+    parentId?: string; // 所在分组的节点编号
+    position: { x: number; y: number }; // 画布坐标
+  }[]; // 节点
+  edges: { id: string; source: string; target: string }[]; // 连线：起点、终点为节点编号
+  viewport?: { x: number; y: number; zoom: number }; // 视口位置与缩放
 }
 
 /** AI 短剧画布 Response VO */

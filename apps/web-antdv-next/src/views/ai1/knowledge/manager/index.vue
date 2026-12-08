@@ -13,7 +13,7 @@ import {
 } from '#/api/ai1/knowledge';
 import { $t } from '#/locales';
 
-import KnowledgeForm from '../components/knowledge-form.vue';
+import { KnowledgeForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 /** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SessionMessageAttachment } from '#/api/ai1/session/message';
+import type { AiSessionMessageRespVO } from '#/api/ai1/session/message';
 
 import { IconifyIcon } from '@vben/icons';
 import { getFileIcon } from '@vben/utils';
@@ -8,7 +8,7 @@ import { getFileIcon } from '@vben/utils';
 defineOptions({ name: 'AiSessionMessageFiles' });
 
 defineProps<{
-  attachments?: SessionMessageAttachment[]; // 附件
+  attachments?: AiSessionMessageRespVO['attachments']; // 附件
 }>();
 
 /** 点击文件 */

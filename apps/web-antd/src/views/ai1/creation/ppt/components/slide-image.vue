@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiPptSlide } from '#/api/ai1/creation/ppt';
+import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
 import { computed } from 'vue';
 
@@ -8,6 +8,8 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Image } from 'ant-design-vue';
 
+type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
+
 /** AI PPT：一页的图。有图显示图（重绘中叠加提示）；没图按状态显示占位 */
 defineOptions({ name: 'AiPptSlideImage' });
 
@@ -15,7 +17,7 @@ const props = withDefaults(
   defineProps<{
     preview?: boolean; // 是否可点击放大
     running?: boolean; // 任务是否生成中
-    slide: AiPptSlide;
+    slide: Slide;
   }>(),
   { preview: false, running: false },
 );
