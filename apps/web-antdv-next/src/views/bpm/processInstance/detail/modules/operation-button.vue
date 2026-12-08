@@ -2,7 +2,7 @@
 // TODO @jason：你感觉要拆分下，按照表单么？
 import type { FormInstance } from 'antdv-next';
 
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, nextTick, reactive, ref, watch } from 'vue';
@@ -42,24 +42,24 @@ import { createComment } from '#/api/bpm/comment';
 import {
   cancelProcessInstanceByStartUser,
   getNextApprovalNodes,
-} from '#/api/bpm/processInstance';
+} from '#/api/bpm/process-instance';
 import {
   approveTask,
   copyTask,
+  createSignTask,
   delegateTask,
+  deleteSignTask,
   getTaskListByReturn,
   rejectTask,
   returnTask,
-  signCreateTask,
-  signDeleteTask,
   transferTask,
 } from '#/api/bpm/task';
 import { setConfAndFields2 } from '#/components/form-create';
 import { FileUpload } from '#/components/upload';
 import { $t } from '#/locales';
+import { ProcessInstanceTimeline } from '#/views/bpm/processInstance/components';
 
 import Signature from './signature.vue';
-import ProcessInstanceTimeline from './time-line.vue';
 
 type Rule = any;
 defineOptions({ name: 'ProcessInstanceBtnContainer' });
@@ -129,7 +129,7 @@ const reasonRequire = ref();
 const approveFormRef = ref<FormInstance>(); // 审批通过意见表单
 // @ts-expect-error: template ref is retained for future provider expansion
 const approveSignFormRef = ref();
-const nextAssigneesActivityNode = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>(
+const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>(
   [],
 ); // 下一个审批节点信息
 const nextAssigneesTimelineRef = ref(); // 下一个节点审批人时间线组件的引用
@@ -367,7 +367,7 @@ async function initNextAssigneesFormField() {
   nextAssigneesActivityNode.value = [];
   if (data && data.length > 0) {
     const customApproveUsersData: Record<string, any[]> = {}; // 用于收集需要设置到 Timeline 组件的自定义审批人数据
-    data.forEach((node: BpmProcessInstanceApi.ApprovalNodeInfo) => {
+    data.forEach((node: BpmApprovalDetailActivityNode) => {
       if (
         // 情况一：当前节点没有审批人，并且是发起人自选
         (isEmpty(node.tasks) &&
@@ -614,7 +614,7 @@ async function handlerAddSign(type: string) {
       reason: addSignForm.reason,
       userIds: addSignForm.addSignUserIds,
     };
-    await signCreateTask(data);
+    await createSignTask(data);
     message.success($t('ui.actionMessage.operationSuccess'));
     addSignFormRef.value.resetFields();
     popOverVisible.value.addSign = false;
@@ -699,7 +699,7 @@ async function handlerDeleteSign() {
       id: deleteSignForm.deleteSignTaskId,
       reason: deleteSignForm.reason,
     };
-    await signDeleteTask(data);
+    await deleteSignTask(data);
     message.success('减签成功');
     deleteSignFormRef.value.resetFields();
     popOverVisible.value.deleteSign = false;

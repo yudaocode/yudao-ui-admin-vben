@@ -27,13 +27,13 @@ import {
 } from 'antdv-next';
 
 import {
-  getCategorySimpleList,
+  getSimpleCategoryList,
   updateCategorySortBatch,
 } from '#/api/bpm/category';
 import { getModelList } from '#/api/bpm/model';
 import { router } from '#/router';
 
-import CategoryForm from '../category/modules/form.vue';
+import { CategoryForm } from '../category/components';
 import CategoryDraggableModel from './modules/category-draggable-model.vue';
 import ModelImportForm from './modules/import-form.vue';
 
@@ -86,7 +86,7 @@ async function getList() {
   modelListSpinning.value = true;
   try {
     const modelList = await getModelList(queryParams.name);
-    const categoryList = await getCategorySimpleList();
+    const categoryList = await getSimpleCategoryList();
     // 按照 category 聚合
     categoryGroup.value = categoryList.map((category: any) => ({
       ...category,

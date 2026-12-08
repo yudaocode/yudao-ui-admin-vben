@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BpmCommentApi } from '#/api/bpm/comment';
+import type { BpmCommentRespVO } from '#/api/bpm/comment';
 
 import { ref, watch } from 'vue';
 
@@ -27,7 +27,7 @@ const props = withDefaults(
 );
 
 const commentLoading = ref(false); // 评论列表的加载中
-const comments = ref<BpmCommentApi.Comment[]>([]); // 评论列表
+const comments = ref<BpmCommentRespVO[]>([]); // 评论列表
 
 const commentColorMap: Record<string, string> = {
   danger: 'var(--el-color-danger)',

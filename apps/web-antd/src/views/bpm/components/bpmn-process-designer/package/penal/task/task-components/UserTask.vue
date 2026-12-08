@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { BpmProcessExpressionApi } from '#/api/bpm/processExpression';
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
+import type { BpmProcessExpressionRespVO } from '#/api/bpm/process-expression';
+import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
 import type { PostSimpleRespVO } from '#/api/system/post';
 import type { RoleRespVO } from '#/api/system/role';
 import type { UserSimpleRespVO } from '#/api/system/user';
@@ -31,7 +31,7 @@ import {
   TreeSelect,
 } from 'ant-design-vue';
 
-import { getUserGroupSimpleList } from '#/api/bpm/userGroup';
+import { getSimpleUserGroupList } from '#/api/bpm/user-group';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
@@ -69,7 +69,7 @@ const roleOptions = ref<RoleRespVO[]>([]); // 角色列表
 const deptTreeOptions = ref<any>(); // 部门树
 const postOptions = ref<PostSimpleRespVO[]>([]); // 岗位列表
 const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
-const userGroupOptions = ref<BpmUserGroupApi.UserGroup[]>([]); // 用户组列表
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 // @ts-expect-error: tree ref instance type is provided by the UI library at runtime
 const treeRef = ref<any>();
 
@@ -303,7 +303,7 @@ const openProcessExpressionDialog = async () => {
   ProcessExpressionSelectModalApi.open();
 };
 const selectProcessExpression = (
-  expression: BpmProcessExpressionApi.ProcessExpression,
+  expression: BpmProcessExpressionRespVO,
 ) => {
   // @ts-expect-error: modal helper exposes runtime methods outside static typing
   userTaskForm.value.candidateParam = [expression.expression];
@@ -341,7 +341,7 @@ onMounted(async () => {
   // 获得用户列表
   userOptions.value = await getSimpleUserList();
   // 获得用户组列表
-  userGroupOptions.value = await getUserGroupSimpleList();
+  userGroupOptions.value = await getSimpleUserGroupList();
 });
 
 onBeforeUnmount(() => {

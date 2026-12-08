@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmFormRespVO } from '#/api/bpm/form';
 
 import { ref, watch } from 'vue';
 
@@ -31,7 +31,7 @@ type FormCreateRule = {
 };
 
 defineProps<{
-  formList: BpmFormApi.Form[];
+  formList: BpmFormRespVO[];
 }>();
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前

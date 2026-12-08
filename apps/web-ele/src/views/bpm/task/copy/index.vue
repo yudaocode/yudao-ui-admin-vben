@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type { BpmProcessInstanceCopyRespVO } from '#/api/bpm/process-instance';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProcessInstanceCopyPage } from '#/api/bpm/processInstance';
+import { getProcessInstanceCopyPage } from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
 
@@ -14,7 +14,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 defineOptions({ name: 'BpmCopyTask' });
 
 /** 任务详情 */
-function handleDetail(row: BpmProcessInstanceApi.ProcessInstanceCopyRespVO) {
+function handleDetail(row: BpmProcessInstanceCopyRespVO) {
   const query = {
     id: row.processInstanceId,
     ...(row.activityId && { activityId: row.activityId }),
@@ -52,7 +52,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmProcessInstanceApi.ProcessInstanceCopyRespVO>,
+  } as VxeTableGridOptions<BpmProcessInstanceCopyRespVO>,
 });
 </script>
 

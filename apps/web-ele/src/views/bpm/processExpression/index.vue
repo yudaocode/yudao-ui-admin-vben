@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmProcessExpressionApi } from '#/api/bpm/processExpression';
+import type { BpmProcessExpressionRespVO } from '#/api/bpm/process-expression';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -10,7 +10,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteProcessExpression,
   getProcessExpressionPage,
-} from '#/api/bpm/processExpression';
+} from '#/api/bpm/process-expression';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑流程表达式 */
-function handleEdit(row: BpmProcessExpressionApi.ProcessExpression) {
+function handleEdit(row: BpmProcessExpressionRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除流程表达式 */
-async function handleDelete(row: BpmProcessExpressionApi.ProcessExpression) {
+async function handleDelete(row: BpmProcessExpressionRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -77,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmProcessExpressionApi.ProcessExpression>,
+  } as VxeTableGridOptions<BpmProcessExpressionRespVO>,
 });
 </script>
 

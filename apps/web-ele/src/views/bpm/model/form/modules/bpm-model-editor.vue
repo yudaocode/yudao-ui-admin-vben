@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { BpmModelApi } from '#/api/bpm/model';
+import type { BpmModelRespVO } from '#/api/bpm/model';
 
 import { inject, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 
@@ -51,7 +51,7 @@ const controlForm = ref({
   headerButtonSize: 'mini',
   additionalModel: [CustomContentPadProvider, CustomPaletteProvider],
 });
-const model = ref<BpmModelApi.Model>(); // 流程模型的信息
+const model = ref<BpmModelRespVO>(); // 流程模型的信息
 
 /** 初始化 modeler */
 const initModeler = async (item: any) => {

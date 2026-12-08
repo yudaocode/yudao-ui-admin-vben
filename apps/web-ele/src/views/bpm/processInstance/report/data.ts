@@ -3,7 +3,7 @@ import type {
   VxeGridPropTypes,
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type { BpmProcessInstanceRespVO } from '#/api/bpm/process-instance';
 
 import { markRaw } from 'vue';
 
@@ -181,7 +181,7 @@ export function useGridColumns(
   formFields: FormField[] = [],
 ): VxeTableGridOptions['columns'] {
   // 基础列配置
-  const baseColumns: VxeGridPropTypes.Columns<BpmProcessInstanceApi.ProcessInstance> =
+  const baseColumns: VxeGridPropTypes.Columns<BpmProcessInstanceRespVO> =
     [
       {
         field: 'name',

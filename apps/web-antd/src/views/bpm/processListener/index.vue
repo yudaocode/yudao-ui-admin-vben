@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmProcessListenerApi } from '#/api/bpm/processListener';
+import type { BpmProcessListenerRespVO } from '#/api/bpm/process-listener';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -10,7 +10,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteProcessListener,
   getProcessListenerPage,
-} from '#/api/bpm/processListener';
+} from '#/api/bpm/process-listener';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -32,12 +32,12 @@ function handleCreate() {
 }
 
 /** 编辑流程监听器 */
-function handleEdit(row: BpmProcessListenerApi.ProcessListener) {
+function handleEdit(row: BpmProcessListenerRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除流程监听器 */
-async function handleDelete(row: BpmProcessListenerApi.ProcessListener) {
+async function handleDelete(row: BpmProcessListenerRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -78,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmProcessListenerApi.ProcessListener>,
+  } as VxeTableGridOptions<BpmProcessListenerRespVO>,
 });
 </script>
 

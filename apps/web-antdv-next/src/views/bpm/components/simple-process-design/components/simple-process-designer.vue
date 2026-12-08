@@ -3,7 +3,7 @@ import type { Ref } from 'vue';
 
 import type { SimpleFlowNode } from '../consts';
 
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
+import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { PostSimpleRespVO } from '#/api/system/post';
 import type { RoleRespVO } from '#/api/system/role';
@@ -18,7 +18,7 @@ import { handleTree } from '@vben/utils';
 import { Button } from 'antdv-next';
 
 import { getForm } from '#/api/bpm/form';
-import { getUserGroupSimpleList } from '#/api/bpm/userGroup';
+import { getSimpleUserGroupList } from '#/api/bpm/user-group';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
@@ -97,7 +97,7 @@ const postOptions = ref<PostSimpleRespVO[]>([]); // 岗位列表
 const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
 const deptOptions = ref<DeptSimpleRespVO[]>([]); // 部门列表
 const deptTreeOptions = ref();
-const userGroupOptions = ref<BpmUserGroupApi.UserGroup[]>([]); // 用户组列表
+const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 
 provide('formFields', formFields);
 provide('formType', formType);
@@ -204,7 +204,7 @@ onMounted(async () => {
     // 转换成树形结构
     deptTreeOptions.value = handleTree(deptList);
     // 获取用户组列表
-    userGroupOptions.value = await getUserGroupSimpleList();
+    userGroupOptions.value = await getSimpleUserGroupList();
     // 加载流程数据
     if (processData.value) {
       processNodeTree.value = processData?.value;

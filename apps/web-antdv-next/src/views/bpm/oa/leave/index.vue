@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmOALeaveApi } from '#/api/bpm/oa/leave';
+import type { BpmOALeaveRespVO } from '#/api/bpm/oa/leave';
 
 import { h, onActivated } from 'vue';
 
@@ -11,7 +11,7 @@ import { message, TextArea } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getLeavePage } from '#/api/bpm/oa/leave';
-import { cancelProcessInstanceByStartUser } from '#/api/bpm/processInstance';
+import { cancelProcessInstanceByStartUser } from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
 
@@ -33,7 +33,7 @@ function handleCreate() {
 }
 
 /** 重新发起请假 */
-function handleReCreate(row: BpmOALeaveApi.Leave) {
+function handleReCreate(row: BpmOALeaveRespVO) {
   router.push({
     name: 'OALeaveCreate',
     query: {
@@ -43,7 +43,7 @@ function handleReCreate(row: BpmOALeaveApi.Leave) {
 }
 
 /** 取消请假 */
-function handleCancel(row: BpmOALeaveApi.Leave) {
+function handleCancel(row: BpmOALeaveRespVO) {
   prompt({
     title: '取消流程',
     content: '请输入取消原因',
@@ -85,7 +85,7 @@ function handleCancel(row: BpmOALeaveApi.Leave) {
 }
 
 /** 查看请假详情 */
-function handleDetail(row: BpmOALeaveApi.Leave) {
+function handleDetail(row: BpmOALeaveRespVO) {
   router.push({
     name: 'OALeaveDetail',
     query: { id: row.id },
@@ -93,7 +93,7 @@ function handleDetail(row: BpmOALeaveApi.Leave) {
 }
 
 /** 审批进度 */
-function handleProgress(row: BpmOALeaveApi.Leave) {
+function handleProgress(row: BpmOALeaveRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -127,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmOALeaveApi.Leave>,
+  } as VxeTableGridOptions<BpmOALeaveRespVO>,
 });
 
 /** 激活时 */

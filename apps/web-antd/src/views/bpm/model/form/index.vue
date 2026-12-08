@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { BpmCategoryApi } from '#/api/bpm/category';
-import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmCategoryRespVO } from '#/api/bpm/category';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
+import type { BpmFormRespVO } from '#/api/bpm/form';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
@@ -20,9 +20,9 @@ import { useUserStore } from '@vben/stores';
 
 import { Button, Card, message } from 'ant-design-vue';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
+import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getProcessDefinition } from '#/api/bpm/definition';
-import { getFormSimpleList } from '#/api/bpm/form';
+import { getSimpleFormList } from '#/api/bpm/form';
 import {
   createModel,
   deployModel,
@@ -40,7 +40,7 @@ import ProcessDesign from './modules/process-design.vue';
 defineOptions({ name: 'BpmModelCreate' });
 
 type BpmProcessDefinitionType = Omit<
-  BpmProcessDefinitionApi.ProcessDefinition,
+  BpmProcessDefinitionRespVO,
   'modelId' | 'modelType'
 > & {
   id?: string;
@@ -104,8 +104,8 @@ const formData: any = ref({
 }); // 表单数据
 const processData = ref<any>(); // 流程数据
 
-const formList = ref<BpmFormApi.Form[]>([]);
-const categoryList = ref<BpmCategoryApi.Category[]>([]);
+const formList = ref<BpmFormRespVO[]>([]);
+const categoryList = ref<BpmCategoryRespVO[]>([]);
 const userList = ref<UserSimpleRespVO[]>([]);
 const deptList = ref<DeptSimpleRespVO[]>([]);
 
@@ -192,8 +192,8 @@ async function initData() {
   }
 
   // 获取表单列表
-  formList.value = await getFormSimpleList();
-  categoryList.value = await getCategorySimpleList();
+  formList.value = await getSimpleFormList();
+  categoryList.value = await getSimpleCategoryList();
   // 获取用户列表
   userList.value = await getSimpleUserList();
   // 获取部门列表

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmTaskApi } from '#/api/bpm/task';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
 import { onActivated, ref } from 'vue';
 
@@ -23,7 +23,7 @@ defineOptions({ name: 'BpmTodoTask' });
 const activeTab = ref('approval'); // 当前 Tab：approval 待我审批、revision 待我修改
 
 /** 办理任务 */
-function handleAudit(row: BpmTaskApi.Task) {
+function handleAudit(row: BpmTaskRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
@@ -34,7 +34,7 @@ function handleAudit(row: BpmTaskApi.Task) {
 }
 
 /** 修改任务（退回修改后，重新提交） */
-function handleRevision(row: BpmTaskApi.Task) {
+function handleRevision(row: BpmTaskRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: {
@@ -71,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmTaskApi.Task>,
+  } as VxeTableGridOptions<BpmTaskRespVO>,
 });
 
 const [RevisionGrid, revisionGridApi] = useVbenVxeGrid({
@@ -96,7 +96,7 @@ const [RevisionGrid, revisionGridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<BpmTaskApi.Task>,
+  } as VxeTableGridOptions<BpmTaskRespVO>,
 });
 
 /** 切换 Tab：待我修改列表切换时重新挂载并加载，待我审批列表需要刷新 */

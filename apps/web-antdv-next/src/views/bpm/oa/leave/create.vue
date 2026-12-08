@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { BpmOALeaveApi } from '#/api/bpm/oa/leave';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type {
+  BpmOALeaveRespVO,
+  BpmOALeaveUpdateReqVO,
+} from '#/api/bpm/oa/leave';
+import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -16,10 +19,10 @@ import dayjs from 'dayjs';
 
 import { getProcessDefinition } from '#/api/bpm/definition';
 import { createLeave, getLeave, updateLeave } from '#/api/bpm/oa/leave';
-import { getApprovalDetail as getApprovalDetailApi } from '#/api/bpm/processInstance';
+import { getApprovalDetail as getApprovalDetailApi } from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
-import ProcessInstanceTimeline from '#/views/bpm/processInstance/detail/modules/time-line.vue';
+import { ProcessInstanceTimeline } from '#/views/bpm/processInstance/components';
 
 import { useFormSchema } from './data';
 
@@ -31,18 +34,18 @@ const formLoading = ref(false); // 表单的加载中：1）修改时的数据�
 const originalData = ref<Record<string, unknown>>({});
 const processTimeLineLoading = ref(false); // 审批流的加载中
 
-type LeaveCreateData = BpmOALeaveApi.Leave & {
+type LeaveCreateData = BpmOALeaveRespVO & {
   startUserSelectAssignees?: Record<string, number[]>;
 };
 
 const processDefineKey = 'oa_leave'; // 流程定义 Key
-const startUserSelectTasks = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]); // 发起人需要选择审批人的用户任务列表
+const startUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]); // 发起人需要选择审批人的用户任务列表
 const startUserSelectAssignees = ref<Record<string, number[]>>({}); // 发起人选择审批人的数据
 const tempStartUserSelectAssignees = ref<Record<string, number[]>>({}); // 历史发起人选择审批人的数据，用于每次表单变更时，临时保存
-const activityNodes = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]); // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]); // 审批节点信息
 const processDefinitionId = ref('');
 
-const formData = ref<BpmOALeaveApi.Leave>();
+const formData = ref<BpmOALeaveRespVO>();
 const getTitle = computed(() => {
   if (isUpdate) {
     return '编辑请假';
@@ -132,7 +135,7 @@ async function onSubmit() {
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function onUpdate() {
   const values = await formApi.getValues();
-  const data: BpmOALeaveApi.LeaveUpdate = { id: Number(query.id) };
+  const data: BpmOALeaveUpdateReqVO = { id: Number(query.id) };
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
     if (values[field] !== originalData.value[field]) {
       data[field] = ['endTime', 'startTime'].includes(field)
@@ -196,7 +199,7 @@ async function getApprovalDetail() {
 
     // 获取发起人自选的任务
     startUserSelectTasks.value = data.activityNodes?.filter(
-      (node: BpmProcessInstanceApi.ApprovalNodeInfo) =>
+      (node: BpmApprovalDetailActivityNode) =>
         BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
     );
     // 恢复之前的选择审批人
@@ -234,7 +237,7 @@ async function getDetail(id: number) {
       reason: data.reason,
       startTime: data.startTime,
       endTime: data.endTime,
-    } as BpmOALeaveApi.Leave;
+    } as BpmOALeaveRespVO;
     const values = {
       type: data.type,
       reason: data.reason,

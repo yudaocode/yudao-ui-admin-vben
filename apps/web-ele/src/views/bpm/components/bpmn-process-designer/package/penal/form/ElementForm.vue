@@ -5,7 +5,7 @@ import { cloneDeep, parseId } from '@vben/utils';
 
 import { ElForm, ElFormItem, ElOption, ElSelect } from 'element-plus';
 
-import { getFormSimpleList } from '#/api/bpm/form';
+import { getSimpleFormList } from '#/api/bpm/form';
 
 defineOptions({ name: 'ElementForm' });
 
@@ -98,7 +98,7 @@ const formOptions = computed(() => {
 });
 
 onMounted(async () => {
-  formList.value = await getFormSimpleList();
+  formList.value = await getSimpleFormList();
   formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
 });
 

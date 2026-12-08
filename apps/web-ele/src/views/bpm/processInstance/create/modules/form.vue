@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
+import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -29,7 +29,7 @@ import { getProcessDefinition } from '#/api/bpm/definition';
 import {
   createProcessInstance,
   getApprovalDetail as getApprovalDetailApi,
-} from '#/api/bpm/processInstance';
+} from '#/api/bpm/process-instance';
 import { decodeFields, setConfAndFields2 } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
@@ -38,9 +38,11 @@ import {
   hasSubForm,
   isSubFieldPermissionField,
 } from '#/views/bpm/components/simple-process-design/helpers';
-import ProcessInstanceBpmnViewer from '#/views/bpm/processInstance/detail/modules/bpm-viewer.vue';
-import ProcessInstanceSimpleViewer from '#/views/bpm/processInstance/detail/modules/simple-bpm-viewer.vue';
-import ProcessInstanceTimeline from '#/views/bpm/processInstance/detail/modules/time-line.vue';
+import {
+  ProcessInstanceBpmnViewer,
+  ProcessInstanceSimpleViewer,
+  ProcessInstanceTimeline,
+} from '#/views/bpm/processInstance/components';
 
 /** 类型定义 */
 interface ProcessFormData {
@@ -91,7 +93,7 @@ const simpleJson = ref<string | undefined>(undefined);
 // @ts-expect-error unused
 const timelineRef = ref<any>();
 const activeTab = ref('form');
-const activityNodes = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]);
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
 const processInstanceStartLoading = ref(false);
 
 /** 提交按钮 */
@@ -172,7 +174,7 @@ async function initProcessInfo(row: any, formVariables?: any) {
     });
 
     // 加载流程图
-    const processDefinitionDetail: BpmProcessDefinitionApi.ProcessDefinition =
+    const processDefinitionDetail: BpmProcessDefinitionRespVO =
       await getProcessDefinition(row.id);
     if (processDefinitionDetail) {
       bpmnXML.value = processDefinitionDetail.bpmnXml || '';

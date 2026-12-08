@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type {
+  BpmApprovalDetailActivityNode,
+  BpmProcessInstanceRespVO,
+} from '#/api/bpm/process-instance';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { nextTick, onMounted, ref, shallowRef, watch } from 'vue';
@@ -37,7 +40,7 @@ import {
 import {
   getApprovalDetail as getApprovalDetailApi,
   getProcessInstanceBpmnModelView,
-} from '#/api/bpm/processInstance';
+} from '#/api/bpm/process-instance';
 import { resubmitTask } from '#/api/bpm/task';
 import { getSimpleUserList } from '#/api/system/user';
 import DictTag from '#/components/dict-tag/dict-tag.vue';
@@ -49,14 +52,16 @@ import {
   hasSubForm,
   isSubFieldPermissionField,
 } from '#/views/bpm/components/simple-process-design/helpers';
+import {
+  ProcessInstanceBpmnViewer,
+  ProcessInstanceSimpleViewer,
+  ProcessInstanceTimeline,
+} from '#/views/bpm/processInstance/components';
 
-import ProcessInstanceBpmnViewer from './modules/bpm-viewer.vue';
 import BpmProcessInstanceCommentList from './modules/comment-list.vue';
 import ProcessInstanceOperationButton from './modules/operation-button.vue';
 import ProcessPrint from './modules/process-print.vue';
-import ProcessInstanceSimpleViewer from './modules/simple-bpm-viewer.vue';
 import BpmProcessInstanceTaskList from './modules/task-list.vue';
-import ProcessInstanceTimeline from './modules/time-line.vue';
 
 defineOptions({ name: 'BpmProcessInstanceDetail' });
 
@@ -74,7 +79,7 @@ const revisionId = ref<string>(); // 退回修改的批次编号：重新提交�
 const resubmitLoading = ref(false); // 重新提交的加载中
 
 const processInstanceLoading = ref(false); // 流程实例的加载中
-const processInstance = ref<BpmProcessInstanceApi.ProcessInstance>(); // 流程实例
+const processInstance = ref<BpmProcessInstanceRespVO>(); // 流程实例
 const processDefinition = ref<any>({}); // 流程定义
 const processModelView = ref<any>({}); // 流程模型视图
 const operationButtonRef = ref(); // 操作按钮组件 ref
@@ -96,7 +101,7 @@ const auditIconsMap: {
   [BpmTaskStatusEnum.RETURN]: SvgBpmRejectIcon,
   [BpmTaskStatusEnum.WAIT]: SvgBpmRunningIcon,
 };
-const activityNodes = ref<BpmProcessInstanceApi.ApprovalNodeInfo[]>([]); // 审批节点信息
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]); // 审批节点信息
 const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
 
 const fApi = ref<any>();
@@ -171,10 +176,10 @@ async function getApprovalDetail() {
       fApi.value?.disabled(true);
       // 设置表单字段权限
       if (formFieldsPermission) {
-        Object.keys(data.formFieldsPermission)
-          .filter((item) => !isSubFieldPermissionField(item)) // 子表单的子字段权限，已写入规则
-          .forEach((item) => {
-            setFieldPermission(item, formFieldsPermission[item]);
+        Object.entries(formFieldsPermission)
+          .filter(([field]) => !isSubFieldPermissionField(field)) // 子表单的子字段权限，已写入规则
+          .forEach(([field, permission]) => {
+            setFieldPermission(field, permission);
           });
       }
     } else {

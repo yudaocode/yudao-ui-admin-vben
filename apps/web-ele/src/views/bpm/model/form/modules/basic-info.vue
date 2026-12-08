@@ -3,7 +3,7 @@ import type { FormItemRule } from 'element-plus';
 
 import type { PropType } from 'vue';
 
-import type { BpmCategoryApi } from '#/api/bpm/category';
+import type { BpmCategoryRespVO } from '#/api/bpm/category';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
@@ -33,7 +33,7 @@ import { UserSelectModal } from '#/views/system/user/components';
 
 const props = defineProps({
   categoryList: {
-    type: Array as PropType<BpmCategoryApi.Category[]>,
+    type: Array as PropType<BpmCategoryRespVO[]>,
     required: true,
   },
   userList: {

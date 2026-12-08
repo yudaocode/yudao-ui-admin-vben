@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmFormRespVO } from '#/api/bpm/form';
 
 import { onActivated } from 'vue';
 
@@ -13,8 +13,8 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteForm, getFormPage } from '#/api/bpm/form';
 import { router } from '#/router';
 
+import { FormCreateDetail } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
 
 defineOptions({ name: 'BpmForm' });
 
@@ -34,7 +34,7 @@ function handleCreate() {
 }
 
 /** 编辑表单 */
-function handleEdit(row: BpmFormApi.Form) {
+function handleEdit(row: BpmFormRespVO) {
   router.push({
     name: 'BpmFormEditor',
     query: {
@@ -45,7 +45,7 @@ function handleEdit(row: BpmFormApi.Form) {
 }
 
 /** 复制表单 */
-function handleCopy(row: BpmFormApi.Form) {
+function handleCopy(row: BpmFormRespVO) {
   router.push({
     name: 'BpmFormEditor',
     query: {
@@ -56,7 +56,7 @@ function handleCopy(row: BpmFormApi.Form) {
 }
 
 /** 删除表单 */
-async function handleDelete(row: BpmFormApi.Form) {
+async function handleDelete(row: BpmFormRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -70,12 +70,12 @@ async function handleDelete(row: BpmFormApi.Form) {
 }
 
 /** 查看表单详情 */
-async function handleDetail(row: BpmFormApi.Form) {
+async function handleDetail(row: BpmFormRespVO) {
   detailModalApi.setData(row).open();
 }
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: FormCreateDetail,
   destroyOnClose: true,
 });
 
@@ -106,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmFormApi.Form>,
+  } as VxeTableGridOptions<BpmFormRespVO>,
 });
 
 /** 激活时 */

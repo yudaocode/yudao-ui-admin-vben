@@ -2,7 +2,7 @@
 import type { formCreate } from '@form-create/antd-designer';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmTaskApi } from '#/api/bpm/task';
+import type { BpmTaskRespVO } from '#/api/bpm/task';
 
 import { nextTick, ref } from 'vue';
 
@@ -16,8 +16,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTaskListByProcessInstanceId } from '#/api/bpm/task';
 import { setConfAndFields2 } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
-
-import TaskEvidence from './task-evidence.vue';
+import { TaskEvidence } from '#/views/bpm/processInstance/components';
 
 defineOptions({
   name: 'BpmProcessInstanceTaskList',
@@ -49,7 +48,7 @@ function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'approver',
       title: '审批人',
       slots: {
-        default: ({ row }: { row: BpmTaskApi.Task }) => {
+        default: ({ row }: { row: BpmTaskRespVO }) => {
           return row.assigneeUser?.nickname || row.ownerUser?.nickname;
         },
       },
@@ -119,7 +118,7 @@ function handleRefresh() {
 }
 
 /** 显示表单详情 */
-async function handleShowFormDetail(row: BpmTaskApi.Task) {
+async function handleShowFormDetail(row: BpmTaskRespVO) {
   // 设置表单配置和表单字段
   taskForm.value = {
     rule: [],
@@ -171,7 +170,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<BpmTaskApi.Task>,
+  } as VxeTableGridOptions<BpmTaskRespVO>,
 });
 
 defineExpose({

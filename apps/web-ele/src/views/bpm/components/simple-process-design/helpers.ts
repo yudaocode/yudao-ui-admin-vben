@@ -6,7 +6,7 @@ import type {
   SimpleFlowNode,
 } from './consts';
 
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
+import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { PostSimpleRespVO } from '#/api/system/post';
 import type { RoleRespVO } from '#/api/system/role';
@@ -360,7 +360,7 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   const postOptions = inject<Ref<PostSimpleRespVO[]>>('postList', ref([])); // 岗位列表
   const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList', ref([])); // 用户列表
   const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList', ref([])); // 部门列表
-  const userGroupOptions = inject<Ref<BpmUserGroupApi.UserGroup[]>>(
+  const userGroupOptions = inject<Ref<BpmUserGroupRespVO[]>>(
     'userGroupList',
     ref([]),
   ); // 用户组列表

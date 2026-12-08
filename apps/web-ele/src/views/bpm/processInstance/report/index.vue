@@ -2,7 +2,7 @@
 import type { FormField } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type { BpmProcessInstanceRespVO } from '#/api/bpm/process-instance';
 
 import { h, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -16,7 +16,7 @@ import { getProcessDefinition } from '#/api/bpm/definition';
 import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage,
-} from '#/api/bpm/processInstance';
+} from '#/api/bpm/process-instance';
 import { collectFieldRules, parseFormFields } from '#/components/form-create';
 
 import {
@@ -77,7 +77,7 @@ function handleRefresh() {
 }
 
 /** 查看详情 */
-function handleDetail(row: BpmProcessInstanceApi.ProcessInstance) {
+function handleDetail(row: BpmProcessInstanceRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.id },
@@ -85,7 +85,7 @@ function handleDetail(row: BpmProcessInstanceApi.ProcessInstance) {
 }
 
 /** 取消流程实例 */
-function handleCancel(row: BpmProcessInstanceApi.ProcessInstance) {
+function handleCancel(row: BpmProcessInstanceRespVO) {
   prompt({
     component: () => {
       return h(ElInput, {
@@ -152,7 +152,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         },
       },
     },
-  } as VxeTableGridOptions<BpmProcessInstanceApi.ProcessInstance>,
+  } as VxeTableGridOptions<BpmProcessInstanceRespVO>,
 });
 
 /** 初始化 */

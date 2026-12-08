@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
+import type {
+  BpmUserGroupRespVO,
+  BpmUserGroupSaveReqVO,
+} from '#/api/bpm/user-group';
 
 import { computed, ref } from 'vue';
 
@@ -12,13 +15,13 @@ import {
   createUserGroup,
   getUserGroup,
   updateUserGroup,
-} from '#/api/bpm/userGroup';
+} from '#/api/bpm/user-group';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<BpmUserGroupApi.UserGroup>();
+const formData = ref<BpmUserGroupRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['用户分组'])
@@ -46,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as BpmUserGroupApi.UserGroup;
+    const data = (await formApi.getValues()) as BpmUserGroupSaveReqVO;
     try {
       await (formData.value?.id
         ? updateUserGroup(data)
@@ -65,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as BpmUserGroupApi.UserGroup;
+    const data = modalApi.getData() as BpmUserGroupRespVO;
     if (!data || !data.id) {
       return;
     }

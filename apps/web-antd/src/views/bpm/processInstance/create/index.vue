@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { BpmCategoryApi } from '#/api/bpm/category';
-import type { BpmProcessDefinitionApi } from '#/api/bpm/definition';
+import type { BpmCategoryRespVO } from '#/api/bpm/category';
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -19,9 +19,9 @@ import {
   Tooltip,
 } from 'ant-design-vue';
 
-import { getCategorySimpleList } from '#/api/bpm/category';
+import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getProcessDefinitionList } from '#/api/bpm/definition';
-import { getProcessInstance } from '#/api/bpm/processInstance';
+import { getProcessInstance } from '#/api/bpm/process-instance';
 
 import ProcessDefinitionDetail from './modules/form.vue';
 
@@ -36,11 +36,11 @@ const categoryList: any = ref([]); // 分类的列表
 const activeCategory = ref(''); // 当前选中的分类
 
 const searchName = ref(''); // 当前搜索关键字
-const processDefinitionList = ref<BpmProcessDefinitionApi.ProcessDefinition[]>(
+const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>(
   [],
 ); // 流程定义的列表
 const filteredProcessDefinitionList = ref<
-  BpmProcessDefinitionApi.ProcessDefinition[]
+  BpmProcessDefinitionRespVO[]
 >([]); // 用于存储搜索过滤后的流程定义
 
 const selectProcessDefinition = ref(); // 选择的流程定义
@@ -78,7 +78,7 @@ async function getList() {
 
 /** 获取所有流程分类数据 */
 async function loadCategoryList() {
-  categoryList.value = await getCategorySimpleList();
+  categoryList.value = await getSimpleCategoryList();
 }
 
 /** 获取所有流程定义数据 */
@@ -121,13 +121,13 @@ const processDefinitionGroup = computed(() => {
   const grouped = groupBy(filteredProcessDefinitionList.value, 'category');
   const orderedGroup: Record<
     string,
-    BpmProcessDefinitionApi.ProcessDefinition[]
+    BpmProcessDefinitionRespVO[]
   > = {};
-  categoryList.value.forEach((category: BpmCategoryApi.Category) => {
+  categoryList.value.forEach((category: BpmCategoryRespVO) => {
     if (grouped[category.code]) {
       orderedGroup[category.code] = grouped[
         category.code
-      ] as BpmProcessDefinitionApi.ProcessDefinition[];
+      ] as BpmProcessDefinitionRespVO[];
     }
   });
   return orderedGroup;
@@ -135,7 +135,7 @@ const processDefinitionGroup = computed(() => {
 
 /** 处理选择流程的按钮操作 */
 async function handleSelect(
-  row: BpmProcessDefinitionApi.ProcessDefinition,
+  row: BpmProcessDefinitionRespVO,
   formVariables?: any,
 ) {
   // 设置选择的流程
@@ -153,7 +153,7 @@ const availableCategories = computed(() => {
   // 获取所有有流程的分类代码
   const availableCategoryCodes = Object.keys(processDefinitionGroup.value);
   // 过滤出有流程的分类
-  return categoryList.value.filter((category: BpmCategoryApi.Category) =>
+  return categoryList.value.filter((category: BpmCategoryRespVO) =>
     availableCategoryCodes.includes(category.code),
   );
 });
@@ -165,7 +165,7 @@ watch(
     if (newCategories.length > 0) {
       // 如果当前活动分类不在可用分类中，切换到第一个可用分类
       const currentCategoryExists = newCategories.some(
-        (category: BpmCategoryApi.Category) =>
+        (category: BpmCategoryRespVO) =>
           category.code === activeCategory.value,
       );
       if (!currentCategoryExists) {

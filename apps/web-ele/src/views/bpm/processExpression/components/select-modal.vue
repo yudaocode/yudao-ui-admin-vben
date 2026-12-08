@@ -4,19 +4,19 @@ import type {
   VxeGridPropTypes,
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
-import type { BpmProcessExpressionApi } from '#/api/bpm/processExpression';
+import type { BpmProcessExpressionRespVO } from '#/api/bpm/process-expression';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProcessExpressionPage } from '#/api/bpm/processExpression';
+import { getProcessExpressionPage } from '#/api/bpm/process-expression';
 
 defineOptions({ name: 'ProcessExpressionSelectModal' });
 
 const emit = defineEmits<{
-  select: [expression: BpmProcessExpressionApi.ProcessExpression];
+  select: [expression: BpmProcessExpressionRespVO];
 }>();
 
 // 配置 VxeGrid
@@ -47,7 +47,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<BpmProcessExpressionApi.ProcessExpression>,
+  } as VxeTableGridOptions<BpmProcessExpressionRespVO>,
 });
 
 // 配置 Modal
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 // 选择表达式
-function handleSelect(row: BpmProcessExpressionApi.ProcessExpression) {
+function handleSelect(row: BpmProcessExpressionRespVO) {
   emit('select', row);
   modalApi.close();
 }
@@ -87,7 +87,7 @@ function useGridFormSchema(): VbenFormSchema[] {
     },
   ];
 }
-function useGridColumns(): VxeTableGridOptions<BpmProcessExpressionApi.ProcessExpression>['columns'] {
+function useGridColumns(): VxeTableGridOptions<BpmProcessExpressionRespVO>['columns'] {
   return [
     { field: 'name', title: '名字', minWidth: 160 },
     { field: 'expression', title: '表达式', minWidth: 260 },

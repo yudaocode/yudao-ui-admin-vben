@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
-import type { SystemAreaApi } from '#/api/system/area';
+import type { BpmProcessPrintDataRespVO } from '#/api/bpm/process-instance';
+import type { AreaNodeRespVO } from '#/api/system/area';
 
 import { computed, ref, shallowRef } from 'vue';
 
@@ -14,7 +14,7 @@ import { ElButton } from 'element-plus';
 // @ts-expect-error - 安装 vue3-print-nb 局部指令 v-print
 import vPrint from 'vue3-print-nb';
 
-import { getProcessInstancePrintData } from '#/api/bpm/processInstance';
+import { getProcessInstancePrintData } from '#/api/bpm/process-instance';
 import { getAreaTree } from '#/api/system/area';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
@@ -61,7 +61,7 @@ interface PrintLookupMaps {
   userMap: Map<string, string>;
 }
 
-const printData = ref<BpmProcessInstanceApi.ProcessPrintDataRespVO>();
+const printData = ref<BpmProcessPrintDataRespVO>();
 const userName = computed(() => userStore.userInfo?.nickname ?? '');
 const printTime = ref(formatDate(new Date(), 'YYYY-MM-DD HH:mm'));
 const formFields = ref<FormFieldItem[]>([]);
@@ -312,7 +312,7 @@ function mapValuesWithOptions(value: unknown, options: FormFieldOption[] = []) {
 }
 
 function flattenAreaTree(
-  list: Array<SystemAreaApi.Area & { children?: SystemAreaApi.Area[] }> = [],
+  list: AreaNodeRespVO[] = [],
   map: Map<string, string> = new Map(),
 ) {
   list.forEach((item) => {
@@ -394,7 +394,7 @@ async function loadPrintLookupMaps(formFieldsObj: FormFieldRule[]) {
 
   return {
     apiSelectOptionsMap,
-    areaMap: flattenAreaTree(areaList as Array<SystemAreaApi.Area>),
+    areaMap: flattenAreaTree(areaList as Array<AreaNodeRespVO>),
     deptMap: new Map(
       (deptList ?? []).map((item) => [String(item.id), item.name] as const),
     ),

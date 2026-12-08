@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmCategoryApi } from '#/api/bpm/category';
+import type { BpmCategoryRespVO } from '#/api/bpm/category';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -10,11 +10,11 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteCategory, getCategoryPage } from '#/api/bpm/category';
 import { $t } from '#/locales';
 
+import { CategoryForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: CategoryForm,
   destroyOnClose: true,
 });
 
@@ -29,12 +29,12 @@ function handleCreate() {
 }
 
 /** 编辑流程分类 */
-function handleEdit(row: BpmCategoryApi.Category) {
+function handleEdit(row: BpmCategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除流程分类 */
-async function handleDelete(row: BpmCategoryApi.Category) {
+async function handleDelete(row: BpmCategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -75,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmCategoryApi.Category>,
+  } as VxeTableGridOptions<BpmCategoryRespVO>,
 });
 </script>
 

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmProcessInstanceApi } from '#/api/bpm/processInstance';
+import type {
+  BpmProcessInstanceRespVO,
+  BpmProcessInstanceTask,
+} from '#/api/bpm/process-instance';
 
 import { h } from 'vue';
 
@@ -13,7 +16,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   cancelProcessInstanceByAdmin,
   getProcessInstanceManagerPage,
-} from '#/api/bpm/processInstance';
+} from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
 
@@ -28,8 +31,8 @@ function handleRefresh() {
 
 /** 查看任务详情 */
 function handleTaskDetail(
-  row: BpmProcessInstanceApi.ProcessInstance,
-  task: BpmProcessInstanceApi.Task,
+  row: BpmProcessInstanceRespVO,
+  task: BpmProcessInstanceTask,
 ) {
   router.push({
     name: 'BpmProcessInstanceDetail',
@@ -38,7 +41,7 @@ function handleTaskDetail(
 }
 
 /** 查看流程实例 */
-function handleDetail(row: BpmProcessInstanceApi.ProcessInstance) {
+function handleDetail(row: BpmProcessInstanceRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.id },
@@ -46,7 +49,7 @@ function handleDetail(row: BpmProcessInstanceApi.ProcessInstance) {
 }
 
 /** 取消流程实例 */
-function handleCancel(row: BpmProcessInstanceApi.ProcessInstance) {
+function handleCancel(row: BpmProcessInstanceRespVO) {
   prompt({
     component: () => {
       return h(ElInput, {
@@ -100,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmProcessInstanceApi.ProcessInstance>,
+  } as VxeTableGridOptions<BpmProcessInstanceRespVO>,
 });
 </script>
 

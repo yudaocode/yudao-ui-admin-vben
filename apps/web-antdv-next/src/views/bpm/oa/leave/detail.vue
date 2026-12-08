@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BpmOALeaveApi } from '#/api/bpm/oa/leave';
+import type { BpmOALeaveRespVO } from '#/api/bpm/oa/leave';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +22,7 @@ const props = defineProps<{
 const { query } = useRoute();
 
 const loading = ref(false);
-const formData = ref<BpmOALeaveApi.Leave>();
+const formData = ref<BpmOALeaveRespVO>();
 const queryId = computed(() => query.id as string);
 
 const handleUpdate = () => {

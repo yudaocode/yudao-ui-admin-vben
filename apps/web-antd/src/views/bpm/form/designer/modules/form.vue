@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FcDesigner } from '@form-create/antd-designer';
 
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmFormRespVO, BpmFormSaveReqVO } from '#/api/bpm/form';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import { useFormSchema } from '../data';
 const emit = defineEmits(['success']);
 
 const designerComponent = ref<InstanceType<typeof FcDesigner>>();
-const formData = ref<BpmFormApi.Form>();
+const formData = ref<BpmFormRespVO>();
 const editorAction = ref<string>();
 
 const getTitle = computed(() => {
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     // 提交表单
     try {
       // 获取表单数据
-      const data = (await formApi.getValues()) as BpmFormApi.Form;
+      const data = (await formApi.getValues()) as BpmFormSaveReqVO;
       // 编码表单配置和表单字段
       data.conf = encodeConf(designerComponent);
       data.fields = encodeFields(designerComponent);

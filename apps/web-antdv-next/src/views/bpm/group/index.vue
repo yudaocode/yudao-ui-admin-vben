@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmUserGroupApi } from '#/api/bpm/userGroup';
+import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
 
 import { onMounted } from 'vue';
 
@@ -9,7 +9,7 @@ import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteUserGroup, getUserGroupPage } from '#/api/bpm/userGroup';
+import { deleteUserGroup, getUserGroupPage } from '#/api/bpm/user-group';
 import { $t } from '#/locales';
 
 import {
@@ -35,12 +35,12 @@ function handleCreate() {
 }
 
 /** 编辑用户分组 */
-function handleEdit(row: BpmUserGroupApi.UserGroup) {
+function handleEdit(row: BpmUserGroupRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除用户分组 */
-async function handleDelete(row: BpmUserGroupApi.UserGroup) {
+async function handleDelete(row: BpmUserGroupRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<BpmUserGroupApi.UserGroup>,
+  } as VxeTableGridOptions<BpmUserGroupRespVO>,
 });
 
 /** 初始化列表关联数据 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BpmFormApi } from '#/api/bpm/form';
+import type { BpmFormRespVO } from '#/api/bpm/form';
 
 import { ref, watch } from 'vue';
 
@@ -27,7 +27,7 @@ type FormCreateRule = {
 };
 
 defineProps<{
-  formList: BpmFormApi.Form[];
+  formList: BpmFormRespVO[];
 }>();
 
 const formRef = ref();

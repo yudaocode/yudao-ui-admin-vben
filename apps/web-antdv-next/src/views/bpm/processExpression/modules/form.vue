@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { BpmProcessExpressionApi } from '#/api/bpm/processExpression';
+import type {
+  BpmProcessExpressionRespVO,
+  BpmProcessExpressionSaveReqVO,
+} from '#/api/bpm/process-expression';
 
 import { computed, ref } from 'vue';
 
@@ -12,13 +15,13 @@ import {
   createProcessExpression,
   getProcessExpression,
   updateProcessExpression,
-} from '#/api/bpm/processExpression';
+} from '#/api/bpm/process-expression';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<BpmProcessExpressionApi.ProcessExpression>();
+const formData = ref<BpmProcessExpressionRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['流程表达式'])
@@ -40,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as BpmProcessExpressionApi.ProcessExpression;
+      (await formApi.getValues()) as BpmProcessExpressionSaveReqVO;
     try {
       await (formData.value?.id
         ? updateProcessExpression(data)
@@ -60,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 加载数据
     const data =
-      modalApi.getData() as BpmProcessExpressionApi.ProcessExpression;
+      modalApi.getData() as BpmProcessExpressionRespVO;
     if (!data || !data.id) {
       return;
     }

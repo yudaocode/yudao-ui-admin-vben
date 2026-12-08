@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BpmModelApi, ModelCategoryInfo } from '#/api/bpm/model';
+import type { BpmModelRespVO, ModelCategoryInfo } from '#/api/bpm/model';
 
 import { computed, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
@@ -45,8 +45,8 @@ import {
 } from '#/api/bpm/model';
 import { $t } from '#/locales';
 
-import CategoryRenameForm from '../../category/modules/rename-form.vue';
-import FormCreateDetail from '../../form/modules/detail.vue';
+import { CategoryRenameForm } from '../../category/components';
+import { FormCreateDetail } from '../../form/components';
 import { useGridColumns } from '../data';
 
 const props = defineProps<{
@@ -71,8 +71,8 @@ const router = useRouter();
 const userId = useUserStore().userInfo?.id;
 
 const isModelSorting = ref(false);
-const originalData = ref<BpmModelApi.Model[]>([]);
-const modelList = ref<BpmModelApi.Model[]>([]);
+const originalData = ref<BpmModelRespVO[]>([]);
+const modelList = ref<BpmModelRespVO[]>([]);
 // TODO @jason：可以全部展开么？ @芋艿 上次讨论。好像是因为性能问题才只展开第一个分类
 const isExpand = ref(props.isFirst); // 根据是否为第一个分类, 来设置初始展开状态
 

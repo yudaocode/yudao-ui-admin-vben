@@ -3,21 +3,21 @@ import type {
   VxeGridPropTypes,
   VxeTableGridOptions,
 } from '#/adapter/vxe-table';
-import type { BpmProcessListenerApi } from '#/api/bpm/processListener';
+import type { BpmProcessListenerRespVO } from '#/api/bpm/process-listener';
 
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProcessListenerPage } from '#/api/bpm/processListener';
+import { getProcessListenerPage } from '#/api/bpm/process-listener';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'ProcessListenerSelectModal' });
 
 const emit = defineEmits<{
-  select: [listener: BpmProcessListenerApi.ProcessListener];
+  select: [listener: BpmProcessListenerRespVO];
 }>();
 
 const listenerType = ref('');
@@ -50,7 +50,7 @@ const [Grid] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<BpmProcessListenerApi.ProcessListener>,
+  } as VxeTableGridOptions<BpmProcessListenerRespVO>,
 });
 
 // 配置 Modal
@@ -71,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 // 选择监听器
-function handleSelect(row: BpmProcessListenerApi.ProcessListener) {
+function handleSelect(row: BpmProcessListenerRespVO) {
   emit('select', row);
   modalApi.close();
 }

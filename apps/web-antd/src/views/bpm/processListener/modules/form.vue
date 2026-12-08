@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { BpmProcessListenerApi } from '#/api/bpm/processListener';
+import type {
+  BpmProcessListenerRespVO,
+  BpmProcessListenerSaveReqVO,
+} from '#/api/bpm/process-listener';
 
 import { computed, ref } from 'vue';
 
@@ -12,13 +15,13 @@ import {
   createProcessListener,
   getProcessListener,
   updateProcessListener,
-} from '#/api/bpm/processListener';
+} from '#/api/bpm/process-listener';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<BpmProcessListenerApi.ProcessListener>();
+const formData = ref<BpmProcessListenerRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['流程监听器'])
@@ -47,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const data =
-      (await formApi.getValues()) as BpmProcessListenerApi.ProcessListener;
+      (await formApi.getValues()) as BpmProcessListenerSaveReqVO;
     try {
       await (formData.value?.id
         ? updateProcessListener(data)
@@ -66,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as BpmProcessListenerApi.ProcessListener;
+    const data = modalApi.getData() as BpmProcessListenerRespVO;
     if (!data || !data.id) {
       return;
     }
