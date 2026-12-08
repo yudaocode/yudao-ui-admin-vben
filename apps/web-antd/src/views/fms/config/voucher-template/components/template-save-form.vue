@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance, FormProps } from 'ant-design-vue';
 
-import type { FmsVoucherTemplateApi } from '#/api/fms/config/voucher-template';
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateEntryVO } from '#/api/fms/config/voucher-template';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { reactive, ref } from 'vue';
 
@@ -28,10 +28,8 @@ const emit = defineEmits<{ success: [] }>();
 const dialogVisible = ref(false); // 弹窗的是否展示
 const submitting = ref(false); // 表单提交的加载中
 const accountSetId = ref<number>(); // 当前账套编号
-const sourceEntries = ref<FmsVoucherTemplateApi.VoucherTemplateEntry[]>([]); // 来源凭证分录数组
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-); // 模板分类列表
+const sourceEntries = ref<FmsVoucherTemplateEntryVO[]>([]); // 来源凭证分录数组
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]); // 模板分类列表
 const saveMoney = ref(false); // 是否保存数量、单价和借贷金额
 const formRef = ref<FormInstance>(); // 表单 Ref
 const formData = reactive({
@@ -46,15 +44,12 @@ const formRules: FormProps['rules'] = {
 };
 
 /** 打开弹窗 */
-async function open(
-  id: number,
-  entries: FmsVoucherTemplateApi.VoucherTemplateEntry[],
-) {
+async function open(id: number, entries: FmsVoucherTemplateEntryVO[]) {
   // 1. 保存账套和来源凭证分录
   accountSetId.value = id;
   sourceEntries.value = entries.map((entry) => ({
     ...entry,
-    auxiliaries: entry.auxiliaries.map((item) => ({ ...item })),
+    auxiliaries: (entry.auxiliaries ?? []).map((item) => ({ ...item })),
   }));
 
   // 2. 重置模板和分类表单
@@ -78,7 +73,7 @@ async function getCategoryList() {
 
 /** 同步模板分类列表，并清理已删除的当前选项 */
 function handleCategoryChange(
-  nextCategories: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[],
+  nextCategories: FmsVoucherTemplateCategoryRespVO[],
 ) {
   categories.value = nextCategories;
   if (
@@ -113,7 +108,7 @@ async function submitForm() {
         unitPrice: saveMoney.value ? entry.unitPrice : undefined,
         debitAmount: saveMoney.value ? entry.debitAmount : undefined,
         creditAmount: saveMoney.value ? entry.creditAmount : undefined,
-        auxiliaries: entry.auxiliaries.map((item) => ({
+        auxiliaries: (entry.auxiliaries ?? []).map((item) => ({
           typeId: item.typeId,
           itemId: item.itemId,
         })),

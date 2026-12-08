@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type {
+  FmsAccountSetRespVO,
+  FmsAccountSetSaveReqVO,
+} from '#/api/fms/config/account-set';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +20,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<FmsAccountSetApi.AccountSet>();
+const formData = ref<FmsAccountSetRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['账套'])
@@ -45,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsAccountSetApi.AccountSet = {
+    const data: FmsAccountSetSaveReqVO = {
       id: formData.value?.id,
       companyCode: values.companyCode,
       companyName: values.companyName,
@@ -87,7 +90,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    const data = modalApi.getData() as FmsAccountSetRespVO;
     if (!data?.id) {
       await formApi.setValues({
         companyCode: '',

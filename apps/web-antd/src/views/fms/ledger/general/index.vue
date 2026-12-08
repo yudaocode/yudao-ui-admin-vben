@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type {
+  FmsLedgerGeneralRespVO,
+  FmsLedgerListReqVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -12,7 +15,7 @@ import { Button, Card } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportLedgerGeneral, getLedgerGeneralList } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import FmsLedgerSearchBar from '#/views/fms/ledger/components/search-bar.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
@@ -23,9 +26,9 @@ defineOptions({ name: 'FmsGeneralLedger' });
 const router = useRouter();
 const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const list = ref<FmsLedgerApi.General[]>([]); // 总账列表
+const list = ref<FmsLedgerGeneralRespVO[]>([]); // 总账列表
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
@@ -54,7 +57,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowClassName: () => 'font-medium',
     spanMethod: buildSpanMethod(() => list.value),
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.General>,
+  } as VxeTableGridOptions<FmsLedgerGeneralRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -76,13 +79,13 @@ async function init() {
 }
 
 /** 处理查询条件变化 */
-function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value || 0 });
   gridApi.reload();
 }
 
 /** 打开科目明细账 */
-function openDetail(row: FmsLedgerApi.General) {
+function openDetail(row: FmsLedgerGeneralRespVO) {
   router.push({
     path: '/fms/ledger/detail',
     query: {

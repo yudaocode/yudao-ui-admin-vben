@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, watch } from 'vue';
 
@@ -44,13 +44,13 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: FmsVoucherWordApi.VoucherWord) {
+function handleEdit(row: FmsVoucherWordRespVO) {
   if (!accountSetId.value) return;
   formModalApi.setData({ ...row }).open();
 }
 
 /** 删除 */
-async function handleDelete(row: FmsVoucherWordApi.VoucherWord) {
+async function handleDelete(row: FmsVoucherWordRespVO) {
   if (!accountSetId.value) return;
   // 默认凭证字不允许删除
   if (row.defaultStatus) {
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsVoucherWordApi.VoucherWord>,
+  } as VxeTableGridOptions<FmsVoucherWordRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsCurrencyApi } from '#/api/fms/config/currency';
+import type { FmsCurrencyRespVO } from '#/api/fms/config/currency';
 
 import { computed, watch } from 'vue';
 
@@ -41,13 +41,13 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: FmsCurrencyApi.Currency) {
+function handleEdit(row: FmsCurrencyRespVO) {
   if (!accountSetId.value) return;
   formModalApi.setData({ ...row, accountSetId: accountSetId.value }).open();
 }
 
 /** 删除 */
-async function handleDelete(row: FmsCurrencyApi.Currency) {
+async function handleDelete(row: FmsCurrencyRespVO) {
   if (!accountSetId.value) return;
   try {
     // 删除的二次确认
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsCurrencyApi.Currency>,
+  } as VxeTableGridOptions<FmsCurrencyRespVO>,
 });
 </script>
 

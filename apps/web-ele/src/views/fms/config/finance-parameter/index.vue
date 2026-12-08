@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
-import type { FmsCurrencyApi } from '#/api/fms/config/currency';
-import type { FmsFinanceParameterApi } from '#/api/fms/config/finance-parameter';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
+import type { FmsCurrencyRespVO } from '#/api/fms/config/currency';
+import type { FmsFinanceParameterRespVO } from '#/api/fms/config/finance-parameter';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -53,9 +53,9 @@ const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
 const loading = ref(false); // 页面加载中
 const submitLoading = ref(false); // 提交按钮加载中
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 账套信息
-const currency = ref<FmsCurrencyApi.Currency>(); // 本位币信息
-const financeParameter = ref<FmsFinanceParameterApi.FinanceParameter>(); // 财务参数
+const accountSet = ref<FmsAccountSetRespVO>(); // 账套信息
+const currency = ref<FmsCurrencyRespVO>(); // 本位币信息
+const financeParameter = ref<FmsFinanceParameterRespVO>(); // 财务参数
 const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL); // 原科目级次
 const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)); // 原科目编码规则
 const levelOptions = computed(() =>
@@ -151,8 +151,8 @@ async function getParameterData() {
 
 /** 回显表单 */
 async function setFormValues(
-  accountSetData: FmsAccountSetApi.AccountSet,
-  parameter: FmsFinanceParameterApi.FinanceParameter | undefined,
+  accountSetData: FmsAccountSetRespVO,
+  parameter: FmsFinanceParameterRespVO | undefined,
 ) {
   await formApi.setValues({
     hasParameter: !!parameter,

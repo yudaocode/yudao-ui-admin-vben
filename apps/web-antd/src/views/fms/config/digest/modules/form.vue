@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type {
+  FmsDigestRespVO,
+  FmsDigestSaveReqVO,
+} from '#/api/fms/config/digest';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +17,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<FmsDigestApi.Digest>();
+const formData = ref<FmsDigestRespVO>();
 
 const getTitle = computed(() =>
   formData.value?.id
@@ -42,7 +45,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsDigestApi.Digest = {
+    const data: FmsDigestSaveReqVO = {
       id: values.id,
       accountSetId: values.accountSetId,
       content: values.content,
@@ -61,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsDigestApi.Digest;
+    const data = modalApi.getData() as FmsDigestRespVO;
     if (!data?.id) {
       await formApi.setValues({
         accountSetId: data?.accountSetId,

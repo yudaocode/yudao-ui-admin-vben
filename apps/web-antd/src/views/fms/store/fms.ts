@@ -1,4 +1,4 @@
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
 import { defineStore } from 'pinia';
 
@@ -25,7 +25,7 @@ interface FmsState {
   /** 当前会计期间，格式为 YYYY-MM */
   currentMonth?: string;
   /** 当前用户可访问的账套 */
-  accountSetList: FmsAccountSetApi.AccountSet[];
+  accountSetList: FmsAccountSetRespVO[];
   /** 是否已加载账套列表 */
   accountSetListLoaded: boolean;
 }
@@ -65,7 +65,7 @@ export const useFmsStore = defineStore('fms', {
           this.accountSet?.level === FmsAccountUserLevelEnum.WRITE)
       );
     },
-    getAccountSetList(): FmsAccountSetApi.AccountSet[] {
+    getAccountSetList(): FmsAccountSetRespVO[] {
       return this.accountSetList;
     },
   },
@@ -75,9 +75,7 @@ export const useFmsStore = defineStore('fms', {
      *
      * 优先使用缓存账套，其次使用默认账套，最后使用第一条已初始化账套
      */
-    async loadAccountSetList(
-      force = false,
-    ): Promise<FmsAccountSetApi.AccountSet[]> {
+    async loadAccountSetList(force = false): Promise<FmsAccountSetRespVO[]> {
       if (this.accountSetListLoaded && !force) {
         return this.accountSetList;
       }
@@ -93,9 +91,9 @@ export const useFmsStore = defineStore('fms', {
         this.accountSetList.find((item) => item.initialized);
       if (accountSet) {
         this.setAccountSet({
-          id: accountSet.id!,
+          id: accountSet.id,
           companyName: accountSet.companyName,
-          level: accountSet.level!,
+          level: accountSet.level,
         });
       } else {
         this.clearAccountSet();

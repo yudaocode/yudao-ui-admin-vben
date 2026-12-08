@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { FmsClosingPeriodApi } from '#/api/fms/closing/period';
+import type { FmsClosingOverviewRespVO } from '#/api/fms/closing/period';
 
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -20,8 +20,8 @@ import { getAccountSet } from '#/api/fms/config/account-set';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { formatMoney } from '#/views/fms/utils/format';
 
-import SchemeList from './components/scheme-list.vue';
-import StatusCard from './components/status-card.vue';
+import SchemeList from './modules/scheme-list.vue';
+import StatusCard from './modules/status-card.vue';
 
 defineOptions({ name: 'FmsClosing' });
 
@@ -40,7 +40,7 @@ const currentMonthLabel = computed(() =>
   dayjs(`${currentMonth.value}-01`).format('YYYY年MM月'),
 ); // 当前会计期间文本
 const isCurrentPeriod = computed(() => month.value === currentMonth.value); // 是否当前会计期间
-const overview = reactive<FmsClosingPeriodApi.ClosingOverview>({
+const overview = reactive<FmsClosingOverviewRespVO>({
   month: month.value,
   closed: false,
   voucherReviewRequired: false,

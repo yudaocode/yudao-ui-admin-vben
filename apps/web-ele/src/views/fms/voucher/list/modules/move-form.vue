@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherMoveReqVO } from '#/api/fms/voucher';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
@@ -33,7 +33,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       accountSetId: number;
       defaultMonth: string;
-      voucherWords: FmsVoucherWordApi.VoucherWord[];
+      voucherWords: FmsVoucherWordRespVO[];
     };
     modalApi.setState({ loading: true });
     try {
@@ -73,7 +73,7 @@ async function submitForm() {
   const data = modalApi.getData() as { accountSetId: number };
   modalApi.lock();
   try {
-    const params: FmsVoucherApi.MoveReq = {
+    const params: FmsVoucherMoveReqVO = {
       accountSetId: data.accountSetId,
       month: values.month,
       voucherWordId: values.voucherWordId,

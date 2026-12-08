@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
+import type {
+  FmsLedgerAuxiliaryDetailRespVO,
+  FmsLedgerAuxiliaryListReqVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -21,10 +24,10 @@ import {
   getLedgerAuxiliaryBalanceList,
   getLedgerAuxiliaryDetailList,
 } from '#/api/fms/ledger';
-import FmsAuxiliaryTypeSelect from '#/views/fms/config/auxiliary/components/auxiliary-type-select.vue';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import FmsLedgerMonthRangePicker from '#/views/fms/ledger/components/ledger-month-range-picker.vue';
-import FmsLedgerPrintButton from '#/views/fms/ledger/components/ledger-print-button.vue';
+import { FmsAuxiliaryTypeSelect } from '#/views/fms/config/auxiliary/components';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
+import FmsLedgerMonthRangePicker from '#/views/fms/ledger/components/month-range-picker.vue';
+import FmsLedgerPrintButton from '#/views/fms/ledger/components/print-button.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
@@ -36,14 +39,14 @@ const router = useRouter();
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const types = ref<FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]>([]); // 辅助核算类别列表
-const items = ref<FmsAuxiliaryItemApi.AuxiliaryItemOption[]>([]); // 辅助核算项目列表
+const types = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
+const items = ref<FmsAuxiliaryItemRespVO[]>([]); // 辅助核算项目列表
 const dataItemIds = ref<number[]>([]); // 有发生额的辅助项目编号
 const itemKeyword = ref(''); // 辅助项目搜索关键字
 const quickPanelCollapsed = ref(false); // 是否收起右侧快捷项目栏
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
 const monthRange = ref<string[]>([currentMonth, currentMonth]); // 会计期间范围
-const queryParams = reactive<FmsLedgerApi.AuxiliaryListReq>({
+const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
@@ -99,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowClassName: getLedgerRowClassName,
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.Detail>,
+  } as VxeTableGridOptions<FmsLedgerAuxiliaryDetailRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -123,7 +126,7 @@ async function init() {
 }
 
 /** 处理辅助核算类别列表加载完成 */
-function handleTypeLoaded(list: FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]) {
+function handleTypeLoaded(list: FmsAuxiliaryTypeRespVO[]) {
   types.value = list;
   if (!types.value.some((type) => type.id === queryParams.auxiliaryTypeId)) {
     queryParams.auxiliaryTypeId = types.value[0]?.id || 0;
@@ -197,7 +200,7 @@ function handleItemClick(auxiliaryItemId: number) {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerApi.Detail) {
+function openVoucher(row: FmsLedgerAuxiliaryDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } });
 }
 

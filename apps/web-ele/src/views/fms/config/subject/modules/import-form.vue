@@ -6,7 +6,7 @@ import type {
   UploadUserFile,
 } from 'element-plus';
 
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type { FmsSubjectImportRespVO } from '#/api/fms/config/subject';
 
 import { computed, ref } from 'vue';
 
@@ -39,7 +39,7 @@ const accountSetId = ref(0); // 当前账套编号
 const file = ref<File>(); // 待导入的文件
 const uploadRef = ref<UploadInstance>(); // 上传组件
 const fileList = ref<UploadUserFile[]>([]); // 上传组件的文件列表
-const importResult = ref<FmsSubjectApi.ImportResp>(); // 导入结果
+const importResult = ref<FmsSubjectImportRespVO>(); // 导入结果
 
 const failureRows = computed(() =>
   Object.entries(importResult.value?.failureReasons || {}).map(

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type {
+  FmsLedgerDetailRespVO,
+  FmsLedgerListReqVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -19,9 +22,12 @@ import {
 import { Button, Card, Input, Tree } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getDetailSubjectList } from '#/api/fms/config/subject';
-import { exportLedgerDetail, getLedgerDetailList } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import {
+  exportLedgerDetail,
+  getLedgerDetailList,
+  getLedgerDetailSubjectList,
+} from '#/api/fms/ledger';
+import FmsLedgerSearchBar from '#/views/fms/ledger/components/search-bar.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
@@ -30,7 +36,7 @@ import { getLedgerRowClassName, useGridColumns } from './data';
 defineOptions({ name: 'FmsDetailLedger' });
 
 /** 科目树节点 */
-type SubjectTreeNode = Omit<FmsSubjectApi.Subject, 'children'> & {
+type SubjectTreeNode = Omit<FmsSubjectRespVO, 'children'> & {
   children?: SubjectTreeNode[];
   key: number;
   label: string;
@@ -40,7 +46,7 @@ const router = useRouter();
 const route = useRoute();
 const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjects = ref<FmsSubjectApi.Subject[]>([]); // 会计科目树
+const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
 const subjectKeyword = ref(''); // 科目搜索关键字
 const selectedSubjectKeys = ref<number[]>([]); // 选中的科目
 const expandedSubjectKeys = ref<number[]>([]); // 展开的科目
@@ -51,7 +57,7 @@ const displaySubjectTree = computed(() =>
   ),
 ); // 过滤后的科目树
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
@@ -76,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowClassName: getLedgerRowClassName,
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.Detail>,
+  } as VxeTableGridOptions<FmsLedgerDetailRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -126,7 +132,7 @@ async function loadSubjectTree() {
     subjects.value = [];
     return;
   }
-  const subjectList = await getDetailSubjectList({
+  const subjectList = await getLedgerDetailSubjectList({
     accountSetId: accountSetId.value,
     startMonth: queryParams.startMonth,
     endMonth: queryParams.endMonth,
@@ -145,7 +151,7 @@ async function loadSubjectTree() {
 }
 
 /** 处理查询条件变化 */
-async function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+async function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   const periodChanged =
     value.startMonth !== queryParams.startMonth ||
     value.endMonth !== queryParams.endMonth;
@@ -168,9 +174,7 @@ function handleSubjectSelect(_keys: any[], info: any) {
 }
 
 /** 构建带展示文本的科目树节点 */
-function buildSubjectTreeNodes(
-  items: FmsSubjectApi.Subject[],
-): SubjectTreeNode[] {
+function buildSubjectTreeNodes(items: FmsSubjectRespVO[]): SubjectTreeNode[] {
   return items.map((item) => ({
     ...item,
     key: item.id!,
@@ -200,7 +204,7 @@ function filterSubjectTree(
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerApi.Detail) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } });
 }
 

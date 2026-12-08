@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -43,17 +43,17 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: FmsAccountSetApi.AccountSet) {
+function handleEdit(row: FmsAccountSetRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 开始记账（初始化账套） */
-function handleInitialize(row: FmsAccountSetApi.AccountSet) {
+function handleInitialize(row: FmsAccountSetRespVO) {
   initializeModalApi.setData(row).open();
 }
 
 /** 账套授权 */
-function handleMember(row: FmsAccountSetApi.AccountSet) {
+function handleMember(row: FmsAccountSetRespVO) {
   memberModalApi.setData(row).open();
 }
 
@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsAccountSetApi.AccountSet>,
+  } as VxeTableGridOptions<FmsAccountSetRespVO>,
 });
 </script>
 

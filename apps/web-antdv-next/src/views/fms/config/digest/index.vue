@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type { FmsDigestRespVO } from '#/api/fms/config/digest';
 
 import { computed, watch } from 'vue';
 
@@ -41,13 +41,13 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: FmsDigestApi.Digest) {
+function handleEdit(row: FmsDigestRespVO) {
   if (!accountSetId.value) return;
   formModalApi.setData({ ...row }).open();
 }
 
 /** 删除 */
-async function handleDelete(row: FmsDigestApi.Digest) {
+async function handleDelete(row: FmsDigestRespVO) {
   if (!accountSetId.value) return;
   try {
     // 删除的二次确认
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsDigestApi.Digest>,
+  } as VxeTableGridOptions<FmsDigestRespVO>,
 });
 </script>
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { nextTick, reactive, ref } from 'vue';
 
@@ -31,7 +31,7 @@ defineOptions({ name: 'FmsVoucherTemplateCategoryManage' });
 
 const props = defineProps<{ accountSetId?: number }>();
 const emit = defineEmits<{
-  change: [categories: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]];
+  change: [categories: FmsVoucherTemplateCategoryRespVO[]];
   select: [categoryId: number];
 }>();
 
@@ -39,9 +39,7 @@ const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore();
 const visible = ref(false);
 const submitting = ref(false);
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-);
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
 const formRef = ref<FormInstance>();
 const formData = reactive({ id: undefined as number | undefined, name: '' });
 const formRules: FormRules = {
@@ -61,9 +59,7 @@ async function getList() {
   emit('change', categories.value);
 }
 
-function editCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+function editCategory(row: FmsVoucherTemplateCategoryRespVO) {
   formData.id = row.id;
   formData.name = row.name;
   nextTick(() => formRef.value?.clearValidate());
@@ -103,9 +99,7 @@ async function saveCategory() {
   }
 }
 
-async function deleteCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+async function deleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!props.accountSetId) return;
   try {
     await confirm('确认删除该模板分类吗？');
@@ -117,9 +111,7 @@ async function deleteCategory(
   }
 }
 
-function selectCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+function selectCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!row.id) return;
   emit('select', row.id);
   visible.value = false;
@@ -180,10 +172,7 @@ defineExpose({ open });
       border
       stripe
       @row-dblclick="
-        (row) =>
-          selectCategory(
-            row as FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-          )
+        (row) => selectCategory(row as FmsVoucherTemplateCategoryRespVO)
       "
     >
       <ElTableColumn label="分类名称" min-width="260" prop="name" />
@@ -196,11 +185,7 @@ defineExpose({ open });
             "
             link
             type="primary"
-            @click="
-              editCategory(
-                row as FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-              )
-            "
+            @click="editCategory(row as FmsVoucherTemplateCategoryRespVO)"
           >
             编辑
           </ElButton>
@@ -211,11 +196,7 @@ defineExpose({ open });
             "
             link
             type="danger"
-            @click="
-              deleteCategory(
-                row as FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-              )
-            "
+            @click="deleteCategory(row as FmsVoucherTemplateCategoryRespVO)"
           >
             删除
           </ElButton>

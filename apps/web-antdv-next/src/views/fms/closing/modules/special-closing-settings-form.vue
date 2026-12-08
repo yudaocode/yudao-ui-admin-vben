@@ -1,9 +1,14 @@
 <script lang="ts" setup>
 import type { TableColumnsType } from 'antdv-next';
 
-import type { FmsClosingSchemeApi } from '#/api/fms/closing/scheme';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsClosingSchemeRespVO,
+  FmsClosingSchemeSubjectRuleRespVO,
+  FmsSpecialClosingSettingsSaveReqVO,
+  FmsSpecialClosingSettingsSubjectRuleSaveReqVO,
+} from '#/api/fms/closing/scheme';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +19,7 @@ import { Button, Input, InputNumber, message, Select, Table } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { updateSpecialClosingSettings } from '#/api/fms/closing/scheme';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import {
   FMS_CLOSING_TYPE,
   FMS_DEBIT_CREDIT_DIRECTION,
@@ -29,13 +34,13 @@ const emit = defineEmits(['success']);
 /** 弹窗数据 */
 interface SpecialClosingSettingsFormData {
   accountSetId: number; // 账套编号
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
-  voucherWords: FmsVoucherWordApi.VoucherWord[]; // 凭证字列表
-  scheme: FmsClosingSchemeApi.ClosingScheme; // 专用结转方案
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
+  voucherWords: FmsVoucherWordRespVO[]; // 凭证字列表
+  scheme: FmsClosingSchemeRespVO; // 专用结转方案
 }
 
 /** 凭证分录规则行 */
-interface SubjectRuleRow extends FmsClosingSchemeApi.SubjectRule {
+interface SubjectRuleRow extends FmsClosingSchemeSubjectRuleRespVO {
   rowKey: number; // 行标识
 }
 
@@ -91,10 +96,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const values = await formApi.getValues();
-    const data: FmsClosingSchemeApi.SpecialClosingSettings = {
+    const data: FmsSpecialClosingSettingsSaveReqVO = {
       id: modalData.value.scheme.id,
       accountSetId: modalData.value.accountSetId,
       voucherWordId: values.voucherWordId,
+      // 分录规则已通过 validateSubjectRules 校验，科目均已选择
       subjects: subjectRules.value.map(
         ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
           digest,
@@ -103,7 +109,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ),
+      ) as FmsSpecialClosingSettingsSubjectRuleSaveReqVO[],
     };
     modalApi.lock();
     try {

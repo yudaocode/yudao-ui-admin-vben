@@ -1,9 +1,13 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsInitialBalanceApi } from '#/api/fms/config/initial-balance';
+import type {
+  FmsInitialBalanceAmountsSaveReqVO,
+  FmsInitialBalanceAuxiliaryItemRespVO,
+  FmsInitialBalanceRespVO,
+} from '#/api/fms/config/initial-balance';
 
 /** 初始余额表格行：科目行与辅助核算明细行平铺展示 */
-export type FmsInitialBalanceViewRow = FmsInitialBalanceApi.InitialBalance & {
-  auxiliaries?: FmsInitialBalanceApi.AuxiliaryItem[];
+export type FmsInitialBalanceViewRow = FmsInitialBalanceRespVO & {
+  auxiliaries?: FmsInitialBalanceAuxiliaryItemRespVO[];
   auxiliaryItemIds?: number[];
   isAssist?: boolean;
   isLeaf?: boolean;
@@ -12,7 +16,7 @@ export type FmsInitialBalanceViewRow = FmsInitialBalanceApi.InitialBalance & {
 };
 
 /** 金额和数量字段，父级行由子级行汇总 */
-export const AMOUNT_FIELDS: (keyof FmsInitialBalanceApi.Amounts)[] = [
+export const AMOUNT_FIELDS: (keyof FmsInitialBalanceAmountsSaveReqVO)[] = [
   'openingAmount',
   'openingQuantity',
   'yearDebitAmount',
@@ -26,7 +30,7 @@ export const AMOUNT_FIELDS: (keyof FmsInitialBalanceApi.Amounts)[] = [
 ];
 
 /** 汇总时不区分余额方向、直接累加的字段 */
-export const DIRECT_SUM_FIELDS: Set<keyof FmsInitialBalanceApi.Amounts> =
+export const DIRECT_SUM_FIELDS: Set<keyof FmsInitialBalanceAmountsSaveReqVO> =
   new Set([
     'yearCreditAmount',
     'yearCreditQuantity',

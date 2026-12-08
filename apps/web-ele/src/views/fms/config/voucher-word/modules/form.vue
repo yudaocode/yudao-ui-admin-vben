@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsVoucherWordRespVO,
+  FmsVoucherWordSaveReqVO,
+} from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +20,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<FmsVoucherWordApi.VoucherWord>();
+const formData = ref<FmsVoucherWordRespVO>();
 
 const getTitle = computed(() =>
   formData.value?.id
@@ -45,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsVoucherWordApi.VoucherWord = {
+    const data: FmsVoucherWordSaveReqVO = {
       id: values.id,
       accountSetId: values.accountSetId,
       name: values.name,
@@ -68,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsVoucherWordApi.VoucherWord;
+    const data = modalApi.getData() as FmsVoucherWordRespVO;
     if (!data?.id) {
       // 新增时，打印标题默认“记账凭证”，是否默认为否
       await formApi.setValues({

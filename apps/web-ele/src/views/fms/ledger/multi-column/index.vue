@@ -1,7 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type {
+  FmsLedgerDetailRespVO,
+  FmsLedgerListReqVO,
+  FmsLedgerMultiColumnRespVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,7 +26,7 @@ import {
   exportLedgerMultiColumn,
   getLedgerMultiColumn,
 } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import FmsLedgerSearchBar from '#/views/fms/ledger/components/search-bar.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
@@ -38,13 +42,13 @@ defineOptions({ name: 'FmsMultiColumnLedger' });
 const router = useRouter();
 const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjects = ref<FmsSubjectApi.Subject[]>([]); // 会计科目树
+const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
 const multiColumnSubjects = computed(() =>
   filterParentSubjects(subjects.value),
 ); // 含下级科目的科目树
-const result = reactive<FmsLedgerApi.MultiColumn>({ columns: [], rows: [] }); // 多栏账查询结果
+const result = reactive<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] }); // 多栏账查询结果
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
@@ -74,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowClassName: getLedgerRowClassName,
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.Detail>,
+  } as VxeTableGridOptions<FmsLedgerDetailRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -106,13 +110,13 @@ async function init() {
 }
 
 /** 处理查询条件变化 */
-function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value || 0 });
   gridApi.reload();
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsLedgerApi.Detail) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   router.push({ path: '/fms/voucher/create', query: { id: row.voucherId } });
 }
 

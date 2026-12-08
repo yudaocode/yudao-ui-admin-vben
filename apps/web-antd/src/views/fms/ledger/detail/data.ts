@@ -1,5 +1,5 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerDetailRespVO } from '#/api/fms/ledger';
 
 import { formatMoney } from '#/views/fms/utils/format';
 
@@ -7,12 +7,12 @@ import { formatMoney } from '#/views/fms/utils/format';
 export const LEDGER_SUMMARY_ROW_CLASS = 'fms-ledger-summary-row';
 
 /** 获得汇总行样式类名 */
-export function getLedgerRowClassName({ row }: { row: FmsLedgerApi.Detail }) {
+export function getLedgerRowClassName({ row }: { row: FmsLedgerDetailRespVO }) {
   return row.rowType === 2 ? '' : LEDGER_SUMMARY_ROW_CLASS;
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.Detail>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsLedgerDetailRespVO>['columns'] {
   return [
     { field: 'accountDate', title: '日期', width: 110, align: 'center' },
     {

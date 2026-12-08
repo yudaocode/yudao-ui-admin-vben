@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsBalanceSheetApi } from '#/api/fms/report/balance-sheet';
+import type { FmsBalanceSheetRowRespVO } from '#/api/fms/report/balance-sheet';
 
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsBalanceSheetApi.BalanceSheetRow>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsBalanceSheetRowRespVO>['columns'] {
   return [
     {
       field: 'assetName',

@@ -1,4 +1,7 @@
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type {
+  FmsVoucherEntryRespVO,
+  FmsVoucherRespVO,
+} from '#/api/fms/voucher';
 
 import dayjs from 'dayjs';
 
@@ -28,8 +31,8 @@ export interface VoucherPrintSetting {
 
 /** 凭证打印分页信息 */
 interface VoucherPrintPage {
-  voucher: FmsVoucherApi.Voucher;
-  entries: Array<FmsVoucherApi.VoucherEntry | undefined>;
+  voucher: FmsVoucherRespVO;
+  entries: Array<FmsVoucherEntryRespVO | undefined>;
   currentPage: number;
   totalPages: number;
 }
@@ -61,7 +64,7 @@ export const DEFAULT_VOUCHER_PRINT_SETTING: VoucherPrintSetting = {
 /** 构建凭证打印 HTML */
 export function buildVoucherPrintHtml(
   companyName: string,
-  vouchers: FmsVoucherApi.Voucher[],
+  vouchers: FmsVoucherRespVO[],
   setting: VoucherPrintSetting,
 ) {
   const { width, height } = getPaperSize(setting);
@@ -86,7 +89,7 @@ export function buildVoucherPrintHtml(
 export function buildVoucherListPrintHtml(
   companyName: string,
   period: string,
-  vouchers: FmsVoucherApi.Voucher[],
+  vouchers: FmsVoucherRespVO[],
 ) {
   const rows = vouchers
     .map((voucher) => buildVoucherListRowHtml(voucher))
@@ -110,7 +113,7 @@ export function buildVoucherListPrintHtml(
 }
 
 /** 按每页固定分录数拆分凭证打印页 */
-function buildVoucherPrintPages(vouchers: FmsVoucherApi.Voucher[]) {
+function buildVoucherPrintPages(vouchers: FmsVoucherRespVO[]) {
   const pages: VoucherPrintPage[] = [];
   vouchers.forEach((voucher) => {
     const totalPages = Math.max(
@@ -118,7 +121,7 @@ function buildVoucherPrintPages(vouchers: FmsVoucherApi.Voucher[]) {
       Math.ceil(voucher.entries.length / VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE),
     );
     for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
-      const entries: Array<FmsVoucherApi.VoucherEntry | undefined> =
+      const entries: Array<FmsVoucherEntryRespVO | undefined> =
         voucher.entries.slice(
           pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE,
           pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE +
@@ -169,7 +172,7 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
 }
 
 /** 构建凭证列表行 HTML */
-function buildVoucherListRowHtml(voucher: FmsVoucherApi.Voucher) {
+function buildVoucherListRowHtml(voucher: FmsVoucherRespVO) {
   return `
     <tr>
       <td>${dayjs(voucher.voucherTime).format('YYYY-MM-DD')}</td>
@@ -244,7 +247,7 @@ function getPaperSize(setting: VoucherPrintSetting) {
 }
 
 /** 格式化凭证分录科目 */
-function formatSubject(entry: FmsVoucherApi.VoucherEntry) {
+function formatSubject(entry: FmsVoucherEntryRespVO) {
   return formatSubjectDisplay(
     entry.subjectCode,
     entry.subjectName,

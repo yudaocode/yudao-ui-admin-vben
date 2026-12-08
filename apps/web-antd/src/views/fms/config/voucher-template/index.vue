@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { FmsVoucherTemplateApi } from '#/api/fms/config/voucher-template';
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type { FmsVoucherTemplateRespVO } from '#/api/fms/config/voucher-template';
+import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
 import { computed, ref, watch } from 'vue';
 
@@ -42,12 +42,9 @@ const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
 });
 
 const loading = ref(true); // 列表的加载中
-const templates = ref<FmsVoucherTemplateApi.VoucherTemplate[]>([]); // 凭证模板列表
-const categories = ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory[]>(
-  [],
-); // 凭证模板分类列表
-const currentCategory =
-  ref<FmsVoucherTemplateCategoryApi.VoucherTemplateCategory>(); // 当前凭证模板分类
+const templates = ref<FmsVoucherTemplateRespVO[]>([]); // 凭证模板列表
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]); // 凭证模板分类列表
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>(); // 当前凭证模板分类
 
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
 const currentTemplates = computed(() =>
@@ -106,9 +103,7 @@ function handleCreateCategory() {
 }
 
 /** 编辑模板分类 */
-function handleEditCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+function handleEditCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -118,9 +113,7 @@ function handleEditCategory(
 }
 
 /** 删除模板分类 */
-async function handleDeleteCategory(
-  row: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory,
-) {
+async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -135,9 +128,7 @@ async function handleDeleteCategory(
 }
 
 /** 删除凭证模板 */
-async function handleDeleteTemplate(
-  row: FmsVoucherTemplateApi.VoucherTemplate,
-) {
+async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -266,9 +257,7 @@ watch(accountSetId, getList, { immediate: true });
                 danger
                 type="link"
                 @click="
-                  handleDeleteTemplate(
-                    record as FmsVoucherTemplateApi.VoucherTemplate,
-                  )
+                  handleDeleteTemplate(record as FmsVoucherTemplateRespVO)
                 "
               >
                 删除

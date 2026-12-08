@@ -1,13 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsVoucherWordApi.VoucherWord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsVoucherWordRespVO>['columns'] {
   return [
     { field: 'name', title: '凭证字', minWidth: 180 },
     { field: 'printTitle', title: '打印标题', minWidth: 260 },

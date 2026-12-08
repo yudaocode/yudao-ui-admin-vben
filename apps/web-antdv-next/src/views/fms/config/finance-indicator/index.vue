@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsFinanceIndicatorApi } from '#/api/fms/config/finance-indicator';
+import type { FmsFinanceIndicatorRespVO } from '#/api/fms/config/finance-indicator';
 
 import { computed, watch } from 'vue';
 
@@ -41,13 +41,13 @@ function handleCreate() {
 }
 
 /** 编辑财务指标 */
-function handleEdit(row: FmsFinanceIndicatorApi.FinanceIndicator) {
+function handleEdit(row: FmsFinanceIndicatorRespVO) {
   if (!accountSetId.value) return;
   formModalApi.setData({ accountSetId: accountSetId.value, id: row.id }).open();
 }
 
 /** 删除财务指标 */
-async function handleDelete(row: FmsFinanceIndicatorApi.FinanceIndicator) {
+async function handleDelete(row: FmsFinanceIndicatorRespVO) {
   if (!accountSetId.value) return;
   try {
     // 删除的二次确认
@@ -93,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<FmsFinanceIndicatorApi.FinanceIndicator>,
+  } as VxeTableGridOptions<FmsFinanceIndicatorRespVO>,
 });
 
 // 账套切换后重新加载列表

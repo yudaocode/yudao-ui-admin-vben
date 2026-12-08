@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsFinanceIndicatorApi } from '#/api/fms/config/finance-indicator';
+import type {
+  FmsFinanceIndicatorRespVO,
+  FmsFinanceIndicatorSaveReqVO,
+} from '#/api/fms/config/finance-indicator';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<FmsFinanceIndicatorApi.FinanceIndicator>();
+const formData = ref<FmsFinanceIndicatorRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['财务指标'])
@@ -47,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsFinanceIndicatorApi.FinanceIndicator = {
+    const data: FmsFinanceIndicatorSaveReqVO = {
       id: values.id,
       accountSetId: values.accountSetId,
       name: values.name,

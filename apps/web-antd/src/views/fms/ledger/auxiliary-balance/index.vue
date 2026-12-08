@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
+import type {
+  FmsLedgerAuxiliaryBalanceRespVO,
+  FmsLedgerAuxiliaryListReqVO,
+} from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
@@ -17,11 +20,13 @@ import {
   exportLedgerAuxiliaryBalance,
   getLedgerAuxiliaryBalanceList,
 } from '#/api/fms/ledger';
-import FmsAuxiliaryItemSelect from '#/views/fms/config/auxiliary/components/auxiliary-item-select.vue';
-import FmsAuxiliaryTypeSelect from '#/views/fms/config/auxiliary/components/auxiliary-type-select.vue';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import FmsLedgerMonthRangePicker from '#/views/fms/ledger/components/ledger-month-range-picker.vue';
-import FmsLedgerPrintButton from '#/views/fms/ledger/components/ledger-print-button.vue';
+import {
+  FmsAuxiliaryItemSelect,
+  FmsAuxiliaryTypeSelect,
+} from '#/views/fms/config/auxiliary/components';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
+import FmsLedgerMonthRangePicker from '#/views/fms/ledger/components/month-range-picker.vue';
+import FmsLedgerPrintButton from '#/views/fms/ledger/components/print-button.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
@@ -32,10 +37,10 @@ defineOptions({ name: 'FmsAuxiliaryBalance' });
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const types = ref<FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]>([]); // 辅助核算类别列表
+const types = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
 const monthRange = ref<string[]>([currentMonth, currentMonth]); // 会计期间范围
-const queryParams = reactive<FmsLedgerApi.AuxiliaryListReq>({
+const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
@@ -69,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       },
     },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<FmsLedgerApi.AuxiliaryBalance>,
+  } as VxeTableGridOptions<FmsLedgerAuxiliaryBalanceRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -93,7 +98,7 @@ async function init() {
 }
 
 /** 处理辅助核算类别列表加载完成 */
-function handleTypeLoaded(list: FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]) {
+function handleTypeLoaded(list: FmsAuxiliaryTypeRespVO[]) {
   types.value = list;
   if (!types.value.some((type) => type.id === queryParams.auxiliaryTypeId)) {
     queryParams.auxiliaryTypeId = types.value[0]?.id || 0;

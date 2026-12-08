@@ -46,7 +46,7 @@ import { $t } from '#/locales';
 import { router } from '#/router';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
-import FmsAccountSetSwitch from '#/views/fms/components/account-set/account-set-switch.vue';
+import { FmsAccountSetSwitch } from '#/views/fms/components/account-set';
 
 const userStore = useUserStore();
 const authStore = useAuthStore();

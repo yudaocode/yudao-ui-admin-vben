@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
+import type { FmsVoucherPageReqVO, FmsVoucherRespVO } from '#/api/fms/voucher';
 
 import { computed, onMounted, ref, toRaw, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -34,7 +34,7 @@ import { FMS_VOUCHER_STATUS } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
 import { buildVoucherListPrintHtml } from '../components/print';
-import FmsVoucherPrintForm from '../components/voucher-print-form.vue';
+import FmsVoucherPrintForm from '../components/print-form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
 import FmsVoucherAttachmentForm from './modules/attachment-form.vue';
 import FmsVoucherImportForm from './modules/import-form.vue';
@@ -48,10 +48,10 @@ const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore(); // FMS 状态
 
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const list = ref<FmsVoucherApi.Voucher[]>([]); // 凭证列表
-const selectedRows = ref<FmsVoucherApi.Voucher[]>([]); // 选中的凭证列表
-const voucherWords = ref<FmsVoucherWordApi.VoucherWord[]>([]); // 凭证字列表
-const lastQuery = ref<FmsVoucherApi.PageReq>(); // 最近一次查询参数
+const list = ref<FmsVoucherRespVO[]>([]); // 凭证列表
+const selectedRows = ref<FmsVoucherRespVO[]>([]); // 选中的凭证列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]); // 凭证字列表
+const lastQuery = ref<FmsVoucherPageReqVO>(); // 最近一次查询参数
 const lastMonthRange = ref<string[]>([]); // 最近一次查询的会计期间范围
 const exportLoading = ref(false); // 导出的加载中
 
@@ -95,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     keepSource: true,
     checkboxConfig: {
-      checkMethod: ({ row }: { row: FmsVoucherApi.Voucher }) =>
+      checkMethod: ({ row }: { row: FmsVoucherRespVO }) =>
         !row.closingGenerated,
     },
     pagerConfig: {
@@ -125,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<FmsVoucherApi.Voucher>,
+  } as VxeTableGridOptions<FmsVoucherRespVO>,
   gridEvents: {
     checkboxChange: handleSelectionChange,
     checkboxAll: handleSelectionChange,
@@ -168,7 +168,7 @@ async function init() {
 }
 
 /** 更新凭证字搜索项的选项 */
-function updateVoucherWordOptions(options: FmsVoucherWordApi.VoucherWord[]) {
+function updateVoucherWordOptions(options: FmsVoucherWordRespVO[]) {
   gridApi.formApi.updateSchema([
     {
       fieldName: 'voucherWordId',
@@ -186,12 +186,12 @@ function buildQueryParams(
   formValues: Record<string, any>,
   page: { currentPage: number; pageSize: number },
   ids?: number[],
-): FmsVoucherApi.PageReq | undefined {
+): FmsVoucherPageReqVO | undefined {
   if (!accountSetId.value) return undefined;
   const [startMonth, endMonth] = formValues?.monthRange || [];
   if (!startMonth || !endMonth) return undefined;
   lastMonthRange.value = [startMonth, endMonth];
-  const queryParams: FmsVoucherApi.PageReq = {
+  const queryParams: FmsVoucherPageReqVO = {
     accountSetId: accountSetId.value,
     pageNo: page.currentPage,
     pageSize: page.pageSize,
@@ -256,7 +256,7 @@ async function handleMoreCommand(
 }
 
 /** 打印凭证 */
-async function handlePrintVoucher(row?: FmsVoucherApi.Voucher) {
+async function handlePrintVoucher(row?: FmsVoucherRespVO) {
   if (!accountSetId.value) return;
   let vouchers = row ? [row] : selectedRows.value;
   if (vouchers.length === 0) {
@@ -330,7 +330,7 @@ async function getAllVoucherList() {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: FmsVoucherApi.Voucher) {
+function openVoucher(row: FmsVoucherRespVO) {
   router.push({
     path: '/fms/voucher/create',
     query: {
@@ -341,13 +341,13 @@ function openVoucher(row: FmsVoucherApi.Voucher) {
 }
 
 /** 打开凭证附件弹窗 */
-function openAttachmentDialog(row: FmsVoucherApi.Voucher) {
+function openAttachmentDialog(row: FmsVoucherRespVO) {
   if (!accountSetId.value) return;
   attachmentFormRef.value?.open(accountSetId.value, row);
 }
 
 /** 判断凭证附件是否可编辑 */
-function canEditVoucherAttachments(row: FmsVoucherApi.Voucher) {
+function canEditVoucherAttachments(row: FmsVoucherRespVO) {
   return (
     fmsStore.isAccountSetWritable &&
     row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW &&
@@ -357,7 +357,7 @@ function canEditVoucherAttachments(row: FmsVoucherApi.Voucher) {
 }
 
 /** 审核或反审核凭证 */
-async function handleReview(row: FmsVoucherApi.Voucher, status: number) {
+async function handleReview(row: FmsVoucherRespVO, status: number) {
   if (!accountSetId.value) return;
   try {
     await confirm(
@@ -400,7 +400,7 @@ async function handleBatchReview(status: number) {
 }
 
 /** 删除凭证 */
-async function handleDelete(row: FmsVoucherApi.Voucher) {
+async function handleDelete(row: FmsVoucherRespVO) {
   if (!accountSetId.value) return;
   try {
     await confirm(

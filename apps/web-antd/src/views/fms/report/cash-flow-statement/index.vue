@@ -2,8 +2,11 @@
 import type { FmsCashFlowStatementRow } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsReportApi } from '#/api/fms/report';
-import type { FmsCashFlowStatementApi } from '#/api/fms/report/cash-flow-statement';
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '#/api/fms/report';
+import type {
+  FmsCashFlowAdjustmentRespVO,
+  FmsCashFlowCheckRespVO,
+} from '#/api/fms/report/cash-flow-statement';
 
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -22,10 +25,10 @@ import {
   updateCashFlowAdjustment,
   updateCashFlowStatement,
 } from '#/api/fms/report/cash-flow-statement';
-import FmsReportCheckAlert from '#/views/fms/report/components/fms-report-check-alert.vue';
-import FmsReportFormulaForm from '#/views/fms/report/components/fms-report-formula-form.vue';
-import FmsReportPeriodBar from '#/views/fms/report/components/fms-report-period-bar.vue';
-import FmsReportPrintButton from '#/views/fms/report/components/fms-report-print-button.vue';
+import FmsReportCheckAlert from '#/views/fms/report/components/check-alert.vue';
+import FmsReportFormulaForm from '#/views/fms/report/components/formula-form.vue';
+import FmsReportPeriodBar from '#/views/fms/report/components/period-bar.vue';
+import FmsReportPrintButton from '#/views/fms/report/components/print-button.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
@@ -41,12 +44,12 @@ const exportLoading = ref(false); // 导出的加载中
 const submitting = ref(false); // 辅助数据保存的提交中
 const adjustmentMode = ref(false); // 是否为辅助数据调整模式
 const statementAdjustmentMode = ref(false); // 是否为现金流量表人工调整模式
-const list = ref<FmsReportApi.ReportItem[]>([]); // 现金流量表的项目列表
-const checkResult = ref<FmsCashFlowStatementApi.CashFlowCheck>(); // 检查结果
-const adjustmentList = ref<FmsCashFlowStatementApi.CashFlowAdjustment[]>([]); // 现金流量辅助数据列表
+const list = ref<FmsReportItemRespVO[]>([]); // 现金流量表的项目列表
+const checkResult = ref<FmsCashFlowCheckRespVO>(); // 检查结果
+const adjustmentList = ref<FmsCashFlowAdjustmentRespVO[]>([]); // 现金流量辅助数据列表
 const periodLabel = ref(''); // 会计期间文本，用于打印和导出文件名
 const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>(); // 公式编辑弹窗
-const queryParams = reactive<FmsReportApi.ListReq>({
+const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',
   endMonth: '',
@@ -236,7 +239,7 @@ function recalculateAdjustmentLineItems() {
 /** 按后端相同的 +/- L行次 语义计算辅助数据金额 */
 function calculateAdjustmentLineAmount(
   formula: string,
-  lineMap: Map<number, FmsCashFlowStatementApi.CashFlowAdjustment>,
+  lineMap: Map<number, FmsCashFlowAdjustmentRespVO>,
   amountField: 'currentAmount' | 'yearAmount',
 ) {
   let expressions: unknown;
@@ -272,7 +275,7 @@ async function returnToAdjustment() {
 }
 
 /** 是否允许直接修改现金流量表金额 */
-function isAmountAdjustable(item: FmsReportApi.ReportItem) {
+function isAmountAdjustable(item: FmsReportItemRespVO) {
   return Boolean(item.rowNo && !item.formula?.includes('L'));
 }
 
@@ -282,7 +285,7 @@ function getRowRemark(item: FmsCashFlowStatementRow) {
 }
 
 /** 打开公式编辑弹窗 */
-function openFormula(item: FmsCashFlowStatementApi.CashFlowAdjustment) {
+function openFormula(item: FmsCashFlowAdjustmentRespVO | FmsReportItemRespVO) {
   formulaFormRef.value?.open(item, 'cash-flow');
 }
 

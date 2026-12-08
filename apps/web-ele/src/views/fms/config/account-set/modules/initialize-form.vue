@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type {
+  FmsAccountSetInitializeReqVO,
+  FmsAccountSetRespVO,
+} from '#/api/fms/config/account-set';
 
 import { ref } from 'vue';
 
@@ -22,7 +25,7 @@ import { useInitializeFormSchema } from '../data';
 defineOptions({ name: 'FmsAccountSetInitializeForm' });
 
 const emit = defineEmits<{ success: [] }>();
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 当前账套
+const accountSet = ref<FmsAccountSetRespVO>(); // 当前账套
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsAccountSetApi.InitializeReq = {
+    const data: FmsAccountSetInitializeReqVO = {
       accountSetId: accountSet.value.id,
       currencyCode: values.currencyCode,
       startTime: Number(values.startTime),
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       accountSet.value = undefined;
       return;
     }
-    accountSet.value = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    accountSet.value = modalApi.getData() as FmsAccountSetRespVO;
     await formApi.setValues({
       companyName: accountSet.value?.companyName,
       currencyCode: FMS_CURRENCY_CODE.RMB,

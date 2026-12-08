@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsInitialBalanceApi } from '#/api/fms/config/initial-balance';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type { FmsInitialBalanceRespVO } from '#/api/fms/config/initial-balance';
 
 import { ref } from 'vue';
 
@@ -10,24 +10,20 @@ import { useVbenModal } from '@vben/common-ui';
 import { message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import FmsAuxiliaryItemSelect from '#/views/fms/config/auxiliary/components/auxiliary-item-select.vue';
+import { FmsAuxiliaryItemSelect } from '#/views/fms/config/auxiliary/components';
 
 defineOptions({ name: 'FmsInitialAssistForm' });
 
 const emit = defineEmits<{
-  success: [combinations: FmsAuxiliaryItemApi.AuxiliaryItemOption[][]];
+  success: [combinations: FmsAuxiliaryItemRespVO[][]];
 }>();
 
-const subject = ref<FmsInitialBalanceApi.InitialBalance>(); // 当前科目
-const selectedItems = ref<
-  Record<number, FmsAuxiliaryItemApi.AuxiliaryItemOption[]>
->({}); // 各类别选中的项目
+const subject = ref<FmsInitialBalanceRespVO>(); // 当前科目
+const selectedItems = ref<Record<number, FmsAuxiliaryItemRespVO[]>>({}); // 各类别选中的项目
 const selectedIds = ref<Record<number, number[]>>({}); // 各类别选中的项目编号（选择器 v-model）
 
 /** 构建表单 schema：科目展示 + 按辅助核算配置动态生成项目多选 */
-function useFormSchema(
-  row: FmsInitialBalanceApi.InitialBalance,
-): VbenFormSchema[] {
+function useFormSchema(row: FmsInitialBalanceRespVO): VbenFormSchema[] {
   return [
     {
       fieldName: 'subject',
@@ -92,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
       selectedIds.value = {};
       return;
     }
-    const data = modalApi.getData() as FmsInitialBalanceApi.InitialBalance;
+    const data = modalApi.getData() as FmsInitialBalanceRespVO;
     if (!data) return;
     subject.value = data;
     selectedItems.value = {};
@@ -112,10 +108,7 @@ const [Modal, modalApi] = useVbenModal({
  */
 function handleItemsChange(
   auxiliaryTypeId: number,
-  items:
-    | FmsAuxiliaryItemApi.AuxiliaryItemOption
-    | FmsAuxiliaryItemApi.AuxiliaryItemOption[]
-    | undefined,
+  items: FmsAuxiliaryItemRespVO | FmsAuxiliaryItemRespVO[] | undefined,
 ) {
   const itemList = Array.isArray(items) ? items : [];
   if (items && !Array.isArray(items)) {
@@ -130,10 +123,8 @@ function handleItemsChange(
 }
 
 /** 将各辅助类别的多选项目展开为组合 */
-function buildCombinations(
-  itemGroups: FmsAuxiliaryItemApi.AuxiliaryItemOption[][],
-) {
-  let combinations: FmsAuxiliaryItemApi.AuxiliaryItemOption[][] = [[]];
+function buildCombinations(itemGroups: FmsAuxiliaryItemRespVO[][]) {
+  let combinations: FmsAuxiliaryItemRespVO[][] = [[]];
   for (const items of itemGroups) {
     combinations = combinations.flatMap((combination) =>
       items.map((item) => [...combination, item]),

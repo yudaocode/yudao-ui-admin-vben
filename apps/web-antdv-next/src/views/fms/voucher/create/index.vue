@@ -1,12 +1,21 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherTemplateApi } from '#/api/fms/config/voucher-template';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type {
+  FmsVoucherTemplateEntryVO,
+  FmsVoucherTemplateRespVO,
+} from '#/api/fms/config/voucher-template';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
+import type {
+  FmsVoucherEntryAuxiliaryItemRespVO,
+  FmsVoucherEntrySaveReqVO,
+  FmsVoucherRespVO,
+  FmsVoucherSaveReqVO,
+  FmsVoucherSubjectBalanceRespVO,
+} from '#/api/fms/voucher';
 
 import {
   computed,
@@ -63,12 +72,14 @@ import {
   updateVoucher,
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
-import ItemForm from '#/views/fms/config/auxiliary/modules/item-form.vue';
-import FmsDigestLibrary from '#/views/fms/config/digest/components/digest-library.vue';
-import SubjectForm from '#/views/fms/config/subject/modules/form.vue';
-import FmsVoucherTemplateSaveForm from '#/views/fms/config/voucher-template/components/template-save-form.vue';
-import FmsVoucherTemplateSelect from '#/views/fms/config/voucher-template/components/template-select.vue';
-import FmsVoucherWordSelect from '#/views/fms/config/voucher-word/components/voucher-word-select.vue';
+import { FmsAuxiliaryItemForm as ItemForm } from '#/views/fms/config/auxiliary/components';
+import { FmsDigestLibrary } from '#/views/fms/config/digest/components';
+import { FmsSubjectForm as SubjectForm } from '#/views/fms/config/subject/components';
+import {
+  FmsVoucherTemplateSaveForm,
+  FmsVoucherTemplateSelect,
+} from '#/views/fms/config/voucher-template/components';
+import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
   FMS_DEBIT_CREDIT_DIRECTION,
@@ -83,23 +94,26 @@ import {
   formatUppercaseMoney,
 } from '#/views/fms/utils/format';
 
-import FmsVoucherPrintForm from '../components/voucher-print-form.vue';
-import FmsVoucherShortcutHelp from './shortcut-help.vue';
+import FmsVoucherPrintForm from '../components/print-form.vue';
+import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';
 
 defineOptions({ name: 'FmsVoucherCreate' });
 const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
 
+/** 分录辅助核算表单项，选择项目前只有类别 */
+interface VoucherEntryAuxiliaryForm extends Partial<FmsVoucherEntryAuxiliaryItemRespVO> {
+  typeId: number; // 辅助核算类别编号
+}
+
 interface VoucherEntryForm extends Omit<
-  FmsVoucherApi.VoucherEntry,
+  FmsVoucherEntrySaveReqVO,
   'auxiliaries' | 'subjectId'
 > {
   rowKey: symbol;
   subjectId?: number;
-  auxiliaries: Array<
-    Omit<FmsVoucherApi.VoucherAuxiliaryItem, 'itemId'> & {
-      itemId?: number;
-    }
-  >;
+  subjectCode?: string; // 科目编码，只读展示用
+  subjectName?: string; // 科目名称，只读展示用
+  auxiliaries: VoucherEntryAuxiliaryForm[];
 }
 
 const route = useRoute();
@@ -110,18 +124,16 @@ const userStore = useUserStore();
 
 const loading = ref(false); // 页面的加载中
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const voucherWords = ref<FmsVoucherWordApi.VoucherWord[]>([]); // 凭证字列表
-const subjects = ref<FmsSubjectApi.Subject[]>([]); // 会计科目树
-const auxiliaryTypes = ref<FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]>([]); // 辅助核算类别列表
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]); // 凭证字列表
+const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
 const currentMonth = ref(''); // 当前会计期间
-const auxiliaryOptions = reactive<
-  Record<number, FmsAuxiliaryItemApi.AuxiliaryItemOption[]>
->({}); // 辅助核算项目选项
-const subjectBalances = ref<FmsVoucherApi.SubjectBalance[]>([]); // 科目余额列表
+const auxiliaryOptions = reactive<Record<number, FmsAuxiliaryItemRespVO[]>>({}); // 辅助核算项目选项
+const subjectBalances = ref<FmsVoucherSubjectBalanceRespVO[]>([]); // 科目余额列表
 const auxiliaryBalances = reactive(
-  new Map<symbol, FmsVoucherApi.SubjectBalance>(),
+  new Map<symbol, FmsVoucherSubjectBalanceRespVO>(),
 ); // 分录辅助核算余额 Map
-const detail = ref<FmsVoucherApi.Voucher>(); // 凭证详情
+const detail = ref<FmsVoucherRespVO>(); // 凭证详情
 const formData = reactive({
   id: undefined as number | undefined,
   voucherWordId: undefined as number | undefined,
@@ -795,7 +807,7 @@ function getEntryInputs() {
 }
 
 /** 构建凭证保存参数 */
-function buildPayload(): FmsVoucherApi.SaveReq | undefined {
+function buildPayload(): FmsVoucherSaveReqVO | undefined {
   const currentAccountSetId = accountSetId.value;
   const voucherWordId = formData.voucherWordId;
   const voucherNumber = formData.voucherNumber;
@@ -842,7 +854,7 @@ function buildPayload(): FmsVoucherApi.SaveReq | undefined {
 }
 
 /** 构建凭证模板分录参数 */
-function buildTemplateEntries(): FmsVoucherApi.VoucherEntry[] | undefined {
+function buildTemplateEntries(): FmsVoucherTemplateEntryVO[] | undefined {
   const filledEntries = entries.value.filter((entry) => !isEntryEmpty(entry));
   if (filledEntries.length < 2) {
     message.warning('凭证模板至少需要两条有效分录');
@@ -860,9 +872,7 @@ function buildTemplateEntries(): FmsVoucherApi.VoucherEntry[] | undefined {
 }
 
 /** 构建凭证业务分录 */
-function buildVoucherEntry(
-  entry: VoucherEntryForm,
-): FmsVoucherApi.VoucherEntry {
+function buildVoucherEntry(entry: VoucherEntryForm): FmsVoucherEntrySaveReqVO {
   return {
     ...entry,
     subjectId: entry.subjectId!,
@@ -954,7 +964,7 @@ function handleTemplateCommand(command: 'apply' | 'save') {
 }
 
 /** 套用凭证模板 */
-async function applyTemplate(template: FmsVoucherTemplateApi.VoucherTemplate) {
+async function applyTemplate(template: FmsVoucherTemplateRespVO) {
   const unavailableSubject = template.entries.find((entry) => {
     const subject = getSubject(entry.subjectId);
     return (
@@ -970,7 +980,7 @@ async function applyTemplate(template: FmsVoucherTemplateApi.VoucherTemplate) {
   entries.value = template.entries.map((entry) => ({
     ...entry,
     rowKey: Symbol('voucher-entry'),
-    auxiliaries: entry.auxiliaries.map((item) => ({ ...item })),
+    auxiliaries: (entry.auxiliaries ?? []).map((item) => ({ ...item })),
   }));
   padEntries();
   await Promise.all(
@@ -1106,11 +1116,9 @@ function removePageShortcutListener() {
 }
 
 /** 平铺会计科目树 */
-function flattenSubjects(
-  tree: FmsSubjectApi.Subject[],
-): FmsSubjectApi.Subject[] {
-  const result: FmsSubjectApi.Subject[] = [];
-  const walk = (nodes: FmsSubjectApi.Subject[]) => {
+function flattenSubjects(tree: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
+  const result: FmsSubjectRespVO[] = [];
+  const walk = (nodes: FmsSubjectRespVO[]) => {
     for (const node of nodes) {
       result.push(node);
       if (node.children?.length) walk(node.children);

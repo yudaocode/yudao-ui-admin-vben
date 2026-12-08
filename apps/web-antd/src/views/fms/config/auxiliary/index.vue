@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -28,9 +28,9 @@ import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
+import ItemForm from './components/auxiliary-item-form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
-import ImportForm from './modules/import-form.vue';
-import ItemForm from './modules/item-form.vue';
+import ImportForm from './modules/item-import-form.vue';
 import TypeForm from './modules/type-form.vue';
 
 defineOptions({ name: 'FmsAuxiliary' });
@@ -40,8 +40,8 @@ const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore();
 
 const typeLoading = ref(false); // 类别列表的加载中
-const typeList = ref<FmsAuxiliaryTypeApi.AuxiliaryType[]>([]); // 辅助核算类别列表
-const currentAuxiliaryType = ref<FmsAuxiliaryTypeApi.AuxiliaryType>(); // 当前辅助核算类别
+const typeList = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
+const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>(); // 当前辅助核算类别
 const checkedIds = ref<number[]>([]); // 选中的项目编号数组
 const exportLoading = ref(false); // 导出的加载中
 const gridMounted = ref(false); // 表格是否已挂载，避免挂载前触发查询
@@ -97,7 +97,7 @@ function refreshColumns() {
 }
 
 /** 切换辅助核算类别 */
-async function handleTypeChange(row?: FmsAuxiliaryTypeApi.AuxiliaryType) {
+async function handleTypeChange(row?: FmsAuxiliaryTypeRespVO) {
   const typeChanged = currentAuxiliaryType.value?.id !== row?.id;
   currentAuxiliaryType.value = row;
   if (typeChanged) {
@@ -132,12 +132,12 @@ async function getTypeList() {
 }
 
 /** 打开类别表单 */
-function openTypeForm(row?: FmsAuxiliaryTypeApi.AuxiliaryType) {
+function openTypeForm(row?: FmsAuxiliaryTypeRespVO) {
   typeFormModalApi.setData(row ?? null).open();
 }
 
 /** 删除辅助核算类别 */
-async function handleDeleteType(row: FmsAuxiliaryTypeApi.AuxiliaryType) {
+async function handleDeleteType(row: FmsAuxiliaryTypeRespVO) {
   if (!accountSetId.value) return;
   try {
     await deleteAuxiliaryType(accountSetId.value, row.id!);
@@ -155,7 +155,7 @@ function handleCreateItem() {
 }
 
 /** 编辑项目 */
-function handleEdit(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
+function handleEdit(row: FmsAuxiliaryItemRespVO) {
   if (!currentAuxiliaryType.value) return;
   itemFormModalApi
     .setData({ auxiliaryType: currentAuxiliaryType.value, row })
@@ -165,7 +165,7 @@ function handleEdit(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
 /** 修改辅助核算项目状态 */
 async function handleStatusChange(
   checked: boolean | number | string,
-  row: FmsAuxiliaryItemApi.AuxiliaryItem,
+  row: FmsAuxiliaryItemRespVO,
 ) {
   const newStatus = checked
     ? CommonStatusEnum.ENABLE
@@ -182,7 +182,7 @@ async function handleStatusChange(
 }
 
 /** 删除项目 */
-async function handleDelete(row: FmsAuxiliaryItemApi.AuxiliaryItem) {
+async function handleDelete(row: FmsAuxiliaryItemRespVO) {
   try {
     await deleteAuxiliaryItemList(row.accountSetId!, [row.id!]);
     message.success($t('ui.actionMessage.deleteSuccess'));
@@ -246,7 +246,7 @@ async function handleExport() {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: FmsAuxiliaryItemApi.AuxiliaryItem[];
+  records: FmsAuxiliaryItemRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -287,7 +287,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<FmsAuxiliaryItemApi.AuxiliaryItem>,
+  } as VxeTableGridOptions<FmsAuxiliaryItemRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

@@ -1,11 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherStatisticsApi } from '#/api/fms/voucher/statistics';
+import type { FmsVoucherStatisticsRespVO } from '#/api/fms/voucher/statistics';
 
 import { markRaw } from 'vue';
 
 import { NumberRangeInput } from '#/components/number-range-input';
-import FmsVoucherWordSelect from '#/views/fms/config/voucher-word/components/voucher-word-select.vue';
+import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 拆分数字区间到最小/最大查询字段 */
@@ -74,7 +74,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsVoucherStatisticsApi.Statistics>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsVoucherStatisticsRespVO>['columns'] {
   return [
     {
       field: 'subjectCode',
@@ -107,7 +107,7 @@ export function buildFooterMethod(getMinLevel: () => number | undefined) {
     data,
   }: {
     columns: Array<{ field?: string }>;
-    data: FmsVoucherStatisticsApi.Statistics[];
+    data: FmsVoucherStatisticsRespVO[];
   }) => {
     const totalRows = (data || []).filter(
       (item) => item.level === getMinLevel(),

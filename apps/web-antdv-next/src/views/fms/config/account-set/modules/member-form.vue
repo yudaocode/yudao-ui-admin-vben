@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
-import type { FmsAccountUserApi } from '#/api/fms/config/account-user';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
+import type { FmsAccountUserRespVO } from '#/api/fms/config/account-user';
 
 import { ref } from 'vue';
 
@@ -23,8 +23,8 @@ defineOptions({ name: 'FmsAccountSetMemberForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const accountSet = ref<FmsAccountSetApi.AccountSet>(); // 当前账套
-const memberList = ref<FmsAccountUserApi.AccountUser[]>([]); // 账套成员列表
+const accountSet = ref<FmsAccountSetRespVO>(); // 当前账套
+const memberList = ref<FmsAccountUserRespVO[]>([]); // 账套成员列表
 const levelOptions = getDictOptions(
   DICT_TYPE.FMS_ACCOUNT_USER_LEVEL,
   'number',
@@ -80,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
       memberList.value = [];
       return;
     }
-    accountSet.value = modalApi.getData() as FmsAccountSetApi.AccountSet;
+    accountSet.value = modalApi.getData() as FmsAccountSetRespVO;
     if (!accountSet.value?.id) {
       return;
     }

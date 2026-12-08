@@ -1,10 +1,15 @@
 <script lang="ts" setup>
 import type { TableColumnsType } from 'antdv-next';
 
-import type { FmsClosingSchemeApi } from '#/api/fms/closing/scheme';
-import type { FmsClosingTemplateApi } from '#/api/fms/closing/template';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsClosingSchemeRespVO,
+  FmsClosingSchemeSaveReqVO,
+  FmsClosingSchemeSubjectRuleRespVO,
+  FmsClosingSchemeSubjectRuleSaveReqVO,
+} from '#/api/fms/closing/scheme';
+import type { FmsClosingTemplateRespVO } from '#/api/fms/closing/template';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +24,7 @@ import {
   deleteClosingScheme,
   updateClosingScheme,
 } from '#/api/fms/closing/scheme';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import {
   FMS_CLOSING_TIME_TYPE,
   FMS_DEBIT_CREDIT_DIRECTION,
@@ -35,14 +40,14 @@ const emit = defineEmits(['success']);
 /** 弹窗数据 */
 interface SchemeFormData {
   accountSetId: number; // 账套编号
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
-  voucherWords: FmsVoucherWordApi.VoucherWord[]; // 凭证字列表
-  scheme?: FmsClosingSchemeApi.ClosingScheme; // 编辑的结账方案
-  template?: FmsClosingTemplateApi.ClosingTemplate; // 选用的结账模板
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
+  voucherWords: FmsVoucherWordRespVO[]; // 凭证字列表
+  scheme?: FmsClosingSchemeRespVO; // 编辑的结账方案
+  template?: FmsClosingTemplateRespVO; // 选用的结账模板
 }
 
 /** 凭证分录规则行 */
-interface SubjectRuleRow extends FmsClosingSchemeApi.SubjectRule {
+interface SubjectRuleRow extends FmsClosingSchemeSubjectRuleRespVO {
   rowKey: number; // 行标识
 }
 
@@ -203,7 +208,7 @@ async function handleSubmit() {
     return;
   }
   const values = await formApi.getValues();
-  const data: FmsClosingSchemeApi.SaveReq = {
+  const data: FmsClosingSchemeSaveReqVO = {
     id: schemeId.value,
     accountSetId: modalData.value.accountSetId,
     name: values.name,
@@ -212,6 +217,7 @@ async function handleSubmit() {
     formulaRule: values.formulaRule,
     timeType: values.timeType,
     voucherWordId: values.voucherWordId,
+    // 分录规则已通过 validateSubjectRules 校验，科目均已选择
     subjects: subjectRules.value.map(
       ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
         digest,
@@ -220,7 +226,7 @@ async function handleSubmit() {
         subjectId,
         subjectCode,
       }),
-    ),
+    ) as FmsClosingSchemeSubjectRuleSaveReqVO[],
   };
   submitting.value = true;
   try {

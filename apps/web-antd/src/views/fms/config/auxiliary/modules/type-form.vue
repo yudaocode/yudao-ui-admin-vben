@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
+import type {
+  FmsAuxiliaryTypeRespVO,
+  FmsAuxiliaryTypeSaveReqVO,
+} from '#/api/fms/config/auxiliary/type';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +25,7 @@ const emit = defineEmits(['success']);
 
 const fmsStore = useFmsStore();
 
-const formData = ref<FmsAuxiliaryTypeApi.AuxiliaryType>(); // 编辑时的类别
+const formData = ref<FmsAuxiliaryTypeRespVO>(); // 编辑时的类别
 const getTitle = computed(() => (formData.value?.id ? '编辑类别' : '新增类别'));
 
 const [Form, formApi] = useVbenForm({
@@ -49,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsAuxiliaryTypeApi.AuxiliaryType = formData.value?.id
+    const data: FmsAuxiliaryTypeSaveReqVO = formData.value?.id
       ? { ...formData.value, name: values.name }
       : { accountSetId, name: values.name };
     try {
@@ -74,7 +77,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsAuxiliaryTypeApi.AuxiliaryType;
+    const data = modalApi.getData() as FmsAuxiliaryTypeRespVO;
     formData.value = data?.id ? data : undefined;
     await formApi.setValues({ name: data?.name ?? '' });
   },

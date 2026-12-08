@@ -1,18 +1,22 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsLedgerQuantityDetailRespVO } from '#/api/fms/ledger';
 
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 获得汇总行样式类名（期初、本期合计、本年累计等非明细行） */
-export function getLedgerRowClassName({ row }: { row: FmsLedgerApi.Detail }) {
+export function getLedgerRowClassName({
+  row,
+}: {
+  row: FmsLedgerQuantityDetailRespVO;
+}) {
   return row.rowType === 2 ? '' : 'fms-ledger-summary-row';
 }
 
 /** 过滤出数量核算科目树 */
 export function filterQuantitySubjects(
-  subjects: FmsSubjectApi.Subject[],
-): FmsSubjectApi.Subject[] {
+  subjects: FmsSubjectRespVO[],
+): FmsSubjectRespVO[] {
   return subjects.flatMap((subject) => {
     const children = filterQuantitySubjects(subject.children || []);
     return subject.quantityAccounting ? [{ ...subject, children }] : children;
@@ -34,19 +38,19 @@ function buildNumberColumn(field: string, title: string, width: number) {
 /** 构建单价列，按数量和金额实时计算 */
 function buildUnitPriceColumn(
   title: string,
-  getUnitPrice: (row: FmsLedgerApi.Detail) => number | undefined,
+  getUnitPrice: (row: FmsLedgerQuantityDetailRespVO) => number | undefined,
 ) {
   return {
     title,
     width: 110,
     align: 'right' as const,
-    formatter: ({ row }: { row: FmsLedgerApi.Detail }) =>
+    formatter: ({ row }: { row: FmsLedgerQuantityDetailRespVO }) =>
       formatMoney(getUnitPrice(row)),
   };
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.Detail>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityDetailRespVO>['columns'] {
   return [
     { field: 'accountDate', title: '日期', width: 110, align: 'center' },
     {

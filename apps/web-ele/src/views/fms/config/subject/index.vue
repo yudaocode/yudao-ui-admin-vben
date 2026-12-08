@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -35,8 +35,8 @@ import {
   FMS_SUBJECT_TYPE,
 } from '#/views/fms/utils/constants';
 
+import Form from './components/subject-form.vue';
 import { useGridColumns } from './data';
-import Form from './modules/form.vue';
 import ImportForm from './modules/import-form.vue';
 
 defineOptions({ name: 'FmsSubject' });
@@ -48,7 +48,7 @@ const fmsStore = useFmsStore(); // FMS 状态
 
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
 const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET); // 当前科目类型
-const subjectList = ref<FmsSubjectApi.Subject[]>([]); // 科目平铺列表
+const subjectList = ref<FmsSubjectRespVO[]>([]); // 科目平铺列表
 const checkedIds = ref<number[]>([]); // 选中的科目编号
 const batchLoading = ref(false); // 批量操作的加载中
 const exportLoading = ref(false); // 导出的加载中
@@ -75,7 +75,7 @@ function handleCreate() {
 }
 
 /** 编辑科目 */
-function handleEdit(row: FmsSubjectApi.Subject) {
+function handleEdit(row: FmsSubjectRespVO) {
   const parent = subjectList.value.find((item) => item.id === row.parentId);
   formModalApi
     .setData({ type: 'update', subjectType: subjectType.value, row, parent })
@@ -83,7 +83,7 @@ function handleEdit(row: FmsSubjectApi.Subject) {
 }
 
 /** 新建下级科目 */
-function handleAppend(row: FmsSubjectApi.Subject) {
+function handleAppend(row: FmsSubjectRespVO) {
   // 附带当前下级科目，用于建议下级科目编码
   const parent = {
     ...row,
@@ -101,10 +101,7 @@ function handleImport() {
 }
 
 /** 修改科目状态 */
-async function handleStatusChange(
-  checked: boolean,
-  row: FmsSubjectApi.Subject,
-) {
+async function handleStatusChange(checked: boolean, row: FmsSubjectRespVO) {
   if (!accountSetId.value) return;
   const status = checked
     ? FMS_SUBJECT_STATUS.ENABLED
@@ -124,7 +121,7 @@ async function handleStatusChange(
 }
 
 /** 删除科目 */
-async function handleDelete(row: FmsSubjectApi.Subject) {
+async function handleDelete(row: FmsSubjectRespVO) {
   if (!accountSetId.value) return;
   try {
     await confirm(`确认删除科目“${row.code} ${row.name}”吗？`);
@@ -225,11 +222,7 @@ const hasBatchPermission = computed(
 );
 
 /** 记录表格选中项 */
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: FmsSubjectApi.Subject[];
-}) {
+function handleRowCheckboxChange({ records }: { records: FmsSubjectRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -296,7 +289,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<FmsSubjectApi.Subject>,
+  } as VxeTableGridOptions<FmsSubjectRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

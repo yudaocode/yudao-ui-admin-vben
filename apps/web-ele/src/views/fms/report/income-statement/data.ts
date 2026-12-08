@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsReportApi } from '#/api/fms/report';
+import type { FmsReportItemRespVO } from '#/api/fms/report';
 
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsReportApi.ReportItem>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsReportItemRespVO>['columns'] {
   return [
     {
       field: 'name',

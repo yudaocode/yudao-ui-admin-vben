@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 
 import { ref } from 'vue';
 
@@ -30,7 +30,7 @@ const attachmentUrls = ref<string[]>([]); // 附件地址列表
 const editable = ref(false); // 附件的是否可编辑
 
 /** 打开凭证附件弹窗 */
-function open(currentAccountSetId: number, voucher: FmsVoucherApi.Voucher) {
+function open(currentAccountSetId: number, voucher: FmsVoucherRespVO) {
   // 回显凭证附件，并按凭证状态和权限判断是否可编辑
   accountSetId.value = currentAccountSetId;
   voucherId.value = voucher.id;

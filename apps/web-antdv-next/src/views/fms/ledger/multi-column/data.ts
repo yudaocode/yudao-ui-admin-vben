@@ -1,12 +1,15 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type {
+  FmsLedgerDetailRespVO,
+  FmsLedgerMultiColumnColumnRespVO,
+} from '#/api/fms/ledger';
 
 import { FMS_DEBIT_CREDIT_DIRECTION } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 列表基础字段，动态科目列由 buildMultiColumnColumns 追加 */
-export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.Detail>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsLedgerDetailRespVO>['columns'] {
   return [
     { field: 'accountDate', title: '日期', width: 110, align: 'center' },
     {
@@ -44,8 +47,8 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.Detail>['colu
 
 /** 构建多栏账列表字段，按余额方向追加借方/贷方专栏分组 */
 export function buildMultiColumnColumns(
-  columnSubjects: FmsLedgerApi.MultiColumnSubject[],
-): VxeTableGridOptions<FmsLedgerApi.Detail>['columns'] {
+  columnSubjects: FmsLedgerMultiColumnColumnRespVO[],
+): VxeTableGridOptions<FmsLedgerDetailRespVO>['columns'] {
   const buildChildColumns = (balanceDirection: number) =>
     columnSubjects
       .filter((column) => column.balanceDirection === balanceDirection)
@@ -72,8 +75,8 @@ export function buildMultiColumnColumns(
 
 /** 过滤出含下级科目的科目树 */
 export function filterParentSubjects(
-  items: FmsSubjectApi.Subject[],
-): FmsSubjectApi.Subject[] {
+  items: FmsSubjectRespVO[],
+): FmsSubjectRespVO[] {
   return items.flatMap((item) =>
     item.children?.length
       ? [{ ...item, children: filterParentSubjects(item.children) }]
@@ -82,6 +85,6 @@ export function filterParentSubjects(
 }
 
 /** 获得汇总行样式类名 */
-export function getLedgerRowClassName({ row }: { row: FmsLedgerApi.Detail }) {
+export function getLedgerRowClassName({ row }: { row: FmsLedgerDetailRespVO }) {
   return row.rowType === 2 ? '' : 'fms-ledger-summary-row';
 }

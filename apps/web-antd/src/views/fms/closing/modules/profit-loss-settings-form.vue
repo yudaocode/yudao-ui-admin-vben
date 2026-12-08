@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import type { FmsClosingSchemeApi } from '#/api/fms/closing/scheme';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type {
+  FmsClosingSchemeRespVO,
+  FmsProfitLossSettingsSaveReqVO,
+} from '#/api/fms/closing/scheme';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { computed, ref } from 'vue';
 
@@ -28,9 +31,9 @@ const emit = defineEmits(['success']);
 interface ProfitLossSettingsFormData {
   accountSetId: number; // 账套编号
   month: string; // 会计期间
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
-  voucherWords: FmsVoucherWordApi.VoucherWord[]; // 凭证字列表
-  settings?: FmsClosingSchemeApi.ClosingScheme; // 已保存的结转损益设置
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
+  voucherWords: FmsVoucherWordRespVO[]; // 凭证字列表
+  settings?: FmsClosingSchemeRespVO; // 已保存的结转损益设置
 }
 
 const modalData = ref<ProfitLossSettingsFormData>(); // 弹窗数据
@@ -67,7 +70,7 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid || !modalData.value) return;
     const values = await formApi.getValues();
-    const data: FmsClosingSchemeApi.ProfitLossSettings = {
+    const data: FmsProfitLossSettingsSaveReqVO = {
       accountSetId: modalData.value.accountSetId,
       voucherWordId: values.voucherWordId,
       digest: values.digest,

@@ -1,12 +1,12 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerQuantityGeneralRespVO } from '#/api/fms/ledger';
 
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 平铺数量金额总账树，去掉下级节点引用 */
 export function flattenBalanceTree(
-  items: FmsLedgerApi.SubjectBalance[],
-): FmsLedgerApi.SubjectBalance[] {
+  items: FmsLedgerQuantityGeneralRespVO[],
+): FmsLedgerQuantityGeneralRespVO[] {
   return items.flatMap((item) => [
     { ...item, children: [] },
     ...flattenBalanceTree(item.children || []),
@@ -26,7 +26,7 @@ function buildNumberColumn(field: string, title: string, width: number) {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.SubjectBalance>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRespVO>['columns'] {
   return [
     {
       field: 'subjectCode',

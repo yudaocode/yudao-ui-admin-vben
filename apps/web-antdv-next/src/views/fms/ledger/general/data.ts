@@ -1,10 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerGeneralRespVO } from '#/api/fms/ledger';
 
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.General>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsLedgerGeneralRespVO>['columns'] {
   return [
     {
       field: 'subjectCode',
@@ -42,7 +42,7 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerApi.General>['col
 }
 
 /** 合并相同科目的编码和名称列 */
-export function buildSpanMethod(getData: () => FmsLedgerApi.General[]) {
+export function buildSpanMethod(getData: () => FmsLedgerGeneralRespVO[]) {
   return ({
     rowIndex,
     columnIndex,

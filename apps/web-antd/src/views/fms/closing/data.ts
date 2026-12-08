@@ -1,8 +1,8 @@
 import type { Dayjs } from 'dayjs';
 
 import type { VbenFormSchema } from '#/adapter/form';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
-import type { FmsVoucherWordApi } from '#/api/fms/config/voucher-word';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
+import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { markRaw } from 'vue';
 
@@ -10,8 +10,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
-import FmsVoucherWordSelect from '#/views/fms/config/voucher-word/components/voucher-word-select.vue';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
+import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
 const formulaRuleOptions = getDictOptions(DICT_TYPE.FMS_FORMULA_RULE, 'number');
 const timeTypeOptions = getDictOptions(
   DICT_TYPE.FMS_CLOSING_TIME_TYPE,
@@ -28,8 +28,8 @@ const voucherTypeOptions = getDictOptions(
 
 /** 期末结转方案表单 */
 export function useSchemeFormSchema(
-  subjects: FmsSubjectApi.Subject[],
-  voucherWords: FmsVoucherWordApi.VoucherWord[],
+  subjects: FmsSubjectRespVO[],
+  voucherWords: FmsVoucherWordRespVO[],
 ): VbenFormSchema[] {
   return [
     {
@@ -94,7 +94,7 @@ export function useSchemeFormSchema(
 
 /** 结账模板表单 */
 export function useTemplateFormSchema(
-  subjects: FmsSubjectApi.Subject[],
+  subjects: FmsSubjectRespVO[],
 ): VbenFormSchema[] {
   return [
     {
@@ -171,9 +171,9 @@ export function useTemplateFormSchema(
 /** 结转损益参数设置表单 */
 export function useProfitLossSettingsFormSchema(
   month: string,
-  profitLossSubjects: FmsSubjectApi.Subject[],
-  closingSubjects: FmsSubjectApi.Subject[],
-  voucherWords: FmsVoucherWordApi.VoucherWord[],
+  profitLossSubjects: FmsSubjectRespVO[],
+  closingSubjects: FmsSubjectRespVO[],
+  voucherWords: FmsVoucherWordRespVO[],
 ): VbenFormSchema[] {
   return [
     {
@@ -260,7 +260,7 @@ export function useProfitLossSettingsFormSchema(
 
 /** 专用结转设置表单 */
 export function useSpecialClosingSettingsFormSchema(
-  voucherWords: FmsVoucherWordApi.VoucherWord[],
+  voucherWords: FmsVoucherWordRespVO[],
 ): VbenFormSchema[] {
   return [
     {

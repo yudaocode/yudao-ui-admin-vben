@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsVoucherTemplateCategoryApi } from '#/api/fms/config/voucher-template-category';
+import type {
+  FmsVoucherTemplateCategoryRespVO,
+  FmsVoucherTemplateCategorySaveReqVO,
+} from '#/api/fms/config/voucher-template-category';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { useCategoryFormSchema } from '../data';
 /** 弹窗数据 */
 interface CategoryFormData {
   accountSetId: number; // 账套编号
-  row?: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory; // 编辑的分类
+  row?: FmsVoucherTemplateCategoryRespVO; // 编辑的分类
 }
 
 const emit = defineEmits(['success']);
@@ -49,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsVoucherTemplateCategoryApi.VoucherTemplateCategory = {
+    const data: FmsVoucherTemplateCategorySaveReqVO = {
       id: values.id,
       accountSetId: formData.value!.accountSetId,
       name: values.name,

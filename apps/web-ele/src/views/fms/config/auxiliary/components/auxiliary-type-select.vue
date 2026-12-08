@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FmsAuxiliaryTypeApi } from '#/api/fms/config/auxiliary/type';
+import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 
 import { computed, ref, watch } from 'vue';
 
@@ -33,14 +33,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   change: [value: number | number[] | undefined];
-  loaded: [list: FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]];
+  loaded: [list: FmsAuxiliaryTypeRespVO[]];
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
 const fmsStore = useFmsStore();
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
 const loading = ref(false); // 辅助核算类别列表的加载中
-const auxiliaryTypeList = ref<FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]>([]); // 辅助核算类别列表
+const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
 
 const selectValue = computed({
   get: () => props.modelValue,

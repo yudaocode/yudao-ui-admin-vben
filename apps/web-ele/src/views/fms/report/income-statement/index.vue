@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsReportApi } from '#/api/fms/report';
-import type { FmsIncomeStatementApi } from '#/api/fms/report/income-statement';
+import type { FmsReportItemRespVO, FmsReportListReqVO } from '#/api/fms/report';
+import type { FmsIncomeStatementCheckRespVO } from '#/api/fms/report/income-statement';
 
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -17,10 +17,10 @@ import {
   exportIncomeStatement,
   getIncomeStatement,
 } from '#/api/fms/report/income-statement';
-import FmsReportCheckAlert from '#/views/fms/report/components/fms-report-check-alert.vue';
-import FmsReportFormulaForm from '#/views/fms/report/components/fms-report-formula-form.vue';
-import FmsReportPeriodBar from '#/views/fms/report/components/fms-report-period-bar.vue';
-import FmsReportPrintButton from '#/views/fms/report/components/fms-report-print-button.vue';
+import FmsReportCheckAlert from '#/views/fms/report/components/check-alert.vue';
+import FmsReportFormulaForm from '#/views/fms/report/components/formula-form.vue';
+import FmsReportPeriodBar from '#/views/fms/report/components/period-bar.vue';
+import FmsReportPrintButton from '#/views/fms/report/components/print-button.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
 
@@ -31,10 +31,10 @@ defineOptions({ name: 'FmsIncomeStatement' });
 const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
 const exportLoading = ref(false); // 导出的加载中
-const list = ref<FmsReportApi.ReportItem[]>([]); // 利润表的项目列表
-const checkResult = ref<FmsIncomeStatementApi.IncomeStatementCheck>(); // 检查结果
+const list = ref<FmsReportItemRespVO[]>([]); // 利润表的项目列表
+const checkResult = ref<FmsIncomeStatementCheckRespVO>(); // 检查结果
 const periodLabel = ref(''); // 会计期间文本，用于打印和导出文件名
-const queryParams = reactive<FmsReportApi.ListReq>({
+const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',
   endMonth: '',
@@ -52,7 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       isHover: true,
     },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<FmsReportApi.ReportItem>,
+  } as VxeTableGridOptions<FmsReportItemRespVO>,
 });
 
 watch(accountSetId, () => getList());
@@ -102,7 +102,7 @@ async function handleExport() {
 }
 
 /** 项目名称样式：按层级缩进，汇总项加粗 */
-function itemClass(item: FmsReportApi.ReportItem) {
+function itemClass(item: FmsReportItemRespVO) {
   return [
     {
       'pl-5': item.level === 2,
@@ -113,7 +113,7 @@ function itemClass(item: FmsReportApi.ReportItem) {
 }
 
 /** 打开公式编辑弹窗 */
-function openFormula(item: FmsReportApi.ReportItem) {
+function openFormula(item: FmsReportItemRespVO) {
   formulaFormRef.value?.open(item, 'income');
 }
 </script>

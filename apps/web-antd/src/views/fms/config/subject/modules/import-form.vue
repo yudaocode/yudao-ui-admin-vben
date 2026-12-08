@@ -2,7 +2,7 @@
 import type { UploadFile } from 'ant-design-vue';
 import type { FileType } from 'ant-design-vue/es/upload/interface';
 
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type { FmsSubjectImportRespVO } from '#/api/fms/config/subject';
 
 import { computed, ref } from 'vue';
 
@@ -25,7 +25,7 @@ const templateLoading = ref(false); // 导入模板的下载中
 const accountSetId = ref(0); // 当前账套编号
 const file = ref<File>(); // 待导入的文件
 const fileList = ref<UploadFile[]>([]); // 上传组件的文件列表
-const importResult = ref<FmsSubjectApi.ImportResp>(); // 导入结果
+const importResult = ref<FmsSubjectImportRespVO>(); // 导入结果
 
 const failureRows = computed(() =>
   Object.entries(importResult.value?.failureReasons || {}).map(

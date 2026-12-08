@@ -1,13 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsFinanceIndicatorApi } from '#/api/fms/config/finance-indicator';
+import type { FmsFinanceIndicatorRespVO } from '#/api/fms/config/finance-indicator';
 
 import { z } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsFinanceIndicatorApi.FinanceIndicator>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsFinanceIndicatorRespVO>['columns'] {
   return [
     { field: 'name', title: '名称', minWidth: 160 },
     { field: 'code', title: '编码', minWidth: 140 },

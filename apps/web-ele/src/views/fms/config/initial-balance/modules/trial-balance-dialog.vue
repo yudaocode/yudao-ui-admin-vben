@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FmsInitialBalanceApi } from '#/api/fms/config/initial-balance';
+import type { FmsTrialBalanceRespVO } from '#/api/fms/config/initial-balance';
 
 import { computed, ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { formatAmount } from '#/views/fms/utils/format';
 
 defineOptions({ name: 'FmsTrialBalanceDialog' });
 
-const result = ref<FmsInitialBalanceApi.TrialBalance>(); // 试算平衡结果
+const result = ref<FmsTrialBalanceRespVO>(); // 试算平衡结果
 
 // 试算平衡明细行
 const rows = computed(() =>

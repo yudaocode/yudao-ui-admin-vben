@@ -2,7 +2,7 @@
 import type { SubjectBalanceRow } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsLedgerApi } from '#/api/fms/ledger';
+import type { FmsLedgerListReqVO } from '#/api/fms/ledger';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -18,7 +18,7 @@ import {
   exportLedgerSubjectBalance,
   getLedgerSubjectBalanceList,
 } from '#/api/fms/ledger';
-import FmsLedgerSearchBar from '#/views/fms/ledger/components/ledger-search-bar.vue';
+import FmsLedgerSearchBar from '#/views/fms/ledger/components/search-bar.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
   FMS_SUBJECT_BALANCE_NODE_TYPE,
@@ -35,7 +35,7 @@ const fmsStore = useFmsStore(); // FMS 状态
 const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
 const isExpandAll = ref(false); // 是否展开所有级次
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const queryParams = reactive<FmsLedgerApi.ListReq>({
+const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
@@ -91,7 +91,7 @@ async function init() {
 }
 
 /** 处理查询条件变化 */
-function handleQuery(value: Omit<FmsLedgerApi.ListReq, 'accountSetId'>) {
+function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
   Object.assign(queryParams, value, { accountSetId: accountSetId.value || 0 });
   gridApi.reload();
 }

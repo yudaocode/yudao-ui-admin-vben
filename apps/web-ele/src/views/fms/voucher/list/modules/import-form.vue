@@ -6,7 +6,7 @@ import type {
   UploadUserFile,
 } from 'element-plus';
 
-import type { FmsVoucherApi } from '#/api/fms/voucher';
+import type { FmsVoucherImportRespVO } from '#/api/fms/voucher';
 
 import { computed, ref } from 'vue';
 
@@ -37,7 +37,7 @@ const templateLoading = ref(false); // 导入模板的下载中
 const file = ref<File>(); // 待导入的文件
 const uploadRef = ref<UploadInstance>(); // 上传组件
 const fileList = ref<UploadUserFile[]>([]); // 上传组件的文件列表
-const result = ref<FmsVoucherApi.ImportResp>(); // 凭证导入结果
+const result = ref<FmsVoucherImportRespVO>(); // 凭证导入结果
 
 /** 凭证导入结果摘要 */
 const importResultSummary = computed(() => {

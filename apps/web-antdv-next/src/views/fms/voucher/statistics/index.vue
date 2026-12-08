@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsVoucherStatisticsApi } from '#/api/fms/voucher/statistics';
+import type {
+  FmsVoucherStatisticsReqVO,
+  FmsVoucherStatisticsRespVO,
+} from '#/api/fms/voucher/statistics';
 
 import { computed, onMounted, ref, toRaw, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -17,7 +20,7 @@ import {
   exportVoucherStatistics,
   getVoucherStatisticsList,
 } from '#/api/fms/voucher/statistics';
-import FmsPrintPreview from '#/views/fms/components/print/fms-print-preview.vue';
+import FmsPrintPreview from '#/views/fms/components/print/preview.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
   buildPeriodFilename,
@@ -37,7 +40,7 @@ const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套�
 
 const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
 const exportLoading = ref(false); // 导出的加载中
-const lastQuery = ref<FmsVoucherStatisticsApi.StatisticsReq>(); // 最近一次查询参数
+const lastQuery = ref<FmsVoucherStatisticsReqVO>(); // 最近一次查询参数
 
 const [PrintModal, printModalApi] = useVbenModal({
   connectedComponent: FmsPrintPreview,
@@ -73,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             lastQuery.value = undefined;
             return { list: [], total: 0 };
           }
-          const queryParams: FmsVoucherStatisticsApi.StatisticsReq = {
+          const queryParams: FmsVoucherStatisticsReqVO = {
             accountSetId: accountSetId.value,
             startMonth,
             endMonth,
@@ -99,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<FmsVoucherStatisticsApi.Statistics>,
+  } as VxeTableGridOptions<FmsVoucherStatisticsRespVO>,
 });
 
 watch(accountSetId, () => init());
@@ -151,7 +154,7 @@ function handleCreate() {
 }
 
 /** 打开科目明细账 */
-function openDetail(row: FmsVoucherStatisticsApi.Statistics) {
+function openDetail(row: FmsVoucherStatisticsRespVO) {
   if (!hasAccessByCodes(['fms:ledger:detail:query']) || !lastQuery.value) {
     return;
   }

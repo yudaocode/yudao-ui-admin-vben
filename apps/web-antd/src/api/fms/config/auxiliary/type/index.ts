@@ -1,22 +1,24 @@
 import { requestClient } from '#/api/request';
 
-export namespace FmsAuxiliaryTypeApi {
-  /** 辅助核算类别 */
-  export interface AuxiliaryType {
-    id?: number; // 类别编号
-    accountSetId: number; // 账套编号
-    name: string; // 类别名称
-    type?: number; // 辅助核算类型
-    systemPreset?: boolean; // 是否系统预置
-  }
+/** FMS 辅助核算类别创建或修改 Request VO */
+export interface FmsAuxiliaryTypeSaveReqVO {
+  id?: number; // 编号
+  accountSetId: number; // 账套编号
+  name: string; // 名称
+}
 
-  /** 辅助核算类别下拉选项 */
-  export type AuxiliaryTypeOption = AuxiliaryType & { id: number };
+/** FMS 辅助核算类别 Response VO */
+export interface FmsAuxiliaryTypeRespVO {
+  id: number; // 编号
+  name: string; // 名称
+  systemPreset: boolean; // 是否系统预置
+  accountSetId: number; // 账套编号
+  type: number; // 类型
 }
 
 /** 查询辅助核算类别列表 */
 export function getAuxiliaryTypeList(accountSetId: number) {
-  return requestClient.get<FmsAuxiliaryTypeApi.AuxiliaryType[]>(
+  return requestClient.get<FmsAuxiliaryTypeRespVO[]>(
     '/fms/config/auxiliary-type/list',
     { params: { accountSetId } },
   );
@@ -24,19 +26,19 @@ export function getAuxiliaryTypeList(accountSetId: number) {
 
 /** 查询辅助核算类别精简列表 */
 export function getAuxiliaryTypeSimpleList(accountSetId: number) {
-  return requestClient.get<FmsAuxiliaryTypeApi.AuxiliaryTypeOption[]>(
+  return requestClient.get<FmsAuxiliaryTypeRespVO[]>(
     '/fms/config/auxiliary-type/simple-list',
     { params: { accountSetId } },
   );
 }
 
 /** 新增辅助核算类别 */
-export function createAuxiliaryType(data: FmsAuxiliaryTypeApi.AuxiliaryType) {
+export function createAuxiliaryType(data: FmsAuxiliaryTypeSaveReqVO) {
   return requestClient.post<number>('/fms/config/auxiliary-type/create', data);
 }
 
 /** 修改辅助核算类别 */
-export function updateAuxiliaryType(data: FmsAuxiliaryTypeApi.AuxiliaryType) {
+export function updateAuxiliaryType(data: FmsAuxiliaryTypeSaveReqVO) {
   return requestClient.put<boolean>('/fms/config/auxiliary-type/update', data);
 }
 

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsDigestApi } from '#/api/fms/config/digest';
+import type {
+  FmsDigestRespVO,
+  FmsDigestSaveReqVO,
+} from '#/api/fms/config/digest';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -43,7 +46,7 @@ const canSubmit = computed(() =>
 );
 
 interface CellDblclickEvent {
-  row: FmsDigestApi.Digest;
+  row: FmsDigestRespVO;
 }
 
 const [Form, formApi] = useVbenForm({
@@ -84,7 +87,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<FmsDigestApi.Digest>,
+  } as VxeTableGridOptions<FmsDigestRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -106,7 +109,7 @@ function open(id: number) {
 defineExpose({ open });
 
 /** 编辑常用摘要 */
-async function editDigest(row: FmsDigestApi.Digest) {
+async function editDigest(row: FmsDigestRespVO) {
   editingId.value = row.id;
   await formApi.setValues({ id: row.id, content: row.content });
 }
@@ -119,7 +122,7 @@ async function submitForm() {
   formLoading.value = true;
   try {
     const values = await formApi.getValues();
-    const data: FmsDigestApi.Digest = {
+    const data: FmsDigestSaveReqVO = {
       id: editingId.value,
       accountSetId: accountSetId.value,
       content: values.content,
@@ -134,7 +137,7 @@ async function submitForm() {
 }
 
 /** 删除常用摘要 */
-async function handleDelete(row: FmsDigestApi.Digest) {
+async function handleDelete(row: FmsDigestRespVO) {
   if (!accountSetId.value) return;
   try {
     // 删除的二次确认
@@ -146,7 +149,7 @@ async function handleDelete(row: FmsDigestApi.Digest) {
 }
 
 /** 套用常用摘要 */
-function selectDigest(row: FmsDigestApi.Digest) {
+function selectDigest(row: FmsDigestRespVO) {
   emit('select', row.content);
   modalApi.close();
 }

@@ -2,8 +2,13 @@
 import type { FmsInitialBalanceViewRow } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAuxiliaryItemApi } from '#/api/fms/config/auxiliary/item';
-import type { FmsInitialBalanceApi } from '#/api/fms/config/initial-balance';
+import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
+import type {
+  FmsInitialBalanceAmountsSaveReqVO,
+  FmsInitialBalanceAssistBalanceRespVO,
+  FmsInitialBalanceBalanceSaveReqVO,
+  FmsInitialBalanceRespVO,
+} from '#/api/fms/config/initial-balance';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
@@ -31,14 +36,18 @@ import {
 } from '#/views/fms/utils/constants';
 import { formatAmount, formatQuantity } from '#/views/fms/utils/format';
 
-import AmountInput from './components/amount-input.vue';
 import { AMOUNT_FIELDS, DIRECT_SUM_FIELDS, useGridColumns } from './data';
+import AmountInput from './modules/amount-input.vue';
 import AssistForm from './modules/assist-form.vue';
 import ImportForm from './modules/import-form.vue';
 import TrialBalanceDialog from './modules/trial-balance-dialog.vue';
 
 defineOptions({ name: 'FmsInitialBalance' });
 const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
+
+/** 辅助核算明细行的数据源：已保存的辅助核算余额，或新增时尚无组合编号的明细 */
+type AssistViewSource = Partial<FmsInitialBalanceAssistBalanceRespVO> &
+  Pick<FmsInitialBalanceAssistBalanceRespVO, 'auxiliaries'>;
 
 // ==================== 页面状态 ====================
 
@@ -176,7 +185,7 @@ async function handleExport() {
 
 /** 构建平铺行：父级科目在前，辅助明细紧跟所属科目 */
 function buildViewRows(
-  list: FmsInitialBalanceApi.InitialBalance[],
+  list: FmsInitialBalanceRespVO[],
 ): FmsInitialBalanceViewRow[] {
   const rows: FmsInitialBalanceViewRow[] = [];
   const levelMap = new Map<number, number>();
@@ -203,7 +212,7 @@ function buildViewRows(
 /** 构建辅助核算明细行 */
 function buildAssistViewRow(
   subject: FmsInitialBalanceViewRow,
-  assist: FmsInitialBalanceApi.AssistBalance,
+  assist: AssistViewSource,
   index: number,
 ): FmsInitialBalanceViewRow {
   return {
@@ -251,7 +260,7 @@ function openAssistForm(row: FmsInitialBalanceViewRow) {
 }
 
 /** 添加辅助核算明细行 */
-function addAssist(combinations: FmsAuxiliaryItemApi.AuxiliaryItemOption[][]) {
+function addAssist(combinations: FmsAuxiliaryItemRespVO[][]) {
   const subject = assistSubject.value;
   if (!subject) return;
   // 插入到所属科目的最后一条辅助明细之后
@@ -375,7 +384,7 @@ function aggregateRows() {
 async function handleSave() {
   if (!accountSetId.value || !editable.value) return;
   const assistRows = tableData.value.filter((row) => row.isAssist);
-  const balances: FmsInitialBalanceApi.UpdateReq[] = tableData.value
+  const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
     .filter((row) => !row.isAssist && row.isLeaf)
     .map((row) => ({
       subjectId: row.subjectId,
@@ -389,7 +398,7 @@ async function handleSave() {
     }));
   if (
     subjectType.value === FMS_SUBJECT_TYPE.PROFIT_LOSS &&
-    balances.some((item) => Math.abs(item.yearOpeningAmount) >= 0.005)
+    balances.some((item) => Math.abs(item.yearOpeningAmount ?? 0) >= 0.005)
   ) {
     message.warning('损益类科目的年初余额必须为 0');
     return;
@@ -407,7 +416,7 @@ async function handleSave() {
 /** 提取行的金额和数量字段 */
 function pickAmounts(
   row: FmsInitialBalanceViewRow,
-): FmsInitialBalanceApi.Amounts {
+): FmsInitialBalanceAmountsSaveReqVO {
   return {
     openingAmount: Number(row.openingAmount || 0),
     openingQuantity: Number(row.openingQuantity || 0),
@@ -423,7 +432,7 @@ function pickAmounts(
 }
 
 /** 构建全零的金额和数量字段 */
-function zeroAmounts(): FmsInitialBalanceApi.Amounts {
+function zeroAmounts(): FmsInitialBalanceAmountsSaveReqVO {
   return {
     openingAmount: 0,
     openingQuantity: 0,

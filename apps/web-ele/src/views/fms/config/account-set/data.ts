@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { FmsAccountSetApi } from '#/api/fms/config/account-set';
+import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
 import { markRaw } from 'vue';
 
@@ -18,7 +18,7 @@ import {
 import { UserSelect } from '#/views/system/user/components';
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<FmsAccountSetApi.AccountSet>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<FmsAccountSetRespVO>['columns'] {
   return [
     {
       field: 'companyName',

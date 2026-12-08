@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { FmsCurrencyApi } from '#/api/fms/config/currency';
+import type {
+  FmsCurrencyRespVO,
+  FmsCurrencySaveReqVO,
+} from '#/api/fms/config/currency';
 
 import { computed, ref } from 'vue';
 
@@ -13,7 +16,13 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<FmsCurrencyApi.Currency>();
+
+/** 币别保存参数，额外携带本位币标识 */
+type CurrencySavePayload = {
+  standard?: boolean; // 是否本位币
+} & FmsCurrencySaveReqVO;
+
+const formData = ref<FmsCurrencyRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['币别'])
@@ -40,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: FmsCurrencyApi.Currency = {
+    const data: CurrencySavePayload = {
       id: values.id,
       accountSetId: values.accountSetId,
       code: values.code.toUpperCase(),
@@ -62,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as FmsCurrencyApi.Currency;
+    const data = modalApi.getData() as FmsCurrencyRespVO;
     if (!data?.id) {
       await formApi.setValues({
         accountSetId: data?.accountSetId,

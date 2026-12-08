@@ -1,6 +1,11 @@
 <script lang="ts" setup>
-import type { FmsClosingTemplateApi } from '#/api/fms/closing/template';
-import type { FmsSubjectApi } from '#/api/fms/config/subject';
+import type {
+  FmsClosingTemplateRespVO,
+  FmsClosingTemplateSaveReqVO,
+  FmsClosingTemplateSubjectRuleRespVO,
+  FmsClosingTemplateSubjectRuleSaveReqVO,
+} from '#/api/fms/closing/template';
+import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +28,7 @@ import {
   createClosingTemplate,
   updateClosingTemplate,
 } from '#/api/fms/closing/template';
-import FmsSubjectSelect from '#/views/fms/config/subject/components/subject-select.vue';
+import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import {
   FMS_CLOSING_TEMPLATE_CATEGORY,
   FMS_DEBIT_CREDIT_DIRECTION,
@@ -38,13 +43,18 @@ const emit = defineEmits(['success']);
 /** 弹窗数据 */
 interface TemplateFormData {
   accountSetId: number; // 账套编号
-  subjects: FmsSubjectApi.Subject[]; // 末级科目列表
+  subjects: FmsSubjectRespVO[]; // 末级科目列表
   category?: number; // 新增时的模板分类
-  template?: FmsClosingTemplateApi.ClosingTemplate; // 编辑的结账模板
+  template?: FmsClosingTemplateRespVO; // 编辑的结账模板
 }
 
+/** 结账模板保存参数，额外携带系统预置编码 */
+type TemplateSavePayload = {
+  presetCode?: string; // 系统预置编码
+} & FmsClosingTemplateSaveReqVO;
+
 const modalData = ref<TemplateFormData>(); // 弹窗数据
-const subjectRules = ref<FmsClosingTemplateApi.SubjectRule[]>([]); // 凭证分录规则
+const subjectRules = ref<Partial<FmsClosingTemplateSubjectRuleRespVO>[]>([]); // 凭证分录规则
 
 const getTitle = computed(() =>
   modalData.value?.template?.id ? '编辑结账模板' : '新增结账模板',
@@ -74,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     const template = modalData.value.template;
     const values = await formApi.getValues();
-    const data: FmsClosingTemplateApi.ClosingTemplate = {
+    const data: TemplateSavePayload = {
       id: template?.id,
       accountSetId: modalData.value.accountSetId,
       presetCode: template?.presetCode,
@@ -84,6 +94,7 @@ const [Modal, modalApi] = useVbenModal({
       subjectId: values.subjectId,
       formulaRule: values.formulaRule,
       timeType: values.timeType,
+      // 分录规则已通过 validateSubjectRules 校验，科目均已选择
       subjects: subjectRules.value.map(
         ({ digest, direction, amountRatio, subjectId, subjectCode }) => ({
           digest,
@@ -92,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ),
+      ) as FmsClosingTemplateSubjectRuleSaveReqVO[],
       sort: values.sort,
     };
     modalApi.lock();
