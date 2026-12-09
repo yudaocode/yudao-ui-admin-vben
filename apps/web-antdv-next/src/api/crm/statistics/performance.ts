@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** CRM 员工业绩统计 Request VO */
+/** 员工业绩统计 Request VO */
 export interface CrmStatisticsPerformanceReqVO {
   deptId?: number; // 部门 id
   userId?: number; // 负责人用户 id
@@ -8,7 +8,7 @@ export interface CrmStatisticsPerformanceReqVO {
   times?: string[]; // 时间范围
 }
 
-/** CRM 员工业绩统计 Response VO */
+/** 员工业绩统计 Response VO */
 export interface CrmStatisticsPerformanceRespVO {
   time: string; // 时间轴
   currentMonthCount: number; // 当月统计结果
@@ -16,7 +16,7 @@ export interface CrmStatisticsPerformanceRespVO {
   lastYearCount: number; // 去年同期统计结果
 }
 
-/** CRM 员工业绩合同汇总 Response VO */
+/** 员工业绩合同汇总 Response VO */
 export interface CrmStatisticsPerformanceSummaryRespVO {
   time: string; // 时间轴
   contractCount: number; // 合同数量
@@ -25,7 +25,7 @@ export interface CrmStatisticsPerformanceSummaryRespVO {
   unreceivedPrice: number; // 未回款金额
 }
 
-/** 员工获得合同金额统计 */
+/** 查询合同金额统计 */
 export function getContractPricePerformance(
   params: CrmStatisticsPerformanceReqVO,
 ) {
@@ -35,7 +35,7 @@ export function getContractPricePerformance(
   );
 }
 
-/** 员工获得回款统计 */
+/** 查询回款金额统计 */
 export function getReceivablePricePerformance(
   params: CrmStatisticsPerformanceReqVO,
 ) {
@@ -45,7 +45,7 @@ export function getReceivablePricePerformance(
   );
 }
 
-/** 员工获得签约合同数量统计 */
+/** 查询合同数量统计 */
 export function getContractCountPerformance(
   params: CrmStatisticsPerformanceReqVO,
 ) {
@@ -55,7 +55,7 @@ export function getContractCountPerformance(
   );
 }
 
-/** 获得合同汇总表 */
+/** 查询合同汇总表 */
 export function getContractSummary(params: CrmStatisticsPerformanceReqVO) {
   return requestClient.get<CrmStatisticsPerformanceSummaryRespVO[]>(
     '/crm/statistics-performance/get-contract-summary',

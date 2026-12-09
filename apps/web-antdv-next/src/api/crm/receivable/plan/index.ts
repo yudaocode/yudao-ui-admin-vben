@@ -4,7 +4,7 @@ import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { requestClient } from '#/api/request';
 
-/** CRM 回款计划分页 Request VO */
+/** 回款计划分页 Request VO */
 export interface CrmReceivablePlanPageReqVO extends PageParam {
   customerId?: number; // 客户编号
   contractNo?: string; // 合同编号
@@ -13,7 +13,7 @@ export interface CrmReceivablePlanPageReqVO extends PageParam {
   remindType?: number; // 提醒类型
 }
 
-/** CRM 回款计划 Response VO */
+/** 回款计划 Response VO */
 export interface CrmReceivablePlanRespVO {
   id: number; // 编号
   period: number; // 期数
@@ -37,7 +37,7 @@ export interface CrmReceivablePlanRespVO {
   creatorName?: string; // 创建人名字
 }
 
-/** CRM 回款计划新增/修改 Request VO */
+/** 回款计划新增/修改 Request VO */
 export interface CrmReceivablePlanSaveReqVO {
   id?: number; // 编号
   customerId?: number; // 客户编号
@@ -50,7 +50,7 @@ export interface CrmReceivablePlanSaveReqVO {
   remark?: string; // 备注
 }
 
-/** 查询回款计划列表 */
+/** 查询回款计划分页 */
 export function getReceivablePlanPage(params: CrmReceivablePlanPageReqVO) {
   return requestClient.get<PageResult<CrmReceivablePlanRespVO>>(
     '/crm/receivable-plan/page',
@@ -58,7 +58,7 @@ export function getReceivablePlanPage(params: CrmReceivablePlanPageReqVO) {
   );
 }
 
-/** 查询回款计划列表(按客户) */
+/** 查询指定客户的回款计划分页 */
 export function getReceivablePlanPageByCustomer(
   params: CrmReceivablePlanPageReqVO,
 ) {
@@ -68,7 +68,7 @@ export function getReceivablePlanPageByCustomer(
   );
 }
 
-/** 查询回款计划详情 */
+/** 查询回款计划 */
 export function getReceivablePlan(id: number) {
   return requestClient.get<CrmReceivablePlanRespVO>(
     '/crm/receivable-plan/get',
@@ -76,8 +76,8 @@ export function getReceivablePlan(id: number) {
   );
 }
 
-/** 查询回款计划下拉数据 */
-export function getReceivablePlanSimpleList(
+/** 查询回款计划精简列表 */
+export function getSimpleReceivablePlanList(
   customerId: number,
   contractId: number,
 ) {
@@ -94,7 +94,7 @@ export function createReceivablePlan(data: CrmReceivablePlanSaveReqVO) {
   return requestClient.post<number>('/crm/receivable-plan/create', data);
 }
 
-/** 修改回款计划 */
+/** 更新回款计划 */
 export function updateReceivablePlan(data: CrmReceivablePlanSaveReqVO) {
   return requestClient.put<boolean>('/crm/receivable-plan/update', data);
 }
@@ -113,7 +113,7 @@ export function exportReceivablePlan(params: CrmReceivablePlanPageReqVO) {
   });
 }
 
-/** 获得待回款提醒数量 */
+/** 查询待回款提醒数量 */
 export function getReceivablePlanRemindCount() {
   return requestClient.get<number>('/crm/receivable-plan/remind-count');
 }

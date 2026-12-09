@@ -7,7 +7,7 @@ import { formatDateTime } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
 
-/** 详情头部的配置 */
+/** 详情头部的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -35,7 +35,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 详情基本信息的配置 */
+/** 详情基本信息的字段 */
 export function useDetailBaseSchema(): DescriptionItemSchema[] {
   return [
     {

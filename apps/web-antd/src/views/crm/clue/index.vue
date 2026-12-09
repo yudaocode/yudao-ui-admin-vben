@@ -1,3 +1,4 @@
+<!-- 线索列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmClueRespVO } from '#/api/crm/clue';
@@ -14,39 +15,30 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteClue, exportClue, getCluePage } from '#/api/crm/clue';
 import { $t } from '#/locales';
 
+import { ClueForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ClueForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportClue({
-    sceneType: Number(sceneType.value),
-    ...(await gridApi.formApi.getValues()),
-  });
-  downloadFileFromBlobPart({ fileName: '线索.xls', source: data });
+/** 新增或编辑线索 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 创建线索 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑线索 */
-function handleEdit(row: CrmClueRespVO) {
-  formModalApi.setData(row).open();
+/** 查看线索详情 */
+function handleDetail(row: CrmClueRespVO) {
+  push({ name: 'CrmClueDetail', params: { id: row.id } });
 }
 
 /** 删除线索 */
@@ -56,20 +48,26 @@ async function handleDelete(row: CrmClueRespVO) {
     duration: 0,
   });
   try {
-    await deleteClue(row.id!);
+    // 发起删除
+    await deleteClue(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 查看线索详情 */
-function handleDetail(row: CrmClueRespVO) {
-  push({ name: 'CrmClueDetail', params: { id: row.id } });
+/** 导出线索 */
+async function handleExport() {
+  const data = await exportClue({
+    sceneType: Number(sceneType.value),
+    ...(await gridApi.formApi.getValues()),
+  });
+  downloadFileFromBlobPart({ fileName: '线索.xls', source: data });
 }
 
-/** 处理场景类型的切换 */
+/** 切换场景类型 */
 function handleChangeSceneType(key: number | string) {
   sceneType.value = key.toString();
   gridApi.query();
@@ -137,7 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:clue:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -162,7 +160,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:clue:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

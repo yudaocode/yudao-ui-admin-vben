@@ -11,7 +11,7 @@ import { message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  deletePermissionBatch,
+  deletePermissionList,
   deleteSelfPermission,
   getPermissionList,
   PermissionLevelEnum,
@@ -27,9 +27,7 @@ const props = defineProps<{
   showAction: boolean; // 是否展示操作按钮
 }>();
 
-const emits = defineEmits<{
-  (e: 'quitTeam'): void;
-}>();
+const emit = defineEmits<{ quitTeam: [] }>();
 
 const gridData = ref<CrmPermissionRespVO[]>([]);
 
@@ -40,17 +38,23 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const userStore = useUserStore();
 
-const validateOwnerUser = ref(false); // 负责人权限
-const validateWrite = ref(false); // 编辑权限
-const isPool = ref(false); // 是否是公海
+const validateOwnerUser = ref(false); // 当前用户是否为负责人
+const validateWrite = ref(false); // 当前用户是否有编辑权限
+const isPool = ref(false); // 是否为公海数据（没有负责人）
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 const checkedRows = ref<CrmPermissionRespVO[]>([]);
-function setCheckedRows({ records }: { records: CrmPermissionRespVO[] }) {
+
+/** 记录勾选的团队成员，负责人不能勾选 */
+function handleRowCheckboxChange({
+  records,
+}: {
+  records: CrmPermissionRespVO[];
+}) {
   if (records.some((item) => item.level === PermissionLevelEnum.OWNER)) {
     message.warning('不能选择负责人！');
     gridApi.grid.setAllCheckboxRow(false);
@@ -59,7 +63,7 @@ function setCheckedRows({ records }: { records: CrmPermissionRespVO[] }) {
   checkedRows.value = records;
 }
 
-/** 新建团队成员 */
+/** 新增团队成员 */
 function handleCreate() {
   formModalApi
     .setData({
@@ -102,8 +106,8 @@ async function handleDelete() {
   } catch {
     return false;
   }
-  const res = await deletePermissionBatch(
-    checkedRows.value.map((item) => item.id!),
+  const res = await deletePermissionList(
+    checkedRows.value.map((item) => item.id),
   );
   if (!res) {
     throw new Error('移出失败');
@@ -135,9 +139,9 @@ async function handleQuit() {
     message.warning('你不是团队成员！');
     return;
   }
-  await deleteSelfPermission(userPermission.id!);
+  await deleteSelfPermission(userPermission.id);
   message.success('退出团队成员成功！');
-  emits('quitTeam');
+  emit('quitTeam');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -169,18 +173,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmPermissionRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 
-defineExpose({
-  openForm: handleCreate,
-  validateOwnerUser,
-  validateWrite,
-  isPool,
-});
-
+/** 根据团队成员计算当前用户的权限和公海状态 */
 watch(
   () => gridData.value,
   (data) => {
@@ -211,6 +209,13 @@ watch(
     immediate: true,
   },
 );
+
+defineExpose({
+  openForm: handleCreate,
+  validateOwnerUser,
+  validateWrite,
+  isPool,
+});
 </script>
 
 <template>

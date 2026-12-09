@@ -23,9 +23,9 @@ import {
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useBusinessDetailListColumns } from './data';
 import ListModal from './detail-list-modal.vue';
+import Form from './form.vue';
 
 const props = defineProps<{
   bizId: number; // 业务编号
@@ -47,16 +47,13 @@ const [DetailListModal, detailListModalApi] = useVbenModal({
 });
 
 const checkedRows = ref<CrmBusinessRespVO[]>([]);
-function setCheckedRows({ records }: { records: CrmBusinessRespVO[] }) {
-  checkedRows.value = records;
-}
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建商机 */
+/** 新增商机 */
 function handleCreate() {
   formModalApi
     .setData({ customerId: props.customerId, contactId: props.contactId })
@@ -104,7 +101,7 @@ function handleCustomerDetail(row: CrmBusinessRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 创建联系人关联的商机 */
+/** 新增联系人与商机的关联 */
 async function handleCreateContactBusinessList(businessIds: number[]) {
   const data = {
     contactId: props.bizId,
@@ -112,6 +109,15 @@ async function handleCreateContactBusinessList(businessIds: number[]) {
   } as CrmContactBusinessReqVO;
   await createContactBusinessList(data);
   handleRefresh();
+}
+
+/** 记录勾选的商机 */
+function handleRowCheckboxChange({
+  records,
+}: {
+  records: CrmBusinessRespVO[];
+}) {
+  checkedRows.value = records;
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -152,8 +158,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmBusinessRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>

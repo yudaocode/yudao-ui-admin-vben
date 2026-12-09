@@ -1,3 +1,4 @@
+<!-- 业绩目标列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
@@ -27,19 +28,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建业绩目标 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑业绩目标 */
-function handleEdit(row: CrmPerformanceConfigRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑业绩目标 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除业绩目标 */
@@ -49,8 +45,10 @@ async function handleDelete(row: CrmPerformanceConfigRespVO) {
     duration: 0,
   });
   try {
-    await deletePerformanceConfig(row.id!);
+    // 发起删除
+    await deletePerformanceConfig(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', ['业绩目标']));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -101,7 +99,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="业绩目标设置">
       <template #toolbar-tools>
         <TableAction
@@ -111,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:performance-config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -130,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:performance-config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -147,5 +144,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

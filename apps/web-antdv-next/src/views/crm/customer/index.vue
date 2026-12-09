@@ -1,3 +1,4 @@
+<!-- 客户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmCustomerRespVO } from '#/api/crm/customer';
@@ -18,15 +19,15 @@ import {
 } from '#/api/crm/customer';
 import { $t } from '#/locales';
 
+import { CustomerForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 import ImportForm from './modules/import-form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: CustomerForm,
   destroyOnClose: true,
 });
 
@@ -35,40 +36,19 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
+/** 新增或编辑客户 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 导入客户 */
-function handleImport() {
-  importModalApi.open();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportCustomer({
-    sceneType: Number(sceneType.value),
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '客户.xls', source: data });
-}
-
-/** 创建客户 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑客户 */
-function handleEdit(row: CrmCustomerRespVO) {
-  formModalApi.setData(row).open();
+/** 查看客户详情 */
+function handleDetail(row: CrmCustomerRespVO) {
+  push({ name: 'CrmCustomerDetail', params: { id: row.id } });
 }
 
 /** 删除客户 */
@@ -78,17 +58,35 @@ async function handleDelete(row: CrmCustomerRespVO) {
     duration: 0,
   });
   try {
-    await deleteCustomer(row.id!);
+    // 发起删除
+    await deleteCustomer(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 查看客户详情 */
-function handleDetail(row: CrmCustomerRespVO) {
-  push({ name: 'CrmCustomerDetail', params: { id: row.id } });
+/** 导入客户 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 导出客户 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportCustomer({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  downloadFileFromBlobPart({ fileName: '客户.xls', source: data });
+}
+
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -154,7 +152,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:customer:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.import'),
@@ -186,7 +184,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:customer:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

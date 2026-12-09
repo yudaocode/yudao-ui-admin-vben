@@ -7,8 +7,8 @@ import { useUserStore } from '@vben/stores';
 import { erpPriceMultiply } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getBusinessStatusTypeSimpleList } from '#/api/crm/business/status';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { getSimpleBusinessStatusTypeList } from '#/api/crm/business/status';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
@@ -57,7 +57,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       component: 'ApiSelect',
       componentProps: () => ({
         disabled: customerLocked.value,
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -79,7 +79,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       label: '商机状态组',
       component: 'ApiSelect',
       componentProps: {
-        api: getBusinessStatusTypeSimpleList,
+        api: getSimpleBusinessStatusTypeList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择商机状态组',

@@ -18,8 +18,8 @@ import {
 import { $t } from '#/locales';
 import { ReceivableForm } from '#/views/crm/receivable/components';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   contractId?: number; // 合同编号
@@ -36,16 +36,12 @@ const [ReceivableFormModal, receivableFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
-  receivableFormModalApi.setData({ plan: row }).open();
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建回款计划 */
+/** 新增回款计划 */
 function handleCreate() {
   formModalApi
     .setData({
@@ -66,14 +62,21 @@ async function handleDelete(row: CrmReceivablePlanRespVO) {
     text: $t('ui.actionMessage.deleting', [`第${row.period}期`]),
   });
   try {
-    await deleteReceivablePlan(row.id!);
+    // 发起删除
+    await deleteReceivablePlan(row.id);
     ElMessage.success(
       $t('ui.actionMessage.deleteSuccess', [`第${row.period}期`]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 基于回款计划新增回款 */
+function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
+  receivableFormModalApi.setData({ plan: row }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<!-- 联系人详情页 -->
+<script lang="ts" setup>
 import type { CrmContactRespVO } from '#/api/crm/contact';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,17 +13,20 @@ import { parseId } from '@vben/utils';
 import { ElCard, ElTabPane, ElTabs } from 'element-plus';
 
 import { getContact } from '#/api/crm/contact';
-import { getOperateLogPage } from '#/api/crm/operateLog';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
 import { $t } from '#/locales';
 import { BusinessDetailsList } from '#/views/crm/business/components';
-import { FollowUp } from '#/views/crm/followup';
-import { PermissionList, TransferForm } from '#/views/crm/permission';
+import { FollowUp } from '#/views/crm/followup/components';
+import {
+  PermissionList,
+  TransferForm,
+} from '#/views/crm/permission/components';
 
-import Form from '../modules/form.vue';
+import { ContactForm } from '../components';
 import { useDetailSchema } from './data';
 import Info from './modules/info.vue';
 
@@ -30,12 +34,12 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const contactId = ref(0); // 联系人编号
-const contact = ref<CrmContactRespVO>({} as CrmContactRespVO); // 联系人详情
-const activeTabName = ref('1'); // 选中 Tab 名
-const logList = ref<OperateLogRespVO[]>([]); // 操作日志
-const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
+const loading = ref(false);
+const contactId = ref(0);
+const detailData = ref<CrmContactRespVO>({} as CrmContactRespVO);
+const activeTabName = ref('1');
+const logList = ref<CrmOperateLogRespVO[]>([]);
+const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
 const [Descriptions] = useDescription({
   border: false,
@@ -44,7 +48,7 @@ const [Descriptions] = useDescription({
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContactForm,
   destroyOnClose: true,
 });
 
@@ -57,8 +61,8 @@ const [TransferModal, transferModalApi] = useVbenModal({
 async function getContactDetail() {
   loading.value = true;
   try {
-    contact.value = await getContact(contactId.value);
-    // 操作日志
+    detailData.value = await getContact(contactId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_CONTACT,
       bizId: contactId.value,
@@ -87,7 +91,7 @@ function handleTransfer() {
     .open();
 }
 
-/** 加载数据 */
+/** 初始化 */
 onMounted(() => {
   contactId.value = parseId(route.params.id) as number;
   getContactDetail();
@@ -95,7 +99,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Page auto-content-height :title="contact?.name" :loading="loading">
+  <Page auto-content-height :title="detailData?.name" :loading="loading">
     <FormModal @success="getContactDetail" />
     <TransferModal @success="handleBack" />
     <template #extra>
@@ -125,7 +129,7 @@ onMounted(() => {
       />
     </template>
     <ElCard class="min-h-[10%]">
-      <Descriptions :data="contact" />
+      <Descriptions :data="detailData" />
     </ElCard>
     <ElCard class="mt-4 min-h-[60%]">
       <ElTabs v-model:model-value="activeTabName">
@@ -133,7 +137,7 @@ onMounted(() => {
           <FollowUp :biz-id="contactId" :biz-type="BizTypeEnum.CRM_CONTACT" />
         </ElTabPane>
         <ElTabPane label="详细资料" name="2">
-          <Info :contact="contact" />
+          <Info :contact="detailData" />
         </ElTabPane>
         <ElTabPane label="操作日志" name="3">
           <OperateLog :log-list="logList" />
@@ -152,7 +156,7 @@ onMounted(() => {
             :biz-id="contactId"
             :biz-type="BizTypeEnum.CRM_CONTACT"
             :contact-id="contactId"
-            :customer-id="contact.customerId"
+            :customer-id="detailData.customerId"
           />
         </ElTabPane>
       </ElTabs>

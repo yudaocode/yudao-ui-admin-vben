@@ -5,11 +5,11 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
-import { getContractSimpleList } from '#/api/crm/contract';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { getSimpleContractList } from '#/api/crm/contract';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import {
   getReceivablePlan,
-  getReceivablePlanSimpleList,
+  getSimpleReceivablePlanList,
 } from '#/api/crm/receivable/plan';
 import { getSimpleUserList } from '#/api/system/user';
 
@@ -58,7 +58,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'ApiSelect',
       rules: 'required',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -92,7 +92,7 @@ export function useFormSchema(): VbenFormSchema[] {
               placeholder: '请选择客户',
             };
           }
-          const contracts = await getContractSimpleList(values.customerId);
+          const contracts = await getSimpleContractList(values.customerId);
           return {
             options: contracts.map((item) => ({
               disabled: item.auditStatus !== 20,
@@ -130,7 +130,7 @@ export function useFormSchema(): VbenFormSchema[] {
               placeholder: '请选择合同',
             };
           }
-          const plans = await getReceivablePlanSimpleList(
+          const plans = await getSimpleReceivablePlanList(
             values.customerId,
             values.contractId,
           );
@@ -221,7 +221,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -231,6 +231,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

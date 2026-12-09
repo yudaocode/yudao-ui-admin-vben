@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<!-- 回款计划详情页 -->
+<script lang="ts" setup>
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
 import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,15 +13,15 @@ import { parseId } from '@vben/utils';
 import { ElCard, ElTabPane, ElTabs } from 'element-plus';
 
 import { ACTION_ICON, TableAction } from '#/adapter/vxe-table';
-import { getOperateLogPage } from '#/api/crm/operateLog';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { getReceivablePlan } from '#/api/crm/receivable/plan';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import { PermissionList } from '#/views/crm/permission';
+import { PermissionList } from '#/views/crm/permission/components';
 
-import ReceivablePlanForm from '../modules/form.vue';
+import { ReceivablePlanForm } from '../components';
 import { useDetailSchema } from './data';
 import ReceivablePlanDetailsInfo from './modules/info.vue';
 
@@ -28,14 +29,12 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const receivablePlanId = ref(0); // 回款计划编号
-const receivablePlan = ref<CrmReceivablePlanRespVO>(
-  {} as CrmReceivablePlanRespVO,
-);
-const activeTabName = ref('1'); // 选中 Tab 名
-const logList = ref<OperateLogRespVO[]>([]); // 操作日志
-const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
+const loading = ref(false);
+const receivablePlanId = ref(0);
+const detailData = ref<CrmReceivablePlanRespVO>({} as CrmReceivablePlanRespVO);
+const activeTabName = ref('1');
+const logList = ref<CrmOperateLogRespVO[]>([]);
+const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 const validateWrite = () => permissionListRef.value?.validateWrite; // 校验编辑权限
 
 const [Descriptions] = useDescription({
@@ -53,8 +52,8 @@ const [FormModal, formModalApi] = useVbenModal({
 async function getReceivablePlanDetail() {
   loading.value = true;
   try {
-    receivablePlan.value = await getReceivablePlan(receivablePlanId.value);
-    // 操作日志
+    detailData.value = await getReceivablePlan(receivablePlanId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_RECEIVABLE_PLAN,
       bizId: receivablePlanId.value,
@@ -71,12 +70,12 @@ function handleBack() {
   router.push({ name: 'CrmReceivablePlan' });
 }
 
-/** 编辑收款 */
+/** 编辑回款计划 */
 function handleEdit() {
   formModalApi.setData({ id: receivablePlanId.value }).open();
 }
 
-/** 加载数据 */
+/** 初始化 */
 onMounted(() => {
   receivablePlanId.value = parseId(route.params.id) as number;
   getReceivablePlanDetail();
@@ -86,7 +85,7 @@ onMounted(() => {
 <template>
   <Page
     auto-content-height
-    :title="`第 ${receivablePlan?.period} 期`"
+    :title="`第 ${detailData?.period} 期`"
     :loading="loading"
   >
     <FormModal @success="getReceivablePlanDetail" />
@@ -111,12 +110,12 @@ onMounted(() => {
       />
     </template>
     <ElCard class="min-h-[10%]">
-      <Descriptions :data="receivablePlan" />
+      <Descriptions :data="detailData" />
     </ElCard>
     <ElCard class="mt-4 min-h-[60%]">
       <ElTabs v-model:model-value="activeTabName">
         <ElTabPane label="详细资料" name="1" :lazy="false">
-          <ReceivablePlanDetailsInfo :receivable-plan="receivablePlan" />
+          <ReceivablePlanDetailsInfo :receivable-plan="detailData" />
         </ElTabPane>
         <ElTabPane label="操作日志" name="2" :lazy="false">
           <OperateLog :log-list="logList" />

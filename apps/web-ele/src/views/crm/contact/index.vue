@@ -1,3 +1,4 @@
+<!-- 联系人列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmContactRespVO } from '#/api/crm/contact';
@@ -24,39 +25,23 @@ import {
 } from '#/api/crm/contact';
 import { $t } from '#/locales';
 
+import { ContactForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContactForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportContact({
-    sceneType: Number(sceneType.value),
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '联系人.xls', source: data });
-}
-
-/** 创建联系人 */
+/** 新增联系人 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
@@ -64,20 +49,6 @@ function handleCreate() {
 /** 编辑联系人 */
 function handleEdit(row: CrmContactRespVO) {
   formModalApi.setData(row).open();
-}
-
-/** 删除联系人 */
-async function handleDelete(row: CrmContactRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    await deleteContact(row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
 }
 
 /** 查看联系人详情 */
@@ -88,6 +59,38 @@ function handleDetail(row: CrmContactRespVO) {
 /** 查看客户详情 */
 function handleCustomerDetail(row: CrmContactRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
+}
+
+/** 删除联系人 */
+async function handleDelete(row: CrmContactRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    // 发起删除
+    await deleteContact(row.id);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 导出联系人 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportContact({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  downloadFileFromBlobPart({ fileName: '联系人.xls', source: data });
+}
+
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

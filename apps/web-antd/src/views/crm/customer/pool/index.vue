@@ -1,3 +1,4 @@
+<!-- 公海客户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmCustomerRespVO } from '#/api/crm/customer';
@@ -17,18 +18,18 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 const { push } = useRouter();
 
-/** 导出表格 */
+/** 查看客户详情 */
+function handleDetail(row: CrmCustomerRespVO) {
+  push({ name: 'CrmCustomerDetail', params: { id: row.id } });
+}
+
+/** 导出公海客户 */
 async function handleExport() {
   const data = await exportCustomer({
     ...(await gridApi.formApi.getValues()),
     pool: true,
   });
   downloadFileFromBlobPart({ fileName: '客户公海.xls', source: data });
-}
-
-/** 查看客户详情 */
-function handleDetail(row: CrmCustomerRespVO) {
-  push({ name: 'CrmCustomerDetail', params: { id: row.id } });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

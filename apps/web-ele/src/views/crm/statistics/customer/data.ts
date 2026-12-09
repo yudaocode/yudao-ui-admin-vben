@@ -18,7 +18,8 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+/** 客户统计的页签 */
+export const customerTabs = [
   {
     tab: '客户总量分析',
     key: 'customerSummary',

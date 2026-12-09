@@ -1,3 +1,4 @@
+<!-- 客户统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -16,8 +17,8 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getChartDatas } from '#/api/crm/statistics/customer';
 import { $t } from '#/locales';
 
-import { getChartOptions } from './chartOptions';
-import { customerSummaryTabs, useGridColumns, useGridFormSchema } from './data';
+import { getChartOptions } from './chart-options';
+import { customerTabs, useGridColumns, useGridFormSchema } from './data';
 
 const activeTabName = ref('customerSummary');
 const chartRef = ref<EchartsUIType>();
@@ -58,7 +59,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<CrmStatisticsCustomerSummaryByUserRespVO>,
 });
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   gridApi.setGridOptions({
@@ -70,6 +71,7 @@ async function handleTabChange(key: any) {
   await gridApi.grid.reloadData(res);
 }
 
+/** 初始化 */
 onMounted(() => {
   handleTabChange(activeTabName.value);
 });
@@ -85,7 +87,7 @@ onMounted(() => {
         @change="handleTabChange"
       >
         <TabPane
-          v-for="item in customerSummaryTabs"
+          v-for="item in customerTabs"
           :key="item.key"
           :tab="item.tab"
           :force-render="true"

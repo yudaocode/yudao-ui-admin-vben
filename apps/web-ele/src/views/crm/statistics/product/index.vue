@@ -1,3 +1,4 @@
+<!-- 产品销售统计页 -->
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
@@ -20,7 +21,7 @@ import { ElButton, ElTabPane, ElTabs } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSimpleList } from '#/api/crm/product';
+import { getSimpleProductList } from '#/api/crm/product';
 import { getProductCategoryList } from '#/api/crm/product/category';
 import {
   getProductCategorySummary,
@@ -30,12 +31,6 @@ import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 import { $t } from '#/locales';
 import { getRangePickerDefaultProps } from '#/utils';
-
-const userStore = useUserStore();
-const { push } = useRouter();
-const activeTabName = ref('productSalesList');
-const chartRef = ref<EchartsUIType>();
-const { renderEcharts } = useEcharts(chartRef);
 
 enum ProductSalesRowTypeEnum {
   CATEGORY_SUMMARY = 'categorySummary',
@@ -64,7 +59,13 @@ const LINK_COLUMN_INDEXES = new Set([
   PRODUCT_COLUMN_INDEX,
 ]);
 
-/** 搜索表单 */
+const userStore = useUserStore();
+const { push } = useRouter();
+const activeTabName = ref('productSalesList');
+const chartRef = ref<EchartsUIType>();
+const { renderEcharts } = useEcharts(chartRef);
+
+/** 列表的搜索表单 */
 function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -129,7 +130,7 @@ function useGridFormSchema(): VbenFormSchema[] {
       label: '产品',
       component: 'ApiSelect',
       componentProps: {
-        api: getProductSimpleList,
+        api: getSimpleProductList,
         clearable: true,
         filterable: true,
         labelField: 'name',
@@ -466,7 +467,7 @@ async function loadProductCategorySummary() {
   await productCategoryGridApi.grid.reloadData(data);
 }
 
-/** 查询按钮操作 */
+/** 加载当前页签的统计数据 */
 async function loadData() {
   if (activeTabName.value === 'productSalesList') {
     await loadProductSalesList();
@@ -475,33 +476,27 @@ async function loadData() {
   await loadProductCategorySummary();
 }
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   await loadData();
 }
 
-/** 打开合同详情 */
-function openContract(id?: number) {
-  if (!id) {
-    return;
-  }
+/** 查看合同详情 */
+function handleContractDetail(id?: number) {
+  if (!id) return;
   push({ name: 'CrmContractDetail', params: { id } });
 }
 
-/** 打开客户详情 */
-function openCustomer(id?: number) {
-  if (!id) {
-    return;
-  }
+/** 查看客户详情 */
+function handleCustomerDetail(id?: number) {
+  if (!id) return;
   push({ name: 'CrmCustomerDetail', params: { id } });
 }
 
-/** 打开产品详情 */
-function openProduct(id?: number) {
-  if (!id) {
-    return;
-  }
+/** 查看产品详情 */
+function handleProductDetail(id?: number) {
+  if (!id) return;
   push({ name: 'CrmProductDetail', params: { id } });
 }
 
@@ -536,7 +531,7 @@ onMounted(() => {
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
             link
             type="primary"
-            @click="openProduct(row.productId)"
+            @click="handleProductDetail(row.productId)"
           >
             {{ row.productName }}
           </ElButton>
@@ -547,7 +542,7 @@ onMounted(() => {
             v-if="row.rowType === ProductSalesRowTypeEnum.DETAIL"
             link
             type="primary"
-            @click="openContract(row.contractId)"
+            @click="handleContractDetail(row.contractId)"
           >
             {{ row.contractNo }}
           </ElButton>
@@ -559,7 +554,7 @@ onMounted(() => {
             "
             link
             type="primary"
-            @click="openCustomer(row.customerId)"
+            @click="handleCustomerDetail(row.customerId)"
           >
             {{ row.customerName }}
           </ElButton>

@@ -18,8 +18,8 @@ import {
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   bizId: number; // 业务编号
@@ -33,18 +33,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 已选择的合同 */
 const checkedRows = ref<CrmContractRespVO[]>();
-function setCheckedRows({ records }: { records: CrmContractRespVO[] }) {
-  checkedRows.value = records;
-}
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建合同 */
+/** 新增合同 */
 function handleCreate() {
   formModalApi
     .setData(
@@ -60,6 +56,15 @@ function handleCreate() {
 /** 查看合同详情 */
 function handleDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.id } });
+}
+
+/** 记录勾选的合同 */
+function handleRowCheckboxChange({
+  records,
+}: {
+  records: CrmContractRespVO[];
+}) {
+  checkedRows.value = records;
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -100,8 +105,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmContractRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>

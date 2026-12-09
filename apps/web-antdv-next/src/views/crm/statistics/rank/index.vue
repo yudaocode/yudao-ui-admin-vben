@@ -1,3 +1,4 @@
+<!-- 排行榜统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -16,8 +17,8 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDatas } from '#/api/crm/statistics/rank';
 import { $t } from '#/locales';
 
-import { getChartOptions } from './chartOptions';
-import { customerSummaryTabs, useGridColumns, useGridFormSchema } from './data';
+import { getChartOptions } from './chart-options';
+import { rankTabs, useGridColumns, useGridFormSchema } from './data';
 
 const activeTabName = ref('contractPriceRank');
 const chartRef = ref<EchartsUIType>();
@@ -67,7 +68,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<CrmStatisticsRankRespVO>,
 });
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   gridApi.setGridOptions({
@@ -79,6 +80,7 @@ async function handleTabChange(key: any) {
   await gridApi.grid.reloadData(res);
 }
 
+/** 初始化 */
 onMounted(() => {
   handleTabChange(activeTabName.value);
 });
@@ -94,7 +96,7 @@ onMounted(() => {
         @change="handleTabChange"
       >
         <TabPane
-          v-for="item in customerSummaryTabs"
+          v-for="item in rankTabs"
           :key="item.key"
           :tab="item.tab"
           :force-render="true"

@@ -27,12 +27,12 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建回款 */
+/** 新增回款 */
 function handleCreate() {
   formModalApi
     .setData({
@@ -54,8 +54,10 @@ async function handleDelete(row: CrmReceivableRespVO) {
     duration: 0,
   });
   try {
-    await deleteReceivable(row.id!);
+    // 发起删除
+    await deleteReceivable(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();

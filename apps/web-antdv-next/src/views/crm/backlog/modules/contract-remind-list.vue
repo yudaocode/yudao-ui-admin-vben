@@ -23,22 +23,22 @@ function handleProcessDetail(row: CrmContractRespVO) {
   });
 }
 
-/** 打开合同详情 */
+/** 查看合同详情 */
 function handleContractDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.id } });
 }
 
-/** 打开客户详情 */
+/** 查看客户详情 */
 function handleCustomerDetail(row: CrmContractRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 打开联系人详情 */
+/** 查看联系人详情 */
 function handleContactDetail(row: CrmContractRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.signContactId } });
 }
 
-/** 打开商机详情 */
+/** 查看商机详情 */
 function handleBusinessDetail(row: CrmContractRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.businessId } });
 }
@@ -68,7 +68,7 @@ const [Grid] = useVbenVxeGrid({
           return await getContractPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            sceneType: 1, // 自己负责的
+            sceneType: 1, // 我负责的
             ...formValues,
           });
         },

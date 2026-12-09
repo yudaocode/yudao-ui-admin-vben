@@ -11,7 +11,8 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+/** 客户画像统计的页签 */
+export const portraitTabs = [
   {
     tab: '城市分布分析',
     key: 'area',

@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { DICT_TYPE } from '@vben/constants';
 import { erpPriceInputFormatter } from '@vben/utils';
 
+/** 合同关联列表的字段 */
 export function useDetailListColumns(): VxeTableGridOptions['columns'] {
   return [
     {

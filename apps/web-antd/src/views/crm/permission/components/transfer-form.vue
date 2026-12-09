@@ -18,11 +18,11 @@ import { $t } from '#/locales';
 
 import { useTransferFormSchema } from './data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const bizType = defineModel<number>('bizType');
 
-const getTitle = computed(() => {
+const title = computed(() => {
   switch (bizType.value) {
     case BizTypeEnum.CRM_BUSINESS: {
       return '商机转移';
@@ -60,12 +60,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as CrmCustomerTransferReqVO;
     try {
       switch (bizType.value) {
@@ -94,7 +93,6 @@ const [Modal, modalApi] = useVbenModal({
           return;
         }
       }
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -106,7 +104,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { bizType: number; id: number };
     if (!data || !data.id || !data.bizType) {
       return;
@@ -118,7 +115,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

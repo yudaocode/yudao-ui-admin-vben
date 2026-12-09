@@ -15,17 +15,17 @@ import { Button, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  createBusinessContactList,
-  deleteBusinessContactList,
+  createContactBusinessList2,
+  deleteContactBusinessList2,
   getContactPageByBusiness,
   getContactPageByCustomer,
 } from '#/api/crm/contact';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
 import ListModal from './detail-list-modal.vue';
+import Form from './form.vue';
 
 const props = defineProps<{
   bizId: number; // 业务编号
@@ -47,16 +47,18 @@ const [DetailListModal, detailListModalApi] = useVbenModal({
 });
 
 const checkedRows = ref<CrmContactRespVO[]>([]);
-function setCheckedRows({ records }: { records: CrmContactRespVO[] }) {
+
+/** 记录勾选的联系人 */
+function handleRowCheckboxChange({ records }: { records: CrmContactRespVO[] }) {
   checkedRows.value = records;
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建联系人 */
+/** 新增联系人 */
 function handleCreate() {
   formModalApi
     .setData({ customerId: props.customerId, businessId: props.businessId })
@@ -81,7 +83,7 @@ async function handleDeleteContactBusinessList() {
   } catch {
     return false;
   }
-  const res = await deleteBusinessContactList({
+  const res = await deleteContactBusinessList2({
     businessId: props.bizId,
     contactIds: checkedRows.value.map((item) => item.id),
   });
@@ -94,13 +96,13 @@ async function handleDeleteContactBusinessList() {
   return true;
 }
 
-/** 创建商机联系人关联 */
+/** 新增联系人与商机的关联 */
 async function handleCreateBusinessContactList(contactIds: number[]) {
   const data = {
     businessId: props.bizId,
     contactIds,
   } as CrmContactBusiness2ReqVO;
-  await createBusinessContactList(data);
+  await createContactBusinessList2(data);
   handleRefresh();
 }
 
@@ -152,8 +154,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmContactRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>

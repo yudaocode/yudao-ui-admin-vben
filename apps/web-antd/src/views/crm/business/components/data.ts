@@ -1,6 +1,6 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-/** 商机关联列表列定义 */
+/** 商机关联列表的字段 */
 export function useBusinessDetailListColumns(): VxeTableGridOptions['columns'] {
   return [
     {

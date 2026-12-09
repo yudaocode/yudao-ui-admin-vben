@@ -1,3 +1,4 @@
+<!-- 合同配置页 -->
 <script lang="ts" setup>
 import type { CrmContractConfigSaveReqVO } from '#/api/crm/contract/config';
 
@@ -33,10 +34,10 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
+  // 提交请求
   const data = (await formApi.getValues()) as CrmContractConfigSaveReqVO;
   if (!data.notifyEnabled) {
     data.notifyDays = undefined;
@@ -46,7 +47,7 @@ async function handleSubmit() {
   message.success($t('ui.actionMessage.operationSuccess'));
 }
 
-/** 获取配置 */
+/** 加载合同配置 */
 async function getConfigInfo() {
   const res = await getContractConfig();
   await formApi.setValues(res);

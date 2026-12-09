@@ -8,7 +8,7 @@ import { erpPriceInputFormatter, erpPriceMultiply } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { getSimpleBusinessList } from '#/api/crm/business';
 import { getSimpleContactList } from '#/api/crm/contact';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
@@ -69,7 +69,7 @@ export function useFormSchema(
       rules: 'required',
       componentProps: {
         onChange: handlers.onCustomerChange,
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -281,7 +281,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -291,6 +291,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

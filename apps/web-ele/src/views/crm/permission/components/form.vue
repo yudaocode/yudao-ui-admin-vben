@@ -1,3 +1,4 @@
+<!-- 团队成员新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   CrmPermissionRespVO,
@@ -17,16 +18,15 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from './data';
 
-const emit = defineEmits(['success']);
 /** 团队成员表单：ids 存在时为编辑（批量修改权限级别） */
 type PermissionFormData = Partial<CrmPermissionSaveReqVO> & { ids?: number[] };
 
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.ids ? '编辑' : '新增'}团队成员`,
+);
 const formData = ref<PermissionFormData>();
-const getTitle = computed(() => {
-  return formData.value?.ids
-    ? $t('ui.actionTitle.edit', ['团队成员'])
-    : $t('ui.actionTitle.create', ['团队成员']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,19 +43,17 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as CrmPermissionSaveReqVO &
       CrmPermissionUpdateReqVO;
     try {
       await (formData.value?.ids
         ? updatePermission(data)
         : createPermission(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -68,7 +66,6 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData();
     if (!data || !data.bizType || !data.bizId) {
       return;
@@ -82,7 +79,6 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>
         bizId: data.bizId,
         level: data.level,
       };
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -92,7 +88,7 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

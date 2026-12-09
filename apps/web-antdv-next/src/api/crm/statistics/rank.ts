@@ -1,13 +1,13 @@
 import { requestClient } from '#/api/request';
 
-/** CRM 排行榜统计 Request VO */
+/** 排行榜统计 Request VO */
 export interface CrmStatisticsRankReqVO {
   deptId?: number; // 部门 id
   userIds?: number[]; // 负责人用户 id 集合
   times?: string[]; // 时间范围
 }
 
-/** CRM 排行榜统计 Response VO */
+/** 排行榜统计 Response VO */
 export interface CrmStatisticsRankRespVO {
   ownerUserId: number; // 负责人编号
   nickname: string; // 姓名
@@ -47,7 +47,7 @@ export function getDatas(activeTabName: any, params: any) {
   }
 }
 
-/** 获得合同排行榜 */
+/** 查询合同金额排行榜 */
 export function getContractPriceRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-contract-price-rank',
@@ -55,7 +55,7 @@ export function getContractPriceRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 获得回款排行榜 */
+/** 查询回款金额排行榜 */
 export function getReceivablePriceRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-receivable-price-rank',
@@ -63,7 +63,7 @@ export function getReceivablePriceRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 签约合同排行 */
+/** 查询签约合同数量排行榜 */
 export function getContractCountRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-contract-count-rank',
@@ -71,7 +71,7 @@ export function getContractCountRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 产品销量排行 */
+/** 查询产品销量排行榜 */
 export function getProductSalesRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-product-sales-rank',
@@ -79,7 +79,7 @@ export function getProductSalesRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 新增客户数排行 */
+/** 查询新增客户数排行榜 */
 export function getCustomerCountRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-customer-count-rank',
@@ -87,7 +87,7 @@ export function getCustomerCountRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 新增联系人数排行 */
+/** 查询新增联系人数排行榜 */
 export function getContactsCountRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-contacts-count-rank',
@@ -95,7 +95,7 @@ export function getContactsCountRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 跟进次数排行 */
+/** 查询跟进次数排行榜 */
 export function getFollowCountRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-follow-count-rank',
@@ -103,7 +103,7 @@ export function getFollowCountRank(params: CrmStatisticsRankReqVO) {
   );
 }
 
-/** 跟进客户数排行 */
+/** 查询跟进客户数排行榜 */
 export function getFollowCustomerCountRank(params: CrmStatisticsRankReqVO) {
   return requestClient.get<CrmStatisticsRankRespVO[]>(
     '/crm/statistics-rank/get-follow-customer-count-rank',

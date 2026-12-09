@@ -9,7 +9,8 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+/** 排行榜统计的页签 */
+export const rankTabs = [
   {
     tab: '合同金额排行',
     key: 'contractPriceRank',

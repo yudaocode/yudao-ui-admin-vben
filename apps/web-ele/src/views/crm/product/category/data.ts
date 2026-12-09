@@ -68,7 +68,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<CrmProductCategoryRespVO>['columns'] {
   return [
     {

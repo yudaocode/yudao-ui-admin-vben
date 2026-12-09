@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<!-- 产品详情页 -->
+<script lang="ts" setup>
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
 import type { CrmProductRespVO } from '#/api/crm/product';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -13,13 +14,13 @@ import { parseId } from '@vben/utils';
 import { Card, Tabs } from 'ant-design-vue';
 
 import { TableAction } from '#/adapter/vxe-table';
-import { getOperateLogPage } from '#/api/crm/operateLog';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { getProduct } from '#/api/crm/product';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 
-import Form from '../modules/form.vue';
+import { ProductForm } from '../components';
 import { useDetailSchema } from './data';
 import Info from './modules/info.vue';
 
@@ -27,10 +28,10 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const productId = ref(0); // 产品编号
-const product = ref<CrmProductRespVO>({} as CrmProductRespVO); // 产品详情
-const logList = ref<OperateLogRespVO[]>([]); // 操作日志
+const loading = ref(false);
+const productId = ref(0);
+const detailData = ref<CrmProductRespVO>({} as CrmProductRespVO);
+const logList = ref<CrmOperateLogRespVO[]>([]);
 
 const [Descriptions] = useDescription({
   bordered: false,
@@ -39,21 +40,16 @@ const [Descriptions] = useDescription({
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ProductForm,
   destroyOnClose: true,
 });
 
-/** 编辑产品 */
-function handleEdit() {
-  formModalApi.setData({ id: productId.value }).open();
-}
-
-/** 加载详情 */
+/** 加载产品详情 */
 async function getProductDetail() {
   loading.value = true;
   try {
-    product.value = await getProduct(productId.value);
-    // 操作日志
+    detailData.value = await getProduct(productId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_PRODUCT,
       bizId: productId.value,
@@ -62,7 +58,6 @@ async function getProductDetail() {
   } finally {
     loading.value = false;
   }
-  loading.value = false;
 }
 
 /** 返回列表页 */
@@ -71,7 +66,12 @@ function handleBack() {
   router.push({ name: 'CrmProduct' });
 }
 
-/** 加载数据 */
+/** 编辑产品 */
+function handleEdit() {
+  formModalApi.setData({ id: productId.value }).open();
+}
+
+/** 初始化 */
 onMounted(() => {
   productId.value = parseId(route.params.id) as number;
   getProductDetail();
@@ -79,7 +79,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Page auto-content-height :title="product?.name" :loading="loading">
+  <Page auto-content-height :title="detailData?.name" :loading="loading">
     <FormModal @success="getProductDetail" />
     <template #extra>
       <TableAction
@@ -95,12 +95,12 @@ onMounted(() => {
       />
     </template>
     <Card class="min-h-[10%]">
-      <Descriptions :data="product" />
+      <Descriptions :data="detailData" />
     </Card>
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
         <Tabs.TabPane tab="详细资料" key="1" :force-render="true">
-          <Info :product="product" />
+          <Info :product="detailData" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="操作日志" key="2" :force-render="true">
           <OperateLog :log-list="logList" />

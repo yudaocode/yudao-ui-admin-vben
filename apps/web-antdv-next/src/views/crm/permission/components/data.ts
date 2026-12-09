@@ -12,7 +12,7 @@ function isNonOwnerLevel(level: PermissionLevelEnum) {
   return level !== PermissionLevelEnum.OWNER;
 }
 
-/** 新增/修改的表单 */
+/** 转移负责人的表单 */
 export function useTransferFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -97,7 +97,7 @@ export function useTransferFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 新增/修改的表单 */
+/** 团队成员新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {

@@ -15,7 +15,7 @@ import { SCENE_TYPES } from '../data';
 
 const { push } = useRouter();
 
-/** 打开客户详情 */
+/** 查看客户详情 */
 function handleDetail(row: CrmCustomerRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.id } });
 }

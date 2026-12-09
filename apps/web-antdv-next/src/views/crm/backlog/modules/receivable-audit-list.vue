@@ -23,17 +23,17 @@ function handleProcessDetail(row: CrmReceivableRespVO) {
   });
 }
 
-/** 打开回款详情 */
+/** 查看回款详情 */
 function handleDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
-/** 打开客户详情 */
+/** 查看客户详情 */
 function handleCustomerDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 打开合同详情 */
+/** 查看合同详情 */
 function handleContractDetail(row: CrmReceivableRespVO) {
   push({ name: 'CrmContractDetail', params: { id: row.contractId } });
 }

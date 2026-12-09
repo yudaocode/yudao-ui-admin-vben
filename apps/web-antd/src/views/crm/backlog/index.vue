@@ -1,3 +1,4 @@
+<!-- 待办事项页 -->
 <script lang="ts" setup>
 import { computed, onActivated, onMounted, ref } from 'vue';
 
@@ -64,12 +65,12 @@ const currentComponent = computed(() => {
   return components[leftMenu.value as keyof typeof components];
 });
 
-/** 侧边点击 */
-function sideClick(item: { menu: string }) {
+/** 切换左侧菜单 */
+function handleMenuClick(item: { menu: string }) {
   leftMenu.value = item.menu;
 }
 
-/** 获取数量 */
+/** 加载各待办事项的数量 */
 async function getCount() {
   customerTodayContactCount.value = await getTodayContactCustomerCount();
   customerPutPoolRemindCount.value = await getPutPoolRemindCustomerCount();
@@ -81,7 +82,7 @@ async function getCount() {
   receivablePlanRemindCount.value = await getReceivablePlanRemindCount();
 }
 
-/** 激活时 */
+/** 激活时刷新数量 */
 onActivated(() => {
   getCount();
 });
@@ -91,6 +92,7 @@ onMounted(() => {
   getCount();
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <div class="flex h-full w-full">
@@ -98,7 +100,7 @@ onMounted(() => {
         <List item-layout="horizontal" :data-source="leftSides">
           <template #renderItem="{ item }">
             <List.Item
-              @click="sideClick(item)"
+              @click="handleMenuClick(item)"
               class="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700"
             >
               <List.Item.Meta>

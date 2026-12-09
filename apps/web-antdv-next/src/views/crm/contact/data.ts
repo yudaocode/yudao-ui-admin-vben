@@ -10,7 +10,7 @@ import { getDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
 import { getContactListByCustomer } from '#/api/crm/contact';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 import { AreaCascader } from '#/components/area';
 
@@ -67,7 +67,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       rules: 'required',
       componentProps: () => ({
         disabled: customerLocked.value,
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -224,7 +224,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',

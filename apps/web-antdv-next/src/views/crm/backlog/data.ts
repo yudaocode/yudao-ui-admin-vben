@@ -47,7 +47,7 @@ export const CONTRACT_EXPIRY_TYPE = [
 ];
 
 /** 左侧菜单 */
-export const useLeftSides = (
+export function useLeftSides(
   customerTodayContactCount: Ref<number>,
   clueFollowCount: Ref<number>,
   customerFollowCount: Ref<number>,
@@ -56,7 +56,7 @@ export const useLeftSides = (
   contractRemindCount: Ref<number>,
   receivableAuditCount: Ref<number>,
   receivablePlanRemindCount: Ref<number>,
-): LeftSideItem[] => {
+): LeftSideItem[] {
   return [
     {
       name: '今日需联系客户',
@@ -99,4 +99,4 @@ export const useLeftSides = (
       count: contractRemindCount,
     },
   ];
-};
+}

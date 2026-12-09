@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 
 import { useImportFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const uploadRef = ref<UploadInstance>();
 
@@ -30,12 +30,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = await formApi.getValues();
     try {
       await importCustomer({
@@ -43,7 +42,6 @@ const [Modal, modalApi] = useVbenModal({
         file: data.file,
         updateSupport: data.updateSupport,
       });
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -53,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 删除已选文件 */
+/** 移除文件 */
 function handleRemove() {
   formApi.setFieldValue('file', undefined);
 }
@@ -74,7 +72,7 @@ function handleChange(file: any) {
   }
 }
 
-/** 下载模版 */
+/** 下载客户导入模板 */
 async function handleDownload() {
   const data = await importCustomerTemplate();
   downloadFileFromBlobPart({ fileName: '客户导入模板.xls', source: data });

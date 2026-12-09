@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<!-- 商机详情页 -->
+<script lang="ts" setup>
 import type { CrmBusinessRespVO } from '#/api/crm/business';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,7 +13,7 @@ import { parseId } from '@vben/utils';
 import { Card, Tabs } from 'ant-design-vue';
 
 import { getBusiness } from '#/api/crm/business';
-import { getOperateLogPage } from '#/api/crm/operateLog';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
@@ -20,11 +21,14 @@ import { ACTION_ICON, TableAction } from '#/components/table-action';
 import { $t } from '#/locales';
 import { ContactDetailsList } from '#/views/crm/contact/components';
 import { ContractDetailsList } from '#/views/crm/contract/components';
-import { FollowUp } from '#/views/crm/followup';
-import { PermissionList, TransferForm } from '#/views/crm/permission';
+import { FollowUp } from '#/views/crm/followup/components';
+import {
+  PermissionList,
+  TransferForm,
+} from '#/views/crm/permission/components';
 import { ProductDetailsList } from '#/views/crm/product/components';
 
-import Form from '../modules/form.vue';
+import { BusinessForm } from '../components';
 import { useDetailSchema } from './data';
 import BusinessDetailsInfo from './modules/info.vue';
 import UpStatusForm from './modules/status-form.vue';
@@ -33,11 +37,11 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const businessId = ref(0); // 商机编号
-const business = ref<CrmBusinessRespVO>({} as CrmBusinessRespVO); // 商机详情
-const logList = ref<OperateLogRespVO[]>([]);
-const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
+const loading = ref(false);
+const businessId = ref(0);
+const detailData = ref<CrmBusinessRespVO>({} as CrmBusinessRespVO);
+const logList = ref<CrmOperateLogRespVO[]>([]);
+const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
 const [Descriptions] = useDescription({
   bordered: false,
@@ -46,7 +50,7 @@ const [Descriptions] = useDescription({
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: BusinessForm,
   destroyOnClose: true,
 });
 
@@ -60,12 +64,12 @@ const [UpStatusModal, upStatusModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 加载详情 */
+/** 加载商机详情 */
 async function getBusinessDetail() {
   loading.value = true;
   try {
-    business.value = await getBusiness(businessId.value);
-    // 操作日志
+    detailData.value = await getBusiness(businessId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_BUSINESS,
       bizId: businessId.value,
@@ -94,12 +98,12 @@ function handleTransfer() {
     .open();
 }
 
-/** 更新商机状态操作 */
+/** 变更商机状态 */
 async function handleUpdateStatus() {
-  upStatusModalApi.setData(business.value).open();
+  upStatusModalApi.setData(detailData.value).open();
 }
 
-/** 加载数据 */
+/** 初始化 */
 onMounted(() => {
   businessId.value = parseId(route.params.id) as number;
   getBusinessDetail();
@@ -107,7 +111,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <Page auto-content-height :title="business?.name" :loading="loading">
+  <Page auto-content-height :title="detailData?.name" :loading="loading">
     <FormModal @success="getBusinessDetail" />
     <TransferModal @success="handleBack" />
     <UpStatusModal @success="getBusinessDetail" />
@@ -144,7 +148,7 @@ onMounted(() => {
       />
     </template>
     <Card class="min-h-[10%]">
-      <Descriptions :data="business" />
+      <Descriptions :data="detailData" />
     </Card>
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
@@ -152,21 +156,21 @@ onMounted(() => {
           <FollowUp :biz-id="businessId" :biz-type="BizTypeEnum.CRM_BUSINESS" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="详细资料" key="2" :force-render="true">
-          <BusinessDetailsInfo :business="business" />
+          <BusinessDetailsInfo :business="detailData" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="联系人" key="3" :force-render="true">
           <ContactDetailsList
             :biz-id="businessId"
             :biz-type="BizTypeEnum.CRM_BUSINESS"
             :business-id="businessId"
-            :customer-id="business.customerId"
+            :customer-id="detailData.customerId"
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab="产品" key="4" :force-render="true">
           <ProductDetailsList
             :biz-id="businessId"
             :biz-type="BizTypeEnum.CRM_BUSINESS"
-            :business="business"
+            :business="detailData"
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab="合同" key="5" :force-render="true">

@@ -1,3 +1,4 @@
+<!-- 回款新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   CrmReceivableRespVO,
@@ -10,7 +11,7 @@ import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
 import { ElMessage } from 'element-plus';
 
-import { getContractSimpleList } from '#/api/crm/contract';
+import { getSimpleContractList } from '#/api/crm/contract';
 import {
   createReceivable,
   getReceivable,
@@ -32,13 +33,10 @@ type ReceivableFormModalData = ReceivablePrefillData & {
   receivable?: Pick<CrmReceivableRespVO, 'id'>;
 };
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}回款`);
 const formData = ref<Partial<CrmReceivableRespVO>>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['回款'])
-    : $t('ui.actionTitle.create', ['回款']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -69,7 +67,7 @@ async function buildCreateFormData(
   }
   // 从客户/合同详情创建时，没有计划期数，按合同剩余应回款金额预填
   if (values.customerId && values.contractId) {
-    const contracts = await getContractSimpleList(values.customerId);
+    const contracts = await getSimpleContractList(values.customerId);
     const contract = contracts.find((item) => item.id === values.contractId);
     if (contract) {
       values.price =
@@ -81,18 +79,16 @@ async function buildCreateFormData(
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as CrmReceivableSaveReqVO;
     try {
       await (formData.value?.id
         ? updateReceivable(data)
         : createReceivable(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -105,7 +101,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     formData.value = undefined;
     await formApi.reset();
     const data = modalApi.getData() as null | ReceivableFormModalData;
@@ -118,12 +113,11 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       if (receivable?.id) {
-        formData.value = await getReceivable(receivable.id!);
+        formData.value = await getReceivable(receivable.id);
       } else if (plan) {
         formData.value = await buildCreateFormData(plan);
       }
       if (formData.value) {
-        // 设置到 values
         await formApi.setValues(formData.value as any);
       }
     } finally {
@@ -134,7 +128,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

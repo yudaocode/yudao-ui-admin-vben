@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-/** CRM 业绩目标设置分页 Request VO */
+/** 业绩目标设置分页 Request VO */
 export interface CrmPerformanceConfigPageReqVO extends PageParam {
   objectId?: number; // 目标对象编号
   objectType?: number; // 目标对象类型，参见 CrmPerformanceConfigObjectTypeEnum 枚举
@@ -10,7 +10,7 @@ export interface CrmPerformanceConfigPageReqVO extends PageParam {
   bizType?: number; // 目标类型，参见 CrmPerformanceConfigBizTypeEnum 枚举
 }
 
-/** CRM 业绩目标设置 Response VO */
+/** 业绩目标设置 Response VO */
 export interface CrmPerformanceConfigRespVO {
   id: number; // 编号
   objectId: number; // 目标对象编号
@@ -34,7 +34,7 @@ export interface CrmPerformanceConfigRespVO {
   createTime: Date; // 创建时间
 }
 
-/** CRM 业绩目标设置新增/修改 Request VO */
+/** 业绩目标设置新增/修改 Request VO */
 export interface CrmPerformanceConfigSaveReqVO {
   id?: number; // 编号
   objectId: number; // 目标对象编号
@@ -60,7 +60,7 @@ export enum PerformanceConfigObjectTypeEnum {
   USER = 3,
 }
 
-/** 查询业绩目标设置分页 */
+/** 查询业绩目标分页 */
 export function getPerformanceConfigPage(
   params: CrmPerformanceConfigPageReqVO,
 ) {
@@ -70,24 +70,24 @@ export function getPerformanceConfigPage(
   );
 }
 
-/** 获得业绩目标设置详情 */
+/** 查询业绩目标 */
 export function getPerformanceConfig(id: number) {
   return requestClient.get<CrmPerformanceConfigRespVO>(
     `/crm/performance-config/get?id=${id}`,
   );
 }
 
-/** 新增业绩目标设置 */
+/** 新增业绩目标 */
 export function createPerformanceConfig(data: CrmPerformanceConfigSaveReqVO) {
   return requestClient.post<number>('/crm/performance-config/create', data);
 }
 
-/** 修改业绩目标设置 */
+/** 更新业绩目标 */
 export function updatePerformanceConfig(data: CrmPerformanceConfigSaveReqVO) {
   return requestClient.put<boolean>('/crm/performance-config/update', data);
 }
 
-/** 删除业绩目标设置 */
+/** 删除业绩目标 */
 export function deletePerformanceConfig(id: number) {
   return requestClient.delete<boolean>(
     `/crm/performance-config/delete?id=${id}`,

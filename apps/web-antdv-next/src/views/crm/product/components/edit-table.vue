@@ -11,7 +11,7 @@ import { InputNumber, Select } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { BizTypeEnum } from '#/api/crm/permission';
-import { getProductSimpleList } from '#/api/crm/product';
+import { getSimpleProductList } from '#/api/crm/product';
 import { $t } from '#/locales';
 
 import { useProductEditTableColumns } from './data';
@@ -21,11 +21,16 @@ const props = defineProps<{
   products?: CrmBusinessProductRespVO[] | CrmContractProductRespVO[];
 }>();
 
-const emit = defineEmits(['update:products']);
+const emit = defineEmits<{
+  'update:products': [
+    products: CrmBusinessProductRespVO[] | CrmContractProductRespVO[],
+  ];
+}>();
 
 const tableData = ref<any[]>([]);
+const productOptions = ref<CrmProductRespVO[]>([]);
 
-/** 添加产品行 */
+/** 添加产品 */
 async function handleAdd() {
   const row = {
     id: buildShortUUID('crm-product'),
@@ -36,8 +41,8 @@ async function handleAdd() {
   emit('update:products', [...tableData.value]);
 }
 
-/** 删除产品行 */
-async function handleDelete(row: any) {
+/** 移除产品 */
+async function handleRemove(row: any) {
   await gridApi.grid.remove(row);
   tableData.value = tableData.value.filter(
     (item) => item !== row && !(row.id && item.id === row.id),
@@ -84,7 +89,7 @@ function handleUpdateValue(row: any) {
   emit('update:products', [...tableData.value]);
 }
 
-/** 产品明细校验 */
+/** 校验产品明细 */
 function validate() {
   const fields = [
     { field: 'productId', label: '产品' },
@@ -103,8 +108,6 @@ function validate() {
     }
   }
 }
-
-defineExpose({ validate });
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -131,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
+/** 监听外部传入的产品明细 */
 watch(
   () => props.products,
   async (products) => {
@@ -157,11 +160,11 @@ watch(
 );
 
 /** 初始化 */
-const productOptions = ref<CrmProductRespVO[]>([]); // 产品下拉选项
-
 onMounted(async () => {
-  productOptions.value = await getProductSimpleList();
+  productOptions.value = await getSimpleProductList();
 });
+
+defineExpose({ validate });
 </script>
 
 <template>
@@ -212,7 +215,7 @@ onMounted(async () => {
             danger: true,
             popConfirm: {
               title: $t('ui.actionMessage.deleteConfirm', [row.productName]),
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

@@ -33,8 +33,8 @@ export interface CrmClueRespVO {
   mobile?: string; // 手机号
   telephone?: string; // 电话
   qq?: string; // QQ
-  wechat?: string; // wechat
-  email?: string; // email
+  wechat?: string; // 微信
+  email?: string; // 邮箱
   areaId?: number; // 地区编号
   areaName?: string; // 地区名称
   detailAddress?: string; // 详细地址
@@ -48,7 +48,7 @@ export interface CrmClueRespVO {
   updateTime: Date; // 更新时间
 }
 
-/** CRM 线索创建/更新 Request VO */
+/** 线索新增/修改 Request VO */
 export interface CrmClueSaveReqVO {
   id?: number; // 编号
   name: string; // 线索名称
@@ -76,14 +76,14 @@ export interface CrmClueTransferReqVO {
   oldOwnerPermissionLevel?: number; // 老负责人加入团队后的权限级别，参见 CrmPermissionLevelEnum 枚举
 }
 
-/** 查询线索列表 */
+/** 查询线索分页 */
 export function getCluePage(params: CrmCluePageReqVO) {
   return requestClient.get<PageResult<CrmClueRespVO>>('/crm/clue/page', {
     params,
   });
 }
 
-/** 查询线索详情 */
+/** 查询线索 */
 export function getClue(id: number) {
   return requestClient.get<CrmClueRespVO>(`/crm/clue/get?id=${id}`);
 }
@@ -93,7 +93,7 @@ export function createClue(data: CrmClueSaveReqVO) {
   return requestClient.post<number>('/crm/clue/create', data);
 }
 
-/** 修改线索 */
+/** 更新线索 */
 export function updateClue(data: CrmClueSaveReqVO) {
   return requestClient.put<boolean>('/crm/clue/update', data);
 }
@@ -103,22 +103,22 @@ export function deleteClue(id: number) {
   return requestClient.delete<boolean>(`/crm/clue/delete?id=${id}`);
 }
 
-/** 导出线索 */
+/** 导出线索 Excel */
 export function exportClue(params: CrmCluePageReqVO) {
   return requestClient.download('/crm/clue/export-excel', { params });
 }
 
-/** 线索转移 */
+/** 转移线索 */
 export function transferClue(data: CrmClueTransferReqVO) {
   return requestClient.put<boolean>('/crm/clue/transfer', data);
 }
 
-/** 线索转化为客户 */
+/** 转化线索为客户 */
 export function transformClue(id: number) {
   return requestClient.put<boolean>(`/crm/clue/transform?id=${id}`);
 }
 
-/** 获得分配给我的、待跟进的线索数量 */
+/** 查询分配给我的、待跟进的线索数量 */
 export function getFollowClueCount() {
   return requestClient.get<number>('/crm/clue/follow-count');
 }

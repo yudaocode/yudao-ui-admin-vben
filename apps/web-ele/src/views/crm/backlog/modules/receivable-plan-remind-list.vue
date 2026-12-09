@@ -24,23 +24,24 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 打开回款详情 */
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 查看回款计划详情 */
 function handleDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmReceivablePlanDetail', params: { id: row.id } });
 }
 
-/** 打开客户详情 */
+/** 查看客户详情 */
 function handleCustomerDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
 }
 
-/** 创建回款 */
+/** 新增回款 */
 function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
   formModalApi.setData({ plan: row }).open();
-}
-
-function handleRefresh() {
-  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

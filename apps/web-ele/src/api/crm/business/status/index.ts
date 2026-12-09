@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-/** 商机状态 Response VO */
+/** 商机状态组 Response VO */
 export interface CrmBusinessStatusRespVO {
   id: number; // 状态组编号
   name: string; // 状态组名字
@@ -13,7 +13,7 @@ export interface CrmBusinessStatusRespVO {
   statuses: CrmBusinessStatusStatusRespVO[]; // 状态集合
 }
 
-/** 商机状态 */
+/** 商机状态 Response VO */
 export interface CrmBusinessStatusStatusRespVO {
   id: number; // 状态编号
   name: string; // 状态名
@@ -26,15 +26,12 @@ export interface CrmBusinessStatusSaveReqVO {
   id?: number; // 主键
   name: string; // 状态类型名
   deptIds?: number[]; // 使用的部门编号
-  statuses: CrmBusinessStatusStatusSaveReqVO[]; // 商机状态集合
-}
-
-/** 商机状态 */
-export interface CrmBusinessStatusStatusSaveReqVO {
-  id?: number; // 状态编号
-  name: string; // 状态名
-  percent: number; // 赢单率
-  sort?: number; // 排序
+  statuses: {
+    id?: number; // 状态编号
+    name: string; // 状态名
+    percent: number; // 赢单率
+    sort?: number; // 排序
+  }[]; // 商机状态集合
 }
 
 /** 商机状态表格行（前端独有：含默认结束状态的 endStatus、key） */
@@ -68,7 +65,7 @@ export const DEFAULT_STATUSES = [
   },
 ] satisfies BusinessStatusType[];
 
-/** 查询商机状态组列表 */
+/** 查询商机状态分页 */
 export function getBusinessStatusPage(params: PageParam) {
   return requestClient.get<PageResult<CrmBusinessStatusRespVO>>(
     '/crm/business-status/page',
@@ -76,17 +73,17 @@ export function getBusinessStatusPage(params: PageParam) {
   );
 }
 
-/** 新增商机状态组 */
+/** 新增商机状态 */
 export function createBusinessStatus(data: CrmBusinessStatusSaveReqVO) {
   return requestClient.post<number>('/crm/business-status/create', data);
 }
 
-/** 修改商机状态组 */
+/** 更新商机状态 */
 export function updateBusinessStatus(data: CrmBusinessStatusSaveReqVO) {
   return requestClient.put<boolean>('/crm/business-status/update', data);
 }
 
-/** 查询商机状态类型详情 */
+/** 查询商机状态 */
 export function getBusinessStatus(id: number) {
   return requestClient.get<CrmBusinessStatusRespVO>(
     `/crm/business-status/get?id=${id}`,
@@ -98,15 +95,15 @@ export function deleteBusinessStatus(id: number) {
   return requestClient.delete<boolean>(`/crm/business-status/delete?id=${id}`);
 }
 
-/** 获得商机状态组列表 */
-export function getBusinessStatusTypeSimpleList() {
+/** 查询商机状态组精简列表 */
+export function getSimpleBusinessStatusTypeList() {
   return requestClient.get<CrmBusinessStatusRespVO[]>(
     '/crm/business-status/type-simple-list',
   );
 }
 
-/** 获得商机阶段列表 */
-export function getBusinessStatusSimpleList(typeId: number) {
+/** 查询指定商机状态组的状态列表 */
+export function getSimpleBusinessStatusList(typeId: number) {
   return requestClient.get<CrmBusinessStatusStatusRespVO[]>(
     '/crm/business-status/status-simple-list',
     { params: { typeId } },

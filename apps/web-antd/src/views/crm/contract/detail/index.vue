@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<!-- 合同详情页 -->
+<script lang="ts" setup>
 import type { CrmContractRespVO } from '#/api/crm/contract';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,19 +13,22 @@ import { parseId } from '@vben/utils';
 import { Card, Tabs } from 'ant-design-vue';
 
 import { getContract } from '#/api/crm/contract';
-import { getOperateLogPage } from '#/api/crm/operateLog';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
 import { $t } from '#/locales';
-import { FollowUp } from '#/views/crm/followup';
-import { PermissionList, TransferForm } from '#/views/crm/permission';
+import { FollowUp } from '#/views/crm/followup/components';
+import {
+  PermissionList,
+  TransferForm,
+} from '#/views/crm/permission/components';
 import { ProductDetailsList } from '#/views/crm/product/components';
 import { ReceivableDetailsList } from '#/views/crm/receivable/components';
 import { ReceivablePlanDetailsList } from '#/views/crm/receivable/plan/components';
 
-import Form from '../modules/form.vue';
+import { ContractForm } from '../components';
 import { useDetailSchema } from './data';
 import ContractDetailsInfo from './modules/info.vue';
 
@@ -34,11 +38,11 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const contractId = ref(0); // 合同编号
-const contract = ref<CrmContractRespVO>({} as CrmContractRespVO); // 合同详情
-const logList = ref<OperateLogRespVO[]>([]); // 操作日志
-const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
+const loading = ref(false);
+const contractId = ref(0);
+const detailData = ref<CrmContractRespVO>({} as CrmContractRespVO);
+const logList = ref<CrmOperateLogRespVO[]>([]);
+const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
 const [Descriptions] = useDescription({
   bordered: false,
@@ -47,7 +51,7 @@ const [Descriptions] = useDescription({
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContractForm,
   destroyOnClose: true,
 });
 
@@ -57,11 +61,11 @@ const [TransferModal, transferModalApi] = useVbenModal({
 });
 
 /** 加载合同详情 */
-async function loadContractDetail() {
+async function getContractDetail() {
   loading.value = true;
   try {
-    contract.value = await getContract(contractId.value);
-    // 操作日志
+    detailData.value = await getContract(contractId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_CONTRACT,
       bizId: contractId.value,
@@ -90,16 +94,16 @@ function handleTransfer() {
     .open();
 }
 
-/** 加载数据 */
+/** 初始化 */
 onMounted(() => {
   contractId.value = parseId(props.id || route.params.id) as number;
-  loadContractDetail();
+  getContractDetail();
 });
 </script>
 
 <template>
-  <Page auto-content-height :title="contract?.name" :loading="loading">
-    <FormModal @success="loadContractDetail" />
+  <Page auto-content-height :title="detailData?.name" :loading="loading">
+    <FormModal @success="getContractDetail" />
     <TransferModal @success="handleBack" />
     <template #extra>
       <TableAction
@@ -128,7 +132,7 @@ onMounted(() => {
       />
     </template>
     <Card class="min-h-[10%]">
-      <Descriptions :data="contract" />
+      <Descriptions :data="detailData" />
     </Card>
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
@@ -136,7 +140,7 @@ onMounted(() => {
           <FollowUp :biz-id="contractId" :biz-type="BizTypeEnum.CRM_CONTRACT" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="基本信息" key="2" :force-render="true">
-          <ContractDetailsInfo :contract="contract" />
+          <ContractDetailsInfo :contract="detailData" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="产品" key="3" :force-render="true">
           <ProductDetailsList
@@ -148,15 +152,15 @@ onMounted(() => {
           tab="回款"
           key="4"
           :force-render="true"
-          v-if="contract.customerId"
+          v-if="detailData.customerId"
         >
           <ReceivablePlanDetailsList
             :contract-id="contractId"
-            :customer-id="contract.customerId"
+            :customer-id="detailData.customerId"
           />
           <ReceivableDetailsList
             :contract-id="contractId"
-            :customer-id="contract.customerId"
+            :customer-id="detailData.customerId"
           />
         </Tabs.TabPane>
         <Tabs.TabPane tab="团队成员" key="5" :force-render="true">

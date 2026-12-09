@@ -2,7 +2,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 
-/** 产品详情列表的列定义 */
+/** 产品明细列表的字段 */
 export function useDetailListColumns(
   showBusinessPrice: boolean,
 ): VxeTableGridOptions['columns'] {
@@ -53,7 +53,7 @@ export function useDetailListColumns(
   ];
 }
 
-/** 产品编辑表格的列定义 */
+/** 产品明细编辑表格的字段 */
 export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
   return [
     { type: 'seq', title: '序号', minWidth: 50 },

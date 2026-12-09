@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import type {
-  CrmBusinessRespVO,
-} from '#/api/crm/business';
+import type { CrmBusinessRespVO } from '#/api/crm/business';
 
 import { ref } from 'vue';
 
@@ -15,7 +13,7 @@ import { $t } from '#/locales';
 
 import { useStatusFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 商机状态表单：status 为前端合成字段（正数为阶段编号，负数为结束状态） */
 type BusinessStatusFormData = CrmBusinessRespVO & { status?: number };
@@ -37,12 +35,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as BusinessStatusFormData;
     try {
       if (!data.status) {
@@ -53,7 +50,6 @@ const [Modal, modalApi] = useVbenModal({
         statusId: data.status > 0 ? data.status : undefined,
         endStatus: data.status < 0 ? -data.status : undefined,
       });
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -65,7 +61,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as BusinessStatusFormData;
     if (!data || !data.id) {
       return;
@@ -77,7 +72,6 @@ const [Modal, modalApi] = useVbenModal({
     formData.value = data;
     modalApi.lock();
     try {
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();

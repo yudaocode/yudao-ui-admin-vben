@@ -14,14 +14,16 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getContactPageByCustomer } from '#/api/crm/contact';
 import { $t } from '#/locales';
 
-import Form from '../modules/form.vue';
 import { useDetailListColumns } from './data';
+import Form from './form.vue';
 
 const props = defineProps<{
   customerId?: number; // 关联联系人与商机时，需要传入 customerId 进行筛选
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [contactIds: number[], rows: CrmContactRespVO[]];
+}>();
 
 const { push } = useRouter();
 
@@ -31,21 +33,23 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 const checkedRows = ref<CrmContactRespVO[]>([]);
-function setCheckedRows({ records }: { records: CrmContactRespVO[] }) {
+
+/** 记录勾选的联系人 */
+function handleRowCheckboxChange({ records }: { records: CrmContactRespVO[] }) {
   checkedRows.value = records;
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建商机 */
+/** 新增联系人 */
 function handleCreate() {
   formModalApi.setData({ customerId: props.customerId }).open();
 }
 
-/** 查看商机详情 */
+/** 查看联系人详情 */
 function handleDetail(row: CrmContactRespVO) {
   push({ name: 'CrmContactDetail', params: { id: row.id } });
 }
@@ -62,11 +66,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
     try {
       const contactIds = checkedRows.value.map((item) => item.id);
-      // 关闭并提示
       await modalApi.close();
+      // 回传选中的联系人
       emit('success', contactIds, checkedRows.value);
     } finally {
       modalApi.unlock();
@@ -110,8 +113,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<CrmContactRespVO>,
   gridEvents: {
-    checkboxAll: setCheckedRows,
-    checkboxChange: setCheckedRows,
+    checkboxAll: handleRowCheckboxChange,
+    checkboxChange: handleRowCheckboxChange,
   },
 });
 </script>

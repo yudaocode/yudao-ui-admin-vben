@@ -1,3 +1,4 @@
+<!-- 商机状态新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   BusinessStatusType,
@@ -23,18 +24,15 @@ import { $t } from '#/locales';
 
 import { useFormColumns, useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 /** 商机状态组表单：statuses 含前端默认结束状态行（endStatus、key） */
 type BusinessStatusGroupFormData = Omit<CrmBusinessStatusSaveReqVO, 'statuses'> & {
   statuses: BusinessStatusType[];
 };
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}商机状态`);
 const formData = ref<BusinessStatusGroupFormData>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['商机状态'])
-    : $t('ui.actionTitle.create', ['商机状态']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -51,14 +49,14 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as CrmBusinessStatusSaveReqVO;
     try {
+      // 去掉末尾三个默认结束状态，只提交自定义阶段
       if (formData.value?.statuses && formData.value.statuses.length > 0) {
         data.statuses = formData.value.statuses.slice(
           0,
@@ -68,7 +66,6 @@ const [Modal, modalApi] = useVbenModal({
       await (formData.value?.id
         ? updateBusinessStatus(data)
         : createBusinessStatus(data));
-      // 关闭并提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -80,7 +77,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as CrmBusinessStatusRespVO;
     modalApi.lock();
     try {
@@ -91,17 +87,16 @@ const [Modal, modalApi] = useVbenModal({
           deptIds: [],
           statuses: [],
         };
-        await handleAddStatus();
+        await handleStatusAdd();
       } else {
         formData.value = await getBusinessStatus(data.id);
         if (
           !formData.value?.statuses?.length ||
           formData.value?.statuses?.length === 0
         ) {
-          await handleAddStatus();
+          await handleStatusAdd();
         }
       }
-      // 设置到 values
       await formApi.setValues(formData.value as any);
       await gridApi.grid.reloadData(
         (formData.value!.statuses = [
@@ -115,8 +110,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 添加状态 */
-async function handleAddStatus() {
+/** 添加商机阶段 */
+async function handleStatusAdd() {
   formData.value!.statuses!.splice(-3, 0, {
     name: '',
     percent: undefined,
@@ -125,14 +120,13 @@ async function handleAddStatus() {
   await gridApi.grid.reloadData(formData.value!.statuses as any);
 }
 
-/** 删除状态 */
-async function deleteStatusArea(row: any, rowIndex: number) {
+/** 移除商机阶段 */
+async function handleStatusRemove(row: any, rowIndex: number) {
   await gridApi.grid.remove(row);
   formData.value!.statuses!.splice(rowIndex, 1);
   await gridApi.grid.reloadData(formData.value!.statuses as any);
 }
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     editConfig: {
@@ -162,7 +156,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4">
       <template #statuses>
         <Grid class="w-full">
@@ -197,7 +191,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   label: $t('ui.actionTitle.create'),
                   type: 'link',
                   ifShow: () => !row.endStatus,
-                  onClick: handleAddStatus,
+                  onClick: handleStatusAdd,
                 },
                 {
                   label: $t('common.delete'),
@@ -206,7 +200,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   ifShow: () => !row.endStatus,
                   popConfirm: {
                     title: $t('ui.actionMessage.deleteConfirm', [row.name]),
-                    confirm: deleteStatusArea.bind(null, row, rowIndex),
+                    confirm: handleStatusRemove.bind(null, row, rowIndex),
                   },
                 },
               ]"

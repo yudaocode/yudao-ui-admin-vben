@@ -1,6 +1,7 @@
-<script setup lang="ts">
+<!-- 客户详情页 -->
+<script lang="ts" setup>
 import type { CrmCustomerRespVO } from '#/api/crm/customer';
-import type { OperateLogRespVO } from '#/api/system/operate-log';
+import type { CrmOperateLogRespVO } from '#/api/crm/operate-log';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -18,7 +19,7 @@ import {
   receiveCustomer,
   updateCustomerDealStatus,
 } from '#/api/crm/customer';
-import { getOperateLogPage } from '#/api/crm/operateLog';
+import { getOperateLogPage } from '#/api/crm/operate-log';
 import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
@@ -27,12 +28,15 @@ import { $t } from '#/locales';
 import { BusinessDetailsList } from '#/views/crm/business/components';
 import { ContactDetailsList } from '#/views/crm/contact/components';
 import { ContractDetailsList } from '#/views/crm/contract/components';
-import { FollowUp } from '#/views/crm/followup';
-import { PermissionList, TransferForm } from '#/views/crm/permission';
+import { FollowUp } from '#/views/crm/followup/components';
+import {
+  PermissionList,
+  TransferForm,
+} from '#/views/crm/permission/components';
 import { ReceivableDetailsList } from '#/views/crm/receivable/components';
 import { ReceivablePlanDetailsList } from '#/views/crm/receivable/plan/components';
 
-import Form from '../modules/form.vue';
+import { CustomerForm } from '../components';
 import { useDetailSchema } from './data';
 import DistributeForm from './modules/distribute-form.vue';
 import Info from './modules/info.vue';
@@ -41,11 +45,11 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const loading = ref(false); // 加载中
-const customerId = ref(0); // 客户编号
-const customer = ref<CrmCustomerRespVO>({} as CrmCustomerRespVO); // 客户详情
-const logList = ref<OperateLogRespVO[]>([]); // 操作日志
-const permissionListRef = ref<InstanceType<typeof PermissionList>>(); // 团队成员列表 Ref
+const loading = ref(false);
+const customerId = ref(0);
+const detailData = ref<CrmCustomerRespVO>({} as CrmCustomerRespVO);
+const logList = ref<CrmOperateLogRespVO[]>([]);
+const permissionListRef = ref<InstanceType<typeof PermissionList>>();
 
 const [Descriptions] = useDescription({
   bordered: false,
@@ -54,7 +58,7 @@ const [Descriptions] = useDescription({
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: CustomerForm,
   destroyOnClose: true,
 });
 
@@ -69,11 +73,11 @@ const [DistributeModal, distributeModalApi] = useVbenModal({
 });
 
 /** 加载客户详情 */
-async function loadCustomerDetail() {
+async function getCustomerDetail() {
   loading.value = true;
   try {
-    customer.value = await getCustomer(customerId.value);
-    // 操作日志
+    detailData.value = await getCustomer(customerId.value);
+    // 加载操作日志
     const res = await getOperateLogPage({
       bizType: BizTypeEnum.CRM_CUSTOMER,
       bizId: customerId.value,
@@ -95,46 +99,44 @@ function handleEdit() {
   formModalApi.setData({ id: customerId.value }).open();
 }
 
-/** 转移线索 */
+/** 转移客户 */
 function handleTransfer() {
   transferModalApi
     .setData({ id: customerId.value, bizType: BizTypeEnum.CRM_CUSTOMER })
     .open();
 }
 
-/** 锁定客户 */
+/** 锁定或解锁客户 */
 async function handleLock(lockStatus: boolean): Promise<boolean | undefined> {
   try {
     await confirm(
-      `确定${lockStatus ? '锁定' : '解锁'}客户【${customer.value.name}】吗？`,
+      `确定${lockStatus ? '锁定' : '解锁'}客户【${detailData.value.name}】吗？`,
     );
   } catch {
     return false;
   }
-  // 锁定客户
   await lockCustomer(customerId.value, lockStatus);
   // 提示并返回成功
   message.success(lockStatus ? '锁定客户成功' : '解锁客户成功');
-  await loadCustomerDetail();
+  await getCustomerDetail();
   return true;
 }
 
 /** 领取客户 */
 async function handleReceive(): Promise<boolean | undefined> {
   try {
-    await confirm(`确定领取客户【${customer.value.name}】吗？`);
+    await confirm(`确定领取客户【${detailData.value.name}】吗？`);
   } catch {
     return false;
   }
-  // 领取客户
   await receiveCustomer([customerId.value]);
   // 提示并返回成功
   message.success('领取客户成功');
-  await loadCustomerDetail();
+  await getCustomerDetail();
   return true;
 }
 
-/** 分配客户 */
+/** 分配公海客户 */
 function handleDistributeForm() {
   distributeModalApi.setData({ id: customerId.value }).open();
 }
@@ -142,11 +144,10 @@ function handleDistributeForm() {
 /** 客户放入公海 */
 async function handlePutPool(): Promise<boolean | undefined> {
   try {
-    await confirm(`确定将客户【${customer.value.name}】放入公海吗？`);
+    await confirm(`确定将客户【${detailData.value.name}】放入公海吗？`);
   } catch {
     return false;
   }
-  // 放入公海
   await putCustomerPool(customerId.value);
   // 提示并返回成功
   message.success('放入公海成功');
@@ -154,9 +155,9 @@ async function handlePutPool(): Promise<boolean | undefined> {
   return true;
 }
 
-/** 更新成交状态操作 */
+/** 更新客户成交状态 */
 async function handleUpdateDealStatus(): Promise<boolean | undefined> {
-  const dealStatus = !customer.value.dealStatus;
+  const dealStatus = !detailData.value.dealStatus;
   try {
     await confirm(
       `确定更新成交状态为【${dealStatus ? '已成交' : '未成交'}】吗？`,
@@ -164,26 +165,25 @@ async function handleUpdateDealStatus(): Promise<boolean | undefined> {
   } catch {
     return false;
   }
-  // 更新成交状态
   await updateCustomerDealStatus(customerId.value, dealStatus);
   // 提示并返回成功
   message.success('更新成交状态成功');
-  await loadCustomerDetail();
+  await getCustomerDetail();
   return true;
 }
 
-/** 加载数据 */
+/** 初始化 */
 onMounted(() => {
   customerId.value = parseId(route.params.id) as number;
-  loadCustomerDetail();
+  getCustomerDetail();
 });
 </script>
 
 <template>
-  <Page auto-content-height :title="customer?.name" :loading="loading">
-    <FormModal @success="loadCustomerDetail" />
+  <Page auto-content-height :title="detailData?.name" :loading="loading">
+    <FormModal @success="getCustomerDetail" />
     <TransferModal @success="handleBack" />
-    <DistributeModal @success="loadCustomerDetail" />
+    <DistributeModal @success="getCustomerDetail" />
     <template #extra>
       <TableAction
         :actions="[
@@ -217,39 +217,40 @@ onMounted(() => {
             label: '锁定',
             type: 'default',
             ifShow:
-              !customer.lockStatus && permissionListRef?.validateOwnerUser,
+              !detailData.lockStatus && permissionListRef?.validateOwnerUser,
             onClick: handleLock.bind(null, true),
           },
           {
             label: '解锁',
             type: 'default',
-            ifShow: customer.lockStatus && permissionListRef?.validateOwnerUser,
+            ifShow:
+              detailData.lockStatus && permissionListRef?.validateOwnerUser,
             onClick: handleLock.bind(null, false),
           },
           {
             label: '领取',
             type: 'primary',
-            ifShow: !customer.ownerUserId,
+            ifShow: !detailData.ownerUserId,
             onClick: handleReceive,
           },
           {
             label: '分配',
             type: 'default',
-            ifShow: !customer.ownerUserId,
+            ifShow: !detailData.ownerUserId,
             onClick: handleDistributeForm,
           },
           {
             label: '放入公海',
             type: 'default',
             ifShow:
-              !!customer.ownerUserId && permissionListRef?.validateOwnerUser,
+              !!detailData.ownerUserId && permissionListRef?.validateOwnerUser,
             onClick: handlePutPool,
           },
         ]"
       />
     </template>
     <Card class="min-h-[10%]">
-      <Descriptions :data="customer" />
+      <Descriptions :data="detailData" />
     </Card>
     <Card class="mt-4 min-h-[60%]">
       <Tabs>
@@ -257,7 +258,7 @@ onMounted(() => {
           <FollowUp :biz-id="customerId" :biz-type="BizTypeEnum.CRM_CUSTOMER" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="基本信息" key="2" :force-render="true">
-          <Info :customer="customer" />
+          <Info :customer="detailData" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="联系人" key="3" :force-render="true">
           <ContactDetailsList

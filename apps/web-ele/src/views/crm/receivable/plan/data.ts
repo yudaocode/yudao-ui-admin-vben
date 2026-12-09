@@ -6,8 +6,8 @@ import { getDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import { erpPriceInputFormatter } from '@vben/utils';
 
-import { getContractSimpleList } from '#/api/crm/contract';
-import { getCustomerSimpleList } from '#/api/crm/customer';
+import { getSimpleContractList } from '#/api/crm/contract';
+import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
@@ -53,7 +53,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'ApiSelect',
       rules: 'required',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         onChange: () => formApi?.setFieldValue('contractId', undefined),
@@ -85,7 +85,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
               placeholder: '请选择客户',
             };
           }
-          const res = await getContractSimpleList(values.customerId);
+          const res = await getSimpleContractList(values.customerId);
           return {
             options: res.map((item) => ({
               label: item.name,
@@ -171,7 +171,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '客户',
       component: 'ApiSelect',
       componentProps: {
-        api: getCustomerSimpleList,
+        api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
         placeholder: '请选择客户',
@@ -190,6 +190,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

@@ -1,3 +1,4 @@
+<!-- 回款计划列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmReceivablePlanRespVO } from '#/api/crm/receivable/plan';
@@ -25,14 +26,14 @@ import {
 import { $t } from '#/locales';
 
 import { ReceivableForm } from '../components';
+import { ReceivablePlanForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ReceivablePlanForm,
   destroyOnClose: true,
 });
 
@@ -41,54 +42,14 @@ const [ReceivableFormModal, receivableFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportReceivablePlan({
-    sceneType: Number(sceneType.value),
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '回款计划.xls', source: data });
-}
-
-/** 创建回款计划 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑回款计划 */
-function handleEdit(row: CrmReceivablePlanRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除回款计划 */
-async function handleDelete(row: CrmReceivablePlanRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.period]),
-  });
-  try {
-    await deleteReceivablePlan(row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.period]));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 创建回款计划 */
-function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
-  receivableFormModalApi.setData({ plan: row }).open();
+/** 新增或编辑回款计划 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看回款计划详情 */
@@ -99,6 +60,43 @@ function handleDetail(row: CrmReceivablePlanRespVO) {
 /** 查看客户详情 */
 function handleCustomerDetail(row: CrmReceivablePlanRespVO) {
   push({ name: 'CrmCustomerDetail', params: { id: row.customerId } });
+}
+
+/** 删除回款计划 */
+async function handleDelete(row: CrmReceivablePlanRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.period]),
+  });
+  try {
+    // 发起删除
+    await deleteReceivablePlan(row.id);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.period]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 导出回款计划 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportReceivablePlan({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  downloadFileFromBlobPart({ fileName: '回款计划.xls', source: data });
+}
+
+/** 基于回款计划新增回款 */
+function handleCreateReceivable(row: CrmReceivablePlanRespVO) {
+  receivableFormModalApi.setData({ plan: row }).open();
+}
+
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -146,8 +144,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <ReceivableFormModal @success="handleRefresh" />
     <Grid>
       <template #toolbar-actions>
         <ElTabs
@@ -167,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -207,7 +203,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable-plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -224,5 +220,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <ReceivableFormModal @success="handleRefresh" />
   </Page>
 </template>

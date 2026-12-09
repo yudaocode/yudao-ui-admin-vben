@@ -15,18 +15,14 @@ import { BizTypeEnum } from '#/api/crm/permission';
 
 import { useDetailListColumns } from './data';
 
-/** 组件入参 */
 const props = defineProps<{
-  bizId: number;
-  bizType: BizTypeEnum;
+  bizId: number; // 业务编号
+  bizType: BizTypeEnum; // 业务类型
 }>();
 
-/** 整单折扣 */
 const discountPercent = ref(0);
-/** 产品总金额 */
 const totalProductPrice = ref(0);
 
-/** 构建产品列表表格 */
 const [Grid] = useVbenVxeGrid({
   gridOptions: {
     columns: useDetailListColumns(props.bizType === BizTypeEnum.CRM_BUSINESS),

@@ -1,3 +1,4 @@
+<!-- 合同列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmContractRespVO } from '#/api/crm/contract';
@@ -25,74 +26,25 @@ import {
 } from '#/api/crm/contract';
 import { $t } from '#/locales';
 
+import { ContractForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 const { push } = useRouter();
 const sceneType = ref('1');
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ContractForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportContract({
-    sceneType: Number(sceneType.value),
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '合同.xls', source: data });
-}
-
-/** 创建合同 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑合同 */
-function handleEdit(row: CrmContractRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除合同 */
-async function handleDelete(row: CrmContractRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    await deleteContract(row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 提交审核 */
-async function handleSubmit(row: CrmContractRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: '提交审核中...',
-  });
-  try {
-    await submitContract(row.id!);
-    ElMessage.success('提交审核成功');
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
+/** 新增或编辑合同 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看合同详情 */
@@ -115,12 +67,58 @@ function handleBusinessDetail(row: CrmContractRespVO) {
   push({ name: 'CrmBusinessDetail', params: { id: row.businessId } });
 }
 
+/** 删除合同 */
+async function handleDelete(row: CrmContractRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    // 发起删除
+    await deleteContract(row.id);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 导出合同 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportContract({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  downloadFileFromBlobPart({ fileName: '合同.xls', source: data });
+}
+
+/** 提交合同审批 */
+async function handleSubmit(row: CrmContractRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: '提交审核中...',
+  });
+  try {
+    await submitContract(row.id);
+    ElMessage.success('提交审核成功');
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
 /** 查看审批详情 */
 function handleProcessDetail(row: CrmContractRespVO) {
   push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
+}
+
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -168,7 +166,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid>
       <template #toolbar-actions>
         <ElTabs
@@ -189,7 +186,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contract:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -238,7 +235,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:contract:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
               ifShow: row.auditStatus === 0,
             },
             {
@@ -271,5 +268,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -2,6 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 
 import { z } from '#/adapter/form';
 
+/** 合同配置的表单 */
 export const schema: VbenFormSchema[] = [
   {
     component: 'RadioGroup',

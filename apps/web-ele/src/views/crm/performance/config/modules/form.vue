@@ -1,3 +1,4 @@
+<!-- 业绩目标新增和编辑表单 -->
 <script lang="ts" setup>
 import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
@@ -20,20 +21,18 @@ import { $t } from '#/locales';
 
 import { monthFields, useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}业绩目标`);
+const formData = ref<CrmPerformanceConfigRespVO>();
 const yearTargetPrice = ref(0);
 const yearTargetPriceText = computed(() =>
   erpPriceInputFormatter(yearTargetPrice.value),
 );
-const formData = ref<CrmPerformanceConfigRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['业绩目标'])
-    : $t('ui.actionTitle.create', ['业绩目标']);
-});
 
 const [Form, formApi] = useVbenForm({
   handleValuesChange(values) {
+    // 按各月目标汇总年度目标
     yearTargetPrice.value = monthFields.reduce(
       (sum, item) => sum + Number(values[item.prop] || 0),
       0,
@@ -53,11 +52,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
+    // 提交请求
     const data = buildSubmitData(await formApi.getValues());
     if (!data.objectId) {
       ElMessage.warning('请选择目标对象');
@@ -136,7 +135,7 @@ function buildSubmitData(values: Record<string, any>) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <ElForm class="mx-4" label-width="100px">
       <ElFormItem label="年度目标">

@@ -1,3 +1,4 @@
+<!-- 回款列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmReceivableRespVO } from '#/api/crm/receivable';
@@ -36,28 +37,12 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 处理场景类型的切换 */
-function handleChangeSceneType(key: number | string) {
-  sceneType.value = key.toString();
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const formValues = await gridApi.formApi.getValues();
-  const data = await exportReceivable({
-    sceneType: Number(sceneType.value),
-    ...formValues,
-  });
-  downloadFileFromBlobPart({ fileName: '回款.xls', source: data });
-}
-
-/** 创建回款 */
+/** 新增回款 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
@@ -73,21 +58,33 @@ async function handleDelete(row: CrmReceivableRespVO) {
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
   try {
-    await deleteReceivable(row.id!);
+    // 发起删除
+    await deleteReceivable(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 提交审核 */
+/** 导出回款 */
+async function handleExport() {
+  const formValues = await gridApi.formApi.getValues();
+  const data = await exportReceivable({
+    sceneType: Number(sceneType.value),
+    ...formValues,
+  });
+  downloadFileFromBlobPart({ fileName: '回款.xls', source: data });
+}
+
+/** 提交回款审批 */
 async function handleSubmit(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
     text: '提交审核中...',
   });
   try {
-    await submitReceivable(row.id!);
+    await submitReceivable(row.id);
     ElMessage.success('提交审核成功');
     handleRefresh();
   } finally {
@@ -116,6 +113,12 @@ function handleProcessDetail(row: CrmReceivableRespVO) {
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
+}
+
+/** 切换场景类型 */
+function handleChangeSceneType(key: number | string) {
+  sceneType.value = key.toString();
+  gridApi.query();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -163,7 +166,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid>
       <template #toolbar-actions>
         <ElTabs
@@ -259,5 +261,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

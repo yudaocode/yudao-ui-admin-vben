@@ -8,16 +8,19 @@ import { BizTypeEnum } from '#/api/crm/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
+/** 目标类型的选项 */
 export const bizTypeOptions = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
   { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE },
 ];
 
+/** 对象类型的选项 */
 export const objectTypeOptions = [
   { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
   { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
 ];
 
+/** 各月目标的字段 */
 export const monthFields = [
   { label: '一月', prop: 'januaryTargetPrice' },
   { label: '二月', prop: 'februaryTargetPrice' },
@@ -254,12 +257,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 获取目标类型名称 */
+/** 获得目标类型名称 */
 export function getBizTypeLabel(value: BizTypeEnum) {
   return bizTypeOptions.find((item) => item.value === value)?.label || '';
 }
 
-/** 获取对象类型名称 */
+/** 获得对象类型名称 */
 export function getObjectTypeLabel(value: PerformanceConfigObjectTypeEnum) {
   return objectTypeOptions.find((item) => item.value === value)?.label || '';
 }

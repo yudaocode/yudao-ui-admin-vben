@@ -8,7 +8,8 @@ import { getSimpleUserList } from '#/api/system/user';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+/** 员工业绩统计的页签 */
+export const performanceTabs = [
   {
     tab: '员工合同数量统计',
     key: 'ContractCountPerformance',

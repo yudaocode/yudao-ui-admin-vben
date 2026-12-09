@@ -15,7 +15,7 @@ import { FOLLOWUP_STATUS } from '../data';
 
 const { push } = useRouter();
 
-/** 打开线索详情 */
+/** 查看线索详情 */
 function handleDetail(row: CrmClueRespVO) {
   push({ name: 'CrmClueDetail', params: { id: row.id } });
 }

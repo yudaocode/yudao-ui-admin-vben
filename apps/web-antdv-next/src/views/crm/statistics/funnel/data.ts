@@ -6,14 +6,15 @@ import { getDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import { beginOfDay, endOfDay, formatDateTime, handleTree } from '@vben/utils';
 
-import { getBusinessStatusTypeSimpleList } from '#/api/crm/business/status';
+import { getSimpleBusinessStatusTypeList } from '#/api/crm/business/status';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-export const customerSummaryTabs = [
+/** 销售漏斗统计的页签 */
+export const funnelTabs = [
   {
     tab: '销售漏斗分析',
     key: 'funnel',
@@ -59,7 +60,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '商机组',
       component: 'ApiSelect',
       componentProps: {
-        api: getBusinessStatusTypeSimpleList,
+        api: getSimpleBusinessStatusTypeList,
         allowClear: true,
         labelField: 'name',
         valueField: 'id',

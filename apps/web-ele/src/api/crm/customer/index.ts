@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-/** CRM 客户分页 Request VO */
+/** 客户分页 Request VO */
 export interface CrmCustomerPageReqVO extends PageParam {
   name?: string; // 客户名称
   mobile?: string; // 手机
@@ -15,7 +15,7 @@ export interface CrmCustomerPageReqVO extends PageParam {
   followUpStatus?: boolean; // 跟进状态
 }
 
-/** CRM 客户 Response VO */
+/** 客户 Response VO */
 export interface CrmCustomerRespVO {
   id: number; // 编号
   name: string; // 客户名称
@@ -31,8 +31,8 @@ export interface CrmCustomerRespVO {
   mobile?: string; // 手机
   telephone?: string; // 电话
   qq?: string; // QQ
-  wechat?: string; // wechat
-  email?: string; // email
+  wechat?: string; // 微信
+  email?: string; // 邮箱
   areaId?: number; // 地区编号
   areaName?: string; // 地区名称
   detailAddress?: string; // 详细地址
@@ -47,7 +47,7 @@ export interface CrmCustomerRespVO {
   poolDay?: number; // 距离加入公海时间
 }
 
-/** CRM 客户新增/修改 Request VO */
+/** 客户新增/修改 Request VO */
 export interface CrmCustomerSaveReqVO {
   id?: number; // 编号
   name: string; // 客户名称
@@ -66,7 +66,7 @@ export interface CrmCustomerSaveReqVO {
   remark?: string; // 备注
 }
 
-/** CRM 客户转移 Request VO */
+/** 客户转移 Request VO */
 export interface CrmCustomerTransferReqVO {
   id: number; // 客户编号
   newOwnerUserId: number; // 新负责人的用户编号
@@ -88,7 +88,7 @@ export interface CrmCustomerImportRespVO {
   failureCustomerNames: Record<string, string>; // 导入失败的客户集合，key 为客户名，value 为失败原因
 }
 
-/** 查询客户列表 */
+/** 查询客户分页 */
 export function getCustomerPage(params: CrmCustomerPageReqVO) {
   return requestClient.get<PageResult<CrmCustomerRespVO>>(
     '/crm/customer/page',
@@ -96,7 +96,7 @@ export function getCustomerPage(params: CrmCustomerPageReqVO) {
   );
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export function getCustomer(id: number) {
   return requestClient.get<CrmCustomerRespVO>(`/crm/customer/get?id=${id}`);
 }
@@ -106,7 +106,7 @@ export function createCustomer(data: CrmCustomerSaveReqVO) {
   return requestClient.post<number>('/crm/customer/create', data);
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export function updateCustomer(data: CrmCustomerSaveReqVO) {
   return requestClient.put<boolean>('/crm/customer/update', data);
 }
@@ -116,7 +116,7 @@ export function deleteCustomer(id: number) {
   return requestClient.delete<boolean>(`/crm/customer/delete?id=${id}`);
 }
 
-/** 导出客户 */
+/** 导出客户 Excel */
 export function exportCustomer(params: CrmCustomerPageReqVO) {
   return requestClient.download('/crm/customer/export-excel', { params });
 }
@@ -134,12 +134,12 @@ export function importCustomer(data: CrmCustomerImportReqVO) {
   );
 }
 
-/** 获取客户精简信息列表 */
-export function getCustomerSimpleList() {
+/** 查询客户精简列表 */
+export function getSimpleCustomerList() {
   return requestClient.get<CrmCustomerRespVO[]>('/crm/customer/simple-list');
 }
 
-/** 客户转移 */
+/** 转移客户 */
 export function transferCustomer(data: CrmCustomerTransferReqVO) {
   return requestClient.put<boolean>('/crm/customer/transfer', data);
 }
@@ -156,7 +156,7 @@ export function receiveCustomer(ids: number[]) {
   });
 }
 
-/** 分配公海给对应负责人 */
+/** 分配公海客户给负责人 */
 export function distributeCustomer(ids: number[], ownerUserId: number) {
   return requestClient.put<boolean>('/crm/customer/distribute', {
     ids,
@@ -176,7 +176,7 @@ export function updateCustomerDealStatus(id: number, dealStatus: boolean) {
   );
 }
 
-/** 进入公海客户提醒的客户列表 */
+/** 查询待进入公海的客户分页 */
 export function getPutPoolRemindCustomerPage(params: CrmCustomerPageReqVO) {
   return requestClient.get<PageResult<CrmCustomerRespVO>>(
     '/crm/customer/put-pool-remind-page',
@@ -184,17 +184,17 @@ export function getPutPoolRemindCustomerPage(params: CrmCustomerPageReqVO) {
   );
 }
 
-/** 获得待进入公海客户数量 */
+/** 查询待进入公海的客户数量 */
 export function getPutPoolRemindCustomerCount() {
   return requestClient.get<number>('/crm/customer/put-pool-remind-count');
 }
 
-/** 获得今日需联系客户数量 */
+/** 查询今日需联系客户数量 */
 export function getTodayContactCustomerCount() {
   return requestClient.get<number>('/crm/customer/today-contact-count');
 }
 
-/** 获得分配给我、待跟进的线索数量的客户数量 */
+/** 查询分配给我的、待跟进的客户数量 */
 export function getFollowCustomerCount() {
   return requestClient.get<number>('/crm/customer/follow-count');
 }

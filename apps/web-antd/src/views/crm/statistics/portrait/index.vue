@@ -1,3 +1,4 @@
+<!-- 客户画像统计页 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -21,8 +22,8 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDatas } from '#/api/crm/statistics/portrait';
 import { $t } from '#/locales';
 
-import { getChartOptions } from './chartOptions';
-import { customerSummaryTabs, useGridColumns, useGridFormSchema } from './data';
+import { getChartOptions } from './chart-options';
+import { portraitTabs, useGridColumns, useGridFormSchema } from './data';
 
 const activeTabName = ref('area');
 const leftChartRef = ref<EchartsUIType>();
@@ -69,7 +70,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   >,
 });
 
-/** tab 切换 */
+/** 切换页签并加载统计数据 */
 async function handleTabChange(key: any) {
   activeTabName.value = key;
   gridApi.setGridOptions({
@@ -82,6 +83,7 @@ async function handleTabChange(key: any) {
   await gridApi.grid.reloadData(res);
 }
 
+/** 初始化 */
 onMounted(() => {
   handleTabChange(activeTabName.value);
 });
@@ -97,7 +99,7 @@ onMounted(() => {
         @change="handleTabChange"
       >
         <Tabs.TabPane
-          v-for="item in customerSummaryTabs"
+          v-for="item in portraitTabs"
           :key="item.key"
           :tab="item.tab"
           :force-render="true"
