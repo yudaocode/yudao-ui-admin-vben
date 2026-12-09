@@ -31,7 +31,6 @@ export type PositionChangeFormData = {
   mode: PositionChangeMode;
 };
 
-/** 各 mode 对应的标题、schema 类型与提交接口 */
 const MODE_CONFIG = {
   demote: {
     title: '办理降级',
@@ -51,12 +50,11 @@ const MODE_CONFIG = {
     submit: transferEmployee,
     defaultReason: HrmEmployeeChangeReason.ORGANIZATION_ADJUSTMENT,
   },
-} as const;
+} as const; // 各 mode 对应的标题、schema 类型与提交接口
 
 const disabledLeaderIds = ref<number[]>([]);
 const leaderEmployeeId = ref<number>();
-/** 当前打开的异动模式，提交时用于选择接口与成功文案 */
-const currentMode = ref<PositionChangeMode>('transfer');
+const currentMode = ref<PositionChangeMode>('transfer'); // 当前打开的异动模式，提交时用于选择接口与成功文案
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 'auto', componentProps: { class: 'w-full' } },

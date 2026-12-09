@@ -17,7 +17,6 @@ const emit = defineEmits<{
   navigate: [name: string];
 }>();
 
-/** 待办提醒列表：标签、描述、图标、目标路由名称、数量 */
 const alertItems = computed(() => [
   {
     count: props.summary.andonActiveCount,
@@ -43,7 +42,7 @@ const alertItems = computed(() => [
     label: '待排产工单',
     routeName: 'MesProWorkOrder',
   },
-]);
+]); // 待办提醒列表：标签、描述、图标、目标路由名称、数量
 </script>
 
 <template>

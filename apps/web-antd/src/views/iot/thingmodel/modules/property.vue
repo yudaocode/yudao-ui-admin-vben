@@ -29,15 +29,13 @@ const props = defineProps<{
   modelValue: any;
 }>();
 const emits = defineEmits(['update:modelValue']);
-/** 嵌套在结构体里时，禁止再选数组 / 结构体（最多支持两层嵌套） */
 const NESTED_EXCLUDED_TYPES = new Set<string>([
   IoTDataSpecsDataTypeEnum.ARRAY,
   IoTDataSpecsDataTypeEnum.STRUCT,
-]);
+]); // 嵌套在结构体里时，禁止再选数组 / 结构体（最多支持两层嵌套）
 const STRUCT_CHILD_OPTIONS = getDataTypeOptions().filter(
   (item) => !NESTED_EXCLUDED_TYPES.has(item.value),
 );
-/** 数值型数据类型集合 */
 const NUMERIC_TYPES = new Set<string>([
   IoTDataSpecsDataTypeEnum.DOUBLE,
   IoTDataSpecsDataTypeEnum.FLOAT,

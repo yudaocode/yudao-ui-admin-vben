@@ -21,7 +21,7 @@ const props = defineProps<{
 
 const accountId = ref(-1); // 公众号ID，需要通过userId初始化
 const loading = ref(false); // 消息列表是否正在加载中
-const hasMore = ref(true); // 是否可以加载更多
+const hasMore = ref(true);
 const list = ref<any[]>([]); // 消息列表
 const queryParams = reactive({
   accountId,

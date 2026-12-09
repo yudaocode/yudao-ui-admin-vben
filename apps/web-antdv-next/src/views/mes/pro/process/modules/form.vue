@@ -24,7 +24,7 @@ import { useFormSchema } from '../data';
 import ContentList from './content-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const formData = ref<MesProProcessRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
@@ -99,8 +99,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 用于工序内容子表的工序编号 */
-const processId = computed(() => formData.value?.id);
+const processId = computed(() => formData.value?.id); // 用于工序内容子表的工序编号
 </script>
 
 <template>

@@ -36,11 +36,11 @@ const attachmentUrls = defineModel<string[]>('attachmentUrls', {
 const webSearch = defineModel<boolean>('webSearch', { required: true }); // 是否联网搜索
 const reasoningLevel = defineModel<string>('reasoningLevel'); // 本轮思考档位
 
-const inputRef = ref(); // 输入框
+const inputRef = ref();
 const fileUploadRef = ref(); // 附件上传
 const canSend = computed(
   () => !props.disabled && !props.streaming && !!prompt.value.trim(),
-); // 是否可发送
+);
 const reasoningOptions = computed(() =>
   props.reasoningLevels.map((level) => ({
     label: `思考 · ${getReasoningLevelLabel(level)}`,

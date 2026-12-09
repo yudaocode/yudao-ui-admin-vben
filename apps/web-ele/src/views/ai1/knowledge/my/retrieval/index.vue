@@ -61,14 +61,13 @@ const router = useRouter();
 const knowledgeId = ref<number>();
 const knowledge = ref<AiKnowledgeRespVO>();
 const rerankModelList = ref<AiModelRespVO[]>([]);
-const loading = ref(false); // 加载状态
+const loading = ref(false);
 const saving = ref(false);
 const searched = ref(false);
 const resp = ref<AiKnowledgeChunkSearchRespVO>();
 const queryContent = ref('');
 const rerankModelId = ref<number>();
 const expanded = reactive<Record<number, boolean>>({});
-/** 本次参数覆盖：全部可空，null 表示沿用库配置 */
 const overrides = reactive<Record<SearchConfigKey, null | number>>({
   topK: null,
   similarityThreshold: null,
@@ -78,7 +77,7 @@ const overrides = reactive<Record<SearchConfigKey, null | number>>({
   rrfK: null,
   denseWeight: null,
   rerankCandidateCount: null,
-});
+}); // 本次参数覆盖：全部可空，null 表示沿用库配置
 
 const fusionStrategyOptions = getDictOptions(
   DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY,
@@ -102,7 +101,6 @@ const modeLabel = computed(() =>
     knowledge.value?.retrievalMode,
   ),
 );
-/** 阶段耗时 */
 const stageCosts = computed(() => {
   const cost: Record<string, number | undefined> =
     resp.value?.diagnostics?.costMs || {};

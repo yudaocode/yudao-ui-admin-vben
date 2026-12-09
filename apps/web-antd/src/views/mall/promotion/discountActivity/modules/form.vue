@@ -85,14 +85,13 @@ const spuList = ref<SpuExtension[]>([]); // 选择的 SPU 列表
 const spuPropertyList = ref<SpuProperty<SpuExtension>[]>([]); // SPU 属性列表
 const spuIdList = ref<number[]>([]); // 已选择的 SPU ID 列表
 
-/** SKU 校验规则配置 */
 const ruleConfig: RuleConfig[] = [
   {
     name: 'productConfig.discountPrice',
     rule: (arg) => arg > 0,
     message: '商品优惠金额不能为 0 ！！！',
   },
-];
+]; // SKU 校验规则配置
 
 /** 打开商品选择弹窗 */
 function openSpuSelect() {

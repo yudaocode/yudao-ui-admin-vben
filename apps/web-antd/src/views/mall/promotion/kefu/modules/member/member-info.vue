@@ -75,7 +75,6 @@ async function loadMore() {
   }
 }
 
-/** 浏览历史初始化 */
 const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
 async function initHistory(val: KeFuConversationRespVO) {
   activeTab.value = '会员信息';
@@ -99,13 +98,12 @@ watch(
   },
 );
 
-/** 查询用户钱包信息 */
 const WALLET_INIT_DATA = {
   balance: 0,
   totalExpense: 0,
   totalRecharge: 0,
-} as PayWalletRespVO; // 钱包初始化数据
-const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA); // 钱包信息
+} as PayWalletRespVO;
+const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA);
 
 async function getUserWallet() {
   if (!conversation.value.userId) {
@@ -117,8 +115,7 @@ async function getUserWallet() {
     WALLET_INIT_DATA;
 }
 
-/** 获得用户 */
-const loading = ref(true); // 加载中
+const loading = ref(true);
 const user = ref<MemberUserRespVO>({} as MemberUserRespVO);
 async function getUserData() {
   loading.value = true;

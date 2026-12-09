@@ -79,13 +79,11 @@ const audioName = ref(''); // 音频名称，用于展示、下载的文件名
 const objectUrl = ref<string>(); // 本地预览地址，切换音频时释放
 const fileUrl = ref<string>(); // 当前音频转 WAV、上传到文件服务后的地址
 const record = ref<AiAsrRespVO>(); // 当前识别记录
-const recognizing = ref(false); // 识别中
+const recognizing = ref(false);
 const requestError = ref<string>(); // 请求失败（未生成识别记录）的提示
 
-/** 试听：本地音频优先，否则使用记录的音频地址 */
-const audioSrc = computed(() => objectUrl.value || record.value?.audioUrl);
+const audioSrc = computed(() => objectUrl.value || record.value?.audioUrl); // 试听：本地音频优先，否则使用记录的音频地址
 
-/** 当前阶段 */
 const phase = computed(() => {
   if (recognizing.value) {
     return 'recognizing';
@@ -99,9 +97,7 @@ const phase = computed(() => {
   return audioSrc.value ? 'ready' : 'empty';
 });
 
-/** 识别结果：识别出的原文 */
-const text = computed(() => record.value?.originalText ?? '');
-/** 结果说明：识别模型、耗时 */
+const text = computed(() => record.value?.originalText ?? ''); // 识别结果：识别出的原文
 const resultMeta = computed(() => {
   const current = record.value;
   if (!current) {
@@ -111,7 +107,7 @@ const resultMeta = computed(() => {
     ? ` · ${(current.duration / 1000).toFixed(1)} 秒`
     : '';
   return `${current.modelName || ''}${duration}`;
-});
+}); // 结果说明：识别模型、耗时
 
 /** 释放本地预览地址 */
 function revokeObjectUrl() {
@@ -166,7 +162,7 @@ function handleBeforeUpload(file: File) {
 
 // ========== 录音 ==========
 
-const recording = ref(false); // 是否正在录音
+const recording = ref(false);
 const recordStarting = ref(false); // 正在开始录音（等待麦克风权限）
 const recordStopping = ref(false); // 正在结束录音（转为 WAV）
 const recordSeconds = ref(0); // 已录音的秒数
@@ -319,7 +315,7 @@ async function recognize() {
 
 // ========== 复制、下载 ==========
 
-const { copy } = useClipboard({ legacy: true }); // 粘贴板
+const { copy } = useClipboard({ legacy: true });
 
 /** 复制识别结果 */
 async function handleCopy() {

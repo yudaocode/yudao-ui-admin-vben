@@ -34,8 +34,7 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['模型供应商']);
 });
 
-/** 仅完整的 ${ENV} 占位符回填；脱敏值和带默认值的占位符均不回填 */
-const ENV_PLACEHOLDER = /^\$\{[A-Z_][\w.-]*\}$/i;
+const ENV_PLACEHOLDER = /^\$\{[A-Z_][\w.-]*\}$/i; // 仅完整的 ${ENV} 占位符回填；脱敏值和带默认值的占位符均不回填
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

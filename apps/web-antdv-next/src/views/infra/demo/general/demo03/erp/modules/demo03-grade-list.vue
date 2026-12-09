@@ -93,10 +93,10 @@ function handleRowCheckboxChange({ records }: { records: Demo03Grade[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03Grade[]>([]); // 列表的数据
-const total = ref(0); // 列表的总页数
-const queryFormRef = ref(); // 搜索的表单
+const loading = ref(true);
+const list = ref<Demo03Grade[]>([]);
+const total = ref(0);
+const queryFormRef = ref();
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -150,7 +150,6 @@ watch(
   },
 );
 
-/** 初始化 */
 const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;

@@ -7,7 +7,6 @@ import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
-/** 公开状态的选项 */
 const PUBLIC_STATUS_OPTIONS = [
   { label: '已公开', value: true },
   { label: '未公开', value: false },

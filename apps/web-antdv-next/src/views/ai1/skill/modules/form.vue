@@ -18,7 +18,7 @@ defineOptions({ name: 'AiSkillForm' });
 
 const emit = defineEmits(['success']);
 const formData = ref<AiSkillRespVO>();
-const isUpdate = ref(false); // 是否为修改
+const isUpdate = ref(false);
 const getTitle = computed(() => {
   return isUpdate.value
     ? $t('ui.actionTitle.edit', ['技能'])

@@ -144,8 +144,7 @@ const formData = reactive({
   follow: { objectId: '', mode: 'aim' as 'aim' | 'follow', height: 0 },
 });
 
-/** 最近一次按工程填充的表单内容：输入框失焦时，与它相同说明没有修改，不提交 */
-let baseline = '';
+let baseline = ''; // 最近一次按工程填充的表单内容：输入框失焦时，与它相同说明没有修改，不提交
 
 function resetFormData() {
   const item = object.value;

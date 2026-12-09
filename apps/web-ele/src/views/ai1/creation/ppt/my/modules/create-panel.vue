@@ -44,7 +44,6 @@ const emit = defineEmits<{
   submitted: []; // 提交成功，用于刷新列表
 }>();
 
-/** 格式选项 */
 const MODE_OPTIONS = [
   {
     label: '详细演示文稿',
@@ -56,8 +55,7 @@ const MODE_OPTIONS = [
     value: AiPptModeEnum.SLIDES,
     description: '简洁直观的幻灯片，附带要点，为演讲提供支持。',
   },
-];
-/** 语言选项 */
+]; // 格式选项
 const LANGUAGE_OPTIONS = [
   { label: '中文', value: AiPptLanguageEnum.ZH_CN },
   { label: 'English', value: AiPptLanguageEnum.EN },
@@ -69,7 +67,7 @@ const FILE_MAX_SIZE_MB = 10; // 材料最大大小
 
 type Duration = keyof typeof DURATION_PAGE_COUNTS;
 
-const formRef = ref<FormInstance>(); // 表单 Ref
+const formRef = ref<FormInstance>();
 const formData = reactive({
   mode: AiPptModeEnum.DETAILED,
   language: AiPptLanguageEnum.ZH_CN,
@@ -82,7 +80,6 @@ const formData = reactive({
 });
 const duration = ref<Duration | undefined>('default'); // 时长；页数不是 6 / 10 时为空
 
-/** 表单规则：只校验当前来源的素材 */
 const formRules = computed<FormRules>(() => ({
   imageModelId: [
     { required: true, message: '请选择绘图模型', trigger: 'change' },
@@ -102,7 +99,7 @@ const formRules = computed<FormRules>(() => ({
     formData.source === AiPptSourceEnum.UPLOAD
       ? [{ required: true, message: '请上传材料文件', trigger: 'change' }]
       : [],
-}));
+})); // 表单规则：只校验当前来源的素材
 
 /** 时长：只是把页数设为 6 / 10，不提交后端 */
 function handleDurationChange() {
@@ -182,7 +179,7 @@ function handleFileRemove() {
 
 // ========== 提交 ==========
 
-const submitting = ref(false); // 提交中
+const submitting = ref(false);
 
 /** 提交生成：上传材料时，文件已先上传到文件服务，只提交地址 */
 async function handleSubmit() {

@@ -25,7 +25,7 @@ defineOptions({ name: 'OaOfficialDocSendBusinessDetail' });
 
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
-const userStore = useUserStore(); // 当前用户
+const userStore = useUserStore();
 const loading = ref(false); // 详情加载状态
 const detail = ref<OaOfficialDocSendApi.OfficialDocSend>({}); // 公文详情
 const template = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>(); // 套红模板

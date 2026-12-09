@@ -25,7 +25,7 @@ const props = defineProps<{
 }>();
 
 const dimension = ref<string>(AiUsageDimensionEnum.USER); // 明细维度
-const queryLoading = ref(false); // 查询中
+const queryLoading = ref(false);
 const error = ref(false); // 是否加载失败
 
 const [Grid, gridApi] = useVbenVxeGrid({

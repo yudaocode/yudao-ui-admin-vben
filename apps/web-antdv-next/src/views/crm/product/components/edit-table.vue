@@ -23,7 +23,6 @@ const props = defineProps<{
 
 const emit = defineEmits(['update:products']);
 
-/** 表格内部数据 */
 const tableData = ref<any[]>([]);
 
 /** 添加产品行 */

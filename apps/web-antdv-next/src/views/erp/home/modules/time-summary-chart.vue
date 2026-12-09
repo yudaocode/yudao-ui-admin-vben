@@ -53,7 +53,6 @@ const currentTimeSummaryList = ref<Array<{ price: number; time: string }>>();
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-/** 折线图配置 */
 const lineChartOptions: EChartsOption = {
   grid: {
     left: 20,

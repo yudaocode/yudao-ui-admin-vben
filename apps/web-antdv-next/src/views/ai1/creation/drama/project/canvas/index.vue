@@ -92,10 +92,9 @@ const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 
 const emit = defineEmits<{ refresh: [] }>();
 
-// 3D 导演：首次打开时再加载
 const DirectorStudio = defineAsyncComponent(
   () => import('../director/index.vue'),
-);
+); // 3D 导演：首次打开时再加载
 
 const projectId = props.detail.project.id;
 const flowId = `drama-canvas-${projectId}`;
@@ -109,9 +108,8 @@ const {
   zoomOut,
 } = useVueFlow(flowId);
 
-/** 悬浮在画布上的工具条：左侧添加节点、左下视图、选中后的浮动操作 */
 const TOOLBAR_CLASS =
-  'bg-card border-border absolute z-[5] flex gap-0.5 rounded-md border p-1 shadow-sm';
+  'bg-card border-border absolute z-[5] flex gap-0.5 rounded-md border p-1 shadow-sm'; // 悬浮在画布上的工具条：左侧添加节点、左下视图、选中后的浮动操作
 const TOOL_CLASS =
   'text-foreground hover:bg-accent flex w-[52px] cursor-pointer flex-col items-center gap-0.5 rounded border-none bg-transparent py-1.5 text-xs';
 const MENU_ITEM_CLASS =
@@ -144,8 +142,7 @@ const imageModels = ref<AiModelRespVO[]>([]);
 const videoModels = ref<AiModelRespVO[]>([]);
 const voiceModels = ref<AiModelRespVO[]>([]);
 
-/** 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来 */
-const detail = ref<AiDramaProjectDetailRespVO>(props.detail);
+const detail = ref<AiDramaProjectDetailRespVO>(props.detail); // 项目详情：执行节点时需要即时的业务数据，自行加载；父页面的轮询结果同步过来
 watch(
   () => props.detail,
   (value) => (detail.value = value),
@@ -242,7 +239,6 @@ async function handleSave() {
   }
 }
 
-/** 自动保存：默认关闭，勾选后编辑停顿时保存；失败后暂停，手动保存成功后恢复 */
 const autoSave = useDramaAutoSave({
   storageKey: 'ai1-drama-canvas-auto-save',
   snapshot: () => docJson.value,
@@ -250,7 +246,7 @@ const autoSave = useDramaAutoSave({
   saving,
   ready: () => loaded.value && !loading.value && !saving.value,
   save: persist,
-});
+}); // 自动保存：默认关闭，勾选后编辑停顿时保存；失败后暂停，手动保存成功后恢复
 
 const saveStatus = computed(() => {
   if (saving.value) {
@@ -465,8 +461,7 @@ function handlePaneClick() {
   menu.value = undefined;
 }
 
-/** 进行中的拖线：只记录从输出（右侧）连接点拖出的 */
-let connecting: undefined | { connected: boolean; sourceId: string };
+let connecting: undefined | { connected: boolean; sourceId: string }; // 进行中的拖线：只记录从输出（右侧）连接点拖出的
 function handleConnectStart({ nodeId, handleType }: OnConnectStartParams) {
   menu.value = undefined;
   connecting =

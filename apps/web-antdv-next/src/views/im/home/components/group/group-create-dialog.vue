@@ -37,10 +37,9 @@ defineExpose({
   },
 });
 
-/** 全量好友：直接复用 friendStore Lite 视图（带拼音字段供分桶用） */
 const friends = computed<FriendLite[]>(
   () => friendStore.getActiveFriendLiteList,
-);
+); // 全量好友：直接复用 friendStore Lite 视图（带拼音字段供分桶用）
 
 /** 完成按钮可点：至少有 1 个非 locked 勾选（locked 是入口锁定项，不算"用户主动选择"） */
 const canSubmit = computed(() => selectedIds.value.length > 0);

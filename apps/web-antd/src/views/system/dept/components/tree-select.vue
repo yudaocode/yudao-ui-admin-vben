@@ -16,12 +16,12 @@ const emit = defineEmits<{
   select: [dept?: DeptSimpleRespVO];
 }>();
 
-const deptList = ref<DeptSimpleRespVO[]>([]); // 部门列表
-const deptTree = ref<any[]>([]); // 部门树
-const expandedKeys = ref<number[]>([]); // 展开的节点
-const selectedKeys = ref<number[]>([]); // 选中的节点
-const loading = ref(false); // 加载状态
-const searchValue = ref(''); // 搜索值
+const deptList = ref<DeptSimpleRespVO[]>([]);
+const deptTree = ref<any[]>([]);
+const expandedKeys = ref<number[]>([]);
+const selectedKeys = ref<number[]>([]);
+const loading = ref(false);
+const searchValue = ref('');
 
 /** 处理搜索逻辑 */
 function handleSearch(e: any) {

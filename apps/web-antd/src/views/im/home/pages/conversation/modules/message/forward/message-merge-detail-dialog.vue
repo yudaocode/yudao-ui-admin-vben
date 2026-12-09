@@ -30,10 +30,9 @@ defineExpose({
   },
 });
 
-/** 当前层 payload */
 const currentPayload = computed<MergeMessage | null>(
   () => stack.value[stack.value.length - 1] ?? null,
-);
+); // 当前层 payload
 
 /** 嵌套合并气泡点击：解析 content 后压栈进入下一层 */
 function handleNestedOpen(content: string) {

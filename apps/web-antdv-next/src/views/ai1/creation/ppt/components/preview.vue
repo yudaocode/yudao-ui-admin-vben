@@ -51,7 +51,7 @@ const EXPORT_MENU_ITEMS = [
 ];
 
 const readonly = ref(false); // 只读：管理端使用，没有修改、导出
-const loading = ref(false); // 弹窗的加载中
+const loading = ref(false);
 const ppt = ref<AiPptRespVO>(); // PPT 详情
 const currentIndex = ref(0); // 当前页（slides 的下标）
 const slides = computed<Slide[]>(() => ppt.value?.slides || []); // 分镜列表
@@ -201,7 +201,7 @@ async function handleSwitchImage(image: SlideImageVersion) {
 
 // ========== 导出 ==========
 
-const exporting = ref(false); // 导出中
+const exporting = ref(false);
 async function handleExport({ key }: { key: number | string }) {
   if (!ppt.value) {
     return;
@@ -221,7 +221,7 @@ async function handleExport({ key }: { key: number | string }) {
 
 // ========== 轮询 ==========
 
-let pollTimer: ReturnType<typeof setInterval> | undefined; // 轮询定时器
+let pollTimer: ReturnType<typeof setInterval> | undefined;
 let polling = false; // 静默轮询是否进行中：上一次未返回时不再发起
 
 /** 开始轮询：任务生成中时，静默刷新详情 */

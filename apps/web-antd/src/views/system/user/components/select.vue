@@ -42,14 +42,12 @@ const dialogRef = ref<InstanceType<typeof UserSelectDialog>>();
 const hovering = ref(false);
 const selectedItems = ref<UserRespVO[]>([]);
 
-/** 输入框显示文本 */
 const displayLabel = computed(() =>
   selectedItems.value
     .map((item) => item.nickname || item.username || item.id)
     .join('、'),
-);
+); // 输入框显示文本
 
-/** 是否显示清除图标 */
 const showClear = computed(() => {
   return props.allowClear && !props.disabled && hovering.value && hasValue();
 });

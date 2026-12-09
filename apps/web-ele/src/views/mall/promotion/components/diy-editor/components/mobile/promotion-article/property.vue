@@ -21,8 +21,8 @@ const emit = defineEmits(['update:modelValue']);
 
 const formData = useVModel(props, 'modelValue', emit);
 
-const articles = ref<ArticleRespVO[]>([]); // 文章列表
-const loading = ref(false); // 加载中
+const articles = ref<ArticleRespVO[]>([]);
+const loading = ref(false);
 
 /** 查询文章列表 */
 const queryArticleList = async (title?: string) => {

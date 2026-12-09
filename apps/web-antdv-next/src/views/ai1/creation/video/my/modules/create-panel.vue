@@ -46,7 +46,7 @@ const emit = defineEmits<{
 const IMAGE_MAX_MB = 10; // 图片的大小上限
 const IMAGE_ACCEPT = ['jpg', 'jpeg', 'png', 'webp']; // 图片的格式
 
-const submitting = ref(false); // 提交中
+const submitting = ref(false);
 const formData = reactive({
   type: AiVideoTypeEnum.GENERATE,
   mode: AiVideoModeEnum.TEXT as string,
@@ -260,10 +260,9 @@ async function handleSubmit() {
 // ========== 做同款 ==========
 
 let resolveModelsLoaded: () => void;
-/** 视频模型加载完成：从视频市场做同款进入时，需等模型加载后再带回 */
 const modelsLoaded = new Promise<void>((resolve) => {
   resolveModelsLoaded = resolve;
-});
+}); // 视频模型加载完成：从视频市场做同款进入时，需等模型加载后再带回
 
 /** 做同款：带回类型、模型、生成方式、提示词与参数，不带回输入文件；不再可选的参数重置为默认值 */
 async function applySame(video: AiVideoRespVO) {

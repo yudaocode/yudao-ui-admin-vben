@@ -15,7 +15,7 @@ import { useDetailSchema } from '../data';
 /** AI 文字识别管理：详情弹窗；只查看，不提供重新识别 */
 defineOptions({ name: 'AiOcrDetail' });
 
-const detail = ref<AiOcrRespVO>(); // 详情数据
+const detail = ref<AiOcrRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,

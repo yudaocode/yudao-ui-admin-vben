@@ -16,7 +16,7 @@ import TradeTrendCard from './modules/trend-card.vue';
 /** 交易统计 */
 defineOptions({ name: 'TradeStatistics' });
 
-const loading = ref(true); // 加载中
+const loading = ref(true);
 const summary = ref<DataComparisonRespVO<TradeSummaryRespVO>>(); // 交易统计数据
 
 /** 计算环比百分比 */

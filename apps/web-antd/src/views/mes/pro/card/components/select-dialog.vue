@@ -15,7 +15,7 @@ const emit = defineEmits<{
   selected: [rows: MesProCardRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
 const selectedRows = ref<MesProCardRespVO[]>([]); // 已选流转卡列表
 const preSelectedIds = ref<number[]>([]); // 预选流转卡编号列表

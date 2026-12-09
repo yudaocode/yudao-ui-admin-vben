@@ -6,7 +6,7 @@ import { DocAlert, IFrame, Page } from '@vben/common-ui';
 
 import { getConfigValueByKey } from '#/api/infra/config';
 
-const loading = ref(true); // 是否加载中
+const loading = ref(true);
 const src = ref(`${import.meta.env.VITE_BASE_URL}/doc.html`); // Knife4j UI
 // const src = ref(import.meta.env.VITE_BASE_URL + '/swagger-ui') // Swagger UI
 

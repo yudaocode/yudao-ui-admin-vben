@@ -98,8 +98,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
   },
 });
 
-// 解决热更新问题
-const hot = import.meta.hot;
+const hot = import.meta.hot; // 解决热更新问题
 if (hot) {
   hot.accept(acceptHMRUpdate(useMallKefuStore, hot));
 }

@@ -23,7 +23,7 @@ const TABLE_SQL = `CREATE TABLE iot_device_message_sink (
     create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (id) USING BTREE,
     INDEX idx_create_time (create_time ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'IoT 设备消息流转目标表';`;
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'IoT 设备消息流转目标表';`; // 设备消息流转目标表的建表 SQL
 
 const config = useVModel(props, 'modelValue', emit);
 

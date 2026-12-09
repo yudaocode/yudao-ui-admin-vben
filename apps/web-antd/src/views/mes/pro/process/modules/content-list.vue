@@ -25,7 +25,7 @@ const props = defineProps<{
   processId: number;
 }>();
 
-const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
+const isEditable = ref(props.formType !== 'detail');
 const list = ref<MesProProcessContentRespVO[]>([]);
 
 const [ContentFormModal, contentFormModalApi] = useVbenModal({

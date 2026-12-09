@@ -37,10 +37,9 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 只读视图下，格式化后的 TSL 字符串 */
 const formattedTSL = computed(() =>
   JSON.stringify(thingModelTSL.value, null, 2),
-);
+); // 只读视图下，格式化后的 TSL 字符串
 
 /** 编辑器内容变化时，同步到数据对象；编辑过程中 JSON 可能是中间态，解析失败保留原值 */
 watch(tslString, (newValue) => {

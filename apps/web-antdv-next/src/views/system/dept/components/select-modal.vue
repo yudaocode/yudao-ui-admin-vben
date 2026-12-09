@@ -36,9 +36,9 @@ const emit = defineEmits<{
 }>();
 
 type checkedKeys = number[] | { checked: number[]; halfChecked: number[] };
-const deptTree = ref<DataNode[]>([]); // 部门树形结构
-const selectedDeptIds = ref<checkedKeys>([]); // 选中的部门 ID 列表
-const deptData = ref<DeptSimpleRespVO[]>([]); // 部门数据
+const deptTree = ref<DataNode[]>([]);
+const selectedDeptIds = ref<checkedKeys>([]);
+const deptData = ref<DeptSimpleRespVO[]>([]);
 
 /** 由精简列表构建的部门树节点 */
 interface DeptTreeNode extends DeptSimpleRespVO {

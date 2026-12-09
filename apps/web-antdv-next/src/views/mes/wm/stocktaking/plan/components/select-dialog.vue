@@ -17,8 +17,8 @@ const emit = defineEmits<{
   selected: [rows: MesWmStockTakingPlanRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
+const open = ref(false);
+const multiple = ref(true);
 const selectedRows = ref<MesWmStockTakingPlanRespVO[]>([]); // 已选盘点方案
 const preSelectedIds = ref<number[]>([]); // 预选盘点方案编号
 

@@ -115,7 +115,6 @@ let excelVersion: null | number = null;
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
 let reportId: null | number = null;
 
-// 图表：当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
 const {
   currentChart,
   insertChart,
@@ -131,7 +130,7 @@ const {
   onUnselect: () => {
     activeTab.value = 'first';
   },
-});
+}); // 图表：当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表页签
 
 const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false); // 数据集选择弹窗
@@ -144,10 +143,8 @@ const viewConfig = ref<AjExcelViewConfig>({});
 const viewConfigVisible = ref(false);
 const viewConfigLoaded = ref(false); // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
 const sheets = ref<{ id: string; name: string }[]>([]); // 打开查看设置时表格里的工作表，展示分页选择用
-// 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
-let draggableFieldLabel: null | string = null;
+let draggableFieldLabel: null | string = null; // 当前正在拖拽的字段占位符，如 #{数据集编码.字段}；拖拽结束后清空
 
-/** 当前单元格的配置 */
 const cellForm = reactive({
   coordinate: '',
   value: '',
@@ -160,7 +157,7 @@ const cellForm = reactive({
   expand: 'v', // 扩展方向：v 纵向、h 横向
   group: false, // 是否分组
   hideIf: '', // 隐藏行条件
-});
+}); // 当前单元格的配置
 
 /**
  * 导入 xlsx：按解析出的工作簿快照（服务端或浏览器处理，不落库）重建表格、替换当前内容；用户点保存才写库。

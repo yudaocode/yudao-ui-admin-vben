@@ -95,7 +95,6 @@ const statusMeta = computed<{ level: StatusLevel; text: string }>(() => {
   }
 });
 const statusTag = computed(() => TAG_MAP[statusMeta.value.level]);
-/** 连接操作区的状态说明 */
 const statusHint = computed(() => {
   switch (status.value) {
     case 'connecting': {
@@ -111,15 +110,14 @@ const statusHint = computed(() => {
       return '连接未建立，开启连接后才能接收事件';
     }
   }
-});
+}); // 连接操作区的状态说明
 
-/** 展示用的服务地址，token 只显示首尾 4 位 */
 const serverUrl = computed(() => {
   const token = (accessStore.refreshToken as string) || '';
   const masked =
     token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****';
   return `${import.meta.env.VITE_BASE_URL}${ssePath.value}/connect?clientId=${clientId}&token=${masked}`;
-});
+}); // 展示用的服务地址，token 只显示首尾 4 位
 
 /** 追加事件，最新在前 */
 function pushEvent(type: string, text: string, duplicate = false) {

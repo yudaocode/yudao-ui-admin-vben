@@ -265,8 +265,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口 */
-const originalQuery = gridApi.query.bind(gridApi);
+const originalQuery = gridApi.query.bind(gridApi); // 包装 gridApi.query() 方法，统一列表视图和卡片视图的查询接口
 gridApi.query = async (params?: Record<string, any>) => {
   if (viewMode.value === 'list') {
     return await originalQuery(params);

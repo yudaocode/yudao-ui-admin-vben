@@ -15,7 +15,7 @@ import { formatMusicDuration } from '#/views/ai1/utils/format';
 
 import { useDetailSchema } from '../data';
 
-const detail = ref<AiMusicRespVO>(); // 详情数据
+const detail = ref<AiMusicRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -51,9 +51,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 播放 / 暂停 */
-const audioRef = ref<HTMLAudioElement>();
-const playing = ref(false); // 是否播放中
+const audioRef = ref<HTMLAudioElement>(); // 播放 / 暂停
+const playing = ref(false);
 function togglePlay() {
   const audio = audioRef.value;
   const audioUrl = detail.value?.audioUrl;

@@ -37,7 +37,7 @@ const isEditable = computed(() =>
 );
 const isStock = computed(() => props.formType === 'stock'); // 是否为入库上架模式
 const detailMap = reactive<Record<number, MesWmReturnIssueDetailRespVO[]>>({}); // 已展开行的上架明细缓存
-const barcodeDetailRef = ref(); // 条码详情弹窗实例
+const barcodeDetailRef = ref();
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,

@@ -27,11 +27,11 @@ defineOptions({ name: 'FmsClosing' });
 
 const fmsStore = useFmsStore(); // FMS 状态
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const month = ref(dayjs().format('YYYY-MM')); // 选中的会计期间
 const currentMonth = ref(dayjs().format('YYYY-MM')); // 当前会计期间
 const startMonth = ref(dayjs().format('YYYY-MM')); // 账套启用期间
-const loading = ref(false); // 页面数据的加载中
+const loading = ref(false);
 const submitting = ref(false); // 结账操作的提交中
 const monthLabel = computed(() =>
   dayjs(`${month.value}-01`).format('YYYY年MM月'),

@@ -28,8 +28,8 @@ const route = useRoute();
 const workflowId = ref<string>('');
 const actionType = ref<string>('');
 
-const basicInfoRef = ref<InstanceType<typeof BasicInfo>>(); // 基础信息组件引用
-const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>(); // 工作流设计组件引用
+const basicInfoRef = ref<InstanceType<typeof BasicInfo>>();
+const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>();
 
 const currentStep = ref(-1); // 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成
 const steps = [
@@ -44,7 +44,7 @@ const formData: any = ref({
   remark: '',
   graph: '',
   status: CommonStatusEnum.ENABLE,
-}); // 表单数据
+});
 
 const llmProvider = ref<any>([]);
 const workflowData = ref<any>({});

@@ -28,7 +28,7 @@ const fmsStore = useFmsStore();
 
 const loading = ref(false); // 账套列表的加载中
 const switching = ref(false); // 是否正在切换账套
-const accountSetListLoaded = ref(false); // 是否已成功加载账套列表
+const accountSetListLoaded = ref(false);
 const accountSetGuideShown = ref(false); // 是否已展示账套开通引导，避免重复弹出
 const selectedAccountSetId = ref<number>(); // 选择器当前选中的账套编号
 
@@ -39,14 +39,13 @@ const [GuideModal, guideModalApi] = useVbenModal({
 const isFmsRoute = computed(() => isFmsRoutePath(route.path));
 const accountSetId = computed(() => fmsStore.getAccountSetId);
 const accountSetList = computed(() => fmsStore.getAccountSetList);
-/** 当前选中账套的公司名称（选中值先于选项加载时回退 Store 中的账套名） */
 const selectedAccountSetName = computed(
   () =>
     accountSetList.value.find((item) => item.id === selectedAccountSetId.value)
       ?.companyName ??
     fmsStore.getAccountSet?.companyName ??
     '',
-);
+); // 当前选中账套的公司名称（选中值先于选项加载时回退 Store 中的账套名）
 const currentMonthText = computed(() =>
   formatCurrentMonth(fmsStore.getCurrentMonth),
 );

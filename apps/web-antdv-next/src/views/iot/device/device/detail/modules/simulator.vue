@@ -46,7 +46,7 @@ const props = defineProps<{
 const activeTab = ref('upstream'); // 上行upstream、下行downstream
 const upstreamTab = ref(IotDeviceMessageMethodEnum.PROPERTY_POST.method); // 上行子标签
 const downstreamTab = ref(IotDeviceMessageMethodEnum.PROPERTY_SET.method); // 下行子标签
-const deviceMessageRef = ref(); // 设备消息组件引用
+const deviceMessageRef = ref();
 const deviceMessageRefreshDelay = 2000; // 延迟 N 秒，保证模拟上行的消息被处理
 const simulatorTabItems = [
   { key: 'upstream', label: '上行指令调试' },

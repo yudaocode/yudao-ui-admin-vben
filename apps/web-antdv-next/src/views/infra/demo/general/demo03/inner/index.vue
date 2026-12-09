@@ -45,10 +45,10 @@ import Demo03StudentForm from './modules/form.vue';
 /** 子表的列表 */
 const subTabsName = ref('demo03Course');
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03StudentInnerRespVO[]>([]); // 列表的数据
+const loading = ref(true);
+const list = ref<Demo03StudentInnerRespVO[]>([]);
 
-const total = ref(0); // 列表的总页数
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -57,8 +57,8 @@ const queryParams = reactive({
   description: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref(); // 搜索的表单
-const exportLoading = ref(false); // 导出的加载中
+const queryFormRef = ref();
+const exportLoading = ref(false);
 
 /** 查询列表 */
 async function getList() {
@@ -156,7 +156,6 @@ async function handleExport() {
   }
 }
 
-/** 初始化 */
 const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;

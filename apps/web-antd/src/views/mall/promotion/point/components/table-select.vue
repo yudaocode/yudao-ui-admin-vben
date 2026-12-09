@@ -38,7 +38,6 @@ function handleRadioChange() {
 const getRedeemedQuantity = (row: PointActivityRespVO) =>
   (row.totalStock || 0) - (row.stock || 0);
 
-/** 搜索表单 Schema */
 const formSchema = computed<VbenFormSchema[]>(() => [
   {
     fieldName: 'status',
@@ -50,9 +49,8 @@ const formSchema = computed<VbenFormSchema[]>(() => [
       allowClear: true,
     },
   },
-]);
+]); // 搜索表单 Schema
 
-/** 表格列配置 */
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {

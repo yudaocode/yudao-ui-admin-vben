@@ -65,30 +65,27 @@ const userTaskForm = ref({
 const bpmnElement = ref<any>();
 const bpmnInstances = () => (window as Record<string, any>)?.bpmnInstances;
 
-const roleOptions = ref<RoleRespVO[]>([]); // 角色列表
-const deptTreeOptions = ref<any>(); // 部门树
-const postOptions = ref<PostSimpleRespVO[]>([]); // 岗位列表
-const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
+const roleOptions = ref<RoleRespVO[]>([]);
+const deptTreeOptions = ref<any>();
+const postOptions = ref<PostSimpleRespVO[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
 const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 // @ts-expect-error: tree ref instance type is provided by the UI library at runtime
 const treeRef = ref<any>();
 
 const { formFieldOptions } = useFormFieldsPermission(FieldPermissionType.READ);
 
-// 定义 TreeSelect 的默认属性映射
 const defaultProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-};
-// 表单内用户字段选项, 必须是必填和用户选择器
+}; // 定义 TreeSelect 的默认属性映射
 const userFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'UserSelect');
-});
-// 表单内部门字段选项, 必须是必填和部门选择器
+}); // 表单内用户字段选项, 必须是必填和用户选择器
 const deptFieldOnFormOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'DeptSelect');
-});
+}); // 表单内部门字段选项, 必须是必填和部门选择器
 
 const deptLevel = ref(1);
 const deptLevelLabel = computed(() => {

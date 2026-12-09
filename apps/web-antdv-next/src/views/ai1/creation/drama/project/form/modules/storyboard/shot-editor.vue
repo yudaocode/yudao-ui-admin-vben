@@ -59,21 +59,19 @@ const props = defineProps<{
   total: number;
   videoModelId?: number; // 默认视频模型
 }>();
-/** select：切到上一镜（-1）、下一镜（1）；create：新增镜头 */
 const emit = defineEmits<{
   create: [];
   refresh: [];
   select: [offset: number];
-}>();
+}>(); // select：切到上一镜（-1）、下一镜（1）；create：新增镜头
 
 const fieldsRef = ref<InstanceType<typeof StoryboardFields>>();
 const submissionRef = ref<InstanceType<typeof VideoSubmissionDialog>>();
 const voiceRef = ref<InstanceType<typeof VoiceDialog>>();
 const importVideoRef = ref<InstanceType<typeof ImportVideoForm>>();
-const saving = ref(false); // 保存中
+const saving = ref(false);
 const generating = ref(false); // 提交生成视频中
-/** 未保存的修改：切换镜头时暂存，切回时恢复；不弹确认 */
-const drafts = new Map<number, StoryboardFieldsState>();
+const drafts = new Map<number, StoryboardFieldsState>(); // 未保存的修改：切换镜头时暂存，切回时恢复；不弹确认
 
 const running = computed(() => isAiDramaRunning(props.storyboard.videoStatus));
 const frame = computed(() =>
@@ -107,8 +105,7 @@ watch(
   { immediate: true },
 );
 
-/** 组件已卸载：离开后迟到的回包不再写入表单 */
-let disposed = false;
+let disposed = false; // 组件已卸载：离开后迟到的回包不再写入表单
 onBeforeUnmount(() => {
   disposed = true;
 });

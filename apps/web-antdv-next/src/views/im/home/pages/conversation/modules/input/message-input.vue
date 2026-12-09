@@ -439,14 +439,13 @@ function onInput() {
 
 // ==================== 引用 / 回复 ====================
 
-/** 当前会话的「正在回复」对象，从会话草稿派生 */
 const replyTarget = computed<QuoteMessage | undefined>(() => {
   const conversation = conversationStore.activeConversation;
   if (!conversation) {
     return undefined;
   }
   return conversationStore.getConversationDraft(conversation)?.reply;
-});
+}); // 当前会话的「正在回复」对象，从会话草稿派生
 
 /** 清掉当前 reply 但保留正文草稿：点 × 关闭 / 发送即将进行时调 */
 function clearConversationReplyDraft() {

@@ -169,7 +169,6 @@ function handleOpenImHome() {
   window.open(href, '_blank');
 }
 
-// 租户列表
 const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([]);
 const tenantEnable = computed(
   () => hasAccessByCodes(['system:tenant:visit']) && isTenantEnable(),

@@ -52,21 +52,18 @@ const [DraftModal, draftModalApi] = useVbenModal({
 });
 
 const loading = ref(false); // 内容的加载中
-const saving = ref(false); // 保存的加载中
+const saving = ref(false);
 const content = ref(''); // 编辑器内容
 const editorMode = ref<'edit' | 'preview'>('edit'); // 编辑模式：edit - 编辑；preview - 预览
 const originals = reactive<Record<number, string>>({}); // 各文件已加载或已保存的内容
 
-/** 保存快捷键提示 */
 const saveShortcut = /Mac|iPhone|iPad/.test(navigator.platform)
   ? '⌘S'
-  : 'Ctrl+S';
-/** 是否为 Markdown 文件 */
+  : 'Ctrl+S'; // 保存快捷键提示
 const isMarkdown = computed(() => props.file?.fileType === 'md');
-/** 是否为根级 SKILL.md */
 const isSkillMd = computed(
   () => props.file?.parentId === 0 && props.file?.name === 'SKILL.md',
-);
+); // 是否为根级 SKILL.md
 /** 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文 */
 const preview = computed<{ body: string; frontmatter: null | string }>(() => {
   const match = isSkillMd.value
@@ -80,8 +77,7 @@ const preview = computed<{ body: string; frontmatter: null | string }>(() => {
     body: content.value.slice(match[0].length),
   };
 });
-/** 当前文件是否有未保存的修改 */
-const dirty = computed(() => !!props.file && props.file.id in props.drafts);
+const dirty = computed(() => !!props.file && props.file.id in props.drafts); // 当前文件是否有未保存的修改
 
 /** 预览中改名为非 Markdown 文件时，回到编辑模式，避免编辑区被隐藏 */
 watch(isMarkdown, (value) => {

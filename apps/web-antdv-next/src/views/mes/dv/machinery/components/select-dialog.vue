@@ -22,8 +22,8 @@ const emit = defineEmits<{
   selected: [rows: MesDvMachineryRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
+const open = ref(false);
+const multiple = ref(false);
 const selectedRows = ref<MesDvMachineryRespVO[]>([]); // 已选设备列表
 const selectedMachineryTypeId = ref<number>(); // 当前筛选设备类型编号
 const preSelectedIds = ref<number[]>([]); // 预选设备编号列表

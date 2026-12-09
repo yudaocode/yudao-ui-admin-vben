@@ -36,7 +36,6 @@ const selectValue = computed({
   set: (value) => emit('update:modelValue', parseId(value)),
 });
 
-/** 过滤掉缺少编号的凭证字，保证选项 value 稳定 */
 const selectOptions = computed(() =>
   props.options
     .filter(
@@ -44,7 +43,7 @@ const selectOptions = computed(() =>
         item.id !== undefined,
     )
     .map((item) => ({ label: item.name, value: item.id })),
-);
+); // 过滤掉缺少编号的凭证字，保证选项 value 稳定
 </script>
 
 <template>

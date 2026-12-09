@@ -6,8 +6,8 @@ import { computed, reactive, ref } from 'vue';
 import { getOrderPage } from '#/api/mall/trade/order';
 import OrderItem from '#/views/mall/promotion/kefu/modules/message/order-item.vue';
 
-const list = ref<any>([]); // 列表
-const total = ref(0); // 总数
+const list = ref<any>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -19,7 +19,7 @@ const skipGetMessageList = computed(() => {
     total.value > 0 &&
     Math.ceil(total.value / queryParams.pageSize) === queryParams.pageNo
   );
-}); // 跳过消息获取
+});
 
 /** 获得浏览记录 */
 async function getHistoryList(val: KeFuConversationRespVO) {

@@ -97,17 +97,14 @@ function buildPreviewConfig(values: Record<string, any>) {
   return config ? JSON.stringify(config, null, 2) : '';
 }
 
-/** MCP 配置预览 */
-const previewConfig = computed(() => buildPreviewConfig(formValues.value));
+const previewConfig = computed(() => buildPreviewConfig(formValues.value)); // MCP 配置预览
 
-/** 工具列表是否过期：测试成功（或打开回显）后，又修改了连接配置 */
 const toolsExpired = computed(
   () =>
     toolsConfig.value !== undefined &&
     toolsConfig.value !== previewConfig.value,
-);
+); // 工具列表是否过期：测试成功（或打开回显）后，又修改了连接配置
 
-/** 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存 */
 const saveDisabled = computed(
   () =>
     formType.value === 'create' &&
@@ -115,9 +112,8 @@ const saveDisabled = computed(
       toolsConfig.value === undefined ||
       toolsExpired.value ||
       selectedTools.value.length === 0),
-);
+); // 新增时：最近一次测试（针对当前连接配置）成功，且至少勾选一个工具，才能保存
 
-/** 工具列表为空时的提示 */
 const toolsEmptyText = computed(() => {
   if (
     testResult.value?.connectable &&
@@ -128,7 +124,7 @@ const toolsEmptyText = computed(() => {
   return formType.value === 'create'
     ? '请先测试连接，成功后至少勾选一个工具'
     : '暂无已发现的工具，请先测试连接';
-});
+}); // 工具列表为空时的提示
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

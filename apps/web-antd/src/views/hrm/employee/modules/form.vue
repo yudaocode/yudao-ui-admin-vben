@@ -44,7 +44,7 @@ const createFieldVisibleMap = ref<Record<number, Set<string>>>({});
 const leaderEmployeeId = ref<number>();
 const userId = ref<number>();
 const candidateId = ref<number>();
-const employeeId = ref<number>(); // 员工编号
+const employeeId = ref<number>();
 
 const modalTitle = computed(() => {
   if (formType.value === 'confirm') return '确认入职';

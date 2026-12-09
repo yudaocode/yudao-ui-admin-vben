@@ -41,7 +41,7 @@ const queryParams = reactive({
 }); // 查询参数
 
 const autoRefresh = ref(false); // 自动刷新开关
-let autoRefreshTimer: any = null; // 自动刷新定时器
+let autoRefreshTimer: any = null;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定时器
 
 const { copy } = useClipboard({ legacy: true });
@@ -134,7 +134,6 @@ function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
   ];
 }
 
-/** 创建 Grid 实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),

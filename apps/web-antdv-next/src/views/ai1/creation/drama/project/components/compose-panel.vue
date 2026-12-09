@@ -48,13 +48,12 @@ const props = defineProps<{
   detail: AiDramaProjectDetailRespVO;
   hint?: string; // 提交按钮旁的提示，例如「合成输入已变更」
 }>();
-/** success：已提交合成；refresh：旁白有新增，需要刷新详情 */
-const emit = defineEmits<{ refresh: []; success: [] }>();
+const emit = defineEmits<{ refresh: []; success: [] }>(); // success：已提交合成；refresh：旁白有新增，需要刷新详情
 
 const labelCol = { flex: '70px' };
 const wrapperCol = { flex: 'auto' };
 
-const formLoading = ref(false); // 表单的加载中：提交的按钮禁用
+const formLoading = ref(false);
 const uploadAudioUrl = ref(''); // 待保存的上传旁白
 const uploadKey = ref(0); // 上传组件的重建标记：保存、重置后清空已选文件
 const formData = ref<Omit<AiDramaComposeReqVO, 'projectId'>>({
@@ -66,14 +65,12 @@ const formData = ref<Omit<AiDramaComposeReqVO, 'projectId'>>({
   watermarkText: '',
 });
 
-/** 视频已完成的镜头 */
 const successStoryboards = computed(() =>
   props.detail.storyboards.filter(
     (item) => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl,
   ),
-);
-/** 拼接顺序：指定时按指定的镜头顺序，只含其中的镜头；否则按镜头顺序 */
-const playOrder = ref<number[]>();
+); // 视频已完成的镜头
+const playOrder = ref<number[]>(); // 拼接顺序：指定时按指定的镜头顺序，只含其中的镜头；否则按镜头顺序
 const orderedStoryboards = computed(() =>
   playOrder.value
     ? playOrder.value
@@ -101,10 +98,9 @@ const narrationUrl = computed(
     narrations.value.find((item) => item.id === formData.value.narrationAudioId)
       ?.fileUrl,
 );
-/** 旁白默认文本：剧情大纲 */
 const narrationText = computed(
   () => props.detail.script?.outline?.slice(0, 2000) || '',
-);
+); // 旁白默认文本：剧情大纲
 
 /** 重置：默认选中当前版本里视频已完成的镜头；转场、画幅取上次合成的设置 */
 function reset(storyboardIds?: number[]) {

@@ -77,7 +77,6 @@ const rules = ref<number>(FMS_FORMULA_RULE.BALANCE); // 待添加的取数规则
 const operator = ref<'+' | '-'>('+'); // 待添加的运算符
 const formulaRuleOptions = getDictOptions(DICT_TYPE.FMS_FORMULA_RULE, 'number');
 
-/** 启用状态的科目 */
 const enabledSubjects = computed(() =>
   subjects.value.filter(
     (subject) => subject.status === FMS_SUBJECT_STATUS.ENABLED,

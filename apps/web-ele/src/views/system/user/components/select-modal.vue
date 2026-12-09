@@ -55,14 +55,12 @@ const emit = defineEmits<{
   'update:value': [value: number[]];
 }>();
 
-// 部门树数据
 const deptTree = ref<any[]>([]);
 const deptList = ref<DeptSimpleRespVO[]>([]);
 const expandedKeys = ref<string[]>([]);
 const selectedDeptId = ref<number>();
 const deptSearchKeys = ref('');
 
-// 用户数据管理
 const userList = ref<UserRespVO[]>([]); // 存储所有已知用户
 const selectedUserIds = ref<number[]>([]);
 const transferRef = ref<any>();
@@ -116,7 +114,6 @@ const [Modal, modalApi] = useVbenModal<{ userIds?: number[] }>({
   destroyOnClose: true,
 });
 
-// 左侧列表状态
 const leftListState = ref({
   searchValue: '',
   dataSource: [] as UserRespVO[],
@@ -127,7 +124,6 @@ const leftListState = ref({
   },
 });
 
-// 右侧列表状态
 const rightListState = ref({
   searchValue: '',
   dataSource: [] as UserRespVO[],
@@ -138,7 +134,6 @@ const rightListState = ref({
   },
 });
 
-/** 计算属性：Transfer 数据源 */
 const transferDataSource = computed(() => {
   // 使用 Map 来去重，确保每个用户只出现一次
   const userMap = new Map<number, any>();
@@ -165,7 +160,6 @@ const transferDataSource = computed(() => {
   }));
 });
 
-/** 过滤部门树数据 */
 const filteredDeptTree = computed(() => {
   if (!deptSearchKeys.value) return deptTree.value;
 

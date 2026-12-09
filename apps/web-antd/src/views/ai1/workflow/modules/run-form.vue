@@ -15,7 +15,7 @@ defineOptions({ name: 'AiWorkflowRunForm' });
 const workflow = ref<AiWorkflowRespVO>(); // 选中的工作流
 const parameters = ref('{}'); // 输入参数 JSON
 const result = ref<unknown>(); // 执行结果
-const running = ref(false); // 运行中
+const running = ref(false);
 const resultText = computed(() => JSON.stringify(result.value, null, 2)); // 执行结果的展示文本
 
 const [Modal, modalApi] = useVbenModal({

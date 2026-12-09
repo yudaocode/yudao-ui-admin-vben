@@ -22,7 +22,7 @@ import ProductSipForm from './product-sip-form.vue';
 import ProductSopForm from './product-sop-form.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTabsName = ref('bom'); // 当前子表页签
 const formData = ref<MesMdItemRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗

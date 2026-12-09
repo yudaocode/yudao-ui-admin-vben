@@ -21,7 +21,7 @@ import VendorItemReceiptLineList from './item-receipt-line-list.vue';
 import VendorItemReceiptList from './item-receipt-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTabsName = ref('itemReceiptLine'); // 当前子表页签
 const vendorTabItems = [
   { key: 'itemReceiptLine', label: '物料清单' },

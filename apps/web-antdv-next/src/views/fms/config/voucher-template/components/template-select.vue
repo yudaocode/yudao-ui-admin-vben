@@ -31,10 +31,9 @@ const loading = ref(false); // 列表的加载中
 const accountSetId = ref<number>(); // 当前账套编号
 const categoryId = ref<number>(); // 模板分类编号
 const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]); // 模板分类列表
-/** 模板分类下拉选项 */
 const categoryOptions = computed(() =>
   categories.value.map((item) => ({ label: item.name, value: item.id! })),
-);
+); // 模板分类下拉选项
 const list = ref<FmsVoucherTemplateRespVO[]>([]); // 凭证模板列表
 const filteredList = computed(() =>
   categoryId.value
@@ -42,7 +41,6 @@ const filteredList = computed(() =>
     : list.value,
 ); // 按分类过滤后的凭证模板列表
 
-/** 凭证模板表格列 */
 const templateColumns = [
   { title: '分类', dataIndex: 'categoryName', ellipsis: true },
   { title: '模板名称', dataIndex: 'name', ellipsis: true },
@@ -53,7 +51,7 @@ const templateColumns = [
     width: 90,
   },
   { title: '操作', key: 'action', align: 'center' as const, width: 130 },
-];
+]; // 凭证模板表格列
 
 /** 打开弹窗 */
 async function open(id: number) {

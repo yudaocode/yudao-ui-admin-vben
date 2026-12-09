@@ -30,8 +30,7 @@ const emit = defineEmits<{
 
 const end = computed(() => totalFrames(props.document) - 1);
 
-/** 帧号输入：双向绑定，失焦或回车时跳转；当前帧变化时同步 */
-const frameInput = ref<number>(props.frame);
+const frameInput = ref<number>(props.frame); // 帧号输入：双向绑定，失焦或回车时跳转；当前帧变化时同步
 watch(
   () => props.frame,
   (value) => (frameInput.value = value),
@@ -63,7 +62,6 @@ const tracks = computed(() => [
 ]);
 const percent = (frame: number) => `${(frame / end.value) * 100}%`;
 
-/** 拖动关键帧：移动，按住 Alt 复制 */
 const drag = ref<{
   from: number;
   id: string;
@@ -71,7 +69,7 @@ const drag = ref<{
   to: number;
   width: number;
   x: number;
-}>();
+}>(); // 拖动关键帧：移动，按住 Alt 复制
 function handleKeyDown(event: PointerEvent, id: string, from: number) {
   if (props.playing) {
     return;

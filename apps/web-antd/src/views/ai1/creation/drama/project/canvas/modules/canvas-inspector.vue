@@ -83,15 +83,13 @@ const BUSINESS_LABELS: Partial<Record<DramaCanvasKind, string>> = {
   audio: '角色声音',
 };
 
-/** 节点数据：表单直接编辑它（节点属于画布文档，由画布保存） */
-const nodeData = computed(() => props.node.data);
+const nodeData = computed(() => props.node.data); // 节点数据：表单直接编辑它（节点属于画布文档，由画布保存）
 
-/** 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本 */
 const generateLabel = computed(() =>
   props.node.kind === 'video' && props.node.data.business
     ? '生成新版本'
     : GENERATE_LABELS[props.node.kind],
-);
+); // 执行按钮：已保存为镜头的视频节点，再次生成即生成新版本
 
 const modelList = computed(() => {
   if (props.node.kind === 'image' && props.node.data.purpose !== 'frame') {
@@ -128,7 +126,6 @@ const inputs = computed(() =>
     .filter((item) => item.node),
 );
 
-/** 关联的角色形象、场景：候选图、选用、失败原因 */
 const businessImage = computed(() => {
   const business = props.node.data.business;
   if (props.node.kind !== 'image' || !business) {
@@ -143,11 +140,10 @@ const businessImage = computed(() => {
     return props.detail.locations.find((item) => item.id === business.id);
   }
   return undefined;
-});
+}); // 关联的角色形象、场景：候选图、选用、失败原因
 const candidates = computed(() => businessImage.value?.imageUrls || []);
 const selectedIndex = computed(() => businessImage.value?.selectedIndex);
 
-/** 失败原因：仅关联的任务为已失败时展示；镜头按视频状态，其它按图片状态 */
 const errorMessage = computed(() => {
   const business = props.node.data.business;
   if (business?.type === 'storyboard') {
@@ -170,7 +166,7 @@ const errorMessage = computed(() => {
   return image?.status === AiDramaStatusEnum.FAIL
     ? image.errorMessage
     : undefined;
-});
+}); // 失败原因：仅关联的任务为已失败时展示；镜头按视频状态，其它按图片状态
 </script>
 
 <template>

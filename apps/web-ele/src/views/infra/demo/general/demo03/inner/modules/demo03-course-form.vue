@@ -12,7 +12,7 @@ import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { getDemo03CourseListByStudentId } from '#/api/infra/demo/demo03/inner';
 import { $t } from '#/locales';
 
-const list = ref<Demo03Course[]>([]); // 列表的数据
+const list = ref<Demo03Course[]>([]);
 const tableRef = ref<VxeTableInstance>();
 /** 加载学生课程 */
 async function load(studentId: number) {

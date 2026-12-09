@@ -23,7 +23,7 @@ import TradeTrendCard from './modules/trade-trend-card.vue';
 /** 商城首页 */
 defineOptions({ name: 'MallHome' });
 
-const loading = ref(true); // 加载中
+const loading = ref(true);
 const orderComparison = ref<DataComparisonRespVO<TradeOrderSummaryRespVO>>(); // 交易对照数据
 const userComparison = ref<DataComparisonRespVO<MemberCountRespVO>>(); // 用户对照数据
 

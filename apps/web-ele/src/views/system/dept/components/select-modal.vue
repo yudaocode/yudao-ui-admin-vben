@@ -33,10 +33,10 @@ const emit = defineEmits<{
   confirm: [deptList: DeptSimpleRespVO[]];
 }>();
 
-const deptTree = ref<any[]>([]); // 部门树形结构
-const selectedDeptIds = ref<number[]>([]); // 选中的部门 ID 列表
-const deptData = ref<DeptSimpleRespVO[]>([]); // 部门数据
-const treeRef = ref(); // Tree 组件引用
+const deptTree = ref<any[]>([]);
+const selectedDeptIds = ref<number[]>([]);
+const deptData = ref<DeptSimpleRespVO[]>([]);
+const treeRef = ref();
 
 const [Modal, modalApi] = useVbenModal<{ selectedList?: DeptSimpleRespVO[] }>(
   {

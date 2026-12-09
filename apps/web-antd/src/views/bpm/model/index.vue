@@ -47,8 +47,7 @@ const queryParams = reactive({
   name: '',
 });
 const modelListSpinning = ref(false);
-/** 是否已完成首次加载，完成前 onActivated 不重复加载 */
-const initialized = ref(false);
+const initialized = ref(false); // 是否已完成首次加载，完成前 onActivated 不重复加载
 
 const saveSortLoading = ref(false);
 const categoryGroup = ref<ModelCategoryInfo[]>([]); // 按照 category 分组的数据

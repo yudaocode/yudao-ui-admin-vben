@@ -40,15 +40,13 @@ const selectedRows = ref<MesWmMaterialStockRespVO[]>([]);
 const preSelectedIds = ref<number[]>([]);
 const searchItemTypeId = ref<number>();
 
-/** 当前 props 是否带预过滤 */
 const showAlert = computed(
   () =>
     (props.batchId !== null && props.batchId !== undefined) ||
     (props.warehouseId !== null && props.warehouseId !== undefined) ||
     props.virtualFilter === 'only',
-);
+); // 当前 props 是否带预过滤
 
-/** 预过滤提示文字 */
 const alertTitle = computed(() => {
   const parts: string[] = [];
   if (props.batchId !== null && props.batchId !== undefined) {
@@ -61,7 +59,7 @@ const alertTitle = computed(() => {
     parts.push('只看虚拟仓');
   }
   return `已按${parts.join('/')}预过滤`;
-});
+}); // 预过滤提示文字
 
 /** 获取多选记录，包含 VXE reserve 跨页记录 */
 function getMultipleSelectedRows() {

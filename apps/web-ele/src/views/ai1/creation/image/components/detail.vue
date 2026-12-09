@@ -30,9 +30,9 @@ import {
 /** AI 绘图：作品详情（我的作品：主人视角；图片市场：公开视角；作品管理：管理员视角） */
 defineOptions({ name: 'AiImageDetail' });
 
-const loading = ref(false); // 弹窗的加载中
+const loading = ref(false);
 const scope = ref('mine'); // 详情的来源：mine - 我的作品；public - 图片市场；admin - 作品管理
-const detail = ref<AiImageRespVO>(); // 详情
+const detail = ref<AiImageRespVO>();
 let requestId = 0; // 请求序号：只采用最后一次打开的结果
 
 const getTitle = computed(() =>
@@ -44,7 +44,6 @@ const inputImageUrls = computed(() =>
   inputImages.value.map((item) => item.url),
 ); // 输入图片的预览列表
 
-/** 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知 */
 const sizeText = computed(() => {
   const image = detail.value;
   if (!image) {
@@ -61,9 +60,8 @@ const sizeText = computed(() => {
     return resultSize || size || '-';
   }
   return image.width && image.height ? `${image.width}x${image.height}` : '-';
-});
+}); // 尺寸：MJ 记录的宽高为比例；宽高为 0 表示未知
 
-/** 参数：三类 Options 中有值的字段 */
 const PARAM_LABELS: Record<string, string> = {
   // 通用模型
   quality: '画质',
@@ -95,7 +93,7 @@ const PARAM_LABELS: Record<string, string> = {
   watermark: '水印',
   resultSize: '结果尺寸',
   errorCode: '错误码',
-};
+}; // 参数：三类 Options 中有值的字段
 const HIDDEN_PARAMS = new Set(['buttons', 'customId', 'finalPrompt', 'usage']);
 const params = computed(() => {
   const image = detail.value;

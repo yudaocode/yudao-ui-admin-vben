@@ -19,7 +19,6 @@ const props = defineProps<{
 const deviceCountChartRef = ref();
 const { renderEcharts } = useEcharts(deviceCountChartRef);
 
-/** 是否有数据 */
 const hasData = computed(() => {
   if (!props.statsData) {
     return false;

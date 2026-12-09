@@ -96,7 +96,6 @@ const knowledgeGroups = computed(() => {
   return [...knowledgeMap.values()];
 });
 
-/** 实际展示的来源类型：所选类型没有数据时，展示另一类 */
 const activeType = computed<string>(() => {
   if (type.value === AiSessionSourceTypeEnum.WEB) {
     return webPages.value.length > 0 || chunkCount.value === 0
@@ -106,7 +105,7 @@ const activeType = computed<string>(() => {
   return chunkCount.value > 0 || webPages.value.length === 0
     ? AiSessionSourceTypeEnum.KNOWLEDGE
     : AiSessionSourceTypeEnum.WEB;
-});
+}); // 实际展示的来源类型：所选类型没有数据时，展示另一类
 
 /** 打开或切换消息时聚焦来源栏：便于键盘关闭、读屏定位 */
 watch(

@@ -26,7 +26,7 @@ const emit = defineEmits<{
   selected: [rows: MesProTaskRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
 const selectedRows = ref<MesProTaskRespVO[]>([]); // 已选任务列表
 const preSelectedIds = ref<number[]>([]); // 预选任务编号列表

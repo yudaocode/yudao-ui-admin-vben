@@ -26,8 +26,7 @@ function handleOpen() {
   requestListDialogRef.value?.open({ groupId: props.groupId });
 }
 
-/** 当前群（含 ownerUserId / members） */
-const group = computed(() => groupStore.getGroup(props.groupId));
+const group = computed(() => groupStore.getGroup(props.groupId)); // 当前群（含 ownerUserId / members）
 
 /** 当前用户在群里的角色；优先用 group.members，懒加载未到时回退到 ownerUserId 直判 */
 const myRole = computed(() => {
@@ -38,17 +37,15 @@ const myRole = computed(() => {
   return group.value?.members?.find((m) => m.userId === myId)?.role;
 });
 
-/** 仅群主 / 管理员可见 */
 const canManage = computed(
   () =>
     myRole.value === ImGroupMemberRole.OWNER ||
     myRole.value === ImGroupMemberRole.ADMIN,
-);
+); // 仅群主 / 管理员可见
 
-/** 当前群未处理申请数；从 store 派生 */
 const pendingCount = computed(() =>
   groupRequestStore.getUnhandledGroupRequestCount(props.groupId),
-);
+); // 当前群未处理申请数；从 store 派生
 </script>
 
 <template>

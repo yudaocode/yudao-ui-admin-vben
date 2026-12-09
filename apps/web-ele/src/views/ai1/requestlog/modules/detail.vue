@@ -23,11 +23,10 @@ import { useDetailSchema } from '../data';
 const formData = ref<AiRequestLogRespVO>(); // 详情数据
 const loadFailed = ref(false); // 详情是否加载失败
 
-/** 格式化的响应元数据 */
 const metadataText = computed(() => {
   const metadata = formData.value?.responseMetadata;
   return metadata ? JSON.stringify(metadata, null, 2) : '';
-});
+}); // 格式化的响应元数据
 
 const [Descriptions] = useDescription({
   border: true,

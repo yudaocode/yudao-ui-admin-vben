@@ -69,7 +69,6 @@ let recordingExtension = '';
 let recordedMimeType = '';
 let recordedExtension = '';
 
-/** 计时器文案 */
 const timerText = computed(() => formatSeconds(duration.value));
 
 /** 监听面板显示状态 */

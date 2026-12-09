@@ -30,7 +30,7 @@ const props = defineProps<{
 const emit = defineEmits<{ success: [] }>();
 
 const models = ref<AiModelRespVO[]>([]); // 语音模型
-const generating = ref(false); // 是否生成中
+const generating = ref(false);
 const formData = ref({
   modelId: undefined as number | undefined,
   voice: '',

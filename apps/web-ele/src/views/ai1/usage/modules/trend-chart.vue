@@ -30,7 +30,7 @@ const props = defineProps<{
 
 const trendTab = ref<'request' | 'token' | 'user'>('user'); // 趋势页签
 const granularity = ref<string>(AiUsageGranularityEnum.DAY); // 统计粒度
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const error = ref(false); // 是否加载失败
 const list = ref<AiUsageTrendRespVO[]>([]); // 趋势数据
 const loaded = shallowRef<{ beginTime?: string[]; granularity: string }>({
@@ -53,7 +53,6 @@ const empty = computed(
     ),
 );
 
-/** 趋势图配置 */
 const options = computed<EChartsOption>(() => {
   const trends = list.value;
   const { granularity: loadedGranularity, beginTime } = loaded.value;
@@ -164,7 +163,7 @@ const options = computed<EChartsOption>(() => {
     yAxis,
     series,
   } as EChartsOption;
-});
+}); // 趋势图配置
 
 watch(
   [options, empty, error],

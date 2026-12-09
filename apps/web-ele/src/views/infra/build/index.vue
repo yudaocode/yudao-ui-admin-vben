@@ -27,7 +27,6 @@ const [Modal, modalApi] = useVbenModal();
 
 const designer = ref(); // 表单设计器
 
-/** 表单设计器配置 */
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -55,12 +54,12 @@ const designerConfig = ref({
   showInputData: true, // 是否显示录入按钮
   showDevice: true, // 是否显示多端适配选项
   appendConfigData: [], // 定义渲染规则所需的formData
-});
+}); // 表单设计器配置
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const dialogTitle = ref(''); // 弹窗的标题
+const dialogVisible = ref(false);
+const dialogTitle = ref('');
 const formType = ref(-1); // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
-const formData = ref(''); // 表单数据
+const formData = ref('');
 useFormCreateDesigner(designer); // 表单设计器增强
 
 /** 打开弹窗 */

@@ -40,7 +40,7 @@ const formType = ref<FormType>('create');
 const formData = ref<MesProWorkOrderRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于确认时跳过未变更的保存请求
 const subTabsName = ref('bom'); // 当前选中的子表 Tab
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）

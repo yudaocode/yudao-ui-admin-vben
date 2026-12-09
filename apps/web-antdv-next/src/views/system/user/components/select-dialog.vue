@@ -19,13 +19,13 @@ const emit = defineEmits<{
   selected: [rows: UserRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
 const selectedRows = ref<UserRespVO[]>([]); // 已选用户列表
 const preSelectedIds = ref<number[]>([]); // 预选用户编号列表
 const disabledIds = ref<number[]>([]); // 禁止选择的用户编号列表
 const deptId = ref<number>(); // 当前部门过滤
-const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>(); // 部门树
+const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>();
 
 /** 用户选择弹窗的搜索表单 */
 function useUserSelectGridFormSchema(): VbenFormSchema[] {

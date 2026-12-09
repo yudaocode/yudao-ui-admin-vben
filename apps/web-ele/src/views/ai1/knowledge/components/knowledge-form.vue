@@ -41,7 +41,7 @@ type FormType = 'create' | 'detail' | 'update';
 type TabKey = 'basic' | 'parse' | 'search';
 
 const formType = ref<FormType>('create'); // 表单的类型：create 新增；update 修改；detail 只读查看（管理、市场）
-const activeTab = ref<TabKey>('basic'); // 当前页签
+const activeTab = ref<TabKey>('basic');
 const isDetail = computed(() => formType.value === 'detail');
 const getTitle = computed(() => {
   if (formType.value === 'detail') {

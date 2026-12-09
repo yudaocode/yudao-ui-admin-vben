@@ -43,13 +43,11 @@ function formatDateRangeWithTime(dates: [string, string]): [string, string] {
   return [`${dates[0]} 00:00:00`, `${dates[1]} 23:59:59`];
 }
 
-/** 查询参数 */
 const queryParams = reactive<IotStatisticsDeviceMessageReqVO>({
   interval: 1, // 默认按天
   times: formatDateRangeWithTime(dateRange.value),
 });
 
-/** 是否有数据 */
 const hasData = computed(() => {
   return messageData.value && messageData.value.length > 0;
 });

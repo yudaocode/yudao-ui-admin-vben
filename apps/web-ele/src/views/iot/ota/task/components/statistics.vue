@@ -16,7 +16,6 @@ function dictLabel(value: number) {
   return getDictLabel(DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS, value);
 }
 
-/** 统计项配置 */
 const items = computed(() => [
   {
     label: '升级设备总数',
@@ -63,7 +62,7 @@ const items = computed(() => [
     color: 'text-gray-400',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.CANCELED.value] || 0,
   },
-]);
+]); // 统计项配置
 </script>
 
 <template>

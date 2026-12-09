@@ -35,31 +35,27 @@ defineOptions({ name: 'AiDramaComposeBar' });
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ refresh: [] }>();
 
-const expanded = ref(false); // 是否展开
+const expanded = ref(false);
 const panelRef = ref<InstanceType<typeof DramaComposePanel>>();
 
 const project = computed(() => props.detail.project);
-/** 有成片文件：重新合成中、合成失败、待重新合成时，上次的成片仍可播放、下载 */
-const hasFile = computed(() => !!project.value.composeFileUrl);
-/** 待重新合成：上次合成成功后，实际合成输入已变化 */
+const hasFile = computed(() => !!project.value.composeFileUrl); // 有成片文件：重新合成中、合成失败、待重新合成时，上次的成片仍可播放、下载
 const stale = computed(
   () =>
     project.value.composeStatus === AiDramaStatusEnum.SUCCESS &&
     !!project.value.composeStale,
-);
-/** 展示的是上次成片：待重新合成，或重新合成中、失败时仍保留的旧文件 */
+); // 待重新合成：上次合成成功后，实际合成输入已变化
 const previous = computed(
   () =>
     hasFile.value &&
     (stale.value || project.value.composeStatus !== AiDramaStatusEnum.SUCCESS),
-);
+); // 展示的是上次成片：待重新合成，或重新合成中、失败时仍保留的旧文件
 const successCount = computed(
   () =>
     props.detail.storyboards.filter(
       (item) => item.videoStatus === AiDramaStatusEnum.SUCCESS && item.videoUrl,
     ).length,
 );
-/** 摘要：时长 · 画幅 · 镜头数 · 完成时间；没有成片时为合成条件 */
 const summary = computed(() => {
   if (!hasFile.value) {
     return `视频已完成 ${successCount.value} / ${props.detail.storyboards.length} 镜`;
@@ -78,7 +74,7 @@ const summary = computed(() => {
   ]
     .filter(Boolean)
     .join(' · ');
-});
+}); // 摘要：时长 · 画幅 · 镜头数 · 完成时间；没有成片时为合成条件
 
 /** 展开、收起：展开时按当前镜头重置合成设置 */
 async function toggle() {

@@ -25,7 +25,6 @@ watch(
   },
 );
 
-/** 状态展示：成功时不展示 */
 const statusInfo = computed(() => {
   switch (props.toolCall.status) {
     case AiToolCallStatusEnum.FAILED: {
@@ -41,14 +40,12 @@ const statusInfo = computed(() => {
       return { label: '结果未知', class: 'text-warning' };
     }
   }
-});
+}); // 状态展示：成功时不展示
 
-/** 入参文本 */
 const inputText = computed(() =>
   JSON.stringify(props.toolCall.input ?? {}, null, 2),
 );
 
-/** 耗时文本 */
 const costText = computed(() => {
   const { startTime, endTime } = props.toolCall;
   if (!startTime || !endTime) {

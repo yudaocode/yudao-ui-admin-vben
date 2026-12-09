@@ -117,11 +117,10 @@ const [RegularModal, regularModalApi] = useVbenModal({
   connectedComponent: RegularForm,
   destroyOnClose: true,
 });
-/** 调岗 / 晋升 / 降级共用一个弹窗，通过 mode 区分 */
 const [PositionChangeModal, positionChangeModalApi] = useVbenModal({
   connectedComponent: PositionChangeForm,
   destroyOnClose: true,
-});
+}); // 调岗 / 晋升 / 降级共用一个弹窗，通过 mode 区分
 const [FullTimeModal, fullTimeModalApi] = useVbenModal({
   connectedComponent: FullTimeForm,
   destroyOnClose: true,

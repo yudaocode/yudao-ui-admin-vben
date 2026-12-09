@@ -75,7 +75,7 @@ function calculateSpace(index: number) {
   return { marginLeft, marginTop };
 }
 
-const containerRef = ref(); // 容器
+const containerRef = ref();
 
 /** 计算商品的宽度 */
 function calculateWidth() {

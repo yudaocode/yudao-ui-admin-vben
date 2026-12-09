@@ -6,10 +6,9 @@ import { useUpload } from '#/components/upload/use-upload';
 import { $t } from '#/locales';
 import Picture from '#/views/mall/promotion/kefu/asserts/picture.svg';
 
-/** 选择并上传文件 */
 const emits = defineEmits<{
   (e: 'sendPicture', v: string): void;
-}>();
+}>(); // 选择并上传文件
 
 async function selectAndUpload() {
   const files: any = await getFiles();

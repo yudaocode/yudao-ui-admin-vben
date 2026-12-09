@@ -56,10 +56,9 @@ const setLocalVideoRef = useMediaStreamElement(() => props.localStream);
 const setRemoteVideoRef = useMediaStreamElement(() => props.remoteVideoStream);
 const setRemoteAudioRef = useMediaStreamElement(() => props.remoteAudioStream);
 
-/** 1v1 视频：是否有远端视频流 */
 const hasRemoteVideo = computed(
   () => !props.isGroup && !!props.remoteVideoStream,
-);
+); // 1v1 视频：是否有远端视频流
 
 const now = ref(Date.now()); // 通话时长；仅 1v1 语音视图需要展示，其它视图不启 tick
 let tick = 0;
@@ -88,10 +87,9 @@ onUnmounted(() => {
   }
 });
 
-/** 通话时长 MM:SS / HH:MM:SS */
 const formattedDuration = computed(() =>
   formatCallDuration(Math.floor((now.value - props.startedAt) / 1000)),
-);
+); // 通话时长 MM:SS / HH:MM:SS
 </script>
 
 <template>

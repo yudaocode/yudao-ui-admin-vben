@@ -53,7 +53,6 @@ const queryParams = reactive({
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
-/** 不支持图表展示的数据类型列表 */
 const CHART_DISABLED_DATA_TYPES = [
   IoTDataSpecsDataTypeEnum.ARRAY, // 数组
   IoTDataSpecsDataTypeEnum.STRUCT, // 结构体
@@ -61,26 +60,23 @@ const CHART_DISABLED_DATA_TYPES = [
   IoTDataSpecsDataTypeEnum.BOOL, // 布尔型
   IoTDataSpecsDataTypeEnum.ENUM, // 枚举型
   IoTDataSpecsDataTypeEnum.DATE, // 时间型
-] as const;
+] as const; // 不支持图表展示的数据类型列表
 
-/** 判断是否支持图表展示（仅数值类型支持：int、float、double） */
 const canShowChart = computed(() => {
   if (!thingModelDataType.value) return false;
   return !CHART_DISABLED_DATA_TYPES.includes(
     thingModelDataType.value as (typeof CHART_DISABLED_DATA_TYPES)[number],
   );
-});
+}); // 判断是否支持图表展示（仅数值类型支持：int、float、double）
 
-/** 判断是否为复杂数据类型（用于格式化显示） */
 const isComplexDataType = computed(() => {
   if (!thingModelDataType.value) return false;
   return (
     thingModelDataType.value === IoTDataSpecsDataTypeEnum.ARRAY ||
     thingModelDataType.value === IoTDataSpecsDataTypeEnum.STRUCT
   );
-});
+}); // 用于格式化显示
 
-/** 最大值统计 */
 const maxValue = computed(() => {
   if (!canShowChart.value || list.value.length === 0) return '-';
   const values = list.value
@@ -89,7 +85,6 @@ const maxValue = computed(() => {
   return values.length > 0 ? Math.max(...values).toFixed(2) : '-';
 });
 
-/** 最小值统计 */
 const minValue = computed(() => {
   if (!canShowChart.value || list.value.length === 0) return '-';
   const values = list.value
@@ -98,7 +93,6 @@ const minValue = computed(() => {
   return values.length > 0 ? Math.min(...values).toFixed(2) : '-';
 });
 
-/** 平均值统计 */
 const avgValue = computed(() => {
   if (!canShowChart.value || list.value.length === 0) return '-';
   const values = list.value
@@ -135,7 +129,7 @@ const tableColumns = computed(() => [
     dataIndex: 'value',
     align: 'center' as const,
   },
-]); // 表格列配置
+]);
 
 /** 获得设备历史数据 */
 async function getList() {

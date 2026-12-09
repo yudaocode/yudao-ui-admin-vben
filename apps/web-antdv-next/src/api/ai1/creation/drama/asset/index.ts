@@ -1,7 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** 同步调用模型生成，超时时间放宽到 5 分钟 */
-const GENERATE_TIMEOUT = 5 * 60 * 1000;
+const GENERATE_TIMEOUT = 5 * 60 * 1000; // 同步调用模型生成，超时时间放宽到 5 分钟
 
 /** AI 短剧资产出图 Request VO：角色形象、场景、视觉资产共用 */
 export interface AiDramaImageGenerateReqVO {

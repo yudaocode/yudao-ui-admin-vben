@@ -20,10 +20,9 @@ const dataSpecs = useVModel(
   emits,
 ) as Ref<DataSpecsNumberData>;
 
-/** 单位字典选项 */
 const unitOptions = computed(() =>
   getDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT, 'string'),
-);
+); // 单位字典选项
 
 /** 单位下拉变化时，拆出 unitName 与 unit 回写 */
 function unitChange(unitSpecs: any) {

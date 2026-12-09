@@ -28,7 +28,7 @@ const emit = defineEmits(['success']);
 const formType = ref<FormType>('create');
 const formData = ref<MesProCardRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）

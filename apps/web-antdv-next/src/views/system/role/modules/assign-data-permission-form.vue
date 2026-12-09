@@ -24,8 +24,7 @@ const deptTree = ref<DeptRespVO[]>([]);
 const deptLoading = ref(false);
 const isAllSelected = ref(false);
 const isExpanded = ref(false);
-/** 是否父子联动，取反后传给部门树的 check-strictly */
-const isCheckStrictly = ref(true);
+const isCheckStrictly = ref(true); // 是否父子联动，取反后传给部门树的 check-strictly
 const deptTreeRef = ref<InstanceType<typeof Tree>>();
 
 const [Form, formApi] = useVbenForm({

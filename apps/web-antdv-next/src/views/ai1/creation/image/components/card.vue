@@ -87,13 +87,12 @@ const otherButtons = computed(() =>
   buttons.value.filter((button) => !isMjGridButton(button.customId)),
 );
 
-/** 重新生成：按钮动作、局部重绘是派生任务，不回填 */
 const canRegenerate = computed(
   () =>
     props.image.mode !== AiImageModeEnum.MIDJOURNEY_ACTION &&
     props.image.mode !== AiImageModeEnum.MIDJOURNEY_MODAL &&
     props.image.status !== AiImageStatusEnum.IN_PROGRESS,
-);
+); // 重新生成：按钮动作、局部重绘是派生任务，不回填
 
 function getButtonText(button: AiImageMidjourneyButton) {
   return (
@@ -110,7 +109,6 @@ async function handleDownload() {
   });
 }
 
-/** 「更多」下拉的菜单项：Midjourney 其它按钮、删除 */
 const menuItems = computed(() => {
   const items: NonNullable<MenuProps['items']> = otherButtons.value.map(
     (button) => ({ key: button.customId, label: getButtonText(button) }),
@@ -122,7 +120,7 @@ const menuItems = computed(() => {
     items.push({ key: 'delete', label: '删除', danger: true });
   }
   return items;
-});
+}); // 「更多」下拉的菜单项：Midjourney 其它按钮、删除
 
 /** 「更多」下拉：删除，或 Midjourney 按钮 */
 function handleMenuClick({ key }: { key: number | string }) {

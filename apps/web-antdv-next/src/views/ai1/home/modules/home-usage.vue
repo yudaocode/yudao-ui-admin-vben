@@ -84,7 +84,6 @@ async function getUsage() {
   }
 }
 
-/** 指标 */
 const usageMetrics = computed(() => {
   const data = usage.value;
   const days = usageDays.value;
@@ -141,12 +140,10 @@ const usageMetrics = computed(() => {
   }[];
 });
 
-/** 趋势是否为空 */
 const trendEmpty = computed(
   () => !usage.value || usage.value.trends.every((item) => !item.messageCount),
 );
 
-/** 消息趋势 */
 const trendOptions = computed<EChartsOption>(() => {
   const trends = usage.value?.trends || [];
   const today = dayjs().format('YYYY-MM-DD');
@@ -204,9 +201,8 @@ const trendOptions = computed<EChartsOption>(() => {
       },
     ],
   };
-});
+}); // 消息趋势
 
-/** Agent 消息占比：前几个单独展示，其余合并为「其他」 */
 const agentShares = computed(() => {
   const agents = usage.value?.agents || [];
   const total = agents.reduce((sum, item) => sum + item.messageCount, 0);
@@ -231,9 +227,8 @@ const agentShares = computed(() => {
     color: CHART_COLORS[index]!,
     percent: `${((item.messageCount / total) * 100).toFixed(1)}%`,
   }));
-});
+}); // Agent 消息占比：前几个单独展示，其余合并为「其他」
 
-/** Agent 消息占比环图 */
 const shareOptions = computed<EChartsOption>(() => {
   const shares = agentShares.value;
   const total = shares.reduce((sum, item) => sum + item.messageCount, 0);
@@ -272,7 +267,7 @@ const shareOptions = computed<EChartsOption>(() => {
       },
     ],
   };
-});
+}); // Agent 消息占比环图
 
 watch(
   [trendOptions, trendEmpty, usageError],

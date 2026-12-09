@@ -28,8 +28,8 @@ const emit = defineEmits<{
   selected: [rows: MesMdWorkstationRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
+const open = ref(false);
+const multiple = ref(true);
 const selectedRows = ref<MesMdWorkstationRespVO[]>([]); // 已选工作站列表
 const preSelectedIds = ref<number[]>([]); // 预选工作站编号列表
 

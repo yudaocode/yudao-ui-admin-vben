@@ -27,7 +27,6 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['用车申请']);
 });
 
-/** 编辑时回显的车辆 */
 const selectedVehicle = computed(() => {
   if (formData.value?.vehicleId === undefined) {
     return undefined;
@@ -36,7 +35,7 @@ const selectedVehicle = computed(() => {
     id: formData.value.vehicleId,
     no: formData.value.vehicleNo,
   };
-});
+}); // 编辑时回显的车辆
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

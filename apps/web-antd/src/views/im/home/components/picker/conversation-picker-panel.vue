@@ -60,21 +60,17 @@ const byKey = computed(() => {
   return map;
 });
 
-/** 隐藏集合：每次过滤复用 */
-const hideSet = computed(() => new Set(props.hideKeys));
+const hideSet = computed(() => new Set(props.hideKeys)); // 隐藏集合：每次过滤复用
 
-/** 已选集合：圆形指示器 isSelected 走 set 快查 */
-const selectedSet = computed(() => new Set(props.selectedKeys));
+const selectedSet = computed(() => new Set(props.selectedKeys)); // 已选集合：圆形指示器 isSelected 走 set 快查
 
-/** 候选会话：剔除 hideKeys */
 const candidateConversations = computed(() =>
   props.conversations.filter((c) => !hideSet.value.has(getConversationKey(c))),
-);
+); // 候选会话：剔除 hideKeys
 
-/** 左栏展示列表：在候选基础上按 keyword 过滤 */
 const shownConversations = computed(() =>
   filterConversationsByKeyword(candidateConversations.value, keyword.value),
-);
+); // 左栏展示列表：在候选基础上按 keyword 过滤
 
 /** 最近转发的会话对象列表：从 recentForwardConversationKeys 反查；剔除 hide / 不存在的 key */
 const recentForwardConversations = computed(() =>
@@ -86,10 +82,9 @@ const recentForwardConversations = computed(() =>
     ),
 );
 
-/** 是否展示「最近转发」段：keyword 为空 + 有数据时才展示，搜索时让位 */
 const showRecentSection = computed(
   () => !keyword.value.trim() && recentForwardConversations.value.length > 0,
-);
+); // 是否展示「最近转发」段：keyword 为空 + 有数据时才展示，搜索时让位
 
 /** 已选会话列表：按 selectedKeys 数组顺序（即点击顺序）反查；过滤 hideSet 避免父组件动态隐藏的会话仍在右侧渲染 / 提交 */
 const selectedConversations = computed(() =>
@@ -102,10 +97,9 @@ const selectedConversations = computed(() =>
     ),
 );
 
-/** 右栏标题文案：单选「发送给」、多选「分别发送给」 */
 const sendTitle = computed(() =>
   props.selectedKeys.length > 1 ? '分别发送给' : '发送给',
-);
+); // 右栏标题文案：单选「发送给」、多选「分别发送给」
 
 /** 是否已选中：左栏圆形指示器 / 最近转发头像角标共用 */
 function isSelected(conversation: Conversation): boolean {

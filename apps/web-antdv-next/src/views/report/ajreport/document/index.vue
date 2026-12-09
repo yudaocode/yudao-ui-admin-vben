@@ -80,10 +80,9 @@ const {
   total,
 } = useReportCardList(getDocumentPage, () => queryFormApi.getValues());
 
-/** 勾选（批量删除）：有删除权限时才有勾选；只保留还在当前页的勾选 */
 const canDelete = computed(() =>
   hasAccessByCodes([AJ_PERMISSION.DOCUMENT.delete]),
-);
+); // 勾选（批量删除）：有删除权限时才有勾选；只保留还在当前页的勾选
 const checkedIds = ref<number[]>([]); // 勾选的报表编号，只含当前页的
 const allChecked = computed(
   () =>

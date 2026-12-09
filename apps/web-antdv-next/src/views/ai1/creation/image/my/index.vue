@@ -52,7 +52,6 @@ const selectedCapability = computed(() =>
     : null,
 );
 
-/** 模型下拉：按 通用模型 / Seedream / Midjourney 分组 */
 const modelGroups = computed(() => {
   const groups = [
     {
@@ -77,8 +76,7 @@ const modelGroups = computed(() => {
     },
   ];
   return groups.filter((group) => group.models.length > 0);
-});
-/** 模型下拉的分组选项：optionRender 通过 item 读取能力标签 */
+}); // 模型下拉：按 通用模型 / Seedream / Midjourney 分组
 const modelOptions = computed(() =>
   modelGroups.value.map((group) => ({
     label: group.label,
@@ -89,7 +87,7 @@ const modelOptions = computed(() =>
       item,
     })),
   })),
-);
+); // 模型下拉的分组选项：optionRender 通过 item 读取能力标签
 const disabledModels = computed(() =>
   models.value.filter((item) => item.disabledReason),
 );

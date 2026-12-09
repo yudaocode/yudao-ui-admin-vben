@@ -29,7 +29,7 @@ defineOptions({ name: 'AiDramaVideoSubmissionDialog' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const storyboard = ref<AiDramaStoryboardRespVO>();
 const list = ref<AiDramaVideoSubmissionRespVO[]>([]);
 

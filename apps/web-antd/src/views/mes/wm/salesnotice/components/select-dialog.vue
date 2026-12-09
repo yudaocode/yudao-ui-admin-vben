@@ -18,8 +18,8 @@ const emit = defineEmits<{
   selected: [rows: MesWmSalesNoticeRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
+const open = ref(false);
+const multiple = ref(false);
 const fixedStatus = ref<number>(); // 固定状态筛选
 const selectedRows = ref<MesWmSalesNoticeRespVO[]>([]); // 已选通知单列表
 const preSelectedIds = ref<number[]>([]); // 预选通知单编号列表

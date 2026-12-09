@@ -66,7 +66,7 @@ const emit = defineEmits<{
   refresh: [];
 }>();
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref();
 const project = props.detail?.project;
 const formData = ref<{
   aestheticSkillId?: number;
@@ -92,14 +92,13 @@ const formRules: Record<string, Rule[]> = reactive({
   name: [{ required: !!project, message: '项目名称不能为空', trigger: 'blur' }],
   idea: [{ required: true, message: '故事想法不能为空', trigger: 'blur' }],
 });
-// 新建：回到新建页时，恢复生成中、生成失败的表单
 const {
   job: createJob,
   running: createRunning,
   start: startCreate,
   clear: clearCreate,
   watchJob,
-} = useScriptCreate();
+} = useScriptCreate(); // 新建：回到新建页时，恢复生成中、生成失败的表单
 // 首创生成中：只影响新建页；已有项目只看自身的生成状态，不因其它首创禁用保存、显示加载
 const creating = computed(() => !project && createRunning.value);
 const skillList = ref<AiSkillRespVO[]>([]); // 启用的技能
@@ -113,8 +112,7 @@ if (!project && createJob.value) {
 const saving = ref(false);
 const generating = ref(false);
 
-/** 高级设置：默认折叠，标题显示当前取值 */
-const advancedActive = ref<string[]>([]);
+const advancedActive = ref<string[]>([]); // 高级设置：默认折叠，标题显示当前取值
 const styleOptions = computed(() =>
   getDictOptions(DICT_TYPE.AI_DRAMA_STYLE, 'number'),
 );

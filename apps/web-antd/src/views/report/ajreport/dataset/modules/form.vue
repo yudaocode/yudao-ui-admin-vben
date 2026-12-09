@@ -77,7 +77,7 @@ interface HttpConfig {
   raw?: string; // 原文：query 不是标准 JSON 对象（AJ 的宽松写法）时按原文编辑、保存，不拆字段
 }
 
-const isUpdate = ref(false); // 是否修改
+const isUpdate = ref(false);
 const dataSetType = ref<string>(AJ_DATA_SET_TYPE.SQL); // 数据集类型：打开弹窗时确定，不可改
 const isSql = computed(() => dataSetType.value === AJ_DATA_SET_TYPE.SQL);
 const getTitle = computed(

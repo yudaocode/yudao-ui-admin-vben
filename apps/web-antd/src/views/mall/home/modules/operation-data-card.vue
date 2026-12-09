@@ -25,7 +25,6 @@ interface DataItem {
   decimals?: number;
 }
 
-/** 数据 */
 const data = reactive({
   orderUndelivered: { name: '待发货订单', value: 0, routerName: 'TradeOrder' },
   orderAfterSaleApply: {

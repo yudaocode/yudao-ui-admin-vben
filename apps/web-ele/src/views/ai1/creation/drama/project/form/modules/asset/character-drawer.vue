@@ -53,7 +53,7 @@ const characterId = ref<number>(); // 编辑中的角色编号；为空表示新
 const character = computed(() =>
   props.characters.find((item) => item.id === characterId.value),
 );
-const saving = ref(false); // 是否保存中
+const saving = ref(false);
 const uploadAudioUrl = ref(''); // 待保存的上传样音
 
 /** 基本信息表单配置 */
@@ -259,10 +259,9 @@ async function handleSave() {
 
 // ========== 形象 ==========
 
-// 形象设定的编辑表单：按形象编号，轮询刷新时不覆盖正在编辑的内容
 const appearanceForms = reactive<
   Record<number, { changeReason?: string; description?: string }>
->({});
+>({}); // 形象设定的编辑表单：按形象编号，轮询刷新时不覆盖正在编辑的内容
 watch(
   () => character.value?.appearances,
   (appearances) => {

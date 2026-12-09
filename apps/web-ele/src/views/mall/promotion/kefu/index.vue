@@ -17,9 +17,8 @@ import MemberInfo from './modules/member/member-info.vue';
 import MessageList from './modules/message-list.vue';
 
 const accessStore = useAccessStore();
-const kefuStore = useMallKefuStore(); // 客服缓存
+const kefuStore = useMallKefuStore();
 
-/** 组件引用 */
 const messageListRef = ref<InstanceType<typeof MessageList>>();
 const memberInfoRef = ref<InstanceType<typeof MemberInfo>>();
 const conversationListRef = ref<InstanceType<typeof ConversationList>>();
@@ -31,11 +30,10 @@ const url = `${`${import.meta.env.VITE_BASE_URL}/infra/ws`.replace(
 )}?token=${accessStore.refreshToken}`; // 使用 refreshToken() :WebSocket 无法方便的刷新访问令牌
 const server = ref(url); // WebSocket 服务地址
 
-/** 发起 WebSocket 连接 */
 const { data, close, open } = useWebSocket(server.value, {
   autoReconnect: true,
   heartbeat: true,
-});
+}); // 发起 WebSocket 连接
 
 /** 监听 WebSocket 数据 */
 watch(

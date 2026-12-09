@@ -77,7 +77,6 @@ const paginationPageSize = ref<number>(AJ_EXCEL_PAGE_SIZES[0] ?? 50);
 const rows = ref<ParamRow[]>([]);
 const dictTypes = ref<DictTypeSimpleRespVO[]>([]);
 
-/** 字典类型下拉选项 */
 const dictTypeOptions = computed(() =>
   dictTypes.value.map((dictType) => ({
     label: `${dictType.name}（${dictType.type}）`,

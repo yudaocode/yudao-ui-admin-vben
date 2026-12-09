@@ -124,7 +124,6 @@ const atText = computed(() => {
   return '';
 });
 
-/** 免打扰会话未读条数文案 */
 const mutedUnreadText = computed(() => {
   if (!props.conversation.silent || props.conversation.unreadCount <= 0) {
     return '';
@@ -134,7 +133,7 @@ const mutedUnreadText = computed(() => {
       ? '99+'
       : props.conversation.unreadCount;
   return `[${count}条]`;
-});
+}); // 免打扰会话未读条数文案
 
 /** 群聊未处理加群申请红字前缀；store 已经按「我管理的群」过滤过，count > 0 即可显示 */
 const requestText = computed(() => {

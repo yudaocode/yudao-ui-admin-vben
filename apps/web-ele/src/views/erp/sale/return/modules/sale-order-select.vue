@@ -31,7 +31,6 @@ const emit = defineEmits<{
 const order = ref<ErpSaleOrderRespVO>(); // 选择的销售订单
 const open = ref<boolean>(false); // 选择销售订单弹窗是否打开
 
-/** 表格配置 */
 const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useOrderGridFormSchema(),

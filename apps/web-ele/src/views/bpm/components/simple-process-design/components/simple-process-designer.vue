@@ -62,7 +62,6 @@ const props = defineProps({
     default: undefined,
   },
 });
-// 保存成功事件
 const emits = defineEmits(['success']);
 const processData = inject('processData') as Ref;
 const loading = ref(false);
@@ -92,10 +91,10 @@ watch(
   { immediate: true },
 );
 
-const roleOptions = ref<RoleRespVO[]>([]); // 角色列表
-const postOptions = ref<PostSimpleRespVO[]>([]); // 岗位列表
-const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
-const deptOptions = ref<DeptSimpleRespVO[]>([]); // 部门列表
+const roleOptions = ref<RoleRespVO[]>([]);
+const postOptions = ref<PostSimpleRespVO[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
+const deptOptions = ref<DeptSimpleRespVO[]>([]);
 const deptTreeOptions = ref();
 const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 
@@ -114,7 +113,6 @@ provide('processInstance', {});
 const processNodeTree = ref<SimpleFlowNode | undefined>();
 provide('processNodeTree', processNodeTree);
 
-// 创建错误提示弹窗
 const [ErrorModal, errorModalApi] = useVbenModal<SimpleFlowNode[]>({
   fullscreenButton: false,
 });

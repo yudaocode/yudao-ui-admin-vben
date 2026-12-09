@@ -58,7 +58,6 @@ defineExpose({
   },
 });
 
-/** 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」 */
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友';
@@ -66,7 +65,7 @@ const headerTitle = computed(() => {
   return isGroupConversation(target.value?.targetType)
     ? '把这个群推荐给朋友'
     : '把他推荐给朋友';
-});
+}); // 弹窗标题：会话视图按 target 类型分文案；好友视图固定为「选择好友」
 
 /** 候选会话：从 store 拿排序后的列表（hide 由 Panel 接 hideKeys 过滤）；历史退群群不可被推荐选中（选了后端也会拒） */
 const candidateConversations = computed<Conversation[]>(() =>
@@ -88,10 +87,9 @@ const hideKeys = computed<string[]>(() => {
   return [getConversationKey({ type: t.targetType, targetId: t.targetId })];
 });
 
-/** 好友视图候选列表：直接复用 friendStore Lite 视图 */
 const friends = computed<FriendLite[]>(
   () => friendStore.getActiveFriendLiteList,
-);
+); // 好友视图候选列表：直接复用 friendStore Lite 视图
 
 /** 把选中的 emoji 拼到留言末尾；FacePicker 自身负责关闭面板 */
 function handleEmojiSelect(emoji: string) {

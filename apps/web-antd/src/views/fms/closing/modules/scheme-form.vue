@@ -59,7 +59,7 @@ interface SubjectRuleRow extends FmsClosingSchemeSubjectRuleRespVO {
 }
 
 const modalData = ref<SchemeFormData>(); // 弹窗数据
-const submitting = ref(false); // 表单的提交中
+const submitting = ref(false);
 const schemeId = ref<number>(); // 编辑的方案编号
 const subjectRules = ref<SubjectRuleRow[]>([]); // 凭证分录规则
 let ruleKeySeed = 0; // 分录规则行标识种子

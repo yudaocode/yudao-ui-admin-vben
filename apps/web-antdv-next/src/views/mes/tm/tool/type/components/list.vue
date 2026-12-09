@@ -18,7 +18,7 @@ const emit = defineEmits<{
 }>();
 const selectedId = ref<number>(); // 当前选中工具类型编号
 const filterText = ref(''); // 工具类型搜索关键字
-const toolTypeList = ref<MesTmToolTypeRespVO[]>([]); // 工具类型列表
+const toolTypeList = ref<MesTmToolTypeRespVO[]>([]);
 const filteredList = computed(() =>
   filterText.value
     ? toolTypeList.value.filter((item) => item.name?.includes(filterText.value))

@@ -68,7 +68,6 @@ const designerConfig = ref({
 
 useFormCreateDesigner(designerRef); // 表单设计器增强
 
-/** 当前需要加载的表单编号 */
 const currentFormId = computed(() => {
   switch (props.type) {
     case 'copy': {
@@ -82,7 +81,7 @@ const currentFormId = computed(() => {
       return undefined;
     }
   }
-});
+}); // 当前需要加载的表单编号
 
 /** 加载表单配置 */
 async function loadFormConfig(id: number) {

@@ -6,7 +6,7 @@ import { DocAlert, IFrame, Page } from '@vben/common-ui';
 
 import { getConfigValueByKey } from '#/api/infra/config';
 
-const loading = ref(true); // 是否加载中
+const loading = ref(true);
 const src = ref(`${import.meta.env.VITE_BASE_URL}/admin/applications`);
 
 /** 初始化 */

@@ -22,8 +22,7 @@ const props = withDefaults(
 
 /** 是否用户名片：决定 UserAvatar 是否带 id 触发 UserInfoCard */
 const isUser = computed(() => isPrivateConversation(props.card.targetType));
-/** 名片标签信息 */
-const labelInfo = computed(() => getCardLabelInfo(props.card));
+const labelInfo = computed(() => getCardLabelInfo(props.card)); // 名片标签信息
 </script>
 
 <template>

@@ -29,40 +29,36 @@ import { getSimpleUserList } from '#/api/system/user';
 const accessStore = useAccessStore();
 const refreshToken = accessStore.refreshToken as string;
 
-/** WebSocket 服务地址 */
 const server = ref(
   `${`${import.meta.env.VITE_BASE_URL}/infra/ws`.replace(
     'http',
     'ws',
   )}?token=${refreshToken}`, // 使用 refreshToken，而不使用 accessToken 方法的原因：WebSocket 无法方便的刷新访问令牌
-);
+); // WebSocket 服务地址
 const getIsOpen = computed(() => status.value === 'OPEN');
 const getTagColor = computed(() => (getIsOpen.value ? 'success' : 'red'));
 const getStatusText = computed(() => {
   if (status.value === 'CONNECTING') return '连接中';
   return getIsOpen.value ? '已连接' : '未连接';
 });
-/** 连接操作区的状态说明 */
 const getStatusHint = computed(() => {
   if (status.value === 'CONNECTING') return '正在建立连接…';
   return getIsOpen.value
     ? '连接已建立，可以发送消息'
     : '连接未建立，开启连接后才能发送消息';
-});
+}); // 连接操作区的状态说明
 
-/** 发起 WebSocket 连接 */
 const { status, data, send, close, open } = useWebSocket(server.value, {
   autoReconnect: true,
   heartbeat: true,
-});
+}); // 发起 WebSocket 连接
 
 const messageList = ref(
   [] as { text: string; time: number; type?: string; userId?: string }[],
 );
 const messageReverseList = computed(() => [...messageList.value].toReversed());
 const sendText = ref('');
-/** 接收人编号，all 表示发送给所有人 */
-const sendUserId = ref<'all' | number>('all');
+const sendUserId = ref<'all' | number>('all'); // 接收人编号，all 表示发送给所有人
 const userList = ref<UserSimpleRespVO[]>([]);
 const sendUserOptions = computed(() => [
   { label: '所有人', value: 'all', raw: null },

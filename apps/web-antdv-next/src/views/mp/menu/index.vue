@@ -27,7 +27,7 @@ defineOptions({ name: 'MpMenu' });
 
 // ======================== 列表查询 ========================
 
-const loading = ref(false); // 遮罩层
+const loading = ref(false);
 const accountId = ref(-1);
 const accountName = ref<string>('');
 const menuList = ref<Menu[]>([]);

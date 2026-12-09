@@ -56,14 +56,12 @@ const emit = defineEmits<{
   'update:value': [value: number[]];
 }>();
 
-// 部门树数据
 const deptTree = ref<any[]>([]);
 const deptList = ref<DeptSimpleRespVO[]>([]);
 const expandedKeys = ref<Key[]>([]);
 const selectedDeptId = ref<number>();
 const deptSearchKeys = ref('');
 
-// 用户数据管理
 const userList = ref<UserRespVO[]>([]); // 存储所有已知用户
 const selectedUserIds = ref<string[]>([]);
 
@@ -124,7 +122,7 @@ const leftListState = ref({
     pageSize: 10,
     total: 0,
   },
-}); // 左侧列表状态
+});
 
 const rightListState = ref({
   searchValue: '',
@@ -134,7 +132,7 @@ const rightListState = ref({
     pageSize: 10,
     total: 0,
   },
-}); // 右侧列表状态
+});
 
 const transferDataSource = computed(() => {
   return [
@@ -180,7 +178,7 @@ const filteredDeptTree = computed(() => {
   };
 
   return deptTree.value.map((node: any) => filterNode(node)).filter(Boolean);
-}); // 过滤部门树数据
+});
 
 /** 加载用户数据 */
 async function loadUserData(pageNo: number, pageSize: number) {

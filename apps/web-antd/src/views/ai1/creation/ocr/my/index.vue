@@ -66,15 +66,13 @@ async function getModelList() {
 const file = ref<File>(); // 当前图片文件：只有本次上传的图片可以直接重试；切换图片、打开记录后，旧的识别结果不再覆盖
 const fileUrl = ref<string>(); // 当前图片上传到文件服务后的地址
 const objectUrl = ref<string>(); // 本地预览地址，切换图片时释放
-const fileName = ref<string>(); // 文件名
+const fileName = ref<string>();
 const record = ref<AiOcrRespVO>(); // 当前识别记录
-const recognizing = ref(false); // 识别中
+const recognizing = ref(false);
 const requestError = ref<string>(); // 请求失败（未生成识别记录）的提示
 
-/** 预览图：本地文件优先，否则使用记录的图片地址 */
-const imageSrc = computed(() => objectUrl.value || record.value?.imageUrl);
+const imageSrc = computed(() => objectUrl.value || record.value?.imageUrl); // 预览图：本地文件优先，否则使用记录的图片地址
 
-/** 当前阶段 */
 const phase = computed(() => {
   if (recognizing.value) {
     return 'recognizing';
@@ -88,9 +86,7 @@ const phase = computed(() => {
   return imageSrc.value ? 'ready' : 'empty';
 });
 
-/** 识别结果：只展示识别出的原文 */
-const text = computed(() => record.value?.originalText ?? '');
-/** 结果说明：识别服务、耗时 */
+const text = computed(() => record.value?.originalText ?? ''); // 识别结果：只展示识别出的原文
 const resultMeta = computed(() => {
   const current = record.value;
   if (!current) {
@@ -100,7 +96,7 @@ const resultMeta = computed(() => {
     ? ` · ${(current.duration / 1000).toFixed(1)} 秒`
     : '';
   return `${current.modelName || ''}${duration}`;
-});
+}); // 结果说明：识别服务、耗时
 
 /** 释放本地预览地址 */
 function revokeObjectUrl() {
@@ -132,8 +128,7 @@ function selectFile(newFile: File) {
   objectUrl.value = URL.createObjectURL(newFile);
 }
 
-/** 粘贴截图：只在页面激活、且焦点不在输入框时接管，不影响普通的文本粘贴 */
-const active = ref(true);
+const active = ref(true); // 粘贴截图：只在页面激活、且焦点不在输入框时接管，不影响普通的文本粘贴
 onActivated(() => (active.value = true));
 onDeactivated(() => (active.value = false));
 useEventListener(document, 'paste', (event: ClipboardEvent) => {
@@ -206,7 +201,7 @@ async function recognize() {
 
 // ========== 复制、下载 ==========
 
-const { copy } = useClipboard({ legacy: true }); // 粘贴板
+const { copy } = useClipboard({ legacy: true });
 
 /** 复制识别结果 */
 async function handleCopy() {

@@ -15,8 +15,8 @@ const emit = defineEmits<{
   selected: [rows: MesQcIndicatorRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
+const open = ref(false);
+const multiple = ref(true);
 const selectedRows = ref<MesQcIndicatorRespVO[]>([]); // 已选指标列表
 const preSelectedIds = ref<number[]>([]); // 预选指标编号列表
 

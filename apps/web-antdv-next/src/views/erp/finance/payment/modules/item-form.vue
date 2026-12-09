@@ -39,7 +39,6 @@ const emit = defineEmits([
 
 const tableData = ref<FinancePaymentItemRow[]>([]); // 表格数据
 
-/** 获取表格合计数据 */
 const summaries = computed(() => {
   return {
     totalPrice: tableData.value.reduce(
@@ -57,7 +56,6 @@ const summaries = computed(() => {
   };
 });
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),

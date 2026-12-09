@@ -31,7 +31,7 @@ const emit = defineEmits<{
 const route = useRoute();
 const router = useRouter();
 
-const detail = ref<AiMusicRespVO>(); // 详情
+const detail = ref<AiMusicRespVO>();
 
 const canPlay = computed(
   () =>
@@ -39,7 +39,6 @@ const canPlay = computed(
     !!detail.value?.audioUrl,
 );
 
-/** 来源：生成模式 + 续写、合并的来源作品 */
 const sourceText = computed(() => {
   const item = detail.value;
   if (!item) {
@@ -55,7 +54,7 @@ const sourceText = computed(() => {
     return `${mode} · 由续写作品 #${item.refMusicId} 与原曲合并`;
   }
   return mode;
-});
+}); // 来源：生成模式 + 续写、合并的来源作品
 
 const [Drawer, drawerApi] = useVbenDrawer({
   footer: false,

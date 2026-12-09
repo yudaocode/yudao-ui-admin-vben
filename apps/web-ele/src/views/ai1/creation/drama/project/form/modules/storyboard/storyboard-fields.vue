@@ -55,11 +55,10 @@ const formData = ref<StoryboardFormData>({
   characters: [],
   visualAssetIds: [],
 });
-/** 连续性设置：未在表单编辑的规划字段原样保留 */
 const continuity = ref<ContinuityFormData>({
   referenceVideoUrls: [],
   materialUrls: [],
-});
+}); // 连续性设置：未在表单编辑的规划字段原样保留
 const propsAuto = ref(true); // 道具按关联的镜头自动选择：提交时道具为空
 const manualStartFrameUrl = ref(''); // 手动起始帧：提交时转为连续性设置的 manualStartFrame
 const promptMode = ref<'edit' | 'read'>('read'); // 提示词：默认阅读
@@ -67,17 +66,15 @@ const videoModels = ref<AiModelRespVO[]>([]); // 视频模型列表：用于取�
 const loadedSnapshot = ref(''); // 加载时的快照：用于判断是否有未保存的修改
 const uploadKey = ref(0); // 上传组件的重建标记：加载镜头后重置
 
-/** 单镜指定的视频模型：未指定、模型列表未加载或模型已删除时为空 */
 const videoModel = computed(() =>
   videoModels.value.find((item) => item.id === formData.value.videoModelId),
-);
-/** 所选视频模型可选的分辨率：与 AI 视频一致 */
+); // 单镜指定的视频模型：未指定、模型列表未加载或模型已删除时为空
 const resolutions = computed(() =>
   videoModel.value
     ? getVideoModelCapability(videoModel.value.platform, videoModel.value.model)
         .resolutions
     : [],
-);
+); // 所选视频模型可选的分辨率：与 AI 视频一致
 /**
  * 单镜指定了视频模型时，分辨率只取该模型可选的值：为空（包括历史数据）或不可选时改为该模型的默认分辨率，
  * 模型没有可选分辨率时清空、不传；未指定模型时跟随项目设置，不处理
@@ -102,12 +99,11 @@ watch(
 );
 
 const propList = computed(() => getDramaProps(props.detail.visualAssets));
-/** 站位：取自所选场景的可站位置 */
 const slots = computed(
   () =>
     props.detail.locations.find((item) => item.id === formData.value.locationId)
       ?.availableSlots || [],
-);
+); // 站位：取自所选场景的可站位置
 const videoModelOptions = computed(() =>
   videoModels.value.map((item) => ({ label: item.name, value: item.id })),
 );
@@ -126,7 +122,6 @@ const characterOptions = computed(() =>
     value: item.id,
   })),
 );
-/** 出场角色的形象：按角色分组 */
 const appearanceOptions = computed(() =>
   props.detail.characters.map((character) => ({
     label: character.name,
@@ -135,7 +130,7 @@ const appearanceOptions = computed(() =>
       value: appearance.id,
     })),
   })),
-);
+); // 出场角色的形象：按角色分组
 const propOptions = computed(() =>
   propList.value.map((item) => ({ label: item.title, value: item.id })),
 );
@@ -171,10 +166,9 @@ function snapshot() {
   return JSON.stringify(getState());
 }
 
-/** 是否有未保存的修改 */
 const dirty = computed(
   () => !!loadedSnapshot.value && snapshot() !== loadedSnapshot.value,
-);
+); // 是否有未保存的修改
 
 /**
  * 加载镜头：复制一份（台词、表演、出场角色、道具、连续性设置），修改不影响列表；为空时为新增

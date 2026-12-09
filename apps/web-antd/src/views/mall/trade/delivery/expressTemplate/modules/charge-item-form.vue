@@ -27,7 +27,6 @@ const emit = defineEmits(['update:items']);
 const tableData = ref<any[]>([]);
 const columnTitle = computed(() => CHARGE_MODE_TITLE_MAP[props.chargeMode]);
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useChargesColumns(props.chargeMode),

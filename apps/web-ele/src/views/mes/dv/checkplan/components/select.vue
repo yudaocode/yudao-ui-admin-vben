@@ -37,9 +37,9 @@ const emit = defineEmits<{
   change: [item: MesDvCheckPlanRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof DvCheckPlanSelectDialog>>(); // 方案选择弹窗
-const hovering = ref(false); // 是否悬停
+const hovering = ref(false);
 const selectedItem = ref<MesDvCheckPlanRespVO>(); // 当前选中方案
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称

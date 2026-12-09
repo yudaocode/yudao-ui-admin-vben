@@ -17,8 +17,8 @@ const emit = defineEmits<{
   selected: [rows: ImGroupManagerRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
+const open = ref(false);
+const multiple = ref(false);
 const selectedRows = ref<ImGroupManagerRespVO[]>([]); // 已选群列表
 const preSelectedIds = ref<number[]>([]); // 预选群编号列表
 

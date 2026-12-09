@@ -19,23 +19,19 @@ const props = defineProps<{
 
 defineEmits<{ accept: []; reject: [] }>();
 
-/** 来电提示文案；区分语音 / 视频 */
 const tipText = computed(() => {
   if (!props.payload) return '';
   return `邀请你${getDictLabel(DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE, props.payload.mediaType)}通话`;
-});
+}); // 来电提示文案；区分语音 / 视频
 
-/** 接听按钮禁用态 */
-const acceptDisabled = computed(() => !!props.accepting || !!props.rejecting);
+const acceptDisabled = computed(() => !!props.accepting || !!props.rejecting); // 接听按钮禁用态
 
-/** 拒绝按钮禁用态 */
-const rejectDisabled = computed(() => !!props.rejecting || !!props.accepting);
+const rejectDisabled = computed(() => !!props.rejecting || !!props.accepting); // 拒绝按钮禁用态
 
-// 群通话成员；缓存为空时用 INVITE 载荷里的主叫兜底，避免空白
 const callMembers = useGroupCallMembers(
   computed(() => (props.isGroup ? props.payload?.groupId : undefined)),
   computed(() => props.payload?.inviterUserId),
-);
+); // 群通话成员；缓存为空时用 INVITE 载荷里的主叫兜底，避免空白
 </script>
 
 <template>

@@ -54,7 +54,7 @@ interface SchemeFormData {
 }
 
 const modalData = ref<SchemeFormData>(); // 弹窗数据
-const submitting = ref(false); // 表单的提交中
+const submitting = ref(false);
 const schemeId = ref<number>(); // 编辑的方案编号
 const subjectRules = ref<FmsClosingSchemeSubjectRuleRespVO[]>([]); // 凭证分录规则
 

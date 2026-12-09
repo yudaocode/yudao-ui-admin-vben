@@ -24,7 +24,7 @@ import ShiftList from './shift-list.vue';
 import PlanTeamList from './team-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTabsName = ref('shift'); // 当前资源页签
 const planTabItems = [
   { key: 'shift', label: '班次' },

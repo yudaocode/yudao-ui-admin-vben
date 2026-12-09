@@ -29,9 +29,8 @@ const emit = defineEmits(['update:modelValue', 'change']);
 
 const productSpus = ref<ProductSpuRespVO[]>([]); // 已选择的商品列表
 const spuTableSelectRef = ref<InstanceType<typeof SpuTableSelect>>(); // 商品选择表格组件引用
-const isMultiple = computed(() => props.limit !== 1); // 是否为多选模式
+const isMultiple = computed(() => props.limit !== 1);
 
-/** 计算是否可以添加 */
 const canAdd = computed(() => {
   if (props.disabled) {
     return false;

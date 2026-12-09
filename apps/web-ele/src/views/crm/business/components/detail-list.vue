@@ -114,7 +114,6 @@ async function handleCreateContactBusinessList(businessIds: number[]) {
   handleRefresh();
 }
 
-/** 商机关联表格 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useBusinessDetailListColumns(),

@@ -16,7 +16,7 @@ import Detail from './modules/detail.vue';
 /** AI 会话管理 */
 defineOptions({ name: 'AiSessionManager' });
 
-const route = useRoute(); // 路由
+const route = useRoute();
 
 const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: Detail,

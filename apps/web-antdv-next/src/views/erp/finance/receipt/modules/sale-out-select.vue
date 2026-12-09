@@ -19,7 +19,6 @@ const customerId = ref<number>(); // 客户ID
 const open = ref<boolean>(false); // 弹窗是否打开
 const selectedRows = ref<ErpSaleOutRespVO[]>([]); // 选中的行
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useSaleOutGridFormSchema(),

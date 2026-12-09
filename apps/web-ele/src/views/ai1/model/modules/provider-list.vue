@@ -37,7 +37,7 @@ defineOptions({ name: 'AiModelProviderList' });
 const emit = defineEmits<{
   change: [provider?: AiModelProviderRespVO];
 }>();
-const loading = defineModel<boolean>('loading', { default: true }); // 列表的加载中
+const loading = defineModel<boolean>('loading', { default: true });
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: ProviderForm,
@@ -52,7 +52,6 @@ const list = ref<AiModelProviderRespVO[]>([]); // 列表的数据，包含禁用
 const keyword = ref(''); // 搜索关键词
 const selectedId = ref<number>(); // 选中的供应商编号
 
-/** 按名称、平台过滤后的列表 */
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase();
   if (!value) {
@@ -65,7 +64,7 @@ const filteredList = computed(() => {
       getDictLabel(DICT_TYPE.AI_PLATFORM, item.platform),
     ].some((text) => text?.toLowerCase().includes(value)),
   );
-});
+}); // 按名称、平台过滤后的列表
 
 /** 查询列表：保留当前选中；选中的供应商不存在时，选中第一个 */
 async function getList() {

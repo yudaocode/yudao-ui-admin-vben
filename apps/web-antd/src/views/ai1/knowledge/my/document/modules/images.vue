@@ -28,7 +28,6 @@ const getModalTitle = computed(
   () => `文档图片 · ${knowledgeDocument.value?.name || ''}`,
 );
 
-/** 按页码分组，页内按顺序 */
 const groups = computed(() => {
   const map = new Map<
     number,
@@ -44,9 +43,8 @@ const groups = computed(() => {
       pageNo,
       list: list.toSorted((a, b) => (a.sort ?? 0) - (b.sort ?? 0)),
     }));
-});
+}); // 按页码分组，页内按顺序
 
-/** 统计：均由图片列表得出，「涉及页」只是有图片的页数，不是文档总页数 */
 const stats = computed(() => [
   { label: '图片', value: images.value.length },
   {
@@ -59,7 +57,7 @@ const stats = computed(() => [
     label: '有 OCR 文本',
     value: images.value.filter((item) => item.ocrText).length,
   },
-]);
+]); // 统计：均由图片列表得出，「涉及页」只是有图片的页数，不是文档总页数
 
 /** 图片标题：图号 + 图题，都没有时用图片编号兜底 */
 function getTitle(item: AiKnowledgeDocumentImageRespVO) {

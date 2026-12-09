@@ -46,7 +46,7 @@ const props = withDefaults(
   },
 );
 
-const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail');
 const title = computed(() => props.kind); // 当前媒体类型标题
 const loading = ref(false); // SIP/SOP 列表加载中
 const formOpen = ref(false); // SIP/SOP 表单是否打开

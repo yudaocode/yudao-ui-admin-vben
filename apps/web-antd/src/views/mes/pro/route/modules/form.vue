@@ -21,7 +21,7 @@ import ProcessList from './process-list.vue';
 import ProductList from './product-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTab = ref('process'); // 当前激活的子表 Tab
 const formData = ref<MesProRouteRespVO>();
 

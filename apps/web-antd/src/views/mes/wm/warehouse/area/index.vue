@@ -32,7 +32,6 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
-/** 当前库区上下文（同步从 URL 解析，确保首次查询带得上 locationId） */
 const currentLocation = ref<{
   id: number;
   name: string;
@@ -45,7 +44,7 @@ const currentLocation = ref<{
       ? { id, name: '', warehouseId: 0, warehouseName: '' }
       : { id: 0, name: '', warehouseId: 0, warehouseName: '' };
   })(),
-);
+); // 当前库区上下文（同步从 URL 解析，确保首次查询带得上 locationId）
 
 /** 异步加载库区/仓库名称（不阻塞列表查询） */
 async function loadLocationName() {

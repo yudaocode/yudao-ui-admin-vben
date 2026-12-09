@@ -15,8 +15,8 @@ defineOptions({ name: 'AiSessionMemoryDrawer' });
 
 const MEMORY_MAX_LENGTH = 2000; // 记忆正文长度上限，与后端 @Size 一致
 
-const agentId = ref<number>(); // Agent 编号
-const loading = ref(false); // 加载中
+const agentId = ref<number>();
+const loading = ref(false);
 const memory = ref<AiAgentMemoryRespVO>(); // 长期记忆
 const content = ref(''); // 编辑中的正文
 

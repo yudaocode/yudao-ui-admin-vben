@@ -28,9 +28,8 @@ const [ItemSelectModal, itemSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const tableData = ref<OaSupplyIssueApi.SupplyApplyItem[]>([]); // 表格数据
+const tableData = ref<OaSupplyIssueApi.SupplyApplyItem[]>([]);
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(),

@@ -43,28 +43,24 @@ const emit = defineEmits<{
 
 const keyword = ref('');
 
-/** id → friend 映射，已选反查 / 三态判定共用，避免每次 O(N) 扫 */
 const byId = computed(() => {
   const map = new Map<number, FriendLite>();
   for (const friend of props.friends) {
     map.set(friend.id, friend);
   }
   return map;
-});
+}); // id → friend 映射，已选反查 / 三态判定共用，避免每次 O(N) 扫
 
-/** 三态 id 集合：每次过滤复用 */
-const hideSet = computed(() => new Set(props.hideIds));
+const hideSet = computed(() => new Set(props.hideIds)); // 三态 id 集合：每次过滤复用
 const lockedSet = computed(() => new Set(props.lockedIds));
 const disabledSet = computed(() => new Set(props.disabledIds));
 const selectedSet = computed(() => new Set(props.selectedIds));
 
-/** 候选好友：剔除 hideIds（hide 优先级最高） */
 const candidates = computed(() =>
   props.friends.filter((friend) => !hideSet.value.has(friend.id)),
-);
+); // 候选好友：剔除 hideIds（hide 优先级最高）
 
-/** 委托 useFriendBuckets：搜索规则复用，左侧列表按滚动分页渲染 */
-const { filtered } = useFriendBuckets(candidates, keyword);
+const { filtered } = useFriendBuckets(candidates, keyword); // 委托 useFriendBuckets：搜索规则复用，左侧列表按滚动分页渲染
 
 /** 已选数 + 已选好友列表：三态优先级 + 顺序拼接由 useSelectedItems 统一承担 */
 const { selectedCount, selectedItems: selectedFriends } =

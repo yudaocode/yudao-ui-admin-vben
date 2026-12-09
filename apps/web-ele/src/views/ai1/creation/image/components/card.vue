@@ -94,13 +94,12 @@ const otherButtons = computed(() =>
   buttons.value.filter((button) => !isMjGridButton(button.customId)),
 );
 
-/** 重新生成：按钮动作、局部重绘是派生任务，不回填 */
 const canRegenerate = computed(
   () =>
     props.image.mode !== AiImageModeEnum.MIDJOURNEY_ACTION &&
     props.image.mode !== AiImageModeEnum.MIDJOURNEY_MODAL &&
     props.image.status !== AiImageStatusEnum.IN_PROGRESS,
-);
+); // 重新生成：按钮动作、局部重绘是派生任务，不回填
 
 function getButtonText(button: AiImageMidjourneyButton) {
   return (

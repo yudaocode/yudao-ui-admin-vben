@@ -17,7 +17,7 @@ const emit = defineEmits<{
   selected: [row: MesMdProductBomRespVO];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const list = ref<MesMdProductBomRespVO[]>([]); // BOM 子物料列表
 const selectedRow = ref<MesMdProductBomRespVO>(); // 当前选中的 BOM 行
 

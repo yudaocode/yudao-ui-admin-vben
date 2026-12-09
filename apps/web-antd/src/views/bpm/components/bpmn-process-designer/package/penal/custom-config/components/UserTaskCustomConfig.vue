@@ -60,19 +60,16 @@ const props = defineProps({
 });
 const prefix = inject('prefix');
 
-// 审批人与提交人为同一人时
-const assignStartUserHandlerTypeEl = ref<any>();
+const assignStartUserHandlerTypeEl = ref<any>(); // 审批人与提交人为同一人时
 const assignStartUserHandlerType = ref<any>();
 
-// 审批人拒绝时
-const rejectHandlerTypeEl = ref<any>();
+const rejectHandlerTypeEl = ref<any>(); // 审批人拒绝时
 const rejectHandlerType = ref<any>();
 const returnNodeIdEl = ref<any>();
 const returnNodeId = ref<any>();
 const returnTaskList = ref<any[]>([]);
 
-// 审批人为空时
-const assignEmptyHandlerTypeEl = ref<any>();
+const assignEmptyHandlerTypeEl = ref<any>(); // 审批人为空时
 const assignEmptyHandlerType = ref<any>();
 const assignEmptyUserIdsEl = ref<any>();
 const assignEmptyUserIds = ref<any>();
@@ -88,7 +85,6 @@ const assignEmptyUserIds = ref<any>();
 //   updateElementExtensions();
 // };
 
-// 操作按钮设置
 const {
   buttonsSetting,
   btnDisplayNameEdit,
@@ -140,7 +136,6 @@ function useButtonsSetting() {
   };
 }
 
-// 字段权限
 const fieldsPermissionEl = ref<any[]>([]);
 const {
   formType,
@@ -149,11 +144,9 @@ const {
   getFieldsPermission,
 } = useFormFieldsPermission(FieldPermissionType.READ);
 
-// 审批类型
 const approveType = ref({ value: ApproveType.USER });
 
-// 是否需要签名
-const signEnable = ref({ value: false });
+const signEnable = ref({ value: false }); // 是否需要签名
 
 // 审批意见
 const reasonRequire = ref({ value: false });
@@ -435,7 +428,7 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 //   };
 // }
 
-const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
+const userOptions = ref<UserSimpleRespVO[]>([]);
 
 onMounted(async () => {
   // 获得用户列表

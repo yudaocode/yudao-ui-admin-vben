@@ -389,14 +389,13 @@ async function doInvite(reqVO: {
   }
 }
 
-/** 当前私聊对应的好友（抽屉头部展示用） */
 const privateFriend = computed(() => {
   const conversation = conversationStore.activeConversation;
   if (!conversation || conversation.type !== ImConversationType.PRIVATE) {
     return undefined;
   }
   return friendStore.getFriend(conversation.targetId);
-});
+}); // 当前私聊对应的好友（抽屉头部展示用）
 
 /** 计算距离底部的像素 */
 function distanceFromBottom(): number {

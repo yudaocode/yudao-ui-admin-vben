@@ -26,7 +26,6 @@ const { renderEcharts: renderInactiveChart } = useEcharts(
   deviceInactiveChartRef,
 );
 
-/** 是否有数据 */
 const hasData = computed(() => {
   if (!props.statsData) return false;
   return props.statsData.deviceCount !== -1;

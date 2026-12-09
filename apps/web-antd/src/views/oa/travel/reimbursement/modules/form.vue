@@ -44,7 +44,7 @@ defineOptions({ name: 'OaTravelReimbursementForm' });
 const emit = defineEmits(['success']);
 
 const formRef = ref();
-const formLoading = ref(false); // 表单加载及保存状态
+const formLoading = ref(false);
 const formData = ref<OaTravelReimbursementApi.TravelReimbursement>(
   createDefaultFormData(),
 ); // 单据
@@ -70,7 +70,6 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['差旅报销']);
 });
 
-/** 按经过的时长计算天数，以 24 小时为一天，向上取整 */
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) return undefined;
   return Math.ceil(
@@ -80,9 +79,8 @@ const days = computed(() => {
       true,
     ) / 24,
   );
-});
+}); // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
-/** 报销总金额，最终以服务端计算结果为准 */
 const totalPrice = computed(() =>
   (
     formData.value.items.reduce(
@@ -90,7 +88,7 @@ const totalPrice = computed(() =>
       0,
     ) / 100
   ).toFixed(2),
-);
+); // 报销总金额，最终以服务端计算结果为准
 
 const [ApplySelect, applySelectModalApi] = useVbenModal({
   connectedComponent: ApplySelectModal,

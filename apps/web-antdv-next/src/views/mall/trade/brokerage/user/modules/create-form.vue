@@ -84,7 +84,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 用户信息 */
 const user = ref<BrokerageUserRespVO | undefined>();
 const bindUser = ref<BrokerageUserRespVO | undefined>();
 

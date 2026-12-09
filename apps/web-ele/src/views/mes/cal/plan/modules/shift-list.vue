@@ -27,7 +27,7 @@ const props = withDefaults(
     formType: 'update',
   },
 );
-const isEditable = computed(() => props.formType !== 'detail'); // 是否可编辑
+const isEditable = computed(() => props.formType !== 'detail');
 const formOpen = ref(false); // 班次表单是否打开
 const formLoading = ref(false); // 班次表单提交中
 const shiftFormType = ref<'create' | 'update'>('create'); // 班次表单模式

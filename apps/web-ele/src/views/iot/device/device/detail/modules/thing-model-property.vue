@@ -80,7 +80,6 @@ function useGridColumns(): VxeTableGridOptions<IotDevicePropertyDetailRespVO>['c
   ];
 }
 
-/** 创建 Grid 实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),

@@ -25,7 +25,6 @@ const emit = defineEmits(['success']);
 
 const activeTab = ref('');
 
-/** 状态标签配置 */
 const statusTabs = computed(() => {
   const tabs = [{ key: '', label: '全部设备' }];
   Object.values(IoTOtaTaskRecordStatusEnum).forEach((status) => {

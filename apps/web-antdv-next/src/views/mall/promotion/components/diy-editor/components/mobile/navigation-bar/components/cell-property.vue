@@ -48,7 +48,7 @@ const cellList = useVModel(props, 'modelValue', emit);
  */
 const cellCount = computed(() => (props.isMp ? 6 : 8));
 
-const selectedHotAreaIndex = ref(0); // 选中的热区
+const selectedHotAreaIndex = ref(0);
 
 /** 处理热区被选中事件 */
 function handleHotAreaSelected(

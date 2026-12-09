@@ -12,8 +12,8 @@ import { getTeamPage } from '#/api/mes/cal/team';
 import { useTeamSelectGridColumns, useTeamSelectGridFormSchema } from '../data';
 
 const emit = defineEmits<{ selected: [rows: MesCalTeamRespVO[]] }>();
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
+const open = ref(false);
+const multiple = ref(true);
 const selectedRows = ref<MesCalTeamRespVO[]>([]); // 已选班组列表
 const preSelectedIds = ref<number[]>([]); // 预选班组编号列表
 

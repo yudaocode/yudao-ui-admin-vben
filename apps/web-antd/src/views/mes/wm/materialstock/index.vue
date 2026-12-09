@@ -43,8 +43,7 @@ async function handleExport() {
   downloadFileFromBlobPart({ fileName: '库存台账.xls', source: data });
 }
 
-/** 选择物料分类 */
-const searchItemTypeId = ref<number | undefined>(undefined);
+const searchItemTypeId = ref<number | undefined>(undefined); // 选择物料分类
 function handleTypeNodeClick(row: undefined | { id?: number }) {
   searchItemTypeId.value = row?.id;
   handleRefresh();

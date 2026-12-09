@@ -10,10 +10,9 @@ import { ElPopover, ElScrollbar } from 'element-plus';
 
 import { useEmoji } from './emoji';
 
-/** 选择 emoji 表情 */
 const emits = defineEmits<{
   (e: 'selectEmoji', v: Emoji): void;
-}>();
+}>(); // 选择 emoji 表情
 const { getEmojiList } = useEmoji();
 const emojiList = computed(() => getEmojiList());
 

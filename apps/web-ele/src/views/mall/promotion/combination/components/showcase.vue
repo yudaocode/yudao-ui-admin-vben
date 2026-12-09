@@ -30,9 +30,8 @@ const emit = defineEmits(['update:modelValue', 'change']);
 const activityList = ref<CombinationActivityRespVO[]>([]); // 已选择的活动列表
 const combinationTableSelectRef =
   ref<InstanceType<typeof CombinationTableSelect>>(); // 活动选择表格组件引用
-const isMultiple = computed(() => props.limit !== 1); // 是否为多选模式
+const isMultiple = computed(() => props.limit !== 1);
 
-/** 计算是否可以添加 */
 const canAdd = computed(() => {
   if (props.disabled) {
     return false;

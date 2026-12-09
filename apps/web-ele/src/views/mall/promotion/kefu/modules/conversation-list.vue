@@ -18,17 +18,15 @@ import { useMallKefuStore } from '#/store/mall/kefu';
 
 import { useEmoji } from './tools/emoji';
 
-/** 打开右侧的消息列表 */
 const emits = defineEmits<{
   (e: 'change', v: KeFuConversationRespVO): void;
-}>();
-const kefuStore = useMallKefuStore(); // 客服缓存
+}>(); // 打开右侧的消息列表
+const kefuStore = useMallKefuStore();
 const { replaceEmoji } = useEmoji();
-const activeConversationId = ref(-1); // 选中的会话
-const collapse = ref(false); // 折叠菜单
+const activeConversationId = ref(-1);
+const collapse = ref(false);
 
-/** 计算消息最后发送时间距离现在过去了多久 */
-const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>());
+const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>()); // 计算消息最后发送时间距离现在过去了多久
 function calculationLastMessageTime() {
   kefuStore.getConversationList?.forEach((item) => {
     lastMessageTimeMap.value.set(
@@ -48,7 +46,6 @@ function openRightMessage(item: KeFuConversationRespVO) {
   emits('change', item);
 }
 
-/** 获得消息类型 */
 const getConversationDisplayText = computed(
   () => (lastMessageContentType: number, lastMessageContent: string) => {
     switch (lastMessageContentType) {
@@ -83,8 +80,8 @@ const getConversationDisplayText = computed(
 );
 
 // ======================= 右键菜单 =======================
-const showRightMenu = ref(false); // 显示右键菜单
-const rightMenuStyle = ref<any>({}); // 右键菜单 Style
+const showRightMenu = ref(false);
+const rightMenuStyle = ref<any>({});
 const rightClickConversation = ref<KeFuConversationRespVO>(
   {} as KeFuConversationRespVO,
 ); // 右键选中的会话对象

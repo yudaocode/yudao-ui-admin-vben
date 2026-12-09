@@ -34,11 +34,10 @@ const router = useRouter(); // 路由：自己的库跳回个人列表
 const userStore = useUserStore();
 const currentUserId = computed(() => userStore.userInfo?.id);
 
-/** 查看：只读展示知识库配置（复用知识库表单），不含文档、分段 */
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: KnowledgeForm,
   destroyOnClose: true,
-});
+}); // 查看：只读展示知识库配置（复用知识库表单），不含文档、分段
 
 const loading = ref(true); // 列表的加载中
 const list = ref<AiKnowledgeRespVO[]>([]); // 列表的数据

@@ -21,8 +21,7 @@ import {
 
 defineOptions({ name: 'BpmTodoTask' });
 
-/** 当前 Tab：approval 待我审批、revision 待我修改 */
-const activeTab = ref('approval');
+const activeTab = ref('approval'); // 当前 Tab：approval 待我审批、revision 待我修改
 
 /** 办理任务 */
 function handleAudit(row: BpmTaskRespVO) {

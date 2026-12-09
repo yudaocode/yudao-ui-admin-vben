@@ -21,23 +21,20 @@ const props = defineProps<{
 const conversationStore = useConversationStore();
 const channelStore = useChannelStore();
 
-/** 当前是否在公众号 / 频道会话里：决定走大卡片还是紧凑转发卡片 */
 const isChannelView = computed(
   () =>
     conversationStore.activeConversation?.type === ImConversationType.CHANNEL,
-);
+); // 当前是否在公众号 / 频道会话里：决定走大卡片还是紧凑转发卡片
 
-/** 反序列化 content JSON 为 payload 对象 */
 const payload = computed<MaterialMessage>(
   () => parseMessage<MaterialMessage>(props.content) ?? {},
-);
+); // 反序列化 content JSON 为 payload 对象
 
-/** 来源频道；紧凑卡底部渲染头像 + 名称 */
 const sourceChannel = computed(() =>
   payload.value.channelId
     ? channelStore.getChannel(payload.value.channelId)
     : undefined,
-);
+); // 来源频道；紧凑卡底部渲染头像 + 名称
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);

@@ -48,7 +48,7 @@ const { hasAccessByCodes } = useAccess();
 
 const loading = ref(false); // 加载中
 const updating = ref(false); // 下发期望中
-const resetting = ref(false); // 重置中
+const resetting = ref(false);
 const statusUpdating = ref(false); // 开关更新中
 const shadow = ref<IotDeviceShadowRespVO>({
   version: 0,
@@ -69,7 +69,6 @@ const isDisabled = computed(
   () => shadow.value.status === CommonStatusEnum.DISABLE,
 ); // 影子是否已关闭
 
-/** 可写属性列表（引导填写 desired） */
 const writableProperties = computed(() => {
   return props.thingModelList.filter((item) => {
     if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
@@ -81,9 +80,8 @@ const writableProperties = computed(() => {
       accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
     );
   });
-});
+}); // 可写属性列表（引导填写 desired）
 
-/** 原始影子文档 */
 const rawJson = computed(() =>
   JSON.stringify(
     {
@@ -95,7 +93,7 @@ const rawJson = computed(() =>
     null,
     2,
   ),
-);
+); // 原始影子文档
 
 const propertyColumns: TableColumnType[] = [
   { title: '标识符', dataIndex: 'identifier', key: 'identifier', width: 140 },

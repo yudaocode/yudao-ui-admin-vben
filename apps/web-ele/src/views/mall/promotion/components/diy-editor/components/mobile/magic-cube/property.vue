@@ -21,7 +21,7 @@ const emit = defineEmits(['update:modelValue']);
 
 const formData = useVModel(props, 'modelValue', emit);
 
-const selectedHotAreaIndex = ref(-1); // 选中的热区
+const selectedHotAreaIndex = ref(-1);
 
 /** 处理热区被选中事件 */
 const handleHotAreaSelected = (_: any, index: number) => {

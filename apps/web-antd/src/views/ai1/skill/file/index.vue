@@ -22,11 +22,11 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const skillId = Number(route.params.skillId) || undefined; // 技能编号
+const skillId = Number(route.params.skillId) || undefined;
 const readonly = route.query.readonly === 'true'; // 是否只读：由入口页面决定，最终以后端校验为准
 const fromManager = route.query.from === 'manager'; // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
-const skill = ref<AiSkillRespVO>(); // 技能信息
-const selectedNode = ref<AiSkillFileRespVO>(); // 选中的节点
+const skill = ref<AiSkillRespVO>();
+const selectedNode = ref<AiSkillFileRespVO>();
 const drafts = reactive<Record<number, string>>({}); // 各文件未保存的内容
 const dirtyIds = computed(() => Object.keys(drafts).map(Number)); // 有未保存修改的文件编号
 
@@ -53,8 +53,7 @@ function handleLoaded(ids: number[]) {
   });
 }
 
-/** 关闭前确认：有未保存的修改时提示 */
-let leaveConfirmed = false;
+let leaveConfirmed = false; // 关闭前确认：有未保存的修改时提示
 async function confirmDiscard() {
   if (leaveConfirmed || dirtyIds.value.length === 0) {
     return true;

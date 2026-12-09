@@ -56,7 +56,6 @@ const displayShifts = computed(() => {
     .filter((v): v is { bgClass: string; key: string; label: string } => !!v);
 });
 
-/** 解析当天的农历、节气、节日信息 */
 const lunarInfo = computed(() => {
   const [year, month, date] = props.day.split('-').map(Number);
   try {
@@ -83,21 +82,19 @@ const lunarInfo = computed(() => {
       termName: '',
     };
   }
-});
+}); // 解析当天的农历、节气、节日信息
 
-/** 优先级：公历节日 > 农历节日 > 节气 > 农历月日 */
 const lunarDisplay = computed(() => {
   const info = lunarInfo.value;
   return (
     info.solarFestival || info.lunarFestival || info.termName || info.lunarText
   );
-});
+}); // 优先级：公历节日 > 农历节日 > 节气 > 农历月日
 
-/** 当天是否有节日或节气（用于高亮显示农历文字） */
 const hasFestivalDay = computed(() => {
   const info = lunarInfo.value;
   return Boolean(info.solarFestival || info.lunarFestival || info.termName);
-});
+}); // 当天是否有节日或节气（用于高亮显示农历文字）
 </script>
 
 <template>

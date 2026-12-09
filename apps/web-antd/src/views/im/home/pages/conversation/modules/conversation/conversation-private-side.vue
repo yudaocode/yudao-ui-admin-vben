@@ -56,10 +56,9 @@ const conversationStore = useConversationStore();
 const friendStore = useFriendStore();
 const groupStore = useGroupStore();
 
-/** tile 标签 / 后续聊天界面用的展示名：备注优先 */
 const displayName = computed(() =>
   props.friend ? getFriendDisplayName(props.friend) : '',
-);
+); // tile 标签 / 后续聊天界面用的展示名：备注优先
 
 const createGroupDialogRef = ref<InstanceType<typeof GroupCreateDialog>>(); // 发起群聊弹窗 ref：handleOpenCreateGroup 调 open({ lockedIds }) 锁定对方
 

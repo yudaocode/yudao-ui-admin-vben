@@ -21,7 +21,7 @@ import ClientProductSalesLineList from './product-sales-line-list.vue';
 import ClientProductSalesList from './product-sales-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTabsName = ref('productSalesLine'); // 当前子表页签
 const formData = ref<MesMdClientRespVO>();
 

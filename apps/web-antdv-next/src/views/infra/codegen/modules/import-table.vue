@@ -31,7 +31,6 @@ function handleCheckboxChange({ records }: { records: DatabaseTableRespVO[] }) {
   formData.tableNames = records.map((item) => item.name);
 }
 
-/** 表格实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: useImportTableFormSchema(),
@@ -80,7 +79,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 模态框实例 */
 const [Modal, modalApi] = useVbenModal({
   title: '导入表',
   class: 'w-1/2',

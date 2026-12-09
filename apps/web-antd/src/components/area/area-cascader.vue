@@ -37,8 +37,8 @@ type AreaTreeNode = AreaNodeRespVO & {
   children?: AreaTreeNode[];
 };
 
-const areaTree = ref<AreaTreeNode[]>([]); // 地区树
-const loading = ref(false); // 加载状态
+const areaTree = ref<AreaTreeNode[]>([]);
+const loading = ref(false);
 const selectedPath = ref<number[]>(); // 选中的地区路径
 const displayTree = computed(() =>
   limitAreaLevel(areaTree.value, props.maxLevel),

@@ -21,7 +21,7 @@ const emit = defineEmits<{
   (e: 'change', v: CouponTemplateRespVO[]): void;
 }>();
 
-const visible = ref(false); // 弹窗显示状态
+const visible = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {

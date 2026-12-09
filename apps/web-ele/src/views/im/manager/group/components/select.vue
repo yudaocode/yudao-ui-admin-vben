@@ -36,13 +36,11 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof GroupSelectDialog>>(); // 群选择弹窗
-const hovering = ref(false); // 鼠标是否悬停
+const hovering = ref(false);
 const selectedItem = ref<ImGroupManagerRespVO>(); // 已选群
 
-/** 输入框显示文本 */
-const displayLabel = computed(() => selectedItem.value?.name ?? '');
+const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 输入框显示文本
 
-/** 是否显示清除图标 */
 const showClear = computed(() => {
   return (
     props.clearable &&

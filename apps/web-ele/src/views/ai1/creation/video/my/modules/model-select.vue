@@ -21,24 +21,21 @@ const emit = defineEmits<{
 
 const modelId = defineModel<number>(); // 选中的模型编号
 
-/** 可用的服务商 */
 const platformList = computed(() => [
   ...new Set(props.models.map((item) => item.platform!)),
-]);
+]); // 可用的服务商
 
-/** 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型 */
 const platform = computed({
   get: () => props.models.find((item) => item.id === modelId.value)?.platform,
   set: (value) => {
     modelId.value = props.models.find((item) => item.platform === value)?.id;
     emit('change');
   },
-});
+}); // 当前服务商：取选中模型的服务商；切换时选中该服务商的第一个模型
 
-/** 当前服务商的模型 */
 const modelList = computed(() =>
   props.models.filter((item) => item.platform === platform.value),
-);
+); // 当前服务商的模型
 </script>
 
 <template>

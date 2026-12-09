@@ -158,7 +158,6 @@ export function useTypeGridColumns(): VxeTableGridOptions['columns'] {
 
 // ============================== 字典数据 ==============================
 
-/** 颜色选项 */
 const colorOptions = [
   { value: '', label: '无' },
   { value: 'default', label: '默认' },

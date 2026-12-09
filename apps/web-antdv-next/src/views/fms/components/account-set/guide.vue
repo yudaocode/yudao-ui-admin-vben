@@ -18,17 +18,14 @@ const { hasAccessByCodes } = useAccess();
 
 const reason = ref<GuideReason>('empty'); // 引导原因
 
-/** 当前用户是否可以自行处理账套问题 */
 const canHandle = computed(() =>
   reason.value === 'empty'
     ? hasAccessByCodes(['fms:config:account-set:create'])
     : hasAccessByCodes(['fms:config:account-set:initialize']),
-);
-/** 引导标题 */
+); // 当前用户是否可以自行处理账套问题
 const title = computed(() =>
   reason.value === 'empty' ? '当前账号暂无账套' : '当前账套尚未初始化',
-);
-/** 引导说明 */
+); // 引导标题
 const description = computed(() => {
   if (reason.value === 'empty') {
     return canHandle.value
@@ -38,7 +35,7 @@ const description = computed(() => {
   return canHandle.value
     ? '请前往账套管理，选择账套并点击【开始记账】完成初始化。'
     : '请联系管理员完成账套初始化后再进入财务管理。';
-});
+}); // 引导说明
 
 const [Modal, modalApi] = useVbenModal({
   cancelText: '我知道了',

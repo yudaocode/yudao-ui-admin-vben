@@ -32,7 +32,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 /** 刷新表格 */
 function handleRefresh() {

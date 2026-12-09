@@ -108,16 +108,14 @@ const importing = ref(false);
 const reportName = ref(''); // 报表管理里的报表名称，显示在工具栏
 const runtimeVersion = ref('');
 
-// 工作台句柄：不放进响应式
-let runtime: null | UniverDocsWorkbenchRuntime = null;
+let runtime: null | UniverDocsWorkbenchRuntime = null; // 工作台句柄：不放进响应式
 let handle: AjWordWorkbenchHandle | null = null;
 let mountElement: HTMLElement | null = null;
 let mountAbort: AbortController | null = null; // 进行中的挂载：开始新的挂载、离开页面时中止，晚到的挂载结果直接销毁（离开页面、重复导入）
 let unmounted = false;
 let releaseStyle: (() => void) | null = null; // 移除工作台样式；离开页面时调用
 
-// 报表编号：详情里取，保存时带回，报表删除后同编码重建时旧设计器的保存被拒绝
-let reportId: null | number = null;
+let reportId: null | number = null; // 报表编号：详情里取，保存时带回，报表删除后同编码重建时旧设计器的保存被拒绝
 // 报表版本号：取自详情（还没有保存过内容时也有，可能是 0，0 是合法值），改基本信息和保存设计共用；保存必须带回做乐观锁，保存成功后更新为返回的新版本号
 let wordVersion: null | number = null;
 // 当前挂载的文档（库里的或导入的）自带的模板元数据键：保存时不能多出宿主注入的字段树、示例数据
@@ -125,10 +123,8 @@ let baselineMetadataKeys: string[] = [];
 
 // 文档是否已按库里的内容（或新建的空文档）加载：加载失败时不允许保存，避免误保存覆盖
 const loaded = ref(false);
-// 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
-const restoring = ref(true);
-// 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
-const pendingDataSets = ref(0);
+const restoring = ref(true); // 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
+const pendingDataSets = ref(0); // 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
 const canSave = computed(
   () =>
     loaded.value &&
@@ -150,13 +146,11 @@ const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]);
 let savedSetParam: Record<string, any> = {}; // 库里保存的查询参数：不可选的数据集保存时原样带回
 
-// 浏览器处理能力：随资源包清单走，未声明时只有服务端
-const ioCapabilities = ref<UniverIoCapabilities>({});
+const ioCapabilities = ref<UniverIoCapabilities>({}); // 浏览器处理能力：随资源包清单走，未声明时只有服务端
 const importVisible = ref(false);
 const importMode = ref<string>(IO_MODE.SERVER);
 
-// 光标位置与所在的表格行
-const selection = ref<AjWordSelection | null>(null);
+const selection = ref<AjWordSelection | null>(null); // 光标位置与所在的表格行
 const activeRow = ref<AjWordActiveRow | null>(null);
 const rowVisible = ref(false);
 const rowForm = reactive<RowForm>({
@@ -182,7 +176,6 @@ const positionText = computed(() => {
 
 const dataSetLabel = computed(() => `数据集（${dataSet.value.length}）`);
 
-/** 行内占位符 #{数据集编码.字段}：已加入且可选的数据集的字段 */
 const availableFields = computed(() =>
   dataSet.value
     .filter((item) => !item.unavailable)
@@ -191,12 +184,11 @@ const availableFields = computed(() =>
         token: `#{${item.code}.${field.trim()}}`,
       })),
     ),
-);
+); // 行内占位符 #{数据集编码.字段}：已加入且可选的数据集的字段
 
-/** 明细行可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后 */
 const rowDataSetOptions = computed(() =>
   getRowDataSetOptions(activeRow.value, dataSet.value, rowForm.listKey),
-);
+); // 明细行可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后
 
 /** 左栏字段树：可选的数据集及其字段（字段键由工作台加上数据集前缀） */
 function treeDatasets() {

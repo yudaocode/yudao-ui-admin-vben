@@ -28,7 +28,6 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-// 组件引用
 const uploadDocumentRef = ref();
 const documentSegmentRef = ref();
 const processCompleteRef = ref();
@@ -62,7 +61,7 @@ const formData = ref({
     source?: number; // 来源：10 上传；20 远程链接
     url: string; // 文档 URL
   }>, // 用于存储导入的文件列表
-}); // 表单数据
+});
 
 provide('parent', getCurrentInstance()); // 提供 parent 给子组件使用
 

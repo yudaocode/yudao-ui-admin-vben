@@ -45,7 +45,6 @@ async function handleDesignSuccess(data?: any) {
   }
 }
 
-/** 是否显示设计器 */
 const showDesigner = computed(() => {
   return Boolean(modelData.value?.key && modelData.value?.name);
 });

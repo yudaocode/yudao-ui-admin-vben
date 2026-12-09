@@ -129,11 +129,9 @@ export interface MentionCandidate {
 const URL_STICKY_REGEX =
   /(https?:\/\/[^\s一-龥@<>"']+|www\.[^\s一-龥@<>"']+)/iy;
 
-/** URL 末尾常见标点剔除，避免吞掉句末中英文标点 */
-const URL_TRAILING_PUNCTUATION = /[.,!?;:)\]、，。！？；：）】]+$/;
+const URL_TRAILING_PUNCTUATION = /[.,!?;:)\]、，。！？；：）】]+$/; // URL 末尾常见标点剔除，避免吞掉句末中英文标点
 
-/** 最短 URL：`www.ab` / `http:/` 这种孤段不算链接 */
-const URL_MIN_LENGTH = 6;
+const URL_MIN_LENGTH = 6; // 最短 URL：`www.ab` / `http:/` 这种孤段不算链接
 
 /**
  * 文本气泡 content 拆段：mention 段按候选最长前缀匹配，URL 段走锚定正则，剩余归 text

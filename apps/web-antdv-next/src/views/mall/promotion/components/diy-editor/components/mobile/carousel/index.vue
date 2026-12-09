@@ -12,7 +12,7 @@ defineOptions({ name: 'Carousel' });
 
 defineProps<{ property: CarouselProperty }>();
 
-const currentIndex = ref(0); // 当前索引
+const currentIndex = ref(0);
 
 /** 处理索引变化 */
 const handleIndexChange = (index: number) => {

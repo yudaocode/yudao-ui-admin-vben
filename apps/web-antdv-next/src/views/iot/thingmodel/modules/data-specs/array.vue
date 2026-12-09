@@ -13,12 +13,11 @@ import ThingModelStructDataSpecs from './struct.vue';
 
 const props = defineProps<{ modelValue: any }>();
 const emits = defineEmits(['update:modelValue']);
-/** 数组元素禁止选择的类型 */
 const EXCLUDED_CHILD_TYPES = new Set<string>([
   IoTDataSpecsDataTypeEnum.ARRAY,
   IoTDataSpecsDataTypeEnum.DATE,
   IoTDataSpecsDataTypeEnum.ENUM,
-]);
+]); // 数组元素禁止选择的类型
 const childDataTypeOptions = getDataTypeOptions().filter(
   (item) => !EXCLUDED_CHILD_TYPES.has(item.value),
 );

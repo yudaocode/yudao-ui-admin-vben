@@ -19,7 +19,6 @@ const supplierId = ref<number>(); // 供应商 ID
 const open = ref<boolean>(false); // 弹窗是否打开
 const selectedRows = ref<ErpPurchaseInRespVO[]>([]); // 选中的行
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
     schema: usePurchaseInGridFormSchema(),

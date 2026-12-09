@@ -43,35 +43,31 @@ interface TemplateSelectData {
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore(); // FMS 状态
 
-const loading = ref(false); // 列表的加载中
+const loading = ref(false);
 const category = ref<number>(FMS_CLOSING_TEMPLATE_CATEGORY.DAILY_EXPENSE); // 当前模板分类
 const templates = ref<FmsClosingTemplateRespVO[]>([]); // 结账模板列表
 
-// 模板分类页签（antdv-next 页签 key 仅支持字符串）
 const categoryTabs = categoryOptions.map((item) => ({
   key: String(item.value),
   label: item.label,
-}));
+})); // antdv-next 页签 key 仅支持字符串
 
-// 当前模板分类的字符串形式
 const activeCategoryKey = computed({
   get: () => String(category.value),
   set: (value) => {
     category.value = Number(value);
   },
-});
+}); // 当前模板分类的字符串形式
 
-// 当前分类的模板列表
 const filteredTemplates = computed(() =>
   templates.value.filter((item) => item.category === category.value),
-);
+); // 当前分类的模板列表
 
-// 结账模板列
 const templateColumns: TableColumnsType = [
   { title: '模板名称', dataIndex: 'name', minWidth: 260 },
   { title: '分录数', dataIndex: 'entries', align: 'center', width: 90 },
   { title: '操作', key: 'action', align: 'center', width: 210 },
-];
+]; // 结账模板列
 
 const [TemplateFormModal, templateFormModalApi] = useVbenModal({
   connectedComponent: TemplateForm,

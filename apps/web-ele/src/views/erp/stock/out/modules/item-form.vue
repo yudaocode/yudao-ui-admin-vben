@@ -36,7 +36,6 @@ const tableData = ref<StockOutItemRow[]>([]); // 表格数据
 const productOptions = ref<ErpProductRespVO[]>([]); // 产品下拉选项
 const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
 
-/** 获取表格合计数据 */
 const summaries = computed(() => {
   return {
     count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
@@ -47,7 +46,6 @@ const summaries = computed(() => {
   };
 });
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useFormItemColumns(props.disabled),

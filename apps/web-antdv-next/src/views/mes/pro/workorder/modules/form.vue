@@ -38,7 +38,7 @@ const workOrderTabItems = [
   { key: 'bom', label: '工单 BOM' },
   { key: 'item', label: '物料需求' },
 ];
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const isEditable = computed(() =>
   // 是否为编辑模式（可保存）

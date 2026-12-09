@@ -17,7 +17,7 @@ import MemberSexCard from './modules/sex-card.vue';
 /** 会员统计 */
 defineOptions({ name: 'MemberStatistics' });
 
-const loading = ref(true); // 加载中
+const loading = ref(true);
 const summary = ref<MemberSummaryRespVO>(); // 会员统计数据
 
 /** 查询会员统计 */

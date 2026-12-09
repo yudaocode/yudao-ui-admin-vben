@@ -25,7 +25,6 @@ const props = defineProps<{
 
 const tables = ref<CodegenTableRespVO[]>([]);
 
-/** 计算当前模板类型 */
 const currentTemplateType = ref<number>();
 const isTreeTable = computed(
   () => currentTemplateType.value === InfraCodegenTemplateTypeEnum.TREE,
@@ -34,7 +33,6 @@ const isSubTable = computed(
   () => currentTemplateType.value === InfraCodegenTemplateTypeEnum.SUB,
 );
 
-/** 基础表单实例 */
 const [BaseForm, baseFormApi] = useVbenForm({
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 gap-4', // 配置表单布局为两列
   layout: 'horizontal',
@@ -51,7 +49,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
   },
 });
 
-/** 树表信息表单实例 */
 const [TreeForm, treeFormApi] = useVbenForm({
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 gap-4', // 配置表单布局为两列
   layout: 'horizontal',
@@ -59,7 +56,6 @@ const [TreeForm, treeFormApi] = useVbenForm({
   schema: [],
 });
 
-/** 主子表信息表单实例 */
 const [SubForm, subFormApi] = useVbenForm({
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 gap-4', // 配置表单布局为两列
   layout: 'horizontal',

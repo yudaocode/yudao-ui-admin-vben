@@ -56,12 +56,11 @@ type WriteFormData = Omit<
   type: AiWriteTypeEnum;
 };
 
-/** 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景 */
 const sceneOptions = computed(() =>
   getNumberDictOptions(DICT_TYPE.AI_WRITE_TYPE).filter(
     (item) => item.value in AI_WRITE_EXAMPLES,
   ),
-);
+); // 场景选项：字典 ai1_write_type 中前端已支持（有示例）的场景
 const sourceLanguageOptions = computed(() =>
   getNumberDictOptions(DICT_TYPE.AI_WRITE_LANGUAGE),
 ); // 含“自动”检测
@@ -129,10 +128,9 @@ function handleModelLoaded(list: AiModelRespVO[]) {
   modelId.value ??= list[0]?.id;
 }
 
-/** 按场景显示的字段 */
 const originalLabel = computed(
   () => AI_WRITE_ORIGINAL_LABELS[formData.value.type] || '',
-);
+); // 按场景显示的字段
 const promptLabel = computed(() => AI_WRITE_PROMPT_LABELS[formData.value.type]);
 const promptRequired = computed(() =>
   [

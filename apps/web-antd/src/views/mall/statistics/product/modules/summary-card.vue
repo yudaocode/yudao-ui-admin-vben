@@ -35,7 +35,7 @@ import { getProductSummaryChartOptions } from './summary-chart-options';
 defineOptions({ name: 'ProductSummaryCard' });
 
 const trendLoading = ref(true); // 商品状态加载中
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 const trendSummary = ref<DataComparisonRespVO<ProductStatisticsRespVO>>(); // 商品状况统计数据
 const searchTimes = ref<string[]>([]);
 

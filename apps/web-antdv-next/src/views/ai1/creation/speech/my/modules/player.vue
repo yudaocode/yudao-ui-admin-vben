@@ -21,7 +21,7 @@ const LOAD_ERROR_TEXT = '音频加载失败，请稍后重试或下载后播放'
 
 const audioRef = ref<HTMLAudioElement>();
 const current = ref<AiSpeechRespVO>(); // 当前语音
-const playing = ref(false); // 是否播放中
+const playing = ref(false);
 const currentTime = ref(0); // 当前进度（秒）
 const duration = ref(0); // 总时长（秒）
 
@@ -72,10 +72,9 @@ function togglePlay() {
   }
 }
 
-/** 进度条的值：时长未知（0、Infinity 等）时保持 0 */
 const sliderValue = computed(() =>
   duration.value > 0 ? Math.min(currentTime.value, duration.value) : 0,
-);
+); // 进度条的值：时长未知（0、Infinity 等）时保持 0
 
 /** 读取总时长：metadata 可能晚到，timeupdate 时也会再读一次；有效时长更新后，进度限制到新范围 */
 function readDuration() {

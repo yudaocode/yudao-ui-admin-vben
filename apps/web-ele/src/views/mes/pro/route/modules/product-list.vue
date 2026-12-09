@@ -27,7 +27,7 @@ const props = defineProps<{
   routeId: number;
 }>();
 
-const isEditable = ref(props.formType !== 'detail'); // 是否可编辑
+const isEditable = ref(props.formType !== 'detail');
 const list = ref<MesProRouteProductRespVO[]>([]); // 工艺路线产品列表
 
 const [ProductFormModal, productFormModalApi] = useVbenModal({

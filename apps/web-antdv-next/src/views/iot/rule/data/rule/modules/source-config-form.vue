@@ -115,7 +115,6 @@ async function handleMethodChange(row: any) {
   }
 }
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useSourceConfigColumns(),

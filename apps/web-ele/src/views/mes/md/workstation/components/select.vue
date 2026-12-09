@@ -33,9 +33,9 @@ const emit = defineEmits<{
   change: [item: MesMdWorkstationRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof MdWorkstationSelectDialog>>(); // 工作站选择弹窗
-const hovering = ref(false); // 是否悬停
+const hovering = ref(false);
 const selectedItem = ref<MesMdWorkstationRespVO>(); // 选中的工作站
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称

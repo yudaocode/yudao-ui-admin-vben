@@ -55,7 +55,7 @@ const emit = defineEmits<{
   submitted: []; // 提交成功，用于刷新作品列表
 }>();
 
-const formRef = ref<FormInstance>(); // 表单 Ref
+const formRef = ref<FormInstance>();
 const formData = reactive({
   generateMode: AiMusicGenerateModeEnum.INSPIRATION,
   modelId: undefined as number | undefined,
@@ -167,8 +167,7 @@ function handleTagClick(value: string) {
 
 // ========== 歌词 ==========
 
-/** AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称 */
-const lyricLoading = ref(false);
+const lyricLoading = ref(false); // AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称
 async function handleGenerateLyric() {
   const prompt = formData.lyric.trim();
   if (!prompt) {
@@ -190,8 +189,7 @@ async function handleGenerateLyric() {
 
 // ========== 提交 ==========
 
-/** 提交创作或续写 */
-const submitting = ref(false);
+const submitting = ref(false); // 提交创作或续写
 async function handleSubmit() {
   try {
     await formRef.value?.validate();
@@ -268,8 +266,7 @@ defineExpose({ setExtendSource });
 
 // ========== 上传 ==========
 
-/** 上传音频：先上传到文件服务，再提交上传任务 */
-const uploading = ref(false);
+const uploading = ref(false); // 上传音频：先上传到文件服务，再提交上传任务
 const MAX_UPLOAD_MB = 50;
 const { httpRequest: uploadFile } = useUpload();
 

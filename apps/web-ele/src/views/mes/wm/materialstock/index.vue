@@ -48,8 +48,7 @@ async function handleFrozenChange(
   return true;
 }
 
-/** 已选物料分类 */
-const searchItemTypeId = ref<number>();
+const searchItemTypeId = ref<number>(); // 已选物料分类
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {

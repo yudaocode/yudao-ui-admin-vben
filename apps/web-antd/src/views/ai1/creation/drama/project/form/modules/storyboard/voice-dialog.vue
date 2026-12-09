@@ -34,8 +34,8 @@ defineOptions({ name: 'AiDramaVoiceDialog' });
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ success: [] }>();
 
-const loading = ref(false); // 加载中
-const saving = ref(false); // 保存中
+const loading = ref(false);
+const saving = ref(false);
 const storyboard = ref<AiDramaStoryboardRespVO>();
 const voice = ref<AiDramaStoryboardVoiceRespVO>();
 const speakerIds = ref<number[]>([]); // 手动指定的发言角色

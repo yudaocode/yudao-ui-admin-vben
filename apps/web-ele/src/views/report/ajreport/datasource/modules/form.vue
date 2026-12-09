@@ -42,7 +42,7 @@ const getTitle = computed(() => {
 });
 
 const typeList = ref<AjDataSourceTypeRespVO[]>([]); // 各类型的连接项定义：只按 type 取 fields
-const currentType = ref<string>(); // 当前选中的类型
+const currentType = ref<string>();
 const testLoading = ref(false); // 测试连接中
 const testPassed = ref(false); // 当前连接配置是否已测试通过：同源，测试成功后方可保存
 
@@ -51,14 +51,13 @@ function getTypeFields(type?: string) {
   return typeList.value.find((item) => item.type === type)?.fields || [];
 }
 
-/** 修改时，当前类型有口令框则提示重新输入 */
 const showPasswordTip = computed(
   () =>
     isUpdate.value &&
     getTypeFields(currentType.value).some(
       (field) => field.inputType === 'password',
     ),
-);
+); // 修改时，当前类型有口令框则提示重新输入
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

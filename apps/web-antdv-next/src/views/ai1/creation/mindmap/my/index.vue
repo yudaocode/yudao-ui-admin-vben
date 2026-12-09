@@ -16,13 +16,13 @@ import Left from './modules/left.vue';
 
 defineOptions({ name: 'AiMindMap' });
 
-const leftRef = ref<InstanceType<typeof Left>>(); // 左边组件
-const rightRef = ref<InstanceType<typeof MindMapRight>>(); // 右边组件
+const leftRef = ref<InstanceType<typeof Left>>();
+const rightRef = ref<InstanceType<typeof MindMapRight>>();
 
 // 以下状态只在当前页面内存：keep-alive 切换菜单保留，刷新、关闭页签、重新登录后不恢复
 const canvasContent = ref(MindMapContentExample); // 画布渲染的 Markdown；首次进入为内置示例
 const streamContent = ref(''); // 本次生成的流式内容
-const isGenerating = ref(false); // 是否正在生成
+const isGenerating = ref(false);
 const status = ref<MindMapStatus>(''); // 状态标签
 const usage = ref<null | {
   inputTokens: null | number;

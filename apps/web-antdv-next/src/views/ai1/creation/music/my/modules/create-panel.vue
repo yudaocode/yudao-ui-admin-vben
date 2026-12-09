@@ -55,7 +55,7 @@ type UploadRequestOption = any;
 
 const MAX_UPLOAD_MB = 50; // 上传音频的大小上限
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref();
 const formData = reactive({
   generateMode: AiMusicGenerateModeEnum.INSPIRATION,
   modelId: undefined as number | undefined,

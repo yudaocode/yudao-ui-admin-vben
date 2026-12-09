@@ -56,7 +56,6 @@ const displayShifts = computed(() => {
     .filter((v): v is { bgClass: string; key: string; label: string } => !!v);
 });
 
-/** 解析当天的农历、节气、节日信息 */
 const lunarInfo = computed(() => {
   const [year, month, date] = props.day.split('-').map(Number);
   try {
@@ -83,7 +82,7 @@ const lunarInfo = computed(() => {
       termName: '',
     };
   }
-});
+}); // 解析当天的农历、节气、节日信息
 
 const lunarDisplay = computed(() => {
   const info = lunarInfo.value;

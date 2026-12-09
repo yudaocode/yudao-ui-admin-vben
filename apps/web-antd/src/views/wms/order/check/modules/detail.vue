@@ -34,7 +34,6 @@ defineOptions({ name: 'WmsCheckOrderDetail' });
 
 const detailData = ref<Partial<WmsCheckOrderRespVO>>({});
 
-/** 详情明细补齐实际金额和盈亏字段，便于表格与 footer 统一渲染 */
 const detailRows = computed<DetailRow[]>(() =>
   (detailData.value.details || []).map((detail) => ({
     ...detail,
@@ -42,7 +41,7 @@ const detailRows = computed<DetailRow[]>(() =>
     differencePrice: getDetailDifferencePrice(detail),
     differenceQuantity: getDetailDifferenceQuantity(detail),
   })),
-);
+); // 详情明细补齐实际金额和盈亏字段，便于表格与 footer 统一渲染
 
 const [Descriptions] = useDescription({
   bordered: true,

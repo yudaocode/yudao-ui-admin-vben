@@ -31,17 +31,16 @@ const usageRef = ref<InstanceType<typeof AiHomeUsage>>(); // 使用概览
 
 // ==================== 会话 ====================
 
-const sessionLoading = ref(true); // 会话的加载中
+const sessionLoading = ref(true);
 const sessionList = ref<AiSessionRespVO[]>([]); // 我的全部会话
 
-/** 最近会话：按最近活跃时间倒序 */
 const recentSessions = computed(() =>
   [...sessionList.value]
     .toSorted(
       (a, b) => dayjs(b.updateTime).valueOf() - dayjs(a.updateTime).valueOf(),
     )
     .slice(0, RECENT_SESSION_SIZE),
-);
+); // 最近会话：按最近活跃时间倒序
 const lastSession = computed<AiSessionRespVO | undefined>(
   () => recentSessions.value[0],
 ); // 最后一条会话
@@ -97,7 +96,7 @@ function openSession(session: AiSessionRespVO) {
 
 // ==================== 常用 Agent ====================
 
-const agentLoading = ref(true); // Agent 的加载中
+const agentLoading = ref(true);
 const agentList = ref<AiAgentRespVO[]>([]); // 当前可用的 Agent
 
 /** 常用 Agent：先按最近会话用过的顺序，不足时用可用列表补齐；只包含当前可用的 Agent */

@@ -1,6 +1,5 @@
 <script lang="ts">
-// 模块级单例协调前后两个 IM 页面实例
-let activeImShellOwner: null | object = null;
+let activeImShellOwner: null | object = null; // 模块级单例协调前后两个 IM 页面实例
 </script>
 
 <script lang="ts" setup>

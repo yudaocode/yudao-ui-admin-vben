@@ -32,8 +32,7 @@ const emit = defineEmits<{
 
 const groupStore = useGroupStore();
 
-/** 当前群（含 pinnedMessages） */
-const group = computed(() => groupStore.getGroup(props.groupId));
+const group = computed(() => groupStore.getGroup(props.groupId)); // 当前群（含 pinnedMessages）
 
 const expanded = ref(false);
 const removingId = ref<null | number>(null);
@@ -47,17 +46,14 @@ watch(
   },
 );
 
-/** 当前群置顶消息列表（直接走 group.value，跟随响应式） */
 const pinnedMessages = computed<Message[]>(
   () => group.value?.pinnedMessages ?? [],
-);
+); // 当前群置顶消息列表（直接走 group.value，跟随响应式）
 
-/** 顶部胶囊展示的最新一条（即列表最后一条，pin 顺序追加） */
 const latest = computed<Message | null>(
   () => pinnedMessages.value[pinnedMessages.value.length - 1] ?? null,
-);
+); // 顶部胶囊展示的最新一条（即列表最后一条，pin 顺序追加）
 
-/** 当前用户是否群主 / 管理员（决定是否显示「移除」入口） */
 const canManage = computed(() => {
   // 历史退群群：本地缓存残留时也不给「移除」入口
   if (isGroupQuit(group.value)) {
@@ -66,7 +62,7 @@ const canManage = computed(() => {
   const myId = getCurrentUserId();
   const role = group.value?.members?.find((m) => m.userId === myId)?.role;
   return role === ImGroupMemberRole.OWNER || role === ImGroupMemberRole.ADMIN;
-});
+}); // 当前用户是否群主 / 管理员（决定是否显示「移除」入口）
 
 /** 顶部胶囊点击：单条直接跳转原消息位置；多条切换展开 / 折叠 */
 function handleTopClick() {

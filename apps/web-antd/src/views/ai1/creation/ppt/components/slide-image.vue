@@ -22,10 +22,9 @@ const props = withDefaults(
   { preview: false, running: false },
 );
 
-/** 本页是否在生成：任务结束后（例如超时），本页残留的生成中不再显示 */
 const slideRunning = computed(
   () => props.running && props.slide.status === AiPptStatusEnum.IN_PROGRESS,
-);
+); // 本页是否在生成：任务结束后（例如超时），本页残留的生成中不再显示
 </script>
 
 <template>

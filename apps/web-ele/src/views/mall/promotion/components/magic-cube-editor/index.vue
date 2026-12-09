@@ -19,7 +19,6 @@ import { createRect, isContains, isOverlap } from './util';
  */
 defineOptions({ name: 'MagicCubeEditor' });
 
-/** 定义属性 */
 const props = defineProps({
   modelValue: {
     type: Array as () => Rect[],
@@ -39,7 +38,7 @@ const props = defineProps({
   }, // 方块大小，单位px，默认75px
 });
 
-const emit = defineEmits(['update:modelValue', 'hotAreaSelected']); // 发送模型更新
+const emit = defineEmits(['update:modelValue', 'hotAreaSelected']);
 
 /** 方块 */
 type Cube = {

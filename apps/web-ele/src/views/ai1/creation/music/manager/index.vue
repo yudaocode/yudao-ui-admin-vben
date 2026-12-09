@@ -41,8 +41,7 @@ async function handlePublicStatus(row: AiMusicRespVO) {
   await gridApi.query();
 }
 
-/** 试听：同一时间只播放一首 */
-const audioRef = ref<HTMLAudioElement>();
+const audioRef = ref<HTMLAudioElement>(); // 试听：同一时间只播放一首
 const playingId = ref<number>(); // 正在播放的音乐编号
 
 /** 是否可播放：已完成且有音频 */

@@ -45,7 +45,7 @@ const emit = defineEmits<{
   submitted: [id: number]; // 提交成功
 }>();
 
-const formRef = ref<FormInstance>(); // 表单 Ref
+const formRef = ref<FormInstance>();
 const submitting = ref(false);
 const formData = reactive({
   modelId: undefined as number | undefined,

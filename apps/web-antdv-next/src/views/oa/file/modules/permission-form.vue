@@ -25,9 +25,9 @@ defineOptions({ name: 'OaFilePermissionForm' });
 
 const emit = defineEmits(['success']);
 
-const formData = ref<OaFilePermissionApi.FilePermission>(); // 表单数据
+const formData = ref<OaFilePermissionApi.FilePermission>();
 const subjectType = ref<number>(OA_FILE_SUBJECT_TYPE.USER); // 当前共享类型
-const deptTree = ref<DeptSimpleRespVO[]>([]); // 部门树
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 
 const getTitle = computed(() => {
   return formData.value?.id

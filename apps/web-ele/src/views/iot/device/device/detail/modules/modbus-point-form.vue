@@ -38,12 +38,11 @@ const getTitle = computed(() => {
 const deviceId = ref<number>(0);
 const thingModelList = ref<IotThingModelRespVO[]>([]);
 
-/** 筛选属性类型的物模型 */
 const propertyList = computed(() => {
   return thingModelList.value.filter(
     (item) => Number(item.type) === IoTThingModelTypeEnum.PROPERTY,
   );
-});
+}); // 筛选属性类型的物模型
 
 /** 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP） */
 function isBitIndexVisible(

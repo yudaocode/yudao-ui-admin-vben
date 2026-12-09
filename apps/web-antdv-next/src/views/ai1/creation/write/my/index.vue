@@ -20,8 +20,8 @@ import Right from './modules/right.vue';
 
 defineOptions({ name: 'AiWrite' });
 
-const writeResult = ref(''); // 写作结果
-const isWriting = ref(false); // 是否正在写作中
+const writeResult = ref('');
+const isWriting = ref(false);
 const abortController = ref<AbortController>(); // 写作进行中 abort 控制器(控制 stream 写作)
 const writeResp = ref<AiWriteGenerateRespVO>(); // 最近一帧的生成结果，用于展示 Token 用量；示例、重置时为空，不展示
 

@@ -43,7 +43,6 @@ const formData = ref<CodegenDetailRespVO>({
   columns: [],
 });
 
-/** 表单引用 */
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>();
 const columnInfoRef = ref<InstanceType<typeof ColumnInfo>>();
 const generateInfoRef = ref<InstanceType<typeof GenerationInfo>>();

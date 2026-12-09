@@ -104,15 +104,13 @@ const ready = ref(false); // 工作台已挂载：之前不允许保存、导入
 const runtimeVersion = ref('');
 const saving = ref(false);
 const importing = ref(false); // 导入进行中：解析、挂载（见 xlsx-import-form）
-// 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入）
-const busy = computed(() => saving.value || importing.value);
+const busy = computed(() => saving.value || importing.value); // 保存或导入进行中：不能切换到经典设计器（整页跳转会丢下进行中的保存、导入）
 const reportName = ref(''); // 报表管理里的报表名称，显示在工具栏
 // 报表版本号：取自详情（还没有保存过内容时也有，可能是 0，0 是合法值），改基本信息和保存设计共用；保存必须带回做乐观锁，保存成功后更新为返回的新版本号；冲突时后端拒绝、不更新
 let excelVersion: null | number = null;
 // 详情返回的报表编号：保存时带回，报表删除后同编码重建时后端拒绝旧页面的保存；加载失败时为空，不允许保存
 let reportId: null | number = null;
 
-// 图表：当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表设置
 const {
   currentChart,
   insertChart,
@@ -121,7 +119,7 @@ const {
   syncChartData,
   updateCurrentChart,
   useSelectionAsChartRange,
-} = useExcelChart(() => frameRef.value);
+} = useExcelChart(() => frameRef.value); // 图表：当前选中的图表（点击表格里的图表选中）；没有选中时不显示图表设置
 
 const dataSetOptions = ref<AjDataSetRespVO[]>([]); // 可选的数据集（仅开启的）
 const dataSetVisible = ref(false); // 数据集选择弹窗
@@ -141,12 +139,11 @@ const viewConfigVisible = ref(false);
 const viewConfigLoaded = ref(false); // 首次打开时才渲染（加载）弹窗组件，之后关闭时保留
 const sheets = ref<{ id: string; name: string }[]>([]); // 打开查看设置时工作台里的工作表，展示分页选择用
 
-/** 开发环境的调试信息（只读）：最近一次的保存请求体、合同摘要、被拦截的组件命令 */
 const debug = reactive<{
   blocked: UniverWorkbenchBlocked[];
   lastPayload: AjDocumentDesignReqVO | null;
   lastSummary: null | UniverWorkbenchContractSummary;
-}>({ lastPayload: null, lastSummary: null, blocked: [] });
+}>({ lastPayload: null, lastSummary: null, blocked: [] }); // 开发环境的调试信息（只读）：最近一次的保存请求体、合同摘要、被拦截的组件命令
 if (import.meta.env.DEV) {
   (window as any).__ajExcelWorkbench = { debug, frame: frameRef };
 }

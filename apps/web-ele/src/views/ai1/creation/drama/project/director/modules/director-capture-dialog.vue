@@ -46,7 +46,6 @@ const result = ref<Awaited<ReturnType<typeof captureVideo>>>();
 let controller: AbortController | undefined;
 let blobUrl = '';
 
-/** 项目中已有的视频：动作参考、已完成的镜头视频 */
 const projectVideos = computed(() => [
   ...(props.detail.motionReferences || []).map((item) => ({
     value: item.fileUrl,
@@ -58,7 +57,7 @@ const projectVideos = computed(() => [
       value: item.videoUrl!,
       label: `镜头 #${item.sceneNo} ${item.title || ''}`,
     })),
-]);
+]); // 项目中已有的视频：动作参考、已完成的镜头视频
 
 function release() {
   if (blobUrl) {

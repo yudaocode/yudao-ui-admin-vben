@@ -46,7 +46,6 @@ const DEBUG_HEX_PLACEHOLDER = '输入 HEX，例如 01 03 02 00 FA';
 const DEBUG_JSON_PLACEHOLDER =
   '输入 JSON 消息，例如 {"method":"thing.property.set","params":{}}';
 
-/** 调试错误类型 */
 const DEBUG_ERROR_TYPE_LABELS: Record<string, string> = {
   ERROR: '运行错误',
   TIMEOUT: '执行超时',

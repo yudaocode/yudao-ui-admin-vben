@@ -27,14 +27,12 @@ interface FmsReportCheckResult
 
 const router = useRouter();
 
-/** 报表名称 */
 const reportName = computed(() => {
   if (props.reportType === FMS_REPORT_TYPE.INCOME_STATEMENT) return '利润表';
   if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT)
     return '现金流量表';
   return '资产负债表';
 });
-/** 检查是否全部通过 */
 const passed = computed(() => {
   if (!props.result) return false;
   if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT) {
@@ -47,8 +45,7 @@ const passed = computed(() => {
       (props.result.initialBalanceBalanced === true &&
         props.result.profitLossTransferred === true))
   );
-});
-/** 未映射科目摘要，最多展示前 5 个 */
+}); // 检查是否全部通过
 const unmappedSubjectText = computed(() => {
   const subjects = props.result?.unmappedSubjects || [];
   const text = subjects
@@ -56,7 +53,7 @@ const unmappedSubjectText = computed(() => {
     .map((subject) => `${subject.code} ${subject.name}`)
     .join('、');
   return subjects.length > 5 ? `${text} 等` : text;
-});
+}); // 未映射科目摘要，最多展示前 5 个
 
 /** 格式化差额绝对值 */
 function formatCheckAmount(amount?: number) {

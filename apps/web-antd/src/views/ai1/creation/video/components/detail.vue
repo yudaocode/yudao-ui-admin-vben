@@ -27,9 +27,9 @@ const emit = defineEmits<{
   same: [item: AiVideoRespVO];
 }>();
 
-const loading = ref(false); // 弹窗的加载中
+const loading = ref(false);
 const scope = ref('mine'); // 详情的来源：mine - 创作页（我的、公开作品）；admin - 视频生成管理
-const detail = ref<AiVideoRespVO | null>(); // 详情
+const detail = ref<AiVideoRespVO | null>();
 
 const getTitle = computed(() =>
   scope.value === 'admin' ? '视频详情' : '作品详情',

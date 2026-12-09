@@ -31,17 +31,11 @@ const props = defineProps({
   },
 });
 
-// 可发起流程的用户编号
-const startUserIds = inject<Ref<any[]>>('startUserIds');
-// 可发起流程的部门编号
-const startDeptIds = inject<Ref<any[]>>('startDeptIds');
-// 用户列表
+const startUserIds = inject<Ref<any[]>>('startUserIds'); // 可发起流程的用户编号
+const startDeptIds = inject<Ref<any[]>>('startDeptIds'); // 可发起流程的部门编号
 const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList');
-// 部门列表
 const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList');
-// 当前节点
 const currentNode = useWatchNode(props);
-// 节点名称
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.START_USER_NODE);
 
@@ -49,10 +43,8 @@ function setInputRef(el: unknown) {
   inputRef.value = el as HTMLInputElement | null;
 }
 
-// 激活的 Tab 标签页
 const activeTabName = ref('user');
 
-// 表单字段权限配置
 const {
   formType,
   fieldsPermissionConfig,
@@ -88,7 +80,6 @@ function getDeptNames(deptIds: number[]): string {
   return deptNames.join(',');
 }
 
-// 使用 VbenDrawer
 const [Drawer, drawerApi] = useVbenDrawer({
   header: true,
   closable: true,

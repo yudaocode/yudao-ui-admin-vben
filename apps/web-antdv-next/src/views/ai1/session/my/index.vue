@@ -79,8 +79,8 @@ import SessionList from '../modules/session-list.vue';
 /** AI Agent 会话 */
 defineOptions({ name: 'AiSession' });
 
-const route = useRoute(); // 路由
-const { beforeEach, resolve } = useRouter(); // 路由
+const route = useRoute();
+const { beforeEach, resolve } = useRouter();
 
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID'; // 缓存 Key：上次选择的 Agent 编号
 const DEFAULT_AGENT_CODE = 'default'; // 内置默认 Agent（通用助手）的标识，新会话空白页默认使用
@@ -92,7 +92,7 @@ const STOP_CONFIRM_DELAY_MS = 30_000; // 停止后等待终态的时长，超时
 // ==================== 页面布局 ====================
 
 const collapsed = ref(document.body.clientWidth < 768); // 会话列表是否收起；窄窗口默认收起
-const { isFullscreen, enter, exit } = useFullscreen(); // 浏览器全屏
+const { isFullscreen, enter, exit } = useFullscreen();
 const pageFullscreen = ref(false); // 会话页是否全屏
 
 /** 切换全屏：浏览器全屏，同时会话页铺满视口 */
@@ -114,12 +114,12 @@ watch(isFullscreen, (value) => {
 
 // ==================== Agent ====================
 
-const agentList = ref<AiAgentRespVO[]>([]); // Agent 列表
-const agentLoading = ref(false); // Agent 列表加载中
+const agentList = ref<AiAgentRespVO[]>([]);
+const agentLoading = ref(false);
 const activeAgentId = ref<number>(); // 当前选中的 Agent 编号
 const activeAgent = computed(() =>
   agentList.value.find((item) => item.id === activeAgentId.value),
-); // 当前选中的 Agent
+);
 
 /** 加载 Agent 精简列表 */
 async function getAgentList() {
@@ -155,14 +155,13 @@ function handleAgentChange(agentId: any) {
   nextTick(() => messageInputRef.value?.focus());
 }
 
-/** Agent 下拉的选项：optionRender 通过 item 读取头像、描述 */
 const agentOptions = computed(() =>
   agentList.value.map((item) => ({
     label: item.name,
     value: item.id,
     item,
   })),
-);
+); // Agent 下拉的选项：optionRender 通过 item 读取头像、描述
 
 /** Agent 下拉的名称过滤 */
 function filterAgentOption(input: string, option: any) {
@@ -198,12 +197,12 @@ function resolveInitialAgentId(
 
 // ==================== 会话 ====================
 
-const sessionList = ref<AiSessionRespVO[]>([]); // 会话列表
-const sessionLoading = ref(false); // 会话列表加载中
+const sessionList = ref<AiSessionRespVO[]>([]);
+const sessionLoading = ref(false);
 const activeSessionId = ref<number>(); // 当前选中的会话编号，为空表示新会话
 const activeSession = computed(() =>
   sessionList.value.find((item) => item.id === activeSessionId.value),
-); // 当前选中的会话
+);
 
 /** 加载会话列表 */
 async function getSessionList() {
@@ -270,7 +269,6 @@ async function handleSessionPin(session: AiSessionRespVO) {
   await getSessionList();
 }
 
-/** 右上角菜单项：我的记忆、置顶、删除 */
 const moreMenuItems = computed(() => {
   const items: NonNullable<MenuProps['items']> = [];
   if (activeAgent.value?.memoryEnabled) {
@@ -304,7 +302,7 @@ const moreMenuItems = computed(() => {
     items.push({ key: 'none', label: '暂无可用操作', disabled: true });
   }
   return items;
-});
+}); // 右上角菜单项：我的记忆、置顶、删除
 
 /** 右上角菜单 */
 function handleMenuCommand(command: string) {
@@ -346,7 +344,7 @@ const currentModelId = computed(() =>
 const [MemoryDrawer, memoryDrawerApi] = useVbenDrawer({
   connectedComponent: SessionMemoryDrawer,
   destroyOnClose: true,
-}); // 长期记忆抽屉
+});
 
 const chatModelList = ref<AiModelRespVO[]>([]); // 对话模型列表，用于读取思考档位
 const reasoningLevel = ref<string>(); // 本轮思考档位
@@ -379,9 +377,9 @@ async function handleModelChange(modelId?: number) {
 
 // ==================== 消息 ====================
 
-const messageList = ref<AiSessionMessageItem[]>([]); // 消息列表
-const messageLoading = ref(false); // 消息列表加载中
-const messageListRef = ref(); // 消息列表 Ref
+const messageList = ref<AiSessionMessageItem[]>([]);
+const messageLoading = ref(false);
+const messageListRef = ref();
 const welcomeVisible = computed(
   () =>
     agentList.value.length > 0 &&
@@ -986,7 +984,7 @@ function clearStopTimer() {
 
 // ==================== 初始化 ====================
 
-let initialized = false; // 是否已初始化
+let initialized = false;
 
 /** 初始化 */
 onMounted(async () => {

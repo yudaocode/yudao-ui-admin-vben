@@ -23,7 +23,6 @@ const messageStore = useMessageStore();
 const openForwardDialog = inject(IM_FORWARD_DIALOG_KEY);
 const multiSelect = useMessageMultiSelect();
 
-/** 选中条数 */
 const selectedCount = computed(
   () => multiSelect.state.selectedClientMessageIds.length,
 );

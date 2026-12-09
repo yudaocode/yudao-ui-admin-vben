@@ -38,12 +38,11 @@ const accountSetId = ref<number>(); // 当前账套编号
 const formLoading = ref(false); // 表单的加载中
 const editingId = ref<number>(); // 编辑中的摘要编号
 
-/** 是否允许提交：新增需要新增权限，编辑需要修改权限 */
 const canSubmit = computed(() =>
   editingId.value
     ? hasAccessByCodes(['fms:config:digest:update'])
     : hasAccessByCodes(['fms:config:digest:create']),
-);
+); // 是否允许提交：新增需要新增权限，编辑需要修改权限
 
 interface CellDblclickEvent {
   row: FmsDigestRespVO;

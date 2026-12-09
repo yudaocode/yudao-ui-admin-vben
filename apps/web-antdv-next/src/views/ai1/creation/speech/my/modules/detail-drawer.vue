@@ -46,8 +46,8 @@ const emit = defineEmits<{
   play: [item: AiSpeechRespVO];
 }>();
 
-const loading = ref(false); // 加载中
-const detail = ref<AiSpeechRespVO>(); // 详情
+const loading = ref(false);
+const detail = ref<AiSpeechRespVO>();
 
 const statusColor = computed(() => {
   switch (detail.value?.status) {

@@ -111,10 +111,8 @@ let reportId: null | number = null;
 let wordVersion: null | number = null;
 // 文档是否已按库里的内容（或新建的空文档）加载：加载失败时不允许保存，避免误保存覆盖
 const loaded = ref(false);
-// 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
-const restoring = ref(true);
-// 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
-const pendingDataSets = ref(0);
+const restoring = ref(true); // 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
+const pendingDataSets = ref(0); // 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
 const canSave = computed(
   () =>
     loaded.value &&
@@ -135,16 +133,13 @@ const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {}; // 库里保存的查询参数：不可选的数据集保存时原样带回
 const activeNames = ref<string[]>([]);
-// 当前正在拖拽的字段占位符；拖拽结束后清空
-let draggingToken: null | string = null;
+let draggingToken: null | string = null; // 当前正在拖拽的字段占位符；拖拽结束后清空
 
-// 浏览器处理能力：随资源包清单走，未声明时只有服务端
-const ioCapabilities = ref<UniverIoCapabilities>({});
+const ioCapabilities = ref<UniverIoCapabilities>({}); // 浏览器处理能力：随资源包清单走，未声明时只有服务端
 const importVisible = ref(false);
 const importMode = ref<string>(IO_MODE.SERVER);
 
-// 光标位置与所在的表格行
-const selection = ref<AjWordSelection | null>(null);
+const selection = ref<AjWordSelection | null>(null); // 光标位置与所在的表格行
 const activeRow = ref<AjWordActiveRow | null>(null);
 const rowForm = reactive<RowForm>({
   enabled: false,
@@ -167,10 +162,9 @@ const positionText = computed(() => {
   return '正文';
 });
 
-/** 行设置里可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后 */
 const rowDataSetOptions = computed(() =>
   getRowDataSetOptions(activeRow.value, dataSet.value, rowForm.listKey),
-);
+); // 行设置里可选的数据集：行内字段引用的数据集在前，其余已加入的数据集在后
 
 /** 返回：有上一页时后退，否则回到数据报表列表 */
 function goBack() {

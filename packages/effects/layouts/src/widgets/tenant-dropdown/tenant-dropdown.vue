@@ -30,7 +30,6 @@ const props = defineProps<{
 
 const emit = defineEmits(['success']);
 
-// 租户列表
 const tenants = computed(() => props.tenantList ?? []);
 
 async function handleChange(id: number | undefined) {

@@ -34,7 +34,6 @@ const parent = inject('parent') as any;
 const documents = ref<AiKnowledgeDocumentRespVO[]>([]); // 实际导入的文档及其处理结果
 let pollingTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** 没有被导入的文件：跳过、不导入 */
 const skippedItems = computed(
   () =>
     (props.modelValue.importItems || []).filter(
@@ -42,7 +41,7 @@ const skippedItems = computed(
         item.result === KnowledgeImportResultEnum.SKIP ||
         item.result === KnowledgeImportResultEnum.CONFLICT,
     ) as { message: string; name: string; result: number }[],
-);
+); // 没有被导入的文件：跳过、不导入
 
 /** 判断文件处理是否结束（完成或失败） */
 function isFinished(doc: AiKnowledgeDocumentRespVO) {
@@ -52,10 +51,9 @@ function isFinished(doc: AiKnowledgeDocumentRespVO) {
   );
 }
 
-/** 判断所有文件是否都处理结束 */
 const allProcessComplete = computed(() =>
   documents.value.every((doc) => isFinished(doc)),
-);
+); // 判断所有文件是否都处理结束
 
 /** 完成按钮点击事件处理 */
 function handleComplete() {

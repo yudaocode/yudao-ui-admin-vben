@@ -39,8 +39,7 @@ const emit = defineEmits<{
 const scrollRef = useTemplateRef<HTMLDivElement>('scrollRef');
 const activeIdx = ref(0);
 
-/** 当前登录用户 id（成员列表过滤掉自己） */
-const selfUserId = computed(() => getCurrentUserId());
+const selfUserId = computed(() => getCurrentUserId()); // 当前登录用户 id（成员列表过滤掉自己）
 
 /**
  * 虚拟"所有人"项：群主 / 管理员（canAtAll=true）+ 关键字命中"所有人"前缀时存在

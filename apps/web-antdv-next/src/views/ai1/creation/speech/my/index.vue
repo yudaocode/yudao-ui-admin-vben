@@ -167,10 +167,9 @@ async function poll() {
   }
 }
 
-// 只有一个定时器：resume 时先清除旧的；组件卸载时自动停止
 const { pause, resume } = useIntervalFn(poll, POLL_INTERVAL, {
   immediate: false,
-});
+}); // 只有一个定时器：resume 时先清除旧的；组件卸载时自动停止
 
 function startPolling() {
   pollGen++;

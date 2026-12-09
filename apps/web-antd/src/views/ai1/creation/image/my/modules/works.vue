@@ -49,10 +49,9 @@ const loading = ref(false); // 列表的加载中
 const list = ref<AiImageRespVO[]>([]); // 列表的数据
 const total = ref(0); // 列表的总数
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
-/** 是否有生成中的任务 */
 const hasRunning = computed(() =>
   list.value.some((item) => item.status === AiImageStatusEnum.IN_PROGRESS),
-);
+); // 是否有生成中的任务
 let requestId = 0; // 请求序号：只采用最后一次请求的结果，避免轮询、翻页的旧响应覆盖
 
 /** 查询列表；silent 为 true 时不显示加载状态（轮询使用） */
@@ -110,7 +109,7 @@ function handleInpaint(image: AiImageRespVO) {
 
 // ========== 轮询 ==========
 
-let pollTimer: ReturnType<typeof setInterval> | undefined; // 轮询定时器
+let pollTimer: ReturnType<typeof setInterval> | undefined;
 let polling = false; // 静默轮询是否进行中：上一次未返回时不再发起
 
 /** 开始轮询：有生成中的任务时，静默刷新当前页（不重置页码） */

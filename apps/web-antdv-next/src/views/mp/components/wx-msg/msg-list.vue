@@ -17,7 +17,7 @@ const props = defineProps<{
 const SendFrom = {
   MpBot: 2,
   User: 1,
-} as const; // 发送来源
+} as const;
 
 function getAvatar(sendFrom: number) {
   return sendFrom === SendFrom.User

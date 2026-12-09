@@ -51,16 +51,15 @@ interface TemplateSelectData {
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore(); // FMS 状态
 
-const loading = ref(false); // 列表的加载中
+const loading = ref(false);
 const category = ref<number>(FMS_CLOSING_TEMPLATE_CATEGORY.DAILY_EXPENSE); // 当前模板分类
 const templates = ref<FmsClosingTemplateRespVO[]>([]); // 结账模板列表
 
 // 模板分类选项
 
-// 当前分类的模板列表
 const filteredTemplates = computed(() =>
   templates.value.filter((item) => item.category === category.value),
-);
+); // 当前分类的模板列表
 
 const [TemplateFormModal, templateFormModalApi] = useVbenModal({
   connectedComponent: TemplateForm,

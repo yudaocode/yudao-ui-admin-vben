@@ -16,7 +16,7 @@ type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
 /** AI PPT：查看大纲弹窗（素材 + 分镜），只读 */
 defineOptions({ name: 'AiPptOutlineForm' });
 
-const loading = ref(false); // 弹窗的加载中
+const loading = ref(false);
 const ppt = ref<AiPptRespVO>(); // PPT 详情
 const slides = computed<Slide[]>(() => ppt.value?.slides || []); // 分镜列表
 const getTitle = computed(() =>

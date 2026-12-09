@@ -102,7 +102,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 绑定用户信息 */
 const bindUser = ref<BrokerageUserRespVO | undefined>();
 
 /** 查询分销员 */

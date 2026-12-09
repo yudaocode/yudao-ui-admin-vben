@@ -28,7 +28,7 @@ import MaintenRecordList from './mainten-record-list.vue';
 import RepairList from './repair-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTabsName = ref('check'); // 当前资源页签
 const formData = ref<MesDvMachineryRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗

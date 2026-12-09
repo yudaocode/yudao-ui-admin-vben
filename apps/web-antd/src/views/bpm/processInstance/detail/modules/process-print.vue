@@ -71,11 +71,9 @@ const userName = computed(() => userStore.userInfo?.nickname ?? '');
 const printTime = ref(formatDate(new Date(), 'YYYY-MM-DD HH:mm'));
 const formFields = ref<FormFieldItem[]>([]);
 const printDataMap = ref<Record<string, string>>({});
-/** 表单字段权限，沿用审批详情的计算结果 */
-const fieldsPermission = ref<Record<string, string>>();
+const fieldsPermission = ref<Record<string, string>>(); // 表单字段权限，沿用审批详情的计算结果
 const BusinessFormComponent = shallowRef<any>();
 
-/** 打印配置 */
 const printObj = ref({
   id: 'printDivTag',
   popTitle: '&nbsp;',

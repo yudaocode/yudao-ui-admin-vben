@@ -79,10 +79,8 @@ const { hasAccessByCodes } = useAccess();
 const { closeCurrentTab } = useTabs();
 
 const loading = ref(false);
-/** 退回修改中的任务编号：当前用户是修改人时，由后端返回 */
-const revisionTaskId = ref<string>();
-/** 退回修改的批次编号：重新提交时传递，避免过期的页面提交 */
-const revisionId = ref<string>();
+const revisionTaskId = ref<string>(); // 退回修改中的任务编号：当前用户是修改人时，由后端返回
+const revisionId = ref<string>(); // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
 const resubmitLoading = ref(false);
 
 const processInstanceLoading = ref(false);
@@ -114,18 +112,14 @@ const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
 const userOptions = ref<UserSimpleRespVO[]>([]);
 
 const fApi = ref<any>();
-/** 流程实例的表单详情 */
 const detailForm = ref({
   rule: [],
   option: {},
   value: {},
-});
-/** 表单可以编辑的字段 */
-const writableFields: Array<string> = [];
-/** 表单字段权限，打印时沿用 */
-const fieldsPermission = ref<Record<string, string>>();
-/** 业务表单的异步组件 */
-const BusinessFormComponent = shallowRef<any>(null);
+}); // 流程实例的表单详情
+const writableFields: Array<string> = []; // 表单可以编辑的字段
+const fieldsPermission = ref<Record<string, string>>(); // 表单字段权限，打印时沿用
+const BusinessFormComponent = shallowRef<any>(null); // 业务表单的异步组件
 
 /** 加载流程实例详情 */
 async function getDetail() {

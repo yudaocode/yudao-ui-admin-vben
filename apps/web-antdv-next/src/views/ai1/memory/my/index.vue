@@ -16,7 +16,7 @@ import { SessionMemoryDrawer } from '#/views/ai1/session/components';
 /** 我的记忆 */
 defineOptions({ name: 'AiMemoryMy' });
 
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const keyword = ref(''); // Agent 筛选关键词
 const agents = ref<AiAgentRespVO[]>([]); // 已开启记忆的可用 Agent
 

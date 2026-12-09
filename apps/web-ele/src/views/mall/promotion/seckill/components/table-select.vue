@@ -31,8 +31,8 @@ const emit = defineEmits<{
   change: [activity: SeckillActivityRespVO | SeckillActivityRespVO[]];
 }>();
 
-const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
-const categoryTreeList = ref<any[]>([]); // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]);
+const categoryTreeList = ref<any[]>([]);
 
 /** 单选：处理选中变化 */
 function handleRadioChange() {
@@ -55,7 +55,6 @@ const formatSeckillPrice = (products: SeckillProductRespVO[]) => {
   return `￥${fenToYuan(seckillPrice)}`;
 };
 
-/** 搜索表单 Schema */
 const formSchema = computed<VbenFormSchema[]>(() => [
   {
     fieldName: 'name',
@@ -76,9 +75,8 @@ const formSchema = computed<VbenFormSchema[]>(() => [
       options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
     },
   },
-]);
+]); // 搜索表单 Schema
 
-/** 表格列配置 */
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {

@@ -38,7 +38,7 @@ const rules = reactive<FormRules>({
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
   parentId: [{ required: true, message: '父级编号不能为空', trigger: 'blur' }],
 });
-const demo02CategoryTree = ref<any[]>([]); // 树形结构
+const demo02CategoryTree = ref<any[]>([]);
 
 /** 重置表单 */
 function resetForm() {

@@ -39,33 +39,30 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ success: [] }>();
 
-const visible = ref(false); // 弹窗是否打开
-const importing = ref(false); // 导入中
+const visible = ref(false);
+const importing = ref(false);
 const candidates = ref<AiDramaStoryboardRespVO[][]>([]); // 候选方案
 const candidateIndex = ref(0); // 当前方案
-/** 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准 */
-const context = ref<{ projectId: number; scriptId?: number }>();
+const context = ref<{ projectId: number; scriptId?: number }>(); // 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准
 function getContextKey() {
   return context.value
     ? `${context.value.projectId}:${context.value.scriptId}`
     : '';
 }
-/** 进行中的规划：所属的项目、剧本；其它剧本的窗口中不算规划中 */
-let planRequestId = 0;
+let planRequestId = 0; // 进行中的规划：所属的项目、剧本；其它剧本的窗口中不算规划中
 const planRequest = ref<{ id: number; key: string }>();
 const planning = computed(
   () => !!planRequest.value && planRequest.value.key === getContextKey(),
 );
 
 const current = computed(() => candidates.value[candidateIndex.value] || []);
-/** 规划提示：带上第几个镜头 */
 const planWarnings = computed(() =>
   current.value.flatMap((item, index) =>
     (item.planWarnings || []).map(
       (warning) => `第 ${index + 1} 镜「${item.title || ''}」：${warning}`,
     ),
   ),
-);
+); // 规划提示：带上第几个镜头
 const totalDuration = computed(() =>
   current.value.reduce((sum, item) => sum + (item.duration || 0), 0),
 );
@@ -75,7 +72,6 @@ function getSceneNumber(item: AiDramaStoryboardRespVO): number {
   return (item.continuity?.sceneNumber as number) ?? item.sceneNo ?? 0;
 }
 
-/** 检查点：每个原文场次的镜头数、时长 */
 const checkpoints = computed(() => {
   const map = new Map<
     number,
@@ -93,7 +89,7 @@ const checkpoints = computed(() => {
     map.set(sceneNumber, checkpoint);
   });
   return [...map.values()].toSorted((a, b) => a.sceneNumber - b.sceneNumber);
-});
+}); // 检查点：每个原文场次的镜头数、时长
 
 const columns = [
   { title: '#', key: 'index', width: 50, align: 'center' as const },

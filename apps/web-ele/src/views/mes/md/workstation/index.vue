@@ -22,7 +22,7 @@ import { BarcodeDetail } from '#/views/mes/wm/barcode/components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,

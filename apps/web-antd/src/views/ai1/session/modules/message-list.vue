@@ -42,7 +42,7 @@ const emit = defineEmits<{
   toggleSource: [message: AiSessionMessageItem, type: string]; // 打开、收起来源栏
 }>();
 
-const { copy } = useClipboard(); // 复制
+const { copy } = useClipboard();
 
 /** 复制正文：不含思考、工具 */
 async function handleCopy(item: AiSessionMessageItem) {
@@ -101,8 +101,8 @@ function canEdit(item: AiSessionMessageItem) {
   return lastUser?.id === item.id;
 }
 
-const scrollRef = ref<HTMLElement>(); // 滚动容器
-const nearBottom = ref(true); // 是否贴近底部
+const scrollRef = ref<HTMLElement>();
+const nearBottom = ref(true);
 
 /** 助手消息是否已有可见内容 */
 function hasVisiblePart(item: AiSessionMessageItem) {

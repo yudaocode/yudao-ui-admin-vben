@@ -44,9 +44,9 @@ const emit = defineEmits<{ success: [] }>();
 
 const POLL_INTERVAL = 5000; // 音乐生成中的轮询间隔（毫秒）
 
-const visible = ref(false); // 弹窗是否打开
-const loading = ref(false); // 列表加载中
-const generating = ref(false); // 生成中
+const visible = ref(false);
+const loading = ref(false);
+const generating = ref(false);
 const list = ref<AiMusicRespVO[]>([]); // 我的 AI 音乐
 const models = ref<AiModelRespVO[]>([]); // 音乐模型
 const storyboardIds = ref<number[]>([]); // 选用时使用的镜头
@@ -137,8 +137,7 @@ async function handleUse(row: AiMusicRespVO) {
   emit('success');
 }
 
-// 有生成中的音乐时轮询
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: ReturnType<typeof setInterval> | undefined; // 有生成中的音乐时轮询
 function stopPolling() {
   if (timer) {
     clearInterval(timer);

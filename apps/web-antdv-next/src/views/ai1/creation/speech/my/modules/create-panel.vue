@@ -45,7 +45,7 @@ const emit = defineEmits<{
   submitted: [id: number]; // 提交成功
 }>();
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref();
 const submitting = ref(false);
 const formData = reactive({
   modelId: undefined as number | undefined,
@@ -98,8 +98,7 @@ const modelOptions = computed(() =>
   })),
 );
 
-/** 音色：推荐音色 + 正在输入、已选的其它音色（允许输入服务商的其它音色） */
-const voiceKeyword = ref('');
+const voiceKeyword = ref(''); // 音色：推荐音色 + 正在输入、已选的其它音色（允许输入服务商的其它音色）
 const voiceOptions = computed(() => {
   const options = (currentModel.value?.voices || []).map((item) => ({
     label: `${item.name}（${item.value}）`,

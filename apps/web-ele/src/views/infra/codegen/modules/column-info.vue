@@ -15,7 +15,6 @@ const props = defineProps<{
   columns?: CodegenColumnRespVO[];
 }>();
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useCodegenColumnTableColumns(),
@@ -44,7 +43,6 @@ function filterDictTypeMethod(query: string) {
   dictTypeQuery.value = query;
 }
 
-/** 过滤后的字典类型选项：支持 type 或 name，忽略大小写 */
 const filteredDictTypeOptions = computed(() => {
   const query = dictTypeQuery.value.toLowerCase();
   if (!query) {
@@ -55,7 +53,7 @@ const filteredDictTypeOptions = computed(() => {
       item.type.toLowerCase().includes(query) ||
       item.name.toLowerCase().includes(query),
   );
-});
+}); // 过滤后的字典类型选项：支持 type 或 name，忽略大小写
 
 /** 监听外部传入的列数据 */
 watch(

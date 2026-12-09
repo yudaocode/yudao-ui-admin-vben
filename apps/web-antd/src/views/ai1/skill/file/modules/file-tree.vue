@@ -40,10 +40,10 @@ const editable = computed(
 ); // 是否可编辑：非只读，且有修改权限
 
 const loading = ref(false); // 树的加载中
-const treeData = ref<any[]>([]); // 树的数据
-const expandedKeys = ref<number[]>([]); // 展开的节点
-const selectedKeys = ref<number[]>([]); // 选中的节点
-const selectedNode = ref<AiSkillFileRespVO>(); // 当前选中的节点
+const treeData = ref<any[]>([]);
+const expandedKeys = ref<number[]>([]);
+const selectedKeys = ref<number[]>([]);
+const selectedNode = ref<AiSkillFileRespVO>();
 
 /** 是否为目录节点 */
 function isDirectory(node: AiSkillFileRespVO) {

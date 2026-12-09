@@ -45,7 +45,6 @@ const currentTemplates = computed(() =>
   ),
 ); // 当前分类的凭证模板列表
 
-/** 凭证模板表格列 */
 const templateColumns = [
   { title: '模板名称', dataIndex: 'name', ellipsis: true },
   {
@@ -55,7 +54,7 @@ const templateColumns = [
     width: 100,
   },
   { title: '操作', key: 'action', align: 'center' as const, width: 120 },
-];
+]; // 凭证模板表格列
 
 /** 查询列表 */
 async function getList() {

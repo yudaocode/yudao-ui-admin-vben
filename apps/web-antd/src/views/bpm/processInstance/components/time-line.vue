@@ -100,13 +100,12 @@ const nodeTypeSvgMap = {
     icon: 'icon-park-outline:tree-diagram',
   },
 } as Record<BpmNodeTypeEnum, { color: string; icon: string }>;
-/** 只有状态是 -1、0、1、8 才展示头像右下角的状态小图标 */
 const onlyStatusIconShow = [
   BpmTaskStatusEnum.NOT_START,
   BpmTaskStatusEnum.WAIT,
   BpmTaskStatusEnum.RUNNING,
   BpmTaskStatusEnum.WAIT_REVISION,
-];
+]; // 只有状态是 -1、0、1、8 才展示头像右下角的状态小图标
 
 /** 获取审批节点类型图标 */
 function getApprovalNodeTypeIcon(nodeType: BpmNodeTypeEnum) {
@@ -157,8 +156,7 @@ const [UserSelectModalComp, userSelectModalApi] = useVbenModal({
 });
 const selectedActivityNodeId = ref<string>();
 const selectedUsers = ref<number[]>([]);
-/** 自定义审批人：key 是 activityId，value 是用户列表 */
-const customApproveUsers = ref<Record<string, any[]>>({});
+const customApproveUsers = ref<Record<string, any[]>>({}); // 自定义审批人：key 是 activityId，value 是用户列表
 
 /** 打开选择用户弹窗 */
 function handleSelectUser(activityId: string, selectedList: any[]) {

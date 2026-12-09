@@ -36,20 +36,19 @@ dayjs.extend(relativeTime);
 
 const message = ref(''); // 消息弹窗
 const { replaceEmoji } = useEmoji();
-const messageList = ref<KeFuMessageRespVO[]>([]); // 消息列表
+const messageList = ref<KeFuMessageRespVO[]>([]);
 const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
-const showNewMessageTip = ref(false); // 显示有新消息提示
+const showNewMessageTip = ref(false);
 const queryParams = reactive({
   conversationId: 0,
   createTime: undefined,
 });
 const total = ref(0); // 消息总条数
 const refreshContent = ref(false); // 内容刷新,主要解决会话消息页面高度不一致导致的滚动功能精度失效
-const kefuStore = useMallKefuStore(); // 客服缓存
-const skipGetMessageList = ref(false); // 跳过消息获取
+const kefuStore = useMallKefuStore();
+const skipGetMessageList = ref(false);
 const loadHistory = ref(false); // 加载历史消息
 
-/** 获悉消息内容 */
 const getMessageContent = computed(
   () => (item: any) => jsonParse(item.content),
 );
@@ -88,13 +87,12 @@ function pushMessage(message: any) {
   messageList.value.push(message);
 }
 
-/** 按照时间倒序，获取消息列表 */
 const getMessageList0 = computed(() => {
   // 使用展开运算符创建新数组，避免直接修改原数组
   return [...messageList.value].toSorted(
     (a: any, b: any) => a.createTime - b.createTime,
   );
-});
+}); // 按时间倒序
 
 /** 刷新消息列表 */
 async function refreshMessageList(message?: any) {

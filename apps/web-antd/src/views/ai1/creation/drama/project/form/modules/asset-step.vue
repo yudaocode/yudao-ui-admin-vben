@@ -55,7 +55,7 @@ defineOptions({ name: 'AiDramaAssetStep' });
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ next: [step: number]; refresh: [] }>();
 
-const activeTab = ref('character'); // 当前标签
+const activeTab = ref('character');
 const characterDrawerRef = ref<InstanceType<typeof CharacterDrawer>>();
 const locationFormRef = ref<InstanceType<typeof LocationForm>>();
 const propFormRef = ref<InstanceType<typeof PropForm>>();
@@ -66,17 +66,14 @@ const imageModels = ref<AiModelRespVO[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 选中的绘画模型
 const generatingMissing = ref(false); // 是否批量补图中
 
-/** 当前的道具：不含关键帧、历史版本 */
-const propList = computed(() => getDramaProps(props.detail.visualAssets));
+const propList = computed(() => getDramaProps(props.detail.visualAssets)); // 当前的道具：不含关键帧、历史版本
 
-/** 当前分镜的镜头序号：道具关联镜头时选择 */
 const sceneNos = computed(() =>
   props.detail.storyboards
     .filter((item) => item.scriptId === props.detail.script?.id && item.sceneNo)
     .map((item) => item.sceneNo!),
-);
+); // 当前分镜的镜头序号：道具关联镜头时选择
 
-/** 已出图的数量 */
 const readiness = computed(() => {
   const appearances = props.detail.characters.flatMap(
     (item) => item.appearances,
@@ -89,7 +86,7 @@ const readiness = computed(() => {
     location: count(props.detail.locations, (item) => !!item.imageUrls?.length),
     prop: count(propList.value, (item) => !!item.imageUrl),
   };
-});
+}); // 已出图的数量
 
 /** 出图 */
 async function handleGenerate(

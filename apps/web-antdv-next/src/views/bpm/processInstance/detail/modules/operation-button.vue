@@ -123,23 +123,18 @@ function openSignatureModal() {
 
 // ========== 审批信息 ==========
 const runningTask = ref<any>();
-/** 审批通过时，额外的补充信息 */
-const approveForm = ref<any>({});
-/** 审批通过补充信息表单的 form-create API */
-const approveFormFApi = ref<any>({});
+const approveForm = ref<any>({}); // 审批通过时，额外的补充信息
+const approveFormFApi = ref<any>({}); // 审批通过补充信息表单的 form-create API
 const nodeTypeName = ref('审批');
 
 const reasonRequire = ref();
 const approveFormRef = ref<FormInstance>();
 // @ts-expect-error: template ref is retained for future provider expansion
 const approveSignFormRef = ref();
-/** 下一个审批节点信息 */
 const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]);
 const nextAssigneesTimelineRef = ref();
-/** 请求序号：onChange 高频触发时，丢弃过期请求结果 */
-let nextApprovalRequestId = 0;
-/** 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成 */
-let pendingNextNodesTask: null | Promise<unknown> = null;
+let nextApprovalRequestId = 0; // 请求序号：onChange 高频触发时，丢弃过期请求结果
+let pendingNextNodesTask: null | Promise<unknown> = null; // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
 const approveReasonForm: any = reactive({
   reason: '',
   signPicUrl: '',
@@ -409,11 +404,10 @@ async function initNextAssigneesFormField() {
   }
 }
 
-/** onChange 高频触发时合并 300ms 内的连续按键，减少网关查询请求 */
 const debouncedInitNextAssigneesFormField = useDebounceFn(
   initNextAssigneesFormField,
   300,
-);
+); // onChange 高频触发时合并 300ms 内的连续按键，减少网关查询请求
 
 /** 选择下一个节点的审批人 */
 function selectNextAssigneesConfirm(id: string, userList: any[]) {
@@ -844,8 +838,7 @@ function handleSignFinish(url: string) {
   approveFormRef.value?.validateFields(['signPicUrl']);
 }
 
-/** 附件图片预览 */
-const imagePreviewOpen = ref(false);
+const imagePreviewOpen = ref(false); // 附件图片预览
 const imagePreviewUrl = ref('');
 
 /** 判断文件是否为图片类型 */

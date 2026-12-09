@@ -25,8 +25,7 @@ export interface FormField {
   precision?: number; // 计数器的精度
 }
 
-/** 模糊匹配的提示 */
-const LIKE_HELP = '模糊匹配：% 匹配任意多个字符，_ 匹配任意一个字符';
+const LIKE_HELP = '模糊匹配：% 匹配任意多个字符，_ 匹配任意一个字符'; // 模糊匹配的提示
 
 /**
  * 获得表单字段的查询方式；返回 undefined 时，表示暂不支持，不展示搜索项

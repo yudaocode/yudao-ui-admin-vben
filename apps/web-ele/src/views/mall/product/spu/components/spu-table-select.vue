@@ -28,10 +28,9 @@ const emit = defineEmits<{
   change: [spu: ProductSpuRespVO | ProductSpuRespVO[]];
 }>();
 
-const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
-const categoryTreeList = ref<any[]>([]); // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]);
+const categoryTreeList = ref<any[]>([]);
 
-/** 弹窗显示状态 */
 const visible = ref(false);
 const initData = ref<ProductSpuRespVO | ProductSpuRespVO[]>();
 
@@ -44,7 +43,6 @@ function handleRadioChange() {
   }
 }
 
-/** 搜索表单 Schema */
 const formSchema = computed<VbenFormSchema[]>(() => [
   {
     fieldName: 'name',
@@ -80,9 +78,8 @@ const formSchema = computed<VbenFormSchema[]>(() => [
       clearable: true,
     },
   },
-]);
+]); // 搜索表单 Schema
 
-/** 表格列配置 */
 const gridColumns = computed<VxeGridProps['columns']>(() => {
   const columns: VxeGridProps['columns'] = [];
   if (props.multiple) {

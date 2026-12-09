@@ -37,10 +37,8 @@ const list = computed<ImGroupRequestRespVO[]>(() =>
   groupId.value ? groupList.value : groupRequestStore.unhandledList,
 );
 
-/** 顶部卡片：最新一条；空数组时为 null */
-const latest = computed(() => list.value[0] || null);
-/** 历史列表：除最新一条外的其余 */
-const histories = computed(() => list.value.slice(1));
+const latest = computed(() => list.value[0] || null); // 顶部卡片：最新一条；空数组时为 null
+const histories = computed(() => list.value.slice(1)); // 历史列表：除最新一条外的其余
 
 /** 打开 dialog 时拉数据：单群拉 API；全局直接读 store；关闭时清掉单群缓存 */
 watch(

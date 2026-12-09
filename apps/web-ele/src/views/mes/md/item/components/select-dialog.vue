@@ -21,8 +21,8 @@ const emit = defineEmits<{
   selected: [rows: MesMdItemRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
+const open = ref(false);
+const multiple = ref(true);
 const selectedRows = ref<MesMdItemRespVO[]>([]); // 已选物料列表
 const selectedItemTypeId = ref<number>(); // 当前筛选分类编号
 const preSelectedIds = ref<number[]>([]); // 预选物料编号列表

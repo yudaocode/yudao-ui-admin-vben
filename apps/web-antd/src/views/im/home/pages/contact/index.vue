@@ -49,7 +49,6 @@ type Selection =
 const selection = ref<null | Selection>(null);
 const keyword = ref('');
 
-/** 选中申请详情：详情用 store 里的最新副本（同意 / 拒绝后状态会变） */
 const currentRequest = computed<FriendRequest>(() => {
   const req =
     selection.value?.type === 'request' ? selection.value.request : null;
@@ -57,7 +56,7 @@ const currentRequest = computed<FriendRequest>(() => {
     return {} as FriendRequest;
   }
   return friendStore.getFriendRequest(req.id) || req;
-});
+}); // 选中申请详情：详情用 store 里的最新副本（同意 / 拒绝后状态会变）
 
 /** 我相关的申请列表（用 friendStore 里的实时副本，便于通知到达后自动刷新） */
 const friendRequests = computed<FriendRequest[]>(

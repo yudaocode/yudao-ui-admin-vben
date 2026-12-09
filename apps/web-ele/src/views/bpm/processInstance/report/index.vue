@@ -34,8 +34,7 @@ const { query } = useRoute();
 const processDefinitionId = query.processDefinitionId as string;
 
 const formFields = ref<FormField[]>([]);
-/** 最近一次的列表请求：较早的请求返回时，改为等待它的结果，避免覆盖较新的结果 */
-let latestQuery: Promise<any> | undefined;
+let latestQuery: Promise<any> | undefined; // 最近一次的列表请求：较早的请求返回时，改为等待它的结果，避免覆盖较新的结果
 
 /** 加载流程定义的表单字段 */
 async function getProcessDefinitionData() {

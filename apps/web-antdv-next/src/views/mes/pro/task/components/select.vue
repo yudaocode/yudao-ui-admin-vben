@@ -37,9 +37,9 @@ const emit = defineEmits<{
   change: [item: MesProTaskRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof ProTaskSelectDialog>>(); // 任务选择弹窗
-const hovering = ref(false); // 是否悬停
+const hovering = ref(false);
 const selectedItem = ref<MesProTaskRespVO>(); // 选中的任务
 
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编号

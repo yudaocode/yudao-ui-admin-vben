@@ -36,7 +36,7 @@ const modelValue = defineModel<number>(); // 选中的模型编号
 const list = ref<AiModelRespVO[]>([]); // 模型列表
 const selectedModel = computed(() =>
   list.value.find((item) => item.id === modelValue.value),
-); // 选中的模型
+);
 
 /** 加载模型列表 */
 async function getList() {

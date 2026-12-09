@@ -26,7 +26,7 @@ const props = withDefaults(
     formType: 'update',
   },
 );
-const isEditable = computed(() => props.formType !== 'detail'); // 是否可编辑
+const isEditable = computed(() => props.formType !== 'detail');
 const list = ref<MesCalPlanTeamRespVO[]>([]); // 计划班组列表
 const memberList = ref<MesCalTeamMemberRespVO[]>([]); // 班组成员列表
 const selectedTeamId = ref<number>(); // 选中班组编号

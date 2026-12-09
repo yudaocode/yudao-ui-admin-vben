@@ -20,8 +20,8 @@ const emit = defineEmits<{
   selected: [rows: MesDvCheckPlanRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(false); // 是否多选
+const open = ref(false);
+const multiple = ref(false);
 const fixedType = ref<number>(); // 固定计划类型筛选
 const fixedStatus = ref<number>(); // 固定状态筛选
 const selectedRows = ref<MesDvCheckPlanRespVO[]>([]); // 已选方案列表

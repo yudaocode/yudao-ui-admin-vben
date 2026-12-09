@@ -50,10 +50,9 @@ const FACE_TAB = {
 } as const;
 const packTabKey = (packId: number) => `pack:${packId}`;
 
-const activeTab = ref<string>(FACE_TAB.EMOJI); // 当前激活的 tab
+const activeTab = ref<string>(FACE_TAB.EMOJI);
 
-/** 是否完整模式（含个人 / 系统包 tab） */
-const isFullMode = computed(() => props.mode === 'full');
+const isFullMode = computed(() => props.mode === 'full'); // 是否完整模式（含个人 / 系统包 tab）
 
 const uploading = ref(false); // 上传中标记，避免连续点击触发并发上传
 

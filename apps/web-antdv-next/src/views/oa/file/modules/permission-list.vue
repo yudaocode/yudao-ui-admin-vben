@@ -28,8 +28,8 @@ defineOptions({ name: 'OaFilePermissionList' });
 const emit = defineEmits(['success']);
 
 const nodeId = ref(0); // 文件节点编号
-const userList = ref<UserSimpleRespVO[]>([]); // 用户列表
-const deptList = ref<DeptSimpleRespVO[]>([]); // 部门列表
+const userList = ref<UserSimpleRespVO[]>([]);
+const deptList = ref<DeptSimpleRespVO[]>([]);
 
 const [PermissionFormModal, permissionFormModalApi] = useVbenModal({
   connectedComponent: PermissionForm,

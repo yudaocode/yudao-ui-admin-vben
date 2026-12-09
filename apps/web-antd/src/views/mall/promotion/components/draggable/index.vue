@@ -9,7 +9,6 @@ import VueDraggable from 'vuedraggable';
 /** 拖拽组件封装 */
 defineOptions({ name: 'Draggable' });
 
-/** 定义属性 */
 const props = defineProps({
   modelValue: {
     type: Array,

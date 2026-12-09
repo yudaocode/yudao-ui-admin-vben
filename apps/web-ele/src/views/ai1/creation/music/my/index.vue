@@ -33,8 +33,8 @@ import EditForm from './modules/edit-form.vue';
 /** AI 音乐：用户创作页 */
 defineOptions({ name: 'AiMusicIndex' });
 
-const route = useRoute(); // 路由
-const router = useRouter(); // 路由
+const route = useRoute();
+const router = useRouter();
 
 const POLL_INTERVAL = 5000; // 有未结束作品时的刷新间隔
 

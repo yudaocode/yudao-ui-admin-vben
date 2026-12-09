@@ -40,8 +40,7 @@ const props = withDefaults(
 const friendStore = useFriendStore();
 const groupStore = useGroupStore();
 const mergedUrl = ref('');
-// 竞态保护：丢弃过期 await 结果
-let mergeToken = 0;
+let mergeToken = 0; // 竞态保护：丢弃过期 await 结果
 
 /** 按容器 size × DPR 算 canvas 实际像素，避免 2x / 3x retina 屏拼图糊；DPR 封顶 3 防止超高分辨率画布过大 */
 function getTargetSize(size: number): number {

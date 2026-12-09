@@ -13,8 +13,8 @@ const props = defineProps<{
   studentId?: number; // 学生编号（主表的关联字段）
 }>();
 
-const loading = ref(true); // 列表的加载中
-const list = ref<Demo03Course[]>([]); // 列表的数据
+const loading = ref(true);
+const list = ref<Demo03Course[]>([]);
 /** 查询列表 */
 async function getList() {
   loading.value = true;

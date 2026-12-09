@@ -31,15 +31,13 @@ defineOptions({ name: 'BpmProcessInstanceCreate' });
 const route = useRoute();
 
 const loading = ref(true);
-/** 重新发起时的流程实例编号 */
-const processInstanceId: any = route.query.processInstanceId;
+const processInstanceId: any = route.query.processInstanceId; // 重新发起时的流程实例编号
 
 const categoryList: any = ref([]);
 const activeCategory = ref('');
 
 const searchName = ref('');
 const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]);
-/** 搜索过滤后的流程定义 */
 const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]);
 
 const selectProcessDefinition = ref();
@@ -110,7 +108,6 @@ function handleQuery() {
   }
 }
 
-/** 流程定义的分组 */
 const processDefinitionGroup = computed(() => {
   if (!processDefinitionList.value?.length) {
     return {};
@@ -143,7 +140,6 @@ async function handleSelect(
   processDefinitionDetailRef.value?.initProcessInfo(row, formVariables);
 }
 
-/** 过滤出有流程的分类列表。目的：只展示有流程的分类 */
 const availableCategories = computed(() => {
   if (!categoryList.value?.length || !processDefinitionGroup.value) {
     return [];
@@ -154,7 +150,7 @@ const availableCategories = computed(() => {
   return categoryList.value.filter((category: BpmCategoryRespVO) =>
     availableCategoryCodes.includes(category.code),
   );
-});
+}); // 过滤出有流程的分类列表。目的：只展示有流程的分类
 
 /** 监听可用分类变化，自动设置正确的活动分类 */
 watch(

@@ -41,8 +41,8 @@ interface SpuSelectProps {
 }
 
 // ============ 数据状态 ============
-const categoryList = ref<ProductCategoryRespVO[]>([]); // 分类列表
-const categoryTreeList = ref<ProductCategoryRespVO[]>([]); // 分类树
+const categoryList = ref<ProductCategoryRespVO[]>([]);
+const categoryTreeList = ref<ProductCategoryRespVO[]>([]);
 const propertyList = ref<PropertyAndValues[]>([]); // 商品属性列表
 const spuData = ref<ProductSpuRespVO>(); // 当前展开的商品详情
 const isExpand = ref(false); // 控制 SKU 列表显示
@@ -173,7 +173,7 @@ const gridColumns = computed<VxeTableGridOptions['columns']>(() => {
     }
     return col;
   });
-}); // 表格列配置
+});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -235,7 +235,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-const visible = ref(false); // 弹窗显示状态
+const visible = ref(false);
 
 /** 打开弹窗 */
 async function openModal() {

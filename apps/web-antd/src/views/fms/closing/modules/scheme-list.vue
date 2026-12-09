@@ -54,9 +54,9 @@ const PROFIT_LOSS_SCHEME_ID = -1; // 结转损益方案的页面选择标识
 const loading = ref(false); // 方案数据的加载中
 const generating = ref(false); // 结转凭证的生成中
 const voucherWords = ref<FmsVoucherWordRespVO[]>([]); // 凭证字列表
-const leafSubjects = ref<FmsSubjectRespVO[]>([]); // 末级科目列表
+const leafSubjects = ref<FmsSubjectRespVO[]>([]);
 const closingSchemes = ref<FmsClosingSchemeRespVO[]>([]); // 结账方案列表
-const selectedSchemeIds = ref<number[]>([]); // 选中的方案编号数组
+const selectedSchemeIds = ref<number[]>([]);
 
 const monthLabel = computed(() =>
   dayjs(`${props.month}-01`).format('YYYY年MM月'),

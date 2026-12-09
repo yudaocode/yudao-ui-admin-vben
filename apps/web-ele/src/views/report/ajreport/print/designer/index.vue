@@ -134,8 +134,7 @@ interface FieldGroup {
   key: string;
   label: string;
 }
-/** 样例数据：只在本页内存，用来列出可绑定字段；不保存、不发后端 */
-const sample = ref<PrintSampleData>({});
+const sample = ref<PrintSampleData>({}); // 样例数据：只在本页内存，用来列出可绑定字段；不保存、不发后端
 const sampleFields = computed(() => collectPrintSampleFields(sample.value));
 const sampleDialogVisible = ref(false);
 const sampleDraft = ref('{}');
@@ -173,17 +172,15 @@ const tryRows = ref<null | Record<string, any>[]>(null); // 试查结果；null 
 // 当前数据集的请求（字段与参数、试查）：切换数据集时中止，上一次还没返回的请求返回后丢弃
 let dataSetAbort = new AbortController();
 
-/** 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回 */
 const unavailableSetCode = computed(() => {
   const saved = template.value?.setCode;
   return saved && !dataSetOptions.value.some((item) => item.code === saved)
     ? saved
     : '';
-});
-/** 当前选择与库里保存的关联一致：试查走模板取数接口 */
+}); // 已保存、但不在可选列表里的关联（停用或不可选）：不重新选择就保留，保存时原样带回
 const isSavedDataSet = computed(
   () => !!setCode.value && setCode.value === template.value?.setCode,
-);
+); // 当前选择与库里保存的关联一致：试查走模板取数接口
 const dataSetTitle = computed(() =>
   dataSetMeta.value
     ? `${dataSetMeta.value.name}（${setCode.value}）`
@@ -272,14 +269,13 @@ function openTryDialog() {
   tryVisible.value = true;
 }
 
-/** 试查结果的列：前 20 行字段的并集 */
 const tryColumns = computed<string[]>(() => {
   const columns = new Set<string>();
   for (const row of (tryRows.value || []).slice(0, 20)) {
     Object.keys(row).forEach((key) => columns.add(key));
   }
   return [...columns];
-});
+}); // 试查结果的列：前 20 行字段的并集
 
 /** 试查结果的单元格：对象、数组转成 JSON 文本；字段名含「.」时按键取值，不按路径取值 */
 function tryCellText(row: Record<string, any>, column: string) {
@@ -346,7 +342,6 @@ async function handleTry() {
   }
 }
 
-/** 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径 */
 const fieldGroups = computed<FieldGroup[]>(() => {
   const groups: FieldGroup[] = [];
   if (setCode.value) {
@@ -382,16 +377,15 @@ const fieldGroups = computed<FieldGroup[]>(() => {
     label: '样例数据',
   });
   return groups;
-});
+}); // 字段分组：数据集在前；明细数组（表格）在前，其余字段按 a.b 路径
 
-/** 属性面板的字段下拉：同一字段只列一次 */
 const fieldOptions = computed(() => {
   const seen = new Set<string>();
   return fieldGroups.value
     .flatMap((group) => group.fields)
     .filter((field) => !seen.has(field.value) && seen.add(field.value))
     .map((field) => ({ ...field, label: `${field.label} · ${field.value}` }));
-});
+}); // 属性面板的字段下拉：同一字段只列一次
 
 /** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
 function tableColumns(path: unknown): string[] | undefined {
@@ -399,13 +393,12 @@ function tableColumns(path: unknown): string[] | undefined {
   return sampleFields.value.tables[path] || dataSetFields.value.tables[path];
 }
 
-/** 表格列字段：选中表格绑定的明细数组的行内字段 */
 const columnFieldOptions = computed(() =>
   (tableColumns(selection.value?.options.field) || []).map((field) => ({
     label: field,
     value: field,
   })),
-);
+); // 表格列字段：选中表格绑定的明细数组的行内字段
 
 /** 字段转画布元素 */
 function fieldPayload(field: { label: string; value: string }) {

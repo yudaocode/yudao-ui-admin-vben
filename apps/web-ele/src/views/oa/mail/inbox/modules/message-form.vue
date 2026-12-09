@@ -30,16 +30,15 @@ defineOptions({ name: 'OaMailMessageForm' });
 
 const props = defineProps<{ data: OaMailMessageApi.MailMessage }>();
 const emit = defineEmits(['success', 'close']);
-const formLoading = ref(false); // 表单提交中
+const formLoading = ref(false);
 const fileList = ref<UploadUserFile[]>([]); // 本次新增附件
-const formData = ref<OaMailMessageApi.MailMessage>({ ...props.data }); // 表单数据
+const formData = ref<OaMailMessageApi.MailMessage>({ ...props.data });
 
-// 正文字数（不计空白字符）
 const wordCount = computed(() => {
   const element = document.createElement('div');
   element.innerHTML = formData.value.content || '';
   return [...(element.textContent || '').replaceAll(/\s/g, '')].length;
-});
+}); // 正文字数（不计空白字符）
 
 /** 移除草稿或转发邮件中不再保留的附件 */
 function removeAttachment(part: string) {

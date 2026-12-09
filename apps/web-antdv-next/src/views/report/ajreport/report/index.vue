@@ -21,7 +21,6 @@ import { getReportByCode } from '#/api/report/ajreport/report';
  */
 defineOptions({ name: 'ReportAjReport' });
 
-// 各查看器体积大，按类型异步加载
 const viewers: Record<string, Component> = {
   [AJ_REPORT_TYPE.EXCEL]: defineAsyncComponent(
     () => import('../document/excel/viewer/index.vue'),
@@ -32,7 +31,7 @@ const viewers: Record<string, Component> = {
   [AJ_REPORT_TYPE.PDF]: defineAsyncComponent(
     () => import('../document/pdf/viewer/index.vue'),
   ),
-};
+}; // 各查看器体积大，按类型异步加载
 
 const route = useRoute();
 

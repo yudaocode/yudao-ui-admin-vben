@@ -36,12 +36,11 @@ defineOptions({ name: 'AiDramaTaskList' });
 
 type TaskAction = 'resubmit' | 'sync' | 'updateFail';
 
-/** 任务操作：重新提交、同步状态、标记失败 */
 const ACTIONS = {
   resubmit: { text: '重新提交', api: resubmitDramaTask },
   sync: { text: '同步状态', api: syncDramaTask },
   updateFail: { text: '标记失败', api: updateDramaTaskFail },
-};
+}; // 任务操作：重新提交、同步状态、标记失败
 
 const models = ref<AiModelRespVO[]>([]); // 模型列表，用于展示模型名
 const modelsPromise = getSimpleModelList()

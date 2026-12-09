@@ -28,7 +28,7 @@ import ToolList from './tool-list.vue';
 import WorkerList from './worker-list.vue';
 
 const emit = defineEmits(['success']);
-const formType = ref<FormType>('create'); // 表单模式
+const formType = ref<FormType>('create');
 const subTabsName = ref('machine'); // 当前资源页签
 const workstationTabItems = [
   { key: 'machine', label: '设备资源' },

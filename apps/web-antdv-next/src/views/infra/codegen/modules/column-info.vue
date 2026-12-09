@@ -15,7 +15,6 @@ const props = defineProps<{
   columns?: CodegenColumnRespVO[];
 }>();
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useCodegenColumnTableColumns(),

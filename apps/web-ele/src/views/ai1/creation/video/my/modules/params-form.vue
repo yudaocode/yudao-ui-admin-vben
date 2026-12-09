@@ -28,8 +28,8 @@ const props = defineProps<{
   type: number; // 创作类型
 }>();
 
-const resolution = defineModel<string>('resolution'); // 分辨率
-const ratio = defineModel<string>('ratio'); // 比例
+const resolution = defineModel<string>('resolution');
+const ratio = defineModel<string>('ratio');
 const duration = defineModel<number>('duration'); // 时长（秒）
 const options = defineModel<AiVideoOptions>('options', {
   required: true,

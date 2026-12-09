@@ -41,8 +41,7 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 有全文索引重建中的库时，每 3 秒刷新一次状态，直到全部结束 */
-let indexPollingTimer: ReturnType<typeof setTimeout> | undefined;
+let indexPollingTimer: ReturnType<typeof setTimeout> | undefined; // 有全文索引重建中的库时，每 3 秒刷新一次状态，直到全部结束
 function scheduleIndexPolling(list: AiKnowledgeRespVO[]) {
   clearTimeout(indexPollingTimer);
   indexPollingTimer = undefined;

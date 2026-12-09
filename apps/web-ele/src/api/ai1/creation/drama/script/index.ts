@@ -12,8 +12,7 @@ import { requestClient } from '#/api/request';
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
 const accessStore = useAccessStore();
 
-/** 同步调用模型生成，超时时间放宽到 5 分钟 */
-const GENERATE_TIMEOUT = 5 * 60 * 1000;
+const GENERATE_TIMEOUT = 5 * 60 * 1000; // 同步调用模型生成，超时时间放宽到 5 分钟
 
 /** AI 短剧剧本 Response VO */
 export interface AiDramaScriptRespVO {

@@ -115,7 +115,6 @@ const end = computed(() => totalFrames(doc.value) - 1);
 const object = computed(() =>
   doc.value.objects.find((item) => item.id === selected.value),
 );
-/** 场景栏底部：已锁定、已隐藏的对象数 */
 const sceneSummary = computed(() => {
   const locked = doc.value.objects.filter((item) => item.locked).length;
   const hidden = doc.value.objects.filter((item) => !item.visible).length;
@@ -125,7 +124,7 @@ const sceneSummary = computed(() => {
   ]
     .filter(Boolean)
     .join(' · ');
-});
+}); // 场景栏底部：已锁定、已隐藏的对象数
 const aspectOptions = [
   { label: '16:9 横屏', value: '16:9' },
   { label: '9:16 竖屏', value: '9:16' },
@@ -263,7 +262,6 @@ async function handleSave() {
   }
 }
 
-/** 自动保存：默认关闭，勾选后编辑停顿时保存；失败后暂停，手动保存成功后恢复 */
 const autoSave = useDramaAutoSave({
   storageKey: 'ai1-drama-director-auto-save',
   snapshot: () => docJson.value,
@@ -271,7 +269,7 @@ const autoSave = useDramaAutoSave({
   saving,
   ready: () => dialogVisible.value && !busy.value && !saving.value,
   save: () => persist(true),
-});
+}); // 自动保存：默认关闭，勾选后编辑停顿时保存；失败后暂停，手动保存成功后恢复
 
 const saveStatus = computed(() => {
   if (saving.value) {
@@ -315,8 +313,7 @@ async function confirmLeave() {
   }
 }
 
-/** 是否有未保存的修改：只算打开中的工程（关闭时已确认放弃的不算） */
-const unsaved = computed(() => dialogVisible.value && dirty.value);
+const unsaved = computed(() => dialogVisible.value && dirty.value); // 是否有未保存的修改：只算打开中的工程（关闭时已确认放弃的不算）
 defineExpose({ open, confirmLeave, dirty: unsaved });
 
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
@@ -624,8 +621,7 @@ function handlePatchFollow(patch: Record<string, any>) {
 
 // ========== 时长、示例、工程文件 ==========
 
-/** 时长输入：双向绑定，失焦或回车时调整工程；无效值回到工程的时长 */
-const durationInput = ref<number | undefined>(8);
+const durationInput = ref<number | undefined>(8); // 时长输入：双向绑定，失焦或回车时调整工程；无效值回到工程的时长
 watch(
   () => doc.value.duration,
   (value) => (durationInput.value = value),

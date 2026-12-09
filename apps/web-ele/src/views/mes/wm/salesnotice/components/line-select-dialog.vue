@@ -15,7 +15,7 @@ const emit = defineEmits<{
   selected: [rows: MesWmSalesNoticeLineRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const noticeId = ref<number>(); // 所属通知单编号
 const syncingSingleSelection = ref(false); // 是否同步单选勾选状态
 const selectedRows = ref<MesWmSalesNoticeLineRespVO[]>([]); // 已选行列表

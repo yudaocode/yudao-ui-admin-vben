@@ -76,16 +76,13 @@ const modelList = ref<BpmModelRespVO[]>([]);
 /** 第一个分类默认展开 */
 const isExpand = ref(props.isFirst);
 
-/** 排序实例，用于启用或禁用排序 */
-const sortableInstance = ref<any>(null);
-/** 解决 v-model 问题，使用计算属性 */
-const expandKeys = computed(() => (isExpand.value ? ['1'] : []));
+const sortableInstance = ref<any>(null); // 排序实例，用于启用或禁用排序
+const expandKeys = computed(() => (isExpand.value ? ['1'] : [])); // 解决 v-model 问题，使用计算属性
 
 const { hasAccessByCodes } = useAccess();
-/** 权限校验：通过 computed 解决列表的卡顿问题 */
 const hasPermiUpdate = computed(() => {
   return hasAccessByCodes(['bpm:model:update']);
-});
+}); // 权限校验：通过 computed 解决列表的卡顿问题
 const hasPermiDelete = computed(() => {
   return hasAccessByCodes(['bpm:model:delete']);
 });

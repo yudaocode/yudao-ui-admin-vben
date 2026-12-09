@@ -16,7 +16,7 @@ import { formatDramaDuration } from '#/views/ai1/utils/format';
 /** AI 短剧：公开项目详情 */
 defineOptions({ name: 'AiDramaPublicDetail' });
 
-const loading = ref(false); // 弹窗的加载中
+const loading = ref(false);
 const detail = ref<AiDramaPublicRespVO>(); // 公开项目详情
 
 /** 下载成片 */

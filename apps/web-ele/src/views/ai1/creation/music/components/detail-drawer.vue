@@ -27,8 +27,8 @@ const emit = defineEmits<{
   play: [item: AiMusicRespVO];
 }>();
 
-const loading = ref(false); // 加载中
-const detail = ref<AiMusicRespVO>(); // 详情
+const loading = ref(false);
+const detail = ref<AiMusicRespVO>();
 
 const canPlay = computed(
   () =>

@@ -31,9 +31,9 @@ const emit = defineEmits<{
   change: [item: MesMdVendorRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof MdVendorSelectDialog>>(); // 供应商选择弹窗
-const hovering = ref(false); // 是否悬停
+const hovering = ref(false);
 const selectedItem = ref<MesMdVendorRespVO>(); // 当前选中供应商
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称

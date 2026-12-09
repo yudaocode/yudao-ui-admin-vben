@@ -58,11 +58,10 @@ const [CopyFormModal, copyFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 数据集类型：新增时选择 */
 const dataSetTypeOptions = getDictOptions(
   DICT_TYPE.REPORT_AJ_DATA_SET_TYPE,
   'string',
-);
+); // 数据集类型：新增时选择
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -131,8 +130,7 @@ async function handleExport() {
   }
 }
 
-/** 导入数据集定义：编码已存在的跳过，其余在同一事务里新建，任一条不合法时全部不导入 */
-const importLoading = ref(false);
+const importLoading = ref(false); // 导入数据集定义：编码已存在的跳过，其余在同一事务里新建，任一条不合法时全部不导入
 async function handleImport(options: UploadRequestOptions) {
   importLoading.value = true;
   try {

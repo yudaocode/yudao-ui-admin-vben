@@ -65,22 +65,20 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 展示形式：二维码 */
 const qrCode = ref({
   url: '',
   visible: false,
-});
+}); // 展示形式：二维码
 const qrCodeImage = useQRCode(() => qrCode.value.url, {
   errorCorrectionLevel: 'H',
   margin: 4,
 });
 
-/** 展示形式：条形码 */
 const barCode = ref({
   channelCode: '',
   value: '',
   visible: false,
-});
+}); // 展示形式：条形码
 
 /** 加载支付订单 */
 async function getDetail() {

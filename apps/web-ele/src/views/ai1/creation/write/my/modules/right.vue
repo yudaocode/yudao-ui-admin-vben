@@ -32,7 +32,6 @@ const props = defineProps({
 const emits = defineEmits(['update:content', 'stopStream']);
 const { copied, copy } = useClipboard();
 
-/** 通过计算属性，双向绑定，更改生成的内容，考虑到用户想要更改生成文章的情况 */
 const compContent = computed({
   get() {
     return props.content;
@@ -40,9 +39,8 @@ const compContent = computed({
   set(val) {
     emits('update:content', val);
   },
-});
+}); // 通过计算属性，双向绑定，更改生成的内容，考虑到用户想要更改生成文章的情况
 
-/** 滚动 */
 const contentRef = ref<HTMLDivElement>();
 defineExpose({
   scrollToBottom() {

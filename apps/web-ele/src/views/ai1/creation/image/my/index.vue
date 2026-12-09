@@ -62,7 +62,6 @@ const selectedCapability = computed(() =>
     : null,
 );
 
-/** 模型下拉：按 通用模型 / Seedream / Midjourney 分组 */
 const modelGroups = computed(() => {
   const groups = [
     {
@@ -87,7 +86,7 @@ const modelGroups = computed(() => {
     },
   ];
   return groups.filter((group) => group.models.length > 0);
-});
+}); // 模型下拉：按 通用模型 / Seedream / Midjourney 分组
 const disabledModels = computed(() =>
   models.value.filter((item) => item.disabledReason),
 );

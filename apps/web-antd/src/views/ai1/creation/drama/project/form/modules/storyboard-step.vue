@@ -76,8 +76,8 @@ const frameBatchRef = ref<InstanceType<typeof FrameBatchForm>>();
 const musicRef = ref<InstanceType<typeof MusicDialog>>();
 const motionFormRef = ref<InstanceType<typeof MotionReferenceForm>>();
 const generatingDetail = ref(''); // 生成中的镜头设计名称
-const chatModels = ref<AiModelRespVO[]>([]); // 对话模型
-const chatModelId = ref<number>(); // 对话模型
+const chatModels = ref<AiModelRespVO[]>([]);
+const chatModelId = ref<number>();
 const imageModels = ref<AiModelRespVO[]>([]); // 绘画模型
 const imageModelId = ref<number>(); // 默认绘画模型
 const videoModels = ref<AiModelRespVO[]>([]); // 视频模型
@@ -86,10 +86,9 @@ const resolution = ref<string>(); // 默认分辨率
 const generatingBatch = ref(false); // 批量生成视频中
 
 const project = computed(() => props.detail.project);
-/** 剧本已修改：分镜可能已过期，不能生成关键帧、视频 */
 const scriptChanged = computed(
   () => project.value.status === AiDramaProjectStatusEnum.SCRIPT_CHANGED,
-);
+); // 剧本已修改：分镜可能已过期，不能生成关键帧、视频
 const placementAudios = computed(() =>
   props.detail.audios.filter(
     (item) =>
@@ -100,8 +99,7 @@ const placementAudios = computed(() =>
 
 // ========== 切镜 ==========
 
-/** 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头 */
-const selectedId = ref<number>();
+const selectedId = ref<number>(); // 选中的镜头：默认第一个；镜头被删除、重新生成分镜后，选中位置相近的镜头
 const selectedIndex = computed(() =>
   props.detail.storyboards.findIndex((item) => item.id === selectedId.value),
 );
@@ -145,7 +143,6 @@ function handleCreated(id: number) {
 
 // ========== 模型 ==========
 
-/** 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传 */
 const resolutions = computed(() => {
   const model = videoModels.value.find(
     (item) => item.id === videoModelId.value,
@@ -153,7 +150,7 @@ const resolutions = computed(() => {
   return model
     ? getVideoModelCapability(model.platform, model.model).resolutions
     : [];
-});
+}); // 视频模型可选的分辨率：与 AI 视频一致，第一个为默认；为空表示不传
 watch(resolutions, (list) => {
   if (!list.includes(resolution.value!)) {
     resolution.value = list[0];
@@ -173,7 +170,6 @@ const resolutionOptions = computed(() =>
   resolutions.value.map((item) => ({ label: item, value: item })),
 );
 
-/** 默认模型的摘要：绘画模型 · 视频模型 · 分辨率 */
 const defaultModelText = computed(
   () =>
     [
@@ -183,7 +179,7 @@ const defaultModelText = computed(
     ]
       .filter(Boolean)
       .join(' · ') || '未选择',
-);
+); // 默认模型的摘要：绘画模型 · 视频模型 · 分辨率
 
 /** 镜头的视频模型：生成时固定使用；名称取模型列表，已删除时取快照 */
 function getVideoModelText(storyboard: AiDramaStoryboardRespVO) {
@@ -211,7 +207,6 @@ function handleGenerateStoryboards() {
   planReviewRef.value?.open({ autoPlan: true });
 }
 
-/** 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容 */
 const DETAIL_GENERATORS: Record<
   string,
   { api: (projectId: number, modelId?: number) => Promise<any>; name: string }
@@ -219,7 +214,7 @@ const DETAIL_GENERATORS: Record<
   photography: { name: '摄影规则', api: generateDramaPhotographyRules },
   acting: { name: '表演指导', api: generateDramaActingNotes },
   frame: { name: '关键帧规划', api: planDramaFrameList },
-};
+}; // 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容
 async function handleGenerateDetail(command: string) {
   const generator = DETAIL_GENERATORS[command]!;
   try {

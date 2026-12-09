@@ -56,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
 // ========== 播放 / 暂停 ==========
 
 const audioRef = ref<HTMLAudioElement>();
-const playing = ref(false); // 是否播放中
+const playing = ref(false);
 
 function togglePlay() {
   const audio = audioRef.value;

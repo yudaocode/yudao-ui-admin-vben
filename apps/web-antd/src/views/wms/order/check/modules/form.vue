@@ -105,10 +105,9 @@ const isSavedPrepareOrder = computed(() => {
   );
 });
 
-/** 表单顶部实际金额来自明细合计，保持和 vue3 的只读汇总字段一致 */
 const actualPrice = computed(() =>
   sumPrice(details.value, (detail) => getDetailActualPrice(detail)),
-);
+); // 表单顶部实际金额来自明细合计，保持和 vue3 的只读汇总字段一致
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

@@ -41,8 +41,7 @@ import StoryboardStep from './modules/storyboard-step.vue';
 /** AI 短剧：项目表单，新建、查看、编辑共用；按 想法 → 剧本 → 资产 → 分镜与成片 分步；步骤只在前端，进入时按项目进度推断 */
 defineOptions({ name: 'AiDramaProject' });
 
-// 画布：点击「画布」时再加载
-const DramaCanvas = defineAsyncComponent(() => import('../canvas/index.vue'));
+const DramaCanvas = defineAsyncComponent(() => import('../canvas/index.vue')); // 画布：点击「画布」时再加载
 
 const route = useRoute();
 const router = useRouter();
@@ -213,8 +212,7 @@ async function handleCreated(id: number) {
   await router.push({ name: 'AiDramaProject', params: { id } });
 }
 
-// 生成中时轮询；静默刷新，不显示加载中
-let timer: ReturnType<typeof setInterval> | undefined;
+let timer: ReturnType<typeof setInterval> | undefined; // 生成中时轮询；静默刷新，不显示加载中
 function stopPolling() {
   if (timer) {
     clearInterval(timer);

@@ -86,12 +86,11 @@ const headerTitle = computed(() => {
   return state.mode === ImForwardMode.MERGE ? '合并转发' : '逐条转发';
 });
 
-/** 确认按钮文案：单选「发送」、多选「分别发送(n)」 */
 const confirmButtonText = computed(() =>
   selectedKeys.value.length > 1
     ? `分别发送（${selectedKeys.value.length}）`
     : '发送',
-);
+); // 确认按钮文案：单选「发送」、多选「分别发送(n)」
 
 /** 候选会话：从 store 拿排序后的列表（转发回原会话也允许，与微信一致）；公众号 / 频道单向消息不接受转发，从候选里剔除 */
 const candidateConversations = computed<Conversation[]>(() =>
@@ -106,10 +105,9 @@ const candidateConversations = computed<Conversation[]>(() =>
   ),
 );
 
-/** 好友视图候选列表：直接复用 friendStore Lite 视图 */
 const friends = computed<FriendLite[]>(
   () => friendStore.getActiveFriendLiteList,
-);
+); // 好友视图候选列表：直接复用 friendStore Lite 视图
 
 /** 切到好友视图：清掉之前在会话视图输入的留言，避免在不可见输入框里把留言静默发到新群 */
 function handleSwitchToContact() {
@@ -139,7 +137,6 @@ const mergeBundle = computed(() => {
   return { payload, content: serializeMessage(payload) };
 });
 
-/** 合并模式预览：从 messages 前 N 条派生「{昵称}：{摘要}」 */
 const mergePreview = computed(() => {
   const payload = mergeBundle.value?.payload;
   if (!payload) {
@@ -149,22 +146,20 @@ const mergePreview = computed(() => {
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`);
   return { title: payload.title, lines };
-});
+}); // 合并模式预览：从 messages 前 N 条派生「{昵称}：{摘要}」
 
-/** 逐条模式预览：取前 N 条摘要 */
 const singlePreviewLines = computed(() =>
   state.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((m) => summarizeMessageContent(m)),
-);
+); // 逐条模式预览：取前 N 条摘要
 
-/** 待发送的逐条消息：剥离 quote 一次，发送多目标时复用 */
 const cleanedSinglePayloads = computed(() =>
   state.messages.map((m) => ({
     type: m.type,
     content: removeQuotePayload(m.content),
   })),
-);
+); // 待发送的逐条消息：剥离 quote 一次，发送多目标时复用
 
 /**
  * 给单个目标发送转发消息：merge 一次 sendRaw、single 按时间序逐条 sendRaw

@@ -24,9 +24,9 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const userStore = useUserStore(); // 当前用户
+const userStore = useUserStore();
 
-const formData = ref<OaOfficialDocSendApi.OfficialDocSend>(); // 表单数据
+const formData = ref<OaOfficialDocSendApi.OfficialDocSend>();
 const selectedTemplate = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>(); // 当前套红模板，用于文号和预览
 
 const getTitle = computed(() => {
@@ -51,8 +51,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-/** 预览的公文内容，随表单实时更新 */
-const previewDocument = ref<Partial<OaOfficialDocSendApi.OfficialDocSend>>({});
+const previewDocument = ref<Partial<OaOfficialDocSendApi.OfficialDocSend>>({}); // 预览的公文内容，随表单实时更新
 
 /** 切换套红模板：回填字号，并记录模板详情用于预览 */
 async function handleTemplateChange(templateId?: number) {

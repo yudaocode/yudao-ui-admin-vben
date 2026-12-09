@@ -31,7 +31,7 @@ const emit = defineEmits<{
   selected: [rows: MesProWorkOrderRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
+const open = ref(false);
 const multiple = ref(false); // 是否多选；默认按单选选择器使用
 const selectedRows = ref<MesProWorkOrderRespVO[]>([]); // 已选工单列表
 const preSelectedIds = ref<number[]>([]); // 预选工单编号列表

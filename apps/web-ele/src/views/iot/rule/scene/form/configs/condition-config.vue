@@ -33,7 +33,6 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: IotSceneRuleTriggerCondition): void;
 }>();
 
-/** 获取设备状态选项 */
 const deviceStatusOptions = [
   {
     value: IoTDeviceStatusEnum.ONLINE.value,
@@ -45,7 +44,6 @@ const deviceStatusOptions = [
   },
 ];
 
-/** 获取状态操作符选项 */
 const statusOperatorOptions = [
   {
     value: IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.value,

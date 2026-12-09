@@ -40,7 +40,6 @@ const printData = ref<Partial<WmsCheckOrderRespVO>>({});
 const tableColumnCount = 8;
 const printing = ref(false);
 
-/** 打印明细补齐实际金额和盈亏字段，避免模板重复计算 */
 const printRows = computed<PrintRow[]>(() =>
   (printData.value.details || []).map((detail) => ({
     ...detail,
@@ -48,16 +47,14 @@ const printRows = computed<PrintRow[]>(() =>
     differencePrice: getDetailDifferencePrice(detail),
     differenceQuantity: getDetailDifferenceQuantity(detail),
   })),
-);
+); // 打印明细补齐实际金额和盈亏字段，避免模板重复计算
 
-/** 打印合计盈亏数量 */
 const totalDifferenceQuantity = computed(() =>
   sumQuantity(printRows.value, (detail) => detail.differenceQuantity),
-);
-/** 打印合计盈亏金额 */
+); // 打印合计盈亏数量
 const totalDifferencePrice = computed(() =>
   sumPrice(printRows.value, (detail) => detail.differencePrice),
-);
+); // 打印合计盈亏金额
 
 /** 等待打印区域完成渲染 */
 async function waitForPrintReady() {

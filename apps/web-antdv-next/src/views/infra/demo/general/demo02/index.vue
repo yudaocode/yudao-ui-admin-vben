@@ -34,7 +34,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 import Demo02CategoryForm from './modules/form.vue';
 
-const loading = ref(true); // 列表的加载中
+const loading = ref(true);
 const list = ref<any[]>([]); // 树列表的数据
 
 const queryParams = reactive({
@@ -42,8 +42,8 @@ const queryParams = reactive({
   parentId: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref(); // 搜索的表单
-const exportLoading = ref(false); // 导出的加载中
+const queryFormRef = ref();
+const exportLoading = ref(false);
 
 /** 刷新列表 */
 async function handleRefresh() {
@@ -118,7 +118,6 @@ function handleToggleExpandAll() {
   tableRef.value?.setAllTreeExpand(isExpanded.value);
 }
 
-/** 初始化 */
 const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;

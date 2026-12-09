@@ -33,7 +33,7 @@ const props = withDefaults(
 
 const selectedTools = defineModel<string[]>('selected', { default: () => [] }); // 勾选的工具名
 
-const tableRef = ref<TableInstance>(); // 表格 Ref
+const tableRef = ref<TableInstance>();
 let syncing = false; // 是否正在回显勾选：期间忽略 selection-change
 
 /** 勾选工具 */

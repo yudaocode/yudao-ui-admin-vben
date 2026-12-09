@@ -11,7 +11,7 @@ import TaskList from './modules/task-list.vue';
 /** AI 短剧制作管理：项目、生成任务 */
 defineOptions({ name: 'AiDramaManager' });
 
-const activeTab = ref('project'); // 当前页签
+const activeTab = ref('project');
 </script>
 
 <template>

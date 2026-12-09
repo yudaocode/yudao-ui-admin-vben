@@ -30,7 +30,6 @@ defineOptions({
   components,
 });
 
-/** 定义属性 */
 const props = defineProps({
   modelValue: { type: [String, Object], default: undefined }, // 页面配置，支持 Json 字符串；新页面的 property 可能为空
   title: { type: String, default: '' }, // 标题
@@ -41,7 +40,7 @@ const props = defineProps({
   previewUrl: { type: String, default: '' }, // 预览地址：提供了预览地址，才会显示预览按钮
 });
 
-const emits = defineEmits(['reset', 'save', 'update:modelValue']); // 工具栏操作
+const emits = defineEmits(['reset', 'save', 'update:modelValue']);
 
 // TODO @xingyu：要不要加这个？ele 里是有这个的。
 // const qrcode = useQRCode(props.previewUrl, {
@@ -58,7 +57,7 @@ const navigationBarComponent = ref<DiyComponent<any>>(
 const tabBarComponent = ref<DiyComponent<any>>(cloneDeep(TAB_BAR_COMPONENT)); // 底部导航菜单
 
 const selectedComponent = ref<DiyComponent<any>>(); // 选中的组件，默认选中顶部导航栏
-const selectedComponentIndex = ref<number>(-1); // 选中的组件索引
+const selectedComponentIndex = ref<number>(-1);
 const pageComponents = ref<DiyComponent<any>[]>([]); // 组件列表
 
 // 兼容历史装修数据：旧版只有 alwaysShow，新增 showType 后统一转成枚举并继续输出 alwaysShow。

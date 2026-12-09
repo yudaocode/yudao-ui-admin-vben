@@ -30,17 +30,16 @@ const props = defineProps<{
   type: number; // 创作类型
 }>();
 
-const resolution = defineModel<string>('resolution'); // 分辨率
-const ratio = defineModel<string>('ratio'); // 比例
+const resolution = defineModel<string>('resolution');
+const ratio = defineModel<string>('ratio');
 const duration = defineModel<number>('duration'); // 时长（秒）
 const options = defineModel<AiVideoOptions>('options', {
   required: true,
 }); // 其它生成参数
 
-/** 分辨率、比例：可从推荐值中选择，也可输入服务商支持的其它值 */
 const resolutionOptions = computed(() =>
   props.capability.resolutions.map((value) => ({ value })),
-);
+); // 分辨率、比例：可从推荐值中选择，也可输入服务商支持的其它值
 const ratioOptions = computed(() =>
   props.capability.ratios.map((value) => ({ value })),
 );

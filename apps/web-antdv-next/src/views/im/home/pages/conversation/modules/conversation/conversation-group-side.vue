@@ -95,13 +95,12 @@ const isOwner = computed(
 const myRole = computed(
   () => props.members.find((m) => m.userId === myId.value)?.role,
 );
-/** 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限 */
 const isOwnerOrAdmin = computed(
   () =>
     !isQuitGroup.value &&
     (myRole.value === ImGroupMemberRole.OWNER ||
       myRole.value === ImGroupMemberRole.ADMIN),
-);
+); // 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限
 
 /** 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定） */
 const visibleMembers = computed(() => {
@@ -118,13 +117,12 @@ const visibleMembers = computed(() => {
     });
 });
 
-/** 折叠规则：搜索 / 已展开 时不折叠，其余只取前 N 个 */
 const moreMembersHidden = computed(
   () =>
     !searchText.value &&
     !showAllMembers.value &&
     visibleMembers.value.length > MEMBER_PREVIEW_COUNT,
-);
+); // 折叠规则：搜索 / 已展开 时不折叠，其余只取前 N 个
 const displayMembers = computed(() =>
   moreMembersHidden.value
     ? visibleMembers.value.slice(0, MEMBER_PREVIEW_COUNT)
@@ -280,13 +278,12 @@ function onTopChange(value: boolean | number | string) {
 
 // ==================== 全群禁言 ====================
 
-/** 当前群是否全群禁言 */
 const currentMutedAll = computed(() => {
   if (!props.group) {
     return false;
   }
   return groupStore.getGroup(props.group.id)?.mutedAll ?? false;
-});
+}); // 当前群是否全群禁言
 
 /** 全群禁言开关切换 */
 async function onMuteAllChange(value: boolean | number | string) {
@@ -373,7 +370,7 @@ async function handleDissolve() {
 // ==================== 群主操作 ====================
 // 移除群成员（群主 / 管理员可见）+ 设置群管理员（仅群主）+ 群主管理权转让（仅群主）
 
-const removeDialogRef = ref<InstanceType<typeof GroupMemberRemoveDialog>>(); // 移除群成员弹窗 ref
+const removeDialogRef = ref<InstanceType<typeof GroupMemberRemoveDialog>>();
 const adminSetDialogRef = ref<InstanceType<typeof GroupAdminSetDialog>>(); // 设置群管理员弹窗 ref
 const ownerTransferDialogRef =
   ref<InstanceType<typeof GroupOwnerTransferDialog>>(); // 转让群主弹窗 ref

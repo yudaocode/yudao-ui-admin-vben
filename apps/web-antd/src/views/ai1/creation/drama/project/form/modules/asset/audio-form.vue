@@ -24,7 +24,7 @@ defineOptions({ name: 'AiDramaAudioForm' });
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
 const emit = defineEmits<{ success: [] }>();
 
-const isUpdate = ref(false); // 是否编辑
+const isUpdate = ref(false);
 
 /** 表单配置 */
 function useFormSchema(): VbenFormSchema[] {

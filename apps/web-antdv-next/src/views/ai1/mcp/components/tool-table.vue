@@ -66,7 +66,6 @@ const columns = computed<TableColumnsType>(() => {
   return list;
 });
 
-/** 勾选配置 */
 const rowSelection = computed(() =>
   props.selectable
     ? {

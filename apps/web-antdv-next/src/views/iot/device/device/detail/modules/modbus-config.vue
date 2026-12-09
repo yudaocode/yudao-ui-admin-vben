@@ -116,7 +116,6 @@ async function loadModbusConfig() {
   modbusConfig.value = await getDeviceModbusConfig(props.device.id!);
 }
 
-/** 编辑连接配置 - 使用 useVbenModal */
 const [ConfigFormModal, configFormModalApi] = useVbenModal({
   connectedComponent: DeviceModbusConfigForm,
   destroyOnClose: true,
@@ -260,7 +259,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<IotDeviceModbusPointRespVO>,
 });
 
-/** 新增点位 - 使用 useVbenModal */
 const [PointFormModal, pointFormModalApi] = useVbenModal({
   connectedComponent: DeviceModbusPointForm,
   destroyOnClose: true,

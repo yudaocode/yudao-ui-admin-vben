@@ -16,7 +16,6 @@ const PUSH_MODE_KEY = 'yudao.push.mode'; // 记住上次选择的推送方式
 
 type PushTransport = 'SSE' | 'WEBSOCKET';
 
-/** 推送方式 */
 const PUSH_MODES: {
   description: string;
   docText: string;

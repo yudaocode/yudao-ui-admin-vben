@@ -60,10 +60,8 @@ const extraSettingRef = ref<InstanceType<typeof ExtraSetting>>();
 const saveLoading = ref<boolean>(false);
 const deployLoading = ref<boolean>(false);
 
-/** 操作类型：create、copy、update */
-const actionType = route.params.type as string;
-/** 当前步骤，-1 表示数据初始化完成前不展示任何步骤 */
-const currentStep = ref(-1);
+const actionType = route.params.type as string; // 操作类型：create、copy、update
+const currentStep = ref(-1); // 当前步骤，-1 表示数据初始化完成前不展示任何步骤
 const steps = [
   { title: '基本信息', validator: validateBasic },
   { title: '表单设计', validator: validateForm },

@@ -101,8 +101,7 @@ const importing = ref(false);
 const reportName = ref(''); // 报表管理里的报表名称，显示在工具栏
 const runtimeVersion = ref('');
 
-// 工作台入口与句柄：不放进响应式
-let runtime: null | UniverPdfRuntime = null;
+let runtime: null | UniverPdfRuntime = null; // 工作台入口与句柄：不放进响应式
 let handle: AjPdfHandle | null = null;
 let mountElement: HTMLElement | null = null;
 let mountAbort: AbortController | null = null; // 进行中的挂载：开始新的挂载、离开页面时中止，晚到的挂载结果直接销毁（离开页面）
@@ -116,12 +115,9 @@ let pdfVersion: null | number = null;
 // 当前内容（库里的或导入的）自带的 metadata.datasets、sampleData：保存时还原，不写进宿主注入的字段树；只在内容替换成功后更新
 let baselineMetadata: Record<string, unknown> = {};
 
-// 是否已按库里的内容（或新建的空白文档）加载：加载失败时不允许保存，避免误保存覆盖
-const loaded = ref(false);
-// 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
-const restoring = ref(true);
-// 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
-const pendingDataSets = ref(0);
+const loaded = ref(false); // 是否已按库里的内容（或新建的空白文档）加载：加载失败时不允许保存，避免误保存覆盖
+const restoring = ref(true); // 已保存的数据集绑定是否还在恢复：恢复完成前保存会丢掉还没加回来的绑定，不允许保存
+const pendingDataSets = ref(0); // 正在取字段与参数的数据集数：取到之前不知道参数默认值，不允许保存
 const canSave = computed(
   () =>
     loaded.value &&
@@ -144,8 +140,7 @@ const dataSetSelection = ref<string[]>([]); // 弹窗里勾选的数据集编码
 const dataSet = ref<BoundDataSet[]>([]); // 已加入的数据集，含字段与参数
 let savedSetParam: Record<string, any> = {}; // 库里保存的查询参数：不可选的数据集保存时原样带回
 
-// 浏览器处理能力：随资源包清单走，未声明时只有服务端
-const ioCapabilities = ref<UniverIoCapabilities>({});
+const ioCapabilities = ref<UniverIoCapabilities>({}); // 浏览器处理能力：随资源包清单走，未声明时只有服务端
 const importVisible = ref(false);
 const importMode = ref<string>(IO_MODE.SERVER);
 

@@ -26,7 +26,7 @@ const props = withDefaults(
   },
 );
 
-const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail');
 const loading = ref(false); // 批次属性加载/保存中
 const formData = ref<MesMdItemBatchConfigRespVO>(buildDefaultData());
 

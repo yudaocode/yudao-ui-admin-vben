@@ -30,7 +30,6 @@ const fileTree = ref<FileNode[]>([]);
 const previewFiles = ref<CodegenPreviewRespVO[]>([]);
 const activeKey = ref<string>('');
 
-/** 代码地图 */
 const codeMap = ref<Map<string, string>>(new Map<string, string>());
 
 /** 缓存代码视图 */
@@ -179,7 +178,6 @@ function handleFiles(data: CodegenPreviewRespVO[]): FileNode[] {
   return buildTree('/');
 }
 
-/** 模态框实例 */
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   fullscreen: true,

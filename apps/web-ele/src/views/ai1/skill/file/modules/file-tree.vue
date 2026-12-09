@@ -49,11 +49,11 @@ const editable = computed(
   () => !props.readonly && hasAccessByCodes(['ai1:skill:update']),
 ); // 是否可编辑：非只读，且有修改权限
 
-const treeRef = ref<TreeInstance>(); // 树组件 Ref
+const treeRef = ref<TreeInstance>();
 const loading = ref(false); // 树的加载中
 const fileList = ref<AiSkillFileRespVO[]>([]); // 文件列表（平铺）
-const treeData = ref<AiSkillFileRespVO[]>([]); // 树的数据
-const selectedNode = ref<AiSkillFileRespVO>(); // 当前选中的节点
+const treeData = ref<AiSkillFileRespVO[]>([]);
+const selectedNode = ref<AiSkillFileRespVO>();
 
 /** 是否为目录节点 */
 function isDirectory(node: AiSkillFileRespVO) {

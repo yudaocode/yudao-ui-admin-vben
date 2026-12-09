@@ -30,20 +30,18 @@ const props = defineProps<{
   thingModelList: IotThingModelRespVO[];
 }>();
 
-/** 查询参数 */
 const queryParams = reactive({
   identifier: '',
   times: undefined as [string, string] | undefined,
 });
 let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定时器
 
-/** 服务类型的物模型数据 */
 const serviceThingModels = computed(() => {
   return props.thingModelList.filter(
     (item: IotThingModelRespVO) =>
       String(item.type) === String(IoTThingModelTypeEnum.SERVICE),
   );
-});
+}); // 服务类型的物模型数据
 
 /** Grid 列定义 */
 function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
@@ -95,7 +93,6 @@ function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {
   ];
 }
 
-/** 创建 Grid 实例 */
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     columns: useGridColumns(),

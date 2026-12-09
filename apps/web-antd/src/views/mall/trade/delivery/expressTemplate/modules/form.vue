@@ -80,7 +80,6 @@ const handleUpdateFrees = async (
   });
 };
 
-/** 创建或更新快递模板 */
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();

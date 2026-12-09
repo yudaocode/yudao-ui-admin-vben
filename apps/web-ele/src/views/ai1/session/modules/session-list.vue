@@ -89,7 +89,7 @@ const groups = computed<SessionGroup[]>(() => {
 
 const editingId = ref<number>(); // 正在编辑标题的会话编号
 const editingTitle = ref(''); // 编辑中的标题
-const titleInputRef = ref(); // 标题输入框 Ref
+const titleInputRef = ref();
 
 /** 记录标题输入框 */
 function setTitleInputRef(el: any) {

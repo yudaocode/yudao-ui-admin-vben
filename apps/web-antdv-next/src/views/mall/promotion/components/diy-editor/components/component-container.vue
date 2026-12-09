@@ -49,7 +49,6 @@ type DiyComponentWithStyle = DiyComponent<any> & {
   property: { style?: ComponentStyle };
 };
 
-/** 组件样式 */
 const style = computed(() => {
   const componentStyle = props.component.property.style;
   if (!componentStyle) {

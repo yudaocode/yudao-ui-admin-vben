@@ -32,8 +32,7 @@ interface GiveCoupon extends CouponTemplateRespVO {
 const rewardRule = useVModel(props, 'modelValue', emits);
 const list = ref<GiveCoupon[]>([]); // 选择的优惠劵列表
 
-/** 选择优惠券 */
-const selectRef = ref<InstanceType<typeof CouponSelect>>();
+const selectRef = ref<InstanceType<typeof CouponSelect>>(); // 选择优惠券
 function handleSelect() {
   selectRef.value?.open();
 }

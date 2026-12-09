@@ -35,7 +35,7 @@ import { getTradeTrendChartOptions } from './trend-chart-options';
 defineOptions({ name: 'TradeTrendCard' });
 
 const trendLoading = ref(true); // 交易状态加载中
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 const trendSummary = ref<DataComparisonRespVO<TradeTrendSummaryRespVO>>(); // 交易状况统计数据
 const searchTimes = ref<string[]>([]);
 

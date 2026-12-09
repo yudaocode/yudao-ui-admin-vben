@@ -35,7 +35,7 @@ const props = withDefaults(
   },
 );
 
-const isReadOnly = computed(() => props.formType === 'detail'); // 是否只读
+const isReadOnly = computed(() => props.formType === 'detail');
 const formOpen = ref(false); // BOM 表单是否打开
 const formLoading = ref(false); // BOM 表单提交中
 const formData = ref<MesMdProductBomRespVO>();

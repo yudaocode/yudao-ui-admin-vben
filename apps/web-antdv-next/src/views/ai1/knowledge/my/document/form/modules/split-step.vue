@@ -78,16 +78,16 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const parent = inject('parent', null) as any; // 获取父组件实例
+const parent = inject('parent', null) as any;
 
 const modelData = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val),
 }); // 表单数据
 
-const splitLoading = ref(false); // 分段加载状态
-const currentFile = ref<any>(null); // 当前选中的文件
-const submitLoading = ref(false); // 提交按钮加载状态
+const splitLoading = ref(false);
+const currentFile = ref<any>(null);
+const submitLoading = ref(false);
 const ruleFormRef = ref<FormInstance>();
 const chatModelList = ref<AiModelRespVO[]>([]); // 智能分段模型
 const previewList = ref<
@@ -130,7 +130,6 @@ const chunkStrategyOptions = getDictOptions(
   'number',
 );
 
-/** 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致 */
 const parseSummary = computed(() => {
   const config = {
     ...getDefaultParseConfig(),
@@ -150,7 +149,7 @@ const parseSummary = computed(() => {
     parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`);
   }
   return parts.join(' · ');
-});
+}); // 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致
 const parseEngineTip = computed(() =>
   (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) ===
   KnowledgeParseEngineEnum.DOCLING
@@ -216,8 +215,7 @@ function getRule() {
   };
 }
 
-/** 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示 */
-const smartEstimatedCalls = ref<number | undefined>(undefined);
+const smartEstimatedCalls = ref<number | undefined>(undefined); // 智能分段预计调用模型次数：只解析、不调用模型；非智能分段或失败时不展示
 async function loadSmartEstimate() {
   const file = currentFile.value;
   if (

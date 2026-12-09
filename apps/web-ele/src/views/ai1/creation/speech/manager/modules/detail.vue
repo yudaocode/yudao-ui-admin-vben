@@ -17,7 +17,7 @@ import { useDetailSchema } from '../data';
 /** AI 语音生成管理：详情弹窗；只查看，不提供再次生成 */
 defineOptions({ name: 'AiSpeechDetail' });
 
-const detail = ref<AiSpeechRespVO>(); // 详情数据
+const detail = ref<AiSpeechRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -68,9 +68,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 播放 / 暂停 */
-const audioRef = ref<HTMLAudioElement>();
-const playing = ref(false); // 是否播放中
+const audioRef = ref<HTMLAudioElement>(); // 播放 / 暂停
+const playing = ref(false);
 function togglePlay() {
   const audio = audioRef.value;
   const audioUrl = detail.value?.audioUrl;

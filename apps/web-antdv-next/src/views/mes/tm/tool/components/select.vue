@@ -31,9 +31,9 @@ const emit = defineEmits<{
   change: [item: MesTmToolRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
-const attrs = useAttrs(); // 透传属性
+const attrs = useAttrs();
 const dialogRef = ref<InstanceType<typeof TmToolSelectDialog>>(); // 工具选择弹窗
-const hovering = ref(false); // 是否悬停
+const hovering = ref(false);
 const selectedItem = ref<MesTmToolRespVO>(); // 当前选中工具
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称

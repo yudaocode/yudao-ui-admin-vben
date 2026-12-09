@@ -45,7 +45,7 @@ const emit = defineEmits<{
   play: [item: AiSpeechRespVO];
 }>();
 
-const detail = ref<AiSpeechRespVO>(); // 详情
+const detail = ref<AiSpeechRespVO>();
 
 /** 状态的标签颜色 */
 function getStatusTagColor(status?: number) {

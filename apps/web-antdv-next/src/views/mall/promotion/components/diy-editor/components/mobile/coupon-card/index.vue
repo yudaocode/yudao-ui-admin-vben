@@ -16,14 +16,13 @@ import {
 /** 优惠劵卡片 */
 defineOptions({ name: 'CouponCard' });
 
-/** 定义属性 */
 const props = defineProps<{ property: CouponCardProperty }>();
 
 const couponList = ref<CouponTemplateRespVO[]>([]); // 优惠劵列表
 const phoneWidth = ref(375); // 手机宽度
-const containerRef = ref(); // 容器引用
+const containerRef = ref();
 const scrollbarWidth = ref('100%'); // 滚动条宽度
-const couponWidth = ref(375); // 优惠券宽度
+const couponWidth = ref(375);
 
 /** 监听优惠券 ID 变化，加载优惠券列表 */
 watch(

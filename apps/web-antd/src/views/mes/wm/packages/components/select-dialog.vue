@@ -28,8 +28,8 @@ const emit = defineEmits<{
   selected: [rows: MesWmPackageRespVO[]];
 }>();
 
-const open = ref(false); // 弹窗是否打开
-const multiple = ref(true); // 是否多选
+const open = ref(false);
+const multiple = ref(true);
 const selectedRows = ref<MesWmPackageRespVO[]>([]); // 已选装箱单
 const preSelectedIds = ref<number[]>([]); // 预选装箱单编号
 

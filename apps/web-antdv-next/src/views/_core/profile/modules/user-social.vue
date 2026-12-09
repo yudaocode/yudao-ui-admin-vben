@@ -33,8 +33,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
-/** 已经绑定的平台 */
-const bindList = ref<BindSocialUser[]>([]);
+const bindList = ref<BindSocialUser[]>([]); // 已经绑定的平台
 const allBindList = computed<any[]>(() => {
   return Object.values(SystemUserSocialTypeEnum).map((social) => {
     const socialUser = bindList.value.find((item) => item.type === social.type);

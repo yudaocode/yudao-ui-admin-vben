@@ -95,8 +95,7 @@ const versionKey = ref(MJ_DEFAULT_VERSION);
 const version = computed(() => getMjVersion(versionKey.value));
 const styleVersionEnabled = ref(false); // 是否附加 --sv
 
-/** 融图、换脸的参数 */
-const blendImageUrls = ref<string[]>([]);
+const blendImageUrls = ref<string[]>([]); // 融图、换脸的参数
 const dimensions = ref('SQUARE');
 const swapSourceUrl = ref('');
 const swapTargetUrl = ref('');
@@ -178,8 +177,7 @@ function buildImagineReqVO(): AiMidjourneyImagineReqVO {
   };
 }
 
-/** 提交预览：与后端拼接的 finalPrompt 一致 */
-const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO()));
+const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO())); // 提交预览：与后端拼接的 finalPrompt 一致
 
 /** 随机热词 */
 function handleRandomHotWord() {

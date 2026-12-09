@@ -29,7 +29,7 @@ const props = withDefaults(
 );
 const isEditable = computed(() =>
   ['create', 'update'].includes(props.formType),
-); // 是否可编辑
+);
 const formOpen = ref(false); // 成员表单是否打开
 const formLoading = ref(false); // 成员表单提交中
 const list = ref<MesCalTeamMemberRespVO[]>([]); // 成员列表

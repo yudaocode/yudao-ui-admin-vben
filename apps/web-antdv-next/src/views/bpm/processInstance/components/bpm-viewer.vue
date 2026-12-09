@@ -18,10 +18,9 @@ const props = withDefaults(
   },
 );
 
-/** BPMN 流程图数据 */
 const view = ref({
   bpmnXml: '',
-});
+}); // BPMN 流程图数据
 
 /** 监听模型视图，同步流程图数据 */
 watch(

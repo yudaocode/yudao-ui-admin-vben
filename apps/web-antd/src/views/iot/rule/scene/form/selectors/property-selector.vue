@@ -60,7 +60,6 @@ const localValue = useVModel(props, 'modelValue', emit);
 const loading = ref(false);
 const propertyList = ref<PropertySelectorItem[]>([]);
 
-/** 触发类型 → 物模型类型 + 分组标签 */
 const TRIGGER_TYPE_TO_GROUP: Record<
   number,
   { label: string; modelType: number }
@@ -81,9 +80,8 @@ const TRIGGER_TYPE_TO_GROUP: Record<
     label: THING_MODEL_GROUP_LABELS.SERVICE,
     modelType: IoTThingModelTypeEnum.SERVICE,
   },
-};
+}; // 触发类型 → 物模型类型 + 分组标签
 
-/** 属性分组：按触发类型筛选属性 / 事件 / 服务 */
 const propertyGroups = computed(() => {
   const config = TRIGGER_TYPE_TO_GROUP[props.triggerType];
   if (!config) return [];
@@ -91,9 +89,8 @@ const propertyGroups = computed(() => {
     (item) => item.type === config.modelType,
   );
   return options.length > 0 ? [{ label: config.label, options }] : [];
-});
+}); // 属性分组：按触发类型筛选属性 / 事件 / 服务
 
-/** 当前选中的属性 */
 const selectedProperty = computed(() =>
   propertyList.value.find(
     (property) => property.identifier === localValue.value,
