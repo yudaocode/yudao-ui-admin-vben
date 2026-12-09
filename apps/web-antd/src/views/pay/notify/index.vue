@@ -1,3 +1,4 @@
+<!-- 回调通知列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayNotifyTaskRespVO } from '#/api/pay/notify';
@@ -18,14 +19,14 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 查看详情 */
+/** 查看回调通知详情 */
 function handleDetail(row: PayNotifyTaskRespVO) {
-  detailModalApi.setData(row).open();
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

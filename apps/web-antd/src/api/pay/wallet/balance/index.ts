@@ -10,7 +10,7 @@ export interface PayWalletUserReqVO {
 /** 会员钱包分页 Request VO */
 export interface PayWalletPageReqVO extends PageParam {
   userId?: number; // 用户编号
-  userType?: number; // 用户类型
+  userType?: number; // 用户类型，参见 UserTypeEnum 枚举
   createTime?: string[]; // 创建时间
 }
 
@@ -24,7 +24,7 @@ export interface PayWalletUpdateBalanceReqVO {
 export interface PayWalletRespVO {
   id: number; // 编号
   userId: number; // 用户编号
-  userType: number; // 用户类型
+  userType: number; // 用户类型，参见 UserTypeEnum 枚举
   balance: number; // 余额，单位分
   totalExpense: number; // 累计支出，单位分
   totalRecharge: number; // 累计充值，单位分
@@ -32,12 +32,12 @@ export interface PayWalletRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 获得用户钱包明细 */
+/** 查询用户钱包 */
 export function getWallet(params: PayWalletUserReqVO) {
   return requestClient.get<PayWalletRespVO>('/pay/wallet/get', { params });
 }
 
-/** 获得会员钱包分页 */
+/** 查询会员钱包分页 */
 export function getWalletPage(params: PayWalletPageReqVO) {
   return requestClient.get<PageResult<PayWalletRespVO>>('/pay/wallet/page', {
     params,

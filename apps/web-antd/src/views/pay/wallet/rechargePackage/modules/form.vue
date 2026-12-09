@@ -1,5 +1,9 @@
+<!-- 充值套餐新增和编辑表单 -->
 <script lang="ts" setup>
-import type { WalletRechargePackageUpdateReqVO } from '#/api/pay/wallet/rechargePackage';
+import type {
+  WalletRechargePackageRespVO,
+  WalletRechargePackageUpdateReqVO,
+} from '#/api/pay/wallet/recharge-package';
 
 import { computed, ref } from 'vue';
 
@@ -13,18 +17,15 @@ import {
   createWalletRechargePackage,
   getWalletRechargePackage,
   updateWalletRechargePackage,
-} from '#/api/pay/wallet/rechargePackage';
+} from '#/api/pay/wallet/recharge-package';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<WalletRechargePackageUpdateReqVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['充值套餐'])
-    : $t('ui.actionTitle.create', ['充值套餐']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}充值套餐`);
+const formData = ref<Partial<WalletRechargePackageRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -41,23 +42,21 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as WalletRechargePackageUpdateReqVO;
     try {
-      // 转换金额单位
+      // 提交请求，金额由元转为分
+      const data =
+        (await formApi.getValues()) as WalletRechargePackageUpdateReqVO;
       data.payPrice = yuanToFen(data.payPrice);
       data.bonusPrice = yuanToFen(data.bonusPrice);
       await (formData.value?.id
         ? updateWalletRechargePackage(data)
         : createWalletRechargePackage(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -69,23 +68,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as WalletRechargePackageUpdateReqVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData() as { id?: number };
+    if (!data?.id) return;
     modalApi.lock();
     try {
-      formData.value = await getWalletRechargePackage(data.id);
-      // 转换金额单位
-      formData.value.payPrice = Number.parseFloat(
-        fenToYuan(formData.value.payPrice),
-      );
-      formData.value.bonusPrice = Number.parseFloat(
-        fenToYuan(formData.value.bonusPrice),
-      );
-      // 设置到 values
-      await formApi.setValues(formData.value);
+      const detail = await getWalletRechargePackage(data.id);
+      // 金额由分转为元
+      detail.payPrice = Number.parseFloat(fenToYuan(detail.payPrice));
+      detail.bonusPrice = Number.parseFloat(fenToYuan(detail.bonusPrice));
+      formData.value = detail;
+      await formApi.setValues(detail);
     } finally {
       modalApi.unlock();
     }
@@ -94,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/4">
+  <Modal :title="title" class="w-1/4">
     <Form class="mx-4" />
   </Modal>
 </template>

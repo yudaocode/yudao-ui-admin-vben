@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 
-/** 新增/修改的表单 */
+/** 新增的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {

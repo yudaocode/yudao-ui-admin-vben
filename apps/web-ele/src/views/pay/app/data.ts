@@ -178,7 +178,7 @@ export function useGridColumns(
   ];
 }
 
-/** 应用新增/修改的表单 */
+/** 支付应用新增/修改的表单 */
 export function useAppFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -254,7 +254,7 @@ export function useAppFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 渠道新增/修改的表单 */
+/** 支付渠道新增/修改的表单 */
 export function useChannelFormSchema(formType: string = ''): VbenFormSchema[] {
   const schema: VbenFormSchema[] = [
     {
@@ -306,8 +306,7 @@ export function useChannelFormSchema(formType: string = ''): VbenFormSchema[] {
       },
     },
   ];
-  // 添加通用字段
-  // 根据类型添加特定字段
+  // 根据渠道类型添加特定字段
   if (formType.includes('alipay_')) {
     schema.push(
       {

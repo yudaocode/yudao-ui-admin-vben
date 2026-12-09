@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 import type { PayWalletTransactionRespVO } from '#/api/pay/wallet/transaction';
 
 import { Page, useVbenModal } from '@vben/common-ui';
@@ -21,7 +20,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           return await getWalletTransactionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            walletId: (modalApi.getData() as PayWalletRespVO).id,
+            walletId: (modalApi.getData() as { id?: number }).id,
           });
         },
       },
@@ -41,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
+    // 加载钱包流水
     modalApi.lock();
     try {
       await gridApi.query();

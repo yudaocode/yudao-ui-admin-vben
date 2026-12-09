@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<PayRefundDetailsRespVO>();
+const detailData = ref<PayRefundDetailsRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -21,17 +21,14 @@ const [Descriptions] = useDescription({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as PayRefundDetailsRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData() as { id?: number };
+    if (!data?.id) return;
     modalApi.lock();
     try {
-      formData.value = await getRefund(data.id);
+      detailData.value = await getRefund(data.id);
     } finally {
       modalApi.unlock();
     }
@@ -46,6 +43,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

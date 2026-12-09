@@ -1,6 +1,7 @@
+<!-- 充值套餐列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { WalletRechargePackageRespVO } from '#/api/pay/wallet/rechargePackage';
+import type { WalletRechargePackageRespVO } from '#/api/pay/wallet/recharge-package';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 
@@ -10,7 +11,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteWalletRechargePackage,
   getWalletRechargePackagePage,
-} from '#/api/pay/wallet/rechargePackage';
+} from '#/api/pay/wallet/recharge-package';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -21,29 +22,26 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建套餐 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑充值套餐 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑套餐 */
-function handleEdit(row: WalletRechargePackageRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除套餐 */
+/** 删除充值套餐 */
 async function handleDelete(row: WalletRechargePackageRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteWalletRechargePackage(row.id!);
+    // 发起删除
+    await deleteWalletRechargePackage(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -93,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pay:wallet-recharge-package:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -107,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['pay:wallet-recharge-package:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row.id),
             },
             {
               label: $t('common.delete'),

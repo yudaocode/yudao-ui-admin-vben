@@ -1,5 +1,10 @@
+<!-- 支付收银台页 -->
 <script setup lang="ts">
-import type { PayOrderRespVO, PayOrderSubmitReqVO } from '#/api/pay/order';
+import type {
+  PayOrderRespVO,
+  PayOrderSubmitReqVO,
+  PayOrderSubmitRespVO,
+} from '#/api/pay/order';
 
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -77,7 +82,7 @@ const barCode = ref({
   visible: false,
 });
 
-/** 获得支付信息 */
+/** 加载支付订单 */
 async function getDetail() {
   // 1. 获取路由参数
   id.value = route.query.id;
@@ -153,44 +158,40 @@ function handlePay(channelCode: string) {
 
 /** 提交支付 */
 async function submit(channelCode: string) {
-  try {
-    const submitParam = {
-      id: id.value,
-      channelCode,
-      returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
-      ...buildSubmitParam(channelCode),
-    };
-    const data = await submitOrder(submitParam as PayOrderSubmitReqVO);
-    // 直接返回已支付的情况，例如说扫码支付
-    if (data.status === PayOrderStatusEnum.SUCCESS.status) {
-      clearQueryInterval();
-      ElMessage.success('支付成功！');
-      goReturnUrl('success');
-      return;
-    }
-
-    // 展示对应的界面
-    switch (data.displayMode) {
-      case PayDisplayModeEnum.APP.mode: {
-        displayApp(channelCode);
-        break;
-      }
-      case PayDisplayModeEnum.QR_CODE.mode: {
-        displayQrCode(channelCode, data);
-        break;
-      }
-      case PayDisplayModeEnum.URL.mode: {
-        displayUrl(data);
-        break;
-      }
-      // No default
-    }
-
-    // 打开轮询任务
-    createQueryInterval();
-  } finally {
-    //
+  const submitParam = {
+    id: id.value,
+    channelCode,
+    returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
+    ...buildSubmitParam(channelCode),
+  };
+  const data = await submitOrder(submitParam as PayOrderSubmitReqVO);
+  // 直接返回已支付的情况，例如说扫码支付
+  if (data.status === PayOrderStatusEnum.SUCCESS.status) {
+    clearQueryInterval();
+    ElMessage.success('支付成功！');
+    goReturnUrl('success');
+    return;
   }
+
+  // 展示对应的界面
+  switch (data.displayMode) {
+    case PayDisplayModeEnum.APP.mode: {
+      displayApp(channelCode);
+      break;
+    }
+    case PayDisplayModeEnum.QR_CODE.mode: {
+      displayQrCode(channelCode, data);
+      break;
+    }
+    case PayDisplayModeEnum.URL.mode: {
+      displayUrl(data);
+      break;
+    }
+    // No default
+  }
+
+  // 打开轮询任务
+  createQueryInterval();
 }
 
 /** 构建提交支付的额外参数 */
@@ -215,12 +216,12 @@ function buildSubmitParam(channelCode: string) {
 }
 
 /** 提交支付后，URL 的展示形式 */
-function displayUrl(data: any) {
+function displayUrl(data: PayOrderSubmitRespVO) {
   location.href = data.displayContent;
 }
 
 /** 提交支付后（扫码支付） */
-function displayQrCode(channelCode: string, data: any) {
+function displayQrCode(channelCode: string, data: PayOrderSubmitRespVO) {
   title.value = '请使用手机浏览器“扫一扫”';
   if (channelCode === PayChannelEnum.ALIPAY_WAP.code) {
     // 考虑到 WAP 测试，所以引导手机浏览器搞
@@ -315,12 +316,12 @@ function goReturnUrl(payResult: string) {
   }
 }
 
-/** 页面加载时，获取支付信息 */
+/** 初始化 */
 onMounted(async () => {
   await getDetail();
 });
 
-/** 页面卸载时，清理定时任务 */
+/** 卸载 */
 onBeforeUnmount(() => {
   clearQueryInterval();
 });

@@ -1,3 +1,4 @@
+<!-- 支付应用列表页 -->
 <script lang="ts" setup>
 import type { ActionItem, VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayAppPageItemRespVO } from '#/api/pay/app';
@@ -15,52 +16,43 @@ import { useGridColumns, useGridFormSchema } from './data';
 import AppForm from './modules/app-form.vue';
 import ChannelForm from './modules/channel-form.vue';
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
 const [AppFormModal, appFormModalApi] = useVbenModal({
   connectedComponent: AppForm,
   destroyOnClose: true,
 });
-
 const [ChannelFormModal, channelFormModalApi] = useVbenModal({
   connectedComponent: ChannelForm,
   destroyOnClose: true,
 });
 
-/** 创建应用 */
-function handleCreate() {
-  appFormModalApi.setData(null).open();
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
 }
 
-/** 编辑应用 */
-function handleEdit(row: PayAppPageItemRespVO) {
-  appFormModalApi.setData({ id: row.id }).open();
+/** 新增或编辑支付应用 */
+function handleForm(id?: number) {
+  appFormModalApi.setData({ id }).open();
 }
 
-/** 创建/编辑渠道 */
-async function handleChannelForm(row: PayAppPageItemRespVO, payCode: string) {
-  channelFormModalApi.setData({ appId: row.id, code: payCode }).open();
-}
-
-/** 删除应用 */
+/** 删除支付应用 */
 async function handleDelete(row: PayAppPageItemRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteApp(row.id!);
+    // 发起删除
+    await deleteApp(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 更新应用状态 */
+/** 更新支付应用状态 */
 async function handleStatusChange(
   newStatus: number,
   row: PayAppPageItemRespVO,
@@ -71,14 +63,17 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  // 更新状态
   await updateAppStatus({
-    id: row.id!,
+    id: row.id,
     status: newStatus,
   });
-  // 提示并返回成功
   message.success(`${text}成功`);
   return true;
+}
+
+/** 新增或编辑支付渠道 */
+function handleChannelForm(row: PayAppPageItemRespVO, channelCode: string) {
+  channelFormModalApi.setData({ appId: row.id, code: channelCode }).open();
 }
 
 /** 生成渠道配置按钮 */
@@ -148,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pay:app:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -161,7 +156,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['pay:app:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row.id),
             },
             {
               label: $t('common.delete'),

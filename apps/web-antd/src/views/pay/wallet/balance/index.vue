@@ -1,3 +1,4 @@
+<!-- 会员钱包列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
@@ -16,14 +17,14 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 查看钱包 */
-function handleDetail(row: Required<PayWalletRespVO>) {
-  detailModalApi.setData(row).open();
+/** 查看钱包流水 */
+function handleDetail(row: PayWalletRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

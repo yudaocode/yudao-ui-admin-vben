@@ -1,3 +1,4 @@
+<!-- 支付渠道新增和编辑表单 -->
 <script lang="ts" setup>
 import type { PayChannelRespVO } from '#/api/pay/channel';
 
@@ -14,13 +15,10 @@ import { createChannel, getChannel, updateChannel } from '#/api/pay/channel';
 
 import { useChannelFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}支付渠道`);
 const formData = ref<any>();
-const title = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['渠道'])
-    : $t('ui.actionTitle.create', ['渠道']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -36,18 +34,17 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as PayChannelRespVO;
-    data.config = JSON.stringify(data.config || {});
     try {
+      // 提交请求，渠道配置按 JSON 字符串保存
+      const data = (await formApi.getValues()) as PayChannelRespVO;
+      data.config = JSON.stringify(data.config || {});
       await (data.id ? updateChannel(data) : createChannel(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -59,15 +56,12 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const { appId, code } = modalApi.getData() as {
       appId?: number;
       code?: string;
     };
-    if (!appId || !code) {
-      return;
-    }
-    modalApi.lock();
+    if (!appId || !code) return;
+    // 按渠道类型准备默认配置，渠道尚未配置时作为新增的初始值
     formData.value = {
       appId,
       code,
@@ -112,7 +106,7 @@ const [Modal, modalApi] = useVbenModal({
         publicKeyId: undefined,
       };
     }
-
+    modalApi.lock();
     try {
       const res = await getChannel(appId, code);
       if (res) {
@@ -121,7 +115,6 @@ const [Modal, modalApi] = useVbenModal({
           config: JSON.parse(res.config),
         };
       }
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();

@@ -17,19 +17,19 @@ export interface PayDemoOrderRespVO {
   payStatus: boolean; // 是否已支付
   payOrderId?: number; // 支付订单编号
   payTime?: Date; // 订单支付时间
-  payChannelCode?: string; // 支付渠道
+  payChannelCode?: string; // 支付渠道，参见 PayChannelEnum 枚举
   payRefundId?: number; // 支付退款编号
   refundPrice: number; // 退款金额，单位：分
   refundTime?: Date; // 退款时间
   createTime: Date; // 创建时间
 }
 
-/** 创建示例订单 */
+/** 新增示例订单 */
 export function createDemoOrder(data: PayDemoOrderCreateReqVO) {
   return requestClient.post<number>('/pay/demo-order/create', data);
 }
 
-/** 获得示例订单分页 */
+/** 查询示例订单分页 */
 export function getDemoOrderPage(params: PageParam) {
   return requestClient.get<PageResult<PayDemoOrderRespVO>>(
     '/pay/demo-order/page',
@@ -37,7 +37,7 @@ export function getDemoOrderPage(params: PageParam) {
   );
 }
 
-/** 退款示例订单 */
+/** 发起示例订单的退款 */
 export function refundDemoOrder(id: number) {
   return requestClient.put<boolean>(`/pay/demo-order/refund?id=${id}`);
 }

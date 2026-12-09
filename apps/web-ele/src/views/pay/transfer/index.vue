@@ -1,3 +1,4 @@
+<!-- 转账单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayTransferRespVO } from '#/api/pay/transfer';
@@ -19,9 +20,14 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
+}
+
+/** 查看转账单详情 */
+function handleDetail(row: PayTransferRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 导出转账单 */
@@ -33,11 +39,6 @@ async function handleExport() {
   }
   const data = await exportTransfer(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '转账单.xls', source: data });
-}
-
-/** 查看转账详情 */
-function handleDetail(row: PayTransferRespVO) {
-  detailModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

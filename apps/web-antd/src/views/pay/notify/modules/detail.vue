@@ -14,7 +14,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailLogColumns, useDetailSchema } from '../data';
 
-const formData = ref<PayNotifyTaskDetailRespVO>();
+const detailData = ref<PayNotifyTaskDetailRespVO>();
 
 const [Description] = useDescription({
   bordered: true,
@@ -44,18 +44,15 @@ const [LogGrid, logGridApi] = useVbenVxeGrid({
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as PayNotifyTaskDetailRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData() as { id?: number };
+    if (!data?.id) return;
     modalApi.lock();
     try {
-      formData.value = await getNotifyTaskDetail(data.id);
-      logGridApi.grid?.reloadData(formData.value?.logs || []);
+      detailData.value = await getNotifyTaskDetail(data.id);
+      logGridApi.grid?.reloadData(detailData.value?.logs || []);
     } finally {
       modalApi.unlock();
     }
@@ -70,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Description :data="formData" />
+    <Description :data="detailData" />
 
     <Divider />
 

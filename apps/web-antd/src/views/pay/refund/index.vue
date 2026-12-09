@@ -1,3 +1,4 @@
+<!-- 退款订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayRefundPageItemRespVO } from '#/api/pay/refund';
@@ -19,20 +20,20 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
+}
+
+/** 查看退款订单详情 */
+function handleDetail(row: PayRefundPageItemRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 导出退款订单 */
 async function handleExport() {
   const data = await exportRefund(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '退款订单.xls', source: data });
-}
-
-/** 查看详情 */
-function handleDetail(row: PayRefundPageItemRespVO) {
-  detailModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
