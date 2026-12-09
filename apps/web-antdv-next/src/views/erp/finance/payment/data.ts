@@ -14,7 +14,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -406,7 +406,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 采购入库单选择表单的配置项 */
+/** 选择采购入库单的搜索表单 */
 export function usePurchaseInGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -444,7 +444,7 @@ export function usePurchaseInGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 采购入库单选择列表的字段 */
+/** 选择采购入库单的列表字段 */
 export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -501,8 +501,8 @@ export function usePurchaseInGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 采购退货单选择表单的配置项 */
-export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
+/** 选择采购退货单的搜索表单 */
+export function usePurchaseReturnGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'no',
@@ -539,8 +539,8 @@ export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 采购退货单选择列表的字段 */
-export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
+/** 选择采购退货单的列表字段 */
+export function usePurchaseReturnGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
       type: 'checkbox',

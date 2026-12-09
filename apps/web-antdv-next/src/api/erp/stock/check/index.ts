@@ -20,7 +20,7 @@ export interface ErpStockCheckRespVO {
   checkTime: Date; // 盘点时间
   totalCount: number; // 合计数量
   totalPrice: number; // 合计金额，单位：元
-  status: number; // 状态
+  status: number; // 状态，参见 ErpAuditStatus 枚举
   remark?: string; // 备注
   fileUrl?: string; // 附件 URL
   creator?: string; // 创建人
@@ -76,7 +76,7 @@ export function getStockCheckPage(params: ErpStockCheckPageReqVO) {
   );
 }
 
-/** 查询库存盘点单详情 */
+/** 查询库存盘点单 */
 export function getStockCheck(id: number) {
   return requestClient.get<ErpStockCheckRespVO>(
     `/erp/stock-check/get?id=${id}`,
@@ -88,7 +88,7 @@ export function createStockCheck(data: ErpStockCheckSaveReqVO) {
   return requestClient.post<number>('/erp/stock-check/create', data);
 }
 
-/** 修改库存盘点单 */
+/** 更新库存盘点单 */
 export function updateStockCheck(data: ErpStockCheckSaveReqVO) {
   return requestClient.put<boolean>('/erp/stock-check/update', data);
 }
@@ -100,7 +100,7 @@ export function updateStockCheckStatus(id: number, status: number) {
   });
 }
 
-/** 删除库存盘点 */
+/** 删除库存盘点单 */
 export function deleteStockCheck(ids: number[]) {
   return requestClient.delete<boolean>('/erp/stock-check/delete', {
     params: {

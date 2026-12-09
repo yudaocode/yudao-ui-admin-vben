@@ -31,24 +31,21 @@ const props = withDefaults(defineProps<Props>(), {
   type: 'sale',
 });
 
-/** 销售统计数据 */
-const saleSummary = ref<ErpSaleSummaryRespVO>(); // 销售概况统计
-const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>(); // 销售时段统计
-const getSaleStatistics = async () => {
+const saleSummary = ref<ErpSaleSummaryRespVO>();
+const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>();
+async function getSaleStatistics() {
   saleSummary.value = await getSaleSummary();
   saleTimeSummaryList.value = await getSaleTimeSummary();
-};
+}
 
-/** 采购统计数据 */
-const purchaseSummary = ref<ErpPurchaseSummaryRespVO>(); // 采购概况统计
-const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>(); // 采购时段统计
-const getPurchaseStatistics = async () => {
+const purchaseSummary = ref<ErpPurchaseSummaryRespVO>();
+const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>();
+async function getPurchaseStatistics() {
   purchaseSummary.value = await getPurchaseSummary();
   purchaseTimeSummaryList.value = await getPurchaseTimeSummary();
-};
+}
 
-/** 获取当前类型的时段数据 */
-const currentTimeSummaryList = ref<Array<{ price: number; time: string }>>();
+const currentTimeSummaryList = ref<Array<{ price: number; time: string }>>(); // 当前类型的时段数据
 
 const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
@@ -110,7 +107,7 @@ const lineChartOptions: EChartsOption = {
 };
 
 /** 初始化数据 */
-const initData = async () => {
+async function initData() {
   if (props.type === 'sale') {
     await getSaleStatistics();
     currentTimeSummaryList.value = saleTimeSummaryList.value;
@@ -118,7 +115,7 @@ const initData = async () => {
     await getPurchaseStatistics();
     currentTimeSummaryList.value = purchaseTimeSummaryList.value;
   }
-};
+}
 
 /** 监听数据变化并更新图表 */
 watch(
@@ -127,7 +124,6 @@ watch(
     if (!val || val.length === 0) {
       return;
     }
-    // 更新图表数据
     const xAxisData = val.map((item) => item.time);
     const seriesData = val.map((item) => item.price);
     const options = {
@@ -148,7 +144,7 @@ watch(
   { immediate: true },
 );
 
-/** 组件挂载时初始化数据 */
+/** 初始化 */
 onMounted(() => {
   initData();
 });

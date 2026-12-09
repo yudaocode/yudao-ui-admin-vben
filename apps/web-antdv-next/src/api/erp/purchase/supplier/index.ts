@@ -19,7 +19,7 @@ export interface ErpSupplierRespVO {
   email?: string; // 电子邮箱
   fax?: string; // 传真
   remark?: string; // 备注
-  status: number; // 开启状态
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
   sort: number; // 排序
   taxNo?: string; // 纳税人识别号
   taxPercent?: number; // 税率
@@ -56,12 +56,12 @@ export function getSupplierPage(params: ErpSupplierPageReqVO) {
   );
 }
 
-/** 获得供应商精简列表 */
+/** 查询供应商精简列表 */
 export function getSupplierSimpleList() {
   return requestClient.get<ErpSupplierRespVO[]>('/erp/supplier/simple-list');
 }
 
-/** 查询供应商详情 */
+/** 查询供应商 */
 export function getSupplier(id: number) {
   return requestClient.get<ErpSupplierRespVO>(`/erp/supplier/get?id=${id}`);
 }
@@ -71,7 +71,7 @@ export function createSupplier(data: ErpSupplierSaveReqVO) {
   return requestClient.post<number>('/erp/supplier/create', data);
 }
 
-/** 修改供应商 */
+/** 更新供应商 */
 export function updateSupplier(data: ErpSupplierSaveReqVO) {
   return requestClient.put<boolean>('/erp/supplier/update', data);
 }

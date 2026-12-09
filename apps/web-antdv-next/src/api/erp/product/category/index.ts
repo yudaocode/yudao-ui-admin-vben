@@ -3,7 +3,7 @@ import { requestClient } from '#/api/request';
 /** ERP 产品分类列表 Request VO */
 export interface ErpProductCategoryListReqVO {
   name?: string; // 分类名称
-  status?: number; // 开启状态
+  status?: number; // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** ERP 产品分类 Response VO */
@@ -13,7 +13,7 @@ export interface ErpProductCategoryRespVO {
   name: string; // 分类名称
   code: string; // 分类编码
   sort?: number; // 分类排序
-  status: number; // 开启状态
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
   createTime: Date; // 创建时间
 }
 
@@ -24,7 +24,7 @@ export interface ErpProductCategorySaveReqVO {
   name: string; // 分类名称
   code: string; // 分类编码
   sort: number; // 分类排序
-  status: number; // 开启状态
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
 }
 
 /** 查询产品分类列表 */
@@ -42,7 +42,7 @@ export function getProductCategorySimpleList() {
   );
 }
 
-/** 查询产品分类详情 */
+/** 查询产品分类 */
 export function getProductCategory(id: number) {
   return requestClient.get<ErpProductCategoryRespVO>(
     `/erp/product-category/get?id=${id}`,
@@ -54,7 +54,7 @@ export function createProductCategory(data: ErpProductCategorySaveReqVO) {
   return requestClient.post<number>('/erp/product-category/create', data);
 }
 
-/** 修改产品分类 */
+/** 更新产品分类 */
 export function updateProductCategory(data: ErpProductCategorySaveReqVO) {
   return requestClient.put<boolean>('/erp/product-category/update', data);
 }

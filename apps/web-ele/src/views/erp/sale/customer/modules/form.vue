@@ -1,3 +1,4 @@
+<!-- 客户新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   ErpCustomerRespVO,
@@ -20,15 +21,12 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<ErpCustomerRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['客户'])
-    : $t('ui.actionTitle.create', ['客户']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}客户`);
+const formData = ref<ErpCustomerRespVO>();
+
+const [Form, formApi] = useVbenForm<ErpCustomerSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -41,19 +39,18 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpCustomerSaveReqVO;
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await (formData.value?.id ? updateCustomer(data) : createCustomer(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -65,15 +62,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as ErpCustomerRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getCustomer(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -83,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-1/2" :title="getTitle">
+  <Modal class="w-1/2" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

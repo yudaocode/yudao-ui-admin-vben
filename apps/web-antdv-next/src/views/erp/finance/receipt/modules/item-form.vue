@@ -31,13 +31,13 @@ const props = withDefaults(defineProps<Props>(), {
   discountPrice: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:totalPrice',
-  'update:receiptPrice',
-]);
+const emit = defineEmits<{
+  'update:items': [items: FinanceReceiptItemRow[]];
+  'update:receiptPrice': [receiptPrice: number];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<FinanceReceiptItemRow[]>([]); // 表格数据
+const tableData = ref<FinanceReceiptItemRow[]>([]);
 
 const summaries = computed(() => {
   return {
@@ -108,8 +108,10 @@ watch(
   { deep: true },
 );
 
-/** 添加销售出库单 */
-const saleOutSelectRef = ref();
+const saleOutSelectRef = ref<InstanceType<typeof SaleOutSelect>>();
+const saleReturnSelectRef = ref<InstanceType<typeof SaleReturnSelect>>();
+
+/** 打开销售出库单选择 */
 function handleOpenSaleOut() {
   if (!props.customerId) {
     message.error('请选择客户');
@@ -118,6 +120,7 @@ function handleOpenSaleOut() {
   saleOutSelectRef.value?.open(props.customerId);
 }
 
+/** 添加销售出库单 */
 function handleAddSaleOut(rows: ErpSaleOutRespVO[]) {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
@@ -136,8 +139,7 @@ function handleAddSaleOut(rows: ErpSaleOutRespVO[]) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 添加销售退货单 */
-const saleReturnSelectRef = ref();
+/** 打开销售退货单选择 */
 function handleOpenSaleReturn() {
   if (!props.customerId) {
     message.error('请选择客户');
@@ -146,6 +148,7 @@ function handleOpenSaleReturn() {
   saleReturnSelectRef.value?.open(props.customerId);
 }
 
+/** 添加销售退货单 */
 function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
@@ -164,8 +167,8 @@ function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 删除行 */
-function handleDelete(row: any) {
+/** 移除收款明细 */
+function handleRemove(row: any) {
   const index = tableData.value.findIndex(
     (item) => item.bizId === row.bizId && item.bizType === row.bizType,
   );
@@ -189,7 +192,7 @@ function handleRowChange(row: any) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 表单校验 */
+/** 校验收款项 */
 function validate() {
   // 检查是否有明细
   if (tableData.value.length === 0) {
@@ -237,7 +240,7 @@ defineExpose({ validate });
               danger: true,
               popConfirm: {
                 title: '确认删除该收款明细吗？',
-                confirm: handleDelete.bind(null, row),
+                confirm: handleRemove.bind(null, row),
               },
             },
           ]"

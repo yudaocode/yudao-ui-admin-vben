@@ -1,3 +1,4 @@
+<!-- 产品库存明细列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpStockRecordRespVO } from '#/api/erp/stock/record';
@@ -11,10 +12,9 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 产品库存明细管理 */
 defineOptions({ name: 'ErpStockRecord' });
 
-/** 导出库存明细 */
+/** 导出产品库存明细 */
 async function handleExport() {
   const data = await exportStockRecord(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '产品库存明细.xls', source: data });

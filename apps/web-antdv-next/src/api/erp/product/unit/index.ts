@@ -5,14 +5,14 @@ import { requestClient } from '#/api/request';
 /** ERP 产品单位分页 Request VO */
 export interface ErpProductUnitPageReqVO extends PageParam {
   name?: string; // 单位名字
-  status?: number; // 单位状态
+  status?: number; // 单位状态，参见 CommonStatusEnum 枚举
 }
 
 /** ERP 产品单位 Response VO */
 export interface ErpProductUnitRespVO {
   id: number; // 单位编号
   name: string; // 单位名字
-  status: number; // 单位状态
+  status: number; // 单位状态，参见 CommonStatusEnum 枚举
   createTime: Date; // 创建时间
 }
 
@@ -38,7 +38,7 @@ export function getProductUnitSimpleList() {
   );
 }
 
-/** 查询产品单位详情 */
+/** 查询产品单位 */
 export function getProductUnit(id: number) {
   return requestClient.get<ErpProductUnitRespVO>(
     `/erp/product-unit/get?id=${id}`,
@@ -50,7 +50,7 @@ export function createProductUnit(data: ErpProductUnitSaveReqVO) {
   return requestClient.post<number>('/erp/product-unit/create', data);
 }
 
-/** 修改产品单位 */
+/** 更新产品单位 */
 export function updateProductUnit(data: ErpProductUnitSaveReqVO) {
   return requestClient.put<boolean>('/erp/product-unit/update', data);
 }

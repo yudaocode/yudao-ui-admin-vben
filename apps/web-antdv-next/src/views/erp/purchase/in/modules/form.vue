@@ -1,3 +1,4 @@
+<!-- 采购入库新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType, PurchaseInItemRow } from '../data';
 
@@ -10,7 +11,6 @@ import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 import { message } from 'antdv-next';
 
@@ -21,12 +21,23 @@ import {
   getPurchaseIn,
   updatePurchaseIn,
 } from '#/api/erp/purchase/in';
+import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 import PurchaseOrderSelect from './purchase-order-select.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => {
+  if (formType.value === 'create') {
+    return $t('ui.actionTitle.create', ['采购入库']);
+  }
+  if (formType.value === 'edit') {
+    return $t('ui.actionTitle.edit', ['采购入库']);
+  }
+  return '采购入库详情';
+});
 const formData = ref<
   Omit<Partial<ErpPurchaseInRespVO>, 'items'> & {
     items?: PurchaseInItemRow[];
@@ -52,18 +63,8 @@ const formData = ref<
   otherPrice: 0,
   items: [],
 });
-const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
+const formType = ref<FormType>('create');
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
-
-const getTitle = computed(() => {
-  if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['采购入库']);
-  } else if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['采购入库']);
-  } else {
-    return '采购入库详情';
-  }
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -90,36 +91,36 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新采购入库项 */
-const handleUpdateItems = (items: PurchaseInItemRow[]) => {
+function handleUpdateItems(items: PurchaseInItemRow[]) {
   formData.value.items = items;
   formApi.setValues({
     items,
   });
-};
+}
 
 /** 更新其他费用 */
-const handleUpdateOtherPrice = (otherPrice: number) => {
+function handleUpdateOtherPrice(otherPrice: number) {
   formApi.setValues({
     otherPrice,
   });
-};
+}
 
 /** 更新优惠金额 */
-const handleUpdateDiscountPrice = (discountPrice: number) => {
+function handleUpdateDiscountPrice(discountPrice: number | undefined) {
   formApi.setValues({
     discountPrice,
   });
-};
+}
 
 /** 更新总金额 */
-const handleUpdateTotalPrice = (totalPrice: number) => {
+function handleUpdateTotalPrice(totalPrice: number) {
   formApi.setValues({
     totalPrice,
   });
-};
+}
 
 /** 选择采购订单 */
-const handleUpdateOrder = (order: ErpPurchaseOrderRespVO) => {
+function handleUpdateOrder(order: ErpPurchaseOrderRespVO) {
   formData.value = {
     ...formData.value,
     orderId: order.id,
@@ -141,15 +142,13 @@ const handleUpdateOrder = (order: ErpPurchaseOrderRespVO) => {
     (item) => item.count && item.count > 0,
   ) as PurchaseInItemRow[];
   formApi.setValues(formData.value, false);
-};
+}
 
-/** 创建或更新采购入库 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const itemFormInstance = Array.isArray(itemFormRef.value)
       ? itemFormRef.value[0]
       : itemFormRef.value;
@@ -161,14 +160,14 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpPurchaseInSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ErpPurchaseInSaveReqVO;
       await (formType.value === 'create'
         ? createPurchaseIn(data)
         : updatePurchaseIn(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -177,15 +176,14 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpPurchaseInRespVO;
+      formData.value = {};
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
-    if (!data || !data.id) {
+    if (!data.id) {
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
@@ -197,7 +195,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getPurchaseIn(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value, false);
     } finally {
       modalApi.unlock();
@@ -208,7 +205,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-3/4"
     :close-on-click-modal="false"
     :show-confirm-button="formType !== 'detail'"

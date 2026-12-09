@@ -15,9 +15,9 @@ const emit = defineEmits<{
   success: [rows: ErpSaleOutRespVO[]];
 }>();
 
-const customerId = ref<number>(); // 客户ID
-const open = ref<boolean>(false); // 弹窗是否打开
-const selectedRows = ref<ErpSaleOutRespVO[]>([]); // 选中的行
+const customerId = ref<number>();
+const open = ref<boolean>(false);
+const selectedRows = ref<ErpSaleOutRespVO[]>([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {

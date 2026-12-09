@@ -13,7 +13,7 @@ import { Input, InputNumber, Select } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductSimpleList } from '#/api/erp/product/product';
-import { getWarehouseStockCount } from '#/api/erp/stock/stock';
+import { getStockCount } from '#/api/erp/stock/stock';
 import { getWarehouseSimpleList } from '#/api/erp/stock/warehouse';
 
 import { useFormItemColumns } from '../data';
@@ -32,16 +32,16 @@ const props = withDefaults(defineProps<Props>(), {
   otherPrice: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:discountPrice',
-  'update:otherPrice',
-  'update:totalPrice',
-]);
+const emit = defineEmits<{
+  'update:discountPrice': [discountPrice: number | undefined];
+  'update:items': [items: SaleReturnItemRow[]];
+  'update:otherPrice': [otherPrice: number];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<SaleReturnItemRow[]>([]); // 表格数据
-const productOptions = ref<any[]>([]); // 产品下拉选项
-const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
+const tableData = ref<SaleReturnItemRow[]>([]);
+const productOptions = ref<any[]>([]);
+const warehouseOptions = ref<any[]>([]);
 
 const summaries = computed(() => {
   return {
@@ -92,10 +92,7 @@ async function applyDefaultWarehouse(items: SaleReturnItemRow[]) {
     item.warehouseId = warehouse.id;
     if (item.productId) {
       item.stockCount =
-        (await getWarehouseStockCount({
-          productId: item.productId,
-          warehouseId: warehouse.id,
-        })) || 0;
+        (await getStockCount(item.productId, warehouse.id)) || 0;
     }
     changed = true;
   }
@@ -114,7 +111,7 @@ watch(
     tableData.value = [...items];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
     await gridApi.grid.reloadData(tableData.value);
-    // 更新表格列配置（目的：已出库、已出库动态列）
+    // 更新表格列配置（目的：已出库、已退货动态列）
     const columns = useFormItemColumns(tableData.value, props.disabled);
     await gridApi.grid.reloadColumn(columns || []);
     if (changed) emit('update:items', [...tableData.value]);
@@ -147,8 +144,8 @@ watch(
   { deep: true },
 );
 
-/** 处理删除 */
-function handleDelete(row: SaleReturnItemRow) {
+/** 移除销售退货项 */
+function handleRemove(row: SaleReturnItemRow) {
   // TODO 芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -160,10 +157,7 @@ function handleDelete(row: SaleReturnItemRow) {
 
 /** 处理仓库变更 */
 async function handleWarehouseChange(row: SaleReturnItemRow) {
-  const stockCount = await getWarehouseStockCount({
-    productId: row.productId!,
-    warehouseId: row.warehouseId!,
-  });
+  const stockCount = await getStockCount(row.productId!, row.warehouseId!);
   row.stockCount = stockCount || 0;
   handleRowChange(row);
 }
@@ -198,7 +192,7 @@ function initRow(row: SaleReturnItemRow) {
   }
 }
 
-/** 表单校验 */
+/** 校验销售退货项 */
 function validate() {
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
@@ -299,7 +293,7 @@ onMounted(async () => {
             danger: true,
             popConfirm: {
               title: '确认删除该产品吗？',
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

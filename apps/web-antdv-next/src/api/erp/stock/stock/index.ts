@@ -20,12 +20,6 @@ export interface ErpStockRespVO {
   warehouseName: string; // 仓库名称
 }
 
-/** 产品库存查询参数（前端辅助类型，非后端 VO） */
-export interface StockQueryReqVO {
-  productId: number; // 产品编号
-  warehouseId: number; // 仓库编号
-}
-
 /** 查询产品库存分页 */
 export function getStockPage(params: ErpStockPageReqVO) {
   return requestClient.get<PageResult<ErpStockRespVO>>('/erp/stock/page', {
@@ -33,7 +27,7 @@ export function getStockPage(params: ErpStockPageReqVO) {
   });
 }
 
-/** 按产品 + 仓库获得产品库存 */
+/** 按产品和仓库查询产品库存 */
 export function getStockByProductAndWarehouse(
   productId: number,
   warehouseId: number,
@@ -43,7 +37,7 @@ export function getStockByProductAndWarehouse(
   });
 }
 
-/** 获得产品库存数量 */
+/** 查询产品库存数量 */
 export async function getStockCount(productId: number, warehouseId?: number) {
   if (warehouseId !== undefined && warehouseId !== null) {
     const stock = await getStockByProductAndWarehouse(productId, warehouseId);
@@ -59,9 +53,4 @@ export function exportStock(params: ErpStockPageReqVO) {
   return requestClient.download('/erp/stock/export-excel', {
     params,
   });
-}
-
-/** 获取指定仓库的库存数量 */
-export function getWarehouseStockCount(params: StockQueryReqVO) {
-  return getStockCount(params.productId, params.warehouseId);
 }

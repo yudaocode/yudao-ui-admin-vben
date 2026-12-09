@@ -15,7 +15,7 @@ export interface ErpAccountRespVO {
   name: string; // 账户名称
   no?: string; // 账户编码
   remark?: string; // 备注
-  status: number; // 开启状态
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
   sort: number; // 排序
   defaultStatus?: boolean; // 是否默认
   createTime: Date; // 创建时间
@@ -43,7 +43,7 @@ export function getAccountSimpleList() {
   return requestClient.get<ErpAccountRespVO[]>('/erp/account/simple-list');
 }
 
-/** 查询结算账户详情 */
+/** 查询结算账户 */
 export function getAccount(id: number) {
   return requestClient.get<ErpAccountRespVO>(`/erp/account/get?id=${id}`);
 }
@@ -53,12 +53,12 @@ export function createAccount(data: ErpAccountSaveReqVO) {
   return requestClient.post<number>('/erp/account/create', data);
 }
 
-/** 修改结算账户 */
+/** 更新结算账户 */
 export function updateAccount(data: ErpAccountSaveReqVO) {
   return requestClient.put<boolean>('/erp/account/update', data);
 }
 
-/** 修改结算账户默认状态 */
+/** 更新结算账户默认状态 */
 export function updateAccountDefaultStatus(id: number, defaultStatus: boolean) {
   return requestClient.put<boolean>(
     '/erp/account/update-default-status',

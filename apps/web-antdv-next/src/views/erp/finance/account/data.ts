@@ -38,7 +38,6 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
-
     {
       fieldName: 'sort',
       label: '排序',

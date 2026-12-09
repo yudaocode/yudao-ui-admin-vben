@@ -30,11 +30,11 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
 });
 
-const emit = defineEmits(['update:items']);
+const emit = defineEmits<{ 'update:items': [items: StockOutItemRow[]] }>();
 
-const tableData = ref<StockOutItemRow[]>([]); // 表格数据
-const productOptions = ref<ErpProductRespVO[]>([]); // 产品下拉选项
-const warehouseOptions = ref<any[]>([]); // 仓库下拉选项
+const tableData = ref<StockOutItemRow[]>([]);
+const productOptions = ref<ErpProductRespVO[]>([]);
+const warehouseOptions = ref<any[]>([]);
 
 const summaries = computed(() => {
   return {
@@ -83,14 +83,14 @@ watch(
   },
 );
 
-/** 处理新增 */
+/** 添加其它出库项 */
 function handleAdd() {
   const newRow = {
     id: undefined,
     warehouseId: warehouseOptions.value.find((item) => item.defaultStatus)?.id,
     productId: undefined,
-    productUnitName: undefined, // 产品单位
-    productBarCode: undefined, // 产品条码
+    productUnitName: undefined,
+    productBarCode: undefined,
     productPrice: undefined,
     stockCount: undefined,
     count: 1,
@@ -102,8 +102,8 @@ function handleAdd() {
   emit('update:items', [...tableData.value]);
 }
 
-/** 处理删除 */
-function handleDelete(row: StockOutItemRow) {
+/** 移除其它出库项 */
+function handleRemove(row: StockOutItemRow) {
   // TODO @芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -168,7 +168,7 @@ function initRow(row: StockOutItemRow) {
       : undefined;
 }
 
-/** 表单校验 */
+/** 校验其它出库项 */
 function validate() {
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
@@ -274,7 +274,7 @@ onMounted(async () => {
             link: true,
             popConfirm: {
               title: '确认删除该产品吗？',
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

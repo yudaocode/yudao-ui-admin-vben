@@ -14,7 +14,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {

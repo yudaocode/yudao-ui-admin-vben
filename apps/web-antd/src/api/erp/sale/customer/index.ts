@@ -19,7 +19,7 @@ export interface ErpCustomerRespVO {
   email?: string; // 电子邮箱
   fax?: string; // 传真
   remark?: string; // 备注
-  status: number; // 开启状态
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
   sort: number; // 排序
   taxNo?: string; // 纳税人识别号
   taxPercent?: number; // 税率
@@ -39,7 +39,7 @@ export interface ErpCustomerSaveReqVO {
   email?: string; // 电子邮箱
   fax?: string; // 传真
   remark?: string; // 备注
-  status: number; // 开启状态
+  status: number; // 开启状态，参见 CommonStatusEnum 枚举
   sort: number; // 排序
   taxNo?: string; // 纳税人识别号
   taxPercent?: number; // 税率
@@ -61,7 +61,7 @@ export function getCustomerSimpleList() {
   return requestClient.get<ErpCustomerRespVO[]>('/erp/customer/simple-list');
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export function getCustomer(id: number) {
   return requestClient.get<ErpCustomerRespVO>(`/erp/customer/get?id=${id}`);
 }
@@ -71,7 +71,7 @@ export function createCustomer(data: ErpCustomerSaveReqVO) {
   return requestClient.post<number>('/erp/customer/create', data);
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export function updateCustomer(data: ErpCustomerSaveReqVO) {
   return requestClient.put<boolean>('/erp/customer/update', data);
 }

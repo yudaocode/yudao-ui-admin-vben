@@ -9,23 +9,25 @@ import { message, Modal } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPurchaseReturnPage } from '#/api/erp/purchase/return';
 
-import { useSaleReturnGridColumns, useSaleReturnGridFormSchema } from '../data';
+import {
+  usePurchaseReturnGridColumns,
+  usePurchaseReturnGridFormSchema,
+} from '../data';
 
 const emit = defineEmits<{
   success: [rows: ErpPurchaseReturnRespVO[]];
 }>();
 
-const supplierId = ref<number>(); // 供应商 ID
-const open = ref<boolean>(false); // 弹窗是否打开
-const selectedRows = ref<ErpPurchaseReturnRespVO[]>([]); // 选中的行
+const supplierId = ref<number>();
+const open = ref<boolean>(false);
+const selectedRows = ref<ErpPurchaseReturnRespVO[]>([]);
 
-/** 表格配置 */
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
-    schema: useSaleReturnGridFormSchema(),
+    schema: usePurchaseReturnGridFormSchema(),
   },
   gridOptions: {
-    columns: useSaleReturnGridColumns(),
+    columns: usePurchaseReturnGridColumns(),
     height: 520,
     keepSource: true,
     proxyConfig: {
@@ -79,7 +81,7 @@ async function openModal(id: number) {
   await gridApi.formApi.submit();
 }
 
-/** 确认选择 */
+/** 确认选择采购退货单 */
 function handleOk() {
   if (selectedRows.value.length === 0) {
     message.warning('请选择要添加的采购退货单');

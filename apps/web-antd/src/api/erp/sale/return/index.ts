@@ -8,7 +8,7 @@ export interface ErpSaleReturnPageReqVO extends PageParam {
   customerId?: number; // 客户编号
   returnTime?: string[]; // 退货时间
   remark?: string; // 备注
-  status?: number; // 退货状态
+  status?: number; // 退货状态，参见 ErpAuditStatus 枚举
   creator?: string; // 创建者
   productId?: number; // 产品编号
   warehouseId?: number; // 仓库编号
@@ -22,7 +22,7 @@ export interface ErpSaleReturnPageReqVO extends PageParam {
 export interface ErpSaleReturnRespVO {
   id: number; // 编号
   no: string; // 退货单编号
-  status: number; // 退货状态
+  status: number; // 退货状态，参见 ErpAuditStatus 枚举
   customerId: number; // 客户编号
   customerName?: string; // 客户名称
   accountId: number; // 结算账户编号
@@ -102,7 +102,7 @@ export function getSaleReturnPage(params: ErpSaleReturnPageReqVO) {
   );
 }
 
-/** 查询销售退货详情 */
+/** 查询销售退货 */
 export function getSaleReturn(id: number) {
   return requestClient.get<ErpSaleReturnRespVO>(
     `/erp/sale-return/get?id=${id}`,
@@ -114,7 +114,7 @@ export function createSaleReturn(data: ErpSaleReturnSaveReqVO) {
   return requestClient.post<number>('/erp/sale-return/create', data);
 }
 
-/** 修改销售退货 */
+/** 更新销售退货 */
 export function updateSaleReturn(data: ErpSaleReturnSaveReqVO) {
   return requestClient.put<boolean>('/erp/sale-return/update', data);
 }

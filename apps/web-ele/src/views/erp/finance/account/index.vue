@@ -1,3 +1,4 @@
+<!-- 结算账户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpAccountRespVO } from '#/api/erp/finance/account';
@@ -24,25 +25,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportAccount(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '结算账户信息.xls', source: data });
-}
-
-/** 创建结算账户 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑结算账户 */
-function handleEdit(row: ErpAccountRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑结算账户 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除结算账户 */
@@ -51,15 +41,23 @@ async function handleDelete(row: ErpAccountRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteAccount(row.id as number);
+    // 发起删除
+    await deleteAccount(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 修改默认状态 */
+/** 导出结算账户 */
+async function handleExport() {
+  const data = await exportAccount(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '结算账户信息.xls', source: data });
+}
+
+/** 修改结算账户默认状态 */
 async function handleDefaultStatusChange(
   newStatus: boolean,
   row: ErpAccountRespVO,
@@ -70,8 +68,7 @@ async function handleDefaultStatusChange(
   } catch {
     return false;
   }
-  // 更新默认状态
-  await updateAccountDefaultStatus(row.id!, newStatus);
+  await updateAccountDefaultStatus(row.id, newStatus);
   // 提示并返回成功
   ElMessage.success(`${text}默认成功`);
   handleRefresh();
@@ -118,7 +115,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="结算账户列表">
       <template #toolbar-tools>
         <TableAction
@@ -128,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:account:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -149,7 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['erp:account:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -166,5 +162,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

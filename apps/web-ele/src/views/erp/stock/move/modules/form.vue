@@ -1,3 +1,4 @@
+<!-- 库存调拨单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType, StockMoveItemRow } from '../data';
 
@@ -23,22 +24,22 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => {
+  if (formType.value === 'create') {
+    return $t('ui.actionTitle.create', ['库存调拨单']);
+  }
+  if (formType.value === 'edit') {
+    return $t('ui.actionTitle.edit', ['库存调拨单']);
+  }
+  return '库存调拨单详情';
+});
 const formData = ref<
   Omit<Partial<ErpStockMoveRespVO>, 'items'> & { items?: StockMoveItemRow[] }
 >();
-const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
+const formType = ref<FormType>('create');
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
-
-const getTitle = computed(() => {
-  if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['库存调拨单']);
-  } else if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['库存调拨单']);
-  } else {
-    return '库存调拨单详情';
-  }
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -64,13 +65,11 @@ function handleUpdateItems(items: StockMoveItemRow[]) {
   });
 }
 
-/** 创建或更新库存调拨单 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const itemFormInstance = Array.isArray(itemFormRef.value)
       ? itemFormRef.value[0]
       : itemFormRef.value;
@@ -82,14 +81,14 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpStockMoveSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ErpStockMoveSaveReqVO;
       await (formType.value === 'create'
         ? createStockMove(data)
         : updateStockMove(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -101,18 +100,14 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getStockMove(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -123,7 +118,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-3/4"
     :show-confirm-button="formType !== 'detail'"
   >

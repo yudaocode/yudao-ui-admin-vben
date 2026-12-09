@@ -10,7 +10,7 @@ export interface ErpFinanceReceiptPageReqVO extends PageParam {
   creator?: string; // 创建者
   financeUserId?: string; // 财务人员编号
   accountId?: number; // 收款账户编号
-  status?: number; // 收款状态
+  status?: number; // 收款状态，参见 ErpAuditStatus 枚举
   remark?: string; // 备注
   bizNo?: string; // 业务编号
 }
@@ -19,7 +19,7 @@ export interface ErpFinanceReceiptPageReqVO extends PageParam {
 export interface ErpFinanceReceiptRespVO {
   id: number; // 编号
   no: string; // 收款单号
-  status: number; // 收款状态
+  status: number; // 收款状态，参见 ErpAuditStatus 枚举
   receiptTime: Date; // 收款时间
   financeUserId?: number; // 财务人员编号
   financeUserName?: string; // 财务人员名称
@@ -40,7 +40,7 @@ export interface ErpFinanceReceiptRespVO {
 /** ERP 收款单项 Response VO */
 export interface ErpFinanceReceiptItemRespVO {
   id: number; // 收款项编号
-  bizType: number; // 业务类型
+  bizType: number; // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number; // 业务编号
   bizNo: string; // 业务单号
   totalPrice: number; // 应收金额，单位：分
@@ -64,7 +64,7 @@ export interface ErpFinanceReceiptSaveReqVO {
 /** ERP 收款单项新增/修改 Request VO */
 export interface ErpFinanceReceiptItemSaveReqVO {
   id?: number; // 收款项编号
-  bizType: number; // 业务类型
+  bizType: number; // 业务类型，参见 ErpBizTypeEnum 枚举
   bizId: number; // 业务编号
   receiptedPrice: number; // 已收金额，单位：分
   receiptPrice: number; // 本次收款，单位：分
@@ -81,7 +81,7 @@ export function getFinanceReceiptPage(params: ErpFinanceReceiptPageReqVO) {
   );
 }
 
-/** 查询收款单详情 */
+/** 查询收款单 */
 export function getFinanceReceipt(id: number) {
   return requestClient.get<ErpFinanceReceiptRespVO>(
     `/erp/finance-receipt/get?id=${id}`,
@@ -93,7 +93,7 @@ export function createFinanceReceipt(data: ErpFinanceReceiptSaveReqVO) {
   return requestClient.post<number>('/erp/finance-receipt/create', data);
 }
 
-/** 修改收款单 */
+/** 更新收款单 */
 export function updateFinanceReceipt(data: ErpFinanceReceiptSaveReqVO) {
   return requestClient.put<boolean>('/erp/finance-receipt/update', data);
 }

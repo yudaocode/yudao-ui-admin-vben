@@ -1,3 +1,4 @@
+<!-- 收款单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FinanceReceiptItemRow, FormType } from '../data';
 
@@ -9,7 +10,6 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 import { ElMessage } from 'element-plus';
 
@@ -20,11 +20,22 @@ import {
   getFinanceReceipt,
   updateFinanceReceipt,
 } from '#/api/erp/finance/receipt';
+import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => {
+  if (formType.value === 'create') {
+    return $t('ui.actionTitle.create', ['收款单']);
+  }
+  if (formType.value === 'edit') {
+    return $t('ui.actionTitle.edit', ['收款单']);
+  }
+  return '收款单详情';
+});
 const formData = ref<
   Omit<Partial<ErpFinanceReceiptRespVO>, 'items'> & {
     items?: FinanceReceiptItemRow[];
@@ -47,18 +58,8 @@ const formData = ref<
   status: 0,
 });
 
-const formType = ref<FormType>('create'); // 表单类型：'create' | 'edit' | 'detail'
+const formType = ref<FormType>('create');
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
-
-const getTitle = computed(() => {
-  if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['收款单']);
-  } else if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['收款单']);
-  } else {
-    return '收款单详情';
-  }
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -113,13 +114,11 @@ function handleUpdateReceiptPrice(receiptPrice: number) {
   });
 }
 
-/** 创建或更新收款单 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const itemFormInstance = Array.isArray(itemFormRef.value)
       ? itemFormRef.value[0]
       : itemFormRef.value;
@@ -131,14 +130,14 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpFinanceReceiptSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ErpFinanceReceiptSaveReqVO;
       await (formType.value === 'create'
         ? createFinanceReceipt(data)
         : updateFinanceReceipt(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -164,12 +163,11 @@ const [Modal, modalApi] = useVbenModal({
       };
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as { formType: FormType; id?: number };
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     formApi.updateSchema(useFormSchema(formType.value));
-    if (!data || !data.id) {
+    if (!data.id) {
       // 新增时，默认选中账户
       const accountList = await getAccountSimpleList();
       const defaultAccount = accountList.find((item) => item.defaultStatus);
@@ -181,7 +179,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getFinanceReceipt(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value, false);
     } finally {
       modalApi.unlock();
@@ -192,7 +189,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="getTitle"
+    :title="title"
     class="w-3/4"
     :close-on-click-modal="false"
     :show-confirm-button="formType !== 'detail'"

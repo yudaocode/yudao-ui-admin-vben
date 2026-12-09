@@ -28,8 +28,8 @@ const emit = defineEmits<{
   'update:order': [order: ErpPurchaseOrderRespVO];
 }>();
 
-const order = ref<ErpPurchaseOrderRespVO>(); // 选择的采购订单
-const open = ref<boolean>(false); // 选择采购订单弹窗是否打开
+const order = ref<ErpPurchaseOrderRespVO>();
+const open = ref<boolean>(false);
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {

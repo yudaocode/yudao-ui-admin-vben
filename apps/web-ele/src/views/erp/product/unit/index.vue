@@ -1,3 +1,4 @@
+<!-- 产品单位列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpProductUnitRespVO } from '#/api/erp/product/unit';
@@ -23,25 +24,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportProductUnit(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '产品单位.xls', source: data });
-}
-
-/** 创建产品单位 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑产品单位 */
-function handleEdit(row: ErpProductUnitRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑产品单位 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除产品单位 */
@@ -50,12 +40,20 @@ async function handleDelete(row: ErpProductUnitRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteProductUnit(row.id as number);
+    // 发起删除
+    await deleteProductUnit(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 导出产品单位 */
+async function handleExport() {
+  const data = await exportProductUnit(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '产品单位.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -97,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/erp/product/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="产品单位列表">
       <template #toolbar-tools>
         <TableAction
@@ -107,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:product-unit:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -128,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['erp:product-unit:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -145,5 +143,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

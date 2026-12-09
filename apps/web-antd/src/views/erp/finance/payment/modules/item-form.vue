@@ -15,7 +15,7 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 
 import { useFormItemColumns } from '../data';
 import PurchaseInSelect from './purchase-in-select.vue';
-import SaleReturnSelect from './sale-return-select.vue';
+import PurchaseReturnSelect from './purchase-return-select.vue';
 
 interface Props {
   items?: FinancePaymentItemRow[];
@@ -31,13 +31,13 @@ const props = withDefaults(defineProps<Props>(), {
   discountPrice: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:totalPrice',
-  'update:paymentPrice',
-]);
+const emit = defineEmits<{
+  'update:items': [items: FinancePaymentItemRow[]];
+  'update:paymentPrice': [paymentPrice: number];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<FinancePaymentItemRow[]>([]); // 表格数据
+const tableData = ref<FinancePaymentItemRow[]>([]);
 
 const summaries = computed(() => {
   return {
@@ -108,17 +108,21 @@ watch(
   { deep: true },
 );
 
-/** 添加采购入库单 */
-const purchaseInSelectRef = ref();
-const handleOpenPurchaseIn = () => {
+const purchaseInSelectRef = ref<InstanceType<typeof PurchaseInSelect>>();
+const purchaseReturnSelectRef =
+  ref<InstanceType<typeof PurchaseReturnSelect>>();
+
+/** 打开采购入库单选择 */
+function handleOpenPurchaseIn() {
   if (!props.supplierId) {
     message.error('请选择供应商');
     return;
   }
   purchaseInSelectRef.value?.open(props.supplierId);
-};
+}
 
-const handleAddPurchaseIn = (rows: ErpPurchaseInRespVO[]) => {
+/** 添加采购入库单 */
+function handleAddPurchaseIn(rows: ErpPurchaseInRespVO[]) {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
     const paidPrice = row.paymentPrice ?? 0;
@@ -134,19 +138,19 @@ const handleAddPurchaseIn = (rows: ErpPurchaseInRespVO[]) => {
     tableData.value.push(newItem);
   });
   emit('update:items', [...tableData.value]);
-};
+}
 
-/** 添加采购退货单 */
-const saleReturnSelectRef = ref();
-const handleOpenSaleReturn = () => {
+/** 打开采购退货单选择 */
+function handleOpenPurchaseReturn() {
   if (!props.supplierId) {
     message.error('请选择供应商');
     return;
   }
-  saleReturnSelectRef.value?.open(props.supplierId);
-};
+  purchaseReturnSelectRef.value?.open(props.supplierId);
+}
 
-const handleAddSaleReturn = (rows: ErpPurchaseReturnRespVO[]) => {
+/** 添加采购退货单 */
+function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
   rows.forEach((row) => {
     const totalPrice = row.totalPrice ?? 0;
     const refundPrice = row.refundPrice ?? 0;
@@ -162,10 +166,10 @@ const handleAddSaleReturn = (rows: ErpPurchaseReturnRespVO[]) => {
     tableData.value.push(newItem);
   });
   emit('update:items', [...tableData.value]);
-};
+}
 
-/** 删除行 */
-const handleDelete = async (row: any) => {
+/** 移除付款明细 */
+async function handleRemove(row: any) {
   const index = tableData.value.findIndex(
     (item) => item.bizId === row.bizId && item.bizType === row.bizType,
   );
@@ -174,10 +178,10 @@ const handleDelete = async (row: any) => {
   }
   // 通知父组件更新
   emit('update:items', [...tableData.value]);
-};
+}
 
 /** 处理行数据变更 */
-const handleRowChange = (row: any) => {
+function handleRowChange(row: any) {
   const index = tableData.value.findIndex(
     (item) => item.bizId === row.bizId && item.bizType === row.bizType,
   );
@@ -187,10 +191,10 @@ const handleRowChange = (row: any) => {
     tableData.value[index] = row;
   }
   emit('update:items', [...tableData.value]);
-};
+}
 
-/** 表单校验 */
-const validate = () => {
+/** 校验付款项 */
+function validate() {
   // 检查是否有明细
   if (tableData.value.length === 0) {
     throw new Error('请添加付款明细');
@@ -202,7 +206,7 @@ const validate = () => {
       throw new Error(`第 ${i + 1} 行：请输入本次付款金额`);
     }
   }
-};
+}
 
 defineExpose({ validate });
 </script>
@@ -237,7 +241,7 @@ defineExpose({ validate });
               danger: true,
               popConfirm: {
                 title: '确认删除该付款明细吗？',
-                confirm: handleDelete.bind(null, row),
+                confirm: handleRemove.bind(null, row),
               },
             },
           ]"
@@ -274,7 +278,7 @@ defineExpose({ validate });
             {
               label: '添加采购退货单',
               type: 'default',
-              onClick: handleOpenSaleReturn,
+              onClick: handleOpenPurchaseReturn,
             },
           ]"
         />
@@ -287,9 +291,9 @@ defineExpose({ validate });
       @success="handleAddPurchaseIn"
     />
     <!-- 采购退货单选择组件 -->
-    <SaleReturnSelect
-      ref="saleReturnSelectRef"
-      @success="handleAddSaleReturn"
+    <PurchaseReturnSelect
+      ref="purchaseReturnSelectRef"
+      @success="handleAddPurchaseReturn"
     />
   </div>
 </template>

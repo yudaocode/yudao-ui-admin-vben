@@ -8,7 +8,7 @@ export interface ErpSaleOutPageReqVO extends PageParam {
   customerId?: number; // 客户编号
   outTime?: string[]; // 出库时间
   remark?: string; // 备注
-  status?: number; // 出库状态
+  status?: number; // 出库状态，参见 ErpAuditStatus 枚举
   creator?: string; // 创建者
   productId?: number; // 产品编号
   warehouseId?: number; // 仓库编号
@@ -22,7 +22,7 @@ export interface ErpSaleOutPageReqVO extends PageParam {
 export interface ErpSaleOutRespVO {
   id: number; // 编号
   no: string; // 出库单编号
-  status: number; // 出库状态
+  status: number; // 出库状态，参见 ErpAuditStatus 枚举
   customerId: number; // 客户编号
   customerName?: string; // 客户名称
   accountId: number; // 结算账户编号
@@ -99,7 +99,7 @@ export function getSaleOutPage(params: ErpSaleOutPageReqVO) {
   });
 }
 
-/** 查询销售出库详情 */
+/** 查询销售出库 */
 export function getSaleOut(id: number) {
   return requestClient.get<ErpSaleOutRespVO>(`/erp/sale-out/get?id=${id}`);
 }
@@ -109,7 +109,7 @@ export function createSaleOut(data: ErpSaleOutSaveReqVO) {
   return requestClient.post<number>('/erp/sale-out/create', data);
 }
 
-/** 修改销售出库 */
+/** 更新销售出库 */
 export function updateSaleOut(data: ErpSaleOutSaveReqVO) {
   return requestClient.put<boolean>('/erp/sale-out/update', data);
 }

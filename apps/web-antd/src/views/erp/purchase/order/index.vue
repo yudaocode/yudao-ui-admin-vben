@@ -1,3 +1,4 @@
+<!-- 采购订单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
@@ -21,7 +22,6 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 采购订单列表 */
 defineOptions({ name: 'ErpPurchaseOrder' });
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -29,25 +29,19 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportPurchaseOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '采购订单.xls', source: data });
+/** 新增或编辑采购订单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'edit' : 'create', id }).open();
 }
 
-/** 新增采购订单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑采购订单 */
-function handleEdit(row: ErpPurchaseOrderRespVO) {
-  formModalApi.setData({ formType: 'edit', id: row.id }).open();
+/** 查看采购订单详情 */
+function handleDetail(id: number) {
+  formModalApi.setData({ formType: 'detail', id }).open();
 }
 
 /** 删除采购订单 */
@@ -57,41 +51,46 @@ async function handleDelete(ids: number[]) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deletePurchaseOrder(ids);
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 审批/反审批操作 */
+/** 记录勾选的采购订单编号 */
+function handleRowCheckboxChange({
+  records,
+}: {
+  records: ErpPurchaseOrderRespVO[];
+}) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+const checkedIds = ref<number[]>([]);
+
+/** 导出采购订单 */
+async function handleExport() {
+  const data = await exportPurchaseOrder(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '采购订单.xls', source: data });
+}
+
+/** 审批或反审批采购订单 */
 async function handleUpdateStatus(row: ErpPurchaseOrderRespVO, status: number) {
   const hideLoading = message.loading({
     content: `${status === 20 ? '审批' : '反审批'}中...`,
     duration: 0,
   });
   try {
-    await updatePurchaseOrderStatus(row.id!, status);
+    await updatePurchaseOrderStatus(row.id, status);
     message.success(`${status === 20 ? '审批' : '反审批'}成功`);
     handleRefresh();
   } finally {
     hideLoading();
   }
-}
-
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: ErpPurchaseOrderRespVO[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
-}
-
-/** 查看详情 */
-function handleDetail(row: ErpPurchaseOrderRespVO) {
-  formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -138,7 +137,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="采购订单列表">
       <template #toolbar-tools>
         <TableAction
@@ -148,7 +146,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:purchase-order:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -180,7 +178,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.VIEW,
               auth: ['erp:purchase-order:query'],
-              onClick: handleDetail.bind(null, row),
+              onClick: () => handleDetail(row.id),
             },
             {
               label: $t('common.edit'),
@@ -188,7 +186,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['erp:purchase-order:update'],
               ifShow: () => row.status !== 20,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: row.status === 10 ? '审批' : '反审批',
@@ -212,12 +210,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:purchase-order:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.no]),
-                confirm: handleDelete.bind(null, [row.id!]),
+                confirm: handleDelete.bind(null, [row.id]),
               },
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

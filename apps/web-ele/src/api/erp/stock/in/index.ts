@@ -23,7 +23,7 @@ export interface ErpStockInRespVO {
   inTime: Date; // 入库时间
   totalCount: number; // 合计数量
   totalPrice: number; // 合计金额，单位：元
-  status: number; // 状态
+  status: number; // 状态，参见 ErpAuditStatus 枚举
   remark?: string; // 备注
   fileUrl?: string; // 附件 URL
   creator?: string; // 创建人
@@ -74,7 +74,7 @@ export function getStockInPage(params: ErpStockInPageReqVO) {
   });
 }
 
-/** 查询其它入库单详情 */
+/** 查询其它入库单 */
 export function getStockIn(id: number) {
   return requestClient.get<ErpStockInRespVO>(`/erp/stock-in/get?id=${id}`);
 }
@@ -84,7 +84,7 @@ export function createStockIn(data: ErpStockInSaveReqVO) {
   return requestClient.post<number>('/erp/stock-in/create', data);
 }
 
-/** 修改其它入库单 */
+/** 更新其它入库单 */
 export function updateStockIn(data: ErpStockInSaveReqVO) {
   return requestClient.put<boolean>('/erp/stock-in/update', data);
 }

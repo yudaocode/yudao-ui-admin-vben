@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
 export interface ErpStockRecordPageReqVO extends PageParam {
   productId?: number; // 产品编号
   warehouseId?: number; // 仓库编号
-  bizType?: number; // 业务类型
+  bizType?: number; // 业务类型，参见 ErpStockRecordBizTypeEnum 枚举
   bizNo?: string; // 业务单号
   createTime?: string[]; // 创建时间
 }
@@ -18,7 +18,7 @@ export interface ErpStockRecordRespVO {
   warehouseId: number; // 仓库编号
   count: number; // 出入库数量
   totalCount: number; // 总库存量
-  bizType: number; // 业务类型
+  bizType: number; // 业务类型，参见 ErpStockRecordBizTypeEnum 枚举
   bizId: number; // 业务编号
   bizItemId: number; // 业务项编号
   bizNo: string; // 业务单号

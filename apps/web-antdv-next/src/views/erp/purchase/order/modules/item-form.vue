@@ -31,14 +31,14 @@ const props = withDefaults(defineProps<Props>(), {
   discountPercent: 0,
 });
 
-const emit = defineEmits([
-  'update:items',
-  'update:discountPrice',
-  'update:totalPrice',
-]);
+const emit = defineEmits<{
+  'update:discountPrice': [discountPrice: number | undefined];
+  'update:items': [items: PurchaseOrderItemRow[]];
+  'update:totalPrice': [totalPrice: number];
+}>();
 
-const tableData = ref<PurchaseOrderItemRow[]>([]); // 表格数据
-const productOptions = ref<ErpProductRespVO[]>([]); // 产品下拉选项
+const tableData = ref<PurchaseOrderItemRow[]>([]);
+const productOptions = ref<ErpProductRespVO[]>([]);
 
 const summaries = computed(() => {
   return {
@@ -115,13 +115,13 @@ watch(
   { deep: true },
 );
 
-/** 处理新增 */
+/** 添加采购订单项 */
 function handleAdd() {
   const newRow = {
     id: undefined,
     productId: undefined,
-    productUnitName: undefined, // 产品单位
-    productBarCode: undefined, // 产品条码
+    productUnitName: undefined,
+    productBarCode: undefined,
     productPrice: undefined,
     stockCount: undefined,
     count: 1,
@@ -136,8 +136,8 @@ function handleAdd() {
   emit('update:items', [...tableData.value]);
 }
 
-/** 处理删除 */
-function handleDelete(row: PurchaseOrderItemRow) {
+/** 移除采购订单项 */
+function handleRemove(row: PurchaseOrderItemRow) {
   // TODO 芋艿
   const index = tableData.value.findIndex((item) => item.seq === row.seq);
   if (index !== -1) {
@@ -194,7 +194,7 @@ function initRow(row: PurchaseOrderItemRow) {
   }
 }
 
-/** 表单校验 */
+/** 校验采购订单项 */
 function validate() {
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
@@ -283,7 +283,7 @@ onMounted(async () => {
             danger: true,
             popConfirm: {
               title: '确认删除该产品吗？',
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

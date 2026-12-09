@@ -14,14 +14,14 @@ export interface ErpSaleTimeSummaryRespVO {
   price: number; // 销售金额
 }
 
-/** 获得销售统计 */
+/** 查询销售统计 */
 export function getSaleSummary() {
   return requestClient.get<ErpSaleSummaryRespVO>(
     '/erp/sale-statistics/summary',
   );
 }
 
-/** 获得销售时间段统计 */
+/** 查询销售时间段统计 */
 export function getSaleTimeSummary() {
   return requestClient.get<ErpSaleTimeSummaryRespVO[]>(
     '/erp/sale-statistics/time-summary',

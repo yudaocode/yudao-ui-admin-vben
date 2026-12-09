@@ -1,3 +1,4 @@
+<!-- 供应商新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   ErpSupplierRespVO,
@@ -20,15 +21,12 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<ErpSupplierRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['供应商'])
-    : $t('ui.actionTitle.create', ['供应商']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}供应商`);
+const formData = ref<Partial<ErpSupplierRespVO>>();
+
+const [Form, formApi] = useVbenForm<ErpSupplierSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -41,19 +39,18 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as ErpSupplierSaveReqVO;
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await (formData.value?.id ? updateSupplier(data) : createSupplier(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -65,15 +62,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as ErpSupplierRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getSupplier(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -87,7 +80,7 @@ defineExpose({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

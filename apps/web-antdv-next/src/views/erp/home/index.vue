@@ -1,3 +1,4 @@
+<!-- ERP 首页 -->
 <script lang="ts" setup>
 import type { ErpPurchaseSummaryRespVO } from '#/api/erp/statistics/purchase';
 import type { ErpSaleSummaryRespVO } from '#/api/erp/statistics/sale';
@@ -14,13 +15,13 @@ import { getSaleSummary } from '#/api/erp/statistics/sale';
 import SummaryCard from './modules/summary-card.vue';
 import TimeSummaryChart from './modules/time-summary-chart.vue';
 
-/** ERP 首页 */
 defineOptions({ name: 'ErpHome' });
 
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const saleSummary = ref<ErpSaleSummaryRespVO>();
 const purchaseSummary = ref<ErpPurchaseSummaryRespVO>();
 
+/** 初始化 */
 onMounted(async () => {
   loading.value = true;
   try {
@@ -53,11 +54,9 @@ onMounted(async () => {
 
         <!-- 销售/采购的时段统计 -->
         <Row :gutter="16">
-          <!-- 销售统计 -->
           <Col :md="12" :sm="12" :xs="24">
             <TimeSummaryChart title="销售统计" type="sale" />
           </Col>
-          <!-- 采购统计 -->
           <Col :md="12" :sm="12" :xs="24">
             <TimeSummaryChart title="采购统计" type="purchase" />
           </Col>

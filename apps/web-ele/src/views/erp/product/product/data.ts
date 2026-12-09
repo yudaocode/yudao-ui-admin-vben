@@ -47,7 +47,6 @@ export function useFormSchema(): VbenFormSchema[] {
           const data = await getProductCategorySimpleList();
           return handleTree(data);
         },
-
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',
@@ -179,7 +178,6 @@ export function useGridFormSchema(): VbenFormSchema[] {
           const data = await getProductCategorySimpleList();
           return handleTree(data);
         },
-
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',

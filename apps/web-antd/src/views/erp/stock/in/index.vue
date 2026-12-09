@@ -1,3 +1,4 @@
+<!-- 其它入库单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpStockInRespVO } from '#/api/erp/stock/in';
@@ -21,33 +22,27 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 其它入库单列表 */
 defineOptions({ name: 'ErpStockIn' });
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportStockIn(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '其它入库单.xls', source: data });
+/** 新增或编辑其它入库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'edit' : 'create', id }).open();
 }
 
-/** 新增其它入库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑其它入库单 */
-function handleEdit(row: ErpStockInRespVO) {
-  formModalApi.setData({ formType: 'edit', id: row.id }).open();
+/** 查看其它入库单详情 */
+function handleDetail(id: number) {
+  formModalApi.setData({ formType: 'detail', id }).open();
 }
 
 /** 删除其它入库单 */
@@ -57,37 +52,40 @@ async function handleDelete(ids: number[]) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteStockIn(ids);
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 审批/反审批操作 */
+/** 记录勾选的其它入库单编号 */
+function handleRowCheckboxChange({ records }: { records: ErpStockInRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出其它入库单 */
+async function handleExport() {
+  const data = await exportStockIn(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '其它入库单.xls', source: data });
+}
+
+/** 审批或反审批其它入库单 */
 async function handleUpdateStatus(row: ErpStockInRespVO, status: number) {
   const hideLoading = message.loading({
     content: `${status === 20 ? '审批' : '反审批'}中...`,
     duration: 0,
   });
   try {
-    await updateStockInStatus(row.id!, status);
+    await updateStockInStatus(row.id, status);
     message.success(`${status === 20 ? '审批' : '反审批'}成功`);
     handleRefresh();
   } finally {
     hideLoading();
   }
-}
-
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({ records }: { records: ErpStockInRespVO[] }) {
-  checkedIds.value = records.map((item) => item.id!);
-}
-
-/** 查看详情 */
-function handleDetail(row: ErpStockInRespVO) {
-  formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -134,7 +132,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="其它入库单列表">
       <template #toolbar-tools>
         <TableAction
@@ -144,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:stock-in:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -176,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.VIEW,
               auth: ['erp:stock-in:query'],
-              onClick: handleDetail.bind(null, row),
+              onClick: () => handleDetail(row.id),
             },
             {
               label: $t('common.edit'),
@@ -184,7 +181,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['erp:stock-in:update'],
               ifShow: () => row.status !== 20,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: row.status === 10 ? '审批' : '反审批',
@@ -208,12 +205,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:stock-in:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.no]),
-                confirm: handleDelete.bind(null, [row.id!]),
+                confirm: handleDelete.bind(null, [row.id]),
               },
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -8,7 +8,7 @@ export interface ErpPurchaseReturnPageReqVO extends PageParam {
   supplierId?: number; // 供应商编号
   returnTime?: string[]; // 退货时间
   remark?: string; // 备注
-  status?: number; // 退货状态
+  status?: number; // 退货状态，参见 ErpAuditStatus 枚举
   creator?: string; // 创建者
   productId?: number; // 产品编号
   warehouseId?: number; // 仓库编号
@@ -22,7 +22,7 @@ export interface ErpPurchaseReturnPageReqVO extends PageParam {
 export interface ErpPurchaseReturnRespVO {
   id: number; // 编号
   no: string; // 退货单编号
-  status: number; // 退货状态
+  status: number; // 退货状态，参见 ErpAuditStatus 枚举
   supplierId: number; // 供应商编号
   supplierName?: string; // 供应商名称
   accountId: number; // 结算账户编号
@@ -100,7 +100,7 @@ export function getPurchaseReturnPage(params: ErpPurchaseReturnPageReqVO) {
   );
 }
 
-/** 查询采购退货详情 */
+/** 查询采购退货 */
 export function getPurchaseReturn(id: number) {
   return requestClient.get<ErpPurchaseReturnRespVO>(
     `/erp/purchase-return/get?id=${id}`,
@@ -112,7 +112,7 @@ export function createPurchaseReturn(data: ErpPurchaseReturnSaveReqVO) {
   return requestClient.post<number>('/erp/purchase-return/create', data);
 }
 
-/** 修改采购退货 */
+/** 更新采购退货 */
 export function updatePurchaseReturn(data: ErpPurchaseReturnSaveReqVO) {
   return requestClient.put<boolean>('/erp/purchase-return/update', data);
 }

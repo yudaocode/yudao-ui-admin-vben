@@ -14,14 +14,14 @@ export interface ErpPurchaseTimeSummaryRespVO {
   price: number; // 采购金额
 }
 
-/** 获得采购统计 */
+/** 查询采购统计 */
 export function getPurchaseSummary() {
   return requestClient.get<ErpPurchaseSummaryRespVO>(
     '/erp/purchase-statistics/summary',
   );
 }
 
-/** 获得采购时间段统计 */
+/** 查询采购时间段统计 */
 export function getPurchaseTimeSummary() {
   return requestClient.get<ErpPurchaseTimeSummaryRespVO[]>(
     '/erp/purchase-statistics/time-summary',

@@ -1,3 +1,4 @@
+<!-- 销售出库列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpSaleOutRespVO } from '#/api/erp/sale/out';
@@ -21,33 +22,27 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** ERP 销售出库列表 */
 defineOptions({ name: 'ErpSaleOut' });
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportSaleOut(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '销售出库.xls', source: data });
+/** 新增或编辑销售出库 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'edit' : 'create', id }).open();
 }
 
-/** 新增销售出库 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑销售出库 */
-function handleEdit(row: ErpSaleOutRespVO) {
-  formModalApi.setData({ formType: 'edit', id: row.id }).open();
+/** 查看销售出库详情 */
+function handleDetail(id: number) {
+  formModalApi.setData({ formType: 'detail', id }).open();
 }
 
 /** 删除销售出库 */
@@ -57,37 +52,40 @@ async function handleDelete(ids: number[]) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteSaleOut(ids);
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 审批/反审批操作 */
+/** 记录勾选的销售出库编号 */
+function handleRowCheckboxChange({ records }: { records: ErpSaleOutRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出销售出库 */
+async function handleExport() {
+  const data = await exportSaleOut(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '销售出库.xls', source: data });
+}
+
+/** 审批或反审批销售出库 */
 async function handleUpdateStatus(row: ErpSaleOutRespVO, status: number) {
   const hideLoading = message.loading({
     content: `${status === 20 ? '审批' : '反审批'}中...`,
     duration: 0,
   });
   try {
-    await updateSaleOutStatus(row.id!, status);
+    await updateSaleOutStatus(row.id, status);
     message.success(`${status === 20 ? '审批' : '反审批'}成功`);
     handleRefresh();
   } finally {
     hideLoading();
   }
-}
-
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({ records }: { records: ErpSaleOutRespVO[] }) {
-  checkedIds.value = records.map((item) => item.id!);
-}
-
-/** 查看详情 */
-function handleDetail(row: ErpSaleOutRespVO) {
-  formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -134,7 +132,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="销售出库列表">
       <template #toolbar-tools>
         <TableAction
@@ -144,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['erp:sale-out:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -176,7 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.VIEW,
               auth: ['erp:sale-out:query'],
-              onClick: handleDetail.bind(null, row),
+              onClick: () => handleDetail(row.id),
             },
             {
               label: $t('common.edit'),
@@ -184,7 +181,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['erp:sale-out:update'],
               ifShow: () => row.status !== 20,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: row.status === 10 ? '审批' : '反审批',
@@ -208,12 +205,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['erp:sale-out:delete'],
               popConfirm: {
                 title: $t('ui.actionMessage.deleteConfirm', [row.no]),
-                confirm: handleDelete.bind(null, [row.id!]),
+                confirm: handleDelete.bind(null, [row.id]),
               },
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

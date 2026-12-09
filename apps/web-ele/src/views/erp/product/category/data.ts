@@ -84,8 +84,8 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 查询表单 */
-export function useQueryFormSchema(): VbenFormSchema[] {
+/** 列表的搜索表单 */
+export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',

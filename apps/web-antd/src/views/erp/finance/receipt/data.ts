@@ -14,7 +14,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'edit';
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(formType: FormType): VbenFormSchema[] {
   return [
     {
@@ -406,7 +406,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 销售出库单选择表单的配置项 */
+/** 选择销售出库单的搜索表单 */
 export function useSaleOutGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -444,7 +444,7 @@ export function useSaleOutGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 销售出库单选择列表的字段 */
+/** 选择销售出库单的列表字段 */
 export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -501,7 +501,7 @@ export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 销售退货单选择表单的配置项 */
+/** 选择销售退货单的搜索表单 */
 export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -539,7 +539,7 @@ export function useSaleReturnGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 销售退货单选择列表的字段 */
+/** 选择销售退货单的列表字段 */
 export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

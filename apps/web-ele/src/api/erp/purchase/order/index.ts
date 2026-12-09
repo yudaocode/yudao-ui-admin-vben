@@ -8,7 +8,7 @@ export interface ErpPurchaseOrderPageReqVO extends PageParam {
   supplierId?: number; // 供应商编号
   orderTime?: string[]; // 采购时间
   remark?: string; // 备注
-  status?: number; // 采购状态
+  status?: number; // 采购状态，参见 ErpAuditStatus 枚举
   creator?: string; // 创建者
   productId?: number; // 产品编号
   inStatus?: number; // 入库状态
@@ -21,7 +21,7 @@ export interface ErpPurchaseOrderPageReqVO extends PageParam {
 export interface ErpPurchaseOrderRespVO {
   id: number; // 编号
   no: string; // 采购单编号
-  status: number; // 采购状态
+  status: number; // 采购状态，参见 ErpAuditStatus 枚举
   supplierId: number; // 供应商编号
   supplierName?: string; // 供应商名称
   accountId: number; // 结算账户编号
@@ -94,7 +94,7 @@ export function getPurchaseOrderPage(params: ErpPurchaseOrderPageReqVO) {
   );
 }
 
-/** 查询采购订单详情 */
+/** 查询采购订单 */
 export function getPurchaseOrder(id: number) {
   return requestClient.get<ErpPurchaseOrderRespVO>(
     `/erp/purchase-order/get?id=${id}`,
@@ -106,7 +106,7 @@ export function createPurchaseOrder(data: ErpPurchaseOrderSaveReqVO) {
   return requestClient.post<number>('/erp/purchase-order/create', data);
 }
 
-/** 修改采购订单 */
+/** 更新采购订单 */
 export function updatePurchaseOrder(data: ErpPurchaseOrderSaveReqVO) {
   return requestClient.put<boolean>('/erp/purchase-order/update', data);
 }
