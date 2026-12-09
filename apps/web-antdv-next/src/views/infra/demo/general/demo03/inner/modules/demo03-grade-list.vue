@@ -22,7 +22,8 @@ async function getList() {
     if (!props.studentId) {
       return [];
     }
-    list.value = [await getDemo03GradeByStudentId(props.studentId!)];
+    const data = await getDemo03GradeByStudentId(props.studentId!);
+    list.value = data ? [data] : [];
   } finally {
     loading.value = false;
   }

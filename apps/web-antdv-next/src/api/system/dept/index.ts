@@ -51,7 +51,7 @@ export async function getDeptList(params?: DeptListReqVO) {
   });
 }
 
-/** 查询部门详情 */
+/** 查询部门 */
 export async function getDept(id: number) {
   return requestClient.get<DeptRespVO>(`/system/dept/get?id=${id}`);
 }
@@ -61,7 +61,7 @@ export async function createDept(data: DeptSaveReqVO) {
   return requestClient.post<number>('/system/dept/create', data);
 }
 
-/** 修改部门 */
+/** 更新部门 */
 export async function updateDept(data: DeptSaveReqVO) {
   return requestClient.put<boolean>('/system/dept/update', data);
 }

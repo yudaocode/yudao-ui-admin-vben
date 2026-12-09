@@ -3,15 +3,11 @@ import type { Rule } from 'ant-design-vue/es/form';
 
 import type { Demo03Grade } from '#/api/infra/demo/demo03/normal';
 
-import { nextTick, ref, watch } from 'vue';
+import { ref } from 'vue';
 
 import { Form, Input } from 'ant-design-vue';
 
 import { getDemo03GradeByStudentId } from '#/api/infra/demo/demo03/normal';
-
-const props = defineProps<{
-  studentId?: number; // 学生编号（主表的关联字段）
-}>();
 
 const formRef = ref();
 const formData = ref<Partial<Demo03Grade>>({
@@ -25,24 +21,20 @@ const rules: Record<string, Rule[]> = {
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
   teacher: [{ required: true, message: '班主任不能为空', trigger: 'blur' }],
 };
-/** 暴露出表单校验方法和表单值获取方法 */
+/** 加载学生班级，不存在时保留可编辑的空表单 */
+async function load(studentId: number) {
+  const data = await getDemo03GradeByStudentId(studentId);
+  if (data) {
+    formData.value = data;
+  }
+}
+
+/** 暴露出表单校验方法、表单值获取方法和加载方法 */
 defineExpose({
   validate: async () => await formRef.value?.validate(),
   getValues: () => formData.value,
+  load,
 });
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
-    await nextTick();
-    formData.value = await getDemo03GradeByStudentId(props.studentId!);
-  },
-  { immediate: true },
-);
 </script>
 
 <template>

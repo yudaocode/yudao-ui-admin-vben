@@ -48,7 +48,7 @@ export function getSimplePostList() {
   return requestClient.get<PostSimpleRespVO[]>('/system/post/simple-list');
 }
 
-/** 查询岗位详情 */
+/** 查询岗位 */
 export function getPost(id: number) {
   return requestClient.get<PostRespVO>(`/system/post/get?id=${id}`);
 }
@@ -58,7 +58,7 @@ export function createPost(data: PostSaveReqVO) {
   return requestClient.post<number>('/system/post/create', data);
 }
 
-/** 修改岗位 */
+/** 更新岗位 */
 export function updatePost(data: PostSaveReqVO) {
   return requestClient.put<boolean>('/system/post/update', data);
 }
@@ -75,7 +75,7 @@ export function deletePostList(ids: number[]) {
   );
 }
 
-/** 导出岗位 */
+/** 导出岗位 Excel */
 export function exportPost(params: PostPageReqVO) {
   return requestClient.download('/system/post/export-excel', {
     params,

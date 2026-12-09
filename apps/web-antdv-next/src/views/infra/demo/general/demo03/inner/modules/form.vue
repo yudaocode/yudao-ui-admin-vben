@@ -4,7 +4,7 @@ import type {
   Demo03StudentInnerSaveReqVO,
 } from '#/api/infra/demo/demo03/inner';
 
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -107,20 +107,27 @@ const [Modal, modalApi] = useVbenModal({
       resetForm();
       return;
     }
-    // 加载数据
-    let data = modalApi.getData() as Demo03StudentInnerRespVO;
-    if (!data) {
+    // 加载数据：主表与子表在同一次锁定内加载完成，才允许保存
+    const data = modalApi.getData() as Demo03StudentInnerRespVO | null;
+    if (!data?.id) {
       return;
     }
-    if (data.id) {
-      modalApi.lock();
-      try {
-        data = await getDemo03Student(data.id);
-      } finally {
-        modalApi.unlock();
-      }
+    formData.value = { id: data.id };
+    modalApi.lock();
+    try {
+      await nextTick();
+      const [student] = await Promise.all([
+        getDemo03Student(data.id),
+        demo03CourseFormRef.value!.load(data.id),
+        demo03GradeFormRef.value!.load(data.id),
+      ]);
+      formData.value = student;
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    } finally {
+      modalApi.unlock();
     }
-    formData.value = data;
   },
 });
 </script>
@@ -162,13 +169,10 @@ const [Modal, modalApi] = useVbenModal({
     <!-- 子表的表单 -->
     <Tabs v-model:active-key="subTabsName">
       <TabPane key="demo03Course" tab="学生课程" force-render>
-        <Demo03CourseForm
-          ref="demo03CourseFormRef"
-          :student-id="formData?.id"
-        />
+        <Demo03CourseForm ref="demo03CourseFormRef" />
       </TabPane>
       <TabPane key="demo03Grade" tab="学生班级" force-render>
-        <Demo03GradeForm ref="demo03GradeFormRef" :student-id="formData?.id" />
+        <Demo03GradeForm ref="demo03GradeFormRef" />
       </TabPane>
     </Tabs>
   </Modal>

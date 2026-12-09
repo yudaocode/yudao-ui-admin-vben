@@ -116,6 +116,10 @@ async function handleDelete(row: Demo03StudentErpRespVO) {
   });
   try {
     await deleteDemo03Student(row.id!);
+    // 删除的是选中的学生时，清空子表关联
+    if (selectDemo03Student.value?.id === row.id) {
+      selectDemo03Student.value = undefined;
+    }
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
     await getList();
   } finally {
@@ -130,6 +134,13 @@ async function handleDeleteBatch() {
   });
   try {
     await deleteDemo03StudentList(checkedIds.value);
+    // 删除的学生包含选中的学生时，清空子表关联
+    if (
+      selectDemo03Student.value?.id &&
+      checkedIds.value.includes(selectDemo03Student.value.id)
+    ) {
+      selectDemo03Student.value = undefined;
+    }
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
     await getList();

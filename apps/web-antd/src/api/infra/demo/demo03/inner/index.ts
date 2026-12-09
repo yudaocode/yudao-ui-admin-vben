@@ -55,7 +55,7 @@ export function getDemo03StudentPage(params: Demo03StudentInnerPageReqVO) {
   );
 }
 
-/** 查询学生详情 */
+/** 查询学生 */
 export function getDemo03Student(id: number) {
   return requestClient.get<Demo03StudentInnerRespVO>(
     `/infra/demo03-student-inner/get?id=${id}`,
@@ -67,7 +67,7 @@ export function createDemo03Student(data: Demo03StudentInnerSaveReqVO) {
   return requestClient.post<number>('/infra/demo03-student-inner/create', data);
 }
 
-/** 修改学生 */
+/** 更新学生 */
 export function updateDemo03Student(data: Demo03StudentInnerSaveReqVO) {
   return requestClient.put<boolean>('/infra/demo03-student-inner/update', data);
 }
@@ -86,23 +86,23 @@ export function deleteDemo03StudentList(ids: number[]) {
   );
 }
 
-/** 导出学生 */
+/** 导出学生 Excel */
 export function exportDemo03Student(params: Demo03StudentInnerPageReqVO) {
   return requestClient.download('/infra/demo03-student-inner/export-excel', {
     params,
   });
 }
 
-/** 获得学生课程列表 */
+/** 查询学生课程列表 */
 export function getDemo03CourseListByStudentId(studentId: number) {
   return requestClient.get<Demo03Course[]>(
     `/infra/demo03-student-inner/demo03-course/list-by-student-id?studentId=${studentId}`,
   );
 }
 
-/** 获得学生班级 */
+/** 查询学生班级 */
 export function getDemo03GradeByStudentId(studentId: number) {
-  return requestClient.get<Demo03Grade>(
+  return requestClient.get<Demo03Grade | null>(
     `/infra/demo03-student-inner/demo03-grade/get-by-student-id?studentId=${studentId}`,
   );
 }

@@ -37,13 +37,13 @@ async function load(studentId: number) {
   await gridApi.grid.loadData(await getDemo03CourseListByStudentId(studentId));
 }
 
-/** 新增学生课程 */
+/** 添加学生课程 */
 async function handleAdd() {
   await gridApi.grid.insertAt({}, -1);
 }
 
-/** 删除学生课程 */
-async function handleDelete(row: Demo03Course) {
+/** 移除学生课程 */
+async function handleRemove(row: Demo03Course) {
   await gridApi.grid.remove(row);
 }
 
@@ -93,7 +93,7 @@ defineExpose({ getData, load, validate });
             auth: ['infra:demo03-student:delete'],
             popConfirm: {
               title: $t('ui.actionMessage.deleteConfirm', [row.id]),
-              confirm: handleDelete.bind(null, row),
+              confirm: handleRemove.bind(null, row),
             },
           },
         ]"

@@ -89,11 +89,7 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: Demo03Course[];
-}) {
+function handleRowCheckboxChange({ records }: { records: Demo03Course[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -126,7 +122,10 @@ async function getList() {
   loading.value = true;
   try {
     if (!props.studentId) {
-      return [];
+      // 未选中学生时，清空旧数据
+      list.value = [];
+      total.value = 0;
+      return;
     }
     const params = cloneDeep(queryParams) as any;
     if (params.createTime && Array.isArray(params.createTime)) {
@@ -144,14 +143,11 @@ async function getList() {
 /** 监听主表的关联字段的变化，加载对应的子表数据 */
 watch(
   () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
+  async () => {
+    checkedIds.value = [];
     await nextTick();
     await getList();
   },
-  { immediate: true },
 );
 
 /** 初始化 */

@@ -53,7 +53,7 @@ export function getDemo03StudentPage(params: Demo03StudentErpPageReqVO) {
   );
 }
 
-/** 查询学生详情 */
+/** 查询学生 */
 export function getDemo03Student(id: number) {
   return requestClient.get<Demo03StudentErpRespVO>(
     `/infra/demo03-student-erp/get?id=${id}`,
@@ -65,7 +65,7 @@ export function createDemo03Student(data: Demo03StudentErpSaveReqVO) {
   return requestClient.post<number>('/infra/demo03-student-erp/create', data);
 }
 
-/** 修改学生 */
+/** 更新学生 */
 export function updateDemo03Student(data: Demo03StudentErpSaveReqVO) {
   return requestClient.put<boolean>('/infra/demo03-student-erp/update', data);
 }
@@ -84,14 +84,14 @@ export function deleteDemo03StudentList(ids: number[]) {
   );
 }
 
-/** 导出学生 */
+/** 导出学生 Excel */
 export function exportDemo03Student(params: Demo03StudentErpPageReqVO) {
   return requestClient.download('/infra/demo03-student-erp/export-excel', {
     params,
   });
 }
 
-/** 获得学生课程分页 */
+/** 查询学生课程分页 */
 export function getDemo03CoursePage(params: PageParam & { studentId: number }) {
   return requestClient.get<PageResult<Demo03Course>>(
     '/infra/demo03-student-erp/demo03-course/page',
@@ -107,7 +107,7 @@ export function createDemo03Course(data: Demo03Course) {
   );
 }
 
-/** 修改学生课程 */
+/** 更新学生课程 */
 export function updateDemo03Course(data: Demo03Course) {
   return requestClient.put<boolean>(
     '/infra/demo03-student-erp/demo03-course/update',
@@ -129,14 +129,14 @@ export function deleteDemo03CourseList(ids: number[]) {
   );
 }
 
-/** 获得学生课程 */
+/** 查询学生课程 */
 export function getDemo03Course(id: number) {
   return requestClient.get<Demo03Course>(
     `/infra/demo03-student-erp/demo03-course/get?id=${id}`,
   );
 }
 
-/** 获得学生班级分页 */
+/** 查询学生班级分页 */
 export function getDemo03GradePage(params: PageParam & { studentId: number }) {
   return requestClient.get<PageResult<Demo03Grade>>(
     '/infra/demo03-student-erp/demo03-grade/page',
@@ -152,7 +152,7 @@ export function createDemo03Grade(data: Demo03Grade) {
   );
 }
 
-/** 修改学生班级 */
+/** 更新学生班级 */
 export function updateDemo03Grade(data: Demo03Grade) {
   return requestClient.put<boolean>(
     '/infra/demo03-student-erp/demo03-grade/update',
@@ -174,7 +174,7 @@ export function deleteDemo03GradeList(ids: number[]) {
   );
 }
 
-/** 获得学生班级 */
+/** 查询学生班级 */
 export function getDemo03Grade(id: number) {
   return requestClient.get<Demo03Grade>(
     `/infra/demo03-student-erp/demo03-grade/get?id=${id}`,

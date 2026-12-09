@@ -55,6 +55,10 @@ async function handleDelete(row: Demo03StudentErpRespVO) {
   try {
     // 发起删除
     await deleteDemo03Student(row.id);
+    // 删除的是选中的学生时，清空子表关联
+    if (selectedStudentId.value === row.id) {
+      selectedStudentId.value = undefined;
+    }
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
     // 刷新列表
     handleRefresh();
@@ -72,6 +76,13 @@ async function handleDeleteBatch() {
   try {
     // 发起批量删除
     await deleteDemo03StudentList(checkedIds.value);
+    // 删除的学生包含选中的学生时，清空子表关联
+    if (
+      selectedStudentId.value &&
+      checkedIds.value.includes(selectedStudentId.value)
+    ) {
+      selectedStudentId.value = undefined;
+    }
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
     // 刷新列表
