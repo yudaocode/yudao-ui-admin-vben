@@ -1,3 +1,4 @@
+<!-- 参数配置列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ConfigRespVO } from '#/api/infra/config';
@@ -25,65 +26,61 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportConfig(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '参数配置.xls', source: data });
+/** 新增或编辑参数配置 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 创建参数 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑参数 */
-function handleEdit(row: ConfigRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除参数 */
+/** 删除参数配置 */
 async function handleDelete(row: ConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteConfig(row.id!);
+    // 发起删除
+    await deleteConfig(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 批量删除参数 */
+/** 批量删除参数配置 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteConfigList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: ConfigRespVO[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的参数配置编号 */
+function handleRowCheckboxChange({ records }: { records: ConfigRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出参数配置 */
+async function handleExport() {
+  const data = await exportConfig(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '参数配置.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -123,7 +120,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="参数列表">
       <template #toolbar-tools>
         <TableAction
@@ -133,7 +129,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -162,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['infra:config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -179,5 +175,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

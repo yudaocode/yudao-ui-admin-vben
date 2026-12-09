@@ -39,7 +39,7 @@ export interface ApiErrorLogRespVO {
   createTime: string; // 创建时间
 }
 
-/** 获得 API 错误日志分页 */
+/** 查询 API 错误日志分页 */
 export function getApiErrorLogPage(params: ApiErrorLogPageReqVO) {
   return requestClient.get<PageResult<ApiErrorLogRespVO>>(
     '/infra/api-error-log/page',
@@ -54,7 +54,7 @@ export function updateApiErrorLogStatus(id: number, processStatus: number) {
   );
 }
 
-/** 导出 API 错误日志 */
+/** 导出 API 错误日志 Excel */
 export function exportApiErrorLog(params: ApiErrorLogPageReqVO) {
   return requestClient.download('/infra/api-error-log/export-excel', {
     params,

@@ -48,7 +48,7 @@ export interface FileUploadReqVO {
   directory?: string; // 文件目录
 }
 
-/** 获得文件分页 */
+/** 查询文件分页 */
 export function getFilePage(params: FilePageReqVO) {
   return requestClient.get<PageResult<FileRespVO>>('/infra/file/page', {
     params,
@@ -67,7 +67,7 @@ export function deleteFileList(ids: number[]) {
   );
 }
 
-/** 获取文件预签名地址 */
+/** 查询文件预签名地址 */
 export function getFilePresignedUrl(name: string, directory?: string) {
   return requestClient.get<FilePresignedUrlRespVO>(
     '/infra/file/presigned-url',
@@ -77,7 +77,7 @@ export function getFilePresignedUrl(name: string, directory?: string) {
   );
 }
 
-/** 创建文件 */
+/** 新增文件 */
 export function createFile(data: FileCreateReqVO) {
   return requestClient.post<number>('/infra/file/create', data);
 }

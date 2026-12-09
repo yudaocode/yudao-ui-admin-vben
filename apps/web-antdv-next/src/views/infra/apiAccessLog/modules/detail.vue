@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<ApiAccessLogRespVO>();
+const detailData = ref<ApiAccessLogRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -18,22 +18,15 @@ const [Descriptions] = useDescription({
 });
 
 const [Modal, modalApi] = useVbenModal({
-  async onOpenChange(isOpen: boolean) {
+  onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
+    // 列表行已包含全部详情字段，直接展示
     const data = modalApi.getData() as ApiAccessLogRespVO;
-    if (!data || !data.id) {
-      return;
-    }
-    modalApi.lock();
-    try {
-      formData.value = data;
-    } finally {
-      modalApi.unlock();
-    }
+    if (!data?.id) return;
+    detailData.value = data;
   },
 });
 </script>
@@ -45,6 +38,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

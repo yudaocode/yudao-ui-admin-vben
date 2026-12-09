@@ -40,7 +40,7 @@ export function getDemo01ContactPage(params: Demo01ContactPageReqVO) {
   );
 }
 
-/** 查询示例联系人详情 */
+/** 查询示例联系人 */
 export function getDemo01Contact(id: number) {
   return requestClient.get<Demo01ContactRespVO>(
     `/infra/demo01-contact/get?id=${id}`,
@@ -52,7 +52,7 @@ export function createDemo01Contact(data: Demo01ContactSaveReqVO) {
   return requestClient.post<number>('/infra/demo01-contact/create', data);
 }
 
-/** 修改示例联系人 */
+/** 更新示例联系人 */
 export function updateDemo01Contact(data: Demo01ContactSaveReqVO) {
   return requestClient.put<boolean>('/infra/demo01-contact/update', data);
 }
@@ -69,7 +69,7 @@ export function deleteDemo01ContactList(ids: number[]) {
   );
 }
 
-/** 导出示例联系人 */
+/** 导出示例联系人 Excel */
 export function exportDemo01Contact(params: Demo01ContactPageReqVO) {
   return requestClient.download('/infra/demo01-contact/export-excel', {
     params,

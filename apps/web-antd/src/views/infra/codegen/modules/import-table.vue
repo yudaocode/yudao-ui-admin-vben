@@ -19,22 +19,15 @@ import {
   useImportTableFormSchema,
 } from '#/views/infra/codegen/data';
 
-/** 定义组件事件 */
-const emit = defineEmits<{
-  (e: 'success'): void;
-}>();
+const emit = defineEmits<{ success: [] }>();
 
 const formData = reactive<CodegenCreateListReqVO>({
   dataSourceConfigId: 0,
   tableNames: [], // 已选择的表列表
 });
 
-/** 处理选择变化 */
-function handleCheckboxChange({
-  records,
-}: {
-  records: DatabaseTableRespVO[];
-}) {
+/** 记录勾选的表名 */
+function handleCheckboxChange({ records }: { records: DatabaseTableRespVO[] }) {
   formData.tableNames = records.map((item) => item.name);
 }
 
@@ -99,8 +92,8 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onConfirm() {
+    // 1.1 校验是否选择了数据源
     const { dataSourceConfigId } = await gridApi.formApi.getValues();
-    // 1.1 获取表单值
     if (dataSourceConfigId === undefined || dataSourceConfigId === null) {
       message.error('请选择数据源');
       return;
@@ -112,16 +105,16 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     formData.dataSourceConfigId = dataSourceConfigId;
-    modalApi.lock();
-    // 2. 提交请求
     const hideLoading = message.loading({
       content: '导入中...',
       duration: 0,
     });
+    modalApi.lock();
     try {
+      // 2. 提交请求
       await createCodegenList(formData);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

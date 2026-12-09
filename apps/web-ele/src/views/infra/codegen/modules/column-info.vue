@@ -36,36 +36,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
-watch(
-  () => props.columns,
-  async (columns) => {
-    if (!columns) {
-      return;
-    }
-    await nextTick();
-    gridApi.grid?.loadData(columns);
-  },
-  {
-    immediate: true,
-  },
-);
-
-/** 提供获取表格数据的方法供父组件调用 */
-defineExpose({
-  getData: (): CodegenColumnRespVO[] =>
-    gridApi.grid.getData() as CodegenColumnRespVO[],
-});
-
-/** 初始化 */
-const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]); // 字典类型选项
-
-onMounted(async () => {
-  dictTypeOptions.value = await getSimpleDictTypeList();
-});
+const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]);
+const dictTypeQuery = ref('');
 
 /** 字典类型过滤方法 */
-const dictTypeQuery = ref('');
 function filterDictTypeMethod(query: string) {
   dictTypeQuery.value = query;
 }
@@ -81,6 +55,32 @@ const filteredDictTypeOptions = computed(() => {
       item.type.toLowerCase().includes(query) ||
       item.name.toLowerCase().includes(query),
   );
+});
+
+/** 监听外部传入的列数据 */
+watch(
+  () => props.columns,
+  async (columns) => {
+    if (!columns) {
+      return;
+    }
+    await nextTick();
+    gridApi.grid?.loadData(columns);
+  },
+  {
+    immediate: true,
+  },
+);
+
+/** 初始化 */
+onMounted(async () => {
+  dictTypeOptions.value = await getSimpleDictTypeList();
+});
+
+/** 提供获取表格数据的方法供父组件调用 */
+defineExpose({
+  getData: (): CodegenColumnRespVO[] =>
+    gridApi.grid.getData() as CodegenColumnRespVO[],
 });
 </script>
 

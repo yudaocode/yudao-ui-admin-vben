@@ -1,3 +1,4 @@
+<!-- API 错误日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ApiErrorLogRespVO } from '#/api/infra/api-error-log';
@@ -24,15 +25,9 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportApiErrorLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: 'API 错误日志.xls', source: data });
+  return gridApi.query();
 }
 
 /** 查看 API 错误日志详情 */
@@ -40,7 +35,7 @@ function handleDetail(row: ApiErrorLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
-/** 处理已处理 / 已忽略的操作 */
+/** 更新 API 错误日志的处理状态 */
 async function handleProcess(id: number, processStatus: number) {
   await confirm(
     `确认标记为${processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'}?`,
@@ -55,6 +50,12 @@ async function handleProcess(id: number, processStatus: number) {
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 导出 API 错误日志 */
+async function handleExport() {
+  const data = await exportApiErrorLog(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: 'API 错误日志.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -94,7 +95,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
     <Grid table-title="API 错误日志列表">
       <template #toolbar-tools>
         <TableAction
@@ -152,5 +152,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

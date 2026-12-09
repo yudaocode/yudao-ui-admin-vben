@@ -1,3 +1,4 @@
+<!-- 示例联系人新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   Demo01ContactRespVO,
@@ -20,15 +21,14 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<Demo01ContactRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['示例联系人'])
-    : $t('ui.actionTitle.create', ['示例联系人']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}示例联系人`,
+);
+const formData = ref<Partial<Demo01ContactRespVO>>();
+
+const [Form, formApi] = useVbenForm<Demo01ContactSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -41,21 +41,20 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as Demo01ContactSaveReqVO;
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await (formData.value?.id
         ? updateDemo01Contact(data)
         : createDemo01Contact(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -67,16 +66,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as Demo01ContactRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
+    formData.value = { id: data.id };
     modalApi.lock();
     try {
       formData.value = await getDemo01Contact(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -85,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

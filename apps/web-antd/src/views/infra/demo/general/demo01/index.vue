@@ -1,3 +1,4 @@
+<!-- 示例联系人列表页 -->
 <script lang="ts" setup>
 import type { Demo01ContactRespVO } from '#/api/infra/demo/demo01';
 
@@ -52,8 +53,8 @@ const queryParams = reactive({
 const queryFormRef = ref(); // 搜索的表单
 const exportLoading = ref(false); // 导出的加载中
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const params = cloneDeep(queryParams) as any;
@@ -68,14 +69,14 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value.resetFields();
   handleQuery();
 }
@@ -85,14 +86,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建示例联系人 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑示例联系人 */
-function handleEdit(row: Demo01ContactRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑示例联系人 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除示例联系人 */
@@ -103,12 +99,14 @@ async function handleDelete(row: Demo01ContactRespVO) {
     key: 'action_process_msg',
   });
   try {
-    await deleteDemo01Contact(row.id!);
+    // 发起删除
+    await deleteDemo01Contact(row.id);
     message.success({
       content: $t('ui.actionMessage.deleteSuccess', [row.id]),
       key: 'action_process_msg',
     });
-    await getList();
+    // 刷新列表
+    await handleRefresh();
   } finally {
     hideLoading();
   }
@@ -122,25 +120,29 @@ async function handleDeleteBatch() {
     key: 'action_process_msg',
   });
   try {
+    // 发起批量删除
     await deleteDemo01ContactList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    // 刷新列表
+    await handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+const checkedIds = ref<number[]>([]); // 勾选的示例联系人编号
+
+/** 记录勾选的示例联系人编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: Demo01ContactRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
-/** 导出表格 */
+/** 导出示例联系人 */
 async function handleExport() {
   try {
     exportLoading.value = true;
@@ -160,14 +162,12 @@ function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+onMounted(handleRefresh);
 </script>
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
 
     <ContentWrap v-if="!hiddenSearchBar">
       <!-- 搜索工作栏 -->
@@ -208,7 +208,7 @@ onMounted(() => {
           />
         </Form.Item>
         <Form.Item>
-          <Button class="ml-2" @click="resetQuery"> 重置 </Button>
+          <Button class="ml-2" @click="handleReset"> 重置 </Button>
           <Button class="ml-2" @click="handleQuery" type="primary">
             搜索
           </Button>
@@ -226,7 +226,7 @@ onMounted(() => {
           <Button
             class="ml-2"
             type="primary"
-            @click="handleCreate"
+            @click="handleForm()"
             v-access:code="['infra:demo01-contact:create']"
           >
             <IconifyIcon icon="lucide:plus" />
@@ -288,7 +288,7 @@ onMounted(() => {
             <Button
               size="small"
               type="link"
-              @click="handleEdit(row)"
+              @click="handleForm(row.id)"
               v-access:code="['infra:demo01-contact:update']"
             >
               {{ $t('ui.actionTitle.edit') }}
@@ -313,7 +313,7 @@ onMounted(() => {
           v-model:current="queryParams.pageNo"
           v-model:page-size="queryParams.pageSize"
           show-size-changer
-          @change="getList"
+          @change="handleRefresh"
         />
       </div>
     </ContentWrap>

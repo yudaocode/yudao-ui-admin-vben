@@ -1,3 +1,4 @@
+<!-- 表单构建页 -->
 <script setup lang="ts">
 // oxlint-disable no-useless-escape
 import { onMounted, ref, unref } from 'vue';
@@ -26,7 +27,7 @@ const [Modal, modalApi] = useVbenModal();
 
 const designer = ref(); // 表单设计器
 
-// 表单设计器配置
+/** 表单设计器配置 */
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
   autoActive: true, // 是否自动选中拖入的组件
@@ -90,7 +91,7 @@ function showTemplate() {
   formData.value = makeTemplate();
 }
 
-/** 生成组件 */
+/** 拼接组件模板代码 */
 function makeTemplate() {
   const rule = designer.value.getRule();
   const opt = designer.value.getOption();
@@ -117,7 +118,7 @@ function makeTemplate() {
   <\/script>`;
 }
 
-/** 复制 */
+/** 复制代码 */
 async function copy(text: string) {
   const textToCopy = JSON.stringify(text, null, 2);
   const { copy, copied, isSupported } = useClipboard({ source: textToCopy });
@@ -138,7 +139,6 @@ function highlightedCode(code: string) {
   if (formType.value === 2) {
     language = 'xml';
   }
-  // debugger
   if (!isString(code)) {
     code = JSON.stringify(code, null, 2);
   }

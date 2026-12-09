@@ -132,14 +132,14 @@ export interface DatabaseTableRespVO {
   comment: string; // 表描述
 }
 
-/** 获得数据源下的代码生成表定义列表 */
+/** 查询代码生成表定义列表 */
 export function getCodegenTableList(dataSourceConfigId: number) {
   return requestClient.get<CodegenTableRespVO[]>('/infra/codegen/table/list?', {
     params: { dataSourceConfigId },
   });
 }
 
-/** 获得代码生成表定义分页 */
+/** 查询代码生成表定义分页 */
 export function getCodegenTablePage(params: CodegenTablePageReqVO) {
   return requestClient.get<PageResult<CodegenTableRespVO>>(
     '/infra/codegen/table/page',
@@ -147,7 +147,7 @@ export function getCodegenTablePage(params: CodegenTablePageReqVO) {
   );
 }
 
-/** 获得代码生成表和字段的明细 */
+/** 查询代码生成表和字段定义详情 */
 export function getCodegenDetail(tableId: number) {
   return requestClient.get<CodegenDetailRespVO>('/infra/codegen/detail', {
     params: { tableId },
@@ -184,7 +184,7 @@ export function downloadCodegen(tableId: number) {
   });
 }
 
-/** 获得数据库自带的表定义列表 */
+/** 查询数据库自带的表定义列表 */
 export function getDatabaseTableList(params: {
   comment?: string;
   dataSourceConfigId: number;
@@ -196,19 +196,19 @@ export function getDatabaseTableList(params: {
   );
 }
 
-/** 基于数据库的表结构，创建代码生成器的表和字段定义 */
+/** 基于数据库的表结构，新增代码生成器的表和字段定义 */
 export function createCodegenList(data: CodegenCreateListReqVO) {
   return requestClient.post<number[]>('/infra/codegen/create-list', data);
 }
 
-/** 删除代码生成表定义 */
+/** 删除代码生成表和字段定义 */
 export function deleteCodegenTable(tableId: number) {
   return requestClient.delete<boolean>('/infra/codegen/delete', {
     params: { tableId },
   });
 }
 
-/** 批量删除代码生成表定义 */
+/** 批量删除代码生成表和字段定义 */
 export function deleteCodegenTableList(tableIds: number[]) {
   return requestClient.delete<boolean>(
     `/infra/codegen/delete-list?tableIds=${tableIds.join(',')}`,

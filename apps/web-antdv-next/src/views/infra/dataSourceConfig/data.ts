@@ -1,8 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type {
+  DataSourceConfigRespVO,
+  DataSourceConfigSaveReqVO,
+} from '#/api/infra/data-source-config';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<DataSourceConfigSaveReqVO>[] {
   return [
     {
       component: 'Input',
@@ -53,7 +57,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions['columns'] {
+export function useGridColumns(): VxeTableGridOptions<DataSourceConfigRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
     {

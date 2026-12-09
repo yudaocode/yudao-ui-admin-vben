@@ -1,3 +1,4 @@
+<!-- 示例分类树表页 -->
 <script lang="ts" setup>
 import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 
@@ -37,8 +38,8 @@ const queryParams = reactive({
 const queryFormRef = ref(); // 搜索的表单
 const exportLoading = ref(false); // 导出的加载中
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const params = cloneDeep(queryParams) as any;
@@ -51,13 +52,13 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryFormRef.value.resetFields();
   handleQuery();
 }
@@ -67,19 +68,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建示例分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑示例分类 */
-function handleEdit(row: Demo02CategoryRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 新增下级示例分类 */
-function handleAppend(row: Demo02CategoryRespVO) {
-  formModalApi.setData({ parentId: row.id }).open();
+/** 新增或编辑示例分类 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除示例分类 */
@@ -89,17 +80,19 @@ async function handleDelete(row: Demo02CategoryRespVO) {
     duration: 0,
   });
   try {
-    await deleteDemo02Category(row.id!);
+    // 发起删除
+    await deleteDemo02Category(row.id);
     message.success({
       content: $t('ui.actionMessage.deleteSuccess', [row.id]),
     });
-    await getList();
+    // 刷新列表
+    await handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出示例分类 */
 async function handleExport() {
   try {
     exportLoading.value = true;
@@ -110,9 +103,10 @@ async function handleExport() {
   }
 }
 
-/** 切换树形展开/收缩状态 */
-const isExpanded = ref(true);
-function toggleExpand() {
+const isExpanded = ref(true); // 是否展开全部
+
+/** 展开或折叠全部示例分类 */
+function handleToggleExpandAll() {
   isExpanded.value = !isExpanded.value;
   tableRef.value?.setAllTreeExpand(isExpanded.value);
 }
@@ -126,14 +120,12 @@ function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+onMounted(handleRefresh);
 </script>
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
 
     <ContentWrap v-if="!hiddenSearchBar">
       <!-- 搜索工作栏 -->
@@ -164,7 +156,7 @@ onMounted(() => {
           />
         </Form.Item>
         <Form.Item>
-          <Button class="ml-2" @click="resetQuery"> 重置 </Button>
+          <Button class="ml-2" @click="handleReset"> 重置 </Button>
           <Button class="ml-2" @click="handleQuery" type="primary">
             搜索
           </Button>
@@ -179,13 +171,13 @@ onMounted(() => {
           :ref="setTableToolbarRef"
           v-model:hidden-search="hiddenSearchBar"
         >
-          <Button @click="toggleExpand" class="mr-2">
+          <Button @click="handleToggleExpandAll" class="mr-2">
             {{ isExpanded ? '收缩' : '展开' }}
           </Button>
           <Button
             class="ml-2"
             type="primary"
-            @click="handleCreate"
+            @click="handleForm()"
             v-access:code="['infra:demo02-category:create']"
           >
             <IconifyIcon icon="lucide:plus" />
@@ -229,7 +221,7 @@ onMounted(() => {
             <Button
               size="small"
               type="link"
-              @click="handleAppend(row)"
+              @click="handleForm(undefined, row.id)"
               v-access:code="['infra:demo02-category:create']"
             >
               新增下级
@@ -237,7 +229,7 @@ onMounted(() => {
             <Button
               size="small"
               type="link"
-              @click="handleEdit(row)"
+              @click="handleForm(row.id)"
               v-access:code="['infra:demo02-category:update']"
             >
               {{ $t('ui.actionTitle.edit') }}

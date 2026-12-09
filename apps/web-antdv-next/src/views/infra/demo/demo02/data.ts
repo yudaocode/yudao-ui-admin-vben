@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
+import type {
+  Demo02CategoryRespVO,
+  Demo02CategorySaveReqVO,
+} from '#/api/infra/demo/demo02';
 
 import { handleTree } from '@vben/utils';
 
@@ -8,7 +11,7 @@ import { getDemo02CategoryList } from '#/api/infra/demo/demo02';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<Demo02CategorySaveReqVO>[] {
   return [
     {
       fieldName: 'id',

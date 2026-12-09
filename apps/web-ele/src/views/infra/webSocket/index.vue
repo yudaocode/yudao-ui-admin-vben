@@ -1,3 +1,4 @@
+<!-- WebSocket 实时通信页 -->
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '#/api/system/user';
 
@@ -27,28 +28,26 @@ import { getSimpleUserList } from '#/api/system/user';
 const accessStore = useAccessStore();
 const refreshToken = accessStore.refreshToken as string;
 
+/** WebSocket 服务地址 */
 const server = ref(
   `${`${import.meta.env.VITE_BASE_URL}/infra/ws`.replace(
     'http',
     'ws',
   )}?token=${refreshToken}`, // 使用 refreshToken，而不使用 accessToken 方法的原因：WebSocket 无法方便的刷新访问令牌
-); // WebSocket 服务地址
-const getIsOpen = computed(() => status.value === 'OPEN'); // WebSocket 连接是否打开
-const getTagColor = computed(() => (getIsOpen.value ? 'success' : 'danger')); // WebSocket 连接的展示颜色
+);
+const getIsOpen = computed(() => status.value === 'OPEN');
+const getTagColor = computed(() => (getIsOpen.value ? 'success' : 'danger'));
 const getStatusText = computed(() => {
-  if (status.value === 'CONNECTING') {
-    return '连接中';
-  }
+  if (status.value === 'CONNECTING') return '连接中';
   return getIsOpen.value ? '已连接' : '未连接';
-}); // 连接状态文本
+});
+/** 连接操作区的状态说明 */
 const getStatusHint = computed(() => {
-  if (status.value === 'CONNECTING') {
-    return '正在建立连接…';
-  }
+  if (status.value === 'CONNECTING') return '正在建立连接…';
   return getIsOpen.value
     ? '连接已建立，可以发送消息'
     : '连接未建立，开启连接后才能发送消息';
-}); // 连接操作区的状态说明
+});
 
 /** 发起 WebSocket 连接 */
 const { status, data, send, close, open } = useWebSocket(server.value, {
@@ -56,16 +55,18 @@ const { status, data, send, close, open } = useWebSocket(server.value, {
   heartbeat: true,
 });
 
-/** 监听接收到的数据 */
 const messageList = ref(
   [] as { text: string; time: number; type?: string; userId?: string }[],
-); // 消息列表
+);
 const messageReverseList = computed(() => [...messageList.value].toReversed());
+const sendText = ref('');
+/** 接收人编号，all 表示发送给所有人 */
+const sendUserId = ref('all');
+const userList = ref<UserSimpleRespVO[]>([]);
 
+/** 监听接收到的数据 */
 watchEffect(() => {
-  if (!data.value) {
-    return;
-  }
+  if (!data.value) return;
   try {
     // 1. 收到心跳
     if (data.value === 'pong') {
@@ -112,9 +113,7 @@ watchEffect(() => {
 });
 
 /** 发送消息 */
-const sendText = ref(''); // 发送内容
-const sendUserId = ref('all'); // 发送人
-function handlerSend() {
+function handleSend() {
   if (!sendText.value.trim()) {
     ElMessage.warning('消息内容不能为空');
     return;
@@ -179,8 +178,6 @@ function getMessageTypeText(type?: string) {
 }
 
 /** 初始化 */
-const userList = ref<UserSimpleRespVO[]>([]); // 用户列表
-
 onMounted(async () => {
   userList.value = await getSimpleUserList();
 });
@@ -295,7 +292,7 @@ onMounted(async () => {
           type="primary"
           size="default"
           style="width: 100%"
-          @click="handlerSend"
+          @click="handleSend"
         >
           <template #icon>
             <span class="i-ant-design:send-outlined mr-1"></span>

@@ -89,6 +89,7 @@ watch(
   { deep: true },
 );
 
+/** 初始化 */
 onMounted(() => {
   if (props.redisData) {
     renderCommandStats();

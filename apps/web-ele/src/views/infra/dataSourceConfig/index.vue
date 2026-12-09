@@ -1,3 +1,4 @@
+<!-- 数据源配置列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DataSourceConfigRespVO } from '#/api/infra/data-source-config';
@@ -24,60 +25,60 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建数据源 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑数据源配置 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑数据源 */
-function handleEdit(row: DataSourceConfigRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除数据源 */
+/** 删除数据源配置 */
 async function handleDelete(row: DataSourceConfigRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteDataSourceConfig(row.id!);
+    // 发起删除
+    await deleteDataSourceConfig(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 批量删除数据源 */
+/** 批量删除数据源配置 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteDataSourceConfigList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的数据源配置编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: DataSourceConfigRespVO[];
 }) {
-  // 过滤掉id为 0 的主数据源
-  checkedIds.value = records.map((item) => item.id!).filter((id) => id !== 0);
+  // 过滤掉编号为 0 的主数据源
+  checkedIds.value = records.map((item) => item.id).filter((id) => id !== 0);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -107,7 +108,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="数据源列表">
       <template #toolbar-tools>
         <TableAction
@@ -117,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:data-source-config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -140,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['infra:data-source-config:update'],
               disabled: row.id === 0,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -158,5 +158,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

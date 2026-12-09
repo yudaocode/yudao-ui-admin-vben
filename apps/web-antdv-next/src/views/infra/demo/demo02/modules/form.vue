@@ -1,3 +1,4 @@
+<!-- 示例分类新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   Demo02CategoryRespVO,
@@ -20,15 +21,12 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<Demo02CategoryRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['示例分类'])
-    : $t('ui.actionTitle.create', ['示例分类']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}示例分类`);
+const formData = ref<Partial<Demo02CategoryRespVO>>();
+
+const [Form, formApi] = useVbenForm<Demo02CategorySaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -41,22 +39,20 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number; parentId?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data =
-      (await formApi.getValues()) as Demo02CategorySaveReqVO;
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await (formData.value?.id
         ? updateDemo02Category(data)
         : createDemo02Category(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -68,18 +64,22 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as Demo02CategoryRespVO;
-    if (!data || !data.id) {
-      // 设置上级
-      await formApi.setValues(data);
+    const data = modalApi.getData();
+    if (!data?.id) {
+      // 新增下级时，预设上级示例分类
+      if (data?.parentId !== undefined) {
+        await formApi.setValues({ parentId: data.parentId });
+      }
       return;
     }
+    formData.value = { id: data.id };
     modalApi.lock();
     try {
       formData.value = await getDemo02Category(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -88,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

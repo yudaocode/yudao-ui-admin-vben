@@ -1,3 +1,4 @@
+<!-- SkyWalking 链路追踪页 -->
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 

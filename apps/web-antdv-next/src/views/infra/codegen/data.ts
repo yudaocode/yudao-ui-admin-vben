@@ -66,7 +66,7 @@ export function useBasicInfoFormSchema(): VbenFormSchema[] {
       label: '表名称',
       component: 'Input',
       componentProps: {
-        placeholder: '请输入仓库名称',
+        placeholder: '请输入表名称',
       },
       rules: 'required',
     },
@@ -349,7 +349,7 @@ export function useGridColumns(
       field: 'dataSourceConfigId',
       title: '数据源',
       minWidth: 120,
-      formatter: ({ cellValue }) => getDataSourceConfigName?.(cellValue) || '-',
+      formatter: ({ cellValue }) => getDataSourceConfigName?.(cellValue) ?? '',
     },
     {
       field: 'tableName',

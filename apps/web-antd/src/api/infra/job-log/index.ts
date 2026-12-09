@@ -26,19 +26,19 @@ export interface JobLogRespVO {
   createTime: string; // 创建时间
 }
 
-/** 获得定时任务日志分页 */
+/** 查询定时任务日志分页 */
 export function getJobLogPage(params: JobLogPageReqVO) {
   return requestClient.get<PageResult<JobLogRespVO>>('/infra/job-log/page', {
     params,
   });
 }
 
-/** 获得定时任务日志 */
+/** 查询定时任务日志 */
 export function getJobLog(id: number) {
   return requestClient.get<JobLogRespVO>(`/infra/job-log/get?id=${id}`);
 }
 
-/** 导出定时任务日志 */
+/** 导出定时任务日志 Excel */
 export function exportJobLog(params: JobLogPageReqVO) {
   return requestClient.download('/infra/job-log/export-excel', { params });
 }

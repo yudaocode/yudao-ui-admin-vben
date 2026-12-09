@@ -1,3 +1,4 @@
+<!-- SSE 实时推送页 -->
 <script lang="ts" setup>
 import type { SseConfigRespVO } from '#/api/infra/sse';
 
@@ -74,6 +75,8 @@ const events = ref<SseEvent[]>([]);
 const recentEventIds: string[] = [];
 let eventSeq = 0;
 let source: EventSource | undefined;
+const sendText = ref('');
+const sending = ref(false);
 
 const isActive = computed(() => status.value !== 'closed');
 const statusMeta = computed<{ level: StatusLevel; text: string }>(() => {
@@ -93,6 +96,7 @@ const statusMeta = computed<{ level: StatusLevel; text: string }>(() => {
   }
 });
 const statusTag = computed(() => TAG_MAP[statusMeta.value.level]);
+/** 连接操作区的状态说明 */
 const statusHint = computed(() => {
   switch (status.value) {
     case 'connecting': {
@@ -108,7 +112,7 @@ const statusHint = computed(() => {
       return '连接未建立，开启连接后才能接收事件';
     }
   }
-}); // 连接操作区的状态说明
+});
 
 /** 展示用的服务地址，token 只显示首尾 4 位 */
 const serverUrl = computed(() => {
@@ -132,6 +136,7 @@ function pushEvent(type: string, text: string, duplicate = false) {
   }
 }
 
+/** 解析事件数据的 JSON，失败返回 undefined */
 function safeParse<T = any>(text?: string): T | undefined {
   try {
     return text ? (JSON.parse(text) as T) : undefined;
@@ -199,9 +204,7 @@ function connect() {
     }
   });
   current.addEventListener('connected', (event) => {
-    if (source !== current) {
-      return;
-    }
+    if (source !== current) return;
     const data = safeParse<{ connectionId?: string }>(
       (event as MessageEvent).data,
     );
@@ -210,9 +213,7 @@ function connect() {
     pushEvent('connected', `连接成功，connectionId：${connectionId.value}`);
   });
   current.addEventListener('close', (event) => {
-    if (source !== current) {
-      return;
-    }
+    if (source !== current) return;
     const data = safeParse<{
       message?: string;
       reason?: string;
@@ -234,15 +235,11 @@ function connect() {
     }
   });
   current.addEventListener('demo-sse-test', (event) => {
-    if (source !== current) {
-      return;
-    }
+    if (source !== current) return;
     handleBusinessEvent('demo-sse-test', event as MessageEvent);
   });
   current.addEventListener('notice-push', (event) => {
-    if (source !== current) {
-      return;
-    }
+    if (source !== current) return;
     handleBusinessEvent('notice-push', event as MessageEvent);
   });
   // 兜底：未命名事件
@@ -252,9 +249,7 @@ function connect() {
     }
   });
   current.addEventListener('error', () => {
-    if (source !== current) {
-      return;
-    }
+    if (source !== current) return;
     if (current.readyState === EventSource.CLOSED) {
       // 非 200 响应，浏览器不会再重连
       current.close();
@@ -272,9 +267,7 @@ async function handleClose() {
   const id = connectionId.value;
   closeSource();
   pushEvent('close', '已手动关闭连接');
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   try {
     await closeSseConnection(id, ssePath.value);
   } catch {
@@ -283,8 +276,6 @@ async function handleClose() {
 }
 
 /** 发送测试事件 */
-const sendText = ref('');
-const sending = ref(false);
 async function handleSend() {
   const text = sendText.value.trim();
   if (!text) {
@@ -306,6 +297,7 @@ function handleClear() {
   events.value = [];
 }
 
+/** 初始化 */
 onMounted(async () => {
   try {
     sseConfig.value = await getSseConfig();
@@ -314,6 +306,7 @@ onMounted(async () => {
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   source?.close();
   source = undefined;

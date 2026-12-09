@@ -47,7 +47,7 @@ export interface FileConfigRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 获得文件配置分页 */
+/** 查询文件配置分页 */
 export function getFileConfigPage(params: FileConfigPageReqVO) {
   return requestClient.get<PageResult<FileConfigRespVO>>(
     '/infra/file-config/page',
@@ -57,11 +57,9 @@ export function getFileConfigPage(params: FileConfigPageReqVO) {
   );
 }
 
-/** 获得文件配置 */
+/** 查询文件配置 */
 export function getFileConfig(id: number) {
-  return requestClient.get<FileConfigRespVO>(
-    `/infra/file-config/get?id=${id}`,
-  );
+  return requestClient.get<FileConfigRespVO>(`/infra/file-config/get?id=${id}`);
 }
 
 /** 更新文件配置为主配置 */
@@ -71,7 +69,7 @@ export function updateFileConfigMaster(id: number) {
   );
 }
 
-/** 创建文件配置 */
+/** 新增文件配置 */
 export function createFileConfig(data: FileConfigSaveReqVO) {
   return requestClient.post<number>('/infra/file-config/create', data);
 }

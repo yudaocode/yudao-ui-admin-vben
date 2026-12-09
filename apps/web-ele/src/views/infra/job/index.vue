@@ -1,3 +1,4 @@
+<!-- 定时任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { JobRespVO } from '#/api/infra/job';
@@ -39,33 +40,69 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+const checkedIds = ref<number[]>([]);
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
+/** 新增或编辑定时任务 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
+}
+
+/** 查看定时任务详情 */
+function handleDetail(row: JobRespVO) {
+  detailModalApi.setData({ id: row.id }).open();
+}
+
+/** 删除定时任务 */
+async function handleDelete(row: JobRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    // 发起删除
+    await deleteJob(row.id);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 批量删除定时任务 */
+async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deletingBatch'),
+  });
+  try {
+    // 发起批量删除
+    await deleteJobList(checkedIds.value);
+    checkedIds.value = [];
+    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 记录勾选的定时任务编号 */
+function handleRowCheckboxChange({ records }: { records: JobRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出定时任务 */
 async function handleExport() {
   const data = await exportJob(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '定时任务.xls', source: data });
 }
 
-/** 创建任务 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑任务 */
-function handleEdit(row: JobRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 查看任务详情 */
-function handleDetail(row: JobRespVO) {
-  detailModalApi.setData({ id: row.id }).open();
-}
-
-/** 更新任务状态 */
+/** 更新定时任务状态 */
 async function handleUpdateStatus(row: JobRespVO) {
   const status =
     row.status === InfraJobStatusEnum.STOP
@@ -78,22 +115,24 @@ async function handleUpdateStatus(row: JobRespVO) {
     text: `正在${statusText}中...`,
   });
   try {
-    await updateJobStatus(row.id!, status);
+    await updateJobStatus(row.id, status);
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 执行一次任务 */
+/** 执行一次定时任务 */
 async function handleTrigger(row: JobRespVO) {
   await confirm(`确定执行一次 ${row.name} 吗？`);
   const loadingInstance = ElLoading.service({
     text: '正在执行中...',
   });
   try {
-    await triggerJob(row.id!);
+    await triggerJob(row.id);
+    // 刷新列表
     handleRefresh();
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
   } finally {
@@ -101,7 +140,7 @@ async function handleTrigger(row: JobRespVO) {
   }
 }
 
-/** 同步任务到 Quartz */
+/** 同步定时任务到 Quartz */
 async function handleSyncJob() {
   await confirm('确认要同步所有任务到调度器？');
   const loadingInstance = ElLoading.service({
@@ -110,53 +149,19 @@ async function handleSyncJob() {
   try {
     await syncJob();
     ElMessage.success('同步成功');
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 跳转到任务日志 */
+/** 跳转到定时任务日志 */
 function handleLog(row?: JobRespVO) {
   push({
     name: 'InfraJobLog',
     query: row?.id ? { id: row.id } : {},
   });
-}
-
-/** 删除任务 */
-async function handleDelete(row: JobRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    await deleteJob(row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 批量删除任务 */
-async function handleDeleteBatch() {
-  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deletingBatch'),
-  });
-  try {
-    await deleteJobList(checkedIds.value);
-    checkedIds.value = [];
-    ElMessage.success($t('ui.actionMessage.deleteSuccess'));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({ records }: { records: JobRespVO[] }) {
-  checkedIds.value = records.map((item) => item.id!);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -202,8 +207,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="消息队列" url="https://doc.iocoder.cn/message-queue/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <DetailModal />
     <Grid table-title="定时任务列表">
       <template #toolbar-tools>
         <TableAction
@@ -213,7 +216,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:job:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -227,7 +230,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: 'lucide:history',
               auth: ['infra:job:query'],
-              onClick: () => handleLog(undefined),
+              onClick: () => handleLog(),
             },
             {
               label: '同步任务',
@@ -256,7 +259,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['infra:job:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '开启',
@@ -314,5 +317,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

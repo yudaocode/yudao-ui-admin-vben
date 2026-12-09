@@ -34,14 +34,14 @@ export interface ConfigRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 获得参数配置分页 */
+/** 查询参数配置分页 */
 export function getConfigPage(params: ConfigPageReqVO) {
   return requestClient.get<PageResult<ConfigRespVO>>('/infra/config/page', {
     params,
   });
 }
 
-/** 获得参数配置 */
+/** 查询参数配置 */
 export function getConfig(id: number) {
   return requestClient.get<ConfigRespVO>(`/infra/config/get?id=${id}`);
 }
@@ -51,7 +51,7 @@ export function getConfigValueByKey(key: string) {
   return requestClient.get<string>(`/infra/config/get-value-by-key?key=${key}`);
 }
 
-/** 创建参数配置 */
+/** 新增参数配置 */
 export function createConfig(data: ConfigSaveReqVO) {
   return requestClient.post<number>('/infra/config/create', data);
 }
@@ -73,7 +73,7 @@ export function deleteConfigList(ids: number[]) {
   );
 }
 
-/** 导出参数配置 */
+/** 导出参数配置 Excel */
 export function exportConfig(params: ConfigPageReqVO) {
   return requestClient.download('/infra/config/export-excel', {
     params,

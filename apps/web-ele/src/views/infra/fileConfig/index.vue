@@ -1,3 +1,4 @@
+<!-- 文件配置列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FileConfigRespVO } from '#/api/infra/file-config';
@@ -27,54 +28,16 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+const checkedIds = ref<number[]>([]);
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建文件配置 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑文件配置 */
-function handleEdit(row: FileConfigRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 设为主配置 */
-async function handleMaster(row: FileConfigRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.updating', [row.name]),
-  });
-  try {
-    await updateFileConfigMaster(row.id!);
-    ElMessage.success($t('ui.actionMessage.updateSuccess'));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 测试文件配置 */
-async function handleTest(row: FileConfigRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: '测试上传中...',
-  });
-  try {
-    const response = await testFileConfig(row.id!);
-    // 确认是否访问该文件
-    confirm({
-      title: '测试上传成功',
-      content: '是否要访问该文件？',
-      confirmText: '访问',
-      cancelText: '取消',
-    }).then(() => {
-      openWindow(response);
-    });
-  } finally {
-    loadingInstance.close();
-  }
+/** 新增或编辑文件配置 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除文件配置 */
@@ -83,8 +46,10 @@ async function handleDelete(row: FileConfigRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteFileConfig(row.id!);
+    // 发起删除
+    await deleteFileConfig(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -98,22 +63,56 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteFileConfigList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: FileConfigRespVO[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的文件配置编号 */
+function handleRowCheckboxChange({ records }: { records: FileConfigRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 设为主配置 */
+async function handleMaster(row: FileConfigRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.updating', [row.name]),
+  });
+  try {
+    await updateFileConfigMaster(row.id);
+    ElMessage.success($t('ui.actionMessage.updateSuccess'));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 测试文件配置 */
+async function handleTest(row: FileConfigRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: '测试上传中...',
+  });
+  try {
+    const response = await testFileConfig(row.id);
+    // 确认是否访问该文件
+    confirm({
+      title: '测试上传成功',
+      content: '是否要访问该文件？',
+      confirmText: '访问',
+      cancelText: '取消',
+    }).then(() => {
+      openWindow(response);
+    });
+  } finally {
+    loadingInstance.close();
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -153,7 +152,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="文件配置列表">
       <template #toolbar-tools>
         <TableAction
@@ -163,7 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:file-config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -185,7 +183,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['infra:file-config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '测试',
@@ -222,5 +220,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

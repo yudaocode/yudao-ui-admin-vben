@@ -1,10 +1,8 @@
+<!-- 示例分类新增和编辑表单 -->
 <script lang="ts" setup>
 import type { Rule } from 'ant-design-vue/es/form';
 
-import type {
-  Demo02CategoryRespVO,
-  Demo02CategorySaveReqVO,
-} from '#/api/infra/demo/demo02';
+import type { Demo02CategorySaveReqVO } from '#/api/infra/demo/demo02';
 
 import { computed, ref } from 'vue';
 
@@ -21,8 +19,9 @@ import {
 } from '#/api/infra/demo/demo02';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}示例分类`);
 const formRef = ref();
 const formData = ref<Partial<Demo02CategorySaveReqVO>>({
   id: undefined,
@@ -34,11 +33,6 @@ const rules: Record<string, Rule[]> = {
   parentId: [{ required: true, message: '父级编号不能为空', trigger: 'blur' }],
 };
 const demo02CategoryTree = ref<any[]>([]); // 树形结构
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['示例分类'])
-    : $t('ui.actionTitle.create', ['示例分类']);
-});
 
 /** 重置表单 */
 function resetForm() {
@@ -50,7 +44,7 @@ function resetForm() {
   formRef.value?.resetFields();
 }
 
-/** 获得示例分类树 */
+/** 加载上级示例分类的树 */
 async function getDemo02CategoryTree() {
   demo02CategoryTree.value = [];
   const data = await getDemo02CategoryList({});
@@ -61,18 +55,19 @@ async function getDemo02CategoryTree() {
   ]);
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number; parentId?: number }>({
   async onConfirm() {
+    // 校验表单
     await formRef.value?.validate();
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo02CategorySaveReqVO;
     try {
+      // 提交请求
+      const data = formData.value as Demo02CategorySaveReqVO;
       await (formData.value?.id
         ? updateDemo02Category(data)
         : createDemo02Category(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -84,28 +79,43 @@ const [Modal, modalApi] = useVbenModal({
       resetForm();
       return;
     }
-    // 加载树数据（新增时 data 为空，也需要加载）
-    await getDemo02CategoryTree();
-    // 加载数据
-    let data = modalApi.getData() as Demo02CategoryRespVO;
-    if (!data) {
-      return;
-    }
-    if (data.id) {
+    const data = modalApi.getData();
+    if (!data?.id) {
       modalApi.lock();
       try {
-        data = await getDemo02Category(data.id);
+        await getDemo02CategoryTree();
+        // 新增下级时，预设上级示例分类
+        if (data?.parentId !== undefined) {
+          formData.value.parentId = data.parentId;
+        }
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
+      return;
     }
-    formData.value = data;
+    formData.value = { id: data.id };
+    modalApi.lock();
+    try {
+      const [detail] = await Promise.all([
+        getDemo02Category(data.id),
+        getDemo02CategoryTree(),
+      ]);
+      formData.value = detail;
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    } finally {
+      modalApi.unlock();
+    }
   },
 });
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form
       ref="formRef"
       :model="formData"

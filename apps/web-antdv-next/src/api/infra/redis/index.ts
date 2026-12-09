@@ -166,21 +166,18 @@ export interface RedisInfo {
   migrate_cached_sockets: string;
 }
 
-/** Redis 命令统计结果 */
-export interface RedisCommandStat {
-  command: string; // Redis 命令
-  calls: number; // 调用次数
-  usec: number; // 消耗 CPU 秒数
-}
-
 /** Redis 监控信息 Response VO */
 export interface RedisMonitorRespVO {
-  info: RedisInfo; // Redis info 指令结果,具体字段，查看 Redis 文档
+  info: RedisInfo; // Redis info 指令结果，具体字段查看 Redis 文档
   dbSize: number; // Redis key 数量
-  commandStats: RedisCommandStat[]; // CommandStat 数组
+  commandStats: {
+    command: string; // Redis 命令
+    calls: number; // 调用次数
+    usec: number; // 消耗 CPU 微秒数
+  }[]; // CommandStat 数组
 }
 
-/** 获得 Redis 监控信息 */
+/** 查询 Redis 监控信息 */
 export function getRedisMonitorInfo() {
   return requestClient.get<RedisMonitorRespVO>('/infra/redis/get-monitor-info');
 }

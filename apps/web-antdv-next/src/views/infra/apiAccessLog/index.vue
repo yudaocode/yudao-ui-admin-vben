@@ -1,3 +1,4 @@
+<!-- API 访问日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ApiAccessLogRespVO } from '#/api/infra/api-access-log';
@@ -20,20 +21,15 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportApiAccessLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: 'API 访问日志.xls', source: data });
-}
-
 /** 查看 API 访问日志详情 */
 function handleDetail(row: ApiAccessLogRespVO) {
   detailModalApi.setData(row).open();
+}
+
+/** 导出 API 访问日志 */
+async function handleExport() {
+  const data = await exportApiAccessLog(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: 'API 访问日志.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -73,7 +69,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
     <Grid table-title="API 访问日志列表">
       <template #toolbar-tools>
         <TableAction
@@ -102,5 +97,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

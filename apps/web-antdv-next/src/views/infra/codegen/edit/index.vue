@@ -1,3 +1,4 @@
+<!-- 代码生成配置编辑页 -->
 <script lang="ts" setup>
 import type {
   CodegenDetailRespVO,
@@ -22,8 +23,21 @@ import GenerationInfo from '../modules/generation-info.vue';
 
 const route = useRoute();
 const router = useRouter();
+const tabs = useTabs();
+
 const loading = ref(false);
 const currentStep = ref(0);
+const steps = [
+  {
+    title: '基本信息',
+  },
+  {
+    title: '字段信息',
+  },
+  {
+    title: '生成信息',
+  },
+];
 const formData = ref<CodegenDetailRespVO>({
   table: {} as CodegenTableRespVO,
   columns: [],
@@ -34,7 +48,7 @@ const basicInfoRef = ref<InstanceType<typeof BasicInfo>>();
 const columnInfoRef = ref<InstanceType<typeof ColumnInfo>>();
 const generateInfoRef = ref<InstanceType<typeof GenerationInfo>>();
 
-/** 获取详情数据 */
+/** 加载代码生成配置详情 */
 async function getDetail() {
   const id = route.query.id as any;
   if (!id) {
@@ -50,7 +64,7 @@ async function getDetail() {
 
 /** 提交表单 */
 async function submitForm() {
-  // 表单验证
+  // 校验表单
   const basicInfoValid = await basicInfoRef.value?.validate();
   if (!basicInfoValid) {
     message.warning('保存失败，原因：基本信息表单校验失败请检查！！！');
@@ -62,7 +76,7 @@ async function submitForm() {
     return;
   }
 
-  // 提交表单
+  // 提交请求
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.updating'),
     duration: 0,
@@ -91,7 +105,6 @@ async function submitForm() {
 }
 
 /** 返回列表 */
-const tabs = useTabs();
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'InfraCodegen' });
@@ -109,20 +122,7 @@ function prevStep() {
   }
 }
 
-/** 步骤配置 */
-const steps = [
-  {
-    title: '基本信息',
-  },
-  {
-    title: '字段信息',
-  },
-  {
-    title: '生成信息',
-  },
-];
-
-// 初始化
+/** 初始化 */
 getDetail();
 </script>
 

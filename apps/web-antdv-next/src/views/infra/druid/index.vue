@@ -1,3 +1,4 @@
+<!-- Druid 数据库监控页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 

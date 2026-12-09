@@ -18,21 +18,21 @@ export interface DataSourceConfigRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 获得数据源配置列表 */
+/** 查询数据源配置列表 */
 export function getDataSourceConfigList() {
   return requestClient.get<DataSourceConfigRespVO[]>(
     '/infra/data-source-config/list',
   );
 }
 
-/** 获得数据源配置 */
+/** 查询数据源配置 */
 export function getDataSourceConfig(id: number) {
   return requestClient.get<DataSourceConfigRespVO>(
     `/infra/data-source-config/get?id=${id}`,
   );
 }
 
-/** 创建数据源配置 */
+/** 新增数据源配置 */
 export function createDataSourceConfig(data: DataSourceConfigSaveReqVO) {
   return requestClient.post<number>('/infra/data-source-config/create', data);
 }

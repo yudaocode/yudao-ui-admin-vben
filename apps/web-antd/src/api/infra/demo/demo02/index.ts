@@ -31,7 +31,7 @@ export function getDemo02CategoryList(params?: Demo02CategoryListReqVO) {
   );
 }
 
-/** 查询示例分类详情 */
+/** 查询示例分类 */
 export function getDemo02Category(id: number) {
   return requestClient.get<Demo02CategoryRespVO>(
     `/infra/demo02-category/get?id=${id}`,
@@ -43,7 +43,7 @@ export function createDemo02Category(data: Demo02CategorySaveReqVO) {
   return requestClient.post<number>('/infra/demo02-category/create', data);
 }
 
-/** 修改示例分类 */
+/** 更新示例分类 */
 export function updateDemo02Category(data: Demo02CategorySaveReqVO) {
   return requestClient.put<boolean>('/infra/demo02-category/update', data);
 }
@@ -55,7 +55,7 @@ export function deleteDemo02Category(id: number) {
   );
 }
 
-/** 导出示例分类 */
+/** 导出示例分类 Excel */
 export function exportDemo02Category(params: Demo02CategoryListReqVO) {
   return requestClient.download('/infra/demo02-category/export-excel', {
     params,

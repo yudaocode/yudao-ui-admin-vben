@@ -9,7 +9,7 @@ export interface ApiAccessLogPageReqVO extends PageParam {
   applicationName?: string; // 应用名
   requestUrl?: string; // 请求地址，模糊匹配
   beginTime?: string[]; // 开始时间
-  duration?: number; // 执行时长,大于等于，单位：毫秒
+  duration?: number; // 执行时长，大于等于，单位：毫秒
   resultCode?: number; // 结果码
 }
 
@@ -37,7 +37,7 @@ export interface ApiAccessLogRespVO {
   createTime: string; // 创建时间
 }
 
-/** 获得 API 访问日志分页 */
+/** 查询 API 访问日志分页 */
 export function getApiAccessLogPage(params: ApiAccessLogPageReqVO) {
   return requestClient.get<PageResult<ApiAccessLogRespVO>>(
     '/infra/api-access-log/page',
@@ -45,7 +45,7 @@ export function getApiAccessLogPage(params: ApiAccessLogPageReqVO) {
   );
 }
 
-/** 导出 API 访问日志 */
+/** 导出 API 访问日志 Excel */
 export function exportApiAccessLog(params: ApiAccessLogPageReqVO) {
   return requestClient.download('/infra/api-access-log/export-excel', {
     params,
