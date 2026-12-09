@@ -1,3 +1,4 @@
+<!-- 流程模型列表页 -->
 <script lang="ts" setup>
 import type { ModelCategoryInfo } from '#/api/bpm/model';
 
@@ -50,39 +51,23 @@ const [ImportModal, importModalApi] = useVbenModal({
 const { hasAccessByCodes } = useAccess();
 const hasImportPermission = hasAccessByCodes(['bpm:model:import']);
 
-const modelListSpinning = ref(false); // 模型列表加载状态
-const initialized = ref(false); // 是否已完成首次加载，完成前 onActivated 不重复加载
+const queryParams = reactive({
+  name: '',
+});
+const modelListSpinning = ref(false);
+/** 是否已完成首次加载，完成前 onActivated 不重复加载 */
+const initialized = ref(false);
 
-const saveSortLoading = ref(false); // 保存排序状态
+const saveSortLoading = ref(false);
 const categoryGroup = ref<ModelCategoryInfo[]>([]); // 按照 category 分组的数据
 const originalData = ref<ModelCategoryInfo[]>([]); // 未排序前的原始数据
 
 const sortable = useTemplateRef<HTMLElement>('categoryGroupRef'); // 可以排序元素的容器
 const sortableInstance = ref<any>(null); // 排序引用，以便后续启用或禁用排序
-const isCategorySorting = ref(false); // 分类排序状态
+const isCategorySorting = ref(false);
 
-const queryParams = reactive({
-  name: '',
-}); // 查询参数
-
-/** 监听分类排序模式切换 */
-watch(
-  () => isCategorySorting.value,
-  (newValue) => {
-    if (sortableInstance.value) {
-      if (newValue) {
-        // 启用排序功能
-        sortableInstance.value.option('disabled', false);
-      } else {
-        // 禁用排序功能
-        sortableInstance.value.option('disabled', true);
-      }
-    }
-  },
-);
-
-/** 加载数据 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   modelListSpinning.value = true;
   try {
     const modelList = await getModelList(queryParams.name);
@@ -101,30 +86,14 @@ async function getList() {
   }
 }
 
-/** 初始化 */
-onMounted(async () => {
-  try {
-    await getList();
-  } finally {
-    initialized.value = true;
-  }
-});
-
-/** 页面激活时刷新 */
-onActivated(() => {
-  if (!initialized.value) {
-    return;
-  }
-  getList();
-});
-
-/** 新增模型 */
-function createModel() {
+/** 新增流程模型 */
+function handleCreate() {
   router.push({
     name: 'BpmModelCreate',
   });
 }
 
+/** 导入模型 */
 function handleImportClick() {
   importModalApi.open();
 }
@@ -173,19 +142,49 @@ async function handleCategorySortSubmit() {
   }
   isCategorySorting.value = false;
   // 刷新列表
-  await getList();
+  await handleRefresh();
   // 禁用排序功能
   if (sortableInstance.value) {
     sortableInstance.value.option('disabled', true);
   }
 }
+
+/** 监听分类排序模式切换 */
+watch(
+  () => isCategorySorting.value,
+  (newValue) => {
+    if (sortableInstance.value) {
+      if (newValue) {
+        // 启用排序功能
+        sortableInstance.value.option('disabled', false);
+      } else {
+        // 禁用排序功能
+        sortableInstance.value.option('disabled', true);
+      }
+    }
+  },
+);
+
+/** 初始化 */
+onMounted(async () => {
+  try {
+    await handleRefresh();
+  } finally {
+    initialized.value = true;
+  }
+});
+
+/** 页面激活时刷新 */
+onActivated(() => {
+  if (!initialized.value) {
+    return;
+  }
+  handleRefresh();
+});
 </script>
 
 <template>
   <Page auto-content-height>
-    <!-- 流程分类表单弹窗 -->
-    <CategoryFormModal @success="getList" />
-    <ImportModal @success="getList" />
     <Card
       :styles="{ body: { padding: '10px' } }"
       class="mb-4"
@@ -198,14 +197,14 @@ async function handleCategorySortSubmit() {
             v-model:value="queryParams.name"
             placeholder="搜索流程"
             allow-clear
-            @press-enter="getList"
+            @press-enter="handleRefresh"
             class="!w-60"
           />
           <Button
             v-if="hasAccessByCodes(['bpm:model:create'])"
             class="ml-2"
             type="primary"
-            @click="createModel"
+            @click="handleCreate"
           >
             <IconifyIcon icon="lucide:plus" /> 新建模型
           </Button>
@@ -265,9 +264,14 @@ async function handleCategorySortSubmit() {
           :category-info="element"
           :is-category-sorting="isCategorySorting"
           :is-first="index === 0"
-          @success="getList"
+          @success="handleRefresh"
         />
       </div>
     </Card>
+
+    <!-- 流程分类表单弹窗 -->
+    <CategoryFormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

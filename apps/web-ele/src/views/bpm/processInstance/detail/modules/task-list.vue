@@ -17,9 +17,14 @@ import { setConfAndFields2 } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 import { TaskEvidence } from '#/views/bpm/processInstance/components';
 
-defineOptions({
-  name: 'BpmProcessInstanceTaskList',
-});
+/** 任务表单数据 */
+interface TaskForm {
+  rule: any[];
+  option: Record<string, any>;
+  value: Record<string, any>;
+}
+
+defineOptions({ name: 'BpmProcessInstanceTaskList' });
 
 const props = defineProps<{
   id: string;
@@ -28,14 +33,7 @@ const props = defineProps<{
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
-/** 表单类型定义 */
-interface TaskForm {
-  rule: any[];
-  option: Record<string, any>;
-  value: Record<string, any>;
-}
-
-/** 获取表格列配置 */
+/** 流转记录的字段 */
 function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -113,12 +111,12 @@ const [Modal, modalApi] = useVbenModal({
   footer: false,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 显示表单详情 */
+/** 查看任务的表单详情 */
 async function handleShowFormDetail(row: BpmTaskRespVO) {
   // 设置表单配置和表单字段
   taskForm.value = {

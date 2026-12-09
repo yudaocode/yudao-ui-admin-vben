@@ -34,7 +34,7 @@ export function getProcessExpressionPage(params: BpmProcessExpressionPageReqVO) 
   );
 }
 
-/** 查询流程表达式详情 */
+/** 查询流程表达式 */
 export function getProcessExpression(id: number) {
   return requestClient.get<BpmProcessExpressionRespVO>(
     `/bpm/process-expression/get?id=${id}`,
@@ -46,7 +46,7 @@ export function createProcessExpression(data: BpmProcessExpressionSaveReqVO) {
   return requestClient.post<number>('/bpm/process-expression/create', data);
 }
 
-/** 修改流程表达式 */
+/** 更新流程表达式 */
 export function updateProcessExpression(data: BpmProcessExpressionSaveReqVO) {
   return requestClient.put<boolean>('/bpm/process-expression/update', data);
 }
@@ -58,7 +58,7 @@ export function deleteProcessExpression(id: number) {
   );
 }
 
-/** 导出流程表达式（后端暂无 export-excel 接口，保留现有调用） */
+/** 导出流程表达式 Excel（后端暂无 export-excel 接口，保留现有调用） */
 export function exportProcessExpression(params: BpmProcessExpressionPageReqVO) {
   return requestClient.download('/bpm/process-expression/export-excel', {
     params,

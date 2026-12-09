@@ -56,15 +56,15 @@ const [DeptSelectModalComp, deptSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const formRef = ref(); // 表单引用
-const modelData = defineModel<any>(); // 创建本地数据副本
+const formRef = ref();
+const modelData = defineModel<any>();
 
-const selectedStartUsers = ref<UserSimpleRespVO[]>([]); // 选中的发起人
-const selectedStartDepts = ref<DeptSimpleRespVO[]>([]); // 选中的发起部门
+const selectedStartUsers = ref<UserSimpleRespVO[]>([]);
+const selectedStartDepts = ref<DeptSimpleRespVO[]>([]);
 
-const selectedManagerUsers = ref<UserSimpleRespVO[]>([]); // 选中的流程管理员
+const selectedManagerUsers = ref<UserSimpleRespVO[]>([]);
 const currentSelectType = ref<'manager' | 'start'>('start');
-const selectedUsers = ref<number[]>(); // 选中的用户
+const selectedUsers = ref<number[]>();
 const rules: Record<string, FormItemRule[]> = {
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
   key: [

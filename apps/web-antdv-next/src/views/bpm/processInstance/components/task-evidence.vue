@@ -25,14 +25,14 @@ const props = withDefaults(
 );
 
 const reasonText = computed(() => props.reason?.trim() || '');
-const attachmentList = computed(() => normalizeAttachments(props.attachments)); // 附件列表
-const signPicUrlValue = computed(() => props.signPicUrl?.trim() || ''); // 签名图片地址
+const attachmentList = computed(() => normalizeAttachments(props.attachments));
+const signPicUrlValue = computed(() => props.signPicUrl?.trim() || '');
 const hasEvidence = computed(
   () =>
     !!reasonText.value ||
     attachmentList.value.length > 0 ||
     !!signPicUrlValue.value,
-); // 是否存在审批凭证
+);
 
 /** 标准化附件列表 */
 function normalizeAttachments(attachments?: null | string | string[]) {

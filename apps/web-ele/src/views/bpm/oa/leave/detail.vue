@@ -1,3 +1,4 @@
+<!-- 请假申请详情页 -->
 <script lang="ts" setup>
 import type { BpmOALeaveRespVO } from '#/api/bpm/oa/leave';
 
@@ -22,15 +23,8 @@ const props = defineProps<{
 const { query } = useRoute();
 
 const loading = ref(false);
-const formData = ref<BpmOALeaveRespVO>();
+const detailData = ref<BpmOALeaveRespVO>();
 const queryId = computed(() => query.id as string);
-
-const handleUpdate = () => {
-  router.push({
-    name: 'OALeaveCreate',
-    query: { id: props.id || queryId.value, type: 'update' },
-  });
-};
 
 const [Descriptions] = useDescription({
   border: true,
@@ -38,16 +32,24 @@ const [Descriptions] = useDescription({
   schema: useDetailFormSchema(),
 });
 
-/** 获取详情数据 */
+/** 加载请假详情 */
 async function getDetailData() {
   try {
     loading.value = true;
-    formData.value = await getLeave(
+    detailData.value = await getLeave(
       parseId(props.id || queryId.value) as number,
     );
   } finally {
     loading.value = false;
   }
+}
+
+/** 编辑请假 */
+function handleUpdate() {
+  router.push({
+    name: 'OALeaveCreate',
+    query: { id: props.id || queryId.value, type: 'update' },
+  });
 }
 
 /** 初始化 */
@@ -61,6 +63,6 @@ onMounted(() => {
     <div class="mb-4 flex justify-end">
       <ElButton type="primary" @click="handleUpdate">编辑</ElButton>
     </div>
-    <Descriptions :data="formData" class="mx-4" />
+    <Descriptions :data="detailData" class="mx-4" />
   </ContentWrap>
 </template>

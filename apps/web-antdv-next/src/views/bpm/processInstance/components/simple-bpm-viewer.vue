@@ -23,9 +23,10 @@ const props = withDefaults(
 );
 
 const simpleModel = ref<any>({});
-const tasks = ref([]); // 用户任务
-const processInstance = ref(); // 流程实例
+const tasks = ref([]);
+const processInstance = ref();
 
+/** 按流程进度设置节点及其后续节点的任务状态 */
 function setSimpleModelNodeTaskStatus(
   simpleModel: SimpleFlowNode | undefined,
   processStatus: number,
@@ -125,7 +126,7 @@ function setSimpleModelNodeTaskStatus(
   );
 }
 
-/** 监控模型视图 包括任务列表、进行中的活动节点编号等 */
+/** 监听模型视图，包括任务列表、进行中的活动节点编号等 */
 watch(
   () => props.modelView,
   async (newModelView) => {
@@ -158,7 +159,7 @@ watch(
   { immediate: true },
 );
 
-/** 监控模型结构数据 */
+/** 监听模型结构数据 */
 watch(
   () => props.simpleJson,
   async (value) => {

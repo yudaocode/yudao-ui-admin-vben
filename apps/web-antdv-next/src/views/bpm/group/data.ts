@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { BpmUserGroupSaveReqVO } from '#/api/bpm/user-group';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { h } from 'vue';
@@ -22,7 +23,7 @@ export async function refreshGridRelatedData() {
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<BpmUserGroupSaveReqVO>[] {
   return [
     {
       fieldName: 'id',

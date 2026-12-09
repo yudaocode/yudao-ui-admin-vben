@@ -1,3 +1,4 @@
+<!-- 流程表单设计页 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 
@@ -70,7 +71,7 @@ const designerConfig = ref({
 
 useFormCreateDesigner(designerRef); // 表单设计器增强
 
-/** 计算属性：获取当前需要加载的表单 ID */
+/** 当前需要加载的表单编号 */
 const currentFormId = computed(() => {
   switch (props.type) {
     case 'copy': {
@@ -139,8 +140,6 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
-    <FormModal @success="handleBack" />
-
     <FcDesigner
       ref="designerRef"
       height="90vh"
@@ -154,5 +153,8 @@ onMounted(() => {
         </ElButton>
       </template>
     </FcDesigner>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleBack" />
   </Page>
 </template>

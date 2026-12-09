@@ -1,3 +1,4 @@
+<!-- 待办任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmTaskRespVO } from '#/api/bpm/task';
@@ -20,7 +21,8 @@ import {
 
 defineOptions({ name: 'BpmTodoTask' });
 
-const activeTab = ref('approval'); // 当前 Tab：approval 待我审批、revision 待我修改
+/** 当前 Tab：approval 待我审批、revision 待我修改 */
+const activeTab = ref('approval');
 
 /** 办理任务 */
 function handleAudit(row: BpmTaskRespVO) {

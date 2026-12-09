@@ -55,7 +55,7 @@ const props = defineProps<{
   isFirst?: boolean; // 是否为第一个分类
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [CategoryRenameModal, categoryRenameModalApi] = useVbenModal({
   connectedComponent: CategoryRenameForm,
@@ -74,9 +74,11 @@ const isModelSorting = ref(false);
 const originalData = ref<BpmModelRespVO[]>([]);
 const modelList = ref<BpmModelRespVO[]>([]);
 // TODO @jason：可以全部展开么？ @芋艿 上次讨论。好像是因为性能问题才只展开第一个分类
-const isExpand = ref(props.isFirst); // 根据是否为第一个分类, 来设置初始展开状态
+/** 第一个分类默认展开 */
+const isExpand = ref(props.isFirst);
 
-const sortableInstance = ref<any>(null); // 排序引用，以便后续启用或禁用排序
+/** 排序实例，用于启用或禁用排序 */
+const sortableInstance = ref<any>(null);
 /** 解决 v-model 问题，使用计算属性 */
 const expandKeys = computed(() => (isExpand.value ? ['1'] : []));
 
@@ -290,7 +292,7 @@ function createModel() {
   router.push({ name: 'BpmModelCreate' });
 }
 
-async function modelOperation(type: string, id: number) {
+async function modelOperation(type: string, id: string) {
   await router.push({
     name: 'BpmModelUpdate',
     params: { id, type },

@@ -1,3 +1,4 @@
+<!-- 抄送我的流程列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmProcessInstanceCopyRespVO } from '#/api/bpm/process-instance';
@@ -13,7 +14,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'BpmCopyTask' });
 
-/** 任务详情 */
+/** 查看抄送流程详情 */
 function handleDetail(row: BpmProcessInstanceCopyRespVO) {
   const query = {
     id: row.processInstanceId,

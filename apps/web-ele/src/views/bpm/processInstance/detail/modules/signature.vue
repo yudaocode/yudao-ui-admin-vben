@@ -10,11 +10,9 @@ import Vue3Signature from 'vue3-signature';
 
 import { uploadFile } from '#/api/infra/file';
 
-defineOptions({
-  name: 'BpmProcessInstanceSignature',
-});
+defineOptions({ name: 'BpmProcessInstanceSignature' });
 
-const emits = defineEmits(['success']);
+const emit = defineEmits<{ success: [url: string] }>();
 
 const signature = ref<InstanceType<typeof Vue3Signature>>();
 
@@ -22,10 +20,11 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     modalApi.lock();
     try {
+      // 上传签名图片
       const signFileUrl = await uploadFile({
         file: base64ToFile(signature?.value?.save('image/jpeg') || '', '签名'),
       });
-      emits('success', signFileUrl);
+      emit('success', signFileUrl);
       await modalApi.close();
     } finally {
       modalApi.unlock();

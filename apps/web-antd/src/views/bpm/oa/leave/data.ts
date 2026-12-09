@@ -175,7 +175,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-/** 详情 */
+/** 详情的字段 */
 export function useDetailFormSchema(): DescriptionItemSchema[] {
   return [
     {

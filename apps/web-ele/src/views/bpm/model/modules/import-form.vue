@@ -17,7 +17,7 @@ import {
 
 import { importModel } from '#/api/bpm/model';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const file = ref<File>();
 const fileList = ref<UploadUserFile[]>([]);

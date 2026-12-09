@@ -37,7 +37,7 @@ export function getUserGroupPage(params: BpmUserGroupPageReqVO) {
   );
 }
 
-/** 查询用户组详情 */
+/** 查询用户组 */
 export function getUserGroup(id: number) {
   return requestClient.get<BpmUserGroupRespVO>(
     `/bpm/user-group/get?id=${id}`,
@@ -49,7 +49,7 @@ export function createUserGroup(data: BpmUserGroupSaveReqVO) {
   return requestClient.post<number>('/bpm/user-group/create', data);
 }
 
-/** 修改用户组 */
+/** 更新用户组 */
 export function updateUserGroup(data: BpmUserGroupSaveReqVO) {
   return requestClient.put<boolean>('/bpm/user-group/update', data);
 }

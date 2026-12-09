@@ -1,4 +1,4 @@
-// 候选人策略枚举 （ 用于审批节点。抄送节点 )
+/** 候选人策略枚举（用于审批节点、抄送节点） */
 export enum BpmCandidateStrategyEnum {
   /**
    * 指定角色

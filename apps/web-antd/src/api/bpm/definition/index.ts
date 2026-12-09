@@ -46,7 +46,7 @@ export function getProcessDefinition(id?: string, key?: string) {
   );
 }
 
-/** 分页查询流程定义 */
+/** 查询流程定义分页 */
 export function getProcessDefinitionPage(params: BpmProcessDefinitionPageReqVO) {
   return requestClient.get<PageResult<BpmProcessDefinitionRespVO>>(
     '/bpm/process-definition/page',
@@ -64,7 +64,7 @@ export function getProcessDefinitionList(params: { suspensionState: number }) {
   );
 }
 
-/** 查询流程定义精简列表 */
+/** 查询流程定义精简列表（后端只返回 id、name、key） */
 export function getSimpleProcessDefinitionList() {
   return requestClient.get<BpmProcessDefinitionRespVO[]>(
     '/bpm/process-definition/simple-list',

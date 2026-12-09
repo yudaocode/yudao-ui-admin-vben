@@ -1,3 +1,4 @@
+<!-- 流程表单详情弹窗 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -16,11 +17,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData();
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formConfig.value = await getForm(data.id);

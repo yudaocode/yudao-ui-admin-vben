@@ -1,3 +1,4 @@
+<!-- 用户组列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
@@ -24,30 +25,27 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建用户分组 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑用户组 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑用户分组 */
-function handleEdit(row: BpmUserGroupRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除用户分组 */
+/** 删除用户组 */
 async function handleDelete(row: BpmUserGroupRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
   });
   try {
-    await deleteUserGroup(row.id as number);
+    // 发起删除
+    await deleteUserGroup(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -85,7 +83,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<BpmUserGroupRespVO>,
 });
 
-/** 初始化列表关联数据 */
+/** 初始化 */
 onMounted(async () => {
   await refreshGridRelatedData();
   gridApi.query();
@@ -98,7 +96,6 @@ onMounted(async () => {
       <DocAlert title="工作流手册" url="https://doc.iocoder.cn/bpm/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="用户分组">
       <template #toolbar-tools>
         <TableAction
@@ -108,7 +105,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['bpm:user-group:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -121,7 +118,7 @@ onMounted(async () => {
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['bpm:user-group:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -138,5 +135,8 @@ onMounted(async () => {
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

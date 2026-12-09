@@ -32,7 +32,7 @@ defineProps<{
 
 const formRef = ref();
 
-const modelData = defineModel<any>(); // 创建本地数据副本
+const modelData = defineModel<any>();
 const formPreview = ref({
   formData: {} as any,
   rule: [] as FormCreateRule[],

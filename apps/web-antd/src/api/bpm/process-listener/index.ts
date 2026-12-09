@@ -41,7 +41,7 @@ export function getProcessListenerPage(params: BpmProcessListenerPageReqVO) {
   );
 }
 
-/** 查询流程监听器详情 */
+/** 查询流程监听器 */
 export function getProcessListener(id: number) {
   return requestClient.get<BpmProcessListenerRespVO>(
     `/bpm/process-listener/get?id=${id}`,
@@ -53,7 +53,7 @@ export function createProcessListener(data: BpmProcessListenerSaveReqVO) {
   return requestClient.post<number>('/bpm/process-listener/create', data);
 }
 
-/** 修改流程监听器 */
+/** 更新流程监听器 */
 export function updateProcessListener(data: BpmProcessListenerSaveReqVO) {
   return requestClient.put<boolean>('/bpm/process-listener/update', data);
 }

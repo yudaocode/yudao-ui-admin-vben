@@ -1,3 +1,4 @@
+<!-- 已办任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmTaskRespVO } from '#/api/bpm/task';
@@ -14,7 +15,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'BpmDoneTask' });
 
-/** 查看历史 */
+/** 查看已办任务的流程详情 */
 function handleHistory(row: BpmTaskRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',

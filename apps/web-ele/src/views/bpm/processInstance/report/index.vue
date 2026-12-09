@@ -1,3 +1,4 @@
+<!-- 流程实例报表页 -->
 <script lang="ts" setup>
 import type { FormField } from './data';
 
@@ -33,9 +34,10 @@ const { query } = useRoute();
 const processDefinitionId = query.processDefinitionId as string;
 
 const formFields = ref<FormField[]>([]);
-let latestQuery: Promise<any> | undefined; // 最近一次的列表请求；较早的请求返回时，改为等待它的结果，避免覆盖较新的结果
+/** 最近一次的列表请求：较早的请求返回时，改为等待它的结果，避免覆盖较新的结果 */
+let latestQuery: Promise<any> | undefined;
 
-/** 获取流程定义 */
+/** 加载流程定义的表单字段 */
 async function getProcessDefinitionData() {
   const processDefinition = await getProcessDefinition(processDefinitionId);
   if (processDefinition?.formFields) {
@@ -71,12 +73,12 @@ function parseFormCreateFields(formFields?: string[]) {
   });
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 查看详情 */
+/** 查看流程实例详情 */
 function handleDetail(row: BpmProcessInstanceRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
@@ -157,7 +159,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 /** 初始化 */
 onMounted(async () => {
-  // 获取流程定义
   await getProcessDefinitionData();
   // 更新表单配置、表格列配置
   gridApi.formApi.setState({

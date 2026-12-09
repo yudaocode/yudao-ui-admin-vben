@@ -1,3 +1,4 @@
+<!-- 发起流程的表单 -->
 <script lang="ts" setup>
 import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
 import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
@@ -44,13 +45,14 @@ import {
   ProcessInstanceTimeline,
 } from '#/views/bpm/processInstance/components';
 
-/** 类型定义 */
+/** 流程表单数据 */
 interface ProcessFormData {
   rule: any[];
   option: Record<string, any>;
   value: Record<string, any>;
 }
 
+/** 发起人自选审批人的任务 */
 interface UserTask {
   id: number;
   name: string;
@@ -58,19 +60,16 @@ interface UserTask {
 
 defineOptions({ name: 'BpmProcessInstanceCreateForm' });
 
-const props = defineProps({
-  selectProcessDefinition: {
-    type: Object,
-    required: true,
-  },
-});
+const props = defineProps<{
+  selectProcessDefinition: Record<string, any>;
+}>();
 
-const emit = defineEmits(['cancel']);
+const emit = defineEmits<{ cancel: [] }>();
 const { closeCurrentTab } = useTabs();
 
-const getTitle = computed(() => {
-  return `流程表单 - ${props.selectProcessDefinition.name}`;
-});
+const title = computed(
+  () => `流程表单 - ${props.selectProcessDefinition.name}`,
+);
 
 const detailForm = ref<ProcessFormData>({
   rule: [],
@@ -91,12 +90,12 @@ const activeTab = ref('form');
 const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
 const processInstanceStartLoading = ref(false);
 
-/** 提交按钮 */
+/** 提交表单 */
 async function submitForm() {
   if (!fApi.value || !props.selectProcessDefinition) {
     return;
   }
-  // 流程表单校验
+  // 校验表单
   await fApi.value.validate();
   // 校验指定审批人
   if (startUserSelectTasks.value?.length > 0) {
@@ -204,7 +203,7 @@ watch(
   },
 );
 
-/** 获取审批详情 */
+/** 加载审批详情 */
 async function getApprovalDetail(row: {
   id: string;
   processVariablesStr: string;
@@ -312,7 +311,7 @@ function handleCancel() {
   emit('cancel');
 }
 
-/** 选择发起人 */
+/** 确认发起人自选的审批人 */
 function selectUserConfirm(activityId: string, userList: any[]) {
   if (!activityId || !Array.isArray(userList)) return;
   startUserSelectAssignees.value[activityId] = userList.map((item) => item.id);
@@ -323,7 +322,7 @@ defineExpose({ initProcessInfo });
 
 <template>
   <Card
-    :title="getTitle"
+    :title="title"
     class="h-full overflow-hidden"
     :styles="{
       body: {

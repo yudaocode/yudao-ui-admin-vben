@@ -31,19 +31,20 @@ import {
   getSubFieldPermissionField,
 } from '#/views/bpm/components/simple-process-design/helpers';
 
-const userStore = useUserStore();
-
+/** 打印的表单字段 */
 interface FormFieldItem {
   html: string;
   id: string;
   name: string;
 }
 
+/** 表单字段的选项 */
 interface FormFieldOption {
   label?: string;
   value?: unknown;
 }
 
+/** 表单字段规则 */
 type FormFieldRule = Record<string, unknown> & {
   field?: string;
   options?: FormFieldOption[];
@@ -52,8 +53,10 @@ type FormFieldRule = Record<string, unknown> & {
   type?: string;
 };
 
+/** 可打印的对象值 */
 type PrintableRecord = Record<string, unknown>;
 
+/** 打印时查找名称用的映射 */
 interface PrintLookupMaps {
   apiSelectOptionsMap: Map<string, FormFieldOption[]>;
   areaMap: Map<string, string>;
@@ -61,12 +64,15 @@ interface PrintLookupMaps {
   userMap: Map<string, string>;
 }
 
+const userStore = useUserStore();
+
 const printData = ref<BpmProcessPrintDataRespVO>();
 const userName = computed(() => userStore.userInfo?.nickname ?? '');
 const printTime = ref(formatDate(new Date(), 'YYYY-MM-DD HH:mm'));
 const formFields = ref<FormFieldItem[]>([]);
 const printDataMap = ref<Record<string, string>>({});
-const fieldsPermission = ref<Record<string, string>>(); // 表单字段权限，沿用审批详情的计算结果
+/** 表单字段权限，沿用审批详情的计算结果 */
+const fieldsPermission = ref<Record<string, string>>();
 const BusinessFormComponent = shallowRef<any>();
 
 /** 打印配置 */
@@ -104,7 +110,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 获取打印数据 */
+/** 加载打印数据 */
 async function fetchPrintData(id: string) {
   printData.value = await getProcessInstancePrintData(id);
   printTime.value = formatDate(new Date(), 'YYYY-MM-DD HH:mm');
@@ -167,26 +173,32 @@ async function parseFormFields() {
   formFields.value = res;
 }
 
+/** 读取字段规则的属性，规则上没有时读 props */
 function getRuleProp(rule: FormFieldRule, key: string) {
   return rule?.[key] ?? rule?.props?.[key];
 }
 
+/** 是否为可打印的对象值 */
 function isPrintableRecord(value: unknown): value is PrintableRecord {
   return typeof value === 'object' && value !== null;
 }
 
+/** 读取对象值的属性 */
 function getRecordValue(record: PrintableRecord, key: string) {
   return record[key];
 }
 
+/** 是否为非空字符串 */
 function isNotEmptyString(value: string) {
   return value.length > 0;
 }
 
+/** 是否为空值：undefined、null 或空字符串 */
 function isEmptyValue(value: unknown) {
   return value === undefined || value === null || value === '';
 }
 
+/** 把字段值转成数组，空值转成空数组 */
 function toValueArray(value: unknown) {
   if (Array.isArray(value)) {
     return value;
@@ -197,6 +209,7 @@ function toValueArray(value: unknown) {
   return [value];
 }
 
+/** 格式化日期，无法解析时打印转义后的原值 */
 function tryFormatDate(value: unknown) {
   if (isEmptyValue(value)) {
     return '';
@@ -205,6 +218,7 @@ function tryFormatDate(value: unknown) {
   return formatted === 'Invalid Date' ? escapeHtml(value) : formatted;
 }
 
+/** 格式化日期或日期范围 */
 function formatDateValue(value: unknown) {
   if (Array.isArray(value)) {
     return value.map((item) => tryFormatDate(item)).join(' ~ ');
@@ -212,6 +226,7 @@ function formatDateValue(value: unknown) {
   return tryFormatDate(value);
 }
 
+/** 转义 HTML 特殊字符 */
 function escapeHtml(value: unknown) {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -221,6 +236,7 @@ function escapeHtml(value: unknown) {
     .replaceAll("'", '&#39;');
 }
 
+/** 把普通值格式化成打印文本 */
 function formatPrimitiveValue(value: unknown): string {
   if (isEmptyValue(value)) {
     return '';
@@ -247,6 +263,7 @@ function formatPrimitiveValue(value: unknown): string {
   return escapeHtml(value);
 }
 
+/** 生成图片的 HTML */
 function createImageHtml(url: string) {
   const imgEl = document.createElement('img');
   imgEl.setAttribute('src', url);
@@ -254,6 +271,7 @@ function createImageHtml(url: string) {
   return imgEl.outerHTML;
 }
 
+/** 生成图片列表的 HTML */
 function renderImageListHtml(value: unknown) {
   return toValueArray(value)
     .map((item) => {
@@ -270,6 +288,7 @@ function renderImageListHtml(value: unknown) {
     .join('<br/>');
 }
 
+/** 生成文件链接的 HTML */
 function createFileLinkHtml(file: unknown) {
   const record = isPrintableRecord(file) ? file : undefined;
   const recordUrl = record ? getRecordValue(record, 'url') : undefined;
@@ -289,6 +308,7 @@ function createFileLinkHtml(file: unknown) {
   return linkEl.outerHTML;
 }
 
+/** 生成文件列表的 HTML */
 function renderFileListHtml(value: unknown) {
   return toValueArray(value)
     .map((item) => createFileLinkHtml(item))
@@ -296,6 +316,7 @@ function renderFileListHtml(value: unknown) {
     .join('<br/>');
 }
 
+/** 按选项把字段值转成选项名称，未匹配时打印原值 */
 function mapValuesWithOptions(value: unknown, options: FormFieldOption[] = []) {
   const values = toValueArray(value);
   const labels = values
@@ -311,6 +332,7 @@ function mapValuesWithOptions(value: unknown, options: FormFieldOption[] = []) {
   return labels.join(', ');
 }
 
+/** 把地区树展开成编号到名称的映射 */
 function flattenAreaTree(
   list: AreaNodeRespVO[] = [],
   map: Map<string, string> = new Map(),
@@ -326,6 +348,7 @@ function flattenAreaTree(
   return map;
 }
 
+/** 按名称映射把字段值转成名称，未匹配时打印原值 */
 function mapValueWithLabelMap(
   value: unknown,
   labelMap: Map<string, string>,
@@ -340,12 +363,7 @@ function mapValueWithLabelMap(
     : formatPrimitiveValue(values);
 }
 
-/**
- * 按当前表单字段类型按需加载打印所需的关联数据，并构建查找映射表。
- *
- * @param formFieldsObj - 已解码的表单字段规则列表
- * @returns 打印展示时使用的区域、部门、用户名称映射
- */
+/** 按表单字段类型，加载打印用的地区、部门、用户名称和接口选择器选项 */
 async function loadPrintLookupMaps(formFieldsObj: FormFieldRule[]) {
   const hasAreaSelect = formFieldsObj.some(
     (item) => item.type === 'AreaSelect',
@@ -422,14 +440,7 @@ function getApiSelectKey(rule: FormFieldRule) {
   return JSON.stringify(getApiSelectProps(rule));
 }
 
-/**
- * 根据表单字段规则和字段值，格式化为适合打印展示的 HTML 字符串。
- *
- * @param rule - 表单字段规则，包含字段类型、选项、props 等配置信息
- * @param value - 该字段在流程实例中的实际值
- * @param lookupMaps - 预加载的查找映射表，包含区域、部门、用户的 id→name 映射
- * @returns 格式化后的 HTML 字符串（纯文本或富文本，取决于字段类型）
- */
+/** 按字段类型，把字段值格式化成打印用的 HTML */
 function formatPrintField(
   rule: FormFieldRule,
   value: unknown,
@@ -632,7 +643,7 @@ function initPrintDataMap() {
   printDataMap.value.printTime = printTime.value;
 }
 
-/** 获取打印模板 HTML  */
+/** 生成打印模板的 HTML */
 function getPrintTemplateHTML() {
   if (!printData.value?.printTemplateHtml) return '';
 
@@ -688,7 +699,6 @@ function getPrintTemplateHTML() {
     item.innerHTML = processRecordTable.outerHTML;
   });
 
-  // 返回 html
   return doc.body.innerHTML;
 }
 </script>

@@ -8,7 +8,7 @@ import { BpmModelType } from '@vben/constants';
 import BpmModelEditor from './bpm-model-editor.vue';
 import SimpleModelDesign from './simple-model-design.vue';
 
-const modelData = defineModel<any>(); // 创建本地数据副本
+const modelData = defineModel<any>();
 const processData = inject('processData') as Ref;
 
 const simpleDesign = ref();

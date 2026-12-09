@@ -8,7 +8,7 @@ import { Alert, Form, Input, message, Upload } from 'ant-design-vue';
 
 import { importModel } from '#/api/bpm/model';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const file = ref<File>();
 const fileList = ref<any[]>([]);

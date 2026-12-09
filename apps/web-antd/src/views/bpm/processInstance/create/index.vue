@@ -1,3 +1,4 @@
+<!-- 发起流程页 -->
 <script lang="ts" setup>
 import type { BpmCategoryRespVO } from '#/api/bpm/category';
 import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
@@ -29,24 +30,22 @@ defineOptions({ name: 'BpmProcessInstanceCreate' });
 
 const route = useRoute();
 
-const loading = ref(true); // 加载中
-const processInstanceId: any = route.query.processInstanceId; // 流程实例编号。场景：重新发起时
+const loading = ref(true);
+/** 重新发起时的流程实例编号 */
+const processInstanceId: any = route.query.processInstanceId;
 
-const categoryList: any = ref([]); // 分类的列表
-const activeCategory = ref(''); // 当前选中的分类
+const categoryList: any = ref([]);
+const activeCategory = ref('');
 
-const searchName = ref(''); // 当前搜索关键字
-const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>(
-  [],
-); // 流程定义的列表
-const filteredProcessDefinitionList = ref<
-  BpmProcessDefinitionRespVO[]
->([]); // 用于存储搜索过滤后的流程定义
+const searchName = ref('');
+const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]);
+/** 搜索过滤后的流程定义 */
+const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]);
 
-const selectProcessDefinition = ref(); // 选择的流程定义
+const selectProcessDefinition = ref();
 const processDefinitionDetailRef = ref();
 
-/** 查询列表 */
+/** 加载流程分类和流程定义 */
 async function getList() {
   loading.value = true;
   try {
@@ -76,14 +75,13 @@ async function getList() {
   }
 }
 
-/** 获取所有流程分类数据 */
+/** 加载流程分类列表 */
 async function loadCategoryList() {
   categoryList.value = await getSimpleCategoryList();
 }
 
-/** 获取所有流程定义数据 */
+/** 加载流程定义列表 */
 async function loadProcessDefinitionList() {
-  // 流程定义
   processDefinitionList.value = await getProcessDefinitionList({
     suspensionState: 1,
   });
@@ -133,7 +131,7 @@ const processDefinitionGroup = computed(() => {
   return orderedGroup;
 });
 
-/** 处理选择流程的按钮操作 */
+/** 选择流程定义 */
 async function handleSelect(
   row: BpmProcessDefinitionRespVO,
   formVariables?: any,

@@ -1,3 +1,4 @@
+<!-- 新增、复制和编辑流程表单 -->
 <script lang="ts" setup>
 import type { FcDesigner } from '@form-create/designer';
 
@@ -16,20 +17,15 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => {
+  if (!formData.value?.id) return '新增流程表单';
+  return editorAction.value === 'copy' ? '复制流程表单' : '编辑流程表单';
+});
 const designerComponent = ref<InstanceType<typeof FcDesigner>>();
 const formData = ref<BpmFormRespVO>();
 const editorAction = ref<string>();
-
-const getTitle = computed(() => {
-  if (!formData.value?.id) {
-    return $t('ui.actionTitle.create', ['流程表单']);
-  }
-  return editorAction.value === 'copy'
-    ? $t('ui.actionTitle.copy', ['流程表单'])
-    : $t('ui.actionTitle.edit', ['流程表单']);
-});
 
 const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
@@ -39,19 +35,16 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     try {
-      // 获取表单数据
+      // 提交请求
       const data = (await formApi.getValues()) as BpmFormSaveReqVO;
       // 编码表单配置和表单字段
       data.conf = encodeConf(designerComponent);
       data.fields = encodeFields(designerComponent);
-      // 保存表单数据
       if (formData.value?.id) {
         await (editorAction.value === 'copy'
           ? createForm(data)
@@ -59,8 +52,8 @@ const [Modal, modalApi] = useVbenModal({
       } else {
         await createForm(data);
       }
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -74,11 +67,8 @@ const [Modal, modalApi] = useVbenModal({
       designerComponent.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as any;
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     modalApi.lock();
     // 设置表单设计器组件
     designerComponent.value = data.designer;
@@ -93,7 +83,6 @@ const [Modal, modalApi] = useVbenModal({
       };
     }
     try {
-      // 设置到 values
       if (formData.value) {
         await formApi.setValues(formData.value);
       }
@@ -105,7 +94,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

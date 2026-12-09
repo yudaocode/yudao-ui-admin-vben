@@ -22,7 +22,6 @@ const emit = defineEmits<{
 
 const listenerType = ref('');
 
-// 配置 VxeGrid
 const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -53,7 +52,6 @@ const [Grid] = useVbenVxeGrid({
   } as VxeTableGridOptions<BpmProcessListenerRespVO>,
 });
 
-// 配置 Modal
 const [Modal, modalApi] = useVbenModal({
   showConfirmButton: false,
   onOpenChange: async (isOpen: boolean) => {
@@ -69,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-// 选择监听器
+/** 选择监听器 */
 function handleSelect(row: BpmProcessListenerRespVO) {
   emit('select', row);
   modalApi.close();

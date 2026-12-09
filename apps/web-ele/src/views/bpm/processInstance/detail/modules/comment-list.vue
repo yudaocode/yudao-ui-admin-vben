@@ -26,8 +26,8 @@ const props = withDefaults(
   },
 );
 
-const commentLoading = ref(false); // 评论列表的加载中
-const comments = ref<BpmCommentRespVO[]>([]); // 评论列表
+const commentLoading = ref(false);
+const comments = ref<BpmCommentRespVO[]>([]);
 
 const commentColorMap: Record<string, string> = {
   danger: 'var(--el-color-danger)',
@@ -37,7 +37,7 @@ const commentColorMap: Record<string, string> = {
   primary: 'var(--el-color-primary)',
   success: 'var(--el-color-success)',
   warning: 'var(--el-color-warning)',
-}; // 评论类型颜色映射
+};
 
 /** 获得评论类型简称 */
 function getCommentText(type: string) {
@@ -57,7 +57,7 @@ function getCommentColor(type: string) {
   );
 }
 
-/** 查询评论列表 */
+/** 加载评论列表 */
 async function getList() {
   if (!props.id) {
     comments.value = [];
@@ -71,6 +71,7 @@ async function getList() {
   }
 }
 
+/** 流程实例编号变化时，重新加载评论列表 */
 watch(
   () => props.id,
   () => getList(),

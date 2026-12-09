@@ -39,7 +39,7 @@ export function getCategoryPage(params: BpmCategoryPageReqVO) {
   );
 }
 
-/** 查询流程分类详情 */
+/** 查询流程分类 */
 export function getCategory(id: number) {
   return requestClient.get<BpmCategoryRespVO>(`/bpm/category/get?id=${id}`);
 }
@@ -49,7 +49,7 @@ export function createCategory(data: BpmCategorySaveReqVO) {
   return requestClient.post<number>('/bpm/category/create', data);
 }
 
-/** 修改流程分类 */
+/** 更新流程分类 */
 export function updateCategory(data: BpmCategorySaveReqVO) {
   return requestClient.put<boolean>('/bpm/category/update', data);
 }
@@ -64,7 +64,7 @@ export function getSimpleCategoryList() {
   return requestClient.get<BpmCategoryRespVO[]>('/bpm/category/simple-list');
 }
 
-/** 批量修改流程分类的排序 */
+/** 批量更新流程分类排序 */
 export function updateCategorySortBatch(ids: number[]) {
   const params = ids.join(',');
   return requestClient.put<boolean>(

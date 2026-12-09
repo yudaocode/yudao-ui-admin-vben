@@ -183,7 +183,7 @@ const formFieldOptions4Summary = computed(() => {
     };
   });
 });
-const unParsedFormFields = ref<string[]>([]); // 未解析的表单字段
+const unParsedFormFields = ref<string[]>([]);
 provide('formFields', unParsedFormFields); // 暴露给子组件 HttpRequestSetting 使用
 
 /** 兼容以前未配置更多设置的流程 */
@@ -257,7 +257,7 @@ watch(
   { immediate: true },
 );
 
-const formRef = ref(); // 表单引用
+const formRef = ref();
 
 /** 表单校验 */
 async function validate() {

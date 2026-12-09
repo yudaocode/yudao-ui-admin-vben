@@ -18,16 +18,15 @@ const props = withDefaults(
   },
 );
 
-// BPMN 流程图数据
+/** BPMN 流程图数据 */
 const view = ref({
   bpmnXml: '',
 });
 
-/** 监控 modelView 更新 */
+/** 监听模型视图，同步流程图数据 */
 watch(
   () => props.modelView,
   async (newModelView) => {
-    // 加载最新
     if (newModelView) {
       view.value = {
         ...newModelView,
@@ -38,7 +37,7 @@ watch(
   { immediate: true },
 );
 
-/** 监听 bpmnXml */
+/** 监听流程图 XML */
 watch(
   () => props.bpmnXml,
   (value) => {

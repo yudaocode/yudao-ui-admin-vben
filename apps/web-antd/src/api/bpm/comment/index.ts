@@ -27,7 +27,7 @@ export interface BpmCommentCreateReqVO {
   message: string; // 评论内容
 }
 
-/** 获得指定流程实例的评论列表 */
+/** 查询指定流程实例的评论列表 */
 export function getCommentListByProcessInstanceId(processInstanceId: string) {
   return requestClient.get<BpmCommentRespVO[]>(
     '/bpm/comment/list-by-process-instance-id',
@@ -35,7 +35,7 @@ export function getCommentListByProcessInstanceId(processInstanceId: string) {
   );
 }
 
-/** 创建流程评论 */
+/** 新增流程评论 */
 export function createComment(taskId: string, message: string) {
   const data: BpmCommentCreateReqVO = { taskId, message };
   return requestClient.post<boolean>('/bpm/comment/create', data);

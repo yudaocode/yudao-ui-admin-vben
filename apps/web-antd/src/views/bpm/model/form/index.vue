@@ -1,3 +1,4 @@
+<!-- 流程模型新增和编辑页 -->
 <script setup lang="ts">
 import type { BpmCategoryRespVO } from '#/api/bpm/category';
 import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
@@ -52,13 +53,17 @@ const route = useRoute();
 const userStore = useUserStore();
 const tabs = useTabs();
 
-const basicInfoRef = ref<InstanceType<typeof BasicInfo>>(); // 基础信息组件引用
-const formDesignRef = ref<InstanceType<typeof FormDesign>>(); // 表单设计组件引用
-const processDesignRef = ref<InstanceType<typeof ProcessDesign>>(); // 流程设计组件引用
-const extraSettingRef = ref<InstanceType<typeof ExtraSetting>>(); // 更多设置组件引用
+const basicInfoRef = ref<InstanceType<typeof BasicInfo>>();
+const formDesignRef = ref<InstanceType<typeof FormDesign>>();
+const processDesignRef = ref<InstanceType<typeof ProcessDesign>>();
+const extraSettingRef = ref<InstanceType<typeof ExtraSetting>>();
+const saveLoading = ref<boolean>(false);
+const deployLoading = ref<boolean>(false);
 
-const actionType = route.params.type as string; // 操作类型：create、copy、update
-const currentStep = ref(-1); // 步骤控制。-1 用于，一开始全部不展示等当前页面数据初始化完成
+/** 操作类型：create、copy、update */
+const actionType = route.params.type as string;
+/** 当前步骤，-1 表示数据初始化完成前不展示任何步骤 */
+const currentStep = ref(-1);
 const steps = [
   { title: '基本信息', validator: validateBasic },
   { title: '表单设计', validator: validateForm },
@@ -101,8 +106,8 @@ const formData: any = ref({
     summary: [],
   },
   allowWithdrawTask: false,
-}); // 表单数据
-const processData = ref<any>(); // 流程数据
+});
+const processData = ref<any>();
 
 const formList = ref<BpmFormRespVO[]>([]);
 const categoryList = ref<BpmCategoryRespVO[]>([]);
@@ -112,7 +117,7 @@ const deptList = ref<DeptSimpleRespVO[]>([]);
 provide('processData', processData);
 provide('modelData', formData);
 
-/** 步骤校验函数 */
+/** 基本信息校验 */
 async function validateBasic() {
   await basicInfoRef.value?.validate();
 }
@@ -191,12 +196,12 @@ async function initData() {
     formData.value.managerUserIds.push(userStore.userInfo?.id);
   }
 
-  // 获取表单列表
+  // 加载表单列表、流程分类列表
   formList.value = await getSimpleFormList();
   categoryList.value = await getSimpleCategoryList();
-  // 获取用户列表
+  // 加载用户列表
   userList.value = await getSimpleUserList();
-  // 获取部门列表
+  // 加载部门列表
   deptList.value = await getSimpleDeptList();
 
   // 最终，设置 currentStep 切换到第一步
@@ -260,8 +265,7 @@ async function validateAllSteps() {
   return true;
 }
 
-const saveLoading = ref<boolean>(false);
-/** 保存操作 */
+/** 保存流程模型 */
 async function handleSave() {
   try {
     saveLoading.value = true;
@@ -316,9 +320,8 @@ async function handleSave() {
     saveLoading.value = false;
   }
 }
-// 发布加载中状态
-const deployLoading = ref<boolean>(false);
-/** 发布操作 */
+
+/** 发布流程模型 */
 async function handleDeploy() {
   try {
     // 1.1 修改场景下直接发布，新增场景下需要先确认
@@ -391,9 +394,9 @@ onMounted(async () => {
   await initData();
 });
 
-/** 添加组件卸载前的清理 */
+/** 卸载 */
 onBeforeUnmount(() => {
-  // 清理所有的引用
+  // 清理组件引用
   basicInfoRef.value = undefined;
   formDesignRef.value = undefined;
   processDesignRef.value = undefined;

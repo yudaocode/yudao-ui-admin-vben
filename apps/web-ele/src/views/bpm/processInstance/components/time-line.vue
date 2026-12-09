@@ -36,9 +36,9 @@ const props = withDefaults(
     showStatusIcon?: boolean; // 是否显示头像右下角状态图标
   }>(),
   {
-    showStatusIcon: true, // 默认值为 true
-    enableApproveUserSelect: false, // 默认值为 false
-    embedded: false, // 默认值为 false
+    showStatusIcon: true,
+    enableApproveUserSelect: false,
+    embedded: false,
   },
 );
 
@@ -63,7 +63,7 @@ const statusIconMap: Record<
   '6': { color: '#448ef7', icon: 'mdi:clock-outline' }, // 委派中
   '7': { color: '#00b32a', icon: 'mdi:check' }, // 审批通过中
   '8': { color: '#f46b6c', icon: 'mdi:arrow-left' }, // 已退回，等待退回目标处理人修改
-}; // 状态图标映射
+};
 const nodeTypeSvgMap = {
   // 结束节点
   [BpmNodeTypeEnum.END_EVENT_NODE]: {
@@ -105,13 +105,14 @@ const nodeTypeSvgMap = {
     color: '#14bb83',
     icon: 'icon-park-outline:tree-diagram',
   },
-} as Record<BpmNodeTypeEnum, { color: string; icon: string }>; // 节点类型图标映射
+} as Record<BpmNodeTypeEnum, { color: string; icon: string }>;
+/** 只有状态是 -1、0、1、8 才展示头像右下角的状态小图标 */
 const onlyStatusIconShow = [
   BpmTaskStatusEnum.NOT_START,
   BpmTaskStatusEnum.WAIT,
   BpmTaskStatusEnum.RUNNING,
   BpmTaskStatusEnum.WAIT_REVISION,
-]; // 只有状态是 -1、0、1、8 才展示头像右小角状态小 icon
+];
 
 /** 获取审批节点类型图标 */
 function getApprovalNodeTypeIcon(nodeType: BpmNodeTypeEnum) {
@@ -161,18 +162,19 @@ const [UserSelectModalComp, userSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 const selectedActivityNodeId = ref<string>();
-const customApproveUsers = ref<Record<string, any[]>>({}); // key：activityId，value：用户列表
+const selectedUsers = ref<number[]>([]);
+/** 自定义审批人：key 是 activityId，value 是用户列表 */
+const customApproveUsers = ref<Record<string, any[]>>({});
 
 /** 打开选择用户弹窗 */
-const handleSelectUser = (activityId: string, selectedList: any[]) => {
+function handleSelectUser(activityId: string, selectedList: any[]) {
   selectedActivityNodeId.value = activityId;
   userSelectModalApi
     .setData({ userIds: selectedList.map((item) => item.id) })
     .open();
-};
+}
 
 /** 选择用户完成 */
-const selectedUsers = ref<number[]>([]);
 function handleUserSelectConfirm(userList: any[]) {
   if (!selectedActivityNodeId.value) {
     return;
@@ -253,16 +255,16 @@ function handleUserSelectCancel() {
 }
 
 /** 设置自定义审批人 */
-const setCustomApproveUsers = (activityId: string, users: any[]) => {
+function setCustomApproveUsers(activityId: string, users: any[]) {
   customApproveUsers.value[activityId] = users || [];
-};
+}
 
 /** 批量设置多个节点的自定义审批人 */
-const batchSetCustomApproveUsers = (data: Record<string, any[]>) => {
+function batchSetCustomApproveUsers(data: Record<string, any[]>) {
   Object.keys(data).forEach((activityId) => {
     customApproveUsers.value[activityId] = data[activityId] || [];
   });
-};
+}
 
 defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers });
 </script>

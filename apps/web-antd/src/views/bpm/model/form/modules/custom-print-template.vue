@@ -70,7 +70,7 @@ const mentionList = computed<MentionItem[]>(() => {
 }); // 提供给 @ 自动补全的字段（默认 + 表单字段）
 
 const valueHtml = ref<string>('');
-const editorRef = shallowRef<any>(); // 编辑器
+const editorRef = shallowRef<any>();
 
 const tinyInit = {
   height: 400,

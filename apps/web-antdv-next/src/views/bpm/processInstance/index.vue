@@ -1,3 +1,4 @@
+<!-- 我的流程列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmProcessInstanceRespVO } from '#/api/bpm/process-instance';
@@ -27,12 +28,12 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'BpmProcessInstanceMy' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 查看流程实例 */
+/** 查看流程实例详情 */
 function handleDetail(row: BpmProcessInstanceRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',

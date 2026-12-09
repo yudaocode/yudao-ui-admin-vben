@@ -15,7 +15,7 @@ defineProps<{
   startUserIds?: number[];
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [data: any] }>();
 
 const designerRef = ref();
 

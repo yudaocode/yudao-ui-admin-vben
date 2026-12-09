@@ -180,7 +180,7 @@ export function getProcessInstanceMyPage(params: BpmProcessInstancePageReqVO) {
   );
 }
 
-/** 查询管理员流程实例分页 */
+/** 查询管理流程实例分页 */
 export function getProcessInstanceManagerPage(
   params: BpmProcessInstancePageReqVO,
 ) {
@@ -190,12 +190,12 @@ export function getProcessInstanceManagerPage(
   );
 }
 
-/** 新增流程实例 */
+/** 发起流程实例 */
 export function createProcessInstance(data: BpmProcessInstanceCreateReqVO) {
   return requestClient.post<string>('/bpm/process-instance/create', data);
 }
 
-/** 申请人主动取消流程实例 */
+/** 发起人取消流程实例 */
 export function cancelProcessInstanceByStartUser(id: string, reason: string) {
   const data: BpmProcessInstanceCancelReqVO = { id, reason };
   return requestClient.delete<boolean>(
@@ -213,14 +213,14 @@ export function cancelProcessInstanceByAdmin(id: string, reason: string) {
   );
 }
 
-/** 查询流程实例详情 */
+/** 查询流程实例 */
 export function getProcessInstance(id: string) {
   return requestClient.get<BpmProcessInstanceRespVO>(
     `/bpm/process-instance/get?id=${id}`,
   );
 }
 
-/** 查询抄送流程实例分页 */
+/** 查询抄送流程分页 */
 export function getProcessInstanceCopyPage(
   params: BpmProcessInstanceCopyPageReqVO,
 ) {
@@ -230,7 +230,7 @@ export function getProcessInstanceCopyPage(
   );
 }
 
-/** 获取审批详情 */
+/** 查询审批详情 */
 export function getApprovalDetail(params: BpmApprovalDetailReqVO) {
   return requestClient.get<BpmApprovalDetailRespVO>(
     '/bpm/process-instance/get-approval-detail',
@@ -238,7 +238,7 @@ export function getApprovalDetail(params: BpmApprovalDetailReqVO) {
   );
 }
 
-/** 获取下一个执行的流程节点 */
+/** 查询下一个执行的流程节点 */
 export function getNextApprovalNodes(params: BpmApprovalDetailReqVO) {
   return requestClient.get<BpmApprovalDetailActivityNode[]>(
     '/bpm/process-instance/get-next-approval-nodes',
@@ -246,14 +246,14 @@ export function getNextApprovalNodes(params: BpmApprovalDetailReqVO) {
   );
 }
 
-/** 获取流程实例 BPMN 模型视图 */
+/** 查询流程实例的 BPMN 模型视图 */
 export function getProcessInstanceBpmnModelView(id: string) {
   return requestClient.get<BpmProcessInstanceBpmnModelViewRespVO>(
     `/bpm/process-instance/get-bpmn-model-view?id=${id}`,
   );
 }
 
-/** 获取流程实例打印数据 */
+/** 查询流程实例的打印数据 */
 export function getProcessInstancePrintData(id: string) {
   return requestClient.get<BpmProcessPrintDataRespVO>(
     `/bpm/process-instance/get-print-data?processInstanceId=${id}`,

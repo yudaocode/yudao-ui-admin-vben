@@ -28,34 +28,34 @@ export interface BpmFormRespVO {
   createTime: number; // 创建时间
 }
 
-/** 获取表单分页列表 */
+/** 查询动态表单分页 */
 export function getFormPage(params: BpmFormPageReqVO) {
   return requestClient.get<PageResult<BpmFormRespVO>>('/bpm/form/page', {
     params,
   });
 }
 
-/** 获取表单详情 */
+/** 查询动态表单 */
 export function getForm(id: number) {
   return requestClient.get<BpmFormRespVO>(`/bpm/form/get?id=${id}`);
 }
 
-/** 创建表单 */
+/** 新增动态表单 */
 export function createForm(data: BpmFormSaveReqVO) {
   return requestClient.post<number>('/bpm/form/create', data);
 }
 
-/** 更新表单 */
+/** 更新动态表单 */
 export function updateForm(data: BpmFormSaveReqVO) {
   return requestClient.put<boolean>('/bpm/form/update', data);
 }
 
-/** 删除表单 */
+/** 删除动态表单 */
 export function deleteForm(id: number) {
   return requestClient.delete<boolean>(`/bpm/form/delete?id=${id}`);
 }
 
-/** 获取表单精简列表 */
+/** 查询动态表单精简列表（后端只返回 id、name） */
 export function getSimpleFormList() {
   return requestClient.get<BpmFormRespVO[]>('/bpm/form/simple-list');
 }

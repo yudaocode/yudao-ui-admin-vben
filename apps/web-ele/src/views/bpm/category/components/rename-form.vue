@@ -13,7 +13,8 @@ import { $t } from '#/locales';
 
 import { useRenameFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formData = ref<BpmCategoryRespVO>();
 
 const [Form, formApi] = useVbenForm({
@@ -29,22 +30,21 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = {
-      ...formData.value,
-      ...(await formApi.getValues()),
-    } as BpmCategoryRespVO;
     try {
+      // 提交请求
+      const data = {
+        ...formData.value,
+        ...(await formApi.getValues()),
+      } as BpmCategoryRespVO;
       await updateCategory(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -56,15 +56,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as BpmCategoryRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getCategory(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();

@@ -1,8 +1,10 @@
+<!-- 流程实例的审批操作按钮 -->
 <script lang="ts" setup>
 // TODO @jason：你感觉要拆分下，按照表单么？
 import type { FormInstance } from 'antdv-next';
 
 import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
+import type { BpmTaskApproveReqVO } from '#/api/bpm/task';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, nextTick, reactive, ref, watch } from 'vue';
@@ -71,8 +73,8 @@ const props = defineProps<{
   processInstance: any; // 流程实例信息
   userOptions: UserSimpleRespVO[];
   writableFields: string[]; // 流程表单可以编辑的字段
-}>(); // 当前登录的编号
-const emit = defineEmits(['success']);
+}>();
+const emit = defineEmits<{ success: [] }>();
 
 const [SignatureModal, signatureModalApi] = useVbenModal({
   connectedComponent: Signature,
@@ -82,7 +84,7 @@ const [SignatureModal, signatureModalApi] = useVbenModal({
 const router = useRouter();
 const userStore = useUserStore();
 const userId = userStore.userInfo?.id;
-const formLoading = ref(false); // 表单加载中
+const formLoading = ref(false);
 const popOverVisible: any = ref({
   approve: false,
   reject: false,
@@ -94,8 +96,8 @@ const popOverVisible: any = ref({
   comment: false,
   cancel: false,
   deleteSign: false,
-}); // 气泡卡是否展示
-const returnList = ref([] as any); // 退回节点
+});
+const returnList = ref([] as any);
 const APPROVAL_ATTACHMENT_FILE_TYPES = [
   'doc',
   'docx',
@@ -114,27 +116,30 @@ const APPROVAL_ATTACHMENT_FILE_TYPES = [
 ];
 const APPROVAL_ATTACHMENT_FILE_SIZE = 5;
 
-/** 创建流程表达式 */
+/** 打开签名弹窗 */
 function openSignatureModal() {
   signatureModalApi.setData(null).open();
 }
 
 // ========== 审批信息 ==========
-const runningTask = ref<any>(); // 运行中的任务
-const approveForm = ref<any>({}); // 审批通过时，额外的补充信息
-const approveFormFApi = ref<any>({}); // approveForms 的 fAPi
-const nodeTypeName = ref('审批'); // 节点类型名称
+const runningTask = ref<any>();
+/** 审批通过时，额外的补充信息 */
+const approveForm = ref<any>({});
+/** 审批通过补充信息表单的 form-create API */
+const approveFormFApi = ref<any>({});
+const nodeTypeName = ref('审批');
 
 const reasonRequire = ref();
-const approveFormRef = ref<FormInstance>(); // 审批通过意见表单
+const approveFormRef = ref<FormInstance>();
 // @ts-expect-error: template ref is retained for future provider expansion
 const approveSignFormRef = ref();
-const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>(
-  [],
-); // 下一个审批节点信息
-const nextAssigneesTimelineRef = ref(); // 下一个节点审批人时间线组件的引用
-let nextApprovalRequestId = 0; // 请求序号；onChange 高频触发时，丢弃过期请求结果
-let pendingNextNodesTask: null | Promise<unknown> = null; // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
+/** 下一个审批节点信息 */
+const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]);
+const nextAssigneesTimelineRef = ref();
+/** 请求序号：onChange 高频触发时，丢弃过期请求结果 */
+let nextApprovalRequestId = 0;
+/** 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成 */
+let pendingNextNodesTask: null | Promise<unknown> = null;
 const approveReasonForm: any = reactive({
   reason: '',
   signPicUrl: '',
@@ -163,7 +168,7 @@ const rejectFormRef = ref<FormInstance>();
 const rejectReasonForm = reactive<{ attachments: string[]; reason: string }>({
   attachments: [],
   reason: '',
-}); // 拒绝表单
+});
 const rejectReasonRule: any = computed(() => {
   return {
     reason: [
@@ -176,9 +181,9 @@ const rejectReasonRule: any = computed(() => {
   } as Record<string, Rule[]>;
 });
 
-const copyFormRef = ref<FormInstance>(); // 抄送表单
+const copyFormRef = ref<FormInstance>();
 const copyForm = reactive({
-  copyUserIds: [],
+  copyUserIds: [] as number[],
   copyReason: '',
 });
 const copyFormRule: Record<string, Rule[]> = reactive({
@@ -192,7 +197,7 @@ const copyFormRule: Record<string, Rule[]> = reactive({
   ],
 });
 
-const commentFormRef = ref<FormInstance>(); // 评论表单
+const commentFormRef = ref<FormInstance>();
 const commentForm = reactive({
   message: '',
 });
@@ -200,8 +205,8 @@ const commentFormRule: Record<string, Rule[]> = reactive({
   message: [{ required: true, message: '评论内容不能为空', trigger: 'blur' }],
 });
 
-const transferFormRef = ref<FormInstance>(); // 转办表单
-const transferForm = reactive({
+const transferFormRef = ref<FormInstance>();
+const transferForm = reactive<{ assigneeUserId?: number; reason: string }>({
   assigneeUserId: undefined,
   reason: '',
 });
@@ -212,8 +217,8 @@ const transferFormRule: Record<string, Rule[]> = reactive({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }],
 });
 
-const delegateFormRef = ref<FormInstance>(); // 委派表单
-const delegateForm = reactive({
+const delegateFormRef = ref<FormInstance>();
+const delegateForm = reactive<{ delegateUserId?: number; reason: string }>({
   delegateUserId: undefined,
   reason: '',
 });
@@ -224,8 +229,8 @@ const delegateFormRule: Record<string, Rule[]> = reactive({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }],
 });
 
-const addSignFormRef = ref<FormInstance>(); // 加签表单
-const addSignForm = reactive({
+const addSignFormRef = ref<FormInstance>();
+const addSignForm = reactive<{ addSignUserIds?: number[]; reason: string }>({
   addSignUserIds: undefined,
   reason: '',
 });
@@ -241,7 +246,7 @@ const addSignFormRule: Record<string, Rule[]> = reactive({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }],
 });
 
-const deleteSignFormRef = ref<FormInstance>(); // 减签表单
+const deleteSignFormRef = ref<FormInstance>();
 const deleteSignForm = reactive({
   deleteSignTaskId: undefined,
   reason: '',
@@ -253,8 +258,11 @@ const deleteSignFormRule: Record<string, Rule[]> = reactive({
   reason: [{ required: true, message: '审批意见不能为空', trigger: 'blur' }],
 });
 
-const returnFormRef = ref<FormInstance>(); // 退回表单
-const returnForm = reactive({
+const returnFormRef = ref<FormInstance>();
+const returnForm = reactive<{
+  returnReason: string;
+  targetTaskDefinitionKey?: string;
+}>({
   targetTaskDefinitionKey: undefined,
   returnReason: '',
 });
@@ -267,7 +275,7 @@ const returnFormRule: Record<string, Rule[]> = reactive({
   ],
 });
 
-const cancelFormRef = ref<FormInstance>(); // 取消表单
+const cancelFormRef = ref<FormInstance>();
 const cancelForm = reactive({
   cancelReason: '',
 });
@@ -453,14 +461,14 @@ async function handleAudit(pass: boolean, formRef: FormInstance | undefined) {
       if (!nextAssigneesValid) return;
       const variables = getUpdatedProcessInstanceVariables();
       // 审批通过数据
-      const data = {
+      const data: BpmTaskApproveReqVO = {
         id: runningTask.value.id,
         reason: approveReasonForm.reason,
         attachments: approveReasonForm.attachments,
         variables, // 审批通过, 把修改的字段值赋于流程实例变量
         nextAssignees: approveReasonForm.nextAssignees, // 下个自选节点选择的审批人信息
         revisionId: runningTask.value.revisionId, // 退回修改的批次，避免使用修改前的页面审批
-      } as any;
+      };
       // 签名
       if (runningTask.value.signEnable) {
         data.signPicUrl = approveReasonForm.signPicUrl;
@@ -563,7 +571,7 @@ async function handleTransfer() {
     const data = {
       id: runningTask.value.id,
       reason: transferForm.reason,
-      assigneeUserId: transferForm.assigneeUserId,
+      assigneeUserId: transferForm.assigneeUserId!,
     };
     await transferTask(data);
     transferFormRef.value.resetFields();
@@ -587,7 +595,7 @@ async function handleDelegate() {
     const data = {
       id: runningTask.value.id,
       reason: delegateForm.reason,
-      delegateUserId: delegateForm.delegateUserId,
+      delegateUserId: delegateForm.delegateUserId!,
     };
     await delegateTask(data);
     popOverVisible.value.delegate = false;
@@ -601,7 +609,7 @@ async function handleDelegate() {
 }
 
 /** 处理加签 */
-async function handlerAddSign(type: string) {
+async function handleAddSign(type: string) {
   formLoading.value = true;
   try {
     // 1.1 校验表单
@@ -612,7 +620,7 @@ async function handlerAddSign(type: string) {
       id: runningTask.value.id,
       type,
       reason: addSignForm.reason,
-      userIds: addSignForm.addSignUserIds,
+      userIds: addSignForm.addSignUserIds!,
     };
     await createSignTask(data);
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -636,7 +644,7 @@ async function handleReturn() {
     const data = {
       id: runningTask.value.id,
       reason: returnForm.returnReason,
-      targetTaskDefinitionKey: returnForm.targetTaskDefinitionKey,
+      targetTaskDefinitionKey: returnForm.targetTaskDefinitionKey!,
     };
     await returnTask(data);
     popOverVisible.value.return = false;
@@ -688,7 +696,7 @@ function getDeleteSignUserLabel(task: any): string {
 }
 
 /** 处理减签 */
-async function handlerDeleteSign() {
+async function handleDeleteSign() {
   formLoading.value = true;
   try {
     // 1.1 校验表单
@@ -1356,7 +1364,7 @@ defineExpose({ loadTodoTask });
                   <Button
                     :disabled="formLoading"
                     type="primary"
-                    @click="handlerAddSign('before')"
+                    @click="handleAddSign('before')"
                   >
                     向前{{
                       getButtonDisplayName(
@@ -1367,7 +1375,7 @@ defineExpose({ loadTodoTask });
                   <Button
                     :disabled="formLoading"
                     type="primary"
-                    @click="handlerAddSign('after')"
+                    @click="handleAddSign('after')"
                   >
                     向后{{
                       getButtonDisplayName(
@@ -1432,7 +1440,7 @@ defineExpose({ loadTodoTask });
                   <Button
                     :disabled="formLoading"
                     type="primary"
-                    @click="handlerDeleteSign()"
+                    @click="handleDeleteSign()"
                   >
                     减签
                   </Button>

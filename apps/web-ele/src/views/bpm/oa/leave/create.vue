@@ -1,3 +1,4 @@
+<!-- 请假申请发起和编辑页 -->
 <script lang="ts" setup>
 import type {
   BpmOALeaveRespVO,
@@ -33,17 +34,17 @@ import { ProcessInstanceTimeline } from '#/views/bpm/processInstance/components'
 
 import { useFormSchema } from './data';
 
+type LeaveCreateData = BpmOALeaveRespVO & {
+  startUserSelectAssignees?: Record<string, number[]>;
+};
+
 const { closeCurrentTab } = useTabs();
 const { query } = useRoute();
 const isUpdate = query.type === 'update' && !!query.id;
 
-const formLoading = ref(false); // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+const formLoading = ref(false);
 const originalData = ref<Record<string, unknown>>({});
-const processTimeLineLoading = ref(false); // 审批流的加载中
-
-type LeaveCreateData = BpmOALeaveRespVO & {
-  startUserSelectAssignees?: Record<string, number[]>;
-};
+const processTimeLineLoading = ref(false);
 
 const processDefineKey = 'oa_leave'; // 流程定义 Key
 const startUserSelectTasks = ref<BpmApprovalDetailActivityNode[]>([]); // 发起人需要选择审批人的用户任务列表
@@ -52,12 +53,12 @@ const tempStartUserSelectAssignees = ref<Record<string, number[]>>({}); // 历�
 const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]); // 审批节点信息
 const processDefinitionId = ref('');
 
-const formData = ref<BpmOALeaveRespVO>();
-const getTitle = computed(() => {
+const title = computed(() => {
   if (isUpdate) return '编辑请假';
   if (formData.value?.id) return '重新发起请假';
-  return $t('ui.actionTitle.create', ['请假']);
+  return '新增请假';
 });
+const formData = ref<BpmOALeaveRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -89,7 +90,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交申请 */
 async function onSubmit() {
-  // 1.1 表单校验
+  // 1.1 校验表单
   const { valid } = await formApi.validate();
   if (!valid) {
     return;
@@ -109,7 +110,7 @@ async function onSubmit() {
     }
   }
 
-  // 提交表单
+  // 2. 提交请求
   const data = (await formApi.getValues()) as LeaveCreateData;
   // 审批相关：设置指定审批人
   if (startUserSelectTasks.value?.length > 0) {
@@ -174,7 +175,7 @@ function onBack() {
   });
 }
 
-/** 审批相关：获取审批详情 */
+/** 审批相关：加载审批详情 */
 async function getApprovalDetail() {
   const values = await formApi.getValues();
   processTimeLineLoading.value = true;
@@ -197,10 +198,10 @@ async function getApprovalDetail() {
       ElMessage.error('查询不到审批详情信息！');
       return;
     }
-    // 获取审批节点，显示 Timeline 的数据
+    // 审批节点，用于 Timeline 展示
     activityNodes.value = data.activityNodes;
 
-    // 获取发起人自选的任务
+    // 发起人自选的任务
     startUserSelectTasks.value = data.activityNodes?.filter(
       (node: BpmApprovalDetailActivityNode) =>
         BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
@@ -224,7 +225,7 @@ function selectUserConfirm(id: string, userList: Array<{ id: number }>) {
   startUserSelectAssignees.value[id] = userList.map((item) => item.id);
 }
 
-/** 获取请假数据，用于重新发起时自动填充 */
+/** 加载请假详情，用于编辑或重新发起时回填 */
 async function getDetail(id: number) {
   try {
     formLoading.value = true;
@@ -288,7 +289,7 @@ onMounted(async () => {
         <ElCard v-loading="formLoading">
           <template #header>
             <div class="flex items-center justify-between">
-              <span>{{ getTitle }}</span>
+              <span>{{ title }}</span>
               <ElButton @click="onBack">
                 <IconifyIcon icon="lucide:arrow-left" />
                 返回

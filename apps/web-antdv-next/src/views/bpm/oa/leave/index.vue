@@ -1,3 +1,4 @@
+<!-- 请假申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmOALeaveRespVO } from '#/api/bpm/oa/leave';
@@ -17,12 +18,12 @@ import { router } from '#/router';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建请假 */
+/** 发起请假 */
 function handleCreate() {
   router.push({
     name: 'OALeaveCreate',
@@ -92,7 +93,7 @@ function handleDetail(row: BpmOALeaveRespVO) {
   });
 }
 
-/** 审批进度 */
+/** 查看审批进度 */
 function handleProgress(row: BpmOALeaveRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
@@ -130,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<BpmOALeaveRespVO>,
 });
 
-/** 激活时 */
+/** 激活时刷新列表 */
 onActivated(() => {
   handleRefresh();
 });

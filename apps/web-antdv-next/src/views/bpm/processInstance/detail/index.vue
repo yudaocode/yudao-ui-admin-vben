@@ -1,3 +1,4 @@
+<!-- 流程实例详情页 -->
 <script lang="ts" setup>
 import type {
   BpmApprovalDetailActivityNode,
@@ -74,18 +75,23 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess();
 const { closeCurrentTab } = useTabs();
 
-const revisionTaskId = ref<string>(); // 退回修改中的任务编号：当前用户是修改人时，由后端返回
-const revisionId = ref<string>(); // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
-const resubmitLoading = ref(false); // 重新提交的加载中
+const loading = ref(false);
+/** 退回修改中的任务编号：当前用户是修改人时，由后端返回 */
+const revisionTaskId = ref<string>();
+/** 退回修改的批次编号：重新提交时传递，避免过期的页面提交 */
+const revisionId = ref<string>();
+const resubmitLoading = ref(false);
 
-const processInstanceLoading = ref(false); // 流程实例的加载中
-const processInstance = ref<BpmProcessInstanceRespVO>(); // 流程实例
-const processDefinition = ref<any>({}); // 流程定义
-const processModelView = ref<any>({}); // 流程模型视图
-const operationButtonRef = ref(); // 操作按钮组件 ref
+const processInstanceLoading = ref(false);
+const processInstance = ref<BpmProcessInstanceRespVO>();
+const processDefinition = ref<any>({});
+const processModelView = ref<any>({});
+const operationButtonRef =
+  ref<InstanceType<typeof ProcessInstanceOperationButton>>();
 const activeTab = ref('form');
-const commentListRef = ref(); // 评论列表组件 ref
-const taskListRef = ref();
+const commentListRef =
+  ref<InstanceType<typeof BpmProcessInstanceCommentList>>();
+const taskListRef = ref<InstanceType<typeof BpmProcessInstanceTaskList>>();
 const auditIconsMap: {
   [key: string]:
     | typeof SvgBpmApproveIcon
@@ -101,29 +107,30 @@ const auditIconsMap: {
   [BpmTaskStatusEnum.RETURN]: SvgBpmRejectIcon,
   [BpmTaskStatusEnum.WAIT]: SvgBpmRunningIcon,
 };
-const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]); // 审批节点信息
-const userOptions = ref<UserSimpleRespVO[]>([]); // 用户列表
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
 
 const fApi = ref<any>();
+/** 流程实例的表单详情 */
 const detailForm = ref({
   rule: [],
   option: {},
   value: {},
-}); // 流程实例的表单详情
-const writableFields: Array<string> = []; // 表单可以编辑的字段
-const fieldsPermission = ref<Record<string, string>>(); // 表单字段权限，打印时沿用
+});
+/** 表单可以编辑的字段 */
+const writableFields: Array<string> = [];
+/** 表单字段权限，打印时沿用 */
+const fieldsPermission = ref<Record<string, string>>();
+/** 业务表单的异步组件 */
+const BusinessFormComponent = shallowRef<any>(null);
 
-const BusinessFormComponent = shallowRef<any>(null); // 异步组件(业务表单）
-
-/** 获取详情 */
+/** 加载流程实例详情 */
 async function getDetail() {
-  // 获得审批详情
   await getApprovalDetail();
-  // 获得流程模型视图
   await getProcessModelView();
 }
 
-/** 获得审批详情 */
+/** 加载审批详情 */
 async function getApprovalDetail() {
   processInstanceLoading.value = true;
   try {
@@ -201,7 +208,7 @@ async function getApprovalDetail() {
   }
 }
 
-/** 获取流程模型视图*/
+/** 加载流程模型视图 */
 async function getProcessModelView() {
   if (BpmModelType.BPMN === processDefinition.value?.modelType) {
     // 重置，解决 BPMN 流程图刷新不会重新渲染问题
@@ -233,19 +240,17 @@ function setFieldPermission(field: string, permission: string) {
 }
 
 /** 操作成功后刷新 */
-const refresh = () => {
-  // 重新获取详情
+function refresh() {
   getDetail();
-  // 重新获取评论
   commentListRef.value?.getList();
-};
+}
 
 /** 退回修改后，重新提交 */
 async function handleResubmit() {
   if (!revisionTaskId.value) {
     return;
   }
-  // 校验流程表单
+  // 校验表单
   try {
     await fApi.value?.validate();
   } catch {
@@ -309,14 +314,11 @@ watch(
   },
 );
 
-const loading = ref(false);
-
 /** 初始化 */
 onMounted(async () => {
   try {
     loading.value = true;
     await getDetail();
-    // 获得用户列表
     userOptions.value = await getSimpleUserList();
   } finally {
     loading.value = false;

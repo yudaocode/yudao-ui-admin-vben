@@ -19,7 +19,6 @@ const emit = defineEmits<{
   select: [expression: BpmProcessExpressionRespVO];
 }>();
 
-// 配置 VxeGrid
 const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
@@ -50,14 +49,13 @@ const [Grid] = useVbenVxeGrid({
   } as VxeTableGridOptions<BpmProcessExpressionRespVO>,
 });
 
-// 配置 Modal
 const [Modal, modalApi] = useVbenModal({
   showConfirmButton: false,
   contentClass: 'bg-background-deep p-3',
   destroyOnClose: true,
 });
 
-// 选择表达式
+/** 选择表达式 */
 function handleSelect(row: BpmProcessExpressionRespVO) {
   emit('select', row);
   modalApi.close();
@@ -88,6 +86,8 @@ function useGridFormSchema(): VbenFormSchema[] {
     },
   ];
 }
+
+/** 列表的字段 */
 function useGridColumns(): VxeTableGridOptions<BpmProcessExpressionRespVO>['columns'] {
   return [
     { field: 'name', title: '名字', minWidth: 160 },

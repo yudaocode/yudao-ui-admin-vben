@@ -1,3 +1,4 @@
+<!-- 流程定义列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
@@ -27,9 +28,9 @@ const [FormCreateDetailModal, formCreateDetailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 查看表单详情 */
