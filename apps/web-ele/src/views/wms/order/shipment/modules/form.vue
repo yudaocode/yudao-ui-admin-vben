@@ -1,3 +1,4 @@
+<!-- 出库单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -25,9 +26,9 @@ import {
   completeShipmentOrder,
   createShipmentOrder,
   getShipmentOrder,
-  getShipmentOrderDetailListByOrderId,
   updateShipmentOrder,
 } from '#/api/wms/order/shipment';
+import { getShipmentOrderDetailListByOrderId } from '#/api/wms/order/shipment/detail';
 import { $t } from '#/locales';
 import { WmsInventorySelect } from '#/views/wms/inventory/components';
 import {
@@ -48,10 +49,11 @@ interface DetailRow extends WmsShipmentOrderDetailRespVO {
 
 defineOptions({ name: 'WmsShipmentOrderForm' });
 
-const emit = defineEmits<{
-  success: [];
-}>();
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(
+  () => `${formType.value === 'update' ? '编辑' : '新增'}出库单`,
+);
 const formData = ref<Partial<WmsShipmentOrderRespVO>>({});
 const formType = ref<FormType>('create');
 const originalSubmitData = ref<WmsShipmentOrderSaveReqVO>();
@@ -61,12 +63,6 @@ const inventorySelectRef = ref<InstanceType<typeof WmsInventorySelect>>();
 const currentWarehouseId = ref<number>();
 const initializing = ref(false);
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
-
-const getTitle = computed(() => {
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['出库单'])
-    : $t('ui.actionTitle.create', ['出库单']);
-});
 
 const isPrepareOrder = computed(() => {
   return (
@@ -140,8 +136,8 @@ async function refreshDetailFooter() {
   await detailTableRef.value?.updateFooter();
 }
 
-/** 添加商品明细 */
-async function handleAddDetail() {
+/** 添加出库明细 */
+async function handleAdd() {
   const values = (await formApi.getValues()) as WmsShipmentOrderSaveReqVO;
   if (!values.warehouseId) {
     ElMessage.warning('请先选择仓库');
@@ -191,8 +187,8 @@ function getSelectedInventoryKeys() {
     .filter((key): key is string => !!key);
 }
 
-/** 删除商品明细 */
-function handleDeleteDetail(row: DetailRow) {
+/** 移除出库明细 */
+function handleRemove(row: DetailRow) {
   const index = details.value.findIndex((detail) => detail.seq === row.seq);
   if (index !== -1) {
     details.value.splice(index, 1);
@@ -289,7 +285,7 @@ async function buildSubmitData(): Promise<WmsShipmentOrderSaveReqVO> {
 }
 
 /** 完成出库 */
-async function handleFormComplete() {
+async function handleComplete() {
   const { valid } = await formApi.validate();
   if (!valid || !validateDetails(true) || !formData.value?.id) {
     return;
@@ -315,7 +311,7 @@ async function handleFormComplete() {
 }
 
 /** 作废出库单 */
-async function handleFormCancel() {
+async function handleCancel() {
   if (!formData.value?.id) {
     return;
   }
@@ -335,21 +331,22 @@ async function handleFormCancel() {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       const data = await buildSubmitData();
       await (formType.value === 'update'
         ? updateShipmentOrder(data)
         : createShipmentOrder(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -365,19 +362,17 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     initializing.value = true;
-    const data = modalApi.getData() as { formType: FormType; id?: number };
-    formType.value = data.formType;
+    const data = modalApi.getData();
+    formType.value = data?.id ? 'update' : 'create';
     if (data?.id) {
       modalApi.lock();
       try {
-        // 加载数据
         const order = await getShipmentOrder(data.id);
         const orderDetails =
           order.details || (await getShipmentOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };
         currentWarehouseId.value = order.warehouseId;
         setDetails(orderDetails);
-        // 设置到 values
         await formApi.setValues(formData.value);
         await nextTick();
         originalSubmitData.value = await buildSubmitData();
@@ -404,7 +399,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/4" :show-confirm-button="isPrepareOrder">
+  <Modal :title="title" class="w-3/4" :show-confirm-button="isPrepareOrder">
     <div class="mx-4">
       <Form />
       <div class="mt-4">
@@ -414,7 +409,7 @@ const [Modal, modalApi] = useVbenModal({
             :actions="[
               {
                 label: '添加商品',
-                onClick: handleAddDetail,
+                onClick: handleAdd,
                 type: 'primary',
               },
             ]"
@@ -503,7 +498,7 @@ const [Modal, modalApi] = useVbenModal({
                     label: '删除',
                     type: 'danger',
                     link: true,
-                    onClick: handleDeleteDetail.bind(null, row),
+                    onClick: handleRemove.bind(null, row),
                   },
                 ]"
               />
@@ -520,13 +515,13 @@ const [Modal, modalApi] = useVbenModal({
               label: '完成出库',
               type: 'primary',
               auth: ['wms:shipment-order:complete'],
-              onClick: handleFormComplete,
+              onClick: handleComplete,
             },
             {
               label: '作废',
               type: 'danger',
               auth: ['wms:shipment-order:cancel'],
-              onClick: handleFormCancel,
+              onClick: handleCancel,
             },
           ]"
         />

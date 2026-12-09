@@ -63,7 +63,7 @@ function handleChange(value: SelectValue) {
   );
 }
 
-/** 查询往来企业精简列表 */
+/** 加载往来企业选项 */
 async function getList() {
   let types: number[] | undefined;
   if (props.supplier) {
@@ -81,6 +81,7 @@ async function getList() {
   }
 }
 
+/** 切换往来企业类型时重新加载选项 */
 watch(
   () => [props.supplier, props.customer],
   () => {
@@ -88,6 +89,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(() => {
   getList();
 });

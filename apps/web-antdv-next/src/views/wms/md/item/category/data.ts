@@ -13,7 +13,7 @@ import { Button } from 'antdv-next';
 import { z } from '#/adapter/form';
 import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
-/** 新增/修改商品分类的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {

@@ -20,6 +20,10 @@ export interface InventorySelectRow extends WmsInventoryRespVO {
   price?: number;
 }
 
+interface CellDblclickEvent {
+  row: InventorySelectRow;
+}
+
 defineOptions({ name: 'WmsInventorySelect' });
 
 const props = defineProps<{
@@ -32,10 +36,6 @@ const emit = defineEmits<{
 
 const open = ref(false);
 const disabledInventoryKeys = ref<Set<string>>(new Set());
-
-interface CellDblclickEvent {
-  row: InventorySelectRow;
-}
 
 /** 获得行唯一标识 */
 function getRowKey(row: InventorySelectRow) {
@@ -130,6 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+/** 打开库存选择弹窗 */
 async function openModal(selectedInventoryKeys: string[] = []) {
   if (!props.warehouseId) {
     message.warning('请先选择仓库');
@@ -147,6 +148,7 @@ async function openModal(selectedInventoryKeys: string[] = []) {
   await gridApi.reload(formValues);
 }
 
+/** 关闭库存选择弹窗并清空临时选择 */
 async function closeModal() {
   open.value = false;
   disabledInventoryKeys.value = new Set();
@@ -154,6 +156,7 @@ async function closeModal() {
   await gridApi.grid.clearCheckboxReserve();
 }
 
+/** 返回选中的库存并关闭弹窗 */
 function confirmSelectedRows(rows: InventorySelectRow[]) {
   const selectedList = mergeSelectedRows(rows);
   if (selectedList.length === 0) {
@@ -164,6 +167,7 @@ function confirmSelectedRows(rows: InventorySelectRow[]) {
   closeModal();
 }
 
+/** 确认选择 */
 function handleConfirm() {
   confirmSelectedRows(getSelectedRows());
 }

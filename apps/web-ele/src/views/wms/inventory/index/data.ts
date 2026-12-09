@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 
+/** 库存统计维度，对应分页查询的 type */
 export const INVENTORY_DIMENSION = {
   ITEM: 'item',
   WAREHOUSE: 'warehouse',
@@ -39,7 +40,7 @@ function getDimensionChangeValue(
   return value?.target?.value ?? INVENTORY_DIMENSION.WAREHOUSE;
 }
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(
   onDimensionChange: DimensionChangeHandler,
 ): VbenFormSchema[] {
@@ -164,7 +165,7 @@ const itemDimensionColumns: VxeTableGridOptions['columns'] = [
   },
 ];
 
-/** 库存统计列表字段 */
+/** 列表的字段 */
 export function useGridColumns(
   dimension: InventoryDimension = INVENTORY_DIMENSION.WAREHOUSE,
 ): VxeTableGridOptions['columns'] {

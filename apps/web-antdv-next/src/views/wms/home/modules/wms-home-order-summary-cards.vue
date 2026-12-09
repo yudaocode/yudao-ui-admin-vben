@@ -96,10 +96,12 @@ const statusList: StatusItem[] = [
 const loading = ref(false);
 const summaryList = ref<OrderSummaryItem[]>(orderDefinitions);
 
+/** 获取指定状态的单据数量 */
 function getStatusCount(item: OrderSummaryItem, status: number) {
   return item.statuses?.find((row) => row.status === status)?.count ?? 0;
 }
 
+/** 计算指定状态的单据占比 */
 function getStatusPercent(item: OrderSummaryItem, status: number) {
   const total = item.total ?? 0;
   if (total <= 0) {
@@ -108,6 +110,7 @@ function getStatusPercent(item: OrderSummaryItem, status: number) {
   return `${(getStatusCount(item, status) / total) * 100}%`;
 }
 
+/** 跳转到单据列表 */
 async function handleNavigate(routeName: string) {
   try {
     await router.push({ name: routeName });
@@ -116,6 +119,7 @@ async function handleNavigate(routeName: string) {
   }
 }
 
+/** 加载指定仓库的单据汇总数据 */
 async function load(warehouseId?: number) {
   loading.value = true;
   try {

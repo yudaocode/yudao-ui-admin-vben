@@ -40,7 +40,7 @@ export interface WmsMerchantRespVO {
   id: number; // 编号
   code: string; // 往来企业编号
   name: string; // 往来企业名称
-  type: number; // 往来企业类型
+  type: number; // 往来企业类型，参见 WmsMerchantTypeEnum 枚举
   level?: string; // 级别
   bankName?: string; // 开户行
   bankAccount?: string; // 银行账户
@@ -68,7 +68,7 @@ export function getSimpleMerchantList(params?: WmsMerchantListReqVO) {
   });
 }
 
-/** 查询往来企业详情 */
+/** 查询往来企业 */
 export function getMerchant(id: number) {
   return requestClient.get<WmsMerchantRespVO>(`/wms/merchant/get?id=${id}`);
 }
@@ -78,7 +78,7 @@ export function createMerchant(data: WmsMerchantSaveReqVO) {
   return requestClient.post<number>('/wms/merchant/create', data);
 }
 
-/** 修改往来企业 */
+/** 更新往来企业 */
 export function updateMerchant(data: WmsMerchantSaveReqVO) {
   return requestClient.put<boolean>('/wms/merchant/update', data);
 }
@@ -88,7 +88,7 @@ export function deleteMerchant(id: number) {
   return requestClient.delete<boolean>(`/wms/merchant/delete?id=${id}`);
 }
 
-/** 导出往来企业 */
+/** 导出往来企业 Excel */
 export function exportMerchant(params: WmsMerchantPageReqVO) {
   return requestClient.download('/wms/merchant/export-excel', { params });
 }

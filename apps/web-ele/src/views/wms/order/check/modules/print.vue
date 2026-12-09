@@ -9,10 +9,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate, formatDateTime } from '@vben/utils';
 
-import {
-  getCheckOrder,
-  getCheckOrderDetailListByOrderId,
-} from '#/api/wms/order/check';
+import { getCheckOrder } from '#/api/wms/order/check';
+import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import {
   formatPrice,
   formatQuantity,
@@ -61,6 +59,7 @@ const totalDifferencePrice = computed(() =>
   sumPrice(printRows.value, (detail) => detail.differencePrice),
 );
 
+/** 等待打印区域完成渲染 */
 async function waitForPrintReady() {
   await nextTick();
   await nextTick();

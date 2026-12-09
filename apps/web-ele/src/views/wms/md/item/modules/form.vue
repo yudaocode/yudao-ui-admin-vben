@@ -1,3 +1,4 @@
+<!-- 商品新增和编辑表单 -->
 <script lang="ts" setup>
 import type { WmsItemRespVO, WmsItemSaveReqVO } from '#/api/wms/md/item';
 
@@ -16,14 +17,11 @@ import SkuForm from './sku-form.vue';
 
 defineOptions({ name: 'WmsItemForm' });
 
-const emit = defineEmits(['success']);
-const formData = ref<WmsItemRespVO>();
-const skuFormRef = ref<any>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['商品'])
-    : $t('ui.actionTitle.create', ['商品']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}商品`);
+const formData = ref<Partial<WmsItemRespVO>>();
+const skuFormRef = ref<InstanceType<typeof SkuForm>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -38,17 +36,17 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-async function resetSkuForm(item?: WmsItemRespVO) {
+/** 重置商品规格 */
+async function resetSkuForm(item?: Partial<WmsItemRespVO>) {
   await nextTick();
   await skuFormRef.value?.setRows(item?.skus);
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     try {
       skuFormRef.value?.validate();
     } catch (error) {
@@ -56,13 +54,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as WmsItemSaveReqVO;
     data.skus = skuFormRef.value?.getRows() || [];
     try {
       await (formData.value?.id ? updateItem(data) : createItem(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -76,15 +74,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     await resetSkuForm();
-    // 加载数据
-    const data = modalApi.getData() as WmsItemRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getItem(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
       await resetSkuForm(formData.value);
     } finally {
@@ -95,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/4">
+  <Modal :title="title" class="w-3/4">
     <Form class="mx-4" />
     <SkuForm ref="skuFormRef" class="mx-4 mt-4" />
   </Modal>

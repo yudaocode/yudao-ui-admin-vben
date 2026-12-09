@@ -40,7 +40,7 @@ export function getSimpleWarehouseList() {
   return requestClient.get<WmsWarehouseRespVO[]>('/wms/warehouse/simple-list');
 }
 
-/** 查询仓库详情 */
+/** 查询仓库 */
 export function getWarehouse(id: number) {
   return requestClient.get<WmsWarehouseRespVO>(`/wms/warehouse/get?id=${id}`);
 }
@@ -50,7 +50,7 @@ export function createWarehouse(data: WmsWarehouseSaveReqVO) {
   return requestClient.post<number>('/wms/warehouse/create', data);
 }
 
-/** 修改仓库 */
+/** 更新仓库 */
 export function updateWarehouse(data: WmsWarehouseSaveReqVO) {
   return requestClient.put<boolean>('/wms/warehouse/update', data);
 }
@@ -60,7 +60,7 @@ export function deleteWarehouse(id: number) {
   return requestClient.delete<boolean>(`/wms/warehouse/delete?id=${id}`);
 }
 
-/** 导出仓库 */
+/** 导出仓库 Excel */
 export function exportWarehouse(params: WmsWarehousePageReqVO) {
   return requestClient.download('/wms/warehouse/export-excel', { params });
 }

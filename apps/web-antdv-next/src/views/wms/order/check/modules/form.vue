@@ -1,3 +1,4 @@
+<!-- 盘库单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -27,9 +28,9 @@ import {
   completeCheckOrder,
   createCheckOrder,
   getCheckOrder,
-  getCheckOrderDetailListByOrderId,
   updateCheckOrder,
 } from '#/api/wms/order/check';
+import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import { $t } from '#/locales';
 import { WmsItemSkuSelect } from '#/views/wms/md/item/sku/components';
 import {
@@ -67,10 +68,11 @@ interface DetailRow extends WmsCheckOrderDetailRespVO {
 
 defineOptions({ name: 'WmsCheckOrderForm' });
 
-const emit = defineEmits<{
-  success: [];
-}>();
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(
+  () => `${formType.value === 'update' ? '编辑' : '新增'}盘库单`,
+);
 const formData = ref<Partial<WmsCheckOrderRespVO>>({});
 const formType = ref<FormType>('create');
 const originalSubmitData = ref<WmsCheckOrderSaveReqVO>();
@@ -81,14 +83,8 @@ const selectingWarehouse = ref(false);
 const warehouseName = ref<string>();
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const getTitle = computed(() => {
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['盘库单'])
-    : $t('ui.actionTitle.create', ['盘库单']);
-});
-
 const modalTitle = computed(() => {
-  return selectingWarehouse.value ? '选择盘库仓库' : getTitle.value;
+  return selectingWarehouse.value ? '选择盘库仓库' : title.value;
 });
 const modalClass = computed(() => {
   return selectingWarehouse.value ? 'w-[420px]' : 'w-3/4';
@@ -368,8 +364,8 @@ async function getWarehouseInventoryMap(): Promise<
   );
 }
 
-/** 删除商品明细 */
-function handleDeleteDetail(row: DetailRow) {
+/** 移除盘库明细 */
+function handleRemove(row: DetailRow) {
   const index = details.value.findIndex((detail) => detail.seq === row.seq);
   if (index !== -1) {
     details.value.splice(index, 1);
@@ -468,7 +464,7 @@ async function buildSubmitData(): Promise<WmsCheckOrderSaveReqVO> {
 }
 
 /** 完成盘库 */
-async function handleFormComplete() {
+async function handleComplete() {
   const { valid } = await formApi.validate();
   if (!valid || !validateDetails(true) || !formData.value?.id) {
     return;
@@ -494,7 +490,7 @@ async function handleFormComplete() {
 }
 
 /** 作废盘库单 */
-async function handleFormCancel() {
+async function handleCancel() {
   if (!formData.value?.id) {
     return;
   }
@@ -514,25 +510,26 @@ async function handleFormCancel() {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     if (selectingWarehouse.value) {
       await handleWarehouseConfirm();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       const data = await buildSubmitData();
       await (formType.value === 'update'
         ? updateCheckOrder(data)
         : createCheckOrder(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -548,18 +545,16 @@ const [Modal, modalApi] = useVbenModal({
       setDetails([]);
       return;
     }
-    const data = modalApi.getData() as { formType: FormType; id?: number };
-    formType.value = data.formType;
+    const data = modalApi.getData();
+    formType.value = data?.id ? 'update' : 'create';
     if (data?.id) {
       modalApi.lock();
       try {
-        // 加载数据
         const order = await getCheckOrder(data.id);
         const orderDetails =
           order.details || (await getCheckOrderDetailListByOrderId(data.id));
         formData.value = { ...order, details: orderDetails };
         setDetails(orderDetails);
-        // 设置到 values
         await formApi.setValues(formData.value);
         await nextTick();
         syncActualPriceField();
@@ -716,7 +711,7 @@ const [Modal, modalApi] = useVbenModal({
                     label: '删除',
                     type: 'link',
                     danger: true,
-                    onClick: handleDeleteDetail.bind(null, row),
+                    onClick: handleRemove.bind(null, row),
                   },
                 ]"
               />
@@ -736,14 +731,14 @@ const [Modal, modalApi] = useVbenModal({
               label: '完成盘库',
               type: 'primary',
               auth: ['wms:check-order:complete'],
-              onClick: handleFormComplete,
+              onClick: handleComplete,
             },
             {
               label: '作废',
               type: 'primary',
               danger: true,
               auth: ['wms:check-order:cancel'],
-              onClick: handleFormCancel,
+              onClick: handleCancel,
             },
           ]"
         />

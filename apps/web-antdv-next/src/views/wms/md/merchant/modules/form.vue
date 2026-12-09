@@ -1,3 +1,4 @@
+<!-- 往来企业新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   WmsMerchantRespVO,
@@ -22,13 +23,10 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'WmsMerchantForm' });
 
-const emit = defineEmits(['success']);
-const formData = ref<WmsMerchantRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['往来企业'])
-    : $t('ui.actionTitle.create', ['往来企业']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}往来企业`);
+const formData = ref<Partial<WmsMerchantRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,19 +41,18 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as WmsMerchantSaveReqVO;
     try {
       await (formData.value?.id ? updateMerchant(data) : createMerchant(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -68,15 +65,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useFormSchema(formApi) });
-    const data = modalApi.getData() as WmsMerchantRespVO;
-    if (!data || !data.id) {
-      return;
-    }
-    // 加载数据
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getMerchant(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -86,7 +79,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

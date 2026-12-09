@@ -9,7 +9,7 @@ import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 
-/** 新增/修改商品品牌的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {

@@ -1,3 +1,4 @@
+<!-- 库存统计列表页 -->
 <script lang="ts" setup>
 import type { InventoryDimension } from './data';
 
@@ -52,7 +53,7 @@ async function handleDimensionChange(dimension: InventoryDimension) {
 
 /** 切换零库存过滤时按当前搜索条件重新查询 */
 function handleFilterZeroChange() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 按列字段读取行值，兼容 VXE 的 field/property */

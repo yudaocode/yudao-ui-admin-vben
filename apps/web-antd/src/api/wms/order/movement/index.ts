@@ -46,7 +46,7 @@ export interface WmsMovementOrderRespVO {
   id: number; // 编号
   no: string; // 移库单号
   orderTime: string; // 单据日期
-  status: number; // 移库状态
+  status: number; // 移库状态，参见 WmsOrderStatusEnum 枚举
   remark?: string; // 备注
   sourceWarehouseId: number; // 来源仓库编号
   sourceWarehouseName?: string; // 来源仓库名称
@@ -63,6 +63,7 @@ export interface WmsMovementOrderRespVO {
   updaterName?: string; // 更新者名称
 }
 
+/** 查询移库单分页 */
 export function getMovementOrderPage(params: WmsMovementOrderPageReqVO) {
   return requestClient.get<PageResult<WmsMovementOrderRespVO>>(
     '/wms/movement-order/page',
@@ -70,38 +71,39 @@ export function getMovementOrderPage(params: WmsMovementOrderPageReqVO) {
   );
 }
 
+/** 查询移库单 */
 export function getMovementOrder(id: number) {
   return requestClient.get<WmsMovementOrderRespVO>(
     `/wms/movement-order/get?id=${id}`,
   );
 }
 
-export function getMovementOrderDetailListByOrderId(orderId: number) {
-  return requestClient.get<WmsMovementOrderDetailRespVO[]>(
-    `/wms/movement-order-detail/list-by-order-id?orderId=${orderId}`,
-  );
-}
-
+/** 新增移库单 */
 export function createMovementOrder(data: WmsMovementOrderSaveReqVO) {
   return requestClient.post<number>('/wms/movement-order/create', data);
 }
 
+/** 更新移库单 */
 export function updateMovementOrder(data: WmsMovementOrderSaveReqVO) {
   return requestClient.put<boolean>('/wms/movement-order/update', data);
 }
 
+/** 完成移库单 */
 export function completeMovementOrder(id: number) {
   return requestClient.put<boolean>(`/wms/movement-order/complete?id=${id}`);
 }
 
+/** 作废移库单 */
 export function cancelMovementOrder(id: number) {
   return requestClient.put<boolean>(`/wms/movement-order/cancel?id=${id}`);
 }
 
+/** 删除移库单 */
 export function deleteMovementOrder(id: number) {
   return requestClient.delete<boolean>(`/wms/movement-order/delete?id=${id}`);
 }
 
+/** 导出移库单 Excel */
 export function exportMovementOrder(params: WmsMovementOrderPageReqVO) {
   return requestClient.download('/wms/movement-order/export-excel', { params });
 }

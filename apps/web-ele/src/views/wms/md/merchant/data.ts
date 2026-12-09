@@ -10,7 +10,7 @@ import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
 
-/** 新增/修改往来企业的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {

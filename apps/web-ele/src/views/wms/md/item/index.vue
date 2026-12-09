@@ -1,3 +1,4 @@
+<!-- 商品列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsItemRespVO } from '#/api/wms/md/item';
@@ -27,18 +28,17 @@ type ItemSkuRow = Partial<WmsItemSkuRespVO> & { rowKey: string };
 
 defineOptions({ name: 'WmsItem' });
 
-const categoryTreeRef = ref<InstanceType<typeof WmsItemCategoryTree>>();
-
-const currentRows = ref<ItemSkuRow[]>([]);
-
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const categoryTreeRef = ref<InstanceType<typeof WmsItemCategoryTree>>();
+const currentRows = ref<ItemSkuRow[]>([]);
+const searchCategoryId = ref<number | undefined>(undefined);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 展开商品 SKU 列表 */
@@ -62,14 +62,9 @@ function buildItemSkuRows(items: WmsItemRespVO[]) {
   });
 }
 
-/** 创建商品 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑商品 */
-function handleEdit(row: ItemSkuRow) {
-  formModalApi.setData({ id: row.itemId }).open();
+/** 新增或编辑商品 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除商品 */
@@ -78,8 +73,10 @@ async function handleDelete(row: ItemSkuRow) {
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
   try {
+    // 发起删除
     await deleteItem(row.itemId!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -95,8 +92,7 @@ async function handleExport() {
   downloadFileFromBlobPart({ fileName: '商品.xls', source: data });
 }
 
-/** 分类树点击 */
-const searchCategoryId = ref<number | undefined>(undefined);
+/** 按商品分类筛选列表 */
 function handleCategoryNodeClick(categoryId: number | undefined) {
   searchCategoryId.value = categoryId;
   handleRefresh();
@@ -186,8 +182,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <div class="flex h-full w-full">
       <ElCard class="mr-4 h-full w-1/6">
         <WmsItemCategoryTree
@@ -205,7 +199,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['wms:item:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.export'),
@@ -274,7 +268,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   link: true,
                   icon: ACTION_ICON.EDIT,
                   auth: ['wms:item:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.itemId),
                 },
                 {
                   label: $t('common.delete'),
@@ -293,5 +287,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

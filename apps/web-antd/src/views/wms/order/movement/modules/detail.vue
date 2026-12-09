@@ -7,10 +7,8 @@ import { computed, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
-import {
-  getMovementOrder,
-  getMovementOrderDetailListByOrderId,
-} from '#/api/wms/order/movement';
+import { getMovementOrder } from '#/api/wms/order/movement';
+import { getMovementOrderDetailListByOrderId } from '#/api/wms/order/movement/detail';
 import { useDescription } from '#/components/description';
 import {
   formatPrice,
@@ -43,13 +41,13 @@ const [Descriptions] = useDescription({
   useCard: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       detailData.value = {};
       return;
     }
-    const data = modalApi.getData() as { id?: number };
+    const data = modalApi.getData();
     if (!data?.id) {
       return;
     }

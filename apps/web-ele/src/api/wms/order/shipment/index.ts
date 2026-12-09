@@ -49,9 +49,9 @@ export interface WmsShipmentOrderSaveReqVO {
 export interface WmsShipmentOrderRespVO {
   id: number; // 编号
   no: string; // 出库单号
-  type: number; // 出库类型
+  type: number; // 出库类型，参见 WmsShipmentOrderTypeEnum 枚举
   orderTime: string; // 单据日期
-  status: number; // 出库状态
+  status: number; // 出库状态，参见 WmsOrderStatusEnum 枚举
   bizOrderNo?: string; // 业务单号
   merchantId?: number; // 客户编号
   merchantName?: string; // 客户名称
@@ -69,6 +69,7 @@ export interface WmsShipmentOrderRespVO {
   updaterName?: string; // 更新者名称
 }
 
+/** 查询出库单分页 */
 export function getShipmentOrderPage(params: WmsShipmentOrderPageReqVO) {
   return requestClient.get<PageResult<WmsShipmentOrderRespVO>>(
     '/wms/shipment-order/page',
@@ -76,38 +77,39 @@ export function getShipmentOrderPage(params: WmsShipmentOrderPageReqVO) {
   );
 }
 
+/** 查询出库单 */
 export function getShipmentOrder(id: number) {
   return requestClient.get<WmsShipmentOrderRespVO>(
     `/wms/shipment-order/get?id=${id}`,
   );
 }
 
-export function getShipmentOrderDetailListByOrderId(orderId: number) {
-  return requestClient.get<WmsShipmentOrderDetailRespVO[]>(
-    `/wms/shipment-order-detail/list-by-order-id?orderId=${orderId}`,
-  );
-}
-
+/** 新增出库单 */
 export function createShipmentOrder(data: WmsShipmentOrderSaveReqVO) {
   return requestClient.post<number>('/wms/shipment-order/create', data);
 }
 
+/** 更新出库单 */
 export function updateShipmentOrder(data: WmsShipmentOrderSaveReqVO) {
   return requestClient.put<boolean>('/wms/shipment-order/update', data);
 }
 
+/** 完成出库单 */
 export function completeShipmentOrder(id: number) {
   return requestClient.put<boolean>(`/wms/shipment-order/complete?id=${id}`);
 }
 
+/** 作废出库单 */
 export function cancelShipmentOrder(id: number) {
   return requestClient.put<boolean>(`/wms/shipment-order/cancel?id=${id}`);
 }
 
+/** 删除出库单 */
 export function deleteShipmentOrder(id: number) {
   return requestClient.delete<boolean>(`/wms/shipment-order/delete?id=${id}`);
 }
 
+/** 导出出库单 Excel */
 export function exportShipmentOrder(params: WmsShipmentOrderPageReqVO) {
   return requestClient.download('/wms/shipment-order/export-excel', { params });
 }

@@ -7,7 +7,7 @@ import { getDictOptions } from '@vben/hooks';
 import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -90,7 +90,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 库存流水列表字段 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

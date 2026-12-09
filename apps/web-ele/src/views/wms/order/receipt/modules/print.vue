@@ -9,10 +9,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate, formatDateTime } from '@vben/utils';
 
-import {
-  getReceiptOrder,
-  getReceiptOrderDetailListByOrderId,
-} from '#/api/wms/order/receipt';
+import { getReceiptOrder } from '#/api/wms/order/receipt';
+import { getReceiptOrderDetailListByOrderId } from '#/api/wms/order/receipt/detail';
 import {
   formatPrice,
   formatQuantity,
@@ -39,6 +37,7 @@ const printRows = computed<PrintRow[]>(() =>
   })),
 );
 
+/** 等待打印区域完成渲染 */
 async function waitForPrintReady() {
   await nextTick();
   await nextTick();

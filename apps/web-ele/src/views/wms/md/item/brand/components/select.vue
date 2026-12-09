@@ -53,7 +53,7 @@ function handleChange(value: number | string | undefined) {
   );
 }
 
-/** 查询商品品牌精简列表 */
+/** 加载商品品牌选项 */
 async function getList() {
   loading.value = true;
   try {
@@ -63,6 +63,7 @@ async function getList() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   getList();
 });

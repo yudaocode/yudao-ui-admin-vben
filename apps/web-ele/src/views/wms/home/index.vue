@@ -1,3 +1,4 @@
+<!-- WMS 首页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 
@@ -22,7 +23,8 @@ const orderSummaryCardsRef =
 const orderTrendChartRef = ref<InstanceType<typeof WmsHomeOrderTrendChart>>();
 const inventoryChartsRef = ref<InstanceType<typeof WmsHomeInventoryCharts>>();
 
-async function refresh() {
+/** 刷新首页统计 */
+async function handleRefresh() {
   loading.value = true;
   try {
     await Promise.all([
@@ -36,8 +38,9 @@ async function refresh() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
-  refresh();
+  handleRefresh();
 });
 </script>
 
@@ -63,9 +66,9 @@ onMounted(() => {
               v-model="warehouseId"
               class="!w-[220px]"
               placeholder="全部仓库"
-              @change="refresh"
+              @change="handleRefresh"
             />
-            <ElButton :loading="loading" @click="refresh">刷新</ElButton>
+            <ElButton :loading="loading" @click="handleRefresh">刷新</ElButton>
           </div>
         </div>
       </ElCard>

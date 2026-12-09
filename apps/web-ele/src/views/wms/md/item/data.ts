@@ -13,7 +13,7 @@ import { getSimpleItemBrandList } from '#/api/wms/md/item/brand';
 import { WmsItemBrandSelect } from './brand/components';
 import { WmsItemCategorySelect } from './category/components';
 
-/** 新增/修改商品的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   return [
     {

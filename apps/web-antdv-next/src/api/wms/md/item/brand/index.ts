@@ -36,7 +36,7 @@ export function getSimpleItemBrandList() {
   return requestClient.get<WmsItemBrandRespVO[]>('/wms/item-brand/simple-list');
 }
 
-/** 查询商品品牌详情 */
+/** 查询商品品牌 */
 export function getItemBrand(id: number) {
   return requestClient.get<WmsItemBrandRespVO>(`/wms/item-brand/get?id=${id}`);
 }
@@ -46,7 +46,7 @@ export function createItemBrand(data: WmsItemBrandSaveReqVO) {
   return requestClient.post<number>('/wms/item-brand/create', data);
 }
 
-/** 修改商品品牌 */
+/** 更新商品品牌 */
 export function updateItemBrand(data: WmsItemBrandSaveReqVO) {
   return requestClient.put<boolean>('/wms/item-brand/update', data);
 }
@@ -56,7 +56,7 @@ export function deleteItemBrand(id: number) {
   return requestClient.delete<boolean>(`/wms/item-brand/delete?id=${id}`);
 }
 
-/** 导出商品品牌 */
+/** 导出商品品牌 Excel */
 export function exportItemBrand(params: WmsItemBrandPageReqVO) {
   return requestClient.download('/wms/item-brand/export-excel', { params });
 }

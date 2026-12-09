@@ -25,7 +25,7 @@ export interface WmsItemCategoryRespVO {
   code: string; // 分类编号
   name: string; // 分类名称
   sort: number; // 排序
-  status: number; // 状态
+  status: number; // 状态，参见 CommonStatusEnum 枚举
   createTime: Date; // 创建时间
 }
 
@@ -43,7 +43,7 @@ export function getSimpleItemCategoryList() {
   );
 }
 
-/** 查询商品分类详情 */
+/** 查询商品分类 */
 export function getItemCategory(id: number) {
   return requestClient.get<WmsItemCategoryRespVO>(
     `/wms/item-category/get?id=${id}`,
@@ -55,7 +55,7 @@ export function createItemCategory(data: WmsItemCategorySaveReqVO) {
   return requestClient.post<number>('/wms/item-category/create', data);
 }
 
-/** 修改商品分类 */
+/** 更新商品分类 */
 export function updateItemCategory(data: WmsItemCategorySaveReqVO) {
   return requestClient.put<boolean>('/wms/item-category/update', data);
 }

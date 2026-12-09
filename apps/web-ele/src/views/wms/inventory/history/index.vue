@@ -1,3 +1,4 @@
+<!-- 库存流水列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsInventoryHistoryRespVO } from '#/api/wms/inventory/history';

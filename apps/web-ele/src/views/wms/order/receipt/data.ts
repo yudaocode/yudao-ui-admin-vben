@@ -152,7 +152,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表表格列 */
+/** 列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {
@@ -315,7 +315,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
   ];
 }
 
-/** 表单的配置项 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -405,7 +405,7 @@ type ReceiptOrderDetailFooterColumn = Pick<
   'field'
 >;
 
-/** 明细表格的合计行 */
+/** 入库明细表格的合计行 */
 export function getDetailFooter({
   columns,
   data,

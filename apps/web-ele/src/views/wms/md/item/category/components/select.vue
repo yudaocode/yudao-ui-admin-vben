@@ -9,7 +9,6 @@ import { ElTreeSelect } from 'element-plus';
 
 import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
-/** WMS 商品分类选择器 */
 defineOptions({ name: 'WmsItemCategorySelect', inheritAttrs: false });
 
 const props = withDefaults(
@@ -40,12 +39,13 @@ const selectValue = computed({
   },
 });
 
-/** 查询商品分类树 */
+/** 加载商品分类树 */
 async function getCategoryTree() {
   const data = await getSimpleItemCategoryList();
   categoryTree.value = handleTree(data, 'id', 'parentId');
 }
 
+/** 初始化 */
 onMounted(() => {
   getCategoryTree();
 });

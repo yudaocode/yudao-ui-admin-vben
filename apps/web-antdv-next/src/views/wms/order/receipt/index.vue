@@ -1,3 +1,4 @@
+<!-- 入库单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsReceiptOrderRespVO } from '#/api/wms/order/receipt';
@@ -29,9 +30,9 @@ import {
 import {
   deleteReceiptOrder,
   exportReceiptOrder,
-  getReceiptOrderDetailListByOrderId,
   getReceiptOrderPage,
 } from '#/api/wms/order/receipt';
+import { getReceiptOrderDetailListByOrderId } from '#/api/wms/order/receipt/detail';
 import { $t } from '#/locales';
 import {
   formatPrice,
@@ -66,25 +67,48 @@ function clearDetailMap() {
   }
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   clearDetailMap();
   gridApi.query();
 }
 
-/** 创建入库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑入库单 */
-function handleEdit(row: WmsReceiptOrderRespVO) {
-  formModalApi.setData({ id: row.id!, formType: 'update' }).open();
+/** 新增或编辑入库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看入库单详情 */
-function handleDetail(row: WmsReceiptOrderRespVO) {
-  detailModalApi.setData({ id: row.id! }).open();
+function handleDetail(id: number) {
+  detailModalApi.setData({ id }).open();
+}
+
+/** 删除入库单 */
+async function handleDelete(row: WmsReceiptOrderRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.no]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteReceiptOrder(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 导出入库单 */
+async function handleExport() {
+  const data = await exportReceiptOrder(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '入库单.xls', source: data });
+}
+
+/** 打印入库单 */
+function handlePrint(id: number) {
+  printRef.value?.print(id);
 }
 
 /** 计算单据明细金额 */
@@ -94,7 +118,7 @@ function getDetailTotalPrice(detail: WmsReceiptOrderDetailRespVO) {
 
 /** 获取已展开行的明细 */
 function getExpandedDetails(row: WmsReceiptOrderRespVO) {
-  return detailMap[row.id!] || [];
+  return detailMap[row.id] || [];
 }
 
 /** 展开列表行时懒加载入库明细 */
@@ -146,27 +170,6 @@ function getReceiptOrderDeleteTip(status?: number) {
     return '已入库，无法删除';
   }
   return '当前状态无法删除';
-}
-
-/** 删除入库单 */
-async function handleDelete(row: WmsReceiptOrderRespVO) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.no]),
-    duration: 0,
-  });
-  try {
-    await deleteReceiptOrder(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.no]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
-/** 导出入库单 */
-async function handleExport() {
-  const data = await exportReceiptOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '入库单.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -224,10 +227,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/wms/order/receipt/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
-    <DetailModal />
-    <ReceiptOrderPrint ref="printRef" />
-
     <Grid table-title="入库单列表">
       <template #expand_content="{ row }">
         <VxeTable
@@ -277,7 +276,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['wms:receipt-order:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -292,7 +291,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <template #no="{ row }">
         <div>
           单号：
-          <a class="text-primary" @click="handleDetail(row)">{{ row.no }}</a>
+          <a class="text-primary" @click="handleDetail(row.id)">{{ row.no }}</a>
         </div>
         <div v-if="row.bizOrderNo" class="text-xs text-gray-500">
           业务：{{ row.bizOrderNo }}
@@ -328,7 +327,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               disabled: !canUpdateReceiptOrder(row.status),
               tooltip: getReceiptOrderUpdateTip(row.status),
               auth: ['wms:receipt-order:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -347,11 +346,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '打印',
               type: 'link',
               auth: ['wms:receipt-order:query'],
-              onClick: () => printRef?.print(row.id!),
+              onClick: () => handlePrint(row.id),
             },
           ]"
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
+    <!-- 打印 -->
+    <ReceiptOrderPrint ref="printRef" />
   </Page>
 </template>

@@ -10,7 +10,6 @@ import { Input, Spin, Tree } from 'antdv-next';
 
 import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
 
-/** WMS 商品分类树组件 */
 defineOptions({ name: 'WmsItemCategoryTree' });
 
 withDefaults(
@@ -33,7 +32,7 @@ const selectedKeys = ref<number[]>([]);
 const categoryList = ref<WmsItemCategoryRespVO[]>([]);
 const categoryTree = ref<any[]>([]);
 
-/** 加载分类树 */
+/** 加载商品分类树 */
 async function loadTree() {
   loading.value = true;
   try {
@@ -107,11 +106,12 @@ watch(filterText, (value) => {
   handleSearch(value);
 });
 
-defineExpose({ reset, setCurrent });
-
+/** 初始化 */
 onMounted(() => {
   loadTree();
 });
+
+defineExpose({ reset, setCurrent });
 </script>
 
 <template>
