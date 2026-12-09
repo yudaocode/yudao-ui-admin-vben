@@ -1,3 +1,4 @@
+<!-- 登录日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { LoginLogRespVO } from '#/api/system/login-log';
@@ -17,20 +18,15 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportLoginLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '登录日志.xls', source: data });
-}
-
 /** 查看登录日志详情 */
 function handleDetail(row: LoginLogRespVO) {
   detailModalApi.setData(row).open();
+}
+
+/** 导出登录日志 */
+async function handleExport() {
+  const data = await exportLoginLog(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '登录日志.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -70,7 +66,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
     <Grid table-title="登录日志列表">
       <template #toolbar-tools>
         <TableAction
@@ -100,5 +95,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

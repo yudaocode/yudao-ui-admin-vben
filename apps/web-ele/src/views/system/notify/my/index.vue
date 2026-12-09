@@ -1,3 +1,4 @@
+<!-- 我的站内信列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { NotifyMessageRespVO } from '#/api/system/notify/message';
@@ -23,10 +24,11 @@ const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: Detail,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 查看站内信详情 */
@@ -73,7 +75,7 @@ async function handleMarkRead() {
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的站内信编号 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -137,13 +139,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="站内信配置" url="https://doc.iocoder.cn/notify/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
     <Grid table-title="我的站内信">
       <template #toolbar-tools>
         <TableAction

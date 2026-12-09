@@ -50,19 +50,18 @@ function handleChange(value: SelectValue) {
   );
 }
 
-/** 查询邮件模板精简列表 */
+/** 加载邮件模板精简列表 */
 async function getList() {
+  loading.value = true;
   try {
-    loading.value = true;
     templateList.value = await getSimpleMailTemplateList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>

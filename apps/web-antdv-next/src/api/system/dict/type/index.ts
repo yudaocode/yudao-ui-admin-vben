@@ -51,7 +51,7 @@ export function getDictTypePage(params: DictTypePageReqVO) {
   );
 }
 
-/** 查询字典类型详情 */
+/** 查询字典类型 */
 export function getDictType(id: number) {
   return requestClient.get<DictTypeRespVO>(`/system/dict-type/get?id=${id}`);
 }
@@ -61,7 +61,7 @@ export function createDictType(data: DictTypeSaveReqVO) {
   return requestClient.post<number>('/system/dict-type/create', data);
 }
 
-/** 修改字典类型 */
+/** 更新字典类型 */
 export function updateDictType(data: DictTypeSaveReqVO) {
   return requestClient.put<boolean>('/system/dict-type/update', data);
 }
@@ -78,7 +78,7 @@ export function deleteDictTypeList(ids: number[]) {
   );
 }
 
-/** 导出字典类型 */
+/** 导出字典类型 Excel */
 export function exportDictType(params: DictTypePageReqVO) {
   return requestClient.download('/system/dict-type/export-excel', { params });
 }

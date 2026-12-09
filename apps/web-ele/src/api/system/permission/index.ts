@@ -19,7 +19,7 @@ export interface PermissionAssignRoleDataScopeReqVO {
   dataScopeDeptIds?: number[]; // 部门编号列表，只有范围类型为 DEPT_CUSTOM 时，该字段才需要
 }
 
-/** 获得角色拥有的菜单编号 */
+/** 查询角色拥有的菜单编号 */
 export function getRoleMenuList(roleId: number) {
   return requestClient.get<number[]>(
     `/system/permission/list-role-menus?roleId=${roleId}`,
@@ -42,7 +42,7 @@ export function assignRoleDataScope(data: PermissionAssignRoleDataScopeReqVO) {
   );
 }
 
-/** 获得用户拥有的角色编号列表 */
+/** 查询管理员拥有的角色编号列表 */
 export function getUserRoleList(userId: number) {
   return requestClient.get<number[]>(
     `/system/permission/list-user-roles?userId=${userId}`,

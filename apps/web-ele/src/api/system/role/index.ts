@@ -41,12 +41,12 @@ export function getRolePage(params: RolePageReqVO) {
   });
 }
 
-/** 获取角色精简信息列表 */
+/** 查询角色精简列表 */
 export function getSimpleRoleList() {
   return requestClient.get<RoleRespVO[]>('/system/role/simple-list');
 }
 
-/** 查询角色详情 */
+/** 查询角色 */
 export function getRole(id: number) {
   return requestClient.get<RoleRespVO>(`/system/role/get?id=${id}`);
 }
@@ -56,7 +56,7 @@ export function createRole(data: RoleSaveReqVO) {
   return requestClient.post<number>('/system/role/create', data);
 }
 
-/** 修改角色 */
+/** 更新角色 */
 export function updateRole(data: RoleSaveReqVO) {
   return requestClient.put<boolean>('/system/role/update', data);
 }
@@ -73,7 +73,7 @@ export function deleteRoleList(ids: number[]) {
   );
 }
 
-/** 导出角色 */
+/** 导出角色 Excel */
 export function exportRole(params: RolePageReqVO) {
   return requestClient.download('/system/role/export-excel', {
     params,

@@ -1,5 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DictDataSaveReqVO } from '#/api/system/dict/data';
+import type { DictTypeSaveReqVO } from '#/api/system/dict/type';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -11,7 +13,7 @@ import { getRangePickerDefaultProps } from '#/utils';
 // ============================== 字典类型 ==============================
 
 /** 类型新增/修改的表单 */
-export function useTypeFormSchema(): VbenFormSchema[] {
+export function useTypeFormSchema(): VbenFormSchema<DictTypeSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -173,7 +175,7 @@ const colorOptions = [
 ];
 
 /** 数据新增/修改的表单 */
-export function useDataFormSchema(): VbenFormSchema[] {
+export function useDataFormSchema(): VbenFormSchema<DictDataSaveReqVO>[] {
   return [
     {
       fieldName: 'id',

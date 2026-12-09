@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { SocialUserRespVO } from '#/api/system/social/user';
 
 import { ref } from 'vue';
@@ -11,7 +11,7 @@ import { $t } from '#/locales';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SocialUserRespVO>();
+const detailData = ref<SocialUserRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -23,17 +23,17 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   title: $t('ui.actionTitle.detail'),
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData();
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
-      formData.value = await getSocialUser(data.id);
+      detailData.value = await getSocialUser(data.id);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -48,6 +48,6 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

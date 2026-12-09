@@ -347,7 +347,7 @@ function handleDeptSearch(value: string) {
 async function handleDeptSelect(selectedKeys: Key[], _info: any) {
   // 更新选中的部门 ID
   const newDeptId =
-    selectedKeys.length > 0 ? Number(selectedKeys[0]) : undefined;
+    selectedKeys.length > 0 ? parseId(selectedKeys[0]) : undefined;
   selectedDeptId.value =
     newDeptId === selectedDeptId.value ? undefined : newDeptId;
 

@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { TenantSaveReqVO } from '#/api/system/tenant';
 import type { TenantPackageSimpleRespVO } from '#/api/system/tenant-package';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
@@ -16,7 +17,7 @@ export async function loadTenantPackageList() {
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<TenantSaveReqVO>[] {
   return [
     {
       fieldName: 'id',

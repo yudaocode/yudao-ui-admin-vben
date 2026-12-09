@@ -49,7 +49,7 @@ function parsePushTransport(value: null | string): PushTransport | undefined {
 
 const notice = ref<NoticeRespVO>();
 const transport = ref<PushTransport>('WEBSOCKET');
-const getTitle = computed(() => `推送公告：${notice.value?.title ?? ''}`);
+const title = computed(() => `推送公告：${notice.value?.title ?? ''}`);
 
 /** 计算默认推送方式：优先上次选择的方式；该方式未开启、另一种已开启时，改为另一种 */
 function resolveDefaultTransport(config?: SseConfigRespVO): PushTransport {
@@ -63,11 +63,9 @@ function resolveDefaultTransport(config?: SseConfigRespVO): PushTransport {
   return !enabled[last] && enabled[other] ? other : last;
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<NoticeRespVO>({
   async onConfirm() {
-    if (!notice.value?.id) {
-      return;
-    }
+    if (!notice.value?.id) return;
     modalApi.lock();
     try {
       await pushNotice(notice.value.id, transport.value);
@@ -86,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
       notice.value = undefined;
       return;
     }
-    notice.value = modalApi.getData() as NoticeRespVO;
+    notice.value = modalApi.getData();
     modalApi.lock();
     try {
       // 配置只用于选择默认推送方式；读取失败时由 requestClient 统一提示
@@ -105,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <div class="mx-4 mb-3 mt-2 text-sm text-gray-500">
       推送方式只影响本次通知的接收通道，客户端需要已建立对应协议的连接。
     </div>

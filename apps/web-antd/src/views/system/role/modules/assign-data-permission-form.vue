@@ -18,14 +18,15 @@ import { $t } from '#/locales';
 
 import { useAssignDataPermissionFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const deptTree = ref<DeptRespVO[]>([]); // 部门树
-const deptLoading = ref(false); // 加载部门列表
-const isAllSelected = ref(false); // 全选状态
-const isExpanded = ref(false); // 展开状态
-const isCheckStrictly = ref(true); // 父子联动状态
-const deptTreeRef = ref<InstanceType<typeof Tree>>(); // 部门树引用
+const deptTree = ref<DeptRespVO[]>([]);
+const deptLoading = ref(false);
+const isAllSelected = ref(false);
+const isExpanded = ref(false);
+/** 是否父子联动，取反后传给部门树的 check-strictly */
+const isCheckStrictly = ref(true);
+const deptTreeRef = ref<InstanceType<typeof Tree>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,15 +41,15 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<RoleRespVO>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await assignRoleDataScope({
         roleId: data.id,
         dataScope: data.dataScope,
@@ -58,6 +59,7 @@ const [Modal, modalApi] = useVbenModal({
             : undefined,
       });
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -68,19 +70,19 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as RoleRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
-      // 加载部门列表
       await loadDeptTree();
       // 设置表单值，一定要在加载树之后
       await formApi.setValues(await getRole(data.id));
       isExpanded.value = true;
       await nextTick();
       deptTreeRef.value?.expandAll();
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -124,7 +126,7 @@ function handleCheckStrictly() {
   isCheckStrictly.value = !isCheckStrictly.value;
 }
 
-/** 递归获取所有节点 ID */
+/** 递归获取所有节点编号 */
 function getAllNodeIds(nodes: any[], ids: number[] = []): number[] {
   nodes.forEach((node: any) => {
     ids.push(node.id);

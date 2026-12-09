@@ -39,7 +39,7 @@ export function getOperateLogPage(params: OperateLogPageReqVO) {
   );
 }
 
-/** 导出操作日志 */
+/** 导出操作日志 Excel */
 export function exportOperateLog(params: OperateLogPageReqVO) {
   return requestClient.download('/system/operate-log/export-excel', { params });
 }

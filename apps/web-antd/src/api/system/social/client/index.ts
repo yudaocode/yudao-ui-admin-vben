@@ -46,7 +46,7 @@ export function getSocialClientPage(params: SocialClientPageReqVO) {
   );
 }
 
-/** 查询社交客户端详情 */
+/** 查询社交客户端 */
 export function getSocialClient(id: number) {
   return requestClient.get<SocialClientRespVO>(
     `/system/social-client/get?id=${id}`,
@@ -58,7 +58,7 @@ export function createSocialClient(data: SocialClientSaveReqVO) {
   return requestClient.post<number>('/system/social-client/create', data);
 }
 
-/** 修改社交客户端 */
+/** 更新社交客户端 */
 export function updateSocialClient(data: SocialClientSaveReqVO) {
   return requestClient.put<boolean>('/system/social-client/update', data);
 }

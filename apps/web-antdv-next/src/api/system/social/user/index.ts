@@ -47,7 +47,7 @@ export function getSocialUserPage(params: SocialUserPageReqVO) {
   );
 }
 
-/** 查询社交用户详情 */
+/** 查询社交用户 */
 export function getSocialUser(id: number) {
   return requestClient.get<SocialUserRespVO>(
     `/system/social-user/get?id=${id}`,
@@ -64,9 +64,9 @@ export function unbindSocialUser(data: SocialUserUnbindReqVO) {
   return requestClient.delete<boolean>('/system/social-user/unbind', { data });
 }
 
-/** 获得绑定社交用户列表 */
+/** 查询绑定社交用户列表 */
 export function getBindSocialUserList() {
-  return requestClient.get<
-    Pick<SocialUserRespVO, 'avatar' | 'id' | 'nickname' | 'openid' | 'type'>[]
-  >('/system/social-user/get-bind-list');
+  return requestClient.get<SocialUserRespVO[]>(
+    '/system/social-user/get-bind-list',
+  );
 }

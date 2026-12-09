@@ -40,21 +40,19 @@ export interface TenantRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 租户列表 */
+/** 查询租户分页 */
 export function getTenantPage(params: TenantPageReqVO) {
   return requestClient.get<PageResult<TenantRespVO>>('/system/tenant/page', {
     params,
   });
 }
 
-/** 获取租户精简信息列表 */
+/** 查询租户精简列表 */
 export function getSimpleTenantList() {
-  return requestClient.get<Pick<TenantRespVO, 'id' | 'name'>[]>(
-    '/system/tenant/simple-list',
-  );
+  return requestClient.get<TenantRespVO[]>('/system/tenant/simple-list');
 }
 
-/** 查询租户详情 */
+/** 查询租户 */
 export function getTenant(id: number) {
   return requestClient.get<TenantRespVO>(`/system/tenant/get?id=${id}`);
 }
@@ -64,7 +62,7 @@ export function createTenant(data: TenantSaveReqVO) {
   return requestClient.post<number>('/system/tenant/create', data);
 }
 
-/** 修改租户 */
+/** 更新租户 */
 export function updateTenant(data: TenantSaveReqVO) {
   return requestClient.put<boolean>('/system/tenant/update', data);
 }
@@ -81,7 +79,7 @@ export function deleteTenantList(ids: number[]) {
   );
 }
 
-/** 导出租户 */
+/** 导出租户 Excel */
 export function exportTenant(params: TenantPageReqVO) {
   return requestClient.download('/system/tenant/export-excel', {
     params,

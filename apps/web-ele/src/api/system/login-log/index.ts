@@ -32,7 +32,7 @@ export function getLoginLogPage(params: LoginLogPageReqVO) {
   );
 }
 
-/** 导出登录日志 */
+/** 导出登录日志 Excel */
 export function exportLoginLog(params: LoginLogPageReqVO) {
   return requestClient.download('/system/login-log/export-excel', { params });
 }

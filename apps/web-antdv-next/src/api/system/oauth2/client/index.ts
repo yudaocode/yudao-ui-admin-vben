@@ -49,7 +49,7 @@ export interface OAuth2ClientRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 查询 OAuth2.0 客户端分页 */
+/** 查询 OAuth2 客户端分页 */
 export function getOAuth2ClientPage(params: OAuth2ClientPageReqVO) {
   return requestClient.get<PageResult<OAuth2ClientRespVO>>(
     '/system/oauth2-client/page',
@@ -57,29 +57,29 @@ export function getOAuth2ClientPage(params: OAuth2ClientPageReqVO) {
   );
 }
 
-/** 查询 OAuth2.0 客户端详情 */
+/** 查询 OAuth2 客户端 */
 export function getOAuth2Client(id: number) {
   return requestClient.get<OAuth2ClientRespVO>(
     `/system/oauth2-client/get?id=${id}`,
   );
 }
 
-/** 新增 OAuth2.0 客户端 */
+/** 新增 OAuth2 客户端 */
 export function createOAuth2Client(data: OAuth2ClientSaveReqVO) {
   return requestClient.post<number>('/system/oauth2-client/create', data);
 }
 
-/** 修改 OAuth2.0 客户端 */
+/** 更新 OAuth2 客户端 */
 export function updateOAuth2Client(data: OAuth2ClientSaveReqVO) {
   return requestClient.put<boolean>('/system/oauth2-client/update', data);
 }
 
-/** 删除 OAuth2.0 客户端 */
+/** 删除 OAuth2 客户端 */
 export function deleteOAuth2Client(id: number) {
   return requestClient.delete<boolean>(`/system/oauth2-client/delete?id=${id}`);
 }
 
-/** 批量删除 OAuth2.0 客户端 */
+/** 批量删除 OAuth2 客户端 */
 export function deleteOAuth2ClientList(ids: number[]) {
   return requestClient.delete<boolean>(
     `/system/oauth2-client/delete-list?ids=${ids.join(',')}`,

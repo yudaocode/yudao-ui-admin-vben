@@ -1,3 +1,4 @@
+<!-- 用户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
@@ -49,40 +50,23 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportUser({
-    ...(await gridApi.formApi.getValues()),
-    deptId: searchDeptId.value,
-  });
-  downloadFileFromBlobPart({ fileName: '用户.xls', source: data });
-}
-
-/** 选择部门 */
+const checkedIds = ref<number[]>([]);
 const searchDeptId = ref<number | undefined>(undefined);
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 按部门筛选用户 */
 async function handleDeptSelect(dept?: DeptSimpleRespVO) {
   searchDeptId.value = dept?.id;
   handleRefresh();
 }
 
-/** 创建用户 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 导入用户 */
-function handleImport() {
-  importModalApi.open();
-}
-
-/** 编辑用户 */
-function handleEdit(row: UserRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑用户 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除用户 */
@@ -91,8 +75,10 @@ async function handleDelete(row: UserRespVO) {
     text: $t('ui.actionMessage.deleting', [row.username]),
   });
   try {
-    await deleteUser(row.id!);
+    // 发起删除
+    await deleteUser(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.username]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -106,32 +92,44 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteUserList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: UserRespVO[];
-}) {
-  checkedIds.value = records.map((item) => item.id!);
+/** 记录勾选的用户编号 */
+function handleRowCheckboxChange({ records }: { records: UserRespVO[] }) {
+  checkedIds.value = records.map((item) => item.id);
 }
 
-/** 重置密码 */
-function handleResetPassword(row: UserRespVO) {
-  resetPasswordModalApi.setData(row).open();
+/** 导入用户 */
+function handleImport() {
+  importModalApi.open();
 }
 
-/** 分配角色 */
+/** 导出用户 */
+async function handleExport() {
+  const data = await exportUser({
+    ...(await gridApi.formApi.getValues()),
+    deptId: searchDeptId.value,
+  });
+  downloadFileFromBlobPart({ fileName: '用户.xls', source: data });
+}
+
+/** 分配用户角色 */
 function handleAssignRole(row: UserRespVO) {
   assignRoleModalApi.setData(row).open();
+}
+
+/** 重置用户密码 */
+function handleResetPassword(row: UserRespVO) {
+  resetPasswordModalApi.setData(row).open();
 }
 
 /** 更新用户状态 */
@@ -146,8 +144,7 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  // 更新用户状态
-  await updateUserStatus(row.id!, newStatus);
+  await updateUserStatus(row.id, newStatus);
   // 提示并返回成功
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   return true;
@@ -200,11 +197,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <ResetPasswordModal @success="handleRefresh" />
-    <AssignRoleModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
-
     <div class="flex h-full w-full">
       <!-- 左侧部门树 -->
       <ElCard class="mr-4 h-full w-1/6">
@@ -221,7 +213,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['system:user:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.export'),
@@ -257,7 +249,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   link: true,
                   icon: ACTION_ICON.EDIT,
                   auth: ['system:user:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),
@@ -292,5 +284,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <ResetPasswordModal @success="handleRefresh" />
+    <AssignRoleModal @success="handleRefresh" />
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,3 +1,4 @@
+<!-- 租户套餐列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { TenantPackageRespVO } from '#/api/system/tenant-package';
@@ -24,20 +25,16 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建租户套餐 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑租户套餐 */
-function handleEdit(row: TenantPackageRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑租户套餐 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除租户套餐 */
@@ -47,8 +44,10 @@ async function handleDelete(row: TenantPackageRespVO) {
     duration: 0,
   });
   try {
-    await deleteTenantPackage(row.id!);
+    // 发起删除
+    await deleteTenantPackage(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -63,22 +62,24 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await deleteTenantPackageList(checkedIds.value);
     checkedIds.value = [];
     message.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的租户套餐编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: TenantPackageRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -122,7 +123,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="SaaS 多租户" url="https://doc.iocoder.cn/saas-tenant/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="租户套餐列表">
       <template #toolbar-tools>
         <TableAction
@@ -132,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:tenant-package:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -154,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['system:tenant-package:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -171,5 +171,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

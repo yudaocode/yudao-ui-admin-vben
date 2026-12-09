@@ -60,7 +60,7 @@ export function getDictDataPage(params: DictDataPageReqVO) {
   );
 }
 
-/** 查询字典数据详情 */
+/** 查询字典数据 */
 export function getDictData(id: number) {
   return requestClient.get<DictDataRespVO>(`/system/dict-data/get?id=${id}`);
 }
@@ -70,7 +70,7 @@ export function createDictData(data: DictDataSaveReqVO) {
   return requestClient.post<number>('/system/dict-data/create', data);
 }
 
-/** 修改字典数据 */
+/** 更新字典数据 */
 export function updateDictData(data: DictDataSaveReqVO) {
   return requestClient.put<boolean>('/system/dict-data/update', data);
 }
@@ -87,7 +87,7 @@ export function deleteDictDataList(ids: number[]) {
   );
 }
 
-/** 导出字典数据 */
+/** 导出字典数据 Excel */
 export function exportDictData(params: DictDataPageReqVO) {
   return requestClient.download('/system/dict-data/export-excel', { params });
 }

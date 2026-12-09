@@ -38,9 +38,9 @@ const emit = defineEmits<{
 }>();
 
 const attrs = useAttrs();
-const dialogRef = ref<InstanceType<typeof UserSelectDialog>>(); // 用户选择弹窗
-const hovering = ref(false); // 鼠标是否悬停
-const selectedItems = ref<UserRespVO[]>([]); // 已选用户列表
+const dialogRef = ref<InstanceType<typeof UserSelectDialog>>();
+const hovering = ref(false);
+const selectedItems = ref<UserRespVO[]>([]);
 
 /** 输入框显示文本 */
 const displayLabel = computed(() =>

@@ -1,3 +1,4 @@
+<!-- 租户套餐新增和编辑表单 -->
 <script lang="ts" setup>
 import type { MenuSimpleRespVO } from '#/api/system/menu';
 import type {
@@ -27,20 +28,17 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<TenantPackageRespVO>();
-const getTitle = computed(() => {
-  return formData.value
-    ? $t('ui.actionTitle.edit', ['套餐'])
-    : $t('ui.actionTitle.create', ['套餐']);
-});
-const menuTree = ref<MenuSimpleRespVO[]>([]); // 菜单树
-const menuLoading = ref(false); // 加载菜单列表
-const isAllSelected = ref(false); // 全选状态
-const isExpanded = ref(false); // 展开状态
-const menuTreeRef = ref<InstanceType<typeof Tree>>(); // 菜单树引用
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}租户套餐`);
+const formData = ref<Partial<TenantPackageRespVO>>();
+const menuTree = ref<MenuSimpleRespVO[]>([]);
+const menuLoading = ref(false);
+const isAllSelected = ref(false);
+const isExpanded = ref(false);
+const menuTreeRef = ref<InstanceType<typeof Tree>>();
+
+const [Form, formApi] = useVbenForm<TenantPackageSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -53,26 +51,25 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as TenantPackageSaveReqVO;
-    data.menuIds = getTreeValuesWithAncestors(
-      menuTree.value,
-      data.menuIds ?? [],
-      (menu) => menu.id,
-    );
     try {
-      await (formData.value
+      // 提交请求：菜单编号补上祖先节点
+      const data = await formApi.getValues();
+      data.menuIds = getTreeValuesWithAncestors(
+        menuTree.value,
+        data.menuIds ?? [],
+        (menu) => menu.id,
+      );
+      await (formData.value?.id
         ? updateTenantPackage(data)
         : createTenantPackage(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -84,13 +81,13 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载菜单列表
-    await loadMenuTree();
-    // 加载数据
-    const data = modalApi.getData() as TenantPackageRespVO;
-    if (!data || !data.id) {
-      return;
+    const data = modalApi.getData();
+    if (data?.id) {
+      formData.value = { id: data.id };
     }
+    // 加载菜单树
+    await loadMenuTree();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       const detail = await getTenantPackage(data.id);
@@ -103,6 +100,9 @@ const [Modal, modalApi] = useVbenModal({
           (menu) => menu.id,
         ),
       });
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -157,7 +157,7 @@ function getAllNodeIds(nodes: any[], ids: number[] = []): number[] {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-6">
       <template #menuIds="slotProps">
         <Spin :spinning="menuLoading" :classes="{ root: 'w-full' }">

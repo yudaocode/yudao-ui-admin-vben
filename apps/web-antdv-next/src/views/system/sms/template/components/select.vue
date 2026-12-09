@@ -50,19 +50,18 @@ function handleChange(value: SelectValue) {
   );
 }
 
-/** 查询短信模板精简列表 */
+/** 加载短信模板精简列表 */
 async function getList() {
+  loading.value = true;
   try {
-    loading.value = true;
     templateList.value = await getSimpleSmsTemplateList();
   } finally {
     loading.value = false;
   }
 }
 
-onMounted(() => {
-  getList();
-});
+/** 初始化 */
+onMounted(getList);
 </script>
 
 <template>

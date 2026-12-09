@@ -70,7 +70,7 @@ export function getSimpleMailTemplateList() {
   );
 }
 
-/** 查询邮件模版详情 */
+/** 查询邮件模版 */
 export function getMailTemplate(id: number) {
   return requestClient.get<MailTemplateRespVO>(
     `/system/mail-template/get?id=${id}`,
@@ -82,7 +82,7 @@ export function createMailTemplate(data: MailTemplateSaveReqVO) {
   return requestClient.post<number>('/system/mail-template/create', data);
 }
 
-/** 修改邮件模版 */
+/** 更新邮件模版 */
 export function updateMailTemplate(data: MailTemplateSaveReqVO) {
   return requestClient.put<boolean>('/system/mail-template/update', data);
 }

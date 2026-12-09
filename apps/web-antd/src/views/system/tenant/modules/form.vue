@@ -1,3 +1,4 @@
+<!-- 租户新增和编辑表单 -->
 <script lang="ts" setup>
 import type { TenantRespVO, TenantSaveReqVO } from '#/api/system/tenant';
 
@@ -13,15 +14,12 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<TenantRespVO>();
-const getTitle = computed(() => {
-  return formData.value
-    ? $t('ui.actionTitle.edit', ['租户'])
-    : $t('ui.actionTitle.create', ['租户']);
-});
+const emit = defineEmits<{ success: [] }>();
 
-const [Form, formApi] = useVbenForm({
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}租户`);
+const formData = ref<Partial<TenantRespVO>>();
+
+const [Form, formApi] = useVbenForm<TenantSaveReqVO>({
   commonConfig: {
     componentProps: {
       class: 'w-full',
@@ -33,19 +31,18 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as TenantSaveReqVO;
     try {
-      await (formData.value ? updateTenant(data) : createTenant(data));
-      // 关闭并提示
+      // 提交请求
+      const data = await formApi.getValues();
+      await (formData.value?.id ? updateTenant(data) : createTenant(data));
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -57,26 +54,27 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as TenantRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
+    formData.value = { id: data.id };
     modalApi.lock();
     try {
       formData.value = await getTenant(data.id);
       // @ts-expect-error: special-case workaround for yudao-ui-admin-vben issue ID43CX
       formData.value.expireTime = String(formData.value.expireTime);
-      // 设置到 values
       await formApi.setValues(formData.value);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
   },
 });
 </script>
+
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

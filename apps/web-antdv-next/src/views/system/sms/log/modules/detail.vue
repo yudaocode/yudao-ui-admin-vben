@@ -9,7 +9,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<SmsLogRespVO>();
+const detailData = ref<SmsLogRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -17,23 +17,16 @@ const [Descriptions] = useDescription({
   schema: useDetailSchema(),
 });
 
-const [Modal, modalApi] = useVbenModal({
-  async onOpenChange(isOpen: boolean) {
+const [Modal, modalApi] = useVbenModal<SmsLogRespVO>({
+  onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as SmsLogRespVO;
-    if (!data || !data.id) {
-      return;
-    }
-    modalApi.lock();
-    try {
-      formData.value = data;
-    } finally {
-      modalApi.unlock();
-    }
+    // 列表行即详情数据，不再请求
+    const data = modalApi.getData();
+    if (!data?.id) return;
+    detailData.value = data;
   },
 });
 </script>
@@ -45,6 +38,6 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="formData" />
+    <Descriptions :data="detailData" />
   </Modal>
 </template>

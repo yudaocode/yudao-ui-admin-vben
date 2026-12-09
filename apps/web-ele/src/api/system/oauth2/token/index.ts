@@ -21,7 +21,7 @@ export interface OAuth2AccessTokenRespVO {
   expiresTime: Date; // 过期时间
 }
 
-/** 查询 OAuth2.0 令牌分页 */
+/** 查询访问令牌分页 */
 export function getOAuth2TokenPage(params: OAuth2AccessTokenPageReqVO) {
   return requestClient.get<PageResult<OAuth2AccessTokenRespVO>>(
     '/system/oauth2-token/page',
@@ -31,7 +31,7 @@ export function getOAuth2TokenPage(params: OAuth2AccessTokenPageReqVO) {
   );
 }
 
-/** 删除 OAuth2.0 令牌 */
+/** 删除访问令牌 */
 export function deleteOAuth2Token(accessToken: string) {
   return requestClient.delete<boolean>(
     `/system/oauth2-token/delete?accessToken=${accessToken}`,

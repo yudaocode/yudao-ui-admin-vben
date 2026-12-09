@@ -35,7 +35,7 @@ export interface TenantPackageSimpleRespVO {
   name: string; // 套餐名
 }
 
-/** 租户套餐列表 */
+/** 查询租户套餐分页 */
 export function getTenantPackagePage(params: TenantPackagePageReqVO) {
   return requestClient.get<PageResult<TenantPackageRespVO>>(
     '/system/tenant-package/page',
@@ -43,7 +43,7 @@ export function getTenantPackagePage(params: TenantPackagePageReqVO) {
   );
 }
 
-/** 查询租户套餐详情 */
+/** 查询租户套餐 */
 export function getTenantPackage(id: number) {
   return requestClient.get<TenantPackageRespVO>(
     `/system/tenant-package/get?id=${id}`,
@@ -55,7 +55,7 @@ export function createTenantPackage(data: TenantPackageSaveReqVO) {
   return requestClient.post<number>('/system/tenant-package/create', data);
 }
 
-/** 修改租户套餐 */
+/** 更新租户套餐 */
 export function updateTenantPackage(data: TenantPackageSaveReqVO) {
   return requestClient.put<boolean>('/system/tenant-package/update', data);
 }
@@ -74,7 +74,7 @@ export function deleteTenantPackageList(ids: number[]) {
   );
 }
 
-/** 获取租户套餐精简信息列表 */
+/** 查询租户套餐精简列表 */
 export function getSimpleTenantPackageList() {
   return requestClient.get<TenantPackageSimpleRespVO[]>(
     '/system/tenant-package/get-simple-list',

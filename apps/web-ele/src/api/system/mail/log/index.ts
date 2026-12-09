@@ -43,7 +43,7 @@ export function getMailLogPage(params: MailLogPageReqVO) {
   });
 }
 
-/** 查询邮件日志详情 */
+/** 查询邮件日志 */
 export function getMailLog(id: number) {
   return requestClient.get<MailLogRespVO>('/system/mail-log/get', {
     params: { id },

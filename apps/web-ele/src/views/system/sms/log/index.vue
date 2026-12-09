@@ -1,3 +1,4 @@
+<!-- 短信日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SmsLogRespVO } from '#/api/system/sms/log';
@@ -23,20 +24,15 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportSmsLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '短信日志.xls', source: data });
-}
-
 /** 查看短信日志详情 */
 function handleDetail(row: SmsLogRespVO) {
   detailModalApi.setData(row).open();
+}
+
+/** 导出短信日志 */
+async function handleExport() {
+  const data = await exportSmsLog(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '短信日志.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -83,7 +79,8 @@ onMounted(async () => {
       <DocAlert title="短信配置" url="https://doc.iocoder.cn/sms/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
     <Grid table-title="短信日志列表">
       <template #toolbar-tools>
         <TableAction

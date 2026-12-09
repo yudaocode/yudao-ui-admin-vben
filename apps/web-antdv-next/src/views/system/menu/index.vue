@@ -1,3 +1,4 @@
+<!-- 菜单树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MenuRespVO } from '#/api/system/menu';
@@ -26,25 +27,16 @@ const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const isExpanded = ref(false);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建菜单 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 添加下级菜单 */
-function handleAppend(row: MenuRespVO) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑菜单 */
-function handleEdit(row: MenuRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑菜单 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除菜单 */
@@ -54,8 +46,10 @@ async function handleDelete(row: MenuRespVO) {
     duration: 0,
   });
   try {
-    await deleteMenu(row.id!);
+    // 发起删除
+    await deleteMenu(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -75,9 +69,8 @@ async function handleStatusChange(status: number, row: MenuRespVO) {
   return true;
 }
 
-/** 切换树形展开/收缩状态 */
-const isExpanded = ref(false);
-function handleExpand() {
+/** 展开或折叠全部菜单 */
+function handleToggleExpandAll() {
   isExpanded.value = !isExpanded.value;
   gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
@@ -128,7 +121,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="菜单路由" url="https://doc.iocoder.cn/vue3/route/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="菜单列表">
       <template #toolbar-tools>
         <TableAction
@@ -138,12 +130,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:menu:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />
@@ -162,14 +154,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['system:menu:create'],
-              onClick: handleAppend.bind(null, row),
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['system:menu:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -186,5 +178,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,3 +1,4 @@
+<!-- 站内信列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { NotifyMessageRespVO } from '#/api/system/notify/message';
@@ -16,17 +17,12 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
 /** 查看站内信详情 */
 function handleDetail(row: NotifyMessageRespVO) {
   detailModalApi.setData(row).open();
 }
 
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
@@ -63,7 +59,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="站内信" url="https://doc.iocoder.cn/notify/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
     <Grid table-title="站内信列表">
       <template #actions="{ row }">
         <TableAction

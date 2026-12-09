@@ -1,3 +1,4 @@
+<!-- 邮件日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MailLogRespVO } from '#/api/system/mail/log';
@@ -18,17 +19,12 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 查看邮件日志 */
+/** 查看邮件日志详情 */
 function handleDetail(row: MailLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
-const [Grid, gridApi] = useVbenVxeGrid({
+const [Grid] = useVbenVxeGrid({
   formOptions: {
     schema: useGridFormSchema(),
   },
@@ -58,13 +54,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MailLogRespVO>,
 });
 </script>
+
 <template>
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="邮件配置" url="https://doc.iocoder.cn/mail" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
     <Grid table-title="邮件日志列表">
       <template #userInfo="{ row }">
         <div v-if="row.userType && row.userId" class="flex items-center gap-1">
@@ -87,5 +83,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
   </Page>
 </template>

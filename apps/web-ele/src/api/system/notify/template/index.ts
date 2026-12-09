@@ -66,7 +66,7 @@ export function getSimpleNotifyTemplateList() {
   );
 }
 
-/** 查询站内信模版详情 */
+/** 查询站内信模版 */
 export function getNotifyTemplate(id: number) {
   return requestClient.get<NotifyTemplateRespVO>(
     `/system/notify-template/get?id=${id}`,
@@ -78,7 +78,7 @@ export function createNotifyTemplate(data: NotifyTemplateSaveReqVO) {
   return requestClient.post<number>('/system/notify-template/create', data);
 }
 
-/** 修改站内信模版 */
+/** 更新站内信模版 */
 export function updateNotifyTemplate(data: NotifyTemplateSaveReqVO) {
   return requestClient.put<boolean>('/system/notify-template/update', data);
 }

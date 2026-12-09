@@ -1,3 +1,4 @@
+<!-- 操作日志列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
@@ -17,20 +18,15 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportOperateLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '操作日志.xls', source: data });
-}
-
 /** 查看操作日志详情 */
 function handleDetail(row: OperateLogRespVO) {
   detailModalApi.setData(row).open();
+}
+
+/** 导出操作日志 */
+async function handleExport() {
+  const data = await exportOperateLog(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '操作日志.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -70,7 +66,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="系统日志" url="https://doc.iocoder.cn/system-log/" />
     </template>
 
-    <DetailModal @success="handleRefresh" />
+    <!-- 详情弹窗 -->
+    <DetailModal />
     <Grid table-title="操作日志列表">
       <template #toolbar-tools>
         <TableAction

@@ -71,7 +71,7 @@ export function getSimpleSmsTemplateList() {
   );
 }
 
-/** 查询短信模板详情 */
+/** 查询短信模板 */
 export function getSmsTemplate(id: number) {
   return requestClient.get<SmsTemplateRespVO>(
     `/system/sms-template/get?id=${id}`,
@@ -83,7 +83,7 @@ export function createSmsTemplate(data: SmsTemplateSaveReqVO) {
   return requestClient.post<number>('/system/sms-template/create', data);
 }
 
-/** 修改短信模板 */
+/** 更新短信模板 */
 export function updateSmsTemplate(data: SmsTemplateSaveReqVO) {
   return requestClient.put<boolean>('/system/sms-template/update', data);
 }
@@ -100,7 +100,7 @@ export function deleteSmsTemplateList(ids: number[]) {
   );
 }
 
-/** 导出短信模板 */
+/** 导出短信模板 Excel */
 export function exportSmsTemplate(params: SmsTemplatePageReqVO) {
   return requestClient.download('/system/sms-template/export-excel', {
     params,

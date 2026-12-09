@@ -49,7 +49,7 @@ export function getMailAccountPage(params: MailAccountPageReqVO) {
   );
 }
 
-/** 查询邮箱账号详情 */
+/** 查询邮箱账号 */
 export function getMailAccount(id: number) {
   return requestClient.get<MailAccountRespVO>(
     `/system/mail-account/get?id=${id}`,
@@ -61,7 +61,7 @@ export function createMailAccount(data: MailAccountSaveReqVO) {
   return requestClient.post<number>('/system/mail-account/create', data);
 }
 
-/** 修改邮箱账号 */
+/** 更新邮箱账号 */
 export function updateMailAccount(data: MailAccountSaveReqVO) {
   return requestClient.put<boolean>('/system/mail-account/update', data);
 }
@@ -78,7 +78,7 @@ export function deleteMailAccountList(ids: number[]) {
   );
 }
 
-/** 获得邮箱账号精简列表 */
+/** 查询邮箱账号精简列表 */
 export function getSimpleMailAccountList() {
   return requestClient.get<MailAccountSimpleRespVO[]>(
     '/system/mail-account/simple-list',

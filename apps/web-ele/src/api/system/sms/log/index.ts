@@ -47,7 +47,7 @@ export function getSmsLogPage(params: SmsLogPageReqVO) {
   });
 }
 
-/** 导出短信日志 */
+/** 导出短信日志 Excel */
 export function exportSmsLog(params: SmsLogPageReqVO) {
   return requestClient.download('/system/sms-log/export-excel', { params });
 }

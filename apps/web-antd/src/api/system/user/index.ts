@@ -82,7 +82,7 @@ export function getUserPage(params: UserPageReqVO) {
   });
 }
 
-/** 查询用户详情 */
+/** 查询用户 */
 export function getUser(id: number) {
   return requestClient.get<UserRespVO>(`/system/user/get?id=${id}`);
 }
@@ -99,7 +99,7 @@ export function createUser(data: UserSaveReqVO) {
   return requestClient.post<number>('/system/user/create', data);
 }
 
-/** 修改用户 */
+/** 更新用户 */
 export function updateUser(data: UserSaveReqVO) {
   return requestClient.put<boolean>('/system/user/update', data);
 }
@@ -116,7 +116,7 @@ export function deleteUserList(ids: number[]) {
   );
 }
 
-/** 导出用户 */
+/** 导出用户 Excel */
 export function exportUser(params: UserPageReqVO) {
   return requestClient.download('/system/user/export-excel', { params });
 }
@@ -134,31 +134,31 @@ export function importUser(file: File, updateSupport: boolean) {
   });
 }
 
-/** 用户密码重置 */
+/** 重置用户密码 */
 export function resetUserPassword(id: number, password: string) {
   const data: UserUpdatePasswordReqVO = { id, password };
   return requestClient.put<boolean>('/system/user/update-password', data);
 }
 
-/** 用户状态修改 */
+/** 更新用户状态 */
 export function updateUserStatus(id: number, status: number) {
   const data: UserUpdateStatusReqVO = { id, status };
   return requestClient.put<boolean>('/system/user/update-status', data);
 }
 
-/** 获取用户精简信息列表 */
+/** 查询用户精简列表 */
 export function getSimpleUserList() {
   return requestClient.get<UserSimpleRespVO[]>('/system/user/simple-list');
 }
 
-/** 按用户编号查询用户精简信息 */
+/** 查询用户精简信息 */
 export function getSimpleUser(id: number | string) {
   return requestClient.get<UserSimpleRespVO>('/system/user/get-simple', {
     params: { id },
   });
 }
 
-/** 按昵称模糊搜索用户 */
+/** 按昵称查询用户精简列表 */
 export function getSimpleUserListByNickname(nickname: string) {
   return requestClient.get<UserSimpleRespVO[]>(
     '/system/user/list-by-nickname',

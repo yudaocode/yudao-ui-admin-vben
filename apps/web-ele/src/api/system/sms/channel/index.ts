@@ -49,14 +49,14 @@ export function getSmsChannelPage(params: SmsChannelPageReqVO) {
   );
 }
 
-/** 获得短信渠道精简列表 */
+/** 查询短信渠道精简列表 */
 export function getSimpleSmsChannelList() {
   return requestClient.get<SmsChannelSimpleRespVO[]>(
     '/system/sms-channel/simple-list',
   );
 }
 
-/** 查询短信渠道详情 */
+/** 查询短信渠道 */
 export function getSmsChannel(id: number) {
   return requestClient.get<SmsChannelRespVO>(
     `/system/sms-channel/get?id=${id}`,
@@ -68,7 +68,7 @@ export function createSmsChannel(data: SmsChannelSaveReqVO) {
   return requestClient.post<number>('/system/sms-channel/create', data);
 }
 
-/** 修改短信渠道 */
+/** 更新短信渠道 */
 export function updateSmsChannel(data: SmsChannelSaveReqVO) {
   return requestClient.put<boolean>('/system/sms-channel/update', data);
 }

@@ -1,3 +1,4 @@
+<!-- 访问令牌列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OAuth2AccessTokenRespVO } from '#/api/system/oauth2/token';
@@ -18,42 +19,48 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 刷新表格 */
+const checkedIds = ref<string[]>([]);
+
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 删除 OAuth2 令牌 */
+/** 删除访问令牌 */
 async function handleDelete(row: OAuth2AccessTokenRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', ['令牌']),
   });
   try {
+    // 发起删除
     await deleteOAuth2Token(row.accessToken);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', ['令牌']));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 批量删除 OAuth2 令牌 */
+/** 批量删除访问令牌 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteOAuth2Token(checkedIds.value.join(','));
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<string[]>([]);
+/** 记录勾选的访问令牌 */
 function handleRowCheckboxChange({
   records,
 }: {

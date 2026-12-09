@@ -8,8 +8,8 @@ import { useVbenForm } from '#/adapter/form';
 import { importUser, importUserTemplate } from '#/api/system/user';
 
 import { useImportFormSchema } from '../data';
-type FileType = any;
-const emit = defineEmits(['success']);
+
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -23,14 +23,13 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       const result = await importUser(data.file, data.updateSupport);
       const text = [
         `新增成功数量：${result.createUsernames.length}；${result.createUsernames.join('、')}`,
@@ -41,8 +40,8 @@ const [Modal, modalApi] = useVbenModal({
           .map(([username, reason]) => `${username}：${reason}`)
           .join('；')}`,
       ].join('\n');
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       await alert(text, '导入结果');
     } finally {
@@ -52,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 上传前 */
-function beforeUpload(file: FileType) {
+function beforeUpload(file: File) {
   formApi.setFieldValue('file', file);
   return false;
 }
@@ -62,7 +61,7 @@ function handleRemove() {
   formApi.setFieldValue('file', undefined);
 }
 
-/** 下载模版 */
+/** 下载用户导入模板 */
 async function handleDownload() {
   const data = await importUserTemplate();
   downloadFileFromBlobPart({ fileName: '用户导入模板.xls', source: data });

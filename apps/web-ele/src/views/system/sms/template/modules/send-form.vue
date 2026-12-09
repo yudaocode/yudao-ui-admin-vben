@@ -15,7 +15,7 @@ import { sendSms } from '#/api/system/sms/template';
 
 import { useSendSmsFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formData = ref<SmsTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
@@ -30,36 +30,32 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<SmsTemplateRespVO>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 构建发送请求
-    const values = await formApi.getValues();
-    const paramsObj: Record<string, string> = {};
-    if (formData.value?.params) {
-      formData.value.params.forEach((param) => {
-        paramsObj[param] = values[`param_${param}`];
-      });
-    }
-    const data: SmsTemplateSendReqVO = {
-      mobile: values.mobile,
-      templateCode: formData.value?.code || '',
-      templateParams: paramsObj,
-    };
-
-    // 提交表单
     try {
+      // 构建发送请求
+      const values = await formApi.getValues();
+      const paramsObj: Record<string, string> = {};
+      if (formData.value?.params) {
+        formData.value.params.forEach((param) => {
+          paramsObj[param] = values[`param_${param}`];
+        });
+      }
+      const data: SmsTemplateSendReqVO = {
+        mobile: values.mobile,
+        templateCode: formData.value?.code || '',
+        templateParams: paramsObj,
+      };
+      // 提交请求
       await sendSms(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success('短信发送成功');
-    } catch (error) {
-      console.error('发送短信失败', error);
     } finally {
       modalApi.unlock();
     }
@@ -69,11 +65,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 获取数据
-    const data = modalApi.getData() as SmsTemplateRespVO;
-    if (!data) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     formData.value = data;
     // 更新 form schema
     const schema = buildFormSchema();

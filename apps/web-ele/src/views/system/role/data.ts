@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { RoleSaveReqVO } from '#/api/system/role';
 
 import {
   CommonStatusEnum,
@@ -12,7 +13,7 @@ import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<RoleSaveReqVO>[] {
   return [
     {
       fieldName: 'id',

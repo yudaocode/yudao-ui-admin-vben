@@ -34,7 +34,7 @@ export function getNoticePage(params: NoticePageReqVO) {
   });
 }
 
-/** 查询通知公告详情 */
+/** 查询通知公告 */
 export function getNotice(id: number) {
   return requestClient.get<NoticeRespVO>(`/system/notice/get?id=${id}`);
 }
@@ -44,7 +44,7 @@ export function createNotice(data: NoticeSaveReqVO) {
   return requestClient.post<number>('/system/notice/create', data);
 }
 
-/** 修改通知公告 */
+/** 更新通知公告 */
 export function updateNotice(data: NoticeSaveReqVO) {
   return requestClient.put<boolean>('/system/notice/update', data);
 }

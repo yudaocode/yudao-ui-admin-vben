@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MailTemplateSaveReqVO } from '#/api/system/mail/template';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -9,7 +10,7 @@ import { getSimpleMailAccountList } from '#/api/system/mail/account';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+export function useFormSchema(): VbenFormSchema<MailTemplateSaveReqVO>[] {
   return [
     {
       fieldName: 'id',
@@ -232,7 +233,7 @@ export function useGridColumns(
       field: 'accountId',
       title: '邮箱账号',
       minWidth: 120,
-      formatter: ({ cellValue }) => getAccountMail?.(cellValue) || '-',
+      formatter: ({ cellValue }) => getAccountMail?.(cellValue) ?? '',
     },
     {
       field: 'nickname',

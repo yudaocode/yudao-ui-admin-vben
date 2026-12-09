@@ -65,7 +65,7 @@ export function updateAllNotifyMessageRead() {
   return requestClient.put<boolean>('/system/notify-message/update-all-read');
 }
 
-/** 查询当前用户的最新站内信列表 */
+/** 查询当前用户的最新未读站内信列表 */
 export function getUnreadNotifyMessageList() {
   return requestClient.get<NotifyMessageRespVO[]>(
     '/system/notify-message/get-unread-list',

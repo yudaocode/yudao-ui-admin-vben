@@ -1,3 +1,4 @@
+<!-- 站内信模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { NotifyTemplateRespVO } from '#/api/system/notify/template';
@@ -30,25 +31,16 @@ const [SendModal, sendModalApi] = useVbenModal({
   connectedComponent: SendForm,
   destroyOnClose: true,
 });
+const checkedIds = ref<number[]>([]);
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建站内信模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑站内信模板 */
-function handleEdit(row: NotifyTemplateRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 发送测试站内信 */
-function handleSend(row: NotifyTemplateRespVO) {
-  sendModalApi.setData(row).open();
+/** 新增或编辑站内信模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除站内信模板 */
@@ -57,8 +49,10 @@ async function handleDelete(row: NotifyTemplateRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteNotifyTemplate(row.id!);
+    // 发起删除
+    await deleteNotifyTemplate(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -72,22 +66,29 @@ async function handleDeleteBatch() {
     text: $t('ui.actionMessage.deletingBatch'),
   });
   try {
+    // 发起批量删除
     await deleteNotifyTemplateList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的站内信模板编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: NotifyTemplateRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
+}
+
+/** 发送测试站内信 */
+function handleSend(row: NotifyTemplateRespVO) {
+  sendModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -131,8 +132,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="站内信" url="https://doc.iocoder.cn/notify/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
-    <SendModal />
     <Grid table-title="站内信模板列表">
       <template #toolbar-tools>
         <TableAction
@@ -142,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['system:notify-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -164,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['system:notify-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '测试',
@@ -189,5 +188,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 测试发送弹窗 -->
+    <SendModal />
   </Page>
 </template>

@@ -53,19 +53,19 @@ export interface MenuSimpleRespVO {
   children?: MenuSimpleRespVO[]; // 子菜单，前端构树使用
 }
 
-/** 获取菜单精简信息列表 */
+/** 查询菜单精简列表 */
 export async function getSimpleMenuList() {
   return requestClient.get<MenuSimpleRespVO[]>('/system/menu/simple-list');
 }
 
-/** 获取菜单列表 */
+/** 查询菜单列表 */
 export async function getMenuList(params?: MenuListReqVO) {
   return requestClient.get<MenuRespVO[]>('/system/menu/list', {
     params,
   });
 }
 
-/** 获取菜单详情 */
+/** 查询菜单 */
 export async function getMenu(id: number) {
   return requestClient.get<MenuRespVO>(`/system/menu/get?id=${id}`);
 }
@@ -75,7 +75,7 @@ export async function createMenu(data: MenuSaveVO) {
   return requestClient.post<number>('/system/menu/create', data);
 }
 
-/** 修改菜单 */
+/** 更新菜单 */
 export async function updateMenu(data: MenuSaveVO) {
   return requestClient.put<boolean>('/system/menu/update', data);
 }
