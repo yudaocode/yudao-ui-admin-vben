@@ -1,3 +1,4 @@
+<!-- AI 短剧市场页：展示管理员公开的成片；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script lang="ts" setup>
 import type { AiDramaPublicRespVO } from '#/api/ai1/creation/drama/project';
 
@@ -27,7 +28,6 @@ import { formatDramaDuration } from '#/views/ai1/utils/format';
 
 import { DramaProjectPublicDetail } from '../project/components';
 
-/** AI 短剧：短剧市场，展示管理员公开的成片；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiDramaMarket' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
@@ -35,9 +35,9 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const loading = ref(true); // 列表的加载中
-const list = ref<AiDramaPublicRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(true);
+const list = ref<AiDramaPublicRespVO[]>([]);
+const total = ref(0);
 const ASPECT_RATIO_OPTIONS = DRAMA_ASPECT_RATIOS.map((item) => ({
   label: item,
   value: item,
@@ -50,8 +50,8 @@ const queryParams = reactive({
   durationType: undefined as number | undefined,
 });
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const data = await getDramaProjectMarketPage(queryParams);
@@ -65,25 +65,25 @@ async function getList() {
 /** 搜索：回到第一页 */
 function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
-/** 重置搜索 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.keyword = undefined;
   queryParams.aspectRatio = undefined;
   queryParams.durationType = undefined;
   handleQuery();
 }
 
-/** 查看详情 */
+/** 查看短剧详情 */
 function handleDetail(item: AiDramaPublicRespVO) {
   detailModalApi.setData({ id: item.id }).open();
 }
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
@@ -127,7 +127,7 @@ onMounted(() => {
               </template>
               搜索
             </Button>
-            <Button @click="resetQuery">
+            <Button @click="handleReset">
               <template #icon>
                 <IconifyIcon
                   icon="lucide:rotate-ccw"
@@ -210,7 +210,7 @@ onMounted(() => {
             :total="total"
             :show-total="(count: number) => `共 ${count} 条`"
             show-size-changer
-            @change="() => getList()"
+            @change="() => handleRefresh()"
           />
         </div>
       </Card>

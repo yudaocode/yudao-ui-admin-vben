@@ -60,6 +60,7 @@ function handlePlayError(error: any) {
   }
 }
 
+/** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value;
   if (!audio || !current.value) {
@@ -85,6 +86,7 @@ function readDuration() {
   }
 }
 
+/** 播放进度更新 */
 function handleTimeUpdate() {
   const audio = audioRef.value;
   if (!audio) {
@@ -122,6 +124,7 @@ function handleEnded() {
   }
 }
 
+/** 音频加载失败：切换、关闭时的中止不提示 */
 function handleError() {
   const audio = audioRef.value;
   // 已无 src（关闭、切换）或加载被中止：不提示

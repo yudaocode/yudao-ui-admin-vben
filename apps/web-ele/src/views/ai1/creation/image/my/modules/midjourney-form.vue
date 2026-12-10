@@ -100,6 +100,7 @@ const dimensions = ref('SQUARE');
 const swapSourceUrl = ref('');
 const swapTargetUrl = ref('');
 
+/** 选项块的样式：选中时高亮 */
 function getChipClass(active: boolean) {
   return active
     ? 'border-primary bg-primary/5'
@@ -186,8 +187,8 @@ function handleRandomHotWord() {
   ] as string;
 }
 
-/** 生成专业绘画指令 */
 const optimizing = ref(false);
+/** 生成专业绘画指令 */
 async function handleOptimizePrompt() {
   if (!formData.value.prompt?.trim()) {
     ElMessage.warning('请先输入画面描述');
@@ -202,8 +203,8 @@ async function handleOptimizePrompt() {
   }
 }
 
-/** 提交 */
 const submitting = ref(false);
+/** 提交 */
 async function handleSubmit() {
   // 1. 校验各模式需要的图片
   const data = formData.value;

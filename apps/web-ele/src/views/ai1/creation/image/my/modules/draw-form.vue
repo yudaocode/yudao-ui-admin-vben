@@ -74,12 +74,14 @@ const acceptText = computed(() =>
   (props.capability.reference.accept || []).join(' / '),
 );
 
+/** 选项块的样式：选中时高亮 */
 function getChipClass(active: boolean) {
   return active
     ? 'border-primary bg-primary/5'
     : 'border-border hover:border-primary';
 }
 
+/** 尺寸对应的比例文案 */
 function getRatioText(size: string) {
   const { width, height } = parseSize(size);
   return getSizeRatio(width, height);
@@ -107,8 +109,8 @@ function handleRandomHotWord() {
     ImageHotWords[Math.floor(Math.random() * ImageHotWords.length)];
 }
 
-/** 生成专业绘画指令 */
 const optimizing = ref(false);
+/** 生成专业绘画指令 */
 async function handleOptimizePrompt() {
   if (!formData.value.prompt?.trim()) {
     ElMessage.warning('请先输入画面描述');
@@ -123,8 +125,8 @@ async function handleOptimizePrompt() {
   }
 }
 
-/** 提交 */
 const submitting = ref(false);
+/** 提交 */
 async function handleSubmit() {
   const data = formData.value;
   if (!data.prompt?.trim()) {

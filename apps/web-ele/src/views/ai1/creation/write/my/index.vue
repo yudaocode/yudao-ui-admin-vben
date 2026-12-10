@@ -1,3 +1,4 @@
+<!-- 写作创作页 -->
 <script lang="ts" setup>
 import type { AiWriteTypeEnum } from '@vben/constants';
 

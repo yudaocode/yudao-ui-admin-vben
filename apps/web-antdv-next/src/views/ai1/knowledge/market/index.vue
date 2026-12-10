@@ -1,3 +1,4 @@
+<!-- 知识库市场页：只展示摘要，在 Agent 表单中选择使用 -->
 <script lang="ts" setup>
 import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 
@@ -27,7 +28,6 @@ import { MarketCard } from '#/views/ai1/components';
 
 import { KnowledgeForm } from '../components';
 
-/** AI 知识库市场：只展示摘要，在 Agent 表单中选择使用 */
 defineOptions({ name: 'AiKnowledgeMarket' });
 
 const router = useRouter(); // 路由：自己的库跳回个人列表
@@ -40,17 +40,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 }); // 查看：只读展示知识库配置（复用知识库表单），不含文档、分段
 
-const loading = ref(true); // 列表的加载中
-const list = ref<AiKnowledgeRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(true);
+const list = ref<AiKnowledgeRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 12,
   name: undefined as string | undefined,
 });
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const data = await getKnowledgeMarketPage(queryParams);
@@ -61,19 +61,19 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.name = undefined;
   handleQuery();
 }
 
-/** 查看 */
+/** 查看知识库详情 */
 function handleDetail(item: AiKnowledgeRespVO) {
   formModalApi.setData({ type: 'detail', id: item.id }).open();
 }
@@ -85,7 +85,7 @@ function handleManage() {
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
@@ -93,7 +93,7 @@ onMounted(() => {
   <Page auto-content-height>
     <FormModal />
     <div class="flex h-full flex-col gap-2">
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <Card :styles="{ body: { paddingBottom: '0' } }">
         <Form layout="inline">
           <FormItem label="知识库名称" class="mb-4">
@@ -112,7 +112,7 @@ onMounted(() => {
               </template>
               搜索
             </Button>
-            <Button @click="resetQuery">
+            <Button @click="handleReset">
               <template #icon>
                 <IconifyIcon icon="lucide:rotate-ccw" />
               </template>
@@ -192,7 +192,7 @@ onMounted(() => {
             :page-size-options="['12', '24', '48']"
             :show-total="(value: number) => `共 ${value} 条`"
             show-size-changer
-            @change="() => getList()"
+            @change="() => handleRefresh()"
           />
         </div>
       </Card>

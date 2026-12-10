@@ -33,7 +33,7 @@ const emit = defineEmits<{
 
 const modelValue = defineModel<number>(); // 选中的模型编号
 
-const list = ref<AiModelRespVO[]>([]); // 模型列表
+const list = ref<AiModelRespVO[]>([]);
 const options = computed(() =>
   list.value.map((item) => ({ label: item.name, value: item.id, item })),
 ); // 下拉选项：optionRender 通过 item 读取图标、描述
@@ -60,7 +60,7 @@ function findModel(value: unknown) {
   return list.value.find((item) => item.id === value);
 }
 
-/** 监听模型类型、平台变化 */
+/** 监听模型类型、平台、供应商变化 */
 watch(() => [props.type, props.platform, props.providerId], getList, {
   immediate: true,
 });

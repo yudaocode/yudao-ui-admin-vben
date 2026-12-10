@@ -1,3 +1,4 @@
+<!-- Agent 会话聊天页 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '#/api/ai1/agent';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -72,10 +73,9 @@ import {
   SessionMessageInput,
   SessionMessageSources,
 } from '../components';
-import SessionMessageList from '../modules/message-list.vue';
-import SessionList from '../modules/session-list.vue';
+import SessionMessageList from './modules/message-list.vue';
+import SessionList from './modules/session-list.vue';
 
-/** AI Agent 会话 */
 defineOptions({ name: 'AiSession' });
 
 const route = useRoute();

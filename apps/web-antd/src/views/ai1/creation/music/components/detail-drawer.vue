@@ -79,8 +79,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 
-/** 复制链接：当前页面地址 + ?id= */
 const { copy, isSupported } = useClipboard({ legacy: true });
+/** 复制链接：当前页面地址 + ?id= */
 async function handleCopyLink() {
   if (!detail.value) {
     return;

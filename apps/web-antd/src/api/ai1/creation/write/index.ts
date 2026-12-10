@@ -13,7 +13,7 @@ const accessStore = useAccessStore();
 export interface AiWritePageReqVO extends PageParam {
   userId?: number; // 用户编号
   type?: number; // 写作类型，参见 AiWriteTypeEnum 枚举
-  platform?: string; // 平台
+  platform?: string; // 平台，参见 AiPlatformEnum 枚举
   createTime?: string[]; // 创建时间
 }
 
@@ -38,10 +38,10 @@ export interface AiWriteGenerateReqVO {
   modelId: number; // 模型编号，必须是启用的对话模型
   prompt?: string; // 写作主题 / 要求 / 回复要点 / 补充说明（按场景）
   originalContent?: string; // 原文 / 本周完成事项（按场景）
-  length?: number; // 长度
-  format?: number; // 格式
-  tone?: number; // 语气
-  language?: number; // 输出语言
+  length?: number; // 长度，参见 ai1_write_length 字典
+  format?: number; // 格式，参见 ai1_write_format 字典
+  tone?: number; // 语气，参见 ai1_write_tone 字典
+  language?: number; // 输出语言，参见 ai1_write_language 字典
   sceneParams?: AiWriteSceneParams; // 场景参数（周报、小红书、润色 / 改写、文本翻译使用）
 }
 
@@ -58,16 +58,16 @@ export interface AiWriteGenerateRespVO {
 export interface AiWriteRespVO {
   id: number; // 编号
   userId: number; // 用户编号
-  type?: number; // 写作类型
-  platform: string; // 平台
+  type?: number; // 写作类型，参见 AiWriteTypeEnum 枚举
+  platform: string; // 平台，参见 AiPlatformEnum 枚举
   model: string; // 模型
   prompt: string; // 生成内容提示
   generatedContent?: string; // 生成的内容
   originalContent?: string; // 原文
-  length?: number; // 长度提示词
-  format?: number; // 格式提示词
-  tone?: number; // 语气提示词
-  language?: number; // 语言提示词
+  length?: number; // 长度提示词，参见 ai1_write_length 字典
+  format?: number; // 格式提示词，参见 ai1_write_format 字典
+  tone?: number; // 语气提示词，参见 ai1_write_tone 字典
+  language?: number; // 语言提示词，参见 ai1_write_language 字典
   sceneParams?: AiWriteSceneParams | null; // 场景参数，旧记录为空
   errorMessage?: string; // 错误信息
   requestId?: string; // 请求编号
@@ -77,7 +77,7 @@ export interface AiWriteRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 写作生成（流式） */
+/** 生成写作内容（流式） */
 export function writeStream({
   data,
   onClose,
@@ -107,7 +107,7 @@ export function writeStream({
   });
 }
 
-/** 获得写作分页 */
+/** 查询写作分页 */
 export function getWritePage(params: AiWritePageReqVO) {
   return requestClient.get<PageResult<AiWriteRespVO>>(`/ai1/write/page`, {
     params,

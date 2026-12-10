@@ -1,3 +1,4 @@
+<!-- Agent 市场页：浏览公开的 Agent，开始对话 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '#/api/ai1/agent';
 
@@ -26,14 +27,13 @@ import { getAgentMarketPage } from '#/api/ai1/agent';
 import { DictTag } from '#/components/dict-tag';
 import { MarketCard } from '#/views/ai1/components';
 
-/** Agent 市场：浏览公开的 Agent，开始对话 */
 defineOptions({ name: 'AiAgentMarket' });
 
 const router = useRouter();
 
-const loading = ref(true); // 列表的加载中
-const list = ref<AiAgentRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(true);
+const list = ref<AiAgentRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 12,
@@ -41,8 +41,8 @@ const queryParams = reactive({
   category: undefined as number | undefined,
 });
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const data = await getAgentMarketPage(queryParams);
@@ -53,14 +53,14 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.name = undefined;
   queryParams.category = undefined;
   handleQuery();
@@ -73,14 +73,14 @@ function handleChat(row: AiAgentRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page auto-content-height>
     <div class="flex h-full flex-col gap-2">
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <Card :body-style="{ paddingBottom: '0' }">
         <Form layout="inline">
           <Form.Item label="Agent 名称" class="mb-4">
@@ -108,7 +108,7 @@ onMounted(() => {
               </template>
               搜索
             </Button>
-            <Button @click="resetQuery">
+            <Button @click="handleReset">
               <template #icon>
                 <IconifyIcon icon="lucide:rotate-ccw" />
               </template>
@@ -175,7 +175,7 @@ onMounted(() => {
             :page-size-options="['12', '24', '48']"
             :show-total="(value: number) => `共 ${value} 条`"
             show-size-changer
-            @change="() => getList()"
+            @change="() => handleRefresh()"
           />
         </div>
       </Card>

@@ -1,3 +1,4 @@
+<!-- 视频生成管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiVideoRespVO } from '#/api/ai1/creation/video';
@@ -14,7 +15,6 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** AI 视频：视频生成管理 */
 defineOptions({ name: 'AiVideoManager' });
 
 /** 公开 / 不公开 */

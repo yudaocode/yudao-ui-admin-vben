@@ -61,7 +61,7 @@ const originType = computed(() => {
   return 'text';
 });
 
-const getTitle = computed(() => `文档预览 · ${doc.value?.name || ''}`);
+const title = computed(() => `文档预览 · ${doc.value?.name || ''}`);
 
 /** 按页签加载对应内容 */
 async function loadTab(type: PreviewType) {
@@ -114,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[900px]">
+  <Modal :title="title" class="w-[900px]">
     <ElTabs
       v-model="activeTab"
       v-loading="loading"

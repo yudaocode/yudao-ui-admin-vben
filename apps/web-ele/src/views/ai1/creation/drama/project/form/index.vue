@@ -1,3 +1,4 @@
+<!-- AI 短剧项目表单页：新建、查看、编辑共用；按 想法 → 剧本 → 资产 → 分镜与成片 分步；步骤只在前端，进入时按项目进度推断 -->
 <script lang="ts" setup>
 import type {
   AiDramaProjectDetailRespVO,
@@ -45,7 +46,6 @@ import IdeaStep from './modules/idea-step.vue';
 import ScriptStep from './modules/script-step.vue';
 import StoryboardStep from './modules/storyboard-step.vue';
 
-/** AI 短剧：项目表单，新建、查看、编辑共用；按 想法 → 剧本 → 资产 → 分镜与成片 分步；步骤只在前端，进入时按项目进度推断 */
 defineOptions({ name: 'AiDramaProject' });
 
 const DramaCanvas = defineAsyncComponent(() => import('../canvas/index.vue')); // 画布：点击「画布」时再加载

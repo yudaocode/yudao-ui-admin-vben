@@ -1,3 +1,4 @@
+<!-- 语音合成页 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import type { SpeechModel } from '#/views/ai1/utils/speech';
@@ -32,7 +33,6 @@ import Detail from './modules/detail-drawer.vue';
 import SpeechList from './modules/list.vue';
 import SpeechPlayer from './modules/player.vue';
 
-/** AI 语音：用户合成页 */
 defineOptions({ name: 'AiSpeech' });
 
 const POLL_INTERVAL = 3000; // 有生成中的语音时的刷新间隔
@@ -52,6 +52,7 @@ const latestSpeech = ref<AiSpeechRespVO>(); // 轮询拿到的最新结果，同
 const modelLoading = ref(true);
 const models = ref<SpeechModel[]>([]); // 已启用的语音模型：只保留支持语音合成的平台
 
+/** 加载语音模型 */
 async function getModels() {
   modelLoading.value = true;
   try {
@@ -65,9 +66,9 @@ async function getModels() {
 
 // ========== 我的语音 ==========
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiSpeechRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总页数
+const loading = ref(false);
+const list = ref<AiSpeechRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -106,11 +107,13 @@ function handleSubmitted() {
 
 // ========== 操作 ==========
 
+/** 播放 */
 function handlePlay(item: AiSpeechRespVO) {
   playerRef.value?.play(item);
 }
 
-function openDetail(item: AiSpeechRespVO) {
+/** 查看语音详情 */
+function handleDetail(item: AiSpeechRespVO) {
   detailDrawerApi.setData({ id: item.id }).open();
 }
 
@@ -145,6 +148,7 @@ async function handleDelete(item: AiSpeechRespVO) {
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 let polling = false; // 上一轮未结束时不再发起，避免慢响应时请求堆积
 
+/** 轮询：逐条查询生成中的语音 */
 async function poll() {
   if (polling || loading.value || !hasRunning.value) {
     return;
@@ -240,7 +244,7 @@ onBeforeUnmount(stopPolling);
               :current-id="playerState.id"
               :playing="playerState.playing"
               @play="handlePlay"
-              @detail="openDetail"
+              @detail="handleDetail"
               @again="handleAgain"
               @delete="handleDelete"
             />

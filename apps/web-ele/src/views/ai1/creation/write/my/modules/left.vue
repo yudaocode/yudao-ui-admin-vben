@@ -69,7 +69,7 @@ const targetLanguageOptions = computed(() =>
   ),
 );
 
-/** 获得数字字典的选项 */
+/** 查询数字字典的选项 */
 function getNumberDictOptions(dictType: string) {
   return getDictOptions(dictType, 'number').map((item) => ({
     label: item.label,

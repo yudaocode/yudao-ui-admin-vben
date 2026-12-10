@@ -1,3 +1,4 @@
+<!-- Agent 会话聊天页 -->
 <script lang="ts" setup>
 import type { MenuProps } from 'antdv-next';
 
@@ -73,10 +74,9 @@ import {
   SessionMessageInput,
   SessionMessageSources,
 } from '../components';
-import SessionMessageList from '../modules/message-list.vue';
-import SessionList from '../modules/session-list.vue';
+import SessionMessageList from './modules/message-list.vue';
+import SessionList from './modules/session-list.vue';
 
-/** AI Agent 会话 */
 defineOptions({ name: 'AiSession' });
 
 const route = useRoute();

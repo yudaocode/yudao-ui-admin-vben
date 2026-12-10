@@ -15,7 +15,7 @@ import { formatMusicDuration } from '#/views/ai1/utils/format';
 
 import { useDetailSchema } from '../data';
 
-const detail = ref<AiMusicRespVO>();
+const detailData = ref<AiMusicRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -27,7 +27,7 @@ const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       stopPlay();
-      detail.value = undefined;
+      detailData.value = undefined;
       return;
     }
     // 加载数据
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
         await modalApi.close();
         return;
       }
-      detail.value = music;
+      detailData.value = music;
     } finally {
       modalApi.unlock();
     }
@@ -53,9 +53,10 @@ const [Modal, modalApi] = useVbenModal({
 
 const audioRef = ref<HTMLAudioElement>(); // 播放 / 暂停
 const playing = ref(false);
+/** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value;
-  const audioUrl = detail.value?.audioUrl;
+  const audioUrl = detailData.value?.audioUrl;
   if (!audio || !audioUrl) {
     return;
   }
@@ -69,6 +70,7 @@ function togglePlay() {
   audio.play().catch(() => ElMessage.error('音频加载失败'));
 }
 
+/** 停止播放 */
 function stopPlay() {
   audioRef.value?.pause();
 }
@@ -81,7 +83,7 @@ function stopPlay() {
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="detail">
+    <Descriptions :data="detailData">
       <template #coverUrl="{ data }">
         <ElImage
           v-if="data?.coverUrl"

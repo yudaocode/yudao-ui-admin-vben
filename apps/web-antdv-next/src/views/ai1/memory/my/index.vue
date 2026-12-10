@@ -1,3 +1,4 @@
+<!-- 我的长期记忆页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentRespVO } from '#/api/ai1/agent';
@@ -13,7 +14,6 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleAgentList } from '#/api/ai1/agent';
 import { SessionMemoryDrawer } from '#/views/ai1/session/components';
 
-/** 我的记忆 */
 defineOptions({ name: 'AiMemoryMy' });
 
 const loading = ref(false);

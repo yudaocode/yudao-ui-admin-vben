@@ -1,3 +1,4 @@
+<!-- 长期记忆编辑表单 -->
 <script lang="ts" setup>
 import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 
@@ -11,10 +12,9 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-/** AI 长期记忆表单 */
 defineOptions({ name: 'AiMemoryForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -32,9 +32,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     // 提交请求：只提交正文，归属与归档进度由服务端维护
     const data = (await formApi.getValues()) as Pick<
@@ -43,8 +41,8 @@ const [Modal, modalApi] = useVbenModal({
     >;
     try {
       await updateMemory({ id: data.id, content: data.content });
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

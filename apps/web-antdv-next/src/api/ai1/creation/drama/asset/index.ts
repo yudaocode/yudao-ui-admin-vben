@@ -116,7 +116,7 @@ export interface AiDramaCharacterRespVO {
   name: string; // 角色名称
   aliases?: string; // 别名、称呼，多个以逗号分隔
   roleLevel?: string; // 角色层级，参见 AiDramaCharacterRoleLevelEnum 枚举
-  sex?: number; // 性别
+  sex?: number; // 性别，参见 SexEnum 枚举
   ageRange?: string; // 年龄段
   personalityTags?: string[]; // 性格标签
   costumeTier?: number; // 服装华丽度，参见 AiDramaCharacterCostumeTierEnum 枚举
@@ -137,7 +137,7 @@ export interface AiDramaCharacterSaveReqVO {
   name: string; // 角色名称
   aliases?: string; // 别名、称呼，多个以逗号分隔
   roleLevel?: string; // 角色层级，参见 AiDramaCharacterRoleLevelEnum 枚举
-  sex?: number; // 性别
+  sex?: number; // 性别，参见 SexEnum 枚举
   ageRange?: string; // 年龄段
   personalityTags?: string[]; // 性格标签
   costumeTier?: number; // 服装华丽度，参见 AiDramaCharacterCostumeTierEnum 枚举
@@ -220,12 +220,12 @@ export interface AiDramaVisualAssetSaveReqVO {
   shotNumbers?: number[]; // 出现的镜头序号：分镜未单独指定道具时，按它匹配
 }
 
-/** 创建角色：同时创建主形象（序号 0） */
+/** 新增角色：同时创建主形象（序号 0） */
 export function createDramaCharacter(data: AiDramaCharacterSaveReqVO) {
   return requestClient.post<number>('/ai1/drama/asset/character/create', data);
 }
 
-/** 修改角色 */
+/** 更新角色 */
 export function updateDramaCharacter(data: AiDramaCharacterSaveReqVO) {
   return requestClient.put<boolean>('/ai1/drama/asset/character/update', data);
 }
@@ -237,12 +237,12 @@ export function deleteDramaCharacter(id: number) {
   );
 }
 
-/** 创建角色形象 */
+/** 新增角色形象 */
 export function createDramaAppearance(data: AiDramaAppearanceSaveReqVO) {
   return requestClient.post<number>('/ai1/drama/asset/appearance/create', data);
 }
 
-/** 修改角色形象：可修改选用的候选图 */
+/** 更新角色形象：可修改选用的候选图 */
 export function updateDramaAppearance(data: AiDramaAppearanceSaveReqVO) {
   return requestClient.put<boolean>('/ai1/drama/asset/appearance/update', data);
 }
@@ -276,12 +276,12 @@ export function undoDramaAppearanceImage(id: number) {
   );
 }
 
-/** 创建场景 */
+/** 新增场景 */
 export function createDramaLocation(data: AiDramaLocationSaveReqVO) {
   return requestClient.post<number>('/ai1/drama/asset/location/create', data);
 }
 
-/** 修改场景：可修改选用的候选图 */
+/** 更新场景：可修改选用的候选图 */
 export function updateDramaLocation(data: AiDramaLocationSaveReqVO) {
   return requestClient.put<boolean>('/ai1/drama/asset/location/update', data);
 }
@@ -315,7 +315,7 @@ export function undoDramaLocationImage(id: number) {
   );
 }
 
-/** 创建道具 */
+/** 新增道具 */
 export function createDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   return requestClient.post<number>(
     '/ai1/drama/asset/visual-asset/create',
@@ -323,7 +323,7 @@ export function createDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   );
 }
 
-/** 修改道具 */
+/** 更新道具 */
 export function updateDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   return requestClient.put<boolean>(
     '/ai1/drama/asset/visual-asset/update',
@@ -366,7 +366,7 @@ export function createDramaAudio(data: AiDramaAudioCreateReqVO) {
   return requestClient.post<number>('/ai1/drama/asset/audio/create', data);
 }
 
-/** 修改配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
+/** 更新配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
 export function updateDramaAudio(data: AiDramaAudioUpdateReqVO) {
   return requestClient.put<boolean>('/ai1/drama/asset/audio/update', data);
 }
@@ -398,7 +398,7 @@ export function createDramaMusicAudio(data: AiDramaAudioMusicReqVO) {
   );
 }
 
-/** 添加动作参考视频：文件先通过文件上传接口上传 */
+/** 新增动作参考视频：文件先通过文件上传接口上传 */
 export function createDramaMotionReference(
   data: AiDramaMotionReferenceCreateReqVO,
 ) {

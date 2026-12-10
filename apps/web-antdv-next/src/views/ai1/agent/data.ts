@@ -13,7 +13,7 @@ import { getSimpleMcpList } from '#/api/ai1/mcp';
 import { getSimpleSkillList } from '#/api/ai1/skill';
 import { ModelProviderSelect, ModelSelect } from '#/views/ai1/model/components';
 
-import PresetQuestions from './modules/preset-questions.vue';
+import PresetQuestions from './my/modules/preset-questions.vue';
 
 /** 预设问题最多条数 */
 export const PRESET_QUESTION_MAX_COUNT = 5;

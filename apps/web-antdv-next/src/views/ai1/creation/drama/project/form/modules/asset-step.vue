@@ -44,7 +44,7 @@ import {
   hasDramaArchive,
 } from '#/views/ai1/utils/drama';
 
-import { DramaAssetImage } from '../../../components';
+import DramaAssetImage from './asset/asset-image.vue';
 import CharacterDrawer from './asset/character-drawer.vue';
 import LocationForm from './asset/location-form.vue';
 import PropForm from './asset/prop-form.vue';
@@ -138,7 +138,7 @@ async function handleGenerateMissing() {
 
 // ========== 角色 ==========
 
-/** 获得角色选用的样音 */
+/** 查找角色选用的样音 */
 function getSelectedAudio(character: AiDramaCharacterRespVO) {
   return character.audios.find((item) => item.id === character.sampleAudioId)
     ?.fileUrl;

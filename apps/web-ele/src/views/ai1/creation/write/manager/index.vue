@@ -1,3 +1,4 @@
+<!-- 写作管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWriteRespVO } from '#/api/ai1/creation/write';

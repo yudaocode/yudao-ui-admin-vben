@@ -1,3 +1,4 @@
+<!-- 技能文件管理页：按文件暂存未保存的修改，离开前确认 -->
 <script lang="ts" setup>
 import type { AiSkillFileRespVO, AiSkillRespVO } from '#/api/ai1/skill';
 
@@ -15,7 +16,6 @@ import { getSkill } from '#/api/ai1/skill';
 import FileEditor from './modules/file-editor.vue';
 import FileTree from './modules/file-tree.vue';
 
-/** AI 技能文件管理：按文件暂存未保存的修改，离开前确认 */
 defineOptions({ name: 'AiSkillFile' });
 
 const route = useRoute();

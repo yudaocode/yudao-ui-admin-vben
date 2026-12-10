@@ -1,3 +1,4 @@
+<!-- AI 短剧我的项目页：新建、编辑项目跳转到独立路由的项目表单，公开项目在独立的短剧市场 -->
 <script lang="ts" setup>
 import { onActivated, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -6,7 +7,6 @@ import { DocAlert, Page } from '@vben/common-ui';
 
 import { DramaProjectMyList } from '../project/components';
 
-/** AI 短剧：我的项目；新建、编辑项目跳转到独立路由的项目表单，公开项目在独立的短剧市场 */
 defineOptions({ name: 'AiDrama' });
 
 const router = useRouter();
@@ -14,8 +14,8 @@ const router = useRouter();
 const myListRef = ref<InstanceType<typeof DramaProjectMyList>>(); // 我的项目
 let activated = false; // 是否已激活过：首次激活时列表已自行加载
 
-/** 新建、编辑项目：同一个独立路由的项目表单，可刷新、返回 */
-function openForm(id?: number) {
+/** 新增或编辑短剧项目：同一个独立路由的项目表单，可刷新、返回 */
+function handleForm(id?: number) {
   if (id) {
     router.push({ name: 'AiDramaProject', params: { id } });
   } else {
@@ -46,8 +46,8 @@ onActivated(() => {
     <!-- 「新建项目」「短剧市场」在我的项目的工具栏，与其它列表的新增入口一致 -->
     <DramaProjectMyList
       ref="myListRef"
-      @create="openForm()"
-      @edit="openForm"
+      @create="handleForm()"
+      @edit="handleForm"
       @market="openMarket"
     />
   </Page>

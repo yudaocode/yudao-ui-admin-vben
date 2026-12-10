@@ -87,7 +87,7 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的字段；getModelName 根据模型编号获得模型名 */
+/** 列表的字段；getModelName 按模型编号查找模型名 */
 export function useTaskGridColumns(
   getModelName: (modelId?: number) => number | string,
 ): VxeTableGridOptions<AiDramaTaskRespVO>['columns'] {

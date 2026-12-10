@@ -1,3 +1,4 @@
+<!-- 思维导图管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiMindMapRespVO } from '#/api/ai1/creation/mindmap';

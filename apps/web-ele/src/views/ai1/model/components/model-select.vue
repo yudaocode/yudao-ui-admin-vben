@@ -33,7 +33,7 @@ const emit = defineEmits<{
 
 const modelValue = defineModel<number>(); // 选中的模型编号
 
-const list = ref<AiModelRespVO[]>([]); // 模型列表
+const list = ref<AiModelRespVO[]>([]);
 const selectedModel = computed(() =>
   list.value.find((item) => item.id === modelValue.value),
 );
@@ -47,7 +47,7 @@ async function getList() {
   emit('loaded', list.value);
 }
 
-/** 监听模型类型、平台变化 */
+/** 监听模型类型、平台、供应商变化 */
 watch(() => [props.type, props.platform, props.providerId], getList, {
   immediate: true,
 });

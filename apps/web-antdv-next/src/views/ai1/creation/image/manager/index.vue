@@ -1,3 +1,4 @@
+<!-- 绘图作品管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiImageRespVO } from '#/api/ai1/creation/image';
@@ -13,7 +14,6 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** AI 绘图：作品管理 */
 defineOptions({ name: 'AiImageManager' });
 
 /** 公开 / 不公开 */

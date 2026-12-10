@@ -1,3 +1,4 @@
+<!-- AI 短剧 3D 导演页：画布预演节点的白模场景、人物动作、机位与时间轴；保存为导演工程，导出白模视频后可加入项目的动作参考 -->
 <script lang="ts" setup>
 import type {
   ActionClip,
@@ -70,7 +71,6 @@ import DirectorInspector from './modules/director-inspector.vue';
 import DirectorTimeline from './modules/director-timeline.vue';
 import DirectorViewport from './modules/director-viewport.vue';
 
-/** AI 短剧：3D 导演。画布预演节点的白模场景、人物动作、机位与时间轴；保存为导演工程，导出白模视频后可加入项目的动作参考 */
 defineOptions({ name: 'AiDramaDirector' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();

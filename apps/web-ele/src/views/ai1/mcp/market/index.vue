@@ -1,3 +1,4 @@
+<!-- MCP 市场页 -->
 <script lang="ts" setup>
 import type { AiMcpRespVO } from '#/api/ai1/mcp';
 
@@ -25,20 +26,19 @@ import { MarketCard } from '#/views/ai1/components';
 import { ToolTable } from '../components';
 import { getMcpTransportLabel } from '../data';
 
-/** AI MCP 市场 */
 defineOptions({ name: 'AiMcpMarket' });
 
-const loading = ref(true); // 列表的加载中
-const list = ref<AiMcpRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(true);
+const list = ref<AiMcpRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 12,
   name: undefined as string | undefined,
 });
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const data = await getMcpMarketPage(queryParams);
@@ -49,39 +49,40 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.name = undefined;
   handleQuery();
 }
 
-/** 查看 Tool */
 const detail = ref<AiMcpRespVO>(); // 查看的 MCP
 const [DetailModal, detailModalApi] = useVbenModal({
   showConfirmButton: false,
   cancelText: '关闭',
 });
-function openDetail(item: AiMcpRespVO) {
+
+/** 查看 MCP 详情 */
+function handleDetail(item: AiMcpRespVO) {
   detail.value = item;
   detailModalApi.open();
 }
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page auto-content-height>
     <div class="flex h-full flex-col gap-2 overflow-hidden">
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <ElCard class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">
         <ElForm inline :model="queryParams" class="-mb-[18px]">
           <ElFormItem label="MCP 名称">
@@ -98,7 +99,7 @@ onMounted(() => {
               <IconifyIcon icon="ep:search" class="mr-1" />
               搜索
             </ElButton>
-            <ElButton @click="resetQuery">
+            <ElButton @click="handleReset">
               <IconifyIcon icon="ep:refresh" class="mr-1" />
               重置
             </ElButton>
@@ -145,7 +146,7 @@ onMounted(() => {
                   </span>
                 </template>
                 <template #actions>
-                  <ElButton link type="primary" @click="openDetail(item)">
+                  <ElButton link type="primary" @click="handleDetail(item)">
                     <IconifyIcon icon="lucide:eye" class="mr-1" />
                     查看 Tool
                   </ElButton>
@@ -163,8 +164,8 @@ onMounted(() => {
             :total="total"
             :page-sizes="[12, 24, 48]"
             layout="total, sizes, prev, pager, next, jumper"
-            @size-change="getList"
-            @current-change="getList"
+            @size-change="handleRefresh"
+            @current-change="handleRefresh"
           />
         </div>
       </ElCard>

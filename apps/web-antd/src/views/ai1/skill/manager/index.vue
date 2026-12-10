@@ -1,3 +1,4 @@
+<!-- 技能管理列表页：只负责查询和公开、不公开，新增、导入、编辑、删除在「Skills 配置」 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSkillRespVO } from '#/api/ai1/skill';
@@ -14,7 +15,6 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from '../data';
 
-/** Skills 管理（控制台）：只保留查询与公开/不公开；新建、导入、编辑、删除由用户在【Skills 配置】完成 */
 defineOptions({ name: 'AiSkill' });
 
 const router = useRouter();

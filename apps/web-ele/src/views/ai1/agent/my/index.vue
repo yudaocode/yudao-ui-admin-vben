@@ -1,3 +1,4 @@
+<!-- 我的 Agent 列表页：新增、编辑、删除和开始对话，公开 Agent 在「Agent 市场」浏览 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentDraftRespVO, AiAgentRespVO } from '#/api/ai1/agent';
@@ -14,11 +15,10 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAgentMy, getAgentMyPage } from '#/api/ai1/agent';
 import { $t } from '#/locales';
 
-import DraftForm from '../modules/draft-form.vue';
-import Form from '../modules/form.vue';
 import { useGridColumns, useGridFormSchema } from './data';
+import DraftForm from './modules/draft-form.vue';
+import Form from './modules/form.vue';
 
-/** Agent 配置：个人可新建、编辑、删除、对话；公开 Agent 在独立的「Agent 市场」浏览 */
 defineOptions({ name: 'AiAgentConfig' });
 
 const router = useRouter();
@@ -32,14 +32,14 @@ const [DraftFormModal, draftFormModalApi] = useVbenModal({
   connectedComponent: DraftForm,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建 Agent */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑 Agent */
+function handleForm(row?: AiAgentRespVO) {
+  formModalApi.setData(row ? { id: row.id } : null).open();
 }
 
 /** 智能创建：生成草稿后再打开新增表单 */
@@ -52,19 +52,16 @@ function handleDraftSuccess(draft: AiAgentDraftRespVO) {
   formModalApi.setData({ draft }).open();
 }
 
-/** 编辑 Agent */
-function handleEdit(row: AiAgentRespVO) {
-  formModalApi.setData({ id: row.id }).open();
-}
-
 /** 删除 Agent：已有会话、消息和长期记忆会保留 */
 async function handleDelete(row: AiAgentRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteAgentMy(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -128,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['Agent']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '智能创建',
@@ -166,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: $t('common.delete'),

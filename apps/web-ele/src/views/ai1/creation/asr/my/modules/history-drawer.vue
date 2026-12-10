@@ -30,9 +30,9 @@ const emit = defineEmits<{
   open: [item: AiAsrRespVO]; // 打开记录：恢复到工作台
 }>();
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiAsrRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(false);
+const list = ref<AiAsrRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
 let listSeq = 0; // 请求序号：只采用最后一次请求的结果，丢弃过期响应

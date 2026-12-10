@@ -54,9 +54,9 @@ export interface SessionMessageWebPage {
 export interface AiSessionMessageRespVO {
   id: number; // 编号；助手消息的编号同时作为续传的结果流标识
   sessionId: number; // 会话编号
-  role: string; // 角色，参见 AiSessionMessageRoleEnum
+  role: string; // 角色，参见 AiSessionMessageRoleEnum 枚举
   parts: SessionMessagePart[]; // 消息片段
-  status: number; // 状态：0 生成中；1 完成；2 失败；3 已停止
+  status: number; // 状态，参见 AiSessionMessageStatusEnum 枚举
   modelId?: number; // 实际使用的模型编号
   model?: string; // 实际使用的模型标识
   requestId?: string; // 请求编号，对应请求日志
@@ -171,21 +171,21 @@ function openSessionStream(
 // 进行中的停止请求，key 为会话编号；停止按会话定位生成中的消息，迟到的请求会停掉同会话的下一条回复
 const pendingStops = new Map<number, Promise<unknown>>();
 
-/** 获得【我的】会话消息列表 */
+/** 查询【我的】会话消息列表 */
 export function getSessionMessageMyList(sessionId: number) {
   return requestClient.get<AiSessionMessageRespVO[]>(
     `/ai1/session/message/my-list?sessionId=${sessionId}`,
   );
 }
 
-/** 获得会话消息列表（管理端） */
+/** 查询会话消息列表 */
 export function getSessionMessageList(sessionId: number) {
   return requestClient.get<AiSessionMessageRespVO[]>(
     `/ai1/session/message/list?sessionId=${sessionId}`,
   );
 }
 
-/** 获得会话消息分页（管理端） */
+/** 查询会话消息分页 */
 export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
   return requestClient.get<PageResult<AiSessionMessageRespVO>>(
     '/ai1/session/message/page',
@@ -193,7 +193,7 @@ export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
   );
 }
 
-/** 停止【我的】会话中正在生成的消息 */
+/** 停止【我的】会话生成 */
 export async function stopSessionMessageMy(sessionId: number) {
   const promise = requestClient.post<boolean>(
     `/ai1/session/message/stop-my?sessionId=${sessionId}`,
@@ -212,7 +212,7 @@ export async function stopSessionMessageMy(sessionId: number) {
   return await promise;
 }
 
-/** 发送消息（流式）；为什么不用 axios 呢？因为它不支持 SSE 调用 */
+/** 发送消息（流式） */
 export async function sendSessionMessageStream(
   data: AiSessionMessageSendReqVO,
   controller: AbortController,
@@ -233,7 +233,7 @@ export async function sendSessionMessageStream(
   );
 }
 
-/** 续传消息（流式） */
+/** 断线续传（流式） */
 export function resumeSessionMessageStream(
   messageId: number,
   lastEventId: string | undefined,

@@ -1,3 +1,4 @@
+<!-- 长期记忆管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
@@ -21,7 +22,6 @@ import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
 
-/** AI 长期记忆 */
 defineOptions({ name: 'AiMemory' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
@@ -34,17 +34,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 查看详情 */
+/** 查看长期记忆详情 */
 function handleDetail(row: AiAgentMemoryRespVO) {
   detailModalApi.setData(row).open();
 }
 
-/** 修改长期记忆 */
+/** 编辑长期记忆 */
 function handleEdit(row: AiAgentMemoryRespVO) {
   formModalApi.setData(row).open();
 }

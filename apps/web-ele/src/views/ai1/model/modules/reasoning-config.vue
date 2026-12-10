@@ -47,10 +47,12 @@ const defaultLevelOptions = computed(() =>
     })),
 );
 
+/** 同步思考配置 */
 function update(patch: Partial<AiReasoningFormValue>) {
   emit('update:modelValue', { ...value.value, ...patch });
 }
 
+/** 同步档位：默认档位不在档位中时清空 */
 function updateRows(rows: AiReasoningFormRow[]) {
   const levels = rows.map((row) => row.level.trim());
   const defaultLevel =
@@ -77,6 +79,7 @@ function handlePresetSelect(key: any) {
   }
 }
 
+/** 更新档位 */
 function handleRowChange(index: number, row: Partial<AiReasoningFormRow>) {
   const rows = value.value.rows.map((item, i) =>
     i === index ? { ...item, ...row } : item,
@@ -84,14 +87,17 @@ function handleRowChange(index: number, row: Partial<AiReasoningFormRow>) {
   updateRows(rows);
 }
 
+/** 添加档位 */
 function handleRowAdd() {
   updateRows([...value.value.rows, { level: '', options: '{}' }]);
 }
 
-function handleRowDelete(index: number) {
+/** 移除档位 */
+function handleRowRemove(index: number) {
   updateRows(value.value.rows.filter((_, i) => i !== index));
 }
 
+/** 移动档位 */
 function handleRowMove(index: number, offset: number) {
   const target = index + offset;
   if (target < 0 || target >= value.value.rows.length) {
@@ -179,7 +185,7 @@ function handleRowMove(index: number, offset: number) {
           plain
           class="!ml-0"
           :disabled="editDisabled"
-          @click="handleRowDelete(index)"
+          @click="handleRowRemove(index)"
         >
           <IconifyIcon icon="lucide:trash-2" />
         </ElButton>

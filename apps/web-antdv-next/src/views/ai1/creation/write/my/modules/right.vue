@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { PropType } from 'vue';
-
 import { computed, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
@@ -10,26 +8,27 @@ import { Button, Card, message, TextArea } from 'antdv-next';
 
 import { TokenUsage } from '#/views/ai1/components';
 
-const props = defineProps({
-  content: {
-    type: String,
-    default: '',
-  }, // 生成的结果
-  isWriting: {
-    type: Boolean,
-    default: false,
-  }, // 是否正在生成文章
-  usage: {
-    type: Object as PropType<{
+const props = withDefaults(
+  defineProps<{
+    content?: string; // 生成的结果
+    isWriting?: boolean; // 是否正在生成文章
+    usage?: {
       inputTokens?: null | number;
       outputTokens?: null | number;
       totalTokens?: null | number;
-    }>,
-    default: undefined,
-  }, // 本次生成的 Token 用量，未调用模型时为空
-});
+    }; // 本次生成的 Token 用量，未调用模型时为空
+  }>(),
+  {
+    content: '',
+    isWriting: false,
+    usage: undefined,
+  },
+);
 
-const emits = defineEmits(['update:content', 'stopStream']);
+const emits = defineEmits<{
+  'update:content': [value: string];
+  stopStream: [];
+}>();
 const { copied, copy } = useClipboard();
 
 const compContent = computed({

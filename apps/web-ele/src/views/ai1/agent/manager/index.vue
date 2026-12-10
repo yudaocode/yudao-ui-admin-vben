@@ -1,3 +1,4 @@
+<!-- Agent 管理列表页：只负责查询和公开、不公开，新增、编辑、删除在「我的 Agent」 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentRespVO } from '#/api/ai1/agent';
@@ -13,10 +14,9 @@ import { $t } from '#/locales';
 
 import { getAgentAbilities, useGridColumns, useGridFormSchema } from './data';
 
-/** AI Agent 管理：仅负责查询、公开/不公开；新建、修改、删除在【我的 Agent】 */
 defineOptions({ name: 'AiAgent' });
 
-/** 公开 / 不公开 */
+/** 更新 Agent 公开状态 */
 async function handlePublicStatus(row: AiAgentRespVO) {
   const publicStatus = !row.publicStatus;
   try {

@@ -1,3 +1,4 @@
+<!-- 知识库分段查看、新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
@@ -22,10 +23,9 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-/** AI 知识库分段：查看、新增、编辑 */
 defineOptions({ name: 'KnowledgeChunkForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 type FormType = 'create' | 'update' | 'view';
 
@@ -39,13 +39,9 @@ const formRules: Record<string, Rule[]> = {
   content: [{ required: true, message: '分段内容不能为空', trigger: 'blur' }],
 };
 
-const getTitle = computed(() => {
-  if (isView.value) {
-    return '查看分段';
-  }
-  return formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['分段'])
-    : $t('ui.actionTitle.edit', ['分段']);
+const title = computed(() => {
+  if (isView.value) return '查看分段';
+  return `${formType.value === 'create' ? '新增' : '编辑'}分段`;
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -104,7 +100,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[640px]">
+  <Modal :title="title" class="w-[640px]">
     <Form
       ref="formRef"
       :model="formData"

@@ -1,3 +1,4 @@
+<!-- 音乐市场页：展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
@@ -13,7 +14,6 @@ import { getMusicMarketPage } from '#/api/ai1/creation/music';
 
 import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components';
 
-/** AI 音乐：音乐市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiMusicMarket' });
 
 const route = useRoute();
@@ -28,9 +28,9 @@ const [Detail, detailApi] = useVbenDrawer({
   destroyOnClose: true,
 });
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiMusicRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(false);
+const list = ref<AiMusicRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -38,8 +38,8 @@ const queryParams = reactive({
 });
 let requestId = 0; // 请求序号：只采用最后一次请求的结果
 
-/** 查询公开作品 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   const currentRequestId = ++requestId;
   loading.value = true;
   try {
@@ -57,15 +57,15 @@ async function getList() {
 }
 
 /** 搜索：回到第 1 页 */
-function handleSearch() {
+function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
 /** 重置搜索 */
-function resetQuery() {
+function handleReset() {
   queryParams.title = undefined;
-  handleSearch();
+  handleQuery();
 }
 
 /** 播放：播放列表为当前列表中同状态（已完成）的作品 */
@@ -76,14 +76,14 @@ function handlePlay(item: AiMusicRespVO) {
   );
 }
 
-/** 详情 */
-function openDetail(item: AiMusicRespVO) {
+/** 查看音乐详情 */
+function handleDetail(item: AiMusicRespVO) {
   detailApi.setData({ id: item.id }).open();
 }
 
 /** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） */
 onMounted(() => {
-  getList();
+  handleRefresh();
   const id = Number(route.query.id);
   if (id) {
     detailApi.setData({ id }).open();
@@ -103,17 +103,17 @@ onMounted(() => {
               placeholder="请输入名称"
               allow-clear
               class="!w-[240px]"
-              @press-enter="handleSearch"
+              @press-enter="handleQuery"
             />
           </FormItem>
           <FormItem>
-            <Button type="primary" class="mr-2" @click="handleSearch">
+            <Button type="primary" class="mr-2" @click="handleQuery">
               <template #icon>
                 <IconifyIcon icon="lucide:search" class="mr-1 inline-block" />
               </template>
               搜索
             </Button>
-            <Button @click="resetQuery">
+            <Button @click="handleReset">
               <template #icon>
                 <IconifyIcon
                   icon="lucide:rotate-ccw"
@@ -145,7 +145,7 @@ onMounted(() => {
             :current-id="playerState.id"
             :playing="playerState.playing"
             @play="handlePlay"
-            @detail="openDetail"
+            @detail="handleDetail"
           />
         </div>
         <!-- 分页：不随列表滚动 -->
@@ -156,7 +156,7 @@ onMounted(() => {
             :total="total"
             :show-total="(value: number) => `共 ${value} 条`"
             show-size-changer
-            @change="() => getList()"
+            @change="() => handleRefresh()"
           />
         </div>
       </Card>

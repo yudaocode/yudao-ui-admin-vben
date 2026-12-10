@@ -1,3 +1,4 @@
+<!-- 我的 MCP 列表页：新增、编辑（弹窗内测试连接与选择工具），公开 MCP 在「MCP 市场」浏览 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiMcpRespVO } from '#/api/ai1/mcp';
@@ -13,9 +14,8 @@ import { deleteMcpMy, getMcpMyPage } from '#/api/ai1/mcp';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from '../data';
-import Form from '../modules/form.vue';
+import Form from './modules/form.vue';
 
-/** MCP 配置：我的 AI MCP 的新增、编辑（同一弹窗内测试连接与工具选择）；公开 MCP 在独立的「MCP 市场」浏览 */
 defineOptions({ name: 'AiMcpConfig' });
 
 const router = useRouter();
@@ -25,19 +25,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建 MCP */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 MCP */
-function handleEdit(row: AiMcpRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑 MCP */
+function handleForm(row?: AiMcpRespVO) {
+  formModalApi.setData(row ? { id: row.id } : null).open();
 }
 
 /** 删除 MCP */
@@ -47,8 +42,10 @@ async function handleDelete(row: AiMcpRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteMcpMy(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -64,7 +61,7 @@ function getDeleteConfirmTitle(row: AiMcpRespVO) {
 }
 
 /** 打开 MCP 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
-function openMarket() {
+function handleMarket() {
   router.push({ name: 'AiMcpMarket' });
 }
 
@@ -111,13 +108,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['ai1:mcp:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: 'MCP 市场',
               type: 'default',
               icon: 'lucide:store',
-              onClick: openMarket,
+              onClick: handleMarket,
             },
           ]"
         />
@@ -144,7 +141,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['ai1:mcp:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: $t('common.delete'),

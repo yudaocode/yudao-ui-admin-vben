@@ -201,7 +201,7 @@ export const getDramaConnectionIssue = (
 export const getDramaCanvasDownstreamKinds = (kind: DramaCanvasKind) =>
   DRAMA_CANVAS_ADD_KINDS.filter((item) => CANVAS_INPUTS[item].includes(kind));
 
-/** 获得节点的输入节点 */
+/** 查找节点的输入节点 */
 export const getDramaCanvasInputs = (doc: DramaCanvasDocument, id: string) =>
   doc.edges
     .filter((edge) => edge.target === id)

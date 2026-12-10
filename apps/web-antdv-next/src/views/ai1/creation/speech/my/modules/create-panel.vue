@@ -139,6 +139,7 @@ function applyModel(keep?: {
   formData.speed = Math.min(Math.max(speed, minSpeed.value), maxSpeed.value);
 }
 
+/** 切换模型：应用模型参数并清除校验 */
 function handleModelChange() {
   applyModel();
   formRef.value?.clearValidate();

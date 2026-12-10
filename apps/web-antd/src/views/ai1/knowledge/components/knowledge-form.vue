@@ -1,3 +1,4 @@
+<!-- 知识库新增、编辑和查看表单：基本信息、检索、解析三个页签，详情时只读 -->
 <script lang="ts" setup>
 import type {
   AiKnowledgeRespVO,
@@ -32,10 +33,9 @@ import {
   useSearchFormSchema,
 } from './data';
 
-/** AI 知识库表单：居中弹窗，基本信息／检索／解析三个页签；detail 时只读，读取权限同知识库详情接口 */
 defineOptions({ name: 'KnowledgeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 type FormType = 'create' | 'detail' | 'update';
 type TabKey = 'basic' | 'parse' | 'search';
@@ -43,13 +43,9 @@ type TabKey = 'basic' | 'parse' | 'search';
 const formType = ref<FormType>('create'); // 表单的类型：create 新增；update 修改；detail 只读查看（管理、市场）
 const activeTab = ref<TabKey>('basic');
 const isDetail = computed(() => formType.value === 'detail');
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看知识库';
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['知识库'])
-    : $t('ui.actionTitle.create', ['知识库']);
+const title = computed(() => {
+  if (formType.value === 'detail') return '查看知识库';
+  return `${formType.value === 'update' ? '编辑' : '新增'}知识库`;
 });
 
 const commonConfig = {
@@ -124,8 +120,8 @@ const [Modal, modalApi] = useVbenModal({
       await (formType.value === 'create'
         ? createKnowledgeMy(data)
         : updateKnowledgeMy(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -159,7 +155,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[720px]">
+  <Modal :title="title" class="w-[720px]">
     <Tabs v-model:active-key="activeTab" class="mx-4">
       <TabPane key="basic" tab="基本信息" />
       <TabPane key="search" tab="检索" />

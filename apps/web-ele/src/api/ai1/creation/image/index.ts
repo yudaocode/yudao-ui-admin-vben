@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request';
 /** AI 绘画分页 Request VO */
 export interface AiImagePageReqVO extends PageParam {
   userId?: number; // 用户编号
-  platform?: string; // 平台
+  platform?: string; // 平台，参见 AiPlatformEnum 枚举
   mode?: number; // 生成方式，参见 AiImageModeEnum 枚举
   prompt?: string; // 提示词
   status?: number; // 绘画状态，参见 AiImageStatusEnum 枚举
@@ -105,7 +105,7 @@ export interface AiImageUpdateReqVO {
 /** AI 绘画生成（Midjourney 文生图、图生图、一致性） Request VO */
 export interface AiMidjourneyImagineReqVO {
   modelId: number; // 模型编号
-  mode: number; // 生成方式：20 文生图、21 图生图、24 一致性
+  mode: number; // 生成方式，参见 AiImageModeEnum 枚举，只支持文生图、图生图、一致性
   prompt: string; // 提示词
   negativePrompt?: string; // 不希望出现的内容（拼接为 --no）
   version: string; // 版本参数
@@ -182,14 +182,14 @@ export interface AiImageRespVO {
   children?: AiImageRespVO[]; // 派生记录（按钮动作、局部重绘生成的子任务）；只在详情返回
 }
 
-/** 获取【我的】绘图分页 */
+/** 查询【我的】绘图分页 */
 export function getImagePageMy(params: PageParam) {
   return requestClient.get<PageResult<AiImageRespVO>>('/ai1/image/my-page', {
     params,
   });
 }
 
-/** 获取图片市场分页 */
+/** 查询图片市场分页 */
 export function getImageMarketPage(params: AiImagePublicPageReqVO) {
   return requestClient.get<PageResult<AiImageRespVO>>(
     '/ai1/image/market-page',
@@ -197,26 +197,26 @@ export function getImageMarketPage(params: AiImagePublicPageReqVO) {
   );
 }
 
-/** 获取图片市场详情 */
+/** 查询图片市场详情 */
 export function getImageMarketDetail(id: number) {
   return requestClient.get<AiImageRespVO>(`/ai1/image/market-detail?id=${id}`);
 }
 
-/** 获取【我的】绘图记录：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
+/** 查询【我的】绘图记录：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
 export function getImageMy(id: number) {
   return requestClient.get<AiImageRespVO | null>(
     `/ai1/image/get-my?id=${id}`,
   );
 }
 
-/** 获取【我的】绘图记录列表 */
+/** 按编号查询【我的】绘图记录列表 */
 export function getImageListMyByIds(ids: number[]) {
   return requestClient.get<AiImageRespVO[]>(`/ai1/image/my-list-by-ids`, {
     params: { ids: ids.join(',') },
   });
 }
 
-/** 生成图片，返回绘画编号 */
+/** 生成图片：返回绘画编号 */
 export function drawImage(data: AiImageDrawReqVO) {
   return requestClient.post<number>(`/ai1/image/draw`, data);
 }
@@ -256,14 +256,14 @@ export function midjourneyModal(data: AiMidjourneyModalReqVO) {
   return requestClient.post<number>(`/ai1/image/midjourney/modal`, data);
 }
 
-/** 获得绘画分页 */
+/** 查询绘画分页 */
 export function getImagePage(params: AiImagePageReqVO) {
   return requestClient.get<PageResult<AiImageRespVO>>(`/ai1/image/page`, {
     params,
   });
 }
 
-/** 获得绘画：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
+/** 查询绘画：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
 export function getImage(id: number) {
   return requestClient.get<AiImageRespVO | null>(`/ai1/image/get?id=${id}`);
 }

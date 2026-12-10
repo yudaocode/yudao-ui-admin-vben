@@ -1,3 +1,4 @@
+<!-- AI 短剧画布页：节点创建、连接、编辑后保存为项目的画布文档；节点执行调用剧本、资产、分镜接口；资源关系图按项目业务数据构建 -->
 <script lang="ts" setup>
 import type {
   Connection,
@@ -87,7 +88,6 @@ import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
 import '@vue-flow/minimap/dist/style.css';
 
-/** AI 短剧：画布。节点创建、连接、编辑后保存为项目的画布文档；节点执行调用剧本、资产、分镜接口；资源关系图按项目业务数据构建 */
 defineOptions({ name: 'AiDramaCanvas' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();

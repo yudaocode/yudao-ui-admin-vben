@@ -1,3 +1,4 @@
+<!-- 技能市场页 -->
 <script lang="ts" setup>
 import type { AiSkillRespVO } from '#/api/ai1/skill';
 
@@ -21,22 +22,21 @@ import {
 import { getSkillMarketPage } from '#/api/ai1/skill';
 import { MarketCard } from '#/views/ai1/components';
 
-/** AI 技能市场 */
 defineOptions({ name: 'AiSkillMarket' });
 
 const router = useRouter();
 
-const loading = ref(true); // 列表的加载中
-const list = ref<AiSkillRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(true);
+const list = ref<AiSkillRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 12,
   name: undefined as string | undefined,
 });
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const data = await getSkillMarketPage(queryParams);
@@ -47,14 +47,14 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.name = undefined;
   handleQuery();
 }
@@ -70,14 +70,14 @@ function handleView(item: AiSkillRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page auto-content-height>
     <div class="flex h-full flex-col gap-2">
-      <!-- 搜索工作栏 -->
+      <!-- 搜索 -->
       <Card :body-style="{ padding: '16px' }">
         <div class="flex flex-wrap items-center gap-3">
           <Input
@@ -94,7 +94,7 @@ onMounted(() => {
           <Button type="primary" @click="handleQuery">
             <IconifyIcon icon="lucide:search" class="mr-1" /> 搜索
           </Button>
-          <Button @click="resetQuery">
+          <Button @click="handleReset">
             <IconifyIcon icon="lucide:rotate-ccw" class="mr-1" /> 重置
           </Button>
         </div>
@@ -153,7 +153,7 @@ onMounted(() => {
             :page-size-options="['12', '24', '48']"
             :show-total="(value: number) => `共 ${value} 条`"
             show-size-changer
-            @change="() => getList()"
+            @change="() => handleRefresh()"
           />
         </div>
       </Card>

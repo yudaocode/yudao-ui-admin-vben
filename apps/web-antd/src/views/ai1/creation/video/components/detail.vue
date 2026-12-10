@@ -31,7 +31,7 @@ const loading = ref(false);
 const scope = ref('mine'); // 详情的来源：mine - 创作页（我的、公开作品）；admin - 视频生成管理
 const detail = ref<AiVideoRespVO | null>();
 
-const getTitle = computed(() =>
+const title = computed(() =>
   scope.value === 'admin' ? '视频详情' : '作品详情',
 );
 
@@ -68,7 +68,7 @@ function handleSame() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[760px]">
+  <Modal :title="title" class="w-[760px]">
     <Spin :spinning="loading">
       <template v-if="detail">
         <video

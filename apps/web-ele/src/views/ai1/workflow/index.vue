@@ -1,3 +1,4 @@
+<!-- AI 工作流运行列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWorkflowRespVO } from '#/api/ai1/workflow';
@@ -11,7 +12,6 @@ import { getWorkflowPage } from '#/api/ai1/workflow';
 import { useGridColumns, useGridFormSchema } from './data';
 import RunForm from './modules/run-form.vue';
 
-/** AI 工作流：列出启用的工作流，按保存的定义运行 */
 defineOptions({ name: 'AiWorkflow' });
 
 const [RunModal, runModalApi] = useVbenModal({

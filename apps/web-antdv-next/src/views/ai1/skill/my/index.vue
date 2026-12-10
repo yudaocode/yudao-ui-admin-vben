@@ -1,3 +1,4 @@
+<!-- 我的技能列表页：新增、ZIP 导入和维护，公开技能在「Skills 市场」浏览 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSkillRespVO } from '#/api/ai1/skill';
@@ -14,9 +15,8 @@ import { deleteSkillMy, getSkillMyPage, importSkillMy } from '#/api/ai1/skill';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from '../data';
-import Form from '../modules/form.vue';
+import Form from './modules/form.vue';
 
-/** Skills 配置：我的 AI 技能的新增、ZIP 导入、维护；公开技能在独立的「Skills 市场」浏览 */
 defineOptions({ name: 'AiSkillConfig' });
 
 const router = useRouter();
@@ -26,19 +26,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建技能 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑技能 */
-function handleEdit(row: AiSkillRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑技能 */
+function handleForm(row?: AiSkillRespVO) {
+  formModalApi.setData(row ? { id: row.id } : null).open();
 }
 
 /** 删除技能 */
@@ -48,8 +43,10 @@ async function handleDelete(row: AiSkillRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteSkillMy(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -101,7 +98,7 @@ function openFile(row: AiSkillRespVO) {
 }
 
 /** 打开 Skills 市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
-function openMarket() {
+function handleMarket() {
   router.push({ name: 'AiSkillMarket' });
 }
 
@@ -155,13 +152,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['ai1:skill:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: 'Skills 市场',
               type: 'default',
               icon: 'lucide:store',
-              onClick: openMarket,
+              onClick: handleMarket,
             },
             {
               label: 'ZIP 导入',
@@ -202,7 +199,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['ai1:skill:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: $t('common.delete'),

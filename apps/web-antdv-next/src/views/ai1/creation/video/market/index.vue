@@ -1,3 +1,4 @@
+<!-- 视频市场页：展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
@@ -24,7 +25,6 @@ import { getVideoMarketPage } from '#/api/ai1/creation/video';
 import { VideoDetail, VideoList } from '../components';
 import { setPendingSameId } from '../same';
 
-/** AI 视频：视频市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiVideoMarket' });
 
 const router = useRouter();
@@ -34,9 +34,9 @@ const [Detail, detailApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiVideoRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(false);
+const list = ref<AiVideoRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -45,8 +45,8 @@ const queryParams = reactive({
 });
 let requestId = 0; // 请求序号：只采用最后一次请求的结果
 
-/** 查询公开作品 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   const currentRequestId = ++requestId;
   loading.value = true;
   try {
@@ -64,20 +64,20 @@ async function getList() {
 }
 
 /** 搜索：回到第 1 页 */
-function handleSearch() {
+function handleQuery() {
   queryParams.pageNo = 1;
-  getList();
+  handleRefresh();
 }
 
 /** 重置搜索 */
-function resetQuery() {
+function handleReset() {
   queryParams.prompt = undefined;
   queryParams.type = undefined;
-  handleSearch();
+  handleQuery();
 }
 
-/** 详情 */
-function openDetail(item: AiVideoRespVO) {
+/** 查看视频详情 */
+function handleDetail(item: AiVideoRespVO) {
   detailApi.setData({ id: item.id }).open();
 }
 
@@ -89,7 +89,7 @@ function handleSame(item: AiVideoRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
@@ -105,7 +105,7 @@ onMounted(() => {
               placeholder="请输入提示词"
               allow-clear
               class="!w-[240px]"
-              @press-enter="handleSearch"
+              @press-enter="handleQuery"
             />
           </FormItem>
           <FormItem label="类型">
@@ -118,13 +118,13 @@ onMounted(() => {
             />
           </FormItem>
           <FormItem>
-            <Button type="primary" class="mr-2" @click="handleSearch">
+            <Button type="primary" class="mr-2" @click="handleQuery">
               <template #icon>
                 <IconifyIcon icon="lucide:search" class="mr-1 inline-block" />
               </template>
               搜索
             </Button>
-            <Button @click="resetQuery">
+            <Button @click="handleReset">
               <template #icon>
                 <IconifyIcon
                   icon="lucide:rotate-ccw"
@@ -153,7 +153,7 @@ onMounted(() => {
             square
             :list="list"
             :loading="loading"
-            @detail="openDetail"
+            @detail="handleDetail"
             @same="handleSame"
           />
         </div>
@@ -165,7 +165,7 @@ onMounted(() => {
             :total="total"
             :show-total="(value: number) => `共 ${value} 条`"
             show-size-changer
-            @change="() => getList()"
+            @change="() => handleRefresh()"
           />
         </div>
       </Card>

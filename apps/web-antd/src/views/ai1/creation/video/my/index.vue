@@ -1,3 +1,4 @@
+<!-- 视频创作页 -->
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
@@ -30,7 +31,6 @@ import { VideoDetail, VideoList } from '../components';
 import { setPendingSameId, takePendingSameId } from '../same';
 import CreatePanel from './modules/create-panel.vue';
 
-/** AI 视频：用户创作页 */
 defineOptions({ name: 'AiVideo' });
 
 const route = useRoute();
@@ -87,7 +87,7 @@ function handleSubmitted() {
 }
 
 /** 按类型筛选：回到第 1 页 */
-function handleSearch() {
+function handleQuery() {
   myQuery.pageNo = 1;
   getMyList();
 }
@@ -99,8 +99,8 @@ function openMarket() {
 
 // ========== 作品操作 ==========
 
-/** 详情 */
-function openDetail(item: AiVideoRespVO) {
+/** 查看视频详情 */
+function handleDetail(item: AiVideoRespVO) {
   detailApi.setData({ id: item.id }).open();
 }
 
@@ -149,6 +149,7 @@ async function handleDelete(item: AiVideoRespVO) {
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 let polling = false; // 静默轮询是否进行中：上一次未返回时不再发起
 
+/** 开始轮询：有未结束的作品时静默刷新 */
 function startPolling() {
   stopPolling();
   pollTimer = setInterval(async () => {
@@ -164,6 +165,7 @@ function startPolling() {
   }, POLL_INTERVAL);
 }
 
+/** 停止轮询 */
 function stopPolling() {
   if (pollTimer) {
     clearInterval(pollTimer);
@@ -220,7 +222,7 @@ onBeforeUnmount(stopPolling);
               placeholder="全部类型"
               allow-clear
               class="!w-[130px]"
-              @change="handleSearch"
+              @change="handleQuery"
             />
             <Button @click="openMarket">
               <template #icon>
@@ -234,7 +236,7 @@ onBeforeUnmount(stopPolling);
           <VideoList
             :list="myList"
             :loading="myLoading"
-            @detail="openDetail"
+            @detail="handleDetail"
             @same="handleSame"
             @delete="handleDelete"
           />

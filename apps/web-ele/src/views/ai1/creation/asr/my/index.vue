@@ -1,3 +1,4 @@
+<!-- 语音识别工作台：音频转文字 -->
 <script lang="ts" setup>
 import type { UploadFile, UploadInstance } from 'element-plus';
 
@@ -43,7 +44,6 @@ import {
 
 import History from './modules/history-drawer.vue';
 
-/** AI 语音识别：音频转文字工作台 */
 defineOptions({ name: 'AiAsr' });
 
 const [HistoryDrawer, historyDrawerApi] = useVbenDrawer({
@@ -62,6 +62,7 @@ const model = computed(() =>
 );
 const maxSeconds = computed(() => getAsrMaxSeconds(model.value?.platform)); // 当前模型的最长音频时长
 
+/** 加载可用的语音识别模型，默认选中第一个 */
 async function getModelList() {
   modelLoading.value = true;
   try {
@@ -260,8 +261,8 @@ async function stopRecord() {
 
 // ========== 识别 ==========
 
-/** 上传音频到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 const { httpRequest } = useUpload();
+/** 上传音频到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 async function uploadAudio(wav: Blob, fileName: string): Promise<string> {
   const name = `${(fileName || 'asr').replace(/\.[^.]+$/, '')}.wav`;
   const file = new File([wav], name, { type: 'audio/wav' });
@@ -269,6 +270,7 @@ async function uploadAudio(wav: Blob, fileName: string): Promise<string> {
   return res?.url || res?.data || res;
 }
 
+/** 识别：转为 WAV 并上传后提交识别，成功、失败都会生成记录 */
 async function recognize() {
   if (recording.value || recordStarting.value || recordStopping.value) {
     return;

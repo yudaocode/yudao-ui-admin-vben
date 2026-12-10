@@ -1,3 +1,4 @@
+<!-- 音乐创作页 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 
@@ -30,7 +31,6 @@ import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components';
 import CreatePanel from './modules/create-panel.vue';
 import EditForm from './modules/edit-form.vue';
 
-/** AI 音乐：用户创作页 */
 defineOptions({ name: 'AiMusicIndex' });
 
 const route = useRoute();
@@ -104,8 +104,8 @@ function handlePlay(item: AiMusicRespVO) {
   );
 }
 
-/** 详情 */
-function openDetail(item: AiMusicRespVO) {
+/** 查看音乐详情 */
+function handleDetail(item: AiMusicRespVO) {
   detailDrawerApi.setData({ id: item.id }).open();
 }
 
@@ -155,6 +155,7 @@ async function handleDelete(item: AiMusicRespVO) {
 let pollTimer: ReturnType<typeof setInterval> | undefined;
 let polling = false; // 静默轮询是否进行中：上一次未返回时不再发起，避免慢响应时轮询互相作废
 
+/** 开始轮询：有未结束的作品时静默刷新 */
 function startPolling() {
   stopPolling();
   pollTimer = setInterval(async () => {
@@ -170,6 +171,7 @@ function startPolling() {
   }, POLL_INTERVAL);
 }
 
+/** 停止轮询 */
 function stopPolling() {
   if (pollTimer) {
     clearInterval(pollTimer);
@@ -224,7 +226,7 @@ onBeforeUnmount(stopPolling);
               :current-id="playerState.id"
               :playing="playerState.playing"
               @play="handlePlay"
-              @detail="openDetail"
+              @detail="handleDetail"
               @extend="handleExtend"
               @concat="handleConcat"
               @edit="openEdit"

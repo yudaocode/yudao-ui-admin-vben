@@ -1,3 +1,4 @@
+<!-- MCP 管理列表页：只负责查询和公开、不公开，新增、编辑、测试、授权在「MCP 配置」 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiMcpRespVO } from '#/api/ai1/mcp';
@@ -13,7 +14,6 @@ import { $t } from '#/locales';
 import { Preview } from '../components';
 import { useGridColumns, useGridFormSchema } from '../data';
 
-/** 控制台 MCP 管理：只保留查询与公开/不公开；新建、编辑、测试、授权由用户在【MCP 配置】完成 */
 defineOptions({ name: 'AiMcp' });
 
 const [PreviewModal, previewModalApi] = useVbenModal({

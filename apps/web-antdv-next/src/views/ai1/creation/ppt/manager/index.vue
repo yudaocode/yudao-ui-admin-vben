@@ -1,3 +1,4 @@
+<!-- PPT 管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
@@ -45,8 +46,8 @@ function handleOutline(row: AiPptRespVO) {
   outlineModalApi.setData({ id: row.id, readonly: true }).open();
 }
 
-/** 导出：文件名取标题 */
 const exportingId = ref<number>(); // 导出中的 PPT 编号
+/** 导出：文件名取标题 */
 async function handleExport(row: AiPptRespVO, format: string) {
   exportingId.value = row.id;
   try {

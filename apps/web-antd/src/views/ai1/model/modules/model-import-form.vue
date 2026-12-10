@@ -23,9 +23,7 @@ import { useImportGridColumns, useImportGridFormSchema } from '../data';
 /** AI 远程模型导入弹窗 */
 defineOptions({ name: 'AiModelImportForm' });
 
-const emit = defineEmits<{
-  (e: 'success'): void;
-}>();
+const emit = defineEmits<{ success: [] }>();
 
 /** 远程模型 */
 interface RemoteModel extends AiModelProviderRemoteModelRespVO {
@@ -33,6 +31,7 @@ interface RemoteModel extends AiModelProviderRemoteModelRespVO {
 }
 
 let remoteList: RemoteModel[] | undefined; // 远程模型缓存，关闭弹窗时清空
+const checkedCount = ref(0); // 已勾选数量，用于确认按钮
 
 /** 加载远程模型，并标记已导入 */
 async function loadRemoteList(providerId: number) {
@@ -48,7 +47,7 @@ async function loadRemoteList(providerId: number) {
   }));
 }
 
-/** 获取已勾选的模型：当前列表的勾选 + 被搜索隐藏的保留勾选，按标识去重 */
+/** 取出已勾选的模型：当前列表的勾选 + 被搜索隐藏的保留勾选，按标识去重 */
 function getCheckedModels() {
   const records = [
     ...gridApi.grid.getCheckboxRecords(),
@@ -63,8 +62,6 @@ async function handleCheckboxChange() {
   await nextTick();
   checkedCount.value = getCheckedModels().length;
 }
-
-const checkedCount = ref(0); // 已勾选数量，用于确认按钮
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {

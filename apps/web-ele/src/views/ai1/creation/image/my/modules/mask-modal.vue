@@ -58,6 +58,8 @@ function getScale() {
   const canvas = canvasRef.value as HTMLCanvasElement;
   return canvas.width / canvas.getBoundingClientRect().width;
 }
+
+/** 指针位置换算为画布坐标 */
 function getPoint(event: PointerEvent) {
   const canvas = canvasRef.value as HTMLCanvasElement;
   const rect = canvas.getBoundingClientRect();
@@ -116,6 +118,7 @@ function redraw() {
   }
 }
 
+/** 按下指针：开始一笔 */
 function handlePointerDown(event: PointerEvent) {
   if (!canvasRef.value?.width) {
     return;
@@ -128,6 +131,8 @@ function handlePointerDown(event: PointerEvent) {
   };
   redraw();
 }
+
+/** 移动指针：追加到当前一笔 */
 function handlePointerMove(event: PointerEvent) {
   if (!drawing) {
     return;
@@ -135,6 +140,8 @@ function handlePointerMove(event: PointerEvent) {
   drawing.points.push(getPoint(event));
   redraw();
 }
+
+/** 抬起指针：结束当前一笔 */
 function handlePointerUp() {
   if (!drawing) {
     return;
@@ -149,6 +156,8 @@ function handleUndo() {
   strokes.value.pop();
   redraw();
 }
+
+/** 清空涂抹 */
 function handleClear() {
   strokes.value = [];
   redraw();
@@ -194,8 +203,8 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 提交：蒙版上传到文件服务，再提交局部重绘 */
 const { httpRequest } = useUpload();
+/** 提交：蒙版上传到文件服务，再提交局部重绘 */
 async function handleSubmit() {
   if (!strokes.value.some((stroke) => stroke.tool === 'brush')) {
     ElMessage.warning('请先涂抹需要重绘的区域');

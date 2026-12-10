@@ -1,3 +1,4 @@
+<!-- 模型新增和编辑表单 -->
 <script lang="ts" setup>
 import type { AiModelRespVO, AiModelSaveReqVO } from '#/api/ai1/model';
 
@@ -27,16 +28,12 @@ interface ModelFormData {
   providerId?: number;
 }
 
-/** API 模型的表单 */
 defineOptions({ name: 'ModelForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}模型`);
 const formData = ref<AiModelRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['模型'])
-    : $t('ui.actionTitle.create', ['模型']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -127,7 +124,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4">
       <template #reasoningConfig="slotProps">
         <ReasoningConfig

@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request';
 /** AI 语音识别分页 Request VO */
 export interface AiAsrPageReqVO extends PageParam {
   userId?: number; // 用户编号
-  platform?: string; // 平台
+  platform?: string; // 平台，参见 AiPlatformEnum 枚举
   status?: number; // 识别状态，参见 AiAsrStatusEnum 枚举
   fileName?: string; // 音频文件名，模糊匹配
   createTime?: string[]; // 创建时间
@@ -24,11 +24,11 @@ export interface AiAsrRespVO {
   userNickname?: string; // 用户昵称（仅管理端）
   modelId: number; // 模型编号
   modelName?: string; // 模型名字
-  platform: string; // 平台
+  platform: string; // 平台，参见 AiPlatformEnum 枚举
   model?: string; // 模型标识
   fileName: string; // 音频文件名
   audioUrl: string; // 音频地址
-  status: number; // 识别状态，参见 AiAsrStatusEnum
+  status: number; // 识别状态，参见 AiAsrStatusEnum 枚举
   originalText?: null | string; // 识别出的原文
   errorMessage?: string; // 失败原因
   duration?: number; // 识别耗时，单位：毫秒
@@ -45,14 +45,14 @@ export function recognizeAsr(data: AiAsrRecognizeReqVO) {
   });
 }
 
-/** 获得【我的】识别记录分页 */
+/** 查询【我的】识别记录分页 */
 export function getAsrMyPage(params: PageParam) {
   return requestClient.get<PageResult<AiAsrRespVO>>('/ai1/asr/my-page', {
     params,
   });
 }
 
-/** 获得【我的】识别记录 */
+/** 查询【我的】识别记录 */
 export function getAsrMy(id: number) {
   return requestClient.get<AiAsrRespVO>(`/ai1/asr/get-my?id=${id}`);
 }
@@ -62,14 +62,14 @@ export function deleteAsrMy(id: number) {
   return requestClient.delete<boolean>(`/ai1/asr/delete-my?id=${id}`);
 }
 
-/** 获得识别记录分页 */
+/** 查询识别记录分页 */
 export function getAsrPage(params: AiAsrPageReqVO) {
   return requestClient.get<PageResult<AiAsrRespVO>>('/ai1/asr/page', {
     params,
   });
 }
 
-/** 获得识别记录：不存在时返回空 */
+/** 查询识别记录：不存在时返回空 */
 export function getAsr(id: number) {
   return requestClient.get<AiAsrRespVO | null>(`/ai1/asr/get?id=${id}`);
 }

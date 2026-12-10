@@ -1,3 +1,4 @@
+<!-- 音乐生成管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';

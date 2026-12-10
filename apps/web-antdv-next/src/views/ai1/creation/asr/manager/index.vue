@@ -1,3 +1,4 @@
+<!-- 语音识别记录管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
@@ -14,7 +15,6 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 
-/** AI 语音识别 列表 */
 defineOptions({ name: 'AiAsrManager' });
 
 const [DetailModal, detailModalApi] = useVbenModal({

@@ -1,3 +1,4 @@
+<!-- PPT 创作页 -->
 <script lang="ts" setup>
 import type { AiPptRespVO } from '#/api/ai1/creation/ppt';
 
@@ -44,7 +45,6 @@ import { $t } from '#/locales';
 import { PptOutlineForm, PptPreview } from '../components';
 import CreatePanel from './modules/create-panel.vue';
 
-/** AI PPT：用户创作页 */
 defineOptions({ name: 'AiPpt' });
 
 const POLL_INTERVAL = 3000; // 有生成中任务时的刷新间隔
@@ -63,9 +63,9 @@ const [OutlineModal, outlineModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiPptRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(false);
+const list = ref<AiPptRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 const hasRunning = computed(() =>
   list.value.some((item) => item.status === AiPptStatusEnum.IN_PROGRESS),
@@ -119,8 +119,8 @@ function handleOutline(item: AiPptRespVO) {
   outlineModalApi.setData({ id: item.id }).open();
 }
 
-/** 继续生成 */
 const resumingId = ref<number>(); // 继续生成中的 PPT 编号
+/** 继续生成 */
 async function handleResume(item: AiPptRespVO) {
   resumingId.value = item.id;
   try {
@@ -132,8 +132,8 @@ async function handleResume(item: AiPptRespVO) {
   }
 }
 
-/** 导出：文件名取标题 */
 const exportingId = ref<number>(); // 导出中的 PPT 编号
+/** 导出：文件名取标题 */
 async function handleExport(item: AiPptRespVO, format: string) {
   exportingId.value = item.id;
   try {

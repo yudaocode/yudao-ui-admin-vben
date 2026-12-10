@@ -15,7 +15,7 @@ import { formatMusicDuration } from '#/views/ai1/utils/format';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<AiMusicRespVO>(); // 详情数据
+const detailData = ref<AiMusicRespVO>();
 
 const [Descriptions] = useDescription({
   bordered: true,
@@ -29,7 +29,7 @@ const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       stopPlay();
-      formData.value = undefined;
+      detailData.value = undefined;
       return;
     }
     // 加载数据
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
         await modalApi.close();
         return;
       }
-      formData.value = music;
+      detailData.value = music;
     } finally {
       modalApi.unlock();
     }
@@ -58,9 +58,10 @@ const [Modal, modalApi] = useVbenModal({
 const audioRef = ref<HTMLAudioElement>();
 const playing = ref(false);
 
+/** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value;
-  const audioUrl = formData.value?.audioUrl;
+  const audioUrl = detailData.value?.audioUrl;
   if (!audio || !audioUrl) {
     return;
   }
@@ -74,6 +75,7 @@ function togglePlay() {
   audio.play().catch(() => message.error('音频加载失败'));
 }
 
+/** 停止播放 */
 function stopPlay() {
   audioRef.value?.pause();
 }
@@ -81,7 +83,7 @@ function stopPlay() {
 
 <template>
   <Modal title="音乐详情" class="w-[800px]">
-    <Descriptions v-if="formData" :data="formData">
+    <Descriptions v-if="detailData" :data="detailData">
       <template #audioUrl="{ data }">
         <div
           v-if="data.audioUrl && data.status === AiMusicStatusEnum.SUCCESS"

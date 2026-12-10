@@ -1,3 +1,4 @@
+<!-- AI 用量分析页 -->
 <script lang="ts" setup>
 import type { AiUsageReqVO } from '#/api/ai1/usage';
 
@@ -17,17 +18,16 @@ import UsageDetailTable from './modules/detail-table.vue';
 import UsageSummaryCard from './modules/summary-card.vue';
 import UsageTrendChart from './modules/trend-chart.vue';
 
-/** AI 用量分析 */
 defineOptions({ name: 'AiUsage' });
 
 const route = useRoute(); // 路由：支持 ?agentId= 预填
 
 const searchParams = reactive<AiUsageReqVO>({}); // 最近一次搜索的条件：子组件的切换与分页都基于它，避免带上未提交的表单值
 
-const summaryRef = ref<InstanceType<typeof UsageSummaryCard>>(); // 汇总
-const trendRef = ref<InstanceType<typeof UsageTrendChart>>(); // 趋势
-const detailRef = ref<InstanceType<typeof UsageDetailTable>>(); // 明细
-const loading = ref(false); // 搜索中
+const summaryRef = ref<InstanceType<typeof UsageSummaryCard>>();
+const trendRef = ref<InstanceType<typeof UsageTrendChart>>();
+const detailRef = ref<InstanceType<typeof UsageDetailTable>>();
+const loading = ref(false);
 const queryDisabled = computed(
   () =>
     loading.value ||
@@ -66,6 +66,7 @@ const [QueryForm, formApi] = useVbenForm({
   },
 });
 
+/** 搜索或子组件加载期间禁用搜索表单 */
 watch(
   [queryDisabled, loading],
   ([disabled, submitting]) => {

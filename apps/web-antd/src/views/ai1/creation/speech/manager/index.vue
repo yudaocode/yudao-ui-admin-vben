@@ -1,3 +1,4 @@
+<!-- 语音生成管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
@@ -18,7 +19,6 @@ import {
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 
-/** AI 语音生成：语音管理 */
 defineOptions({ name: 'AiSpeechManager' });
 
 const [DetailModal, detailModalApi] = useVbenModal({

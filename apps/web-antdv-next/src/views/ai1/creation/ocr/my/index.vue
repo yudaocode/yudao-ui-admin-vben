@@ -1,3 +1,4 @@
+<!-- 文字识别工作台：图片转文字 -->
 <script lang="ts" setup>
 import type { AiOcrRespVO } from '#/api/ai1/creation/ocr';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -26,7 +27,6 @@ import { useUpload } from '#/components/upload/use-upload';
 import History from './modules/history-drawer.vue';
 import ImagePane from './modules/image-pane.vue';
 
-/** AI 文字识别：图片转文字工作台 */
 defineOptions({ name: 'AiOcr' });
 
 const [HistoryDrawer, historyDrawerApi] = useVbenDrawer({
@@ -48,6 +48,7 @@ const modelOptions = computed(() =>
   })),
 );
 
+/** 加载可用的识别服务：当前选中的不可用时选中第一个 */
 async function getModelList() {
   modelLoading.value = true;
   try {
@@ -114,6 +115,7 @@ function resetResult() {
 
 // ========== 选择图片 ==========
 
+/** 选择图片：重置识别结果和本地预览 */
 function selectFile(newFile: File) {
   if (!newFile.type.startsWith('image/')) {
     message.warning('请选择图片文件');
@@ -154,13 +156,14 @@ useEventListener(document, 'paste', (event: ClipboardEvent) => {
 
 // ========== 识别 ==========
 
-/** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 const { httpRequest } = useUpload();
+/** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 async function uploadImage(image: File): Promise<string> {
   const res: any = await httpRequest(image);
   return res?.url || res?.data || res;
 }
 
+/** 识别：先上传图片，再提交识别 */
 async function recognize() {
   if (!file.value || !modelId.value) {
     return;

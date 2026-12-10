@@ -1,3 +1,4 @@
+<!-- 知识库管理列表页：只负责查询和公开、不公开，新增、编辑、删除在「我的知识库」 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
@@ -16,7 +17,6 @@ import { $t } from '#/locales';
 import { KnowledgeForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** AI 知识库管理：仅负责查询、公开/不公开；新建、修改、删除在【我的知识库】 */
 defineOptions({ name: 'AiKnowledge' });
 
 const [FormModal, formModalApi] = useVbenModal({

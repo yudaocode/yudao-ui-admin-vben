@@ -187,7 +187,7 @@ async function handleRename() {
   await loadTree();
 }
 
-/** 删除 */
+/** 删除选中的技能文件或目录 */
 async function handleDelete() {
   const node = selectedNode.value;
   if (!node || node.locked) {

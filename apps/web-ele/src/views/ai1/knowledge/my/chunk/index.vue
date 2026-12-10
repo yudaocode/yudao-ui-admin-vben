@@ -1,3 +1,4 @@
+<!-- 知识库分段列表页：从文档行进入，可按 chunkId 精确定位 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiKnowledgeChunkRespVO } from '#/api/ai1/knowledge/chunk';
@@ -23,7 +24,6 @@ import { KnowledgeChunkSourceEnum } from '../../constants';
 import { useGridColumns, useGridFormSchema } from './data';
 import ChunkForm from './modules/form.vue';
 
-/** AI 知识库分段：从文档行进入，可按 chunkId 精确定位 */
 defineOptions({ name: 'AiKnowledgeChunk' });
 
 const router = useRouter();
@@ -38,13 +38,13 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 查看/添加/修改操作 */
-function openForm(type: 'create' | 'update' | 'view', id?: number) {
+/** 查看、新增或编辑分段 */
+function handleForm(type: 'create' | 'update' | 'view', id?: number) {
   formModalApi
     .setData({
       type,
@@ -55,7 +55,7 @@ function openForm(type: 'create' | 'update' | 'view', id?: number) {
     .open();
 }
 
-/** 删除 */
+/** 删除分段 */
 async function handleDelete(row: AiKnowledgeChunkRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
@@ -69,7 +69,7 @@ async function handleDelete(row: AiKnowledgeChunkRespVO) {
   }
 }
 
-/** 修改状态 */
+/** 更新分段状态 */
 async function handleStatusChange(
   newStatus: number,
   row: AiKnowledgeChunkRespVO,
@@ -139,7 +139,7 @@ onMounted(async () => {
   if (route.query.chunkId) {
     await gridApi.formApi.setFieldValue('id', Number(route.query.chunkId));
   }
-  // 获得所属文档：用于展示文档名称、返回文档列表
+  // 加载所属文档：用于展示文档名称、返回文档列表
   try {
     const document = await getKnowledgeDocument(documentId.value);
     documentName.value = document.name;
@@ -167,7 +167,7 @@ onMounted(async () => {
               label: '新增分段',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: openForm.bind(null, 'create', undefined),
+              onClick: handleForm.bind(null, 'create', undefined),
             },
             {
               label: '返回文档',
@@ -185,7 +185,7 @@ onMounted(async () => {
               type: 'primary',
               link: true,
               icon: ACTION_ICON.VIEW,
-              onClick: openForm.bind(null, 'view', row.id),
+              onClick: handleForm.bind(null, 'view', row.id),
             },
             {
               label: $t('common.edit'),
@@ -193,7 +193,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               disabled: row.source === KnowledgeChunkSourceEnum.IMAGE,
-              onClick: openForm.bind(null, 'update', row.id),
+              onClick: handleForm.bind(null, 'update', row.id),
             },
             {
               label: $t('common.delete'),

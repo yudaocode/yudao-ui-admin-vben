@@ -41,7 +41,7 @@ export interface AiDramaDirectorSaveReqVO<T = any> {
   document: T; // 导演工程文档
 }
 
-/** 获得【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
+/** 查询【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
 export function getDramaCanvas<T = DramaCanvasDocument>(projectId: number) {
   return requestClient.get<AiDramaCanvasRespVO<T>>(
     `/ai1/drama/canvas/get?projectId=${projectId}`,
@@ -55,7 +55,7 @@ export function saveDramaCanvas<T = DramaCanvasDocument>(
   return requestClient.put<number>('/ai1/drama/canvas/save', data);
 }
 
-/** 获得【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
+/** 查询【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
 export function getDramaDirector<T = any>(projectId: number, nodeId: string) {
   return requestClient.get<AiDramaDirectorRespVO<T>>(
     `/ai1/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`,

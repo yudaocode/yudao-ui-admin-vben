@@ -36,8 +36,8 @@ import {
 } from '#/api/ai1/creation/drama/asset';
 import { FileUpload } from '#/components/upload';
 
-import { DramaAssetImage } from '../../../../components';
 import { DramaAudioGenerateForm } from '../../../components';
+import DramaAssetImage from './asset-image.vue';
 
 /** AI 短剧：角色详情，基本信息、形象版本、样音 */
 defineOptions({ name: 'AiDramaCharacterDrawer' });

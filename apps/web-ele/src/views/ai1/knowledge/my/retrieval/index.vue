@@ -1,3 +1,4 @@
+<!-- 知识库召回测试页：从知识库列表行操作进入 -->
 <script lang="ts" setup>
 import type {
   AiKnowledgeRespVO,
@@ -50,7 +51,6 @@ import {
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number]; // 召回命中结果
 
-/** 知识库召回测试：知识库列表行操作进入的独立页面 */
 defineOptions({ name: 'KnowledgeRetrieval' });
 
 type SearchConfigKey = keyof AiKnowledgeSearchConfig;

@@ -121,6 +121,7 @@ watch(
   },
 );
 
+/** 更新内容区高度 */
 function updateHeight() {
   contentAreaHeight.value = contentRef.value?.clientHeight || 0;
 }

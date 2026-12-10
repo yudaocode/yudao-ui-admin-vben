@@ -165,6 +165,7 @@ const options = computed<EChartsOption>(() => {
   } as EChartsOption;
 }); // 趋势图配置
 
+/** 渲染趋势图：加载失败或无数据时不渲染 */
 watch(
   [options, empty, error],
   async () => {

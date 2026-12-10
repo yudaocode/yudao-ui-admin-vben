@@ -16,7 +16,7 @@ withDefaults(defineProps<{ placeholder?: string }>(), {
 
 const modelValue = defineModel<number>(); // 选中的供应商编号
 
-const list = ref<AiModelProviderRespVO[]>([]); // 模型供应商列表
+const list = ref<AiModelProviderRespVO[]>([]);
 const options = computed(() =>
   list.value.map((item) => ({ label: item.name, value: item.id! })),
 );

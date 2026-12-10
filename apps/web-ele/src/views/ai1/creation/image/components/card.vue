@@ -101,6 +101,7 @@ const canRegenerate = computed(
     props.image.status !== AiImageStatusEnum.IN_PROGRESS,
 ); // 重新生成：按钮动作、局部重绘是派生任务，不回填
 
+/** Midjourney 按钮的展示文案 */
 function getButtonText(button: AiImageMidjourneyButton) {
   return (
     [button.emoji, button.label].filter(Boolean).join(' ') ||
@@ -128,8 +129,8 @@ function handleCommand(command: number | string) {
   }
 }
 
-/** 执行 Midjourney 按钮：局部重绘打开蒙版弹窗，其它直接提交 */
 const actingId = ref<string>();
+/** 执行 Midjourney 按钮：局部重绘打开蒙版弹窗，其它直接提交 */
 async function handleAction(button: AiImageMidjourneyButton) {
   if (isMjInpaintButton(button.customId)) {
     emit('inpaint', props.image);

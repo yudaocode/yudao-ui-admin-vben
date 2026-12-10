@@ -20,18 +20,22 @@ const emit = defineEmits<{
 
 const rows = computed(() => props.modelValue ?? []);
 
+/** 同步 Header 行 */
 function update(next: ProviderHeaderRow[]) {
   emit('update:modelValue', next);
 }
 
+/** 添加 Header */
 function handleAdd() {
   update([...rows.value, { key: '', value: '' }]);
 }
 
+/** 移除 Header */
 function handleRemove(index: number) {
   update(rows.value.filter((_, i) => i !== index));
 }
 
+/** 更新 Header 行 */
 function handleChange(index: number, patch: Partial<ProviderHeaderRow>) {
   update(
     rows.value.map((item, i) => (i === index ? { ...item, ...patch } : item)),

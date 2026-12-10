@@ -50,8 +50,8 @@ const [TestModal, testModalApi] = useVbenModal({
 });
 
 const list = ref<AiModelProviderRespVO[]>([]); // 列表的数据，包含禁用的供应商
-const keyword = ref(''); // 搜索关键词
-const selectedId = ref<number>(); // 选中的供应商编号
+const keyword = ref('');
+const selectedId = ref<number>();
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase();
@@ -67,7 +67,7 @@ const filteredList = computed(() => {
   );
 }); // 按名称、平台过滤后的列表
 
-/** 查询列表：保留当前选中；选中的供应商不存在时，选中第一个 */
+/** 加载供应商列表：保留当前选中；选中的供应商不存在时，选中第一个 */
 async function getList() {
   loading.value = true;
   try {
@@ -102,7 +102,7 @@ function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 修改供应商 */
+/** 编辑供应商 */
 function handleEdit(row: AiModelProviderRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
@@ -119,7 +119,7 @@ function handleTest(row: AiModelProviderRespVO) {
 }
 
 /**
- * 删除操作：其下有模型时由后端拒绝删除
+ * 删除供应商：其下有模型时由后端拒绝删除
  *
  * 删除的是当前选中项时，选中可见列表中的下一项（没有则上一项），都没有时由父组件展示空态；否则保留当前选中
  */

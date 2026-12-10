@@ -1,3 +1,4 @@
+<!-- 知识库文档列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiKnowledgeDocumentRespVO } from '#/api/ai1/knowledge/document';
@@ -32,7 +33,6 @@ import { useGridColumns, useGridFormSchema } from './data';
 import ImagesModal from './modules/images.vue';
 import PreviewModal from './modules/preview.vue';
 
-/** AI 知识库文档 列表 */
 defineOptions({ name: 'KnowledgeDocument' });
 
 const route = useRoute();
@@ -51,7 +51,7 @@ const [ImagesFormModal, imagesModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -169,7 +169,7 @@ async function handleBatchReprocess() {
   handleRefresh();
 }
 
-/** 删除 */
+/** 删除文档 */
 async function handleDelete(row: AiKnowledgeDocumentRespVO) {
   try {
     await confirm(

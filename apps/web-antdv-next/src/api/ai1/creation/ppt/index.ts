@@ -22,7 +22,7 @@ export interface AiPptGenerateReqVO {
   imageModelId: number; // 绘图模型编号
 }
 
-/** AI PPT 单页重绘 Request VO：用修改后的完整提示词重新出图 */
+/** AI PPT 单页重绘 Request VO：文生图重绘，用修改后的完整提示词重新出图，不参考当前图 */
 export interface AiPptRedrawReqVO {
   id: number; // PPT 编号
   slideIndex: number; // 页码，从 1 开始
@@ -97,14 +97,14 @@ export function updateSlideImageMy(data: AiPptSlideImageReqVO) {
   return requestClient.put<boolean>('/ai1/ppt/update-slide-image-my', data);
 }
 
-/** 获得【我的】PPT 分页 */
+/** 查询【我的】PPT 分页 */
 export function getPptMyPage(params: PageParam) {
   return requestClient.get<PageResult<AiPptRespVO>>('/ai1/ppt/my-page', {
     params,
   });
 }
 
-/** 获得【我的】PPT */
+/** 查询【我的】PPT */
 export function getPptMy(id: number) {
   return requestClient.get<AiPptRespVO>(`/ai1/ppt/get-my?id=${id}`);
 }
@@ -122,14 +122,14 @@ export function deletePptMy(id: number) {
   return requestClient.delete<boolean>(`/ai1/ppt/delete-my?id=${id}`);
 }
 
-/** 获得 PPT 分页 */
+/** 查询 PPT 分页 */
 export function getPptPage(params: AiPptPageReqVO) {
   return requestClient.get<PageResult<AiPptRespVO>>('/ai1/ppt/page', {
     params,
   });
 }
 
-/** 获得 PPT */
+/** 查询 PPT */
 export function getPpt(id: number) {
   return requestClient.get<AiPptRespVO>(`/ai1/ppt/get?id=${id}`);
 }

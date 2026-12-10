@@ -41,7 +41,7 @@ export interface AiDramaStoryboardSaveReqVO {
   title?: string; // 镜头标题
   sourceText?: string; // 剧本原文
   sceneText?: string; // 画面描述
-  sceneType?: number; // 场景类型，参见 ai1_drama_scene_type 字典
+  sceneType?: number; // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai1_drama_scene_type 字典
   shotType?: string; // 景别
   cameraMove?: string; // 运镜
   duration?: number; // 预计时长（秒）
@@ -109,7 +109,7 @@ export interface AiDramaStoryboardRespVO {
   title?: string; // 镜头标题
   sourceText?: string; // 剧本原文
   sceneText?: string; // 画面描述
-  sceneType?: number; // 场景类型，参见 ai1_drama_scene_type 字典
+  sceneType?: number; // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai1_drama_scene_type 字典
   shotType?: string; // 景别
   cameraMove?: string; // 运镜
   duration?: number; // 预计时长（秒）
@@ -175,12 +175,12 @@ export interface AiDramaVideoSubmissionRespVO {
   createTime: Date; // 提交时间
 }
 
-/** 创建分镜：返回分镜编号 */
+/** 新增分镜：返回分镜编号 */
 export function createDramaStoryboard(data: AiDramaStoryboardSaveReqVO) {
   return requestClient.post<number>('/ai1/drama/storyboard/create', data);
 }
 
-/** 修改分镜：镜头视频生成中时不允许 */
+/** 更新分镜：镜头视频生成中时不允许 */
 export function updateDramaStoryboard(data: AiDramaStoryboardSaveReqVO) {
   return requestClient.put<boolean>('/ai1/drama/storyboard/update', data);
 }
@@ -190,14 +190,14 @@ export function deleteDramaStoryboard(id: number) {
   return requestClient.delete<boolean>(`/ai1/drama/storyboard/delete?id=${id}`);
 }
 
-/** 获得分镜：包括历史剧本版本的分镜；不存在时为空 */
+/** 查询分镜：包括历史剧本版本的分镜；不存在时为空 */
 export function getDramaStoryboard(id: number) {
   return requestClient.get<AiDramaStoryboardRespVO | undefined>(
     `/ai1/drama/storyboard/get?id=${id}`,
   );
 }
 
-/** 获得剧本版本的分镜列表：用于只读查看历史剧本版本的镜头 */
+/** 查询指定剧本版本的分镜列表：用于只读查看历史剧本版本的镜头 */
 export function getDramaStoryboardList(scriptId: number) {
   return requestClient.get<AiDramaStoryboardRespVO[]>(
     `/ai1/drama/storyboard/list?scriptId=${scriptId}`,
@@ -264,14 +264,14 @@ export function importDramaStoryboardVideo(
   );
 }
 
-/** 获得镜头的声音预览：生成镜头视频时使用的发言角色、参考音频 */
+/** 查询镜头的声音预览：生成镜头视频时使用的发言角色、参考音频 */
 export function getDramaStoryboardVoice(id: number) {
   return requestClient.get<AiDramaStoryboardVoiceRespVO>(
     `/ai1/drama/storyboard/get-voice?id=${id}`,
   );
 }
 
-/** 设置镜头的发言角色：为空时按台词自动识别 */
+/** 更新镜头的发言角色：为空时按台词自动识别 */
 export function updateDramaStoryboardSpeakers(
   data: AiDramaStoryboardSpeakerReqVO,
 ) {
@@ -281,7 +281,7 @@ export function updateDramaStoryboardSpeakers(
   );
 }
 
-/** 获得镜头视频的提交记录：新的在前 */
+/** 查询镜头视频的提交记录列表：新的在前 */
 export function getDramaVideoSubmissionList(storyboardId: number) {
   return requestClient.get<AiDramaVideoSubmissionRespVO[]>(
     `/ai1/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`,

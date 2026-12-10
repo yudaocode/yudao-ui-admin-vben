@@ -17,7 +17,7 @@ import { useDetailSchema } from '../data';
 /** AI 语音生成管理：详情弹窗；只查看，不提供再次生成 */
 defineOptions({ name: 'AiSpeechDetail' });
 
-const detail = ref<AiSpeechRespVO>();
+const detailData = ref<AiSpeechRespVO>();
 
 const [Descriptions] = useDescription({
   border: true,
@@ -33,7 +33,7 @@ const [Modal, modalApi] = useVbenModal({
       loadSeq++;
       modalApi.unlock(); // 关闭时解锁：过期的请求不再解锁，避免解掉新请求的锁
       stopPlay();
-      detail.value = undefined;
+      detailData.value = undefined;
       return;
     }
     // 加载数据
@@ -54,7 +54,7 @@ const [Modal, modalApi] = useVbenModal({
         await modalApi.close();
         return;
       }
-      detail.value = speech;
+      detailData.value = speech;
     } catch {
       // 失败提示由请求拦截器负责，不留空弹窗
       if (seq === loadSeq) {
@@ -70,9 +70,10 @@ const [Modal, modalApi] = useVbenModal({
 
 const audioRef = ref<HTMLAudioElement>(); // 播放 / 暂停
 const playing = ref(false);
+/** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value;
-  const audioUrl = detail.value?.audioUrl;
+  const audioUrl = detailData.value?.audioUrl;
   if (!audio || !audioUrl) {
     return;
   }
@@ -90,6 +91,7 @@ function togglePlay() {
   });
 }
 
+/** 停止播放 */
 function stopPlay() {
   audioRef.value?.pause();
 }
@@ -111,7 +113,7 @@ onBeforeUnmount(() => {
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
-    <Descriptions :data="detail">
+    <Descriptions :data="detailData">
       <template #audioUrl="{ data }">
         <div v-if="canPlaySpeech(data)" class="flex items-center gap-3">
           <ElButton type="primary" size="small" @click="togglePlay">

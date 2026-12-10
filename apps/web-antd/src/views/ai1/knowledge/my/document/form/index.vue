@@ -1,3 +1,4 @@
+<!-- 知识库文档导入页：新增导入，或修改已有文档的分段规则 -->
 <script lang="ts" setup>
 import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 

@@ -1,3 +1,4 @@
+<!-- 模型列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -21,7 +22,6 @@ import ModelForm from './modules/model-form.vue';
 import ModelImportForm from './modules/model-import-form.vue';
 import ProviderList from './modules/provider-list.vue';
 
-/** API 模型列表：左侧模型供应商，右侧选中供应商下的模型 */
 defineOptions({ name: 'AiModel' });
 
 const { hasAccessByCodes } = useAccess();
@@ -37,8 +37,8 @@ const [ImportModal, importModalApi] = useVbenModal({
 
 // ========== 左侧：模型供应商 ==========
 
-const providerLoading = ref(true); // 供应商列表的加载中
-const selectedProvider = ref<AiModelProviderRespVO>(); // 选中的供应商
+const providerLoading = ref(true);
+const selectedProvider = ref<AiModelProviderRespVO>();
 const isSelectedProviderEnabled = computed(
   () => selectedProvider.value?.status === CommonStatusEnum.ENABLE,
 );
@@ -53,7 +53,7 @@ function handleProviderChange(provider?: AiModelProviderRespVO) {
 
 // ========== 右侧：模型列表 ==========
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -68,7 +68,7 @@ function handleCreate() {
     .open();
 }
 
-/** 修改模型 */
+/** 编辑模型 */
 function handleEdit(row: AiModelRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
@@ -78,8 +78,9 @@ function handleImport() {
   importModalApi.setData({ id: selectedProvider.value?.id }).open();
 }
 
-/** 验证模型：按类型实际调用一次，展示根因 */
 const testingId = ref<number>();
+
+/** 验证模型：按类型实际调用一次，展示根因 */
 async function handleTest(row: AiModelRespVO) {
   testingId.value = row.id;
   try {

@@ -19,7 +19,7 @@ defineOptions({ name: 'AiPptOutlineForm' });
 const loading = ref(false);
 const ppt = ref<AiPptRespVO>(); // PPT 详情
 const slides = computed<Slide[]>(() => ppt.value?.slides || []); // 分镜列表
-const getTitle = computed(() =>
+const title = computed(() =>
   ppt.value ? `查看大纲 · ${ppt.value.title}` : '查看大纲',
 );
 let requestId = 0; // 请求序号：只采用最后一次打开的结果，避免先打开的详情迟到后覆盖
@@ -56,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[800px]">
+  <Modal :title="title" class="w-[800px]">
     <Spin :spinning="loading">
       <div class="max-h-[65vh] min-h-[200px] overflow-y-auto pr-1">
         <template v-if="ppt">

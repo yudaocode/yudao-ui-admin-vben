@@ -32,9 +32,9 @@ const emit = defineEmits<{
   open: [item: AiOcrRespVO]; // 打开记录：恢复到工作台
 }>();
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiOcrRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(false);
+const list = ref<AiOcrRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
 /** 查询列表 */

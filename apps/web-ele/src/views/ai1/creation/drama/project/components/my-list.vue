@@ -120,7 +120,7 @@ function useColumns(): VxeTableGridOptions<AiDramaProjectRespVO>['columns'] {
   ];
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function getList() {
   gridApi.query();
 }

@@ -20,8 +20,6 @@ function isChatModel(values: Record<string, any>) {
   return values.type === AiModelTypeEnum.CHAT;
 }
 
-// ========== 模型 ==========
-
 /** 模型新增/修改的表单 */
 export function useModelFormSchema(): VbenFormSchema[] {
   return [
@@ -361,9 +359,7 @@ export function useImportGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-// ========== 模型供应商 ==========
-
-/** 请求 Header 的表单行 */
+/** 模型供应商请求 Header 的表单行 */
 export interface ProviderHeaderRow {
   key: string;
   value: string;

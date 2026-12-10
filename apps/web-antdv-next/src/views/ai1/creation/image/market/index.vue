@@ -1,3 +1,4 @@
+<!-- 图片市场页：展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '#/api/ai1/creation/image';
 
@@ -11,7 +12,6 @@ import { getImageMarketPage } from '#/api/ai1/creation/image';
 
 import { ImageCard, ImageDetail } from '../components';
 
-/** AI 绘图：图片市场，展示管理员公开的作品；独立隐藏路由，经浏览器后退或侧边菜单返回 */
 defineOptions({ name: 'AiImageMarket' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
@@ -19,13 +19,13 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const loading = ref(true); // 列表的加载中
-const list = ref<AiImageRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(true);
+const list = ref<AiImageRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     const data = await getImageMarketPage(queryParams);
@@ -36,14 +36,14 @@ async function getList() {
   }
 }
 
-/** 详情 */
+/** 查看图片详情 */
 function handleDetail(image: AiImageRespVO) {
   detailModalApi.setData({ id: image.id, scope: 'public' }).open();
 }
 
 /** 初始化 */
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
@@ -79,7 +79,7 @@ onMounted(() => {
           :total="total"
           :show-total="(value: number) => `共 ${value} 条`"
           show-size-changer
-          @change="() => getList()"
+          @change="() => handleRefresh()"
         />
       </div>
     </Card>

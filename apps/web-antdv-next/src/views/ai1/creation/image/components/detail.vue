@@ -37,7 +37,7 @@ const scope = ref('mine'); // 详情的来源：mine - 我的作品；public - �
 const detail = ref<AiImageRespVO>();
 let requestId = 0; // 请求序号：只采用最后一次打开的结果
 
-const getTitle = computed(() =>
+const title = computed(() =>
   scope.value === 'public' ? '作品详情' : `作品详情 #${detail.value?.id ?? ''}`,
 );
 
@@ -174,7 +174,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[960px]">
+  <Modal :title="title" class="w-[960px]">
     <Spin :spinning="loading">
       <div class="flex min-h-[320px] gap-5">
         <!-- 左：图片 -->

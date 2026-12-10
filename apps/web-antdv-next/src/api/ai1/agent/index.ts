@@ -5,19 +5,19 @@ import { requestClient } from '#/api/request';
 /** AI Agent 分页 Request VO */
 export interface AiAgentPageReqVO extends PageParam {
   name?: string; // 名称，模糊匹配
-  status?: number; // 状态
-  category?: number; // 分类，参见字典 ai1_agent_category
+  status?: number; // 状态，参见 CommonStatusEnum 枚举
+  category?: number; // 分类，参见 ai1_agent_category 字典
   publicStatus?: boolean; // 是否公开
   userId?: number; // 创建者用户编号；【我的】接口由后端填充，不传
 }
 
-/** AI Agent 新增/修改 Request VO */
+/** AI Agent 新增/修改（我的）Request VO */
 export interface AiAgentSaveReqVO {
   id?: number; // 编号
   name: string; // 名称
   description?: string; // 描述
   avatar?: string; // 头像
-  category: number; // 分类，参见字典 ai1_agent_category
+  category: number; // 分类，参见 ai1_agent_category 字典
   sort?: number; // 排序
   providerId: number; // 模型供应商编号
   modelId: number; // 对话模型编号
@@ -47,7 +47,7 @@ export interface AiAgentRespVO {
   description?: string; // 描述
   avatar?: string; // 头像
   userId?: number; // 创建者用户编号，为空表示管理后台创建
-  category?: number; // 分类，参见字典 ai1_agent_category
+  category?: number; // 分类，参见 ai1_agent_category 字典
   sort?: number; // 排序
   publicStatus?: boolean; // 是否公开
   providerId: number; // 模型供应商编号
@@ -70,7 +70,7 @@ export interface AiAgentRespVO {
   subAgentEnabled?: boolean; // 是否启用子 Agent
   subAgentIds?: number[]; // 子 Agent 编号集合
   sandboxConfigId?: number; // 沙箱配置编号，为空表示不使用沙箱
-  status: number; // 状态
+  status: number; // 状态，参见 CommonStatusEnum 枚举
   createTime: Date; // 创建时间
   updateTime: Date; // 更新时间
 }
@@ -81,7 +81,7 @@ export interface AiAgentDraftGenerateReqVO {
   modelId?: number; // 对话模型编号
 }
 
-/** AI Agent 草稿 Response VO */
+/** AI Agent 草稿 Response VO：只用于填充未保存的表单 */
 export interface AiAgentDraftRespVO {
   name: string; // 名称
   description: string; // 描述
@@ -90,25 +90,25 @@ export interface AiAgentDraftRespVO {
   presetQuestions?: string[]; // 预设问题
 }
 
-/** AI Agent 状态修改 Request VO */
+/** AI Agent 修改状态 Request VO */
 export interface AiAgentUpdateStatusReqVO {
   id: number; // 编号
-  status: number; // 状态
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** 获得【我的】Agent 分页 */
+/** 查询【我的】Agent 分页 */
 export function getAgentMyPage(params: AiAgentPageReqVO) {
   return requestClient.get<PageResult<AiAgentRespVO>>('/ai1/agent/my-page', {
     params,
   });
 }
 
-/** 获得【我的】Agent */
+/** 查询【我的】Agent */
 export function getAgentMy(id: number) {
   return requestClient.get<AiAgentRespVO>(`/ai1/agent/get-my?id=${id}`);
 }
 
-/** 创建【我的】Agent */
+/** 新增【我的】Agent */
 export function createAgentMy(data: AiAgentSaveReqVO) {
   return requestClient.post<number>('/ai1/agent/create-my', data);
 }
@@ -138,7 +138,7 @@ export function generateAgentDraft(
   );
 }
 
-/** 获得 Agent 市场分页 */
+/** 查询 Agent 市场分页 */
 export function getAgentMarketPage(params: AiAgentPageReqVO) {
   return requestClient.get<PageResult<AiAgentRespVO>>(
     '/ai1/agent/market-page',
@@ -146,19 +146,19 @@ export function getAgentMarketPage(params: AiAgentPageReqVO) {
   );
 }
 
-/** 获得当前用户可用的 Agent 精简列表 */
+/** 查询可用 Agent 精简列表 */
 export function getSimpleAgentList() {
   return requestClient.get<AiAgentRespVO[]>('/ai1/agent/simple-list');
 }
 
-/** 获得 Agent 分页（控制台） */
+/** 查询 Agent 分页 */
 export function getAgentPage(params: AiAgentPageReqVO) {
   return requestClient.get<PageResult<AiAgentRespVO>>('/ai1/agent/page', {
     params,
   });
 }
 
-/** 获得 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
+/** 查询 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
 export function getAgentAdminSimpleList(status?: number) {
   return requestClient.get<AiAgentRespVO[]>('/ai1/agent/admin-simple-list', {
     params: { status },
@@ -171,7 +171,7 @@ export function updateAgentStatus(id: number, status: number) {
   return requestClient.put<boolean>('/ai1/agent/update-status', data);
 }
 
-/** 更新 Agent 公开状态：上架、下架市场 */
+/** 上架、下架 Agent 市场 */
 export function updateAgentPublicStatus(id: number, publicStatus: boolean) {
   return requestClient.put<boolean>('/ai1/agent/update-public-status', null, {
     params: { id, publicStatus },

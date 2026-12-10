@@ -1,3 +1,4 @@
+<!-- AI 工作流管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWorkflowRespVO } from '#/api/ai1/workflow';
@@ -13,15 +14,14 @@ import { router } from '#/router';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** AI 工作流管理（控制台） */
 defineOptions({ name: 'AiWorkflowManager' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建工作流 */
+/** 新增工作流 */
 function handleCreate() {
   router.push({
     name: 'AiWorkflowCreate',

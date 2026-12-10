@@ -87,8 +87,10 @@ const CLIP_FIELDS: {
   { key: 'strength', label: '幅度', min: 0, max: 1.5, step: 0.05 },
 ];
 
-const toOptions = (labels: Record<string, string>) =>
-  Object.entries(labels).map(([value, label]) => ({ label, value }));
+/** 名称映射转成下拉选项 */
+function toOptions(labels: Record<string, string>) {
+  return Object.entries(labels).map(([value, label]) => ({ label, value }));
+}
 const actionOptions = toOptions(directorActions);
 const easeOptions = toOptions(directorEases);
 const jointOptions = toOptions(directorJoints);

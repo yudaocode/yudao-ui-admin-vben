@@ -87,6 +87,7 @@ function chooseFile() {
   inputRef.value?.click();
 }
 
+/** 选择文件 */
 function handleInputChange(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
@@ -103,6 +104,7 @@ function handleDragOver() {
   }
 }
 
+/** 拖放文件 */
 function handleDrop(event: DragEvent) {
   dragging.value = false;
   if (props.disabled) {

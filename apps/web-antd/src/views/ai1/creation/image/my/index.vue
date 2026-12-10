@@ -1,3 +1,4 @@
+<!-- 绘图创作工作台 -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '#/api/ai1/creation/image';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -32,7 +33,6 @@ import DrawForm from './modules/draw-form.vue';
 import MidjourneyForm from './modules/midjourney-form.vue';
 import Works from './modules/works.vue';
 
-/** AI 绘图：统一创作工作台 */
 defineOptions({ name: 'AiImage' });
 
 interface ModelItem {
@@ -118,15 +118,15 @@ function buildModelItem(model: AiModelRespVO): ModelItem {
   };
 }
 
-/** 提交成功：回到我的作品第 1 页 */
 const worksRef = ref<InstanceType<typeof Works>>();
+/** 提交成功：回到我的作品第 1 页 */
 function handleSubmitted() {
   worksRef.value?.refreshMine();
 }
 
-/** 重新生成：切换到原模型，回填参数 */
 const drawFormRef = ref<InstanceType<typeof DrawForm>>();
 const midjourneyFormRef = ref<InstanceType<typeof MidjourneyForm>>();
+/** 重新生成：切换到原模型，回填参数 */
 async function handleRegenerate(image: AiImageRespVO) {
   const item =
     models.value.find((item) => item.model.id === image.modelId) ||

@@ -49,7 +49,7 @@ const modelsPromise = getSimpleModelList()
   })
   .catch(() => {}); // 模型列表加载完成
 
-/** 获得模型名 */
+/** 按编号查找模型名 */
 function getModelName(modelId?: number) {
   if (!modelId) {
     return '-';
@@ -65,7 +65,7 @@ function isSyncable(status: number) {
   );
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }

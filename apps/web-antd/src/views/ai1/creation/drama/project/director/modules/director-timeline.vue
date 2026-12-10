@@ -60,7 +60,10 @@ const tracks = computed(() => [
     clips: item.clips || [],
   })),
 ]);
-const percent = (frame: number) => `${(frame / end.value) * 100}%`;
+/** 帧号在时间轴上的百分比位置 */
+function percent(frame: number) {
+  return `${(frame / end.value) * 100}%`;
+}
 
 const drag = ref<{
   from: number;

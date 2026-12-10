@@ -14,7 +14,7 @@ import { useEditFormSchema } from '../data';
 /** AI 音乐：修改名称与封面 */
 defineOptions({ name: 'AiMusicEditForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

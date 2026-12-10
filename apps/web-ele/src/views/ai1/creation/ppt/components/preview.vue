@@ -64,7 +64,7 @@ const isSlideRedrawing = computed(
     isRunning.value &&
     currentSlide.value?.status === AiPptStatusEnum.IN_PROGRESS,
 );
-const getTitle = computed(() =>
+const title = computed(() =>
   ppt.value ? `${ppt.value.title} · 预览` : '预览',
 );
 let pptId: number | undefined; // 当前打开的 PPT 编号
@@ -148,8 +148,8 @@ function handleEdit() {
   editDrawerApi.open();
 }
 
-/** 重新生成：异步重绘，任务回到生成中 */
 const redrawing = ref(false); // 重绘提交中
+/** 重新生成：异步重绘，任务回到生成中 */
 async function handleRedraw() {
   if (!ppt.value || !currentSlide.value) {
     return;
@@ -200,6 +200,7 @@ async function handleSwitchImage(image: SlideImageVersion) {
 // ========== 导出 ==========
 
 const exporting = ref(false);
+/** 导出：文件名取标题 */
 async function handleExport(format: string) {
   if (!ppt.value) {
     return;
@@ -253,7 +254,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1100px]">
+  <Modal :title="title" class="w-[1100px]">
     <div v-loading="loading" class="min-h-[400px]">
       <template v-if="ppt">
         <!-- 工具栏 -->

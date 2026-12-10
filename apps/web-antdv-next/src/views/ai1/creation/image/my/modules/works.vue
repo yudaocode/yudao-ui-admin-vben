@@ -45,9 +45,9 @@ const [MaskModal, maskModalApi] = useVbenModal({
 
 const POLL_INTERVAL = 3000; // 有生成中任务时的刷新间隔
 
-const loading = ref(false); // 列表的加载中
-const list = ref<AiImageRespVO[]>([]); // 列表的数据
-const total = ref(0); // 列表的总数
+const loading = ref(false);
+const list = ref<AiImageRespVO[]>([]);
+const total = ref(0);
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 const hasRunning = computed(() =>
   list.value.some((item) => item.status === AiImageStatusEnum.IN_PROGRESS),

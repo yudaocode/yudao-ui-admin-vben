@@ -1,3 +1,4 @@
+<!-- AI 短剧制作管理页：项目、生成任务 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -8,7 +9,6 @@ import { ElTabPane, ElTabs } from 'element-plus';
 import ProjectList from './modules/project-list.vue';
 import TaskList from './modules/task-list.vue';
 
-/** AI 短剧制作管理：项目、生成任务 */
 defineOptions({ name: 'AiDramaManager' });
 
 const activeTab = ref('project');

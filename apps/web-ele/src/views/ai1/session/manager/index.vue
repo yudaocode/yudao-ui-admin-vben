@@ -1,3 +1,4 @@
+<!-- 会话管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSessionRespVO } from '#/api/ai1/session';
@@ -13,7 +14,6 @@ import { getSessionPage } from '#/api/ai1/session';
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 
-/** AI 会话管理 */
 defineOptions({ name: 'AiSessionManager' });
 
 const route = useRoute();

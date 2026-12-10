@@ -9,6 +9,7 @@ import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
 let userList: UserSimpleRespVO[] = [];
+/** 加载用户精简列表，用于展示用户名称 */
 async function getUserData() {
   userList = await getSimpleUserList();
 }

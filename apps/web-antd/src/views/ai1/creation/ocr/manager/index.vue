@@ -1,3 +1,4 @@
+<!-- 文字识别记录管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiOcrRespVO } from '#/api/ai1/creation/ocr';
@@ -14,7 +15,6 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 
-/** AI 文字识别：识别记录管理 */
 defineOptions({ name: 'AiOcrManager' });
 
 const [DetailModal, detailModalApi] = useVbenModal({

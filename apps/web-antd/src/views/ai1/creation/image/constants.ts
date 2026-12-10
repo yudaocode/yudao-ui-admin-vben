@@ -354,7 +354,7 @@ export const PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = {
 export const DOU_BAO_UNREGISTERED =
   '未登记的豆包图片模型：只有登记的 Seedream 版本可用';
 
-/** 获得模型能力；null 表示不可选 */
+/** 查询模型能力；null 表示不可选 */
 export function getImageModelCapability(
   platform: string,
   model: string,
@@ -513,6 +513,7 @@ export const MJ_VERSIONS: MjVersion[] = [
 /** 应用默认版本（与 GeekAI 基线一致）；官方默认 V8.2，改默认需真实中转验收 */
 export const MJ_DEFAULT_VERSION = 'v7';
 
+/** 按标识查询 Midjourney 版本，找不到时取默认版本 */
 export function getMjVersion(key?: string): MjVersion {
   return (
     MJ_VERSIONS.find((item) => item.key === key) ||
@@ -635,10 +636,12 @@ export function isMjGridButton(customId: string) {
   return /::(?:upsample|variation)::[1-4]::/.test(customId);
 }
 
+/** 是否不展示的 Midjourney 按钮（自定义缩放） */
 export function isMjHiddenButton(customId: string) {
   return customId.includes('CustomZoom');
 }
 
+/** 是否 Midjourney 局部重绘按钮 */
 export function isMjInpaintButton(customId: string) {
   return customId.includes('Inpaint');
 }

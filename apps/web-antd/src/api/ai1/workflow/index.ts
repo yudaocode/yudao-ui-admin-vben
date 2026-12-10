@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
 export interface AiWorkflowPageReqVO extends PageParam {
   name?: string; // 名称
   code?: string; // 标识
-  status?: number; // 状态
+  status?: number; // 状态，参见 CommonStatusEnum 枚举
   createTime?: string[]; // 创建时间
 }
 
@@ -17,7 +17,7 @@ export interface AiWorkflowSaveReqVO {
   name: string; // 工作流名称
   remark?: string; // 备注
   graph: string; // 工作流模型
-  status: number; // 状态
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** AI 工作流 Response VO */
@@ -26,24 +26,24 @@ export interface AiWorkflowRespVO {
   code: string; // 工作流标识
   name: string; // 工作流名称
   remark: string; // 备注
-  status: number; // 状态
+  status: number; // 状态，参见 CommonStatusEnum 枚举
   graph: string; // 工作流模型 JSON
   createTime: Date; // 创建时间
 }
 
-/** 获得 AI 工作流分页 */
+/** 查询 AI 工作流分页 */
 export function getWorkflowPage(params: AiWorkflowPageReqVO) {
   return requestClient.get<PageResult<AiWorkflowRespVO>>('/ai1/workflow/page', {
     params,
   });
 }
 
-/** 获得 AI 工作流 */
+/** 查询 AI 工作流 */
 export function getWorkflow(id: number) {
   return requestClient.get<AiWorkflowRespVO>(`/ai1/workflow/get?id=${id}`);
 }
 
-/** 创建 AI 工作流 */
+/** 新增 AI 工作流 */
 export function createWorkflow(data: AiWorkflowSaveReqVO) {
   return requestClient.post<number>('/ai1/workflow/create', data);
 }

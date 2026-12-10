@@ -20,7 +20,7 @@ export interface AiMusicPublicPageReqVO extends PageParam {
 
 /** AI 音乐创作（灵感 / 自定义） Request VO */
 export interface AiMusicGenerateReqVO {
-  generateMode: number; // 生成模式：1 灵感模式 2 自定义模式
+  generateMode: number; // 生成模式，参见 AiMusicGenerateModeEnum 枚举，只支持灵感模式、自定义模式
   modelId: number; // 模型编号
   prompt?: string; // 歌曲描述（灵感模式）
   lyric?: string; // 歌词（自定义模式）
@@ -70,7 +70,7 @@ export interface AiMusicRespVO {
   userId: number; // 用户编号
   userNickname?: string; // 用户昵称
   generateMode: number; // 生成模式，参见 AiMusicGenerateModeEnum 枚举
-  platform: string; // 平台
+  platform: string; // 平台，参见 AiPlatformEnum 枚举
   modelId: number; // 模型编号
   model: string; // 模型标识
   providerId?: number; // 模型供应商编号（仅管理端）
@@ -124,14 +124,14 @@ export function generateLyric(prompt: string) {
   });
 }
 
-/** 获得【我的】音乐分页 */
+/** 查询【我的】音乐分页 */
 export function getMusicMyPage(params: PageParam) {
   return requestClient.get<PageResult<AiMusicRespVO>>('/ai1/music/my-page', {
     params,
   });
 }
 
-/** 获得音乐市场分页：同租户已公开、已完成的音乐 */
+/** 查询音乐市场分页：同租户已公开、已完成的音乐 */
 export function getMusicMarketPage(params: AiMusicPublicPageReqVO) {
   return requestClient.get<PageResult<AiMusicRespVO>>(
     '/ai1/music/market-page',
@@ -139,12 +139,12 @@ export function getMusicMarketPage(params: AiMusicPublicPageReqVO) {
   );
 }
 
-/** 获得音乐详情：本人的音乐，或已公开、已完成的音乐 */
+/** 查询音乐详情：本人的音乐，或已公开、已完成的音乐 */
 export function getMusicDetail(id: number) {
   return requestClient.get<AiMusicRespVO>(`/ai1/music/get-detail?id=${id}`);
 }
 
-/** 修改【我的】音乐：名称、封面 */
+/** 更新【我的】音乐：名称、封面 */
 export function updateMyMusic(data: AiMusicUpdateMyReqVO) {
   return requestClient.put<boolean>('/ai1/music/update-my', data);
 }
@@ -154,19 +154,19 @@ export function deleteMusicMy(id: number) {
   return requestClient.delete<boolean>(`/ai1/music/delete-my?id=${id}`);
 }
 
-/** 记录播放：播放次数 +1 */
+/** 记录音乐播放：播放次数 +1 */
 export function playMusic(id: number) {
   return requestClient.post<boolean>(`/ai1/music/play?id=${id}`);
 }
 
-/** 获得音乐分页 */
+/** 查询音乐分页 */
 export function getMusicPage(params: AiMusicPageReqVO) {
   return requestClient.get<PageResult<AiMusicRespVO>>('/ai1/music/page', {
     params,
   });
 }
 
-/** 获得音乐：不存在（例如已删除）时返回空 */
+/** 查询音乐：不存在（例如已删除）时返回空 */
 export function getMusic(id: number) {
   return requestClient.get<AiMusicRespVO | null>(`/ai1/music/get?id=${id}`);
 }

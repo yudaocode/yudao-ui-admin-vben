@@ -19,7 +19,7 @@ import {
   updateDramaLocation,
 } from '#/api/ai1/creation/drama/asset';
 
-import { DramaAssetImage } from '../../../../components';
+import DramaAssetImage from './asset-image.vue';
 
 /** AI 短剧：场景表单 */
 defineOptions({ name: 'AiDramaLocationForm' });

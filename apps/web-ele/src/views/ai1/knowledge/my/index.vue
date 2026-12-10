@@ -1,3 +1,4 @@
+<!-- 我的知识库列表页：公开知识库在「知识库市场」浏览 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
@@ -26,7 +27,6 @@ import {
 } from '../constants';
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** AI 知识库配置：个人列表；公开知识库在独立的「知识库市场」浏览 */
 defineOptions({ name: 'AiKnowledgeConfig' });
 
 const router = useRouter();
@@ -36,7 +36,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -55,14 +55,11 @@ function scheduleIndexPolling(list: AiKnowledgeRespVO[]) {
   }
 }
 
-/** 新增 */
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
-}
-
-/** 编辑 */
-function handleEdit(row: AiKnowledgeRespVO) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
+/** 新增或编辑知识库 */
+function handleForm(row?: AiKnowledgeRespVO) {
+  formModalApi
+    .setData(row ? { type: 'update', id: row.id } : { type: 'create' })
+    .open();
 }
 
 /** 文档管理：本人始终可新增、编辑、删除文档与分段 */
@@ -89,7 +86,7 @@ async function handleRebuildIndex(row: AiKnowledgeRespVO) {
   handleRefresh();
 }
 
-/** 删除 */
+/** 删除知识库 */
 async function handleDelete(row: AiKnowledgeRespVO) {
   const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : '';
   try {
@@ -101,8 +98,10 @@ async function handleDelete(row: AiKnowledgeRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteKnowledgeMy(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -162,7 +161,7 @@ onBeforeUnmount(() => {
               label: $t('ui.actionTitle.create', ['知识库']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '知识库市场',
@@ -196,7 +195,7 @@ onBeforeUnmount(() => {
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '文档',

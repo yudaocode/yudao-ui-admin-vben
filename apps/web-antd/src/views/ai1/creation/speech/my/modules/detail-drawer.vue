@@ -125,8 +125,8 @@ function handleAgain() {
   }
 }
 
-/** 复制朗读文本 */
 const { copy, isSupported } = useClipboard({ legacy: true });
+/** 复制朗读文本 */
 async function handleCopyText() {
   if (!detail.value) {
     return;

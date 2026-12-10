@@ -1,3 +1,4 @@
+<!-- 模型供应商新增和编辑表单 -->
 <script lang="ts" setup>
 import type { ProviderHeaderRow } from '../data';
 
@@ -23,16 +24,14 @@ import { $t } from '#/locales';
 import { useProviderFormSchema } from '../data';
 import HeaderList from './provider-header-list.vue';
 
-/** AI 模型供应商表单 */
 defineOptions({ name: 'AiModelProviderForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}模型供应商`,
+);
 const formData = ref<AiModelProviderRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['模型供应商'])
-    : $t('ui.actionTitle.create', ['模型供应商']);
-});
 
 const ENV_PLACEHOLDER = /^\$\{[A-Z_][\w.-]*\}$/i; // 仅完整的 ${ENV} 占位符回填；脱敏值和带默认值的占位符均不回填
 
@@ -131,7 +130,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4">
       <template #headerList="slotProps">
         <HeaderList

@@ -53,7 +53,7 @@ export interface AiDramaScriptCreateReqVO {
   aestheticSkillId?: number; // 美学技能编号：资产出图使用
   directorSkillId?: number; // 导演技能编号：拆分分镜使用
   storyboardSkillIds?: number[]; // 分镜技能编号：拆分分镜时按顺序追加
-  composeAspectRatio?: string; // 画幅
+  composeAspectRatio?: string; // 画幅，参见 AiDramaAspectRatioEnum 枚举
   modelId?: number; // 对话模型编号：为空时使用默认的对话模型
 }
 
@@ -75,7 +75,7 @@ export function updateDramaScript(data: AiDramaScriptUpdateReqVO) {
   return requestClient.put<number>('/ai1/drama/script/update', data);
 }
 
-/** 获得【我的】项目的剧本版本列表：新的在前，第一条为当前剧本 */
+/** 查询【我的】项目的剧本版本列表：新的在前，第一条为当前剧本 */
 export function getDramaScriptList(projectId: number) {
   return requestClient.get<AiDramaScriptRespVO[]>(
     `/ai1/drama/script/list?projectId=${projectId}`,
