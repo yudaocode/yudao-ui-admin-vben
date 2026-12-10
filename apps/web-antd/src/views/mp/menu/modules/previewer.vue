@@ -15,9 +15,9 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: Menu[]): void;
-  (e: 'menuClicked', parent: Menu, x: number): void;
-  (e: 'submenuClicked', child: Menu, x: number, y: number): void;
+  menuClicked: [parent: Menu, x: number];
+  submenuClicked: [child: Menu, x: number, y: number];
+  'update:modelValue': [value: Menu[]];
 }>();
 
 const menuList = computed<Menu[]>({
@@ -141,7 +141,7 @@ function onChildDragEnd({ newIndex }: { newIndex: number }) {
           <IconifyIcon icon="lucide:panel-right-open" color="black" />
           {{ parent.name }}
         </div>
-        <!-- 以下为二级菜单-->
+        <!-- 以下为二级菜单 -->
         <div
           class="absolute bottom-[45px] left-0 w-[85.5px]"
           v-if="props.parentIndex === x && parent.children"

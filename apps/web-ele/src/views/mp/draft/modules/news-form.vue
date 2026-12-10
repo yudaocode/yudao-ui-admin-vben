@@ -31,7 +31,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftArticle[]): void;
+  'update:modelValue': [value: MpDraftArticle[]];
 }>();
 
 const newsList = computed<MpDraftArticle[]>({
@@ -258,7 +258,7 @@ function plusNews() {
             />
           </ElCol>
         </ElRow>
-        <!--富文本编辑器组件-->
+        <!-- 富文本编辑器 -->
         <ElRow class="mb-5 last:mb-0">
           <RichTextarea
             v-model="activeNewsItem.content"

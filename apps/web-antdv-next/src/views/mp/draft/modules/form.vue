@@ -1,3 +1,4 @@
+<!-- 公众号草稿新增和编辑表单 -->
 <script lang="ts" setup>
 import type { MpDraftArticle } from '#/api/mp/draft';
 
@@ -11,18 +12,17 @@ import { createDraft, updateDraft } from '#/api/mp/draft';
 
 import NewsForm from './news-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(
+  () => `${formData.value?.mediaId ? '编辑' : '新增'}图文`,
+);
 const formData = ref<{
   accountId: number;
   mediaId?: string;
   newsList?: MpDraftArticle[];
 }>();
 const newsList = ref<MpDraftArticle[]>([]);
-
-const getTitle = computed(() => {
-  return formData.value?.mediaId ? '修改图文' : '新建图文';
-});
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
@@ -78,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5" destroy-on-hidden>
+  <Modal :title="title" class="w-4/5" destroy-on-hidden>
     <NewsForm
       v-if="formData"
       v-model="newsList"

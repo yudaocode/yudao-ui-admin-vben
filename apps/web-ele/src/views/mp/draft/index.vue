@@ -1,3 +1,4 @@
+<!-- 公众号草稿列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpDraftItem } from '#/api/mp/draft';
@@ -12,7 +13,7 @@ import { ElImage, ElLink, ElLoading, ElMessage } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmptyNewsItem, deleteDraft, getDraftPage } from '#/api/mp/draft';
-import { submitFreePublish } from '#/api/mp/freePublish';
+import { submitFreePublish } from '#/api/mp/free-publish';
 import { WxAccountSelect } from '#/views/mp/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -20,7 +21,7 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpDraft' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -51,7 +52,7 @@ async function handleCreate() {
     .open();
 }
 
-/** 修改草稿 */
+/** 编辑草稿 */
 async function handleEdit(row: MpDraftItem) {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;

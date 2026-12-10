@@ -1,3 +1,4 @@
+<!-- 公众号素材列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpMaterialRespVO } from '#/api/mp/material';
@@ -34,8 +35,8 @@ const showCreateVideo = ref(false); // 是否新建视频的弹窗
 
 const accountId = ref(-1);
 
-// 根据类型获取对应的列配置
-const getColumnsByType = () => {
+/** 按素材类型获取列表的字段 */
+function getColumnsByType() {
   switch (type.value) {
     case UploadType.Image: {
       return useImageGridColumns();
@@ -50,7 +51,7 @@ const getColumnsByType = () => {
       return [];
     }
   }
-};
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -99,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
-// 当 tab 切换时，更新 Grid 的 columns 和 rowConfig
+/** 切换素材类型时，更新列表的字段和行配置 */
 async function onTabChange() {
   const columns = getColumnsByType();
   gridApi.setGridOptions({
@@ -115,6 +116,7 @@ async function onTabChange() {
   await gridApi.reload();
 }
 
+/** 公众号变化时查询数据 */
 async function handleAccountChange(id: number) {
   accountId.value = id;
   // 同步设置表单值
@@ -122,11 +124,12 @@ async function handleAccountChange(id: number) {
   await gridApi.formApi.submitForm();
 }
 
+/** 刷新列表 */
 async function handleRefresh() {
   await gridApi.query();
 }
 
-/** 处理删除操作 */
+/** 删除素材 */
 async function handleDelete(id: number) {
   await confirm('此操作将永久删除该文件, 是否继续?');
   const hideLoading = message.loading({

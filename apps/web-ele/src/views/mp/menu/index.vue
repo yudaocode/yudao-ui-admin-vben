@@ -1,3 +1,4 @@
+<!-- 公众号菜单页 -->
 <script lang="ts" setup>
 import type { Menu, RawMenu } from './modules/types';
 
@@ -11,17 +12,13 @@ import { ElButton, ElLoading, ElMessage } from 'element-plus';
 import { useVbenForm } from '#/adapter/form';
 import { getSimpleAccountList } from '#/api/mp/account';
 import { deleteMenu, getMenuList, saveMenu } from '#/api/mp/menu';
-import {
-  Level,
-  MENU_NOT_SELECTED,
-  useGridFormSchema,
-} from '#/views/mp/menu/data';
-import Editor from '#/views/mp/menu/modules/editor.vue';
-import Previewer from '#/views/mp/menu/modules/previewer.vue';
 
 import iphoneBackImg from './assets/iphone_backImg.png';
 import menuFootImg from './assets/menu_foot.png';
 import menuHeadImg from './assets/menu_head.png';
+import { Level, MENU_NOT_SELECTED, useGridFormSchema } from './data';
+import Editor from './modules/editor.vue';
+import Previewer from './modules/previewer.vue';
 
 defineOptions({ name: 'MpMenu' });
 
@@ -99,12 +96,6 @@ async function initAccountId() {
     await onAccountChanged(values);
   }
 }
-
-/** 组件挂载时初始化账号 ID */
-onMounted(async () => {
-  await nextTick();
-  await initAccountId();
-});
 
 /** 查询并转换菜单 */
 async function getList() {
@@ -289,6 +280,12 @@ function menuToBackend(menu: any) {
     replyHqMusicUrl: menu.reply.hqMusicUrl,
   };
 }
+
+/** 初始化 */
+onMounted(async () => {
+  await nextTick();
+  await initAccountId();
+});
 </script>
 
 <template>
@@ -305,7 +302,7 @@ function menuToBackend(menu: any) {
         class="mx-auto flex w-full max-w-[1200px] flex-wrap items-start gap-[20px]"
         v-loading="loading"
       >
-        <!--左边配置菜单-->
+        <!-- 左边配置菜单 -->
         <div
           class="relative float-left box-border block h-[715px] w-[350px] bg-[length:100%_auto] bg-no-repeat p-[518px_25px_88px]"
           :style="{ backgroundImage: `url(${iphoneBackImg})` }"
@@ -329,8 +326,8 @@ function menuToBackend(menu: any) {
               :account-id="accountId"
               :active-index="activeIndex"
               :parent-index="parentIndex"
-              @menu-clicked="(parent, x) => menuClicked(parent, x)"
-              @submenu-clicked="(child, x, y) => subMenuClicked(child, x, y)"
+              @menu-clicked="menuClicked"
+              @submenu-clicked="subMenuClicked"
             />
           </div>
           <div class="mt-[15px] flex items-center justify-center gap-[10px]">
@@ -352,7 +349,7 @@ function menuToBackend(menu: any) {
             </ElButton>
           </div>
         </div>
-        <!--右边配置-->
+        <!-- 右边配置 -->
         <div
           class="float-left ml-5 box-border w-[63%] bg-[#e8e7e7] p-5"
           v-if="showRightPanel"
@@ -365,7 +362,7 @@ function menuToBackend(menu: any) {
             @delete="onDeleteMenu"
           />
         </div>
-        <!-- 一进页面就显示的默认页面，当点击左边按钮的时候，就不显示了-->
+        <!-- 一进页面就显示的默认页面，当点击左边按钮的时候，就不显示了 -->
         <div v-else class="float-left ml-5 box-border w-[63%] bg-[#e8e7e7] p-5">
           <p>请选择菜单配置</p>
         </div>

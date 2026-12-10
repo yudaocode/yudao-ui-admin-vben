@@ -12,7 +12,7 @@ import { Button, Pagination, Row, Spin } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDraftPage } from '#/api/mp/draft';
-import { getFreePublishPage } from '#/api/mp/freePublish';
+import { getFreePublishPage } from '#/api/mp/free-publish';
 import { getMaterialPage } from '#/api/mp/material';
 import WxNews from '#/views/mp/components/wx-news/wx-news.vue';
 import WxVideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
@@ -33,87 +33,85 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: 'selectMaterial', item: any): void;
+  selectMaterial: [item: any];
 }>();
 
-const voiceGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] =
-  [
-    {
-      field: 'mediaId',
-      title: '编号',
-      align: 'center',
-      minWidth: 160,
-    },
-    {
-      field: 'name',
-      title: '文件名',
-      minWidth: 200,
-    },
-    {
-      field: 'voice',
-      title: '语音',
-      minWidth: 200,
-      align: 'center',
-      slots: { default: 'voice' },
-    },
-    {
-      field: 'createTime',
-      title: '上传时间',
-      width: 180,
-      formatter: 'formatDateTime',
-    },
-    {
-      title: '操作',
-      width: 140,
-      fixed: 'right',
-      align: 'center',
-      slots: { default: 'actions' },
-    },
-  ];
+const voiceGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] = [
+  {
+    field: 'mediaId',
+    title: '编号',
+    align: 'center',
+    minWidth: 160,
+  },
+  {
+    field: 'name',
+    title: '文件名',
+    minWidth: 200,
+  },
+  {
+    field: 'voice',
+    title: '语音',
+    minWidth: 200,
+    align: 'center',
+    slots: { default: 'voice' },
+  },
+  {
+    field: 'createTime',
+    title: '上传时间',
+    width: 180,
+    formatter: 'formatDateTime',
+  },
+  {
+    title: '操作',
+    width: 140,
+    fixed: 'right',
+    align: 'center',
+    slots: { default: 'actions' },
+  },
+];
 
-const videoGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] =
-  [
-    {
-      field: 'mediaId',
-      title: '编号',
-      minWidth: 160,
-    },
-    {
-      field: 'name',
-      title: '文件名',
-      minWidth: 200,
-    },
-    {
-      field: 'title',
-      title: '标题',
-      minWidth: 200,
-    },
-    {
-      field: 'introduction',
-      title: '介绍',
-      minWidth: 220,
-    },
-    {
-      field: 'video',
-      title: '视频',
-      minWidth: 220,
-      align: 'center',
-      slots: { default: 'video' },
-    },
-    {
-      field: 'createTime',
-      title: '上传时间',
-      width: 180,
-      formatter: 'formatDateTime',
-    },
-    {
-      title: '操作',
-      width: 140,
-      fixed: 'right',
-      align: 'center',
-      slots: { default: 'actions' },
-    },
-  ];
+const videoGridColumns: VxeTableGridOptions<MpMaterialRespVO>['columns'] = [
+  {
+    field: 'mediaId',
+    title: '编号',
+    minWidth: 160,
+  },
+  {
+    field: 'name',
+    title: '文件名',
+    minWidth: 200,
+  },
+  {
+    field: 'title',
+    title: '标题',
+    minWidth: 200,
+  },
+  {
+    field: 'introduction',
+    title: '介绍',
+    minWidth: 220,
+  },
+  {
+    field: 'video',
+    title: '视频',
+    minWidth: 220,
+    align: 'center',
+    slots: { default: 'video' },
+  },
+  {
+    field: 'createTime',
+    title: '上传时间',
+    width: 180,
+    formatter: 'formatDateTime',
+  },
+  {
+    title: '操作',
+    width: 140,
+    fixed: 'right',
+    align: 'center',
+    slots: { default: 'actions' },
+  },
+];
 
 const imageList = ref<MpMaterialRespVO[]>([]);
 const imageLoading = ref(false);
@@ -273,11 +271,12 @@ const [VideoGrid, videoGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MpMaterialRespVO>,
 });
 
+/** 选择素材 */
 function selectMaterialFun(item: any) {
   emit('selectMaterial', item);
 }
 
-// 监听 accountId 变化
+/** 公众号变化时重新加载当前类型的素材 */
 watch(
   () => props.accountId,
   (accountId) => {
@@ -303,7 +302,7 @@ watch(
   { immediate: true },
 );
 
-// 监听 type 变化
+/** 素材类型变化时重新加载素材 */
 watch(
   () => props.type,
   () => {
@@ -328,7 +327,7 @@ watch(
   },
 );
 
-// 监听 newsType 变化
+/** 图文类型变化时重新加载图文素材 */
 watch(
   () => props.newsType,
   () => {

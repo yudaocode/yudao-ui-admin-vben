@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** 获得统计数据 Request VO */
+/** 公众号统计数据查询 Request VO */
 export interface MpStatisticsGetReqVO {
   accountId: number; // 公众号账号的编号
   date: Date[]; // 查询时间范围
@@ -14,13 +14,13 @@ export interface MpStatisticsUserSummaryRespVO {
   cancelUser: number; // 取消关注的粉丝数量
 }
 
-/** 某一天的消息发送概况数据 Response VO */
+/** 某一天的粉丝累计数据 Response VO */
 export interface MpStatisticsUserCumulateRespVO {
   refDate: Date; // 日期
   cumulateUser: number; // 累计粉丝量
 }
 
-/** 某一天的粉丝增减数据 Response VO */
+/** 某一天的消息发送概况数据 Response VO */
 export interface MpStatisticsUpstreamMessageRespVO {
   refDate: Date; // 日期
   messageUser: number; // 上行发送了（向公众号发送了）消息的粉丝数
@@ -36,7 +36,7 @@ export interface MpStatisticsInterfaceSummaryRespVO {
   maxTimeCost: number; // 最大耗时
 }
 
-/** 获取消息发送概况数据 */
+/** 查询消息发送概况数据 */
 export function getUpstreamMessage(params: MpStatisticsGetReqVO) {
   return requestClient.get<MpStatisticsUpstreamMessageRespVO[]>(
     '/mp/statistics/upstream-message',
@@ -46,7 +46,7 @@ export function getUpstreamMessage(params: MpStatisticsGetReqVO) {
   );
 }
 
-/** 获取用户增减数据 */
+/** 查询粉丝增减数据 */
 export function getUserSummary(params: MpStatisticsGetReqVO) {
   return requestClient.get<MpStatisticsUserSummaryRespVO[]>(
     '/mp/statistics/user-summary',
@@ -56,7 +56,7 @@ export function getUserSummary(params: MpStatisticsGetReqVO) {
   );
 }
 
-/** 获取用户累计数据 */
+/** 查询粉丝累计数据 */
 export function getUserCumulate(params: MpStatisticsGetReqVO) {
   return requestClient.get<MpStatisticsUserCumulateRespVO[]>(
     '/mp/statistics/user-cumulate',
@@ -66,7 +66,7 @@ export function getUserCumulate(params: MpStatisticsGetReqVO) {
   );
 }
 
-/** 获取接口分析数据 */
+/** 查询接口分析数据 */
 export function getInterfaceSummary(params: MpStatisticsGetReqVO) {
   return requestClient.get<MpStatisticsInterfaceSummaryRespVO[]>(
     '/mp/statistics/interface-summary',

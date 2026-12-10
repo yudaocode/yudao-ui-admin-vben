@@ -44,14 +44,14 @@ export function updateUser(data: MpUserUpdateReqVO) {
   return requestClient.put<boolean>('/mp/user/update', data);
 }
 
-/** 获取公众号粉丝 */
+/** 查询公众号粉丝 */
 export function getUser(id: number) {
   return requestClient.get<MpUserRespVO>('/mp/user/get', {
     params: { id },
   });
 }
 
-/** 获取公众号粉丝分页 */
+/** 查询公众号粉丝分页 */
 export function getUserPage(params: MpUserPageReqVO) {
   return requestClient.get<PageResult<MpUserRespVO>>('/mp/user/page', {
     params,

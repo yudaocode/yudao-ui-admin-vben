@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-/** 公众号素材分页 Request VO */
+/** 公众号素材的分页 Request VO */
 export interface MpMaterialPageReqVO extends PageParam {
   accountId: number; // 公众号账号的编号
   permanent?: boolean; // 是否永久
@@ -53,22 +53,19 @@ export interface MpMaterialUploadRespVO {
 
 /** 查询素材分页 */
 export function getMaterialPage(params: MpMaterialPageReqVO) {
-  return requestClient.get<PageResult<MpMaterialRespVO>>(
-    '/mp/material/page',
-    {
-      params,
-    },
-  );
+  return requestClient.get<PageResult<MpMaterialRespVO>>('/mp/material/page', {
+    params,
+  });
 }
 
-/** 删除永久素材 */
+/** 删除素材 */
 export function deletePermanentMaterial(id: number) {
   return requestClient.delete<boolean>('/mp/material/delete-permanent', {
     params: { id },
   });
 }
 
-/** 上传图文正文中的图片 */
+/** 上传图文内容中的图片 */
 export function uploadNewsImage(file: File, accountId: number) {
   return requestClient.upload<string>('/mp/material/upload-news-image', {
     file,

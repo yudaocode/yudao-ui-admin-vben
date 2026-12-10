@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Reply } from './types';
 
-import type { UploadRawFile } from '#/views/mp/hooks/useUpload';
+import type { UploadRawFile } from '#/views/mp/hooks/use-upload';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { Button, Col, Input, message, Modal, Row, Upload } from 'antdv-next';
 
 import WxMaterialSelect from '#/views/mp/components/wx-material-select/wx-material-select.vue';
 import WxVideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
-import { UploadType, useBeforeUpload } from '#/views/mp/hooks/useUpload';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 defineOptions({ name: 'TabVideo' });
 
@@ -21,7 +21,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: Reply): void;
+  'update:modelValue': [value: Reply];
 }>();
 
 const accessStore = useAccessStore();

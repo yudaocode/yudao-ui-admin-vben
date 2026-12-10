@@ -15,11 +15,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-/**
- * Ant Design Vue only reports upload completion through the change event.
- * Keep response/error extraction in one place so intermediate states do not
- * update the draft cover.
- */
+/** 解析封面上传的 change 事件：只在完成或失败时返回结果，中间状态不更新草稿封面 */
 export function parseCoverUploadChange<T>(
   info: UploadChangeInfo,
 ): UploadChangeResult<T> {

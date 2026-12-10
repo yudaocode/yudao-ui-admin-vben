@@ -4,6 +4,7 @@ export { default as WxMaterialSelect } from './wx-material-select/wx-material-se
 export { default as WxMsg } from './wx-msg/wx-msg.vue';
 export { default as WxMusic } from './wx-music/wx-music.vue';
 export { default as WxNews } from './wx-news/wx-news.vue';
+export type { Reply } from './wx-reply/types';
 export { default as WxReply } from './wx-reply/wx-reply.vue';
 export { default as WxVideoPlayer } from './wx-video-play/wx-video-play.vue';
 export { default as WxVoicePlayer } from './wx-voice-play/wx-voice-play.vue';

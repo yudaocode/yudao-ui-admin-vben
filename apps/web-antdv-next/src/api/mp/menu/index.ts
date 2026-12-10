@@ -18,7 +18,7 @@ export interface MpMenuSaveReqMenu {
   miniProgramAppId?: string; // 小程序的 appId
   miniProgramPagePath?: string; // 小程序的页面路径
   articleId?: string; // 跳转图文的媒体编号
-  replyMessageType?: string; // 回复的消息类型，枚举 TEXT、IMAGE、VOICE、VIDEO、NEWS、MUSIC
+  replyMessageType?: string; // 回复的消息类型，参见 WxConsts.XmlMsgType 枚举
   replyContent?: string; // 回复的消息内容
   replyMediaId?: string; // 回复的媒体 id
   replyMediaUrl?: string; // 回复的媒体 URL
@@ -42,7 +42,7 @@ export interface MpMenuRespVO {
   miniProgramAppId?: string; // 小程序的 appId
   miniProgramPagePath?: string; // 小程序的页面路径
   articleId?: string; // 跳转图文的媒体编号
-  replyMessageType?: string; // 回复的消息类型，枚举 TEXT、IMAGE、VOICE、VIDEO、NEWS、MUSIC
+  replyMessageType?: string; // 回复的消息类型，参见 WxConsts.XmlMsgType 枚举
   replyContent?: string; // 回复的消息内容
   replyMediaId?: string; // 回复的媒体 id
   replyMediaUrl?: string; // 回复的媒体 URL
@@ -59,20 +59,20 @@ export interface MpMenuRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 查询菜单列表 */
+/** 查询公众号菜单列表 */
 export function getMenuList(accountId: number) {
   return requestClient.get<MpMenuRespVO[]>('/mp/menu/list', {
     params: { accountId },
   });
 }
 
-/** 保存菜单 */
+/** 保存公众号菜单 */
 export function saveMenu(accountId: number, menus: MpMenuSaveReqMenu[]) {
   const data: MpMenuSaveReqVO = { accountId, menus };
   return requestClient.post<boolean>('/mp/menu/save', data);
 }
 
-/** 删除菜单 */
+/** 删除公众号菜单 */
 export function deleteMenu(accountId: number) {
   return requestClient.delete<boolean>('/mp/menu/delete', {
     params: { accountId },

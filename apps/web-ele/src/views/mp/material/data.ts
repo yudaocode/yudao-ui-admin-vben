@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpMaterialRespVO } from '#/api/mp/material';
 
-/** 视频表格列配置 */
+/** 视频列表的字段 */
 export function useVideoGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['columns'] {
   return [
     {
@@ -54,7 +54,7 @@ export function useVideoGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['co
   ];
 }
 
-/** 语音表格列配置 */
+/** 语音列表的字段 */
 export function useVoiceGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['columns'] {
   return [
     {
@@ -94,7 +94,7 @@ export function useVoiceGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['co
   ];
 }
 
-/** 图片表格列配置 */
+/** 图片列表的字段 */
 export function useImageGridColumns(): VxeTableGridOptions<MpMaterialRespVO>['columns'] {
   return [
     {

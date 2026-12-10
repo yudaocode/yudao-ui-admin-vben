@@ -32,7 +32,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  'update:open': [v: boolean];
+  'update:open': [value: boolean];
   uploaded: [];
 }>();
 
@@ -43,6 +43,7 @@ const uploadRules = {
   title: [{ message: '请输入标题', required: true, trigger: 'blur' } as const],
 };
 
+/** 关闭弹窗 */
 function handleCancel() {
   emit('update:open', false);
 }
@@ -75,6 +76,7 @@ function handleRemove() {
   fileList.value = [];
 }
 
+/** 上传视频 */
 async function submitVideo() {
   await uploadFormRef.value?.validate();
   if (!selectedFile.value) {

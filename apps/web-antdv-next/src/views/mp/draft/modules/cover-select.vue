@@ -11,7 +11,7 @@ import { useAccessStore } from '@vben/stores';
 import { Button, Image, message, Modal, Upload } from 'antdv-next';
 
 import { UploadType, useBeforeUpload } from '#/utils/useUpload';
-import { WxMaterialSelect } from '#/views/mp/components/';
+import { WxMaterialSelect } from '#/views/mp/components';
 
 import { parseCoverUploadChange } from './cover-upload';
 
@@ -22,7 +22,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftArticle): void;
+  'update:modelValue': [value: MpDraftArticle];
 }>();
 
 const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-permanent`; // 上传永久素材的地址
@@ -47,6 +47,7 @@ const uploadData = computed(() => ({
   type: UploadType.Image,
 }));
 
+/** 打开素材选择弹窗 */
 function handleOpenDialog() {
   dialogVisible.value = true;
 }

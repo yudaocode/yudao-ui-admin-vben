@@ -35,7 +35,6 @@ const user: Partial<MpUserRespVO> & { avatar?: string } = reactive({
   nickname: '用户', // 由于微信不再提供昵称，直接使用"用户"展示
 });
 
-// ========= 消息发送 =========
 const sendLoading = ref(false); // 发送消息是否加载中
 const reply = ref<any>({
   accountId: -1,
@@ -49,7 +48,8 @@ const msgDivRef = ref<HTMLDivElement | null>(null); // 消息显示窗口ref，�
 /** 完成加载 */
 onMounted(async () => {
   const data = await getUser(props.userId);
-  user.nickname = data.nickname && data.nickname.length > 0 ? data.nickname : user.nickname;
+  user.nickname =
+    data.nickname && data.nickname.length > 0 ? data.nickname : user.nickname;
   user.avatar = data.headImageUrl || user.avatar;
   accountId.value = data.accountId;
   reply.value.accountId = data.accountId;
@@ -57,7 +57,7 @@ onMounted(async () => {
   refreshChange();
 });
 
-/** 执行发送 */
+/** 发送消息 */
 async function sendMsg() {
   if (!unref(reply)) {
     return;
@@ -85,11 +85,13 @@ async function sendMsg() {
   replySelectRef.value?.clear();
 }
 
+/** 加载更多消息 */
 function loadMore() {
   queryParams.pageNo++;
   getPage(queryParams, null);
 }
 
+/** 分页加载消息 */
 async function getPage(page: any, params: any = null) {
   loading.value = true;
   const dataTemp = await getMessagePage(
@@ -128,6 +130,7 @@ async function getPage(page: any, params: any = null) {
   }
 }
 
+/** 刷新消息 */
 function refreshChange() {
   getPage(queryParams);
 }

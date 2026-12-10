@@ -32,7 +32,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftArticle[]): void;
+  'update:modelValue': [value: MpDraftArticle[]];
 }>();
 
 const newsList = computed<MpDraftArticle[]>({
@@ -262,7 +262,7 @@ function plusNews() {
             />
           </Col>
         </Row>
-        <!--富文本编辑器组件-->
+        <!-- 富文本编辑器 -->
         <Row>
           <Col :span="24">
             <RichTextArea

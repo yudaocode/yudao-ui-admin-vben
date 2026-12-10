@@ -1,3 +1,4 @@
+<!-- 公众号账号列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpAccountRespVO } from '#/api/mp/account';
@@ -23,36 +24,33 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建账号 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑公众号账号 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑账号 */
-function handleEdit(row: MpAccountRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除账号 */
+/** 删除公众号账号 */
 async function handleDelete(row: MpAccountRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteAccount(row.id!);
+    // 发起删除
+    await deleteAccount(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 生成二维码 */
+/** 生成公众号二维码 */
 async function handleGenerateQrCode(row: MpAccountRespVO) {
   try {
     await confirm('是否确认生成公众号二维码？');
@@ -63,7 +61,7 @@ async function handleGenerateQrCode(row: MpAccountRespVO) {
     text: '正在生成二维码中...',
   });
   try {
-    await generateAccountQrCode(row.id!);
+    await generateAccountQrCode(row.id);
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
     handleRefresh();
   } finally {
@@ -71,13 +69,13 @@ async function handleGenerateQrCode(row: MpAccountRespVO) {
   }
 }
 
-/** 清空 API 配额 */
+/** 清空公众号 API 配额 */
 async function handleCleanQuota(row: MpAccountRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在清空 API 配额',
   });
   try {
-    await clearAccountQuota(row.id!);
+    await clearAccountQuota(row.id);
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
   } finally {
     loadingInstance.close();
@@ -127,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mp:account:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -141,7 +139,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mp:account:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -1,3 +1,4 @@
+<!-- 公众号粉丝列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpTagSimpleRespVO } from '#/api/mp/tag';
@@ -20,23 +21,17 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'MpUser' });
 
-const tagList = ref<MpTagSimpleRespVO[]>([]);
-
-onMounted(async () => {
-  tagList.value = await getSimpleTagList();
-});
-
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
+const tagList = ref<MpTagSimpleRespVO[]>([]);
+const selectedAccountId = ref<number>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
-
-const selectedAccountId = ref<number>();
 
 /** 公众号变化时查询数据 */
 async function handleAccountChange(accountId: number) {
@@ -45,12 +40,12 @@ async function handleAccountChange(accountId: number) {
   await gridApi.formApi.submitForm();
 }
 
-/** 编辑用户 */
+/** 编辑公众号粉丝 */
 function handleEdit(row: MpUserRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
-/** 同步粉丝 */
+/** 同步公众号粉丝 */
 async function handleSync() {
   const formValues = await gridApi.formApi.getValues();
   const accountId = formValues.accountId;
@@ -110,6 +105,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
     },
   } as VxeTableGridOptions<MpUserRespVO>,
+});
+
+/** 初始化 */
+onMounted(async () => {
+  tagList.value = await getSimpleTagList();
 });
 </script>
 

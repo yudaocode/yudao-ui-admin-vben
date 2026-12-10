@@ -2,7 +2,7 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-/** 公众号草稿分页 Request VO */
+/** 公众号草稿的分页 Request VO */
 export interface MpDraftPageReqVO extends PageParam {
   accountId: number; // 公众号账号的编号
 }
@@ -63,7 +63,7 @@ export function getDraftPage(params: MpDraftPageReqVO) {
   });
 }
 
-/** 创建草稿 */
+/** 新增草稿 */
 export function createDraft(accountId: number, articles: MpDraftArticle[]) {
   const data: MpDraftCreateReq = { articles };
   return requestClient.post<string>('/mp/draft/create', data, {

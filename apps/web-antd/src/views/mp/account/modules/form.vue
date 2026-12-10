@@ -1,3 +1,4 @@
+<!-- 公众号账号新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   MpAccountCreateReqVO,
@@ -17,13 +18,12 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}公众号账号`,
+);
 const formData = ref<MpAccountRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['公众号账号'])
-    : $t('ui.actionTitle.create', ['公众号账号']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,10 +40,9 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     // 提交表单
     const values = await formApi.getValues();
@@ -64,11 +63,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as MpAccountRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getAccount(data.id);
@@ -82,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

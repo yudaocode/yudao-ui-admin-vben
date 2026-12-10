@@ -19,12 +19,14 @@ const SendFrom = {
   User: 1,
 } as const;
 
+/** 获取发送方头像 */
 function getAvatar(sendFrom: number) {
   return sendFrom === SendFrom.User
     ? props.user.avatar
     : preferences.app.defaultAvatar;
 }
 
+/** 获取发送方昵称 */
 function getNickname(sendFrom: number) {
   return sendFrom === SendFrom.User ? props.user.nickname : '公众号';
 }

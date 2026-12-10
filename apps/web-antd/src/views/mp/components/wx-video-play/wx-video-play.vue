@@ -17,6 +17,7 @@ const props = defineProps<{
 
 const dialogVideo = ref(false);
 
+/** 打开视频播放弹窗 */
 function playVideo() {
   dialogVideo.value = true;
 }

@@ -35,7 +35,7 @@ export interface MpTagSimpleRespVO {
   name: string; // 标签名称
 }
 
-/** 创建公众号标签 */
+/** 新增公众号标签 */
 export function createTag(data: MpTagCreateReqVO) {
   return requestClient.post<number>('/mp/tag/create', data);
 }
@@ -52,21 +52,21 @@ export function deleteTag(id: number) {
   });
 }
 
-/** 获取公众号标签 */
+/** 查询公众号标签 */
 export function getTag(id: number) {
   return requestClient.get<MpTagRespVO>('/mp/tag/get', {
     params: { id },
   });
 }
 
-/** 获取公众号标签分页 */
+/** 查询公众号标签分页 */
 export function getTagPage(params: MpTagPageReqVO) {
   return requestClient.get<PageResult<MpTagRespVO>>('/mp/tag/page', {
     params,
   });
 }
 
-/** 获取公众号标签精简信息列表 */
+/** 查询公众号标签精简列表 */
 export function getSimpleTagList() {
   return requestClient.get<MpTagSimpleRespVO[]>('/mp/tag/list-all-simple');
 }

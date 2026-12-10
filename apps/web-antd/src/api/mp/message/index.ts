@@ -22,7 +22,7 @@ export interface MpMessagePageReqVO extends PageParam {
 /** 公众号消息发送 Request VO */
 export interface MpMessageSendReqVO {
   userId: number; // 公众号粉丝的编号
-  type: string; // 消息类型，TEXT/IMAGE/VOICE/VIDEO/NEWS
+  type: string; // 消息类型，参见 WxConsts.KefuMsgType 枚举
   content?: string; // 消息内容
   mediaId?: string; // 媒体 ID
   title?: string; // 标题
@@ -57,7 +57,7 @@ export interface MpMessageRespVO {
   locationY?: number; // 地理位置经度，消息类型为 location 时，才有值
   scale?: number; // 地图缩放大小，消息类型为 location 时，才有值
   label?: string; // 详细地址，消息类型为 location 时，才有值
-  articles?: MpMessageArticle[];
+  articles?: MpMessageArticle[]; // 图文消息数组，消息类型为 news 时，才有值
   musicUrl?: string; // 音乐链接，消息类型为 music 时，才有值
   hqMusicUrl?: string; // 高质量音乐链接，消息类型为 music 时，才有值
   event?: string; // 事件类型，参见 WxConsts.EventType 枚举
@@ -65,14 +65,14 @@ export interface MpMessageRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 查询消息分页 */
+/** 查询公众号消息分页 */
 export function getMessagePage(params: MpMessagePageReqVO) {
   return requestClient.get<PageResult<MpMessageRespVO>>('/mp/message/page', {
     params,
   });
 }
 
-/** 发送消息 */
+/** 给粉丝发送消息 */
 export function sendMessage(data: MpMessageSendReqVO) {
   return requestClient.post<MpMessageRespVO>('/mp/message/send', data);
 }

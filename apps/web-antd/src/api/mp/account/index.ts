@@ -52,7 +52,7 @@ export function getAccountPage(params: MpAccountPageReqVO) {
   });
 }
 
-/** 查询公众号账号详情 */
+/** 查询公众号账号 */
 export function getAccount(id: number) {
   return requestClient.get<MpAccountRespVO>(`/mp/account/get?id=${id}`);
 }
@@ -69,7 +69,7 @@ export function createAccount(data: MpAccountCreateReqVO) {
   return requestClient.post<number>('/mp/account/create', data);
 }
 
-/** 修改公众号账号 */
+/** 更新公众号账号 */
 export function updateAccount(data: MpAccountUpdateReqVO) {
   return requestClient.put<boolean>('/mp/account/update', data);
 }
@@ -79,12 +79,12 @@ export function deleteAccount(id: number) {
   return requestClient.delete<boolean>(`/mp/account/delete?id=${id}`);
 }
 
-/** 生成公众号账号二维码 */
+/** 生成公众号二维码 */
 export function generateAccountQrCode(id: number) {
   return requestClient.put<boolean>(`/mp/account/generate-qr-code?id=${id}`);
 }
 
-/** 清空公众号账号 API 配额 */
+/** 清空公众号 API 配额 */
 export function clearAccountQuota(id: number) {
   return requestClient.put<boolean>(`/mp/account/clear-quota?id=${id}`);
 }

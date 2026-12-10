@@ -24,8 +24,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'delete'): void;
-  (e: 'update:modelValue', v: any): void;
+  delete: [];
+  'update:modelValue': [value: any];
 }>();
 
 const menu = computed({

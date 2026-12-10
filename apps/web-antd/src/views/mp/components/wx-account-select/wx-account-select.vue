@@ -13,7 +13,7 @@ import { getSimpleAccountList } from '#/api/mp/account';
 defineOptions({ name: 'WxAccountSelect' });
 
 const emit = defineEmits<{
-  (e: 'change', id: number, name: string): void;
+  change: [id: number, name: string];
 }>();
 
 const { push } = useRouter();

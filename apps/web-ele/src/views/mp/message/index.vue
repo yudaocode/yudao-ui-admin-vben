@@ -1,3 +1,4 @@
+<!-- 公众号消息列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpMessageRespVO } from '#/api/mp/message';
@@ -26,10 +27,8 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'MpMessage' });
 
-// 消息对话框
 const messageBoxVisible = ref(false);
 const messageBoxUserId = ref(0);
-
 const selectedAccountId = ref<number>();
 
 /** 公众号变化时查询数据 */

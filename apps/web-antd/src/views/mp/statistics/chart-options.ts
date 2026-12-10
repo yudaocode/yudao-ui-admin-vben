@@ -136,7 +136,7 @@ export function upstreamMessageOption(
   };
 }
 
-/** 接口分析况数据图表配置项 */
+/** 接口分析数据图表配置项 */
 export function interfaceSummaryOption(
   data: MpStatisticsInterfaceSummaryRespVO[],
   dates: string[],

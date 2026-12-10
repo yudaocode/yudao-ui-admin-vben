@@ -11,7 +11,7 @@ import { useAccessStore } from '@vben/stores';
 import { ElButton, ElDialog, ElImage, ElMessage, ElUpload } from 'element-plus';
 
 import { UploadType, useBeforeUpload } from '#/utils/useUpload';
-import { WxMaterialSelect } from '#/views/mp/components/';
+import { WxMaterialSelect } from '#/views/mp/components';
 
 const props = defineProps<{
   accountId: number;
@@ -20,7 +20,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', v: MpDraftArticle): void;
+  'update:modelValue': [value: MpDraftArticle];
 }>();
 
 const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-permanent`; // 上传永久素材的地址
@@ -49,6 +49,7 @@ const uploadData = computed<UploadData>(() => ({
   accountId: props.accountId,
 }));
 
+/** 打开素材选择弹窗 */
 function handleOpenDialog() {
   dialogVisible.value = true;
 }

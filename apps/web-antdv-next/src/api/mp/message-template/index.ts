@@ -28,7 +28,7 @@ export interface MpMessageTemplateSendReqVO {
   data?: Record<string, string>; // 模板内容
 }
 
-/** 查询消息模板列表 */
+/** 查询模版消息列表 */
 export function getMessageTemplateList(params: MpMessageTemplateListReqVO) {
   return requestClient.get<MpMessageTemplateRespVO[]>(
     '/mp/message-template/list',
@@ -36,7 +36,7 @@ export function getMessageTemplateList(params: MpMessageTemplateListReqVO) {
   );
 }
 
-/** 删除消息模板 */
+/** 删除模版消息 */
 export function deleteMessageTemplate(id: number) {
   return requestClient.delete<boolean>('/mp/message-template/delete', {
     params: { id },
@@ -50,7 +50,7 @@ export function syncMessageTemplate(accountId: number) {
   });
 }
 
-/** 发送消息模板 */
+/** 给粉丝发送模版消息 */
 export function sendMessageTemplate(data: MpMessageTemplateSendReqVO) {
   return requestClient.post<boolean>('/mp/message-template/send', data);
 }

@@ -1,5 +1,10 @@
+<!-- 公众号标签新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MpTagCreateReqVO, MpTagRespVO, MpTagUpdateReqVO } from '#/api/mp/tag';
+import type {
+  MpTagCreateReqVO,
+  MpTagRespVO,
+  MpTagUpdateReqVO,
+} from '#/api/mp/tag';
 
 import { computed, ref } from 'vue';
 
@@ -13,14 +18,12 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}公众号标签`,
+);
 const formData = ref<MpTagRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['标签'])
-    : $t('ui.actionTitle.create', ['标签']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -37,10 +40,9 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     // 提交表单
     const values = await formApi.getValues();
@@ -61,18 +63,13 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { accountId: number; row: MpTagRespVO };
-    if (!data?.accountId) {
-      return;
-    }
+    if (!data?.accountId) return;
     await formApi.setValues({ accountId: data.accountId });
-    if (!data.row) {
-      return;
-    }
+    if (!data.row) return;
     modalApi.lock();
     try {
-      formData.value = await getTag(data.row.id!);
+      formData.value = await getTag(data.row.id);
       // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
@@ -83,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>
