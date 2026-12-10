@@ -19,7 +19,7 @@ import { formatFileSize, openSafeUrl } from '@vben/utils';
 import { Image } from 'antdv-next';
 
 import { CardBubble } from '#/views/im/home/components/card';
-import { useVoicePlayer } from '#/views/im/home/composables/useVoicePlayer';
+import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
 import { ImContentType } from '#/views/im/utils/constants';
 import { summarizeMessageContent } from '#/views/im/utils/conversation';
@@ -55,7 +55,6 @@ const emit = defineEmits<{
   openMerge: [content: string];
 }>();
 
-/** 各 type 判定 */
 const isText = computed(() => props.type === ImContentType.TEXT);
 const isImage = computed(() => props.type === ImContentType.IMAGE);
 const isFile = computed(() => props.type === ImContentType.FILE);
@@ -203,7 +202,7 @@ onBeforeUnmount(() => {
     <TipSegments :segments="textSegments" />
   </div>
 
-  <!-- 图片：el-image 内置预览；上传中半透明遮罩 -->
+  <!-- 图片：Image 内置预览；上传中半透明遮罩 -->
   <div v-else-if="isImage && imagePayload" class="relative inline-block">
     <Image
       class="max-w-[220px] rounded cursor-zoom-in"

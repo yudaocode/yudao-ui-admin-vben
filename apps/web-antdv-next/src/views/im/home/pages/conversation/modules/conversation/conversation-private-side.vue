@@ -15,9 +15,9 @@ import {
   Switch,
 } from 'antdv-next';
 
-import { useConversationStore } from '#/views/im/home/store/conversationStore';
-import { useFriendStore } from '#/views/im/home/store/friendStore';
-import { useGroupStore } from '#/views/im/home/store/groupStore';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
+import { useFriendStore } from '#/views/im/home/store/friend-store';
+import { useGroupStore } from '#/views/im/home/store/group-store';
 import { ImConversationType } from '#/views/im/utils/constants';
 import {
   getFriendDisplayName,

@@ -8,7 +8,7 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Input, message } from 'ant-design-vue';
 
-import { useSelectedItems } from '../../composables/useSelectedItems';
+import { useSelectedItems } from '../../composables/use-selected-items';
 import GroupMemberGrid from '../group/group-member-grid.vue';
 import GroupMemberItem from '../group/group-member-item.vue';
 import PagedScroller from '../paged-scroller.vue';

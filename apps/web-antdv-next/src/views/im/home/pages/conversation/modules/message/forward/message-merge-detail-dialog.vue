@@ -8,7 +8,7 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { Modal } from 'antdv-next';
 
 import { UserAvatar } from '#/views/im/home/components/user';
-import { useVoicePlayer } from '#/views/im/home/composables/useVoicePlayer';
+import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import { parseMessage } from '#/views/im/utils/message';
 import { formatMergeItemTime } from '#/views/im/utils/time';
 
@@ -86,7 +86,7 @@ function handleClose() {
       >
         以下是 {{ currentPayload.messages.length }} 条消息
       </div>
-      <!-- overflow-y-auto：合并消息多时在定高弹窗内可滚动，对齐 Vue3 的 el-scrollbar -->
+      <!-- overflow-y-auto：合并消息多时在定高弹窗内可滚动 -->
       <div class="flex-1 overflow-y-auto">
         <div
           v-for="(item, idx) in currentPayload.messages"

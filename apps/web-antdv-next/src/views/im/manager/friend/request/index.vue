@@ -1,3 +1,4 @@
+<!-- 好友申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImFriendRequestManagerRespVO } from '#/api/im/manager/friend/request';

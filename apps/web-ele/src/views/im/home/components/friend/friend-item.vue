@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types';
 
-import { useImUiStore } from '../../store/uiStore';
+import { useImUiStore } from '../../store/ui-store';
 import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImFriendItem' });

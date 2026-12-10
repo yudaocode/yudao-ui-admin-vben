@@ -30,8 +30,8 @@ import {
 } from '#/views/im/utils/constants';
 import { getSenderAvatar, getSenderDisplayName } from '#/views/im/utils/user';
 
-import { useLiveKitRoom } from '../../composables/useLiveKitRoom';
-import { useRtcStore } from '../../store/rtcStore';
+import { useLiveKitRoom } from '../../composables/use-livekit-room';
+import { useRtcStore } from '../../store/rtc-store';
 import RtcCallIncoming from './rtc-call-incoming.vue';
 import RtcCallInviting from './rtc-call-inviting.vue';
 import RtcCallMemberPickerDialog from './rtc-call-member-picker-dialog.vue';
@@ -199,7 +199,6 @@ async function cleanupRtcOwner(owner: RtcActionOwner): Promise<void> {
 
 // ==================== 视图模型 ====================
 
-/** 当前是否视频通话 */
 const isVideo = computed(() => {
   const t =
     rtcStore.call?.mediaType ||
@@ -256,7 +255,6 @@ const remoteVideoStream = computed<MediaStream | null>(() => {
   return null;
 });
 
-/** 远端音频流（仅 1v1 用） */
 const remoteAudioStream = computed<MediaStream | null>(() => {
   if (isGroup.value) {
     return null;
@@ -268,7 +266,7 @@ const remoteAudioStream = computed<MediaStream | null>(() => {
     }
   }
   return null;
-});
+}); // 远端音频流（仅 1v1 用）
 
 /** 群通话网格用：自己 + 远端在房 + 待加入成员；昵称 / 头像走 user.ts helper 自动处理 self / 群成员 / 好友 / 兜底 */
 const participants = computed<CallParticipantVM[]>(() => {

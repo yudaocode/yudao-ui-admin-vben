@@ -20,8 +20,7 @@ const props = withDefaults(
   { clickable: false },
 );
 
-/** 是否用户名片：决定 UserAvatar 是否带 id 触发 UserInfoCard */
-const isUser = computed(() => isPrivateConversation(props.card.targetType));
+const isUser = computed(() => isPrivateConversation(props.card.targetType)); // 是否用户名片：决定 UserAvatar 是否带 id 触发 UserInfoCard
 const labelInfo = computed(() => getCardLabelInfo(props.card)); // 名片标签信息
 </script>
 

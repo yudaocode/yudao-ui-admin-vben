@@ -1,3 +1,4 @@
+<!-- IM 聊天主页 -->
 <script lang="ts">
 let activeImShellOwner: null | object = null; // 模块级单例协调前后两个 IM 页面实例
 </script>
@@ -12,24 +13,25 @@ import { preferences } from '@vben/preferences';
 
 import { ImConversationType } from '../utils/constants';
 import { closeDb, initDb, StorageKeys } from '../utils/db';
-import { clearMessageSyncState } from '../utils/messageSync';
-import { clearResourceRequests } from '../utils/resourceRequest';
-import { ContextMenu, ToolBar } from './components';
+import { clearMessageSyncState } from '../utils/message-sync';
+import { clearResourceRequests } from '../utils/resource-request';
 import { GroupInfoCard } from './components/group';
 import { RtcCallContainer } from './components/rtc';
 import { UserInfoCard } from './components/user';
-import { useMessagePuller } from './composables/useMessagePuller';
-import { useMessageSender } from './composables/useMessageSender';
-import { useVoicePlayer } from './composables/useVoicePlayer';
-import { useChannelStore } from './store/channelStore';
-import { useConversationStore } from './store/conversationStore';
-import { useFaceStore } from './store/faceStore';
-import { useFriendStore } from './store/friendStore';
-import { useGroupRequestStore } from './store/groupRequestStore';
-import { useGroupStore } from './store/groupStore';
-import { useMessageStore } from './store/messageStore';
-import { useRtcStore } from './store/rtcStore';
-import { useImWebSocketStore } from './store/websocketStore';
+import { useMessagePuller } from './composables/use-message-puller';
+import { useMessageSender } from './composables/use-message-sender';
+import { useVoicePlayer } from './composables/use-voice-player';
+import ContextMenu from './modules/context-menu.vue';
+import ToolBar from './modules/tool-bar.vue';
+import { useChannelStore } from './store/channel-store';
+import { useConversationStore } from './store/conversation-store';
+import { useFaceStore } from './store/face-store';
+import { useFriendStore } from './store/friend-store';
+import { useGroupRequestStore } from './store/group-request-store';
+import { useGroupStore } from './store/group-store';
+import { useMessageStore } from './store/message-store';
+import { useRtcStore } from './store/rtc-store';
+import { useImWebSocketStore } from './store/websocket-store';
 
 defineOptions({ name: 'ImIndex' });
 
@@ -282,8 +284,8 @@ watch(
 <template>
   <!--
     IM 外层容器：聊天模块的全屏沉浸式壳
-    - 左侧 ToolBar：头像 + 三 Tab（消息/好友/群聊）+ 底部设置
-    - 右侧 <router-view>：按路由渲染 MessagePage / FriendPage / GroupPage
+    - 左侧 ToolBar：头像 + 两个 Tab（消息/通讯录）+ 底部设置
+    - 右侧 <router-view>：按路由渲染消息页 / 通讯录页
     - 挂载全局弹层：UserInfoCard / GroupInfoCard / ContextMenu
   -->
   <div

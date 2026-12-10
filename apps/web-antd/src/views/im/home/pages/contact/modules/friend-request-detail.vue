@@ -13,7 +13,7 @@ import { getCurrentUserId } from '#/views/im/utils/auth';
 
 import { ImFriendRequestHandleResult } from '../../../../utils/constants';
 import { UserAvatar, UserInfo } from '../../../components/user';
-import { useFriendStore } from '../../../store/friendStore';
+import { useFriendStore } from '../../../store/friend-store';
 
 defineOptions({ name: 'ImContactFriendRequestDetail' });
 

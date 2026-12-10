@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { useMediaStreamElement } from '../../composables/useMediaStreamElement';
+import { useMediaStreamElement } from '../../composables/use-media-stream-element';
 import UserAvatar from '../user/user-avatar.vue';
 
 const props = defineProps<{

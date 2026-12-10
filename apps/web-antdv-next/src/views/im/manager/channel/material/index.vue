@@ -1,3 +1,4 @@
+<!-- 频道素材列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImChannelMaterialRespVO } from '#/api/im/manager/channel/material';
@@ -23,19 +24,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建素材 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑素材 */
-function handleEdit(row: ImChannelMaterialRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑素材 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除素材 */
@@ -96,7 +92,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['im:manager:channel-material:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -117,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['im:manager:channel-material:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

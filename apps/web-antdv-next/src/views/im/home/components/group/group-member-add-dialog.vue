@@ -12,8 +12,8 @@ import { getCurrentUserId } from '#/views/im/utils/auth';
 import { GROUP_MAX_MEMBER } from '#/views/im/utils/config';
 import { ImGroupMemberRole } from '#/views/im/utils/constants';
 
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
 import FriendPickerPanel from '../picker/friend-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupMemberAddDialog' });

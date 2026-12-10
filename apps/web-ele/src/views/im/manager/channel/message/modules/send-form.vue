@@ -12,11 +12,11 @@ import {
 } from 'element-plus';
 
 import { sendManagerChannelMessage } from '#/api/im/manager/channel/message';
-import { ChannelSelect } from '#/views/im/manager/channel/list/components';
+import { ChannelSelect } from '#/views/im/manager/channel/components';
 import { MaterialSelect } from '#/views/im/manager/channel/material/components';
 import { UserSelect } from '#/views/system/user/components';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = ref({
   channelId: undefined as number | undefined,

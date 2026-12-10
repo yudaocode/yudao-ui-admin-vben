@@ -1,3 +1,4 @@
+<!-- 通话记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImRtcCallManagerRespVO } from '#/api/im/manager/rtc';
@@ -23,7 +24,7 @@ defineOptions({ name: 'ImManagerRtcCall' });
 
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-/** 打开详情 */
+/** 查看通话记录详情 */
 function handleDetail(row: ImRtcCallManagerRespVO) {
   detailRef.value?.open(row);
 }

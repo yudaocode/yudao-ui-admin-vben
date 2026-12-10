@@ -18,7 +18,7 @@ import { formatDate } from '#/views/im/utils/time';
 import { ImFriendAddSource } from '../../../utils/constants';
 import { toUserCardTarget } from '../../../utils/message';
 import { getGenderColor, getGenderIcon } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
+import { useFriendStore } from '../../store/friend-store';
 import FriendAddDialog from '../friend/friend-add-dialog.vue';
 import RecommendCardDialog from './recommend-card-dialog.vue';
 import UserAvatar from './user-avatar.vue';

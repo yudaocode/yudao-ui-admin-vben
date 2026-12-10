@@ -9,7 +9,7 @@ import { ElForm, ElFormItem, ElInput, ElMessage } from 'element-plus';
 
 import { banManagerGroup } from '#/api/im/manager/group';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = reactive({
   id: 0,

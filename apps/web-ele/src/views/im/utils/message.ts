@@ -14,8 +14,8 @@ import { parseId } from '@vben/utils';
 import tipAudioUrl from '#/assets/audio/im/message-tip.mp3';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { useFriendStore } from '../home/store/friendStore';
-import { useGroupStore } from '../home/store/groupStore';
+import { useFriendStore } from '../home/store/friend-store';
+import { useGroupStore } from '../home/store/group-store';
 import {
   ImContentType,
   ImConversationType,
@@ -67,7 +67,7 @@ export function getPrivateMessagePeerId(
 // ==================== 文本片段（tip 文案 + TEXT 气泡共用） ====================
 // 既用于灰条 tip（"XX 邀请 YY 加入群聊"），也用于 TEXT 气泡正文（@xxx 高亮 + URL 自动识别）。
 // mention 段携带 userId 用于挂点击弹 UserInfoCard；link 段携带 href 用于 <a> 跳转；
-// text 段是纯文本兜底。渲染层（TipSegments.vue）按 type 分发统一处理。
+// text 段是纯文本兜底。渲染层（tip-segments.vue）按 type 分发统一处理。
 
 export type TipSegment =
   | { href: string; text: string; type: 'link' }
@@ -678,7 +678,7 @@ export const playAudioTip = () => {
 /**
  * 按文件扩展名挑文件图标 + 颜色，对齐微信观感
  *
- * MessageItem.vue（主气泡）和 ReplyPreview.vue（引用预览）共用同一份映射，避免视觉两处不一致
+ * message-item.vue（主气泡）和 reply-preview.vue（引用预览）共用同一份映射，避免视觉两处不一致
  */
 export function getFileIconInfo(filename: string | undefined): {
   color: string;

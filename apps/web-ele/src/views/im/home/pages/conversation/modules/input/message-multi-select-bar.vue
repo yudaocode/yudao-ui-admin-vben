@@ -8,9 +8,9 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { ElMessage } from 'element-plus';
 
-import { useMessageMultiSelect } from '#/views/im/home/composables/useMessageMultiSelect';
-import { useConversationStore } from '#/views/im/home/store/conversationStore';
-import { useMessageStore } from '#/views/im/home/store/messageStore';
+import { useMessageMultiSelect } from '#/views/im/home/composables/use-message-multi-select';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
+import { useMessageStore } from '#/views/im/home/store/message-store';
 import { ImForwardMode, isNormalMessage } from '#/views/im/utils/constants';
 import { getClientConversationId } from '#/views/im/utils/db';
 

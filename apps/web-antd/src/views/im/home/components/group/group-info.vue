@@ -11,8 +11,8 @@ import { Button } from 'ant-design-vue';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
 import { getMemberDisplayName, isGroupQuit } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
 import GroupAvatar from './group-avatar.vue';
 import GroupMemberGrid from './group-member-grid.vue';
 

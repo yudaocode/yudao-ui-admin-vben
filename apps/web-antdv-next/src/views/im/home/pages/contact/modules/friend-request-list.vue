@@ -12,7 +12,7 @@ import { Badge } from 'antdv-next';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
 import { UserAvatar } from '../../../components/user';
-import { useFriendStore } from '../../../store/friendStore';
+import { useFriendStore } from '../../../store/friend-store';
 
 defineOptions({ name: 'ImContactFriendRequestList' });
 

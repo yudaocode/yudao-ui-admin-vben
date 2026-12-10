@@ -10,7 +10,7 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { ElMessage, ElTooltip } from 'element-plus';
 
 import { uploadFile } from '#/api/infra/file';
-import { useFaceStore } from '#/views/im/home/store/faceStore';
+import { useFaceStore } from '#/views/im/home/store/face-store';
 import { IM_EMOJI_LIST } from '#/views/im/utils/emoji';
 import { probeImageSize } from '#/views/im/utils/image';
 
@@ -48,7 +48,9 @@ const FACE_TAB = {
   EMOJI: 'emoji',
   MINE: 'mine',
 } as const;
-const packTabKey = (packId: number) => `pack:${packId}`;
+function packTabKey(packId: number) {
+  return `pack:${packId}`;
+}
 
 const activeTab = ref<string>(FACE_TAB.EMOJI);
 

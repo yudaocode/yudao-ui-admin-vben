@@ -1,3 +1,4 @@
+<!-- 群聊消息列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group';
@@ -29,7 +30,7 @@ defineOptions({ name: 'ImGroupMessage' });
 const route = useRoute();
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-/** 打开详情 */
+/** 查看群聊消息详情 */
 function handleDetail(row: ImGroupMessageManagerRespVO) {
   detailRef.value?.open(row);
 }

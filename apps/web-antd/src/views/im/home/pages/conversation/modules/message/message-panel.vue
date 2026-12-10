@@ -28,14 +28,14 @@ import {
   RtcCallMemberPickerDialog,
   RtcGroupCallBanner,
 } from '../../../../components/rtc';
-import { useMessageMultiSelect } from '../../../../composables/useMessageMultiSelect';
-import { useVoicePlayer } from '../../../../composables/useVoicePlayer';
-import { useConversationStore } from '../../../../store/conversationStore';
-import { useFriendStore } from '../../../../store/friendStore';
-import { useGroupStore } from '../../../../store/groupStore';
-import { useMessageStore } from '../../../../store/messageStore';
-import { useRtcStore } from '../../../../store/rtcStore';
-import { useImUiStore } from '../../../../store/uiStore';
+import { useMessageMultiSelect } from '../../../../composables/use-message-multi-select';
+import { useVoicePlayer } from '../../../../composables/use-voice-player';
+import { useConversationStore } from '../../../../store/conversation-store';
+import { useFriendStore } from '../../../../store/friend-store';
+import { useGroupStore } from '../../../../store/group-store';
+import { useMessageStore } from '../../../../store/message-store';
+import { useRtcStore } from '../../../../store/rtc-store';
+import { useImUiStore } from '../../../../store/ui-store';
 import ConversationGroupSide from '../conversation/conversation-group-side.vue';
 import ConversationPrivateSide from '../conversation/conversation-private-side.vue';
 import MessageInput from '../input/message-input.vue';

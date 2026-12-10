@@ -16,7 +16,7 @@ import {
 import { resolveConversationLastContent } from '#/views/im/utils/conversation';
 import { getSenderDisplayName, isGroupQuit } from '#/views/im/utils/user';
 
-import { useGroupStore } from '../../../../store/groupStore';
+import { useGroupStore } from '../../../../store/group-store';
 
 defineOptions({ name: 'ImGroupPinnedMessage' });
 

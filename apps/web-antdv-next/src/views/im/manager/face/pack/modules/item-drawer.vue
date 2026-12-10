@@ -51,21 +51,14 @@ async function handleOpenChange(open: boolean) {
   gridApi.query();
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建表情 */
-function handleCreate() {
-  itemFormModalApi.setData({ packId: currentPack.value?.id }).open();
-}
-
-/** 编辑表情 */
-function handleEdit(row: ImFacePackItemRespVO) {
-  itemFormModalApi
-    .setData({ id: row.id, packId: currentPack.value?.id })
-    .open();
+/** 新增或编辑表情 */
+function handleForm(id?: number) {
+  itemFormModalApi.setData({ id, packId: currentPack.value?.id }).open();
 }
 
 /** 删除表情 */
@@ -99,7 +92,7 @@ async function handleDeleteBatch() {
   }
 }
 
-/** 表格选中变化 */
+/** 记录勾选的表情编号 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -162,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['im:manager:face-pack-item:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -196,7 +189,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['im:manager:face-pack-item:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -1,3 +1,4 @@
+<!-- 表情包新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   ImFacePackRespVO,
@@ -20,11 +21,10 @@ import { $t } from '#/locales';
 
 import { usePackFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}表情包`);
 const formData = ref<ImFacePackRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id ? '修改表情包' : '新增表情包';
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -39,12 +39,11 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     const data = (await formApi.getValues()) as ImFacePackSaveReqVO;
     try {
@@ -64,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       return;
     }
-    const data = modalApi.getData() as ImFacePackRespVO;
+    const data = modalApi.getData();
     if (!data || !data.id) {
       return;
     }
@@ -80,7 +79,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

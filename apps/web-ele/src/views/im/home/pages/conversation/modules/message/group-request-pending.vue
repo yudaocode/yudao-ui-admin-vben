@@ -7,8 +7,8 @@ import { getCurrentUserId } from '#/views/im/utils/auth';
 import { ImGroupMemberRole } from '#/views/im/utils/constants';
 
 import { GroupRequestListDialog } from '../../../../components/group';
-import { useGroupRequestStore } from '../../../../store/groupRequestStore';
-import { useGroupStore } from '../../../../store/groupStore';
+import { useGroupRequestStore } from '../../../../store/group-request-store';
+import { useGroupStore } from '../../../../store/group-store';
 
 defineOptions({ name: 'ImGroupRequestPending' });
 

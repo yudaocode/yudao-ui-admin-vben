@@ -26,17 +26,17 @@ import {
 import { resolveCallDuration } from '#/views/im/utils/time';
 
 const visible = ref(false);
-const detail = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO);
+const detailData = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO);
 const loading = ref(false);
 const participants = ref<ImRtcParticipantManagerRespVO[]>([]);
 
 const duration = computed(() =>
-  resolveCallDuration(detail.value.acceptTime, detail.value.endTime),
+  resolveCallDuration(detailData.value.acceptTime, detailData.value.endTime),
 );
 
 /** 打开详情 */
 async function open(row: ImRtcCallManagerRespVO) {
-  detail.value = row;
+  detailData.value = row;
   visible.value = true;
   loading.value = true;
   try {
@@ -52,47 +52,52 @@ defineExpose({ open });
 <template>
   <ElDrawer v-model="visible" destroy-on-close title="通话记录详情" width="900">
     <ElDescriptions border :column="2">
-      <ElDescriptionsItem label="编号">{{ detail.id }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="业务通话编号">
-        {{ detail.room }}
+        {{ detailData.room }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发起人">
-        {{ formatUserLabel(detail.inviterNickname, detail.inviterUserId) }}
+        {{
+          formatUserLabel(detailData.inviterNickname, detailData.inviterUserId)
+        }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="会话类型">
         <DictTag
           :type="DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE"
-          :value="detail.conversationType"
+          :value="detailData.conversationType"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群">
-        {{ formatGroupLabel(detail.groupName, detail.groupId) }}
+        {{ formatGroupLabel(detailData.groupName, detailData.groupId) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="媒体类型">
         <DictTag
           :type="DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE"
-          :value="detail.mediaType"
+          :value="detailData.mediaType"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="通话状态">
-        <DictTag :type="DICT_TYPE.IM_RTC_CALL_STATUS" :value="detail.status" />
+        <DictTag
+          :type="DICT_TYPE.IM_RTC_CALL_STATUS"
+          :value="detailData.status"
+        />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="结束原因">
         <DictTag
-          v-if="detail.endReason"
+          v-if="detailData.endReason"
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
-          :value="detail.endReason"
+          :value="detailData.endReason"
         />
         <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发起时间">
-        {{ formatDateTimeText(detail.startTime) }}
+        {{ formatDateTimeText(detailData.startTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="接通时间">
-        {{ formatDateTimeText(detail.acceptTime) }}
+        {{ formatDateTimeText(detailData.acceptTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="结束时间">
-        {{ formatDateTimeText(detail.endTime) }}
+        {{ formatDateTimeText(detailData.endTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="通话时长">{{ duration }}</ElDescriptionsItem>
     </ElDescriptions>

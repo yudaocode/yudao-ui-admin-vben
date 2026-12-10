@@ -20,11 +20,11 @@ import {
 } from '../../../../../utils/constants';
 import { GroupAvatar } from '../../../../components/group';
 import { UserAvatar } from '../../../../components/user';
-import { useConversationStore } from '../../../../store/conversationStore';
-import { useFriendStore } from '../../../../store/friendStore';
-import { useGroupRequestStore } from '../../../../store/groupRequestStore';
-import { useGroupStore } from '../../../../store/groupStore';
-import { useImUiStore } from '../../../../store/uiStore';
+import { useConversationStore } from '../../../../store/conversation-store';
+import { useFriendStore } from '../../../../store/friend-store';
+import { useGroupRequestStore } from '../../../../store/group-request-store';
+import { useGroupStore } from '../../../../store/group-store';
+import { useImUiStore } from '../../../../store/ui-store';
 
 defineOptions({ name: 'ImConversationItem' });
 

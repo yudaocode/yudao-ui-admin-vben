@@ -22,12 +22,12 @@ import { uploadFile } from '#/api/infra/file';
 import {
   ensureMediaSizeWithinLimit,
   useMediaUploader,
-} from '#/views/im/home/composables/useMediaUploader';
-import { useMessageSender } from '#/views/im/home/composables/useMessageSender';
-import { useMuteOverlay } from '#/views/im/home/composables/useMuteOverlay';
-import { useConversationStore } from '#/views/im/home/store/conversationStore';
-import { useFriendStore } from '#/views/im/home/store/friendStore';
-import { useGroupStore } from '#/views/im/home/store/groupStore';
+} from '#/views/im/home/composables/use-media-uploader';
+import { useMessageSender } from '#/views/im/home/composables/use-message-sender';
+import { useMuteOverlay } from '#/views/im/home/composables/use-mute-overlay';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
+import { useFriendStore } from '#/views/im/home/store/friend-store';
+import { useGroupStore } from '#/views/im/home/store/group-store';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 import {
   DANGEROUS_FILE_EXTENSIONS,
@@ -1064,7 +1064,7 @@ async function uploadAndSendVideo(file: File) {
   await commitPlaceholder(realContent);
 }
 
-/** 视频选完即上传 + 发送 VIDEO 消息（不放入 editor，独立链路：probe + 双上传，最终走 commitMediaPlaceholder 收尾） */
+/** 视频选完即上传 + 发送 VIDEO 消息（不放入 editor，独立链路：probe + 双上传，最终由占位句柄收尾） */
 async function onVideoPicked(e: Event) {
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];

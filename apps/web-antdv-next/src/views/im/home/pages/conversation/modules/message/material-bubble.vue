@@ -9,8 +9,8 @@ import { openSafeUrl } from '@vben/utils';
 import { Modal, Spin } from 'antdv-next';
 
 import { getChannelMaterial } from '#/api/im/channel/material';
-import { useChannelStore } from '#/views/im/home/store/channelStore';
-import { useConversationStore } from '#/views/im/home/store/conversationStore';
+import { useChannelStore } from '#/views/im/home/store/channel-store';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { ImConversationType } from '#/views/im/utils/constants';
 import { parseMessage } from '#/views/im/utils/message';
 
@@ -40,8 +40,8 @@ const detailVisible = ref(false);
 const detailLoading = ref(false);
 const detailHtml = ref('');
 
-// 点击行为：url 非空跳外链；为空则按 payload.materialId 拉富文本正文，全屏 dialog 渲染
-const onClick = async () => {
+/** 点击行为：url 非空跳外链；为空则按 payload.materialId 拉富文本正文，全屏 dialog 渲染 */
+async function onClick() {
   if (payload.value.url) {
     openSafeUrl(payload.value.url);
     return;
@@ -60,7 +60,7 @@ const onClick = async () => {
   } finally {
     detailLoading.value = false;
   }
-};
+}
 </script>
 
 <template>

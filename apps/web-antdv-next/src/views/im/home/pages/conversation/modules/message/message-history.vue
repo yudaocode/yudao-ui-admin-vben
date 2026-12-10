@@ -27,8 +27,8 @@ import {
 } from 'antdv-next';
 import dayjs from 'dayjs';
 
-import { useMessagePuller } from '#/views/im/home/composables/useMessagePuller';
-import { useVoicePlayer } from '#/views/im/home/composables/useVoicePlayer';
+import { useMessagePuller } from '#/views/im/home/composables/use-message-puller';
+import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import {
   ImContentType,
   ImConversationType,
@@ -57,10 +57,10 @@ import {
 
 import { GroupMember } from '../../../../components/group';
 import { UserAvatar } from '../../../../components/user';
-import { useConversationStore } from '../../../../store/conversationStore';
-import { useFriendStore } from '../../../../store/friendStore';
-import { useGroupStore } from '../../../../store/groupStore';
-import { useMessageStore } from '../../../../store/messageStore';
+import { useConversationStore } from '../../../../store/conversation-store';
+import { useFriendStore } from '../../../../store/friend-store';
+import { useGroupStore } from '../../../../store/group-store';
+import { useMessageStore } from '../../../../store/message-store';
 import { IM_MERGE_DETAIL_DIALOG_KEY } from './forward/keys';
 import MessageBubble from './message-bubble.vue';
 import TipSegments from './tip-segments.vue';
@@ -571,7 +571,7 @@ function locateMessage(messageId: number) {
         >
           语音
         </span>
-        <!-- 日期：el-popover 包 el-calendar，确认后才落筛选 -->
+        <!-- 日期：Popover 包 Calendar，确认后才落筛选 -->
         <Popover
           v-model:open="datePopoverVisible"
           trigger="click"

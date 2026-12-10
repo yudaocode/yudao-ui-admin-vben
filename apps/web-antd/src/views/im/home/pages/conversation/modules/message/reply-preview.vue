@@ -23,8 +23,8 @@ import { getFileIconInfo, parseMessage } from '#/views/im/utils/message';
 import { formatSeconds } from '#/views/im/utils/time';
 import { getSenderDisplayName } from '#/views/im/utils/user';
 
-import { useConversationStore } from '../../../../store/conversationStore';
-import { useMessageStore } from '../../../../store/messageStore';
+import { useConversationStore } from '../../../../store/conversation-store';
+import { useMessageStore } from '../../../../store/message-store';
 
 defineOptions({ name: 'ImReplyPreview' });
 

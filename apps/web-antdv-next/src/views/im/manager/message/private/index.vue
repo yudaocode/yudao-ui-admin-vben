@@ -1,3 +1,4 @@
+<!-- 私聊消息列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImPrivateMessageManagerRespVO } from '#/api/im/manager/message/private';
@@ -22,7 +23,7 @@ defineOptions({ name: 'ImPrivateMessage' });
 const route = useRoute();
 const detailRef = ref<InstanceType<typeof Detail>>();
 
-/** 打开详情 */
+/** 查看私聊消息详情 */
 function handleDetail(row: ImPrivateMessageManagerRespVO) {
   detailRef.value?.open(row);
 }

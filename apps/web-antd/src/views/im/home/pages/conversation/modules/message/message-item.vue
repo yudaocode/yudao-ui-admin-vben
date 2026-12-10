@@ -69,16 +69,16 @@ import { UserAvatar } from '../../../../components/user';
 import {
   mediaTypeHandlers,
   useMediaUploader,
-} from '../../../../composables/useMediaUploader';
-import { useMessageMultiSelect } from '../../../../composables/useMessageMultiSelect';
-import { useMessageSender } from '../../../../composables/useMessageSender';
-import { useMuteOverlay } from '../../../../composables/useMuteOverlay';
-import { useConversationStore } from '../../../../store/conversationStore';
-import { useFaceStore } from '../../../../store/faceStore';
-import { useFriendStore } from '../../../../store/friendStore';
-import { useGroupStore } from '../../../../store/groupStore';
-import { useMessageStore } from '../../../../store/messageStore';
-import { useImUiStore } from '../../../../store/uiStore';
+} from '../../../../composables/use-media-uploader';
+import { useMessageMultiSelect } from '../../../../composables/use-message-multi-select';
+import { useMessageSender } from '../../../../composables/use-message-sender';
+import { useMuteOverlay } from '../../../../composables/use-mute-overlay';
+import { useConversationStore } from '../../../../store/conversation-store';
+import { useFaceStore } from '../../../../store/face-store';
+import { useFriendStore } from '../../../../store/friend-store';
+import { useGroupStore } from '../../../../store/group-store';
+import { useMessageStore } from '../../../../store/message-store';
+import { useImUiStore } from '../../../../store/ui-store';
 import {
   IM_FORWARD_DIALOG_KEY,
   IM_MERGE_DETAIL_DIALOG_KEY,
@@ -161,8 +161,7 @@ const isChannelConversation = computed(
 // ==================== 事件消息（撤回 / 好友 / 群广播） ====================
 // 这三类不走普通气泡，渲染成居中灰色 tip；判断 + 文案配对放一起，新增第四类事件只需在本块改完
 
-/** 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type */
-const isRecall = computed(() => props.message.type === ImContentType.RECALL);
+const isRecall = computed(() => props.message.type === ImContentType.RECALL); // 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type
 
 /** 撤回提示 segments：依赖 activeConversation 实时算 sender 名 */
 const recallTipSegments = computed(() => {
@@ -183,10 +182,9 @@ const friendChatTipSegments = computed(() =>
   resolveFriendNotificationSegments(props.message),
 ); // 好友事件 segments
 
-/** 是否群广播事件（GROUP_CREATE..GROUP_BANNED 段位，排除 GROUP_MEMBER_SETTING_UPDATE 个人信号） */
 const isGroupNotificationMessage = computed(() =>
   isGroupNotification(props.message.type),
-);
+); // 是否群广播事件（GROUP_CREATE..GROUP_BANNED 段位，排除 GROUP_MEMBER_SETTING_UPDATE 个人信号）
 
 const groupNotificationSegments = computed(() =>
   resolveGroupNotificationSegments(props.message, (id: number) =>
@@ -691,8 +689,7 @@ const canForward = computed(
     !isRecall.value,
 );
 
-/** 多选模式是否激活；切换会话由 index.vue 主动 exitMultiSelect */
-const isInMultiSelect = computed(() => multiSelect.state.active);
+const isInMultiSelect = computed(() => multiSelect.state.active); // 多选模式是否激活；切换会话由 index.vue 主动 exitMultiSelect
 
 const isMessageChecked = computed(() => {
   if (!isInMultiSelect.value) {

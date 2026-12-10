@@ -16,12 +16,12 @@ import {
 } from '../../../../../utils/constants';
 import { PagedScroller } from '../../../../components';
 import { GroupMember } from '../../../../components/group';
-import { useMessageStore } from '../../../../store/messageStore';
+import { useMessageStore } from '../../../../store/message-store';
 
 defineOptions({ name: 'ImMessageReadStatus' });
 
 const props = defineProps<{
-  // 当前群编号；供 loadReadUsers 作为 /im/message/group/get-read-users 的入参
+  // 当前群编号；供 loadReadUsers 作为 /im/message/group/get-read-user-ids 的入参
   groupId: number;
   // 当前群所有成员（外部 MessagePanel.groupMembers 传入；没有就传空数组，未读列表会变空但不报错）
   groupMembers: GroupMemberLite[];
@@ -30,11 +30,9 @@ const props = defineProps<{
 
 const messageStore = useMessageStore();
 
-// popover 开关：show 时拉已读名单，关闭后保留 readUserIds 缓存（重开同一条消息不再请求）
-const popVisible = ref(false);
+const popVisible = ref(false); // popover 开关：show 时拉已读名单，关闭后保留 readUserIds 缓存（重开同一条消息不再请求）
 const activeTab = ref<'read' | 'unread'>('read');
-// 服务端返回的"已读这条消息的 userId 列表"，未读靠 visibleMembers 减去这份得到
-const readUserIds = ref<number[]>([]);
+const readUserIds = ref<number[]>([]); // 服务端返回的"已读这条消息的 userId 列表"，未读靠 visibleMembers 减去这份得到
 
 /**
  * 标签文案：
@@ -85,7 +83,7 @@ const unreadMembers = computed(() =>
 /**
  * 拉取已读用户 id 列表
  *
- * 触发：el-popover @show（按需懒加载，避免每条群消息都预拉）
+ * 触发：Popover 打开时（按需懒加载，避免每条群消息都预拉）
  * 跳过：本地占位消息（id = 0，还没拿到服务端 id），后端没法按 messageId 查
  * 失败：仅控制台告警，readUserIds 保持空数组 → label 走 readCount 兜底，不阻塞 UI
  *
@@ -125,7 +123,7 @@ async function loadReadUsers() {
     群消息已读状态
     - 标签形态：展示「N 已读」或「全部已读」；点击弹出 popover 用 tab 列出已读 / 未读成员
     - 渲染条件：仅在群聊、自己发送、receiptStatus !== NO_RECEIPT 时挂出（由 MessageItem 把关）
-    - 已读名单按需拉：popover 触发 show 才打 /im/message/group/get-read-users，避免每条群消息都预拉
+    - 已读名单按需拉：popover 触发 show 才打 /im/message/group/get-read-user-ids，避免每条群消息都预拉
     - 未读名单 = 当前群成员 − 自己 − 已退群 − 已读集合（前端聚合，后端只回已读 userId）
   -->
   <Popover

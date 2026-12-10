@@ -27,8 +27,8 @@ import {
   GroupRequestListDialog,
 } from '../../../../components/group';
 import { RecommendCardDialog } from '../../../../components/user';
-import { useConversationStore } from '../../../../store/conversationStore';
-import { useGroupStore } from '../../../../store/groupStore';
+import { useConversationStore } from '../../../../store/conversation-store';
+import { useGroupStore } from '../../../../store/group-store';
 
 defineOptions({ name: 'ImConversationGroupSide' });
 
@@ -371,9 +371,9 @@ async function handleDissolve() {
 // 移除群成员（群主 / 管理员可见）+ 设置群管理员（仅群主）+ 群主管理权转让（仅群主）
 
 const removeDialogRef = ref<InstanceType<typeof GroupMemberRemoveDialog>>();
-const adminSetDialogRef = ref<InstanceType<typeof GroupAdminSetDialog>>(); // 设置群管理员弹窗 ref
+const adminSetDialogRef = ref<InstanceType<typeof GroupAdminSetDialog>>();
 const ownerTransferDialogRef =
-  ref<InstanceType<typeof GroupOwnerTransferDialog>>(); // 转让群主弹窗 ref
+  ref<InstanceType<typeof GroupOwnerTransferDialog>>();
 
 // ---------- 移除群成员 ----------
 

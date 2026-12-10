@@ -1,3 +1,4 @@
+<!-- IM 消息页 -->
 <script lang="ts" setup>
 import type { Conversation } from '../../types';
 
@@ -23,9 +24,9 @@ import { getGroupDisplayName } from '../../../utils/user';
 import { ResizableAside } from '../../components';
 import { FriendAddDialog } from '../../components/friend';
 import { GroupCreateDialog } from '../../components/group';
-import { useConversationStore } from '../../store/conversationStore';
-import { useGroupStore } from '../../store/groupStore';
-import { useImUiStore } from '../../store/uiStore';
+import { useConversationStore } from '../../store/conversation-store';
+import { useGroupStore } from '../../store/group-store';
+import { useImUiStore } from '../../store/ui-store';
 import ConversationItem from './modules/conversation/conversation-item.vue';
 import MessagePanel from './modules/message/message-panel.vue';
 

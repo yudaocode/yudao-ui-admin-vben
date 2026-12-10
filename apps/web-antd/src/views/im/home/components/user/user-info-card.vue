@@ -8,9 +8,9 @@ import { getCurrentUserId } from '#/views/im/utils/auth';
 
 import { ImConversationType } from '../../../utils/constants';
 import { getFriendDisplayName } from '../../../utils/user';
-import { useConversationStore } from '../../store/conversationStore';
-import { useFriendStore } from '../../store/friendStore';
-import { useImUiStore } from '../../store/uiStore';
+import { useConversationStore } from '../../store/conversation-store';
+import { useFriendStore } from '../../store/friend-store';
+import { useImUiStore } from '../../store/ui-store';
 import UserInfo from './user-info.vue';
 
 defineOptions({ name: 'ImUserInfoCard' });

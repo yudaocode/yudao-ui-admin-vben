@@ -26,7 +26,7 @@ import {
 } from '#/views/im/manager/utils/format';
 
 const visible = ref(false);
-const detail = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
+const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
 const loading = ref(false);
 const activeOnly = ref(true);
 const memberList = ref<ImGroupMemberManagerRespVO[]>([]);
@@ -53,7 +53,7 @@ const columns = [
 
 /** 打开详情 */
 async function open(row: ImGroupManagerRespVO) {
-  detail.value = row;
+  detailData.value = row;
   visible.value = true;
   activeOnly.value = true;
   loading.value = true;
@@ -75,40 +75,40 @@ defineExpose({ open });
     :styles="{ wrapper: { width: '900px' } }"
   >
     <Descriptions bordered :column="2">
-      <DescriptionsItem label="群编号">{{ detail.id }}</DescriptionsItem>
-      <DescriptionsItem label="群名称">{{ detail.name }}</DescriptionsItem>
+      <DescriptionsItem label="群编号">{{ detailData.id }}</DescriptionsItem>
+      <DescriptionsItem label="群名称">{{ detailData.name }}</DescriptionsItem>
       <DescriptionsItem label="头像">
-        <Avatar :src="detail.avatar" :size="36">
-          {{ detail.name?.charAt(0) || '?' }}
+        <Avatar :src="detailData.avatar" :size="36">
+          {{ detailData.name?.charAt(0) || '?' }}
         </Avatar>
       </DescriptionsItem>
       <DescriptionsItem label="群主">
-        {{ formatUserLabel(detail.ownerNickname, detail.ownerUserId) }}
+        {{ formatUserLabel(detailData.ownerNickname, detailData.ownerUserId) }}
       </DescriptionsItem>
       <DescriptionsItem label="成员数">
-        {{ detail.memberCount || 0 }}
+        {{ detailData.memberCount || 0 }}
       </DescriptionsItem>
       <DescriptionsItem label="群状态">
-        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detail.status" />
+        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData.status" />
       </DescriptionsItem>
       <DescriptionsItem label="封禁状态">
         <DictTag
           :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
-          :value="detail.banned"
+          :value="detailData.banned"
         />
-        <span v-if="detail.banned" class="ml-2 text-gray-400">
-          {{ detail.bannedReason }}
+        <span v-if="detailData.banned" class="ml-2 text-gray-400">
+          {{ detailData.bannedReason }}
         </span>
       </DescriptionsItem>
       <DescriptionsItem label="全群禁言">
-        <Tag v-if="detail.mutedAll" color="error">已禁言</Tag>
+        <Tag v-if="detailData.mutedAll" color="error">已禁言</Tag>
         <Tag v-else>未禁言</Tag>
       </DescriptionsItem>
       <DescriptionsItem label="群公告" :span="2">
-        {{ detail.notice || '-' }}
+        {{ detailData.notice || '-' }}
       </DescriptionsItem>
       <DescriptionsItem label="创建时间" :span="2">
-        {{ formatDateTimeText(detail.createTime) }}
+        {{ formatDateTimeText(detailData.createTime) }}
       </DescriptionsItem>
     </Descriptions>
 

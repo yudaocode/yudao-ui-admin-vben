@@ -62,7 +62,7 @@ const allItem = computed<GroupMemberLite | null>(() => {
   };
 });
 
-/** 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + el-scrollbar 撑滚动 */
+/** 真成员：过滤自己 / 退群 / 不匹配关键字；不截断数量，浮层 max-height + overflow-y 滚动 */
 const memberItems = computed<GroupMemberLite[]>(() =>
   props.members.filter(
     (member) =>
@@ -97,7 +97,7 @@ watch(
   },
 );
 
-/** el-scrollbar 没暴露 scrollTo，直接拿内部 wrap 调 scrollTop */
+/** 滚动容器回到顶部 */
 function scrollToTop() {
   const scrollWrap = scrollRef.value;
   if (scrollWrap) {

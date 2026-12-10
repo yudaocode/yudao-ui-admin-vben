@@ -14,11 +14,11 @@ import {
   FacePicker,
   FriendPickerPanel,
 } from '#/views/im/home/components/picker';
-import { useMessageMultiSelect } from '#/views/im/home/composables/useMessageMultiSelect';
-import { useMessageSender } from '#/views/im/home/composables/useMessageSender';
-import { useConversationStore } from '#/views/im/home/store/conversationStore';
-import { useFriendStore } from '#/views/im/home/store/friendStore';
-import { useGroupStore } from '#/views/im/home/store/groupStore';
+import { useMessageMultiSelect } from '#/views/im/home/composables/use-message-multi-select';
+import { useMessageSender } from '#/views/im/home/composables/use-message-sender';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
+import { useFriendStore } from '#/views/im/home/store/friend-store';
+import { useGroupStore } from '#/views/im/home/store/group-store';
 import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
 import {
   ImContentType,

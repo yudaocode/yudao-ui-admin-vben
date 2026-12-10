@@ -1,3 +1,4 @@
+<!-- 群列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
@@ -33,12 +34,12 @@ const [BanModal, banModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 打开详情 */
+/** 查看群详情 */
 function handleDetail(row: ImGroupManagerRespVO) {
   detailRef.value?.open(row);
 }

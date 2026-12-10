@@ -7,7 +7,7 @@ import { Button, Modal } from 'ant-design-vue';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { useGroupStore } from '../../store/groupStore';
+import { useGroupStore } from '../../store/group-store';
 import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 
 defineOptions({ name: 'ImRtcCallMemberPickerDialog' });

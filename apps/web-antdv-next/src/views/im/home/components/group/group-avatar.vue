@@ -9,8 +9,8 @@ import {
   setCachedGroupAvatar,
 } from '../../../utils/group';
 import { getMemberDisplayName } from '../../../utils/user';
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
 import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupAvatar' });
@@ -112,8 +112,7 @@ watch(
   { immediate: true },
 );
 
-/** 最终展示 url：服务端 url 优先 → 拼图 → 空字符串（让 UserAvatar 走色卡） */
-const finalUrl = computed(() => props.url || mergedUrl.value);
+const finalUrl = computed(() => props.url || mergedUrl.value); // 最终展示 url：服务端 url 优先 → 拼图 → 空字符串（让 UserAvatar 走色卡）
 </script>
 
 <template>

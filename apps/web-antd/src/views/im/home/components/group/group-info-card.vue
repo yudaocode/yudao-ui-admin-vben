@@ -12,9 +12,9 @@ import { applyJoinGroup } from '#/api/im/group/request';
 
 import { ImConversationType, ImGroupAddSource } from '../../../utils/constants';
 import { getGroupDisplayName } from '../../../utils/user';
-import { useConversationStore } from '../../store/conversationStore';
-import { useGroupStore } from '../../store/groupStore';
-import { useImUiStore } from '../../store/uiStore';
+import { useConversationStore } from '../../store/conversation-store';
+import { useGroupStore } from '../../store/group-store';
+import { useImUiStore } from '../../store/ui-store';
 import GroupInfo from './group-info.vue';
 
 defineOptions({ name: 'ImGroupInfoCard' });

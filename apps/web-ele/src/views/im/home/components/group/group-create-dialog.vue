@@ -8,8 +8,8 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 import { createGroup } from '#/api/im/group';
 
 import { buildDefaultGroupName } from '../../../utils/group';
-import { useFriendStore } from '../../store/friendStore';
-import { useGroupStore } from '../../store/groupStore';
+import { useFriendStore } from '../../store/friend-store';
+import { useGroupStore } from '../../store/group-store';
 import FriendPickerPanel from '../picker/friend-picker-panel.vue';
 
 defineOptions({ name: 'ImGroupCreateDialog' });
@@ -41,8 +41,7 @@ const friends = computed<FriendLite[]>(
   () => friendStore.getActiveFriendLiteList,
 ); // 全量好友：直接复用 friendStore Lite 视图（带拼音字段供分桶用）
 
-/** 完成按钮可点：至少有 1 个非 locked 勾选（locked 是入口锁定项，不算"用户主动选择"） */
-const canSubmit = computed(() => selectedIds.value.length > 0);
+const canSubmit = computed(() => selectedIds.value.length > 0); // 完成按钮可点：至少有 1 个非 locked 勾选（locked 是入口锁定项，不算"用户主动选择"）
 
 /** 拿到所有要进群的好友（locked + selected）；建群默认群名按这批人生成 */
 function resolveMembersToInvite(): FriendLite[] {

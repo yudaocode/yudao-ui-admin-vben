@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ImRtcCallNotification } from '../../store/rtcStore';
+import type { ImRtcCallNotification } from '../../store/rtc-store';
 
 import { computed } from 'vue';
 
@@ -7,7 +7,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { useGroupCallMembers } from '../../composables/useGroupCallMembers';
+import { useGroupCallMembers } from '../../composables/use-group-call-members';
 import UserAvatar from '../user/user-avatar.vue';
 
 const props = defineProps<{

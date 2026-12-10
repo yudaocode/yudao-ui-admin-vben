@@ -1,3 +1,4 @@
+<!-- 表情包列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImFacePackRespVO } from '#/api/im/manager/face/pack';
@@ -31,24 +32,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建表情包 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑表情包 */
-function handleEdit(row: ImFacePackRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 打开表情管理 */
-function handleItems(row: ImFacePackRespVO) {
-  itemDrawerRef.value?.open(row);
+/** 新增或编辑表情包 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除表情包 */
@@ -80,9 +71,14 @@ async function handleDeleteBatch() {
   }
 }
 
-/** 表格选中变化 */
+/** 记录勾选的表情包编号 */
 function handleRowCheckboxChange({ records }: { records: ImFacePackRespVO[] }) {
   checkedIds.value = records.map((item) => item.id);
+}
+
+/** 管理表情包内的表情 */
+function handleItemManage(row: ImFacePackRespVO) {
+  itemDrawerRef.value?.open(row);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -133,7 +129,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['im:manager:face-pack:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -160,14 +156,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.VIEW,
               auth: ['im:manager:face-pack-item:query'],
-              onClick: handleItems.bind(null, row),
+              onClick: handleItemManage.bind(null, row),
             },
             {
               label: $t('common.edit'),
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['im:manager:face-pack:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -21,13 +21,12 @@ import { probeImageSize } from '#/views/im/manager/utils/format';
 
 import { useItemFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}表情`);
 const formData = ref<ImFacePackItemRespVO>();
 const packId = ref(0);
 const lastUrl = ref('');
-const getTitle = computed(() => {
-  return formData.value?.id ? '修改表情' : '新增表情';
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -68,12 +67,11 @@ async function applyImageSize(url?: string) {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number; packId?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     const data = (await formApi.getValues()) as ImFacePackItemSaveReqVO;
     try {
@@ -95,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       return;
     }
-    const data = modalApi.getData() as { id?: number; packId: number };
+    const data = modalApi.getData();
     packId.value = data?.packId || 0;
     await formApi.setValues({ packId: packId.value, sort: 0 });
     if (!data?.id) {
@@ -114,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

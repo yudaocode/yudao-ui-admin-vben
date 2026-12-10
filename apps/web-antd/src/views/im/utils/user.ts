@@ -18,10 +18,10 @@ import { useUserStore } from '@vben/stores';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { useConversationStore } from '../home/store/conversationStore';
-import { useFriendStore } from '../home/store/friendStore';
-import { useGroupStore } from '../home/store/groupStore';
-import { useImUiStore } from '../home/store/uiStore';
+import { useConversationStore } from '../home/store/conversation-store';
+import { useFriendStore } from '../home/store/friend-store';
+import { useGroupStore } from '../home/store/group-store';
+import { useImUiStore } from '../home/store/ui-store';
 import {
   IM_AT_ALL_NICKNAME,
   IM_AT_ALL_USER_ID,

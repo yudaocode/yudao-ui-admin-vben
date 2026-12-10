@@ -10,9 +10,9 @@ import { ElMessage, ElPopover } from 'element-plus';
 import { getActiveCall, joinCall, leaveCall } from '#/api/im/rtc';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { useGroupCallMembers } from '../../composables/useGroupCallMembers';
-import { useGroupStore } from '../../store/groupStore';
-import { useRtcStore } from '../../store/rtcStore';
+import { useGroupCallMembers } from '../../composables/use-group-call-members';
+import { useGroupStore } from '../../store/group-store';
+import { useRtcStore } from '../../store/rtc-store';
 import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImRtcGroupCallBanner' });

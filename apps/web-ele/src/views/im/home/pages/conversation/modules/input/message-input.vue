@@ -29,12 +29,12 @@ import { uploadFile } from '#/api/infra/file';
 import {
   ensureMediaSizeWithinLimit,
   useMediaUploader,
-} from '#/views/im/home/composables/useMediaUploader';
-import { useMessageSender } from '#/views/im/home/composables/useMessageSender';
-import { useMuteOverlay } from '#/views/im/home/composables/useMuteOverlay';
-import { useConversationStore } from '#/views/im/home/store/conversationStore';
-import { useFriendStore } from '#/views/im/home/store/friendStore';
-import { useGroupStore } from '#/views/im/home/store/groupStore';
+} from '#/views/im/home/composables/use-media-uploader';
+import { useMessageSender } from '#/views/im/home/composables/use-message-sender';
+import { useMuteOverlay } from '#/views/im/home/composables/use-mute-overlay';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
+import { useFriendStore } from '#/views/im/home/store/friend-store';
+import { useGroupStore } from '#/views/im/home/store/group-store';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 import {
   DANGEROUS_FILE_EXTENSIONS,

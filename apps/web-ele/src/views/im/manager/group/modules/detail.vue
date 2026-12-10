@@ -27,7 +27,7 @@ import {
 } from '#/views/im/manager/utils/format';
 
 const visible = ref(false);
-const detail = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
+const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
 const loading = ref(false);
 const activeOnly = ref(true);
 const memberList = ref<ImGroupMemberManagerRespVO[]>([]);
@@ -40,7 +40,7 @@ const filteredMembers = computed(() =>
 
 /** 打开详情 */
 async function open(row: ImGroupManagerRespVO) {
-  detail.value = row;
+  detailData.value = row;
   visible.value = true;
   activeOnly.value = true;
   loading.value = true;
@@ -57,40 +57,44 @@ defineExpose({ open });
 <template>
   <ElDrawer v-model="visible" destroy-on-close title="群详情" width="900">
     <ElDescriptions border :column="2">
-      <ElDescriptionsItem label="群编号">{{ detail.id }}</ElDescriptionsItem>
-      <ElDescriptionsItem label="群名称">{{ detail.name }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="群编号">
+        {{ detailData.id }}
+      </ElDescriptionsItem>
+      <ElDescriptionsItem label="群名称">
+        {{ detailData.name }}
+      </ElDescriptionsItem>
       <ElDescriptionsItem label="头像">
-        <ElAvatar :src="detail.avatar" :size="36">
-          {{ detail.name?.charAt(0) || '?' }}
+        <ElAvatar :src="detailData.avatar" :size="36">
+          {{ detailData.name?.charAt(0) || '?' }}
         </ElAvatar>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群主">
-        {{ formatUserLabel(detail.ownerNickname, detail.ownerUserId) }}
+        {{ formatUserLabel(detailData.ownerNickname, detailData.ownerUserId) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="成员数">
-        {{ detail.memberCount || 0 }}
+        {{ detailData.memberCount || 0 }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群状态">
-        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detail.status" />
+        <DictTag :type="DICT_TYPE.IM_GROUP_STATUS" :value="detailData.status" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="封禁状态">
         <DictTag
           :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
-          :value="detail.banned"
+          :value="detailData.banned"
         />
-        <span v-if="detail.banned" class="ml-2 text-gray-400">
-          {{ detail.bannedReason }}
+        <span v-if="detailData.banned" class="ml-2 text-gray-400">
+          {{ detailData.bannedReason }}
         </span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="全群禁言">
-        <ElTag v-if="detail.mutedAll" type="danger">已禁言</ElTag>
+        <ElTag v-if="detailData.mutedAll" type="danger">已禁言</ElTag>
         <ElTag v-else>未禁言</ElTag>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群公告" :span="2">
-        {{ detail.notice || '-' }}
+        {{ detailData.notice || '-' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="创建时间" :span="2">
-        {{ formatDateTimeText(detail.createTime) }}
+        {{ formatDateTimeText(detailData.createTime) }}
       </ElDescriptionsItem>
     </ElDescriptions>
 

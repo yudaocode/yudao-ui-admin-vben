@@ -6,7 +6,7 @@ import { ref, toRef } from 'vue';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { FriendItem } from '../../../components/friend';
-import { useFriendBuckets } from '../../../composables/useFriendBuckets';
+import { useFriendBuckets } from '../../../composables/use-friend-buckets';
 
 defineOptions({ name: 'ImContactFriendList' });
 

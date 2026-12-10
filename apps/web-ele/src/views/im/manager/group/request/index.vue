@@ -1,3 +1,4 @@
+<!-- 加群申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ImGroupRequestManagerRespVO } from '#/api/im/manager/group/request';

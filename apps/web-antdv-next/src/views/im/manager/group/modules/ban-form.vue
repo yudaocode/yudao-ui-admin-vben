@@ -9,7 +9,7 @@ import { Form, FormItem, Input, message } from 'antdv-next';
 
 import { banManagerGroup } from '#/api/im/manager/group';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = reactive({
   id: 0,

@@ -1,3 +1,4 @@
+<!-- 数据看板页 -->
 <script lang="ts" setup>
 import type { ImStatisticsManagerOverviewRespVO } from '#/api/im/manager/statistics';
 
@@ -7,7 +8,9 @@ import { Page } from '@vben/common-ui';
 
 import { getStatisticsOverview } from '#/api/im/manager/statistics';
 
-import { DistributionChart, OverviewCards, TrendChart } from './components';
+import DistributionChart from './modules/distribution-chart.vue';
+import OverviewCards from './modules/overview-cards.vue';
+import TrendChart from './modules/trend-chart.vue';
 
 defineOptions({ name: 'ImManagerStatistics' });
 

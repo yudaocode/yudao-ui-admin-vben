@@ -23,13 +23,13 @@ import {
 import { MessageContentPreview } from '../../components';
 
 const visible = ref(false);
-const detail = ref<ImGroupMessageManagerRespVO>(
+const detailData = ref<ImGroupMessageManagerRespVO>(
   {} as ImGroupMessageManagerRespVO,
 );
 
 /** 打开详情 */
 function open(row: ImGroupMessageManagerRespVO) {
-  detail.value = row;
+  detailData.value = row;
   visible.value = true;
 }
 
@@ -39,21 +39,24 @@ defineExpose({ open });
 <template>
   <ElDialog v-model="visible" title="群聊消息详情" width="700px">
     <ElDescriptions border :column="2">
-      <ElDescriptionsItem label="编号">{{ detail.id }}</ElDescriptionsItem>
+      <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="客户端编号">
-        {{ detail.clientMessageId || '-' }}
+        {{ detailData.clientMessageId || '-' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群">
-        {{ formatGroupLabel(detail.groupName, detail.groupId) }}
+        {{ formatGroupLabel(detailData.groupName, detailData.groupId) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发送人">
-        {{ formatUserLabel(detail.senderNickname, detail.senderId) }}
+        {{ formatUserLabel(detailData.senderNickname, detailData.senderId) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="类型">
-        <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detail.type" />
+        <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detailData.type" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="状态">
-        <DictTag :type="DICT_TYPE.IM_MESSAGE_STATUS" :value="detail.status" />
+        <DictTag
+          :type="DICT_TYPE.IM_MESSAGE_STATUS"
+          :value="detailData.status"
+        />
       </ElDescriptionsItem>
       <ElDescriptionsItem
         v-if="MESSAGE_GROUP_READ_ENABLED"
@@ -62,18 +65,18 @@ defineExpose({ open });
       >
         <DictTag
           :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS"
-          :value="detail.receiptStatus"
+          :value="detailData.receiptStatus"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="@用户" :span="2">
-        <template v-if="detail.atUserIds?.length">
-          <span v-for="(userId, index) in detail.atUserIds" :key="userId">
+        <template v-if="detailData.atUserIds?.length">
+          <span v-for="(userId, index) in detailData.atUserIds" :key="userId">
             <span v-if="Number(index) > 0">、</span>
             <template v-if="userId === IM_AT_ALL_USER_ID">
               @{{ IM_AT_ALL_NICKNAME }}
             </template>
             <template v-else>
-              @{{ detail.atUserNicknames?.[index] || userId }}
+              @{{ detailData.atUserNicknames?.[index] || userId }}
               <span class="text-gray-400">({{ userId }})</span>
             </template>
           </span>
@@ -81,20 +84,20 @@ defineExpose({ open });
         <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发送时间" :span="2">
-        {{ formatDateTimeText(detail.sendTime) }}
+        {{ formatDateTimeText(detailData.sendTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="消息内容" :span="2">
         <MessageContentPreview
-          :content="detail.content"
-          :sender-nickname="detail.senderNickname"
-          :type="detail.type"
+          :content="detailData.content"
+          :sender-nickname="detailData.senderNickname"
+          :type="detailData.type"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="原始 JSON" :span="2">
         <pre
           class="m-0 whitespace-pre-wrap break-all rounded bg-gray-100 p-2 font-mono text-xs"
         >
-          {{ formatJsonText(detail.content) }}
+          {{ formatJsonText(detailData.content) }}
         </pre>
       </ElDescriptionsItem>
     </ElDescriptions>
