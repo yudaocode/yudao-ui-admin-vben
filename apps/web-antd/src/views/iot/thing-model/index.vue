@@ -1,0 +1,155 @@
+<!-- 物模型列表页 -->
+<script lang="ts" setup>
+import type { Ref } from 'vue';
+
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { IotProductRespVO } from '#/api/iot/product/product';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
+
+import { computed, inject } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { IOT_PROVIDE_KEY } from '@vben/constants';
+
+import { message } from 'ant-design-vue';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteThingModel, getThingModelPage } from '#/api/iot/thing-model';
+import { $t } from '#/locales';
+
+import { DataDefinition } from './components';
+import { useGridColumns, useGridFormSchema } from './data';
+import Form from './modules/form.vue';
+import Tsl from './modules/tsl.vue';
+
+const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT);
+const productId = computed(() => product?.value?.id);
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+const [TslModal, tslModalApi] = useVbenModal({
+  connectedComponent: Tsl,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
+function handleRefresh() {
+  gridApi.query();
+}
+
+/** 新增或编辑物模型 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
+}
+
+/** 删除物模型 */
+async function handleDelete(row: IotThingModelRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteThingModel(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 打开 TSL 弹窗 */
+function handleOpenTsl() {
+  tslModalApi.open();
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          return await getThingModelPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            productId: productId.value,
+            ...formValues,
+          });
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+  } as VxeTableGridOptions<IotThingModelRespVO>,
+});
+</script>
+
+<template>
+  <div>
+    <FormModal @success="handleRefresh" />
+    <TslModal />
+
+    <Grid table-title="物模型列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['物模型']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['iot:thing-model:create'],
+              onClick: () => handleForm(),
+            },
+            {
+              label: 'TSL',
+              type: 'primary',
+              auth: ['iot:thing-model:query'],
+              onClick: handleOpenTsl,
+            },
+          ]"
+        />
+      </template>
+      <template #dataDefinition="{ row }">
+        <DataDefinition :data="row" />
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['iot:thing-model:update'],
+              onClick: () => handleForm(row.id),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['iot:thing-model:delete'],
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [row.name]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+  </div>
+</template>

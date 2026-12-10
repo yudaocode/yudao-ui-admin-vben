@@ -1,3 +1,4 @@
+<!-- 数据目的新增和编辑表单 -->
 <script lang="ts" setup>
 import type { IotDataSinkSaveReqVO } from '#/api/iot/rule/data/sink';
 
@@ -26,31 +27,25 @@ import {
 } from '#/api/iot/rule/data/sink';
 import { $t } from '#/locales';
 
-import {
-  DatabaseConfigForm,
-  HttpConfigForm,
-  KafkaMqConfigForm,
-  MqttConfigForm,
-  RabbitMqConfigForm,
-  RedisStreamConfigForm,
-  RocketMqConfigForm,
-  TcpConfigForm,
-  WebSocketConfigForm,
-} from '../config';
+import DatabaseConfigForm from './config/database-config-form.vue';
+import HttpConfigForm from './config/http-config-form.vue';
+import KafkaMqConfigForm from './config/kafka-mq-config-form.vue';
+import MqttConfigForm from './config/mqtt-config-form.vue';
+import RabbitMqConfigForm from './config/rabbit-mq-config-form.vue';
+import RedisStreamConfigForm from './config/redis-stream-config-form.vue';
+import RocketMqConfigForm from './config/rocket-mq-config-form.vue';
+import TcpConfigForm from './config/tcp-config-form.vue';
+import WebSocketConfigForm from './config/websocket-config-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formRef = ref();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}数据目的`);
 const formData = ref<IotDataSinkSaveReqVO>(buildEmptyFormData());
-
-const getTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['数据目的'])
-    : $t('ui.actionTitle.create', ['数据目的']),
-);
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     try {
       await formRef.value?.validate();
     } catch {
@@ -58,9 +53,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
+      // 提交请求
       const data = { ...formData.value };
       await (data.id ? updateDataSink(data) : createDataSink(data));
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -103,7 +100,7 @@ function handleTypeChange(type: number) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <ElForm ref="formRef" :model="formData" class="mx-4" label-width="100px">
       <ElFormItem
         :rules="[

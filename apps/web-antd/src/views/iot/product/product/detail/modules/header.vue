@@ -20,7 +20,7 @@ import {
   updateProductStatus,
 } from '#/api/iot/product/product';
 
-import Form from '../../modules/form.vue';
+import { ProductForm } from '../../components';
 
 interface Props {
   product: IotProductRespVO;
@@ -39,7 +39,7 @@ const router = useRouter();
 const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: ProductForm,
   destroyOnClose: true,
 });
 
@@ -61,8 +61,8 @@ function goToDeviceList(productId: number) {
   });
 }
 
-/** 打开编辑表单 */
-function openEditForm(row: IotProductRespVO) {
+/** 编辑产品 */
+function handleForm(row: IotProductRespVO) {
   formModalApi.setData(row).open();
 }
 
@@ -99,7 +99,7 @@ async function handleSyncPropertyTable(product: IotProductRespVO) {
         <Button
           v-if="hasAccessByCodes(['iot:product:update'])"
           :disabled="product.status === ProductStatusEnum.PUBLISHED"
-          @click="openEditForm(product)"
+          @click="handleForm(product)"
         >
           编辑
         </Button>

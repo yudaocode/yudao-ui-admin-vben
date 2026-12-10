@@ -104,18 +104,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 获取子设备列表 */
-function getList() {
+/** 刷新子设备列表 */
+function handleRefresh() {
   gridApi.query();
 }
 
-/** 打开设备详情 */
-function openDeviceDetail(id: number) {
+/** 查看设备详情 */
+function handleDetail(id: number) {
   router.push({ name: 'IoTDeviceDetail', params: { id } });
 }
 
-/** 多选框选中数据 */
-const checkedIds = ref<number[]>([]);
+const checkedIds = ref<number[]>([]); // 勾选的子设备编号
 function handleRowCheckboxChange({
   records,
 }: {
@@ -124,7 +123,7 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 解绑单个设备 */
+/** 解绑子设备 */
 async function handleUnbind(row: IotDeviceRespVO) {
   await confirm(`确定要解绑子设备【${row.deviceName}】吗？`);
   const hideLoading = message.loading({
@@ -134,13 +133,13 @@ async function handleUnbind(row: IotDeviceRespVO) {
   try {
     await unbindDeviceGateway({ gatewayId: props.deviceId, subIds: [row.id!] });
     message.success('解绑成功');
-    getList();
+    handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 批量解绑 */
+/** 批量解绑子设备 */
 async function handleUnbindBatch() {
   await confirm(`确定要解绑选中的 ${checkedIds.value.length} 个子设备吗？`);
   const hideLoading = message.loading({
@@ -151,7 +150,7 @@ async function handleUnbindBatch() {
     await unbindDeviceGateway({ gatewayId: props.deviceId, subIds: checkedIds.value });
     checkedIds.value = [];
     message.success('批量解绑成功');
-    getList();
+    handleRefresh();
   } finally {
     hideLoading();
   }
@@ -273,7 +272,7 @@ const [AddModal, addModalApi] = useVbenModal({
       message.success('绑定成功');
       await addModalApi.close();
       addSelectedRowKeys.value = [];
-      getList();
+      handleRefresh();
     } finally {
       addModalApi.unlock();
     }
@@ -297,7 +296,7 @@ watch(
   () => props.deviceId,
   (newVal) => {
     if (newVal) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -336,7 +335,7 @@ watch(
             {
               label: '查看',
               type: 'link',
-              onClick: () => openDeviceDetail(row.id!),
+              onClick: () => handleDetail(row.id!),
             },
             {
               label: '解绑',

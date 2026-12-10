@@ -17,10 +17,10 @@ export interface IotProductSaveReqVO {
   icon?: string; // 产品图标
   picUrl?: string; // 产品图片
   description?: string; // 产品描述
-  deviceType?: number; // 设备类型
-  netType?: number; // 联网方式
-  protocolType?: string; // 协议类型
-  serializeType?: string; // 序列化类型
+  deviceType?: number; // 设备类型，参见 IotProductDeviceTypeEnum 枚举
+  netType?: number; // 联网方式，参见 IotNetTypeEnum 枚举
+  protocolType?: string; // 协议类型，参见 IotProtocolTypeEnum 枚举
+  serializeType?: string; // 序列化类型，参见 IotSerializeTypeEnum 枚举
   registerEnabled?: boolean; // 是否开启动态注册
 }
 
@@ -36,11 +36,11 @@ export interface IotProductRespVO {
   icon?: string; // 产品图标
   picUrl?: string; // 产品图片
   description?: string; // 产品描述
-  status?: number; // 产品状态
-  deviceType?: number; // 设备类型
-  netType?: number; // 联网方式
-  protocolType?: string; // 协议类型
-  serializeType?: string; // 序列化类型
+  status?: number; // 产品状态，参见 IotProductStatusEnum 枚举
+  deviceType?: number; // 设备类型，参见 IotProductDeviceTypeEnum 枚举
+  netType?: number; // 联网方式，参见 IotNetTypeEnum 枚举
+  protocolType?: string; // 协议类型，参见 IotProtocolTypeEnum 枚举
+  serializeType?: string; // 序列化类型，参见 IotSerializeTypeEnum 枚举
   scriptContent?: null | string; // 数据解析脚本（JS ES5）
   scriptEnabled?: boolean | null; // 是否启用数据解析脚本
   createTime?: Date; // 创建时间
@@ -61,10 +61,10 @@ export interface IotProductScriptDebugReqVO {
   direction: 'decode' | 'encode'; // 方向：decode 上行解码，encode 下行编码
   inputHex?: string; // 上行原始字节的 HEX（decode 时必填，允许空格）
   message?: {
-    method: string;
-    params?: any;
-    requestId?: string;
-  }; // 下行指令（encode 时必填）：{method, requestId?, params?}
+    method: string; // 请求方法，参见 IotDeviceMessageMethodEnum 枚举；只支持 thing.property.set、thing.service.invoke
+    params?: any; // 请求参数
+    requestId?: string; // 请求编号，为空时使用 debug
+  }; // 下行指令（encode 时必填）
 }
 
 /** IoT 产品数据解析脚本调试失败信息 */
@@ -78,14 +78,14 @@ export interface IotProductScriptDebugError {
 export interface IotProductScriptDebugRespVO {
   success: boolean; // 是否成功
   durationMs: number; // 执行耗时（毫秒）
-  message?: null | {
-    code?: number;
-    data?: any;
-    method: string;
-    msg?: string;
-    params?: any;
-    requestId?: string;
-  }; // decode：解析出的消息；为空表示没有业务消息（只记录原始消息）
+  message?: {
+    code?: number; // 响应错误码
+    data?: any; // 响应结果
+    method: string; // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
+    msg?: string; // 返回结果信息
+    params?: any; // 请求参数
+    requestId?: string; // 请求编号
+  } | null; // decode：解析出的消息；为空表示没有业务消息（只记录原始消息）
   standard?: boolean; // encode：是否走标准 JSON 下发
   outputHex?: string; // encode：下行字节的 HEX
   error?: IotProductScriptDebugError; // 失败信息
@@ -117,7 +117,7 @@ export function getProductPage(params: IotProductPageReqVO) {
   });
 }
 
-/** 查询产品详情 */
+/** 查询产品 */
 export function getProduct(id: number) {
   return requestClient.get<IotProductRespVO>(`/iot/product/get?id=${id}`);
 }
@@ -127,7 +127,7 @@ export function createProduct(data: IotProductSaveReqVO) {
   return requestClient.post<number>('/iot/product/create', data);
 }
 
-/** 修改产品 */
+/** 更新产品 */
 export function updateProduct(data: IotProductSaveReqVO) {
   return requestClient.put<boolean>('/iot/product/update', data);
 }
@@ -149,12 +149,12 @@ export function updateProductStatus(id: number, status: number) {
   );
 }
 
-/** 更新产品数据解析脚本（保存内容或启停） */
+/** 更新产品数据解析脚本 */
 export function updateProductScript(data: IotProductScriptUpdateReqVO) {
   return requestClient.put<boolean>('/iot/product/update-script', data);
 }
 
-/** 调试产品数据解析脚本（执行当前编辑内容，不保存、不下发） */
+/** 调试产品数据解析脚本 */
 export function debugProductScript(data: IotProductScriptDebugReqVO) {
   return requestClient.post<IotProductScriptDebugRespVO>(
     '/iot/product/debug-script',
@@ -164,24 +164,19 @@ export function debugProductScript(data: IotProductScriptDebugReqVO) {
 
 /** 查询产品精简列表 */
 export function getSimpleProductList(deviceType?: number) {
-  return requestClient.get<
-    Pick<
-      IotProductRespVO,
-      'deviceType' | 'id' | 'name' | 'productKey' | 'status'
-    >[]
-  >('/iot/product/simple-list', {
+  return requestClient.get<IotProductRespVO[]>('/iot/product/simple-list', {
     params: { deviceType },
   });
 }
 
-/** 根据 ProductKey 获取产品信息 */
+/** 按产品标识查询产品 */
 export function getProductByKey(productKey: string) {
   return requestClient.get<IotProductRespVO>('/iot/product/get-by-key', {
     params: { productKey },
   });
 }
 
-/** 同步产品物模型 TDengine 超级表结构 */
+/** 同步产品属性表结构到时序库 */
 export function syncProductPropertyTable(id: number) {
   return requestClient.post<boolean>(
     `/iot/product/sync-property-table?id=${id}`,

@@ -1,7 +1,8 @@
+<!-- 设备详情页 -->
 <script lang="ts" setup>
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 import type { IotProductRespVO } from '#/api/iot/product/product';
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -14,7 +15,7 @@ import { message, Tabs } from 'antdv-next';
 
 import { getDevice } from '#/api/iot/device/device';
 import { getProduct, ProtocolTypeEnum } from '#/api/iot/product/product';
-import { getThingModelList } from '#/api/iot/thingmodel';
+import { getThingModelList } from '#/api/iot/thing-model';
 
 import DeviceDetailConfig from './modules/config.vue';
 import DeviceDetailsHeader from './modules/header.vue';
@@ -31,7 +32,7 @@ const router = useRouter();
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
 const product = ref<IotProductRespVO>({} as IotProductRespVO);
-const device = ref<IotDeviceRespVO>({} as IotDeviceRespVO);
+const detailData = ref<IotDeviceRespVO>({} as IotDeviceRespVO);
 const activeTab = ref('info');
 const thingModelList = ref<IotThingModelRespVO[]>([]);
 const deviceTabItems = computed(() => [
@@ -51,13 +52,13 @@ const deviceTabItems = computed(() => [
     : []),
 ]);
 
-/** 获取设备详情 */
-async function getDeviceData(deviceId: number) {
+/** 加载设备详情 */
+async function getDetail(deviceId: number) {
   loading.value = true;
   try {
-    device.value = await getDevice(deviceId);
-    await getProductData(device.value.productId);
-    await loadThingModelList(device.value.productId);
+    detailData.value = await getDevice(deviceId);
+    await getProductData(detailData.value.productId);
+    await loadThingModelList(detailData.value.productId);
   } catch {
     message.error('获取设备详情失败');
   } finally {
@@ -65,7 +66,7 @@ async function getDeviceData(deviceId: number) {
   }
 }
 
-/** 获取产品详情 */
+/** 加载产品详情 */
 async function getProductData(productId: number) {
   try {
     product.value = await getProduct(productId);
@@ -74,7 +75,7 @@ async function getProductData(productId: number) {
   }
 }
 
-/** 获取物模型列表 */
+/** 加载物模型列表 */
 async function loadThingModelList(productId: number) {
   try {
     const data = await getThingModelList({ productId });
@@ -93,7 +94,7 @@ onMounted(async () => {
     return;
   }
 
-  await getDeviceData(id);
+  await getDetail(id);
 
   // 处理 tab 参数
   const { tab } = route.query;
@@ -105,54 +106,60 @@ onMounted(async () => {
 <template>
   <Page>
     <DeviceDetailsHeader
-      :device="device"
+      :device="detailData"
       :loading="loading"
       :product="product"
-      @refresh="() => getDeviceData(id)"
+      @refresh="() => getDetail(id)"
     />
 
     <Tabs v-model:active-key="activeTab" :items="deviceTabItems" class="mt-4">
       <template #contentRender="{ item }">
         <DeviceDetailsInfo
-          v-if="item.key === 'info' && activeTab === 'info' && device.id"
-          :device="device"
+          v-if="item.key === 'info' && activeTab === 'info' && detailData.id"
+          :device="detailData"
           :product="product"
         />
         <DeviceDetailsThingModel
-          v-else-if="item.key === 'model' && activeTab === 'model' && device.id"
-          :device-id="device.id"
+          v-else-if="
+            item.key === 'model' && activeTab === 'model' && detailData.id
+          "
+          :device-id="detailData.id"
           :thing-model-list="thingModelList"
         />
         <DeviceDetailsSubDevice
           v-else-if="
-            item.key === 'subDevice' && activeTab === 'subDevice' && device.id
+            item.key === 'subDevice' &&
+            activeTab === 'subDevice' &&
+            detailData.id
           "
-          :device-id="device.id"
+          :device-id="detailData.id"
         />
         <DeviceDetailsMessage
-          v-else-if="item.key === 'log' && activeTab === 'log' && device.id"
-          :device-id="device.id"
+          v-else-if="item.key === 'log' && activeTab === 'log' && detailData.id"
+          :device-id="detailData.id"
         />
         <DeviceDetailsSimulator
           v-else-if="
-            item.key === 'simulator' && activeTab === 'simulator' && device.id
+            item.key === 'simulator' &&
+            activeTab === 'simulator' &&
+            detailData.id
           "
-          :device="device"
+          :device="detailData"
           :product="product"
           :thing-model-list="thingModelList"
         />
         <DeviceDetailConfig
           v-else-if="
-            item.key === 'config' && activeTab === 'config' && device.id
+            item.key === 'config' && activeTab === 'config' && detailData.id
           "
-          :device="device"
-          @success="() => getDeviceData(id)"
+          :device="detailData"
+          @success="() => getDetail(id)"
         />
         <DeviceModbusConfig
           v-else-if="
-            item.key === 'modbus' && activeTab === 'modbus' && device.id
+            item.key === 'modbus' && activeTab === 'modbus' && detailData.id
           "
-          :device="device"
+          :device="detailData"
           :product="product"
           :thing-model-list="thingModelList"
         />

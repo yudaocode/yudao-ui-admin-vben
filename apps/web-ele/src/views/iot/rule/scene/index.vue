@@ -1,3 +1,4 @@
+<!-- 场景联动列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotSceneRuleRespVO } from '#/api/iot/rule/scene';
@@ -47,24 +48,35 @@ const statistics = ref({
   enabled: 0,
   disabled: 0,
   timerRules: 0,
-}); // 统计数据
+}); // 规则统计卡片数据
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建场景规则 */
-function handleCreate() {
-  formDrawerApi.setData(null).open();
+/** 新增或编辑场景联动 */
+function handleForm(row?: IotSceneRuleRespVO) {
+  formDrawerApi.setData(row ?? null).open();
 }
 
-/** 编辑场景规则 */
-function handleEdit(row: IotSceneRuleRespVO) {
-  formDrawerApi.setData(row).open();
+/** 删除场景联动 */
+async function handleDelete(row: IotSceneRuleRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    // 发起删除
+    await deleteSceneRule(row.id as number);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
 }
 
-/** 启用/停用场景规则 */
+/** 启用/停用场景联动 */
 async function handleToggleStatus(row: IotSceneRuleRespVO) {
   const newStatus =
     row.status === CommonStatusEnum.ENABLE
@@ -78,20 +90,6 @@ async function handleToggleStatus(row: IotSceneRuleRespVO) {
     ElMessage.success(
       newStatus === CommonStatusEnum.ENABLE ? '启用成功' : '停用成功',
     );
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 删除场景规则 */
-async function handleDelete(row: IotSceneRuleRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    await deleteSceneRule(row.id as number);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -228,6 +226,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <!-- 表单抽屉 -->
     <FormDrawer @success="handleRefresh" />
 
     <!-- 统计卡片 -->
@@ -310,7 +309,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['场景规则']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -384,7 +383,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: $t('common.delete'),

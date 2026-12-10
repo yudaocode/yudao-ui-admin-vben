@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request';
 /** IoT 数据流转规则分页 Request VO */
 export interface IotDataRulePageReqVO extends PageParam {
   name?: string; // 数据流转规则名称
-  status?: number; // 数据流转规则状态
+  status?: number; // 数据流转规则状态，参见 CommonStatusEnum 枚举
   createTime?: string[]; // 创建时间
 }
 
@@ -32,7 +32,7 @@ export interface IotDataRuleRespVO {
   id: number; // 数据流转规则编号
   name: string; // 数据流转规则名称
   description?: string; // 数据流转规则描述
-  status: number; // 数据流转规则状态
+  status: number; // 数据流转规则状态，参见 CommonStatusEnum 枚举
   sourceConfigs: IotDataRuleSourceConfig[]; // 数据源配置数组
   sinkIds: number[]; // 数据目的编号数组
   createTime: Date; // 创建时间
@@ -46,7 +46,7 @@ export function getDataRulePage(params: IotDataRulePageReqVO) {
   );
 }
 
-/** 查询数据流转规则详情 */
+/** 查询数据流转规则 */
 export function getDataRule(id: number) {
   return requestClient.get<IotDataRuleRespVO>(`/iot/data-rule/get?id=${id}`);
 }
@@ -56,7 +56,7 @@ export function createDataRule(data: IotDataRuleSaveReqVO) {
   return requestClient.post<number>('/iot/data-rule/create', data);
 }
 
-/** 修改数据流转规则 */
+/** 更新数据流转规则 */
 export function updateDataRule(data: IotDataRuleSaveReqVO) {
   return requestClient.put<boolean>('/iot/data-rule/update', data);
 }

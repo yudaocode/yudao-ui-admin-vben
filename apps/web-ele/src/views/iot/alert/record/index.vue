@@ -1,3 +1,4 @@
+<!-- 告警记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotAlertRecordRespVO } from '#/api/iot/alert/record';
@@ -28,7 +29,7 @@ function stringifyDeviceMessage(deviceMessage: any) {
     : String(deviceMessage);
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }

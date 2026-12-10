@@ -12,7 +12,7 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -29,12 +29,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as IotOtaTaskCreateReqVO;
     try {
       await createOtaTask(data);
@@ -50,7 +49,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       firmwareId: number;
       productId: number;
@@ -60,7 +58,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 设置 firmwareId
       await formApi.setValues({ firmwareId: data.firmwareId });
       // 加载产品下的设备列表
       const devices = (await getDeviceListByProductId(data.productId)) || [];

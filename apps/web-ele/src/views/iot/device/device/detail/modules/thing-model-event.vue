@@ -1,7 +1,7 @@
 <!-- 设备事件管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onBeforeUnmount, onMounted, reactive, watch } from 'vue';
 
@@ -111,13 +111,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions,
 });
 
-/** 搜索按钮操作 */
+/** 搜索事件列表 */
 function handleQuery() {
   gridApi.query();
 }
 
-/** 重置按钮操作 */
-function resetQuery() {
+/** 重置搜索条件 */
+function handleReset() {
   queryParams.identifier = '';
   queryParams.times = undefined;
   handleQuery();
@@ -240,7 +240,7 @@ defineExpose({
           <IconifyIcon icon="ep:search" class="mr-1" />
           搜索
         </ElButton>
-        <ElButton @click="resetQuery">
+        <ElButton @click="handleReset">
           <IconifyIcon icon="ep:refresh" class="mr-1" />
           重置
         </ElButton>

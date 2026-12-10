@@ -17,10 +17,10 @@ export interface IotProductSaveReqVO {
   icon?: string; // 产品图标
   picUrl?: string; // 产品图片
   description?: string; // 产品描述
-  deviceType?: number; // 设备类型
-  netType?: number; // 联网方式
-  protocolType?: string; // 协议类型
-  serializeType?: string; // 序列化类型
+  deviceType?: number; // 设备类型，参见 IotProductDeviceTypeEnum 枚举
+  netType?: number; // 联网方式，参见 IotNetTypeEnum 枚举
+  protocolType?: string; // 协议类型，参见 IotProtocolTypeEnum 枚举
+  serializeType?: string; // 序列化类型，参见 IotSerializeTypeEnum 枚举
   registerEnabled?: boolean; // 是否开启动态注册
 }
 
@@ -36,11 +36,11 @@ export interface IotProductRespVO {
   icon?: string; // 产品图标
   picUrl?: string; // 产品图片
   description?: string; // 产品描述
-  status?: number; // 产品状态
-  deviceType?: number; // 设备类型
-  netType?: number; // 联网方式
-  protocolType?: string; // 协议类型
-  serializeType?: string; // 序列化类型
+  status?: number; // 产品状态，参见 IotProductStatusEnum 枚举
+  deviceType?: number; // 设备类型，参见 IotProductDeviceTypeEnum 枚举
+  netType?: number; // 联网方式，参见 IotNetTypeEnum 枚举
+  protocolType?: string; // 协议类型，参见 IotProtocolTypeEnum 枚举
+  serializeType?: string; // 序列化类型，参见 IotSerializeTypeEnum 枚举
   createTime?: Date; // 创建时间
   deviceCount?: number; // 设备数量（前端扩展：详情页通过 getDeviceCount 回填，后端 VO 不返回）
 }
@@ -71,7 +71,7 @@ export function getProductPage(params: IotProductPageReqVO) {
   });
 }
 
-/** 查询产品详情 */
+/** 查询产品 */
 export function getProduct(id: number) {
   return requestClient.get<IotProductRespVO>(`/iot/product/get?id=${id}`);
 }
@@ -81,7 +81,7 @@ export function createProduct(data: IotProductSaveReqVO) {
   return requestClient.post<number>('/iot/product/create', data);
 }
 
-/** 修改产品 */
+/** 更新产品 */
 export function updateProduct(data: IotProductSaveReqVO) {
   return requestClient.put<boolean>('/iot/product/update', data);
 }
@@ -105,24 +105,19 @@ export function updateProductStatus(id: number, status: number) {
 
 /** 查询产品精简列表 */
 export function getSimpleProductList(deviceType?: number) {
-  return requestClient.get<
-    Pick<
-      IotProductRespVO,
-      'deviceType' | 'id' | 'name' | 'productKey' | 'status'
-    >[]
-  >('/iot/product/simple-list', {
+  return requestClient.get<IotProductRespVO[]>('/iot/product/simple-list', {
     params: { deviceType },
   });
 }
 
-/** 根据 ProductKey 获取产品信息 */
+/** 按产品标识查询产品 */
 export function getProductByKey(productKey: string) {
   return requestClient.get<IotProductRespVO>('/iot/product/get-by-key', {
     params: { productKey },
   });
 }
 
-/** 同步产品物模型 TDengine 超级表结构 */
+/** 同步产品属性表结构到时序库 */
 export function syncProductPropertyTable(id: number) {
   return requestClient.post<boolean>(
     `/iot/product/sync-property-table?id=${id}`,

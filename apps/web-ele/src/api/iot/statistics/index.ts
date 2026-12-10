@@ -25,18 +25,18 @@ export interface IotStatisticsDeviceMessageSummaryByDateRespVO {
 
 /** IoT 统计 - 设备消息统计 Request VO */
 export interface IotStatisticsDeviceMessageReqVO {
-  interval: number; // 时间间隔类型
+  interval: number; // 时间间隔类型，参见 DateIntervalEnum 枚举
   times?: string[]; // 时间范围
 }
 
-/** 获取 IoT 统计摘要数据 */
+/** 查询全局的数据统计 */
 export function getStatisticsSummary() {
   return requestClient.get<IotStatisticsSummaryRespVO>(
     '/iot/statistics/get-summary',
   );
 }
 
-/** 获取设备消息的数据统计（按日期） */
+/** 查询设备消息的数据统计 */
 export function getDeviceMessageSummaryByDate(
   params: IotStatisticsDeviceMessageReqVO,
 ) {

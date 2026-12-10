@@ -1,6 +1,6 @@
 <!-- 设备物模型：设备属性、事件管理、服务调用 -->
 <script lang="ts" setup>
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { ref } from 'vue';
 

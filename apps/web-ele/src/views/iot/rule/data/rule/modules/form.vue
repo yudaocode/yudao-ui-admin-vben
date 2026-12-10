@@ -1,3 +1,4 @@
+<!-- 数据流转规则新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   IotDataRuleRespVO,
@@ -21,14 +22,11 @@ import { $t } from '#/locales';
 import { useRuleFormSchema } from '../data';
 import SourceConfigForm from './source-config-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}数据规则`);
 const formData = ref<IotDataRuleRespVO>();
 const sourceConfigRef = ref<InstanceType<typeof SourceConfigForm>>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['数据规则'])
-    : $t('ui.actionTitle.create', ['数据规则']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,12 +41,11 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     // 校验数据源配置
     try {
       await sourceConfigRef.value?.validate();
@@ -56,13 +53,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as IotDataRuleSaveReqVO;
     data.sourceConfigs = sourceConfigRef.value?.getData() || [];
     try {
       await (formData.value?.id ? updateDataRule(data) : createDataRule(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -74,15 +71,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as IotDataRuleRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getDataRule(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
       // 设置数据源配置
       await nextTick();
@@ -95,7 +88,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-4/5" :title="getTitle">
+  <Modal class="w-4/5" :title="title">
     <Form class="mx-4" />
     <div class="mx-4 mt-4">
       <div class="mb-2 text-sm font-medium">数据源配置</div>

@@ -10,6 +10,8 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */
 let productList: IotProductRespVO[] = [];
+
+/** 加载列表关联的产品 */
 export async function loadProductList() {
   productList = await getSimpleProductList();
 }

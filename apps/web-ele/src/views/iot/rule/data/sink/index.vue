@@ -1,3 +1,4 @@
+<!-- 数据目的列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDataSinkRespVO } from '#/api/iot/rule/data/sink';
@@ -18,19 +19,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建数据目的 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑数据目的 */
-function handleEdit(row: IotDataSinkRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑数据目的 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除数据目的 */
@@ -39,8 +35,10 @@ async function handleDelete(row: IotDataSinkRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteDataSink(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -80,6 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <!-- 表单弹窗 -->
     <FormModal @success="handleRefresh" />
     <Grid table-title="数据目的列表">
       <template #toolbar-tools>
@@ -90,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:data-sink:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -104,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['iot:data-sink:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

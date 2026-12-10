@@ -1,3 +1,4 @@
+<!-- 数据流转规则列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDataRuleRespVO } from '#/api/iot/rule/data/rule';
@@ -18,29 +19,26 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建规则 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑数据流转规则 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑规则 */
-function handleEdit(row: IotDataRuleRespVO) {
-  formModalApi.setData({ id: row.id }).open();
-}
-
-/** 删除规则 */
+/** 删除数据流转规则 */
 async function handleDelete(row: IotDataRuleRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteDataRule(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -80,6 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <!-- 表单弹窗 -->
     <FormModal @success="handleRefresh" />
     <Grid table-title="数据规则列表">
       <template #toolbar-tools>
@@ -90,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:data-rule:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -104,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['iot:data-rule:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

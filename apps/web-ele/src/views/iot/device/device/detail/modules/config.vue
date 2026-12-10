@@ -20,15 +20,13 @@ const props = defineProps<{
   device: IotDeviceRespVO;
 }>();
 
-const emit = defineEmits<{
-  (e: 'success'): void; // 定义 success 事件，不需要参数
-}>();
+const emit = defineEmits<{ success: [] }>();
 
-const loading = ref(false); // 加载中
-const pushLoading = ref(false); // 推送加载中
-const saveLoading = ref(false); // 保存加载中
-const config = ref<any>({}); // 只存储 config 字段
-const configString = ref(''); // 用于编辑器的字符串格式
+const loading = ref(false);
+const pushLoading = ref(false);
+const saveLoading = ref(false);
+const config = ref<any>({}); // 设备配置对象，只存储 config 字段
+const configString = ref(''); // 编辑器中的配置 JSON 字符串
 
 /** 监听 props.device 的变化，只更新 config 字段 */
 watchEffect(() => {
@@ -42,9 +40,8 @@ watchEffect(() => {
   }
 });
 
-const isEditing = ref(false); // 编辑状态
+const isEditing = ref(false);
 
-/** 格式化的配置用于只读展示 */
 const formattedConfig = computed(() => {
   try {
     if (typeof config.value === 'string') {
@@ -54,17 +51,17 @@ const formattedConfig = computed(() => {
   } catch {
     return JSON.stringify(config.value, null, 2);
   }
-});
+}); // 格式化的配置用于只读展示
 
-/** 启用编辑模式的函数 */
-function handleEdit() {
+/** 进入编辑模式 */
+function enableEdit() {
   isEditing.value = true;
   // 重新同步编辑器内容
   configString.value = JSON.stringify(config.value, null, 2);
 }
 
-/** 取消编辑的函数 */
-function handleCancelEdit() {
+/** 取消编辑 */
+function cancelEdit() {
   try {
     config.value = props.device.config ? JSON.parse(props.device.config) : {};
     configString.value = JSON.stringify(config.value, null, 2);
@@ -75,7 +72,7 @@ function handleCancelEdit() {
   isEditing.value = false;
 }
 
-/** 保存配置的函数 */
+/** 保存设备配置 */
 async function saveConfig() {
   // 验证 JSON 格式
   try {
@@ -94,17 +91,16 @@ async function saveConfig() {
   }
 }
 
-/** 配置推送处理函数 */
+/** 推送设备配置 */
 async function handleConfigPush() {
   pushLoading.value = true;
   try {
-    // 调用配置推送接口
+    // 提交请求
     await sendDeviceMessage({
       deviceId: props.device.id!,
       method: IotDeviceMessageMethodEnum.CONFIG_PUSH.method,
       params: config.value,
     });
-    // 提示成功
     ElMessage.success('配置推送成功！');
   } finally {
     pushLoading.value = false;
@@ -121,7 +117,6 @@ async function updateDeviceConfig() {
       config: JSON.stringify(config.value),
     } as IotDeviceRespVO);
     ElMessage.success('更新成功！');
-    // 触发 success 事件
     emit('success');
   } finally {
     loading.value = false;
@@ -160,7 +155,7 @@ async function updateDeviceConfig() {
 
     <!-- 操作按钮 -->
     <div class="mt-4 flex justify-center gap-2">
-      <ElButton v-if="isEditing" @click="handleCancelEdit">取消</ElButton>
+      <ElButton v-if="isEditing" @click="cancelEdit">取消</ElButton>
       <ElButton
         v-if="isEditing"
         :loading="saveLoading"
@@ -169,7 +164,7 @@ async function updateDeviceConfig() {
       >
         保存
       </ElButton>
-      <ElButton v-else @click="handleEdit">编辑</ElButton>
+      <ElButton v-else @click="enableEdit">编辑</ElButton>
       <ElPopconfirm
         v-if="!isEditing"
         title="确定要推送配置到设备吗？此操作将远程更新设备配置。"

@@ -1,7 +1,7 @@
 import type {
   ThingModelDataSpecs,
   ThingModelPropertyDataSpecs,
-} from '#/api/iot/thingmodel';
+} from '#/api/iot/thing-model';
 
 import { requestClient } from '#/api/request';
 
@@ -9,7 +9,7 @@ import { requestClient } from '#/api/request';
 export interface IotDeviceShadowPropertyRespVO {
   identifier: string; // 标识符
   name: string; // 属性名称
-  dataType: string; // 数据类型
+  dataType: string; // 数据类型，参见 IotDataSpecsDataTypeEnum 枚举
   dataSpecs?: ThingModelDataSpecs; // 数据定义
   dataSpecsList?: ThingModelPropertyDataSpecs[]; // 数据定义列表
   desiredValue?: any; // 期望值
@@ -22,7 +22,7 @@ export interface IotDeviceShadowPropertyRespVO {
 export interface IotDeviceShadowRespVO {
   version: number; // 版本号
   shadowTime: number; // 最后更新时间（epoch 秒）
-  status: number; // 影子状态
+  status: number; // 影子状态，参见 CommonStatusEnum 枚举
   properties: IotDeviceShadowPropertyRespVO[]; // 属性对比列表
   desired: Record<string, any>; // 期望状态
   reported: Record<string, any>; // 上报状态
@@ -41,7 +41,7 @@ export interface IotDeviceShadowUpdateStatusReqVO {
   status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** 获取设备影子 */
+/** 查询设备影子 */
 export function getDeviceShadow(deviceId: number) {
   return requestClient.get<IotDeviceShadowRespVO>(
     `/iot/device/shadow/get?deviceId=${deviceId}`,

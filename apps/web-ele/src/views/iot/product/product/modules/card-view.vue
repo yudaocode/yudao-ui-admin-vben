@@ -77,7 +77,7 @@ function getProductPic(picUrl?: string) {
   return picUrl || defaultPicUrl;
 }
 
-/** 获取产品列表 */
+/** 加载产品列表 */
 async function getList() {
   loading.value = true;
   try {
@@ -97,17 +97,17 @@ function handlePageChange() {
   getList();
 }
 
+/** 初始化 */
+onMounted(() => {
+  getList();
+});
+
 defineExpose({
   reload: getList,
   query: () => {
     queryParams.value.pageNo = 1;
     getList();
   },
-});
-
-/** 初始化 */
-onMounted(() => {
-  getList();
 });
 </script>
 

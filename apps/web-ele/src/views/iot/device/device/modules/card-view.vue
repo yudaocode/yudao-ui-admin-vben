@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
-import type { IotDeviceRespVO } from '#/api/iot/device/device';
+import type {
+  IotDevicePageReqVO,
+  IotDeviceRespVO,
+} from '#/api/iot/device/device';
 
 import { onMounted, ref } from 'vue';
 
@@ -53,7 +54,7 @@ const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
 const list = ref<IotDeviceRespVO[]>([]);
 const total = ref(0);
-const queryParams = ref<Partial<PageParam>>({
+const queryParams = ref<IotDevicePageReqVO>({
   pageNo: 1,
   pageSize: 12,
 });
@@ -64,14 +65,14 @@ function getProductName(productId: number) {
   return product?.name || '-';
 }
 
-/** 获取设备列表 */
+/** 加载设备列表 */
 async function getList() {
   loading.value = true;
   try {
     const data = await getDevicePage({
       ...queryParams.value,
       ...props.searchParams,
-    } as PageParam);
+    });
     list.value = data.list || [];
     total.value = data.total || 0;
   } finally {

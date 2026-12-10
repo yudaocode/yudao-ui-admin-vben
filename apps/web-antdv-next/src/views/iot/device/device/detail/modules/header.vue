@@ -14,7 +14,7 @@ import {
   message,
 } from 'antdv-next';
 
-import DeviceForm from '../../modules/form.vue';
+import { DeviceForm } from '../../components';
 
 interface Props {
   product: IotProductRespVO;
@@ -48,14 +48,14 @@ async function copyToClipboard(text: string | undefined) {
   }
 }
 
-/** 跳转到产品详情页面 */
+/** 查看产品详情 */
 function goToProductDetail(productId: number | undefined) {
   if (productId) {
     router.push({ name: 'IoTProductDetail', params: { id: productId } });
   }
 }
 
-/** 打开编辑表单 */
+/** 编辑设备 */
 function openEditForm(row: IotDeviceRespVO) {
   formModalApi.setData(row).open();
 }

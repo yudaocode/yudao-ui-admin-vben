@@ -1,3 +1,4 @@
+<!-- 告警配置新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   IotAlertConfigRespVO,
@@ -20,13 +21,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}告警配置`);
 const formData = ref<IotAlertConfigRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['告警配置'])
-    : $t('ui.actionTitle.create', ['告警配置']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,12 +41,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as IotAlertConfigSaveReqVO;
     try {
       await (formData.value?.id
@@ -67,15 +64,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as IotAlertConfigRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       formData.value = await getAlertConfig(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -85,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-3/5" :title="getTitle">
+  <Modal class="w-3/5" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

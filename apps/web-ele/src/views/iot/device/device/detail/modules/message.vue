@@ -39,15 +39,14 @@ const queryParams = reactive({
   method: undefined,
   upstream: undefined,
   rawFilter: 'all' as 'all' | 'withoutRaw' | 'withRaw', // 原始帧筛选：全部、无原始帧、有原始帧
-}); // 查询参数
+});
 
-const autoRefresh = ref(false); // 自动刷新开关
+const autoRefresh = ref(false);
 let autoRefreshTimer: any = null;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定时器
 
 const { copy } = useClipboard({ legacy: true });
 
-/** 消息方法选项 */
 const methodOptions = computed(() => {
   return [
     ...Object.values(IotDeviceMessageMethodEnum),
@@ -56,7 +55,7 @@ const methodOptions = computed(() => {
     label: item.name,
     value: item.method,
   }));
-});
+}); // 消息方法选项
 
 /** 获取消息方法名称 */
 function getMethodLabel(method?: string) {
@@ -166,9 +165,25 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions,
 });
 
-/** 搜索操作 */
+/** 搜索消息列表 */
 function handleQuery() {
   gridApi.query();
+}
+
+/** 刷新消息列表 */
+function refresh(delay = 0) {
+  if (refreshTimer) {
+    clearTimeout(refreshTimer);
+    refreshTimer = undefined;
+  }
+  if (delay > 0) {
+    refreshTimer = setTimeout(() => {
+      gridApi.query();
+      refreshTimer = undefined;
+    }, delay);
+  } else {
+    gridApi.query();
+  }
 }
 
 /** 监听自动刷新 */
@@ -211,22 +226,6 @@ onMounted(() => {
     handleQuery();
   }
 });
-
-/** 刷新消息列表 */
-function refresh(delay = 0) {
-  if (refreshTimer) {
-    clearTimeout(refreshTimer);
-    refreshTimer = undefined;
-  }
-  if (delay > 0) {
-    refreshTimer = setTimeout(() => {
-      gridApi.query();
-      refreshTimer = undefined;
-    }, delay);
-  } else {
-    gridApi.query();
-  }
-}
 
 /** 暴露方法给父组件 */
 defineExpose({

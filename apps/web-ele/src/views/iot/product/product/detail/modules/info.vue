@@ -21,7 +21,7 @@ interface Props {
 
 defineProps<Props>();
 
-const showProductSecret = ref(false); // 是否显示产品密钥
+const showProductSecret = ref(false);
 
 /** 格式化日期 */
 function formatDate(date?: Date | string) {

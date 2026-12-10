@@ -16,7 +16,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'change' | 'update:modelValue', value?: number): void;
+  change: [value?: number];
+  'update:modelValue': [value?: number];
 }>();
 
 const loading = ref(false);
@@ -28,7 +29,7 @@ function handleChange(value: any) {
   emit('change', value as number | undefined);
 }
 
-/** 获取产品列表 */
+/** 加载产品列表 */
 async function getProductList() {
   try {
     loading.value = true;
@@ -38,6 +39,7 @@ async function getProductList() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   getProductList();
 });

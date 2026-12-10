@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { IotDeviceUpdateGroupReqVO } from '#/api/iot/device/device';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,9 +13,10 @@ import { $t } from '#/locales';
 
 import { useGroupFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = '添加设备到分组';
 const deviceIds = ref<number[]>([]);
-const getTitle = computed(() => '添加设备到分组');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -32,6 +33,7 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -67,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

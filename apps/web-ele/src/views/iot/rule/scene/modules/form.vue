@@ -1,3 +1,4 @@
+<!-- 场景联动新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   IotSceneRuleAction,
@@ -24,25 +25,21 @@ import {
   validateSceneRuleTriggers,
 } from '#/views/iot/utils/scene-rule';
 
-import ActionSection from '../form/sections/action-section.vue';
-import BasicInfoSection from '../form/sections/basic-info-section.vue';
-import TriggerSection from '../form/sections/trigger-section.vue';
+import ActionSection from './sections/action-section.vue';
+import BasicInfoSection from './sections/basic-info-section.vue';
+import TriggerSection from './sections/trigger-section.vue';
 
 defineOptions({ name: 'IoTRuleSceneForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formRef = ref();
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景规则`);
 const formData = ref<IotSceneRuleSaveReqVO>(buildEmptyFormData());
-
-const getTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['场景规则'])
-    : $t('ui.actionTitle.create', ['场景规则']),
-);
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onConfirm() {
+    // 校验表单
     try {
       await formRef.value?.validate();
     } catch {
@@ -60,9 +57,11 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     drawerApi.lock();
     try {
+      // 提交请求
       const data = { ...formData.value } as IotSceneRuleSaveReqVO;
       await (data.id ? updateSceneRule(data) : createSceneRule(data));
       await drawerApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -172,7 +171,7 @@ const formRules = reactive({
 </script>
 
 <template>
-  <Drawer :title="getTitle" class="w-4/5">
+  <Drawer :title="title" class="w-4/5">
     <ElForm
       ref="formRef"
       :model="formData"

@@ -17,12 +17,11 @@ import { loadBaiduMapSdk } from '#/components/map';
 defineOptions({ name: 'DeviceMapCard' });
 
 const router = useRouter();
-const mapContainerRef = ref<HTMLElement>(); // 地图容器节点
+const mapContainerRef = ref<HTMLElement>();
 let mapInstance: any = null; // 百度地图实例
-const loading = ref(true); // 加载状态
-const deviceList = ref<IotDeviceRespVO[]>([]); // 设备分布列表
-
-const hasData = computed(() => deviceList.value.length > 0); // 是否有数据
+const loading = ref(true);
+const deviceList = ref<IotDeviceRespVO[]>([]);
+const hasData = computed(() => deviceList.value.length > 0);
 
 const stateOptions = computed(
   () =>
@@ -30,7 +29,7 @@ const stateOptions = computed(
       DICT_TYPE.IOT_DEVICE_STATE,
       'number',
     ) as NumberDictDataType[],
-); // 状态图例列表（从字典获取）
+); // 状态图例选项，取自设备状态字典
 
 const stateColorMap: Record<number, string> = {
   [DeviceStateEnum.INACTIVE]: '#EAB308', // 待激活 - 黄色
@@ -167,12 +166,12 @@ async function init() {
   initMap();
 }
 
-/** 组件挂载时初始化 */
+/** 初始化 */
 onMounted(() => {
   init();
 });
 
-/** 组件卸载时销毁地图实例 */
+/** 卸载 */
 onUnmounted(() => {
   if (mapInstance) {
     mapInstance.destroy?.();

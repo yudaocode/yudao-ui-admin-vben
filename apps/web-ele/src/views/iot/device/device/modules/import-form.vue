@@ -20,7 +20,7 @@ import { $t } from '#/locales';
 
 import { useImportFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -37,6 +37,7 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -100,7 +101,7 @@ function handleChange(file: UploadUserFile) {
   }
 }
 
-/** 下载模版 */
+/** 下载设备导入模板 */
 async function handleDownload() {
   const data = await importDeviceTemplate();
   downloadFileFromBlobPart({ fileName: '设备导入模板.xls', source: data });

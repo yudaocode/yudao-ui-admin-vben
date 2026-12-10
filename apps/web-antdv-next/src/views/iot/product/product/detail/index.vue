@@ -1,3 +1,4 @@
+<!-- 产品详情页 -->
 <script lang="ts" setup>
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
@@ -12,7 +13,7 @@ import { message, Tabs } from 'antdv-next';
 
 import { getDeviceCount } from '#/api/iot/device/device';
 import { getProduct } from '#/api/iot/product/product';
-import IoTProductThingModel from '#/views/iot/thingmodel/index.vue';
+import IoTProductThingModel from '#/views/iot/thing-model/index.vue';
 
 import ProductDetailsHeader from './modules/header.vue';
 import ProductDetailsInfo from './modules/info.vue';
@@ -22,7 +23,7 @@ const router = useRouter();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
-const product = ref<IotProductRespVO>({} as IotProductRespVO);
+const detailData = ref<IotProductRespVO>({} as IotProductRespVO);
 const activeTab = ref('info');
 const productTabItems = [
   { key: 'info', label: '产品信息' },
@@ -30,13 +31,13 @@ const productTabItems = [
 ];
 
 /** 向子组件提供产品信息 */
-provide(IOT_PROVIDE_KEY.PRODUCT, product);
+provide(IOT_PROVIDE_KEY.PRODUCT, detailData);
 
-/** 获取产品详情 */
-async function getProductData(productId: number) {
+/** 加载产品详情 */
+async function getDetail(productId: number) {
   loading.value = true;
   try {
-    product.value = await getProduct(productId);
+    detailData.value = await getProduct(productId);
   } catch {
     message.error('获取产品详情失败');
   } finally {
@@ -61,7 +62,7 @@ onMounted(async () => {
     router.back();
     return;
   }
-  await getProductData(id);
+  await getDetail(id);
 
   // 处理 tab 参数
   const { tab } = route.query;
@@ -69,8 +70,10 @@ onMounted(async () => {
     activeTab.value = tab as string;
   }
   // 查询设备数量
-  if (product.value.id) {
-    product.value.deviceCount = await getDeviceCountData(product.value.id);
+  if (detailData.value.id) {
+    detailData.value.deviceCount = await getDeviceCountData(
+      detailData.value.id,
+    );
   }
 });
 </script>
@@ -79,14 +82,14 @@ onMounted(async () => {
   <Page>
     <ProductDetailsHeader
       :loading="loading"
-      :product="product"
-      @refresh="() => getProductData(id)"
+      :product="detailData"
+      @refresh="() => getDetail(id)"
     />
     <Tabs v-model:active-key="activeTab" :items="productTabItems" class="mt-4">
       <template #contentRender="{ item }">
         <ProductDetailsInfo
           v-if="item.key === 'info' && activeTab === 'info'"
-          :product="product"
+          :product="detailData"
         />
         <IoTProductThingModel
           v-else-if="item.key === 'thingModel' && activeTab === 'thingModel'"

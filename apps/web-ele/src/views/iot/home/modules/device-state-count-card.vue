@@ -68,7 +68,6 @@ async function initCharts() {
   );
 }
 
-/** 监听数据变化 */
 watch(
   () => props.statsData,
   () => {
@@ -77,7 +76,7 @@ watch(
   { deep: true },
 );
 
-/** 组件挂载时初始化图表 */
+/** 初始化 */
 onMounted(() => {
   initCharts();
 });

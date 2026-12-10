@@ -4,7 +4,7 @@ import type { TableColumnType } from 'antdv-next';
 
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 import type { IotProductRespVO } from '#/api/iot/product/product';
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, ref, watch } from 'vue';
 
@@ -32,7 +32,7 @@ import {
 } from 'antdv-next';
 
 import { sendDeviceMessage } from '#/api/iot/device/device';
-import { DataDefinition } from '#/views/iot/thingmodel/components';
+import { DataDefinition } from '#/views/iot/thing-model/components';
 
 import DeviceDetailsMessage from './message.vue';
 
@@ -42,7 +42,6 @@ const props = defineProps<{
   thingModelList: IotThingModelRespVO[];
 }>();
 
-// 消息弹窗
 const activeTab = ref('upstream'); // 上行upstream、下行downstream
 const upstreamTab = ref(IotDeviceMessageMethodEnum.PROPERTY_POST.method); // 上行子标签
 const downstreamTab = ref(IotDeviceMessageMethodEnum.PROPERTY_SET.method); // 下行子标签
@@ -77,36 +76,30 @@ const downstreamTabItems = [
   },
 ];
 
-// 折叠状态
 const debugCollapsed = ref(false); // 指令调试区域折叠状态
 const messageCollapsed = ref(false); // 设备消息区域折叠状态
 
-// 表单数据：存储用户输入的模拟值
-const formData = ref<Record<string, any>>({});
+const formData = ref<Record<string, any>>({}); // 用户输入的模拟值
 
-// 根据类型过滤物模型数据
-const getFilteredThingModelList = (type: number) => {
+/** 按类型过滤物模型数据 */
+function getFilteredThingModelList(type: number) {
   return props.thingModelList.filter(
     (item) => String(item.type) === String(type),
   );
-};
+}
 
-// 计算属性：属性列表
 const propertyList = computed(() =>
   getFilteredThingModelList(IoTThingModelTypeEnum.PROPERTY),
 );
 
-// 计算属性：事件列表
 const eventList = computed(() =>
   getFilteredThingModelList(IoTThingModelTypeEnum.EVENT),
 );
 
-// 计算属性：服务列表
 const serviceList = computed(() =>
   getFilteredThingModelList(IoTThingModelTypeEnum.SERVICE),
 );
 
-// 属性表格列定义
 const propertyColumns: TableColumnType[] = [
   {
     title: '功能名称',
@@ -140,7 +133,6 @@ const propertyColumns: TableColumnType[] = [
   },
 ];
 
-// 事件表格列定义
 const eventColumns = [
   {
     title: '功能名称',
@@ -179,7 +171,6 @@ const eventColumns = [
   },
 ];
 
-// 服务表格列定义
 const serviceColumns = [
   {
     title: '服务名称',
@@ -213,12 +204,12 @@ const serviceColumns = [
   },
 ];
 
-// 获取表单值
+/** 获取表单值 */
 function getFormValue(identifier: string) {
   return formData.value[identifier] ?? '';
 }
 
-// 设置表单值
+/** 设置表单值 */
 function setFormValue(identifier: string, value: any) {
   formData.value[identifier] = value;
 }
@@ -300,7 +291,7 @@ function normalizePropertyValue(row: IotThingModelRespVO, value: any) {
   return value;
 }
 
-// 属性上报
+/** 属性上报 */
 async function handlePropertyPost() {
   try {
     const params: Record<string, any> = {};
@@ -334,7 +325,7 @@ async function handlePropertyPost() {
   }
 }
 
-// 事件上报
+/** 事件上报 */
 async function handleEventPost(row: IotThingModelRespVO) {
   try {
     const valueStr = formData.value[row.identifier!];
@@ -371,7 +362,7 @@ async function handleEventPost(row: IotThingModelRespVO) {
   }
 }
 
-// 状态变更
+/** 状态变更 */
 async function handleDeviceState(state: number) {
   try {
     await sendDeviceMessage({
@@ -389,7 +380,7 @@ async function handleDeviceState(state: number) {
   }
 }
 
-// 属性设置
+/** 属性设置 */
 async function handlePropertySet() {
   try {
     const params: Record<string, any> = {};
@@ -423,7 +414,7 @@ async function handlePropertySet() {
   }
 }
 
-// 服务调用
+/** 服务调用 */
 async function handleServiceInvoke(row: IotThingModelRespVO) {
   try {
     const valueStr = formData.value[row.identifier!];

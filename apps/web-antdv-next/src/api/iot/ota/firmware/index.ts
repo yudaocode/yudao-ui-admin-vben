@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request';
 /** IoT OTA 固件分页 Request VO */
 export interface IotOtaFirmwarePageReqVO extends PageParam {
   name?: string; // 固件名称
-  productId?: number; // 产品标识
+  productId?: number; // 产品编号
   createTime?: string[]; // 创建时间
 }
 
@@ -49,7 +49,7 @@ export function getOtaFirmwarePage(params: IotOtaFirmwarePageReqVO) {
   );
 }
 
-/** 查询 OTA 固件详情 */
+/** 查询 OTA 固件 */
 export function getOtaFirmware(id: number) {
   return requestClient.get<IotOtaFirmwareRespVO>(
     `/iot/ota/firmware/get?id=${id}`,
@@ -61,7 +61,7 @@ export function createOtaFirmware(data: IotOtaFirmwareCreateReqVO) {
   return requestClient.post<number>('/iot/ota/firmware/create', data);
 }
 
-/** 修改 OTA 固件 */
+/** 更新 OTA 固件 */
 export function updateOtaFirmware(data: IotOtaFirmwareUpdateReqVO) {
   return requestClient.put<boolean>('/iot/ota/firmware/update', data);
 }

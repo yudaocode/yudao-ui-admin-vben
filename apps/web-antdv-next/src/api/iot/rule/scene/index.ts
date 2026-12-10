@@ -63,7 +63,7 @@ export interface IotSceneRuleRespVO {
   id: number; // 场景编号
   name: string; // 场景名称
   description?: string; // 场景描述
-  status: number; // 场景状态
+  status: number; // 场景状态，参见 CommonStatusEnum 枚举
   triggers: IotSceneRuleTrigger[]; // 触发器数组
   actions: IotSceneRuleAction[]; // 执行器数组
   lastTriggerTime?: Date; // 最后触发时间
@@ -78,7 +78,7 @@ export function getSceneRulePage(params: IotSceneRulePageReqVO) {
   );
 }
 
-/** 查询场景联动详情 */
+/** 查询场景联动 */
 export function getSceneRule(id: number) {
   return requestClient.get<IotSceneRuleRespVO>(`/iot/scene-rule/get?id=${id}`);
 }
@@ -88,12 +88,12 @@ export function createSceneRule(data: IotSceneRuleSaveReqVO) {
   return requestClient.post<number>('/iot/scene-rule/create', data);
 }
 
-/** 修改场景联动 */
+/** 更新场景联动 */
 export function updateSceneRule(data: IotSceneRuleSaveReqVO) {
   return requestClient.put<boolean>('/iot/scene-rule/update', data);
 }
 
-/** 修改场景联动状态 */
+/** 更新场景联动状态 */
 export function updateSceneRuleStatus(id: number, status: number) {
   const data: IotSceneRuleUpdateStatusReqVO = { id, status };
   return requestClient.put<boolean>('/iot/scene-rule/update-status', data);
@@ -104,9 +104,7 @@ export function deleteSceneRule(id: number) {
   return requestClient.delete<boolean>(`/iot/scene-rule/delete?id=${id}`);
 }
 
-/** 获取场景联动精简列表 */
+/** 查询场景联动精简列表 */
 export function getSimpleSceneRuleList() {
-  return requestClient.get<Pick<IotSceneRuleRespVO, 'id' | 'name'>[]>(
-    '/iot/scene-rule/simple-list',
-  );
+  return requestClient.get<IotSceneRuleRespVO[]>('/iot/scene-rule/simple-list');
 }

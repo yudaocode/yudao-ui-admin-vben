@@ -22,7 +22,7 @@ const props = defineProps<{
   productId: number;
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const searchName = ref('');
 
@@ -36,30 +36,30 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 async function handleRefresh() {
   await gridApi.query();
   emit('success');
 }
 
-/** 按任务名称搜索 */
-async function handleSearch() {
+/** 搜索升级任务 */
+async function handleQuery() {
   await gridApi.reload();
 }
 
-/** 新增任务 */
-function handleCreate() {
+/** 新增升级任务 */
+function handleForm() {
   formModalApi
     .setData({ firmwareId: props.firmwareId, productId: props.productId })
     .open();
 }
 
-/** 查看任务详情 */
+/** 查看升级任务详情 */
 function handleDetail(row: IotOtaTaskRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
-/** 取消任务 */
+/** 取消升级任务 */
 async function handleCancel(row: IotOtaTaskRespVO) {
   await cancelOtaTask(row.id!);
   ElMessage.success('取消成功');
@@ -107,8 +107,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
             placeholder="请输入任务名称"
             clearable
             style="width: 200px"
-            @keyup.enter="handleSearch"
-            @clear="handleSearch"
+            @keyup.enter="handleQuery"
+            @clear="handleQuery"
           />
           <TableAction
             :actions="[
@@ -116,14 +116,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 label: $t('common.search'),
                 type: 'default',
                 icon: 'ant-design:search-outlined',
-                onClick: handleSearch,
+                onClick: handleQuery,
               },
               {
                 label: $t('ui.actionTitle.create', ['升级任务']),
                 type: 'primary',
                 icon: ACTION_ICON.ADD,
                 auth: ['iot:ota-task:create'],
-                onClick: handleCreate,
+                onClick: handleForm,
               },
             ]"
           />

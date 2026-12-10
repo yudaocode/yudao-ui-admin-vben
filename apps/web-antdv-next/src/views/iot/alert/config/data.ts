@@ -18,6 +18,7 @@ import { MailTemplateSelect } from '#/views/system/mail/template/components';
 import { NotifyTemplateSelect } from '#/views/system/notify/template/components';
 import { SmsTemplateSelect } from '#/views/system/sms/template/components';
 
+/** 判断是否选择了指定的接收类型 */
 function hasReceiveType(values: Partial<Record<string, any>>, type: number) {
   return (
     Array.isArray(values.receiveTypes) && values.receiveTypes.includes(type)

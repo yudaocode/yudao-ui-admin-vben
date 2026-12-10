@@ -1,7 +1,7 @@
 <!-- 设备影子 -->
 <script lang="ts" setup>
 import type { IotDeviceShadowPropertyRespVO, IotDeviceShadowRespVO } from '#/api/iot/device/shadow';
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -47,7 +47,7 @@ const props = defineProps<{
 
 const { hasAccessByCodes } = useAccess();
 
-const loading = ref(false); // 加载中
+const loading = ref(false);
 const updating = ref(false); // 下发期望中
 const resetting = ref(false);
 const statusUpdating = ref(false); // 开关更新中

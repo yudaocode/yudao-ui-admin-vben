@@ -31,13 +31,13 @@ import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker
 
 defineProps<{ deviceId: number }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
+const dialogVisible = ref(false);
 const loading = ref(false);
-const viewMode = ref<'chart' | 'list'>('chart'); // 视图模式状态
-const list = ref<Array<IotDevicePropertyRespVO & { _rowKey: string }>>([]); // 列表的数据
-const total = ref(0); // 总数据量
-const thingModelDataType = ref<string>(''); // 物模型数据类型
-const propertyIdentifier = ref<string>(''); // 属性标识符
+const viewMode = ref<'chart' | 'list'>('chart');
+const list = ref<Array<IotDevicePropertyRespVO & { _rowKey: string }>>([]);
+const total = ref(0);
+const thingModelDataType = ref<string>('');
+const propertyIdentifier = ref<string>('');
 
 const dateRange = ref<[string, string]>([
   dayjs().subtract(6, 'day').format('YYYY-MM-DD'),
@@ -132,7 +132,7 @@ const tableColumns = computed(() => [
   },
 ]);
 
-/** 获得设备历史数据 */
+/** 加载属性历史数据 */
 async function getList() {
   loading.value = true;
   try {
@@ -338,7 +338,7 @@ watch(viewMode, async (newMode) => {
   }
 });
 
-defineExpose({ open }); // 提供 open 方法，用于打开弹窗
+defineExpose({ open });
 </script>
 <template>
   <Modal

@@ -25,18 +25,15 @@ defineOptions({ name: 'MessageTrendCard' });
 const messageChartRef = ref();
 const { renderEcharts } = useEcharts(messageChartRef);
 
-const loading = ref(false); // 加载状态
-const messageData = ref<IotStatisticsDeviceMessageSummaryByDateRespVO[]>(
-  [],
-); // 消息趋势数据
-const isFirstMount = ref(true); // 首次挂载标记，用于跳过子组件 mount 时的默认 emit
+const loading = ref(false);
+const messageData = ref<IotStatisticsDeviceMessageSummaryByDateRespVO[]>([]);
+const isFirstMount = ref(true); // 首次挂载标记，用于跳过子组件挂载时的默认 emit
 
-/** 时间范围（仅日期，不包含时分秒） */
 const dateRange = ref<[string, string]>([
   // 默认显示最近一周的数据（截至昨天）
   dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
   dayjs().subtract(1, 'day').format('YYYY-MM-DD'),
-]);
+]); // 时间范围（仅日期，不包含时分秒）
 
 /** 将日期范围转换为带时分秒的格式 */
 function formatDateRangeWithTime(dates: [string, string]): [string, string] {
@@ -52,13 +49,12 @@ const hasData = computed(() => {
   return messageData.value && messageData.value.length > 0;
 });
 
-/** 时间间隔字典选项 */
 const intervalOptions = computed(() =>
   getDictOptions(DICT_TYPE.DATE_INTERVAL, 'number').map((item) => ({
     label: item.label,
     value: item.value as number,
   })),
-);
+); // 时间间隔字典选项
 
 /** 处理查询操作 */
 function handleQuery() {
@@ -89,7 +85,7 @@ function handleIntervalChange() {
   handleQuery();
 }
 
-/** 获取消息统计数据 */
+/** 加载消息统计数据 */
 async function fetchMessageData() {
   if (!queryParams.times || queryParams.times.length !== 2) {
     return;
@@ -132,10 +128,10 @@ async function renderChartWhenReady() {
   initChart();
 }
 
-// 父组件挂载后统一发起首次请求；
-// 原因：子组件 ShortcutDateRangePicker 早期 emit 触发的请求落在 useEcharts isActiveRef = false 阶段，会被 renderEcharts 静默丢弃；
-// 通过 handleDateRangeChange 在 isFirstMount=true 时跳过 fetch，由这里统一发起一次，避免双请求
+/** 初始化 */
 onMounted(() => {
+  // 父组件挂载后统一发起首次请求：子组件 ShortcutDateRangePicker 早期 emit 触发的请求落在 useEcharts isActiveRef = false 阶段，会被 renderEcharts 静默丢弃；
+  // 通过 handleDateRangeChange 在 isFirstMount=true 时跳过 fetch，由这里统一发起一次，避免双请求
   fetchMessageData();
   isFirstMount.value = false;
 });

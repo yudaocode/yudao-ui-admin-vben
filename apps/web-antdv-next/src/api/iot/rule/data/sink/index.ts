@@ -143,8 +143,8 @@ export interface IotDataSinkRespVO {
   id: number; // 数据目的编号
   name: string; // 数据目的名称
   description?: string; // 数据目的描述
-  status: number; // 数据目的状态
-  type: number; // 数据目的类型
+  status: number; // 数据目的状态，参见 CommonStatusEnum 枚举
+  type: number; // 数据目的类型，参见 IotDataSinkTypeEnum 枚举
   config?: IotDataSinkConfig; // 数据目的配置
   createTime: Date; // 创建时间
 }
@@ -162,7 +162,7 @@ export const IotDataSinkTypeEnum = {
   KAFKA: 32,
 } as const;
 
-/** 查询数据流转目的分页 */
+/** 查询数据目的分页 */
 export function getDataSinkPage(params: IotDataSinkPageReqVO) {
   return requestClient.get<PageResult<IotDataSinkRespVO>>(
     '/iot/data-sink/page',
@@ -170,29 +170,27 @@ export function getDataSinkPage(params: IotDataSinkPageReqVO) {
   );
 }
 
-/** 查询数据流转目的详情 */
+/** 查询数据目的 */
 export function getDataSink(id: number) {
   return requestClient.get<IotDataSinkRespVO>(`/iot/data-sink/get?id=${id}`);
 }
 
-/** 新增数据流转目的 */
+/** 新增数据目的 */
 export function createDataSink(data: IotDataSinkSaveReqVO) {
   return requestClient.post<number>('/iot/data-sink/create', data);
 }
 
-/** 修改数据流转目的 */
+/** 更新数据目的 */
 export function updateDataSink(data: IotDataSinkSaveReqVO) {
   return requestClient.put<boolean>('/iot/data-sink/update', data);
 }
 
-/** 删除数据流转目的 */
+/** 删除数据目的 */
 export function deleteDataSink(id: number) {
   return requestClient.delete<boolean>(`/iot/data-sink/delete?id=${id}`);
 }
 
-/** 获取数据流转目的精简列表 */
+/** 查询数据目的精简列表 */
 export function getSimpleDataSinkList() {
-  return requestClient.get<Pick<IotDataSinkRespVO, 'id' | 'name'>[]>(
-    '/iot/data-sink/simple-list',
-  );
+  return requestClient.get<IotDataSinkRespVO[]>('/iot/data-sink/simple-list');
 }

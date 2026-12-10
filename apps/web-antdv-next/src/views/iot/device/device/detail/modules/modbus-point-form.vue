@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { IotDeviceModbusPointRespVO } from '#/api/iot/device/modbus/point';
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, h, ref } from 'vue';
 
@@ -29,12 +29,10 @@ import {
 } from '#/api/iot/device/modbus/point';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}点位`);
 const formData = ref<IotDeviceModbusPointRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id ? '编辑点位' : '新增点位';
-});
 const deviceId = ref<number>(0);
 const thingModelList = ref<IotThingModelRespVO[]>([]);
 
@@ -298,6 +296,7 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -355,7 +354,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[600px]">
+  <Modal :title="title" class="w-[600px]">
     <Form class="mx-4" />
   </Modal>
 </template>

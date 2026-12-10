@@ -21,7 +21,7 @@ const props = defineProps<{
   taskId: number | undefined;
 }>();
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const activeTab = ref('');
 

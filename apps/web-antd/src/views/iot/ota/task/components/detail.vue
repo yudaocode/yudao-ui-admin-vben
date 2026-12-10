@@ -12,29 +12,29 @@ import { OtaTaskRecordList } from '../record/components';
 import TaskInfo from './info.vue';
 import UpgradeStatistics from './statistics.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const taskId = ref<number>();
 const taskLoading = ref(false);
-const task = ref<IotOtaTaskRespVO>();
+const detailData = ref<IotOtaTaskRespVO>();
 
 const taskStatisticsLoading = ref(false);
 const taskStatistics = ref<Record<string, number>>({});
 
-/** 获取任务详情 */
-async function getTaskInfo() {
+/** 加载升级任务详情 */
+async function getDetail() {
   if (!taskId.value) {
     return;
   }
   taskLoading.value = true;
   try {
-    task.value = await getOtaTask(taskId.value);
+    detailData.value = await getOtaTask(taskId.value);
   } finally {
     taskLoading.value = false;
   }
 }
 
-/** 获取统计数据 */
+/** 加载升级统计 */
 async function getStatistics() {
   if (!taskId.value) {
     return;
@@ -53,7 +53,7 @@ async function getStatistics() {
 /** 单条记录取消后，刷新任务信息和统计 */
 async function handleRecordSuccess() {
   await getStatistics();
-  await getTaskInfo();
+  await getDetail();
   emit('success');
 }
 
@@ -67,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     taskId.value = data.id;
-    await Promise.all([getTaskInfo(), getStatistics()]);
+    await Promise.all([getDetail(), getStatistics()]);
   },
 });
 </script>
@@ -80,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
     :show-confirm-button="false"
   >
     <!-- 任务信息 -->
-    <TaskInfo :task="task" :loading="taskLoading" />
+    <TaskInfo :task="detailData" :loading="taskLoading" />
     <!-- 升级设备统计 -->
     <div class="mt-4">
       <UpgradeStatistics

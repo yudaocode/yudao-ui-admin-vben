@@ -55,21 +55,16 @@ const DEBUG_ERROR_TYPE_LABELS: Record<string, string> = {
 };
 
 const { hasAccessByCodes } = useAccess();
-// 是否有编辑权限（保存、启停、调试）
-const canEdit = computed(() => hasAccessByCodes(['iot:product:update']));
+const canEdit = computed(() => hasAccessByCodes(['iot:product:update'])); // 是否有编辑权限（保存、启停、调试）
 
 const editorContent = ref(''); // 编辑区内容（未保存的修改只保存在页面中）
 const shortHash = ref<string>(); // 已保存内容的 SHA-256 短码
-const saveLoading = ref(false); // 保存中
-const toggleLoading = ref(false); // 启停中
+const saveLoading = ref(false);
+const toggleLoading = ref(false);
 
-// 已保存内容
 const savedContent = computed(() => props.product.scriptContent ?? '');
-// 是否启用
 const enabled = computed(() => props.product.scriptEnabled === true);
-// 是否有未保存的修改
-const dirty = computed(() => editorContent.value !== savedContent.value);
-// 编辑区字节数
+const dirty = computed(() => editorContent.value !== savedContent.value); // 是否有未保存的修改
 const editorBytes = computed(() => getUtf8ByteLength(editorContent.value));
 
 /** 已保存内容变化时：编辑区没有未保存的修改，才同步为最新的已保存内容 */
@@ -83,8 +78,7 @@ watch(
   { immediate: true },
 );
 
-/** 计算已保存内容的 hash 短码 */
-let hashToken = 0;
+let hashToken = 0; // 已保存内容的 hash 短码
 watch(
   savedContent,
   async (content) => {
@@ -151,13 +145,12 @@ function handleRestore() {
 }
 
 // ========== 调试 ==========
-const debugDirection = ref<'decode' | 'encode'>('decode'); // 调试方向
+const debugDirection = ref<'decode' | 'encode'>('decode');
 const debugInputHex = ref(''); // 上行解码：输入 HEX
 const debugInputJson = ref(''); // 下行编码：输入 JSON 消息
-const debugLoading = ref(false); // 调试中
-const debugResult = ref<IotProductScriptDebugRespVO>(); // 调试结果
-// 调试结果对应的方向
-const debugResultDirection = ref<'decode' | 'encode'>('decode');
+const debugLoading = ref(false);
+const debugResult = ref<IotProductScriptDebugRespVO>();
+const debugResultDirection = ref<'decode' | 'encode'>('decode'); // 调试结果对应的方向
 
 /** 格式化 HEX 展示 */
 function formatHex(hex?: string) {

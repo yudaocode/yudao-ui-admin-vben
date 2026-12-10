@@ -35,15 +35,15 @@ import DeviceDetailsThingModelPropertyHistory from './thing-model-property-histo
 
 const props = defineProps<{ deviceId: number }>();
 
-const loading = ref(true); // 列表的加载中
+const loading = ref(true);
 const list = ref<IotDevicePropertyDetailRespVO[]>([]); // 显示的列表数据
 const filterList = ref<IotDevicePropertyDetailRespVO[]>([]); // 完整的数据列表
 const queryParams = reactive({
   keyword: '' as string,
-}); // 查询参数
-const autoRefresh = ref(false); // 自动刷新开关
-let autoRefreshTimer: any = null; // 定时器
-const viewMode = ref<'card' | 'list'>('card'); // 视图模式状态
+});
+const autoRefresh = ref(false);
+let autoRefreshTimer: any = null;
+const viewMode = ref<'card' | 'list'>('card');
 
 /** Grid 列定义 */
 function useGridColumns(): VxeTableGridOptions<IotDevicePropertyDetailRespVO>['columns'] {
@@ -198,7 +198,7 @@ function handleFilter() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜索属性列表 */
 function handleQuery() {
   if (viewMode.value === 'list') {
     gridApi.query();
@@ -214,7 +214,7 @@ function handleKeywordChange(event: Event) {
   }
 }
 
-/** 视图切换 */
+/** 切换卡片或列表视图 */
 async function handleViewModeChange(mode: 'card' | 'list') {
   if (viewMode.value === mode) {
     return;
@@ -224,7 +224,6 @@ async function handleViewModeChange(mode: 'card' | 'list') {
   gridApi.query();
 }
 
-/** 历史操作 */
 const historyRef = ref();
 function openHistory(deviceId: number, identifier: string, dataType: string) {
   historyRef.value.open(deviceId, identifier, dataType);

@@ -6,7 +6,7 @@ import type { IotDeviceRespVO } from '#/api/iot/device/device';
 import type { IotDeviceModbusConfigRespVO } from '#/api/iot/device/modbus/config';
 import type { IotDeviceModbusPointRespVO } from '#/api/iot/device/modbus/point';
 import type { IotProductRespVO } from '#/api/iot/product/product';
-import type { IotThingModelRespVO } from '#/api/iot/thingmodel';
+import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { computed, h, onMounted, ref } from 'vue';
@@ -111,7 +111,7 @@ const [ConfigDescriptions] = useDescription({
   schema: useConfigDescriptionSchema(),
 });
 
-/** 获取连接配置 */
+/** 加载 Modbus 连接配置 */
 async function loadModbusConfig() {
   modbusConfig.value = await getDeviceModbusConfig(props.device.id!);
 }
@@ -264,21 +264,11 @@ const [PointFormModal, pointFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 打开新增点位弹窗 */
-function handleAddPoint() {
+/** 新增或编辑点位 */
+function handlePointForm(id?: number) {
   pointFormModalApi
     .setData({
-      deviceId: props.device.id!,
-      thingModelList: props.thingModelList,
-    })
-    .open();
-}
-
-/** 编辑点位 */
-function handleEditPoint(row: IotDeviceModbusPointRespVO) {
-  pointFormModalApi
-    .setData({
-      id: row.id,
+      id,
       deviceId: props.device.id!,
       thingModelList: props.thingModelList,
     })
@@ -332,7 +322,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['iot:device:create'],
-              onClick: handleAddPoint,
+              onClick: () => handlePointForm(),
             },
           ]"
         />
@@ -345,7 +335,7 @@ onMounted(async () => {
               type: 'primary',
               link: true,
               auth: ['iot:device:update'],
-              onClick: () => handleEditPoint(row),
+              onClick: () => handlePointForm(row.id),
             },
             {
               label: '删除',

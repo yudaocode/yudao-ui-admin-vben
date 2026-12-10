@@ -42,7 +42,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 规则表单 Schema */
+/** 新增/修改的表单 */
 export function useRuleFormSchema(): VbenFormSchema[] {
   return [
     {
