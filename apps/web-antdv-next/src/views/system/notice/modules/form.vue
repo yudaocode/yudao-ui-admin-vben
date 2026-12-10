@@ -16,7 +16,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}公告`);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}通知公告`);
 const formData = ref<Partial<NoticeRespVO>>();
 
 const [Form, formApi] = useVbenForm<NoticeSaveReqVO>({

@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request';
 /** 通知公告分页 Request VO */
 export interface NoticePageReqVO extends PageParam {
   title?: string; // 通知公告名称，模糊匹配
-  status?: number; // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number; // 展示状态，参见 CommonStatusEnum 枚举
 }
 
 /** 通知公告创建/修改 Request VO */
@@ -14,16 +14,16 @@ export interface NoticeSaveReqVO {
   title: string; // 公告标题
   type: number; // 公告类型，参见 NoticeTypeEnum 枚举
   content: string; // 公告内容
-  status: number; // 状态，参见 CommonStatusEnum 枚举类
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 通知公告信息 Response VO */
 export interface NoticeRespVO {
-  id: number; // 通知公告序号
+  id: number; // 通知公告编号
   title: string; // 公告标题
   type: number; // 公告类型，参见 NoticeTypeEnum 枚举
   content: string; // 公告内容
-  status: number; // 状态，参见 CommonStatusEnum 枚举类
+  status: number; // 状态，参见 CommonStatusEnum 枚举
   createTime: Date; // 创建时间
 }
 

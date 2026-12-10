@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
 export interface UserPageReqVO extends PageParam {
   username?: string; // 用户账号，模糊匹配
   mobile?: string; // 手机号码，模糊匹配
-  status?: number; // 展示状态，参见 CommonStatusEnum 枚举类
+  status?: number; // 展示状态，参见 CommonStatusEnum 枚举
   createTime?: string[]; // 创建时间
   deptId?: number; // 部门编号，同时筛选子部门
   roleId?: number; // 角色编号
@@ -22,7 +22,7 @@ export interface UserSaveReqVO {
   postIds?: number[]; // 岗位编号数组
   email?: string; // 用户邮箱
   mobile?: string; // 手机号码
-  sex?: number; // 用户性别，参见 SexEnum 枚举类
+  sex?: number; // 用户性别，参见 SexEnum 枚举
   avatar?: string; // 用户头像
   password?: string; // 密码，仅创建时需要
 }
@@ -38,9 +38,9 @@ export interface UserRespVO {
   postIds?: number[]; // 岗位编号数组
   email?: string; // 用户邮箱
   mobile?: string; // 手机号码
-  sex?: number; // 用户性别，参见 SexEnum 枚举类
+  sex?: number; // 用户性别，参见 SexEnum 枚举
   avatar?: string; // 用户头像
-  status: number; // 状态，参见 CommonStatusEnum 枚举类
+  status: number; // 状态，参见 CommonStatusEnum 枚举
   loginIp: string; // 最后登录 IP
   loginDate: Date; // 最后登录时间
   createTime: Date; // 创建时间
@@ -51,7 +51,7 @@ export interface UserSimpleRespVO {
   id: number; // 用户编号
   nickname: string; // 用户昵称
   avatar?: string; // 头像
-  sex?: number; // 用户性别，参见 SexEnum 枚举类
+  sex?: number; // 用户性别，参见 SexEnum 枚举
   deptId?: number; // 部门编号
   deptName?: string; // 部门名称
 }
