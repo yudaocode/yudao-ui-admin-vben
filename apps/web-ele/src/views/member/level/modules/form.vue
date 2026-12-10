@@ -1,5 +1,9 @@
+<!-- 会员等级新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MemberLevelUpdateReqVO } from '#/api/member/level';
+import type {
+  MemberLevelRespVO,
+  MemberLevelUpdateReqVO,
+} from '#/api/member/level';
 
 import { computed, ref } from 'vue';
 
@@ -13,13 +17,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MemberLevelUpdateReqVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['等级'])
-    : $t('ui.actionTitle.create', ['等级']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}会员等级`);
+const formData = ref<MemberLevelRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -34,19 +35,19 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     // 提交表单
     const data = (await formApi.getValues()) as MemberLevelUpdateReqVO;
     try {
+      // 提交请求
       await (formData.value?.id ? updateLevel(data) : createLevel(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -58,15 +59,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MemberLevelUpdateReqVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getLevel(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -76,7 +73,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal class="w-1/2" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

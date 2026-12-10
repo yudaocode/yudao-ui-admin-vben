@@ -1,4 +1,5 @@
-<script setup lang="ts">
+<script lang="ts" setup>
+import type { VbenFormSchema } from '#/adapter/form';
 import type {
   VxeGridPropTypes,
   VxeTableGridOptions,
@@ -15,7 +16,8 @@ const props = defineProps<{
   userId: number;
 }>();
 
-const formSchema = (): any[] => {
+/** 列表的搜索表单 */
+function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
       fieldName: 'level',
@@ -46,9 +48,10 @@ const formSchema = (): any[] => {
       },
     },
   ];
-};
+}
 
-const columns = (): VxeGridPropTypes.Columns => {
+/** 列表的字段 */
+function useGridColumns(): VxeGridPropTypes.Columns {
   return [
     {
       field: 'id',
@@ -83,14 +86,14 @@ const columns = (): VxeGridPropTypes.Columns => {
       formatter: 'formatDateTime',
     },
   ];
-};
+}
 
 const [Grid] = useVbenVxeGrid({
   formOptions: {
-    schema: formSchema(),
+    schema: useGridFormSchema(),
   },
   gridOptions: {
-    columns: columns(),
+    columns: useGridColumns(),
     keepSource: true,
     proxyConfig: {
       ajax: {

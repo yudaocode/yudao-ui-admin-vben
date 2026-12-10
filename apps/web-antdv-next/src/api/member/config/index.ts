@@ -22,7 +22,7 @@ export function saveConfig(data: MemberConfigSaveReqVO) {
   return requestClient.put<boolean>('/member/config/save', data);
 }
 
-/** 获得会员配置 */
+/** 查询会员配置 */
 export function getConfig() {
-  return requestClient.get<MemberConfigRespVO>('/member/config/get');
+  return requestClient.get<MemberConfigRespVO | null>('/member/config/get');
 }

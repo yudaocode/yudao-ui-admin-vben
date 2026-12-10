@@ -1,3 +1,4 @@
+<!-- 积分记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MemberPointRecordRespVO } from '#/api/member/point/record';

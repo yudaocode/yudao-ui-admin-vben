@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { MemberUserRespVO } from '#/api/member/user';
 
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -13,11 +13,8 @@ import { $t } from '#/locales';
 
 import { usePointFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formData = ref<MemberUserRespVO>();
-const getTitle = computed(() => {
-  return $t('ui.actionTitle.edit', ['用户积分']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -32,13 +29,11 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    // 提交表单
+    if (!valid) return;
     const data = await formApi.getValues();
     const change = Number(data.changePoint);
     if (!Number.isInteger(change) || change <= 0) {
@@ -51,12 +46,13 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
+      // 提交请求
       await updateUserPoint({
         id: data.id,
         point: data.changePoint * data.changeType,
       });
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -68,15 +64,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
-    const data = modalApi.getData() as MemberUserRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getUser(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -86,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal class="w-1/2" :title="$t('ui.actionTitle.edit', ['用户积分'])">
     <Form class="mx-4" />
   </Modal>
 </template>

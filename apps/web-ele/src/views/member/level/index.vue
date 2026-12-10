@@ -1,3 +1,4 @@
+<!-- 会员等级列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MemberLevelRespVO } from '#/api/member/level';
@@ -18,22 +19,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建等级 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑会员等级 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
-/** 编辑等级 */
-function handleEdit(row: MemberLevelRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 删除等级 */
+/** 删除会员等级 */
 async function handleDelete(row: MemberLevelRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
@@ -88,7 +84,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="等级列表">
       <template #toolbar-tools>
         <TableAction
@@ -98,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['member:level:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -112,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['member:level:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -129,5 +124,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

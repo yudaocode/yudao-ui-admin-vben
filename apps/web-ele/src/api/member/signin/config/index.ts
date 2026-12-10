@@ -27,7 +27,7 @@ export interface MemberSignInConfigRespVO {
   createTime?: Date; // 创建时间
 }
 
-/** 创建签到规则 */
+/** 新增签到规则 */
 export function createSignInConfig(data: MemberSignInConfigCreateReqVO) {
   return requestClient.post<number>('/member/sign-in/config/create', data);
 }
@@ -44,14 +44,14 @@ export function deleteSignInConfig(id: number) {
   );
 }
 
-/** 获得签到规则 */
+/** 查询签到规则 */
 export function getSignInConfig(id: number) {
   return requestClient.get<MemberSignInConfigRespVO>(
     `/member/sign-in/config/get?id=${id}`,
   );
 }
 
-/** 获得签到规则列表 */
+/** 查询签到规则列表 */
 export function getSignInConfigList() {
   return requestClient.get<MemberSignInConfigRespVO[]>(
     '/member/sign-in/config/list',

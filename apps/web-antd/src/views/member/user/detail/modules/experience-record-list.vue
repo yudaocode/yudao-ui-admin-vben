@@ -18,7 +18,7 @@ const props = defineProps<{
   userId: number;
 }>();
 
-/** 表单搜索 schema */
+/** 列表的搜索表单 */
 function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -52,7 +52,7 @@ function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
+/** 列表的字段 */
 function useGridColumns(): VxeGridProps['columns'] {
   return [
     {

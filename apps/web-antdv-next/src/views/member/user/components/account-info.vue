@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { MemberUserRespVO } from '#/api/member/user';
 import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 

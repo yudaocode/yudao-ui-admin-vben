@@ -1,5 +1,6 @@
+<!-- 会员配置页 -->
 <script lang="ts" setup>
-import type { MemberConfigRespVO } from '#/api/member/config';
+import type { MemberConfigSaveReqVO } from '#/api/member/config';
 
 import { onMounted, ref } from 'vue';
 
@@ -14,7 +15,10 @@ import { $t } from '#/locales';
 
 import { schema } from './data';
 
-const formData = ref<MemberConfigRespVO>();
+/** 会员配置表单数据：配置不存在时没有编号 */
+type MemberConfigFormData = MemberConfigSaveReqVO & { id?: number };
+
+const formData = ref<MemberConfigFormData>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -27,20 +31,18 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
-  // 提交表单
-  const data = (await formApi.getValues()) as MemberConfigRespVO;
+  if (!valid) return;
+  // 提交请求
+  const data = (await formApi.getValues()) as MemberConfigFormData;
   // 转换金额单位
   data.pointTradeDeductUnitPrice = yuanToFen(data.pointTradeDeductUnitPrice);
   await saveConfig(data);
-  // 关闭并提示
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
 }
 
-/** 获取配置 */
+/** 加载会员配置 */
 async function getConfigInfo() {
   const res = (await getConfig()) ?? {
     pointTradeDeductEnable: true,
@@ -53,14 +55,11 @@ async function getConfigInfo() {
   res.pointTradeDeductUnitPrice = Number.parseFloat(
     fenToYuan(res.pointTradeDeductUnitPrice),
   );
-  // 设置到 values
   await formApi.setValues(res);
 }
 
 /** 初始化 */
-onMounted(() => {
-  getConfigInfo();
-});
+onMounted(getConfigInfo);
 </script>
 
 <template>

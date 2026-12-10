@@ -1,3 +1,4 @@
+<!-- 会员标签列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MemberTagRespVO } from '#/api/member/tag';
@@ -18,19 +19,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建会员标签 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑会员标签 */
-function handleEdit(row: MemberTagRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑会员标签 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除会员标签 */
@@ -86,7 +82,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/member/user/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="会员标签列表">
       <template #toolbar-tools>
         <TableAction
@@ -96,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['member:tag:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -110,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['member:tag:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -127,5 +122,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

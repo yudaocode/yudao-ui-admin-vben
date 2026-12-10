@@ -1,3 +1,4 @@
+<!-- 签到记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MemberSignInRecordRespVO } from '#/api/member/signin/record';

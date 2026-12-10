@@ -32,7 +32,7 @@ function useGridFormSchema() {
   );
 }
 
-/** 详情 */
+/** 查看订单详情 */
 function handleDetail(row: TradeOrderPageItemRespVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.id } });
 }

@@ -31,13 +31,13 @@ const statusTabs = ref([
 ]);
 const statusTab = ref(statusTabs.value[0]!.value);
 
-/** 处理退款 */
-function handleOpenAfterSaleDetail(row: AfterSaleRespPageItemVO) {
+/** 查看售后详情 */
+function handleDetail(row: AfterSaleRespPageItemVO) {
   push({ name: 'TradeAfterSaleDetail', params: { id: row.id } });
 }
 
 /** 查看订单详情 */
-function handleOpenOrderDetail(row: AfterSaleRespPageItemVO) {
+function handleOrderDetail(row: AfterSaleRespPageItemVO) {
   push({ name: 'TradeOrderDetail', params: { id: row.orderId } });
 }
 
@@ -108,7 +108,7 @@ onMounted(() => {
       </Tabs>
     </template>
     <template #orderNo="{ row }">
-      <Button type="link" @click="handleOpenOrderDetail(row)">
+      <Button type="link" @click="handleOrderDetail(row)">
         {{ row.orderNo }}
       </Button>
     </template>
@@ -142,7 +142,7 @@ onMounted(() => {
           {
             label: '处理退款',
             type: 'link',
-            onClick: handleOpenAfterSaleDetail.bind(null, row),
+            onClick: handleDetail.bind(null, row),
           },
         ]"
       />
