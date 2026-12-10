@@ -1,3 +1,4 @@
+<!-- 设备台账新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -27,18 +28,19 @@ import CheckRecordList from './check-record-list.vue';
 import MaintenRecordList from './mainten-record-list.vue';
 import RepairList from './repair-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
 const subTabsName = ref('check'); // 当前资源页签
-const formData = ref<MesDvMachineryRespVO>();
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
-const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看设备';
   }
   return formType.value === 'update' ? '修改设备' : '新增设备';
 });
+const formData = ref<MesDvMachineryRespVO>();
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
+const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -56,9 +58,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看设备条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.MACHINERY,
@@ -73,17 +73,16 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesDvMachinerySaveReqVO;
     try {
+      // 提交请求
       await (data.id ? updateMachinery(data) : createMachinery(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -96,7 +95,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'check';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -108,7 +106,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getMachinery(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -118,7 +115,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formType !== 'create' && formData?.id"

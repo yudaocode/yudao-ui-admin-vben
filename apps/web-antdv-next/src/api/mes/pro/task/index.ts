@@ -1,6 +1,6 @@
 import type { PageParam, PageResult } from '@vben/request';
 
-import type { MesProWorkOrderPageReqVO } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderPageReqVO } from '#/api/mes/pro/work-order';
 
 import { requestClient } from '#/api/request';
 
@@ -98,7 +98,7 @@ export function getTaskPage(params: MesProTaskPageReqVO) {
   });
 }
 
-/** 查询生产任务详情 */
+/** 查询生产任务 */
 export function getTask(id: number) {
   return requestClient.get<MesProTaskRespVO>(`/mes/pro/task/get?id=${id}`);
 }
@@ -108,7 +108,7 @@ export function createTask(data: MesProTaskSaveReqVO) {
   return requestClient.post<number>('/mes/pro/task/create', data);
 }
 
-/** 修改生产任务 */
+/** 更新生产任务 */
 export function updateTask(data: MesProTaskSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/task/update', data);
 }
@@ -118,12 +118,12 @@ export function deleteTask(id: number) {
   return requestClient.delete<boolean>(`/mes/pro/task/delete?id=${id}`);
 }
 
-/** 导出生产任务 */
+/** 导出生产任务 Excel */
 export function exportTask(params: MesProTaskPageReqVO) {
   return requestClient.download('/mes/pro/task/export-excel', { params });
 }
 
-/** 查询甘特图任务列表（非分页） */
+/** 查询甘特图任务列表 */
 export function getGanttTaskList(params: MesProWorkOrderPageReqVO) {
   return requestClient.get<GanttDataRespVO[]>('/mes/pro/task/gantt-list', {
     params,

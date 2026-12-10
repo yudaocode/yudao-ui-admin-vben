@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/product-bom';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -7,7 +7,7 @@ import { CircleX, Search } from '@vben/icons';
 
 import { ElInput, ElTooltip } from 'element-plus';
 
-import { getProductBomListByItemId } from '#/api/mes/md/item/productBom';
+import { getProductBomListByItemId } from '#/api/mes/md/item/product-bom';
 
 import MdProductBomSelectDialog from './product-bom-select-dialog.vue';
 

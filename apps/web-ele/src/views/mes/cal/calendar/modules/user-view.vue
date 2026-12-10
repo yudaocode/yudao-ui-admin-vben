@@ -9,7 +9,8 @@ import { ElButton, ElForm, ElFormItem, ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleUserList } from '#/api/system/user';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,

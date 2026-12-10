@@ -26,9 +26,9 @@ const [LineFormModal, lineFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 添加装箱明细 */
@@ -47,8 +47,10 @@ async function handleDelete(row: MesWmPackageLineRespVO) {
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
   try {
-    await deletePackageLine(row.id!);
+    // 发起删除
+    await deletePackageLine(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();

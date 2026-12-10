@@ -1,3 +1,4 @@
+<!-- 缺陷记录新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from './data';
 
@@ -32,15 +33,13 @@ interface CtxData {
 
 defineOptions({ name: 'DefectRecordInlineForm' });
 
-const emit = defineEmits(['success']);
-const formType = ref<FormType>('create');
-const formData = ref<MesQcDefectRecordRespVO>();
+const emit = defineEmits<{ success: [] }>();
 
-const getTitle = computed(() =>
-  formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['缺陷记录'])
-    : $t('ui.actionTitle.create', ['缺陷记录']),
+const formType = ref<FormType>('create');
+const title = computed(
+  () => `${formType.value === 'update' ? '编辑' : '新增'}缺陷记录`,
 );
+const formData = ref<MesQcDefectRecordRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,15 +57,11 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!formData.value) {
-      return;
-    }
+    if (!formData.value) return;
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const values = (await formApi.getValues()) as MesQcDefectRecordSaveReqVO;
     const payload: MesQcDefectRecordSaveReqVO = {
       ...values,
@@ -75,6 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       qcType: formData.value.qcType,
     };
     try {
+      // 提交请求
       if (formType.value === 'update') {
         await updateDefectRecord({ ...payload, id: formData.value.id });
         ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -82,8 +78,8 @@ const [Modal, modalApi] = useVbenModal({
         await createDefectRecord(payload);
         ElMessage.success($t('ui.actionMessage.operationSuccess'));
       }
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -94,7 +90,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as CtxData;
     formType.value = data.formType;
     if (!data.id) {
@@ -110,7 +105,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getDefectRecord(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -120,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

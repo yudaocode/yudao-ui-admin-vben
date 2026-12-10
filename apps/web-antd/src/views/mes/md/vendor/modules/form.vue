@@ -1,3 +1,4 @@
+<!-- 供应商新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -20,20 +21,18 @@ import { useFormSchema } from '../data';
 import VendorItemReceiptLineList from './item-receipt-line-list.vue';
 import VendorItemReceiptList from './item-receipt-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
 const subTabsName = ref('itemReceiptLine'); // 当前子表页签
-const formData = ref<MesMdVendorRespVO>();
-
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['供应商']);
+    return '查看供应商';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['供应商'])
-    : $t('ui.actionTitle.create', ['供应商']);
+  return formType.value === 'update' ? '编辑供应商' : '新增供应商';
 });
+const formData = ref<Partial<MesMdVendorRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -55,17 +54,16 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesMdVendorSaveReqVO;
     try {
+      // 提交请求
       await (formData.value?.id ? updateVendor(data) : createVendor(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -78,19 +76,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'itemReceiptLine';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getVendor(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -100,7 +94,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formType !== 'create' && formData?.id"

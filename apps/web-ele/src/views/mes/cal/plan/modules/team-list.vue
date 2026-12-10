@@ -27,7 +27,7 @@ const props = withDefaults(
   },
 );
 const isEditable = computed(() => props.formType !== 'detail');
-const list = ref<MesCalPlanTeamRespVO[]>([]); // 计划班组列表
+const list = ref<MesCalPlanTeamRespVO[]>([]);
 const memberList = ref<MesCalTeamMemberRespVO[]>([]); // 班组成员列表
 const selectedTeamId = ref<number>(); // 选中班组编号
 const selectedTeamName = ref(''); // 选中班组名称
@@ -98,8 +98,8 @@ const [MemberGrid, memberGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesCalTeamMemberRespVO>,
 });
 
-/** 加载计划班组列表 */
-async function getList() {
+/** 刷新计划班组列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getPlanTeamListByPlan(props.planId);
@@ -152,7 +152,7 @@ async function handleTeamsSelected(rows: MesCalTeamRespVO[]) {
       await createPlanTeam({ planId: props.planId, teamId: team.id });
     }
     ElMessage.success(`成功添加 ${newTeams.length} 个班组`);
-    await getList();
+    await handleRefresh();
   } finally {
     gridApi.setLoading(false);
   }
@@ -160,19 +160,20 @@ async function handleTeamsSelected(rows: MesCalTeamRespVO[]) {
 
 /** 删除计划班组 */
 async function handleDelete(row: MesCalPlanTeamRespVO) {
-  await deletePlanTeam(row.id!);
+  // 发起删除
+  await deletePlanTeam(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.teamName]));
   if (row.teamId === selectedTeamId.value) {
     await handleTeamSelect(undefined);
   }
-  await getList();
+  await handleRefresh();
 }
 
 watch(
   () => props.planId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },

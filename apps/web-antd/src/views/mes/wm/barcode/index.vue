@@ -1,3 +1,4 @@
+<!-- 条码列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmBarcodeRespVO } from '#/api/mes/wm/barcode';
@@ -37,28 +38,25 @@ const templatePrintRef = ref<InstanceType<typeof BizPrintDialog>>();
 
 const checkedIds = ref<number[]>([]);
 const checkedRows = ref<MesWmBarcodeRespVO[]>([]);
+
+/** 记录勾选的条码编号 */
 function handleRowCheckboxChange({
   records,
 }: {
   records: MesWmBarcodeRespVO[];
 }) {
-  checkedIds.value = records.map((item) => item.id!);
+  checkedIds.value = records.map((item) => item.id);
   checkedRows.value = records;
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建条码 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑条码 */
-function handleEdit(row: MesWmBarcodeRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑条码 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除条码 */
@@ -70,10 +68,12 @@ async function handleDelete(row: MesWmBarcodeRespVO) {
     duration: 0,
   });
   try {
-    await deleteBarcode(row.id!);
+    // 发起删除
+    await deleteBarcode(row.id);
     message.success(
       $t('ui.actionMessage.deleteSuccess', [row.bizName || row.bizCode || '']),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -87,10 +87,12 @@ async function handleDeleteBatch() {
     duration: 0,
   });
   try {
+    // 发起批量删除
     await Promise.all(checkedIds.value.map((id) => deleteBarcode(id)));
     message.success($t('ui.actionMessage.deleteSuccess', ['']));
     checkedIds.value = [];
     checkedRows.value = [];
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -143,8 +145,9 @@ function handleConfig() {
   router.push({ name: 'MesWmBarcodeConfig' });
 }
 
-/** 导出表格 */
+/** 导出条码 */
 async function handleExport() {
+  // 发起导出
   const data = await exportBarcode(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '条码清单.xls', source: data });
 }
@@ -194,7 +197,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <BarcodeDetail ref="barcodeDetailRef" />
     <!-- 模板打印（HiPrint 打印模板）：勾选的已加载行 -->
     <BizPrintDialog ref="templatePrintRef" title="MES 仓储条码" />
@@ -208,7 +210,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-barcode:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -271,7 +273,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-barcode:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -290,5 +292,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

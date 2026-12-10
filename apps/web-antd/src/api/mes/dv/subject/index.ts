@@ -48,7 +48,7 @@ export function getSimpleSubjectList() {
   return requestClient.get<MesDvSubjectRespVO[]>('/mes/dv/subject/simple-list');
 }
 
-/** 查询点检保养项目详情 */
+/** 查询点检保养项目 */
 export function getSubject(id: number) {
   return requestClient.get<MesDvSubjectRespVO>(`/mes/dv/subject/get?id=${id}`);
 }
@@ -58,7 +58,7 @@ export function createSubject(data: MesDvSubjectSaveReqVO) {
   return requestClient.post<number>('/mes/dv/subject/create', data);
 }
 
-/** 修改点检保养项目 */
+/** 更新点检保养项目 */
 export function updateSubject(data: MesDvSubjectSaveReqVO) {
   return requestClient.put<boolean>('/mes/dv/subject/update', data);
 }
@@ -68,7 +68,7 @@ export function deleteSubject(id: number) {
   return requestClient.delete<boolean>(`/mes/dv/subject/delete?id=${id}`);
 }
 
-/** 导出点检保养项目 */
+/** 导出点检保养项目 Excel */
 export function exportSubject(params: MesDvSubjectPageReqVO) {
   return requestClient.download('/mes/dv/subject/export-excel', { params });
 }

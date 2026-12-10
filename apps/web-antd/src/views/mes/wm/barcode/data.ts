@@ -27,12 +27,12 @@ import {
   MdWorkstationSelect,
 } from '#/views/mes/md/workstation/components';
 import { ProCardSelect } from '#/views/mes/pro/card/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 import { TmToolSelect } from '#/views/mes/tm/tool/components';
 import { WmBatchSelect } from '#/views/mes/wm/batch/components';
 import { UserSelect } from '#/views/system/user/components';
 
-import { WmMaterialStockSelect } from '../materialstock/components';
+import { WmMaterialStockSelect } from '../material-stock/components';
 import { WmPackageSelect } from '../packages/components';
 import {
   WmWarehouseAreaSelect,
@@ -116,7 +116,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       },
       rules: 'required',
     },
-    // ==================== 业务对象选择器（按 bizType 切换） ====================
+    // 业务对象选择器（按 bizType 切换）
     {
       fieldName: 'bizId',
       label: '仓库',

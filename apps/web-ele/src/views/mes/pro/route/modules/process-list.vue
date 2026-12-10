@@ -47,8 +47,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesProRouteProcessRespVO>,
 });
 
-/** 加载工艺路线工序列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getRouteProcessListByRoute(props.routeId);
@@ -71,16 +71,18 @@ function handleEdit(row: MesProRouteProcessRespVO) {
 
 /** 删除工艺路线工序 */
 async function handleDelete(row: MesProRouteProcessRespVO) {
-  await deleteRouteProcess(row.id!);
+  // 发起删除
+  await deleteRouteProcess(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['工艺路线工序']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.routeId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -88,7 +90,7 @@ watch(
 </script>
 
 <template>
-  <ProcessFormModal @success="getList" />
+  <ProcessFormModal @success="handleRefresh" />
   <div v-if="isEditable" class="mb-3 flex items-center justify-start">
     <TableAction
       :actions="[

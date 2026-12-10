@@ -79,7 +79,7 @@ export function getVendorPage(params: MesMdVendorPageReqVO) {
   );
 }
 
-/** 查询供应商详情 */
+/** 查询供应商 */
 export function getVendor(id: number) {
   return requestClient.get<MesMdVendorRespVO>(`/mes/md-vendor/get?id=${id}`);
 }
@@ -89,7 +89,7 @@ export function createVendor(data: MesMdVendorSaveReqVO) {
   return requestClient.post<number>('/mes/md-vendor/create', data);
 }
 
-/** 修改供应商 */
+/** 更新供应商 */
 export function updateVendor(data: MesMdVendorSaveReqVO) {
   return requestClient.put<boolean>('/mes/md-vendor/update', data);
 }
@@ -99,7 +99,7 @@ export function deleteVendor(id: number) {
   return requestClient.delete<boolean>(`/mes/md-vendor/delete?id=${id}`);
 }
 
-/** 导出供应商 */
+/** 导出供应商 Excel */
 export function exportVendor(params: MesMdVendorPageReqVO) {
   return requestClient.download('/mes/md-vendor/export-excel', { params });
 }

@@ -1,3 +1,4 @@
+<!-- 库位列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmWarehouseAreaRespVO } from '#/api/mes/wm/warehouse/area';
@@ -62,12 +63,12 @@ async function loadLocationName() {
 }
 loadLocationName();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建库位 */
+/** 新增库位 */
 function handleCreate() {
   formModalApi
     .setData({
@@ -95,8 +96,10 @@ async function handleDelete(row: MesWmWarehouseAreaRespVO) {
     duration: 0,
   });
   try {
-    await deleteWarehouseArea(row.id!);
+    // 发起删除
+    await deleteWarehouseArea(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -106,7 +109,7 @@ async function handleDelete(row: MesWmWarehouseAreaRespVO) {
 /** 查看库位条码 */
 function handleBarcode(row: MesWmWarehouseAreaRespVO) {
   barcodeDetailRef.value?.openByBusiness(
-    row.id!,
+    row.id,
     BarcodeBizTypeEnum.AREA,
     row.code,
     row.name,
@@ -154,7 +157,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <BarcodeDetail ref="barcodeDetailRef" />
 
     <Alert
@@ -215,5 +217,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

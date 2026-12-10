@@ -154,7 +154,7 @@ async function openForm(
   await formApi.reset();
   await formApi.setValues(
     row
-      ? await getRepairLine(row.id!)
+      ? await getRepairLine(row.id)
       : {
           repairId: props.repairId,
           malfunction: '',
@@ -168,9 +168,7 @@ async function openForm(
 /** 提交维修明细表单 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesDvRepairLineSaveReqVO;
@@ -199,6 +197,7 @@ watch(
   },
 );
 </script>
+
 <template>
   <div class="mx-4 mt-4">
     <div v-if="!disabled" class="mb-3">
@@ -227,7 +226,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该维修项目吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

@@ -44,7 +44,7 @@ export function getSimpleMachineryTypeList() {
   );
 }
 
-/** 查询设备类型详情 */
+/** 查询设备类型 */
 export function getMachineryType(id: number) {
   return requestClient.get<MesDvMachineryTypeRespVO>(
     `/mes/dv/machinery-type/get?id=${id}`,
@@ -56,7 +56,7 @@ export function createMachineryType(data: MesDvMachineryTypeSaveReqVO) {
   return requestClient.post<number>('/mes/dv/machinery-type/create', data);
 }
 
-/** 修改设备类型 */
+/** 更新设备类型 */
 export function updateMachineryType(data: MesDvMachineryTypeSaveReqVO) {
   return requestClient.put<boolean>('/mes/dv/machinery-type/update', data);
 }

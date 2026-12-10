@@ -38,7 +38,7 @@ export interface MesQcTemplateItemRespVO {
   unitMeasureName?: string; // 计量单位名称
 }
 
-/** 查询产品关联分页 */
+/** 查询质检方案-产品关联分页 */
 export function getTemplateItemPage(params: MesQcTemplateItemPageReqVO) {
   return requestClient.get<PageResult<MesQcTemplateItemRespVO>>(
     '/mes/qc/template/item/page',
@@ -46,24 +46,24 @@ export function getTemplateItemPage(params: MesQcTemplateItemPageReqVO) {
   );
 }
 
-/** 查询产品关联详情 */
+/** 查询质检方案-产品关联 */
 export function getTemplateItem(id: number) {
   return requestClient.get<MesQcTemplateItemRespVO>(
     `/mes/qc/template/item/get?id=${id}`,
   );
 }
 
-/** 新增产品关联 */
+/** 新增质检方案-产品关联 */
 export function createTemplateItem(data: MesQcTemplateItemSaveReqVO) {
   return requestClient.post<number>('/mes/qc/template/item/create', data);
 }
 
-/** 修改产品关联 */
+/** 更新质检方案-产品关联 */
 export function updateTemplateItem(data: MesQcTemplateItemSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/template/item/update', data);
 }
 
-/** 删除产品关联 */
+/** 删除质检方案-产品关联 */
 export function deleteTemplateItem(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/template/item/delete?id=${id}`);
 }

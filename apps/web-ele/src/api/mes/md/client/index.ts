@@ -78,7 +78,7 @@ export function getClientPage(params: MesMdClientPageReqVO) {
   );
 }
 
-/** 查询客户详情 */
+/** 查询客户 */
 export function getClient(id: number) {
   return requestClient.get<MesMdClientRespVO>(`/mes/md-client/get?id=${id}`);
 }
@@ -88,7 +88,7 @@ export function createClient(data: MesMdClientSaveReqVO) {
   return requestClient.post<number>('/mes/md-client/create', data);
 }
 
-/** 修改客户 */
+/** 更新客户 */
 export function updateClient(data: MesMdClientSaveReqVO) {
   return requestClient.put<boolean>('/mes/md-client/update', data);
 }
@@ -98,7 +98,7 @@ export function deleteClient(id: number) {
   return requestClient.delete<boolean>(`/mes/md-client/delete?id=${id}`);
 }
 
-/** 导出客户 */
+/** 导出客户 Excel */
 export function exportClient(params: MesMdClientPageReqVO) {
   return requestClient.download('/mes/md-client/export-excel', { params });
 }

@@ -14,7 +14,7 @@ import { getDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 

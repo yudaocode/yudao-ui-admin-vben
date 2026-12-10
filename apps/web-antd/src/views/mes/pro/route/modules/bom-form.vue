@@ -1,3 +1,4 @@
+<!-- 工艺路线产品 BOM 新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   MesProRouteProductBomRespVO,
@@ -20,14 +21,11 @@ import { $t } from '#/locales';
 
 import { useRouteProductBomFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesProRouteProductBomRespVO>();
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}BOM 物料`);
+const formData = ref<Partial<MesProRouteProductBomRespVO>>();
 const productId = ref<number>(0); // 当前产品物料编号，供 BOM 选择器筛选可用 BOM
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['BOM 物料'])
-    : $t('ui.actionTitle.create', ['BOM 物料']),
-);
 
 /** MdProductBomSelect change 回调：把 BOM 物料编码/名称/规格/单位/默认用量回填到 form */
 async function handleBomChange(bom?: any) {
@@ -56,19 +54,18 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesProRouteProductBomSaveReqVO;
     try {
+      // 提交请求
       await (formData.value?.id
         ? updateRouteProductBom(data)
         : createRouteProductBom(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -80,7 +77,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       id?: number;
       processId: number;
@@ -104,7 +100,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getRouteProductBom(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -114,7 +109,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4" />
   </Modal>
 </template>

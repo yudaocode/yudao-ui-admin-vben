@@ -9,7 +9,7 @@ import { Button, message } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 
-/** 表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {

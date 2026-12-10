@@ -35,7 +35,7 @@ export function createPlanShift(data: MesCalPlanShiftSaveReqVO) {
   return requestClient.post<number>('/mes/cal/plan-shift/create', data);
 }
 
-/** 修改计划班次 */
+/** 更新计划班次 */
 export function updatePlanShift(data: MesCalPlanShiftSaveReqVO) {
   return requestClient.put<boolean>('/mes/cal/plan-shift/update', data);
 }

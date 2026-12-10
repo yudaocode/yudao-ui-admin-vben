@@ -1,3 +1,4 @@
+<!-- 质检指标选择弹窗 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';

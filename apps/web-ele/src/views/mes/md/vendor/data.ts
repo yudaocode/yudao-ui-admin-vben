@@ -14,12 +14,12 @@ import { getDictOptions } from '@vben/hooks';
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改供应商的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,

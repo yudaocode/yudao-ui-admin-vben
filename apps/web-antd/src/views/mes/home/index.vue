@@ -1,3 +1,4 @@
+<!-- 首页看板 -->
 <script lang="ts" setup>
 import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 

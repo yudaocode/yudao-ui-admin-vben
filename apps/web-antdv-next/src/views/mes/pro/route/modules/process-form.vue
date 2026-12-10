@@ -1,3 +1,4 @@
+<!-- 工艺路线组成工序新增和编辑表单 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type {
@@ -22,13 +23,12 @@ import { $t } from '#/locales';
 
 import { useRouteProcessFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesProRouteProcessRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['工艺路线工序'])
-    : $t('ui.actionTitle.create', ['工艺路线工序']);
-});
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}工艺路线工序`,
+);
+const formData = ref<Partial<MesProRouteProcessRespVO>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -54,19 +54,18 @@ async function loadSchema(): Promise<VbenFormSchema[]> {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesProRouteProcessSaveReqVO;
     try {
+      // 提交请求
       await (formData.value?.id
         ? updateRouteProcess(data)
         : createRouteProcess(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -86,7 +85,6 @@ const [Modal, modalApi] = useVbenModal({
     } finally {
       modalApi.unlock();
     }
-    // 加载数据
     const data = modalApi.getData() as {
       id?: number;
       maxSort?: number;
@@ -107,7 +105,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getRouteProcess(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -117,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
   </Modal>
 </template>

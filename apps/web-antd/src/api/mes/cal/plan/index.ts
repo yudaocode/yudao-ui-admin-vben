@@ -51,7 +51,7 @@ export function getPlanPage(params: MesCalPlanPageReqVO) {
   });
 }
 
-/** 查询排班计划详情 */
+/** 查询排班计划 */
 export function getPlan(id: number) {
   return requestClient.get<MesCalPlanRespVO>(`/mes/cal/plan/get?id=${id}`);
 }
@@ -61,7 +61,7 @@ export function createPlan(data: MesCalPlanSaveReqVO) {
   return requestClient.post<number>('/mes/cal/plan/create', data);
 }
 
-/** 修改排班计划 */
+/** 更新排班计划 */
 export function updatePlan(data: MesCalPlanSaveReqVO) {
   return requestClient.put<boolean>('/mes/cal/plan/update', data);
 }
@@ -76,7 +76,7 @@ export function deletePlan(id: number) {
   return requestClient.delete<boolean>(`/mes/cal/plan/delete?id=${id}`);
 }
 
-/** 导出排班计划 */
+/** 导出排班计划 Excel */
 export function exportPlan(params: MesCalPlanPageReqVO) {
   return requestClient.download('/mes/cal/plan/export-excel', { params });
 }

@@ -63,7 +63,7 @@ export function getStockTakingPage(params: MesWmStockTakingTaskPageReqVO) {
   );
 }
 
-/** 查询盘点任务详情 */
+/** 查询盘点任务 */
 export function getStockTaking(id: number) {
   return requestClient.get<MesWmStockTakingTaskRespVO>(
     `/mes/wm/stocktaking-task/get?id=${id}`,
@@ -75,7 +75,7 @@ export function createStockTaking(data: MesWmStockTakingTaskSaveReqVO) {
   return requestClient.post<number>('/mes/wm/stocktaking-task/create', data);
 }
 
-/** 修改盘点任务 */
+/** 更新盘点任务 */
 export function updateStockTaking(data: MesWmStockTakingTaskSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/stocktaking-task/update', data);
 }
@@ -101,12 +101,12 @@ export function cancelStockTaking(id: number) {
   });
 }
 
-/** 执行盘点任务 */
+/** 完成盘点任务 */
 export function finishStockTaking(id: number) {
   return requestClient.put<boolean>('/mes/wm/stocktaking-task/finish', { id });
 }
 
-/** 导出盘点任务 */
+/** 导出盘点任务 Excel */
 export function exportStockTaking(params: MesWmStockTakingTaskPageReqVO) {
   return requestClient.download('/mes/wm/stocktaking-task/export-excel', {
     params,

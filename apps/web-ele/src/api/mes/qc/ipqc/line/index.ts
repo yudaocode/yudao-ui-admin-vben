@@ -37,7 +37,7 @@ export function getIpqcLinePage(params: MesQcIpqcLinePageReqVO) {
   );
 }
 
-/** 查询过程检验单行详情 */
+/** 查询过程检验单行 */
 export function getIpqcLine(id: number) {
   return requestClient.get<MesQcIpqcLineRespVO>(
     `/mes/qc/ipqc/line/get?id=${id}`,

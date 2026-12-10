@@ -1,3 +1,4 @@
+<!-- 工艺路线列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProRouteRespVO } from '#/api/mes/pro/route';
@@ -30,9 +31,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建工艺路线 */
@@ -62,7 +63,7 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  await updateRouteStatus(row.id!, newStatus);
+  await updateRouteStatus(row.id, newStatus);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   return true;
 }
@@ -73,8 +74,10 @@ async function handleDelete(row: MesProRouteRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteRoute(row.id!);
+    // 发起删除
+    await deleteRoute(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading.close();
@@ -83,6 +86,7 @@ async function handleDelete(row: MesProRouteRespVO) {
 
 /** 导出 */
 async function handleExport() {
+  // 发起导出
   const data = await exportRoute(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '工艺路线.xls', source: data });
 }
@@ -118,7 +122,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/process-route/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="工艺路线列表">
       <template #toolbar-tools>
         <TableAction
@@ -181,5 +184,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </ElTooltip>
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,3 +1,4 @@
+<!-- 过程检验单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -18,8 +19,13 @@ import { QcIndicatorResultList } from '../../indicatorresult/components';
 import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
+const title = computed(() => {
+  if (formType.value === 'detail') return '查看过程检验单';
+  return `${formType.value === 'update' ? '编辑' : '新增'}过程检验单`;
+});
 const formData = ref<MesQcIpqcRespVO>();
 const subTabsName = ref('line');
 const originalSnapshot = ref(''); // 表单原始数据快照，用于 finish 时跳过未变更的保存请求
@@ -29,14 +35,6 @@ const canFinish = computed(
     formType.value === 'update' &&
     formData.value?.status === MesQcStatusEnum.DRAFT,
 );
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['过程检验单']);
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['过程检验单'])
-    : $t('ui.actionTitle.create', ['过程检验单']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -127,14 +125,14 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 提交表单
+      // 提交请求
       const ok = await handleSubmit();
       if (!ok) {
         return;
       }
-      // 关闭并提示
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -147,7 +145,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'line';
-    // 加载数据
     const data = modalApi.getData() as {
       formType: FormType;
       id?: number;
@@ -161,7 +158,6 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getIpqc(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
       } finally {
         modalApi.unlock();
@@ -169,7 +165,6 @@ const [Modal, modalApi] = useVbenModal({
     } else if (data?.prefill) {
       // 预填模式：来自待检任务
       formData.value = { ...data.prefill };
-      // 设置到 values
       await formApi.setValues(data.prefill);
     }
     originalSnapshot.value = JSON.stringify(await formApi.getValues());
@@ -178,7 +173,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <!-- 缺陷统计（只读） -->
     <div v-if="formData?.id" class="mx-4 mt-4">

@@ -39,7 +39,7 @@ export function getRouteProductBomList(params: {
   );
 }
 
-/** 查询工艺路线产品 BOM 详情 */
+/** 查询工艺路线产品 BOM */
 export function getRouteProductBom(id: number) {
   return requestClient.get<MesProRouteProductBomRespVO>(
     `/mes/pro/route-product-bom/get?id=${id}`,
@@ -51,7 +51,7 @@ export function createRouteProductBom(data: MesProRouteProductBomSaveReqVO) {
   return requestClient.post<number>('/mes/pro/route-product-bom/create', data);
 }
 
-/** 修改工艺路线产品 BOM */
+/** 更新工艺路线产品 BOM */
 export function updateRouteProductBom(data: MesProRouteProductBomSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/route-product-bom/update', data);
 }

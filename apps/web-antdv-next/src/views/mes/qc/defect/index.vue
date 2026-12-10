@@ -1,3 +1,4 @@
+<!-- 缺陷类型列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcDefectRespVO } from '#/api/mes/qc/defect';
@@ -19,19 +20,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建缺陷类型 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑缺陷类型 */
-function handleEdit(row: MesQcDefectRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑缺陷类型 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除缺陷类型 */
@@ -41,16 +37,19 @@ async function handleDelete(row: MesQcDefectRespVO) {
     duration: 0,
   });
   try {
-    await deleteDefect(row.id!);
+    // 发起删除
+    await deleteDefect(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出缺陷类型 */
 async function handleExport() {
+  // 发起导出
   const data = await exportDefect(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '缺陷类型.xls', source: data });
 }
@@ -95,8 +94,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="缺陷类型列表">
       <template #toolbar-tools>
         <TableAction
@@ -106,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-defect:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -126,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-defect:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -143,5 +140,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

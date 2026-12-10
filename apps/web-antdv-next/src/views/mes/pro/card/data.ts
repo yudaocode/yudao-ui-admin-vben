@@ -13,11 +13,11 @@ import {
 
 import { Button } from 'antdv-next';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 表单类型 */

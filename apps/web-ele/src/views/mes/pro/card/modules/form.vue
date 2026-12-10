@@ -1,3 +1,4 @@
+<!-- 生产流转卡新增、编辑、完成和详情表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -24,23 +25,21 @@ import { BarcodeDetail } from '#/views/mes/wm/barcode/components';
 import { useFormSchema } from '../data';
 import ProcessList from './process-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 const formData = ref<MesProCardRespVO>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const isEditable = computed(() =>
-  // 是否为编辑模式（可保存）
   ['create', 'update'].includes(formType.value),
 );
 const isFinish = computed(() => formType.value === 'finish'); // 是否为完成模式
 const canSubmit = computed(
   () =>
-    // 编辑态草稿可提交
     formType.value === 'update' &&
     formData.value?.status === MesProCardStatusEnum.PREPARE,
-);
+); // 编辑态草稿可提交
 const getTitle = computed(() => {
   if (formType.value === 'detail') {
     return $t('ui.actionTitle.view', ['流转卡']);
@@ -96,6 +95,7 @@ async function handleSubmit() {
     await submitCard(formData.value.id);
     ElMessage.success('提交成功');
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -112,6 +112,7 @@ async function handleFinish() {
     await finishCard(formData.value.id);
     ElMessage.success('完成成功');
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -124,12 +125,10 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesProCardSaveReqVO;
     try {
       if (formData.value?.id) {
@@ -147,6 +146,7 @@ const [Modal, modalApi] = useVbenModal({
         formType.value = 'update';
       }
       originalSnapshot.value = JSON.stringify(await formApi.getValues());
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -159,7 +159,6 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -168,7 +167,6 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getCard(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
       } finally {
         modalApi.unlock();

@@ -1,3 +1,4 @@
+<!-- 生产报工新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -15,7 +16,7 @@ import { useUserStore } from '@vben/stores';
 import { Button, message, Popconfirm, Tabs } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import {
   approveFeedback,
   createFeedback,
@@ -35,7 +36,7 @@ import ProductProduceList from './product-produce-list.vue';
 type FeedbackFormValues = MesProFeedbackSaveReqVO &
   Pick<MesProFeedbackRespVO, 'checkFlag'>;
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 const formData = ref<MesProFeedbackRespVO>();
 const userStore = useUserStore();
@@ -143,6 +144,7 @@ async function handleSave() {
     }
     // 刷新快照（已对齐数量并补 id），后续 submit 用于判断是否需要再保存
     originalSnapshot.value = JSON.stringify(data);
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -165,6 +167,7 @@ async function handleSubmit() {
     }
     await submitFeedback(formData.value!.id!);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success('报工单已提交');
   } finally {
@@ -181,6 +184,7 @@ async function handleApprove() {
   try {
     const finished = await approveFeedback(formData.value.id);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success(
       finished ? '报工单已审批完成' : '报工成功，请等待质量检验完成！',
@@ -199,6 +203,7 @@ async function handleReject() {
   try {
     await rejectFeedback(formData.value.id);
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     message.success('报工单已驳回');
   } finally {
@@ -237,7 +242,6 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -270,7 +274,6 @@ const [Modal, modalApi] = useVbenModal({
         formData.value.routeId,
         formData.value.processId,
       );
-      // 设置到 values
       await formApi.setValues({ ...formData.value, checkFlag });
       // 记录初始快照（含数量对齐结果），submit 时用于跳过无变更的保存请求
       originalSnapshot.value = JSON.stringify(await getAlignedData());

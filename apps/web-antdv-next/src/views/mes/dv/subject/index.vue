@@ -1,3 +1,4 @@
+<!-- 点检保养项目列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesDvSubjectRespVO } from '#/api/mes/dv/subject';
@@ -23,17 +24,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建点检保养项目 */
+/** 新增点检保养项目 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 查看点检保养项目 */
+/** 查看点检保养项目详情 */
 function handleDetail(row: MesDvSubjectRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
@@ -50,8 +51,10 @@ async function handleDelete(row: MesDvSubjectRespVO) {
     duration: 0,
   });
   try {
-    await deleteSubject(row.id!);
+    // 发起删除
+    await deleteSubject(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -60,6 +63,7 @@ async function handleDelete(row: MesDvSubjectRespVO) {
 
 /** 导出点检保养项目 */
 async function handleExport() {
+  // 发起导出
   const data = await exportSubject(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '点检保养项目.xls', source: data });
 }
@@ -102,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/dv/check-plan/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="点检保养项目列表">
       <template #toolbar-tools>
         <TableAction
@@ -152,5 +156,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

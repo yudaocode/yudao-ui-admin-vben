@@ -43,7 +43,7 @@ export function getIndicatorPage(params: MesQcIndicatorPageReqVO) {
   );
 }
 
-/** 查询质检指标详情 */
+/** 查询质检指标 */
 export function getIndicator(id: number) {
   return requestClient.get<MesQcIndicatorRespVO>(
     `/mes/qc/indicator/get?id=${id}`,
@@ -55,7 +55,7 @@ export function createIndicator(data: MesQcIndicatorSaveReqVO) {
   return requestClient.post<number>('/mes/qc/indicator/create', data);
 }
 
-/** 修改质检指标 */
+/** 更新质检指标 */
 export function updateIndicator(data: MesQcIndicatorSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/indicator/update', data);
 }
@@ -65,7 +65,7 @@ export function deleteIndicator(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/indicator/delete?id=${id}`);
 }
 
-/** 导出质检指标 */
+/** 导出质检指标 Excel */
 export function exportIndicator(params: MesQcIndicatorPageReqVO) {
   return requestClient.download('/mes/qc/indicator/export-excel', { params });
 }

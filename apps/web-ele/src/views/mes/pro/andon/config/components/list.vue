@@ -41,8 +41,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesProAndonConfigRespVO>,
 });
 
-/** 加载安灯配置列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     const data = (await getAndonConfigList()) || [];
@@ -52,21 +52,18 @@ async function getList() {
   }
 }
 
-/** 创建安灯配置 */
-function handleCreate() {
-  formModalApi.setData({}).open();
-}
-
-/** 编辑安灯配置 */
-function handleEdit(row: MesProAndonConfigRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑安灯配置 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除安灯配置 */
 async function handleDelete(row: MesProAndonConfigRespVO) {
-  await deleteAndonConfig(row.id!);
+  // 发起删除
+  await deleteAndonConfig(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['安灯配置']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -74,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    await getList();
+    await handleRefresh();
   },
 });
 
@@ -88,7 +85,6 @@ defineExpose({ open: () => modalApi.open() });
     class="w-3/5"
     title="安灯设置"
   >
-    <FormModal @success="getList" />
     <div class="mb-3 flex items-center justify-start">
       <TableAction
         :actions="[
@@ -96,7 +92,7 @@ defineExpose({ open: () => modalApi.open() });
             label: $t('ui.actionTitle.create', ['安灯配置']),
             type: 'primary',
             auth: ['mes:pro-andon-config:create'],
-            onClick: handleCreate,
+            onClick: () => handleForm(),
           },
         ]"
       />
@@ -110,7 +106,7 @@ defineExpose({ open: () => modalApi.open() });
               type: 'primary',
               link: true,
               auth: ['mes:pro-andon-config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
@@ -126,5 +122,8 @@ defineExpose({ open: () => modalApi.open() });
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Modal>
 </template>

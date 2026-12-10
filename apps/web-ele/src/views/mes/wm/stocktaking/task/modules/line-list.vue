@@ -2,7 +2,7 @@
 import type { FormType } from '../data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/material-stock';
 import type { MesWmStockTakingTaskLineRespVO } from '#/api/mes/wm/stocktaking/task/line';
 
 import { computed, ref } from 'vue';
@@ -16,7 +16,7 @@ import {
   getStockTakingTaskLinePage,
 } from '#/api/mes/wm/stocktaking/task/line';
 import { $t } from '#/locales';
-import { WmMaterialStockSelectDialog } from '#/views/mes/wm/materialstock/components';
+import { WmMaterialStockSelectDialog } from '#/views/mes/wm/material-stock/components';
 
 import { useLineGridColumns } from '../data';
 
@@ -29,9 +29,9 @@ const isEditable = computed(() => props.formType === 'update'); // 仅编辑态�
 
 const dialogRef = ref<InstanceType<typeof WmMaterialStockSelectDialog>>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 打开库存选择弹窗批量添加物料 */
@@ -66,8 +66,10 @@ async function handleDelete(row: MesWmStockTakingTaskLineRespVO) {
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
   try {
-    await deleteStockTakingTaskLine(row.id!);
+    // 发起删除
+    await deleteStockTakingTaskLine(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();

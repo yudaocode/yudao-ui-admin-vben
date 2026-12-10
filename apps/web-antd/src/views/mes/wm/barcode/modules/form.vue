@@ -1,3 +1,4 @@
+<!-- 条码新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   MesWmBarcodeRespVO,
@@ -19,15 +20,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}条码`);
 const formData = ref<MesWmBarcodeRespVO>();
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['条码'])
-    : $t('ui.actionTitle.create', ['条码']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -61,21 +57,20 @@ async function loadCascadeData(data: MesWmBarcodeRespVO) {
   }
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesWmBarcodeSaveReqVO;
     try {
+      // 提交请求
       await (formData.value?.id
         ? updateBarcode({ ...data, id: formData.value.id })
         : createBarcode(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -89,15 +84,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     await formApi.setValues({ status: CommonStatusEnum.ENABLE });
-    // 加载数据
-    const data = modalApi.getData() as MesWmBarcodeRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getBarcode(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
       await loadCascadeData(formData.value);
     } finally {
@@ -108,7 +99,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

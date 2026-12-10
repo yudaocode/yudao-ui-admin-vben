@@ -1,3 +1,4 @@
+<!-- 安灯呼叫记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProAndonRecordRespVO } from '#/api/mes/pro/andon/record';
@@ -29,45 +30,48 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const configModalRef = ref<InstanceType<typeof AndonConfigList>>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 新增记录 */
+/** 新增安灯呼叫 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 处置记录 */
+/** 处置安灯呼叫 */
 function handleHandle(row: MesProAndonRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
-/** 详情 */
+/** 查看安灯呼叫详情 */
 function handleDetail(row: MesProAndonRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
 
-/** 删除 */
+/** 删除安灯呼叫 */
 async function handleDelete(row: MesProAndonRecordRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.workstationName]),
     duration: 0,
   });
   try {
-    await deleteAndonRecord(row.id!);
+    // 发起删除
+    await deleteAndonRecord(row.id);
     message.success(
       $t('ui.actionMessage.deleteSuccess', [row.workstationName]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出 */
+/** 导出安灯呼叫 */
 async function handleExport() {
+  // 发起导出
   const data = await exportAndonRecord(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '安灯呼叫记录.xls', source: data });
 }
@@ -108,7 +112,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/andon/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <AndonConfigList ref="configModalRef" />
     <Grid table-title="安灯呼叫记录">
       <template #toolbar-tools>
@@ -170,5 +173,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

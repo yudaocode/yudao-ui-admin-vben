@@ -1,3 +1,4 @@
+<!-- 盘点结果新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   MesWmStockTakingTaskResultRespVO,
@@ -21,16 +22,12 @@ import { $t } from '#/locales';
 
 import { useResultFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}盘点结果`);
 const formData = ref<MesWmStockTakingTaskResultRespVO>();
 const taskId = ref<number>();
 const isExecute = ref(false); // 是否执行盘点模式（可选择盘点清单回填）
-
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['盘点结果'])
-    : $t('ui.actionTitle.create', ['盘点结果']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -48,21 +45,20 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data =
       (await formApi.getValues()) as MesWmStockTakingTaskResultSaveReqVO;
     data.taskId = taskId.value as number;
     try {
+      // 提交请求
       await (formData.value?.id
         ? updateStockTakingResult({ ...data, id: formData.value.id })
         : createStockTakingResult(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -74,7 +70,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       execute?: boolean;
       id?: number;
@@ -96,7 +91,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getStockTakingResult(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -106,7 +100,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form />
   </Modal>
 </template>

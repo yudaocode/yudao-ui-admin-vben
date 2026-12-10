@@ -46,7 +46,7 @@ export function getBarcodeConfigPage(params: MesWmBarcodeConfigPageReqVO) {
   );
 }
 
-/** 查询条码配置详情 */
+/** 查询条码配置 */
 export function getBarcodeConfig(id: number) {
   return requestClient.get<MesWmBarcodeConfigRespVO>(
     `/mes/wm/barcode-config/get?id=${id}`,
@@ -58,7 +58,7 @@ export function createBarcodeConfig(data: MesWmBarcodeConfigSaveReqVO) {
   return requestClient.post<number>('/mes/wm/barcode-config/create', data);
 }
 
-/** 修改条码配置 */
+/** 更新条码配置 */
 export function updateBarcodeConfig(data: MesWmBarcodeConfigSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/barcode-config/update', data);
 }

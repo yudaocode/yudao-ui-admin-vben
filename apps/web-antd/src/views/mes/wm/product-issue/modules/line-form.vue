@@ -1,0 +1,92 @@
+<!-- 领料出库单行新增和编辑表单 -->
+<script lang="ts" setup>
+import type {
+  MesWmProductIssueLineRespVO,
+  MesWmProductIssueLineSaveReqVO,
+} from '#/api/mes/wm/product-issue/line';
+
+import { computed, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import {
+  createProductIssueLine,
+  getProductIssueLine,
+  updateProductIssueLine,
+} from '#/api/mes/wm/product-issue/line';
+import { $t } from '#/locales';
+
+import { useLineFormSchema } from '../data';
+
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}领料出库单行`,
+);
+const formData = ref<MesWmProductIssueLineRespVO>();
+const issueId = ref<number>(); // 所属领料单编号
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+    formItemClass: 'col-span-1',
+    labelWidth: 'auto',
+  },
+  layout: 'horizontal',
+  schema: useLineFormSchema(),
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-3',
+});
+
+const [Modal, modalApi] = useVbenModal({
+  async onConfirm() {
+    // 校验表单
+    const { valid } = await formApi.validate();
+    if (!valid) return;
+    modalApi.lock();
+    const data = (await formApi.getValues()) as MesWmProductIssueLineSaveReqVO;
+    data.issueId = issueId.value as number;
+    try {
+      // 提交请求
+      await (formData.value?.id
+        ? updateProductIssueLine({ ...data, id: formData.value.id })
+        : createProductIssueLine(data));
+      await modalApi.close();
+      // 发送操作成功的事件
+      emit('success');
+      message.success($t('ui.actionMessage.operationSuccess'));
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      formData.value = undefined;
+      return;
+    }
+    const data = modalApi.getData() as { id?: number; issueId: number };
+    issueId.value = data.issueId;
+    if (!data.id) {
+      return;
+    }
+    modalApi.lock();
+    try {
+      formData.value = await getProductIssueLine(data.id);
+      await formApi.setValues(formData.value);
+    } finally {
+      modalApi.unlock();
+    }
+  },
+});
+</script>
+
+<template>
+  <Modal :title="title" class="w-3/5">
+    <Form class="mx-4" />
+  </Modal>
+</template>

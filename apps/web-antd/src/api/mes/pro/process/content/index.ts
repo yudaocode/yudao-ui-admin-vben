@@ -25,31 +25,31 @@ export interface MesProProcessContentRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 按工序编号查询工序内容列表 */
+/** 查询生产工序内容列表（按工序编号） */
 export function getProcessContentListByProcessId(processId: number) {
   return requestClient.get<MesProProcessContentRespVO[]>(
     `/mes/pro/process-content/list-by-process?processId=${processId}`,
   );
 }
 
-/** 查询工序内容详情 */
+/** 查询生产工序内容 */
 export function getProcessContent(id: number) {
   return requestClient.get<MesProProcessContentRespVO>(
     `/mes/pro/process-content/get?id=${id}`,
   );
 }
 
-/** 新增工序内容 */
+/** 新增生产工序内容 */
 export function createProcessContent(data: MesProProcessContentSaveReqVO) {
   return requestClient.post<number>('/mes/pro/process-content/create', data);
 }
 
-/** 修改工序内容 */
+/** 更新生产工序内容 */
 export function updateProcessContent(data: MesProProcessContentSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/process-content/update', data);
 }
 
-/** 删除工序内容 */
+/** 删除生产工序内容 */
 export function deleteProcessContent(id: number) {
   return requestClient.delete<boolean>(
     `/mes/pro/process-content/delete?id=${id}`,

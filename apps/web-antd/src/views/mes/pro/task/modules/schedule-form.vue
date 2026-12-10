@@ -1,6 +1,7 @@
+<!-- 生产排产表单 -->
 <script lang="ts" setup>
 import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
-import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/work-order';
 
 import { computed, ref } from 'vue';
 
@@ -10,12 +11,12 @@ import { Button, Card, message, Popconfirm, Steps } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { getRouteProcessListByProduct } from '#/api/mes/pro/route/process';
-import { finishWorkOrder, getWorkOrder } from '#/api/mes/pro/workorder';
+import { finishWorkOrder, getWorkOrder } from '#/api/mes/pro/work-order';
 
 import { useScheduleFormSchema } from '../data';
 import TaskList from './task-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<'detail' | 'schedule'>('schedule');
 const workOrder = ref<MesProWorkOrderRespVO>(); // 当前工单详情
 const routeProcessList = ref<MesProRouteProcessRespVO[]>([]); // 工艺路线工序列表
@@ -64,6 +65,7 @@ async function handleFinish() {
     await finishWorkOrder(workOrder.value.id);
     message.success('工单已完成');
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -80,7 +82,6 @@ const [Modal, modalApi] = useVbenModal({
       currentRouteId.value = 0;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       formType: 'detail' | 'schedule';
       id: number;
@@ -91,7 +92,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       workOrder.value = await getWorkOrder(data.id);
-      // 设置到 values
       await formApi.setValues(workOrder.value);
       if (workOrder.value.productId) {
         await loadRouteProcesses(workOrder.value.productId);

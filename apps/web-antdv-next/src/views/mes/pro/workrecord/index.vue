@@ -1,3 +1,4 @@
+<!-- 工作记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
@@ -15,13 +16,14 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import WorkRecordStatusBar from './modules/status-bar.vue';
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 导出表格 */
+/** 导出工作记录 */
 async function handleExport() {
+  // 发起导出
   const data = await exportWorkRecordLog(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '工作记录.xls', source: data });
 }

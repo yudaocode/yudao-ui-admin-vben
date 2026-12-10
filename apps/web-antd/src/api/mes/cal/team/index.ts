@@ -40,7 +40,7 @@ export function getTeamList() {
   return requestClient.get<MesCalTeamRespVO[]>('/mes/cal/team/list');
 }
 
-/** 查询班组详情 */
+/** 查询班组 */
 export function getTeam(id: number) {
   return requestClient.get<MesCalTeamRespVO>(`/mes/cal/team/get?id=${id}`);
 }
@@ -50,7 +50,7 @@ export function createTeam(data: MesCalTeamSaveReqVO) {
   return requestClient.post<number>('/mes/cal/team/create', data);
 }
 
-/** 修改班组 */
+/** 更新班组 */
 export function updateTeam(data: MesCalTeamSaveReqVO) {
   return requestClient.put<boolean>('/mes/cal/team/update', data);
 }
@@ -60,7 +60,7 @@ export function deleteTeam(id: number) {
   return requestClient.delete<boolean>(`/mes/cal/team/delete?id=${id}`);
 }
 
-/** 导出班组 */
+/** 导出班组 Excel */
 export function exportTeam(params: MesCalTeamPageReqVO) {
   return requestClient.download('/mes/cal/team/export-excel', { params });
 }

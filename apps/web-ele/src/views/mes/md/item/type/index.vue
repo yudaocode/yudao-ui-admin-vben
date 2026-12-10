@@ -1,3 +1,4 @@
+<!-- 物料分类树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdItemTypeRespVO } from '#/api/mes/md/item/type';
@@ -22,44 +23,46 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const isExpanded = ref(true); // 树形表格是否展开
 
-/** 切换树形展开/收缩状态 */
-function handleExpand() {
-  isExpanded.value = !isExpanded.value;
-  gridApi.grid.setAllTreeExpand(isExpanded.value);
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建分类 */
+/** 新增物料分类 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 添加下级分类 */
+/** 新增下级物料分类 */
 function handleAppend(row: MesMdItemTypeRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
-/** 编辑分类 */
+/** 编辑物料分类 */
 function handleEdit(row: MesMdItemTypeRespVO) {
   formModalApi.setData(row).open();
 }
 
-/** 删除分类 */
+/** 删除物料分类 */
 async function handleDelete(row: MesMdItemTypeRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteItemType(row.id!);
+    // 发起删除
+    await deleteItemType(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 展开或折叠全部物料分类 */
+function handleToggleExpandAll() {
+  isExpanded.value = !isExpanded.value;
+  gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -107,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/md/product/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
+
     <Grid table-title="物料分类列表">
       <template #toolbar-tools>
         <TableAction
@@ -122,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />
@@ -162,5 +165,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

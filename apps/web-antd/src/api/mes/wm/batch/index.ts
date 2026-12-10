@@ -57,7 +57,7 @@ export interface MesWmBatchRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 查询批次详情 */
+/** 查询批次 */
 export function getBatch(id: number) {
   return requestClient.get<MesWmBatchRespVO>(`/mes/wm/batch/get?id=${id}`);
 }

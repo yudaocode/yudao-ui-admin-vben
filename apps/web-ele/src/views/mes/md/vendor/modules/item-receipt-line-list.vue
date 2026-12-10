@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/item-receipt/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { ElButton } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getItemReceiptLinePage } from '#/api/mes/wm/itemreceipt/line';
+import { getItemReceiptLinePage } from '#/api/mes/wm/item-receipt/line';
 import { MdItemForm } from '#/views/mes/md/item/components';
 
 const props = defineProps<{

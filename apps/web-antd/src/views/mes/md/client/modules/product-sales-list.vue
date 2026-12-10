@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductSalesRespVO } from '#/api/mes/wm/productsales';
+import type { MesWmProductSalesRespVO } from '#/api/mes/wm/product-sales';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -8,8 +8,8 @@ import { DICT_TYPE } from '@vben/constants';
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSalesPage } from '#/api/mes/wm/productsales';
-import { WmProductSalesForm } from '#/views/mes/wm/productsales/components';
+import { getProductSalesPage } from '#/api/mes/wm/product-sales';
+import { WmProductSalesForm } from '#/views/mes/wm/product-sales/components';
 
 const props = defineProps<{
   clientId: number;

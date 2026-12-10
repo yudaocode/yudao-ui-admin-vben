@@ -1,3 +1,4 @@
+<!-- 工作站列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdWorkstationRespVO } from '#/api/mes/md/workstation';
@@ -29,17 +30,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建工作站 */
+/** 新增工作站 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 查看工作站 */
+/** 查看工作站详情 */
 function handleDetail(row: MesMdWorkstationRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
@@ -56,12 +57,21 @@ async function handleDelete(row: MesMdWorkstationRespVO) {
     duration: 0,
   });
   try {
-    await deleteWorkstation(row.id!);
+    // 发起删除
+    await deleteWorkstation(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
+}
+
+/** 导出工作站 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportWorkstation(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '工作站.xls', source: data });
 }
 
 /** 查看工作站条码 */
@@ -75,12 +85,6 @@ function handleBarcode(row: MesMdWorkstationRespVO) {
     row.code,
     row.name,
   );
-}
-
-/** 导出工作站 */
-async function handleExport() {
-  const data = await exportWorkstation(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工作站.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -122,9 +126,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/md/workshop/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
-    <BarcodeDetail ref="barcodeDetailRef" />
 
     <Grid table-title="工作站列表">
       <template #toolbar-tools>
@@ -183,5 +184,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 条码详情弹窗 -->
+    <BarcodeDetail ref="barcodeDetailRef" />
   </Page>
 </template>

@@ -53,7 +53,7 @@ export interface MesProAndonRecordRespVO {
   createTime: number; // 创建时间
 }
 
-/** 查询安灯记录分页 */
+/** 查询安灯呼叫记录分页 */
 export function getAndonRecordPage(params: MesProAndonRecordPageReqVO) {
   return requestClient.get<PageResult<MesProAndonRecordRespVO>>(
     '/mes/pro/andon-record/page',
@@ -61,29 +61,29 @@ export function getAndonRecordPage(params: MesProAndonRecordPageReqVO) {
   );
 }
 
-/** 查询安灯记录详情 */
+/** 查询安灯呼叫记录 */
 export function getAndonRecord(id: number) {
   return requestClient.get<MesProAndonRecordRespVO>(
     `/mes/pro/andon-record/get?id=${id}`,
   );
 }
 
-/** 新增安灯记录 */
+/** 新增安灯呼叫记录 */
 export function createAndonRecord(data: MesProAndonRecordCreateReqVO) {
   return requestClient.post<number>('/mes/pro/andon-record/create', data);
 }
 
-/** 删除安灯记录 */
+/** 删除安灯呼叫记录 */
 export function deleteAndonRecord(id: number) {
   return requestClient.delete<boolean>(`/mes/pro/andon-record/delete?id=${id}`);
 }
 
-/** 更新安灯记录（保存/已处置） */
+/** 更新安灯呼叫记录 */
 export function updateAndonRecord(data: MesProAndonRecordUpdateReqVO) {
   return requestClient.put<boolean>('/mes/pro/andon-record/update', data);
 }
 
-/** 导出安灯记录 Excel */
+/** 导出安灯呼叫记录 Excel */
 export function exportAndonRecord(params: MesProAndonRecordPageReqVO) {
   return requestClient.download('/mes/pro/andon-record/export-excel', {
     params,

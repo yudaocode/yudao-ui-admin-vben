@@ -1,3 +1,4 @@
+<!-- 生产流转卡列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProCardRespVO } from '#/api/mes/pro/card';
@@ -26,9 +27,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建流转卡 */
@@ -58,8 +59,10 @@ async function handleDelete(row: MesProCardRespVO) {
     duration: 0,
   });
   try {
-    await deleteCard(row.id!);
+    // 发起删除
+    await deleteCard(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -68,13 +71,15 @@ async function handleDelete(row: MesProCardRespVO) {
 
 /** 取消流转卡 */
 async function handleCancel(row: MesProCardRespVO) {
-  await cancelCard(row.id!);
+  await cancelCard(row.id);
   message.success('取消成功');
+  // 刷新列表
   handleRefresh();
 }
 
 /** 导出表格 */
 async function handleExport() {
+  // 发起导出
   const data = await exportCard(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '生产流转卡.xls', source: data });
 }
@@ -118,8 +123,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/schedule-card/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
 
     <Grid table-title="生产流转卡列表">
       <template #toolbar-tools>
@@ -197,5 +200,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

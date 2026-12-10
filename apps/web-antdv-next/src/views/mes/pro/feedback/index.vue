@@ -1,3 +1,4 @@
+<!-- 生产报工列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProFeedbackRespVO } from '#/api/mes/pro/feedback';
@@ -28,9 +29,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建生产报工 */
@@ -65,8 +66,10 @@ async function handleDelete(row: MesProFeedbackRespVO) {
     duration: 0,
   });
   try {
-    await deleteFeedback(row.id!);
+    // 发起删除
+    await deleteFeedback(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -75,6 +78,7 @@ async function handleDelete(row: MesProFeedbackRespVO) {
 
 /** 导出表格 */
 async function handleExport() {
+  // 发起导出
   const data = await exportFeedback(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '生产报工.xls', source: data });
 }
@@ -110,7 +114,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/pro/feedback/"
       />
     </template>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="生产报工列表">
       <template #toolbar-tools>
         <TableAction
@@ -178,5 +181,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,3 +1,4 @@
+<!-- 过程检验单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcIpqcRespVO } from '#/api/mes/qc/ipqc';
@@ -20,9 +21,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建过程检验单 */
@@ -46,16 +47,19 @@ async function handleDelete(row: MesQcIpqcRespVO) {
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
   try {
-    await deleteIpqc(row.id!);
+    // 发起删除
+    await deleteIpqc(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 导出表格 */
+/** 导出过程检验单 */
 async function handleExport() {
+  // 发起导出
   const data = await exportIpqc(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '过程检验单.xls', source: data });
 }
@@ -99,8 +103,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/qc/ipqc/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
 
     <Grid table-title="过程检验单列表">
       <template #toolbar-tools>
@@ -164,5 +166,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

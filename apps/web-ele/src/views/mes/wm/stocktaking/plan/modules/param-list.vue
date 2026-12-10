@@ -26,9 +26,9 @@ const [ParamFormModal, paramFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 添加条件 */
@@ -47,8 +47,10 @@ async function handleDelete(row: MesWmStockTakingPlanParamRespVO) {
     text: $t('ui.actionMessage.deleting', [row.valueName]),
   });
   try {
-    await deleteStockTakingPlanParam(row.id!);
+    // 发起删除
+    await deleteStockTakingPlanParam(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.valueName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();

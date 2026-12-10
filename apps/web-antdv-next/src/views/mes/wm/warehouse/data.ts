@@ -10,7 +10,7 @@ import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 表单类型 */

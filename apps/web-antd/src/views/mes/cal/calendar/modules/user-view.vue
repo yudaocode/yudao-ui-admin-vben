@@ -9,7 +9,8 @@ import { Button, Form, FormItem, Select } from 'ant-design-vue';
 
 import { getSimpleUserList } from '#/api/system/user';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,

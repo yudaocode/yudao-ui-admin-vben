@@ -54,7 +54,7 @@ async function loadProcessList() {
   processList.value = (await getRouteProcessListByRoute(props.routeId)) || [];
   if (processList.value.length > 0) {
     activeProcessId.value = processList.value[0]!.processId;
-    await getList();
+    await handleRefresh();
   } else {
     activeProcessId.value = undefined;
     list.value = [];
@@ -62,8 +62,8 @@ async function loadProcessList() {
   }
 }
 
-/** 加载当前工序下的 BOM 列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!activeProcessId.value) {
     return;
   }
@@ -109,9 +109,11 @@ function handleEdit(row: MesProRouteProductBomRespVO) {
 
 /** 删除 BOM */
 async function handleDelete(row: MesProRouteProductBomRespVO) {
-  await deleteRouteProductBom(row.id!);
+  // 发起删除
+  await deleteRouteProductBom(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['BOM 物料']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
@@ -126,8 +128,8 @@ watch(
 </script>
 
 <template>
-  <BomFormModal @success="getList" />
-  <ElTabs v-model="activeProcessId" @tab-change="getList">
+  <BomFormModal @success="handleRefresh" />
+  <ElTabs v-model="activeProcessId" @tab-change="handleRefresh">
     <ElTabPane
       v-for="item in processList"
       :key="item.processId"

@@ -1,3 +1,4 @@
+<!-- 转移单明细新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   MesWmTransferDetailRespVO,
@@ -21,15 +22,10 @@ import { $t } from '#/locales';
 import { useDetailFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [lineId: number] }>();
-const formData = ref<MesWmTransferDetailRespVO>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}调拨明细`);
+const formData = ref<Partial<MesWmTransferDetailRespVO>>();
 const transferId = ref<number>(); // 所属转移单编号
 const lineId = ref<number>(); // 所属转移单行编号
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['调拨明细'])
-    : $t('ui.actionTitle.create', ['调拨明细']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -52,7 +48,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesWmTransferDetailSaveReqVO;
     data.transferId = transferId.value as number;
     data.lineId = lineId.value as number;
@@ -73,7 +68,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       detailId?: number;
       itemId?: number;
@@ -86,7 +80,6 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getTransferDetail(data.detailId);
-        // 设置到 values
         await formApi.setValues(formData.value);
       } finally {
         modalApi.unlock();
@@ -99,7 +92,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4" />
   </Modal>
 </template>

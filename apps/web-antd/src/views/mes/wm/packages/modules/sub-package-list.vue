@@ -24,9 +24,9 @@ const props = defineProps<{
 
 const dialogRef = ref<InstanceType<typeof WmPackageSelectDialog>>();
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 打开装箱单选择弹窗添加子箱 */
@@ -47,7 +47,7 @@ async function handleSelected(rows: MesWmPackageRespVO[]) {
 
 /** 移除子箱：将子箱的父箱编号清空 */
 async function handleRemoveChild(row: MesWmPackageRespVO) {
-  await removeChildPackage(row.id!);
+  await removeChildPackage(row.id);
   message.success('移除成功');
   handleRefresh();
 }

@@ -14,7 +14,7 @@ import { getDictOptions } from '@vben/hooks';
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { getSimpleWarehouseList } from '#/api/mes/wm/warehouse';
 import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
 import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
@@ -25,7 +25,7 @@ import { MdWorkshopSelect } from './components';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改工作站的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,

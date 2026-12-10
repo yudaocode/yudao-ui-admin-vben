@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdItemBatchConfigRespVO } from '#/api/mes/md/item/batchConfig';
+import type { MesMdItemBatchConfigRespVO } from '#/api/mes/md/item/batch-config';
 
 import { computed, ref, watch } from 'vue';
 
@@ -12,7 +12,7 @@ import { Button, Checkbox, message, Spin } from 'antdv-next';
 import {
   getBatchConfigByItemId,
   saveBatchConfig,
-} from '#/api/mes/md/item/batchConfig';
+} from '#/api/mes/md/item/batch-config';
 
 const props = withDefaults(
   defineProps<{
@@ -27,7 +27,7 @@ const props = withDefaults(
 );
 
 const isReadOnly = computed(() => props.formType === 'detail');
-const loading = ref(false); // 批次属性加载/保存中
+const loading = ref(false);
 const formData = ref<MesMdItemBatchConfigRespVO>(buildDefaultData());
 
 /** 构建批次属性默认值 */

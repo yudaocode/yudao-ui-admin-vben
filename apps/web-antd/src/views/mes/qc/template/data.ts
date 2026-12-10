@@ -16,9 +16,9 @@ import { getDictOptions } from '@vben/hooks';
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
-import { MdUnitMeasureSelect } from '#/views/mes/md/unitmeasure/components';
+import { MdUnitMeasureSelect } from '#/views/mes/md/unit-measure/components';
 import { QcIndicatorSelect } from '#/views/mes/qc/indicator/components';
 
 /** 表单类型 */

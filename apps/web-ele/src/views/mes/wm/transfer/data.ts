@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/materialstock';
+import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/material-stock';
 import type { MesWmTransferRespVO } from '#/api/mes/wm/transfer';
 import type { MesWmTransferDetailRespVO } from '#/api/mes/wm/transfer/detail';
 import type { MesWmTransferLineRespVO } from '#/api/mes/wm/transfer/line';
@@ -17,9 +17,9 @@ import { getDictOptions } from '@vben/hooks';
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemSelect } from '#/views/mes/md/item/components';
-import { WmMaterialStockSelect } from '#/views/mes/wm/materialstock/components';
+import { WmMaterialStockSelect } from '#/views/mes/wm/material-stock/components';
 import {
   WmWarehouseAreaSelect,
   WmWarehouseLocationSelect,

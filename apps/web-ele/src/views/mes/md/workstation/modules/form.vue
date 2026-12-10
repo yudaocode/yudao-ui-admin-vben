@@ -1,3 +1,4 @@
+<!-- 工作站新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -27,19 +28,19 @@ import MachineList from './machine-list.vue';
 import ToolList from './tool-list.vue';
 import WorkerList from './worker-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
 const subTabsName = ref('machine'); // 当前资源页签
-const formData = ref<MesMdWorkstationRespVO>();
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
-
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看工作站';
   }
-  return formType.value === 'update' ? '修改工作站' : '新增工作站';
+  return formType.value === 'update' ? '编辑工作站' : '新增工作站';
 });
+const formData = ref<Partial<MesMdWorkstationRespVO>>();
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -74,14 +75,13 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesMdWorkstationSaveReqVO;
     try {
+      // 提交请求
       if (formType.value === 'create') {
         const id = await createWorkstation(data);
         formData.value = { ...data, id } as MesMdWorkstationRespVO;
@@ -94,6 +94,7 @@ const [Modal, modalApi] = useVbenModal({
           ...data,
         } as MesMdWorkstationRespVO;
       }
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -106,19 +107,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'machine';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getWorkstation(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -128,7 +125,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <ElTabs
       v-if="formType !== 'create' && formData?.id"

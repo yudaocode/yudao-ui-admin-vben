@@ -31,9 +31,9 @@ const [TaskFormModal, taskFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 新增任务 */
@@ -61,8 +61,10 @@ async function handleDelete(row: MesProTaskRespVO) {
     duration: 0,
   });
   try {
-    await deleteTask(row.id!);
+    // 发起删除
+    await deleteTask(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();

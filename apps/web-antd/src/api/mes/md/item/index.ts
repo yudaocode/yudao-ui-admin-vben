@@ -62,7 +62,7 @@ export function getItemPage(params: MesMdItemPageReqVO) {
   });
 }
 
-/** 查询物料产品详情 */
+/** 查询物料产品 */
 export function getItem(id: number) {
   return requestClient.get<MesMdItemRespVO>(`/mes/md/item/get?id=${id}`);
 }
@@ -72,12 +72,12 @@ export function createItem(data: MesMdItemSaveReqVO) {
   return requestClient.post<number>('/mes/md/item/create', data);
 }
 
-/** 修改物料产品 */
+/** 更新物料产品 */
 export function updateItem(data: MesMdItemSaveReqVO) {
   return requestClient.put<boolean>('/mes/md/item/update', data);
 }
 
-/** 修改物料产品状态 */
+/** 更新物料产品状态 */
 export function updateItemStatus(id: number, status: number) {
   return requestClient.put<boolean>('/mes/md/item/update-status', undefined, {
     params: { id, status },
@@ -89,7 +89,7 @@ export function deleteItem(id: number) {
   return requestClient.delete<boolean>(`/mes/md/item/delete?id=${id}`);
 }
 
-/** 导出物料产品 */
+/** 导出物料产品 Excel */
 export function exportItem(params: MesMdItemPageReqVO) {
   return requestClient.download('/mes/md/item/export-excel', { params });
 }
@@ -99,7 +99,7 @@ export function importItemTemplate() {
   return requestClient.download('/mes/md/item/get-import-template');
 }
 
-/** 导入物料产品 */
+/** 导入物料 */
 export function importItem(file: File, updateSupport: boolean) {
   return requestClient.upload<MesMdItemImportRespVO>(
     `/mes/md/item/import?updateSupport=${updateSupport}`,

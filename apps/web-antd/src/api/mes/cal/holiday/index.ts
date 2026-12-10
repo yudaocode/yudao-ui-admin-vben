@@ -29,7 +29,7 @@ export function getHolidayList(params?: HolidayQuery) {
   });
 }
 
-/** 根据日期查询假期设置 */
+/** 按日期查询假期设置 */
 export function getHolidayByDay(day: string) {
   return requestClient.get<MesCalHolidayRespVO>('/mes/cal/holiday/get-by-day', {
     params: { day },

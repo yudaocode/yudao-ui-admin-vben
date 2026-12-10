@@ -95,7 +95,7 @@ export function getFeedbackPage(params: MesProFeedbackPageReqVO) {
   );
 }
 
-/** 查询生产报工详情 */
+/** 查询生产报工 */
 export function getFeedback(id: number) {
   return requestClient.get<MesProFeedbackRespVO>(
     `/mes/pro/feedback/get?id=${id}`,
@@ -107,7 +107,7 @@ export function createFeedback(data: MesProFeedbackSaveReqVO) {
   return requestClient.post<number>('/mes/pro/feedback/create', data);
 }
 
-/** 修改生产报工 */
+/** 更新生产报工 */
 export function updateFeedback(data: MesProFeedbackSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/feedback/update', data);
 }
@@ -122,17 +122,17 @@ export function exportFeedback(params: MesProFeedbackPageReqVO) {
   return requestClient.download('/mes/pro/feedback/export-excel', { params });
 }
 
-/** 提交生产报工 */
+/** 提交报工 */
 export function submitFeedback(id: number) {
   return requestClient.put<boolean>(`/mes/pro/feedback/submit?id=${id}`);
 }
 
-/** 驳回生产报工 */
+/** 驳回报工 */
 export function rejectFeedback(id: number) {
   return requestClient.put<boolean>(`/mes/pro/feedback/reject?id=${id}`);
 }
 
-/** 审批生产报工（返回是否已审批完成） */
+/** 审批报工 */
 export function approveFeedback(id: number) {
   return requestClient.put<boolean>(`/mes/pro/feedback/approve?id=${id}`);
 }

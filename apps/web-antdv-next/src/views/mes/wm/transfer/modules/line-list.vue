@@ -1,3 +1,4 @@
+<!-- 转移单行列表 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -46,7 +47,7 @@ const [DetailFormModal, detailFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   for (const id of Object.keys(detailMap)) {
     Reflect.deleteProperty(detailMap, id);
@@ -71,8 +72,10 @@ async function handleDelete(row: MesWmTransferLineRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteTransferLine(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();

@@ -67,7 +67,7 @@ export function getPackagePage(params: MesWmPackagePageReqVO) {
   );
 }
 
-/** 查询装箱单详情 */
+/** 查询装箱单 */
 export function getPackage(id: number) {
   return requestClient.get<MesWmPackageRespVO>(`/mes/wm/package/get?id=${id}`);
 }
@@ -77,7 +77,7 @@ export function createPackage(data: MesWmPackageSaveReqVO) {
   return requestClient.post<number>('/mes/wm/package/create', data);
 }
 
-/** 修改装箱单 */
+/** 更新装箱单 */
 export function updatePackage(data: MesWmPackageSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/package/update', data);
 }

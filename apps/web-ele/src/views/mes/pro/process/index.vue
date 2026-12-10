@@ -1,3 +1,4 @@
+<!-- 生产工序列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProProcessRespVO } from '#/api/mes/pro/process';
@@ -23,9 +24,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建生产工序 */
@@ -49,8 +50,10 @@ async function handleDelete(row: MesProProcessRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteProcess(row.id!);
+    // 发起删除
+    await deleteProcess(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading.close();
@@ -59,6 +62,7 @@ async function handleDelete(row: MesProProcessRespVO) {
 
 /** 导出生产工序 */
 async function handleExport() {
+  // 发起导出
   const data = await exportProcess(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '生产工序.xls', source: data });
 }
@@ -103,7 +107,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="生产工序列表">
       <template #toolbar-tools>
         <TableAction
@@ -156,5 +159,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

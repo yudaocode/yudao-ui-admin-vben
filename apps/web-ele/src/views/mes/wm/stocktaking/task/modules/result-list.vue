@@ -30,9 +30,9 @@ const [ResultFormModal, resultFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 新增盘点结果 */
@@ -51,8 +51,10 @@ async function handleDelete(row: MesWmStockTakingTaskResultRespVO) {
     text: $t('ui.actionMessage.deleting', [row.itemName]),
   });
   try {
-    await deleteStockTakingResult(row.id!);
+    // 发起删除
+    await deleteStockTakingResult(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.itemName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();

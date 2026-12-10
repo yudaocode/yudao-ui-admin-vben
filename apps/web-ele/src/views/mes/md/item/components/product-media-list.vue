@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
-import type { MesMdProductSipRespVO } from '#/api/mes/md/item/productSip';
-import type { MesMdProductSopRespVO } from '#/api/mes/md/item/productSop';
+import type { MesMdProductSipRespVO } from '#/api/mes/md/item/product-sip';
+import type { MesMdProductSopRespVO } from '#/api/mes/md/item/product-sop';
 
 import { computed, markRaw, ref, watch } from 'vue';
 
@@ -22,13 +22,13 @@ import {
   deleteProductSip,
   getProductSipListByItemId,
   updateProductSip,
-} from '#/api/mes/md/item/productSip';
+} from '#/api/mes/md/item/product-sip';
 import {
   createProductSop,
   deleteProductSop,
   getProductSopListByItemId,
   updateProductSop,
-} from '#/api/mes/md/item/productSop';
+} from '#/api/mes/md/item/product-sop';
 import { ImageUpload } from '#/components/upload';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 
@@ -48,11 +48,11 @@ const props = withDefaults(
 
 const isReadOnly = computed(() => props.formType === 'detail');
 const title = computed(() => props.kind); // 当前媒体类型标题
-const loading = ref(false); // SIP/SOP 列表加载中
+const loading = ref(false);
 const formOpen = ref(false); // SIP/SOP 表单是否打开
-const formLoading = ref(false); // SIP/SOP 表单提交中
+const formLoading = ref(false);
 const formData = ref<MediaItem>();
-const list = ref<MediaItem[]>([]); // SIP/SOP 列表
+const list = ref<MediaItem[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -153,8 +153,8 @@ function deleteApi() {
   return props.kind === 'SIP' ? deleteProductSip : deleteProductSop;
 }
 
-/** 加载 SIP/SOP 列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   loading.value = true;
   try {
     list.value = await getListApi()(props.itemId);
@@ -177,19 +177,19 @@ async function openForm(row?: MediaItem) {
 
 /** 提交 SIP/SOP 表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MediaItem;
+    // 提交请求
     await (formData.value?.id
       ? updateApi()(data as any)
       : createApi()(data as any));
     formOpen.value = false;
     ElMessage.success('保存成功');
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -197,16 +197,18 @@ async function submitForm() {
 
 /** 删除 SIP/SOP */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteApi()(id);
   ElMessage.success('删除成功');
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.itemId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -260,7 +262,7 @@ watch(
               </ElButton>
               <ElPopconfirm
                 title="确认删除该数据吗？"
-                @confirm="handleDelete(item.id!)"
+                @confirm="handleDelete(item.id)"
               >
                 <template #reference>
                   <ElButton link type="danger" size="small">删除</ElButton>

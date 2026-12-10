@@ -62,7 +62,7 @@ export function getStockTakingResultPage(
   );
 }
 
-/** 查询盘点结果详情 */
+/** 查询盘点结果 */
 export function getStockTakingResult(id: number) {
   return requestClient.get<MesWmStockTakingTaskResultRespVO>(
     '/mes/wm/stocktaking-task-result/get',
@@ -80,7 +80,7 @@ export function createStockTakingResult(
   );
 }
 
-/** 修改盘点结果 */
+/** 更新盘点结果 */
 export function updateStockTakingResult(
   data: MesWmStockTakingTaskResultSaveReqVO,
 ) {

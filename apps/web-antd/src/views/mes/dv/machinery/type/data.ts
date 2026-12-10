@@ -16,7 +16,7 @@ import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 import { getMachineryTypeList } from '#/api/mes/dv/machinery/type';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';

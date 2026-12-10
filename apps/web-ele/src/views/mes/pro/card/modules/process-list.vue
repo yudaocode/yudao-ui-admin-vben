@@ -30,9 +30,9 @@ const [ProcessFormModal, processFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 新增工序记录 */
@@ -51,8 +51,10 @@ async function handleDelete(row: MesProCardProcessRespVO) {
     text: $t('ui.actionMessage.deleting', [row.processName]),
   });
   try {
-    await deleteCardProcess(row.id!);
+    // 发起删除
+    await deleteCardProcess(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.processName]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();

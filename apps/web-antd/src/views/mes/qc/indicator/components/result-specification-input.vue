@@ -1,3 +1,4 @@
+<!-- 质检指标结果值说明输入 -->
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
 

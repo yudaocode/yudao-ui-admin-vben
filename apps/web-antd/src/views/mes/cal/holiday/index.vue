@@ -1,3 +1,4 @@
+<!-- 节假日设置页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -29,8 +30,8 @@ const [HolidayFormModal, holidayFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 加载假期列表（按当前日历可见范围过滤） */
-async function getList() {
+/** 刷新列表（按当前日历可见范围过滤） */
+async function handleRefresh() {
   const current = currentDate.value;
   const startDay = current
     .subtract(1, 'month')
@@ -135,11 +136,11 @@ function hasFestival(day: string) {
 watch(currentDate, (newDate) => {
   const newMonth = newDate.format('YYYY-MM');
   if (newMonth !== lastFetchedMonth.value) {
-    getList();
+    handleRefresh();
   }
 });
 
-onMounted(getList);
+onMounted(handleRefresh);
 </script>
 
 <template>
@@ -150,7 +151,7 @@ onMounted(getList);
         url="https://doc.iocoder.cn/mes/cal/team/"
       />
     </template>
-    <HolidayFormModal @success="getList" />
+
     <div class="bg-card overflow-hidden rounded-md">
       <Calendar v-model:value="currentDate" class="mes-holiday-calendar">
         <template #headerRender>
@@ -208,6 +209,9 @@ onMounted(getList);
         </template>
       </Calendar>
     </div>
+
+    <!-- 表单弹窗 -->
+    <HolidayFormModal @success="handleRefresh" />
   </Page>
 </template>
 

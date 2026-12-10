@@ -27,7 +27,7 @@ export interface MesWmProductProduceLineRespVO {
   createTime?: Date; // 创建时间
 }
 
-/** 查询产品产出行分页 */
+/** 查询生产入库单行分页 */
 export function getProductProduceLinePage(
   params: MesWmProductProduceLinePageReqVO,
 ) {

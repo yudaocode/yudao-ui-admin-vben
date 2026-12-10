@@ -6,7 +6,8 @@ import { onMounted, ref } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,

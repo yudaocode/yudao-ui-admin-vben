@@ -36,9 +36,9 @@ const props = withDefaults(
 
 const isReadOnly = computed(() => props.formType === 'detail');
 const formOpen = ref(false); // 工装夹具表单是否打开
-const formLoading = ref(false); // 工装夹具表单提交中
+const formLoading = ref(false);
 const formData = ref<MesMdWorkstationToolRespVO>();
-const list = ref<MesMdWorkstationToolRespVO[]>([]); // 工装夹具列表
+const list = ref<MesMdWorkstationToolRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -151,8 +151,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesMdWorkstationToolRespVO>,
 });
 
-/** 加载工装夹具列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getWorkstationToolList(props.workstationId);
@@ -176,19 +176,19 @@ async function openForm(row?: MesMdWorkstationToolRespVO) {
 
 /** 提交工装夹具表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesMdWorkstationToolSaveReqVO;
+    // 提交请求
     await (formData.value?.id
       ? updateWorkstationTool(data)
       : createWorkstationTool(data));
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -196,16 +196,18 @@ async function submitForm() {
 
 /** 删除工装夹具 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteWorkstationTool(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['工装夹具']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.workstationId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -241,7 +243,7 @@ watch(
               link: true,
               popConfirm: {
                 title: '确认删除该工装夹具吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

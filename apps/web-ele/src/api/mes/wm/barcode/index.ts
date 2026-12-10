@@ -52,12 +52,12 @@ export function getBarcodePage(params: MesWmBarcodePageReqVO) {
   );
 }
 
-/** 查询条码详情 */
+/** 查询条码 */
 export function getBarcode(id: number) {
   return requestClient.get<MesWmBarcodeRespVO>(`/mes/wm/barcode/get?id=${id}`);
 }
 
-/** 根据业务对象获取条码 */
+/** 按业务对象查询条码 */
 export function getBarcodeByBusiness(bizType: number, bizId: number) {
   return requestClient.get<MesWmBarcodeRespVO>(
     '/mes/wm/barcode/get-by-business',
@@ -70,7 +70,7 @@ export function createBarcode(data: MesWmBarcodeSaveReqVO) {
   return requestClient.post<number>('/mes/wm/barcode/create', data);
 }
 
-/** 修改条码 */
+/** 更新条码 */
 export function updateBarcode(data: MesWmBarcodeSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/barcode/update', data);
 }
@@ -80,7 +80,7 @@ export function deleteBarcode(id: number) {
   return requestClient.delete<boolean>(`/mes/wm/barcode/delete?id=${id}`);
 }
 
-/** 导出条码 */
+/** 导出条码清单 Excel */
 export function exportBarcode(params: MesWmBarcodePageReqVO) {
   return requestClient.download('/mes/wm/barcode/export-excel', { params });
 }

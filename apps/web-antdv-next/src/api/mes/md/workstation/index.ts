@@ -52,7 +52,7 @@ export function getWorkstationPage(params: MesMdWorkstationPageReqVO) {
   );
 }
 
-/** 查询工作站详情 */
+/** 查询工作站 */
 export function getWorkstation(id: number) {
   return requestClient.get<MesMdWorkstationRespVO>(
     `/mes/md-workstation/get?id=${id}`,
@@ -64,7 +64,7 @@ export function createWorkstation(data: MesMdWorkstationSaveReqVO) {
   return requestClient.post<number>('/mes/md-workstation/create', data);
 }
 
-/** 修改工作站 */
+/** 更新工作站 */
 export function updateWorkstation(data: MesMdWorkstationSaveReqVO) {
   return requestClient.put<boolean>('/mes/md-workstation/update', data);
 }
@@ -74,7 +74,7 @@ export function deleteWorkstation(id: number) {
   return requestClient.delete<boolean>(`/mes/md-workstation/delete?id=${id}`);
 }
 
-/** 导出工作站 */
+/** 导出工作站 Excel */
 export function exportWorkstation(params: MesMdWorkstationPageReqVO) {
   return requestClient.download('/mes/md-workstation/export-excel', { params });
 }

@@ -26,9 +26,7 @@ const clockInDialogVisible = ref(false); // 上工弹窗是否可见
 const selectedWorkstationId = ref<number>(); // 当前选中的工作站编号
 
 const isClockIn = computed(
-  () =>
-    // 是否处于上工状态
-    myWorkstation.value?.type === MesProWorkRecordTypeEnum.CLOCK_IN,
+  () => myWorkstation.value?.type === MesProWorkRecordTypeEnum.CLOCK_IN,
 );
 
 /** 加载当前用户工作站 */

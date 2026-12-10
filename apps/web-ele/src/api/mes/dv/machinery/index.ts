@@ -68,7 +68,7 @@ export function getSimpleMachineryList() {
   );
 }
 
-/** 查询设备详情 */
+/** 查询设备 */
 export function getMachinery(id: number) {
   return requestClient.get<MesDvMachineryRespVO>(
     `/mes/dv/machinery/get?id=${id}`,
@@ -80,7 +80,7 @@ export function createMachinery(data: MesDvMachinerySaveReqVO) {
   return requestClient.post<number>('/mes/dv/machinery/create', data);
 }
 
-/** 修改设备 */
+/** 更新设备 */
 export function updateMachinery(data: MesDvMachinerySaveReqVO) {
   return requestClient.put<boolean>('/mes/dv/machinery/update', data);
 }
@@ -90,7 +90,7 @@ export function deleteMachinery(id: number) {
   return requestClient.delete<boolean>(`/mes/dv/machinery/delete?id=${id}`);
 }
 
-/** 导出设备 */
+/** 导出设备 Excel */
 export function exportMachinery(params: MesDvMachineryPageReqVO) {
   return requestClient.download('/mes/dv/machinery/export-excel', { params });
 }

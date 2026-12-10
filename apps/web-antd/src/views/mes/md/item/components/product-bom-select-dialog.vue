@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/product-bom';
 
 import { nextTick, ref } from 'vue';
 
 import { message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductBomListByItemId } from '#/api/mes/md/item/productBom';
+import { getProductBomListByItemId } from '#/api/mes/md/item/product-bom';
 
 import { useProductBomGridColumns } from '../data';
 

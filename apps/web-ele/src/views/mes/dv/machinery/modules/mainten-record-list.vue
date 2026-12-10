@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvMaintenRecordRespVO } from '#/api/mes/dv/maintenrecord';
+import type { MesDvMaintenRecordRespVO } from '#/api/mes/dv/mainten-record';
 
 import { watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getMaintenRecordPage } from '#/api/mes/dv/maintenrecord';
+import { getMaintenRecordPage } from '#/api/mes/dv/mainten-record';
 
 const props = defineProps<{ machineryId: number }>();
 

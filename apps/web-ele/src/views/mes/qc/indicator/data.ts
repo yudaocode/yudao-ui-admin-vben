@@ -13,7 +13,7 @@ import { getDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 import { QcIndicatorResultSpecificationInput } from './components';
 

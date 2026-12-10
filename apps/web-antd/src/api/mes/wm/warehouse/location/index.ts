@@ -51,7 +51,7 @@ export function getSimpleWarehouseLocationList(warehouseId?: number) {
   );
 }
 
-/** 查询库区详情 */
+/** 查询库区 */
 export function getWarehouseLocation(id: number) {
   return requestClient.get<MesWmWarehouseLocationRespVO>(
     `/mes/wm/warehouse-location/get?id=${id}`,
@@ -63,7 +63,7 @@ export function createWarehouseLocation(data: MesWmWarehouseLocationSaveReqVO) {
   return requestClient.post<number>('/mes/wm/warehouse-location/create', data);
 }
 
-/** 修改库区 */
+/** 更新库区 */
 export function updateWarehouseLocation(data: MesWmWarehouseLocationSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/warehouse-location/update', data);
 }

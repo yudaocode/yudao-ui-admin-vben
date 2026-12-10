@@ -80,7 +80,7 @@ export function getOqcPage(params: MesQcOqcPageReqVO) {
   });
 }
 
-/** 查询出货检验单详情 */
+/** 查询出货检验单 */
 export function getOqc(id: number) {
   return requestClient.get<MesQcOqcRespVO>(`/mes/qc/oqc/get?id=${id}`);
 }
@@ -90,7 +90,7 @@ export function createOqc(data: MesQcOqcSaveReqVO) {
   return requestClient.post<number>('/mes/qc/oqc/create', data);
 }
 
-/** 修改出货检验单 */
+/** 更新出货检验单 */
 export function updateOqc(data: MesQcOqcSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/oqc/update', data);
 }
@@ -105,7 +105,7 @@ export function deleteOqc(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/oqc/delete?id=${id}`);
 }
 
-/** 导出出货检验单 */
+/** 导出出货检验单 Excel */
 export function exportOqc(params: MesQcOqcPageReqVO) {
   return requestClient.download('/mes/qc/oqc/export-excel', { params });
 }

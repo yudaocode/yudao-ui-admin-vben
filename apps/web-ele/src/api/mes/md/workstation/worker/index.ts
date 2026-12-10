@@ -20,7 +20,7 @@ export interface MesMdWorkstationWorkerRespVO {
   createTime?: Date; // 创建时间
 }
 
-/** 查询工作站人力资源列表 */
+/** 查询人力资源列表 */
 export function getWorkstationWorkerList(workstationId: number) {
   return requestClient.get<MesMdWorkstationWorkerRespVO[]>(
     '/mes/md-workstation-worker/list-by-workstation',
@@ -28,17 +28,17 @@ export function getWorkstationWorkerList(workstationId: number) {
   );
 }
 
-/** 新增工作站人力资源 */
+/** 新增人力资源 */
 export function createWorkstationWorker(data: MesMdWorkstationWorkerSaveReqVO) {
   return requestClient.post<number>('/mes/md-workstation-worker/create', data);
 }
 
-/** 修改工作站人力资源 */
+/** 更新人力资源 */
 export function updateWorkstationWorker(data: MesMdWorkstationWorkerSaveReqVO) {
   return requestClient.put<boolean>('/mes/md-workstation-worker/update', data);
 }
 
-/** 删除工作站人力资源 */
+/** 删除人力资源 */
 export function deleteWorkstationWorker(id: number) {
   return requestClient.delete<boolean>(
     `/mes/md-workstation-worker/delete?id=${id}`,

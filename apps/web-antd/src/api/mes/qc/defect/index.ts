@@ -44,7 +44,7 @@ export function getDefectSimpleList() {
   return requestClient.get<MesQcDefectRespVO[]>('/mes/qc/defect/simple-list');
 }
 
-/** 查询缺陷类型详情 */
+/** 查询缺陷类型 */
 export function getDefect(id: number) {
   return requestClient.get<MesQcDefectRespVO>(`/mes/qc/defect/get?id=${id}`);
 }
@@ -54,7 +54,7 @@ export function createDefect(data: MesQcDefectSaveReqVO) {
   return requestClient.post<number>('/mes/qc/defect/create', data);
 }
 
-/** 修改缺陷类型 */
+/** 更新缺陷类型 */
 export function updateDefect(data: MesQcDefectSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/defect/update', data);
 }
@@ -64,7 +64,7 @@ export function deleteDefect(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/defect/delete?id=${id}`);
 }
 
-/** 导出缺陷类型 */
+/** 导出缺陷类型 Excel */
 export function exportDefect(params: MesQcDefectPageReqVO) {
   return requestClient.download('/mes/qc/defect/export-excel', { params });
 }

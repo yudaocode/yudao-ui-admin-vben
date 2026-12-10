@@ -6,7 +6,7 @@ import type { MesMdItemRespVO } from '#/api/mes/md/item';
 import type {
   MesMdProductBomRespVO,
   MesMdProductBomSaveReqVO,
-} from '#/api/mes/md/item/productBom';
+} from '#/api/mes/md/item/product-bom';
 
 import { computed, ref, watch } from 'vue';
 
@@ -19,7 +19,7 @@ import {
   deleteProductBom,
   getProductBomListByItemId,
   updateProductBom,
-} from '#/api/mes/md/item/productBom';
+} from '#/api/mes/md/item/product-bom';
 import { $t } from '#/locales';
 
 import { useProductBomGridColumns } from '../data';
@@ -37,9 +37,9 @@ const props = withDefaults(
 
 const isReadOnly = computed(() => props.formType === 'detail');
 const formOpen = ref(false); // BOM 表单是否打开
-const formLoading = ref(false); // BOM 表单提交中
+const formLoading = ref(false);
 const formData = ref<MesMdProductBomRespVO>();
-const list = ref<MesMdProductBomRespVO[]>([]); // 产品 BOM 列表
+const list = ref<MesMdProductBomRespVO[]>([]);
 const itemSelectRef = ref<InstanceType<typeof MdItemSelectDialog>>(); // 物料选择弹窗
 
 const [Form, formApi] = useVbenForm({
@@ -146,8 +146,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesMdProductBomRespVO>,
 });
 
-/** 加载产品 BOM 列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getProductBomListByItemId(props.itemId);
@@ -175,7 +175,7 @@ async function handleItemSelected(rows: MesMdItemRespVO[]) {
     });
   }
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
-  await getList();
+  await handleRefresh();
 }
 
 /** 打开 BOM 编辑弹窗 */
@@ -191,19 +191,19 @@ async function openForm(row: MesMdProductBomRespVO) {
 
 /** 提交 BOM 表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesMdProductBomSaveReqVO;
+    // 提交请求
     await (formData.value?.id
       ? updateProductBom(data)
       : createProductBom(data));
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -211,16 +211,18 @@ async function submitForm() {
 
 /** 删除 BOM 物料 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteProductBom(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['BOM']));
-  await getList();
+  // 刷新列表
+  await handleRefresh();
 }
 
 watch(
   () => props.itemId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -256,7 +258,7 @@ watch(
               link: true,
               popConfirm: {
                 title: '确认删除该 BOM 吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

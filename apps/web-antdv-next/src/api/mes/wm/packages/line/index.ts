@@ -46,7 +46,7 @@ export function getPackageLinePage(params: MesWmPackageLinePageReqVO) {
   );
 }
 
-/** 查询装箱明细详情 */
+/** 查询装箱明细 */
 export function getPackageLine(id: number) {
   return requestClient.get<MesWmPackageLineRespVO>(
     `/mes/wm/package-line/get?id=${id}`,
@@ -58,7 +58,7 @@ export function createPackageLine(data: MesWmPackageLineSaveReqVO) {
   return requestClient.post<number>('/mes/wm/package-line/create', data);
 }
 
-/** 修改装箱明细 */
+/** 更新装箱明细 */
 export function updatePackageLine(data: MesWmPackageLineSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/package-line/update', data);
 }

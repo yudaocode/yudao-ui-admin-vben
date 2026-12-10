@@ -1,3 +1,4 @@
+<!-- 供应商列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdVendorRespVO } from '#/api/mes/md/vendor';
@@ -25,17 +26,17 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建供应商 */
+/** 新增供应商 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 查看供应商 */
+/** 查看供应商详情 */
 function handleDetail(row: MesMdVendorRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
@@ -52,23 +53,26 @@ async function handleDelete(row: MesMdVendorRespVO) {
     duration: 0,
   });
   try {
-    await deleteVendor(row.id!);
+    // 发起删除
+    await deleteVendor(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
-async function handleExport() {
-  const data = await exportVendor(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '供应商.xls', source: data });
-}
-
 /** 导入供应商 */
 function handleImport() {
   importModalApi.open();
+}
+
+/** 导出供应商 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportVendor(await gridApi.formApi.getValues());
+  downloadFileFromBlobPart({ fileName: '供应商.xls', source: data });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -110,9 +114,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/md/client-vendor/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
 
     <Grid table-title="供应商列表">
       <template #toolbar-tools>
@@ -172,5 +173,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

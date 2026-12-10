@@ -1,3 +1,4 @@
+<!-- 转移单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmTransferRespVO } from '#/api/mes/wm/transfer';
@@ -25,9 +26,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建转移单 */
@@ -67,8 +68,10 @@ async function handleDelete(row: MesWmTransferRespVO) {
     duration: 0,
   });
   try {
-    await deleteTransfer(row.id!);
+    // 发起删除
+    await deleteTransfer(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -77,13 +80,14 @@ async function handleDelete(row: MesWmTransferRespVO) {
 
 /** 取消转移单 */
 async function handleCancel(row: MesWmTransferRespVO) {
-  await cancelTransfer(row.id!);
+  await cancelTransfer(row.id);
   message.success('取消成功');
   handleRefresh();
 }
 
-/** 导出表格 */
+/** 导出转移单 */
 async function handleExport() {
+  // 发起导出
   const data = await exportTransfer(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '转移单.xls', source: data });
 }
@@ -127,8 +131,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/wm/transfer/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
 
     <Grid table-title="转移单列表">
       <template #toolbar-tools>
@@ -218,5 +220,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

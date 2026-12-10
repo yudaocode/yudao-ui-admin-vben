@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProTaskRespVO } from '#/api/mes/pro/task';
-import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/work-order';
 
 import { markRaw } from 'vue';
 
@@ -19,7 +19,7 @@ import { MdVendorSelect } from '#/views/mes/md/vendor/components';
 import { MdWorkstationSelect } from '#/views/mes/md/workstation/components';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 import { RouteColorPicker } from '#/views/mes/pro/route/components';
-import { ProWorkOrderSelect } from '#/views/mes/pro/workorder/components';
+import { ProWorkOrderSelect } from '#/views/mes/pro/work-order/components';
 
 /** 待排产工单列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

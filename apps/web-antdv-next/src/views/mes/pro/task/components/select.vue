@@ -45,7 +45,6 @@ const selectedItem = ref<MesProTaskRespVO>(); // 选中的任务
 const displayLabel = computed(() => selectedItem.value?.code ?? ''); // 选择器展示编号
 const showClear = computed(
   () =>
-    // 是否显示清空图标
     props.allowClear &&
     !props.disabled &&
     hovering.value &&

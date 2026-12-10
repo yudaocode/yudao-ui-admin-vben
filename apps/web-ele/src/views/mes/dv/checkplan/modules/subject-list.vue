@@ -139,9 +139,7 @@ async function openForm() {
 /** 提交点检项目表单 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     await createCheckPlanSubject(
@@ -172,6 +170,7 @@ watch(
   { immediate: true },
 );
 </script>
+
 <template>
   <div>
     <div v-if="isEditable" class="mb-3 flex items-center justify-start">
@@ -189,7 +188,7 @@ watch(
               link: true,
               popConfirm: {
                 title: '确认删除该项目吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

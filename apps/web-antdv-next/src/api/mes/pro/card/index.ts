@@ -48,7 +48,7 @@ export function getCardPage(params: MesProCardPageReqVO) {
   });
 }
 
-/** 查询生产流转卡详情 */
+/** 查询生产流转卡 */
 export function getCard(id: number) {
   return requestClient.get<MesProCardRespVO>(`/mes/pro/card/get?id=${id}`);
 }
@@ -58,7 +58,7 @@ export function createCard(data: MesProCardSaveReqVO) {
   return requestClient.post<number>('/mes/pro/card/create', data);
 }
 
-/** 修改生产流转卡 */
+/** 更新生产流转卡 */
 export function updateCard(data: MesProCardSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/card/update', data);
 }
@@ -68,7 +68,7 @@ export function deleteCard(id: number) {
   return requestClient.delete<boolean>(`/mes/pro/card/delete?id=${id}`);
 }
 
-/** 导出生产流转卡 */
+/** 导出生产流转卡 Excel */
 export function exportCard(params: MesProCardPageReqVO) {
   return requestClient.download('/mes/pro/card/export-excel', { params });
 }

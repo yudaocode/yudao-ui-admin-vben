@@ -39,7 +39,7 @@ export function getTemplatePage(params: MesQcTemplatePageReqVO) {
   );
 }
 
-/** 查询质检方案详情 */
+/** 查询质检方案 */
 export function getTemplate(id: number) {
   return requestClient.get<MesQcTemplateRespVO>(
     `/mes/qc/template/get?id=${id}`,
@@ -51,7 +51,7 @@ export function createTemplate(data: MesQcTemplateSaveReqVO) {
   return requestClient.post<number>('/mes/qc/template/create', data);
 }
 
-/** 修改质检方案 */
+/** 更新质检方案 */
 export function updateTemplate(data: MesQcTemplateSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/template/update', data);
 }
@@ -61,7 +61,7 @@ export function deleteTemplate(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/template/delete?id=${id}`);
 }
 
-/** 导出质检方案 */
+/** 导出质检方案 Excel */
 export function exportTemplate(params: MesQcTemplatePageReqVO) {
   return requestClient.download('/mes/qc/template/export-excel', { params });
 }

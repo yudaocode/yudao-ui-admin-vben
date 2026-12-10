@@ -44,7 +44,7 @@ export function getTransferLineList(transferId: number) {
   );
 }
 
-/** 查询转移单行详情 */
+/** 查询转移单行 */
 export function getTransferLine(id: number) {
   return requestClient.get<MesWmTransferLineRespVO>(
     `/mes/wm/transfer-line/get?id=${id}`,
@@ -56,7 +56,7 @@ export function createTransferLine(data: MesWmTransferLineSaveReqVO) {
   return requestClient.post<number>('/mes/wm/transfer-line/create', data);
 }
 
-/** 修改转移单行 */
+/** 更新转移单行 */
 export function updateTransferLine(data: MesWmTransferLineSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/transfer-line/update', data);
 }

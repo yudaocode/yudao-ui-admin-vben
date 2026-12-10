@@ -1,3 +1,4 @@
+<!-- 物料产品新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -21,22 +22,22 @@ import ProductBomForm from './product-bom-form.vue';
 import ProductSipForm from './product-sip-form.vue';
 import ProductSopForm from './product-sop-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
 const subTabsName = ref('bom'); // 当前子表页签
-const formData = ref<MesMdItemRespVO>();
-const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>(); // 条码详情弹窗
-
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看物料/产品';
   }
-  return formType.value === 'update' ? '修改物料/产品' : '新增物料/产品';
+  return formType.value === 'update' ? '编辑物料/产品' : '新增物料/产品';
 });
+const formData = ref<Partial<MesMdItemRespVO>>();
 const currentItemOrProduct = computed(
   () => formData.value?.itemOrProduct || '',
 ); // 当前物料/产品标识
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 const itemTabItems = computed(() => [
   { key: 'bom', label: 'BOM 组成' },
   ...(formData.value?.batchFlag ? [{ key: 'batch', label: '批次属性' }] : []),
@@ -84,14 +85,13 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesMdItemSaveReqVO;
     try {
+      // 提交请求
       if (formType.value === 'create') {
         const id = await createItem(data);
         formData.value = { ...data, id } as MesMdItemRespVO;
@@ -103,6 +103,7 @@ const [Modal, modalApi] = useVbenModal({
         formData.value = { ...formData.value, ...data } as MesMdItemRespVO;
         message.success($t('ui.actionMessage.operationSuccess'));
       }
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -114,19 +115,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'bom';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getItem(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -136,7 +133,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formType !== 'create' && formData?.id"

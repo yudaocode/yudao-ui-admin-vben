@@ -1,3 +1,4 @@
+<!-- 装箱单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -26,8 +27,16 @@ import { useFormSchema } from '../data';
 import PackageLineList from './package-line-list.vue';
 import SubPackageList from './sub-package-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
+
+const title = computed(() => {
+  if (formType.value === 'detail') {
+    return '查看装箱单';
+  }
+  return formType.value === 'update' ? '编辑装箱单' : '新增装箱单';
+});
+
 const formData = ref<MesWmPackageRespVO>();
 const subTabsName = ref('subPackage'); // 子表当前 tab
 const packageTabItems = [
@@ -44,14 +53,6 @@ const canFinish = computed(
     formType.value === 'update' &&
     formData.value?.status === MesWmPackageStatusEnum.PREPARE,
 );
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['装箱单']);
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['装箱单'])
-    : $t('ui.actionTitle.create', ['装箱单']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -133,12 +134,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 提交表单
+      // 提交请求
       const ok = await handleSubmit();
       if (!ok) {
         return;
       }
-      // 关闭并提示
       message.success($t('ui.actionMessage.operationSuccess'));
       emit('success');
     } finally {
@@ -152,7 +152,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     subTabsName.value = 'subPackage';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -162,7 +161,6 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getPackage(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
       } finally {
         modalApi.unlock();
@@ -175,7 +173,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formData?.id"

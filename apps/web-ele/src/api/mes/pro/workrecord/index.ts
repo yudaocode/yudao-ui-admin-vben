@@ -35,7 +35,7 @@ export interface MesProWorkRecordRespVO {
   clockOutTime?: Date; // 下工时间
 }
 
-/** 查询工作记录分页 */
+/** 查询工作记录流水分页 */
 export function getWorkRecordLogPage(params: MesProWorkRecordLogPageReqVO) {
   return requestClient.get<PageResult<MesProWorkRecordLogRespVO>>(
     '/mes/pro/workrecord/log/page',
@@ -43,33 +43,33 @@ export function getWorkRecordLogPage(params: MesProWorkRecordLogPageReqVO) {
   );
 }
 
-/** 查询工作记录详情 */
+/** 查询工作记录流水 */
 export function getWorkRecordLog(id: number) {
   return requestClient.get<MesProWorkRecordLogRespVO>(
     `/mes/pro/workrecord/log/get?id=${id}`,
   );
 }
 
-/** 导出工作记录 */
+/** 导出工作记录流水 Excel */
 export function exportWorkRecordLog(params: MesProWorkRecordLogPageReqVO) {
   return requestClient.download('/mes/pro/workrecord/log/export-excel', {
     params,
   });
 }
 
-/** 上工（绑定工作站） */
+/** 上线（绑定工作站） */
 export function clockInWorkRecord(workstationId: number) {
   return requestClient.put<number>('/mes/pro/workrecord/clock-in', null, {
     params: { workstationId },
   });
 }
 
-/** 下工（解绑工作站） */
+/** 下线（解绑工作站） */
 export function clockOutWorkRecord() {
   return requestClient.put<number>('/mes/pro/workrecord/clock-out');
 }
 
-/** 查询当前用户绑定的工作站 */
+/** 查询当前用户绑定的工作站状态 */
 export function getMyWorkRecord() {
   return requestClient.get<MesProWorkRecordRespVO>(
     '/mes/pro/workrecord/get-my',

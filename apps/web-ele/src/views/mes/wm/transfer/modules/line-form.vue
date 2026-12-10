@@ -1,3 +1,4 @@
+<!-- 转移单行新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   MesWmTransferLineRespVO,
@@ -11,7 +12,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { getMaterialStock } from '#/api/mes/wm/materialstock';
+import { getMaterialStock } from '#/api/mes/wm/material-stock';
 import {
   createTransferLine,
   getTransferLine,
@@ -21,15 +22,10 @@ import { $t } from '#/locales';
 
 import { useLineFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
-const formData = ref<MesWmTransferLineRespVO>();
+const emit = defineEmits<{ success: [] }>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}调拨物料`);
+const formData = ref<Partial<MesWmTransferLineRespVO>>();
 const transferId = ref<number>(); // 所属转移单编号
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['调拨物料'])
-    : $t('ui.actionTitle.create', ['调拨物料']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -52,7 +48,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesWmTransferLineSaveReqVO;
     data.transferId = transferId.value as number;
     try {
@@ -73,7 +68,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useLineFormSchema(formApi) });
-    // 加载数据
     const data = modalApi.getData() as { id?: number; transferId: number };
     transferId.value = data.transferId;
     if (!data.id) {
@@ -88,7 +82,6 @@ const [Modal, modalApi] = useVbenModal({
         const stock = await getMaterialStock(formData.value.materialStockId);
         quantityMax = stock?.quantity;
       }
-      // 设置到 values
       await formApi.setValues({ ...formData.value, quantityMax });
     } finally {
       modalApi.unlock();
@@ -98,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
   </Modal>
 </template>

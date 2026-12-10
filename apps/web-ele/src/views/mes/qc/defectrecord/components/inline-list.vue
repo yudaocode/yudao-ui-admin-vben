@@ -1,3 +1,4 @@
+<!-- 缺陷记录列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defectrecord';
@@ -35,7 +36,7 @@ interface CtxData {
 const ctxData = ref<CtxData>();
 const isReadonly = computed(() => ctxData.value?.formType === 'detail');
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
   emit('success');
@@ -83,8 +84,10 @@ async function handleDelete(row: MesQcDefectRecordRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteDefectRecord(row.id!);
+    // 发起删除
+    await deleteDefectRecord(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -137,7 +140,6 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal title="缺陷记录" class="w-3/5">
-    <FormModal @success="handleRefresh" />
     <Grid class="mx-4">
       <template v-if="!isReadonly" #toolbar-tools>
         <TableAction
@@ -180,5 +182,8 @@ const [Modal, modalApi] = useVbenModal({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Modal>
 </template>

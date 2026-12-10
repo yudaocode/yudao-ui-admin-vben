@@ -62,7 +62,7 @@ export function getTaskIssuePage(params: MesProTaskIssuePageReqVO) {
   );
 }
 
-/** 查询生产任务投料详情 */
+/** 查询生产任务投料 */
 export function getTaskIssue(id: number) {
   return requestClient.get<MesProTaskIssueRespVO>(
     `/mes/pro/task-issue/get?id=${id}`,
@@ -74,7 +74,7 @@ export function createTaskIssue(data: MesProTaskIssueSaveReqVO) {
   return requestClient.post<number>('/mes/pro/task-issue/create', data);
 }
 
-/** 修改生产任务投料 */
+/** 更新生产任务投料 */
 export function updateTaskIssue(data: MesProTaskIssueSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/task-issue/update', data);
 }
@@ -84,7 +84,7 @@ export function deleteTaskIssue(id: number) {
   return requestClient.delete<boolean>(`/mes/pro/task-issue/delete?id=${id}`);
 }
 
-/** 按生产任务查询投料列表 */
+/** 按任务查询投料列表 */
 export function getTaskIssueListByTask(taskId: number) {
   return requestClient.get<MesProTaskIssueRespVO[]>(
     `/mes/pro/task-issue/list-by-task?taskId=${taskId}`,

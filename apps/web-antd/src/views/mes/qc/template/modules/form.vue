@@ -1,3 +1,4 @@
+<!-- 质检方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -24,19 +25,15 @@ import { useFormSchema } from '../data';
 import IndicatorList from './indicator-list.vue';
 import ItemList from './item-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create'); // 弹窗形态：新增/编辑/详情
 const subTabsName = ref('indicator'); // 当前激活的子表 tab
-const formData = ref<MesQcTemplateRespVO>();
-
-const getTitle = computed(() => {
-  if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['质检方案']);
-  }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['质检方案'])
-    : $t('ui.actionTitle.create', ['质检方案']);
+const title = computed(() => {
+  if (formType.value === 'detail') return '查看质检方案';
+  return `${formType.value === 'update' ? '编辑' : '新增'}质检方案`;
 });
+const formData = ref<MesQcTemplateRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,17 +55,16 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesQcTemplateSaveReqVO;
     try {
+      // 提交请求
       await (formData.value?.id ? updateTemplate(data) : createTemplate(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -82,7 +78,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     formApi.setState({ schema: useFormSchema(formApi) });
     subTabsName.value = 'indicator';
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
@@ -93,7 +88,6 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getTemplate(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -103,7 +97,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <Tabs
       v-if="formType !== 'create' && formData?.id"

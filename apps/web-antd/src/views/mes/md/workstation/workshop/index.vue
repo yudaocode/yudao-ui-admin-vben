@@ -1,3 +1,4 @@
+<!-- 车间列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdWorkshopRespVO } from '#/api/mes/md/workstation/workshop';
@@ -21,17 +22,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建车间 */
+/** 新增车间 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 查看车间 */
+/** 查看车间详情 */
 function handleDetail(row: MesMdWorkshopRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
@@ -48,8 +49,10 @@ async function handleDelete(row: MesMdWorkshopRespVO) {
     duration: 0,
   });
   try {
-    await deleteWorkshop(row.id!);
+    // 发起删除
+    await deleteWorkshop(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -96,7 +99,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <Grid table-title="车间列表">
       <template #toolbar-tools>
         <TableAction
@@ -141,5 +143,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

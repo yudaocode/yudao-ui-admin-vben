@@ -1,3 +1,4 @@
+<!-- SN 码明细详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '#/api/mes/wm/sn';

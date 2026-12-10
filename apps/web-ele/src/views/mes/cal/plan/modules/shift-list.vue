@@ -34,7 +34,7 @@ const shiftFormType = ref<'create' | 'update'>('create'); // 班次表单模式
 const formTitle = computed(() =>
   shiftFormType.value === 'create' ? '添加班次' : '修改班次',
 );
-const list = ref<MesCalPlanShiftRespVO[]>([]); // 班次列表
+const list = ref<MesCalPlanShiftRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -154,8 +154,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesCalPlanShiftRespVO>,
 });
 
-/** 加载班次列表 */
-async function getList() {
+/** 刷新班次列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getPlanShiftListByPlan(props.planId);
@@ -165,8 +165,8 @@ async function getList() {
   }
 }
 
-/** 打开班次表单 */
-async function openForm(
+/** 新增或编辑班次 */
+async function handleForm(
   type: 'create' | 'update',
   row?: MesCalPlanShiftRespVO,
 ) {
@@ -178,19 +178,19 @@ async function openForm(
 
 /** 提交班次表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesCalPlanShiftSaveReqVO;
+    // 提交请求
     await (shiftFormType.value === 'create'
       ? createPlanShift(data)
       : updatePlanShift(data));
     formOpen.value = false;
     ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -198,16 +198,17 @@ async function submitForm() {
 
 /** 删除班次 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deletePlanShift(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess', ['班次']));
-  await getList();
+  await handleRefresh();
 }
 
 watch(
   () => props.planId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -222,7 +223,7 @@ watch(
           {
             label: '添加班次',
             type: 'primary',
-            onClick: openForm.bind(null, 'create'),
+            onClick: handleForm.bind(null, 'create'),
           },
         ]"
       />
@@ -235,7 +236,7 @@ watch(
               label: '编辑',
               type: 'primary',
               link: true,
-              onClick: openForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, 'update', row),
             },
             {
               label: '删除',
@@ -243,7 +244,7 @@ watch(
               link: true,
               popConfirm: {
                 title: '确认删除该班次吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

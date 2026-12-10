@@ -21,7 +21,7 @@ export interface MesMdWorkstationMachineRespVO {
   createTime?: Date; // 创建时间
 }
 
-/** 查询工作站设备资源列表 */
+/** 查询设备资源列表 */
 export function getWorkstationMachineList(workstationId: number) {
   return requestClient.get<MesMdWorkstationMachineRespVO[]>(
     '/mes/md-workstation-machine/list-by-workstation',
@@ -29,14 +29,14 @@ export function getWorkstationMachineList(workstationId: number) {
   );
 }
 
-/** 新增工作站设备资源 */
+/** 新增设备资源 */
 export function createWorkstationMachine(
   data: MesMdWorkstationMachineSaveReqVO,
 ) {
   return requestClient.post<number>('/mes/md-workstation-machine/create', data);
 }
 
-/** 删除工作站设备资源 */
+/** 删除设备资源 */
 export function deleteWorkstationMachine(id: number) {
   return requestClient.delete<boolean>(
     `/mes/md-workstation-machine/delete?id=${id}`,

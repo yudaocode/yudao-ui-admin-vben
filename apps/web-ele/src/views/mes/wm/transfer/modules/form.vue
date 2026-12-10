@@ -1,3 +1,4 @@
+<!-- 转移单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -28,12 +29,11 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
-const formData = ref<MesWmTransferRespVO>();
+const formData = ref<Partial<MesWmTransferRespVO>>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
 const isEditable = computed(() =>
-  // 是否为编辑模式（可保存）
   ['create', 'update'].includes(formType.value),
 );
 const isConfirm = computed(() => formType.value === 'confirm'); // 是否为到货确认模式
@@ -41,11 +41,10 @@ const isStock = computed(() => formType.value === 'stock'); // 是否为上架�
 const isFinish = computed(() => formType.value === 'finish'); // 是否为执行转移模式
 const canSubmit = computed(
   () =>
-    // 编辑态草稿可提交
     formType.value === 'update' &&
     formData.value?.status === MesWmTransferStatusEnum.PREPARE,
-);
-const getTitle = computed(() => {
+); // 编辑态草稿可提交
+const title = computed(() => {
   switch (formType.value) {
     case 'confirm': {
       return '到货确认';
@@ -164,7 +163,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesWmTransferSaveReqVO;
     try {
       if (formData.value?.id) {
@@ -195,7 +193,6 @@ const [Modal, modalApi] = useVbenModal({
       originalSnapshot.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -204,7 +201,6 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock();
       try {
         formData.value = await getTransfer(data.id);
-        // 设置到 values
         await formApi.setValues(formData.value);
       } finally {
         modalApi.unlock();
@@ -216,7 +212,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 非新建模式展示物料信息 -->
     <template v-if="formData?.id">

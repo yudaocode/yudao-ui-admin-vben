@@ -1,3 +1,4 @@
+<!-- 转移单明细列表 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -38,6 +39,7 @@ async function handleDelete(row: MesWmTransferDetailRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteTransferDetail(row.id!);
     message.success(
       $t('ui.actionMessage.deleteSuccess', [row.toWarehouseName]),

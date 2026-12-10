@@ -1,3 +1,4 @@
+<!-- 工具列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesTmToolRespVO } from '#/api/mes/tm/tool';
@@ -25,17 +26,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建工具 */
+/** 新增工具 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 查看工具 */
+/** 查看工具详情 */
 function handleDetail(row: MesTmToolRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
@@ -52,8 +53,10 @@ async function handleDelete(row: MesTmToolRespVO) {
     duration: 0,
   });
   try {
-    await deleteTool(row.id!);
+    // 发起删除
+    await deleteTool(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -62,6 +65,7 @@ async function handleDelete(row: MesTmToolRespVO) {
 
 /** 导出工具 */
 async function handleExport() {
+  // 发起导出
   const data = await exportTool({
     ...(await gridApi.formApi.getValues()),
     toolTypeId: selectedToolTypeId.value,
@@ -116,7 +120,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <div class="flex h-full w-full">
       <Card class="mr-4 h-full w-1/6">
         <TmToolTypeList @select="handleToolTypeSelect" />
@@ -175,5 +178,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,7 +1,8 @@
+<!-- 采购入库单详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/itemreceipt';
-import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/itemreceipt/line';
+import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/item-receipt';
+import type { MesWmItemReceiptLineRespVO } from '#/api/mes/wm/item-receipt/line';
 
 import { nextTick, ref } from 'vue';
 
@@ -11,8 +12,8 @@ import { formatDateTime } from '@vben/utils';
 import { Descriptions, DescriptionsItem, Spin } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getItemReceipt } from '#/api/mes/wm/itemreceipt';
-import { getItemReceiptLinePage } from '#/api/mes/wm/itemreceipt/line';
+import { getItemReceipt } from '#/api/mes/wm/item-receipt';
+import { getItemReceiptLinePage } from '#/api/mes/wm/item-receipt/line';
 
 /** 后端入库单头无仓库/库区/库位名称，沿用原页面展示（为空时显示占位） */
 type ItemReceiptDetail = MesWmItemReceiptRespVO & {
@@ -21,7 +22,7 @@ type ItemReceiptDetail = MesWmItemReceiptRespVO & {
   warehouseName?: string;
 };
 
-const loading = ref(false); // 详情加载状态
+const loading = ref(false);
 const receiptId = ref<number>(); // 当前采购入库单编号
 const receipt = ref<ItemReceiptDetail>(); // 当前采购入库单详情
 
@@ -95,17 +96,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesWmItemReceiptLineRespVO>,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       receiptId.value = undefined;
       receipt.value = undefined;
       return;
     }
-    const data = modalApi.getData() as { id?: number };
-    if (!data?.id) {
-      return;
-    }
+    const data = modalApi.getData();
+    if (!data?.id) return;
     receiptId.value = data.id;
     loading.value = true;
     modalApi.lock();

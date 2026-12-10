@@ -1,6 +1,7 @@
+<!-- 生产排产列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesProWorkOrderRespVO } from '#/api/mes/pro/workorder';
+import type { MesProWorkOrderRespVO } from '#/api/mes/pro/work-order';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -15,7 +16,7 @@ import { Button, Card } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getGanttTaskList } from '#/api/mes/pro/task';
-import { getWorkOrderPage } from '#/api/mes/pro/workorder';
+import { getWorkOrderPage } from '#/api/mes/pro/work-order';
 
 import { GanttChart } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
@@ -29,7 +30,7 @@ const [ScheduleModal, scheduleModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
   loadGanttPreview();

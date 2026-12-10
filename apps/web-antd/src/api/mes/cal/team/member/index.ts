@@ -26,7 +26,7 @@ export interface MesCalTeamMemberRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 创建班组成员 */
+/** 新增班组成员 */
 export function createTeamMember(data: MesCalTeamMemberSaveReqVO) {
   return requestClient.post<number>('/mes/cal/team-member/create', data);
 }

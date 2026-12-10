@@ -48,7 +48,7 @@ export function getSimpleWorkshopList() {
   );
 }
 
-/** 查询车间详情 */
+/** 查询车间 */
 export function getWorkshop(id: number) {
   return requestClient.get<MesMdWorkshopRespVO>(
     `/mes/md-workshop/get?id=${id}`,
@@ -60,7 +60,7 @@ export function createWorkshop(data: MesMdWorkshopSaveReqVO) {
   return requestClient.post<number>('/mes/md-workshop/create', data);
 }
 
-/** 修改车间 */
+/** 更新车间 */
 export function updateWorkshop(data: MesMdWorkshopSaveReqVO) {
   return requestClient.put<boolean>('/mes/md-workshop/update', data);
 }
@@ -70,7 +70,7 @@ export function deleteWorkshop(id: number) {
   return requestClient.delete<boolean>(`/mes/md-workshop/delete?id=${id}`);
 }
 
-/** 导出车间 */
+/** 导出车间 Excel */
 export function exportWorkshop(params: MesMdWorkshopPageReqVO) {
   return requestClient.download('/mes/md-workshop/export-excel', { params });
 }

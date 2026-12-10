@@ -29,11 +29,13 @@ const [Descriptions] = useDescription({
   useCard: false,
 });
 
+/** 打开条码弹窗 */
 function openModal(row: Partial<MesWmBarcodeRespVO>) {
   open.value = true;
   barcodeData.value = { ...row };
 }
 
+/** 按业务对象加载条码并打开弹窗 */
 async function openByBusiness(
   bizId: number,
   bizType: number,
@@ -59,8 +61,7 @@ async function openByBusiness(
   }
 }
 
-defineExpose({ open: openModal, openByBusiness });
-
+/** 转义 HTML 特殊字符 */
 function escapeHtml(value: string) {
   return value
     .replaceAll('&', '&amp;')
@@ -110,6 +111,7 @@ function handlePrint() {
   });
 }
 
+/** 下载条码图片 */
 function handleDownload() {
   const base64 = barcodeRef.value?.getImageBase64();
   if (!base64) {
@@ -123,6 +125,7 @@ function handleDownload() {
   message.success('下载成功');
 }
 
+/** 生成条码 */
 async function handleGenerate() {
   const { bizCode, bizId, bizName, bizType } = barcodeData.value;
   if (!bizType || !bizId) {
@@ -141,6 +144,8 @@ async function handleGenerate() {
     barcodeData.value = { ...data };
   }
 }
+
+defineExpose({ open: openModal, openByBusiness });
 </script>
 
 <template>

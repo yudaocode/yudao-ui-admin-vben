@@ -37,7 +37,7 @@ export function getOqcLinePage(params: MesQcOqcLinePageReqVO) {
   );
 }
 
-/** 查询出货检验单行详情 */
+/** 查询出货检验单行 */
 export function getOqcLine(id: number) {
   return requestClient.get<MesQcOqcLineRespVO>(`/mes/qc/oqc/line/get?id=${id}`);
 }

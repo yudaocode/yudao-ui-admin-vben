@@ -32,7 +32,7 @@ const isEditable = computed(() =>
 );
 const formOpen = ref(false); // 成员表单是否打开
 const formLoading = ref(false); // 成员表单提交中
-const list = ref<MesCalTeamMemberRespVO[]>([]); // 成员列表
+const list = ref<MesCalTeamMemberRespVO[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -114,8 +114,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesCalTeamMemberRespVO>,
 });
 
-/** 加载成员列表 */
-async function getList() {
+/** 刷新成员列表 */
+async function handleRefresh() {
   gridApi.setLoading(true);
   try {
     list.value = await getTeamMemberListByTeam(props.teamId);
@@ -125,8 +125,8 @@ async function getList() {
   }
 }
 
-/** 打开成员表单 */
-async function openForm() {
+/** 新增成员 */
+async function handleForm() {
   formOpen.value = true;
   await formApi.reset();
   await formApi.setValues({ teamId: props.teamId });
@@ -134,17 +134,17 @@ async function openForm() {
 
 /** 提交成员表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesCalTeamMemberSaveReqVO;
+    // 提交请求
     await createTeamMember(data);
     formOpen.value = false;
     message.success($t('ui.actionMessage.operationSuccess'));
-    await getList();
+    await handleRefresh();
   } finally {
     formLoading.value = false;
   }
@@ -152,16 +152,17 @@ async function submitForm() {
 
 /** 删除成员 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteTeamMember(id);
   message.success($t('ui.actionMessage.deleteSuccess', ['成员']));
-  await getList();
+  await handleRefresh();
 }
 
 watch(
   () => props.teamId,
   (value) => {
     if (value) {
-      getList();
+      handleRefresh();
     }
   },
   { immediate: true },
@@ -172,7 +173,7 @@ watch(
   <div>
     <div v-if="isEditable" class="mb-3 flex items-center justify-start">
       <TableAction
-        :actions="[{ label: '添加成员', type: 'primary', onClick: openForm }]"
+        :actions="[{ label: '添加成员', type: 'primary', onClick: handleForm }]"
       />
     </div>
     <Grid class="w-full">
@@ -185,7 +186,7 @@ watch(
               danger: true,
               popConfirm: {
                 title: '确认删除该成员吗？',
-                confirm: handleDelete.bind(null, row.id!),
+                confirm: handleDelete.bind(null, row.id),
               },
             },
           ]"

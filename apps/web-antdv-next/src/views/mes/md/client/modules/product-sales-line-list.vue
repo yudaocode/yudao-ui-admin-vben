@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesWmProductSalesLineRespVO } from '#/api/mes/wm/productsales/line';
+import type { MesWmProductSalesLineRespVO } from '#/api/mes/wm/product-sales/line';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { Button } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getProductSalesLinePage } from '#/api/mes/wm/productsales/line';
+import { getProductSalesLinePage } from '#/api/mes/wm/product-sales/line';
 import { MdItemForm } from '#/views/mes/md/item/components';
 
 const props = defineProps<{

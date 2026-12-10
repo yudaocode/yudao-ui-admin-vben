@@ -1,0 +1,91 @@
+<!-- 发货通知单行新增和编辑表单 -->
+<script lang="ts" setup>
+import type {
+  MesWmSalesNoticeLineRespVO,
+  MesWmSalesNoticeLineSaveReqVO,
+} from '#/api/mes/wm/sales-notice/line';
+
+import { computed, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { ElMessage } from 'element-plus';
+
+import { useVbenForm } from '#/adapter/form';
+import {
+  createSalesNoticeLine,
+  getSalesNoticeLine,
+  updateSalesNoticeLine,
+} from '#/api/mes/wm/sales-notice/line';
+import { $t } from '#/locales';
+
+import { useLineFormSchema } from '../data';
+
+const emit = defineEmits<{ success: [] }>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}发货通知单行`,
+);
+const formData = ref<Partial<MesWmSalesNoticeLineRespVO>>();
+const noticeId = ref<number>(); // 所属通知单编号
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+    formItemClass: 'col-span-1',
+    labelWidth: 'auto',
+  },
+  layout: 'horizontal',
+  schema: useLineFormSchema(),
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-3',
+});
+
+const [Modal, modalApi] = useVbenModal({
+  async onConfirm() {
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    modalApi.lock();
+    const data = (await formApi.getValues()) as MesWmSalesNoticeLineSaveReqVO;
+    data.noticeId = noticeId.value as number;
+    try {
+      await (formData.value?.id
+        ? updateSalesNoticeLine({ ...data, id: formData.value.id })
+        : createSalesNoticeLine(data));
+      // 关闭并提示
+      await modalApi.close();
+      emit('success');
+      ElMessage.success($t('ui.actionMessage.operationSuccess'));
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      formData.value = undefined;
+      return;
+    }
+    const data = modalApi.getData() as { id?: number; noticeId: number };
+    noticeId.value = data.noticeId;
+    if (!data.id) {
+      return;
+    }
+    modalApi.lock();
+    try {
+      formData.value = await getSalesNoticeLine(data.id);
+      await formApi.setValues(formData.value);
+    } finally {
+      modalApi.unlock();
+    }
+  },
+});
+</script>
+
+<template>
+  <Modal :title="title" class="w-3/5">
+    <Form class="mx-4" />
+  </Modal>
+</template>

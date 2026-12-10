@@ -1,3 +1,4 @@
+<!-- 质检指标选择器 -->
 <script lang="ts" setup>
 import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
@@ -41,7 +42,6 @@ const selectedItem = ref<MesQcIndicatorRespVO>(); // 当前选中指标
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 选择器展示名称
 const showClear = computed(
   () =>
-    // 是否显示清空图标
     props.allowClear &&
     !props.disabled &&
     hovering.value &&

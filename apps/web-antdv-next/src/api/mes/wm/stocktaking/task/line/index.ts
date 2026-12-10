@@ -64,7 +64,7 @@ export function getSimpleStockTakingTaskLineList(taskId: number) {
   );
 }
 
-/** 查询盘点任务行详情 */
+/** 查询盘点任务行 */
 export function getStockTakingTaskLine(id: number) {
   return requestClient.get<MesWmStockTakingTaskLineRespVO>(
     '/mes/wm/stocktaking-task-line/get',
@@ -82,7 +82,7 @@ export function createStockTakingTaskLine(
   );
 }
 
-/** 修改盘点任务行 */
+/** 更新盘点任务行 */
 export function updateStockTakingTaskLine(
   data: MesWmStockTakingTaskLineSaveReqVO,
 ) {

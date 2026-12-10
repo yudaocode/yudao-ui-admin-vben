@@ -48,7 +48,7 @@ export function getCheckPlanPage(params: MesDvCheckPlanPageReqVO) {
   );
 }
 
-/** 查询点检保养方案详情 */
+/** 查询点检保养方案 */
 export function getCheckPlan(id: number) {
   return requestClient.get<MesDvCheckPlanRespVO>(
     `/mes/dv/check-plan/get?id=${id}`,
@@ -60,7 +60,7 @@ export function createCheckPlan(data: MesDvCheckPlanSaveReqVO) {
   return requestClient.post<number>('/mes/dv/check-plan/create', data);
 }
 
-/** 修改点检保养方案 */
+/** 更新点检保养方案 */
 export function updateCheckPlan(data: MesDvCheckPlanSaveReqVO) {
   return requestClient.put<boolean>('/mes/dv/check-plan/update', data);
 }
@@ -80,7 +80,7 @@ export function deleteCheckPlan(id: number) {
   return requestClient.delete<boolean>(`/mes/dv/check-plan/delete?id=${id}`);
 }
 
-/** 导出点检保养方案 */
+/** 导出点检保养方案 Excel */
 export function exportCheckPlan(params: MesDvCheckPlanPageReqVO) {
   return requestClient.download('/mes/dv/check-plan/export-excel', { params });
 }

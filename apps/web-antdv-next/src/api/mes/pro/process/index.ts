@@ -46,7 +46,7 @@ export function getSimpleProcessList() {
   );
 }
 
-/** 查询生产工序详情 */
+/** 查询生产工序 */
 export function getProcess(id: number) {
   return requestClient.get<MesProProcessRespVO>(
     `/mes/pro/process/get?id=${id}`,
@@ -58,7 +58,7 @@ export function createProcess(data: MesProProcessSaveReqVO) {
   return requestClient.post<number>('/mes/pro/process/create', data);
 }
 
-/** 修改生产工序 */
+/** 更新生产工序 */
 export function updateProcess(data: MesProProcessSaveReqVO) {
   return requestClient.put<boolean>('/mes/pro/process/update', data);
 }

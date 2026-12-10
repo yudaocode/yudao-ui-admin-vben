@@ -37,7 +37,7 @@ export function getRqcLinePage(params: MesQcRqcLinePageReqVO) {
   );
 }
 
-/** 查询退货检验单行详情 */
+/** 查询退货检验单行 */
 export function getRqcLine(id: number) {
   return requestClient.get<MesQcRqcLineRespVO>(`/mes/qc/rqc/line/get?id=${id}`);
 }

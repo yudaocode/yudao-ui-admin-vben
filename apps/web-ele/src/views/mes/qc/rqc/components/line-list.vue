@@ -1,3 +1,4 @@
+<!-- 退货检验单检验项列表 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -25,9 +26,9 @@ const [DefectModal, defectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 缺陷记录变更后，刷新本表格并通知父组件刷新主表统计 */
@@ -80,7 +81,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <div>
-    <DefectModal @success="handleDefectChanged" />
     <Grid table-title="检验项">
       <template #actions="{ row }">
         <TableAction
@@ -96,5 +96,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 缺陷记录弹窗 -->
+    <DefectModal @success="handleDefectChanged" />
   </div>
 </template>

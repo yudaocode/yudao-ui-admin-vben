@@ -76,7 +76,7 @@ export function getIndicatorResultPage(params: MesQcIndicatorResultPageReqVO) {
   );
 }
 
-/** 查询检验结果明细（含检测项模板）：编辑传 id，新增不传 */
+/** 查询检验结果详情（含检测项模板） */
 export function getIndicatorResultDetail(
   qcId: number,
   qcType: number,
@@ -93,7 +93,7 @@ export function createIndicatorResult(data: MesQcIndicatorResultSaveReqVO) {
   return requestClient.post<number>('/mes/qc/indicator-result/create', data);
 }
 
-/** 修改检验结果 */
+/** 更新检验结果 */
 export function updateIndicatorResult(data: MesQcIndicatorResultSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/indicator-result/update', data);
 }

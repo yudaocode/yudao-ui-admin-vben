@@ -17,7 +17,7 @@ import { getDictOptions } from '@vben/hooks';
 import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import {
   MdItemSelect,
   MdProductBomSelect,
@@ -28,7 +28,7 @@ import { RouteColorPicker } from './components';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 工艺路线表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,
@@ -101,7 +101,7 @@ export function useFormSchema(
   ];
 }
 
-/** 列表搜索表单 */
+/** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -135,7 +135,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表字段 */
+/** 列表的字段 */
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,

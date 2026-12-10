@@ -91,7 +91,7 @@ export function getIpqcPage(params: MesQcIpqcPageReqVO) {
   });
 }
 
-/** 查询过程检验单详情 */
+/** 查询过程检验单 */
 export function getIpqc(id: number) {
   return requestClient.get<MesQcIpqcRespVO>(`/mes/qc/ipqc/get?id=${id}`);
 }
@@ -101,7 +101,7 @@ export function createIpqc(data: MesQcIpqcSaveReqVO) {
   return requestClient.post<number>('/mes/qc/ipqc/create', data);
 }
 
-/** 修改过程检验单 */
+/** 更新过程检验单 */
 export function updateIpqc(data: MesQcIpqcSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/ipqc/update', data);
 }
@@ -116,7 +116,7 @@ export function deleteIpqc(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/ipqc/delete?id=${id}`);
 }
 
-/** 导出过程检验单 */
+/** 导出过程检验单 Excel */
 export function exportIpqc(params: MesQcIpqcPageReqVO) {
   return requestClient.download('/mes/qc/ipqc/export-excel', { params });
 }

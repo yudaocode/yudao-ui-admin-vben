@@ -47,7 +47,7 @@ export function getSimpleToolTypeList() {
   );
 }
 
-/** 查询工具类型详情 */
+/** 查询工具类型 */
 export function getToolType(id: number) {
   return requestClient.get<MesTmToolTypeRespVO>(
     `/mes/tm/tool-type/get?id=${id}`,
@@ -59,7 +59,7 @@ export function createToolType(data: MesTmToolTypeSaveReqVO) {
   return requestClient.post<number>('/mes/tm/tool-type/create', data);
 }
 
-/** 修改工具类型 */
+/** 更新工具类型 */
 export function updateToolType(data: MesTmToolTypeSaveReqVO) {
   return requestClient.put<boolean>('/mes/tm/tool-type/update', data);
 }
@@ -69,7 +69,7 @@ export function deleteToolType(id: number) {
   return requestClient.delete<boolean>(`/mes/tm/tool-type/delete?id=${id}`);
 }
 
-/** 导出工具类型 */
+/** 导出工具类型 Excel */
 export function exportToolType(params: MesTmToolTypePageReqVO) {
   return requestClient.download('/mes/tm/tool-type/export-excel', { params });
 }

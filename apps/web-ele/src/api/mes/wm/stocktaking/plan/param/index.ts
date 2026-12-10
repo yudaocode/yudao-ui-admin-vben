@@ -29,7 +29,7 @@ export interface MesWmStockTakingPlanParamRespVO {
   remark?: string; // 备注
 }
 
-/** 查询盘点方案条件分页 */
+/** 查询盘点方案参数分页 */
 export function getStockTakingPlanParamPage(
   params: MesWmStockTakingPlanParamPageReqVO,
 ) {
@@ -39,14 +39,14 @@ export function getStockTakingPlanParamPage(
   );
 }
 
-/** 查询盘点方案条件详情 */
+/** 查询盘点方案参数 */
 export function getStockTakingPlanParam(id: number) {
   return requestClient.get<MesWmStockTakingPlanParamRespVO>(
     `/mes/wm/stocktaking-plan-param/get?id=${id}`,
   );
 }
 
-/** 新增盘点方案条件 */
+/** 新增盘点方案参数 */
 export function createStockTakingPlanParam(
   data: MesWmStockTakingPlanParamSaveReqVO,
 ) {
@@ -56,7 +56,7 @@ export function createStockTakingPlanParam(
   );
 }
 
-/** 修改盘点方案条件 */
+/** 更新盘点方案参数 */
 export function updateStockTakingPlanParam(
   data: MesWmStockTakingPlanParamSaveReqVO,
 ) {
@@ -66,7 +66,7 @@ export function updateStockTakingPlanParam(
   );
 }
 
-/** 删除盘点方案条件 */
+/** 删除盘点方案参数 */
 export function deleteStockTakingPlanParam(id: number) {
   return requestClient.delete<boolean>(
     `/mes/wm/stocktaking-plan-param/delete?id=${id}`,

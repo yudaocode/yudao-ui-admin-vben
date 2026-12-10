@@ -46,7 +46,7 @@ export function getStockTakingPlanPage(params: MesWmStockTakingPlanPageReqVO) {
   );
 }
 
-/** 查询盘点方案详情 */
+/** 查询盘点方案 */
 export function getStockTakingPlan(id: number) {
   return requestClient.get<MesWmStockTakingPlanRespVO>(
     `/mes/wm/stocktaking-plan/get?id=${id}`,
@@ -58,12 +58,12 @@ export function createStockTakingPlan(data: MesWmStockTakingPlanSaveReqVO) {
   return requestClient.post<number>('/mes/wm/stocktaking-plan/create', data);
 }
 
-/** 修改盘点方案 */
+/** 更新盘点方案 */
 export function updateStockTakingPlan(data: MesWmStockTakingPlanSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/stocktaking-plan/update', data);
 }
 
-/** 修改盘点方案状态 */
+/** 更新盘点方案状态 */
 export function updateStockTakingPlanStatus(id: number, status: number) {
   return requestClient.put<boolean>(
     '/mes/wm/stocktaking-plan/update-status',
@@ -81,7 +81,7 @@ export function deleteStockTakingPlan(id: number) {
   );
 }
 
-/** 导出盘点方案 */
+/** 导出盘点方案 Excel */
 export function exportStockTakingPlan(params: MesWmStockTakingPlanPageReqVO) {
   return requestClient.download('/mes/wm/stocktaking-plan/export-excel', {
     params,

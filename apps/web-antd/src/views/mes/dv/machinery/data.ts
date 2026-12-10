@@ -14,7 +14,7 @@ import { getDictOptions } from '@vben/hooks';
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdWorkshopSelect } from '#/views/mes/md/workstation/components';
 
 import { DvMachineryTypeSelect } from './type/components';

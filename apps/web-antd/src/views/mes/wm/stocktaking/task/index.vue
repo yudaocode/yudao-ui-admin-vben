@@ -1,3 +1,4 @@
+<!-- 盘点任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmStockTakingTaskRespVO } from '#/api/mes/wm/stocktaking/task';
@@ -25,12 +26,12 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建盘点任务 */
+/** 新增盘点任务 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
@@ -57,7 +58,7 @@ function handleExecute(row: MesWmStockTakingTaskRespVO) {
 
 /** 取消盘点任务 */
 async function handleCancel(row: MesWmStockTakingTaskRespVO) {
-  await cancelStockTaking(row.id!);
+  await cancelStockTaking(row.id);
   message.success('取消成功');
   handleRefresh();
 }
@@ -69,16 +70,19 @@ async function handleDelete(row: MesWmStockTakingTaskRespVO) {
     duration: 0,
   });
   try {
-    await deleteStockTaking(row.id!);
+    // 发起删除
+    await deleteStockTaking(row.id);
     message.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 导出表格 */
+/** 导出盘点任务 */
 async function handleExport() {
+  // 发起导出
   const data = await exportStockTaking(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '盘点任务.xls', source: data });
 }
@@ -124,8 +128,6 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
         url="https://doc.iocoder.cn/mes/wm/stocktaking/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
 
     <Grid table-title="盘点任务列表">
       <template #toolbar-tools>
@@ -205,5 +207,8 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -1,3 +1,4 @@
+<!-- 质检方案指标项列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcTemplateIndicatorRespVO } from '#/api/mes/qc/template/indicator';
@@ -26,9 +27,9 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 创建指标项 */
@@ -47,10 +48,12 @@ async function handleDelete(row: MesQcTemplateIndicatorRespVO) {
     text: $t('ui.actionMessage.deleting', [row.indicatorName]),
   });
   try {
-    await deleteTemplateIndicator(row.id!);
+    // 发起删除
+    await deleteTemplateIndicator(row.id);
     ElMessage.success(
       $t('ui.actionMessage.deleteSuccess', [row.indicatorName]),
     );
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -86,7 +89,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <div>
-    <FormModal @success="handleRefresh" />
     <Grid table-title="检测指标项">
       <template v-if="!readonly" #toolbar-tools>
         <TableAction
@@ -131,5 +133,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </div>
 </template>

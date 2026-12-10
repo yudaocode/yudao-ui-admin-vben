@@ -45,7 +45,7 @@ export function getSimpleItemTypeList() {
   );
 }
 
-/** 查询物料产品分类详情 */
+/** 查询物料产品分类 */
 export function getItemType(id: number) {
   return requestClient.get<MesMdItemTypeRespVO>(
     `/mes/md/item-type/get?id=${id}`,
@@ -57,7 +57,7 @@ export function createItemType(data: MesMdItemTypeSaveReqVO) {
   return requestClient.post<number>('/mes/md/item-type/create', data);
 }
 
-/** 修改物料产品分类 */
+/** 更新物料产品分类 */
 export function updateItemType(data: MesMdItemTypeSaveReqVO) {
   return requestClient.put<boolean>('/mes/md/item-type/update', data);
 }

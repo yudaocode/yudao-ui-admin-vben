@@ -54,7 +54,7 @@ export function createDefectRecord(data: MesQcDefectRecordSaveReqVO) {
   return requestClient.post<number>('/mes/qc/defect-record/create', data);
 }
 
-/** 修改质检缺陷记录 */
+/** 更新质检缺陷记录 */
 export function updateDefectRecord(data: MesQcDefectRecordSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/defect-record/update', data);
 }

@@ -1,3 +1,4 @@
+<!-- 装箱单列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmPackageRespVO } from '#/api/mes/wm/packages';
@@ -23,18 +24,12 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const isExpanded = ref(true); // 树形表格是否展开
 
-/** 切换树形展开/收缩状态 */
-function handleExpand() {
-  isExpanded.value = !isExpanded.value;
-  gridApi.grid.setAllTreeExpand(isExpanded.value);
-}
-
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建装箱单 */
+/** 新增装箱单 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
@@ -55,12 +50,20 @@ async function handleDelete(row: MesWmPackageRespVO) {
     text: $t('ui.actionMessage.deleting', [row.code]),
   });
   try {
-    await deletePackage(row.id!);
+    // 发起删除
+    await deletePackage(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 展开或折叠全部装箱单 */
+function handleToggleExpandAll() {
+  isExpanded.value = !isExpanded.value;
+  gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -110,8 +113,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
 
-    <FormModal @success="handleRefresh" />
-
     <Grid table-title="装箱单列表">
       <template #toolbar-tools>
         <TableAction
@@ -126,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />
@@ -164,5 +165,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
   </Page>
 </template>

@@ -16,7 +16,7 @@ import { getDictOptions } from '@vben/hooks';
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
 import { StockTakingPlanConditionValueInput } from './components';
 

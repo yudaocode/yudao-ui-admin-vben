@@ -68,7 +68,7 @@ export function getSimpleWarehouseAreaList(locationId?: number) {
   );
 }
 
-/** 查询库位详情 */
+/** 查询库位 */
 export function getWarehouseArea(id: number) {
   return requestClient.get<MesWmWarehouseAreaRespVO>(
     `/mes/wm/warehouse-area/get?id=${id}`,
@@ -80,7 +80,7 @@ export function createWarehouseArea(data: MesWmWarehouseAreaSaveReqVO) {
   return requestClient.post<number>('/mes/wm/warehouse-area/create', data);
 }
 
-/** 修改库位 */
+/** 更新库位 */
 export function updateWarehouseArea(data: MesWmWarehouseAreaSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/warehouse-area/update', data);
 }

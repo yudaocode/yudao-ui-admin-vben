@@ -48,7 +48,7 @@ export interface MesTmToolRespVO {
   createTime: Date; // 创建时间
 }
 
-/** 查询工具台账分页 */
+/** 查询工具分页 */
 export function getToolPage(params: MesTmToolPageReqVO) {
   return requestClient.get<PageResult<MesTmToolRespVO>>('/mes/tm/tool/page', {
     params,
@@ -60,27 +60,27 @@ export function getToolSimpleList() {
   return requestClient.get<MesTmToolRespVO[]>('/mes/tm/tool/simple-list');
 }
 
-/** 查询工具台账详情 */
+/** 查询工具 */
 export function getTool(id: number) {
   return requestClient.get<MesTmToolRespVO>(`/mes/tm/tool/get?id=${id}`);
 }
 
-/** 新增工具台账 */
+/** 新增工具 */
 export function createTool(data: MesTmToolSaveReqVO) {
   return requestClient.post<number>('/mes/tm/tool/create', data);
 }
 
-/** 修改工具台账 */
+/** 更新工具 */
 export function updateTool(data: MesTmToolSaveReqVO) {
   return requestClient.put<boolean>('/mes/tm/tool/update', data);
 }
 
-/** 删除工具台账 */
+/** 删除工具 */
 export function deleteTool(id: number) {
   return requestClient.delete<boolean>(`/mes/tm/tool/delete?id=${id}`);
 }
 
-/** 导出工具台账 */
+/** 导出工具 Excel */
 export function exportTool(params: MesTmToolPageReqVO) {
   return requestClient.download('/mes/tm/tool/export-excel', { params });
 }

@@ -1,7 +1,7 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdItemRespVO } from '#/api/mes/md/item';
-import type { MesMdProductBomRespVO } from '#/api/mes/md/item/productBom';
+import type { MesMdProductBomRespVO } from '#/api/mes/md/item/product-bom';
 
 import { h, markRaw } from 'vue';
 
@@ -16,14 +16,14 @@ import { getDictOptions } from '@vben/hooks';
 import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
-import { generateAutoCode } from '#/api/mes/md/autocode/record';
+import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 import { MdItemTypeSelect } from '#/views/mes/md/item/type/components';
-import { MdUnitMeasureSelect } from '#/views/mes/md/unitmeasure/components';
+import { MdUnitMeasureSelect } from '#/views/mes/md/unit-measure/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 新增/修改物料产品的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(
   formType: FormType,
   formApi?: VbenFormApi,

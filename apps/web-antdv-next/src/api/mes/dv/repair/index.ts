@@ -70,7 +70,7 @@ export function getRepairPage(params: MesDvRepairPageReqVO) {
   );
 }
 
-/** 查询维修工单详情 */
+/** 查询维修工单 */
 export function getRepair(id: number) {
   return requestClient.get<MesDvRepairRespVO>(`/mes/dv/repair/get?id=${id}`);
 }
@@ -80,7 +80,7 @@ export function createRepair(data: MesDvRepairSaveReqVO) {
   return requestClient.post<number>('/mes/dv/repair/create', data);
 }
 
-/** 修改维修工单 */
+/** 更新维修工单 */
 export function updateRepair(data: MesDvRepairSaveReqVO) {
   return requestClient.put<boolean>('/mes/dv/repair/update', data);
 }
@@ -90,22 +90,22 @@ export function deleteRepair(id: number) {
   return requestClient.delete<boolean>(`/mes/dv/repair/delete?id=${id}`);
 }
 
-/** 导出维修工单 */
+/** 导出维修工单 Excel */
 export function exportRepair(params: MesDvRepairPageReqVO) {
   return requestClient.download('/mes/dv/repair/export-excel', { params });
 }
 
-/** 提交维修工单 */
+/** 提交维修工单（草稿→维修中） */
 export function submitRepair(id: number) {
   return requestClient.put<boolean>(`/mes/dv/repair/submit?id=${id}`);
 }
 
-/** 确认维修完成 */
+/** 确认维修完成（维修中→待验收） */
 export function confirmRepair(data: MesDvRepairConfirmReqVO) {
   return requestClient.put<boolean>('/mes/dv/repair/confirm', data);
 }
 
-/** 完成验收 */
+/** 完成验收（待验收→已确认） */
 export function finishRepair(id: number, result: number) {
   return requestClient.put<boolean>(
     `/mes/dv/repair/finish?id=${id}&result=${result}`,

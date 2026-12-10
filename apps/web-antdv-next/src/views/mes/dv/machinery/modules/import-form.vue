@@ -17,7 +17,7 @@ import { $t } from '#/locales';
 
 import { useImportFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -34,22 +34,21 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = await formApi.getValues();
     try {
+      // 提交请求
       const result = await importMachinery(data.file, data.updateSupport);
       const importData = result as MesDvMachineryImportRespVO;
       let text = `上传成功数量：${importData.createCodes?.length || 0}；`;
       text += `更新成功数量：${importData.updateCodes?.length || 0}；`;
       text += `更新失败数量：${Object.keys(importData.failureCodes || {}).length}；`;
       message.info(text);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

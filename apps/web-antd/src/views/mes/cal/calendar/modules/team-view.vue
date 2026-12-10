@@ -5,7 +5,8 @@ import { onMounted, ref } from 'vue';
 
 import { getTeamList } from '#/api/mes/cal/team';
 
-import { CalendarPanel, useCalendar } from '../components';
+import CalendarPanel from './panel.vue';
+import { useCalendar } from './use-calendar';
 
 const {
   calendarDayMap,

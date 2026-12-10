@@ -77,7 +77,7 @@ export function getRqcPage(params: MesQcRqcPageReqVO) {
   });
 }
 
-/** 查询退货检验单详情 */
+/** 查询退货检验单 */
 export function getRqc(id: number) {
   return requestClient.get<MesQcRqcRespVO>(`/mes/qc/rqc/get?id=${id}`);
 }
@@ -87,7 +87,7 @@ export function createRqc(data: MesQcRqcSaveReqVO) {
   return requestClient.post<number>('/mes/qc/rqc/create', data);
 }
 
-/** 修改退货检验单 */
+/** 更新退货检验单 */
 export function updateRqc(data: MesQcRqcSaveReqVO) {
   return requestClient.put<boolean>('/mes/qc/rqc/update', data);
 }
@@ -102,7 +102,7 @@ export function deleteRqc(id: number) {
   return requestClient.delete<boolean>(`/mes/qc/rqc/delete?id=${id}`);
 }
 
-/** 导出退货检验单 */
+/** 导出退货检验单 Excel */
 export function exportRqc(params: MesQcRqcPageReqVO) {
   return requestClient.download('/mes/qc/rqc/export-excel', { params });
 }

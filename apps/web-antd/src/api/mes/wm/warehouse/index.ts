@@ -49,7 +49,7 @@ export function getSimpleWarehouseList() {
   );
 }
 
-/** 查询仓库详情 */
+/** 查询仓库 */
 export function getWarehouse(id: number) {
   return requestClient.get<MesWmWarehouseRespVO>(
     `/mes/wm/warehouse/get?id=${id}`,
@@ -61,7 +61,7 @@ export function createWarehouse(data: MesWmWarehouseSaveReqVO) {
   return requestClient.post<number>('/mes/wm/warehouse/create', data);
 }
 
-/** 修改仓库 */
+/** 更新仓库 */
 export function updateWarehouse(data: MesWmWarehouseSaveReqVO) {
   return requestClient.put<boolean>('/mes/wm/warehouse/update', data);
 }

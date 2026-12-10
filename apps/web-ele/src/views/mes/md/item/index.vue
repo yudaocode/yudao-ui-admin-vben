@@ -1,3 +1,4 @@
+<!-- 物料产品列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesMdItemRespVO } from '#/api/mes/md/item';
@@ -40,17 +41,17 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建物料 */
+/** 新增物料 */
 function handleCreate() {
   formModalApi.setData({ formType: 'create' }).open();
 }
 
-/** 查看物料 */
+/** 查看物料详情 */
 function handleDetail(row: MesMdItemRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
 }
@@ -66,26 +67,29 @@ async function handleDelete(row: MesMdItemRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
-    await deleteItem(row.id!);
+    // 发起删除
+    await deleteItem(row.id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
+/** 导入物料 */
+function handleImport() {
+  importModalApi.open();
+}
+
 /** 导出物料 */
 async function handleExport() {
+  // 发起导出
   const data = await exportItem({
     ...(await gridApi.formApi.getValues()),
     itemTypeId: selectedItemTypeId.value,
   });
   downloadFileFromBlobPart({ fileName: '物料产品.xls', source: data });
-}
-
-/** 导入物料 */
-function handleImport() {
-  importModalApi.open();
 }
 
 /** 分类树点击 */
@@ -106,7 +110,7 @@ async function handleStatusChange(
   } catch {
     return false;
   }
-  await updateItemStatus(row.id!, newStatus);
+  await updateItemStatus(row.id, newStatus);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   return true;
 }
@@ -157,9 +161,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         url="https://doc.iocoder.cn/mes/md/product/"
       />
     </template>
-
-    <FormModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
 
     <div class="flex h-full w-full">
       <ElCard class="mr-4 h-full w-1/6">
@@ -237,5 +238,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Grid>
       </div>
     </div>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+    <!-- 导入弹窗 -->
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

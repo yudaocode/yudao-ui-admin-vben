@@ -1,3 +1,4 @@
+<!-- 安灯呼叫新增、处置和详情表单 -->
 <script lang="ts" setup>
 import type { FormType } from '../data';
 
@@ -25,7 +26,7 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create'); // 表单模式：新增 / 处置 / 详情
 const formData = ref<MesProAndonRecordRespVO>();
 const userStore = useUserStore();
@@ -66,6 +67,7 @@ async function handleSave() {
       status: MesProAndonStatusEnum.ACTIVE,
     });
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     ElMessage.success('保存成功');
   } finally {
@@ -94,6 +96,7 @@ async function handleFinish() {
       status: MesProAndonStatusEnum.HANDLED,
     });
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
     ElMessage.success('处置成功');
   } finally {
@@ -107,17 +110,16 @@ const [Modal, modalApi] = useVbenModal({
       await modalApi.close();
       return;
     }
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const data = (await formApi.getValues()) as MesProAndonRecordCreateReqVO;
     try {
+      // 提交请求
       await createAndonRecord(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -129,7 +131,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
@@ -155,7 +156,6 @@ const [Modal, modalApi] = useVbenModal({
           initial.handlerUserId = userStore.userInfo?.id;
         }
       }
-      // 设置到 values
       await formApi.setValues(initial);
     } finally {
       modalApi.unlock();

@@ -1,3 +1,4 @@
+<!-- 检验结果新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormType } from './data';
 
@@ -42,16 +43,14 @@ interface CtxData {
 
 defineOptions({ name: 'QcIndicatorResultForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
 const formType = ref<FormType>('create');
+const title = computed(
+  () => `${formType.value === 'update' ? '编辑' : '新增'}检验结果`,
+);
 const items = ref<IndicatorResultDetail[]>([]);
 const ctxData = ref<CtxData>();
-
-const getTitle = computed(() =>
-  formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['检验结果'])
-    : $t('ui.actionTitle.create', ['检验结果']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -79,15 +78,11 @@ function getValueOptions(dictType?: string) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!ctxData.value) {
-      return;
-    }
+    if (!ctxData.value) return;
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
     const head = (await formApi.getValues()) as MesQcIndicatorResultSaveReqVO;
     const submitItems = items.value.map((item) => {
       const submit: IndicatorResultDetail = {
@@ -115,6 +110,7 @@ const [Modal, modalApi] = useVbenModal({
       qcType: ctxData.value.qcType,
     };
     try {
+      // 提交请求
       if (formType.value === 'update') {
         await updateIndicatorResult(payload);
         message.success($t('ui.actionMessage.operationSuccess'));
@@ -122,8 +118,8 @@ const [Modal, modalApi] = useVbenModal({
         await createIndicatorResult(payload);
         message.success($t('ui.actionMessage.operationSuccess'));
       }
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -136,7 +132,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     formApi.setState({ schema: useQcIndicatorResultFormSchema(formApi) });
-    // 加载数据
     const data = modalApi.getData() as CtxData;
     ctxData.value = data;
     formType.value = data.formType;
@@ -158,7 +153,6 @@ const [Modal, modalApi] = useVbenModal({
             ? Number(item.value)
             : undefined,
       }));
-      // 设置到 values
       await formApi.setValues({
         id: detail.id,
         code: detail.code,
@@ -173,7 +167,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <div class="px-4">
       <Form />
       <Divider>检测值</Divider>
