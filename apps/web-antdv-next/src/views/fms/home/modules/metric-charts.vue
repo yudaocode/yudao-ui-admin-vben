@@ -71,8 +71,8 @@ const trendChartOptions = computed<EChartsOption>(() => {
       ),
     })),
   };
-}); // 趋势图配置
-const structureChartData = computed(() => buildStructureChartData()); // 科目构成图数据
+});
+const structureChartData = computed(() => buildStructureChartData());
 const structureChartOptions = computed<EChartsOption>(() => ({
   color: FMS_HOME_METRIC_COLORS,
   tooltip: {
@@ -90,11 +90,11 @@ const structureChartOptions = computed<EChartsOption>(() => ({
       data: structureChartData.value,
     },
   ],
-})); // 科目构成图配置
+}));
 
-const trendChartRef = ref(); // 趋势图组件
+const trendChartRef = ref();
 const { renderEcharts: renderTrendChart } = useEcharts(trendChartRef);
-const structureChartRef = ref(); // 科目构成图组件
+const structureChartRef = ref();
 const { renderEcharts: renderStructureChart } = useEcharts(structureChartRef);
 
 /** 渲染趋势图 */

@@ -12,7 +12,6 @@ const props = defineProps<{
   value: string; // 检查项结果文本
 }>();
 
-/** 状态标签颜色，对齐源 el-tag 的类型语义 */
 const tagColor = computed(
   () =>
     ({
@@ -21,7 +20,7 @@ const tagColor = computed(
       success: 'success',
       warning: 'warning',
     })[props.tagType],
-);
+); // 状态标签颜色
 </script>
 
 <template>

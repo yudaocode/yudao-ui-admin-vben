@@ -12,6 +12,7 @@ import dayjs from 'dayjs';
 import { z } from '#/adapter/form';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
+
 const formulaRuleOptions = getDictOptions(DICT_TYPE.FMS_FORMULA_RULE, 'number');
 const timeTypeOptions = getDictOptions(
   DICT_TYPE.FMS_CLOSING_TIME_TYPE,

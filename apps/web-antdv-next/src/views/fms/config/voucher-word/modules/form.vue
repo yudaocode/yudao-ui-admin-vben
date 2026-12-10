@@ -1,3 +1,4 @@
+<!-- 凭证字新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsVoucherWordRespVO,
@@ -18,15 +19,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}凭证字`);
 const formData = ref<FmsVoucherWordRespVO>();
-
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['凭证字'])
-    : $t('ui.actionTitle.create', ['凭证字']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -89,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[480px]">
+  <Modal :title="title" class="w-[480px]">
     <Form class="mx-4" />
   </Modal>
 </template>

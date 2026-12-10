@@ -1,3 +1,4 @@
+<!-- 数量金额明细账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
@@ -20,7 +21,7 @@ import {
 import { Button, Card } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import {
   exportLedgerQuantityDetail,
   getLedgerQuantityDetailList,
@@ -38,16 +39,16 @@ import {
 defineOptions({ name: 'FmsQuantityDetailLedger' });
 
 const router = useRouter();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const quantitySubjects = ref<FmsSubjectRespVO[]>([]); // 数量核算科目树
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const quantitySubjects = ref<FmsSubjectRespVO[]>([]);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -81,7 +82,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value;
   const [subjectList, accountingMonth] = await Promise.all([
-    getSubjectSimpleList(accountSetId.value),
+    getSimpleSubjectList(accountSetId.value),
     fmsStore.loadCurrentMonth(),
   ]);
   quantitySubjects.value = filterQuantitySubjects(handleTree(subjectList));

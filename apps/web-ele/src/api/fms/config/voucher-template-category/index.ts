@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** FMS 凭证模板分类保存 Request VO */
+/** FMS 凭证模板分类新增/修改 Request VO */
 export interface FmsVoucherTemplateCategorySaveReqVO {
   id?: number; // 分类编号
   accountSetId: number; // 账套编号
@@ -23,7 +23,7 @@ export function getVoucherTemplateCategoryList(accountSetId: number) {
 }
 
 /** 查询凭证模板分类精简列表 */
-export function getVoucherTemplateCategorySimpleList(accountSetId: number) {
+export function getSimpleVoucherTemplateCategoryList(accountSetId: number) {
   return requestClient.get<FmsVoucherTemplateCategoryRespVO[]>(
     '/fms/config/voucher-template-category/simple-list',
     { params: { accountSetId } },
@@ -40,7 +40,7 @@ export function createVoucherTemplateCategory(
   );
 }
 
-/** 修改凭证模板分类 */
+/** 更新凭证模板分类 */
 export function updateVoucherTemplateCategory(
   data: FmsVoucherTemplateCategorySaveReqVO,
 ) {

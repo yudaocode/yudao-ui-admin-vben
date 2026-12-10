@@ -24,19 +24,18 @@ defineOptions({ name: 'FmsVoucherImportForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
+const dialogVisible = ref(false);
 const step = ref(0); // 导入步骤
-const accountSetId = ref(0); // 账套编号
-const templateLoading = ref(false); // 导入模板的下载中
-const file = ref<File>(); // 待导入的文件
-const fileList = ref<UploadFile[]>([]); // 上传组件的文件列表
+const accountSetId = ref(0);
+const templateLoading = ref(false);
+const file = ref<File>();
+const fileList = ref<UploadFile[]>([]);
 const result = ref<FmsVoucherImportRespVO>(); // 凭证导入结果
 
-/** 凭证导入结果摘要 */
 const importResultSummary = computed(() => {
   const importResult = result.value;
   return `共 ${importResult?.totalVoucherCount || 0} 张凭证、${importResult?.totalRowCount || 0} 条分录，成功 ${importResult?.successVoucherCount || 0} 张、${importResult?.successRowCount || 0} 条，失败 ${importResult?.failureVoucherCount || 0} 张、${importResult?.failureRowCount || 0} 条`;
-});
+}); // 凭证导入结果摘要
 
 /** 打开凭证导入弹窗 */
 function open(id: number) {
@@ -88,7 +87,6 @@ async function submitImport() {
     result.value = importResult;
     step.value = 2;
     if (importResult.successVoucherCount > 0) {
-      // 发送导入成功的事件
       emit('success');
     }
   } catch {

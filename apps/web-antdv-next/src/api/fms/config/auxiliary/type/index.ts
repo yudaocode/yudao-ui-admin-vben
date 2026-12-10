@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** FMS 辅助核算类别创建或修改 Request VO */
+/** FMS 辅助核算类别新增/修改 Request VO */
 export interface FmsAuxiliaryTypeSaveReqVO {
   id?: number; // 编号
   accountSetId: number; // 账套编号
@@ -13,7 +13,7 @@ export interface FmsAuxiliaryTypeRespVO {
   name: string; // 名称
   systemPreset: boolean; // 是否系统预置
   accountSetId: number; // 账套编号
-  type: number; // 类型
+  type: number; // 类型，参见 FmsAuxiliaryTypeEnum 枚举
 }
 
 /** 查询辅助核算类别列表 */
@@ -25,7 +25,7 @@ export function getAuxiliaryTypeList(accountSetId: number) {
 }
 
 /** 查询辅助核算类别精简列表 */
-export function getAuxiliaryTypeSimpleList(accountSetId: number) {
+export function getSimpleAuxiliaryTypeList(accountSetId: number) {
   return requestClient.get<FmsAuxiliaryTypeRespVO[]>(
     '/fms/config/auxiliary-type/simple-list',
     { params: { accountSetId } },
@@ -37,7 +37,7 @@ export function createAuxiliaryType(data: FmsAuxiliaryTypeSaveReqVO) {
   return requestClient.post<number>('/fms/config/auxiliary-type/create', data);
 }
 
-/** 修改辅助核算类别 */
+/** 更新辅助核算类别 */
 export function updateAuxiliaryType(data: FmsAuxiliaryTypeSaveReqVO) {
   return requestClient.put<boolean>('/fms/config/auxiliary-type/update', data);
 }

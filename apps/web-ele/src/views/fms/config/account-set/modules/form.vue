@@ -1,3 +1,4 @@
+<!-- 账套新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsAccountSetRespVO,
@@ -19,13 +20,10 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}账套`);
 const formData = ref<FmsAccountSetRespVO>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['账套'])
-    : $t('ui.actionTitle.create', ['账套']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -126,7 +124,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
   </Modal>
 </template>

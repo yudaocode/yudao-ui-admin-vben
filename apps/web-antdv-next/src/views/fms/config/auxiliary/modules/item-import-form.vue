@@ -17,21 +17,21 @@ import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsAuxiliaryItemImportForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const formLoading = ref(false); // 导入的加载中
-const templateLoading = ref(false); // 模板下载的加载中
-const accountSetId = ref(0); // 账套编号
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>(); // 辅助核算类别
-const file = ref<File>(); // 待导入的文件
-const importResult = ref<FmsAuxiliaryItemImportRespVO>(); // 导入结果
+const formLoading = ref(false);
+const templateLoading = ref(false);
+const accountSetId = ref(0);
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>();
+const file = ref<File>();
+const importResult = ref<FmsAuxiliaryItemImportRespVO>();
 
 const failureRows = computed(() =>
   Object.entries(importResult.value?.failureReasons || {}).map(
     ([label, reason]) => ({ label, reason }),
   ),
-); // 导入失败列表
-const failureCount = computed(() => failureRows.value.length); // 导入失败数量
+);
+const failureCount = computed(() => failureRows.value.length);
 const templateTip = computed(() => {
   if (
     auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.CUSTOMER ||
@@ -43,7 +43,7 @@ const templateTip = computed(() => {
     return '编码、名称为必填项，规格、单位可选；已有编码不会被覆盖';
   }
   return '编码、名称为必填项；已有编码不会被覆盖';
-}); // 导入模板说明
+});
 
 const failureColumns = [
   { title: '导入行', dataIndex: 'label', ellipsis: true },

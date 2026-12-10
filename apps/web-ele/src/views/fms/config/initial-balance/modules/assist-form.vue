@@ -18,9 +18,9 @@ const emit = defineEmits<{
   success: [combinations: FmsAuxiliaryItemRespVO[][]];
 }>();
 
-const subject = ref<FmsInitialBalanceRespVO>(); // 当前科目
+const subject = ref<FmsInitialBalanceRespVO>();
 const selectedItems = ref<Record<number, FmsAuxiliaryItemRespVO[]>>({}); // 各类别选中的项目
-const selectedIds = ref<Record<number, number[]>>({}); // 各类别选中的项目编号（选择器 v-model）
+const selectedIds = ref<Record<number, number[]>>({}); // 各类别选中的项目编号，作为选择器的 v-model
 
 /** 构建表单 schema：科目展示 + 按辅助核算配置动态生成项目多选 */
 function useFormSchema(row: FmsInitialBalanceRespVO): VbenFormSchema[] {

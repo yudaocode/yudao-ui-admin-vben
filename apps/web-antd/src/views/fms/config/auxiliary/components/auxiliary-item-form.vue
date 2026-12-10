@@ -23,18 +23,20 @@ import { useItemFormSchema } from '../data';
 
 defineOptions({ name: 'FmsAuxiliaryItemForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const fmsStore = useFmsStore();
 
-const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>(); // 当前辅助核算类别
-const formData = ref<FmsAuxiliaryItemRespVO>(); // 编辑时的项目
+const title = computed(() =>
+  formData.value?.id
+    ? '编辑辅助核算'
+    : `新增${auxiliaryType.value?.name || '辅助核算'}`,
+);
+const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>();
+const formData = ref<FmsAuxiliaryItemRespVO>();
 
 const isInventory = computed(
   () => auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY,
-); // 是否存货类别
-const getTitle = computed(() =>
-  formData.value?.id ? '编辑辅助核算' : `新增${auxiliaryType.value?.name}`,
 );
 
 const [Form, formApi] = useVbenForm({
@@ -110,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

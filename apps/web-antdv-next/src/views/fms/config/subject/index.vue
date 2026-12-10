@@ -1,3 +1,4 @@
+<!-- 科目树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
@@ -35,14 +36,14 @@ defineOptions({ name: 'FmsSubject' });
 const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET); // 当前科目类型
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET);
 const subjectList = ref<FmsSubjectRespVO[]>([]); // 科目平铺列表
-const checkedIds = ref<number[]>([]); // 选中的科目编号
-const batchLoading = ref(false); // 批量操作的加载中
-const exportLoading = ref(false); // 导出的加载中
+const checkedIds = ref<number[]>([]);
+const batchLoading = ref(false);
+const exportLoading = ref(false);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -53,27 +54,27 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增科目 */
-function handleCreate() {
+/** 新增或编辑科目 */
+function handleForm(row?: FmsSubjectRespVO) {
+  const parent = row
+    ? subjectList.value.find((item) => item.id === row.parentId)
+    : undefined;
   formModalApi
-    .setData({ type: 'create', subjectType: subjectType.value })
+    .setData({
+      type: row ? 'update' : 'create',
+      subjectType: subjectType.value,
+      row,
+      parent,
+    })
     .open();
 }
 
-/** 编辑科目 */
-function handleEdit(row: FmsSubjectRespVO) {
-  const parent = subjectList.value.find((item) => item.id === row.parentId);
-  formModalApi
-    .setData({ type: 'update', subjectType: subjectType.value, row, parent })
-    .open();
-}
-
-/** 新建下级科目 */
+/** 新增下级科目 */
 function handleAppend(row: FmsSubjectRespVO) {
   // 附带当前下级科目，用于建议下级科目编码
   const parent = {
@@ -85,10 +86,54 @@ function handleAppend(row: FmsSubjectRespVO) {
     .open();
 }
 
-/** 科目导入 */
+/** 删除科目 */
+async function handleDelete(row: FmsSubjectRespVO) {
+  if (!accountSetId.value) return;
+  try {
+    await confirm(`确认删除科目“${row.code} ${row.name}”吗？`);
+    await deleteSubjectList(accountSetId.value, [row.id!]);
+    message.success('删除成功');
+    handleRefresh();
+  } catch {}
+}
+
+/** 批量删除科目 */
+async function handleDeleteBatch() {
+  if (!accountSetId.value || checkedIds.value.length === 0) return;
+  try {
+    await confirm(`确认删除选中的 ${checkedIds.value.length} 个科目吗？`);
+    batchLoading.value = true;
+    await deleteSubjectList(accountSetId.value, checkedIds.value);
+    message.success('删除成功');
+    handleRefresh();
+  } catch {
+    //
+  } finally {
+    batchLoading.value = false;
+  }
+}
+
+/** 导入科目 */
 function handleImport() {
   if (!accountSetId.value) return;
   importModalApi.setData({ accountSetId: accountSetId.value }).open();
+}
+
+/** 导出科目 */
+async function handleExport() {
+  if (!accountSetId.value || exportLoading.value) return;
+  try {
+    await confirm('是否确认导出科目数据？');
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
+    const data = await exportSubject(accountSetId.value, subjectType.value);
+    downloadFileFromBlobPart({ fileName: '科目设置.xlsx', source: data });
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 /** 修改科目状态 */
@@ -111,17 +156,6 @@ async function handleStatusChange(checked: boolean, row: FmsSubjectRespVO) {
   handleRefresh();
 }
 
-/** 删除科目 */
-async function handleDelete(row: FmsSubjectRespVO) {
-  if (!accountSetId.value) return;
-  try {
-    await confirm(`确认删除科目“${row.code} ${row.name}”吗？`);
-    await deleteSubjectList(accountSetId.value, [row.id!]);
-    message.success('删除成功');
-    handleRefresh();
-  } catch {}
-}
-
 /** 批量修改科目状态 */
 async function handleBatchStatus(status: number) {
   if (!accountSetId.value || checkedIds.value.length === 0) return;
@@ -140,39 +174,6 @@ async function handleBatchStatus(status: number) {
     //
   } finally {
     batchLoading.value = false;
-  }
-}
-
-/** 批量删除科目 */
-async function handleBatchDelete() {
-  if (!accountSetId.value || checkedIds.value.length === 0) return;
-  try {
-    await confirm(`确认删除选中的 ${checkedIds.value.length} 个科目吗？`);
-    batchLoading.value = true;
-    await deleteSubjectList(accountSetId.value, checkedIds.value);
-    message.success('删除成功');
-    handleRefresh();
-  } catch {
-    //
-  } finally {
-    batchLoading.value = false;
-  }
-}
-
-/** 导出科目 */
-async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return;
-  try {
-    await confirm('是否确认导出科目数据？');
-  } catch {
-    return;
-  }
-  exportLoading.value = true;
-  try {
-    const data = await exportSubject(accountSetId.value, subjectType.value);
-    downloadFileFromBlobPart({ fileName: '科目设置.xlsx', source: data });
-  } finally {
-    exportLoading.value = false;
   }
 }
 
@@ -199,18 +200,17 @@ function getBatchDropDownActions() {
     actions.push({
       label: '批量删除',
       danger: true,
-      onClick: handleBatchDelete,
+      onClick: handleDeleteBatch,
     });
   }
   return actions;
 }
 
-/** 是否展示批量操作 */
 const hasBatchPermission = computed(
   () =>
     hasAccessByCodes(['fms:config:subject:update']) ||
     hasAccessByCodes(['fms:config:subject:delete']),
-);
+); // 是否展示批量操作
 
 /** 记录表格选中项 */
 function handleRowCheckboxChange({ records }: { records: FmsSubjectRespVO[] }) {
@@ -317,7 +317,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 icon: ACTION_ICON.ADD,
                 auth: ['fms:config:subject:create'],
                 ifShow: () => fmsStore.isAccountSetWritable,
-                onClick: handleCreate,
+                onClick: () => handleForm(),
               },
               {
                 label: '导入',
@@ -384,10 +384,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               auth: ['fms:config:subject:update'],
               ifShow: () => fmsStore.isAccountSetWritable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
-              label: '新建下级',
+              label: '新增下级',
               type: 'link',
               auth: ['fms:config:subject:create'],
               ifShow: () => fmsStore.isAccountSetWritable,

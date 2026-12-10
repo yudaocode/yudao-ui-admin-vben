@@ -14,9 +14,8 @@ import { formatAmount } from '#/views/fms/utils/format';
 
 defineOptions({ name: 'FmsTrialBalanceDialog' });
 
-const result = ref<FmsTrialBalanceRespVO>(); // 试算平衡结果
+const result = ref<FmsTrialBalanceRespVO>();
 
-// 试算平衡明细行
 const rows = computed(() =>
   result.value
     ? [

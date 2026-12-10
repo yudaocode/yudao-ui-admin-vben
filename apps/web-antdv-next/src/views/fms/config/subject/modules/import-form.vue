@@ -17,26 +17,26 @@ import {
 
 defineOptions({ name: 'FmsSubjectImportForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于导入成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formLoading = ref(false); // 表单的加载中
-const templateLoading = ref(false); // 导入模板的下载中
-const accountSetId = ref(0); // 当前账套编号
-const file = ref<File>(); // 待导入的文件
-const fileList = ref<UploadFile[]>([]); // 上传组件的文件列表
-const importResult = ref<FmsSubjectImportRespVO>(); // 导入结果
+const formLoading = ref(false);
+const templateLoading = ref(false);
+const accountSetId = ref(0);
+const file = ref<File>();
+const fileList = ref<UploadFile[]>([]);
+const importResult = ref<FmsSubjectImportRespVO>();
 
 const failureRows = computed(() =>
   Object.entries(importResult.value?.failureReasons || {}).map(
     ([label, reason]) => ({ label, reason }),
   ),
-); // 导入失败明细
-const failureCount = computed(() => failureRows.value.length); // 导入失败数量
+);
+const failureCount = computed(() => failureRows.value.length);
 
 const failureColumns = [
   { dataIndex: 'label', title: '导入行', width: 220, ellipsis: true },
   { dataIndex: 'reason', title: '失败原因', width: 260, ellipsis: true },
-]; // 导入失败明细列
+];
 
 /** 上传前：拦截文件，等待手动提交导入 */
 function beforeUpload(uploadFile: File) {
@@ -53,7 +53,7 @@ function handleRemove() {
   file.value = undefined;
 }
 
-/** 下载模板操作 */
+/** 下载导入模板 */
 async function handleDownloadTemplate() {
   templateLoading.value = true;
   try {

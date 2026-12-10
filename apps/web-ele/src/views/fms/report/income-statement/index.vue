@@ -1,3 +1,4 @@
+<!-- 利润表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsReportItemRespVO, FmsReportListReqVO } from '#/api/fms/report';
@@ -30,18 +31,18 @@ import { useGridColumns } from './data';
 
 defineOptions({ name: 'FmsIncomeStatement' });
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const exportLoading = ref(false); // 导出的加载中
-const list = ref<FmsReportItemRespVO[]>([]); // 利润表的项目列表
-const checkResult = ref<FmsIncomeStatementCheckRespVO>(); // 检查结果
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const exportLoading = ref(false);
+const list = ref<FmsReportItemRespVO[]>([]);
+const checkResult = ref<FmsIncomeStatementCheckRespVO>();
 const periodLabel = ref(''); // 会计期间文本，用于打印和导出文件名
 const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',
   endMonth: '',
 });
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>(); // 公式编辑弹窗
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -57,7 +58,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<FmsReportItemRespVO>,
 });
 
-watch(accountSetId, () => getList());
+watch(accountSetId, () => handleRefresh());
 
 /** 工具栏查询 */
 async function handleQuery(value: {
@@ -67,11 +68,11 @@ async function handleQuery(value: {
 }) {
   periodLabel.value = value.label;
   Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await getList();
+  await handleRefresh();
 }
 
-/** 查询列表和检查结果 */
-async function getList() {
+/** 刷新利润表和检查结果 */
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
     list.value = [];
     gridApi.setGridOptions({ data: [] });
@@ -177,6 +178,6 @@ function openFormula(item: FmsReportItemRespVO) {
     </Grid>
 
     <!-- 公式编辑弹窗 -->
-    <FmsReportFormulaForm ref="formulaFormRef" @success="getList" />
+    <FmsReportFormulaForm ref="formulaFormRef" @success="handleRefresh" />
   </Page>
 </template>

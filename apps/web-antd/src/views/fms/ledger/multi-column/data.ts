@@ -2,7 +2,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 import type {
   FmsLedgerDetailRespVO,
-  FmsLedgerMultiColumnColumnRespVO,
+  FmsLedgerMultiColumnRespVO,
 } from '#/api/fms/ledger';
 
 import { FMS_DEBIT_CREDIT_DIRECTION } from '#/views/fms/utils/constants';
@@ -47,7 +47,7 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerDetailRespVO>['co
 
 /** 构建多栏账列表字段，按余额方向追加借方/贷方专栏分组 */
 export function buildMultiColumnColumns(
-  columnSubjects: FmsLedgerMultiColumnColumnRespVO[],
+  columnSubjects: FmsLedgerMultiColumnRespVO['columns'],
 ): VxeTableGridOptions<FmsLedgerDetailRespVO>['columns'] {
   const buildChildColumns = (balanceDirection: number) =>
     columnSubjects

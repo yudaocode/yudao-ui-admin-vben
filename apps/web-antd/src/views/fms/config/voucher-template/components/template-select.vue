@@ -11,9 +11,9 @@ import { Button, message, Modal, Select, Table } from 'ant-design-vue';
 
 import {
   deleteVoucherTemplate,
-  getVoucherTemplateSimpleList,
+  getSimpleVoucherTemplateList,
 } from '#/api/fms/config/voucher-template';
-import { getVoucherTemplateCategorySimpleList } from '#/api/fms/config/voucher-template-category';
+import { getSimpleVoucherTemplateCategoryList } from '#/api/fms/config/voucher-template-category';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
 
@@ -24,22 +24,22 @@ const emit = defineEmits<{
 }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS Store
+const fmsStore = useFmsStore();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const loading = ref(false); // 列表的加载中
-const accountSetId = ref<number>(); // 当前账套编号
-const categoryId = ref<number>(); // 模板分类编号
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]); // 模板分类列表
+const dialogVisible = ref(false);
+const loading = ref(false);
+const accountSetId = ref<number>();
+const categoryId = ref<number>();
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
 const categoryOptions = computed(() =>
   categories.value.map((item) => ({ label: item.name, value: item.id! })),
 ); // 模板分类下拉选项
-const list = ref<FmsVoucherTemplateRespVO[]>([]); // 凭证模板列表
+const list = ref<FmsVoucherTemplateRespVO[]>([]);
 const filteredList = computed(() =>
   categoryId.value
     ? list.value.filter((item) => item.categoryId === categoryId.value)
     : list.value,
-); // 按分类过滤后的凭证模板列表
+);
 
 const templateColumns = [
   { title: '分类', dataIndex: 'categoryName', ellipsis: true },
@@ -58,17 +58,17 @@ async function open(id: number) {
   accountSetId.value = id;
   categoryId.value = undefined;
   dialogVisible.value = true;
-  await getList();
+  await handleRefresh();
 }
 
-/** 查询凭证模板和分类 */
-async function getList() {
+/** 刷新凭证模板和分类列表 */
+async function handleRefresh() {
   if (!accountSetId.value) return;
   loading.value = true;
   try {
     [categories.value, list.value] = await Promise.all([
-      getVoucherTemplateCategorySimpleList(accountSetId.value),
-      getVoucherTemplateSimpleList(accountSetId.value),
+      getSimpleVoucherTemplateCategoryList(accountSetId.value),
+      getSimpleVoucherTemplateList(accountSetId.value),
     ]);
   } finally {
     loading.value = false;
@@ -82,13 +82,13 @@ function selectTemplate(row: FmsVoucherTemplateRespVO) {
 }
 
 /** 删除凭证模板 */
-async function deleteTemplate(row: FmsVoucherTemplateRespVO) {
+async function handleDelete(row: FmsVoucherTemplateRespVO) {
   if (!accountSetId.value) return;
   try {
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
     await deleteVoucherTemplate(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
@@ -146,7 +146,7 @@ defineExpose({ open });
             "
             danger
             type="link"
-            @click="deleteTemplate(record as FmsVoucherTemplateRespVO)"
+            @click="handleDelete(record as FmsVoucherTemplateRespVO)"
           >
             删除
           </Button>

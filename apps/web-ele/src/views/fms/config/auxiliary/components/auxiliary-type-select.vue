@@ -7,7 +7,7 @@ import { isIdType, parseId } from '@vben/utils';
 
 import { ElOption, ElSelect } from 'element-plus';
 
-import { getAuxiliaryTypeSimpleList } from '#/api/fms/config/auxiliary/type';
+import { getSimpleAuxiliaryTypeList } from '#/api/fms/config/auxiliary/type';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsAuxiliaryTypeSelect' });
@@ -38,9 +38,9 @@ const emit = defineEmits<{
 }>();
 
 const fmsStore = useFmsStore();
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 辅助核算类别列表的加载中
-const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -68,7 +68,7 @@ async function getAuxiliaryTypeList() {
   }
   loading.value = true;
   try {
-    auxiliaryTypeList.value = await getAuxiliaryTypeSimpleList(
+    auxiliaryTypeList.value = await getSimpleAuxiliaryTypeList(
       accountSetId.value,
     );
     emit('loaded', auxiliaryTypeList.value);

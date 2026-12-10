@@ -25,7 +25,7 @@ import { useProfitLossSettingsFormSchema } from '../data';
 
 defineOptions({ name: 'FmsProfitLossSettingsForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface ProfitLossSettingsFormData {
@@ -38,20 +38,18 @@ interface ProfitLossSettingsFormData {
 
 const modalData = ref<ProfitLossSettingsFormData>(); // 弹窗数据
 
-// 损益类科目列表
 const profitLossSubjects = computed(
   () =>
     modalData.value?.subjects.filter(
       (item) => item.type === FMS_SUBJECT_TYPE.PROFIT_LOSS,
     ) || [],
 );
-// 非损益类科目列表
 const closingSubjects = computed(
   () =>
     modalData.value?.subjects.filter(
       (item) => item.type !== FMS_SUBJECT_TYPE.PROFIT_LOSS,
     ) || [],
-);
+); // 非损益类科目列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

@@ -1,7 +1,4 @@
-import type {
-  FmsVoucherEntryRespVO,
-  FmsVoucherRespVO,
-} from '#/api/fms/voucher';
+import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 
 import dayjs from 'dayjs';
 
@@ -11,6 +8,9 @@ import {
   formatUppercaseMoney,
 } from '#/views/fms/utils/format';
 import { escapeHtml } from '#/views/fms/utils/print';
+
+/** 凭证分录 */
+type VoucherEntry = FmsVoucherRespVO['entries'][number];
 
 /** 凭证打印纸张类型 */
 export type VoucherPrintPaperType = 'A4' | 'B5' | 'CUSTOM';
@@ -32,7 +32,7 @@ export interface VoucherPrintSetting {
 /** 凭证打印分页信息 */
 interface VoucherPrintPage {
   voucher: FmsVoucherRespVO;
-  entries: Array<FmsVoucherEntryRespVO | undefined>;
+  entries: Array<undefined | VoucherEntry>;
   currentPage: number;
   totalPages: number;
 }
@@ -118,12 +118,11 @@ function buildVoucherPrintPages(vouchers: FmsVoucherRespVO[]) {
       Math.ceil(voucher.entries.length / VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE),
     );
     for (let pageIndex = 0; pageIndex < totalPages; pageIndex++) {
-      const entries: Array<FmsVoucherEntryRespVO | undefined> =
-        voucher.entries.slice(
-          pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE,
-          pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE +
-            VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE,
-        );
+      const entries: Array<undefined | VoucherEntry> = voucher.entries.slice(
+        pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE,
+        pageIndex * VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE +
+          VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE,
+      );
       while (entries.length < VOUCHER_PRINT_ENTRY_COUNT_PER_PAGE) {
         entries.push(undefined);
       }
@@ -244,7 +243,7 @@ function getPaperSize(setting: VoucherPrintSetting) {
 }
 
 /** 格式化凭证分录科目 */
-function formatSubject(entry: FmsVoucherEntryRespVO) {
+function formatSubject(entry: VoucherEntry) {
   return formatSubjectDisplay(
     entry.subjectCode,
     entry.subjectName,

@@ -3,7 +3,6 @@ import type { Rule } from 'antdv-next';
 
 import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 import type {
-  FmsSubjectAuxiliaryMappingSaveReqVO,
   FmsSubjectRespVO,
   FmsSubjectSaveReqVO,
   FmsSubjectUsageRespVO,
@@ -48,11 +47,11 @@ import {
 
 defineOptions({ name: 'FmsSubjectForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 /** 辅助核算历史数据迁移项目表单数据，选择迁移项目前尚无 itemId */
 interface AuxiliaryMappingFormData extends Omit<
-  FmsSubjectAuxiliaryMappingSaveReqVO,
+  NonNullable<FmsSubjectSaveReqVO['auxiliaryMappings']>[number],
   'itemId'
 > {
   itemId?: number; // 辅助核算项目编号
@@ -69,12 +68,16 @@ interface SubjectFormData extends Omit<
   children?: FmsSubjectRespVO[]; // 子级科目数组
 }
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 const formType = ref(''); // 表单的类型：create - 新增；update - 修改
-const dialogTitle = ref(''); // 弹窗的标题
-const formData = ref<SubjectFormData>(createEmptyFormData()); // 表单数据
-const formRef = ref(); // 表单 Ref
+const explicitParent = ref(false); // 是否由“新增下级”入口明确指定上级
+const title = computed(() => {
+  if (formType.value === 'update') return '编辑科目';
+  return explicitParent.value ? '新增下级科目' : '新增科目';
+});
+const formData = ref<SubjectFormData>(createEmptyFormData());
+const formRef = ref();
 const formRules: Record<string, Rule[]> = {
   code: [{ required: true, message: '科目编码不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '科目名称不能为空', trigger: 'blur' }],
@@ -95,20 +98,18 @@ const formRules: Record<string, Rule[]> = {
   ],
 };
 
-const parentSubject = ref<FmsSubjectRespVO>(); // 上级科目
-const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptySubjectUsage()); // 科目使用情况
-const subjectCodeRule = ref(''); // 科目编码规则
+const parentSubject = ref<FmsSubjectRespVO>();
+const subjectUsage = ref<FmsSubjectUsageRespVO>(createEmptySubjectUsage());
+const subjectCodeRule = ref('');
 const originalAuxiliaryTypeIds = ref<number[]>([]); // 修改前的辅助核算类别编号数组
-const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别数组
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]);
 const subjectCandidates = ref<FmsSubjectRespVO[]>([]); // 当前账套同类科目，用于编码识别和重名提示
-const explicitParent = ref(false); // 是否由“新建下级”入口明确指定上级
 
 const balanceDirectionOptions = getDictOptions(
   DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION,
   'number',
-); // 余额方向选项
+);
 
-/** 当前科目类型的类别选项 */
 const categoryOptions = computed(() =>
   getDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
     .filter((dict) => dict.value.startsWith(`${formData.value.type}-`))
@@ -116,37 +117,32 @@ const categoryOptions = computed(() =>
       ...dict,
       value: Number(dict.value.split('-')[1]),
     })),
-);
-/** 存在下级科目时不允许修改编码 */
+); // 当前科目类型的类别选项
 const codeDisabled = computed(
   () => formType.value === 'update' && subjectUsage.value.childCount > 0,
-);
-/** 新建下级时，上级科目是否已有业务数据 */
+); // 存在下级科目时不允许修改编码
 const parentSubjectUsed = computed(
   () =>
     formType.value === 'create' &&
     Boolean(parentSubject.value) &&
     subjectUsage.value.used,
-);
-/** 上级科目存在业务数据和下级科目时不允许再次迁移 */
+); // 新增下级时，上级科目是否已有业务数据
 const parentDataMigrationBlocked = computed(
   () => parentSubjectUsed.value && subjectUsage.value.childCount > 0,
-);
-/** 是否禁用辅助核算类别选择 */
+); // 上级科目存在业务数据和下级科目时不允许再次迁移
 const auxiliaryTypeDisabled = computed(
   () =>
     parentSubjectUsed.value ||
     subjectUsage.value.childCount > 0 ||
     (subjectUsage.value.used && originalAuxiliaryTypeIds.value.length > 0),
-);
-/** 是否需要迁移历史辅助核算数据 */
+); // 是否禁用辅助核算类别选择
 const auxiliaryMigrationRequired = computed(
   () =>
     formType.value === 'update' &&
     subjectUsage.value.voucherEntryCount > 0 &&
     originalAuxiliaryTypeIds.value.length === 0 &&
     formData.value.auxiliaryTypeIds.length > 0,
-);
+); // 是否需要迁移历史辅助核算数据
 
 /** 创建空的科目使用情况 */
 function createEmptySubjectUsage(): FmsSubjectUsageRespVO {
@@ -372,13 +368,6 @@ const [Modal, modalApi] = useVbenModal({
     const accountSetId = fmsStore.getAccountSetId;
     if (!data || !accountSetId) return;
     formType.value = data.type;
-    dialogTitle.value = '新建科目';
-    if (data.parent) {
-      dialogTitle.value = '新建下级科目';
-    }
-    if (data.type === 'update') {
-      dialogTitle.value = '编辑科目';
-    }
     resetForm(accountSetId, data.subjectType, data.parent);
     modalApi.lock();
     try {
@@ -409,7 +398,7 @@ const [Modal, modalApi] = useVbenModal({
       ]);
       subjectCodeRule.value = financeParameter?.subjectCodeRule || '';
       subjectCandidates.value = subjects;
-      // 新建下级时，继承上级科目的核算配置
+      // 新增下级时，继承上级科目的核算配置
       if (data.parent) {
         const parent = data.parent;
         formData.value.parentId = parent.id;
@@ -431,7 +420,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[560px]">
+  <Modal :title="title" class="w-[560px]">
     <Alert
       v-if="formType === 'create' && parentSubjectUsed"
       :closable="false"

@@ -1,3 +1,4 @@
+<!-- 初始余额页 -->
 <script lang="ts" setup>
 import type { FmsInitialBalanceViewRow } from './data';
 
@@ -5,7 +6,6 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
 import type {
   FmsInitialBalanceAmountsSaveReqVO,
-  FmsInitialBalanceAssistBalanceRespVO,
   FmsInitialBalanceBalanceSaveReqVO,
   FmsInitialBalanceRespVO,
 } from '#/api/fms/config/initial-balance';
@@ -43,24 +43,26 @@ import ImportForm from './modules/import-form.vue';
 import TrialBalanceDialog from './modules/trial-balance-dialog.vue';
 
 defineOptions({ name: 'FmsInitialBalance' });
+
 const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
 
+/** 辅助核算余额 */
+type AssistBalance = FmsInitialBalanceRespVO['assistBalances'][number];
+
 /** 辅助核算明细行的数据源：已保存的辅助核算余额，或新增时尚无组合编号的明细 */
-type AssistViewSource = Partial<FmsInitialBalanceAssistBalanceRespVO> &
-  Pick<FmsInitialBalanceAssistBalanceRespVO, 'auxiliaries'>;
+type AssistViewSource = Partial<AssistBalance> &
+  Pick<AssistBalance, 'auxiliaries'>;
 
-// ==================== 页面状态 ====================
-
-const fmsStore = useFmsStore(); // FMS 状态
-const saving = ref(false); // 保存的提交中
-const exportLoading = ref(false); // 导出的加载中
+const fmsStore = useFmsStore();
+const saving = ref(false);
+const exportLoading = ref(false);
 const edited = ref(false); // 是否存在未保存修改
-const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET); // 当前科目类别
-const tableData = ref<FmsInitialBalanceViewRow[]>([]); // 列表的数据
-const accountStartTime = ref<number>(); // 账套启用时间
-const currentMonth = ref<string>(); // 当前会计期间
+const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET);
+const tableData = ref<FmsInitialBalanceViewRow[]>([]);
+const accountStartTime = ref<number>();
+const currentMonth = ref<string>();
 const assistSubject = ref<FmsInitialBalanceViewRow>(); // 正在添加辅助核算明细的科目
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const isJanuary = computed(
   () =>
     !!accountStartTime.value &&
@@ -115,8 +117,6 @@ watch([isJanuary, showProfitLoss], () => {
   });
 });
 
-// ==================== 页面加载 ====================
-
 /** 加载账套信息、初始余额列表和当前会计期间 */
 async function loadPage() {
   if (!accountSetId.value) {
@@ -159,8 +159,8 @@ async function changeSubjectType(value: unknown) {
   await loadPage();
 }
 
-/** 打开导入弹窗 */
-function openImportForm() {
+/** 导入初始余额 */
+function handleImport() {
   if (!accountSetId.value) return;
   importFormModalApi.setData({ accountSetId: accountSetId.value }).open();
 }
@@ -206,8 +206,6 @@ function buildViewRows(
   });
   return rows;
 }
-
-// ==================== 辅助核算余额 ====================
 
 /** 构建辅助核算明细行 */
 function buildAssistViewRow(
@@ -259,8 +257,8 @@ function openAssistForm(row: FmsInitialBalanceViewRow) {
   assistFormModalApi.setData(row).open();
 }
 
-/** 添加辅助核算明细行 */
-function addAssist(combinations: FmsAuxiliaryItemRespVO[][]) {
+/** 添加辅助核算明细 */
+function handleAdd(combinations: FmsAuxiliaryItemRespVO[][]) {
   const subject = assistSubject.value;
   if (!subject) return;
   // 插入到所属科目的最后一条辅助明细之后
@@ -312,8 +310,8 @@ function addAssist(combinations: FmsAuxiliaryItemRespVO[][]) {
   aggregateRows();
 }
 
-/** 删除辅助核算明细行 */
-function removeAssist(row: FmsInitialBalanceViewRow) {
+/** 移除辅助核算明细 */
+function handleRemove(row: FmsInitialBalanceViewRow) {
   tableData.value = tableData.value.filter(
     (item) => item.rowKey !== row.rowKey,
   );
@@ -346,8 +344,6 @@ function handleProfitLossAmountChange() {
   edited.value = true;
   aggregateRows();
 }
-
-// ==================== 汇总与保存 ====================
 
 /** 汇总父级科目余额：辅助明细计入所属科目，子科目计入父科目 */
 function aggregateRows() {
@@ -483,7 +479,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
         url="https://doc.iocoder.cn/fms/config/accounting/"
       />
     </template>
-    <AssistFormModal @success="addAssist" />
+    <AssistFormModal @success="handleAdd" />
     <ImportFormModal @success="loadPage" />
     <TrialBalanceModal />
 
@@ -520,7 +516,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
       <ElButton
         v-if="editable && fmsStore.isAccountSetWritable"
         v-access:code="['fms:config:initial-balance:import']"
-        @click="openImportForm"
+        @click="handleImport"
       >
         <IconifyIcon class="mr-1" icon="ep:upload" />
         导入
@@ -592,7 +588,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           link
           size="small"
           type="danger"
-          @click="removeAssist(row)"
+          @click="handleRemove(row)"
         >
           删除
         </ElButton>

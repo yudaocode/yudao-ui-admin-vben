@@ -9,7 +9,7 @@ export interface FmsAuxiliaryItemPageReqVO extends PageParam {
   search?: string; // 关键词，匹配编码或名称
 }
 
-/** FMS 辅助核算项目创建或修改 Request VO */
+/** FMS 辅助核算项目新增/修改 Request VO */
 export interface FmsAuxiliaryItemSaveReqVO {
   id?: number; // 编号
   accountSetId: number; // 账套编号
@@ -31,7 +31,7 @@ export interface FmsAuxiliaryItemRespVO {
   remark?: string; // 备注
   specification?: string; // 规格
   unit?: string; // 单位
-  status: number; // 状态
+  status: number; // 状态，参见 CommonStatusEnum 枚举
   createTime: Date; // 创建时间
 }
 
@@ -51,7 +51,7 @@ export function getAuxiliaryItemPage(params: FmsAuxiliaryItemPageReqVO) {
 }
 
 /** 查询辅助核算项目精简列表 */
-export function getAuxiliaryItemSimpleList(
+export function getSimpleAuxiliaryItemList(
   accountSetId: number,
   auxiliaryTypeId: number,
 ) {
@@ -66,7 +66,7 @@ export function createAuxiliaryItem(data: FmsAuxiliaryItemSaveReqVO) {
   return requestClient.post<number>('/fms/config/auxiliary-item/create', data);
 }
 
-/** 修改辅助核算项目 */
+/** 更新辅助核算项目 */
 export function updateAuxiliaryItem(data: FmsAuxiliaryItemSaveReqVO) {
   return requestClient.put<boolean>('/fms/config/auxiliary-item/update', data);
 }
@@ -79,7 +79,7 @@ export function deleteAuxiliaryItemList(accountSetId: number, ids: number[]) {
   );
 }
 
-/** 修改辅助核算项目状态 */
+/** 更新辅助核算项目状态 */
 export function updateAuxiliaryItemStatus(
   accountSetId: number,
   id: number,

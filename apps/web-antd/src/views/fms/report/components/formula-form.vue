@@ -24,7 +24,7 @@ import {
   Tag,
 } from 'ant-design-vue';
 
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import { updateBalanceSheetFormula } from '#/api/fms/report/balance-sheet';
 import { updateCashFlowAdjustmentFormula } from '#/api/fms/report/cash-flow-statement';
 import { updateIncomeStatementFormula } from '#/api/fms/report/income-statement';
@@ -56,10 +56,10 @@ interface FormulaRow {
   yearAmount?: number; // 本年累计金额
 }
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const loading = ref(false); // 弹窗的加载中
+const dialogVisible = ref(false);
+const loading = ref(false);
 const formulaType = ref<FormulaType>('balance'); // 当前报表类型
 const currentItem = ref<FmsCashFlowAdjustmentRespVO | FmsReportItemRespVO>(); // 当前编辑的报表项目
 const subjects = ref<FmsSubjectRespVO[]>([]); // 账套下的平铺科目列表
@@ -74,7 +74,6 @@ const enabledSubjects = computed(() =>
     (subject) => subject.status === FMS_SUBJECT_STATUS.ENABLED,
   ),
 );
-/** 取数规则选项：资产负债表使用余额类规则，其他报表使用发生额类规则 */
 const ruleOptions = computed(() =>
   formulaType.value === 'balance'
     ? formulaRuleOptions.filter((item) =>
@@ -95,14 +94,12 @@ const ruleOptions = computed(() =>
           ] as number[]
         ).includes(item.value),
       ),
-);
-/** 金额字段：资产负债表为期末/年初数，其他报表为本期/本年累计金额 */
+); // 取数规则选项：资产负债表使用余额类规则，其他报表使用发生额类规则
 const amountFields = computed<(keyof FormulaRow)[]>(() =>
   formulaType.value === 'balance'
     ? ['closingAmount', 'openingAmount']
     : ['currentAmount', 'yearAmount'],
-);
-/** 公式项表格列 */
+); // 金额字段：资产负债表为期末/年初数，其他报表为本期/本年累计金额
 const columns = computed<TableColumnsType>(() => [
   { title: '科目', key: 'subject', minWidth: 240 },
   {
@@ -126,7 +123,7 @@ const columns = computed<TableColumnsType>(() => [
         },
       ]),
   { title: '操作', key: 'action', width: 80, align: 'center' as const },
-]);
+]); // 公式项表格列
 
 /** 打开弹窗 */
 async function open(
@@ -147,7 +144,7 @@ async function open(
       : FMS_FORMULA_RULE.DEBIT_AMOUNT;
   formulaList.value = parseFormula(item.formula);
   try {
-    subjects.value = flattenSubjects(await getSubjectSimpleList(accountSetId));
+    subjects.value = flattenSubjects(await getSimpleSubjectList(accountSetId));
   } finally {
     loading.value = false;
   }
@@ -155,7 +152,7 @@ async function open(
 defineExpose({ open });
 
 /** 添加公式项 */
-function addFormula() {
+function handleAdd() {
   const subject = subjects.value.find((item) => item.id === subjectId.value);
   if (!subject) {
     message.warning('请选择科目');
@@ -179,8 +176,8 @@ function addFormula() {
   subjectId.value = undefined;
 }
 
-/** 删除公式项 */
-function removeFormula(index: number) {
+/** 移除公式项 */
+function handleRemove(index: number) {
   formulaList.value.splice(index, 1);
 }
 
@@ -294,7 +291,7 @@ function summaryAmount(field: keyof FormulaRow) {
           <Radio value="-">-</Radio>
         </Radio.Group>
       </div>
-      <Button type="primary" @click="addFormula">添加</Button>
+      <Button type="primary" @click="handleAdd">添加</Button>
     </div>
 
     <!-- 公式项列表 -->
@@ -332,7 +329,7 @@ function summaryAmount(field: keyof FormulaRow) {
           {{ formatMoney(record.yearAmount) }}
         </template>
         <template v-else-if="column.key === 'action'">
-          <Button danger type="link" @click="removeFormula(index)">
+          <Button danger type="link" @click="handleRemove(index)">
             删除
           </Button>
         </template>

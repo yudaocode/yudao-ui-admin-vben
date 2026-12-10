@@ -44,10 +44,10 @@ const SHORTCUTS = [
     permission: 'fms:ledger:detail:query',
     writeRequired: false,
   },
-]; // 常用功能
+];
 
-const router = useRouter(); // 路由实例
-const fmsStore = useFmsStore(); // FMS Store
+const router = useRouter();
+const fmsStore = useFmsStore();
 const { hasAccessByCodes } = useAccess();
 const visibleShortcuts = computed(() =>
   SHORTCUTS.filter(
@@ -55,7 +55,7 @@ const visibleShortcuts = computed(() =>
       hasAccessByCodes([shortcut.permission]) &&
       (!shortcut.writeRequired || fmsStore.isAccountSetWritable),
   ),
-); // 可见的常用功能
+);
 
 /** 跳转常用功能 */
 function goTo(path: string) {

@@ -1,3 +1,4 @@
+<!-- 币别新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsCurrencyRespVO,
@@ -15,19 +16,15 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 币别保存参数，额外携带本位币标识 */
 type CurrencySavePayload = {
   standard?: boolean; // 是否本位币
 } & FmsCurrencySaveReqVO;
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}币别`);
 const formData = ref<FmsCurrencyRespVO>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['币别'])
-    : $t('ui.actionTitle.create', ['币别']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -89,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

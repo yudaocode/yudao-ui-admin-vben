@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** FMS 币别保存 Request VO */
+/** FMS 币别新增/修改 Request VO */
 export interface FmsCurrencySaveReqVO {
   id?: number; // 币别编号
   accountSetId: number; // 账套编号
@@ -28,7 +28,7 @@ export function getCurrencyList(accountSetId: number) {
 }
 
 /** 查询币别精简列表 */
-export function getCurrencySimpleList(accountSetId: number) {
+export function getSimpleCurrencyList(accountSetId: number) {
   return requestClient.get<FmsCurrencyRespVO[]>(
     '/fms/config/currency/simple-list',
     { params: { accountSetId } },
@@ -40,7 +40,7 @@ export function createCurrency(data: FmsCurrencySaveReqVO) {
   return requestClient.post<number>('/fms/config/currency/create', data);
 }
 
-/** 修改币别 */
+/** 更新币别 */
 export function updateCurrency(data: FmsCurrencySaveReqVO) {
   return requestClient.put<boolean>('/fms/config/currency/update', data);
 }

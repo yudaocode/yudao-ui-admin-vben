@@ -15,8 +15,6 @@ import FmsAccountSetGuide from './guide.vue';
 
 defineOptions({ name: 'FmsAccountSetSwitch' });
 
-// ==================== 路由与状态 ====================
-
 const FMS_ROUTE_PREFIX = '/fms'; // FMS 路由前缀
 const FMS_HOME_PATH = '/fms/home'; // FMS 首页
 const FMS_ACCOUNT_SET_PATH = '/fms/config/account-set'; // 账套管理
@@ -58,7 +56,7 @@ const currentMonthText = computed(() =>
   formatCurrentMonth(fmsStore.getCurrentMonth),
 );
 
-// 同步其他 FMS 页面变更的账套
+/** 同步其他 FMS 页面变更的账套 */
 watch(
   accountSetId,
   (id) => {
@@ -67,7 +65,7 @@ watch(
   { immediate: true },
 );
 
-// 仅进入 FMS 路由时加载账套，避免影响其他业务模块
+/** 仅进入 FMS 路由时加载账套，避免影响其他业务模块 */
 watch(
   isFmsRoute,
   async (visible) => {
@@ -78,13 +76,13 @@ watch(
   { immediate: true },
 );
 
-// 从账套管理进入其他 FMS 页面时，仍需提示未完成的账套配置
+/** 从账套管理进入其他 FMS 页面时，仍需提示未完成的账套配置 */
 watch(
   () => route.path,
   () => showAccountSetGuide(),
 );
 
-// 进入 FMS 或切换账套后加载当前会计期间
+/** 进入 FMS 或切换账套后加载当前会计期间 */
 watch(
   [isFmsRoute, accountSetId],
   async ([visible, id]) => {
@@ -94,8 +92,6 @@ watch(
   },
   { immediate: true },
 );
-
-// ==================== 账套加载 ====================
 
 /**
  * 加载账套列表
@@ -154,8 +150,6 @@ async function handleVisibleChange(visible: boolean) {
     await loadAccountSetList(true);
   }
 }
-
-// ==================== 账套切换 ====================
 
 /** 切换账套，并关闭旧账套对应的 FMS 标签页 */
 async function handleChange(value: unknown) {

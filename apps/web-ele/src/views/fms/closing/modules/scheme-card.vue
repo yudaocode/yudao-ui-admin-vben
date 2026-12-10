@@ -27,7 +27,7 @@ const emit = defineEmits<{
 }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 </script>
 
 <template>

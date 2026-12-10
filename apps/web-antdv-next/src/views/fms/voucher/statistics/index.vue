@@ -1,3 +1,4 @@
+<!-- 凭证汇总表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -15,7 +16,7 @@ import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 import { Button, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getVoucherWordSimpleList } from '#/api/fms/config/voucher-word';
+import { getSimpleVoucherWordList } from '#/api/fms/config/voucher-word';
 import {
   exportVoucherStatistics,
   getVoucherStatisticsList,
@@ -34,12 +35,12 @@ defineOptions({ name: 'FmsVoucherStatistics' });
 
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const exportLoading = ref(false); // 导出的加载中
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const exportLoading = ref(false);
 const lastQuery = ref<FmsVoucherStatisticsReqVO>(); // 最近一次查询参数
 
 const [PrintModal, printModalApi] = useVbenModal({
@@ -115,7 +116,7 @@ async function init() {
     return;
   }
   const [wordList, accountingMonth] = await Promise.all([
-    getVoucherWordSimpleList(accountSetId.value),
+    getSimpleVoucherWordList(accountSetId.value),
     fmsStore.loadCurrentMonth(),
   ]);
   updateVoucherWordOptions(wordList);
@@ -134,7 +135,7 @@ async function init() {
 
 /** 更新凭证字搜索项的选项 */
 function updateVoucherWordOptions(
-  options: Awaited<ReturnType<typeof getVoucherWordSimpleList>>,
+  options: Awaited<ReturnType<typeof getSimpleVoucherWordList>>,
 ) {
   gridApi.formApi.updateSchema([
     {

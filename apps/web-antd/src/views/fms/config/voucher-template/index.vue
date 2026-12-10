@@ -1,3 +1,4 @@
+<!-- 凭证模板列表页 -->
 <script lang="ts" setup>
 import type { FmsVoucherTemplateRespVO } from '#/api/fms/config/voucher-template';
 import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
@@ -34,24 +35,24 @@ import CategoryForm from './modules/category-form.vue';
 defineOptions({ name: 'FmsVoucherTemplate' });
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS Store
+const fmsStore = useFmsStore();
 
 const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
   connectedComponent: CategoryForm,
   destroyOnClose: true,
 });
 
-const loading = ref(true); // 列表的加载中
-const templates = ref<FmsVoucherTemplateRespVO[]>([]); // 凭证模板列表
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]); // 凭证模板分类列表
-const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>(); // 当前凭证模板分类
+const loading = ref(true);
+const templates = ref<FmsVoucherTemplateRespVO[]>([]);
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const currentTemplates = computed(() =>
   templates.value.filter(
     (item) => item.categoryId === currentCategory.value?.id,
   ),
-); // 当前分类的凭证模板列表
+);
 
 const templateColumns = [
   { title: '模板名称', dataIndex: 'name', ellipsis: true },
@@ -64,8 +65,8 @@ const templateColumns = [
   { title: '操作', key: 'action', align: 'center' as const, width: 120 },
 ]; // 凭证模板表格列
 
-/** 查询列表 */
-async function getList() {
+/** 刷新列表 */
+async function handleRefresh() {
   if (!accountSetId.value) {
     templates.value = [];
     categories.value = [];
@@ -93,16 +94,8 @@ function getCategoryTemplateCount(categoryId?: number) {
     .length;
 }
 
-/** 新增模板分类 */
-function handleCreateCategory() {
-  if (!accountSetId.value) {
-    return;
-  }
-  categoryFormModalApi.setData({ accountSetId: accountSetId.value }).open();
-}
-
-/** 编辑模板分类 */
-function handleEditCategory(row: FmsVoucherTemplateCategoryRespVO) {
+/** 新增或编辑模板分类 */
+function handleCategoryForm(row?: FmsVoucherTemplateCategoryRespVO) {
   if (!accountSetId.value) {
     return;
   }
@@ -120,7 +113,7 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
     await confirm(`确认删除凭证模板分类“${row.name}”吗？`);
     await deleteVoucherTemplateCategory(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
@@ -135,14 +128,14 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
     await deleteVoucherTemplate(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
 }
 
 /** 初始化并监听账套切换 */
-watch(accountSetId, getList, { immediate: true });
+watch(accountSetId, handleRefresh, { immediate: true });
 </script>
 
 <template>
@@ -153,7 +146,7 @@ watch(accountSetId, getList, { immediate: true });
         url="https://doc.iocoder.cn/fms/config/voucher/"
       />
     </template>
-    <CategoryFormModal @success="getList" />
+    <CategoryFormModal @success="handleRefresh" />
 
     <div class="grid grid-cols-[320px_minmax(0,1fr)] gap-4">
       <!-- 凭证模板分类 -->
@@ -167,7 +160,7 @@ watch(accountSetId, getList, { immediate: true });
             "
             ghost
             type="primary"
-            @click="handleCreateCategory"
+            @click="handleCategoryForm()"
           >
             <IconifyIcon class="mr-1" icon="lucide:plus" /> 新增
           </Button>
@@ -203,7 +196,7 @@ watch(accountSetId, getList, { immediate: true });
                 <Button
                   size="small"
                   type="link"
-                  @click.stop="handleEditCategory(item)"
+                  @click.stop="handleCategoryForm(item)"
                 >
                   <IconifyIcon icon="lucide:pencil" />
                 </Button>

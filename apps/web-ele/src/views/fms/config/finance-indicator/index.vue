@@ -1,3 +1,4 @@
+<!-- 财务指标列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsFinanceIndicatorRespVO } from '#/api/fms/config/finance-indicator';
@@ -21,36 +22,31 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'FmsFinanceIndicator' });
 
-const fmsStore = useFmsStore(); // FMS Store
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增财务指标 */
-function handleCreate() {
+/** 新增或编辑财务指标 */
+function handleForm(row?: FmsFinanceIndicatorRespVO) {
   if (!accountSetId.value) return;
-  formModalApi.setData({ accountSetId: accountSetId.value }).open();
-}
-
-/** 编辑财务指标 */
-function handleEdit(row: FmsFinanceIndicatorRespVO) {
-  if (!accountSetId.value) return;
-  formModalApi.setData({ accountSetId: accountSetId.value, id: row.id }).open();
+  formModalApi
+    .setData({ accountSetId: accountSetId.value, id: row?.id })
+    .open();
 }
 
 /** 删除财务指标 */
 async function handleDelete(row: FmsFinanceIndicatorRespVO) {
   if (!accountSetId.value) return;
   try {
-    // 删除的二次确认
     await confirm(`是否确认删除财务指标“${row.name}”？`);
   } catch {
     return;
@@ -95,7 +91,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<FmsFinanceIndicatorRespVO>,
 });
 
-// 账套切换后重新加载列表
 watch(accountSetId, () => {
   gridApi.query();
 });
@@ -121,7 +116,7 @@ watch(accountSetId, () => {
               icon: ACTION_ICON.ADD,
               auth: ['fms:config:finance-indicator:create'],
               ifShow: fmsStore.isAccountSetWritable,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -136,7 +131,7 @@ watch(accountSetId, () => {
               icon: ACTION_ICON.EDIT,
               auth: ['fms:config:finance-indicator:update'],
               ifShow: fmsStore.isAccountSetWritable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: $t('common.delete'),

@@ -27,7 +27,7 @@ import {
   ElTag,
 } from 'element-plus';
 
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import { updateBalanceSheetFormula } from '#/api/fms/report/balance-sheet';
 import { updateCashFlowAdjustmentFormula } from '#/api/fms/report/cash-flow-statement';
 import { updateIncomeStatementFormula } from '#/api/fms/report/income-statement';
@@ -64,10 +64,10 @@ interface SummaryMethodProps {
   data: FormulaRow[];
 }
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const loading = ref(false); // 弹窗的加载中
+const dialogVisible = ref(false);
+const loading = ref(false);
 const formulaType = ref<FormulaType>('balance'); // 当前报表类型
 const currentItem = ref<FmsCashFlowAdjustmentRespVO | FmsReportItemRespVO>(); // 当前编辑的报表项目
 const subjects = ref<FmsSubjectRespVO[]>([]); // 账套下的平铺科目列表
@@ -82,7 +82,6 @@ const enabledSubjects = computed(() =>
     (subject) => subject.status === FMS_SUBJECT_STATUS.ENABLED,
   ),
 );
-/** 取数规则选项：资产负债表使用余额类规则，其他报表使用发生额类规则 */
 const ruleOptions = computed(() =>
   formulaType.value === 'balance'
     ? formulaRuleOptions.filter((item) =>
@@ -103,7 +102,7 @@ const ruleOptions = computed(() =>
           ] as number[]
         ).includes(item.value),
       ),
-);
+); // 取数规则选项：资产负债表使用余额类规则，其他报表使用发生额类规则
 
 /** 打开弹窗 */
 async function open(
@@ -124,7 +123,7 @@ async function open(
       : FMS_FORMULA_RULE.DEBIT_AMOUNT;
   formulaList.value = parseFormula(item.formula);
   try {
-    subjects.value = flattenSubjects(await getSubjectSimpleList(accountSetId));
+    subjects.value = flattenSubjects(await getSimpleSubjectList(accountSetId));
   } finally {
     loading.value = false;
   }
@@ -132,7 +131,7 @@ async function open(
 defineExpose({ open });
 
 /** 添加公式项 */
-function addFormula() {
+function handleAdd() {
   const subject = subjects.value.find((item) => item.id === subjectId.value);
   if (!subject) {
     ElMessage.warning('请选择科目');
@@ -156,8 +155,8 @@ function addFormula() {
   subjectId.value = undefined;
 }
 
-/** 删除公式项 */
-function removeFormula(index: number) {
+/** 移除公式项 */
+function handleRemove(index: number) {
   formulaList.value.splice(index, 1);
 }
 
@@ -285,7 +284,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
             <ElRadio value="-">-</ElRadio>
           </ElRadioGroup>
         </div>
-        <ElButton type="primary" @click="addFormula">添加</ElButton>
+        <ElButton type="primary" @click="handleAdd">添加</ElButton>
       </div>
 
       <!-- 公式项列表 -->
@@ -357,7 +356,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
         </ElTableColumn>
         <ElTableColumn align="center" label="操作" width="80">
           <template #default="{ $index }">
-            <ElButton link type="danger" @click="removeFormula($index)">
+            <ElButton link type="danger" @click="handleRemove($index)">
               删除
             </ElButton>
           </template>

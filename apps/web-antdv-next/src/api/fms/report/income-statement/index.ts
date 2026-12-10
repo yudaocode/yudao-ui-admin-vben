@@ -6,18 +6,15 @@ import type {
 
 import { requestClient } from '#/api/request';
 
-/** FMS 未纳入报表公式的科目 Response VO */
-export interface FmsIncomeStatementCheckUnmappedSubjectRespVO {
-  id: number; // 科目编号
-  code: string; // 科目编码
-  name: string; // 科目名称
-}
-
 /** FMS 利润表检查 Response VO */
 export interface FmsIncomeStatementCheckRespVO {
   balanced?: boolean; // 净利润与未分配利润变动是否一致
   differenceAmount?: number; // 利润表与资产负债表勾稽差额
-  unmappedSubjects: FmsIncomeStatementCheckUnmappedSubjectRespVO[]; // 未纳入报表公式的科目
+  unmappedSubjects: {
+    id: number; // 科目编号
+    code: string; // 科目编码
+    name: string; // 科目名称
+  }[]; // 未纳入报表公式的科目
 }
 
 /** 查询利润表 */
@@ -35,7 +32,7 @@ export function exportIncomeStatement(params: FmsReportListReqVO) {
   });
 }
 
-/** 修改利润表公式 */
+/** 更新利润表公式 */
 export function updateIncomeStatementFormula(
   data: FmsReportFormulaUpdateReqVO,
 ) {

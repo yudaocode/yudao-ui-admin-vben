@@ -1,3 +1,4 @@
+<!-- 财务参数设置页 -->
 <script lang="ts" setup>
 import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 import type { FmsCurrencyRespVO } from '#/api/fms/config/currency';
@@ -19,7 +20,7 @@ import {
 
 import { useVbenForm } from '#/adapter/form';
 import { getAccountSet } from '#/api/fms/config/account-set';
-import { getCurrencySimpleList } from '#/api/fms/config/currency';
+import { getSimpleCurrencyList } from '#/api/fms/config/currency';
 import {
   getFinanceParameter,
   updateFinanceParameter,
@@ -48,16 +49,16 @@ interface FinanceParameterFormValue {
   voucherReviewRequired: boolean; // 结账前是否要求凭证审核
 }
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 页面加载中
-const submitLoading = ref(false); // 提交按钮加载中
-const accountSet = ref<FmsAccountSetRespVO>(); // 账套信息
-const currency = ref<FmsCurrencyRespVO>(); // 本位币信息
-const financeParameter = ref<FmsFinanceParameterRespVO>(); // 财务参数
-const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL); // 原科目级次
-const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE)); // 原科目编码规则
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const submitLoading = ref(false);
+const accountSet = ref<FmsAccountSetRespVO>();
+const currency = ref<FmsCurrencyRespVO>();
+const financeParameter = ref<FmsFinanceParameterRespVO>();
+const originalLevel = ref(FMS_DEFAULT_SUBJECT_LEVEL);
+const originalRules = ref(parseSubjectCodeRules(FMS_DEFAULT_SUBJECT_CODE_RULE));
 const levelOptions = computed(() =>
   Array.from(
     { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
@@ -94,7 +95,7 @@ const [Form, formApi] = useVbenForm({
 
 watch(accountSetId, () => getParameterData());
 
-// 只读账套禁用整个表单
+/** 只读账套禁用整个表单 */
 watch(
   () => fmsStore.isAccountSetWritable,
   (writable) => {
@@ -120,7 +121,7 @@ async function getParameterData() {
       await Promise.all([
         getAccountSet(currentAccountSetId),
         getFinanceParameter(currentAccountSetId),
-        getCurrencySimpleList(currentAccountSetId),
+        getSimpleCurrencyList(currentAccountSetId),
       ]);
     if (accountSetId.value !== currentAccountSetId) return;
 

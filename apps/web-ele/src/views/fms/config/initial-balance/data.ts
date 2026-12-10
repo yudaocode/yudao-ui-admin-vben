@@ -1,13 +1,12 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   FmsInitialBalanceAmountsSaveReqVO,
-  FmsInitialBalanceAuxiliaryItemRespVO,
   FmsInitialBalanceRespVO,
 } from '#/api/fms/config/initial-balance';
 
 /** 初始余额表格行：科目行与辅助核算明细行平铺展示 */
 export type FmsInitialBalanceViewRow = FmsInitialBalanceRespVO & {
-  auxiliaries?: FmsInitialBalanceAuxiliaryItemRespVO[];
+  auxiliaries?: FmsInitialBalanceRespVO['assistBalances'][number]['auxiliaries'];
   auxiliaryItemIds?: number[];
   isAssist?: boolean;
   isLeaf?: boolean;

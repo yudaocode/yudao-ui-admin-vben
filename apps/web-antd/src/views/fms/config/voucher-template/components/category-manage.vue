@@ -21,7 +21,7 @@ import {
 import {
   createVoucherTemplateCategory,
   deleteVoucherTemplateCategory,
-  getVoucherTemplateCategorySimpleList,
+  getSimpleVoucherTemplateCategoryList,
   updateVoucherTemplateCategory,
 } from '#/api/fms/config/voucher-template-category';
 import { useFmsStore } from '#/views/fms/store/fms';
@@ -49,31 +49,36 @@ const columns = [
   { title: '操作', key: 'action', align: 'center' as const, width: 150 },
 ];
 
+/** 打开弹窗 */
 async function open() {
   resetForm();
   visible.value = true;
-  await getList();
+  await handleRefresh();
 }
 
-async function getList() {
+/** 刷新模板分类列表 */
+async function handleRefresh() {
   categories.value = props.accountSetId
-    ? await getVoucherTemplateCategorySimpleList(props.accountSetId)
+    ? await getSimpleVoucherTemplateCategoryList(props.accountSetId)
     : [];
   emit('change', categories.value);
 }
 
+/** 编辑模板分类 */
 function editCategory(row: FmsVoucherTemplateCategoryRespVO) {
   formData.id = row.id;
   formData.name = row.name;
   nextTick(() => formRef.value?.clearValidate());
 }
 
+/** 重置表单 */
 function resetForm() {
   formData.id = undefined;
   formData.name = '';
   formRef.value?.clearValidate();
 }
 
+/** 保存模板分类 */
 async function saveCategory() {
   if (!props.accountSetId || !formRef.value) return;
   try {
@@ -99,24 +104,26 @@ async function saveCategory() {
       emit('select', categoryId);
     }
     resetForm();
-    await getList();
+    await handleRefresh();
   } finally {
     submitting.value = false;
   }
 }
 
-async function deleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
+/** 删除模板分类 */
+async function handleDelete(row: FmsVoucherTemplateCategoryRespVO) {
   if (!props.accountSetId) return;
   try {
     await confirm('确认删除该模板分类吗？');
     await deleteVoucherTemplateCategory(props.accountSetId, row.id!);
     message.success('删除成功');
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
 }
 
+/** 选择模板分类 */
 function selectCategory(row: FmsVoucherTemplateCategoryRespVO) {
   if (!row.id) return;
   emit('select', row.id);
@@ -204,7 +211,7 @@ defineExpose({ open });
             "
             danger
             type="link"
-            @click="deleteCategory(record as FmsVoucherTemplateCategoryRespVO)"
+            @click="handleDelete(record as FmsVoucherTemplateCategoryRespVO)"
           >
             删除
           </Button>

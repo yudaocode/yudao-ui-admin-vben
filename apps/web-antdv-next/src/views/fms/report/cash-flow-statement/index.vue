@@ -1,3 +1,4 @@
+<!-- 现金流量表页 -->
 <script lang="ts" setup>
 import type { FmsCashFlowStatementRow } from './data';
 
@@ -39,18 +40,18 @@ import { useGridColumns } from './data';
 
 defineOptions({ name: 'FmsCashFlowStatement' });
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 列表的加载中
-const exportLoading = ref(false); // 导出的加载中
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const exportLoading = ref(false);
 const submitting = ref(false); // 辅助数据保存的提交中
 const adjustmentMode = ref(false); // 是否为辅助数据调整模式
 const statementAdjustmentMode = ref(false); // 是否为现金流量表人工调整模式
-const list = ref<FmsReportItemRespVO[]>([]); // 现金流量表的项目列表
-const checkResult = ref<FmsCashFlowCheckRespVO>(); // 检查结果
-const adjustmentList = ref<FmsCashFlowAdjustmentRespVO[]>([]); // 现金流量辅助数据列表
+const list = ref<FmsReportItemRespVO[]>([]);
+const checkResult = ref<FmsCashFlowCheckRespVO>();
+const adjustmentList = ref<FmsCashFlowAdjustmentRespVO[]>([]);
 const periodLabel = ref(''); // 会计期间文本，用于打印和导出文件名
-const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>(); // 公式编辑弹窗
+const formulaFormRef = ref<InstanceType<typeof FmsReportFormulaForm>>();
 const queryParams = reactive<FmsReportListReqVO>({
   accountSetId: 0,
   startMonth: '',
@@ -74,7 +75,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(accountSetId, () => {
   adjustmentMode.value = false;
   statementAdjustmentMode.value = false;
-  getList();
+  handleRefresh();
 });
 
 /** 调整模式变化时重建金额列标题 */
@@ -90,11 +91,11 @@ async function handleQuery(value: {
 }) {
   periodLabel.value = value.label;
   Object.assign(queryParams, value, { accountSetId: accountSetId.value });
-  await getList();
+  await handleRefresh();
 }
 
-/** 查询列表和检查结果 */
-async function getList() {
+/** 刷新现金流量表和检查结果 */
+async function handleRefresh() {
   if (!accountSetId.value || !queryParams.endMonth) {
     list.value = [];
     gridApi.setGridOptions({ data: [] });
@@ -154,7 +155,7 @@ async function saveStatementAdjustment() {
     await updateCashFlowStatement({ ...queryParams, items });
     message.success('保存成功');
     statementAdjustmentMode.value = false;
-    await getList();
+    await handleRefresh();
   } finally {
     submitting.value = false;
   }
@@ -200,7 +201,7 @@ async function saveAdjustment(next = false) {
     message.success('保存成功');
     adjustmentMode.value = false;
     statementAdjustmentMode.value = next;
-    await getList();
+    await handleRefresh();
   } finally {
     submitting.value = false;
   }
@@ -266,7 +267,7 @@ function calculateAdjustmentLineAmount(
 async function closeAdjustment() {
   adjustmentMode.value = false;
   adjustmentList.value = [];
-  await getList();
+  await handleRefresh();
 }
 
 /** 返回辅助数据调整 */

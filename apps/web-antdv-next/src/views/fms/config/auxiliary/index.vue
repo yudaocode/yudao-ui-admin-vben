@@ -1,3 +1,4 @@
+<!-- 辅助核算列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
@@ -39,30 +40,28 @@ const route = useRoute();
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore();
 
-const typeLoading = ref(false); // 类别列表的加载中
-const typeList = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
-const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>(); // 当前辅助核算类别
-const checkedIds = ref<number[]>([]); // 选中的项目编号数组
-const exportLoading = ref(false); // 导出的加载中
+const typeLoading = ref(false);
+const typeList = ref<FmsAuxiliaryTypeRespVO[]>([]);
+const currentAuxiliaryType = ref<FmsAuxiliaryTypeRespVO>();
+const checkedIds = ref<number[]>([]);
+const exportLoading = ref(false);
 const gridMounted = ref(false); // 表格是否已挂载，避免挂载前触发查询
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const isInventory = computed(
   () => currentAuxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY,
-); // 是否存货类别
-// 只读账套或无删除权限时，隐藏多选列
+);
 const showCheckbox = computed(
   () =>
     fmsStore.isAccountSetWritable &&
     hasAccessByCodes(['fms:config:auxiliary:delete']),
-);
-// 只读账套或无写权限时，隐藏操作列
+); // 只读账套或无删除权限时，隐藏多选列
 const showActions = computed(
   () =>
     fmsStore.isAccountSetWritable &&
     (hasAccessByCodes(['fms:config:auxiliary:update']) ||
       hasAccessByCodes(['fms:config:auxiliary:delete'])),
-);
+); // 只读账套或无写权限时，隐藏操作列
 
 const [TypeFormModal, typeFormModalApi] = useVbenModal({
   connectedComponent: TypeForm,
@@ -77,7 +76,7 @@ const [ImportFormModal, importFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新项目表格 */
+/** 刷新列表 */
 function handleRefresh() {
   checkedIds.value = [];
   if (gridMounted.value) {
@@ -107,7 +106,7 @@ async function handleTypeChange(row?: FmsAuxiliaryTypeRespVO) {
   handleRefresh();
 }
 
-/** 查询辅助核算类别列表 */
+/** 加载辅助核算类别列表 */
 async function getTypeList() {
   if (!accountSetId.value) {
     typeList.value = [];
@@ -131,8 +130,8 @@ async function getTypeList() {
   }
 }
 
-/** 打开类别表单 */
-function openTypeForm(row?: FmsAuxiliaryTypeRespVO) {
+/** 新增或编辑辅助核算类别 */
+function handleTypeForm(row?: FmsAuxiliaryTypeRespVO) {
   typeFormModalApi.setData(row ?? null).open();
 }
 
@@ -146,16 +145,8 @@ async function handleDeleteType(row: FmsAuxiliaryTypeRespVO) {
   } catch {}
 }
 
-/** 新增项目 */
-function handleCreateItem() {
-  if (!currentAuxiliaryType.value) return;
-  itemFormModalApi
-    .setData({ auxiliaryType: currentAuxiliaryType.value })
-    .open();
-}
-
-/** 编辑项目 */
-function handleEdit(row: FmsAuxiliaryItemRespVO) {
+/** 新增或编辑辅助核算项目 */
+function handleItemForm(row?: FmsAuxiliaryItemRespVO) {
   if (!currentAuxiliaryType.value) return;
   itemFormModalApi
     .setData({ auxiliaryType: currentAuxiliaryType.value, row })
@@ -181,7 +172,7 @@ async function handleStatusChange(
   handleRefresh();
 }
 
-/** 删除项目 */
+/** 删除辅助核算项目 */
 async function handleDelete(row: FmsAuxiliaryItemRespVO) {
   try {
     await deleteAuxiliaryItemList(row.accountSetId!, [row.id!]);
@@ -190,7 +181,7 @@ async function handleDelete(row: FmsAuxiliaryItemRespVO) {
   } catch {}
 }
 
-/** 批量删除项目 */
+/** 批量删除辅助核算项目 */
 async function handleDeleteBatch() {
   if (!accountSetId.value || checkedIds.value.length === 0) return;
   try {
@@ -204,7 +195,7 @@ async function handleDeleteBatch() {
   } catch {}
 }
 
-/** 打开导入弹窗 */
+/** 导入辅助核算项目 */
 function handleImport() {
   if (!accountSetId.value || !currentAuxiliaryType.value) return;
   importFormModalApi
@@ -215,7 +206,7 @@ function handleImport() {
     .open();
 }
 
-/** 导出项目 */
+/** 导出辅助核算项目 */
 async function handleExport() {
   if (!accountSetId.value || !currentAuxiliaryType.value?.id) return;
   try {
@@ -242,7 +233,7 @@ async function handleExport() {
   }
 }
 
-/** 选中项目 */
+/** 记录勾选的辅助核算项目编号 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -343,7 +334,7 @@ onMounted(() => {
                 icon: ACTION_ICON.ADD,
                 auth: ['fms:config:auxiliary:create'],
                 ifShow: fmsStore.isAccountSetWritable,
-                onClick: openTypeForm.bind(null, undefined),
+                onClick: () => handleTypeForm(),
               },
             ]"
           />
@@ -372,7 +363,7 @@ onMounted(() => {
                     type: 'link',
                     tooltip: '编辑',
                     auth: ['fms:config:auxiliary:update'],
-                    onClick: () => openTypeForm(item),
+                    onClick: () => handleTypeForm(item),
                   },
                   {
                     icon: ACTION_ICON.DELETE,
@@ -409,7 +400,7 @@ onMounted(() => {
                   auth: ['fms:config:auxiliary:create'],
                   disabled: !currentAuxiliaryType,
                   ifShow: fmsStore.isAccountSetWritable,
-                  onClick: handleCreateItem,
+                  onClick: () => handleItemForm(),
                 },
                 {
                   label: '导入',
@@ -460,7 +451,7 @@ onMounted(() => {
                   type: 'link',
                   icon: ACTION_ICON.EDIT,
                   auth: ['fms:config:auxiliary:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleItemForm(row),
                 },
                 {
                   label: $t('common.delete'),

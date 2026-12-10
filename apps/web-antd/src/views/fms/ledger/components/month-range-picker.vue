@@ -12,9 +12,9 @@ defineOptions({ name: 'FmsLedgerMonthRangePicker' });
 
 const emit = defineEmits<{ change: [value: string[] | undefined] }>();
 
-const monthRange = defineModel<string[]>({ required: true }); // 会计期间范围
+const monthRange = defineModel<string[]>({ required: true });
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 const accountSetStartMonth = computed(() => {
   const accountSet = fmsStore.getAccountSetList.find(
     (item) => item.id === fmsStore.getAccountSetId,
@@ -22,9 +22,9 @@ const accountSetStartMonth = computed(() => {
   return accountSet?.startTime
     ? dayjs(accountSet.startTime).format('YYYY-MM')
     : undefined;
-}); // 账套启用月份
+});
 
-const rangePickerValue = computed(() => monthRange.value as [string, string]); // 会计期间范围控件值
+const rangePickerValue = computed(() => monthRange.value as [string, string]);
 
 /** 禁用账套启用月份之前的日期 */
 function disabledDate(date: Dayjs) {

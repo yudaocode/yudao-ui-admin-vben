@@ -1,3 +1,4 @@
+<!-- 辅助核算类别新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsAuxiliaryTypeRespVO,
@@ -21,12 +22,12 @@ import { useTypeFormSchema } from '../data';
 
 defineOptions({ name: 'FmsAuxiliaryTypeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const fmsStore = useFmsStore();
 
-const formData = ref<FmsAuxiliaryTypeRespVO>(); // 编辑时的类别
-const getTitle = computed(() => (formData.value?.id ? '编辑类别' : '新增类别'));
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}类别`);
+const formData = ref<FmsAuxiliaryTypeRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -85,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[420px]">
+  <Modal :title="title" class="w-[420px]">
     <Form class="mx-4" />
   </Modal>
 </template>

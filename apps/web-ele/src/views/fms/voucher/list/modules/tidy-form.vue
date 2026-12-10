@@ -79,7 +79,6 @@ async function submitForm() {
     await tidyVoucher(params);
     ElMessage.success('整理成功');
     modalApi.close();
-    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();

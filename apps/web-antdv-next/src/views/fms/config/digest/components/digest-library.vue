@@ -16,7 +16,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   createDigest,
   deleteDigest,
-  getDigestSimpleList,
+  getSimpleDigestList,
   updateDigest,
 } from '#/api/fms/config/digest';
 import { $t } from '#/locales';
@@ -31,12 +31,12 @@ defineOptions({ name: 'FmsDigestLibrary' });
 
 const emit = defineEmits<{ select: [digest: string] }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 const { hasAccessByCodes } = useAccess();
 
-const accountSetId = ref<number>(); // 当前账套编号
-const formLoading = ref(false); // 表单的加载中
-const editingId = ref<number>(); // 编辑中的摘要编号
+const accountSetId = ref<number>();
+const formLoading = ref(false);
+const editingId = ref<number>();
 
 const canSubmit = computed(() =>
   editingId.value
@@ -74,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           if (!accountSetId.value) {
             return { list: [], total: 0 };
           }
-          const list = await getDigestSimpleList(accountSetId.value);
+          const list = await getSimpleDigestList(accountSetId.value);
           return { list, total: list.length };
         },
       },
@@ -139,7 +139,6 @@ async function submitForm() {
 async function handleDelete(row: FmsDigestRespVO) {
   if (!accountSetId.value) return;
   try {
-    // 删除的二次确认
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
     await deleteDigest(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));

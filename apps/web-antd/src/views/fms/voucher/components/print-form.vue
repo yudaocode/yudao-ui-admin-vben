@@ -21,13 +21,13 @@ import { buildVoucherPrintHtml, DEFAULT_VOUCHER_PRINT_SETTING } from './print';
 
 defineOptions({ name: 'FmsVoucherPrintForm' });
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const accountSetId = ref(0); // 账套编号
-const companyName = ref(''); // 公司名称
-const vouchers = ref<FmsVoucherRespVO[]>([]); // 待打印凭证列表
+const dialogVisible = ref(false);
+const accountSetId = ref(0);
+const companyName = ref('');
+const vouchers = ref<FmsVoucherRespVO[]>([]);
 const formData = ref<VoucherPrintSetting>({
   ...DEFAULT_VOUCHER_PRINT_SETTING,
-}); // 打印设置
+});
 const formRules: FormProps['rules'] = {
   paperType: [
     { required: true, message: '请选择打印类型', trigger: 'change' },
@@ -46,8 +46,8 @@ const formRules: FormProps['rules'] = {
     },
   ],
 };
-const formRef = ref<FormInstance>(); // 表单 Ref
-const printIframeRef = ref<HTMLIFrameElement>(); // 打印 iframe Ref
+const formRef = ref<FormInstance>();
+const printIframeRef = ref<HTMLIFrameElement>();
 
 /** 打开凭证打印弹窗 */
 function open(

@@ -83,7 +83,6 @@ async function submitForm() {
     await moveVoucher(params);
     ElMessage.success('移动成功');
     modalApi.close();
-    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();

@@ -27,7 +27,7 @@ const emit = defineEmits<{
 }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 /** 处理方案选择 */
 function handleCheck(event: CheckboxChangeEvent) {

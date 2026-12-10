@@ -7,7 +7,7 @@ import { isIdType, parseId } from '@vben/utils';
 
 import { Select } from 'ant-design-vue';
 
-import { getAuxiliaryItemSimpleList } from '#/api/fms/config/auxiliary/item';
+import { getSimpleAuxiliaryItemList } from '#/api/fms/config/auxiliary/item';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsAuxiliaryItemSelect' });
@@ -38,10 +38,10 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 辅助核算项目列表的加载中
-const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([]); // 辅助核算项目列表
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const auxiliaryItemList = ref<FmsAuxiliaryItemRespVO[]>([]);
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -70,7 +70,7 @@ async function getAuxiliaryItemList() {
   }
   loading.value = true;
   try {
-    auxiliaryItemList.value = await getAuxiliaryItemSimpleList(
+    auxiliaryItemList.value = await getSimpleAuxiliaryItemList(
       accountSetId.value,
       props.auxiliaryTypeId,
     );

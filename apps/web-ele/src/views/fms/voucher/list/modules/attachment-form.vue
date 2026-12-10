@@ -20,14 +20,14 @@ defineOptions({ name: 'FmsVoucherAttachmentForm' });
 const emit = defineEmits<{ success: [] }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const formLoading = ref(false); // 表单的提交中
-const accountSetId = ref(0); // 账套编号
-const voucherId = ref(0); // 凭证编号
-const attachmentUrls = ref<string[]>([]); // 附件地址列表
-const editable = ref(false); // 附件的是否可编辑
+const dialogVisible = ref(false);
+const formLoading = ref(false);
+const accountSetId = ref(0);
+const voucherId = ref(0);
+const attachmentUrls = ref<string[]>([]);
+const editable = ref(false);
 
 /** 打开凭证附件弹窗 */
 function open(currentAccountSetId: number, voucher: FmsVoucherRespVO) {
@@ -46,7 +46,6 @@ defineExpose({ open });
 
 /** 提交凭证附件 */
 async function submitForm() {
-  // 提交附件保存
   formLoading.value = true;
   try {
     await updateVoucherAttachments({
@@ -56,7 +55,6 @@ async function submitForm() {
     });
     ElMessage.success('附件保存成功');
     dialogVisible.value = false;
-    // 发送操作成功的事件
     emit('success');
   } finally {
     formLoading.value = false;

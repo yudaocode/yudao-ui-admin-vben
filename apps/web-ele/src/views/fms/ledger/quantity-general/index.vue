@@ -1,3 +1,4 @@
+<!-- 数量金额总账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -29,9 +30,9 @@ import { flattenBalanceTree, useGridColumns } from './data';
 
 defineOptions({ name: 'FmsQuantityGeneralLedger' });
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
@@ -39,7 +40,7 @@ const queryParams = reactive<FmsLedgerListReqVO>({
   minLevel: FMS_SUBJECT_LEVEL_MIN,
   maxLevel: FMS_SUBJECT_LEVEL_MAX,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

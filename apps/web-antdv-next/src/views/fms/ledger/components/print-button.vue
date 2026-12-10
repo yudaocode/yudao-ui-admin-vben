@@ -32,7 +32,7 @@ const props = withDefaults(
 );
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 const [PrintModal, printModalApi] = useVbenModal({
   connectedComponent: FmsPrintPreview,

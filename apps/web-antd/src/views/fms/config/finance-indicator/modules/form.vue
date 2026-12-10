@@ -1,3 +1,4 @@
+<!-- 财务指标新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsFinanceIndicatorRespVO,
@@ -21,14 +22,10 @@ import { FMS_FINANCE_INDICATOR_TYPE } from '#/views/fms/utils/constants';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}财务指标`);
 const formData = ref<FmsFinanceIndicatorRespVO>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['财务指标'])
-    : $t('ui.actionTitle.create', ['财务指标']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -102,7 +99,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[620px]">
+  <Modal :title="title" class="w-[620px]">
     <Form class="mx-4" />
   </Modal>
 </template>

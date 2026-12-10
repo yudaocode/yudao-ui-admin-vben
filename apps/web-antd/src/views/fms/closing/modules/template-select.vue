@@ -41,7 +41,7 @@ interface TemplateSelectData {
 }
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 const loading = ref(false);
 const category = ref<number>(FMS_CLOSING_TEMPLATE_CATEGORY.DAILY_EXPENSE); // 当前模板分类
@@ -76,12 +76,12 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     category.value = FMS_CLOSING_TEMPLATE_CATEGORY.DAILY_EXPENSE;
-    await getList();
+    await handleRefresh();
   },
 });
 
-/** 查询结账模板列表 */
-async function getList() {
+/** 刷新结账模板列表 */
+async function handleRefresh() {
   const data = modalApi.getData() as TemplateSelectData;
   if (!data?.accountSetId) return;
   loading.value = true;
@@ -138,7 +138,7 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
     await confirm(`确认删除结账模板“${template.name}”吗？`);
     await deleteClosingTemplate(data.accountSetId, template.id);
     message.success('删除成功');
-    await getList();
+    await handleRefresh();
   } catch {
     // 取消删除
   }
@@ -227,7 +227,7 @@ async function handleDelete(template: FmsClosingTemplateRespVO) {
     </div>
 
     <!-- 添加或修改结账模板 -->
-    <TemplateFormModal @success="getList" />
+    <TemplateFormModal @success="handleRefresh" />
   </Modal>
 </template>
 

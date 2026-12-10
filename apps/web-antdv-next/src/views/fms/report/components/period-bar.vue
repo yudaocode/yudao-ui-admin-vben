@@ -17,8 +17,8 @@ const emit = defineEmits<{
   query: [value: { endMonth: string; label: string; startMonth: string }];
 }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
 const periodType = ref<'month' | 'quarter'>('month'); // 报表周期
 const reportMonth = ref(dayjs().format('YYYY-MM')); // 会计期间
 const startMonth = ref(dayjs().format('YYYY-MM')); // 账套启用月份，可选期间的最早月份

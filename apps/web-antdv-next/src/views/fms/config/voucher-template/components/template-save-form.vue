@@ -17,7 +17,7 @@ import {
 } from 'antdv-next';
 
 import { createVoucherTemplate } from '#/api/fms/config/voucher-template';
-import { getVoucherTemplateCategorySimpleList } from '#/api/fms/config/voucher-template-category';
+import { getSimpleVoucherTemplateCategoryList } from '#/api/fms/config/voucher-template-category';
 
 import CategorySelect from './category-select.vue';
 
@@ -25,13 +25,13 @@ defineOptions({ name: 'FmsVoucherTemplateSaveForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
-const submitting = ref(false); // 表单提交的加载中
-const accountSetId = ref<number>(); // 当前账套编号
-const sourceEntries = ref<FmsVoucherTemplateEntryVO[]>([]); // 来源凭证分录数组
-const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]); // 模板分类列表
+const dialogVisible = ref(false);
+const submitting = ref(false);
+const accountSetId = ref<number>();
+const sourceEntries = ref<FmsVoucherTemplateEntryVO[]>([]);
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([]);
 const saveMoney = ref(false); // 是否保存数量、单价和借贷金额
-const formRef = ref<FormInstance>(); // 表单 Ref
+const formRef = ref<FormInstance>();
 const formData = reactive({
   categoryId: undefined as number | undefined,
   name: '',
@@ -63,10 +63,10 @@ async function open(id: number, entries: FmsVoucherTemplateEntryVO[]) {
   dialogVisible.value = true;
 }
 
-/** 查询模板分类列表 */
+/** 加载模板分类列表 */
 async function getCategoryList() {
   if (!accountSetId.value) return;
-  categories.value = await getVoucherTemplateCategorySimpleList(
+  categories.value = await getSimpleVoucherTemplateCategoryList(
     accountSetId.value,
   );
 }

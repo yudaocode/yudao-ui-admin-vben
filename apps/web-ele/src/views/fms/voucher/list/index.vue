@@ -1,3 +1,4 @@
+<!-- 凭证列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
@@ -21,7 +22,7 @@ import {
 } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getVoucherWordSimpleList } from '#/api/fms/config/voucher-word';
+import { getSimpleVoucherWordList } from '#/api/fms/config/voucher-word';
 import {
   deleteVoucherList,
   exportVoucher,
@@ -33,8 +34,7 @@ import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_VOUCHER_STATUS } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
-import { FmsVoucherPrintForm } from '../components';
-import { buildVoucherListPrintHtml } from '../components/print';
+import { buildVoucherListPrintHtml, FmsVoucherPrintForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 import FmsVoucherAttachmentForm from './modules/attachment-form.vue';
 import FmsVoucherImportForm from './modules/import-form.vue';
@@ -45,19 +45,19 @@ defineOptions({ name: 'FmsVoucherList' });
 
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const list = ref<FmsVoucherRespVO[]>([]); // 凭证列表
-const selectedRows = ref<FmsVoucherRespVO[]>([]); // 选中的凭证列表
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]); // 凭证字列表
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const list = ref<FmsVoucherRespVO[]>([]);
+const selectedRows = ref<FmsVoucherRespVO[]>([]);
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]);
 const lastQuery = ref<FmsVoucherPageReqVO>(); // 最近一次查询参数
 const lastMonthRange = ref<string[]>([]); // 最近一次查询的会计期间范围
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
-const attachmentFormRef = ref<InstanceType<typeof FmsVoucherAttachmentForm>>(); // 凭证附件表单 Ref
-const importFormRef = ref<InstanceType<typeof FmsVoucherImportForm>>(); // 凭证导入表单 Ref
-const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>(); // 凭证打印表单 Ref
+const attachmentFormRef = ref<InstanceType<typeof FmsVoucherAttachmentForm>>();
+const importFormRef = ref<InstanceType<typeof FmsVoucherImportForm>>();
+const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>();
 
 const [TidyFormModal, tidyFormModalApi] = useVbenModal({
   connectedComponent: FmsVoucherTidyForm,
@@ -152,7 +152,7 @@ async function init() {
     return;
   }
   const [wordList, accountingMonth] = await Promise.all([
-    getVoucherWordSimpleList(accountSetId.value),
+    getSimpleVoucherWordList(accountSetId.value),
     fmsStore.loadCurrentMonth(),
   ]);
   voucherWords.value = wordList;
@@ -413,7 +413,7 @@ async function handleDelete(row: FmsVoucherRespVO) {
 }
 
 /** 批量删除凭证 */
-async function handleBatchDelete() {
+async function handleDeleteBatch() {
   if (!accountSetId.value) return;
   const rows = selectedRows.value;
   if (rows.some((row) => row.status === FMS_VOUCHER_STATUS.APPROVED)) {
@@ -441,6 +441,7 @@ function handleCreate() {
   router.push('/fms/voucher/create');
 }
 
+/** 初始化 */
 onMounted(() => {
   init();
 });
@@ -483,7 +484,7 @@ onMounted(() => {
             type: 'danger',
             link: true,
             auth: ['fms:voucher:delete'],
-            onClick: handleBatchDelete,
+            onClick: handleDeleteBatch,
           },
         ]"
       />

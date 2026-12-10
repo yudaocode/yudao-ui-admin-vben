@@ -1,3 +1,4 @@
+<!-- 期末结账页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -25,7 +26,7 @@ import StatusCard from './modules/status-card.vue';
 
 defineOptions({ name: 'FmsClosing' });
 
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 const accountSetId = computed(() => fmsStore.getAccountSetId);
 const month = ref(dayjs().format('YYYY-MM')); // 选中的会计期间
@@ -90,7 +91,7 @@ async function init() {
   await getOverview();
 }
 
-/** 获得结账概况 */
+/** 加载结账概况 */
 async function getOverview() {
   if (!accountSetId.value || !month.value) return;
   loading.value = true;

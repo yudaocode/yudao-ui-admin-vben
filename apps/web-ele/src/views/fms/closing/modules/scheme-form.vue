@@ -1,9 +1,8 @@
+<!-- 期末结转方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsClosingSchemeRespVO,
   FmsClosingSchemeSaveReqVO,
-  FmsClosingSchemeSubjectRuleRespVO,
-  FmsClosingSchemeSubjectRuleSaveReqVO,
 } from '#/api/fms/closing/scheme';
 import type { FmsClosingTemplateRespVO } from '#/api/fms/closing/template';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
@@ -42,7 +41,7 @@ import { useSchemeFormSchema } from '../data';
 
 defineOptions({ name: 'FmsClosingSchemeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface SchemeFormData {
@@ -53,14 +52,11 @@ interface SchemeFormData {
   template?: FmsClosingTemplateRespVO; // 选用的结账模板
 }
 
+const title = computed(() => `${schemeId.value ? '编辑' : '新增'}期末结转方案`);
 const modalData = ref<SchemeFormData>(); // 弹窗数据
 const submitting = ref(false);
 const schemeId = ref<number>(); // 编辑的方案编号
-const subjectRules = ref<FmsClosingSchemeSubjectRuleRespVO[]>([]); // 凭证分录规则
-
-const getTitle = computed(() =>
-  schemeId.value ? '编辑期末结转方案' : '新增期末结转方案',
-);
+const subjectRules = ref<FmsClosingSchemeRespVO['subjects']>([]); // 凭证分录规则
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -128,16 +124,14 @@ const [Modal, modalApi] = useVbenModal({
         timeType: FMS_CLOSING_TIME_TYPE.PERIOD_END,
         voucherWordId: defaultVoucherWordId,
       });
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
     }
   },
 });
 
 /** 添加凭证分录规则 */
-async function addSubjectRule(
-  direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
-) {
+async function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   const values = await formApi.getValues();
   subjectRules.value.push({
     subjectId: undefined,
@@ -145,6 +139,11 @@ async function addSubjectRule(
     direction,
     amountRatio: 100,
   });
+}
+
+/** 移除凭证分录规则 */
+function handleRemove(index: number) {
+  subjectRules.value.splice(index, 1);
 }
 
 /** 校验凭证分录规则，返回错误提示 */
@@ -198,7 +197,7 @@ async function handleSubmit() {
         subjectId,
         subjectCode,
       }),
-    ) as FmsClosingSchemeSubjectRuleSaveReqVO[],
+    ) as FmsClosingSchemeSaveReqVO['subjects'],
   };
   submitting.value = true;
   try {
@@ -232,13 +231,13 @@ async function handleDelete() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <ElButton link type="primary" @click="addSubjectRule()">
+      <ElButton link type="primary" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </ElButton>
     </div>
@@ -279,7 +278,7 @@ async function handleDelete() {
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="70">
         <template #default="{ $index }">
-          <ElButton link type="danger" @click="subjectRules.splice($index, 1)">
+          <ElButton link type="danger" @click="handleRemove($index)">
             删除
           </ElButton>
         </template>

@@ -1,3 +1,4 @@
+<!-- 明细账页 -->
 <script lang="ts" setup>
 import type { TreeNodeData } from 'element-plus';
 
@@ -38,18 +39,18 @@ defineOptions({ name: 'FmsDetailLedger' });
 
 const router = useRouter();
 const route = useRoute();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
-const subjectKeyword = ref(''); // 科目搜索关键字
-const subjectTreeRef = ref<InstanceType<typeof ElTree>>(); // 科目树 Ref
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const subjects = ref<FmsSubjectRespVO[]>([]);
+const subjectKeyword = ref('');
+const subjectTreeRef = ref<InstanceType<typeof ElTree>>();
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

@@ -31,32 +31,26 @@ export interface FmsCashFlowAdjustmentRespVO {
   level: number; // 层级
 }
 
-/** FMS 现金流量表修改项 Request VO */
-export interface FmsCashFlowStatementItemUpdateReqVO {
-  id: number; // 报表项目编号
-  currentAmount: number; // 本期金额
-  yearAmount: number; // 本年累计金额
-}
-
-/** FMS 现金流量表修改 Request VO */
+/** FMS 现金流量表更新 Request VO */
 export interface FmsCashFlowStatementUpdateReqVO {
   accountSetId: number; // 账套编号
   startMonth: string; // 开始会计期间
   endMonth: string; // 结束会计期间
-  items: FmsCashFlowStatementItemUpdateReqVO[]; // 现金流量表项目
-}
-
-/** FMS 现金流量辅助数据更新项 Request VO */
-export interface FmsCashFlowAdjustmentItemUpdateReqVO {
-  id: number; // 数据编号
-  currentAmount: number; // 本期金额
-  yearAmount: number; // 本年累计金额
+  items: {
+    id: number; // 报表项目编号
+    currentAmount: number; // 本期金额
+    yearAmount: number; // 本年累计金额
+  }[]; // 现金流量表项目
 }
 
 /** FMS 现金流量辅助数据更新 Request VO */
 export interface FmsCashFlowAdjustmentUpdateReqVO {
   accountSetId: number; // 账套编号
-  items: FmsCashFlowAdjustmentItemUpdateReqVO[]; // 辅助数据项
+  items: {
+    id: number; // 数据编号
+    currentAmount: number; // 本期金额
+    yearAmount: number; // 本年累计金额
+  }[]; // 辅助数据项
 }
 
 /** 查询现金流量表 */
@@ -67,7 +61,7 @@ export function getCashFlowStatement(params: FmsReportListReqVO) {
   );
 }
 
-/** 修改现金流量表 */
+/** 更新现金流量表 */
 export function updateCashFlowStatement(data: FmsCashFlowStatementUpdateReqVO) {
   return requestClient.put<boolean>(
     '/fms/report/cash-flow-statement/update',
@@ -99,7 +93,7 @@ export function getCashFlowAdjustmentList(params: FmsReportListReqVO) {
   );
 }
 
-/** 修改现金流量辅助数据 */
+/** 更新现金流量辅助数据 */
 export function updateCashFlowAdjustment(
   data: FmsCashFlowAdjustmentUpdateReqVO,
 ) {
@@ -109,7 +103,7 @@ export function updateCashFlowAdjustment(
   );
 }
 
-/** 修改现金流量辅助数据公式 */
+/** 更新现金流量辅助数据公式 */
 export function updateCashFlowAdjustmentFormula(
   data: FmsReportFormulaUpdateReqVO,
 ) {

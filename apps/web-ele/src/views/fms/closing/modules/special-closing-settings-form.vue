@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import type {
   FmsClosingSchemeRespVO,
-  FmsClosingSchemeSubjectRuleRespVO,
   FmsSpecialClosingSettingsSaveReqVO,
-  FmsSpecialClosingSettingsSubjectRuleSaveReqVO,
 } from '#/api/fms/closing/scheme';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
@@ -36,7 +34,7 @@ import { useSpecialClosingSettingsFormSchema } from '../data';
 
 defineOptions({ name: 'FmsSpecialClosingSettingsForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface SpecialClosingSettingsFormData {
@@ -47,13 +45,12 @@ interface SpecialClosingSettingsFormData {
 }
 
 const modalData = ref<SpecialClosingSettingsFormData>(); // 弹窗数据
-const subjectRules = ref<FmsClosingSchemeSubjectRuleRespVO[]>([]); // 凭证分录规则
+const subjectRules = ref<FmsClosingSchemeRespVO['subjects']>([]); // 凭证分录规则
 
-const getTitle = computed(
+const title = computed(
   () => `编辑${modalData.value?.scheme.name ?? '专用结转'}`,
 );
 
-// 金额比例校验提示
 const ratioTip = computed(() =>
   modalData.value?.scheme.type === FMS_CLOSING_TYPE.UNPAID_VAT
     ? '转出未交增值税的借方和贷方比例必须分别等于 100%'
@@ -95,7 +92,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ) as FmsSpecialClosingSettingsSubjectRuleSaveReqVO[],
+      ) as FmsSpecialClosingSettingsSaveReqVO['subjects'],
     };
     modalApi.lock();
     try {
@@ -127,7 +124,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 添加凭证分录规则 */
-function addSubjectRule(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
+function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   if (!modalData.value) return;
   subjectRules.value.push({
     subjectId: undefined,
@@ -136,6 +133,11 @@ function addSubjectRule(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
     amountRatio:
       modalData.value.scheme.type === FMS_CLOSING_TYPE.UNPAID_VAT ? 100 : 1,
   });
+}
+
+/** 移除凭证分录规则 */
+function handleRemove(index: number) {
+  subjectRules.value.splice(index, 1);
 }
 
 /** 校验凭证分录规则，返回错误提示 */
@@ -166,13 +168,13 @@ function validateSubjectRules() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[880px]">
+  <Modal :title="title" class="w-[880px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <ElButton link type="primary" @click="addSubjectRule()">
+      <ElButton link type="primary" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </ElButton>
     </div>
@@ -213,7 +215,7 @@ function validateSubjectRules() {
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="70">
         <template #default="{ $index }">
-          <ElButton link type="danger" @click="subjectRules.splice($index, 1)">
+          <ElButton link type="danger" @click="handleRemove($index)">
             删除
           </ElButton>
         </template>

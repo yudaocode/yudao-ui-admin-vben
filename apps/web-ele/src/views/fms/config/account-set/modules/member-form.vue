@@ -39,8 +39,8 @@ const levelOptions = getDictOptions(
   'number',
 ).map(({ label, value }) => ({ label, value: Number(value) })); // 权限级别选项
 
-/** 移出账套成员 */
-function removeMember(index: number) {
+/** 移除账套成员 */
+function handleRemove(index: number) {
   memberList.value.splice(index, 1);
 }
 
@@ -222,7 +222,7 @@ const [AddModal, addModalApi] = useVbenModal({
             link
             type="danger"
             :disabled="row.founder"
-            @click="removeMember($index)"
+            @click="handleRemove($index)"
           >
             移出
           </ElButton>

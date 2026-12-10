@@ -7,7 +7,7 @@ import { isIdType, parseId } from '@vben/utils';
 
 import { Select } from 'ant-design-vue';
 
-import { getCurrencySimpleList } from '#/api/fms/config/currency';
+import { getSimpleCurrencyList } from '#/api/fms/config/currency';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 defineOptions({ name: 'FmsCurrencySelect' });
@@ -37,15 +37,15 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined];
 }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 币别列表的加载中
-const list = ref<FmsCurrencyRespVO[]>([]); // 币别列表
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const list = ref<FmsCurrencyRespVO[]>([]);
 const currencyList = computed(() =>
   props.excludeStandard
     ? list.value.filter((item) => !item.standard)
     : list.value,
-); // 可选币别列表
+);
 
 /** 选中变化 */
 function handleChange(value: unknown) {
@@ -67,7 +67,7 @@ async function getCurrencyList() {
   }
   loading.value = true;
   try {
-    list.value = await getCurrencySimpleList(accountSetId.value);
+    list.value = await getSimpleCurrencyList(accountSetId.value);
   } finally {
     loading.value = false;
   }

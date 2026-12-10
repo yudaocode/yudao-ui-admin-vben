@@ -1,9 +1,8 @@
+<!-- 结账模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   FmsClosingTemplateRespVO,
   FmsClosingTemplateSaveReqVO,
-  FmsClosingTemplateSubjectRuleRespVO,
-  FmsClosingTemplateSubjectRuleSaveReqVO,
 } from '#/api/fms/closing/template';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 
@@ -38,7 +37,7 @@ import { useTemplateFormSchema } from '../data';
 
 defineOptions({ name: 'FmsClosingTemplateForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface TemplateFormData {
@@ -53,12 +52,13 @@ type TemplateSavePayload = {
   presetCode?: string; // 系统预置编码
 } & FmsClosingTemplateSaveReqVO;
 
-const modalData = ref<TemplateFormData>(); // 弹窗数据
-const subjectRules = ref<Partial<FmsClosingTemplateSubjectRuleRespVO>[]>([]); // 凭证分录规则
-
-const getTitle = computed(() =>
-  modalData.value?.template?.id ? '编辑结账模板' : '新增结账模板',
+const title = computed(
+  () => `${modalData.value?.template?.id ? '编辑' : '新增'}结账模板`,
 );
+const modalData = ref<TemplateFormData>(); // 弹窗数据
+const subjectRules = ref<
+  Partial<FmsClosingTemplateRespVO['subjects'][number]>[]
+>([]); // 凭证分录规则
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -103,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ) as FmsClosingTemplateSubjectRuleSaveReqVO[],
+      ) as FmsClosingTemplateSaveReqVO['subjects'],
       sort: values.sort,
     };
     modalApi.lock();
@@ -138,8 +138,8 @@ const [Modal, modalApi] = useVbenModal({
     if (template) {
       subjectRules.value = template.subjects.map((item) => ({ ...item }));
     } else {
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
-      await addSubjectRule(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
+      await handleAdd(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);
     }
     await formApi.setValues({
       name: template?.name ?? '',
@@ -157,9 +157,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 添加凭证分录规则 */
-async function addSubjectRule(
-  direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT,
-) {
+async function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   const values = await formApi.getValues();
   subjectRules.value.push({
     subjectId: undefined,
@@ -167,6 +165,11 @@ async function addSubjectRule(
     direction,
     amountRatio: 100,
   });
+}
+
+/** 移除凭证分录规则 */
+function handleRemove(index: number) {
+  subjectRules.value.splice(index, 1);
 }
 
 /** 校验凭证分录规则，返回错误提示 */
@@ -194,13 +197,13 @@ function validateSubjectRules() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[920px]">
+  <Modal :title="title" class="w-[920px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <ElButton link type="primary" @click="addSubjectRule()">
+      <ElButton link type="primary" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </ElButton>
     </div>
@@ -241,7 +244,7 @@ function validateSubjectRules() {
       </ElTableColumn>
       <ElTableColumn align="center" label="操作" width="70">
         <template #default="{ $index }">
-          <ElButton link type="danger" @click="subjectRules.splice($index, 1)">
+          <ElButton link type="danger" @click="handleRemove($index)">
             删除
           </ElButton>
         </template>

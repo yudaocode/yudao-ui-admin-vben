@@ -1,3 +1,4 @@
+<!-- 核算项目明细账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsAuxiliaryItemRespVO } from '#/api/fms/config/auxiliary/item';
@@ -18,7 +19,7 @@ import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 import { ElButton, ElCard, ElEmpty, ElInput, ElTooltip } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getAuxiliaryItemSimpleList } from '#/api/fms/config/auxiliary/item';
+import { getSimpleAuxiliaryItemList } from '#/api/fms/config/auxiliary/item';
 import {
   exportLedgerAuxiliaryDetail,
   getLedgerAuxiliaryBalanceList,
@@ -39,15 +40,15 @@ defineOptions({ name: 'FmsAuxiliaryDetailLedger' });
 
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const types = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
-const items = ref<FmsAuxiliaryItemRespVO[]>([]); // 辅助核算项目列表
-const dataItemIds = ref<number[]>([]); // 有发生额的辅助项目编号
-const itemKeyword = ref(''); // 辅助项目搜索关键字
-const quickPanelCollapsed = ref(false); // 是否收起右侧快捷项目栏
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const monthRange = ref<string[]>([currentMonth, currentMonth]); // 会计期间范围
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const types = ref<FmsAuxiliaryTypeRespVO[]>([]);
+const items = ref<FmsAuxiliaryItemRespVO[]>([]);
+const dataItemIds = ref<number[]>([]);
+const itemKeyword = ref('');
+const quickPanelCollapsed = ref(false);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const monthRange = ref<string[]>([currentMonth, currentMonth]);
 const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
@@ -57,15 +58,15 @@ const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
 });
 const selectedType = computed(() =>
   types.value.find((type) => type.id === queryParams.auxiliaryTypeId),
-); // 选中的辅助核算类别
+);
 const selectedItem = computed(() =>
   items.value.find((item) => item.id === queryParams.auxiliaryItemId),
-); // 选中的辅助核算项目
+);
 const selectedItemPrintText = computed(() =>
   selectedItem.value
     ? `辅助项目：${selectedType.value?.name} ${selectedItem.value.code}_${selectedItem.value.name}`
     : '',
-); // 选中辅助项目的打印文本
+);
 const filteredItems = computed(() => {
   const keyword = itemKeyword.value.toLowerCase();
   return items.value
@@ -74,8 +75,8 @@ const filteredItems = computed(() => {
       (item) =>
         !keyword || `${item.code} ${item.name}`.toLowerCase().includes(keyword),
     );
-}); // 过滤后的辅助项目列表
-const exportLoading = ref(false); // 导出的加载中
+});
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -154,7 +155,7 @@ async function loadItems() {
     await gridApi.reload();
     return;
   }
-  items.value = await getAuxiliaryItemSimpleList(
+  items.value = await getSimpleAuxiliaryItemList(
     accountSetId.value,
     queryParams.auxiliaryTypeId,
   );
@@ -177,13 +178,13 @@ async function loadItems() {
   await gridApi.reload();
 }
 
-/** 搜索按钮操作 */
+/** 搜索 */
 function handleQuery() {
   loadItems();
 }
 
-/** 重置按钮操作 */
-async function resetQuery() {
+/** 重置 */
+async function handleReset() {
   const accountingMonth = await fmsStore.loadCurrentMonth();
   monthRange.value = [
     accountingMonth || currentMonth,
@@ -270,7 +271,7 @@ onMounted(() => {
             <IconifyIcon class="mr-1" icon="lucide:search" />
             搜索
           </ElButton>
-          <ElButton @click="resetQuery">
+          <ElButton @click="handleReset">
             <IconifyIcon class="mr-1" icon="lucide:refresh-cw" />
             重置
           </ElButton>

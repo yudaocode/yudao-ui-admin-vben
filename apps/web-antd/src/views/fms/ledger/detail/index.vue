@@ -1,3 +1,4 @@
+<!-- 明细账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
@@ -44,25 +45,25 @@ type SubjectTreeNode = Omit<FmsSubjectRespVO, 'children'> & {
 
 const router = useRouter();
 const route = useRoute();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
-const subjectKeyword = ref(''); // 科目搜索关键字
-const selectedSubjectKeys = ref<number[]>([]); // 选中的科目
-const expandedSubjectKeys = ref<number[]>([]); // 展开的科目
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const subjects = ref<FmsSubjectRespVO[]>([]);
+const subjectKeyword = ref('');
+const selectedSubjectKeys = ref<number[]>([]);
+const expandedSubjectKeys = ref<number[]>([]);
 const displaySubjectTree = computed(() =>
   filterSubjectTree(
     buildSubjectTreeNodes(subjects.value),
     subjectKeyword.value,
   ),
-); // 过滤后的科目树
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

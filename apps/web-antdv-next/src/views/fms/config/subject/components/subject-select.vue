@@ -7,7 +7,7 @@ import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_SUBJECT_STATUS } from '#/views/fms/utils/constants';
 
@@ -37,13 +37,13 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const loading = ref(false); // 会计科目列表的加载中
-const subjectList = ref<FmsSubjectRespVO[]>([]); // 自动加载的会计科目列表
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const loading = ref(false);
+const subjectList = ref<FmsSubjectRespVO[]>([]);
 const subjectOptions = computed(() =>
   flattenSubjects(props.options || subjectList.value),
-); // 平铺会计科目列表
+);
 
 /** 平铺科目树 */
 function flattenSubjects(subjects: FmsSubjectRespVO[]) {
@@ -82,7 +82,7 @@ async function getSubjectList() {
   }
   loading.value = true;
   try {
-    subjectList.value = await getSubjectSimpleList(accountSetId.value);
+    subjectList.value = await getSimpleSubjectList(accountSetId.value);
   } finally {
     loading.value = false;
   }

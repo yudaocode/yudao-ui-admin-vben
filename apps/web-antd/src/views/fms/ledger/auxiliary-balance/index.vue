@@ -1,3 +1,4 @@
+<!-- 核算项目余额表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
@@ -37,18 +38,18 @@ import { useGridColumns } from './data';
 defineOptions({ name: 'FmsAuxiliaryBalance' });
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const types = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
-const monthRange = ref<string[]>([currentMonth, currentMonth]); // 会计期间范围
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const types = ref<FmsAuxiliaryTypeRespVO[]>([]);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
+const monthRange = ref<string[]>([currentMonth, currentMonth]);
 const queryParams = reactive<FmsLedgerAuxiliaryListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
   auxiliaryTypeId: 0,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -123,13 +124,13 @@ function handleItemChange(value: number | number[] | undefined) {
   queryParams.auxiliaryItemId = Array.isArray(value) ? undefined : value;
 }
 
-/** 搜索按钮操作 */
+/** 搜索 */
 function handleQuery() {
   gridApi.reload();
 }
 
-/** 重置按钮操作 */
-async function resetQuery() {
+/** 重置 */
+async function handleReset() {
   const accountingMonth = await fmsStore.loadCurrentMonth();
   monthRange.value = [
     accountingMonth || currentMonth,
@@ -218,7 +219,7 @@ onMounted(() => {
             </template>
             搜索
           </Button>
-          <Button @click="resetQuery">
+          <Button @click="handleReset">
             <template #icon>
               <IconifyIcon icon="lucide:refresh-cw" />
             </template>

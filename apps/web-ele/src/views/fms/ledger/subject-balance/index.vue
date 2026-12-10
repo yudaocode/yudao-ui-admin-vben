@@ -1,3 +1,4 @@
+<!-- 科目余额表页 -->
 <script lang="ts" setup>
 import type { SubjectBalanceRow } from './data';
 
@@ -31,10 +32,10 @@ import { flattenSubjectBalanceTree, useGridColumns } from './data';
 defineOptions({ name: 'FmsSubjectBalance' });
 
 const router = useRouter();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const isExpandAll = ref(false); // 是否展开所有级次
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const isExpandAll = ref(false);
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
@@ -42,7 +43,7 @@ const queryParams = reactive<FmsLedgerListReqVO>({
   minLevel: 1,
   maxLevel: FMS_SUBJECT_LEVEL_MAX,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -97,7 +98,7 @@ function handleQuery(value: Omit<FmsLedgerListReqVO, 'accountSetId'>) {
 }
 
 /** 展开或折叠全部科目 */
-async function toggleExpandAll() {
+async function handleToggleExpandAll() {
   isExpandAll.value = !isExpandAll.value;
   await gridApi.grid?.setAllTreeExpand(isExpandAll.value);
 }
@@ -168,7 +169,7 @@ onMounted(() => {
           @search="handleQuery"
         >
           <template #actions>
-            <ElButton type="danger" plain @click="toggleExpandAll">
+            <ElButton type="danger" plain @click="handleToggleExpandAll">
               <IconifyIcon class="mr-1" icon="lucide:chevrons-up-down" />
               展开/折叠
             </ElButton>

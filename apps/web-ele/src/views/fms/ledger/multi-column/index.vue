@@ -1,3 +1,4 @@
+<!-- 多栏账页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
@@ -21,7 +22,7 @@ import {
 import { ElButton, ElCard } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import {
   exportLedgerMultiColumn,
   getLedgerMultiColumn,
@@ -40,20 +41,20 @@ import {
 defineOptions({ name: 'FmsMultiColumnLedger' });
 
 const router = useRouter();
-const fmsStore = useFmsStore(); // FMS 状态
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
+const fmsStore = useFmsStore();
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const subjects = ref<FmsSubjectRespVO[]>([]);
 const multiColumnSubjects = computed(() =>
   filterParentSubjects(subjects.value),
-); // 含下级科目的科目树
-const result = reactive<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] }); // 多栏账查询结果
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+);
+const result = reactive<FmsLedgerMultiColumnRespVO>({ columns: [], rows: [] });
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const queryParams = reactive<FmsLedgerListReqVO>({
   accountSetId: 0,
   startMonth: currentMonth,
   endMonth: currentMonth,
 });
-const exportLoading = ref(false); // 导出的加载中
+const exportLoading = ref(false);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -94,7 +95,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value;
   const [subjectList, accountingMonth] = await Promise.all([
-    getSubjectSimpleList(accountSetId.value),
+    getSimpleSubjectList(accountSetId.value),
     fmsStore.loadCurrentMonth(),
   ]);
   subjects.value = handleTree(subjectList);

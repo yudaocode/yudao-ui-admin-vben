@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request';
 
-/** FMS 凭证字保存 Request VO */
+/** FMS 凭证字新增/修改 Request VO */
 export interface FmsVoucherWordSaveReqVO {
   id?: number; // 凭证字编号
   accountSetId: number; // 账套编号
@@ -29,7 +29,7 @@ export function getVoucherWordList(accountSetId: number) {
 }
 
 /** 查询凭证字精简列表 */
-export function getVoucherWordSimpleList(accountSetId: number) {
+export function getSimpleVoucherWordList(accountSetId: number) {
   return requestClient.get<FmsVoucherWordRespVO[]>(
     '/fms/config/voucher-word/simple-list',
     { params: { accountSetId } },
@@ -41,7 +41,7 @@ export function createVoucherWord(data: FmsVoucherWordSaveReqVO) {
   return requestClient.post<number>('/fms/config/voucher-word/create', data);
 }
 
-/** 修改凭证字 */
+/** 更新凭证字 */
 export function updateVoucherWord(data: FmsVoucherWordSaveReqVO) {
   return requestClient.put<boolean>('/fms/config/voucher-word/update', data);
 }

@@ -26,12 +26,12 @@ export interface FmsAccountSetSaveReqVO {
 /** FMS 账套初始化 Request VO */
 export interface FmsAccountSetInitializeReqVO {
   accountSetId: number; // 账套编号
-  currencyCode: string; // 本位币编码
+  currencyCode: string; // 本位币编码，参见 FmsCurrencyPresetEnum 枚举
   startTime: number; // 启用期间
-  standard: number; // 会计制度
+  standard: number; // 会计制度，参见 FmsAccountingStandardEnum 枚举
   level: number; // 科目层级
   subjectCodeRule: string; // 科目编码规则
-  ledgerBalanceMode: number; // 账簿余额方向模式
+  ledgerBalanceMode: number; // 账簿余额方向模式，参见 FmsLedgerBalanceModeEnum 枚举
 }
 
 /** FMS 账套 Response VO */
@@ -57,12 +57,12 @@ export interface FmsAccountSetRespVO {
   address?: string; // 详细地址
   currencyId?: number; // 币种编号
   startTime?: number; // 启用期间
-  standard?: number; // 会计制度
+  standard?: number; // 会计制度，参见 FmsAccountingStandardEnum 枚举
   initialized: boolean; // 是否已初始化
   createTime: Date; // 创建时间
   defaultStatus: boolean; // 是否默认账套
   founder: boolean; // 是否账套创建人
-  level: number; // 当前用户的成员权限级别
+  level: number; // 当前用户的成员权限级别，参见 FmsAccountUserLevelEnum 枚举
 }
 
 /** 查询当前用户的账套列表 */
@@ -84,7 +84,7 @@ export function createAccountSet(data: FmsAccountSetSaveReqVO) {
   return requestClient.post<number>('/fms/config/account-set/create', data);
 }
 
-/** 修改账套 */
+/** 更新账套 */
 export function updateAccountSet(data: FmsAccountSetSaveReqVO) {
   return requestClient.put<boolean>('/fms/config/account-set/update', data);
 }

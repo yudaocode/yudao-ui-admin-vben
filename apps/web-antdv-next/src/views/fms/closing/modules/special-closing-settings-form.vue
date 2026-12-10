@@ -3,9 +3,7 @@ import type { TableColumnsType } from 'antdv-next';
 
 import type {
   FmsClosingSchemeRespVO,
-  FmsClosingSchemeSubjectRuleRespVO,
   FmsSpecialClosingSettingsSaveReqVO,
-  FmsSpecialClosingSettingsSubjectRuleSaveReqVO,
 } from '#/api/fms/closing/scheme';
 import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
@@ -29,7 +27,7 @@ import { useSpecialClosingSettingsFormSchema } from '../data';
 
 defineOptions({ name: 'FmsSpecialClosingSettingsForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 弹窗数据 */
 interface SpecialClosingSettingsFormData {
@@ -39,8 +37,11 @@ interface SpecialClosingSettingsFormData {
   scheme: FmsClosingSchemeRespVO; // 专用结转方案
 }
 
+/** 凭证分录规则 */
+type SubjectRule = FmsClosingSchemeRespVO['subjects'][number];
+
 /** 凭证分录规则行 */
-interface SubjectRuleRow extends FmsClosingSchemeSubjectRuleRespVO {
+interface SubjectRuleRow extends SubjectRule {
   rowKey: number; // 行标识
 }
 
@@ -48,24 +49,21 @@ const modalData = ref<SpecialClosingSettingsFormData>(); // 弹窗数据
 const subjectRules = ref<SubjectRuleRow[]>([]); // 凭证分录规则
 let ruleKeySeed = 0; // 分录规则行标识种子
 
-const getTitle = computed(
+const title = computed(
   () => `编辑${modalData.value?.scheme.name ?? '专用结转'}`,
 );
 
-// 金额比例校验提示
 const ratioTip = computed(() =>
   modalData.value?.scheme.type === FMS_CLOSING_TYPE.UNPAID_VAT
     ? '转出未交增值税的借方和贷方比例必须分别等于 100%'
     : '借方和贷方比例必须相等，该比例同时作为本方案的计提税率',
 );
 
-// 借贷方向选项
 const directionOptions = [
   { label: '借', value: FMS_DEBIT_CREDIT_DIRECTION.DEBIT },
   { label: '贷', value: FMS_DEBIT_CREDIT_DIRECTION.CREDIT },
 ];
 
-// 凭证分录规则列
 const ruleColumns: TableColumnsType = [
   { title: '摘要', dataIndex: 'digest', minWidth: 180 },
   { title: '借/贷', dataIndex: 'direction', width: 105 },
@@ -109,7 +107,7 @@ const [Modal, modalApi] = useVbenModal({
           subjectId,
           subjectCode,
         }),
-      ) as FmsSpecialClosingSettingsSubjectRuleSaveReqVO[],
+      ) as FmsSpecialClosingSettingsSaveReqVO['subjects'],
     };
     modalApi.lock();
     try {
@@ -144,7 +142,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 添加凭证分录规则 */
-function addSubjectRule(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
+function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   if (!modalData.value) return;
   subjectRules.value.push({
     subjectId: undefined,
@@ -156,8 +154,8 @@ function addSubjectRule(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
   });
 }
 
-/** 删除凭证分录规则 */
-function removeSubjectRule(rowKey: number) {
+/** 移除凭证分录规则 */
+function handleRemove(rowKey: number) {
   subjectRules.value = subjectRules.value.filter(
     (item) => item.rowKey !== rowKey,
   );
@@ -191,13 +189,13 @@ function validateSubjectRules() {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[880px]">
+  <Modal :title="title" class="w-[880px]">
     <Form class="mx-4" />
 
     <!-- 凭证分录规则 -->
     <div class="mb-2.5 flex items-center justify-between">
       <span class="font-semibold">凭证分录规则</span>
-      <Button type="link" @click="addSubjectRule()">
+      <Button type="link" @click="handleAdd()">
         <IconifyIcon class="mr-1" icon="lucide:plus" />添加分录
       </Button>
     </div>
@@ -241,7 +239,7 @@ function validateSubjectRules() {
             danger
             size="small"
             type="link"
-            @click="removeSubjectRule(record.rowKey)"
+            @click="handleRemove(record.rowKey)"
           >
             删除
           </Button>

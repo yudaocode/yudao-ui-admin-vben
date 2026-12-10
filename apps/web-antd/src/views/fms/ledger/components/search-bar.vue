@@ -60,12 +60,12 @@ const emit = defineEmits<{
 }>();
 
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
-const currentMonth = formatDate(new Date(), 'YYYY-MM'); // 当前月份
+const fmsStore = useFmsStore();
+const currentMonth = formatDate(new Date(), 'YYYY-MM');
 const monthRange = ref<string[]>([
   props.startMonth || currentMonth,
   props.endMonth || currentMonth,
-]); // 会计期间范围
+]);
 const query = reactive<Partial<FmsLedgerListReqVO>>({
   subjectId: props.subjectId,
   minLevel: props.minLevel,
@@ -76,7 +76,7 @@ const printCenterText = computed(() => {
     (item) => item.id === query.subjectId,
   );
   return subject ? `科目：${subject.code} ${subject.name}` : '';
-}); // 打印科目文本
+});
 
 watch(
   () => props.subjectId,
@@ -92,7 +92,7 @@ watch(
   },
 );
 
-/** 搜索按钮操作 */
+/** 搜索 */
 function handleQuery() {
   if (monthRange.value.length !== 2) return;
   emit('search', {
@@ -119,8 +119,8 @@ function resetAdvanced() {
   query.maxLevel = props.maxLevel;
 }
 
-/** 重置按钮操作 */
-async function resetQuery() {
+/** 重置 */
+async function handleReset() {
   const accountingMonth = await fmsStore.loadCurrentMonth();
   monthRange.value = [
     accountingMonth || currentMonth,
@@ -215,7 +215,7 @@ async function resetQuery() {
       </template>
       搜索
     </Button>
-    <Button @click="resetQuery">
+    <Button @click="handleReset">
       <template #icon>
         <IconifyIcon icon="lucide:refresh-cw" />
       </template>

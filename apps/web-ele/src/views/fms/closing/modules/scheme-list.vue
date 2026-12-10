@@ -22,8 +22,8 @@ import {
   generateClosingVoucherList,
   generateProfitLossVoucher,
 } from '#/api/fms/closing/voucher';
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
-import { getVoucherWordSimpleList } from '#/api/fms/config/voucher-word';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
+import { getSimpleVoucherWordList } from '#/api/fms/config/voucher-word';
 import { useFmsStore } from '#/views/fms/store/fms';
 import { FMS_CLOSING_TYPE } from '#/views/fms/utils/constants';
 
@@ -48,7 +48,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 
 const PROFIT_LOSS_SCHEME_ID = -1; // 结转损益方案的页面选择标识
 const loading = ref(false); // 方案数据的加载中
@@ -110,8 +110,8 @@ watch(() => props.month, getSchemeList);
 async function init() {
   if (!props.accountSetId) return;
   const [words, subjectList] = await Promise.all([
-    getVoucherWordSimpleList(props.accountSetId),
-    getSubjectSimpleList(props.accountSetId),
+    getSimpleVoucherWordList(props.accountSetId),
+    getSimpleSubjectList(props.accountSetId),
   ]);
   voucherWords.value = words;
   const parentSubjectIds = new Set(subjectList.map((item) => item.parentId));
@@ -121,7 +121,7 @@ async function init() {
   await getSchemeList();
 }
 
-/** 获得结账方案列表 */
+/** 加载结账方案列表 */
 async function getSchemeList() {
   if (!props.accountSetId) return;
   loading.value = true;

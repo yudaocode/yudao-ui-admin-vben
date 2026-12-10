@@ -1,3 +1,4 @@
+<!-- 凭证录入页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -10,7 +11,6 @@ import type {
 } from '#/api/fms/config/voucher-template';
 import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 import type {
-  FmsVoucherEntryAuxiliaryItemRespVO,
   FmsVoucherEntrySaveReqVO,
   FmsVoucherRespVO,
   FmsVoucherSaveReqVO,
@@ -58,10 +58,10 @@ import {
 import dayjs from 'dayjs';
 
 import { FmsAccountUserLevelEnum } from '#/api/fms/config/account-user';
-import { getAuxiliaryItemSimpleList } from '#/api/fms/config/auxiliary/item';
-import { getAuxiliaryTypeSimpleList } from '#/api/fms/config/auxiliary/type';
-import { getSubjectSimpleList } from '#/api/fms/config/subject';
-import { getVoucherWordSimpleList } from '#/api/fms/config/voucher-word';
+import { getSimpleAuxiliaryItemList } from '#/api/fms/config/auxiliary/item';
+import { getSimpleAuxiliaryTypeList } from '#/api/fms/config/auxiliary/type';
+import { getSimpleSubjectList } from '#/api/fms/config/subject';
+import { getSimpleVoucherWordList } from '#/api/fms/config/voucher-word';
 import {
   createVoucher,
   deleteVoucherList,
@@ -98,13 +98,17 @@ import { FmsVoucherPrintForm } from '../components';
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';
 
 defineOptions({ name: 'FmsVoucherCreate' });
+
 const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
 
 /** 分录辅助核算表单项，选择项目前只有类别 */
-interface VoucherEntryAuxiliaryForm extends Partial<FmsVoucherEntryAuxiliaryItemRespVO> {
+interface VoucherEntryAuxiliaryForm extends Partial<
+  FmsVoucherRespVO['entries'][number]['auxiliaries'][number]
+> {
   typeId: number; // 辅助核算类别编号
 }
 
+/** 凭证分录表单项 */
 interface VoucherEntryForm extends Omit<
   FmsVoucherEntrySaveReqVO,
   'auxiliaries' | 'subjectId'
@@ -119,36 +123,36 @@ interface VoucherEntryForm extends Omit<
 const route = useRoute();
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
-const fmsStore = useFmsStore(); // FMS 状态
+const fmsStore = useFmsStore();
 const userStore = useUserStore();
 
-const loading = ref(false); // 页面的加载中
-const accountSetId = computed(() => fmsStore.getAccountSetId); // 当前账套编号
-const voucherWords = ref<FmsVoucherWordRespVO[]>([]); // 凭证字列表
+const loading = ref(false);
+const accountSetId = computed(() => fmsStore.getAccountSetId);
+const voucherWords = ref<FmsVoucherWordRespVO[]>([]);
 const subjects = ref<FmsSubjectRespVO[]>([]); // 会计科目树
-const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]); // 辅助核算类别列表
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]);
 const currentMonth = ref(''); // 当前会计期间
 const auxiliaryOptions = reactive<Record<number, FmsAuxiliaryItemRespVO[]>>({}); // 辅助核算项目选项
-const subjectBalances = ref<FmsVoucherSubjectBalanceRespVO[]>([]); // 科目余额列表
+const subjectBalances = ref<FmsVoucherSubjectBalanceRespVO[]>([]);
 const auxiliaryBalances = reactive(
   new Map<symbol, FmsVoucherSubjectBalanceRespVO>(),
 ); // 分录辅助核算余额 Map
-const detail = ref<FmsVoucherRespVO>(); // 凭证详情
+const detail = ref<FmsVoucherRespVO>();
 const formData = reactive({
   id: undefined as number | undefined,
   voucherWordId: undefined as number | undefined,
   voucherNumber: undefined as number | undefined,
   voucherTime: dayjs().startOf('day').valueOf(),
   attachmentCount: 0,
-}); // 凭证表单数据
-const entries = ref<VoucherEntryForm[]>([]); // 凭证分录列表
+});
+const entries = ref<VoucherEntryForm[]>([]);
 const templateSaveFormRef =
-  ref<InstanceType<typeof FmsVoucherTemplateSaveForm>>(); // 凭证模板保存表单 Ref
-const templateSelectRef = ref<InstanceType<typeof FmsVoucherTemplateSelect>>(); // 凭证模板选择器 Ref
-const digestLibraryRef = ref<InstanceType<typeof FmsDigestLibrary>>(); // 常用摘要库 Ref
+  ref<InstanceType<typeof FmsVoucherTemplateSaveForm>>();
+const templateSelectRef = ref<InstanceType<typeof FmsVoucherTemplateSelect>>();
+const digestLibraryRef = ref<InstanceType<typeof FmsDigestLibrary>>();
 const digestEntryIndex = ref<number>(); // 当前摘要分录索引
-const entryTableWrapRef = ref<HTMLElement>(); // 凭证分录表格 Ref
-const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>(); // 凭证打印表单 Ref
+const entryTableWrapRef = ref<HTMLElement>();
+const printFormRef = ref<InstanceType<typeof FmsVoucherPrintForm>>();
 const creatingAuxiliaryTypeId = ref<number>(); // 正在新增项目的辅助核算类别编号
 
 const [SubjectFormModal, subjectFormModalApi] = useVbenModal({
@@ -160,7 +164,7 @@ const [ItemFormModal, itemFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const flatSubjects = computed(() => flattenSubjects(subjects.value)); // 平铺会计科目列表
+const flatSubjects = computed(() => flattenSubjects(subjects.value));
 const leafSubjects = computed(() =>
   flatSubjects.value.filter(
     (subject) =>
@@ -170,13 +174,13 @@ const leafSubjects = computed(() =>
 ); // 可选末级会计科目列表
 const auxiliaryTypeMap = computed(
   () => new Map(auxiliaryTypes.value.map((item) => [item.id, item])),
-); // 辅助核算类别 Map
+);
 const subjectBalanceMap = computed(
   () => new Map(subjectBalances.value.map((item) => [item.subjectId, item])),
-); // 科目余额 Map
+);
 const isApproved = computed(
   () => detail.value?.status === FMS_VOUCHER_STATUS.APPROVED,
-); // 凭证是否已审核
+);
 const isClosingGenerated = computed(() =>
   Boolean(detail.value?.closingGenerated),
 ); // 是否为结账生成凭证
@@ -184,21 +188,21 @@ const currentAccountWritable = computed(
   () =>
     fmsStore.getAccountSet?.level === FmsAccountUserLevelEnum.OWNER ||
     fmsStore.getAccountSet?.level === FmsAccountUserLevelEnum.WRITE,
-); // 当前账套是否可写
+);
 const savePermission = computed(() =>
   formData.id ? 'fms:voucher:update' : 'fms:voucher:create',
-); // 当前保存权限
+);
 const readOnly = computed(
   () =>
     isApproved.value ||
     isClosingGenerated.value ||
     !currentAccountWritable.value ||
     !hasAccessByCodes([savePermission.value]),
-); // 是否只读
-const canSave = computed(() => !readOnly.value); // 是否可以保存
+);
+const canSave = computed(() => !readOnly.value);
 const canSaveAndCreate = computed(
   () => canSave.value && hasAccessByCodes(['fms:voucher:create']),
-); // 是否可以保存并新增
+);
 const voucherIds = computed(() =>
   String(route.query.ids || '')
     .split(',')
@@ -208,21 +212,21 @@ const voucherIds = computed(() =>
 ); // 当前列表凭证编号数组
 const currentVoucherIndex = computed(() =>
   voucherIds.value.indexOf(parseId(route.query.id || 0) as number),
-); // 当前凭证索引
+);
 const previousVoucherId = computed(() =>
   currentVoucherIndex.value > 0
     ? voucherIds.value[currentVoucherIndex.value - 1]
     : undefined,
-); // 上一张凭证编号
+);
 const nextVoucherId = computed(() =>
   currentVoucherIndex.value >= 0 &&
   currentVoucherIndex.value < voucherIds.value.length - 1
     ? voucherIds.value[currentVoucherIndex.value + 1]
     : undefined,
-); // 下一张凭证编号
-const debitTotal = computed(() => sumAmount('debitAmount')); // 借方合计金额
-const creditTotal = computed(() => sumAmount('creditAmount')); // 贷方合计金额
-const balanced = computed(() => debitTotal.value === creditTotal.value); // 借贷金额是否平衡
+);
+const debitTotal = computed(() => sumAmount('debitAmount'));
+const creditTotal = computed(() => sumAmount('creditAmount'));
+const balanced = computed(() => debitTotal.value === creditTotal.value);
 const amountInWords = computed(() =>
   balanced.value ? formatUppercaseMoney(debitTotal.value) : '',
 ); // 合计金额大写
@@ -234,10 +238,10 @@ const showQuantityColumn = computed(() =>
   entries.value.some((entry) =>
     Boolean(getSubject(entry.subjectId)?.quantityAccounting),
   ),
-); // 是否显示数量列
+);
 const creatorUserName = computed(
   () => detail.value?.creatorUserName || userStore.userInfo?.nickname || '',
-); // 制单人名称
+);
 
 watch(accountSetId, () => init());
 
@@ -256,9 +260,9 @@ async function init() {
     // 加载凭证录入依赖的基础数据
     const [wordList, subjectList, auxiliaryTypeList, accountingMonth] =
       await Promise.all([
-        getVoucherWordSimpleList(currentAccountSetId),
-        getSubjectSimpleList(currentAccountSetId),
-        getAuxiliaryTypeSimpleList(currentAccountSetId),
+        getSimpleVoucherWordList(currentAccountSetId),
+        getSimpleSubjectList(currentAccountSetId),
+        getSimpleAuxiliaryTypeList(currentAccountSetId),
         fmsStore.loadCurrentMonth(),
       ]);
     voucherWords.value = wordList;
@@ -436,18 +440,18 @@ function fillEntryDigests(entryList: VoucherEntryForm[]) {
   });
 }
 
-/** 新增凭证分录 */
-function addEntry(index: number) {
+/** 添加凭证分录 */
+function handleAdd(index: number) {
   entries.value.splice(index, 0, createEmptyEntry());
 }
 
 /** 在当前分录上方或下方插入行 */
 function handleInsertEntry(command: string, index: number) {
-  addEntry(command === 'before' ? index : index + 1);
+  handleAdd(command === 'before' ? index : index + 1);
 }
 
-/** 删除凭证分录 */
-function deleteEntry(index: number) {
+/** 移除凭证分录 */
+function handleRemove(index: number) {
   auxiliaryBalances.delete(entries.value[index]!.rowKey);
   entries.value.splice(index, 1);
 }
@@ -494,7 +498,7 @@ async function loadEntryAuxiliaryOptions(entry: VoucherEntryForm) {
   await Promise.all(
     subject.auxiliaryTypeIds.map(async (auxiliaryTypeId) => {
       if (auxiliaryOptions[auxiliaryTypeId]) return;
-      const items = await getAuxiliaryItemSimpleList(
+      const items = await getSimpleAuxiliaryItemList(
         currentAccountSetId,
         auxiliaryTypeId,
       );
@@ -557,7 +561,7 @@ function openSubjectForm(subjectType: number) {
 async function refreshSubjectOptions() {
   const currentAccountSetId = accountSetId.value;
   if (!currentAccountSetId) return;
-  subjects.value = handleTree(await getSubjectSimpleList(currentAccountSetId));
+  subjects.value = handleTree(await getSimpleSubjectList(currentAccountSetId));
 }
 
 /** 打开新增辅助核算项目表单 */
@@ -573,7 +577,7 @@ async function refreshAuxiliaryItemOptions() {
   const currentAccountSetId = accountSetId.value;
   const auxiliaryTypeId = creatingAuxiliaryTypeId.value;
   if (!currentAccountSetId || !auxiliaryTypeId) return;
-  auxiliaryOptions[auxiliaryTypeId] = await getAuxiliaryItemSimpleList(
+  auxiliaryOptions[auxiliaryTypeId] = await getSimpleAuxiliaryItemList(
     currentAccountSetId,
     auxiliaryTypeId,
   );
@@ -790,7 +794,7 @@ async function focusNextEntryInput(target: HTMLInputElement) {
   const currentIndex = entryInputs.indexOf(target);
   if (currentIndex === -1) return;
   if (currentIndex === entryInputs.length - 1) {
-    addEntry(entries.value.length);
+    handleAdd(entries.value.length);
     await nextTick();
     entryInputs = getEntryInputs();
   }
@@ -1128,6 +1132,7 @@ function flattenSubjects(tree: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
   return result;
 }
 
+/** 初始化 */
 onMounted(() => {
   init();
   addPageShortcutListener();
@@ -1137,6 +1142,7 @@ onActivated(addPageShortcutListener);
 
 onDeactivated(removePageShortcutListener);
 
+/** 卸载 */
 onBeforeUnmount(removePageShortcutListener);
 </script>
 
@@ -1436,7 +1442,7 @@ onBeforeUnmount(removePageShortcutListener);
                         size="small"
                         title="删除分录"
                         type="text"
-                        @click="deleteEntry(index)"
+                        @click="handleRemove(index)"
                       >
                         <template #icon>
                           <span class="icon-[ep--remove]"></span>

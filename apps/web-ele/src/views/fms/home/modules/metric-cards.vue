@@ -20,9 +20,9 @@ const emit = defineEmits<{
   select: [metric: FmsHomeMetricRespVO];
 }>();
 
-const cardScrollerRef = ref<HTMLElement>(); // 指标卡片横向滚动容器
-const canScrollLeft = ref(false); // 是否可以向左滚动
-const canScrollRight = ref(false); // 是否可以向右滚动
+const cardScrollerRef = ref<HTMLElement>();
+const canScrollLeft = ref(false);
+const canScrollRight = ref(false);
 const CARD_SCROLL_OFFSET = 468; // 单次滚动的卡片组宽度（两个卡片宽度 + 间距）
 
 watch(
