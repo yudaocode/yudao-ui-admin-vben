@@ -48,7 +48,7 @@ export interface ProductPropertyValueSaveReqVO {
   remark?: string; // 备注
 }
 
-/** 创建属性项 */
+/** 新增属性项 */
 export function createProperty(data: ProductPropertySaveReqVO) {
   return requestClient.post<number>('/product/property/create', data);
 }
@@ -63,14 +63,14 @@ export function deleteProperty(id: number) {
   return requestClient.delete<boolean>(`/product/property/delete?id=${id}`);
 }
 
-/** 获得属性项 */
+/** 查询属性项 */
 export function getProperty(id: number) {
   return requestClient.get<ProductPropertyRespVO>(
     `/product/property/get?id=${id}`,
   );
 }
 
-/** 获得属性项分页 */
+/** 查询属性项分页 */
 export function getPropertyPage(params: ProductPropertyPageReqVO) {
   return requestClient.get<PageResult<ProductPropertyRespVO>>(
     '/product/property/page',
@@ -78,14 +78,14 @@ export function getPropertyPage(params: ProductPropertyPageReqVO) {
   );
 }
 
-/** 获得属性项精简列表 */
-export function getPropertySimpleList() {
+/** 查询属性项精简列表 */
+export function getSimplePropertyList() {
   return requestClient.get<ProductPropertyRespVO[]>(
     '/product/property/simple-list',
   );
 }
 
-/** 获得属性值分页 */
+/** 查询属性值分页 */
 export function getPropertyValuePage(params: ProductPropertyValuePageReqVO) {
   return requestClient.get<PageResult<ProductPropertyValueRespVO>>(
     '/product/property/value/page',
@@ -93,14 +93,14 @@ export function getPropertyValuePage(params: ProductPropertyValuePageReqVO) {
   );
 }
 
-/** 获得属性值 */
+/** 查询属性值 */
 export function getPropertyValue(id: number) {
   return requestClient.get<ProductPropertyValueRespVO>(
     `/product/property/value/get?id=${id}`,
   );
 }
 
-/** 创建属性值 */
+/** 新增属性值 */
 export function createPropertyValue(data: ProductPropertyValueSaveReqVO) {
   return requestClient.post<number>('/product/property/value/create', data);
 }
@@ -117,8 +117,8 @@ export function deletePropertyValue(id: number) {
   );
 }
 
-/** 获得属性值精简列表 */
-export function getPropertyValueSimpleList(propertyId: number) {
+/** 查询属性值精简列表 */
+export function getSimplePropertyValueList(propertyId: number) {
   return requestClient.get<ProductPropertyValueRespVO[]>(
     '/product/property/value/simple-list',
     {

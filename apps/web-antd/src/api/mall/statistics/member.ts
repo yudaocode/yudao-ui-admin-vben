@@ -67,49 +67,52 @@ export interface MemberRegisterCountRespVO {
   count: number; // 数量
 }
 
-/** 获得会员统计（实时统计） */
+/** 查询会员统计（实时统计） */
 export function getMemberSummary() {
   return requestClient.get<MemberSummaryRespVO>('/statistics/member/summary');
 }
 
-/** 获得会员分析数据 */
+/** 查询会员分析数据 */
 export function getMemberAnalyse(params: MemberAnalyseReqVO) {
   return requestClient.get<MemberAnalyseRespVO>('/statistics/member/analyse', {
     params: {
-      times: [formatDateTime(params.times![0]), formatDateTime(params.times![1])],
+      times: [
+        formatDateTime(params.times![0]),
+        formatDateTime(params.times![1]),
+      ],
     },
   });
 }
 
-/** 按照省份，获得会员统计列表 */
+/** 查询会员统计列表（按省份） */
 export function getMemberAreaStatisticsList() {
   return requestClient.get<MemberAreaStatisticsRespVO[]>(
     '/statistics/member/area-statistics-list',
   );
 }
 
-/** 按照性别，获得会员统计列表 */
+/** 查询会员统计列表（按性别） */
 export function getMemberSexStatisticsList() {
   return requestClient.get<MemberSexStatisticsRespVO[]>(
     '/statistics/member/sex-statistics-list',
   );
 }
 
-/** 按照终端，获得会员统计列表 */
+/** 查询会员统计列表（按终端） */
 export function getMemberTerminalStatisticsList() {
   return requestClient.get<MemberTerminalStatisticsRespVO[]>(
     '/statistics/member/terminal-statistics-list',
   );
 }
 
-/** 获得用户数量对照 */
+/** 查询会员数量对照 */
 export function getUserCountComparison() {
   return requestClient.get<DataComparisonRespVO<MemberCountRespVO>>(
     '/statistics/member/user-count-comparison',
   );
 }
 
-/** 获得会员注册数量列表 */
+/** 查询会员注册数量列表 */
 export function getMemberRegisterCountList(beginTime: Date, endTime: Date) {
   return requestClient.get<MemberRegisterCountRespVO[]>(
     '/statistics/member/register-count-list',

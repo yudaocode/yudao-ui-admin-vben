@@ -11,7 +11,7 @@ import { Popover } from 'antdv-next';
 import { useEmoji } from './emoji';
 
 const emits = defineEmits<{
-  (e: 'selectEmoji', v: Emoji): void;
+  selectEmoji: [emoji: Emoji];
 }>(); // 选择 emoji 表情
 const { getEmojiList } = useEmoji();
 const emojiList = computed(() => getEmojiList());

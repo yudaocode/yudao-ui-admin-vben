@@ -1,3 +1,4 @@
+<!-- 优惠券列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CouponPageItemRespVO } from '#/api/mall/promotion/coupon/coupon';
@@ -23,7 +24,7 @@ defineOptions({ name: 'PromotionCoupon' });
 const activeTab = ref('all');
 const statusTabs = ref(getStatusTabs());
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }

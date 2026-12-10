@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import {
   CommonStatusEnum,

@@ -1,3 +1,4 @@
+<!-- 商品分类树表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ProductCategoryRespVO } from '#/api/mall/product/category';
@@ -21,49 +22,53 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建分类 */
+/** 新增商品分类 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 添加下级分类 */
+/** 新增下级商品分类 */
 function handleAppend(row: ProductCategoryRespVO) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
-/** 编辑分类 */
+/** 编辑商品分类 */
 function handleEdit(row: ProductCategoryRespVO) {
   formModalApi.setData(row).open();
 }
 
-/** 删除分类 */
+/** 删除商品分类 */
 async function handleDelete(row: ProductCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteCategory(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 切换树形展开/收缩状态 */
 const isExpanded = ref(false);
-function handleExpand() {
+
+/** 展开或折叠全部商品分类 */
+function handleToggleExpandAll() {
   isExpanded.value = !isExpanded.value;
   gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
-/** 查看商品操作 */
 const router = useRouter();
+
+/** 查看分类下的商品 */
 function handleViewSpu(id: number) {
   router.push({
     path: '/mall/product/spu',
@@ -131,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {
               label: isExpanded ? '收缩' : '展开',
               type: 'primary',
-              onClick: handleExpand,
+              onClick: handleToggleExpandAll,
             },
           ]"
         />

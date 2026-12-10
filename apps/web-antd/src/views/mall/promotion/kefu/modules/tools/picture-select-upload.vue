@@ -7,7 +7,7 @@ import { $t } from '#/locales';
 import Picture from '#/views/mall/promotion/kefu/asserts/picture.svg';
 
 const emits = defineEmits<{
-  (e: 'sendPicture', v: string): void;
+  sendPicture: [url: string];
 }>(); // 选择并上传文件
 
 async function selectAndUpload() {

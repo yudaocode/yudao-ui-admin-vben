@@ -1,3 +1,4 @@
+<!-- 商品新增、编辑和详情页 -->
 <script lang="ts" setup>
 import type { ProductSpuSaveReqVO } from '#/api/mall/product/spu';
 import type {
@@ -178,7 +179,7 @@ const [OtherForm, otherFormApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-/** tab 切换 */
+/** 切换页签 */
 function handleTabChange(key: string) {
   activeTabName.value = key;
 }
@@ -250,7 +251,7 @@ async function handleSubmit() {
   }
 }
 
-/** 获得详情 */
+/** 加载商品详情 */
 async function getDetail() {
   if (isDetail.value) {
     isDetail.value = true;
@@ -299,12 +300,12 @@ function openPropertyAddForm() {
   productPropertyAddFormApi.open();
 }
 
-/** 调用 SkuList generateTableData 方法*/
+/** 按属性生成 SKU 表格数据 */
 function generateSkus(propertyList: PropertyAndValues[]) {
   skuListRef.value.generateTableData(propertyList);
 }
 
-/** 分销类型 */
+/** 切换分销类型 */
 function handleChangeSubCommissionType() {
   // 默认为零，类型切换后也要重置为零
   for (const item of formData.value.skus!) {
@@ -313,7 +314,7 @@ function handleChangeSubCommissionType() {
   }
 }
 
-/** 选择规格 */
+/** 切换商品规格 */
 function handleChangeSpec() {
   // 重置商品属性列表
   propertyList.value = [];

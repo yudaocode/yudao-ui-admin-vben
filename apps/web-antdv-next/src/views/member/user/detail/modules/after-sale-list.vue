@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AfterSaleRespPageItemVO } from '#/api/mall/trade/afterSale';
+import type { AfterSaleRespPageItemVO } from '#/api/mall/trade/after-sale';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,11 +11,11 @@ import { getDictOptions } from '@vben/hooks';
 import { Button, Image, TabPane, Tabs, Tag } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getAfterSalePage } from '#/api/mall/trade/afterSale';
+import { getAfterSalePage } from '#/api/mall/trade/after-sale';
 import {
   useGridColumns,
   useGridFormSchema,
-} from '#/views/mall/trade/afterSale/data';
+} from '#/views/mall/trade/after-sale/data';
 
 const props = defineProps<{
   userId: number;

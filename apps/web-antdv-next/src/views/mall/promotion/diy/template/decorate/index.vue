@@ -1,10 +1,11 @@
+<!-- 装修模板编辑页 -->
 <script lang="ts" setup>
 import type {
   DiyPagePropertyRespVO,
   DiyPagePropertyUpdateRequestVO,
 } from '#/api/mall/promotion/diy/page';
 import type { DiyTemplatePropertyRespVO } from '#/api/mall/promotion/diy/template';
-import type { DiyComponentLibrary } from '#/views/mall/promotion/components'; // 商城的 DIY 组件，在 DiyEditor 目录下
+import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components'; // 商城的 DIY 组件，在 DiyEditor 目录下
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -21,9 +22,8 @@ import {
   getDiyTemplateProperty,
   updateDiyTemplateProperty,
 } from '#/api/mall/promotion/diy/template';
-import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/components';
+import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/diy/components';
 
-/** 装修模板表单 */
 defineOptions({ name: 'DiyTemplateDecorate' });
 
 const route = useRoute();
@@ -51,7 +51,7 @@ const previewUrl = ref(''); // 商城 H5 预览地址
 const templateLibs = [] as DiyComponentLibrary[]; // 模板组件库
 const libs = ref<DiyComponentLibrary[]>(templateLibs); // 当前组件库
 
-/** 获取详情 */
+/** 加载装修模板详情 */
 async function getPageDetail(id: any) {
   const hideLoading = message.loading({
     content: '加载中...',
@@ -97,7 +97,8 @@ function handleTemplateItemChange(valObj: any) {
   currentFormData.value = (
     isEmpty(data)
       ? formData.value!.pages.find(
-          (page: DiyPagePropertyRespVO) => page.name === templateItems.value[val]?.name,
+          (page: DiyPagePropertyRespVO) =>
+            page.name === templateItems.value[val]?.name,
         )
       : data
   ) as DiyPagePropertyRespVO | DiyTemplatePropertyRespVO;

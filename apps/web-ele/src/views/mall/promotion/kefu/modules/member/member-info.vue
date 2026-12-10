@@ -82,7 +82,6 @@ async function initHistory(val: KeFuConversationRespVO) {
   await nextTick();
   await getHistoryList();
 }
-defineExpose({ initHistory });
 
 /** 处理消息列表滚动事件(debounce 限流) */
 const scrollbarRef = ref<InstanceType<any>>();
@@ -131,6 +130,8 @@ async function getUserData() {
     loading.value = false;
   }
 }
+
+defineExpose({ initHistory });
 </script>
 
 <template>

@@ -31,7 +31,7 @@ export interface ProductCategoryListReqVO {
   parentIds?: number[]; // 父分类编号数组
 }
 
-/** 创建商品分类 */
+/** 新增商品分类 */
 export function createCategory(data: ProductCategorySaveReqVO) {
   return requestClient.post<number>('/product/category/create', data);
 }
@@ -46,14 +46,14 @@ export function deleteCategory(id: number) {
   return requestClient.delete<boolean>(`/product/category/delete?id=${id}`);
 }
 
-/** 获得商品分类 */
+/** 查询商品分类 */
 export function getCategory(id: number) {
   return requestClient.get<ProductCategoryRespVO>(
     `/product/category/get?id=${id}`,
   );
 }
 
-/** 获得商品分类列表 */
+/** 查询商品分类列表 */
 export function getCategoryList(params: ProductCategoryListReqVO) {
   return requestClient.get<ProductCategoryRespVO[]>('/product/category/list', {
     params,

@@ -1,3 +1,4 @@
+<!-- 佣金记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BrokerageRecordRespVO } from '#/api/mall/trade/brokerage/record';

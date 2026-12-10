@@ -1,3 +1,4 @@
+<!-- 交易统计页 -->
 <script lang="ts" setup>
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 import type { TradeSummaryRespVO } from '#/api/mall/statistics/trade';

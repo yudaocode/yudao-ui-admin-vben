@@ -33,7 +33,7 @@ export interface BrokerageRecordRespVO {
   sourceUserNickname?: string; // 来源用户昵称
 }
 
-/** 获得佣金记录分页 */
+/** 查询佣金记录分页 */
 export function getBrokerageRecordPage(params: BrokerageRecordPageReqVO) {
   return requestClient.get<PageResult<BrokerageRecordRespVO>>(
     '/trade/brokerage-record/page',
@@ -41,7 +41,7 @@ export function getBrokerageRecordPage(params: BrokerageRecordPageReqVO) {
   );
 }
 
-/** 获得佣金记录 */
+/** 查询佣金记录 */
 export function getBrokerageRecord(id: number) {
   return requestClient.get<BrokerageRecordRespVO>(
     `/trade/brokerage-record/get?id=${id}`,

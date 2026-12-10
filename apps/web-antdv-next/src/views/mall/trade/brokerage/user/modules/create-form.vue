@@ -29,7 +29,7 @@ import { useCreateFormSchema } from '../data';
 
 defineOptions({ name: 'BrokerageUserCreateForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = ref<any>({
   userId: undefined,
@@ -52,16 +52,15 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formApi.setValues(formData.value);
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     try {
       await createBrokerageUser(formData.value);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

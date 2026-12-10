@@ -63,7 +63,7 @@ export interface ArticleUpdateReqVO {
   id: number; // 文章编号
 }
 
-/** 获得文章管理分页 */
+/** 查询文章分页 */
 export function getArticlePage(params: ArticlePageReqVO) {
   return requestClient.get<PageResult<ArticleRespVO>>(
     '/promotion/article/page',
@@ -71,22 +71,22 @@ export function getArticlePage(params: ArticlePageReqVO) {
   );
 }
 
-/** 获得文章管理 */
+/** 查询文章 */
 export function getArticle(id: number) {
   return requestClient.get<ArticleRespVO>(`/promotion/article/get?id=${id}`);
 }
 
-/** 创建文章管理 */
+/** 新增文章 */
 export function createArticle(data: ArticleCreateReqVO) {
   return requestClient.post<number>('/promotion/article/create', data);
 }
 
-/** 更新文章管理 */
+/** 更新文章 */
 export function updateArticle(data: ArticleUpdateReqVO) {
   return requestClient.put<boolean>('/promotion/article/update', data);
 }
 
-/** 删除文章管理 */
+/** 删除文章 */
 export function deleteArticle(id: number) {
   return requestClient.delete<boolean>(`/promotion/article/delete?id=${id}`);
 }

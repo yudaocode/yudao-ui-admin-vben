@@ -54,7 +54,7 @@ export interface DeliveryExpressExportReqVO {
   createTime?: string[]; // 创建时间
 }
 
-/** 获得快递公司分页 */
+/** 查询快递公司分页 */
 export function getDeliveryExpressPage(params: DeliveryExpressPageReqVO) {
   return requestClient.get<PageResult<DeliveryExpressRespVO>>(
     '/trade/delivery/express/page',
@@ -62,21 +62,21 @@ export function getDeliveryExpressPage(params: DeliveryExpressPageReqVO) {
   );
 }
 
-/** 获得快递公司 */
+/** 查询快递公司 */
 export function getDeliveryExpress(id: number) {
   return requestClient.get<DeliveryExpressRespVO>(
     `/trade/delivery/express/get?id=${id}`,
   );
 }
 
-/** 获取快递公司精简信息列表 */
+/** 查询快递公司精简列表 */
 export function getSimpleDeliveryExpressList() {
   return requestClient.get<DeliveryExpressSimpleRespVO[]>(
     '/trade/delivery/express/list-all-simple',
   );
 }
 
-/** 创建快递公司 */
+/** 新增快递公司 */
 export function createDeliveryExpress(data: DeliveryExpressCreateReqVO) {
   return requestClient.post<number>('/trade/delivery/express/create', data);
 }
@@ -94,7 +94,7 @@ export function deleteDeliveryExpress(id: number) {
 }
 
 /** 导出快递公司 Excel */
-export function exportDeliveryExpressExcel(params: DeliveryExpressExportReqVO) {
+export function exportDeliveryExpress(params: DeliveryExpressExportReqVO) {
   return requestClient.download('/trade/delivery/express/export-excel', {
     params,
   });

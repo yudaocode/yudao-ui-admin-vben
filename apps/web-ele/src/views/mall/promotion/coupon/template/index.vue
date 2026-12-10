@@ -1,6 +1,7 @@
+<!-- 优惠券模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
@@ -13,7 +14,7 @@ import {
   deleteCouponTemplate,
   getCouponTemplatePage,
   updateCouponTemplateStatus,
-} from '#/api/mall/promotion/coupon/couponTemplate';
+} from '#/api/mall/promotion/coupon/coupon-template';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
@@ -25,19 +26,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 编辑优惠券模板 */
-function handleEdit(row: CouponTemplateRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 创建优惠券模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
+/** 新增或编辑优惠券模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除优惠券模板 */
@@ -46,15 +42,17 @@ async function handleDelete(row: CouponTemplateRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteCouponTemplate(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
   }
 }
 
-/** 优惠券模板状态修改 */
+/** 更新优惠券模板状态 */
 async function handleStatusChange(
   newStatus: number,
   row: CouponTemplateRespVO,
@@ -123,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:coupon-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -137,7 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:coupon-template:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

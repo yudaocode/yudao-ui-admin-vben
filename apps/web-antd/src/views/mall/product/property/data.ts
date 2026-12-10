@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { getPropertySimpleList } from '#/api/mall/product/property';
+import { getSimplePropertyList } from '#/api/mall/product/property';
 import { getRangePickerDefaultProps } from '#/utils';
 
 // ============================== 属性 ==============================
@@ -112,7 +112,7 @@ export function useValueFormSchema(): VbenFormSchema[] {
       label: '属性',
       component: 'ApiSelect',
       componentProps: {
-        api: getPropertySimpleList,
+        api: getSimplePropertyList,
         placeholder: '请选择属性',
         labelField: 'name',
         valueField: 'id',
@@ -151,7 +151,7 @@ export function useValueGridFormSchema(): VbenFormSchema[] {
       label: '属性项',
       component: 'ApiSelect',
       componentProps: {
-        api: getPropertySimpleList,
+        api: getSimplePropertyList,
         placeholder: '请选择属性项',
         labelField: 'name',
         valueField: 'id',

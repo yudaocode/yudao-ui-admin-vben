@@ -5,7 +5,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckillConfig';
+import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckill-config';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 新增/编辑的表单 */
+/** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {

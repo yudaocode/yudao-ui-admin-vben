@@ -1,3 +1,4 @@
+<!-- 会员统计页 -->
 <script lang="ts" setup>
 import type { MemberSummaryRespVO } from '#/api/mall/statistics/member';
 

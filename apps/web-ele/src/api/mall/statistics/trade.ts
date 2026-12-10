@@ -57,14 +57,14 @@ export interface TradeOrderTrendRespVO {
   orderPayPrice: number; // 订单支付金额
 }
 
-/** 获得交易统计 */
+/** 查询交易统计 */
 export function getTradeSummaryComparison() {
   return requestClient.get<DataComparisonRespVO<TradeSummaryRespVO>>(
     '/statistics/trade/summary',
   );
 }
 
-/** 获得交易状况统计 */
+/** 查询交易状况统计 */
 export function getTradeStatisticsAnalyse(params: TradeTrendReqVO) {
   return requestClient.get<DataComparisonRespVO<TradeTrendSummaryRespVO>>(
     '/statistics/trade/analyse',
@@ -72,7 +72,7 @@ export function getTradeStatisticsAnalyse(params: TradeTrendReqVO) {
   );
 }
 
-/** 获得交易状况明细 */
+/** 查询交易状况明细 */
 export function getTradeStatisticsList(params: TradeTrendReqVO) {
   return requestClient.get<TradeTrendSummaryRespVO[]>(
     '/statistics/trade/list',
@@ -80,26 +80,26 @@ export function getTradeStatisticsList(params: TradeTrendReqVO) {
   );
 }
 
-/** 导出获得交易状况明细 Excel */
-export function exportTradeStatisticsExcel(params: TradeTrendReqVO) {
+/** 导出交易状况明细 Excel */
+export function exportTradeStatistics(params: TradeTrendReqVO) {
   return requestClient.download('/statistics/trade/export-excel', { params });
 }
 
-/** 获得交易订单数量 */
+/** 查询交易订单数量 */
 export function getOrderCount() {
   return requestClient.get<TradeOrderCountRespVO>(
     '/statistics/trade/order-count',
   );
 }
 
-/** 获得交易订单数量 */
+/** 查询交易订单支付对照 */
 export function getOrderComparison() {
   return requestClient.get<DataComparisonRespVO<TradeOrderSummaryRespVO>>(
     '/statistics/trade/order-comparison',
   );
 }
 
-/** 获得订单量趋势统计 */
+/** 查询订单量趋势统计 */
 export function getOrderCountTrendComparison(
   type: number,
   beginTime: Date,

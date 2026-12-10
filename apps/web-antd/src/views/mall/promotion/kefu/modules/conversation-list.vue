@@ -19,7 +19,7 @@ import { useMallKefuStore } from '#/store/mall/kefu';
 import { useEmoji } from './tools/emoji';
 
 const emits = defineEmits<{
-  (e: 'change', v: KeFuConversationRespVO): void;
+  change: [conversation: KeFuConversationRespVO];
 }>(); // 打开右侧的消息列表
 const kefuStore = useMallKefuStore();
 const { replaceEmoji } = useEmoji();
@@ -35,8 +35,8 @@ function calculationLastMessageTime() {
     );
   });
 }
-defineExpose({ calculationLastMessageTime });
 
+/** 打开会话的消息列表 */
 function openRightMessage(item: KeFuConversationRespVO) {
   // 同一个会话则不处理
   if (activeConversationId.value === item.id) {
@@ -147,6 +147,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearInterval(timer.value);
 });
+
+defineExpose({ calculationLastMessageTime });
 </script>
 
 <template>

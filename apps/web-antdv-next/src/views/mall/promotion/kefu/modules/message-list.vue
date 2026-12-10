@@ -137,7 +137,6 @@ async function getNewMessageList(val: KeFuConversationRespVO) {
   // 3. 获取消息
   await refreshMessageList();
 }
-defineExpose({ getNewMessageList, refreshMessageList });
 
 /** 是否显示聊天区域 */
 function showMessageList() {
@@ -255,6 +254,8 @@ function showTime(item: KeFuMessageRespVO, index: number) {
   }
   return false;
 }
+
+defineExpose({ getNewMessageList, refreshMessageList });
 </script>
 
 <template>

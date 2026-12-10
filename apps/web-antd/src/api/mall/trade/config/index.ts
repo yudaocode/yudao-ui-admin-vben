@@ -40,7 +40,7 @@ export interface TradeConfigSaveReqVO {
   brokerageWithdrawTypes: number[]; // 提现方式
 }
 
-/** 获得交易中心配置 */
+/** 查询交易中心配置 */
 export function getConfig() {
   return requestClient.get<TradeConfigRespVO>('/trade/config/get');
 }

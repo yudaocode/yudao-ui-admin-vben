@@ -1,7 +1,8 @@
+<!-- 订单详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeliveryExpressSimpleRespVO } from '#/api/mall/trade/delivery/express';
-import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pickUpStore';
+import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pick-up-store';
 import type {
   TradeOrderDetailItemRespVO,
   TradeOrderDetailRespVO,
@@ -23,7 +24,7 @@ import { ElCard, ElLoading, ElMessage, ElTag } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
-import { getDeliveryPickUpStore } from '#/api/mall/trade/delivery/pickUpStore';
+import { getDeliveryPickUpStore } from '#/api/mall/trade/delivery/pick-up-store';
 import {
   getOrderDetail,
   getOrderExpressTrackList,
@@ -33,10 +34,7 @@ import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
 import { TableAction } from '#/components/table-action';
 
-import AddressForm from '../modules/address-form.vue';
-import DeliveryForm from '../modules/delivery-form.vue';
-import PriceForm from '../modules/price-form.vue';
-import RemarkForm from '../modules/remark-form.vue';
+import { DeliveryForm, RemarkForm } from '../components';
 import {
   useDeliveryInfoSchema,
   useExpressTrackColumns,
@@ -46,6 +44,8 @@ import {
   useOrderStatusSchema,
   useProductColumns,
 } from './data';
+import AddressForm from './modules/address-form.vue';
+import PriceForm from './modules/price-form.vue';
 
 defineOptions({ name: 'TradeOrderDetail' });
 
@@ -63,7 +63,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const orderId = ref(0);
-const order = ref<TradeOrderDetailRespVO>({
+const detailData = ref<TradeOrderDetailRespVO>({
   logs: [],
 } as unknown as TradeOrderDetailRespVO);
 const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([]);
@@ -171,7 +171,7 @@ const [PriceFormModal, priceFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 获得详情 */
+/** 加载订单详情 */
 async function getDetail() {
   loading.value = true;
   try {
@@ -181,7 +181,7 @@ async function getDetail() {
       handleBack();
       return;
     }
-    order.value = res;
+    detailData.value = res;
     productGridApi.setGridOptions({ data: res.items || [] });
     operateLogGridApi.setGridOptions({ data: res.logs || [] });
 
@@ -207,19 +207,19 @@ async function getDetail() {
 
 /** 各种操作 */
 const handleRemark = () => {
-  remarkFormModalApi.setData(order.value).open();
+  remarkFormModalApi.setData(detailData.value).open();
 };
 
 const handleDelivery = () => {
-  deliveryFormModalApi.setData(order.value).open();
+  deliveryFormModalApi.setData(detailData.value).open();
 };
 
 const handleUpdateAddress = () => {
-  addressFormModalApi.setData(order.value).open();
+  addressFormModalApi.setData(detailData.value).open();
 };
 
 const handleUpdatePrice = () => {
-  priceFormModalApi.setData(order.value).open();
+  priceFormModalApi.setData(detailData.value).open();
 };
 
 /** 核销 */
@@ -229,7 +229,7 @@ const handlePickUp = async () => {
     text: '正在处理中...',
   });
   try {
-    await pickUpOrderById(order.value.id!);
+    await pickUpOrderById(detailData.value.id!);
     ElMessage.success('核销成功');
     await getDetail();
   } finally {
@@ -251,7 +251,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Page auto-content-height :title="order.no" :loading="loading">
+  <Page auto-content-height :title="detailData.no" :loading="loading">
     <template #extra>
       <TableAction
         :actions="[
@@ -267,7 +267,7 @@ onMounted(async () => {
             auth: ['trade:order:update'],
             type: 'primary',
             onClick: handleUpdatePrice,
-            ifShow: order.status === TradeOrderStatusEnum.UNPAID.status,
+            ifShow: detailData.status === TradeOrderStatusEnum.UNPAID.status,
           },
           {
             label: '备注',
@@ -281,8 +281,8 @@ onMounted(async () => {
             type: 'primary',
             onClick: handleDelivery,
             ifShow:
-              order.status === TradeOrderStatusEnum.UNDELIVERED.status &&
-              order.deliveryType === DeliveryTypeEnum.EXPRESS.type,
+              detailData.status === TradeOrderStatusEnum.UNDELIVERED.status &&
+              detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type,
           },
           {
             label: '修改地址',
@@ -290,8 +290,8 @@ onMounted(async () => {
             type: 'primary',
             onClick: handleUpdateAddress,
             ifShow:
-              order.status === TradeOrderStatusEnum.UNDELIVERED.status &&
-              order.deliveryType === DeliveryTypeEnum.EXPRESS.type,
+              detailData.status === TradeOrderStatusEnum.UNDELIVERED.status &&
+              detailData.deliveryType === DeliveryTypeEnum.EXPRESS.type,
           },
           {
             label: '核销',
@@ -300,8 +300,8 @@ onMounted(async () => {
             onClick: handlePickUp,
             ifShow:
               props.showPickUp &&
-              order.status === TradeOrderStatusEnum.UNDELIVERED.status &&
-              order.deliveryType === DeliveryTypeEnum.PICK_UP.type,
+              detailData.status === TradeOrderStatusEnum.UNDELIVERED.status &&
+              detailData.deliveryType === DeliveryTypeEnum.PICK_UP.type,
           },
         ]"
       />
@@ -315,11 +315,11 @@ onMounted(async () => {
 
     <!-- 订单信息 -->
     <ElCard class="mb-4">
-      <OrderInfoDescriptions :data="order" />
+      <OrderInfoDescriptions :data="detailData" />
     </ElCard>
     <!-- 订单状态 -->
     <ElCard class="mb-4">
-      <OrderStatusDescriptions :data="order" />
+      <OrderStatusDescriptions :data="detailData" />
     </ElCard>
     <!-- 商品信息 -->
     <div class="mb-4">
@@ -342,11 +342,11 @@ onMounted(async () => {
     </div>
     <!-- 费用信息 -->
     <ElCard class="mb-4">
-      <OrderPriceDescriptions :data="order" />
+      <OrderPriceDescriptions :data="detailData" />
     </ElCard>
     <!-- 收货信息 -->
     <ElCard class="mb-4">
-      <DeliveryInfoDescriptions :data="order" />
+      <DeliveryInfoDescriptions :data="detailData" />
     </ElCard>
     <!-- 物流详情 -->
     <div v-if="expressTrackList.length > 0" class="mt-4">

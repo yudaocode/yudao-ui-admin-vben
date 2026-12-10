@@ -1,3 +1,4 @@
+<!-- 秒杀活动新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   ProductSkuRespVO,
@@ -9,7 +10,7 @@ import type {
   SeckillActivityUpdateReqVO,
   SeckillProductBaseVO,
   SeckillProductRespVO,
-} from '#/api/mall/promotion/seckill/seckillActivity';
+} from '#/api/mall/promotion/seckill/seckill-activity';
 import type {
   RuleConfig,
   SpuProperty,
@@ -29,7 +30,7 @@ import {
   createSeckillActivity,
   getSeckillActivity,
   updateSeckillActivity,
-} from '#/api/mall/promotion/seckill/seckillActivity';
+} from '#/api/mall/promotion/seckill/seckill-activity';
 import { $t } from '#/locales';
 import {
   getPropertyList,
@@ -41,17 +42,13 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'PromotionSeckillActivityForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 // 秒杀商品配置：后端 SeckillProductBaseVO，spuId 沿用原提交结构（后端不接收）
 type SeckillProductConfig = SeckillProductBaseVO & { spuId?: number };
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}秒杀活动`);
 const formData = ref<SeckillActivityDetailRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['秒杀活动'])
-    : $t('ui.actionTitle.create', ['秒杀活动']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -97,7 +94,7 @@ async function handleSpuSelected(spuId: number, skuIds?: number[]) {
   await getSpuDetails(spuId, skuIds);
 }
 
-/** 获取 SPU 详情 */
+/** 加载商品详情 */
 async function getSpuDetails(
   spuId: number,
   skuIds?: number[],
@@ -161,10 +158,9 @@ async function getSpuDetails(
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       // 获取秒杀商品配置（深拷贝避免直接修改原对象）
@@ -190,8 +186,8 @@ const [Modal, modalApi] = useVbenModal({
       await (formData.value?.id
         ? updateSeckillActivity(data)
         : createSeckillActivity(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -206,11 +202,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 加载数据
     const data = modalApi.getData() as SeckillActivityRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     // 加载数据
     modalApi.lock();
     try {
@@ -233,7 +226,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <div>
-    <Modal :title="getTitle" class="w-[70%]">
+    <Modal :title="title" class="w-[70%]">
       <Form class="mx-4">
         <!-- 商品选择 -->
         <template #spuId>

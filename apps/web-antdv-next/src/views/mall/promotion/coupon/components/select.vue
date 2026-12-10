@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { nextTick, ref } from 'vue';
 
 import { Modal } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/couponTemplate';
+import { getCouponTemplatePage } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { useGridColumns, useGridFormSchema } from './select-data';
 
@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'change', v: CouponTemplateRespVO[]): void;
+  change: [value: CouponTemplateRespVO[]];
 }>();
 
 const visible = ref(false);

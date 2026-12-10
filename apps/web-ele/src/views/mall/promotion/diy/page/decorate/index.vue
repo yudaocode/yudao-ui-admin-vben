@@ -1,3 +1,4 @@
+<!-- 装修页面编辑页 -->
 <script setup lang="ts">
 import type {
   DiyPagePropertyRespVO,
@@ -13,16 +14,15 @@ import {
   getDiyPageProperty,
   updateDiyPageProperty,
 } from '#/api/mall/promotion/diy/page';
-import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/components';
+import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/diy/components';
 
-/** 装修页面表单 */
 defineOptions({ name: 'DiyPageDecorate' });
 
 const route = useRoute();
 
 const formData = ref<DiyPagePropertyRespVO>();
 
-/** 获取详情 */
+/** 加载装修页面详情 */
 async function getPageDetail(id: any) {
   const loadingInstance = ElLoading.service({
     text: '加载中...',
@@ -40,7 +40,9 @@ async function submitForm() {
     text: '保存中...',
   });
   try {
-    await updateDiyPageProperty(unref(formData) as DiyPagePropertyUpdateRequestVO);
+    await updateDiyPageProperty(
+      unref(formData) as DiyPagePropertyUpdateRequestVO,
+    );
     ElMessage.success('保存成功');
   } finally {
     loadingInstance.close();

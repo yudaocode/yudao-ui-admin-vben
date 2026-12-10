@@ -65,7 +65,7 @@ export interface ProductCommentReplyReqVO {
   replyContent: string; // 商家回复内容
 }
 
-/** 获得商品评价分页 */
+/** 查询商品评价分页 */
 export function getCommentPage(params: ProductCommentPageReqVO) {
   return requestClient.get<PageResult<ProductCommentRespVO>>(
     '/product/comment/page',
@@ -73,24 +73,24 @@ export function getCommentPage(params: ProductCommentPageReqVO) {
   );
 }
 
-/** 获得商品评价 */
+/** 查询商品评价 */
 export function getComment(id: number) {
   return requestClient.get<ProductCommentRespVO>(
     `/product/comment/get?id=${id}`,
   );
 }
 
-/** 添加自评 */
+/** 新增虚拟评价 */
 export function createComment(data: ProductCommentCreateReqVO) {
   return requestClient.post<boolean>('/product/comment/create', data);
 }
 
-/** 显示 / 隐藏评论 */
+/** 更新商品评价可见性 */
 export function updateCommentVisible(data: ProductCommentUpdateVisibleReqVO) {
   return requestClient.put<boolean>('/product/comment/update-visible', data);
 }
 
-/** 商家回复 */
-export function commentReply(data: ProductCommentReplyReqVO) {
+/** 回复商品评价 */
+export function replyComment(data: ProductCommentReplyReqVO) {
   return requestClient.put<boolean>('/product/comment/reply', data);
 }

@@ -1,5 +1,9 @@
+<!-- 交易配置页 -->
 <script lang="ts" setup>
-import type { TradeConfigRespVO, TradeConfigSaveReqVO } from '#/api/mall/trade/config';
+import type {
+  TradeConfigRespVO,
+  TradeConfigSaveReqVO,
+} from '#/api/mall/trade/config';
 
 import { onMounted, ref } from 'vue';
 
@@ -17,7 +21,7 @@ import { schema } from './data';
 const activeKey = ref('afterSale');
 const formData = ref<TradeConfigRespVO & { type?: string }>();
 
-/** 获取配置 */
+/** 加载交易配置 */
 async function getConfigInfo() {
   const res = await getConfig();
   if (!res) {
@@ -37,7 +41,7 @@ async function getConfigInfo() {
   await formApi.setValues(formData.value);
 }
 
-/** 切换 Tab */
+/** 切换页签 */
 function handleTabChange(key: any) {
   activeKey.value = key;
   formData.value!.type = activeKey.value;

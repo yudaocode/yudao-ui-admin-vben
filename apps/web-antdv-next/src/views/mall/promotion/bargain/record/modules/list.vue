@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BargainHelpRespVO } from '#/api/mall/promotion/bargain/bargainHelp';
+import type { BargainHelpRespVO } from '#/api/mall/promotion/bargain/bargain-help';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getBargainHelpPage } from '#/api/mall/promotion/bargain/bargainHelp';
+import { getBargainHelpPage } from '#/api/mall/promotion/bargain/bargain-help';
 
 import { useHelpGridColumns } from '../data';
 
@@ -15,9 +15,7 @@ import { useHelpGridColumns } from '../data';
 defineOptions({ name: 'BargainRecordListDialog' });
 
 const recordId = ref<number>();
-const getTitle = computed(() => {
-  return `助力列表 - 记录${recordId.value || ''}`;
-});
+const title = computed(() => `助力列表 - 记录${recordId.value || ''}`);
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
@@ -61,7 +59,7 @@ const [Grid] = useVbenVxeGrid({
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Grid class="mx-4" />
   </Modal>
 </template>

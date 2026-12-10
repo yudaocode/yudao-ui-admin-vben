@@ -103,7 +103,7 @@ export interface ProductSkuSaveReqVO {
   properties?: ProductSkuSavePropertyReqVO[]; // 属性数组
 }
 
-/** 商品 SPU Status 更新 Request VO */
+/** 商品 SPU 状态更新 Request VO */
 export interface ProductSpuUpdateStatusReqVO {
   id: number; // 商品编号
   status: number; // 商品状态
@@ -122,21 +122,21 @@ export interface ProductSpuSimpleRespVO {
   browseCount: number; // 商品浏览量
 }
 
-/** 获得商品 SPU 分页 */
+/** 查询商品 SPU 分页 */
 export function getSpuPage(params: ProductSpuPageReqVO) {
   return requestClient.get<PageResult<ProductSpuRespVO>>('/product/spu/page', {
     params,
   });
 }
 
-/** 获得商品 SPU 分页 tab count（支持按 name/categoryId/createTime 筛选） */
+/** 查询商品 SPU 各 Tab 数量（支持按 name/categoryId/createTime 筛选） */
 export function getSpuCount(params?: ProductSpuPageReqVO) {
   return requestClient.get<Record<number, number>>('/product/spu/get-count', {
     params,
   });
 }
 
-/** 创建商品 SPU */
+/** 新增商品 SPU */
 export function createSpu(data: ProductSpuSaveReqVO) {
   return requestClient.post<number>('/product/spu/create', data);
 }
@@ -146,19 +146,19 @@ export function updateSpu(data: ProductSpuSaveReqVO) {
   return requestClient.put<boolean>('/product/spu/update', data);
 }
 
-/** 更新商品 SPU Status */
-export function updateStatus(data: ProductSpuUpdateStatusReqVO) {
+/** 更新商品 SPU 状态 */
+export function updateSpuStatus(data: ProductSpuUpdateStatusReqVO) {
   return requestClient.put<boolean>('/product/spu/update-status', data);
 }
 
-/** 获得商品 SPU 明细 */
+/** 查询商品 SPU 详情 */
 export function getSpuDetail(id: number) {
   return requestClient.get<ProductSpuRespVO>(
     `/product/spu/get-detail?id=${id}`,
   );
 }
 
-/** 获得商品 SPU 详情列表 */
+/** 查询商品 SPU 详情列表 */
 export function getSpuList(ids: number[]) {
   return requestClient.get<ProductSpuRespVO[]>(
     `/product/spu/list?spuIds=${ids.join(',')}`,
@@ -170,13 +170,13 @@ export function deleteSpu(id: number) {
   return requestClient.delete<boolean>(`/product/spu/delete?id=${id}`);
 }
 
-/** 导出商品 */
-export function exportSpuList(params: ProductSpuPageReqVO) {
+/** 导出商品 SPU Excel */
+export function exportSpu(params: ProductSpuPageReqVO) {
   return requestClient.download('/product/spu/export-excel', { params });
 }
 
-/** 获得商品 SPU 精简列表 */
-export function getSpuSimpleList() {
+/** 查询商品 SPU 精简列表 */
+export function getSimpleSpuList() {
   return requestClient.get<ProductSpuSimpleRespVO[]>(
     '/product/spu/list-all-simple',
   );

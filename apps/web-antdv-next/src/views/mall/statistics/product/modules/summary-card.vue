@@ -22,7 +22,7 @@ import { Button, Card, Col, Row, Spin } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import {
-  exportProductStatisticsExcel,
+  exportProductStatistics,
   getProductStatisticsAnalyse,
   getProductStatisticsList,
 } from '#/api/mall/statistics/product';
@@ -99,14 +99,13 @@ async function loadProductStatisticsList() {
   await renderEcharts(getProductSummaryChartOptions(list));
 }
 
-/** 导出按钮操作 */
+/** 导出商品状况 */
 async function handleExport() {
   try {
-    // 导出的二次确认
     await confirm('确认导出商品状况数据吗？');
     // 发起导出
     exportLoading.value = true;
-    const data = await exportProductStatisticsExcel({
+    const data = await exportProductStatistics({
       times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
     });
     // 处理下载

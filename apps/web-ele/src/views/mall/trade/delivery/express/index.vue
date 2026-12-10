@@ -1,3 +1,4 @@
+<!-- 快递公司列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeliveryExpressRespVO } from '#/api/mall/trade/delivery/express';
@@ -10,7 +11,7 @@ import { ElLoading, ElMessage } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteDeliveryExpress,
-  exportDeliveryExpressExcel,
+  exportDeliveryExpress,
   getDeliveryExpressPage,
 } from '#/api/mall/trade/delivery/express';
 import { $t } from '#/locales';
@@ -23,27 +24,20 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 导出表格 */
+/** 导出快递公司 */
 async function handleExport() {
-  const data = await exportDeliveryExpressExcel(
-    await gridApi.formApi.getValues(),
-  );
+  const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '快递公司.xls', source: data });
 }
 
-/** 创建快递公司 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑快递公司 */
-function handleEdit(row: DeliveryExpressRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑快递公司 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除快递公司 */
@@ -52,8 +46,10 @@ async function handleDelete(row: DeliveryExpressRespVO) {
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
   try {
+    // 发起删除
     await deleteDeliveryExpress(row.id!);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     loadingInstance.close();
@@ -103,7 +99,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['trade:delivery:express:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -124,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['trade:delivery:express:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

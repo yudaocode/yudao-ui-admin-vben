@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { ProductPropertyRespVO, ProductPropertySaveReqVO } from '#/api/mall/product/property';
+import type {
+  ProductPropertyRespVO,
+  ProductPropertySaveReqVO,
+} from '#/api/mall/product/property';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +20,9 @@ import { $t } from '#/locales';
 
 import { usePropertyFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}属性`);
 const formData = ref<ProductPropertyRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['属性'])
-    : $t('ui.actionTitle.create', ['属性']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,17 +39,16 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as ProductPropertySaveReqVO;
     try {
       await (formData.value?.id ? updateProperty(data) : createProperty(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -62,15 +60,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as ProductPropertyRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       formData.value = await getProperty(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -80,7 +74,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

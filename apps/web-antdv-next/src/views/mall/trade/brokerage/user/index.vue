@@ -1,3 +1,4 @@
+<!-- 分销用户列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
@@ -42,17 +43,17 @@ const [UserListModal, userListModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建分销员 */
+/** 新增分销员 */
 function handleCreate() {
   createFormModalApi.open();
 }
 
-/** 修改分销员 */
+/** 编辑分销员 */
 function handleUpdateForm(row: BrokerageUserRespVO) {
   updateModalApi.setData(row).open();
 }

@@ -6,7 +6,7 @@ import type { ProductCategoryRespVO } from '#/api/mall/product/category';
 import type {
   SeckillActivityRespVO,
   SeckillProductRespVO,
-} from '#/api/mall/promotion/seckill/seckillActivity';
+} from '#/api/mall/promotion/seckill/seckill-activity';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { fenToYuan, formatDate, handleTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
-import { getSeckillActivityPage } from '#/api/mall/promotion/seckill/seckillActivity';
+import { getSeckillActivityPage } from '#/api/mall/promotion/seckill/seckill-activity';
 
 interface SeckillTableSelectProps {
   multiple?: boolean; // 是否多选：true - checkbox；false - radio
@@ -226,9 +226,7 @@ const [Modal, modalApi] = useVbenModal({
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         data.forEach((activity) => {
-          const row = tableData.find(
-            (item) => item.id === activity.id,
-          );
+          const row = tableData.find((item) => item.id === activity.id);
           if (row) {
             gridApi.grid.setCheckboxRow(row, true);
           }
@@ -237,9 +235,7 @@ const [Modal, modalApi] = useVbenModal({
     } else if (!props.multiple && data && !Array.isArray(data)) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
-        const row = tableData.find(
-          (item) => item.id === data.id,
-        );
+        const row = tableData.find((item) => item.id === data.id);
         if (row) {
           gridApi.grid.setRadioRow(row);
         }

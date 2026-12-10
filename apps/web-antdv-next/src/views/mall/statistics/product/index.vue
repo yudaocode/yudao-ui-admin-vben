@@ -1,3 +1,4 @@
+<!-- 商品统计页 -->
 <script lang="ts" setup>
 import { DocAlert, Page } from '@vben/common-ui';
 

@@ -13,26 +13,21 @@ import { $t } from '#/locales';
 import { usePropertyGridColumns, usePropertyGridFormSchema } from '../data';
 import PropertyForm from './property-form.vue';
 
-const emit = defineEmits(['select']);
+const emit = defineEmits<{ select: [id: number] }>();
 
 const [PropertyFormModal, propertyFormModalApi] = useVbenModal({
   connectedComponent: PropertyForm,
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建属性 */
-function handleCreate() {
-  propertyFormModalApi.setData(null).open();
-}
-
-/** 编辑属性 */
-function handleEdit(row: ProductPropertyRespVO) {
-  propertyFormModalApi.setData(row).open();
+/** 新增或编辑属性 */
+function handleForm(id?: number) {
+  propertyFormModalApi.setData({ id }).open();
 }
 
 /** 删除属性 */
@@ -42,8 +37,10 @@ async function handleDelete(row: ProductPropertyRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteProperty(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -99,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:property:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -112,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['product:property:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

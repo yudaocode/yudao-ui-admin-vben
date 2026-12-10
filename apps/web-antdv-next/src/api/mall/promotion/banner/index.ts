@@ -33,7 +33,7 @@ export interface BannerCreateReqVO {
   memo?: string; // 备注
 }
 
-/** Banner更新 Request VO */
+/** Banner 更新 Request VO */
 export interface BannerUpdateReqVO {
   title: string; // 标题
   url: string; // 跳转链接
@@ -45,19 +45,19 @@ export interface BannerUpdateReqVO {
   id: number; // banner 编号
 }
 
-/** 获得 Banner 分页 */
+/** 查询 Banner 分页 */
 export function getBannerPage(params: BannerPageReqVO) {
   return requestClient.get<PageResult<BannerRespVO>>('/promotion/banner/page', {
     params,
   });
 }
 
-/** 获得 Banner */
+/** 查询 Banner */
 export function getBanner(id: number) {
   return requestClient.get<BannerRespVO>(`/promotion/banner/get?id=${id}`);
 }
 
-/** 创建 Banner */
+/** 新增 Banner */
 export function createBanner(data: BannerCreateReqVO) {
   return requestClient.post<number>('/promotion/banner/create', data);
 }

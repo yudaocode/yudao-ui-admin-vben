@@ -11,7 +11,7 @@ import { Col, Divider, message, Select, Tag } from 'antdv-next';
 
 import {
   createPropertyValue,
-  getPropertyValueSimpleList,
+  getSimplePropertyValueList,
 } from '#/api/mall/product/property';
 import { $t } from '#/locales';
 
@@ -164,7 +164,7 @@ async function handleInputConfirm(index: number, propertyId: number) {
 
 /** 获取商品属性下拉选项 */
 async function getAttributeOptions(propertyId: number) {
-  attributeOptions.value = await getPropertyValueSimpleList(propertyId);
+  attributeOptions.value = await getSimplePropertyValueList(propertyId);
 }
 </script>
 

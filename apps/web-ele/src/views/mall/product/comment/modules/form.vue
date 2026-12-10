@@ -1,5 +1,9 @@
+<!-- 虚拟评论新增表单 -->
 <script lang="ts" setup>
-import type { ProductCommentCreateReqVO, ProductCommentRespVO } from '#/api/mall/product/comment';
+import type {
+  ProductCommentCreateReqVO,
+  ProductCommentRespVO,
+} from '#/api/mall/product/comment';
 import type {
   ProductSkuRespVO,
   ProductSpuRespVO,
@@ -22,16 +26,12 @@ import {
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}虚拟评论`);
 const formData = ref<Partial<ProductCommentRespVO>>({
   descriptionScores: 5,
   benefitScores: 5,
-});
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['虚拟评论'])
-    : $t('ui.actionTitle.create', ['虚拟评论']);
 });
 
 const [Form, formApi] = useVbenForm({
@@ -83,17 +83,16 @@ async function handleSkuSelected(sku: ProductSkuRespVO) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as ProductCommentCreateReqVO;
     try {
       await createComment(data);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -107,16 +106,12 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues({ spuId: undefined, skuId: undefined });
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as ProductCommentRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     // 编辑模式：加载数据
     modalApi.lock();
     try {
       formData.value = await getComment(data.id);
-      // 设置到 values
       await formApi.setValues(formData.value);
       // 回显已选的商品规格
       if (formData.value?.spuId && formData.value?.skuId) {
@@ -136,7 +131,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-2/5" :title="getTitle">
+  <Modal class="w-2/5" :title="title">
     <Form class="mx-4">
       <template #spuId>
         <SpuShowcase

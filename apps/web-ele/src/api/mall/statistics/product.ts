@@ -28,7 +28,7 @@ export interface ProductStatisticsRespVO {
   browseConvertPercent: number; // 访客支付转化率（百分比）
 }
 
-/** 获得商品统计分析 */
+/** 查询商品统计分析 */
 export function getProductStatisticsAnalyse(params: ProductStatisticsReqVO) {
   return requestClient.get<DataComparisonRespVO<ProductStatisticsRespVO>>(
     '/statistics/product/analyse',
@@ -36,7 +36,7 @@ export function getProductStatisticsAnalyse(params: ProductStatisticsReqVO) {
   );
 }
 
-/** 获得商品统计明细（日期维度） */
+/** 查询商品统计明细（日期维度） */
 export function getProductStatisticsList(params: ProductStatisticsReqVO) {
   return requestClient.get<ProductStatisticsRespVO[]>(
     '/statistics/product/list',
@@ -44,12 +44,12 @@ export function getProductStatisticsList(params: ProductStatisticsReqVO) {
   );
 }
 
-/** 导出获得商品统计明细 Excel（日期维度） */
-export function exportProductStatisticsExcel(params: ProductStatisticsReqVO) {
+/** 导出商品统计明细 Excel（日期维度） */
+export function exportProductStatistics(params: ProductStatisticsReqVO) {
   return requestClient.download('/statistics/product/export-excel', { params });
 }
 
-/** 获得商品统计排行榜分页（商品维度） */
+/** 查询商品统计排行榜分页（商品维度） */
 export function getProductStatisticsRankPage(params: PageParam) {
   return requestClient.get<PageResult<ProductStatisticsRespVO>>(
     '/statistics/product/rank-page',

@@ -45,7 +45,7 @@ export interface ProductBrandSimpleRespVO {
   name: string; // 品牌名称
 }
 
-/** 创建品牌 */
+/** 新增品牌 */
 export function createBrand(data: ProductBrandCreateReqVO) {
   return requestClient.post<number>('/product/brand/create', data);
 }
@@ -60,12 +60,12 @@ export function deleteBrand(id: number) {
   return requestClient.delete<boolean>(`/product/brand/delete?id=${id}`);
 }
 
-/** 获得品牌 */
+/** 查询品牌 */
 export function getBrand(id: number) {
   return requestClient.get<ProductBrandRespVO>(`/product/brand/get?id=${id}`);
 }
 
-/** 获得品牌分页 */
+/** 查询品牌分页 */
 export function getBrandPage(params: ProductBrandPageReqVO) {
   return requestClient.get<PageResult<ProductBrandRespVO>>(
     '/product/brand/page',
@@ -73,7 +73,7 @@ export function getBrandPage(params: ProductBrandPageReqVO) {
   );
 }
 
-/** 获取品牌精简信息列表 */
+/** 查询品牌精简列表 */
 export function getSimpleBrandList() {
   return requestClient.get<ProductBrandSimpleRespVO[]>(
     '/product/brand/list-all-simple',

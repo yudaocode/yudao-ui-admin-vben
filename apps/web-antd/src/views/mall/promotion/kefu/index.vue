@@ -1,3 +1,4 @@
+<!-- 客服中心页 -->
 <script lang="ts" setup>
 import type { KeFuConversationRespVO } from '#/api/mall/promotion/kefu/conversation';
 
@@ -78,6 +79,7 @@ watch(
 );
 // ======================= WebSocket end =======================
 
+/** 切换会话 */
 function handleChange(conversation: KeFuConversationRespVO) {
   messageListRef.value?.getNewMessageList(conversation);
   memberInfoRef.value?.initHistory(conversation);

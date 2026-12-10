@@ -22,7 +22,7 @@ export interface ProductBrowseHistoryRespVO {
   stock?: number; // 库存
 }
 
-/** 获得商品浏览记录分页 */
+/** 查询商品浏览记录分页 */
 export function getBrowseHistoryPage(params: ProductBrowseHistoryPageReqVO) {
   return requestClient.get<PageResult<ProductBrowseHistoryRespVO>>(
     '/product/browse-history/page',

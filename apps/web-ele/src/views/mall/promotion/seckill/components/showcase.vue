@@ -1,6 +1,6 @@
 <!-- 秒杀活动橱窗组件：用于展示和选择秒杀活动 -->
 <script lang="ts" setup>
-import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckillActivity';
+import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckill-activity';
 
 import { computed, ref, watch } from 'vue';
 
@@ -9,7 +9,7 @@ import { isUndefined } from '@vben/utils';
 
 import { ElImage, ElTooltip } from 'element-plus';
 
-import { getSeckillActivityListByIds } from '#/api/mall/promotion/seckill/seckillActivity';
+import { getSeckillActivityListByIds } from '#/api/mall/promotion/seckill/seckill-activity';
 
 import SeckillTableSelect from './table-select.vue';
 

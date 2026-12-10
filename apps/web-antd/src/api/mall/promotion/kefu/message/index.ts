@@ -43,7 +43,7 @@ export function updateKeFuMessageReadStatus(conversationId: number) {
   );
 }
 
-/** 获得客服消息列表 */
+/** 查询客服消息列表 */
 export function getKeFuMessageList(params: KeFuMessageListReqVO) {
   return requestClient.get<KeFuMessageRespVO[]>(
     '/promotion/kefu-message/list',

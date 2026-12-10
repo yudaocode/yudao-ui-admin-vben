@@ -1,6 +1,7 @@
+<!-- 秒杀时段列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckillConfig';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckill-config';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 
@@ -11,7 +12,7 @@ import {
   deleteSeckillConfig,
   getSeckillConfigPage,
   updateSeckillConfigStatus,
-} from '#/api/mall/promotion/seckill/seckillConfig';
+} from '#/api/mall/promotion/seckill/seckill-config';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
@@ -22,19 +23,14 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 创建秒杀时段 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑秒杀时段 */
-function handleEdit(row: SeckillConfigRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑秒杀时段 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除秒杀时段 */
@@ -44,17 +40,19 @@ async function handleDelete(row: SeckillConfigRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deleteSeckillConfig(row.id as number);
     message.success({
       content: $t('ui.actionMessage.deleteSuccess', [row.name]),
     });
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
   }
 }
 
-/** 修改状态 */
+/** 更新秒杀时段状态 */
 async function handleStatusChange(
   newStatus: number,
   row: SeckillConfigRespVO,
@@ -115,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['promotion:seckill-config:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -128,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['promotion:seckill-config:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

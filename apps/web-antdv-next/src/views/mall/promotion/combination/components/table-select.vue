@@ -6,7 +6,7 @@ import type { ProductCategoryRespVO } from '#/api/mall/product/category';
 import type {
   CombinationActivityRespVO,
   CombinationProductRespVO,
-} from '#/api/mall/promotion/combination/combinationActivity';
+} from '#/api/mall/promotion/combination/combination-activity';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { fenToYuan, formatDate, handleTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
-import { getCombinationActivityPage } from '#/api/mall/promotion/combination/combinationActivity';
+import { getCombinationActivityPage } from '#/api/mall/promotion/combination/combination-activity';
 
 interface CombinationTableSelectProps {
   multiple?: boolean; // 是否多选：true - checkbox；false - radio

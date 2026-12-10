@@ -1,3 +1,4 @@
+<!-- 商品评价列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ProductCommentRespVO } from '#/api/mall/product/comment';
@@ -8,8 +9,8 @@ import { ElInput, ElMessage, ElRate } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
-  commentReply,
   getCommentPage,
+  replyComment,
   updateCommentVisible,
 } from '#/api/mall/product/comment';
 import { $t } from '#/locales';
@@ -22,17 +23,17 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建评价 */
+/** 新增虚拟评论 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 回复评价 */
+/** 回复评论 */
 async function handleReply(row: ProductCommentRespVO) {
   let val: string | undefined;
   try {
@@ -53,11 +54,11 @@ async function handleReply(row: ProductCommentRespVO) {
     return;
   }
   if (!val) return;
-  await commentReply({ id: row.id!, replyContent: val });
+  await replyComment({ id: row.id!, replyContent: val });
   handleRefresh();
 }
 
-/** 更新状态 */
+/** 更新评论展示状态 */
 async function handleStatusChange(
   newStatus: boolean,
   row: ProductCommentRespVO,

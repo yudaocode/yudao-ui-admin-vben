@@ -28,7 +28,7 @@ import { useUpdateFormSchema } from '../data';
 
 defineOptions({ name: 'BrokerageUserUpdateForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 const formData = ref<any>({
   id: undefined,
@@ -51,10 +51,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formApi.setValues(formData.value);
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     if (
       !bindUser.value ||
       parseId(bindUser.value.id) !== parseId(formData.value.bindUserId)
@@ -69,8 +68,8 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       await updateBindUser(formData.value);
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -82,9 +81,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as BrokerageUserRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       bindUser.value = undefined;

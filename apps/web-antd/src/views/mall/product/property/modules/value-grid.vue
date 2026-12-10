@@ -30,12 +30,12 @@ const [ValueFormModal, valueFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建属性值 */
+/** 新增属性值 */
 function handleCreate() {
   valueFormModalApi.setData({ propertyId: props.propertyId }).open();
 }
@@ -52,8 +52,10 @@ async function handleDelete(row: ProductPropertyValueRespVO) {
     duration: 0,
   });
   try {
+    // 发起删除
     await deletePropertyValue(row.id!);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
     handleRefresh();
   } finally {
     hideLoading();
@@ -91,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<ProductPropertyValueRespVO>,
 });
 
-/** 监听 propertyId 变化，重新查询 */
+/** 属性编号变化时，按该属性重新查询 */
 watch(
   () => props.propertyId,
   async (newPropertyId) => {

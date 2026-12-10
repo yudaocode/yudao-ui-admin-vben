@@ -42,7 +42,7 @@ export interface BrokerageWithdrawRejectReqVO {
   auditReason: string; // 审核驳回原因
 }
 
-/** 获得佣金提现分页 */
+/** 查询佣金提现分页 */
 export function getBrokerageWithdrawPage(params: BrokerageWithdrawPageReqVO) {
   return requestClient.get<PageResult<BrokerageWithdrawRespVO>>(
     '/trade/brokerage-withdraw/page',
@@ -50,14 +50,14 @@ export function getBrokerageWithdrawPage(params: BrokerageWithdrawPageReqVO) {
   );
 }
 
-/** 通过申请 */
+/** 通过佣金提现申请 */
 export function approveBrokerageWithdraw(id: number) {
   return requestClient.put<boolean>(
     `/trade/brokerage-withdraw/approve?id=${id}`,
   );
 }
 
-/** 驳回申请 */
+/** 驳回佣金提现申请 */
 export function rejectBrokerageWithdraw(data: BrokerageWithdrawRejectReqVO) {
   return requestClient.put<boolean>('/trade/brokerage-withdraw/reject', data);
 }

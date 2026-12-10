@@ -1,3 +1,4 @@
+<!-- 商城首页 -->
 <script lang="ts" setup>
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 import type { MemberCountRespVO } from '#/api/mall/statistics/member';
@@ -13,7 +14,10 @@ import { ElCol, ElRow } from 'element-plus';
 import { getUserCountComparison } from '#/api/mall/statistics/member';
 import { getOrderComparison } from '#/api/mall/statistics/trade';
 
-import { MemberFunnelCard, MemberTerminalCard } from '../statistics/member/components';
+import {
+  MemberFunnelCard,
+  MemberTerminalCard,
+} from '../statistics/member/components';
 import ComparisonCard from './modules/comparison-card.vue';
 import MemberStatisticsCard from './modules/member-statistics-card.vue';
 import OperationDataCard from './modules/operation-data-card.vue';

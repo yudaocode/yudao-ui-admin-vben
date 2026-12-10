@@ -1,6 +1,7 @@
+<!-- 拼团记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CombinationRecordSummaryVO } from '#/api/mall/promotion/combination/combinationRecord';
+import type { CombinationRecordSummaryVO } from '#/api/mall/promotion/combination/combination-record';
 
 import { onMounted, ref } from 'vue';
 
@@ -10,7 +11,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   getCombinationRecordPage,
   getCombinationRecordSummary,
-} from '#/api/mall/promotion/combination/combinationRecord';
+} from '#/api/mall/promotion/combination/combination-record';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CombinationUserList from './modules/list.vue';
@@ -18,6 +19,8 @@ import CombinationUserList from './modules/list.vue';
 defineOptions({ name: 'PromotionCombinationRecord' });
 
 const summary = ref<CombinationRecordSummaryVO>();
+
+/** 初始化 */
 onMounted(async () => {
   summary.value = await getCombinationRecordSummary();
 });

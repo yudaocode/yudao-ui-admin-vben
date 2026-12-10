@@ -2,19 +2,19 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-/** 优惠劵分页 Request VO */
+/** 优惠券分页 Request VO */
 export interface CouponPageReqVO extends PageParam {
-  templateId?: number; // 优惠劵模板编号
+  templateId?: number; // 优惠券模板编号
   status?: number; // 优惠码状态
   createTime?: string[]; // 创建时间
   nickname?: string; // 用户昵称
   userIds?: number[]; // 用户编号
 }
 
-/** 优惠劵分页的每一项 Response VO */
+/** 优惠券分页的每一项 Response VO */
 export interface CouponPageItemRespVO {
-  templateId: number; // 优惠劵模板编号
-  name: string; // 优惠劵名
+  templateId: number; // 优惠券模板编号
+  name: string; // 优惠券名
   status: number; // 优惠码状态
   userId: number; // 用户编号
   takeType: number; // 领取方式
@@ -29,23 +29,23 @@ export interface CouponPageItemRespVO {
   discountLimitPrice?: number; // 折扣上限
   useOrderId?: number; // 使用订单号
   useTime?: Date; // 使用时间
-  id: number; // 优惠劵编号
+  id: number; // 优惠券编号
   createTime: Date; // 创建时间
   nickname?: string; // 用户昵称
 }
 
-/** 优惠劵发放 Request VO */
+/** 优惠券发放 Request VO */
 export interface CouponSendReqVO {
-  templateId: number; // 优惠劵模板编号
+  templateId: number; // 优惠券模板编号
   userIds: number[]; // 用户编号列表
 }
 
-/** 回收优惠劵 */
+/** 回收优惠券 */
 export function deleteCoupon(id: number) {
   return requestClient.delete<boolean>(`/promotion/coupon/delete?id=${id}`);
 }
 
-/** 获得优惠劵分页 */
+/** 查询优惠券分页 */
 export function getCouponPage(params: CouponPageReqVO) {
   return requestClient.get<PageResult<CouponPageItemRespVO>>(
     '/promotion/coupon/page',
@@ -53,7 +53,7 @@ export function getCouponPage(params: CouponPageReqVO) {
   );
 }
 
-/** 发送优惠劵 */
+/** 发送优惠券 */
 export function sendCoupon(data: CouponSendReqVO) {
   return requestClient.post<boolean>('/promotion/coupon/send', data);
 }

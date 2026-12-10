@@ -40,7 +40,7 @@ export interface ProductFavoriteRespVO {
   spuId: number; // spuId
 }
 
-/** 获得商品收藏分页 */
+/** 查询商品收藏分页 */
 export function getFavoritePage(params: ProductFavoritePageReqVO) {
   return requestClient.get<PageResult<ProductFavoriteRespVO>>(
     '/product/favorite/page',

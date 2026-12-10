@@ -22,7 +22,7 @@ import dayjs from 'dayjs';
 import { ElButton, ElCard, ElCol, ElRow } from 'element-plus';
 
 import {
-  exportTradeStatisticsExcel,
+  exportTradeStatistics,
   getTradeStatisticsAnalyse,
   getTradeStatisticsList,
 } from '#/api/mall/statistics/trade';
@@ -102,14 +102,13 @@ async function loadTradeStatisticsList() {
   await renderEcharts(getTradeTrendChartOptions(list));
 }
 
-/** 导出按钮操作 */
+/** 导出交易状况 */
 async function handleExport() {
   try {
-    // 导出的二次确认
     await confirm('确认导出交易状况数据吗？');
     // 发起导出
     exportLoading.value = true;
-    const data = await exportTradeStatisticsExcel({
+    const data = await exportTradeStatistics({
       times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
     });
     // 处理下载

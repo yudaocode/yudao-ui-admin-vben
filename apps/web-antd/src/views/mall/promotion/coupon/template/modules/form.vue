@@ -1,5 +1,6 @@
+<!-- 优惠券模板新增和编辑表单 -->
 <script lang="ts" setup>
-import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/couponTemplate';
+import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
 
 import { computed, ref } from 'vue';
 
@@ -17,25 +18,23 @@ import {
   createCouponTemplate,
   getCouponTemplate,
   updateCouponTemplate,
-} from '#/api/mall/promotion/coupon/couponTemplate';
+} from '#/api/mall/promotion/coupon/coupon-template';
 import { $t } from '#/locales';
 import { ProductCategorySelect } from '#/views/mall/product/category/components';
 import { SpuShowcase } from '#/views/mall/product/spu/components';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}优惠券模板`,
+);
 const formData = ref<
   Partial<CouponTemplateRespVO> & {
     productCategoryIds?: number | number[];
     productSpuIds?: number[];
   }
 >({});
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['优惠券模板'])
-    : $t('ui.actionTitle.create', ['优惠券模板']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -58,20 +57,19 @@ const [Modal, modalApi] = useVbenModal({
       'productCategoryIds',
       formData.value.productCategoryIds,
     );
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const formValues = (await formApi.getValues()) as any;
     const data = await processSubmitData(formValues);
     try {
       await (formData.value?.id
         ? updateCouponTemplate(data)
         : createCouponTemplate(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -83,11 +81,8 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = {};
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as CouponTemplateRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       formData.value = await getCouponTemplate(data.id);
@@ -180,7 +175,7 @@ async function processLoadData(data: CouponTemplateRespVO): Promise<any> {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/5">
+  <Modal :title="title" class="w-2/5">
     <Form class="mx-4">
       <!-- 自定义插槽：商品选择 -->
       <template #productSpuIds>

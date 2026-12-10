@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckillConfig';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckill-config';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
@@ -91,7 +91,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 表格列配置 */
+/** 列表的字段 */
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,

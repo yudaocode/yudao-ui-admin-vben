@@ -1,5 +1,9 @@
+<!-- 商品分类新增和编辑表单 -->
 <script lang="ts" setup>
-import type { ProductCategoryRespVO, ProductCategorySaveReqVO } from '#/api/mall/product/category';
+import type {
+  ProductCategoryRespVO,
+  ProductCategorySaveReqVO,
+} from '#/api/mall/product/category';
 
 import { computed, ref } from 'vue';
 
@@ -17,13 +21,9 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}商品分类`);
 const formData = ref<ProductCategoryRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['商品分类'])
-    : $t('ui.actionTitle.create', ['商品分类']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,17 +40,16 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data = (await formApi.getValues()) as ProductCategorySaveReqVO;
     try {
       await (formData.value?.id ? updateCategory(data) : createCategory(data));
-      // 关闭并提示
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -62,7 +61,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     let data = modalApi.getData() as ProductCategoryRespVO;
     if (!data) {
       return;
@@ -72,7 +70,6 @@ const [Modal, modalApi] = useVbenModal({
       if (data.id) {
         data = await getCategory(data.id);
       }
-      // 设置到 values
       formData.value = data;
       await formApi.setValues(data);
     } finally {
@@ -83,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/4">
+  <Modal :title="title" class="w-1/4">
     <Form class="mx-4" />
   </Modal>
 </template>

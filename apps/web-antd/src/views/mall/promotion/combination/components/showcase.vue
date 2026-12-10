@@ -1,6 +1,6 @@
 <!-- 拼团活动橱窗组件：用于展示和选择拼团活动 -->
 <script lang="ts" setup>
-import type { CombinationActivityRespVO } from '#/api/mall/promotion/combination/combinationActivity';
+import type { CombinationActivityRespVO } from '#/api/mall/promotion/combination/combination-activity';
 
 import { computed, ref, watch } from 'vue';
 
@@ -9,7 +9,7 @@ import { isUndefined } from '@vben/utils';
 
 import { Image, Tooltip } from 'ant-design-vue';
 
-import { getCombinationActivityListByIds } from '#/api/mall/promotion/combination/combinationActivity';
+import { getCombinationActivityListByIds } from '#/api/mall/promotion/combination/combination-activity';
 
 import CombinationTableSelect from './table-select.vue';
 

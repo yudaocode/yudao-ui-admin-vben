@@ -101,7 +101,7 @@ export interface SpuExtensionWithPoint extends ProductSpuRespVO {
   pointPrice: number; // 兑换金额，单位：分
 }
 
-/** 获得积分商城活动分页 */
+/** 查询积分商城活动分页 */
 export function getPointActivityPage(params: PointActivityPageReqVO) {
   return requestClient.get<PageResult<PointActivityRespVO>>(
     '/promotion/point-activity/page',
@@ -109,21 +109,21 @@ export function getPointActivityPage(params: PointActivityPageReqVO) {
   );
 }
 
-/** 获得积分商城活动 */
+/** 查询积分商城活动 */
 export function getPointActivity(id: number) {
   return requestClient.get<PointActivityRespVO>(
     `/promotion/point-activity/get?id=${id}`,
   );
 }
 
-/** 获得积分商城活动列表，基于活动编号数组 */
+/** 查询指定编号的积分商城活动列表 */
 export function getPointActivityListByIds(ids: number[]) {
   return requestClient.get<PointActivityRespVO[]>(
     `/promotion/point-activity/list-by-ids?ids=${ids.join(',')}`,
   );
 }
 
-/** 创建积分商城活动 */
+/** 新增积分商城活动 */
 export function createPointActivity(data: PointActivitySaveReqVO) {
   return requestClient.post<number>('/promotion/point-activity/create', data);
 }

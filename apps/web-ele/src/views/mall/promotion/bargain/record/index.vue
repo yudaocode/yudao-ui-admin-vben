@@ -1,11 +1,12 @@
+<!-- 砍价记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { BargainRecordPageItemRespVO } from '#/api/mall/promotion/bargain/bargainRecord';
+import type { BargainRecordPageItemRespVO } from '#/api/mall/promotion/bargain/bargain-record';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getBargainRecordPage } from '#/api/mall/promotion/bargain/bargainRecord';
+import { getBargainRecordPage } from '#/api/mall/promotion/bargain/bargain-record';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import HelpListModal from './modules/list.vue';

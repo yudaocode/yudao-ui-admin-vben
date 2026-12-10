@@ -12,7 +12,7 @@ import { message } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import {
   createProperty,
-  getPropertySimpleList,
+  getSimplePropertyList,
 } from '#/api/mall/product/property';
 import { $t } from '#/locales';
 
@@ -53,7 +53,7 @@ const formSchema: VbenFormSchema[] = [
     component: 'ApiSelect',
     componentProps: {
       api: async () => {
-        const data = await getPropertySimpleList();
+        const data = await getSimplePropertyList();
         attributeOptions.value = data;
         return data.map((item: ProductPropertyRespVO) => ({
           label: item.name,
@@ -86,10 +86,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   destroyOnClose: true,
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const values = await formApi.getValues();
     // name 为数组，遍历数组，进行重复添加校验
     const names = values.name;
