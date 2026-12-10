@@ -1,3 +1,4 @@
+<!-- 大屏预览页，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import { AjDashboardViewer } from '@vben/plugins/ajreport/dashboard';
 

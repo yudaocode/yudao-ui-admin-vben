@@ -40,7 +40,7 @@ export function getDashboardPage(params: AjReportPageReqVO) {
   );
 }
 
-/** 查询大屏详情：基本信息、可见范围，不含设计内容 */
+/** 查询大屏：基本信息、可见范围，不含设计内容 */
 export function getDashboard(id: number) {
   return requestClient.get<AjReportRespVO>('/report/aj/dashboard/get', {
     params: { id },
@@ -52,7 +52,7 @@ export function createDashboard(data: AjReportSaveReqVO) {
   return requestClient.post<number>('/report/aj/dashboard/create', data);
 }
 
-/** 修改大屏：必须带 version */
+/** 更新大屏：必须带 version */
 export function updateDashboard(data: AjReportSaveReqVO) {
   return requestClient.put<boolean>('/report/aj/dashboard/update', data);
 }
@@ -80,7 +80,7 @@ export function designDashboard(data: AjDashboardDesignReqVO) {
   return requestClient.put<number>('/report/aj/dashboard/design', data);
 }
 
-/** 组件取数 */
+/** 查询大屏单个图层的数据 */
 export function getDashboardData(data: AjDashboardGetDataReqVO) {
   return requestClient.post<AjDashboardDataRespVO>(
     '/report/aj/dashboard/get-data',
@@ -89,7 +89,7 @@ export function getDashboardData(data: AjDashboardGetDataReqVO) {
   );
 }
 
-/** 表格分页取数：contextData 带 pageNo、pageSize */
+/** 查询大屏表格组件的数据分页：contextData 带 pageNo、pageSize */
 export function getDashboardDataPage(data: AjDashboardGetDataReqVO) {
   return requestClient.post<AjDashboardDataPageRespVO>(
     '/report/aj/dashboard/get-data-page',

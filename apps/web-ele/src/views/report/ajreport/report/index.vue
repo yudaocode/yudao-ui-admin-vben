@@ -1,3 +1,4 @@
+<!-- 报表查看页 -->
 <script lang="ts" setup>
 import type { Component } from 'vue';
 

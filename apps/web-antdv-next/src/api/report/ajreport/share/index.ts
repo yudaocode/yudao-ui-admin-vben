@@ -47,7 +47,7 @@ export interface AjShareDelayReqVO {
   validDays: number; // 延期天数：1、7、30
 }
 
-/** 创建分享 */
+/** 新增分享 */
 export function createShare(data: AjShareCreateReqVO) {
   return requestClient.post<AjShareCreateRespVO>(
     '/report/aj/share/create',
@@ -62,7 +62,7 @@ export function getSharePage(params: AjSharePageReqVO) {
   });
 }
 
-/** 分享延期 */
+/** 延期分享 */
 export function delayShare(data: AjShareDelayReqVO) {
   return requestClient.put<boolean>('/report/aj/share/delay', data);
 }

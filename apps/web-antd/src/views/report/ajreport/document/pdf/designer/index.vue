@@ -1,3 +1,4 @@
+<!-- PDF 套打设计器 -->
 <script lang="ts" setup>
 import type {
   AjPdfHandle,
@@ -12,7 +13,7 @@ import type { BoundDataSet } from '../../word/designer/designer-shared';
 import type {
   AjDataSetCodeRespVO,
   AjDataSetRespVO,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -58,7 +59,7 @@ import {
 import {
   getDataSetByCode,
   getSimpleDataSetList,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import {
   designDocument,
   getDocumentDesign,

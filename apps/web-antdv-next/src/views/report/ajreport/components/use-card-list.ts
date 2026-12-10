@@ -19,15 +19,15 @@ export function useReportCardList(
   getQuery: () => Promise<Record<string, any>>,
   defaultPageSize = 10,
 ) {
-  const loading = ref(true); // 列表的加载中
-  const total = ref(0); // 列表的总条数
-  const list = ref<AjReportRespVO[]>([]); // 列表的数据
+  const loading = ref(true);
+  const total = ref(0);
+  const list = ref<AjReportRespVO[]>([]);
   const pageNo = ref(1);
   const pageSize = ref(defaultPageSize);
   let queryParams: Record<string, any> | undefined; // 最后一次提交的搜索条件
 
-  /** 查询列表：翻页、刷新沿用已提交的搜索条件，不读输入框里未提交的内容 */
-  async function getList() {
+  /** 刷新列表：翻页、刷新沿用已提交的搜索条件，不读输入框里未提交的内容 */
+  async function handleRefresh() {
     loading.value = true;
     try {
       queryParams ??= await getQuery();
@@ -47,7 +47,7 @@ export function useReportCardList(
   async function handleQuery() {
     queryParams = await getQuery();
     pageNo.value = 1;
-    await getList();
+    await handleRefresh();
   }
 
   /** 翻页、切换每页条数 */
@@ -57,7 +57,7 @@ export function useReportCardList(
     }
     pageNo.value = page;
     pageSize.value = size;
-    await getList();
+    await handleRefresh();
   }
 
   /** 删除后刷新：删除当前页最后一张卡片时，回到上一页 */
@@ -65,13 +65,13 @@ export function useReportCardList(
     if (list.value.length <= count && pageNo.value > 1) {
       pageNo.value--;
     }
-    await getList();
+    await handleRefresh();
   }
 
   return {
-    getList,
     handlePageChange,
     handleQuery,
+    handleRefresh,
     list,
     loading,
     pageNo,

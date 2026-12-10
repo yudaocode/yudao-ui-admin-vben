@@ -1,3 +1,4 @@
+<!-- 分享列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AjShareRespVO } from '#/api/report/ajreport/share';
@@ -28,12 +29,14 @@ defineOptions({ name: 'ReportAjShare' });
 const router = useRouter();
 const { copy } = useClipboard({ legacy: true });
 
+const checkedIds = ref<number[]>([]);
+
 /** 分享链接转完整地址：按当前部署路径补全 */
 function toShareUrl(url?: string) {
   return resolveShareUrl((path) => router.resolve(path).href, url);
 }
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -48,7 +51,7 @@ async function handleCopyUrl(row: AjShareRespVO) {
   }
 }
 
-/** 延期 */
+/** 延期分享 */
 async function handleDelay(row: AjShareRespVO, days: number) {
   await delayShare({ id: row.id!, validDays: days });
   ElMessage.success('延期成功！');
@@ -85,7 +88,7 @@ async function handleDeleteBatch() {
   }
 }
 
-const checkedIds = ref<number[]>([]);
+/** 记录勾选的分享编号 */
 function handleRowCheckboxChange({ records }: { records: AjShareRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }

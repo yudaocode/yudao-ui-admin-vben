@@ -15,7 +15,7 @@ import { useCopyFormSchema } from '../data';
 /** 复制大屏：复制基本信息、可见范围和设计内容，不复制分享 */
 defineOptions({ name: 'ReportAjDashboardCopyForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 const sourceId = ref<number>();
 
 const [Form, formApi] = useVbenForm({

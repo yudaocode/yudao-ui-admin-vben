@@ -1,3 +1,4 @@
+<!-- Excel 报表设计器 -->
 <script lang="ts" setup>
 import type {
   AjExcelViewConfig,
@@ -9,7 +10,7 @@ import type { BoundDataSet } from './designer-shared';
 import type {
   AjDataSetCodeRespVO,
   AjDataSetRespVO,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { defineAsyncComponent, onMounted, reactive, ref } from 'vue';
@@ -55,13 +56,12 @@ import {
 import {
   getDataSetByCode,
   getSimpleDataSetList,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import {
   designDocument,
   getDocumentDesign,
 } from '#/api/report/ajreport/document';
 
-import XlsxImportForm from '../components/xlsx-import-form.vue';
 import {
   buildSetParams,
   DATA_SET_COLUMNS,
@@ -70,6 +70,7 @@ import {
   parseSetParam,
   shouldNotify,
 } from './designer-shared';
+import XlsxImportForm from './modules/xlsx-import-form.vue';
 import { useExcelChart } from './use-excel-chart';
 
 /**
@@ -85,11 +86,13 @@ import { useExcelChart } from './use-excel-chart';
 defineOptions({ name: 'ReportAjExcelDesigner' });
 
 const ViewConfigDialog = defineAsyncComponent(
-  () => import('./view-config-dialog.vue'),
+  () => import('./modules/view-config-dialog.vue'),
 );
-const ChartPanel = defineAsyncComponent(() => import('./chart-panel.vue'));
+const ChartPanel = defineAsyncComponent(
+  () => import('./modules/chart-panel.vue'),
+);
 const WorkbenchDesigner = defineAsyncComponent(
-  () => import('./workbench-designer.vue'),
+  () => import('./modules/workbench-designer.vue'),
 );
 
 const route = useRoute();

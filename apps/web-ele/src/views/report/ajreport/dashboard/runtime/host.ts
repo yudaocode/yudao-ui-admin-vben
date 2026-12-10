@@ -19,7 +19,7 @@ import {
 import {
   getDataSetByCode,
   getSimpleDataSetList,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import { shareAccessApi } from '#/api/report/ajreport/share/access';
 import { baseRequestClient } from '#/api/request';
 import { useUpload } from '#/components/upload/use-upload';

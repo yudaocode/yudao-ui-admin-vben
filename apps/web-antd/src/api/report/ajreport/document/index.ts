@@ -63,7 +63,7 @@ export function getDocumentPage(params: AjReportPageReqVO) {
   );
 }
 
-/** 查询数据报表详情：基本信息、可见范围，不含设计内容 */
+/** 查询数据报表：基本信息、可见范围，不含设计内容 */
 export function getDocument(id: number) {
   return requestClient.get<AjReportRespVO>(`/report/aj/document/get?id=${id}`);
 }
@@ -73,7 +73,7 @@ export function createDocument(data: AjReportSaveReqVO) {
   return requestClient.post<number>('/report/aj/document/create', data);
 }
 
-/** 修改数据报表：必须带 version */
+/** 更新数据报表：必须带 version */
 export function updateDocument(data: AjReportSaveReqVO) {
   return requestClient.put<boolean>('/report/aj/document/update', data);
 }

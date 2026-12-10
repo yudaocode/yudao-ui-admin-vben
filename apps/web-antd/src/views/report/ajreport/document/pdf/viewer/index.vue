@@ -1,3 +1,4 @@
+<!-- PDF 报表查看器，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 

@@ -1,3 +1,4 @@
+<!-- 大屏列表页 -->
 <script lang="ts" setup>
 import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
@@ -64,9 +65,9 @@ const [QueryForm, queryFormApi] = useVbenForm({
 });
 
 const {
-  getList,
   handlePageChange,
   handleQuery,
+  handleRefresh,
   list,
   loading,
   pageNo,
@@ -80,14 +81,9 @@ const {
   8,
 );
 
-/** 创建大屏 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑大屏 */
-function handleEdit(row: AjReportRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑大屏 */
+function handleForm(row?: AjReportRespVO) {
+  formModalApi.setData(row ?? null).open();
 }
 
 /** 复制大屏 */
@@ -130,14 +126,14 @@ function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
 }
 
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page>
-    <FormModal @success="getList" />
-    <CopyFormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
+    <CopyFormModal @success="handleRefresh" />
     <ShareFormModal />
 
     <Card :styles="{ body: { padding: '16px 16px 0' } }" class="!mb-2">
@@ -153,7 +149,7 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: [AJ_PERMISSION.DASHBOARD.create],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -196,7 +192,7 @@ onMounted(() => {
                     label: $t('common.edit'),
                     type: 'link',
                     auth: [AJ_PERMISSION.DASHBOARD.update],
-                    onClick: handleEdit.bind(null, item),
+                    onClick: handleForm.bind(null, item),
                   },
                   {
                     label: '复制',

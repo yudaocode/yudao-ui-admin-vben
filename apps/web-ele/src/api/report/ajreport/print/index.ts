@@ -1,6 +1,6 @@
 import type { PageResult } from '@vben/request';
 
-import type { AjDataSetCodeRespVO } from '../dataset';
+import type { AjDataSetCodeRespVO } from '../data-set';
 import type { AjReportPageReqVO, AjReportRespVO } from '../report';
 
 import { requestClient } from '#/api/request';
@@ -61,7 +61,7 @@ export function getPrintPage(params: AjReportPageReqVO) {
   );
 }
 
-/** 查询打印模板详情 */
+/** 查询打印模板 */
 export function getPrint(id: number) {
   return requestClient.get<AjPrintRespVO>('/report/aj/print/get', {
     params: { id },
@@ -81,7 +81,7 @@ export function createPrint(data: AjPrintSaveReqVO) {
   return requestClient.post<number>('/report/aj/print/create', data);
 }
 
-/** 修改打印模板：只改名称、备注，必须带 version */
+/** 更新打印模板：只改名称、备注，必须带 version */
 export function updatePrint(data: AjPrintSaveReqVO) {
   return requestClient.put<boolean>('/report/aj/print/update', data);
 }
@@ -103,7 +103,7 @@ export function copyPrint(data: AjPrintCopyReqVO) {
   return requestClient.post<number>('/report/aj/print/copy', data);
 }
 
-/** 获得模板关联的数据集（只含打印用到的字段）：未关联或数据集已删除时为空 */
+/** 查询打印模板关联的数据集（只含打印用到的字段）：未关联或数据集已删除时为空 */
 export function getPrintDataSet(id: number) {
   return requestClient.get<AjDataSetCodeRespVO | null>(
     '/report/aj/print/get-data-set',
@@ -111,7 +111,7 @@ export function getPrintDataSet(id: number) {
   );
 }
 
-/** 按模板关联的数据集取数 */
+/** 按打印模板关联的数据集取数 */
 export function getPrintData(data: AjPrintDataReqVO) {
   return requestClient.post<Record<string, any>[]>(
     '/report/aj/print/data',

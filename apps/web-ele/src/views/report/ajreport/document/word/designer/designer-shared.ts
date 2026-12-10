@@ -1,6 +1,6 @@
 import type { AjBoundDataSet } from '@vben/plugins/ajreport/runtime';
 
-import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/dataset';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/data-set';
 
 import { h } from 'vue';
 

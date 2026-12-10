@@ -1,3 +1,4 @@
+<!-- UReport2 报表列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { UReport2FileRespVO } from '#/api/report/ureport';
@@ -20,7 +21,7 @@ const [FrameModal, frameModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }

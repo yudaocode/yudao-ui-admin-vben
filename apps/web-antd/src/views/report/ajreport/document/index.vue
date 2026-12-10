@@ -1,3 +1,4 @@
+<!-- 数据报表（Excel、Word、PDF）列表页：基本信息、可见范围的增删改，设计、预览在新窗口打开 -->
 <script lang="ts" setup>
 import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
@@ -35,7 +36,6 @@ import { DOCUMENT_TYPE_ICONS, useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';
 
-/** 数据报表（Excel、Word、PDF）列表：基本信息、可见范围的增删改，设计、预览在新窗口打开 */
 defineOptions({ name: 'ReportAjDocument' });
 
 const [FormModal, formModalApi] = useVbenModal({
@@ -76,9 +76,9 @@ const [QueryForm, queryFormApi] = useVbenForm({
 });
 
 const {
-  getList,
   handlePageChange,
   handleQuery,
+  handleRefresh,
   list,
   loading,
   pageNo,
@@ -113,14 +113,9 @@ function handleCheckAll(checked: boolean) {
   checkedIds.value = checked ? list.value.map((row) => row.id!) : [];
 }
 
-/** 创建报表 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑报表 */
-function handleEdit(row: AjReportRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑报表 */
+function handleForm(row?: AjReportRespVO) {
+  formModalApi.setData(row ?? null).open();
 }
 
 /** 复制报表 */
@@ -182,14 +177,14 @@ function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
 }
 
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page>
-    <FormModal @success="getList" />
-    <CopyFormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
+    <CopyFormModal @success="handleRefresh" />
     <ShareFormModal />
 
     <Card :body-style="{ padding: '16px 16px 0' }" class="!mb-2">
@@ -205,7 +200,7 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: [AJ_PERMISSION.DOCUMENT.create],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.deleteBatch'),
@@ -288,7 +283,7 @@ onMounted(() => {
                     label: $t('common.edit'),
                     type: 'link',
                     auth: [AJ_PERMISSION.DOCUMENT.update],
-                    onClick: handleEdit.bind(null, item),
+                    onClick: handleForm.bind(null, item),
                   },
                   {
                     label: '复制',

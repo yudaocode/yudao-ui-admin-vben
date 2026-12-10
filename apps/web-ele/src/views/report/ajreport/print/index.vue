@@ -1,3 +1,4 @@
+<!-- 打印模板列表页 -->
 <script lang="ts" setup>
 import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
@@ -71,9 +72,9 @@ const [QueryForm, queryFormApi] = useVbenForm({
 });
 
 const {
-  getList,
   handlePageChange,
   handleQuery,
+  handleRefresh,
   list,
   loading,
   pageNo,
@@ -82,14 +83,9 @@ const {
   total,
 } = useReportCardList(getPrintPage, () => queryFormApi.getValues());
 
-/** 创建打印模板 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑打印模板 */
-function handleEdit(row: AjReportRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑打印模板 */
+function handleForm(row?: AjReportRespVO) {
+  formModalApi.setData(row ? { id: row.id } : null).open();
 }
 
 /** 复制打印模板 */
@@ -129,14 +125,14 @@ function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
 }
 
 onMounted(() => {
-  getList();
+  handleRefresh();
 });
 </script>
 
 <template>
   <Page>
-    <FormModal @success="getList" />
-    <CopyFormModal @success="getList" />
+    <FormModal @success="handleRefresh" />
+    <CopyFormModal @success="handleRefresh" />
     <ShareFormModal />
 
     <ElCard
@@ -156,7 +152,7 @@ onMounted(() => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: [AJ_PERMISSION.PRINT.create],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -213,7 +209,7 @@ onMounted(() => {
                     type: 'primary',
                     link: true,
                     auth: [AJ_PERMISSION.PRINT.update],
-                    onClick: handleEdit.bind(null, item),
+                    onClick: handleForm.bind(null, item),
                   },
                   {
                     label: '复制',

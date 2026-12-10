@@ -1,3 +1,4 @@
+<!-- Word 报表设计器 -->
 <script lang="ts" setup>
 import type {
   AjWordActiveRow,
@@ -10,7 +11,7 @@ import type { BoundDataSet, RowForm } from './designer-shared';
 import type {
   AjDataSetCodeRespVO,
   AjDataSetRespVO,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import type { AjDocumentDesignRespVO } from '#/api/report/ajreport/document';
 
 import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue';
@@ -51,7 +52,7 @@ import {
 import {
   getDataSetByCode,
   getSimpleDataSetList,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import {
   designDocument,
   getDocumentDesign,
@@ -70,7 +71,7 @@ import {
   shouldNotify,
   showImportWarnings,
 } from './designer-shared';
-import RowLoopForm from './row-loop-form.vue';
+import RowLoopForm from './modules/row-loop-form.vue';
 
 /**
  * Word 报表设计器（yudao-univer 接入 Y5，布局同 Excel 报表设计器）。
@@ -85,7 +86,7 @@ import RowLoopForm from './row-loop-form.vue';
 defineOptions({ name: 'ReportAjWordDesigner' });
 
 const WorkbenchDesigner = defineAsyncComponent(
-  () => import('./workbench-designer.vue'),
+  () => import('./modules/workbench-designer.vue'),
 );
 
 const route = useRoute();

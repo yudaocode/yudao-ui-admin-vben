@@ -1,3 +1,4 @@
+<!-- Excel 报表查看器，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
@@ -63,7 +64,7 @@ import {
 } from '#/api/report/ajreport/document';
 import { shareAccessApi } from '#/api/report/ajreport/share/access';
 
-import QueryParamField from '../components/query-param-field.vue';
+import QueryParamField from './modules/query-param-field.vue';
 
 /**
  * Excel 报表查看器（移植自 AJ-Report excelreport/viewer），也供匿名分享页复用：

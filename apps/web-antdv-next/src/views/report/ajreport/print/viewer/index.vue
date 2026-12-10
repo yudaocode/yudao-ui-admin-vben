@@ -1,3 +1,4 @@
+<!-- 打印模板预览页，也供匿名分享页复用 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
@@ -7,7 +8,7 @@ import type {
   PrintSampleData,
 } from '@vben/plugins/ajreport/runtime';
 
-import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/dataset';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/data-set';
 import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';

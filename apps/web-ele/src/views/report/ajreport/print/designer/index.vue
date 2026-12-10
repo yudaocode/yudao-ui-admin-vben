@@ -1,3 +1,4 @@
+<!-- 打印模板设计器 -->
 <script lang="ts" setup>
 import type {
   DesignElementType,
@@ -8,7 +9,7 @@ import type {
 import type {
   AjDataSetCodeRespVO,
   AjDataSetRespVO,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -59,7 +60,7 @@ import {
   getDataSetByCode,
   getSimpleDataSetList,
   testDataSet,
-} from '#/api/report/ajreport/dataset';
+} from '#/api/report/ajreport/data-set';
 import {
   designPrint,
   getPrint,
@@ -67,7 +68,7 @@ import {
   getPrintDataSet,
 } from '#/api/report/ajreport/print';
 
-import PropertyPanel from './property-panel.vue';
+import PropertyPanel from './modules/property-panel.vue';
 
 /**
  * 打印模板设计器（隐藏路由 /report/aj/print/designer?id=）：Ant Design Vue 外壳与属性面板，HiPrint 画布在宿主 iframe 里。

@@ -1,3 +1,4 @@
+<!-- 打印模板新增和编辑表单（基本信息）：版式与字段绑定在设计器里编辑，数据由调用方提供 -->
 <script lang="ts" setup>
 import type { AjPrintRespVO } from '#/api/report/ajreport/print';
 
@@ -17,14 +18,11 @@ import {
 
 import { useFormSchema } from '../data';
 
-/** 打印模板的新增、编辑（基本信息）；版式与字段绑定在设计器里编辑，数据由调用方提供 */
 defineOptions({ name: 'ReportAjPrintForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}打印模板`);
 const formData = ref<AjPrintRespVO>();
-const getTitle = computed(() =>
-  formData.value?.id ? '编辑打印模板' : '新增打印模板',
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -105,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal class="w-[620px]" :title="getTitle">
+  <Modal class="w-[620px]" :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

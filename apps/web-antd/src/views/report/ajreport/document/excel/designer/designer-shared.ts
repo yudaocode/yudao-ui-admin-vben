@@ -1,6 +1,6 @@
 import type { AjBoundDataSet } from '@vben/plugins/ajreport/runtime';
 
-import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/dataset';
+import type { AjDataSetCodeRespVO } from '#/api/report/ajreport/data-set';
 
 /**
  * Excel 设计器的纯业务逻辑在公共运行时（@vben/plugins/ajreport/runtime 的 designer/），各 Vben 变体共用；
