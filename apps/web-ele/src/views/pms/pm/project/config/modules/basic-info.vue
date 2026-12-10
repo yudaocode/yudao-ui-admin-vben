@@ -27,14 +27,21 @@ const props = defineProps<{
   project: PmsProjectRespVO;
 }>();
 
-const emit = defineEmits<{ success: [] }>(); // 项目更新成功事件
+const emit = defineEmits<{ success: [] }>();
 
-const { push } = useRouter(); // 路由操作
+const { push } = useRouter();
 
 const [ProjectFormModal, projectFormModalApi] = useVbenModal({
   destroyOnClose: true,
   connectedComponent: ProjectForm,
 });
+
+/** 编辑项目 */
+function handleForm() {
+  projectFormModalApi
+    .setData({ formType: 'update', id: props.project.id })
+    .open();
+}
 
 /** 归档项目 */
 async function handleArchive() {
@@ -70,11 +77,7 @@ async function handleRecycle() {
         v-if="project.adminStatus && editable"
         v-access:code="['pms:pm:project:update']"
         type="primary"
-        @click="
-          projectFormModalApi
-            .setData({ formType: 'update', id: project.id })
-            .open()
-        "
+        @click="handleForm"
       >
         编辑项目
       </ElButton>
@@ -140,7 +143,7 @@ async function handleRecycle() {
       </div>
     </template>
 
-    <!-- 项目表单 -->
+    <!-- 表单弹窗 -->
     <ProjectFormModal @success="emit('success')" />
   </div>
 </template>

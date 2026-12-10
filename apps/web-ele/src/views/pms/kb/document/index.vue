@@ -1,3 +1,4 @@
+<!-- 知识库详情页 -->
 <script lang="ts" setup>
 import type { KnowledgeContentView, KnowledgeTreeNode } from './types';
 
@@ -69,18 +70,18 @@ import KnowledgeFileUploadForm from './modules/upload-form.vue';
 
 defineOptions({ name: 'PmsKnowledgeLibraryDetail' });
 
-const route = useRoute(); // 当前路由
-const router = useRouter(); // 路由
-const libraryId = computed(() => parseId(route.params.libraryId) as number); // 知识库编号
-const loading = ref(false); // 页面加载中
+const route = useRoute();
+const router = useRouter();
+const libraryId = computed(() => parseId(route.params.libraryId) as number);
+const loading = ref(false);
 const activeView = ref<KnowledgeContentView>('home'); // 当前右侧内容
-const library = ref<PmsKnowledgeLibraryRespVO>(); // 知识库详情
-const tree = ref<PmsKnowledgeTreeRespVO>(); // 目录树
-const selectedFolder = ref<PmsKnowledgeFolderRespVO>(); // 当前文件夹
-const selectedDocument = ref<PmsKnowledgeDocumentRespVO>(); // 当前文档
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]); // 文档标签列表
+const library = ref<PmsKnowledgeLibraryRespVO>();
+const tree = ref<PmsKnowledgeTreeRespVO>();
+const selectedFolder = ref<PmsKnowledgeFolderRespVO>();
+const selectedDocument = ref<PmsKnowledgeDocumentRespVO>();
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]);
 const favoriteItems = ref<PmsKnowledgeInteractionItemRespVO[]>([]); // 当前知识库关注内容
-const favoriteLoading = ref(false); // 关注内容加载中
+const favoriteLoading = ref(false);
 const favoriteTabActive = ref(false); // 是否正在查看关注页签
 
 const [KnowledgeFolderFormModal, knowledgeFolderFormModalApi] = useVbenModal({
@@ -134,7 +135,7 @@ const treeData = computed<KnowledgeTreeNode[]>(() => {
     ...tree.value.folders.map(buildFolderNode),
     ...tree.value.documents.map(buildDocumentNode),
   ];
-}); // 目录树节点
+});
 const currentNodeKey = computed(() => {
   if (activeView.value === 'folder') {
     return `folder-${selectedFolder.value?.id}`;
@@ -147,7 +148,7 @@ const currentNodeKey = computed(() => {
 const selectedDocumentLabels = computed(() => {
   const labelIds = new Set(selectedDocument.value?.labelIds);
   return labelList.value.filter((label) => labelIds.has(label.id));
-}); // 当前文档标签
+});
 const selectedFolderChildren = computed(() => {
   if (!selectedFolder.value) {
     return [];
@@ -161,15 +162,15 @@ const canCreateFolder = computed(
   () =>
     Boolean(tree.value?.writeStatus) ||
     canEditKnowledgeContent(selectedFolder.value?.currentUserLevel),
-); // 是否可新建文件夹
+);
 const canCreateDocument = computed(
   () =>
     Boolean(tree.value?.writeStatus) ||
     canEditKnowledgeContent(selectedFolder.value?.currentUserLevel) ||
     canEditKnowledgeContent(selectedDocument.value?.currentUserLevel),
-); // 是否可新建文档
+);
 
-/** 查询知识库页面数据 */
+/** 加载知识库页面数据 */
 async function getPageData() {
   loading.value = true;
   try {
@@ -219,12 +220,12 @@ async function getRouteContent() {
   selectedDocument.value = undefined;
 }
 
-/** 查询目录树 */
+/** 加载目录树 */
 async function getTree() {
   tree.value = await getKnowledgeTree(libraryId.value);
 }
 
-/** 查询当前知识库的关注内容 */
+/** 加载当前知识库的关注内容 */
 async function getFavoriteItems() {
   favoriteLoading.value = true;
   try {
@@ -333,7 +334,7 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
         .setData({ kind: 'folder', content: folder })
         .open();
     } else if (command === 'delete') {
-      await deleteFolder(folder);
+      await handleFolderDelete(folder);
     }
     return;
   }
@@ -345,12 +346,12 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
       .setData({ kind: 'document', content: document })
       .open();
   } else if (command === 'delete') {
-    await deleteDocument(document);
+    await handleDocumentDelete(document);
   }
 }
 
 /** 删除文件夹并刷新目录树 */
-async function deleteFolder(folder: PmsKnowledgeFolderRespVO) {
+async function handleFolderDelete(folder: PmsKnowledgeFolderRespVO) {
   try {
     await confirm(`确认删除文件夹“${folder.title}”吗？`);
     await deleteKnowledgeFolder(folder.id);
@@ -360,7 +361,7 @@ async function deleteFolder(folder: PmsKnowledgeFolderRespVO) {
 }
 
 /** 删除文档并刷新目录树 */
-async function deleteDocument(document: PmsKnowledgeDocumentRespVO) {
+async function handleDocumentDelete(document: PmsKnowledgeDocumentRespVO) {
   try {
     await confirm(`确认删除文档“${document.title}”吗？`);
     await deleteKnowledgeDocument(document.id);
@@ -398,18 +399,18 @@ function handleRecycle() {
 /** 处理目录新建命令 */
 function handleCreateCommand(command: 'document' | 'folder' | 'upload') {
   if (command === 'folder') {
-    openFolderForm('create');
+    handleFolderForm('create');
     return;
   }
   if (command === 'upload') {
-    openFileUploadForm();
+    handleFileUploadForm();
     return;
   }
-  openDocumentCreateForm();
+  handleDocumentCreateForm();
 }
 
-/** 打开文件夹表单 */
-function openFolderForm(formType: 'create' | 'update') {
+/** 新增或编辑文件夹 */
+function handleFolderForm(formType: 'create' | 'update') {
   knowledgeFolderFormModalApi
     .setData({
       formType,
@@ -423,8 +424,8 @@ function openFolderForm(formType: 'create' | 'update') {
     .open();
 }
 
-/** 打开文档新增表单 */
-function openDocumentCreateForm() {
+/** 新增文档 */
+function handleDocumentCreateForm() {
   knowledgeDocumentCreateFormModalApi
     .setData({
       libraryId: libraryId.value,
@@ -434,8 +435,8 @@ function openDocumentCreateForm() {
     .open();
 }
 
-/** 打开文件上传表单 */
-function openFileUploadForm() {
+/** 上传文件 */
+function handleFileUploadForm() {
   knowledgeFileUploadFormModalApi
     .setData({
       libraryId: libraryId.value,
@@ -445,8 +446,8 @@ function openFileUploadForm() {
     .open();
 }
 
-/** 打开文档编辑表单 */
-function openDocumentUpdateForm() {
+/** 编辑文档 */
+function handleDocumentUpdateForm() {
   if (!selectedDocument.value) {
     return;
   }
@@ -652,7 +653,7 @@ watch([() => route.query.folderId, () => route.query.documentId], () => {
               .setData({ id: selectedDocument.id })
               .open()
           "
-          @update="openDocumentUpdateForm"
+          @update="handleDocumentUpdateForm"
         />
         <KnowledgeFolderDetail
           v-else-if="activeView === 'folder' && selectedFolder"
@@ -671,7 +672,7 @@ watch([() => route.query.folderId, () => route.query.documentId], () => {
               .setData({ id: selectedFolder.permissionId })
               .open()
           "
-          @update="openFolderForm('update')"
+          @update="handleFolderForm('update')"
         />
         <KnowledgeLibraryHome
           v-else

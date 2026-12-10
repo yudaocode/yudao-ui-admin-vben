@@ -1,3 +1,4 @@
+<!-- 知识库模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeLibraryTemplateRespVO } from '#/api/pms/kb/library/template';
@@ -25,25 +26,22 @@ const [
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增知识库模板 */
-function handleCreate() {
-  openForm('create');
-}
-
-/** 添加/修改操作 */
-function openForm(formType: 'create' | 'update', id?: number) {
+/** 新增或编辑知识库模板 */
+function handleForm(formType: 'create' | 'update', id?: number) {
   knowledgeLibraryTemplateFormModalApi.setData({ formType, id }).open();
 }
 
-/** 删除按钮操作 */
+/** 删除知识库模板 */
 async function handleDelete(id: number) {
+  // 发起删除
   await deleteKnowledgeLibraryTemplate(id);
   message.success('删除成功');
+  // 刷新列表
   handleRefresh();
 }
 
@@ -95,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:kb:library-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm('create'),
             },
           ]"
         />
@@ -108,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['pms:kb:library-template:update'],
-              onClick: () => openForm('update', row.id),
+              onClick: () => handleForm('update', row.id),
             },
             {
               label: '删除',
@@ -126,7 +124,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       </template>
     </Grid>
 
-    <!-- 新增或修改知识库模板 -->
+    <!-- 表单弹窗 -->
     <KnowledgeLibraryTemplateFormModal @success="handleRefresh" />
   </Page>
 </template>

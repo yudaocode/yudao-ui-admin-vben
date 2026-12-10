@@ -1,3 +1,4 @@
+<!-- 知识库关注列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
@@ -25,8 +26,8 @@ import { useGridColumns } from './data';
 
 defineOptions({ name: 'PmsKnowledgeFavorite' });
 
-const router = useRouter(); // 路由
-const activeType = ref('all'); // 当前对象类型
+const router = useRouter();
+const activeType = ref('all');
 
 /** 切换关注类型 */
 function handleTypeChange() {

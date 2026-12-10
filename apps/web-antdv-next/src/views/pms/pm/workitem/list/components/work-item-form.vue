@@ -40,19 +40,19 @@ interface WorkItemCreateContext {
   type: number;
 }
 
-const formType = ref<WorkItemFormType>('create'); // 表单类型
-const projectId = ref(0); // 项目编号
-const projectType = ref<number>(PmsProjectType.GENERAL); // 项目类型
-const type = ref<number>(PmsWorkItemType.TASK); // 工作项类型
-const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData()); // 表单数据
+const formType = ref<WorkItemFormType>('create');
+const projectId = ref(0);
+const projectType = ref<number>(PmsProjectType.GENERAL);
+const type = ref<number>(PmsWorkItemType.TASK);
 const workItemTypeName = computed(
   () => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value) || '-',
 ); // 工作项业务名称
-const dialogTitle = computed(
+const title = computed(
   () =>
     `${formType.value === 'create' ? '新建' : '编辑'}${workItemTypeName.value}`,
-); // 弹窗标题
-const labelSelectRef = ref<InstanceType<typeof WorkItemLabelSelect>>(); // 标签选择 Ref
+);
+const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData());
+const labelSelectRef = ref<InstanceType<typeof WorkItemLabelSelect>>();
 
 /** 获得表单默认值 */
 function getDefaultFormData(): PmsWorkItemSaveReqVO {
@@ -131,19 +131,19 @@ function handleChildNameChange(
   slotProps.componentField['onUpdate:modelValue'](next);
 }
 
-/** 删除子工作项标题 */
-function handleChildNameRemove(slotProps: any, index: number | string) {
-  const next = [...(slotProps.componentField.modelValue || [])];
-  next.splice(Number(index), 1);
-  slotProps.componentField['onUpdate:modelValue'](next);
-}
-
-/** 追加子工作项标题 */
-function handleChildNameAppend(slotProps: any) {
+/** 添加子工作项标题 */
+function handleChildNameAdd(slotProps: any) {
   slotProps.componentField['onUpdate:modelValue']([
     ...(slotProps.componentField.modelValue || []),
     '',
   ]);
+}
+
+/** 移除子工作项标题 */
+function handleChildNameRemove(slotProps: any, index: number | string) {
+  const next = [...(slotProps.componentField.modelValue || [])];
+  next.splice(Number(index), 1);
+  slotProps.componentField['onUpdate:modelValue'](next);
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -151,22 +151,20 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    // 新增或修改工作项
+    if (!valid) return;
     modalApi.lock();
-    // 合并表单值，修改时保留工作项详情中的其他字段；隐藏的辅助字段不参与提交
-    const {
-      formType: _formType,
-      projectType: _projectType,
-      ...values
-    } = await formApi.getValues();
-    const data = {
-      ...formData.value,
-      ...values,
-    } as PmsWorkItemSaveReqVO;
     try {
+      // 合并表单值，修改时保留工作项详情中的其他字段；隐藏的辅助字段不参与提交
+      const {
+        formType: _formType,
+        projectType: _projectType,
+        ...values
+      } = await formApi.getValues();
+      const data = {
+        ...formData.value,
+        ...values,
+      } as PmsWorkItemSaveReqVO;
+      // 提交请求
       if (formType.value === 'create') {
         await createWorkItem(data);
         message.success('创建成功');
@@ -239,7 +237,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <div class="max-h-[70vh] overflow-y-auto pr-2">
       <Form class="mx-4">
         <template #progress="slotProps">
@@ -295,7 +293,7 @@ const [Modal, modalApi] = useVbenModal({
                 删除
               </Button>
             </div>
-            <Button class="!w-fit" @click="handleChildNameAppend(slotProps)">
+            <Button class="!w-fit" @click="handleChildNameAdd(slotProps)">
               <IconifyIcon class="mr-1" icon="lucide:plus" />添加子工作项
             </Button>
           </div>

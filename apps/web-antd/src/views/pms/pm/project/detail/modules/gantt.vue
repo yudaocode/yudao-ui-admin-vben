@@ -49,12 +49,15 @@ interface GanttRow {
 
 type ViewMode = 'Day' | 'Month' | 'Week' | 'Year';
 
-const loading = ref(false); // 加载中
-const items = ref<PmsWorkItemRespVO[]>([]); // 工作项列表
-const iterationList = ref<PmsIterationRespVO[]>([]); // 项目迭代列表
-const keyword = ref(''); // 搜索关键词
-const dateRange = ref<[Dayjs, Dayjs]>(); // 时间轴日期范围
-const viewMode = ref<ViewMode>('Day'); // 时间轴视图模式
+const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
+  connectedComponent: WorkItemDetail,
+});
+const loading = ref(false);
+const items = ref<PmsWorkItemRespVO[]>([]);
+const iterationList = ref<PmsIterationRespVO[]>([]);
+const keyword = ref('');
+const dateRange = ref<[Dayjs, Dayjs]>();
+const viewMode = ref<ViewMode>('Day');
 const viewModeOptions = [
   { label: '日视图', value: 'Day' },
   { label: '周视图', value: 'Week' },
@@ -101,7 +104,7 @@ const endTime = computed(() =>
 const totalDuration = computed(() =>
   Math.max(1, endTime.value - beginTime.value),
 ); // 时间轴总时长
-const timelineUnit = computed(() => timelineUnitMap[viewMode.value]); // 时间轴刻度单位
+const timelineUnit = computed(() => timelineUnitMap[viewMode.value]);
 const timelineWidth = computed(() => {
   const unitCount = Math.max(
     1,
@@ -109,7 +112,7 @@ const timelineWidth = computed(() => {
   );
   const unitWidth = { Day: 44, Week: 76, Month: 96, Year: 128 }[viewMode.value];
   return Math.max(620, Math.min(12_000, unitCount * unitWidth));
-}); // 时间轴宽度
+});
 const timelineTicks = computed(() => {
   const ticks: Array<{ label: string; left: number; time: number }> = [];
   const unit = timelineUnit.value;
@@ -132,7 +135,7 @@ const timelineTicks = computed(() => {
     guard += 1;
   }
   return ticks;
-}); // 时间轴刻度
+});
 const todayPosition = computed(() =>
   Math.min(
     100,
@@ -143,15 +146,10 @@ const todayPosition = computed(() =>
   ),
 ); // 今天所在位置百分比
 
-const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
-  connectedComponent: WorkItemDetail,
-});
-
-/** 查询甘特图数据 */
+/** 加载甘特图数据 */
 async function getGanttData() {
   loading.value = true;
   try {
-    // 并行加载页面所需数据
     const [workItems, projectIterations] = await Promise.all([
       getAllPageItems<PmsWorkItemRespVO>((pageNo, pageSize) =>
         getWorkItemPage({ pageNo, pageSize, projectId: props.projectId }),
@@ -323,17 +321,17 @@ function getBarWidth(row: GanttRow) {
   );
 }
 
-/** 打开工作项详情 */
-function openWorkItem(item: PmsWorkItemRespVO) {
+/** 查看工作项详情 */
+function handleDetail(item: PmsWorkItemRespVO) {
   workItemDetailDrawerApi.setData({ id: item.id! }).open();
 }
-
-defineExpose({ refresh: getGanttData });
 
 /** 初始化 */
 onMounted(() => {
   getGanttData();
 });
+
+defineExpose({ refresh: getGanttData });
 </script>
 
 <template>
@@ -442,7 +440,7 @@ onMounted(() => {
               class="mr-1.5"
               icon="lucide:calendar"
             />
-            <Button v-if="row.item" type="link" @click="openWorkItem(row.item)">
+            <Button v-if="row.item" type="link" @click="handleDetail(row.item)">
               #{{ row.item.serialNumber }} {{ row.name }}
             </Button>
             <span v-else class="truncate font-semibold">{{ row.name }}</span>

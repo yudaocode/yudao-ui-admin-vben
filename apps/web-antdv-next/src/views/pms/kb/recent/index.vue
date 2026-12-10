@@ -1,3 +1,4 @@
+<!-- 最近浏览列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeInteractionItemRespVO } from '#/api/pms/kb/interaction/types';
@@ -19,13 +20,13 @@ import { useGridColumns } from './data';
 
 defineOptions({ name: 'PmsKnowledgeRecent' });
 
-const router = useRouter(); // 路由对象
-const activeTab = ref<keyof PmsKnowledgeRecentListRespVO>('todayItems'); // 当前时间分组
+const router = useRouter();
+const activeTab = ref<keyof PmsKnowledgeRecentListRespVO>('todayItems');
 const recent = reactive<PmsKnowledgeRecentListRespVO>({
   todayItems: [],
   yesterdayItems: [],
   recent30DayItems: [],
-}); // 最近浏览数据
+});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

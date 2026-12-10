@@ -7,7 +7,7 @@ import { markRaw } from 'vue';
 
 import { ColorPicker } from '#/components/color-picker';
 
-/** 新增/编辑文档标签的表单 */
+/** 新增/修改标签的表单 */
 export function useLabelFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -30,7 +30,7 @@ export function useLabelFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的字段 */
+/** 标签下文档列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<PmsKnowledgeDocumentRespVO>['columns'] {
   return [
     {

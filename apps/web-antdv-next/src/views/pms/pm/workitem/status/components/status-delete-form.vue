@@ -16,10 +16,10 @@ import {
 
 defineOptions({ name: 'PmsWorkItemStatusDeleteForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const statusName = ref(''); // 待删除状态名称
-const statusList = ref<PmsWorkItemStatusRespVO[]>([]); // 可迁移目标状态列表
+const statusName = ref('');
+const statusList = ref<PmsWorkItemStatusRespVO[]>([]); // 可迁移的目标状态列表
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -49,14 +49,14 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    const data = modalApi.getData() as { id: number };
-    const values = await formApi.getValues();
+    if (!valid) return;
     modalApi.lock();
     try {
+      // 提交请求
+      const data = modalApi.getData() as { id: number };
+      const values = await formApi.getValues();
       await deleteWorkItemStatus(data.id, values.transferStatusId);
       message.success('状态已删除，工作项迁移完成');
       await modalApi.close();

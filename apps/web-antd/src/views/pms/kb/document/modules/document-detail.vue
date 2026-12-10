@@ -43,22 +43,22 @@ defineOptions({ name: 'PmsKnowledgeDocumentDetail' });
 const props = defineProps<{
   document: PmsKnowledgeDocumentRespVO;
   labels: PmsKnowledgeDocumentLabelRespVO[];
-}>(); // 组件参数
+}>();
 
-const emit = defineEmits([
-  'collect',
-  'like',
-  'permission',
-  'share',
-  'update',
-  'move',
-  'delete',
-]); // 组件事件
+const emit = defineEmits<{
+  collect: [];
+  delete: [];
+  like: [];
+  move: [];
+  permission: [];
+  share: [];
+  update: [];
+}>();
 
 const canManage = computed(
   () => props.document.currentUserLevel === PmsKnowledgeContentLevel.MANAGE,
 ); // 是否可管理文档协作权限
-const loginUserId = computed(() => useUserStore().userInfo?.id); // 当前登录用户编号
+const loginUserId = computed(() => useUserStore().userInfo?.id);
 const likeSummary = computed(() => {
   // 点赞用户只在文档详情接口返回，列表投影没有该字段时不展示摘要
   if (!props.document.likeUsers) return '';

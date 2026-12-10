@@ -5,18 +5,18 @@ import { requestClient } from '#/api/request';
 /** 项目分页 Request VO */
 export interface PmsProjectPageReqVO extends PageParam {
   name?: string; // 项目名称
-  sceneType?: number; // 列表场景
+  sceneType?: number; // 列表场景，参见 PmsProjectSceneTypeEnum 枚举
   groupId?: number; // 个人项目分组编号
-  status?: number; // 项目状态
-  sortType?: number; // 排序类型
+  status?: number; // 项目状态，参见 PmsProjectStatusEnum 枚举
+  sortType?: number; // 排序类型，参见 PmsProjectSortTypeEnum 枚举
 }
 
 /** 项目新增/修改 Request VO */
 export interface PmsProjectSaveReqVO {
   id?: number; // 项目编号
   name: string; // 项目名称
-  type: number; // 项目类型
-  level: number; // 项目优先级
+  type: number; // 项目类型，参见 PmsProjectTypeEnum 枚举
+  level: number; // 项目优先级，参见 PmsProjectLevelEnum 枚举
   description?: string; // 项目描述
   openStatus: boolean; // 是否公开
   icon: string; // 项目图标
@@ -29,9 +29,9 @@ export interface PmsProjectSaveReqVO {
 export interface PmsProjectRespVO {
   id: number; // 项目编号
   name: string; // 项目名称
-  status: number; // 项目状态
-  type: number; // 项目类型
-  level: number; // 项目优先级
+  status: number; // 项目状态，参见 PmsProjectStatusEnum 枚举
+  type: number; // 项目类型，参见 PmsProjectTypeEnum 枚举
+  level: number; // 项目优先级，参见 PmsProjectLevelEnum 枚举
   description?: string; // 项目描述
   openStatus: boolean; // 是否公开
   icon: string; // 项目图标
@@ -66,9 +66,9 @@ export interface PmsProjectOverviewTrendPointRespVO {
 export interface PmsProjectOverviewAssignedWorkItemRespVO {
   id: number; // 工作项编号
   serialNumber: number; // 项目内序号
-  type: number; // 工作项类型
+  type: number; // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string; // 工作项标题
-  status: number; // 语义状态
+  status: number; // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   endTime?: number; // 截止时间
   progress: number; // 完成进度
 }
@@ -79,7 +79,7 @@ export interface PmsProjectOverviewRespVO {
   pendingCount: number; // 未开始工作项数量
   processingCount: number; // 进行中工作项数量
   completedCount: number; // 已完成工作项数量
-  typeCountMap: Record<number, number>; // 按工作项类型统计
+  typeCountMap: Record<number, number>; // 按工作项类型统计，键为工作项类型（参见 PmsWorkItemTypeEnum 枚举）
   completedTrends: PmsProjectOverviewTrendPointRespVO[]; // 近十四日完成趋势
   assignedWorkItems: PmsProjectOverviewAssignedWorkItemRespVO[]; // 分配给当前用户的未完成工作项
 }
@@ -109,7 +109,7 @@ export function createProject(data: PmsProjectSaveReqVO) {
   return requestClient.post<number>('/pms/pm/project/create', data);
 }
 
-/** 修改项目 */
+/** 更新项目 */
 export function updateProject(data: PmsProjectSaveReqVO) {
   return requestClient.put<boolean>('/pms/pm/project/update', data);
 }
@@ -128,7 +128,7 @@ export function recycleProject(id: number) {
   });
 }
 
-/** 恢复回收站项目 */
+/** 恢复项目 */
 export function restoreProject(id: number) {
   return requestClient.put<boolean>('/pms/pm/project/restore', null, {
     params: { id },
@@ -142,7 +142,7 @@ export function deleteProject(id: number) {
   });
 }
 
-/** 查询项目概览 */
+/** 查询项目概况 */
 export function getProjectOverview(projectId: number) {
   return requestClient.get<PmsProjectOverviewRespVO>(
     '/pms/pm/project/overview',

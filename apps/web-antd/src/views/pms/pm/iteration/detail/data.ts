@@ -7,7 +7,7 @@ import { PmsWorkItemStatusType } from '#/views/pms/pm/utils/constants';
 
 type BurnDown = PmsIterationOverviewRespVO['burnDowns'][number];
 
-/** 列表的字段 */
+/** 燃尽数据列表的字段 */
 export function useBurnDownColumns(): VxeTableGridOptions<BurnDown>['columns'] {
   return [
     {

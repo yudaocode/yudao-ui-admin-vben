@@ -51,9 +51,12 @@ const props = defineProps<{
   project: PmsProjectRespVO;
 }>();
 
-const { push } = useRouter(); // 路由操作
-const loading = ref(false); // 项目概况加载中
-const announcements = ref<PmsProjectAnnouncementRespVO[]>([]); // 项目公告
+const { push } = useRouter();
+const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
+  connectedComponent: WorkItemDetail,
+});
+const loading = ref(false);
+const announcements = ref<PmsProjectAnnouncementRespVO[]>([]);
 const iterations = ref<PmsIterationRespVO[]>([]); // 敏捷项目未完成迭代
 const overview = ref<PmsProjectOverviewRespVO>({
   totalCount: 0,
@@ -63,14 +66,13 @@ const overview = ref<PmsProjectOverviewRespVO>({
   typeCountMap: {},
   completedTrends: [],
   assignedWorkItems: [],
-}); // 项目概况
+});
 const latestAnnouncement = computed(() => announcements.value[0]); // 最新项目公告
 const isAgileProject = computed(
   () => props.project.type === PmsProjectType.AGILE,
 );
-const trendChartRef = ref<EchartsUIType>(); // 工作项趋势图
+const trendChartRef = ref<EchartsUIType>();
 const { renderEcharts: renderTrendChart } = useEcharts(trendChartRef);
-
 const trendChartOptions = computed<EChartsOption>(() => ({
   tooltip: { trigger: 'axis' },
   legend: { top: 0, data: ['工作项数量'] },
@@ -96,15 +98,10 @@ const trendChartOptions = computed<EChartsOption>(() => ({
   ],
 })); // 近 14 日完成工作项折线图
 
-const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
-  connectedComponent: WorkItemDetail,
-});
-
 /** 查询项目概况 */
 async function getOverview() {
   loading.value = true;
   try {
-    // 并行加载页面所需数据
     const iterationPromise = isAgileProject.value
       ? getAllPageItems<PmsIterationRespVO>((pageNo, pageSize) =>
           getIterationPage({ pageNo, pageSize, projectId: props.project.id }),
@@ -126,8 +123,8 @@ async function getOverview() {
   }
 }
 
-/** 打开项目公告配置 */
-function openAnnouncementConfig() {
+/** 打开项目公告设置 */
+function handleAnnouncementConfig() {
   push({
     name: 'PmsProjectConfig',
     params: {
@@ -141,7 +138,7 @@ function openAnnouncementConfig() {
 }
 
 /** 进入当前项目的全部事项并筛选当前用户负责的事项 */
-function openAssignedWorkItems() {
+function handleAssignedWorkItems() {
   push({
     name: 'PmsProjectDetail',
     params: { id: props.project.id },
@@ -152,13 +149,13 @@ function openAssignedWorkItems() {
   });
 }
 
-/** 打开工作项详情 */
-function openWorkItem(id: number) {
+/** 查看工作项详情 */
+function handleDetail(id: number) {
   workItemDetailDrawerApi.setData({ id }).open();
 }
 
 /** 进入项目迭代列表 */
-function openIterationList() {
+function handleIterationList() {
   push({
     name: 'PmsProjectDetail',
     params: { id: props.project.id },
@@ -166,17 +163,15 @@ function openIterationList() {
   });
 }
 
-/** 进入迭代详情 */
-function openIteration(iteration: PmsIterationRespVO) {
-  if (!iteration.id) {
-    return;
-  }
+/** 查看迭代详情 */
+function handleIterationDetail(iteration: PmsIterationRespVO) {
+  if (!iteration.id) return;
   push({ name: 'PmsIterationDetail', params: { id: iteration.id } });
 }
 
-/** 初始化 */
 watch(trendChartOptions, (options) => renderTrendChart(options));
 
+/** 初始化 */
 onMounted(() => renderTrendChart(trendChartOptions.value));
 
 onMounted(() => {
@@ -195,7 +190,7 @@ onMounted(() => {
       <template #title>
         <div class="flex items-center justify-between">
           <span class="font-semibold">项目公告</span>
-          <Button v-if="editable" type="link" @click="openAnnouncementConfig">
+          <Button v-if="editable" type="link" @click="handleAnnouncementConfig">
             <IconifyIcon icon="lucide:plus" />新建公告
           </Button>
         </div>
@@ -220,7 +215,7 @@ onMounted(() => {
             {{ latestAnnouncement.content }}
           </div>
         </div>
-        <Button class="mt-3" type="link" @click="openAnnouncementConfig">
+        <Button class="mt-3" type="link" @click="handleAnnouncementConfig">
           查看全部公告
         </Button>
       </template>
@@ -236,7 +231,7 @@ onMounted(() => {
               共 {{ iterations.length }} 个未完成迭代
             </span>
           </div>
-          <Button type="link" @click="openIterationList">查看更多</Button>
+          <Button type="link" @click="handleIterationList">查看更多</Button>
         </div>
       </template>
       <Empty v-if="iterations.length === 0" description="暂无未完成迭代" />
@@ -245,7 +240,7 @@ onMounted(() => {
           v-for="iteration in iterations"
           :key="iteration.id"
           class="cursor-pointer rounded border-0 border-b border-solid border-border p-2.5 last:border-b-0 hover:bg-accent"
-          @click="openIteration(iteration)"
+          @click="handleIterationDetail(iteration)"
         >
           <div class="flex items-center justify-between gap-2">
             <span class="truncate font-medium">{{ iteration.name }}</span>
@@ -328,7 +323,9 @@ onMounted(() => {
       <template #title>
         <div class="flex items-center justify-between">
           <span class="font-semibold">分配给我的</span>
-          <Button type="link" @click="openAssignedWorkItems">查看更多</Button>
+          <Button type="link" @click="handleAssignedWorkItems">
+            查看更多
+          </Button>
         </div>
       </template>
       <Empty
@@ -339,7 +336,7 @@ onMounted(() => {
         v-for="item in overview.assignedWorkItems.slice(0, 5)"
         :key="item.id"
         class="flex cursor-pointer items-center gap-2 border-0 border-b border-solid border-border py-2.5 last:border-b-0"
-        @click="openWorkItem(item.id)"
+        @click="handleDetail(item.id)"
       >
         <div class="min-w-0 flex-1">
           <div class="truncate">{{ item.name }}</div>

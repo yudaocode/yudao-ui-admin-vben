@@ -12,7 +12,7 @@ import { useIterationStartFormSchema } from '../list/data';
 
 defineOptions({ name: 'PmsIterationStartForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -28,14 +28,14 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    const data = modalApi.getData() as PmsIterationRespVO;
-    const values = await formApi.getValues();
+    if (!valid) return;
     modalApi.lock();
     try {
+      // 提交请求
+      const data = modalApi.getData() as PmsIterationRespVO;
+      const values = await formApi.getValues();
       await startIteration({
         id: data.id!,
         startTime: Number(values.timeRange[0]),

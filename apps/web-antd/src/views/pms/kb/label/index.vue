@@ -1,3 +1,4 @@
+<!-- 文档标签页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
@@ -22,21 +23,21 @@ import KnowledgeLabelManageDialog from './modules/manage.vue';
 
 defineOptions({ name: 'PmsKnowledgeDocumentLabel' });
 
-const router = useRouter(); // 路由
-const labelLoading = ref(true); // 标签列表加载中
-const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]); // 标签列表
-const labelKeyword = ref(''); // 标签关键字
-const selectedLabelId = ref<number>(); // 当前标签编号
-const total = ref(0); // 文档总数
+const router = useRouter();
+const labelLoading = ref(true);
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]);
+const labelKeyword = ref('');
+const selectedLabelId = ref<number>();
+const total = ref(0); // 当前标签下的文档总数
 
 const filteredLabelList = computed(() =>
   labelList.value.filter((label) =>
     label.name.includes(labelKeyword.value.trim()),
   ),
-); // 筛选后的标签列表
+);
 const selectedLabel = computed(() =>
   labelList.value.find((label) => label.id === selectedLabelId.value),
-); // 当前选中的标签
+);
 
 const [KnowledgeLabelManageDialogModal, knowledgeLabelManageDialogModalApi] =
   useVbenModal({
@@ -77,7 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsKnowledgeDocumentRespVO>,
 });
 
-/** 获得标签列表 */
+/** 加载标签列表 */
 async function getLabelList() {
   labelLoading.value = true;
   try {
@@ -91,7 +92,7 @@ async function getLabelList() {
   }
 }
 
-/** 查询文档列表 */
+/** 加载文档列表 */
 async function getDocumentList() {
   if (!selectedLabelId.value) {
     total.value = 0;
@@ -114,8 +115,8 @@ function clearSelectedLabel() {
   total.value = 0;
 }
 
-/** 打开文档详情 */
-function openDocumentDetail(document: PmsKnowledgeDocumentRespVO) {
+/** 查看文档详情 */
+function handleDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push({
     path: `/pms/kb/library/${document.libraryId}`,
     query: { documentId: String(document.id) },
@@ -199,7 +200,7 @@ onMounted(() => {
           <!-- 文档列表 -->
           <Grid v-if="selectedLabel" class="min-h-0 flex-1">
             <template #title="{ row }">
-              <Button type="link" @click="openDocumentDetail(row)">
+              <Button type="link" @click="handleDetail(row)">
                 {{ row.title }}
               </Button>
             </template>

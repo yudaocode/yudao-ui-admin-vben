@@ -33,9 +33,9 @@ withDefaults(
 const emit = defineEmits<{
   change: [value: number | number[] | undefined];
   'update:modelValue': [value: number | number[] | undefined];
-}>(); // 定义 modelValue 更新和 change 事件
+}>();
 
-const loading = ref(false); // 知识库列表加载中
+const loading = ref(false);
 const libraryList = ref<PmsKnowledgeLibraryRespVO[]>([]); // 可访问的知识库列表
 
 /** 处理选中值变化 */
@@ -44,7 +44,7 @@ function handleChange(value: number | number[] | undefined) {
   emit('change', value);
 }
 
-/** 查询可访问的知识库列表 */
+/** 加载可访问的知识库列表 */
 async function getLibraryList() {
   loading.value = true;
   try {

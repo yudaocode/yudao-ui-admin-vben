@@ -1,3 +1,4 @@
+<!-- 知识库回收站列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
@@ -17,7 +18,7 @@ import { useGridColumns } from './data';
 
 defineOptions({ name: 'PmsKnowledgeRecycle' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -26,6 +27,7 @@ function handleRefresh() {
 async function handleRestore(row: PmsKnowledgeRecycleRespVO) {
   await restoreKnowledgeRecycle(row.id);
   ElMessage.success('恢复成功');
+  // 刷新列表
   handleRefresh();
 }
 
@@ -33,6 +35,7 @@ async function handleRestore(row: PmsKnowledgeRecycleRespVO) {
 async function handlePermanentDelete(row: PmsKnowledgeRecycleRespVO) {
   await permanentDeleteKnowledgeRecycle(row.id);
   ElMessage.success('彻底删除成功');
+  // 刷新列表
   handleRefresh();
 }
 

@@ -62,7 +62,7 @@ export function useFolderContentGridColumns(): VxeTableGridOptions<KnowledgeTree
   ];
 }
 
-/** 列表的字段 */
+/** 协作者列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

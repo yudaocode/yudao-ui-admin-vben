@@ -16,7 +16,7 @@ import { useUploadFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeFileUploadForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 /** 获得文件文档上传表单默认数据 */
 function getDefaultFormData() {
@@ -76,20 +76,18 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   class: 'w-[560px]',
   async onConfirm() {
-    // 1. 校验表单
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    // 2. 创建文件类型文档
+    if (!valid) return;
+    // 提交请求
     modalApi.lock();
     try {
       const data =
         (await formApi.getValues()) as PmsKnowledgeDocumentCreateReqVO;
       await createKnowledgeDocument(data);
       message.success('上传成功');
-      // 3. 关闭弹窗并通知父组件刷新
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();

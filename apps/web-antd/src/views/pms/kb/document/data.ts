@@ -20,7 +20,7 @@ import {
 import KnowledgeDocumentLabelSelect from './modules/document-label-select.vue';
 import { getKnowledgeTreeNodeTypeName } from './types';
 
-/** 列表的字段 */
+/** 协作者列表的字段 */
 export function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

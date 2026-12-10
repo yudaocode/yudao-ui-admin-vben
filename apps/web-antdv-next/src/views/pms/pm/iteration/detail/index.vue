@@ -1,3 +1,4 @@
+<!-- 迭代详情页 -->
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
@@ -77,14 +78,14 @@ import {
 defineOptions({ name: 'PmsIterationDetail' });
 
 const { hasAccessByCodes } = useAccess();
-const { push } = useRouter(); // 路由操作
-const route = useRoute(); // 当前路由
-const loading = ref(false); // 数据加载中
-const activeTab = ref<'items' | 'overview'>('overview'); // 当前详情页签
-const activeWorkItemTab = ref<'all' | 'defect' | 'requirement' | 'task'>('all'); // 当前事项类型页签
-const iteration = ref<PmsIterationRespVO>(); // 当前迭代
-const project = ref<PmsProjectRespVO>(); // 所属项目
-const workItemList = ref<PmsWorkItemRespVO[]>([]); // 迭代事项列表
+const { push } = useRouter();
+const route = useRoute();
+const loading = ref(false);
+const activeTab = ref<'items' | 'overview'>('overview');
+const activeWorkItemTab = ref<'all' | 'defect' | 'requirement' | 'task'>('all');
+const iteration = ref<PmsIterationRespVO>();
+const project = ref<PmsProjectRespVO>();
+const workItemList = ref<PmsWorkItemRespVO[]>([]);
 const editable = computed(() =>
   Boolean(
     project.value?.writeStatus &&
@@ -102,7 +103,7 @@ const overview = ref<PmsIterationOverviewRespVO>({
   statusTrends: [],
   burnDowns: [],
   recentActivities: [],
-}); // 迭代概览
+});
 const cards = computed(() =>
   PmsIterationOverviewCardOptions.map((option) => ({
     label: option.label,
@@ -116,8 +117,8 @@ const typeDistribution = computed(() =>
     count: overview.value.typeCountMap[option.value] || 0,
   })),
 ); // 事项类型分布
-const distributionChartRef = ref<EchartsUIType>(); // 事项分布图
-const statusTrendChartRef = ref<EchartsUIType>(); // 事项状态趋势图
+const distributionChartRef = ref<EchartsUIType>();
+const statusTrendChartRef = ref<EchartsUIType>();
 const { renderEcharts: renderDistributionChart } =
   useEcharts(distributionChartRef);
 const { renderEcharts: renderStatusTrendChart } =
@@ -145,7 +146,7 @@ const statusDistribution = computed(() => {
           : undefined,
     }),
   );
-}); // 当前状态分布
+});
 const teamNames = computed(() => {
   const names = new Set<string>();
   workItemList.value.forEach((item) => {
@@ -290,11 +291,11 @@ function close() {
   });
 }
 
-/** 初始化 */
 watch(distributionChartOptions, (options) => renderDistributionChart(options));
 
 watch(statusTrendChartOptions, (options) => renderStatusTrendChart(options));
 
+/** 初始化 */
 onMounted(() => {
   renderDistributionChart(distributionChartOptions.value);
   renderStatusTrendChart(statusTrendChartOptions.value);
@@ -303,10 +304,10 @@ onMounted(() => {
 onMounted(async () => {
   loading.value = true;
   try {
-    // 1. 查询迭代及所属项目
+    // 加载迭代和所属项目
     iteration.value = await getIteration(parseId(route.params.id) as number);
     project.value = await getProject(iteration.value.projectId);
-    // 2. 加载迭代统计和事项
+    // 加载迭代统计和事项
     await loadData();
   } finally {
     loading.value = false;

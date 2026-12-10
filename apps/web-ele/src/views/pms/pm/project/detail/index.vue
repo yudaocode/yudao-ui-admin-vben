@@ -1,3 +1,4 @@
+<!-- 项目详情页 -->
 <script lang="ts" setup>
 import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
@@ -53,14 +54,14 @@ type ProjectDetailTab =
   | 'task'
   | 'worklog';
 
-const { push, replace } = useRouter(); // 路由操作
-const route = useRoute(); // 当前路由
-const loading = ref(true); // 项目详情加载中
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO); // 项目详情
-const activeTab = ref<ProjectDetailTab>('task'); // 当前项目详情页签
+const { push, replace } = useRouter();
+const route = useRoute();
+const loading = ref(true);
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO);
+const activeTab = ref<ProjectDetailTab>('task');
 const agileProject = computed(
   () => project.value.type === PmsProjectType.AGILE,
-); // 是否为敏捷项目
+);
 const editable = computed(
   () =>
     project.value.writeStatus &&
@@ -83,9 +84,7 @@ const generalTabs: ProjectDetailTab[] = ['overview', 'task', 'gantt']; // 普通
 async function getProjectDetail() {
   loading.value = true;
   try {
-    // 1. 查询项目详情
     project.value = await getProject(parseId(route.params.id) as number);
-    // 2. 初始化当前业务页签
     initActiveTab();
   } finally {
     loading.value = false;
@@ -120,7 +119,6 @@ async function handleCollect() {
   await (project.value.favoriteStatus
     ? deleteProjectFavorite(project.value.id)
     : createProjectFavorite(project.value.id));
-  // 更新当前页面的关注状态
   project.value.favoriteStatus = !project.value.favoriteStatus;
   ElMessage.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏');
 }
@@ -130,14 +128,14 @@ function handleProjectCommand(command: string) {
   if (command === 'favorite') {
     handleCollect();
   } else if (command === 'config') {
-    openProjectConfig();
+    handleConfig();
   } else if (command === 'exit') {
     handleExit();
   }
 }
 
-/** 打开项目配置 */
-function openProjectConfig() {
+/** 打开项目设置 */
+function handleConfig() {
   push({
     name: 'PmsProjectConfig',
     params: {
@@ -150,11 +148,10 @@ function openProjectConfig() {
 /** 主动退出项目 */
 async function handleExit() {
   try {
-    // 1. 退出的二次确认
     await confirm(
       `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     );
-    // 2. 发起退出
+    // 发起退出
     await exitProject(project.value.id);
     ElMessage.success('已退出项目');
     close();

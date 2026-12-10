@@ -30,12 +30,14 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined];
+}>();
 
-const loading = ref(false); // 选项加载中
-const workItemList = ref<PmsWorkItemRespVO[]>([]); // 工作项选项
+const loading = ref(false);
+const workItemList = ref<PmsWorkItemRespVO[]>([]);
 
-/** 查询工作项选项 */
+/** 加载工作项选项 */
 async function getWorkItemList() {
   if (!props.projectId || props.type === undefined) {
     workItemList.value = [];
@@ -73,7 +75,9 @@ watch(() => [props.projectId, props.type, props.excludeId], getWorkItemList, {
     :placeholder="placeholder"
     class="w-full"
     filterable
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="
+      emit('update:modelValue', $event as number | undefined)
+    "
   >
     <ElOption
       v-for="workItem in workItemList"

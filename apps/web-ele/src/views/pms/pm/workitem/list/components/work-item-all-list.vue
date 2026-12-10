@@ -38,7 +38,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ changed: [] }>();
 
-const route = useRoute(); // 当前项目路由
+const route = useRoute();
 
 const queryParams = reactive({
   pageNo: 1,
@@ -58,7 +58,7 @@ const queryParams = reactive({
   unplannedOnly: false,
   rootOnly: true,
   lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE,
-}); // 查询参数
+});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -116,13 +116,8 @@ const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
   connectedComponent: WorkItemDetail,
 });
 
-/** 打开工作项详情 */
-function openDetail(workItem: PmsWorkItemRespVO) {
-  workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
-}
-
-/** 新建工作项 */
-function openCreateForm(type: number) {
+/** 新增工作项 */
+function handleCreate(type: number) {
   workItemFormModalApi
     .setData({
       formType: 'create',
@@ -134,6 +129,11 @@ function openCreateForm(type: number) {
       },
     })
     .open();
+}
+
+/** 查看工作项详情 */
+function handleDetail(workItem: PmsWorkItemRespVO) {
+  workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
 }
 
 /** 刷新工作项并通知上层统计同步 */
@@ -162,7 +162,7 @@ defineExpose({ refresh: () => gridApi.reload() });
         <ElDropdown
           v-if="editable"
           v-access:code="['pms:pm:work-item:create']"
-          @command="openCreateForm"
+          @command="handleCreate"
         >
           <ElButton type="primary">新建</ElButton>
           <template #dropdown>
@@ -192,7 +192,7 @@ defineExpose({ refresh: () => gridApi.reload() });
     <Grid class="mt-4">
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
       <template #name="{ row }">
-        <ElButton link type="primary" @click="openDetail(row)">
+        <ElButton link type="primary" @click="handleDetail(row)">
           {{ row.name }}
         </ElButton>
       </template>

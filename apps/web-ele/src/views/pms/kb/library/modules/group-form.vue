@@ -1,3 +1,4 @@
+<!-- 知识库分组新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   PmsKnowledgeGroupRespVO,
@@ -16,21 +17,15 @@ import {
   getKnowledgeGroup,
   updateKnowledgeGroup,
 } from '#/api/pms/kb/library/group';
-import { $t } from '#/locales';
 
 import { useGroupFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeGroupForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}分组`);
 const formData = ref<PmsKnowledgeGroupRespVO>();
-
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['分组'])
-    : $t('ui.actionTitle.create', ['分组']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -46,21 +41,22 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: PmsKnowledgeGroupSaveReqVO = {
-      id: formData.value?.id,
-      name: values.name.trim(),
-    };
     try {
+      // 提交请求
+      const values = await formApi.getValues();
+      const data: PmsKnowledgeGroupSaveReqVO = {
+        id: formData.value?.id,
+        name: values.name.trim(),
+      };
       await (formData.value?.id
         ? updateKnowledgeGroup(data)
         : createKnowledgeGroup(data));
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
       ElMessage.success(formData.value?.id ? '更新成功' : '创建成功');
     } finally {
@@ -72,10 +68,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-    };
+    const data = modalApi.getData() as { id?: number };
     if (!data.id) {
       formData.value = undefined;
       await formApi.setValues({ name: '' });
@@ -88,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

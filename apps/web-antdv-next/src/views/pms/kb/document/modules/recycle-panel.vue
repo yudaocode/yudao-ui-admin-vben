@@ -28,13 +28,13 @@ defineOptions({ name: 'PmsKnowledgeRecyclePanel' });
 
 const props = defineProps<{
   libraryId: number;
-}>(); // 组件参数
+}>();
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const list = ref<PmsKnowledgeRecycleRespVO[]>([]); // 回收站记录列表
 const activeType = ref<number>(PmsKnowledgeObjectType.DOCUMENT); // 当前对象类型
-// antdv-next Tabs 的 activeKey 为字符串，内部比较仍使用数值类型
+/** antdv-next Tabs 的 activeKey 为字符串，内部比较仍使用数值类型 */
 const activeTypeKey = computed({
   get: () => String(activeType.value),
   set: (key: string) => {
@@ -69,7 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsKnowledgeRecycleRespVO>,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -128,6 +128,7 @@ async function handlePermanentDelete(record: PmsKnowledgeRecycleRespVO) {
   await permanentDeleteRecord(record);
 }
 
+/** 统计指定类型的回收站记录数 */
 function countByType(type: number) {
   return list.value.filter((record) => record.type === type).length;
 }

@@ -31,6 +31,7 @@ const emit = defineEmits<{
 const loading = ref(false);
 const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([]);
 
+/** 初始化 */
 onMounted(async () => {
   loading.value = true;
   try {

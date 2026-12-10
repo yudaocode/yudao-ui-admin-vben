@@ -24,19 +24,58 @@ import ProjectGroupForm from './project-group-form.vue';
 
 defineOptions({ name: 'PmsProjectGroupList' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于项目分组发生变化后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const { hasAccessByCodes } = useAccess();
-const sortLoading = ref(false); // 保存排序的加载中
-const sortChanged = ref(false); // 分组排序是否发生变化
-const groupList = ref<PmsProjectGroupRespVO[]>([]); // 项目分组列表
-const gridWrapperRef = ref<HTMLElement>(); // 表格容器 Ref
-let sortable: Sortable | undefined; // 表格拖拽实例
-
 const [ProjectGroupFormModal, projectGroupFormModalApi] = useVbenModal({
   destroyOnClose: true,
   connectedComponent: ProjectGroupForm,
 });
+const sortLoading = ref(false);
+const sortChanged = ref(false); // 分组排序是否发生变化
+const groupList = ref<PmsProjectGroupRespVO[]>([]);
+const gridWrapperRef = ref<HTMLElement>();
+let sortable: Sortable | undefined; // 表格拖拽实例
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑项目分组 */
+function handleForm(group?: PmsProjectGroupRespVO) {
+  projectGroupFormModalApi.setData(group).open();
+}
+
+/** 分组表单提交成功 */
+async function handleFormSuccess() {
+  await handleRefresh();
+  emit('success');
+}
+
+/** 保存项目分组排序 */
+async function handleSaveSort() {
+  sortLoading.value = true;
+  try {
+    // 提交请求
+    await updateProjectGroupSort(
+      groupList.value.map((group, index) => ({ id: group.id!, sort: index })),
+    );
+    ElMessage.success('保存排序成功');
+    emit('success');
+    modalApi.close();
+  } finally {
+    sortLoading.value = false;
+  }
+}
+
+/** 删除项目分组 */
+async function handleDelete(id: number) {
+  await deleteProjectGroup(id);
+  ElMessage.success('删除成功');
+  await handleRefresh();
+  emit('success');
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -62,26 +101,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsProjectGroupRespVO>,
 });
 
-/** 项目分组发生变化 */
-async function handleGroupChanged() {
-  await gridApi.query();
-  emit('success');
-}
-
-/** 打开项目分组表单 */
-function openForm(group?: PmsProjectGroupRespVO) {
-  projectGroupFormModalApi.setData(group).open();
-}
-
 /** 初始化表格拖拽排序 */
 function initSortable() {
   sortable?.destroy();
   const tableBody = gridWrapperRef.value?.querySelector(
     '.vxe-table--body tbody',
   );
-  if (!tableBody) {
-    return;
-  }
+  if (!tableBody) return;
   sortable = Sortable.create(tableBody as HTMLElement, {
     animation: 150,
     disabled: !hasAccessByCodes(['pms:pm:project-group:update']),
@@ -114,31 +140,6 @@ watch(
   { flush: 'post' },
 );
 
-/** 保存排序按钮操作 */
-async function handleSaveSort() {
-  sortLoading.value = true;
-  try {
-    // 提交项目分组排序
-    await updateProjectGroupSort(
-      groupList.value.map((group, index) => ({ id: group.id!, sort: index })),
-    );
-    // 提示成功并关闭弹窗
-    ElMessage.success('保存排序成功');
-    emit('success');
-    modalApi.close();
-  } finally {
-    sortLoading.value = false;
-  }
-}
-
-/** 删除项目分组 */
-async function handleDelete(id: number) {
-  await deleteProjectGroup(id);
-  ElMessage.success('删除成功');
-  await gridApi.query();
-  emit('success');
-}
-
 /** 销毁拖拽实例 */
 function destroySortable() {
   sortable?.destroy();
@@ -152,10 +153,8 @@ const [Modal, modalApi] = useVbenModal({
     destroySortable();
   },
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
-    gridApi.query();
+    if (!isOpen) return;
+    handleRefresh();
   },
 });
 
@@ -173,7 +172,7 @@ onBeforeUnmount(() => destroySortable());
       <ElButton
         v-access:code="['pms:pm:project-group:create']"
         type="primary"
-        @click="openForm()"
+        @click="handleForm()"
       >
         新增分组
       </ElButton>
@@ -199,7 +198,7 @@ onBeforeUnmount(() => destroySortable());
                 type: 'primary',
                 link: true,
                 auth: ['pms:pm:project-group:update'],
-                onClick: () => openForm(row),
+                onClick: () => handleForm(row),
               },
               {
                 label: '删除',
@@ -229,7 +228,7 @@ onBeforeUnmount(() => destroySortable());
       <ElButton @click="modalApi.close()">关闭</ElButton>
     </div>
 
-    <!-- 新建或修改项目分组 -->
-    <ProjectGroupFormModal @success="handleGroupChanged" />
+    <!-- 表单弹窗 -->
+    <ProjectGroupFormModal @success="handleFormSuccess" />
   </Modal>
 </template>

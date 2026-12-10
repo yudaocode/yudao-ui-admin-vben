@@ -27,15 +27,15 @@ defineOptions({ name: 'PmsKnowledgeDocumentComment' });
 
 const props = defineProps<{ documentId: number }>();
 
-const loginUserId = computed(() => useUserStore().userInfo?.id); // 当前登录用户编号
-const loading = ref(false); // 评论加载中
-const submitting = ref(false); // 评论提交中
-const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([]); // 评论列表
-const newContent = ref(''); // 新评论内容
+const loginUserId = computed(() => useUserStore().userInfo?.id);
+const loading = ref(false);
+const submitting = ref(false);
+const comments = ref<PmsKnowledgeDocumentCommentRespVO[]>([]);
+const newContent = ref('');
 const replyMainId = ref<number>(); // 当前回复的主评论编号
 const replyUserId = ref<number>(); // 当前回复对象用户编号
 const replyUserName = ref(''); // 当前回复对象姓名
-const replyContent = ref(''); // 回复内容
+const replyContent = ref('');
 const commentCount = computed(() =>
   comments.value.reduce(
     (count, comment) => count + 1 + (comment.children?.length || 0),
@@ -43,7 +43,7 @@ const commentCount = computed(() =>
   ),
 ); // 评论总数（包含回复）
 
-/** 查询列表 */
+/** 加载评论列表 */
 async function getList() {
   loading.value = true;
   try {
@@ -55,20 +55,19 @@ async function getList() {
 
 /** 发表评论 */
 async function submitRootComment() {
-  // 1. 校验评论内容
   if (!newContent.value.trim()) {
     message.warning('请输入评论内容');
     return;
   }
   submitting.value = true;
   try {
-    // 2. 提交评论
+    // 提交请求
     await createKnowledgeDocumentComment({
       documentId: props.documentId,
       content: newContent.value,
     });
     message.success('评论成功');
-    // 3. 清空输入并刷新评论列表
+    // 清空输入并刷新评论列表
     newContent.value = '';
     await getList();
   } finally {
@@ -97,14 +96,13 @@ function cancelReply() {
 
 /** 提交评论回复 */
 async function submitReply() {
-  // 1. 校验回复内容和主评论
   if (!replyContent.value.trim() || !replyMainId.value) {
     message.warning('请输入回复内容');
     return;
   }
   submitting.value = true;
   try {
-    // 2. 提交评论回复
+    // 提交请求
     await createKnowledgeDocumentComment({
       documentId: props.documentId,
       mainId: replyMainId.value,
@@ -112,7 +110,7 @@ async function submitReply() {
       content: replyContent.value,
     });
     message.success('回复成功');
-    // 3. 重置回复状态并刷新列表
+    // 重置回复状态并刷新列表
     cancelReply();
     await getList();
   } finally {
@@ -132,6 +130,7 @@ async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   } catch {}
 }
 
+/** 初始化并在文档变化时重新加载 */
 watch(
   () => props.documentId,
   () => getList(),

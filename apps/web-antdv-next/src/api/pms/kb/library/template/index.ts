@@ -14,7 +14,7 @@ export interface PmsKnowledgeLibraryTemplateRespVO {
   name: string; // 模板名称
   description?: string; // 模板简介
   coverUrl?: string; // 模板封面地址
-  status: number; // 模板状态
+  status: number; // 模板状态，参见 CommonStatusEnum 枚举
   sort: number; // 显示顺序
   documents: PmsKnowledgeLibraryTemplateDocumentSaveReqVO[]; // 模板文档列表
   createTime: number; // 创建时间
@@ -47,7 +47,14 @@ export function getKnowledgeLibraryTemplatePage(
   );
 }
 
-/** 查询知识库模板详情 */
+/** 查询知识库模板精简列表 */
+export function getSimpleKnowledgeLibraryTemplateList() {
+  return requestClient.get<PmsKnowledgeLibraryTemplateRespVO[]>(
+    '/pms/kb/library-template/simple-list',
+  );
+}
+
+/** 查询知识库模板 */
 export function getKnowledgeLibraryTemplate(id: number) {
   return requestClient.get<PmsKnowledgeLibraryTemplateRespVO>(
     '/pms/kb/library-template/get',
@@ -62,7 +69,7 @@ export function createKnowledgeLibraryTemplate(
   return requestClient.post<number>('/pms/kb/library-template/create', data);
 }
 
-/** 修改知识库模板 */
+/** 更新知识库模板 */
 export function updateKnowledgeLibraryTemplate(
   data: PmsKnowledgeLibraryTemplateSaveReqVO,
 ) {

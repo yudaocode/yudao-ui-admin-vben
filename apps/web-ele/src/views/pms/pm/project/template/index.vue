@@ -1,3 +1,4 @@
+<!-- 项目模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsProjectTemplateRespVO } from '#/api/pms/pm/project/template';
@@ -24,13 +25,13 @@ const [ProjectTemplateFormModal, projectTemplateFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
-/** 添加/修改操作 */
-function openForm(formType: 'create' | 'update', id?: number) {
+/** 新增或编辑项目模板 */
+function handleForm(formType: 'create' | 'update', id?: number) {
   projectTemplateFormModalApi.setData({ formType, id }).open();
 }
 
@@ -90,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:pm:project-template:create'],
-              onClick: openForm.bind(null, 'create'),
+              onClick: () => handleForm('create'),
             },
           ]"
         />
@@ -120,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['pms:pm:project-template:update'],
-              onClick: openForm.bind(null, 'update', row.id),
+              onClick: () => handleForm('update', row.id),
             },
             {
               label: '删除',
@@ -138,7 +139,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       </template>
     </Grid>
 
-    <!-- 新增或修改项目模板 -->
+    <!-- 表单弹窗 -->
     <ProjectTemplateFormModal @success="handleRefresh" />
   </Page>
 </template>

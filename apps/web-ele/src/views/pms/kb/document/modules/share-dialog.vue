@@ -24,8 +24,8 @@ import { UserSelect } from '#/views/system/user/components';
 
 defineOptions({ name: 'PmsKnowledgeDocumentShareDialog' });
 
-const documentId = ref<number>(); // 文档编号
-const share = ref<PmsKnowledgeDocumentShareRespVO>(); // 文档分享信息
+const documentId = ref<number>();
+const share = ref<PmsKnowledgeDocumentShareRespVO>();
 const shareUserIds = ref<number[]>([]); // 分享成员用户编号
 const qrCodeDataUrl = ref(''); // 分享二维码图片数据
 
@@ -34,9 +34,9 @@ const shareUrl = computed(() => {
     return '';
   }
   return `${window.location.origin}/pms/kb/document/share/${share.value.token}`;
-}); // 文档分享地址
+});
 
-/** 创建文档分享 */
+/** 开启文档分享，已开启时更新分享成员 */
 async function submitShare() {
   if (!documentId.value) {
     return;

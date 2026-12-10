@@ -21,7 +21,7 @@ import KnowledgeGroupForm from './group-form.vue';
 
 defineOptions({ name: 'PmsKnowledgeGroupManageDialog' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const saving = ref(false); // 保存排序中
 
@@ -56,9 +56,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsKnowledgeGroupRespVO>,
 });
 
-/** 编辑知识库分组 */
-function handleEdit(row: PmsKnowledgeGroupRespVO) {
-  knowledgeGroupFormModalApi.setData({ formType: 'update', id: row.id }).open();
+/** 新增或编辑知识库分组 */
+function handleForm(id?: number) {
+  knowledgeGroupFormModalApi.setData({ id }).open();
 }
 
 /** 保存分组排序 */
@@ -91,8 +91,8 @@ async function handleDelete(row: PmsKnowledgeGroupRespVO) {
   await gridApi.query();
 }
 
-/** 处理分组数据变化 */
-async function handleGroupChanged() {
+/** 分组表单提交成功 */
+async function handleFormSuccess() {
   emit('success');
   await gridApi.query();
 }
@@ -118,9 +118,7 @@ const [Modal] = useVbenModal({
       <Button
         v-access:code="['pms:kb:library:create']"
         type="primary"
-        @click="
-          knowledgeGroupFormModalApi.setData({ formType: 'create' }).open()
-        "
+        @click="handleForm()"
       >
         新增分组
       </Button>
@@ -136,7 +134,7 @@ const [Modal] = useVbenModal({
               icon: ACTION_ICON.EDIT,
               auth: ['pms:kb:library:update'],
               ifShow: row.type === PmsKnowledgeGroupType.CUSTOM,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',
@@ -167,7 +165,7 @@ const [Modal] = useVbenModal({
       </Button>
     </div>
 
-    <!-- 新增或修改知识库分组 -->
-    <KnowledgeGroupFormModal @success="handleGroupChanged" />
+    <!-- 表单弹窗 -->
+    <KnowledgeGroupFormModal @success="handleFormSuccess" />
   </Modal>
 </template>

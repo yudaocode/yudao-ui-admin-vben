@@ -24,12 +24,14 @@ withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [value: number[]];
+}>();
 
-const loading = ref(false); // 选项加载中
-const labelList = ref<PmsWorkItemLabelRespVO[]>([]); // 工作项标签选项
+const loading = ref(false);
+const labelList = ref<PmsWorkItemLabelRespVO[]>([]);
 
-/** 查询工作项标签选项 */
+/** 加载工作项标签选项 */
 async function getLabelList() {
   loading.value = true;
   try {
@@ -39,8 +41,9 @@ async function getLabelList() {
   }
 }
 
-defineExpose({ getLabelList }); // 提供 getLabelList 方法，用于标签管理后刷新选项
+defineExpose({ getLabelList });
 
+/** 初始化 */
 onMounted(() => getLabelList());
 </script>
 
@@ -61,6 +64,6 @@ onMounted(() => getLabelList());
     mode="multiple"
     option-filter-prop="label"
     show-search
-    @update:value="emit('update:modelValue', $event)"
+    @update:value="emit('update:modelValue', $event as number[])"
   />
 </template>

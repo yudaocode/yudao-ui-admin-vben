@@ -1,3 +1,4 @@
+<!-- 项目模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type {
@@ -44,25 +45,29 @@ import {
   PmsWorkItemType,
 } from '#/views/pms/pm/utils/constants';
 import { getWorkItemTypeCode } from '#/views/pms/pm/utils/format';
+
 defineOptions({ name: 'PmsProjectTemplateForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-type ProjectTemplateTab = 'basic' | 'board' | 'itemType' | 'status'; // 操作成功事件
+type ProjectTemplateTab = 'basic' | 'board' | 'itemType' | 'status';
 
-const formType = ref<'create' | 'update'>('create'); // 表单类型
-const activeTab = ref<ProjectTemplateTab>('basic'); // 当前页签
+const title = computed(
+  () => `${formType.value === 'create' ? '新增' : '编辑'}项目模板`,
+);
+const formType = ref<'create' | 'update'>('create');
+const activeTab = ref<ProjectTemplateTab>('basic');
 const previousProjectType = ref<number>(PmsProjectType.GENERAL); // 切换前的项目类型
-const formData = ref<PmsProjectTemplateSaveReqVO>(getDefaultFormData()); // 表单数据
+const formData = ref<PmsProjectTemplateSaveReqVO>(getDefaultFormData());
 const statusTableRefs = ref<Record<number, HTMLElement | null>>({}); // 状态分组表格 Ref
-const boardTableRef = ref<HTMLElement>(); // 看板表格容器 Ref
+const boardTableRef = ref<HTMLElement>();
 const statusSortables = new Map<number, Sortable>(); // 状态分组拖拽实例
 let boardSortable: Sortable | undefined; // 看板拖拽实例
 const enabledWorkItemTypeOptions = computed(() =>
   getDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE, 'number').filter((item) =>
     formData.value.itemTypes.includes(item.value),
   ),
-); // 已启用的事项类型选项
+);
 const statusGroups = computed(() =>
   enabledWorkItemTypeOptions.value
     .map((item) => ({
@@ -319,8 +324,8 @@ function updateBoardSort() {
   );
 }
 
-/** 新增状态 */
-function addStatus() {
+/** 添加状态 */
+function handleAddStatus() {
   const workItemType = formData.value.itemTypes[0] || PmsWorkItemType.TASK;
   formData.value.statuses.push({
     code: '',
@@ -333,8 +338,8 @@ function addStatus() {
   });
 }
 
-/** 删除状态 */
-function removeStatus(index: number) {
+/** 移除状态 */
+function handleRemoveStatus(index: number) {
   const statusCode = formData.value.statuses[index]!.code;
   formData.value.statuses.splice(index, 1);
   formData.value.boards.forEach((board) => {
@@ -343,16 +348,18 @@ function removeStatus(index: number) {
   updateStatusSort();
 }
 
-/** 删除分组中的状态 */
-function removeStatusByItem(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
+/** 移除分组中的状态 */
+function handleRemoveStatusByItem(
+  status: PmsProjectTemplateSaveStatusTemplateReqVO,
+) {
   const index = formData.value.statuses.indexOf(status);
   if (index !== -1) {
-    removeStatus(index);
+    handleRemoveStatus(index);
   }
 }
 
-/** 新增看板列 */
-function addBoard() {
+/** 添加看板列 */
+function handleAddBoard() {
   formData.value.boards.push({
     code: '',
     name: '',
@@ -362,8 +369,8 @@ function addBoard() {
   });
 }
 
-/** 删除看板列 */
-function removeBoard(index: number) {
+/** 移除看板列 */
+function handleRemoveBoard(index: number) {
   formData.value.boards.splice(index, 1);
   updateBoardSort();
 }
@@ -595,12 +602,16 @@ function createBoard(
   return { code, name, workItemType, sort, statusCodes };
 }
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{
+  formType: 'create' | 'update';
+  id?: number;
+}>({
   class: 'w-[1100px]',
   onClosed() {
     destroySortables();
   },
   async onConfirm() {
+    // 校验表单
     const { valid } = await basicFormApi.validate();
     if (!valid) {
       activeTab.value = 'basic';
@@ -608,13 +619,11 @@ const [Modal, modalApi] = useVbenModal({
     }
     Object.assign(formData.value, await basicFormApi.getValues());
     // 校验状态和看板配置
-    if (!validateCollaborationConfig()) {
-      return;
-    }
-    // 提交请求
-    const data = buildSubmitData();
+    if (!validateCollaborationConfig()) return;
     modalApi.lock();
     try {
+      // 提交请求
+      const data = buildSubmitData();
       if (formType.value === 'create') {
         await createProjectTemplate(data);
         ElMessage.success('创建成功');
@@ -630,17 +639,11 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-    };
+    if (!isOpen) return;
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     activeTab.value = 'basic';
     await resetForm();
-    // 修改时，设置数据
     if (data.id) {
       modalApi.lock();
       try {
@@ -659,7 +662,7 @@ onBeforeUnmount(destroySortables);
 </script>
 
 <template>
-  <Modal :title="formType === 'create' ? '新增' : '修改'">
+  <Modal :title="title">
     <ElTabs v-model="activeTab" @tab-change="handleTabChange">
       <!-- 模板基本信息 -->
       <ElTabPane label="基本信息" name="basic">
@@ -708,7 +711,7 @@ onBeforeUnmount(destroySortables);
             title="拖拽调整状态顺序；每种事项类型必须且只能配置一个初始状态"
             type="info"
           />
-          <ElButton type="primary" @click="addStatus">
+          <ElButton type="primary" @click="handleAddStatus">
             <IconifyIcon icon="ep:plus" />新增状态
           </ElButton>
         </div>
@@ -809,7 +812,9 @@ onBeforeUnmount(destroySortables);
                     <ElButton
                       link
                       type="danger"
-                      @click="removeStatusByItem(group.statuses[scope.$index]!)"
+                      @click="
+                        handleRemoveStatusByItem(group.statuses[scope.$index]!)
+                      "
                     >
                       删除
                     </ElButton>
@@ -830,7 +835,7 @@ onBeforeUnmount(destroySortables);
             title="拖拽调整看板列顺序；同一状态只能归属一个看板列"
             type="info"
           />
-          <ElButton type="primary" @click="addBoard">
+          <ElButton type="primary" @click="handleAddBoard">
             <IconifyIcon icon="ep:plus" />新增看板列
           </ElButton>
         </div>
@@ -897,7 +902,11 @@ onBeforeUnmount(destroySortables);
             </ElTableColumn>
             <ElTableColumn align="center" fixed="right" label="操作" width="70">
               <template #default="scope">
-                <ElButton link type="danger" @click="removeBoard(scope.$index)">
+                <ElButton
+                  link
+                  type="danger"
+                  @click="handleRemoveBoard(scope.$index)"
+                >
                   删除
                 </ElButton>
               </template>

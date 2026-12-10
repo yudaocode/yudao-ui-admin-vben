@@ -44,7 +44,7 @@ import StatusDeleteForm from './status-delete-form.vue';
 
 defineOptions({ name: 'PmsWorkItemStatusList' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
 /** 状态编辑行：新增且未保存的状态还没有所属看板列名称 */
 type WorkItemStatusRow = Omit<PmsWorkItemStatusRespVO, 'boardName'> & {
@@ -56,9 +56,9 @@ interface WorkItemBoard extends PmsWorkItemBoardConfigBoardRespVO {
 }
 
 const loading = ref(false); // 数据提交中
-const projectId = ref(0); // 项目编号
-const type = ref<number>(PmsWorkItemType.TASK); // 工作项类型
-const statusList = ref<WorkItemStatusRow[]>([]); // 状态列表
+const projectId = ref(0);
+const type = ref<number>(PmsWorkItemType.TASK);
+const statusList = ref<WorkItemStatusRow[]>([]);
 const activeTab = ref<'board' | 'status'>('status'); // 当前配置页签
 const boardList = ref<WorkItemBoard[]>([]); // 看板列及其状态
 const unassignedStatuses = ref<WorkItemStatusRow[]>([]); // 未放入看板的状态
@@ -69,7 +69,7 @@ const [StatusDeleteFormModal, statusDeleteFormModalApi] = useVbenModal({
   connectedComponent: StatusDeleteForm,
 });
 
-/** 查询状态列表 */
+/** 加载状态列表 */
 async function getStatusList() {
   loading.value = true;
   try {
@@ -83,7 +83,7 @@ async function getStatusList() {
   }
 }
 
-/** 查询看板列和状态映射 */
+/** 加载看板列和状态映射 */
 async function getBoardConfig() {
   const config = await getWorkItemBoardConfig(projectId.value, type.value);
   const statusMap = new Map(
@@ -126,8 +126,8 @@ function handleAddBoard() {
   });
 }
 
-/** 删除看板列，列内状态移回未放入看板区域 */
-function handleDeleteBoard(index: number) {
+/** 移除看板列，列内状态移回未放入看板区域 */
+function handleRemoveBoard(index: number) {
   unassignedStatuses.value.push(...boardList.value[index]!.statuses);
   boardList.value.splice(index, 1);
 }
@@ -156,7 +156,7 @@ async function handleDeleteSuccess() {
 }
 
 /** 保存状态设置 */
-async function submitForm() {
+async function handleSubmit() {
   // 校验状态名称、看板列名称和初始状态
   const names = statusList.value.map((status) => status.name.trim());
   const boardNames = boardList.value.map((board) => board.name.trim());
@@ -207,7 +207,7 @@ async function submitForm() {
         });
       }
     }
-    // 更新初始状态和显示顺序
+    // 更新初始状态、显示顺序和看板配置
     await updateDefaultWorkItemStatus(defaultStatusId.value);
     await updateWorkItemStatusSort(statusList.value.map((status) => status.id));
     await updateWorkItemBoardConfig(
@@ -232,7 +232,7 @@ async function submitForm() {
 const [Modal, modalApi] = useVbenModal({
   class: 'w-[900px]',
   async onConfirm() {
-    await submitForm();
+    await handleSubmit();
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
@@ -367,7 +367,7 @@ const [Modal, modalApi] = useVbenModal({
                       type: 'danger',
                       link: true,
                       icon: ACTION_ICON.DELETE,
-                      onClick: handleDeleteBoard.bind(null, index),
+                      onClick: handleRemoveBoard.bind(null, index),
                     },
                   ]"
                 />

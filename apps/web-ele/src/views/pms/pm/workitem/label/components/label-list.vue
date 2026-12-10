@@ -19,7 +19,7 @@ import LabelForm from './label-form.vue';
 
 defineOptions({ name: 'PmsWorkItemLabelList' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const [LabelFormModal, labelFormModalApi] = useVbenModal({
   destroyOnClose: true,
@@ -49,9 +49,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsWorkItemLabelRespVO>,
 });
 
-/** 打开标签表单 */
-function openForm(label?: PmsWorkItemLabelRespVO) {
-  labelFormModalApi.setData({ id: label?.id }).open();
+/** 新增或编辑标签 */
+function handleForm(id?: number) {
+  labelFormModalApi.setData({ id }).open();
 }
 
 /** 标签表单提交成功 */
@@ -87,7 +87,7 @@ const [Modal] = useVbenModal({
 <template>
   <Modal title="工作项标签管理">
     <div class="mb-3 flex justify-end">
-      <ElButton type="primary" @click="openForm()">新增标签</ElButton>
+      <ElButton type="primary" @click="handleForm()">新增标签</ElButton>
     </div>
     <!-- 标签列表 -->
     <Grid>
@@ -102,7 +102,7 @@ const [Modal] = useVbenModal({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              onClick: openForm.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',

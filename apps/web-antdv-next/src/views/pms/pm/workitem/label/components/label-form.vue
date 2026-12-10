@@ -13,21 +13,15 @@ import {
   getWorkItemLabelList,
   updateWorkItemLabel,
 } from '#/api/pms/pm/workitem/label';
-import { $t } from '#/locales';
 
 import { useLabelFormSchema } from '../data';
 
 defineOptions({ name: 'PmsWorkItemLabelForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}标签`);
 const formData = ref<PmsWorkItemLabelSaveReqVO>();
-
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['标签'])
-    : $t('ui.actionTitle.create', ['标签']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -43,19 +37,19 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    const values = await formApi.getValues();
-    // id 不属于表单 schema，setValues 会过滤，需要从表单外保存的对象取回
-    const data: PmsWorkItemLabelSaveReqVO = {
-      id: formData.value?.id,
-      name: values.name,
-      color: values.color,
-    };
     try {
+      // 提交请求
+      const values = await formApi.getValues();
+      // id 不属于表单 schema，setValues 会过滤，需要从表单外保存的对象取回
+      const data: PmsWorkItemLabelSaveReqVO = {
+        id: formData.value?.id,
+        name: values.name,
+        color: values.color,
+      };
       await (formData.value?.id
         ? updateWorkItemLabel(data)
         : createWorkItemLabel(data));
@@ -87,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[460px]">
+  <Modal :title="title" class="w-[460px]">
     <Form class="mx-4" />
   </Modal>
 </template>

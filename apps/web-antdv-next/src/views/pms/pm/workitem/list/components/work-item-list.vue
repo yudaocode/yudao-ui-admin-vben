@@ -88,12 +88,12 @@ type BoardColumn = PmsWorkItemBoardRespVO & {
   statusGroups: BoardStatusGroup[];
 };
 
-const route = useRoute(); // 当前项目路由
+const route = useRoute();
 
 const { hasAccessByCodes } = useAccess();
 const loading = ref(true); // 看板数据加载中
 const boardSaving = ref(false); // 看板拖拽保存中
-const viewMode = ref<'board' | 'list'>(props.defaultViewMode || 'list'); // 当前展示模式
+const viewMode = ref<'board' | 'list'>(props.defaultViewMode || 'list');
 const board = ref<BoardColumn[]>([]); // 工作项看板
 const statusOptions = ref<PmsWorkItemStatusRespVO[]>([]); // 看板状态列表
 const memberOptions = ref<PmsProjectMemberRespVO[]>([]); // 负责人筛选选项
@@ -114,7 +114,7 @@ const queryParams = reactive({
   labelIds: [] as number[],
   rootOnly: true,
   lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE as number,
-}); // 查询参数
+});
 const workItemTypeName = computed(
   () => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, props.type) || '-',
 ); // 工作项业务名称
@@ -122,7 +122,7 @@ const pageWorkItems = ref<PmsWorkItemRespVO[]>([]); // 当前页工作项
 const searchableWorkItems = ref<PmsWorkItemRespVO[]>([]); // 全量可搜索工作项
 const normalizedSearchKeyword = computed(() =>
   (queryParams.name ?? '').trim().toLowerCase(),
-); // 规范化搜索关键字
+);
 const filteredWorkItems = computed(() =>
   normalizedSearchKeyword.value
     ? searchableWorkItems.value.filter(matchSearchKeyword)
@@ -366,13 +366,8 @@ const [WorkItemImportFormModal, workItemImportFormModalApi] = useVbenModal({
   connectedComponent: WorkItemImportForm,
 });
 
-/** 打开工作项详情 */
-function openDetail(workItem: PmsWorkItemRespVO) {
-  workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
-}
-
-/** 打开工作项新增表单 */
-function openCreateForm() {
+/** 新增工作项 */
+function handleCreate() {
   workItemFormModalApi
     .setData({
       formType: 'create',
@@ -397,9 +392,14 @@ async function handleDataChanged() {
   emit('changed');
 }
 
-/** 打开工作项编辑表单 */
-function openEditForm(workItem: PmsWorkItemRespVO) {
+/** 编辑工作项 */
+function handleEdit(workItem: PmsWorkItemRespVO) {
   workItemFormModalApi.setData({ formType: 'update', id: workItem.id }).open();
+}
+
+/** 查看工作项详情 */
+function handleDetail(workItem: PmsWorkItemRespVO) {
+  workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
 }
 
 /** 归档工作项 */
@@ -455,7 +455,7 @@ async function handleDelete(workItem: PmsWorkItemRespVO) {
 }
 
 /** 打开状态设置弹窗 */
-function openStatusConfig() {
+function handleStatusConfig() {
   workItemStatusListModalApi
     .setData({ projectId: props.projectId, type: props.type })
     .open();
@@ -464,7 +464,7 @@ function openStatusConfig() {
 /** 处理工作项工具栏更多操作 */
 function handleToolbarCommand(command: string) {
   if (command === 'status-config') {
-    openStatusConfig();
+    handleStatusConfig();
   } else if (command === 'import') {
     workItemImportFormModalApi
       .setData({ projectId: props.projectId, type: props.type })
@@ -596,7 +596,7 @@ onMounted(() => {
           v-if="editable && isActiveLifecycle"
           v-access:code="['pms:pm:work-item:create']"
           type="primary"
-          @click="openCreateForm"
+          @click="handleCreate"
         >
           创建{{ workItemTypeName }}
         </Button>
@@ -643,7 +643,7 @@ onMounted(() => {
       <Grid>
         <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
         <template #name="{ row }">
-          <Button type="link" @click="openDetail(row)">
+          <Button type="link" @click="handleDetail(row)">
             {{ row.name }}
           </Button>
         </template>
@@ -685,14 +685,14 @@ onMounted(() => {
                 icon: ACTION_ICON.EDIT,
                 auth: ['pms:pm:work-item:update'],
                 ifShow: editable && isActiveLifecycle,
-                onClick: openEditForm.bind(null, row),
+                onClick: () => handleEdit(row),
               },
               {
                 label: '查看',
                 type: 'link',
                 icon: ACTION_ICON.VIEW,
                 ifShow: !editable || !isActiveLifecycle,
-                onClick: openDetail.bind(null, row),
+                onClick: () => handleDetail(row),
               },
               {
                 label: '归档',
@@ -783,7 +783,7 @@ onMounted(() => {
               <template #item="{ element }">
                 <article
                   class="mb-2.5 cursor-pointer rounded-md border border-solid border-border bg-background p-3 shadow-sm last:mb-0"
-                  @click="openDetail(element)"
+                  @click="handleDetail(element)"
                 >
                   <div class="line-clamp-2 text-sm font-medium leading-[21px]">
                     {{ element.name }}

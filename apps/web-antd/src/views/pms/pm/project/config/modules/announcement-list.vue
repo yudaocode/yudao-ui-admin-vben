@@ -21,13 +21,31 @@ defineOptions({ name: 'PmsProjectAnnouncementList' });
 
 const props = defineProps<{ editable: boolean; projectId: number }>();
 
-const total = ref(0); // 公告总数
-
 const [ProjectAnnouncementFormModal, projectAnnouncementFormModalApi] =
   useVbenModal({
     destroyOnClose: true,
     connectedComponent: ProjectAnnouncementForm,
   });
+const total = ref(0); // 公告总数
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑公告 */
+function handleForm(formType: 'create' | 'update', id?: number) {
+  projectAnnouncementFormModalApi
+    .setData({ formType, projectId: props.projectId, id })
+    .open();
+}
+
+/** 删除公告 */
+async function handleDelete(id: number) {
+  await deleteProjectAnnouncement(id);
+  message.success('删除成功');
+  handleRefresh();
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -53,20 +71,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<PmsProjectAnnouncementRespVO>,
 });
-
-/** 添加/修改操作 */
-function openForm(formType: 'create' | 'update', id?: number) {
-  projectAnnouncementFormModalApi
-    .setData({ formType, projectId: props.projectId, id })
-    .open();
-}
-
-/** 删除公告 */
-async function handleDelete(id: number) {
-  await deleteProjectAnnouncement(id);
-  message.success('删除成功');
-  gridApi.query();
-}
 </script>
 
 <template>
@@ -78,7 +82,7 @@ async function handleDelete(id: number) {
         v-if="editable"
         v-access:code="['pms:pm:project:update']"
         type="primary"
-        @click="openForm('create')"
+        @click="handleForm('create')"
       >
         发布公告
       </Button>
@@ -111,7 +115,7 @@ async function handleDelete(id: number) {
               label: '编辑',
               type: 'link',
               auth: ['pms:pm:project:update'],
-              onClick: () => openForm('update', row.id),
+              onClick: () => handleForm('update', row.id),
             },
             {
               label: '删除',
@@ -128,7 +132,7 @@ async function handleDelete(id: number) {
       </template>
     </Grid>
 
-    <!-- 添加或修改项目公告对话框 -->
-    <ProjectAnnouncementFormModal @success="gridApi.query()" />
+    <!-- 表单弹窗 -->
+    <ProjectAnnouncementFormModal @success="handleRefresh" />
   </div>
 </template>

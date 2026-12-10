@@ -38,13 +38,13 @@ import {
 
 defineOptions({ name: 'PmsKnowledgeMemberForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const libraryId = ref(0); // 知识库编号
-const memberList = ref<EditableMember[]>([]); // 成员列表
-const deptTreeData = ref<DeptRespVO[]>([]); // 部门树
-const identityTypeOptions = useMemberIdentityTypeOptions(); // 成员类型选项
-const levelOptions = useMemberLevelOptions(); // 成员角色选项
+const libraryId = ref(0);
+const memberList = ref<EditableMember[]>([]);
+const deptTreeData = ref<DeptRespVO[]>([]);
+const identityTypeOptions = useMemberIdentityTypeOptions();
+const levelOptions = useMemberLevelOptions();
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -69,13 +69,13 @@ async function reloadMemberList() {
 }
 
 /** 添加成员 */
-function addMember() {
+function handleMemberAdd() {
   memberList.value.push(createEditableMember());
   reloadMemberList();
 }
 
 /** 移除成员 */
-function removeMember(row: EditableMember) {
+function handleMemberRemove(row: EditableMember) {
   const index = memberList.value.indexOf(row);
   if (index !== -1) {
     memberList.value.splice(index, 1);
@@ -160,6 +160,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 初始化 */
 onMounted(async () => {
   deptTreeData.value = handleTree(await getDeptList());
 });
@@ -260,13 +261,13 @@ onMounted(async () => {
                 type: 'danger',
                 icon: ACTION_ICON.DELETE,
                 ifShow: row.level !== PmsKnowledgeLibraryMemberLevel.CREATOR,
-                onClick: () => removeMember(row),
+                onClick: () => handleMemberRemove(row),
               },
             ]"
           />
         </template>
       </Grid>
-      <ElButton class="mt-3" @click="addMember">添加成员</ElButton>
+      <ElButton class="mt-3" @click="handleMemberAdd">添加成员</ElButton>
     </div>
   </Modal>
 </template>

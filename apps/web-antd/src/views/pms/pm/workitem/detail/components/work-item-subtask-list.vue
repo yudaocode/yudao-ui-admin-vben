@@ -36,12 +36,12 @@ const props = withDefaults(
   { showTitle: true },
 );
 
-const emit = defineEmits<{ changed: [] }>(); // 定义 changed 事件，用于子工作项变化后的回调
+const emit = defineEmits<{ changed: [] }>();
 
 const loading = ref(false); // 子工作项列表加载中
 const creating = ref(false); // 子工作项创建中
 const statusSavingId = ref<number>(); // 正在更新状态的子工作项编号
-const subtaskList = ref<PmsWorkItemRespVO[]>([]); // 子工作项列表
+const subtaskList = ref<PmsWorkItemRespVO[]>([]);
 const statusList = ref<PmsWorkItemStatusRespVO[]>([]); // 工作项状态列表
 const newSubtaskName = ref(''); // 新子工作项标题
 const editingId = ref<number>(); // 正在改名的子工作项编号
@@ -93,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsWorkItemRespVO>,
 });
 
-/** 创建子工作项 */
+/** 新增子工作项 */
 async function handleCreate() {
   // 校验子工作项标题
   const name = newSubtaskName.value.trim();

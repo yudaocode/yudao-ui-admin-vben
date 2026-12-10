@@ -6,7 +6,7 @@ import { markRaw } from 'vue';
 
 import { ElColorPicker } from 'element-plus';
 
-/** 新增/编辑工作项标签的表单 */
+/** 新增/修改的表单 */
 export function useLabelFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -29,7 +29,7 @@ export function useLabelFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 标签列表的字段 */
+/** 列表的字段 */
 export function useLabelGridColumns(): VxeTableGridOptions<PmsWorkItemLabelRespVO>['columns'] {
   return [
     {

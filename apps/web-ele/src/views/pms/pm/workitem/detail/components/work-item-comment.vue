@@ -35,22 +35,22 @@ const props = withDefaults(
   { showTitle: true },
 );
 
-const emit = defineEmits<{ changed: [] }>(); // 定义 changed 事件，用于评论变化后的回调
+const emit = defineEmits<{ changed: [] }>();
 
-const loginUser = computed(() => useUserStore().userInfo); // 当前登录用户
-const loginUserId = computed(() => loginUser.value?.id); // 当前登录用户编号
+const loginUser = computed(() => useUserStore().userInfo);
+const loginUserId = computed(() => loginUser.value?.id);
 const loading = ref(false); // 评论加载中
 const submitting = ref(false); // 评论提交中
-const commentList = ref<PmsWorkItemCommentRespVO[]>([]); // 评论列表
+const commentList = ref<PmsWorkItemCommentRespVO[]>([]);
 const newContent = ref(''); // 新评论内容
 const replyMainId = ref<number>(); // 当前回复的主评论编号
 const replyUserId = ref<number>(); // 当前回复对象用户编号
 const replyUserName = ref(''); // 当前回复对象姓名
-const replyContent = ref(''); // 回复内容
+const replyContent = ref('');
 const editingId = ref<number>(); // 当前编辑的评论编号
 const editingContent = ref(''); // 编辑中的评论内容
 
-/** 查询工作项评论列表 */
+/** 加载工作项评论列表 */
 async function getCommentList() {
   loading.value = true;
   try {

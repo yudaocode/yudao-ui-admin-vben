@@ -26,15 +26,18 @@ const props = defineProps<{
   library?: PmsKnowledgeLibraryRespVO;
   treeData: KnowledgeTreeNode[];
   writeStatus: boolean;
-}>(); // 组件参数
+}>();
 
 const emit = defineEmits<{
-  (event: 'collect' | 'exit' | 'member' | 'search'): void;
-  (event: 'nodeClick', node: KnowledgeTreeNode): void;
-  (event: 'tabChange', tab: 'all' | 'favorite'): void;
-}>(); // 组件事件
+  collect: [];
+  exit: [];
+  member: [];
+  nodeClick: [node: KnowledgeTreeNode];
+  search: [];
+  tabChange: [tab: 'all' | 'favorite'];
+}>();
 
-const activeTab = ref<'all' | 'favorite'>('all'); // 当前内容页签
+const activeTab = ref<'all' | 'favorite'>('all');
 const displayNodes = computed<KnowledgeTreeNode[]>(() => {
   if (activeTab.value === 'all') {
     return props.treeData;

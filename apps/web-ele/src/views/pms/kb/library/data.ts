@@ -173,7 +173,7 @@ export function useKnowledgeGroupGridColumns(): VxeTableGridOptions<PmsKnowledge
   ];
 }
 
-/** 新增/修改的表单 */
+/** 新增/修改知识库的表单 */
 export function useLibraryFormSchema(currentUserId?: number): VbenFormSchema[] {
   return [
     {

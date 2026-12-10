@@ -9,7 +9,6 @@ import { ElMessage, ElRadioButton, ElRadioGroup } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { createProject, getProject, updateProject } from '#/api/pms/pm/project';
-import { $t } from '#/locales';
 import {
   PmsProjectLevel,
   PmsProjectType,
@@ -19,15 +18,13 @@ import { useProjectFormSchema } from '../list/data';
 
 defineOptions({ name: 'PmsProjectForm' });
 
-const emit = defineEmits<{ success: [] }>(); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 修改
-const formData = ref<PmsProjectSaveReqVO>(getDefaultFormData()); // 表单数据
-const dialogTitle = computed(() =>
-  formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['项目'])
-    : $t('ui.actionTitle.edit', ['项目']),
-); // 弹窗标题
+const title = computed(
+  () => `${formType.value === 'create' ? '新增' : '编辑'}项目`,
+);
+const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
+const formData = ref<PmsProjectSaveReqVO>(getDefaultFormData());
 
 /** 项目类型说明 */
 function projectTypeTip(type?: number) {
@@ -66,21 +63,22 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-2',
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{
+  formType: 'create' | 'update';
+  id?: number;
+}>({
   class: 'w-[760px]',
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    // 提交请求
+    if (!valid) return;
     modalApi.lock();
-    // 合并表单值，修改时保留项目详情中的其他字段
-    const data = {
-      ...formData.value,
-      ...(await formApi.getValues()),
-    };
     try {
+      // 提交请求，合并表单值，修改时保留项目详情中的其他字段
+      const data = {
+        ...formData.value,
+        ...(await formApi.getValues()),
+      };
       if (formType.value === 'create') {
         await createProject(data);
         ElMessage.success('创建成功');
@@ -96,18 +94,12 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-    };
+    if (!isOpen) return;
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     // 重置表单为默认值
     formData.value = getDefaultFormData();
     await formApi.reset();
-    // 修改时加载项目详情
     if (data.id) {
       modalApi.lock();
       try {
@@ -122,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <Form class="mx-4">
       <template #type="slotProps">
         <div class="w-full">

@@ -27,7 +27,7 @@ const props = defineProps<{
   projectId: number;
 }>();
 
-const { push } = useRouter(); // 路由操作
+const { push } = useRouter();
 
 const [IterationFormModal, iterationFormModalApi] = useVbenModal({
   connectedComponent: IterationForm,
@@ -38,8 +38,24 @@ const [IterationStartFormModal, iterationStartFormModalApi] = useVbenModal({
   connectedComponent: IterationStartForm,
 });
 
-/** 打开迭代详情 */
-function openDetail(iteration: PmsIterationRespVO) {
+/** 刷新列表 */
+function handleRefresh() {
+  gridApi.query();
+}
+
+/** 新增或编辑迭代 */
+function handleForm(id?: number) {
+  iterationFormModalApi
+    .setData({
+      formType: id ? 'update' : 'create',
+      id,
+      projectId: props.projectId,
+    })
+    .open();
+}
+
+/** 查看迭代详情 */
+function handleDetail(iteration: PmsIterationRespVO) {
   push({
     name: 'PmsIterationDetail',
     params: {
@@ -48,35 +64,17 @@ function openDetail(iteration: PmsIterationRespVO) {
   });
 }
 
-/** 新建迭代 */
-function handleCreate() {
-  iterationFormModalApi
-    .setData({ formType: 'create', projectId: props.projectId })
-    .open();
-}
-
-/** 编辑迭代 */
-function handleEdit(iteration: PmsIterationRespVO) {
-  iterationFormModalApi
-    .setData({
-      formType: 'update',
-      id: iteration.id,
-      projectId: props.projectId,
-    })
-    .open();
+/** 删除迭代 */
+async function handleDelete(iteration: PmsIterationRespVO) {
+  await deleteIteration(iteration.id!);
+  ElMessage.success('删除成功');
+  handleRefresh();
 }
 
 /** 完成迭代 */
 async function handleComplete(iteration: PmsIterationRespVO) {
   await completeIteration(iteration.id!);
   ElMessage.success('迭代已完成');
-  handleRefresh();
-}
-
-/** 删除迭代 */
-async function handleDelete(iteration: PmsIterationRespVO) {
-  await deleteIteration(iteration.id!);
-  ElMessage.success('删除成功');
   handleRefresh();
 }
 
@@ -119,16 +117,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
       row: PmsIterationRespVO;
     }) => {
       if (column.field !== 'actions') {
-        openDetail(row);
+        handleDetail(row);
       }
     },
   },
 });
-
-/** 刷新表格 */
-function handleRefresh() {
-  gridApi.query();
-}
 
 defineExpose({ refresh: handleRefresh });
 </script>
@@ -146,14 +139,14 @@ defineExpose({ refresh: handleRefresh });
               icon: ACTION_ICON.ADD,
               auth: ['pms:pm:iteration:create'],
               ifShow: () => editable,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
       </template>
       <template #id="{ row }"> #{{ row.id }} </template>
       <template #name="{ row }">
-        <ElButton link type="primary" @click.stop="openDetail(row)">
+        <ElButton link type="primary" @click.stop="handleDetail(row)">
           {{ row.name }}
         </ElButton>
       </template>
@@ -169,7 +162,7 @@ defineExpose({ refresh: handleRefresh });
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['pms:pm:iteration:update'],
-              onClick: () => handleEdit(row),
+              onClick: () => handleForm(row.id),
             },
           ]"
           :drop-down-actions="[
@@ -202,7 +195,7 @@ defineExpose({ refresh: handleRefresh });
       </template>
     </Grid>
 
-    <!-- 表单弹窗：添加/修改、开始迭代 -->
+    <!-- 表单弹窗 -->
     <IterationFormModal @success="handleRefresh" />
     <IterationStartFormModal @success="handleRefresh" />
   </div>

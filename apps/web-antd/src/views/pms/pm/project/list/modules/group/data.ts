@@ -4,7 +4,7 @@ import type { PmsProjectGroupRespVO } from '#/api/pms/pm/project/group';
 
 import { DICT_TYPE } from '@vben/constants';
 
-/** 新增/修改的表单 */
+/** 分组新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {

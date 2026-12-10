@@ -1,3 +1,4 @@
+<!-- 项目公告新增和编辑表单 -->
 <script lang="ts" setup>
 import type { PmsProjectAnnouncementSaveReqVO } from '#/api/pms/pm/project/announcement';
 
@@ -13,20 +14,17 @@ import {
   getProjectAnnouncement,
   updateProjectAnnouncement,
 } from '#/api/pms/pm/project/announcement';
-import { $t } from '#/locales';
 
 import { useAnnouncementFormSchema } from '../data';
 
 defineOptions({ name: 'PmsProjectAnnouncementForm' });
 
-const emit = defineEmits<{ success: [] }>(); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<'create' | 'update'>('create'); // 表单的类型：create - 新增；update - 修改
-const dialogTitle = computed(() =>
-  formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['公告'])
-    : $t('ui.actionTitle.edit', ['公告']),
-); // 弹窗的标题
+const title = computed(
+  () => `${formType.value === 'create' ? '发布' : '编辑'}公告`,
+);
+const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -41,17 +39,19 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, modalApi] = useVbenModal<{
+  formType: 'create' | 'update';
+  id?: number;
+  projectId: number;
+}>({
   class: 'w-[680px]',
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    // 提交请求
+    if (!valid) return;
     modalApi.lock();
     try {
+      // 提交请求
       const data =
         (await formApi.getValues()) as PmsProjectAnnouncementSaveReqVO;
       if (formType.value === 'create') {
@@ -69,14 +69,8 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-      projectId: number;
-    };
+    if (!isOpen) return;
+    const data = modalApi.getData()!;
     formType.value = data.formType;
     // 重置表单并回填项目编号
     await formApi.setValues({
@@ -85,7 +79,6 @@ const [Modal, modalApi] = useVbenModal({
       content: '',
       fileUrls: [],
     });
-    // 修改时，查询公告详情
     if (data.id) {
       modalApi.lock();
       try {
@@ -105,7 +98,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>

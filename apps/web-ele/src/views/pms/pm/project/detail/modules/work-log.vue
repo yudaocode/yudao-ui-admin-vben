@@ -25,6 +25,9 @@ const props = defineProps<{
   projectType: number;
 }>();
 
+const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
+  connectedComponent: WorkItemDetail,
+});
 const report = ref<PmsProjectWorkLogReportRespVO>({
   dates: [],
   totalHours: 0,
@@ -46,6 +49,21 @@ const tableRows = computed<ReportRow[]>(() =>
     })),
   })),
 ); // 工时统计表格树形行
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 切换日期范围时直接查询 */
+async function handleCreateTimeChange() {
+  await gridApi.formApi.submit();
+}
+
+/** 查看工作项详情 */
+function handleDetail(row: ReportRow) {
+  workItemDetailDrawerApi.setData({ id: row.workItemId }).open();
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   formOptions: {
@@ -90,25 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<ReportRow>,
 });
 
-/** 切换日期范围时直接查询 */
-async function handleCreateTimeChange() {
-  await gridApi.formApi.submit();
-}
-
-const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
-  connectedComponent: WorkItemDetail,
-});
-
-/** 打开工作项详情 */
-function openWorkItem(row: ReportRow) {
-  workItemDetailDrawerApi.setData({ id: row.workItemId }).open();
-}
-
-/** 刷新工时报表 */
-function refresh() {
-  gridApi.query();
-}
-defineExpose({ refresh });
+defineExpose({ refresh: handleRefresh });
 </script>
 
 <template>
@@ -125,7 +125,7 @@ defineExpose({ refresh });
     <Grid>
       <template #name="{ row }">
         <span v-if="row.group" class="font-semibold">{{ row.name }}</span>
-        <ElButton v-else link type="primary" @click="openWorkItem(row)">
+        <ElButton v-else link type="primary" @click="handleDetail(row)">
           #{{ row.serialNumber }} {{ row.name }}
         </ElButton>
       </template>
@@ -135,5 +135,5 @@ defineExpose({ refresh });
     </Grid>
   </div>
   <!-- 工作项详情 -->
-  <WorkItemDetailDrawer @success="refresh" />
+  <WorkItemDetailDrawer @success="handleRefresh" />
 </template>

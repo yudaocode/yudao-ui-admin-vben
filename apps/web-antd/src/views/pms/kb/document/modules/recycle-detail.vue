@@ -97,6 +97,7 @@ const breadcrumbs = computed(() => {
   return result;
 });
 
+/** 生成详情节点标识 */
 function nodeKey(type: number, id: number) {
   return `${type}-${id}`;
 }
@@ -120,6 +121,7 @@ async function openNode(key: string) {
   }
 }
 
+/** 初始化 */
 onMounted(() => openNode(nodes.value[0]?.key || ''));
 </script>
 

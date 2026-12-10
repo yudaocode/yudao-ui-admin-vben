@@ -77,25 +77,6 @@ type PlanningIteration = Omit<PmsIterationRespVO, 'id' | 'status'> & {
   status: number;
 };
 
-const loading = ref(true); // 加载中
-const saving = ref(false); // 拖拽排序保存中
-const creatingKey = ref(''); // 快速创建中的区域标识
-const searchKeyword = ref(''); // 事项搜索关键字
-const layoutMode = ref<'double' | 'single'>('double'); // 规划布局
-const backlogCreating = ref(false); // 是否正在 Backlog 新建事项
-const creatingIterationId = ref<number>(); // 正在新建事项的迭代编号
-const iterationCreating = ref(false); // 是否正在新建迭代
-const expandedIterationIds = new Set<number>(); // 缓存已展开的迭代
-const iterationList = ref<PlanningIteration[]>([]); // 规划中的迭代列表
-const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([]); // 待规划工作项列表
-const backlogDraft = reactive<QuickWorkItemDraft>({
-  name: '',
-  type: PmsWorkItemType.TASK,
-}); // Backlog 快速创建草稿
-const iterationDrafts = reactive<Record<number, QuickWorkItemDraft>>({}); // 各迭代快速创建草稿
-const quickIterationName = ref(''); // 快速创建迭代名称
-const draggedWorkItemId = ref<number>(); // 当前拖拽工作项编号
-
 const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
   destroyOnClose: true,
   connectedComponent: WorkItemForm,
@@ -111,12 +92,29 @@ const [IterationStartFormModal, iterationStartFormModalApi] = useVbenModal({
   destroyOnClose: true,
   connectedComponent: IterationStartForm,
 });
+const loading = ref(true);
+const saving = ref(false); // 拖拽排序保存中
+const creatingKey = ref(''); // 快速创建中的区域标识
+const searchKeyword = ref('');
+const layoutMode = ref<'double' | 'single'>('double');
+const backlogCreating = ref(false); // 是否正在 Backlog 新建事项
+const creatingIterationId = ref<number>(); // 正在新建事项的迭代编号
+const iterationCreating = ref(false);
+const expandedIterationIds = new Set<number>(); // 缓存已展开的迭代
+const iterationList = ref<PlanningIteration[]>([]); // 规划中的迭代列表
+const unplannedWorkItems = ref<PmsWorkItemRespVO[]>([]);
+const backlogDraft = reactive<QuickWorkItemDraft>({
+  name: '',
+  type: PmsWorkItemType.TASK,
+}); // Backlog 快速创建草稿
+const iterationDrafts = reactive<Record<number, QuickWorkItemDraft>>({}); // 各迭代快速创建草稿
+const quickIterationName = ref('');
+const draggedWorkItemId = ref<number>();
 
-/** 查询迭代规划数据 */
+/** 加载迭代规划数据 */
 async function getPlanningData() {
   loading.value = true;
   try {
-    // 并行加载页面所需数据
     const [plannedIterations, activeIterations, fetchedUnplannedWorkItems] =
       await Promise.all([
         getIterationList(PmsIterationStatus.PLANNED),
@@ -155,14 +153,14 @@ async function getPlanningData() {
   }
 }
 
-/** 查询指定状态的迭代列表 */
+/** 加载指定状态的迭代列表 */
 async function getIterationList(status: number) {
   return getAllPageItems<PmsIterationRespVO>((pageNo, pageSize) =>
     getIterationPage({ pageNo, pageSize, projectId: props.projectId, status }),
   );
 }
 
-/** 查询规划视图的工作项列表 */
+/** 加载规划视图的工作项列表 */
 async function getWorkItemList(params: {
   iterationId?: number;
   name?: string;
@@ -279,8 +277,8 @@ async function handleCollapsedIterationDrop(iteration: PlanningIteration) {
   }
 }
 
-/** 打开工作项详情 */
-function openWorkItem(workItem: PmsWorkItemRespVO) {
+/** 查看工作项详情 */
+function handleDetail(workItem: PmsWorkItemRespVO) {
   workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
 }
 
@@ -369,8 +367,8 @@ async function handlePlanningSort(
   }
 }
 
-/** 快速创建工作项 */
-async function createQuickWorkItem(
+/** 快速新增工作项 */
+async function handleCreateWorkItem(
   draft: QuickWorkItemDraft,
   iterationId?: number,
 ) {
@@ -409,8 +407,8 @@ async function createQuickWorkItem(
   }
 }
 
-/** 快速创建迭代 */
-async function createQuickIteration() {
+/** 快速新增迭代 */
+async function handleCreateIteration() {
   // 校验迭代名称
   const name = quickIterationName.value.trim();
   if (!name) {
@@ -434,12 +432,12 @@ async function createQuickIteration() {
   }
 }
 
-defineExpose({ refresh: getPlanningData });
-
 /** 初始化 */
 onMounted(() => {
   getPlanningData();
 });
+
+defineExpose({ refresh: getPlanningData });
 </script>
 
 <template>
@@ -495,7 +493,7 @@ onMounted(() => {
               <div
                 class="flex min-w-0 flex-1 items-center justify-between gap-3"
               >
-                <Button type="link" @click.stop="openWorkItem(element)">
+                <Button type="link" @click.stop="handleDetail(element)">
                   #{{ element.serialNumber }} {{ element.name }}
                 </Button>
                 <div class="flex shrink-0 items-center gap-2.5">
@@ -566,13 +564,13 @@ onMounted(() => {
             v-model:value="backlogDraft.name"
             :maxlength="100"
             placeholder="快速创建待规划事项"
-            @press-enter="createQuickWorkItem(backlogDraft)"
+            @press-enter="handleCreateWorkItem(backlogDraft)"
           />
           <Button
             v-access:code="['pms:pm:work-item:create']"
             :loading="creatingKey === 'backlog'"
             type="primary"
-            @click="createQuickWorkItem(backlogDraft)"
+            @click="handleCreateWorkItem(backlogDraft)"
           >
             创建
           </Button>
@@ -685,7 +683,7 @@ onMounted(() => {
                 <div
                   class="flex min-w-0 flex-1 items-center justify-between gap-3"
                 >
-                  <Button type="link" @click.stop="openWorkItem(element)">
+                  <Button type="link" @click.stop="handleDetail(element)">
                     #{{ element.serialNumber }} {{ element.name }}
                   </Button>
                   <div class="flex shrink-0 items-center gap-2.5">
@@ -766,7 +764,7 @@ onMounted(() => {
               :maxlength="100"
               :placeholder="`在“${iteration.name}”中快速创建事项`"
               @press-enter="
-                createQuickWorkItem(
+                handleCreateWorkItem(
                   iterationDrafts[iteration.id]!,
                   iteration.id,
                 )
@@ -777,7 +775,7 @@ onMounted(() => {
               :loading="creatingKey === `iteration-${iteration.id}`"
               type="primary"
               @click="
-                createQuickWorkItem(
+                handleCreateWorkItem(
                   iterationDrafts[iteration.id]!,
                   iteration.id,
                 )
@@ -802,13 +800,13 @@ onMounted(() => {
               v-model:value="quickIterationName"
               :maxlength="100"
               placeholder="快速创建迭代"
-              @press-enter="createQuickIteration"
+              @press-enter="handleCreateIteration"
             />
             <Button
               v-access:code="['pms:pm:iteration:create']"
               :loading="creatingKey === 'iteration'"
               type="primary"
-              @click="createQuickIteration"
+              @click="handleCreateIteration"
             >
               创建迭代
             </Button>

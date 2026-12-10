@@ -29,7 +29,7 @@ const props = withDefaults(
   { showTitle: true },
 );
 
-const emit = defineEmits<{ changed: [] }>(); // 定义 changed 事件，用于工时变化后的回调
+const emit = defineEmits<{ changed: [] }>();
 
 const summary = ref<PmsWorkItemWorkLogSummaryRespVO>({
   actualHours: 0,
@@ -69,8 +69,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsWorkItemWorkLogRespVO>,
 });
 
-/** 打开工时表单 */
-function openForm(id?: number) {
+/** 新增或编辑工时 */
+function handleForm(id?: number) {
   workLogFormModalApi
     .setData({
       workItemId: props.workItemId,
@@ -110,7 +110,7 @@ watch(
             icon: ACTION_ICON.ADD,
             auth: ['pms:pm:work-item:update'],
             ifShow: editable,
-            onClick: () => openForm(),
+            onClick: () => handleForm(),
           },
         ]"
       />
@@ -128,7 +128,7 @@ watch(
               icon: ACTION_ICON.EDIT,
               auth: ['pms:pm:work-item:update'],
               ifShow: editable,
-              onClick: () => openForm(row.id),
+              onClick: () => handleForm(row.id),
             },
           ]"
         />

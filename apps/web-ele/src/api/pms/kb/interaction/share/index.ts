@@ -6,7 +6,7 @@ export interface PmsKnowledgeDocumentShareRespVO {
   documentId: number; // 文档编号
   shareUserIds: number[]; // 内部分享成员用户编号列表
   token: string; // 外部查看令牌
-  status: number; // 分享状态
+  status: number; // 分享状态，参见 CommonStatusEnum 枚举
   createTime: number; // 创建时间
   closeUserId?: number; // 关闭人用户编号
   closeTime?: number; // 关闭时间
@@ -18,7 +18,7 @@ export interface PmsKnowledgeDocumentSharePublicRespVO {
   title: string; // 文档标题
   content?: string; // 文档内容或文件地址
   previewUrl?: string; // 文件临时预览地址
-  type: number; // 文档类型
+  type: number; // 文档类型，参见 PmsKnowledgeDocumentTypeEnum 枚举
   fileType?: string; // 文件类型
   updateTime: number; // 更新时间
 }
@@ -35,7 +35,7 @@ export interface PmsKnowledgeDocumentShareUpdateMemberListReqVO {
   shareUserIds?: number[]; // 内部分享成员用户编号列表
 }
 
-/** 查询文档分享信息 */
+/** 查询文档分享配置 */
 export function getKnowledgeDocumentShare(documentId: number) {
   return requestClient.get<PmsKnowledgeDocumentShareRespVO | undefined>(
     '/pms/kb/document-share/get',
@@ -53,7 +53,7 @@ export function openKnowledgeDocumentShare(
   );
 }
 
-/** 修改文档分享成员列表 */
+/** 更新文档内部分享成员 */
 export function updateKnowledgeDocumentShareMemberList(
   data: PmsKnowledgeDocumentShareUpdateMemberListReqVO,
 ) {
@@ -70,7 +70,7 @@ export function closeKnowledgeDocumentShare(documentId: number) {
   });
 }
 
-/** 查询公开分享的文档内容（免登录） */
+/** 按分享令牌查询文档 */
 export function getPublicKnowledgeDocument(token: string) {
   return requestClient.get<PmsKnowledgeDocumentSharePublicRespVO>(
     '/pms/kb/document-share/get-by-token',

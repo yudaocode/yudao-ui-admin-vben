@@ -1,3 +1,4 @@
+<!-- 知识库文档分享页 -->
 <script lang="ts" setup>
 import type { PmsKnowledgeDocumentSharePublicRespVO } from '#/api/pms/kb/interaction/share';
 
@@ -14,11 +15,11 @@ import { PmsKnowledgeDocumentType } from '#/views/pms/kb/utils/constants';
 
 defineOptions({ name: 'PmsKnowledgeDocumentShare' });
 
-const route = useRoute(); // 当前路由
-const loading = ref(false); // 数据加载中
-const document = ref<PmsKnowledgeDocumentSharePublicRespVO>(); // 共享文档详情
+const route = useRoute();
+const loading = ref(false);
+const document = ref<PmsKnowledgeDocumentSharePublicRespVO>();
 
-/** 获得共享文档详情 */
+/** 加载共享文档详情 */
 async function getDocument() {
   loading.value = true;
   try {

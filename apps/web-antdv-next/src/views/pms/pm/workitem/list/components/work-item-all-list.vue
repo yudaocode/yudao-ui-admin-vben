@@ -35,7 +35,7 @@ const props = defineProps<{
 const emit = defineEmits<{ changed: [] }>();
 
 const { hasAccessByCodes } = useAccess();
-const route = useRoute(); // 当前项目路由
+const route = useRoute();
 
 const queryParams = reactive({
   pageNo: 1,
@@ -55,7 +55,7 @@ const queryParams = reactive({
   unplannedOnly: false,
   rootOnly: true,
   lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE,
-}); // 查询参数
+});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -83,7 +83,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsWorkItemRespVO>,
 });
 
-/** 搜索 */
+/** 搜索列表 */
 function handleQuery() {
   queryParams.pageNo = 1;
   gridApi.query();
@@ -133,13 +133,8 @@ const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
   connectedComponent: WorkItemDetail,
 });
 
-/** 打开工作项详情 */
-function openDetail(workItem: PmsWorkItemRespVO) {
-  workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
-}
-
-/** 新建工作项 */
-function openCreateForm(type: number) {
+/** 新增工作项 */
+function handleCreate(type: number) {
   workItemFormModalApi
     .setData({
       formType: 'create',
@@ -151,6 +146,11 @@ function openCreateForm(type: number) {
       },
     })
     .open();
+}
+
+/** 查看工作项详情 */
+function handleDetail(workItem: PmsWorkItemRespVO) {
+  workItemDetailDrawerApi.setData({ id: workItem.id! }).open();
 }
 
 /** 刷新工作项并通知上层统计同步 */
@@ -182,7 +182,7 @@ defineExpose({ refresh: () => gridApi.reload() });
         >
           <Button type="primary">新建</Button>
           <template #popupRender>
-            <Menu @click="({ key }: any) => openCreateForm(Number(key))">
+            <Menu @click="({ key }: any) => handleCreate(Number(key))">
               <Menu.Item :key="PmsWorkItemType.REQUIREMENT">新建需求</Menu.Item>
               <Menu.Item :key="PmsWorkItemType.TASK">新建任务</Menu.Item>
               <Menu.Item :key="PmsWorkItemType.DEFECT">新建缺陷</Menu.Item>
@@ -202,7 +202,7 @@ defineExpose({ refresh: () => gridApi.reload() });
     <Grid class="mt-4">
       <template #serialNumber="{ row }"> #{{ row.serialNumber }} </template>
       <template #name="{ row }">
-        <Button type="link" @click="openDetail(row)">
+        <Button type="link" @click="handleDetail(row)">
           {{ row.name }}
         </Button>
       </template>

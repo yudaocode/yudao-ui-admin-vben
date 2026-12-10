@@ -1,3 +1,4 @@
+<!-- 项目分组新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   PmsProjectGroupRespVO,
@@ -20,10 +21,10 @@ import { useFormSchema } from './data';
 
 defineOptions({ name: 'PmsProjectGroupForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<PmsProjectGroupRespVO>(); // 表单数据
-const getTitle = computed(() => (formData.value?.id ? '修改' : '新增')); // 弹窗标题
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}分组`);
+const formData = ref<PmsProjectGroupRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -39,18 +40,17 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    const values = await formApi.getValues();
-    // 分组名称提交前去除首尾空格
-    const data: PmsProjectGroupSaveReqVO = {
-      id: formData.value?.id,
-      name: values.name.trim(),
-    };
     try {
+      // 提交请求，分组名称提交前去除首尾空格
+      const values = await formApi.getValues();
+      const data: PmsProjectGroupSaveReqVO = {
+        id: formData.value?.id,
+        name: values.name.trim(),
+      };
       await (formData.value?.id
         ? updateProjectGroup(data)
         : createProjectGroup(data));
@@ -74,7 +74,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

@@ -204,7 +204,7 @@ export function useWorkItemImportFormSchema(): VbenFormSchema[] {
   ];
 }
 
-/** 列表的字段 */
+/** 全部事项列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
   return [
     {
@@ -268,7 +268,7 @@ export function useGridColumns(): VxeTableGridOptions<PmsWorkItemRespVO>['column
   ];
 }
 
-/** 工作项列表的字段 */
+/** 按类型列表的字段 */
 export function useWorkItemGridColumns(
   type: number,
   projectType: number,

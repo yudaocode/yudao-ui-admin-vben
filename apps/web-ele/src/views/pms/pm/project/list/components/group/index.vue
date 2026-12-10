@@ -1,3 +1,4 @@
+<!-- 项目分组入口页，重定向到项目列表 -->
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 

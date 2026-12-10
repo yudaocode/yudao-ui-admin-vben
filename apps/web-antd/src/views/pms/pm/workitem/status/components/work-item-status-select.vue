@@ -26,12 +26,15 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue', 'change']);
+const emit = defineEmits<{
+  change: [value: number | undefined];
+  'update:modelValue': [value: number | undefined];
+}>();
 
-const loading = ref(false); // 选项加载中
-const statusList = ref<PmsWorkItemStatusRespVO[]>([]); // 工作项状态选项
+const loading = ref(false);
+const statusList = ref<PmsWorkItemStatusRespVO[]>([]);
 
-/** 查询工作项状态选项 */
+/** 加载工作项状态选项 */
 async function getStatusList() {
   loading.value = true;
   try {
@@ -62,7 +65,7 @@ watch(() => [props.projectId, props.workItemType], getStatusList, {
     class="w-full"
     option-filter-prop="label"
     show-search
-    @change="emit('change', $event)"
-    @update:value="emit('update:modelValue', $event)"
+    @change="emit('change', $event as number | undefined)"
+    @update:value="emit('update:modelValue', $event as number | undefined)"
   />
 </template>

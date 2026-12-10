@@ -4,7 +4,7 @@ import type { PmsWorkItemWorkLogRespVO } from '#/api/pms/pm/workitem/worklog';
 
 import { formatWorkHours } from '#/views/pms/pm/utils/format';
 
-/** 登记/编辑工时的表单 */
+/** 登记/修改工时的表单 */
 export function useWorkLogFormSchema(
   onActualHoursChange: (actualHours?: number) => void,
 ): VbenFormSchema[] {

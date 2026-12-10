@@ -31,17 +31,17 @@ const props = defineProps<{
   currentNodeKey?: string;
   treeData: KnowledgeTreeNode[];
   writeStatus: boolean;
-}>(); // 组件参数
+}>();
 
-const emit = defineEmits([
-  'home',
-  'create',
-  'nodeClick',
-  'nodeAction',
-  'recycle',
-]); // 组件事件
+const emit = defineEmits<{
+  create: [command: 'document' | 'folder' | 'upload'];
+  home: [];
+  nodeAction: [node: KnowledgeTreeNode, command: string];
+  nodeClick: [node: KnowledgeTreeNode];
+  recycle: [];
+}>();
 
-const treeRef = ref<InstanceType<typeof ElTree>>(); // 目录树 Ref
+const treeRef = ref<InstanceType<typeof ElTree>>();
 
 const defaultExpandedNodeKeys = computed(() =>
   props.currentNodeKey ? [props.currentNodeKey] : [],
@@ -83,7 +83,7 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
           v-if="canCreateFolder || canCreateDocument"
           v-access:code="['pms:kb:library:update']"
           trigger="click"
-          @command="emit('create', $event)"
+          @command="emit('create', $event as 'document' | 'folder' | 'upload')"
         >
           <ElButton link>
             <IconifyIcon icon="ep:plus" />
@@ -113,7 +113,7 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
       class="knowledge-sidebar-tree"
       highlight-current
       node-key="key"
-      @node-click="emit('nodeClick', $event)"
+      @node-click="emit('nodeClick', $event as KnowledgeTreeNode)"
     >
       <template #default="{ data }">
         <div class="group flex min-w-0 items-center gap-1.5">
@@ -125,7 +125,7 @@ watch([() => props.currentNodeKey, () => props.treeData], () => {
               canDeleteKnowledgeContent(data.currentUserLevel)
             "
             trigger="click"
-            @command="emit('nodeAction', data, $event)"
+            @command="emit('nodeAction', data, $event as string)"
           >
             <ElButton
               class="!h-6 !w-6 opacity-0 group-hover:opacity-100"

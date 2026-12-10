@@ -19,7 +19,7 @@ import KnowledgeLabelForm from './form.vue';
 
 defineOptions({ name: 'PmsKnowledgeLabelManageDialog' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const [KnowledgeLabelFormModal, knowledgeLabelFormModalApi] = useVbenModal({
   destroyOnClose: true,
@@ -49,8 +49,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsKnowledgeDocumentLabelRespVO>,
 });
 
-/** 打开新增或编辑标签表单 */
-function openForm(label?: PmsKnowledgeDocumentLabelRespVO) {
+/** 新增或编辑文档标签 */
+function handleForm(label?: PmsKnowledgeDocumentLabelRespVO) {
   knowledgeLabelFormModalApi
     .setData(label ? { id: label.id } : undefined)
     .open();
@@ -61,11 +61,12 @@ async function handleDelete(label: PmsKnowledgeDocumentLabelRespVO) {
   // 发起删除
   await deleteKnowledgeDocumentLabel(label.id);
   message.success('删除成功');
-  await handleLabelChanged();
+  await gridApi.query();
+  emit('success');
 }
 
-/** 处理标签数据变化 */
-async function handleLabelChanged() {
+/** 标签表单提交成功 */
+async function handleFormSuccess() {
   await gridApi.query();
   emit('success');
 }
@@ -92,7 +93,7 @@ const [Modal] = useVbenModal({
       <Button
         v-access:code="['pms:kb:library:update']"
         type="primary"
-        @click="openForm()"
+        @click="handleForm()"
       >
         新增标签
       </Button>
@@ -110,7 +111,7 @@ const [Modal] = useVbenModal({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['pms:kb:library:update'],
-              onClick: openForm.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',
@@ -128,7 +129,7 @@ const [Modal] = useVbenModal({
       </template>
     </Grid>
 
-    <!-- 新增或修改文档标签 -->
-    <KnowledgeLabelFormModal @success="handleLabelChanged" />
+    <!-- 表单弹窗 -->
+    <KnowledgeLabelFormModal @success="handleFormSuccess" />
   </Modal>
 </template>

@@ -36,7 +36,7 @@ export function createWorkItemComment(data: PmsWorkItemCommentSaveReqVO) {
   return requestClient.post<number>('/pms/pm/work-item-comment/create', data);
 }
 
-/** 修改工作项评论 */
+/** 更新工作项评论 */
 export function updateWorkItemComment(data: PmsWorkItemCommentSaveReqVO) {
   return requestClient.put<boolean>('/pms/pm/work-item-comment/update', data);
 }

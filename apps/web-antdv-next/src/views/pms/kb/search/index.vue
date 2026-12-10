@@ -1,3 +1,4 @@
+<!-- 知识库文档搜索页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsKnowledgeDocumentRespVO } from '#/api/pms/kb/content/document';
@@ -18,11 +19,11 @@ import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'PmsKnowledgeSearch' });
 
-const route = useRoute(); // 当前路由
-const router = useRouter(); // 路由对象
-const keyword = ref(String(route.query.keyword || '')); // 当前搜索关键字
+const route = useRoute();
+const router = useRouter();
+const keyword = ref(String(route.query.keyword || ''));
 
-/** 获得路由携带的查询条件 */
+/** 解析路由携带的查询条件 */
 function getRouteQueryValues() {
   return {
     keyword: String(route.query.keyword || ''),
@@ -69,8 +70,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsKnowledgeDocumentRespVO>,
 });
 
-/** 打开文档详情 */
-function openDocumentDetail(document: PmsKnowledgeDocumentRespVO) {
+/** 查看文档详情 */
+function handleDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push({
     path: `/pms/kb/library/${document.libraryId}`,
     query: { documentId: String(document.id) },
@@ -114,7 +115,7 @@ watch(
     <!-- 文档列表 -->
     <Grid table-title="文档列表">
       <template #title="{ row }">
-        <Button class="!p-0" type="link" @click="openDocumentDetail(row)">
+        <Button class="!p-0" type="link" @click="handleDetail(row)">
           {{ row.title }}
         </Button>
         <span

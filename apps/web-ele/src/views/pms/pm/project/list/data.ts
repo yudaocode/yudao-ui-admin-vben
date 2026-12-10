@@ -130,7 +130,7 @@ function validateProjectTimeRange(startTime: unknown, endTime: unknown) {
     .optional();
 }
 
-/** 新增/修改的表单 */
+/** 项目新增/修改的表单 */
 export function useProjectFormSchema(): VbenFormSchema[] {
   return [
     {

@@ -12,7 +12,7 @@ import { z } from '#/adapter/form';
 import { PmsProjectMemberLevel } from '#/views/pms/pm/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
-/** 列表的字段 */
+/** 公告列表的字段 */
 export function useAnnouncementColumns(
   editable: boolean,
 ): VxeTableGridOptions<PmsProjectAnnouncementRespVO>['columns'] {
@@ -57,7 +57,7 @@ export function useAnnouncementColumns(
   ];
 }
 
-/** 新增/修改公告的表单 */
+/** 公告新增/修改的表单 */
 export function useAnnouncementFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -111,7 +111,7 @@ export interface PmsWorkItemConfiguration {
   description: string;
 }
 
-/** 列表的字段 */
+/** 协作配置列表的字段 */
 export function useCollaborationConfigColumns(): VxeTableGridOptions<PmsWorkItemConfiguration>['columns'] {
   return [
     {
@@ -140,7 +140,7 @@ export function useCollaborationConfigColumns(): VxeTableGridOptions<PmsWorkItem
   ];
 }
 
-/** 新增/修改成员的表单 */
+/** 成员新增/修改的表单 */
 export function useProjectMemberFormSchema(
   getDisabledUserIds: () => number[],
 ): VbenFormSchema[] {

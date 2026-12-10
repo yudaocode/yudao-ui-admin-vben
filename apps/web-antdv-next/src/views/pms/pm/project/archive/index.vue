@@ -1,3 +1,4 @@
+<!-- 归档项目列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsProjectRespVO } from '#/api/pms/pm/project';
@@ -18,9 +19,9 @@ import { useGridColumns } from './data';
 
 defineOptions({ name: 'PmsProjectArchive' });
 
-/** 刷新表格 */
+/** 刷新列表 */
 function handleRefresh() {
-  gridApi.query();
+  return gridApi.query();
 }
 
 /** 恢复归档项目 */

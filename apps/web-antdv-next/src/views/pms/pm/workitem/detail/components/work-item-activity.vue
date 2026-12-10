@@ -17,10 +17,10 @@ const props = withDefaults(
   { showTitle: true },
 );
 
-const loading = ref(false); // 动态加载中
-const activityList = ref<PmsWorkItemActivityRespVO[]>([]); // 动态列表
+const loading = ref(false);
+const activityList = ref<PmsWorkItemActivityRespVO[]>([]);
 
-/** 查询工作项动态列表 */
+/** 加载工作项动态列表 */
 async function getActivityList() {
   loading.value = true;
   try {
@@ -35,7 +35,7 @@ onMounted(() => {
   getActivityList();
 });
 
-defineExpose({ getActivityList }); // 提供 getActivityList 方法，用于刷新动态
+defineExpose({ getActivityList });
 </script>
 
 <template>

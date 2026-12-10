@@ -26,15 +26,15 @@ const props = defineProps<{
   currentNodeKey?: string;
   treeData: KnowledgeTreeNode[];
   writeStatus: boolean;
-}>(); // 组件参数
+}>();
 
-const emit = defineEmits([
-  'home',
-  'create',
-  'nodeClick',
-  'nodeAction',
-  'recycle',
-]); // 组件事件
+const emit = defineEmits<{
+  create: [command: 'document' | 'folder' | 'upload'];
+  home: [];
+  nodeAction: [node: KnowledgeTreeNode, command: string];
+  nodeClick: [node: KnowledgeTreeNode];
+  recycle: [];
+}>();
 
 interface AntKnowledgeTreeNode {
   children: AntKnowledgeTreeNode[];
@@ -57,11 +57,11 @@ const antTreeData = computed(() =>
       children: node.children.map(mapNode),
     };
   }),
-); // antd Tree 数据
+);
 
 /** 处理新增内容菜单 */
 function handleCreateMenu({ key }: MenuClickEvent) {
-  emit('create', String(key));
+  emit('create', String(key) as 'document' | 'folder' | 'upload');
 }
 
 /** 处理目录节点选择 */

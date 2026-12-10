@@ -28,16 +28,16 @@ defineOptions({ name: 'PmsKnowledgeFolderDetail' });
 const props = defineProps<{
   children: KnowledgeTreeNode[];
   folder: PmsKnowledgeFolderRespVO;
-}>(); // 组件参数
+}>();
 
-const emit = defineEmits([
-  'collect',
-  'permission',
-  'update',
-  'move',
-  'delete',
-  'nodeClick',
-]); // 组件事件
+const emit = defineEmits<{
+  collect: [];
+  delete: [];
+  move: [];
+  nodeClick: [node: KnowledgeTreeNode];
+  permission: [];
+  update: [];
+}>();
 
 const canManage = computed(
   () => props.folder.currentUserLevel === PmsKnowledgeContentLevel.MANAGE,
@@ -85,8 +85,10 @@ async function handleMoreCommand(command: string) {
     await handleDelete();
     return;
   }
-  if (command === 'update' || command === 'move') {
-    emit(command);
+  if (command === 'update') {
+    emit('update');
+  } else if (command === 'move') {
+    emit('move');
   }
 }
 

@@ -21,7 +21,7 @@ import { useUpdateFormSchema } from '../data';
 
 defineOptions({ name: 'PmsKnowledgeDocumentUpdateForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const previewing = ref(false); // 富文本只读预览
 const documentType = ref<number>(PmsKnowledgeDocumentType.RICH_TEXT); // 文档类型，决定内容编辑方式
@@ -40,10 +40,9 @@ const [Form, formApi] = useVbenForm({
 
 /** 提交表单 */
 async function submitForm() {
+  // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   // 提交请求
   modalApi.lock();
   try {
@@ -58,6 +57,7 @@ async function submitForm() {
     });
     message.success('更新成功');
     await modalApi.close();
+    // 发送操作成功的事件
     emit('success');
   } finally {
     modalApi.unlock();
@@ -101,10 +101,8 @@ const [Modal, modalApi] = useVbenModal({
     previewing.value = false;
     modalApi.lock();
     try {
-      // 1. 查询文档详情
       const document = await getKnowledgeDocument(data.id);
       documentType.value = document.type;
-      // 2. 初始化文档表单
       await formApi.setValues({
         id: document.id,
         title: document.title,

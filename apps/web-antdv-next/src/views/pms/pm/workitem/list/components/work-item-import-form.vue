@@ -22,13 +22,13 @@ import { useWorkItemImportFormSchema } from '../data';
 
 defineOptions({ name: 'PmsWorkItemImportForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{ success: [] }>();
 
-const projectId = ref(0); // 项目编号
-const workItemType = ref<number>(PmsWorkItemType.TASK); // 工作项类型
+const projectId = ref(0);
+const workItemType = ref<number>(PmsWorkItemType.TASK);
 const workItemTypeName = computed(
   () => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItemType.value) || '-',
-); // 工作项类型名称
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,7 +40,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-/** 删除已选文件 */
+/** 移除已选文件 */
 function handleRemove() {
   formApi.setFieldValue('file', undefined);
 }
@@ -62,13 +62,13 @@ async function downloadTemplate() {
 
 const [ModalComponent, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    const { file } = await formApi.getValues();
+    if (!valid) return;
     modalApi.lock();
     try {
+      // 提交请求
+      const { file } = await formApi.getValues();
       const result = await importWorkItem(
         projectId.value,
         workItemType.value,

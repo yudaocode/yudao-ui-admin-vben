@@ -18,12 +18,11 @@ import { useWorkLogFormSchema } from '../data';
 
 defineOptions({ name: 'PmsWorkItemWorkLogForm' });
 
-const emit = defineEmits<{ success: [] }>(); // 定义 success 事件，用于提交成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formData = ref<PmsWorkItemWorkLogSaveReqVO>(); // 表单数据
+const title = computed(() => `${formData.value?.id ? '编辑' : '登记'}工时`);
+const formData = ref<PmsWorkItemWorkLogSaveReqVO>();
 const currentRemainingHours = ref(0); // 打开时工作项的剩余工时
-
-const getTitle = computed(() => (formData.value?.id ? '编辑工时' : '登记工时'));
 
 /** 根据投入工时建议剩余工时 */
 async function handleActualHoursChange(actualHours?: number) {
@@ -50,20 +49,20 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: PmsWorkItemWorkLogSaveReqVO = {
-      id: formData.value?.id,
-      workItemId: formData.value?.workItemId ?? 0,
-      actualHours: values.actualHours,
-      remainingHours: values.remainingHours,
-      description: values.description,
-    };
     try {
+      // 提交请求
+      const values = await formApi.getValues();
+      const data: PmsWorkItemWorkLogSaveReqVO = {
+        id: formData.value?.id,
+        workItemId: formData.value?.workItemId ?? 0,
+        actualHours: values.actualHours,
+        remainingHours: values.remainingHours,
+        description: values.description,
+      };
       await (formData.value?.id
         ? updateWorkItemWorkLog(data)
         : createWorkItemWorkLog(data));
@@ -111,7 +110,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[520px]">
+  <Modal :title="title" class="w-[520px]">
     <Form class="mx-4" />
   </Modal>
 </template>

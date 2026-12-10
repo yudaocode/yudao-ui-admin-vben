@@ -1,3 +1,4 @@
+<!-- 项目设置页 -->
 <script lang="ts" setup>
 import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
@@ -22,12 +23,12 @@ defineOptions({ name: 'PmsProjectConfig' });
 
 type ProjectConfigTab = 'announcement' | 'basic' | 'configuration' | 'member';
 
-const route = useRoute(); // 当前路由
-const { push, replace } = useRouter(); // 路由操作
-const loading = ref(false); // 项目设置加载中
-const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO); // 项目详情
-const activeTab = ref<ProjectConfigTab>('basic'); // 当前配置页签
-const projectId = computed(() => parseId(route.params.id) as number); // 当前项目编号
+const route = useRoute();
+const { push, replace } = useRouter();
+const loading = ref(false);
+const project = ref<PmsProjectRespVO>({} as PmsProjectRespVO);
+const activeTab = ref<ProjectConfigTab>('basic');
+const projectId = computed(() => parseId(route.params.id) as number);
 const editable = computed(
   () =>
     project.value.writeStatus &&
@@ -71,9 +72,7 @@ onMounted(() => {
     close();
     return;
   }
-  // 初始化路由指定页签
   initActiveTab();
-  // 查询项目设置基础数据
   getProjectDetail();
 });
 

@@ -4,7 +4,7 @@ import { requestClient } from '#/api/request';
 export interface PmsKnowledgeRecycleRespVO {
   id: number; // 回收站记录编号
   libraryId: number; // 知识库编号
-  type: number; // 对象类型
+  type: number; // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
   entityId: number; // 对象编号
   name: string; // 对象名称
   fileSize?: number; // 文件大小，单位：字节
@@ -18,7 +18,7 @@ export interface PmsKnowledgeRecycleRespVO {
 /** 知识库回收站详情级联内容项 Response VO */
 export interface PmsKnowledgeRecycleDetailItemRespVO {
   id: number; // 内容编号
-  type: number; // 内容类型
+  type: number; // 内容类型，参见 PmsKnowledgeObjectTypeEnum 枚举
   name: string; // 内容名称
   parentId?: number; // 父文档或父文件夹编号
   folderId?: number; // 所属文件夹编号
@@ -34,21 +34,21 @@ export interface PmsKnowledgeRecycleDetailRespVO {
 /** 知识库回收站内容预览 Response VO */
 export interface PmsKnowledgeRecyclePreviewRespVO {
   id: number; // 内容编号
-  type: number; // 内容类型
+  type: number; // 内容类型，参见 PmsKnowledgeDocumentTypeEnum 枚举
   name: string; // 内容名称
   content?: string; // 文档正文或文件地址
   fileType?: string; // 文件类型
   fileSize?: number; // 文件大小，单位：字节
 }
 
-/** 查询知识库回收站列表 */
+/** 查询已删除知识库列表 */
 export function getKnowledgeLibraryRecycleList() {
   return requestClient.get<PmsKnowledgeRecycleRespVO[]>(
     '/pms/kb/recycle/library-list',
   );
 }
 
-/** 查询知识库内容回收站列表 */
+/** 查询知识库最近删除内容列表 */
 export function getKnowledgeContentRecycleList(libraryId: number) {
   return requestClient.get<PmsKnowledgeRecycleRespVO[]>(
     '/pms/kb/recycle/content-list',
@@ -56,7 +56,7 @@ export function getKnowledgeContentRecycleList(libraryId: number) {
   );
 }
 
-/** 查询知识库回收站对象详情及级联内容 */
+/** 查询知识库最近删除内容详情 */
 export function getKnowledgeContentRecycleDetail(id: number) {
   return requestClient.get<PmsKnowledgeRecycleDetailRespVO>(
     '/pms/kb/recycle/content-detail',
@@ -64,7 +64,7 @@ export function getKnowledgeContentRecycleDetail(id: number) {
   );
 }
 
-/** 预览知识库回收站内容 */
+/** 预览知识库最近删除内容 */
 export function getKnowledgeContentRecyclePreview(
   id: number,
   entityId?: number,
@@ -75,14 +75,14 @@ export function getKnowledgeContentRecyclePreview(
   );
 }
 
-/** 恢复回收站记录 */
+/** 恢复回收站对象 */
 export function restoreKnowledgeRecycle(id: number) {
   return requestClient.put<boolean>('/pms/kb/recycle/restore', null, {
     params: { id },
   });
 }
 
-/** 彻底删除回收站记录 */
+/** 彻底删除回收站对象 */
 export function permanentDeleteKnowledgeRecycle(id: number) {
   return requestClient.delete<boolean>('/pms/kb/recycle/permanent-delete', {
     params: { id },

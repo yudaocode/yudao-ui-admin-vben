@@ -1,3 +1,4 @@
+<!-- 知识库模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -30,12 +31,12 @@ const emit = defineEmits<{ success: [] }>();
 
 type TemplateDocument = PmsKnowledgeLibraryTemplateDocumentSaveReqVO;
 
+const title = computed(
+  () => `${formType.value === 'create' ? '新增' : '编辑'}知识库模板`,
+);
 const formType = ref<'create' | 'update'>('create');
 const documents = ref<TemplateDocument[]>([]);
 const editingDocumentIndex = ref(-1);
-const dialogTitle = computed(() =>
-  formType.value === 'create' ? '新增知识库模板' : '修改知识库模板',
-);
 
 const formSchema: VbenFormSchema[] = [
   {
@@ -175,8 +176,8 @@ const [DocumentGrid, documentGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<TemplateDocument>,
 });
 
-/** 打开模板文档表单 */
-async function openDocumentForm(index = -1) {
+/** 新增或编辑模板文档 */
+async function handleDocumentForm(index = -1) {
   editingDocumentIndex.value = index;
   documentModalApi.open();
   await documentFormApi.resetForm();
@@ -187,8 +188,8 @@ async function openDocumentForm(index = -1) {
   );
 }
 
-/** 删除模板文档 */
-async function removeDocument(index: number) {
+/** 移除模板文档 */
+async function handleDocumentRemove(index: number) {
   documents.value.splice(index, 1);
   await documentGridApi.query();
 }
@@ -197,10 +198,9 @@ async function removeDocument(index: number) {
 const [Modal, modalApi] = useVbenModal({
   class: 'w-[900px]',
   async onConfirm() {
+    // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     if (documents.value.length === 0) {
       ElMessage.warning('请至少添加一篇模板文档');
       return;
@@ -210,13 +210,14 @@ const [Modal, modalApi] = useVbenModal({
       ElMessage.warning('模板文档标题不能重复');
       return;
     }
-    const values = await formApi.getValues();
-    const data = {
-      ...values,
-      documents: documents.value,
-    } as PmsKnowledgeLibraryTemplateSaveReqVO;
     modalApi.lock();
     try {
+      // 提交请求
+      const values = await formApi.getValues();
+      const data = {
+        ...values,
+        documents: documents.value,
+      } as PmsKnowledgeLibraryTemplateSaveReqVO;
       if (formType.value === 'create') {
         await createKnowledgeLibraryTemplate(data);
         ElMessage.success('新增成功');
@@ -225,6 +226,7 @@ const [Modal, modalApi] = useVbenModal({
         ElMessage.success('修改成功');
       }
       await modalApi.close();
+      // 发送操作成功的事件
       emit('success');
     } finally {
       modalApi.unlock();
@@ -260,10 +262,9 @@ const [DocumentModal, documentModalApi] = useVbenModal({
   class: 'w-[900px]',
   title: '编辑模板文档',
   async onConfirm() {
+    // 校验表单
     const { valid } = await documentFormApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const document = (await documentFormApi.getValues()) as TemplateDocument;
     if (editingDocumentIndex.value < 0) {
       documents.value.push(document);
@@ -277,7 +278,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
     <div class="mx-4 mt-2">
       <div class="mb-2 flex items-center justify-between">
@@ -288,7 +289,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
               label: '新增文档',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: () => openDocumentForm(),
+              onClick: () => handleDocumentForm(),
             },
           ]"
         />
@@ -302,7 +303,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
                 type: 'primary',
                 link: true,
                 icon: ACTION_ICON.EDIT,
-                onClick: () => openDocumentForm(documents.indexOf(row)),
+                onClick: () => handleDocumentForm(documents.indexOf(row)),
               },
               {
                 label: '删除',
@@ -311,7 +312,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
                 icon: ACTION_ICON.DELETE,
                 popConfirm: {
                   title: '确定删除该模板文档吗？',
-                  confirm: () => removeDocument(documents.indexOf(row)),
+                  confirm: () => handleDocumentRemove(documents.indexOf(row)),
                 },
               },
             ]"

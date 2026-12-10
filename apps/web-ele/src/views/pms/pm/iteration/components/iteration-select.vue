@@ -30,12 +30,14 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [value: number | number[] | undefined];
+}>();
 
-const loading = ref(false); // 选项加载中
-const iterationList = ref<PmsIterationRespVO[]>([]); // 迭代选项
+const loading = ref(false);
+const iterationList = ref<PmsIterationRespVO[]>([]);
 
-/** 查询项目迭代选项 */
+/** 加载项目迭代选项 */
 async function getIterationList(projectId: number) {
   loading.value = true;
   try {
@@ -73,7 +75,9 @@ watch(
     class="w-full"
     collapse-tags-tooltip
     filterable
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:model-value="
+      emit('update:modelValue', $event as number | number[] | undefined)
+    "
   >
     <ElOption
       v-for="iteration in iterationList"

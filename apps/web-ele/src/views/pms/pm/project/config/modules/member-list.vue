@@ -25,7 +25,36 @@ const props = defineProps<{
   project: PmsProjectRespVO;
 }>();
 
-const memberList = ref<PmsProjectMemberRespVO[]>([]); // 项目成员列表
+const [ProjectMemberFormModal, projectMemberFormModalApi] = useVbenModal({
+  destroyOnClose: true,
+  connectedComponent: ProjectMemberForm,
+});
+const memberList = ref<PmsProjectMemberRespVO[]>([]);
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑项目成员 */
+function handleForm(member?: PmsProjectMemberRespVO) {
+  projectMemberFormModalApi
+    .setData({
+      formType: member ? 'update' : 'create',
+      projectId: props.project.id,
+      projectName: props.project.name,
+      memberList: memberList.value,
+      member,
+    })
+    .open();
+}
+
+/** 删除项目成员 */
+async function handleDelete(member: PmsProjectMemberRespVO) {
+  await deleteProjectMember(props.project.id, member.userId);
+  ElMessage.success('成员已移出项目');
+  handleRefresh();
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -50,34 +79,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<PmsProjectMemberRespVO>,
 });
 
-const [ProjectMemberFormModal, projectMemberFormModalApi] = useVbenModal({
-  destroyOnClose: true,
-  connectedComponent: ProjectMemberForm,
-});
-
-/** 修改项目成员 */
-function handleEdit(member: PmsProjectMemberRespVO) {
-  projectMemberFormModalApi
-    .setData({
-      formType: 'update',
-      projectId: props.project.id,
-      projectName: props.project.name,
-      memberList: memberList.value,
-      member,
-    })
-    .open();
-}
-
-/** 删除项目成员 */
-async function handleDelete(member: PmsProjectMemberRespVO) {
-  await deleteProjectMember(props.project.id, member.userId);
-  ElMessage.success('成员已移出项目');
-  gridApi.query();
-}
-
 /** 初始化 */
 onMounted(() => {
-  gridApi.query();
+  handleRefresh();
 });
 </script>
 
@@ -90,16 +94,7 @@ onMounted(() => {
         v-if="project.adminStatus && editable"
         v-access:code="['pms:pm:project-member:update']"
         type="primary"
-        @click="
-          projectMemberFormModalApi
-            .setData({
-              formType: 'create',
-              projectId: project.id,
-              projectName: project.name,
-              memberList,
-            })
-            .open()
-        "
+        @click="handleForm()"
       >
         新增成员
       </ElButton>
@@ -133,7 +128,7 @@ onMounted(() => {
               icon: ACTION_ICON.EDIT,
               auth: ['pms:pm:project-member:update'],
               disabled: row.creatorStatus,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',
@@ -152,7 +147,7 @@ onMounted(() => {
       </template>
     </Grid>
 
-    <!-- 成员表单 -->
-    <ProjectMemberFormModal @success="gridApi.query()" />
+    <!-- 表单弹窗 -->
+    <ProjectMemberFormModal @success="handleRefresh" />
   </div>
 </template>

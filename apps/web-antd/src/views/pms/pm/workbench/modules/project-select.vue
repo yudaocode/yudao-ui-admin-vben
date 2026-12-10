@@ -32,7 +32,7 @@ const emit = defineEmits<{
 }>();
 
 const projectList = ref<PmsProjectRespVO[]>([]); // 当前用户可访问的项目列表
-const loading = ref(false); // 项目选项加载中
+const loading = ref(false);
 
 /** 切换项目 */
 function handleChange(value: any) {
@@ -40,7 +40,7 @@ function handleChange(value: any) {
   emit('change', value);
 }
 
-/** 查询当前用户可访问的项目 */
+/** 加载当前用户可访问的项目 */
 async function getProjectList() {
   loading.value = true;
   try {

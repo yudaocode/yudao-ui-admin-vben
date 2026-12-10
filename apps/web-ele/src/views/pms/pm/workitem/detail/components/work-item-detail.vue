@@ -58,21 +58,21 @@ import WorkItemSubtaskList from './work-item-subtask-list.vue';
 
 defineOptions({ name: 'PmsWorkItemDetail' });
 
-const emit = defineEmits<{ success: [] }>(); // 定义 success 事件，用于详情变更后的回调
+const emit = defineEmits<{ success: [] }>();
 
 const { hasAccessByCodes } = useAccess();
 const loading = ref(false); // 详情加载中
-const editable = ref(false); // 是否允许编辑
-const projectType = ref<number>(PmsProjectType.GENERAL); // 项目类型
-const workItem = ref<PmsWorkItemRespVO>(); // 工作项详情
+const editable = ref(false);
+const projectType = ref<number>(PmsProjectType.GENERAL);
+const workItem = ref<PmsWorkItemRespVO>();
 const activeTab = ref('comment'); // 当前协作信息页签
 const expandedPanels = ref(['basic']); // 展开的属性面板
-const workItemActivityRef = ref<InstanceType<typeof WorkItemActivity>>(); // 工作项动态 Ref
+const workItemActivityRef = ref<InstanceType<typeof WorkItemActivity>>();
 const workItemTypeName = computed(
   () =>
     getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItem.value?.type || 0) ||
     '-',
-); // 工作项类型名称
+);
 const canUpdate = computed(
   () => editable.value && hasAccessByCodes(['pms:pm:work-item:update']),
 ); // 是否允许更新工作项
@@ -106,7 +106,7 @@ function isInlineEditing(field: InlineEditField) {
   return inlineEditingField.value === field;
 }
 
-/** 查询工作项详情 */
+/** 加载工作项详情 */
 async function getWorkItemDetail(id: number) {
   loading.value = true;
   try {
@@ -129,8 +129,8 @@ const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
   connectedComponent: WorkItemForm,
 });
 
-/** 打开工作项编辑表单 */
-function openEditForm() {
+/** 编辑工作项 */
+function handleEdit() {
   if (workItem.value?.id) {
     workItemFormModalApi
       .setData({ formType: 'update', id: workItem.value.id })
@@ -186,7 +186,7 @@ async function handleFormSuccess() {
 /** 处理更多操作 */
 function handleMoreCommand(command: 'archive' | 'edit' | 'recycle') {
   if (command === 'edit') {
-    openEditForm();
+    handleEdit();
     return;
   }
   if (command === 'archive') {
@@ -326,7 +326,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 class="!h-auto !px-0"
                 link
                 type="primary"
-                @click="openEditForm"
+                @click="handleEdit"
               >
                 <IconifyIcon class="mr-1" icon="ep:edit" />编辑描述
               </ElButton>
@@ -334,7 +334,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 class="!h-auto !px-0"
                 link
                 type="primary"
-                @click="openEditForm"
+                @click="handleEdit"
               >
                 <IconifyIcon class="mr-1" icon="ep:paperclip" />上传附件
               </ElButton>
@@ -429,7 +429,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                     class="!w-full"
                     :project-id="workItem.projectId"
                     :work-item-type="workItem.type"
-                    @change="handleQuickStatusChange"
+                    @change="handleQuickStatusChange($event as number)"
                     @blur="cancelInlineEditing"
                     @keyup.esc.stop="cancelInlineEditing"
                   />

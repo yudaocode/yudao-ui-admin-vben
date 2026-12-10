@@ -28,12 +28,12 @@ export interface PmsProjectGroupRespVO {
   id: number; // 项目分组编号
   name: string; // 分组名称
   sort: number; // 显示顺序
-  type: number; // 分组类型
+  type: number; // 分组类型，参见 PmsProjectGroupTypeEnum 枚举
   createTime?: number; // 创建时间
   projectCount: number; // 项目数量
 }
 
-/** 查询当前用户的项目分组列表 */
+/** 查询项目分组列表 */
 export function getProjectGroupList() {
   return requestClient.get<PmsProjectGroupRespVO[]>(
     '/pms/pm/project-group/list',
@@ -45,12 +45,12 @@ export function createProjectGroup(data: PmsProjectGroupSaveReqVO) {
   return requestClient.post<number>('/pms/pm/project-group/create', data);
 }
 
-/** 修改项目分组 */
+/** 更新项目分组 */
 export function updateProjectGroup(data: PmsProjectGroupSaveReqVO) {
   return requestClient.put<boolean>('/pms/pm/project-group/update', data);
 }
 
-/** 修改项目分组排序 */
+/** 更新项目分组排序 */
 export function updateProjectGroupSort(items: PmsProjectGroupSortItemReqVO[]) {
   return requestClient.put<boolean>('/pms/pm/project-group/update-sort', {
     items,

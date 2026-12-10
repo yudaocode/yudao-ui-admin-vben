@@ -19,13 +19,13 @@ import { useIterationFormSchema } from '../list/data';
 
 defineOptions({ name: 'PmsIterationForm' });
 
-const emit = defineEmits(['success']); // 定义 success 事件，用于操作成功后的回调
+const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 修改
-const formData = ref<PmsIterationSaveReqVO>(); // 表单数据
-const dialogTitle = computed(() =>
-  formType.value === 'create' ? '新建迭代' : '编辑迭代',
-); // 弹窗标题
+const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
+const title = computed(
+  () => `${formType.value === 'create' ? '新建' : '编辑'}迭代`,
+);
+const formData = ref<PmsIterationSaveReqVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -45,17 +45,15 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    const values = await formApi.getValues();
-    // 提交请求
+    if (!valid) return;
     modalApi.lock();
-    const data = {
-      ...formData.value,
-      ...values,
-    } as PmsIterationSaveReqVO;
     try {
+      // 提交请求
+      const values = await formApi.getValues();
+      const data = {
+        ...formData.value,
+        ...values,
+      } as PmsIterationSaveReqVO;
       if (formType.value === 'create') {
         await createIteration(data);
         ElMessage.success('创建成功');
@@ -80,7 +78,10 @@ const [Modal, modalApi] = useVbenModal({
     };
     formType.value = data.formType;
     // 重置表单，新增时只携带项目编号
-    formData.value = { projectId: data.projectId, name: '' };
+    formData.value = {
+      name: '',
+      projectId: data.projectId,
+    };
     await formApi.reset();
     modalApi.lock();
     try {
@@ -109,7 +110,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle">
+  <Modal :title="title">
     <Form class="mx-4" />
   </Modal>
 </template>
