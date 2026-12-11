@@ -28,7 +28,6 @@ import { DictTag } from '#/components/dict-tag';
 
 import { useUpdateFormSchema } from '../data';
 
-/** 修改分销用户 */
 defineOptions({ name: 'BrokerageUserUpdateForm' });
 
 const emit = defineEmits<{ success: [] }>();
@@ -72,7 +71,6 @@ const [Modal, modalApi] = useVbenModal({
     try {
       await updateBindUser(formData.value);
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -132,13 +130,13 @@ async function handleSearchUser(id: number | string, userType: string) {
         <div class="flex items-center gap-2">
           <ElInput
             v-model="formData.bindUserId"
-            placeholder="请输入上级推广员编号"
+            placeholder="请输入上级分销员编号"
             class="flex-1"
           >
             <template #append>
               <ElButton
                 type="primary"
-                @click="handleSearchUser(formData.bindUserId, '上级推广员')"
+                @click="handleSearchUser(formData.bindUserId, '上级分销员')"
               >
                 <IconifyIcon icon="lucide:search" :size="15" />
               </ElButton>

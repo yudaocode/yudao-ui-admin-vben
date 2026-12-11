@@ -191,12 +191,12 @@ async function sendMessage(msg: KeFuMessageSendReqVO) {
   await kefuStore.updateConversation(conversation.value.id);
 }
 
-/** 滚动到底部 */
 const scrollbarRef = ref<HTMLElement | null>(null);
 const { y, arrivedState } = useScroll(scrollbarRef);
 
 const { bottom } = toRefs(arrivedState);
 
+/** 滚动到底部 */
 async function scrollToBottom() {
   if (!scrollbarRef.value) return;
   // 1. 首次加载时滚动到最新消息，如果加载的是历史消息则不滚动

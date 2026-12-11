@@ -43,7 +43,6 @@ const [Modal, modalApi] = useVbenModal({
       const data = (await formApi.getValues()) as AfterSaleDisagreeReqVO;
       await disagreeAfterSale(data);
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

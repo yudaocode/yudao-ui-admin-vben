@@ -44,17 +44,16 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = await formApi.getValues();
-    if (data.expressType === 'none') {
-      // 无需发货的情况
-      data.logisticsId = 0;
-      data.logisticsNo = '';
-    }
     try {
+      // 提交请求
+      const data = await formApi.getValues();
+      if (data.expressType === 'none') {
+        // 无需发货的情况
+        data.logisticsId = 0;
+        data.logisticsNo = '';
+      }
       await deliveryOrder(data as TradeOrderDeliveryReqVO);
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

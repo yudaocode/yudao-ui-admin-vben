@@ -44,12 +44,11 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as BannerUpdateReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as BannerUpdateReqVO;
       await (formData.value?.id ? updateBanner(data) : createBanner(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

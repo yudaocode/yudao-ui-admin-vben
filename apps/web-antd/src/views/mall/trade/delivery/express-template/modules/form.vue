@@ -98,11 +98,11 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     modalApi.lock();
-    // 提交表单
-    const data = cloneDeep(
-      await formApi.getValues(),
-    ) as DeliveryExpressTemplateUpdateReqVO;
     try {
+      // 提交请求
+      const data = cloneDeep(
+        await formApi.getValues(),
+      ) as DeliveryExpressTemplateUpdateReqVO;
       // 转换金额单位
       data.charges?.forEach((item: DeliveryExpressTemplateChargeBaseVO) => {
         item.startPrice = yuanToFen(item.startPrice);
@@ -115,7 +115,6 @@ const [Modal, modalApi] = useVbenModal({
         ? updateDeliveryExpressTemplate(data)
         : createDeliveryExpressTemplate(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

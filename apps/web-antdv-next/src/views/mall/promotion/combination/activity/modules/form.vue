@@ -177,7 +177,6 @@ const [Modal, modalApi] = useVbenModal({
         ? updateCombinationActivity(data)
         : createCombinationActivity(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {
@@ -194,7 +193,6 @@ const [Modal, modalApi] = useVbenModal({
 
     const data = modalApi.getData() as CombinationActivityRespVO;
     if (!data || !data.id) return;
-    // 加载数据
     modalApi.lock();
     try {
       formData.value = await getCombinationActivity(data.id);

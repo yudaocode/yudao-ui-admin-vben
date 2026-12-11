@@ -258,7 +258,6 @@ const [Modal, modalApi] = useVbenModal({
         ? updateDiscountActivity(data)
         : createDiscountActivity(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

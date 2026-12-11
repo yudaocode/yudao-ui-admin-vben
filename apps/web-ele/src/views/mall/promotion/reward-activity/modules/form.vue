@@ -127,7 +127,6 @@ const [Modal, modalApi] = useVbenModal({
         ? updateRewardActivity(data as RewardActivityUpdateReqVO)
         : createRewardActivity(data as RewardActivityUpdateReqVO));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

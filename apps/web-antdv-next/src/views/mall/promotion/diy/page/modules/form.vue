@@ -42,12 +42,11 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as DiyPageUpdateReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as DiyPageUpdateReqVO;
       await (formData.value?.id ? updateDiyPage(data) : createDiyPage(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

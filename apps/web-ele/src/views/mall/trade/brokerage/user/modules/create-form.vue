@@ -62,7 +62,6 @@ const [Modal, modalApi] = useVbenModal({
     try {
       await createBrokerageUser(formData.value);
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

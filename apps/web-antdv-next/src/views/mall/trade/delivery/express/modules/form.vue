@@ -44,14 +44,13 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as DeliveryExpressUpdateReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as DeliveryExpressUpdateReqVO;
       await (formData.value?.id
         ? updateDeliveryExpress(data)
         : createDeliveryExpress(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

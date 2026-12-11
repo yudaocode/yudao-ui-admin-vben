@@ -26,25 +26,22 @@ interface Props {
   decimals?: number;
 }
 
-/** 计算环比百分比 */
 const percent = computed(() => {
   const refValue = Number(props.reference);
   const curValue = Number(props.value);
   if (!refValue || refValue === 0) return 0;
   return ((curValue - refValue) / refValue) * 100;
-});
+}); // 环比百分比
 
-/** 格式化今日数据 */
 const formattedValue = computed(() => {
   const numValue = Number(props.value);
   return numValue.toFixed(props.decimals);
-});
+}); // 今日数据
 
-/** 格式化昨日数据 */
 const formattedReference = computed(() => {
   const numValue = Number(props.reference);
   return numValue.toFixed(props.decimals);
-});
+}); // 昨日数据
 </script>
 
 <template>

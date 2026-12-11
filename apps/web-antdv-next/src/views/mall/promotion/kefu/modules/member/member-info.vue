@@ -83,7 +83,6 @@ async function initHistory(val: KeFuConversationRespVO) {
   await getHistoryList();
 }
 
-/** 处理消息列表滚动事件(debounce 限流) */
 const scrollbarRef = ref<InstanceType<any>>();
 const { arrivedState } = useScroll(scrollbarRef);
 const { bottom } = toRefs(arrivedState);

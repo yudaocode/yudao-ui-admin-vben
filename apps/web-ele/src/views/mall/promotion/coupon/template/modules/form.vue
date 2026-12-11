@@ -61,15 +61,14 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const formValues = (await formApi.getValues()) as any;
-    const data = await processSubmitData(formValues);
     try {
+      // 提交请求
+      const formValues = (await formApi.getValues()) as any;
+      const data = await processSubmitData(formValues);
       await (formData.value?.id
         ? updateCouponTemplate(data)
         : createCouponTemplate(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

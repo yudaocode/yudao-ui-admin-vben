@@ -50,12 +50,11 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as ArticleUpdateReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ArticleUpdateReqVO;
       await (formData.value?.id ? updateArticle(data) : createArticle(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

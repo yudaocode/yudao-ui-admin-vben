@@ -78,14 +78,14 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as DeliveryPickUpStoreUpdateReqVO;
     try {
+      // 提交请求
+      const data =
+        (await formApi.getValues()) as DeliveryPickUpStoreUpdateReqVO;
       await (formData.value?.id
         ? updateDeliveryPickUpStore(data)
         : createDeliveryPickUpStore(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

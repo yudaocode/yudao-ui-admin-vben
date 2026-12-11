@@ -43,12 +43,11 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as ProductPropertySaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as ProductPropertySaveReqVO;
       await (formData.value?.id ? updateProperty(data) : createProperty(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
