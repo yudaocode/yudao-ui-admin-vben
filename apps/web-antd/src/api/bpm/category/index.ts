@@ -10,7 +10,7 @@ export interface BpmCategoryPageReqVO extends PageParam {
   createTime?: string[]; // 创建时间
 }
 
-/** 流程分类创建/修改 Request VO */
+/** 流程分类新增/修改 Request VO */
 export interface BpmCategorySaveReqVO {
   id?: number; // 分类编号
   name: string; // 分类名
