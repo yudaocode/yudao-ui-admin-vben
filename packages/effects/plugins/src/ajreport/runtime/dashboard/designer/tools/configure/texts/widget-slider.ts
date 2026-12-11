@@ -21,7 +21,7 @@ import {
   SLIDER_DEFAULT_IMAGES,
   SLIDER_DEFAULT_INTERVAL,
   SLIDER_IMAGE_COUNT,
-} from '../../../../components/widgets/texts/sliderDefaults';
+} from '../../../../components/widgets/texts/slider-defaults';
 
 const imageSlots: WidgetOptionItem[] = [];
 for (let i = 1; i <= SLIDER_IMAGE_COUNT; i++) {

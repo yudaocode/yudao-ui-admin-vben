@@ -1,1 +1,1 @@
-export { default as Echart } from './Echart.vue';
+export { default as Echart } from './echart.vue';

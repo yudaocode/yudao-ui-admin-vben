@@ -26,24 +26,24 @@ import { ElResult, ElTabPane, ElTabs } from 'element-plus';
 import {
   provideLinkageScope,
   resetLinkage,
-} from '../components/core/linkage/linkageState';
+} from '../components/core/linkage/linkage-state';
 import { provideAjDashboardHost } from '../host/context';
-import Icon from '../shims/Icon.vue';
+import Icon from '../shims/icon.vue';
 import { isEmpty, isObject } from '../shims/is';
 import { cloneDeep } from '../shims/lodash';
 import { useMessage } from '../shims/message';
-import ContentMenu from './components/contentMenu.vue';
-import DesignerSidebar from './components/DesignerSidebar.vue';
-import DesignerToolbar from './components/DesignerToolbar.vue';
-import RulerTool from './components/RulerTool.vue'; // 大屏设计页面的标尺
-import DynamicForm from './components/setting/DynamicForm.vue';
-import ShortcutHelp from './components/ShortcutHelp.vue';
-import Widget from './components/WidgetShell.vue';
-import { useLayer } from './composables/useLayer';
-import { usePersist } from './composables/usePersist';
-import { useSelection } from './composables/useSelection';
-import { useShortcuts } from './composables/useShortcuts';
-import { useSnap } from './composables/useSnap';
+import ContentMenu from './components/content-menu.vue';
+import DesignerSidebar from './components/designer-sidebar.vue';
+import DesignerToolbar from './components/designer-toolbar.vue';
+import RulerTool from './components/ruler-tool.vue'; // 大屏设计页面的标尺
+import DynamicForm from './components/setting/dynamic-form.vue';
+import ShortcutHelp from './components/shortcut-help.vue';
+import Widget from './components/widget-shell.vue';
+import { useLayer } from './composables/use-layer';
+import { usePersist } from './composables/use-persist';
+import { useSelection } from './composables/use-selection';
+import { useShortcuts } from './composables/use-shortcuts';
+import { useSnap } from './composables/use-snap';
 import { getToolByCode, widgetTools } from './tools/index';
 
 import '../components/styles/iconfont.scss';

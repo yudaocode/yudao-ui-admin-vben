@@ -23,7 +23,7 @@ defineProps<{
   title: string;
 }>();
 
-const dialogVisible = ref(false); // 弹窗的是否展示
+const dialogVisible = ref(false);
 const rows = ref<Record<string, any>[]>([]); // 打印行：业务页已映射好的数据
 const templateCode = ref(''); // 业务绑定的模板编码
 const loadedCode = ref(''); // 已读取到的模板编码，用作 PDF 文件名

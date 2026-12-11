@@ -144,7 +144,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
   }
 
   return {
-    /** 获得分享信息：不存在、已禁用、已过期时统一返回链接已失效 */
+    /** 查询分享基本信息：不存在、已禁用、已过期时统一返回链接已失效 */
     getShareAccessInfo(code: string) {
       return send<AjShareInfoRespVO>({
         method: 'GET',
@@ -160,7 +160,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
         body: { code, password: password || '' },
       });
     },
-    /** 获得大屏设计内容（匿名）：报表不存在时返回空对象 */
+    /** 查询大屏设计内容（匿名）：报表不存在时返回空对象 */
     getShareDashboard(shareToken: string) {
       return send<AjDashboardDesignRespVO>({
         method: 'GET',
@@ -189,7 +189,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
         shareToken,
       });
     },
-    /** 获得数据报表（匿名）：还没保存过内容时返回空 */
+    /** 查询数据报表（匿名）：还没保存过内容时返回空 */
     getShareDocument(shareToken: string) {
       return send<AjShareDocumentRespVO | null>({
         method: 'GET',
@@ -224,7 +224,7 @@ export function createAjShareAccessApi(options: AjShareAccessApiOptions) {
         shareToken,
       });
     },
-    /** 获得打印模板（匿名） */
+    /** 查询打印模板（匿名） */
     getSharePrint(shareToken: string) {
       return send<AjSharePrintRespVO | null>({
         method: 'GET',

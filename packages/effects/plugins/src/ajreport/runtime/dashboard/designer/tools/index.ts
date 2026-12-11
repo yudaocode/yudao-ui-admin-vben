@@ -9,7 +9,7 @@ import type { ScreenConfig, WidgetTool } from './types';
  * @LastEditTime: 2023-3-9 15:00:35
  */
 import { screenConfig } from './configure/screen';
-import { widgetDefinitions } from './widgetDefinitions';
+import { widgetDefinitions } from './widget-definitions';
 
 /** 工具栏的一个分组 */
 interface WidgetToolGroup {

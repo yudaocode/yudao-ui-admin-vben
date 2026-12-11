@@ -77,5 +77,5 @@ export const AjDashboardDesigner = defineAsyncComponent(
  * 异步组件，只在设计器打开 JSON 编辑时加载 CodeMirror
  */
 export const AjDashboardJsonEditor = defineAsyncComponent(
-  () => import('./host/JsonCodeEditor.vue'),
+  () => import('./host/json-code-editor.vue'),
 );
