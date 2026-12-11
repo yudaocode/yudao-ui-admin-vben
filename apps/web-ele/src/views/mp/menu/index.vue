@@ -13,9 +13,9 @@ import { useVbenForm } from '#/adapter/form';
 import { getSimpleAccountList } from '#/api/mp/account';
 import { deleteMenu, getMenuList, saveMenu } from '#/api/mp/menu';
 
-import iphoneBackImg from './assets/iphone_backImg.png';
-import menuFootImg from './assets/menu_foot.png';
-import menuHeadImg from './assets/menu_head.png';
+import iphoneBackImg from './assets/iphone-back-img.png';
+import menuFootImg from './assets/menu-foot.png';
+import menuHeadImg from './assets/menu-head.png';
 import { Level, MENU_NOT_SELECTED, useGridFormSchema } from './data';
 import Editor from './modules/editor.vue';
 import Previewer from './modules/previewer.vue';
