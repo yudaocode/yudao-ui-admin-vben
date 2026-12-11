@@ -58,7 +58,7 @@ async function handleExport() {
   downloadFileFromBlobPart({ fileName: '结算账户信息.xls', source: data });
 }
 
-/** 修改结算账户默认状态 */
+/** 更新结算账户默认状态 */
 async function handleDefaultStatusChange(
   newStatus: boolean,
   row: ErpAccountRespVO,

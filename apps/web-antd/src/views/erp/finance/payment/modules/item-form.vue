@@ -168,7 +168,7 @@ function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 移除付款明细 */
+/** 移除付款项 */
 async function handleRemove(row: any) {
   const index = tableData.value.findIndex(
     (item) => item.bizId === row.bizId && item.bizType === row.bizType,

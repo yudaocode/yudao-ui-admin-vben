@@ -167,7 +167,7 @@ function handleAddSaleReturn(rows: ErpSaleReturnRespVO[]) {
   emit('update:items', [...tableData.value]);
 }
 
-/** 移除收款明细 */
+/** 移除收款项 */
 function handleRemove(row: any) {
   const index = tableData.value.findIndex(
     (item) => item.bizId === row.bizId && item.bizType === row.bizType,
