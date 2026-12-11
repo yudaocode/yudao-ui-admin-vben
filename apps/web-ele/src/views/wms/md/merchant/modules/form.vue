@@ -47,12 +47,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as WmsMerchantSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as WmsMerchantSaveReqVO;
       await (formData.value?.id ? updateMerchant(data) : createMerchant(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

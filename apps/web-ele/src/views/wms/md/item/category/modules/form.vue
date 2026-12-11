@@ -48,14 +48,13 @@ const [Modal, modalApi] = useVbenModal<{ id?: number; parentId?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as WmsItemCategorySaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as WmsItemCategorySaveReqVO;
       await (formData.value?.id
         ? updateItemCategory(data)
         : createItemCategory(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

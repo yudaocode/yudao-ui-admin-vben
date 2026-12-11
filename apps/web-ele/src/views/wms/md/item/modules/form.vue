@@ -44,23 +44,23 @@ async function resetSkuForm(item?: Partial<WmsItemRespVO>) {
 
 const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
+    if (!skuFormRef.value) return;
     // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) return;
     try {
-      skuFormRef.value?.validate();
+      skuFormRef.value.validate();
     } catch (error) {
       ElMessage.warning((error as Error).message);
       return;
     }
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as WmsItemSaveReqVO;
-    data.skus = skuFormRef.value?.getRows() || [];
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as WmsItemSaveReqVO;
+      data.skus = skuFormRef.value?.getRows() || [];
       await (formData.value?.id ? updateItem(data) : createItem(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
