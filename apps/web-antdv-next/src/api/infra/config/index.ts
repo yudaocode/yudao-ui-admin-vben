@@ -6,7 +6,7 @@ import { requestClient } from '#/api/request';
 export interface ConfigPageReqVO extends PageParam {
   name?: string; // 参数名称，模糊匹配
   key?: string; // 参数键名，模糊匹配
-  type?: number; // 参数类型，参见 SysConfigTypeEnum 枚举
+  type?: number; // 参数类型，参见 ConfigTypeEnum 枚举
   createTime?: string[]; // 创建时间
 }
 
@@ -28,7 +28,7 @@ export interface ConfigRespVO {
   name: string; // 参数名称
   key: string; // 参数键名
   value: string; // 参数键值
-  type: number; // 参数类型，参见 SysConfigTypeEnum 枚举
+  type: number; // 参数类型，参见 ConfigTypeEnum 枚举
   visible: boolean; // 是否可见
   remark?: string; // 备注
   createTime: Date; // 创建时间

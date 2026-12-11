@@ -168,7 +168,7 @@ export interface RedisInfo {
 
 /** Redis 监控信息 Response VO */
 export interface RedisMonitorRespVO {
-  info: RedisInfo; // Redis info 指令结果，具体字段查看 Redis 文档
+  info: RedisInfo; // Redis info 指令结果，具体字段，查看 Redis 文档
   dbSize: number; // Redis key 数量
   commandStats: {
     command: string; // Redis 命令
