@@ -5,7 +5,7 @@ import type { FormType } from './data';
 import type {
   IndicatorResultDetail,
   MesQcIndicatorResultSaveReqVO,
-} from '#/api/mes/qc/indicatorresult';
+} from '#/api/mes/qc/indicator-result';
 
 import { computed, ref } from 'vue';
 
@@ -14,22 +14,21 @@ import { MesQcResultValueType } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
 import {
-  ElDivider,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElInputNumber,
-  ElMessage,
-  ElOption,
-  ElSelect,
-} from 'element-plus';
+  Form as AForm,
+  Divider,
+  Input,
+  InputNumber,
+  message,
+  Select,
+  Textarea,
+} from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
   createIndicatorResult,
   getIndicatorResultDetail,
   updateIndicatorResult,
-} from '#/api/mes/qc/indicatorresult';
+} from '#/api/mes/qc/indicator-result';
 import { $t } from '#/locales';
 
 import { useQcIndicatorResultFormSchema } from './data';
@@ -113,10 +112,10 @@ const [Modal, modalApi] = useVbenModal({
       // 提交请求
       if (formType.value === 'update') {
         await updateIndicatorResult(payload);
-        ElMessage.success($t('ui.actionMessage.operationSuccess'));
+        message.success($t('ui.actionMessage.operationSuccess'));
       } else {
         await createIndicatorResult(payload);
-        ElMessage.success($t('ui.actionMessage.operationSuccess'));
+        message.success($t('ui.actionMessage.operationSuccess'));
       }
       await modalApi.close();
       // 发送操作成功的事件
@@ -170,58 +169,49 @@ const [Modal, modalApi] = useVbenModal({
   <Modal :title="title" class="w-3/5">
     <div class="px-4">
       <Form />
-      <ElDivider>检测值</ElDivider>
-      <!-- 检测值控件由每行 valueType 驱动，逐行渲染：FLOAT/INTEGER 走 ElInputNumber，DICT 走 ElSelect 并按 valueSpecification 解析选项 -->
-      <ElForm label-width="120px">
+      <Divider>检测值</Divider>
+      <!-- 检测值控件由每行 valueType 驱动，逐行渲染：FLOAT/INTEGER 走 InputNumber，DICT 走 Select 并按 valueSpecification 解析选项 -->
+      <AForm :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }">
         <div
           v-for="(item, index) in items"
           :key="item.indicatorId ?? index"
           class="mb-2"
         >
-          <ElFormItem
+          <AForm.Item
             :label="`检测项${index + 1}：${item.indicatorName ?? ''}`"
           >
-            <ElInputNumber
+            <InputNumber
               v-if="
                 item.valueType === MesQcResultValueType.FLOAT ||
                 item.valueType === MesQcResultValueType.INTEGER
               "
-              v-model="item.valueNumber"
-              class="!w-full"
-              controls-position="right"
+              v-model:value="item.valueNumber"
               :precision="item.valueType === MesQcResultValueType.FLOAT ? 4 : 0"
+              class="!w-full"
               placeholder="请输入"
             />
-            <ElInput
+            <Textarea
               v-else-if="item.valueType === MesQcResultValueType.TEXT"
-              v-model="item.value"
+              v-model:value="item.value"
               :rows="2"
-              type="textarea"
               placeholder="请输入检测值"
             />
-            <ElSelect
+            <Select
               v-else-if="item.valueType === MesQcResultValueType.DICT"
-              v-model="item.value"
-              clearable
-              class="!w-full"
+              v-model:value="item.value"
+              allow-clear
+              :options="getValueOptions(item.valueSpecification)"
               placeholder="请选择"
-            >
-              <ElOption
-                v-for="opt in getValueOptions(item.valueSpecification)"
-                :key="opt.value"
-                :label="opt.label"
-                :value="opt.value"
-              />
-            </ElSelect>
-            <ElInput
+            />
+            <Input
               v-else-if="item.valueType === MesQcResultValueType.FILE"
-              v-model="item.value"
+              v-model:value="item.value"
               placeholder="请输入文件地址"
             />
-            <ElInput v-else v-model="item.value" placeholder="请输入" />
-          </ElFormItem>
+            <Input v-else v-model:value="item.value" placeholder="请输入" />
+          </AForm.Item>
         </div>
-      </ElForm>
+      </AForm>
     </div>
   </Modal>
 </template>

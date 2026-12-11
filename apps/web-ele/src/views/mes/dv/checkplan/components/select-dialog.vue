@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/check-plan';
 
 import { nextTick, ref } from 'vue';
 
 import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getCheckPlanPage } from '#/api/mes/dv/checkplan';
+import { getCheckPlanPage } from '#/api/mes/dv/check-plan';
 
 import {
   useCheckPlanSelectGridColumns,

@@ -23,7 +23,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看点检保养项目';
   }
-  return formType.value === 'update' ? '修改点检保养项目' : '新增点检保养项目';
+  return formType.value === 'update' ? '编辑点检保养项目' : '新增点检保养项目';
 });
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 

@@ -1,7 +1,7 @@
 <!-- 点检保养方案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/check-plan';
 import type { ActionItem } from '#/components/table-action/typing';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -17,7 +17,7 @@ import {
   enableCheckPlan,
   exportCheckPlan,
   getCheckPlanPage,
-} from '#/api/mes/dv/checkplan';
+} from '#/api/mes/dv/check-plan';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';

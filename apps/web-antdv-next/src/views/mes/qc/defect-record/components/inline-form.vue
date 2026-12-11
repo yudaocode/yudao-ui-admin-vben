@@ -5,7 +5,7 @@ import type { FormType } from './data';
 import type {
   MesQcDefectRecordRespVO,
   MesQcDefectRecordSaveReqVO,
-} from '#/api/mes/qc/defectrecord';
+} from '#/api/mes/qc/defect-record';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import {
   createDefectRecord,
   getDefectRecord,
   updateDefectRecord,
-} from '#/api/mes/qc/defectrecord';
+} from '#/api/mes/qc/defect-record';
 import { $t } from '#/locales';
 
 import { useDefectRecordInlineFormSchema } from './data';

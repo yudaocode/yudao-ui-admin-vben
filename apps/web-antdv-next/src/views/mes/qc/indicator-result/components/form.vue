@@ -5,7 +5,7 @@ import type { FormType } from './data';
 import type {
   IndicatorResultDetail,
   MesQcIndicatorResultSaveReqVO,
-} from '#/api/mes/qc/indicatorresult';
+} from '#/api/mes/qc/indicator-result';
 
 import { computed, ref } from 'vue';
 
@@ -16,19 +16,20 @@ import { getDictOptions } from '@vben/hooks';
 import {
   Form as AForm,
   Divider,
+  FormItem,
   Input,
   InputNumber,
   message,
   Select,
-  Textarea,
-} from 'ant-design-vue';
+  TextArea,
+} from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import {
   createIndicatorResult,
   getIndicatorResultDetail,
   updateIndicatorResult,
-} from '#/api/mes/qc/indicatorresult';
+} from '#/api/mes/qc/indicator-result';
 import { $t } from '#/locales';
 
 import { useQcIndicatorResultFormSchema } from './data';
@@ -177,9 +178,7 @@ const [Modal, modalApi] = useVbenModal({
           :key="item.indicatorId ?? index"
           class="mb-2"
         >
-          <AForm.Item
-            :label="`检测项${index + 1}：${item.indicatorName ?? ''}`"
-          >
+          <FormItem :label="`检测项${index + 1}：${item.indicatorName ?? ''}`">
             <InputNumber
               v-if="
                 item.valueType === MesQcResultValueType.FLOAT ||
@@ -190,7 +189,7 @@ const [Modal, modalApi] = useVbenModal({
               class="!w-full"
               placeholder="请输入"
             />
-            <Textarea
+            <TextArea
               v-else-if="item.valueType === MesQcResultValueType.TEXT"
               v-model:value="item.value"
               :rows="2"
@@ -209,7 +208,7 @@ const [Modal, modalApi] = useVbenModal({
               placeholder="请输入文件地址"
             />
             <Input v-else v-model:value="item.value" placeholder="请输入" />
-          </AForm.Item>
+          </FormItem>
         </div>
       </AForm>
     </div>

@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProRouteRespVO } from '#/api/mes/pro/route';
 import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
 import type { MesProRouteProductRespVO } from '#/api/mes/pro/route/product';
-import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/productbom';
+import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/product-bom';
 
 import { h, markRaw } from 'vue';
 

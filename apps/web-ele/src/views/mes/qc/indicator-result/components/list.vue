@@ -1,7 +1,7 @@
 <!-- 检测结果列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicatorresult';
+import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicator-result';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -11,7 +11,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteIndicatorResult,
   getIndicatorResultPage,
-} from '#/api/mes/qc/indicatorresult';
+} from '#/api/mes/qc/indicator-result';
 import { $t } from '#/locales';
 
 import { useQcIndicatorResultGridColumns } from './data';

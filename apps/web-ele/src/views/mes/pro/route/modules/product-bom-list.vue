@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProRouteProcessRespVO } from '#/api/mes/pro/route/process';
-import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/productbom';
+import type { MesProRouteProductBomRespVO } from '#/api/mes/pro/route/product-bom';
 
 import { ref, watch } from 'vue';
 
@@ -14,7 +14,7 @@ import { getRouteProcessListByRoute } from '#/api/mes/pro/route/process';
 import {
   deleteRouteProductBom,
   getRouteProductBomList,
-} from '#/api/mes/pro/route/productbom';
+} from '#/api/mes/pro/route/product-bom';
 import { $t } from '#/locales';
 
 import { useRouteProductBomGridColumns } from '../data';

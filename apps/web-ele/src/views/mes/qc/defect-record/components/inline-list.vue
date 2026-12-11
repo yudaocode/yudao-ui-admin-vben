@@ -1,7 +1,7 @@
 <!-- 缺陷记录列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defectrecord';
+import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defect-record';
 
 import { computed, ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteDefectRecord,
   getDefectRecordPage,
-} from '#/api/mes/qc/defectrecord';
+} from '#/api/mes/qc/defect-record';
 import { $t } from '#/locales';
 
 import { useDefectRecordInlineGridColumns } from './data';

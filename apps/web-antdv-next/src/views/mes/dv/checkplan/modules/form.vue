@@ -5,7 +5,7 @@ import type { FormType } from '../data';
 import type {
   MesDvCheckPlanRespVO,
   MesDvCheckPlanSaveReqVO,
-} from '#/api/mes/dv/checkplan';
+} from '#/api/mes/dv/check-plan';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import {
   createCheckPlan,
   getCheckPlan,
   updateCheckPlan,
-} from '#/api/mes/dv/checkplan';
+} from '#/api/mes/dv/check-plan';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
@@ -39,7 +39,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看点检保养方案';
   }
-  return formType.value === 'update' ? '修改点检保养方案' : '新增点检保养方案';
+  return formType.value === 'update' ? '编辑点检保养方案' : '新增点检保养方案';
 });
 const formData = ref<MesDvCheckPlanRespVO>();
 const isDetail = computed(() => formType.value === 'detail');

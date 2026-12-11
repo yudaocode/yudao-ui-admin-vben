@@ -36,7 +36,7 @@ const title = computed(() => {
   if (formType.value === 'detail') {
     return '查看设备';
   }
-  return formType.value === 'update' ? '修改设备' : '新增设备';
+  return formType.value === 'update' ? '编辑设备' : '新增设备';
 });
 const formData = ref<MesDvMachineryRespVO>();
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();

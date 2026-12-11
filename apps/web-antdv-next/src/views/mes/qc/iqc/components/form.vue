@@ -21,7 +21,7 @@ import { useVbenForm } from '#/adapter/form';
 import { createIqc, finishIqc, getIqc, updateIqc } from '#/api/mes/qc/iqc';
 import { $t } from '#/locales';
 
-import { QcIndicatorResultList } from '../../indicatorresult/components';
+import { QcIndicatorResultList } from '../../indicator-result/components';
 import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 

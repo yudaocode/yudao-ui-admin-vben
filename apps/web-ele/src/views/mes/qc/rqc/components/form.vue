@@ -22,7 +22,7 @@ import { useVbenForm } from '#/adapter/form';
 import { createRqc, finishRqc, getRqc, updateRqc } from '#/api/mes/qc/rqc';
 import { $t } from '#/locales';
 
-import { QcIndicatorResultList } from '../../indicatorresult/components';
+import { QcIndicatorResultList } from '../../indicator-result/components';
 import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 

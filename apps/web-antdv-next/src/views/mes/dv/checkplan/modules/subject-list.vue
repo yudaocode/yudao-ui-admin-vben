@@ -5,7 +5,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   MesDvCheckPlanSubjectRespVO,
   MesDvCheckPlanSubjectSaveReqVO,
-} from '#/api/mes/dv/checkplan/subject';
+} from '#/api/mes/dv/check-plan/subject';
 
 import { computed, ref, watch } from 'vue';
 
@@ -19,7 +19,7 @@ import {
   createCheckPlanSubject,
   deleteCheckPlanSubject,
   getCheckPlanSubjectListByPlan,
-} from '#/api/mes/dv/checkplan/subject';
+} from '#/api/mes/dv/check-plan/subject';
 import { $t } from '#/locales';
 import { DvSubjectSelect } from '#/views/mes/dv/subject/components';
 

@@ -5,7 +5,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   MesDvCheckPlanMachineryRespVO,
   MesDvCheckPlanMachinerySaveReqVO,
-} from '#/api/mes/dv/checkplan/machinery';
+} from '#/api/mes/dv/check-plan/machinery';
 
 import { computed, ref, watch } from 'vue';
 
@@ -17,7 +17,7 @@ import {
   createCheckPlanMachinery,
   deleteCheckPlanMachinery,
   getCheckPlanMachineryListByPlan,
-} from '#/api/mes/dv/checkplan/machinery';
+} from '#/api/mes/dv/check-plan/machinery';
 import { $t } from '#/locales';
 import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
 

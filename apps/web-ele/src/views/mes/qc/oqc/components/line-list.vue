@@ -11,7 +11,7 @@ import { MesQcTypeEnum } from '@vben/constants';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getOqcLinePage } from '#/api/mes/qc/oqc/line';
 
-import { DefectRecordInlineList } from '../../defectrecord/components';
+import { DefectRecordInlineList } from '../../defect-record/components';
 import { useLineGridColumns } from '../data';
 
 const props = defineProps<{

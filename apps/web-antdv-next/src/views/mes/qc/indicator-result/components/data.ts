@@ -1,12 +1,12 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicatorresult';
+import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicator-result';
 
 import { h } from 'vue';
 
 import { MesAutoCodeRuleCode } from '@vben/constants';
 
-import { ElButton } from 'element-plus';
+import { Button } from 'antdv-next';
 
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
@@ -37,8 +37,9 @@ export function useQcIndicatorResultFormSchema(
       rules: 'required',
       suffix: () =>
         h(
-          ElButton,
+          Button,
           {
+            type: 'default',
             onClick: async () => {
               const code = await generateAutoCode(
                 MesAutoCodeRuleCode.QC_INDICATOR_RESULT_CODE,
@@ -60,7 +61,7 @@ export function useQcIndicatorResultFormSchema(
     {
       fieldName: 'remark',
       label: '备注',
-      component: 'Textarea',
+      component: 'TextArea',
       formItemClass: 'col-span-2',
       componentProps: {
         placeholder: '请输入备注',

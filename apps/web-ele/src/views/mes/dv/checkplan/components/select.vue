@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/checkplan';
+import type { MesDvCheckPlanRespVO } from '#/api/mes/dv/check-plan';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
@@ -8,7 +8,7 @@ import { CircleX, Search } from '@vben/icons';
 
 import { ElInput, ElTooltip } from 'element-plus';
 
-import { getCheckPlan } from '#/api/mes/dv/checkplan';
+import { getCheckPlan } from '#/api/mes/dv/check-plan';
 import { DictTag } from '#/components/dict-tag';
 
 import DvCheckPlanSelectDialog from './select-dialog.vue';

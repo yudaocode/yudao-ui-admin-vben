@@ -3,7 +3,7 @@
 import type {
   MesProRouteProductBomRespVO,
   MesProRouteProductBomSaveReqVO,
-} from '#/api/mes/pro/route/productbom';
+} from '#/api/mes/pro/route/product-bom';
 
 import { computed, ref } from 'vue';
 
@@ -16,7 +16,7 @@ import {
   createRouteProductBom,
   getRouteProductBom,
   updateRouteProductBom,
-} from '#/api/mes/pro/route/productbom';
+} from '#/api/mes/pro/route/product-bom';
 import { $t } from '#/locales';
 
 import { useRouteProductBomFormSchema } from '../data';

@@ -1,6 +1,6 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicatorresult';
+import type { MesQcIndicatorResultRespVO } from '#/api/mes/qc/indicator-result';
 
 import { h } from 'vue';
 

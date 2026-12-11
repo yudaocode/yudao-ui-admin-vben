@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defectrecord';
+import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defect-record';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
