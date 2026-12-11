@@ -41,13 +41,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MemberGroupUpdateReqVO;
     try {
       // 提交请求
+      const data = (await formApi.getValues()) as MemberGroupUpdateReqVO;
       await (formData.value?.id ? updateGroup(data) : createGroup(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

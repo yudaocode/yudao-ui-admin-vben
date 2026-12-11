@@ -38,13 +38,11 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as MemberTagUpdateReqVO;
     try {
       // 提交请求
+      const data = (await formApi.getValues()) as MemberTagUpdateReqVO;
       await (formData.value?.id ? updateTag(data) : createTag(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
     } finally {

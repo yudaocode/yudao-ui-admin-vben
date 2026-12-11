@@ -40,25 +40,24 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) return;
-    const data = await formApi.getValues();
-    const change = yuanToFen(data.changeBalance);
-    if (!Number.isFinite(change) || change <= 0) {
-      ElMessage.error('变动余额必须大于 0');
-      return;
-    }
-    if (yuanToFen(data.balance) + change * data.changeType < 0) {
-      ElMessage.error('变动后余额不能小于 0');
-      return;
-    }
     modalApi.lock();
     try {
+      const data = await formApi.getValues();
+      const change = yuanToFen(data.changeBalance);
+      if (!Number.isFinite(change) || change <= 0) {
+        ElMessage.error('变动余额必须大于 0');
+        return;
+      }
+      if (yuanToFen(data.balance) + change * data.changeType < 0) {
+        ElMessage.error('变动后余额不能小于 0');
+        return;
+      }
       // 提交请求
       await updateWalletBalance({
         userId: data.id!,
         balance: yuanToFen(data.changeBalance) * data.changeType,
       });
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

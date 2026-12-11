@@ -44,20 +44,18 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) return;
-    // 提交表单
-    const data = (await formApi.getValues()) as MemberSignInConfigUpdateReqVO;
-    if (!((data.point ?? 0) > 0 || (data.experience ?? 0) > 0)) {
-      ElMessage.error('奖励积分与奖励经验至少配置一个');
-      return;
-    }
     modalApi.lock();
     try {
+      const data = (await formApi.getValues()) as MemberSignInConfigUpdateReqVO;
+      if (!((data.point ?? 0) > 0 || (data.experience ?? 0) > 0)) {
+        ElMessage.error('奖励积分与奖励经验至少配置一个');
+        return;
+      }
       // 提交请求
       await (formData.value?.id
         ? updateSignInConfig(data)
         : createSignInConfig(data));
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {

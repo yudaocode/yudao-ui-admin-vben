@@ -34,25 +34,24 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) return;
-    const data = await formApi.getValues();
-    const change = Number(data.changePoint);
-    if (!Number.isInteger(change) || change <= 0) {
-      ElMessage.error('变动积分必须为正整数');
-      return;
-    }
-    if (Number(data.point) + change * data.changeType < 0) {
-      ElMessage.error('变动后积分不能小于 0');
-      return;
-    }
     modalApi.lock();
     try {
+      const data = await formApi.getValues();
+      const change = Number(data.changePoint);
+      if (!Number.isInteger(change) || change <= 0) {
+        ElMessage.error('变动积分必须为正整数');
+        return;
+      }
+      if (Number(data.point) + change * data.changeType < 0) {
+        ElMessage.error('变动后积分不能小于 0');
+        return;
+      }
       // 提交请求
       await updateUserPoint({
         id: data.id,
         point: data.changePoint * data.changeType,
       });
       await modalApi.close();
-      // 发送操作成功的事件
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
     } finally {
