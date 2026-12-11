@@ -56,14 +56,13 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = buildSubmitData(await formApi.getValues());
-    if (!data.objectId) {
-      message.warning('请选择目标对象');
-      modalApi.unlock();
-      return;
-    }
     try {
+      // 提交请求
+      const data = buildSubmitData(await formApi.getValues());
+      if (!data.objectId) {
+        message.warning('请选择目标对象');
+        return;
+      }
       await (data.id
         ? updatePerformanceConfig(data)
         : createPerformanceConfig(data));

@@ -1,4 +1,4 @@
-<!-- 客户限制规则新增和编辑表单 -->
+<!-- 客户限制配置新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   CrmCustomerLimitConfigRespVO,
@@ -24,7 +24,9 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}规则`);
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}客户限制配置`,
+);
 const formData = ref<CrmCustomerLimitConfigRespVO>();
 
 const confType = ref<LimitConfType>(LimitConfType.CUSTOMER_LOCK_LIMIT);
@@ -48,9 +50,10 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmCustomerLimitConfigSaveReqVO;
     try {
+      // 提交请求
+      const data =
+        (await formApi.getValues()) as CrmCustomerLimitConfigSaveReqVO;
       await (formData.value?.id
         ? updateCustomerLimitConfig(data)
         : createCustomerLimitConfig(data));
