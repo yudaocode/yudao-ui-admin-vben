@@ -24,7 +24,7 @@ import SourceConfigForm from './source-config-form.vue';
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}数据规则`);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}数据流转规则`);
 const formData = ref<IotDataRuleRespVO>();
 const sourceConfigRef = ref<InstanceType<typeof SourceConfigForm>>();
 

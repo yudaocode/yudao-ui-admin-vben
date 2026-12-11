@@ -34,7 +34,7 @@ defineOptions({ name: 'IoTRuleSceneForm' });
 const emit = defineEmits<{ success: [] }>();
 
 const formRef = ref();
-const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景规则`);
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景联动`);
 const formData = ref<IotSceneRuleSaveReqVO>(buildEmptyFormData());
 
 const [Drawer, drawerApi] = useVbenDrawer({

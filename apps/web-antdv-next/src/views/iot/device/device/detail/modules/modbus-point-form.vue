@@ -302,7 +302,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交请求
     const data =
       (await formApi.getValues()) as IotDeviceModbusPointRespVO;
     try {
