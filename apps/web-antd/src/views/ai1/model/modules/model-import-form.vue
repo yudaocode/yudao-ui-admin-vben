@@ -28,6 +28,8 @@ const emit = defineEmits<{ success: [] }>();
 /** 远程模型 */
 interface RemoteModel extends AiModelProviderRemoteModelRespVO {
   imported: boolean; // 是否已导入
+  contextTokens?: number; // 上下文窗口，导入时必填；供应商返回的元数据预填，可更正
+  maxOutputTokens?: number; // 输出 Token 上限，导入时必填；供应商返回的元数据预填，可更正
 }
 
 let remoteList: RemoteModel[] | undefined; // 远程模型缓存，关闭弹窗时清空
@@ -126,7 +128,7 @@ const confirmText = computed(() => `导 入（${checkedCount.value}）`);
 
 const [Modal, modalApi] = useVbenModal({
   title: '选择要导入的模型',
-  class: 'w-1/2',
+  class: 'w-[900px]',
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       // 关闭时清空缓存和选择状态

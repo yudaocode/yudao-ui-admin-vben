@@ -13,7 +13,7 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, isAiVideoRunning } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -199,6 +199,9 @@ onBeforeUnmount(stopPolling);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 视频生成" url="https://doc.iocoder.cn/ai/video/" />
+    </template>
     <!-- 高度占满可视区域：左侧表单、右侧作品各自滚动，生成按钮与分页始终可见 -->
     <div class="flex h-full gap-4 overflow-hidden">
       <!-- 左：创作面板 -->

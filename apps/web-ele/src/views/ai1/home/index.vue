@@ -6,7 +6,7 @@ import type { AiSessionRespVO } from '#/api/ai1/session';
 import { computed, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { DocAlert, Page } from '@vben/common-ui';
 
 import dayjs from 'dayjs';
 
@@ -160,6 +160,12 @@ onActivated(() => {
 
 <template>
   <Page>
+    <template #doc>
+      <DocAlert
+        title="AI 大模型演示"
+        url="https://doc.iocoder.cn/ai-preview/"
+      />
+    </template>
     <div class="ai-home">
       <!-- 顶部两栏：左侧继续会话，右侧从 Agent 新建；窄屏先会话后 Agent 堆叠 -->
       <div class="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">

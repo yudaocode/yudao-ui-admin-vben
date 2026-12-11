@@ -24,7 +24,6 @@ import type {
 import { inject } from 'vue';
 
 import { useAjDashboardHost } from '../../../host/context';
-import { useMessage } from '../../../shims/message';
 
 /** 一个查看器（或设计器）实例的取数入口 */
 export interface DashboardDataAccess {
@@ -83,8 +82,8 @@ const notifyDataError = (
     return;
   }
   dataErrorShownAt.set(key, now);
-  // 与宿主请求封装的业务错误提示一致
-  useMessage().notifyError(message);
+  // 与宿主请求封装的业务错误提示一致；直接用发起取数的宿主提示（异步回调里不再按当前活动宿主查找，避免实例卸载后、多个宿主之间串用）
+  host.message.notifyError(message);
 };
 
 /**

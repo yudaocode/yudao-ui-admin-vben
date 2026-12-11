@@ -1,15 +1,14 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue';
 
-import { ElInput } from 'element-plus';
-
+import { useAjDashboardHost } from '../../../host/context';
 import { useWidget, widgetProps } from '../../core/widgets/use-widget';
 
 /**
  * 输入框。
  *
  * 走「组件联动」机制（同下拉框）：按 change（回车或失去焦点）向配置的目标组件发 {value: 输入内容, label: 输入内容}，
- * 目标组件按「参数映射」重新取数。
+ * 目标组件按「参数映射」重新取数。输入框按宿主的组件库显示（host.ui.widgets.Input），本组件算好样式、处理联动。
  */
 defineOptions({ name: 'WidgetInput' });
 
@@ -17,6 +16,7 @@ const props = defineProps(widgetProps);
 const { optionsSetup, optionsStyle, allComponentLinkage, emitLinkage } =
   useWidget(props);
 
+const InputView = useAjDashboardHost().ui.widgets.Input;
 const inputValue = ref('');
 
 const styleObj = computed(() => {
@@ -65,31 +65,11 @@ onMounted(() => {
 });
 </script>
 <template>
-  <ElInput
-    class="widget-input"
-    :style="styleObj"
+  <component
+    :is="InputView"
     v-model="inputValue"
+    :input-style="styleObj"
     :placeholder="placeholder"
     @change="change"
   />
 </template>
-<style scoped lang="scss">
-.widget-input {
-  :deep(.el-input__wrapper) {
-    height: 100%;
-    color: inherit;
-    background: inherit;
-  }
-
-  :deep(.el-input__inner) {
-    height: 100%;
-    font-size: inherit;
-    color: inherit;
-
-    &::placeholder {
-      color: inherit;
-      opacity: 0.6;
-    }
-  }
-}
-</style>

@@ -5,7 +5,7 @@ import type { AiAgentRespVO } from '#/api/ai1/agent';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
 import { Avatar, Empty, Input } from 'antdv-next';
@@ -104,6 +104,9 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
+    </template>
     <MemoryDrawer />
     <Grid table-title="我的记忆">
       <template #toolbar-tools>

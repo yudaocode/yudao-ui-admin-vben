@@ -100,7 +100,10 @@ async function handleFile(evt: Event) {
   try {
     const { snapshot, warnings } =
       current === XLSX_IO_MODE.BROWSER
-        ? await importXlsxInBrowser(file, await loadUniverSheetsIo(props.entry))
+        ? await importXlsxInBrowser(
+            file,
+            await loadUniverSheetsIo(props.entry, 'decodeXlsx'),
+          )
         : await importXlsxOnServer(file, importDocument);
     if (stale() || !(await props.apply(snapshot)) || stale()) {
       return;

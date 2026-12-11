@@ -194,8 +194,11 @@ export const isTextEditingTarget = (target: EventTarget | null) => {
   return false;
 };
 
-/** 是否打开着 Element Plus 的弹窗、抽屉、消息确认框（遮罩可见） */
+/**
+ * 是否打开着弹窗、抽屉、确认框（宿主组件库的对话框可见）：Element Plus、Ant Design Vue、antdv-next 的对话框
+ * 都带 role="dialog"，按可见的对话框判断，不依赖组件库的类名
+ */
 export const hasOpenOverlay = () =>
-  [...document.querySelectorAll('.el-overlay')].some(
+  [...document.querySelectorAll('[role="dialog"]')].some(
     (el) => (el as HTMLElement).getClientRects().length > 0,
   );

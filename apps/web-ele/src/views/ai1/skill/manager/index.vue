@@ -78,6 +78,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <template #doc>
       <DocAlert title="AI 手册" url="https://doc.iocoder.cn/ai/build/" />
+      <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
     </template>
     <Grid table-title="技能列表">
       <template #publicStatus="{ row }">

@@ -4,9 +4,11 @@ import type { DropdownProps } from 'antdv-next';
 
 import type { App, Slots } from 'vue';
 
-import { defineComponent, h } from 'vue';
+import { defineComponent, getCurrentInstance, h } from 'vue';
 
-import FcDesigner from '@form-create/antd-designer';
+// 设计器提供的签名、表格表单等扩展组件（FcEditor、FcTable、FcTitle、SignaturePad、TableForm）的安装函数，
+// 渲染设计器生成的表单需要，无需加载整个设计器
+import installDesignerComponents from '@form-create/antd-designer/dist/components.es.js';
 import formCreate from '@form-create/antdv-next';
 import install from '@form-create/antdv-next/auto-import';
 // 使用 form-create 需额外全局引入 antdv-next 组件
@@ -143,18 +145,6 @@ const ModalCompat = defineComponent({
   },
 });
 
-/**
- * @form-create/antd-designer 的扩展组件（表格表单等）只注册在其内置的 ant-design-vue 驱动上，
- * 这里同步注册到 antdv-next 驱动，设计器生成的规则才能在运行时表单中渲染
- */
-const DESIGNER_COMPONENTS = [
-  'FcEditor',
-  'FcTable',
-  'FcTitle',
-  'SignaturePad',
-  'TableForm',
-];
-
 const components = [
   Alert,
   Badge,
@@ -196,16 +186,32 @@ const components = [
   AreaSelect,
 ];
 
+const installedApps = new WeakSet<App>(); // 已安装 form-create 的应用
+
 // 参考 form-create antdv-next auto-import 文档
 export function setupFormCreate(app: App) {
+  if (installedApps.has(app)) {
+    return;
+  }
+  installedApps.add(app);
   components.forEach((component) => {
     app.component(component.name as string, component);
   });
   app.component('AMessage', message);
-  DESIGNER_COMPONENTS.forEach((name) => {
-    formCreate.component(name, FcDesigner.formCreate.component(name));
-  });
+  // 设计器扩展组件默认只注册在其内置的 ant-design-vue 驱动上，这里注册到 antdv-next 驱动，设计器生成的规则才能在运行时表单中渲染
+  installDesignerComponents(formCreate);
   formCreate.use(install);
   app.use(formCreate);
-  app.use(FcDesigner);
+}
+
+/**
+ * 按需安装 form-create：在使用 form-create 的组件 setup 中同步调用，保证渲染表单前已注册
+ *
+ * 注意：不在 bootstrap 启动时安装，避免 form-create 及设计器扩展组件进入登录、普通列表等首屏
+ */
+export function useFormCreate() {
+  const instance = getCurrentInstance();
+  if (instance) {
+    setupFormCreate(instance.appContext.app);
+  }
 }

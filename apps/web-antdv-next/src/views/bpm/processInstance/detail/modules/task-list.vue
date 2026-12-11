@@ -15,6 +15,7 @@ import { Button } from 'antdv-next';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTaskListByProcessInstanceId } from '#/api/bpm/task';
 import { setConfAndFields2 } from '#/components/form-create';
+import { useFormCreate } from '#/plugins/form-create';
 import { TaskEvidence } from '#/views/bpm/processInstance/components';
 
 /** 任务表单数据 */
@@ -30,6 +31,8 @@ const props = defineProps<{
   id: string;
   loading: boolean;
 }>();
+
+useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
 /** 流转记录的字段 */
 function useGridColumns(): VxeTableGridOptions['columns'] {

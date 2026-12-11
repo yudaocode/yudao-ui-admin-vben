@@ -350,6 +350,18 @@ export function useImportGridColumns(): VxeTableGridOptions['columns'] {
       slots: { default: 'maxOutputTokens' },
     },
     {
+      field: 'contextTokens',
+      title: '上下文窗口',
+      width: 150,
+      slots: { default: 'contextTokens' },
+    },
+    {
+      field: 'maxOutputTokens',
+      title: '输出 Token 上限',
+      width: 150,
+      slots: { default: 'maxOutputTokens' },
+    },
+    {
       field: 'imported',
       title: '状态',
       width: 110,

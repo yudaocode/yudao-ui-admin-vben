@@ -68,6 +68,10 @@
     "./ajreport/dashboard": {
       "types": "./src/ajreport/runtime/dashboard/index.ts",
       "default": "./src/ajreport/runtime/dashboard/index.ts"
+    },
+    "./ajreport/dashboard/designer-shared": {
+      "types": "./src/ajreport/runtime/dashboard/designer-shared.ts",
+      "default": "./src/ajreport/runtime/dashboard/designer-shared.ts"
     }
   },
   "dependencies": {
@@ -101,7 +105,6 @@
     "dayjs": "catalog:",
     "echarts": "catalog:",
     "echarts-wordcloud": "catalog:",
-    "element-plus": "catalog:",
     "jsbarcode": "catalog:",
     "markdown-it": "catalog:",
     "markmap-common": "catalog:",

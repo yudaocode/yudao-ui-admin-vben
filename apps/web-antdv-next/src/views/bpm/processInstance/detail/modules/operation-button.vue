@@ -59,6 +59,7 @@ import {
 import { setConfAndFields2 } from '#/components/form-create';
 import { FileUpload } from '#/components/upload';
 import { $t } from '#/locales';
+import { useFormCreate } from '#/plugins/form-create';
 import { ProcessInstanceTimeline } from '#/views/bpm/processInstance/components';
 
 import Signature from './signature.vue';
@@ -75,6 +76,8 @@ const props = defineProps<{
   writableFields: string[]; // 流程表单可以编辑的字段
 }>();
 const emit = defineEmits<{ success: [] }>();
+
+useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
 const [SignatureModal, signatureModalApi] = useVbenModal({
   connectedComponent: Signature,

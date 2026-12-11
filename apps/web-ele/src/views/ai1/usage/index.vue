@@ -5,7 +5,7 @@ import type { AiUsageReqVO } from '#/api/ai1/usage';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { DocAlert, Page } from '@vben/common-ui';
 import { parseId } from '@vben/utils';
 
 import { ElCard, ElMessage } from 'element-plus';
@@ -120,6 +120,12 @@ onMounted(async () => {
 
 <template>
   <Page>
+    <template #doc>
+      <DocAlert
+        title="AI 用量分析"
+        url="https://doc.iocoder.cn/ai/model-config/#_5-2-用量分析"
+      />
+    </template>
     <div class="flex flex-col gap-4">
       <!-- 搜索工作栏 -->
       <ElCard shadow="never" :body-style="{ paddingBottom: '2px' }">

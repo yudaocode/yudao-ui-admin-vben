@@ -10,8 +10,8 @@ import type { Dayjs } from 'dayjs';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import dayjs from 'dayjs';
-import { ElDatePicker } from 'element-plus';
 
+import { useAjDashboardHost } from '../../../host/context';
 import { useMessage } from '../../../shims/message';
 import { useWidget, widgetProps } from '../../core/widgets/use-widget';
 
@@ -21,12 +21,14 @@ const props = defineProps(widgetProps);
 const { optionsSetup, optionsStyle, emitLinkage, registerLinkageTarget } =
   useWidget(props);
 const message = useMessage();
+// 日期范围选择器按宿主的组件库显示（host.ui.widgets.FormTime）：本组件算好类型、格式、快捷项、可选范围，校验后联动
+const FormTimeView = useAjDashboardHost().ui.widgets.FormTime;
 
 const timeValue = ref<'' | string[]>('');
 /** 选择器上一次的值：新选的时间不合法时恢复成它 */
 let lastValue: '' | string[] = '';
 
-// 日期时间快捷选项（Element Plus：shortcuts，value 返回 [start, end]）
+// 日期时间快捷选项（value 返回 [start, end]，同 Element Plus 的 shortcuts）
 const shortcuts = [
   {
     text: '今天',
@@ -234,30 +236,15 @@ onMounted(() => {
 });
 </script>
 <template>
-  <ElDatePicker
+  <component
+    :is="FormTimeView"
     :key="pickerKey"
-    :style="styleObj"
     v-model="timeValue"
+    :picker-style="styleObj"
     :value-format="valueFormat"
     :shortcuts="shortcutOptions"
     :disabled-date="disabledDate"
-    :type="pickerType"
+    :picker-type="pickerType"
     @change="change"
   />
 </template>
-<!-- 日期范围控件的起止输入框需保持白底深色字，背景色设置只作用在外层容器上；
-     Element Plus 的输入框默认透明，设了半透明背景后文字几乎看不清。
-     日期控件根节点拿不到本组件的 scoped 标记，所以这里用不带 scoped 的样式，并限定在设计器/查看器根类之下 -->
-<style lang="scss">
-.aj-dashboard-designer,
-.aj-dashboard-viewer {
-  .el-date-editor.el-range-editor .el-range-input {
-    color: #606266;
-    background-color: #fff;
-  }
-
-  .el-date-editor.el-range-editor .el-range-separator {
-    color: #303133;
-  }
-}
-</style>

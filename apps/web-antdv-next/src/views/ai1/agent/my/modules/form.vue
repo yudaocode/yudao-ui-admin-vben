@@ -55,6 +55,7 @@ function normalizeAgent(data: Partial<AiAgentRespVO>) {
     skillIds: data.skillIds ?? [],
     mcpIds: data.mcpIds ?? [],
     knowledgeBaseIds: data.knowledgeBaseIds ?? [],
+    subAgentIds: data.subAgentIds ?? [],
   };
 }
 
@@ -70,6 +71,7 @@ const [Modal, modalApi] = useVbenModal({
     AGENT_FORM_DIVIDER_FIELDS.forEach((field) =>
       Reflect.deleteProperty(data, field),
     );
+    data.sandboxConfigId = data.sandboxConfigId || undefined; // 清空时按「无」提交
     try {
       await (formData.value?.id
         ? updateAgentMy(data as AiAgentSaveReqVO)

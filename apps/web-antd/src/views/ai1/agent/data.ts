@@ -5,11 +5,13 @@ import { markRaw } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
+import { isPositiveId } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAgentAdminSimpleList } from '#/api/ai1/agent';
+import { getAgentAdminSimpleList, getSimpleAgentList } from '#/api/ai1/agent';
 import { getSimpleKnowledgeList } from '#/api/ai1/knowledge';
 import { getSimpleMcpList } from '#/api/ai1/mcp';
+import { getUsableSandboxConfigSimpleList } from '#/api/ai1/sandbox';
 import { getSimpleSkillList } from '#/api/ai1/skill';
 import { ModelProviderSelect, ModelSelect } from '#/views/ai1/model/components';
 
@@ -43,6 +45,11 @@ function divider(fieldName: string, title: string): VbenFormSchema {
     formItemClass: 'col-span-2',
   };
 }
+
+/** 编号：安全整数，或后端按十进制字符串序列化的大 ID；提交时原样保留 */
+const idSchema = z
+  .union([z.number(), z.string()])
+  .refine(isPositiveId, '编号无效');
 
 /** 能力：启用后才能选择关联资源 */
 function abilitySelect(
@@ -238,6 +245,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'skillEnabled',
       label: 'SKILL',
       component: 'Switch',
+      componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
       rules: z.boolean().default(false),
     },
     abilitySelect('skillIds', 'skillEnabled', 'SKILL', getSimpleSkillList),
@@ -245,6 +253,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'mcpEnabled',
       label: 'MCP',
       component: 'Switch',
+      componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
       rules: z.boolean().default(false),
     },
     abilitySelect('mcpIds', 'mcpEnabled', 'MCP', getSimpleMcpList),
@@ -252,6 +261,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'knowledgeEnabled',
       label: '知识库',
       component: 'Switch',
+      componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
       rules: z.boolean().default(false),
     },
     abilitySelect(
@@ -261,15 +271,61 @@ export function useFormSchema(): VbenFormSchema[] {
       getSimpleKnowledgeList,
     ),
     {
+      fieldName: 'subAgentEnabled',
+      label: '子 Agent',
+      component: 'Switch',
+      componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
+      rules: z.boolean().default(false),
+    },
+    {
+      fieldName: 'subAgentIds',
+      label: '关联子 Agent',
+      component: 'ApiSelect',
+      componentProps: {
+        // 当前用户可用的 Agent（本人的，或已公开且启用的）；允许选择自身，运行时限制委派深度
+        api: getSimpleAgentList,
+        labelField: 'name',
+        valueField: 'id',
+        mode: 'multiple',
+        allowClear: true,
+        showSearch: true,
+        optionFilterProp: 'label',
+        placeholder: '请选择可委派任务的 Agent',
+      },
+      dependencies: {
+        triggerFields: ['subAgentEnabled'],
+        disabled: (values) => !values.subAgentEnabled,
+      },
+      rules: z.array(idSchema).default([]),
+    },
+    {
+      fieldName: 'sandboxConfigId',
+      label: '沙箱',
+      component: 'ApiSelect',
+      componentProps: {
+        // 当前用户可用的沙箱配置
+        api: getUsableSandboxConfigSimpleList,
+        labelField: 'name',
+        valueField: 'id',
+        allowClear: true,
+        showSearch: true,
+        optionFilterProp: 'label',
+        placeholder: '无（不使用沙箱）',
+      },
+      formItemClass: 'col-span-2',
+    },
+    {
       fieldName: 'webSearchEnabled',
       label: '联网搜索',
       component: 'Switch',
+      componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
       rules: z.boolean().default(false),
     },
     {
       fieldName: 'memoryEnabled',
       label: '长期记忆',
       component: 'Switch',
+      componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
       rules: z.boolean().default(false),
     },
   ];

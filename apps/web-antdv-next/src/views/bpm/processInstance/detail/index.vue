@@ -46,6 +46,7 @@ import { resubmitTask } from '#/api/bpm/task';
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { setConfAndFields2 } from '#/components/form-create';
+import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
 import { registerComponent } from '#/utils';
 import {
@@ -71,6 +72,8 @@ const props = defineProps<{
   id: string; // 流程实例的编号
   taskId?: string; // 任务编号
 }>();
+
+useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
 const { hasAccessByCodes } = useAccess();
 const { closeCurrentTab } = useTabs();

@@ -1,9 +1,18 @@
+import type { InjectionKey, Ref } from 'vue';
+
 import type {
   AiSessionMessageRespVO,
+  SessionMessageAsk,
+  SessionMessageSubAgent,
   SessionMessageWebPage,
 } from '#/api/ai1/session/message';
 
-import { AiSessionMessagePartTypeEnum } from '@vben/constants';
+import {
+  AiSessionMessagePartTypeEnum,
+  AiSessionMessageRoleEnum,
+  DICT_TYPE,
+} from '@vben/constants';
+import { getDictObj } from '@vben/hooks';
 
 /** 已缓存的会话页实例 key：KeepAlive 按 tab key 区分实例，用于判断目标会话页是否已缓存 */
 export const cachedSessionViewKeys = new Set<string>();
@@ -17,6 +26,31 @@ export interface AiSessionMessageItem
   extends AiSessionMessageRespVO {
   errorMessage?: string; // 错误提示：来自 SSE 的 error 事件，不落库
   interrupted?: boolean; // 是否已中断接收：切换会话、断线时标记，服务端可能仍在生成
+  compacting?: boolean; // 是否正在整理上下文：来自 SSE 的 compaction 事件，不落库
+}
+
+/**
+ * 根会话页面提供的会话更新：子会话抽屉不建连接，按它回读
+ *
+ * version：页面每收到一次子 Agent 结束或会话更新加一；viewers：打开着的子会话抽屉数，大于 0 时页面空闲也跟随会话
+ */
+export const AI_SESSION_UPDATE_KEY: InjectionKey<{
+  version: Ref<number>;
+  viewers: Ref<number>;
+}> = Symbol('AiSessionUpdate');
+
+/** 是否为用户消息 */
+export function isSessionUserMessage(
+  message: Pick<AiSessionMessageRespVO, 'role'>,
+): boolean {
+  return message.role === AiSessionMessageRoleEnum.USER;
+}
+
+/** 是否为上下文摘要消息 */
+export function isSessionSummaryMessage(
+  message: Pick<AiSessionMessageRespVO, 'role'>,
+): boolean {
+  return message.role === AiSessionMessageRoleEnum.SUMMARY;
 }
 
 /** 获得会话消息的正文：只拼接正文片段，不含思考、工具 */
@@ -27,6 +61,47 @@ export function getSessionMessageText(
     .filter((part) => part.type === AiSessionMessagePartTypeEnum.TEXT)
     .map((part) => part.text)
     .join('');
+}
+
+/** 获得会话消息中 ask_question 的提问：取第一个带提问的工具片段 */
+export function getSessionMessageAsk(
+  message: Pick<AiSessionMessageRespVO, 'parts'>,
+): SessionMessageAsk | undefined {
+  return (message.parts || []).find((part) => part.toolCall?.ask)?.toolCall
+    ?.ask;
+}
+
+/** 字典颜色类型对应的主题色：没有对应时为空 */
+const STATUS_COLORS: Record<string, string> = {
+  danger: 'var(--el-color-danger)',
+  info: 'var(--el-color-info)',
+  primary: 'var(--el-color-primary)',
+  success: 'var(--el-color-success)',
+  warning: 'var(--el-color-warning)',
+};
+
+/** 获得会话消息状态的展示：名称与颜色按字典 ai1_session_message_status；字典里没有时为空 */
+export function getSessionMessageStatusInfo(status?: number) {
+  const dict =
+    status === undefined || status === null
+      ? undefined
+      : getDictObj(DICT_TYPE.AI_SESSION_MESSAGE_STATUS, status);
+  if (!dict) {
+    return undefined;
+  }
+  return { label: dict.label, color: STATUS_COLORS[dict.colorType || ''] };
+}
+
+/** 获得会话消息中 call_agent 的子会话 */
+export function getSessionSubAgents(
+  message: Pick<AiSessionMessageRespVO, 'parts'>,
+): SessionMessageSubAgent[] {
+  return (message.parts || [])
+    .map((part) => part.toolCall?.subAgent)
+    .filter(
+      (subAgent): subAgent is SessionMessageSubAgent =>
+        !!subAgent,
+    );
 }
 
 /** 获得会话消息去重后的网页：按非空链接去重，保留首次出现的；没有链接但有标题或摘要的结果逐条保留 */

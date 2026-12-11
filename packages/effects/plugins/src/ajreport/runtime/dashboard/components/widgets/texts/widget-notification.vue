@@ -1,15 +1,17 @@
 <!--
- * 通知：预览、分享时弹出宿主的通知（ElNotification），设计器里只显示配置预览、不弹出。
+ * 通知：预览、分享时弹出宿主的通知（host.ui.notify，按宿主的组件库显示；源为 ElNotification），设计器里只显示配置预览、不弹出。
  * 参考上游 AJ-Report PR !31（通知，开发中），数据为 [{ title, message, type }]：静态数据，或数据集按字段用途映射。
  * 标题、内容一律按纯文本显示；定时刷新时只弹出新出现的通知，与上一轮相同的不再弹出
  !-->
 <script lang="ts" setup>
-import type { NotificationHandle, NotificationType } from 'element-plus';
+import type {
+  AjDashboardNotifyHandle,
+  AjDashboardNotifyOptions,
+} from '../../../host/ui';
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { ElNotification } from 'element-plus';
-
+import { useAjDashboardHost } from '../../../host/context';
 import { useWidget } from '../../core/widgets/use-widget';
 
 defineOptions({ name: 'WidgetNotification' });
@@ -23,6 +25,9 @@ const props = defineProps({
 });
 const { optionsSetup, optionsData, stopRefresh, loadDynamicData } =
   useWidget(props);
+const host = useAjDashboardHost();
+
+type NotificationType = AjDashboardNotifyOptions['type'];
 
 /** 一条通知 */
 interface NotificationItem {
@@ -56,7 +61,7 @@ const MIN_REFRESH_TIME = 1000;
 
 const items = ref<NotificationItem[]>([]); // 当前数据的通知
 let shownKeys = new Set<string>(); // 已弹出、且仍在当前数据里的通知
-const handles = new Set<NotificationHandle>(); // 未关闭的通知，卸载时关闭
+const handles = new Set<AjDashboardNotifyHandle>(); // 未关闭的通知，卸载时关闭
 let unmounted = false; // 已卸载：卸载前发出、之后才返回的取数结果不再弹出通知
 
 /** 转成文本：null、undefined 为空串 */
@@ -126,7 +131,7 @@ const getDuration = (value: unknown) => {
 /** 弹出一条通知：标题、内容按纯文本显示 */
 const notify = (item: NotificationItem) => {
   const setup = optionsSetup.value;
-  const handle = ElNotification({
+  const handle = host.ui.notify({
     title: item.title,
     message: item.message,
     type: item.type,

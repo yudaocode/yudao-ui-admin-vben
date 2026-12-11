@@ -5,7 +5,7 @@ import type { AiAgentMemoryRespVO } from '#/api/ai1/memory';
 
 import { ref } from 'vue';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
@@ -126,6 +126,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Memory 记忆" url="https://doc.iocoder.cn/ai/memory/" />
+    </template>
     <DetailModal />
     <FormModal @success="handleRefresh" />
     <Grid table-title="长期记忆列表">

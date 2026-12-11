@@ -1,5 +1,5 @@
 /*
- * 通知：预览、分享时按数据弹出宿主的通知（element-plus 的 ElNotification），设计器里显示配置预览。
+ * 通知：预览、分享时按数据弹出宿主的通知（host.ui.notify，按宿主的组件库显示；源为 ElNotification），设计器里显示配置预览。
  * 参考上游 AJ-Report PR !31（通知，开发中）：数据为 [{ title, message, type }]，静态数据或数据集字段映射
  */
 import type { WidgetTool } from '../../types';

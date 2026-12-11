@@ -31,10 +31,10 @@ import {
   isShareAccessRejected,
 } from '@vben/plugins/ajreport';
 import {
+  canExportXlsxInBrowser,
   DOCX_MIME_TYPE,
   exportXlsxInBrowser,
   getPagingFallbackReason,
-  getUniverIoCapabilities,
   getViewConfig,
   loadUniverSheetsIo,
   paginateSnapshot,
@@ -52,6 +52,7 @@ import {
   ElDropdownItem,
   ElDropdownMenu,
   ElMessage,
+  ElNotification,
   ElPagination,
   ElResult,
   ElSwitch,
@@ -127,7 +128,7 @@ const paramGroups = ref<ParamGroup[]>([]); // 查询表单
 const collapsed = ref(false); // 查询条件默认展开
 const querying = ref(false); // 打开页面的首次加载（读模板、首次预览）、查询、重置进行中：期间不再发起查询、重置
 const exporting = ref(false);
-const xlsxExportCapable = ref(false); // 资源包开放浏览器 xlsx 导出（见 getUniverIoCapabilities）
+const xlsxExportCapable = ref(false); // 资源包开放浏览器 xlsx 导出（见 canExportXlsxInBrowser）
 // 展示分页的状态：available 为查看设置开启了分页且有可分页的工作表；on 为查看者没有临时关掉分页；
 // fallback 为分页的工作表不能分页的原因（生效的筛选、不能按页映射的条件格式），非空时回退到完整工作表并提示
 const paging = reactive({
@@ -674,28 +675,38 @@ async function fetchExportFile(exportType: string): Promise<Blob> {
 
 /**
  * 浏览器处理导出 xlsx：只把屏幕上这一版预览的完整快照（后台或匿名预览接口按同一权限取好数，不是分页、收起空白后的显示用快照）编码成 xlsx，
- * 不重新取数、不请求服务端。加载编解码期间离开页面时不下载（返回 null）；重新查询、换了报表时不导出，避免与屏幕上的表格不一致
+ * 不重新取数、不请求服务端。加载编解码、编码期间离开页面时不下载（返回 null）；重新查询、换了报表时不导出，避免与屏幕上的表格不一致。
+ * warnings 是编码器报告的没有保留或已降级的内容，文件照常下载
  */
-async function encodeBrowserXlsx(): Promise<Blob | null> {
+async function encodeBrowserXlsx(): Promise<null | {
+  blob: Blob;
+  warnings: string[];
+}> {
   const snapshot = currentSnapshot;
   const identity = output.value?.identity;
   if (!outputReady.value || !snapshot) {
     throw new Error('还没有预览结果，请先查询');
   }
-  const io = await loadUniverSheetsIo('sheets');
+  const assertCurrent = () => {
+    if (
+      !outputReady.value ||
+      currentSnapshot !== snapshot ||
+      output.value?.identity !== identity
+    ) {
+      throw new Error('预览已经更新，请重新导出');
+    }
+  };
+  const io = await loadUniverSheetsIo('sheets', 'encodeXlsxWithReport');
   if (unmounted) {
     return null;
   }
-  if (
-    !outputReady.value ||
-    currentSnapshot !== snapshot ||
-    output.value?.identity !== identity
-  ) {
-    throw new Error('预览已经更新，请重新导出');
+  assertCurrent();
+  const { bytes, warnings } = await exportXlsxInBrowser(snapshot, io);
+  if (unmounted) {
+    return null;
   }
-  return new Blob([exportXlsxInBrowser(snapshot, io)], {
-    type: XLSX_MIME_TYPE,
-  });
+  assertCurrent();
+  return { blob: new Blob([bytes], { type: XLSX_MIME_TYPE }), warnings };
 }
 
 /**
@@ -722,16 +733,25 @@ async function handleExport(
   }
   const fileName =
     (currentReportCode.value || props.fileName || 'report') + ext;
+  // 上一次导出、打印还没结束时不重复发起
+  if (exporting.value) {
+    return;
+  }
   exporting.value = true;
   try {
-    const blob = browser
+    const result = browser
       ? await encodeBrowserXlsx()
-      : await fetchExportFile(exportType);
-    if (blob) {
+      : { blob: await fetchExportFile(exportType), warnings: [] as string[] };
+    if (result) {
       downloadFileFromBlobPart({
         fileName,
-        source: new Blob([blob], { type: mimeType }),
+        source: new Blob([result.blob], { type: mimeType }),
       });
+      if (result.warnings.length > 0) {
+        ElNotification.warning({
+          message: `文件已导出，但以下内容可能没有保留：${result.warnings.join('；')}`,
+        });
+      }
     }
   } catch (error: any) {
     // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
@@ -833,6 +853,14 @@ async function createSheet(
       mode: 'view',
       hideHeaders: !!viewConfig?.hideHeaders,
     });
+    if (unmounted) {
+      return false;
+    }
+    // 表格挂载成功后再查浏览器 xlsx 导出能力：复用表格已加载的 sheets 入口，资源包首次加载失败、之后恢复时随之刷新
+    const capable = await canExportXlsxInBrowser();
+    if (!unmounted) {
+      xlsxExportCapable.value = capable;
+    }
     return !unmounted;
   } catch (error) {
     // 加载失败（如资源包下载失败）时 UniverSheet 已在组件内给出提示；屏幕上没有表格，导出、打印不可用（见 sheetReady）
@@ -873,12 +901,6 @@ watch(viewIdentity, () => {
 onMounted(() => {
   if (hasViewPermission.value) {
     void loadInitial();
-    // 查资源包是否开放浏览器 xlsx 导出（与首次预览并行；清单每个页面只读一次，不请求后台）
-    void getUniverIoCapabilities('sheets').then((capabilities) => {
-      if (!unmounted) {
-        xlsxExportCapable.value = !!capabilities.xlsxExport;
-      }
-    });
   }
 });
 

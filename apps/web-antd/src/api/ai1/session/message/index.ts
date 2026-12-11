@@ -19,6 +19,70 @@ export interface SessionMessageToolCall {
   error?: string; // 错误信息
   startTime?: number; // 开始时间
   endTime?: number; // 结束时间
+  ask?: SessionMessageAsk; // 提问，仅 ask_question 有
+  todos?: SessionMessageTodo[]; // 计划清单快照，仅 todo_write 有
+  subAgent?: SessionMessageSubAgent; // 子会话，仅 call_agent 有
+}
+
+/** call_agent 的子会话：状态与 Token 在读取消息列表时补齐 */
+export interface SessionMessageSubAgent {
+  sessionId: number; // 子会话编号
+  messageId: number; // 子会话的助手消息编号
+  agentId?: number; // 子 Agent 编号
+  agentName?: string; // 子 Agent 名称
+  background?: boolean; // 是否后台执行
+  status?: number; // 子会话助手消息的状态，参见 AiSessionMessageStatusEnum 枚举
+  totalTokens?: number; // 子会话消耗的 Token 数
+}
+
+/** 后台子 Agent 的结束通知 */
+export interface SessionMessageNotice {
+  sessionId: number; // 子会话编号
+  messageId: number; // 子会话的助手消息编号
+  toolCallId?: string; // 发起 call_agent 的工具调用编号
+  agentId?: number; // 子 Agent 编号
+  agentName?: string; // 子 Agent 名称
+  description?: string; // 任务描述
+  status?: number; // 子会话助手消息的终态
+  text?: string; // 返回给模型的结果
+}
+
+/** ask_question 的选项 */
+export interface SessionMessageAskOption {
+  label: string; // 选项文字
+  description?: string; // 选项说明
+}
+
+/** ask_question 的问题 */
+export interface SessionMessageAskQuestion {
+  question: string; // 问题
+  header?: string; // 简短标签
+  options: SessionMessageAskOption[]; // 选项
+  multiSelect?: boolean; // 是否多选
+}
+
+/** ask_question 的单题回答 */
+export interface SessionMessageAskAnswer {
+  options?: string[]; // 选中的选项文字
+  text?: string; // 自定义回答
+  skipped?: boolean; // 是否明确跳过本题
+}
+
+/** ask_question 的提问 */
+export interface SessionMessageAsk {
+  toolCallId: string; // 工具调用编号，回答时回传
+  toolName?: string; // 工具名
+  questions: SessionMessageAskQuestion[]; // 问题
+  answers?: SessionMessageAskAnswer[]; // 回答：为空时待回答，非空时已回答
+  answerTime?: number; // 回答时间
+  continuationMessageId?: number; // 续接的助手消息编号
+}
+
+/** todo_write 的计划事项 */
+export interface SessionMessageTodo {
+  content: string; // 事项
+  activeForm?: string; // 进行中的描述
+  status: string; // 状态，参见 AiSessionMessageTodoStatusEnum 枚举
 }
 
 /** 消息片段 */
@@ -27,6 +91,8 @@ export interface SessionMessagePart {
   type: string; // 片段类型，参见 AiSessionMessagePartTypeEnum
   text?: string; // 文本内容（text / reasoning）
   toolCall?: SessionMessageToolCall; // 工具调用（tool）
+  compaction?: Record<string, any>; // 上下文压缩记录（compaction），仅上下文摘要消息有，界面不展示
+  notice?: SessionMessageNotice; // 后台子 Agent 的结束通知（notice）
 }
 
 /** 知识库引用分块 */
@@ -54,7 +120,7 @@ export interface SessionMessageWebPage {
 export interface AiSessionMessageRespVO {
   id: number; // 编号；助手消息的编号同时作为续传的结果流标识
   sessionId: number; // 会话编号
-  role: string; // 角色，参见 AiSessionMessageRoleEnum 枚举
+  role: string; // 角色，参见 AiSessionMessageRoleEnum 枚举：user / assistant / summary
   parts: SessionMessagePart[]; // 消息片段
   status: number; // 状态，参见 AiSessionMessageStatusEnum 枚举
   modelId?: number; // 实际使用的模型编号
@@ -86,9 +152,16 @@ export interface AiSessionMessageSendReqVO {
   reasoningLevel?: string; // 本轮思考档位，为空时使用模型默认档位
 }
 
+/** AI 会话消息回答提问 Request VO */
+export interface AiSessionMessageAnswerReqVO {
+  messageId: number; // 提问所在的助手消息编号
+  toolCallId: string; // 提问的工具调用编号
+  answers: SessionMessageAskAnswer[]; // 回答，与问题一一对应；跳过的题传 skipped 为 true
+}
+
 /** AI 会话消息 SSE 事件 */
 export interface SessionStreamEvent {
-  event: string; // 事件类型，stream/delta/part/refs/usage/ping/done/error
+  event: string; // 事件类型，参见 AiSessionStreamEventEnum 枚举
   data: any; // 事件数据（JSON 解析后的结果）
   id?: string; // 事件编号，断线后携带它续传
 }
@@ -134,6 +207,10 @@ function openSessionStream(
       ) {
         return;
       }
+      // 网关、服务暂不可用（5xx）：与网络错误一样只抛出，由调用方按断线续传，不当作生成终态
+      if (response.status >= 500) {
+        throw new Error(`会话请求失败（HTTP ${response.status}）`);
+      }
       // 校验、权限等错误可能返回 JSON，交给现有 error 事件展示并终止断线重试
       let errorMessage = response.ok
         ? '会话响应格式异常，请稍后重试'
@@ -168,9 +245,6 @@ function openSessionStream(
   });
 }
 
-// 进行中的停止请求，key 为会话编号；停止按会话定位生成中的消息，迟到的请求会停掉同会话的下一条回复
-const pendingStops = new Map<number, Promise<unknown>>();
-
 /** 查询【我的】会话消息列表 */
 export function getSessionMessageMyList(sessionId: number) {
   return requestClient.get<AiSessionMessageRespVO[]>(
@@ -193,23 +267,11 @@ export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
   );
 }
 
-/** 停止【我的】会话生成 */
-export async function stopSessionMessageMy(sessionId: number) {
-  const promise = requestClient.post<boolean>(
-    `/ai1/session/message/stop-my?sessionId=${sessionId}`,
+/** 停止【我的】正在生成的助手消息：只停止这一条，迟到的请求不会停掉之后的新一轮 */
+export function stopSessionMessageMy(messageId: number) {
+  return requestClient.post<boolean>(
+    `/ai1/session/message/stop-my?messageId=${messageId}`,
   );
-  // 与同会话之前的停止请求合并等待，结束后才允许发送
-  const settled = Promise.all([
-    pendingStops.get(sessionId),
-    promise.catch(() => {}),
-  ]);
-  pendingStops.set(sessionId, settled);
-  void settled.then(() => {
-    if (pendingStops.get(sessionId) === settled) {
-      pendingStops.delete(sessionId);
-    }
-  });
-  return await promise;
 }
 
 /** 发送消息（流式） */
@@ -218,10 +280,6 @@ export async function sendSessionMessageStream(
   controller: AbortController,
   handlers: SessionStreamHandlers,
 ) {
-  // 先等同会话的停止请求全部结束（含等待期间新发起的），避免它们停掉这条新回复
-  while (pendingStops.has(data.sessionId)) {
-    await pendingStops.get(data.sessionId);
-  }
   if (controller.signal.aborted) {
     return;
   }
@@ -233,7 +291,15 @@ export async function sendSessionMessageStream(
   );
 }
 
-/** 断线续传（流式） */
+/**
+ * 回答提问（可逐题跳过）：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口。
+ * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
+ */
+export function answerSessionMessage(data: AiSessionMessageAnswerReqVO) {
+  return requestClient.post<number>('/ai1/session/message/answer', data);
+}
+
+/** 断线续传（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复 */
 export function resumeSessionMessageStream(
   messageId: number,
   lastEventId: string | undefined,

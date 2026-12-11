@@ -1,24 +1,50 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSessionRespVO } from '#/api/ai1/session';
-import type { AiSessionMessageRespVO } from '#/api/ai1/session/message';
+import type {
+  AiSessionMessageRespVO,
+  SessionMessageSubAgent,
+} from '#/api/ai1/session/message';
 
 import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 
-import { ElDivider } from 'element-plus';
+import { ElButton, ElDivider } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSessionMessagePage } from '#/api/ai1/session/message';
 import { useDescription } from '#/components/description';
 import { formatSessionMessageExtraText } from '#/views/ai1/utils/format';
-import { getSessionMessageText } from '#/views/ai1/utils/session';
+import {
+  getSessionMessageText,
+  getSessionSubAgents,
+} from '#/views/ai1/utils/session';
 
 import { useDetailSchema, useMessageGridColumns } from '../data';
 
 const formData = ref<AiSessionRespVO>(); // 当前查看的会话
+const parentSessions = ref<AiSessionRespVO[]>([]); // 下钻前的上层会话：子会话可继续下钻，逐级返回
+
+/** 查看子 Agent 会话：子会话只读，按子会话编号加载消息 */
+function openSubAgent(subAgent: SessionMessageSubAgent) {
+  const parent = formData.value!;
+  parentSessions.value.push(parent);
+  formData.value = {
+    id: subAgent.sessionId,
+    title: `子 Agent 会话（上层会话 ${parent.id}）`,
+    agentId: subAgent.agentId,
+    agentName: subAgent.agentName,
+    userId: parent.userId,
+    userNickname: parent.userNickname,
+  } as AiSessionRespVO;
+}
+
+/** 返回上层会话 */
+function backToParent() {
+  formData.value = parentSessions.value.pop();
+}
 
 const { hasAccessByCodes } = useAccess();
 const showMessageGrid = computed(
@@ -61,12 +87,14 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange(isOpen: boolean) {
     if (!isOpen) {
       formData.value = undefined;
+      parentSessions.value = [];
       return;
     }
     const data = modalApi.getData() as AiSessionRespVO;
     if (!data?.id) {
       return;
     }
+    parentSessions.value = [];
     formData.value = data;
   },
 });
@@ -79,6 +107,11 @@ const [Modal, modalApi] = useVbenModal({
     :show-cancel-button="false"
     :show-confirm-button="false"
   >
+    <div v-if="parentSessions.length > 0" class="mb-2">
+      <ElButton type="primary" link size="small" @click="backToParent">
+        ← 返回上层会话 {{ parentSessions[parentSessions.length - 1]?.id }}
+      </ElButton>
+    </div>
     <Descriptions :data="formData" />
     <template v-if="showMessageGrid">
       <ElDivider content-position="left">消息正文</ElDivider>
@@ -97,6 +130,24 @@ const [Modal, modalApi] = useVbenModal({
             class="mt-1 break-words text-xs text-muted-foreground"
           >
             {{ formatSessionMessageExtraText(row) }}
+          </div>
+          <!-- 子 Agent：下钻查看只读子会话 -->
+          <div
+            v-for="subAgent in getSessionSubAgents(row)"
+            :key="subAgent.sessionId"
+            class="mt-1 text-xs"
+          >
+            <ElButton
+              type="primary"
+              link
+              size="small"
+              class="!text-xs"
+              @click="openSubAgent(subAgent)"
+            >
+              子 Agent · {{ subAgent.agentName || subAgent.agentId
+              }}{{ subAgent.background ? '（后台）' : '' }} · 子会话
+              {{ subAgent.sessionId }}
+            </ElButton>
           </div>
         </template>
       </Grid>

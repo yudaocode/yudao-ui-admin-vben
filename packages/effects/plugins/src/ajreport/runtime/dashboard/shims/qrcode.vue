@@ -11,7 +11,8 @@ import type { QrcodeLogo } from './qrcode';
 
 import { computed, nextTick, onBeforeUnmount, ref, unref, watch } from 'vue';
 
-import { vLoading } from 'element-plus';
+import { VbenLoading } from '@vben-core/shadcn-ui';
+
 import QRCode from 'qrcode';
 
 import Icon from './icon.vue';
@@ -343,12 +344,7 @@ const disabledClick = () => {
 </script>
 
 <template>
-  <div
-    v-loading="loading"
-    class="relative inline-block"
-    :class="[prefixCls]"
-    :style="wrapStyle"
-  >
+  <div class="relative inline-block" :class="[prefixCls]" :style="wrapStyle">
     <component :is="tag" ref="wrapRef" @click="clickCode" />
     <div
       v-if="disabled"
@@ -357,14 +353,11 @@ const disabledClick = () => {
       @click="disabledClick"
     >
       <div class="absolute left-[50%] top-[50%] font-bold">
-        <Icon
-          :size="30"
-          color="var(--el-color-primary)"
-          icon="ep:refresh-right"
-        />
+        <Icon :size="30" color="hsl(var(--primary))" icon="ep:refresh-right" />
         <div>{{ disabledText }}</div>
       </div>
     </div>
+    <VbenLoading :spinning="loading" />
   </div>
 </template>
 

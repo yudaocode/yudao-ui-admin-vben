@@ -74,7 +74,6 @@ import { isEmpty } from '@vben/utils';
 import { message, Modal, notification } from 'antdv-next';
 
 import { uploadFile as uploadFileApi } from '#/api/infra/file';
-import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { FileUpload, ImageUpload } from '#/components/upload';
 
 import { DatePicker, RangePicker } from './date-picker';
@@ -157,6 +156,10 @@ const Upload = defineAsyncComponent(
 const Image = defineAsyncComponent(() => import('antdv-next/dist/image/index'));
 const PreviewGroup = defineAsyncComponent(() =>
   import('antdv-next/dist/image/index').then((res) => res.ImagePreviewGroup),
+);
+// 富文本编辑器按需加载，避免进入登录、普通列表等首屏
+const RichTextarea = defineAsyncComponent(() =>
+  import('#/components/tinymce').then((res) => res.Tinymce),
 );
 
 const withDefaultPlaceholder = (

@@ -151,8 +151,8 @@ export function useModelFormSchema(): VbenFormSchema[] {
       component: 'InputNumber',
       help: '一次请求输入、输出合计的 Token 上限，按供应商的模型说明填写；会话每轮的输入预算是它减去本轮的输出预留',
       componentProps: {
-        controlsPosition: 'right',
         class: '!w-full',
+        controlsPosition: 'right',
         min: 1,
         precision: 0,
         placeholder: '请输入上下文窗口',
@@ -338,6 +338,18 @@ export function useImportGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 200,
     },
     // 上下文窗口、输出上限按供应商返回的元数据预填，可以更正；勾选的模型两项都必须填写
+    {
+      field: 'contextTokens',
+      title: '上下文窗口',
+      width: 150,
+      slots: { default: 'contextTokens' },
+    },
+    {
+      field: 'maxOutputTokens',
+      title: '输出 Token 上限',
+      width: 150,
+      slots: { default: 'maxOutputTokens' },
+    },
     {
       field: 'contextTokens',
       title: '上下文窗口',

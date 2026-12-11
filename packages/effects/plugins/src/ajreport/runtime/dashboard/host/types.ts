@@ -19,6 +19,7 @@ import type {
   AjDashboardWidgetValueVO,
   AjDashboardWidgetVO,
 } from '../../../types';
+import type { AjDashboardDesignerUi, AjDashboardUi } from './ui';
 
 // 源工程 @/api/report/ajreport/dashboard 的类型：名字保持不变，渲染组件按原名引用
 export type {
@@ -115,15 +116,16 @@ export interface AjDashboardHostApi {
   ) => Promise<string>;
 }
 
-/** 提示：不传时用 Element Plus 的 ElMessage、ElMessageBox（与源一致） */
+/** 提示：宿主按自己的组件库实现（源为 Element Plus 的 ElMessage、ElMessageBox、ElNotification） */
 export interface AjDashboardHostMessage {
-  confirm?: (content: string, title?: string) => Promise<unknown>;
-  error?: (content: string) => void;
-  info?: (content: string) => void;
+  /** 确认框：确定时 resolve，取消时 reject */
+  confirm: (content: string, title: string) => Promise<unknown>;
+  error: (content: string) => void;
+  info: (content: string) => void;
   /** 管理端组件取数失败的合并提示（源为 ElNotification.error） */
-  notifyError?: (content: string) => void;
-  success?: (content: string) => void;
-  warning?: (content: string) => void;
+  notifyError: (content: string) => void;
+  success: (content: string) => void;
+  warning: (content: string) => void;
 }
 
 /**
@@ -144,10 +146,10 @@ export interface AjDashboardHostModules {
 export interface AjDashboardHost {
   api: AjDashboardHostApi;
   /**
-   * Element Plus 的语言包（分页、日期选择等内置文字），如 import('element-plus/es/locale/lang/en')；
-   * 不传时用简体中文（同源默认语言）
+   * 设计器的界面（左侧栏、顶部按钮区、右侧配置面板、快捷键帮助），按宿主的组件库实现（见 ui.ts）；
+   * 只有设计器页面需要，查看器、匿名分享不传，避免把设计器界面带进查看器的加载块
    */
-  elementPlusLocale?: Record<string, any>;
+  designerUi?: AjDashboardDesignerUi;
   /**
    * 当前登录身份（访问令牌、租户、访问租户）：相同身份的同样取数才合并在途请求（源 getDataAccessScope 的管理端分支）
    */
@@ -164,7 +166,7 @@ export interface AjDashboardHost {
    * 不提供时认为宿主请求封装已提示，运行时不再提示
    */
   isSilentDataError?: (error: unknown) => boolean;
-  message?: AjDashboardHostMessage;
+  message: AjDashboardHostMessage;
   modules?: AjDashboardHostModules;
   /**
    * 设计器「预览」打开的查看器地址（新窗口），query 含 reportCode 与可选的 ajDashboardFit。
@@ -175,4 +177,6 @@ export interface AjDashboardHost {
   shareApi?: AjDashboardShareApi;
   /** 设计器 JSON 配置项的编辑器（v-model、mode、height）；不传时用多行文本框 */
   jsonEditor?: Component;
+  /** 查看器、设计器共用的宿主界面：渲染组件的交互控件、整页状态、详情弹窗、通知、图片预览（见 ui.ts） */
+  ui: AjDashboardUi;
 }

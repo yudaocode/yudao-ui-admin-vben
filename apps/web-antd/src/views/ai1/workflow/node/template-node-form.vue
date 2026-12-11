@@ -1,0 +1,31 @@
+<script lang="ts" setup>
+import { Input } from 'ant-design-vue';
+
+import NodeReferenceTags from './node-reference-tags.vue';
+
+/** AI 工作流：内容模板节点配置 */
+defineOptions({ name: 'AiWorkflowTemplateNodeForm' });
+
+defineProps<{
+  references: string[]; // 可引用变量
+}>();
+
+const config = defineModel<Record<string, any>>('config', { required: true });
+
+/** 点击变量：追加到模板末尾 */
+function handleInsert(reference: string) {
+  config.value.template = (config.value.template || '') + reference;
+}
+</script>
+
+<template>
+  <div class="text-muted-foreground mb-2 text-[13px]">
+    模板内容，输出字段为 output
+  </div>
+  <Input.TextArea
+    v-model:value="config.template"
+    :rows="8"
+    placeholder="例如：你好，{{start.name}}"
+  />
+  <NodeReferenceTags :references="references" @insert="handleInsert" />
+</template>

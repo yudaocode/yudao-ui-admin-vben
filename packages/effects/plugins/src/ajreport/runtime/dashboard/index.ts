@@ -1,18 +1,23 @@
 /**
  * AJ 大屏运行时（查看器、设计器）对宿主的入口（@vben/plugins/ajreport/dashboard）。
  *
- * 本文件只含类型和异步组件：查看器、设计器及其渲染组件、ECharts、地图数据、Element Plus 样式都在各自的懒加载块里，
+ * 本文件只含类型和异步组件：查看器、设计器及其渲染组件、ECharts、地图数据都在各自的懒加载块里，
  * 宿主静态引用本入口不会把它们带进首屏。
+ *
+ * 运行时不依赖组件库：渲染组件里的交互控件、整页状态、详情弹窗、通知、图片预览由 host.ui 提供，设计器的左侧栏、
+ * 顶部按钮区、右侧配置面板、快捷键帮助由 host.designerUi 提供，都按宿主的组件库实现（见 host/ui.ts）；
+ * 设计器界面用到的共享业务逻辑从 @vben/plugins/ajreport/dashboard/designer-shared 取。
  *
  * 用法（宿主路由页）：
  *   <AjDashboardViewer :host="dashboardHost" />                       后台预览，reportCode 取自路由 query
  *   <AjDashboardViewer :host="dashboardHost" :share-token="token" />  匿名分享（分享页 provide 了 AjShareAccessContext 时以上下文为准）
  *   <AjDashboardDesigner :host="dashboardHost" />                      设计器，reportCode 取自路由 query
- * host 的接口见 ./host/types.ts（AjDashboardHost）。
+ * host 的接口见 ./host/types.ts（AjDashboardHost），界面合同见 ./host/ui.ts。
  *
  * 类型边界：画布引擎复用 Vue3 源工程的实现，按源工程的严格度单独检查（./tsconfig.json）。
  * 查看器、设计器入口用 import.meta.glob 懒加载：Vite 照常拆成独立的懒加载块，TypeScript 不沿它进入引擎源码，
- * 宿主应用的类型检查只覆盖本文件、host/types.ts 的调用合同和 JSON 编辑器
+ * 宿主应用的类型检查覆盖本文件、host/types.ts 与 host/ui.ts 的调用合同、JSON 编辑器，以及设计器界面经
+ * designer-shared.ts 引用的业务逻辑
  */
 import type { Component, DefineComponent } from 'vue';
 
@@ -31,6 +36,24 @@ export type {
   AjDashboardHostModules,
   AjDashboardShareApi,
 } from './host/types';
+export type {
+  AjDashboardDateShortcut,
+  AjDashboardDesignerUi,
+  AjDashboardImagePreviewOptions,
+  AjDashboardNotifyHandle,
+  AjDashboardNotifyOptions,
+  AjDashboardResultProps,
+  AjDashboardTableExportDialogProps,
+  AjDashboardTableExportSummary,
+  AjDashboardTablePaginationProps,
+  AjDashboardUi,
+  AjDashboardWidgetButtonProps,
+  AjDashboardWidgetFormTimeProps,
+  AjDashboardWidgetInputProps,
+  AjDashboardWidgetSelectOption,
+  AjDashboardWidgetSelectProps,
+  AjDashboardWidgetViews,
+} from './host/ui';
 
 /** 查看器属性（见 viewer/index.vue） */
 export interface AjDashboardViewerProps {

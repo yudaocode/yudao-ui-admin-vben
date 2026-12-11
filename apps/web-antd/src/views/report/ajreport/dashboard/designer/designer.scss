@@ -1,0 +1,195 @@
+/*
+ * 大屏设计器里 ant-design-vue 控件的深色覆盖（源 assets/styles/screen.scss、index.scss 的 .collapse-input-style，按 antd 的 DOM 改写）。
+ * 背景、边框、文字等主色由各设计器界面外层 ConfigProvider 的深色主题给出（./theme.ts），这里只补主题 token 表达不了的细节：
+ * 页签、配置面板的输入文字色、表格、弹窗。
+ * 与组件库无关的布局、按钮状态、导出下拉菜单、网格背景在运行时共用的设计器样式里（@vben/plugins 的 components/styles/designer.scss）。
+ * 设计器内的规则限定在设计器根类 .aj-dashboard-designer 之下；挂在 body 下的弹窗用专属类 .aj-dashboard-designer-modal
+ */
+.aj-dashboard-designer {
+  /* 左侧栏、右侧配置面板的卡片页签（源 el-tabs--border-card） */
+  &.layout .aj-designer-card-tabs {
+    > .ant-tabs-nav {
+      margin: 0;
+
+      &::before {
+        border-bottom: 0;
+      }
+
+      .ant-tabs-tab {
+        margin: 0 !important;
+        color: #bfcbd9;
+        background-color: #242f3b;
+        border: 0;
+        border-radius: 0 !important;
+      }
+
+      .ant-tabs-tab-active {
+        background-color: #31455d;
+      }
+    }
+
+    > .ant-tabs-content-holder {
+      height: calc(100vh - 39px);
+      overflow: hidden auto;
+      color: #bfcbd9;
+      background-color: #242a30;
+
+      &::-webkit-scrollbar {
+        width: 5px;
+        height: 14px;
+      }
+
+      &::-webkit-scrollbar-track,
+      &::-webkit-scrollbar-thumb {
+        border: 0 solid transparent;
+        border-radius: 1px;
+      }
+
+      &::-webkit-scrollbar-track-piece {
+        background: #29405c;
+      }
+
+      &::-webkit-scrollbar-track {
+        box-shadow: 1px 1px 5px rgb(116 148 170 / 50%) inset;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        min-height: 20px;
+        background-color: #00113a;
+        background-clip: content-box;
+        box-shadow: 0 0 0 5px rgb(116 148 170 / 50%) inset;
+      }
+
+      &::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+    }
+  }
+
+  /* 页签平分整行（源 ElTabs 的 stretch） */
+  .aj-designer-tabs-stretch > .ant-tabs-nav {
+    .ant-tabs-nav-wrap,
+    .ant-tabs-nav-list {
+      flex: 1;
+    }
+
+    .ant-tabs-tab {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  /* 右侧配置面板的表单控件：输入文字浅蓝、标签 12px 灰白、前后缀深灰底（源 .collapse-input-style） */
+  .collapse-input-style {
+    .ant-input,
+    .ant-input-number-input,
+    .ant-select-selection-item,
+    .ant-picker-input > input {
+      color: #a8e3ff;
+    }
+
+    .ant-input::placeholder,
+    .ant-input-number-input::placeholder {
+      color: #c0c4cc;
+    }
+
+    .ant-input-disabled,
+    .ant-input[disabled] {
+      color: #6c7d92;
+      background: #2b3a4d;
+    }
+
+    .ant-input-group-addon {
+      padding: 0 10px;
+      overflow: hidden;
+      color: #a8e3ff;
+      background: #5e6b82;
+      border-color: #3f5673;
+
+      .iconfont {
+        font-size: 12px;
+      }
+    }
+
+    .ant-input-number-handler-wrap {
+      background: #5e6b82;
+    }
+
+    .ant-input-number-handler {
+      color: #a8e3ff;
+      border-color: #3f5673;
+    }
+
+    .ant-form-item-label > label {
+      font-size: 12px;
+      font-weight: normal;
+      color: #bfcbd9;
+    }
+
+    .ant-slider-rail {
+      background-color: #5e6b82;
+    }
+
+    .ant-switch:not(.ant-switch-checked) {
+      background-color: #5e6b82;
+    }
+  }
+
+  /*
+   * 配置控件共用的表格：透明底、12px 灰字、无行分隔线，悬停行深蓝底
+   * （源各配置控件不带 scoped 的 .el-table 样式的并集）
+   */
+  .ant-table-wrapper {
+    .ant-table,
+    .ant-table-thead > tr > th,
+    .ant-table-tbody > tr > td {
+      font-size: 12px;
+      color: #859094;
+      background-color: transparent;
+      border-bottom: 0;
+    }
+
+    .ant-table-thead > tr > th::before {
+      display: none;
+    }
+
+    .ant-table-tbody > tr > td {
+      line-height: 26px;
+    }
+
+    .ant-table-tbody > tr:hover > td,
+    .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+      background-color: #263445 !important;
+    }
+
+    .ant-table-body::-webkit-scrollbar {
+      width: 0;
+      height: 8px;
+    }
+
+    .ant-table-body::-webkit-scrollbar-thumb {
+      background-color: rgb(144 146 152 / 30%);
+      border-radius: 5px;
+    }
+  }
+
+  .button-group .ant-btn {
+    padding: 0;
+  }
+}
+
+/* 设计器配置控件里的弹窗（挂在 body 下）：深色底、白色标题、灰白标签（源 .el-dialog 覆盖） */
+.aj-dashboard-designer-modal {
+  .ant-modal-content,
+  .ant-modal-header {
+    background: #1b1e25;
+  }
+
+  .ant-modal-title {
+    color: #fff;
+  }
+
+  .ant-form-item-label > label {
+    color: #c0c4cc;
+  }
+}

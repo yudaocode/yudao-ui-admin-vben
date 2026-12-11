@@ -6,7 +6,7 @@ import type { AiSkillRespVO } from '#/api/ai1/skill';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { ElLoading, ElMessage, ElTag, ElTooltip } from 'element-plus';
 
@@ -134,6 +134,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <input
       ref="importInputRef"

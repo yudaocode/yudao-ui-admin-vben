@@ -1,20 +1,46 @@
 <script lang="ts" setup>
-import type { SessionMessagePart } from '#/api/ai1/session/message';
+import type {
+  SessionMessageAskAnswer,
+  SessionMessageAsk as SessionMessageAskData,
+  SessionMessagePart,
+} from '#/api/ai1/session/message';
 
-import { AiSessionMessagePartTypeEnum } from '@vben/constants';
+import { computed } from 'vue';
+
+import {
+  AI_SUB_AGENT_TOOL_NAME,
+  AiSessionMessagePartTypeEnum,
+} from '@vben/constants';
 
 import { MarkdownView } from '#/components/markdown-view';
 
+import SessionMessageAsk from './message-ask.vue';
 import SessionMessageReasoning from './message-reasoning.vue';
+import SessionMessageSubAgent from './message-sub-agent.vue';
+import SessionMessageTodo from './message-todo.vue';
 import SessionMessageTool from './message-tool.vue';
 
-/** AI 会话助手消息的片段渲染：text / reasoning / tool；思考、工具为次要信息，正文为主 */
+/** AI 会话助手消息的片段渲染：text / reasoning / tool / notice；思考、工具为次要信息，正文为主 */
 defineOptions({ name: 'AiSessionMessageParts' });
 
 const props = defineProps<{
+  answerable?: boolean; // 提问是否可以回答
+  askExpired?: boolean; // 提问是否已失效
   generating?: boolean; // 是否生成中，生成中时最后一个思考块展开
   parts: SessionMessagePart[]; // 消息片段
+  submitting?: boolean; // 回答是否正在提交
 }>();
+
+const emit = defineEmits<{
+  answer: [
+    ask: SessionMessageAskData,
+    answers: SessionMessageAskAnswer[],
+  ]; // 回答提问
+}>();
+
+const latestTodoPart = computed(() =>
+  props.parts.findLast((part) => part.toolCall?.todos),
+); // 最新一份计划清单所在的片段
 
 /** 是否最后一个片段 */
 function isLastPart(part: SessionMessagePart) {
@@ -30,6 +56,43 @@ function isLastPart(part: SessionMessagePart) {
         v-if="part.type === AiSessionMessagePartTypeEnum.REASONING"
         :reasoning="part.text"
         :active="generating && isLastPart(part)"
+      />
+      <!-- 向用户提问：ask_question 登记成功的片段 -->
+      <SessionMessageAsk
+        v-else-if="
+          part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall?.ask
+        "
+        :ask="part.toolCall.ask"
+        :answerable="answerable"
+        :expired="askExpired"
+        :submitting="submitting"
+        @submit="(answers) => emit('answer', part.toolCall!.ask!, answers)"
+      />
+      <!-- 计划进度：只在最新一份清单的位置展示，之前的清单已被覆盖 -->
+      <template
+        v-else-if="
+          part.type === AiSessionMessagePartTypeEnum.TOOL &&
+          part.toolCall?.todos
+        "
+      >
+        <SessionMessageTodo
+          v-if="part === latestTodoPart"
+          :todos="part.toolCall.todos"
+        />
+      </template>
+      <!-- 子 Agent：call_agent 的调用、后台子 Agent 的结束通知 -->
+      <SessionMessageSubAgent
+        v-else-if="
+          part.type === AiSessionMessagePartTypeEnum.TOOL &&
+          part.toolCall?.name === AI_SUB_AGENT_TOOL_NAME
+        "
+        :tool-call="part.toolCall"
+      />
+      <SessionMessageSubAgent
+        v-else-if="
+          part.type === AiSessionMessagePartTypeEnum.NOTICE && part.notice
+        "
+        :notice="part.notice"
       />
       <!-- 工具调用 -->
       <SessionMessageTool

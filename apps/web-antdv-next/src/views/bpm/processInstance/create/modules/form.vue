@@ -33,6 +33,7 @@ import {
   getApprovalDetail as getApprovalDetailApi,
 } from '#/api/bpm/process-instance';
 import { decodeFields, setConfAndFields2 } from '#/components/form-create';
+import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
 import {
   applySubFormsPermission,
@@ -65,6 +66,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ cancel: [] }>();
+
+useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 const { closeCurrentTab } = useTabs();
 
 const title = computed(
