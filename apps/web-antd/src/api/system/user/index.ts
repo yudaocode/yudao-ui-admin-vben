@@ -65,7 +65,7 @@ export interface UserUpdatePasswordReqVO {
 /** 用户更新状态 Request VO */
 export interface UserUpdateStatusReqVO {
   id: number; // 用户编号
-  status: number; // 状态，见 CommonStatusEnum 枚举
+  status: number; // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** 用户导入 Response VO */
