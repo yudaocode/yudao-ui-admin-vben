@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { handleTree, parseId } from '@vben/utils';
+import { handleTree } from '@vben/utils';
 
 import { ElCard, ElCol, ElRow, ElTree } from 'element-plus';
 
@@ -14,18 +14,12 @@ defineOptions({ name: 'DeptSelectModal' });
 
 const props = withDefaults(
   defineProps<{
-    cancelText?: string; // 取消按钮文本
-    checkStrictly?: boolean; // checkable 状态下节点选择完全受控
-    confirmText?: string; // 确认按钮文本
+    checkStrictly?: boolean; // 父子节点勾选是否互不关联
     multiple?: boolean; // 是否支持多选
-    title?: string; // 标题
   }>(),
   {
-    cancelText: '取消',
-    checkStrictly: false,
-    confirmText: '确认',
+    checkStrictly: true,
     multiple: true,
-    title: '部门选择',
   },
 );
 
@@ -37,81 +31,67 @@ const deptTree = ref<any[]>([]);
 const selectedDeptIds = ref<number[]>([]);
 const deptData = ref<DeptSimpleRespVO[]>([]);
 const treeRef = ref();
+const treeCheckStrictly = computed(
+  () => props.checkStrictly || !props.multiple,
+); // 单选强制父子不联动
 
-const [Modal, modalApi] = useVbenModal<{ selectedList?: DeptSimpleRespVO[] }>(
-  {
-    async onConfirm() {
-      // 获取选中的部门ID（selectedDeptIds 由 handleCheck 实时维护，
-      // 严格/非严格模式下均与树勾选状态一致，无需依赖 treeRef 是否已挂载）
-      const selectedIds: number[] = selectedDeptIds.value;
-
-      const deptArray = deptData.value.filter((dept) =>
-        selectedIds.includes(dept.id!),
-      );
-      emit('confirm', deptArray);
-      // 关闭并提示
-      await modalApi.close();
-    },
-    async onOpenChange(isOpen: boolean) {
-      if (!isOpen) {
-        deptTree.value = [];
-        selectedDeptIds.value = [];
-        return;
-      }
-      // 加载数据
-      const data = modalApi.getData();
-      if (!data) {
-        return;
-      }
-      modalApi.lock();
-      try {
-        deptData.value = await getSimpleDeptList();
-        deptTree.value = handleTree(deptData.value);
-        // 等待 DOM 更新后再设置选中的节点
-        await nextTick();
-        // 设置已选择的部门
-        if (data.selectedList?.length) {
-          const selectedIds = data.selectedList
-            .map((dept: DeptSimpleRespVO) => dept.id)
-            .filter((id): id is number => id !== undefined);
-          selectedDeptIds.value = selectedIds;
-          treeRef.value.setCheckedKeys(selectedIds);
-        }
-      } finally {
-        modalApi.unlock();
-      }
-    },
-    destroyOnClose: true,
+const [Modal, modalApi] = useVbenModal<{ deptIds?: number[] }>({
+  async onConfirm() {
+    const deptArray = deptData.value.filter((dept) =>
+      selectedDeptIds.value.includes(dept.id!),
+    );
+    emit('confirm', deptArray);
+    await modalApi.close();
   },
-);
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      deptTree.value = [];
+      selectedDeptIds.value = [];
+      return;
+    }
+    const deptIds = modalApi.getData()?.deptIds ?? [];
+    modalApi.lock();
+    try {
+      deptData.value = await getSimpleDeptList();
+      // handleTree 会给节点挂 children，用副本构树，confirm 回传的仍是原始精简部门
+      deptTree.value = handleTree(deptData.value.map((dept) => ({ ...dept })));
+      // 等树渲染后再设置已选择的部门；单选只取第一个
+      if (deptIds.length > 0) {
+        await nextTick();
+        treeRef.value.setCheckedKeys(
+          props.multiple ? deptIds : deptIds.slice(0, 1),
+        );
+        selectedDeptIds.value = treeRef.value.getCheckedKeys();
+      }
+    } finally {
+      modalApi.unlock();
+    }
+  },
+  destroyOnClose: true,
+});
 
-/** 处理选中状态变化 */
+/** 处理勾选：多选取全部勾选；单选只认本次点击的节点，勾上即只留它，取消即清空 */
 function handleCheck(
-  _data: any,
+  dept: DeptSimpleRespVO,
   { checkedKeys }: { checkedKeys: (number | string)[] },
 ) {
-  // 确保 checkedKeys 都是 number 类型
-  const keys = checkedKeys.map((key) =>
-    typeof key === 'string' ? (parseId(key) as number) : key,
-  );
-
   if (props.multiple) {
-    selectedDeptIds.value = keys;
-  } else {
-    // 单选模式下，只保留最后选择的节点
-    const lastSelectedId = keys[keys.length - 1];
-    if (lastSelectedId) {
-      selectedDeptIds.value = [lastSelectedId];
-      treeRef.value?.setCheckedKeys([lastSelectedId]);
-    } else {
-      selectedDeptIds.value = [];
-      treeRef.value?.setCheckedKeys([]);
-    }
+    selectedDeptIds.value = checkedKeys as number[]; // node-key 为数字编号
+    return;
   }
+  selectedDeptIds.value = checkedKeys.includes(dept.id) ? [dept.id] : [];
+  treeRef.value.setCheckedKeys(selectedDeptIds.value);
 }
+
+/** 未勾选部门时禁用确认 */
+watch(
+  selectedDeptIds,
+  (ids) => modalApi.setState({ confirmDisabled: ids.length === 0 }),
+  { immediate: true },
+);
 </script>
 <template>
-  <Modal :title="title" key="dept-select-modal" class="w-3/5">
+  <Modal title="部门选择" key="dept-select-modal" class="w-3/5">
     <ElRow class="h-full">
       <ElCol :span="24">
         <ElCard class="h-full">
@@ -120,7 +100,7 @@ function handleCheck(
             ref="treeRef"
             :data="deptTree"
             :props="{ label: 'name', children: 'children' }"
-            :check-strictly="checkStrictly"
+            :check-strictly="treeCheckStrictly"
             :default-expand-all="true"
             show-checkbox
             check-on-click-node

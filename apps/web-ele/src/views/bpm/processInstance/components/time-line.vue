@@ -1,6 +1,7 @@
 <!-- 审批详情的右侧：审批流 -->
 <script lang="ts" setup>
 import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
+import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -161,7 +162,6 @@ const [UserSelectModalComp, userSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 const selectedActivityNodeId = ref<string>();
-const selectedUsers = ref<number[]>([]);
 const customApproveUsers = ref<Record<string, any[]>>({}); // 自定义审批人：key 是 activityId，value 是用户列表
 
 /** 打开选择用户弹窗 */
@@ -173,7 +173,7 @@ function handleSelectUser(activityId: string, selectedList: any[]) {
 }
 
 /** 选择用户完成 */
-function handleUserSelectConfirm(userList: any[]) {
+function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
   if (!selectedActivityNodeId.value) {
     return;
   }
@@ -240,16 +240,6 @@ function hasTaskEvidence(task: any) {
 /** 获取意见文案 */
 function getReasonLabel(nodeType: BpmNodeTypeEnum) {
   return nodeType === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理意见' : '审批意见';
-}
-
-/** 用户选择弹窗关闭 */
-function handleUserSelectClosed() {
-  selectedUsers.value = [];
-}
-
-/** 用户选择弹窗取消 */
-function handleUserSelectCancel() {
-  selectedUsers.value = [];
 }
 
 /** 设置自定义审批人 */
@@ -504,13 +494,6 @@ defineExpose({ setCustomApproveUsers, batchSetCustomApproveUsers });
     </ElTimeline>
 
     <!-- 用户选择弹窗 -->
-    <UserSelectModalComp
-      class="w-3/5"
-      v-model="selectedUsers"
-      :multiple="true"
-      @confirm="handleUserSelectConfirm"
-      @closed="handleUserSelectClosed"
-      @cancel="handleUserSelectCancel"
-    />
+    <UserSelectModalComp class="w-3/5" @confirm="handleUserSelectConfirm" />
   </div>
 </template>

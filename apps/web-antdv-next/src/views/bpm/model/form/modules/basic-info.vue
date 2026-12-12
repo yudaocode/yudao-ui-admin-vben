@@ -64,7 +64,6 @@ const selectedStartDepts = ref<DeptSimpleRespVO[]>([]);
 
 const selectedManagerUsers = ref<UserSimpleRespVO[]>([]);
 const currentSelectType = ref<'manager' | 'start'>('start');
-const selectedUsers = ref<number[]>();
 const rules: Record<string, Rule[]> = {
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
   key: [
@@ -122,15 +121,14 @@ watch(
 /** 打开发起人选择 */
 function openStartUserSelect() {
   currentSelectType.value = 'start';
-  selectedUsers.value = selectedStartUsers.value.map(
-    (user) => user.id,
-  ) as number[];
-  userSelectModalApi.setData({ userIds: selectedUsers.value }).open();
+  userSelectModalApi
+    .setData({ userIds: selectedStartUsers.value.map((user) => user.id) })
+    .open();
 }
 
 /** 打开部门选择 */
 function openStartDeptSelect() {
-  deptSelectModalApi.setData({ selectedList: selectedStartDepts.value }).open();
+  deptSelectModalApi.setData({ deptIds: modelData.value.startDeptIds }).open();
 }
 
 /** 处理部门选择确认 */
@@ -145,10 +143,9 @@ function handleDeptSelectConfirm(depts: DeptSimpleRespVO[]) {
 /** 打开管理员选择 */
 function openManagerUserSelect() {
   currentSelectType.value = 'manager';
-  selectedUsers.value = selectedManagerUsers.value.map(
-    (user) => user.id,
-  ) as number[];
-  userSelectModalApi.setData({ userIds: selectedUsers.value }).open();
+  userSelectModalApi
+    .setData({ userIds: selectedManagerUsers.value.map((user) => user.id) })
+    .open();
 }
 
 /** 处理用户选择确认 */
@@ -163,16 +160,6 @@ function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
           ...modelData.value,
           managerUserIds: userList.map((u) => u.id),
         };
-}
-
-/** 用户选择弹窗关闭 */
-function handleUserSelectClosed() {
-  selectedUsers.value = [];
-}
-
-/** 用户选择弹窗取消 */
-function handleUserSelectCancel() {
-  selectedUsers.value = [];
 }
 
 /** 处理发起人类型变化 */
@@ -428,19 +415,8 @@ defineExpose({ validate });
     </Form>
 
     <!-- 用户选择弹窗 -->
-    <UserSelectModalComp
-      class="w-3/5"
-      v-model:value="selectedUsers"
-      :multiple="true"
-      @confirm="handleUserSelectConfirm"
-      @closed="handleUserSelectClosed"
-      @cancel="handleUserSelectCancel"
-    />
+    <UserSelectModalComp class="w-3/5" @confirm="handleUserSelectConfirm" />
     <!-- 部门选择对话框 -->
-    <DeptSelectModalComp
-      class="w-3/5"
-      :check-strictly="true"
-      @confirm="handleDeptSelectConfirm"
-    />
+    <DeptSelectModalComp class="w-3/5" @confirm="handleDeptSelectConfirm" />
   </div>
 </template>
