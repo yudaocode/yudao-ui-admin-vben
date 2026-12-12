@@ -38,6 +38,9 @@ const props = withDefaults(defineProps<VerificationProps>(), {
 
 const emit = defineEmits(['onSuccess', 'onError', 'onClose', 'onReady']);
 
+const VerifyPictureWord = defineAsyncComponent(
+  () => import('./verify-picture-word.vue'),
+);
 const VerifyPoints = defineAsyncComponent(() => import('./verify-points.vue'));
 const VerifySlide = defineAsyncComponent(() => import('./verify-slide.vue'));
 
@@ -45,7 +48,12 @@ const { captchaType, mode, checkCaptchaApi, getCaptchaApi } = toRefs(props);
 const verifyType = ref();
 const componentType = ref();
 
-const instance = ref<InstanceType<typeof VerifyPoints | typeof VerifySlide>>();
+const instance =
+  ref<
+    InstanceType<
+      typeof VerifyPictureWord | typeof VerifyPoints | typeof VerifySlide
+    >
+  >();
 
 const showBox = ref(false);
 
@@ -90,6 +98,11 @@ watchEffect(() => {
     case 'clickWord': {
       verifyType.value = '';
       componentType.value = markRaw(VerifyPoints);
+      break;
+    }
+    case 'pictureWord': {
+      verifyType.value = '3';
+      componentType.value = markRaw(VerifyPictureWord);
       break;
     }
   }

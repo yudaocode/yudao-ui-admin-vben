@@ -8,7 +8,7 @@ interface VerificationProps {
     height: string;
     width: string;
   };
-  captchaType?: 'blockPuzzle' | 'clickWord';
+  captchaType?: 'blockPuzzle' | 'clickWord' | 'pictureWord';
   explain?: string;
   figure?: number;
   imgSize?: {
@@ -17,7 +17,7 @@ interface VerificationProps {
   };
   mode?: 'fixed' | 'pop';
   space?: number;
-  type?: '1' | '2';
+  type?: '1' | '2' | '3';
   checkCaptchaApi?: (data: any) => Promise<any>;
   getCaptchaApi?: (data: any) => Promise<any>;
 }
