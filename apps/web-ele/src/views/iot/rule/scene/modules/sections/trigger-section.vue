@@ -249,7 +249,7 @@ onMounted(() => {
               >
                 <ElFormItem label="CRON 表达式" required>
                   <CronTab
-                    :model-value="triggerItem.cronExpression || '0 0 12 * * ?'"
+                    :model-value="triggerItem.cronExpression"
                     @update:model-value="
                       (value) => updateTriggerCronConfig(index, value)
                     "

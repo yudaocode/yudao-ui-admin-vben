@@ -3,14 +3,16 @@ export interface ShortcutsType {
   value: string;
 }
 
-export interface CronRange {
-  start: number | string | undefined;
-  end: number | string | undefined;
+/** 范围：秒到年是数字，周是 1-7 的字符串 */
+export interface CronRange<T = number> {
+  start: T | undefined;
+  end: T | undefined;
 }
 
-export interface CronLoop {
-  start: number | string | undefined;
-  end: number | string | undefined;
+/** 间隔：start 是起点（周为第几周），end 是间隔（周为星期几的字符串） */
+export interface CronLoop<T = number> {
+  start: number | undefined;
+  end: T | undefined;
 }
 
 export interface CronItem {
@@ -18,7 +20,14 @@ export interface CronItem {
   range: CronRange;
   loop: CronLoop;
   appoint: string[];
-  last?: string;
+}
+
+export interface CronWeekItem {
+  type: string;
+  range: CronRange<string>;
+  loop: CronLoop<string>;
+  last: string;
+  appoint: string[];
 }
 
 export interface CronValue {
@@ -27,7 +36,7 @@ export interface CronValue {
   hour: CronItem;
   day: CronItem;
   month: CronItem;
-  week: CronItem & { last: string };
+  week: CronWeekItem;
   year: CronItem;
 }
 
@@ -43,224 +52,5 @@ export interface CronData {
   day: string[];
   month: string[];
   week: WeekOption[];
-  year: number[];
+  year: string[];
 }
-
-const getYear = (): number[] => {
-  const v: number[] = [];
-  const y = new Date().getFullYear();
-  for (let i = 0; i < 11; i++) {
-    v.push(y + i);
-  }
-  return v;
-};
-
-export const CronValueDefault: CronValue = {
-  second: {
-    type: '0',
-    range: {
-      start: 1,
-      end: 2,
-    },
-    loop: {
-      start: 0,
-      end: 1,
-    },
-    appoint: [],
-  },
-  minute: {
-    type: '0',
-    range: {
-      start: 1,
-      end: 2,
-    },
-    loop: {
-      start: 0,
-      end: 1,
-    },
-    appoint: [],
-  },
-  hour: {
-    type: '0',
-    range: {
-      start: 1,
-      end: 2,
-    },
-    loop: {
-      start: 0,
-      end: 1,
-    },
-    appoint: [],
-  },
-  day: {
-    type: '0',
-    range: {
-      start: 1,
-      end: 2,
-    },
-    loop: {
-      start: 1,
-      end: 1,
-    },
-    appoint: [],
-  },
-  month: {
-    type: '0',
-    range: {
-      start: 1,
-      end: 2,
-    },
-    loop: {
-      start: 1,
-      end: 1,
-    },
-    appoint: [],
-  },
-  week: {
-    type: '5',
-    range: {
-      start: '2',
-      end: '3',
-    },
-    loop: {
-      start: 0,
-      end: '2',
-    },
-    last: '2',
-    appoint: [],
-  },
-  year: {
-    type: '-1',
-    range: {
-      start: getYear()[0],
-      end: getYear()[1],
-    },
-    loop: {
-      start: getYear()[0],
-      end: 1,
-    },
-    appoint: [],
-  },
-};
-
-export const CronDataDefault: CronData = {
-  second: [
-    '0',
-    '5',
-    '15',
-    '20',
-    '25',
-    '30',
-    '35',
-    '40',
-    '45',
-    '50',
-    '55',
-    '59',
-  ],
-  minute: [
-    '0',
-    '5',
-    '15',
-    '20',
-    '25',
-    '30',
-    '35',
-    '40',
-    '45',
-    '50',
-    '55',
-    '59',
-  ],
-  hour: [
-    '0',
-    '1',
-    '2',
-    '3',
-    '4',
-    '5',
-    '6',
-    '7',
-    '8',
-    '9',
-    '10',
-    '11',
-    '12',
-    '13',
-    '14',
-    '15',
-    '16',
-    '17',
-    '18',
-    '19',
-    '20',
-    '21',
-    '22',
-    '23',
-  ],
-  day: [
-    '1',
-    '2',
-    '3',
-    '4',
-    '5',
-    '6',
-    '7',
-    '8',
-    '9',
-    '10',
-    '11',
-    '12',
-    '13',
-    '14',
-    '15',
-    '16',
-    '17',
-    '18',
-    '19',
-    '20',
-    '21',
-    '22',
-    '23',
-    '24',
-    '25',
-    '26',
-    '27',
-    '28',
-    '29',
-    '30',
-    '31',
-  ],
-  month: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-  week: [
-    {
-      value: '1',
-      label: '周日',
-    },
-    {
-      value: '2',
-      label: '周一',
-    },
-    {
-      value: '3',
-      label: '周二',
-    },
-    {
-      value: '4',
-      label: '周三',
-    },
-    {
-      value: '5',
-      label: '周四',
-    },
-    {
-      value: '6',
-      label: '周五',
-    },
-    {
-      value: '7',
-      label: '周六',
-    },
-  ],
-  year: getYear(),
-};
