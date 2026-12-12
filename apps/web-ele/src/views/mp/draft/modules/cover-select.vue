@@ -10,8 +10,8 @@ import { useAccessStore } from '@vben/stores';
 
 import { ElButton, ElDialog, ElImage, ElMessage, ElUpload } from 'element-plus';
 
-import { UploadType, useBeforeUpload } from '#/utils/useUpload';
 import { WxMaterialSelect } from '#/views/mp/components';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 const props = defineProps<{
   accountId: number;

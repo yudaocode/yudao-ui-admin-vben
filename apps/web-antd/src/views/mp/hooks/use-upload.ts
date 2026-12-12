@@ -31,12 +31,12 @@ const UPLOAD_CONFIGS: Record<UploadType, UploadTypeConfig> = {
       'image/jpg',
     ],
     maxSizeMB: 2,
-    i18nKey: 'mp.upload.image',
+    i18nKey: 'page.mp.upload.image',
   },
   [UploadType.Video]: {
     allowTypes: ['video/mp4'],
     maxSizeMB: 10,
-    i18nKey: 'mp.upload.video',
+    i18nKey: 'page.mp.upload.video',
   },
   [UploadType.Voice]: {
     allowTypes: [
@@ -47,7 +47,7 @@ const UPLOAD_CONFIGS: Record<UploadType, UploadTypeConfig> = {
       'audio/amr',
     ],
     maxSizeMB: 2,
-    i18nKey: 'mp.upload.voice',
+    i18nKey: 'page.mp.upload.voice',
   },
 };
 
@@ -60,14 +60,14 @@ export function useBeforeUpload(type: UploadType, maxSizeMB?: number) {
     // 格式不正确
     if (!config.allowTypes.includes(rawFile.type)) {
       const typeName = $t(config.i18nKey);
-      message.error($t('mp.upload.invalidFormat', [typeName]));
+      message.error($t('page.mp.upload.invalidFormat', [typeName]));
       return false;
     }
 
     // 大小不正确
     if (rawFile.size / 1024 / 1024 > finalMaxSize) {
       const typeName = $t(config.i18nKey);
-      message.error($t('mp.upload.maxSize', [typeName, finalMaxSize]));
+      message.error($t('page.mp.upload.maxSize', [typeName, finalMaxSize]));
       return false;
     }
 

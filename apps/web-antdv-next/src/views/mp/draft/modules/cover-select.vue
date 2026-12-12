@@ -10,8 +10,8 @@ import { useAccessStore } from '@vben/stores';
 
 import { Button, Image, message, Modal, Upload } from 'antdv-next';
 
-import { UploadType, useBeforeUpload } from '#/utils/useUpload';
 import { WxMaterialSelect } from '#/views/mp/components';
+import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
 import { parseCoverUploadChange } from './cover-upload';
 

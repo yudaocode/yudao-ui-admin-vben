@@ -170,19 +170,43 @@ export function isImage(
 }
 
 /**
+ * 旧版 Office 扩展名同时放行对应的新版扩展名，例如 doc 放行 docx
+ */
+const FILE_TYPE_ALIASES: Record<string, string[]> = {
+  doc: ['docx'],
+  ppt: ['pptx'],
+  xls: ['xlsx'],
+};
+
+/**
  * 判断文件是否为指定类型
  *
  * @param file 文件
- * @param accepts 支持的文件类型
+ * @param accepts 支持的文件类型：扩展名（pdf、.pdf）按文件名后缀精确匹配，doc、xls、ppt 同时放行
+ *                docx、xlsx、pptx；MIME（application/pdf、image/*）按文件 MIME 匹配；空数组不限制
  * @returns 是否为指定类型
  */
 export function checkFileType(file: File, accepts: string[]) {
   if (!accepts || accepts.length === 0) {
     return true;
   }
-  const newTypes = accepts.join('|');
-  const reg = new RegExp(`${String.raw`\.(` + newTypes})$`, 'i');
-  return reg.test(file.name);
+  const name = (file.name || '').toLowerCase();
+  const mime = (file.type || '').toLowerCase();
+  return accepts.some((accept) => {
+    const item = accept.trim().toLowerCase();
+    if (!item) {
+      return false;
+    }
+    if (item.includes('/')) {
+      return item.endsWith('/*')
+        ? mime.startsWith(item.slice(0, -1))
+        : mime === item;
+    }
+    const ext = item.startsWith('.') ? item.slice(1) : item;
+    return [ext, ...(FILE_TYPE_ALIASES[ext] || [])].some((type) =>
+      name.endsWith(`.${type}`),
+    );
+  });
 }
 
 /**
