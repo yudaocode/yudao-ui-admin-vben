@@ -1,4 +1,11 @@
-import { createApp, h, nextTick, resolveDirective, withDirectives } from 'vue';
+import {
+  createApp,
+  h,
+  nextTick,
+  reactive,
+  resolveDirective,
+  withDirectives,
+} from 'vue';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -154,19 +161,76 @@ describe('useAccess.hasAccessByCodes', () => {
     expect(hasAccessByCodes(['super_admin'])).toBe(false);
     expect(hasAccessByCodes(['system:user:query'])).toBe(true);
   });
+
+  it('非数组或缺省入参时无权限，不抛错', () => {
+    setAccess([ALL_PERMISSION, 'system:user:query']);
+    const { hasAccessByCodes } = useAccess();
+
+    const invalidInputs: unknown[] = [undefined, null, 'system:user:query', {}];
+    for (const codes of invalidInputs) {
+      expect(hasAccessByCodes(codes as string[])).toBe(false);
+    }
+  });
 });
 
 describe('useAccess.hasAccessByRoles', () => {
-  it('角色判断保持精确交集，不受 *:*:* 与 super_admin 影响', () => {
+  beforeEach(() => {
+    setAccess([]);
+  });
+
+  it('普通角色按角色标识精确交集判断，不受 *:*:* 影响', () => {
     setAccess([ALL_PERMISSION], ['common']);
     const { hasAccessByRoles } = useAccess();
 
     expect(hasAccessByRoles(['common'])).toBe(true);
+    expect(hasAccessByRoles(['tenant_admin', 'common'])).toBe(true);
     expect(hasAccessByRoles(['super_admin'])).toBe(false);
     expect(hasAccessByRoles([ALL_PERMISSION])).toBe(false);
+    expect(hasAccessByRoles(['commo', ' common', 'common '])).toBe(false);
+  });
 
+  it('super_admin 放行任意有效角色判断，对齐 Vue3 v-hasRole', () => {
     setAccess([], ['super_admin']);
-    expect(hasAccessByRoles(['tenant_admin'])).toBe(false);
+    const { hasAccessByRoles } = useAccess();
+
+    expect(hasAccessByRoles(['tenant_admin'])).toBe(true);
+    expect(hasAccessByRoles(['super_admin'])).toBe(true);
+    expect(hasAccessByRoles(['', 'crm_admin'])).toBe(true);
+  });
+
+  it('super_admin 只认精确值，变体不放行', () => {
+    const { hasAccessByRoles } = useAccess();
+    for (const role of [
+      'Super_Admin',
+      ' super_admin',
+      'super_admin ',
+      'admin',
+    ]) {
+      setAccess([], [role]);
+      expect(hasAccessByRoles(['tenant_admin'])).toBe(false);
+    }
+  });
+
+  it('请求空、空白、无效或非数组角色时无权限（super_admin 也不放行）', () => {
+    setAccess([], ['super_admin']);
+    const { hasAccessByRoles } = useAccess();
+
+    expect(hasAccessByRoles([])).toBe(false);
+    expect(hasAccessByRoles(['  '])).toBe(false);
+    expect(hasAccessByRoles([null, 1] as unknown as string[])).toBe(false);
+    const invalidInputs: unknown[] = [undefined, null, 'super_admin', {}];
+    for (const roles of invalidInputs) {
+      expect(hasAccessByRoles(roles as string[])).toBe(false);
+    }
+  });
+
+  it('角色为空或缺失时没有任何角色', () => {
+    const { hasAccessByRoles } = useAccess();
+
+    setAccess([ALL_PERMISSION], []);
+    expect(hasAccessByRoles(['common'])).toBe(false);
+    state.userRoles = undefined as unknown as string[];
+    expect(hasAccessByRoles(['common'])).toBe(false);
   });
 });
 
@@ -220,5 +284,97 @@ describe('权限入口', () => {
       () => () => accessButton('role', ['super_admin']),
     );
     expect(html).not.toContain('ok');
+  });
+
+  it('后端模式下 v-access:role 也按角色判断，不退回权限码', async () => {
+    const renderDirective = (value: string | string[]) =>
+      render(() => () => accessButton('role', value));
+
+    // 权限码里有同名值也不放行角色判断
+    setAccess(['common', ALL_PERMISSION], ['tenant_admin']);
+    expect(await renderDirective(['common'])).not.toContain('ok');
+    expect(await renderDirective('tenant_admin')).toContain('ok');
+
+    setAccess([], ['super_admin']);
+    expect(await renderDirective(['crm_admin'])).toContain('ok');
+    expect(await renderDirective([])).not.toContain('ok');
+  });
+
+  it('access-control type="role" 跟随 hasAccessByRoles（含 super_admin）', async () => {
+    const renderControl = (codes: string[]) =>
+      render(() => () => h(AccessControl, { codes }, () => 'ok'));
+
+    setAccess([], ['common']);
+    expect(await renderControl(['common'])).toContain('ok');
+    expect(await renderControl(['tenant_admin'])).not.toContain('ok');
+
+    setAccess([], ['super_admin']);
+    expect(await renderControl(['tenant_admin'])).toContain('ok');
+    expect(await renderControl([])).not.toContain('ok');
+  });
+
+  it('无值时保留无条件渲染约定（v-access 空值、AccessControl codes=null）', async () => {
+    setAccess([], []);
+    expect(await render(() => () => accessButton('code', ''))).toContain('ok');
+    expect(
+      await render(
+        () => () =>
+          h(
+            AccessControl,
+            { codes: null as unknown as string[], type: 'code' },
+            () => 'ok',
+          ),
+      ),
+    ).toContain('ok');
+  });
+});
+
+describe('切换用户与退出', () => {
+  it('access-control 随 store 变化重新计算：换用户、退出后按新数据显示', async () => {
+    const reactiveState = reactive({
+      accessCodes: ['system:user:create'] as unknown[],
+      userRoles: ['common'] as string[],
+    });
+    // 让 mock 读取响应式数据，模拟 pinia store 的响应式字段
+    Object.defineProperty(state, 'accessCodes', {
+      configurable: true,
+      get: () => reactiveState.accessCodes,
+    });
+    Object.defineProperty(state, 'userRoles', {
+      configurable: true,
+      get: () => reactiveState.userRoles,
+    });
+
+    const el = document.createElement('div');
+    const app = createApp({
+      setup: () => () =>
+        h('div', [
+          h(
+            AccessControl,
+            { codes: ['system:user:create'], type: 'code' },
+            () => 'code-ok',
+          ),
+          h(AccessControl, { codes: ['tenant_admin'] }, () => 'role-ok'),
+        ]),
+    });
+    app.mount(el);
+    await nextTick();
+    expect(el.innerHTML).toContain('code-ok');
+    expect(el.innerHTML).not.toContain('role-ok');
+
+    // 换成 *:*:* + super_admin 用户
+    reactiveState.accessCodes = [ALL_PERMISSION];
+    reactiveState.userRoles = ['super_admin'];
+    await nextTick();
+    expect(el.innerHTML).toContain('code-ok');
+    expect(el.innerHTML).toContain('role-ok');
+
+    // 退出：store 重置为空
+    reactiveState.accessCodes = [];
+    reactiveState.userRoles = [];
+    await nextTick();
+    expect(el.innerHTML).not.toContain('code-ok');
+    expect(el.innerHTML).not.toContain('role-ok');
+    app.unmount();
   });
 });
