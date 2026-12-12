@@ -82,7 +82,6 @@ const formSchema: VbenFormSchema[] = [
     fieldName: 'coverUrl',
     label: '模板封面',
     component: markRaw(ImageUpload),
-    componentProps: { maxNumber: 1 },
   },
   {
     fieldName: 'description',

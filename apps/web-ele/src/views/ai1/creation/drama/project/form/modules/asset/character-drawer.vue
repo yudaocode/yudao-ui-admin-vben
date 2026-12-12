@@ -523,7 +523,6 @@ async function handleDeleteAudio(id: number) {
           v-model="uploadAudioUrl"
           :accept="['mp3', 'wav', 'm4a']"
           :max-size="20"
-          :max-number="1"
           :show-description="false"
         />
         <ElButton :disabled="!uploadAudioUrl" @click="handleUploadAudio">

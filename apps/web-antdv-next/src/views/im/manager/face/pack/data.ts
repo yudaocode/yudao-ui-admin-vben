@@ -22,9 +22,6 @@ export function usePackFormSchema(): VbenFormSchema[] {
       fieldName: 'icon',
       label: '封面',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
     },
     {
       fieldName: 'name',
@@ -166,9 +163,6 @@ export function useItemFormSchema(): VbenFormSchema[] {
       fieldName: 'url',
       label: '表情图',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
       rules: 'required',
     },
     {

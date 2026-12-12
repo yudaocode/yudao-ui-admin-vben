@@ -322,7 +322,6 @@ defineExpose({
         <template #default="{ row }">
           <ImageUpload
             v-model:value="row.picUrl"
-            :max-number="1"
             :max-size="2"
             :show-description="false"
           />

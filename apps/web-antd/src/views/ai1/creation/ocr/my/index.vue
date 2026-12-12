@@ -160,8 +160,7 @@ useEventListener(document, 'paste', (event: ClipboardEvent) => {
 const { httpRequest } = useUpload();
 /** 上传图片到文件服务：与其它模块一致，复用上传组件的逻辑（支持前端直传、后端上传） */
 async function uploadImage(image: File): Promise<string> {
-  const res: any = await httpRequest(image);
-  return res?.url || res?.data || res;
+  return httpRequest(image);
 }
 
 /** 识别：先上传图片，再提交识别 */

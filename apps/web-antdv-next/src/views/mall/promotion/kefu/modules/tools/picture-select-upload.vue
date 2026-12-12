@@ -13,9 +13,9 @@ const emits = defineEmits<{
 async function selectAndUpload() {
   const files: any = await getFiles();
   message.success($t('ui.upload.imgUploading'));
-  const res = await useUpload().httpRequest(files[0].file);
+  const url = await useUpload().httpRequest(files[0].file);
   message.success($t('ui.upload.uploadSuccess'));
-  emits('sendPicture', res);
+  emits('sendPicture', url);
 }
 
 /** 唤起文件选择窗口，并获取选择的文件 */

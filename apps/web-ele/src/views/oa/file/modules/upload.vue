@@ -25,8 +25,7 @@ async function handleUpload(options: UploadRequestOptions) {
   uploadLoading.value = true;
   try {
     // 上传文件，获得平台文件地址
-    const result: any = await useUpload('oa/file').httpRequest(options.file);
-    const url = result?.url || result?.data || result;
+    const url = await useUpload('oa/file').httpRequest(options.file);
     // 登记云盘节点，分类由后端根据文件扩展名计算
     await createFileNode({
       parentId,

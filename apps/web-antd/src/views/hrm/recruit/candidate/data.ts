@@ -171,11 +171,9 @@ export function useFormSchema(): VbenFormSchema[] {
       formItemClass: 'col-span-2',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         maxSize: 20,
         accept: ['doc', 'docx', 'pdf'],
         directory: 'hrm/recruit/candidate/resume',
-        helpText: '支持 doc/docx/pdf，最多 5 个，单个不超过 20MB',
       },
     },
     {

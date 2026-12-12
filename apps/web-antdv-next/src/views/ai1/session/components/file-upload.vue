@@ -139,12 +139,7 @@ async function uploadFile(fileItem: FileItem) {
     }
   }, 100);
   try {
-    const response: any = await httpRequest(fileItem.raw!);
-    // 兼容前端直传 { url } 与后端上传直接返回地址
-    const url = typeof response === 'string' ? response : response?.url;
-    if (!url) {
-      throw new Error('上传返回的地址无效');
-    }
+    const url = await httpRequest(fileItem.raw!);
     fileItem.uploading = false;
     fileItem.progress = 100;
     fileItem.url = url;

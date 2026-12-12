@@ -354,7 +354,6 @@ export function useUploadFormSchema(options: {
       component: 'FileUpload',
       componentProps: {
         accept: [...PmsKnowledgeUploadFileTypes],
-        maxNumber: 1,
         maxSize: PmsKnowledgeUploadFileSize,
         showDescription: true,
         onChange: options.onFileChange,

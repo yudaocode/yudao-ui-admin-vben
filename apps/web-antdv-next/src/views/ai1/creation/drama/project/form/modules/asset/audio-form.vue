@@ -71,7 +71,6 @@ function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         accept: ['mp3', 'wav', 'm4a'],
         maxSize: 20,
-        maxNumber: 1,
       },
       dependencies: {
         triggerFields: ['id'],

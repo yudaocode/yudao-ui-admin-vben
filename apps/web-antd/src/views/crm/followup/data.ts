@@ -79,7 +79,6 @@ export function useFormSchema(
       component: 'FileUpload',
       componentProps: {
         maxNumber: 5,
-        multiple: true,
       },
     },
     {

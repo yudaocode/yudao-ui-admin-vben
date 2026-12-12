@@ -134,8 +134,7 @@ async function customRequest(options: UploadRequestOptions) {
       const percent = Math.trunc((e.loaded / e.total!) * 100);
       options.onProgress({ percent } as any);
     };
-    const res: any = await httpRequest(file, progressEvent);
-    const url = typeof res === 'string' ? res : res?.url;
+    const url = await httpRequest(file, progressEvent);
     if (url) {
       emit('update:modelValue', {
         ...props.modelValue,
@@ -152,7 +151,7 @@ async function customRequest(options: UploadRequestOptions) {
     } else {
       ElMessage.error(`文件 ${file.name} 上传失败`);
     }
-    return res;
+    return url;
   } catch (error: any) {
     ElMessage.error(`文件 ${file.name} 上传失败: ${error?.message || error}`);
     throw error;

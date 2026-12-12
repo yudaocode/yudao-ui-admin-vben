@@ -37,7 +37,9 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 上传文件
       const data = await formApi.getValues();
-      await useUpload().httpRequest(data.file);
+      await useUpload(undefined, { waitForFileRecord: true }).httpRequest(
+        data.file,
+      );
       await modalApi.close();
       // 发送操作成功的事件
       emit('success');

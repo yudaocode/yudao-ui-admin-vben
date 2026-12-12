@@ -413,7 +413,6 @@ export function useProviderFormSchema(): VbenFormSchema[] {
       fieldName: 'avatar',
       label: '头像',
       componentProps: {
-        maxNumber: 1,
         showDescription: false,
       },
     },

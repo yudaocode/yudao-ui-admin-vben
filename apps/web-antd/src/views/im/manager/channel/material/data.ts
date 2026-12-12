@@ -52,9 +52,6 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'coverUrl',
       label: '封面图',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
     },
     {
       fieldName: 'summary',

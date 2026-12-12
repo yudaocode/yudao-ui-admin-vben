@@ -110,10 +110,8 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '固件文件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         accept: ['bin', 'zip', 'pdf'],
         maxSize: 50,
-        helpText: '支持上传 .bin、.zip、.pdf 格式的固件文件，最大 50MB',
       },
       dependencies: {
         triggerFields: ['id'],

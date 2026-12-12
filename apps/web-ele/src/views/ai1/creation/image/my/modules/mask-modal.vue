@@ -217,11 +217,11 @@ async function handleSubmit() {
   modalApi.lock();
   try {
     const file = await buildMaskFile();
-    const result: any = await httpRequest(file);
+    const url = await httpRequest(file);
     await midjourneyModal({
       id: image.value?.id as number,
       prompt: prompt.value,
-      maskUrl: result?.url || result?.data || result,
+      maskUrl: url,
     });
     ElMessage.success('已提交局部重绘');
     await modalApi.close();

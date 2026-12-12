@@ -125,7 +125,6 @@ watch(
           :model-value="detail.fileUrls"
           :max-number="5"
           disabled
-          multiple
         />
         <span v-else>-</span>
       </Descriptions.Item>

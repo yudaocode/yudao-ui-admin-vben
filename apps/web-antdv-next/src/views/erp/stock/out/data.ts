@@ -78,7 +78,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       label: '附件',
       component: 'FileUpload',
       componentProps: {
-        maxNumber: 1,
         maxSize: 10,
         accept: [
           'pdf',

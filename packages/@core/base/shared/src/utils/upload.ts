@@ -183,7 +183,8 @@ const FILE_TYPE_ALIASES: Record<string, string[]> = {
  *
  * @param file 文件
  * @param accepts 支持的文件类型：扩展名（pdf、.pdf）按文件名后缀精确匹配，doc、xls、ppt 同时放行
- *                docx、xlsx、pptx；MIME（application/pdf、image/*）按文件 MIME 匹配；空数组不限制
+ *                docx、xlsx、pptx；MIME（application/pdf、image/*）按文件 MIME 匹配，浏览器给不出 MIME
+ *                时按扩展名推断；空数组不限制
  * @returns 是否为指定类型
  */
 export function checkFileType(file: File, accepts: string[]) {
@@ -191,6 +192,7 @@ export function checkFileType(file: File, accepts: string[]) {
     return true;
   }
   const name = (file.name || '').toLowerCase();
+  const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : '';
   const mime = (file.type || '').toLowerCase();
   return accepts.some((accept) => {
     const item = accept.trim().toLowerCase();
@@ -198,15 +200,71 @@ export function checkFileType(file: File, accepts: string[]) {
       return false;
     }
     if (item.includes('/')) {
-      return item.endsWith('/*')
-        ? mime.startsWith(item.slice(0, -1))
-        : mime === item;
+      if (mime) {
+        return item.endsWith('/*')
+          ? mime.startsWith(item.slice(0, -1))
+          : mime === item;
+      }
+      // 拿不到 MIME：按扩展名推断，image/* 限定为已知图片扩展名
+      const [major, subtype = ''] = item.split('/');
+      if (subtype === '*' && major !== 'image') {
+        return false;
+      }
+      return !!ext && matchMimeSubtype(subtype, ext);
     }
-    const ext = item.startsWith('.') ? item.slice(1) : item;
-    return [ext, ...(FILE_TYPE_ALIASES[ext] || [])].some((type) =>
+    const acceptExt = item.startsWith('.') ? item.slice(1) : item;
+    return [acceptExt, ...(FILE_TYPE_ALIASES[acceptExt] || [])].some((type) =>
       name.endsWith(`.${type}`),
     );
   });
+}
+
+/**
+ * 判断文件大小是否在上限内
+ *
+ * @param file 文件，size 单位为字节
+ * @param maxSize 大小上限（MB）：等于上限放行，超过才拒绝；不传或非正数不限制
+ * @returns 是否在上限内
+ */
+export function checkFileSize(file: { size?: number }, maxSize?: number) {
+  if (!maxSize || maxSize <= 0 || file.size === undefined) {
+    return true;
+  }
+  return file.size / 1024 / 1024 <= maxSize;
+}
+
+/**
+ * 获得上传数量上限
+ *
+ * @param maxNumber 最大数量：不传、非正数或 Infinity 不限制
+ * @returns 数量上限；不限制时返回 undefined
+ */
+export function getUploadLimit(maxNumber?: number) {
+  return maxNumber && maxNumber > 0 && Number.isFinite(maxNumber)
+    ? maxNumber
+    : undefined;
+}
+
+/**
+ * 生成文件选择框的 accept 属性：扩展名补前导点，并带上 checkFileType 放行的新版 Office 扩展名
+ *
+ * @param accepts 支持的文件类型，写法同 checkFileType
+ * @returns accept 属性值；空数组返回空字符串，即不过滤
+ */
+export function getAcceptString(accepts: string[]) {
+  return accepts
+    .map((accept) => accept.trim())
+    .filter(Boolean)
+    .flatMap((accept) => {
+      if (accept.includes('/')) {
+        return [accept];
+      }
+      const ext = accept.replace(/^\./, '');
+      return [ext, ...(FILE_TYPE_ALIASES[ext.toLowerCase()] || [])].map(
+        (type) => `.${type}`,
+      );
+    })
+    .join(',');
 }
 
 /**

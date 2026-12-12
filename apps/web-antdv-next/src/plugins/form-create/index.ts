@@ -52,7 +52,7 @@ import {
   IframeComponent,
   useApiSelect,
 } from '#/components/form-create';
-import { useImagesUpload } from '#/components/form-create/components/use-images-upload';
+import { useFormCreateComponent } from '#/components/form-create/components/use-form-create-component';
 import { Tinymce } from '#/components/tinymce';
 import { FileUpload, ImageUpload } from '#/components/upload';
 
@@ -65,7 +65,35 @@ const UserSelect = useApiSelect({
 const ApiSelect = useApiSelect({
   name: 'ApiSelect',
 });
-const ImagesUpload = useImagesUpload();
+const IMAGE_ACCEPT = ['image/jpeg', 'image/png', 'image/gif']; // 设计器中图片类型的默认值
+// 上传组件：设计器保存表单时不写入属性的默认值，未配置的属性使用设计器的默认值（见 rules/use-upload-*-rule.ts），
+// 否则会使用上传组件自身的默认值（单个文件、2MB）
+const FcFileUpload = useFormCreateComponent(
+  'FileUpload',
+  FileUpload,
+  (attrs) => ({
+    accept: ['doc', 'xls', 'ppt', 'txt', 'pdf'],
+    maxNumber: 5,
+    maxSize: 5,
+    ...attrs,
+  }),
+);
+const FcImageUpload = useFormCreateComponent(
+  'ImageUpload',
+  ImageUpload,
+  (attrs) => ({ accept: IMAGE_ACCEPT, maxSize: 5, ...attrs }),
+);
+const ImagesUpload = useFormCreateComponent(
+  'ImagesUpload',
+  ImageUpload,
+  (attrs) => ({
+    accept: IMAGE_ACCEPT,
+    maxNumber: 5,
+    maxSize: 5,
+    multiple: true,
+    ...attrs,
+  }),
+);
 
 // ======================= 设计器兼容 =======================
 // @form-create/antd-designer 基于 ant-design-vue 编写，这里补齐 antdv-next 中缺失或不兼容的组件
@@ -179,9 +207,9 @@ const components = [
   ApiSelect,
   ImagesUpload,
   DictSelect,
-  Tinymce,
-  ImageUpload,
-  FileUpload,
+  Tinymce, // 字段只读权限、表单禁用传 disabled，设计器的「是否只读」传 readonly，与 Vue3 一致
+  FcImageUpload,
+  FcFileUpload,
   IframeComponent,
   AreaSelect,
 ];

@@ -263,7 +263,6 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['sendId'],
         componentProps: (values) => ({
-          maxNumber: 1,
           disabled: !!values.sendId,
         }),
       },

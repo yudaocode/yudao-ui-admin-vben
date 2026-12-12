@@ -30,7 +30,6 @@ export function useEditFormSchema(): VbenFormSchema[] {
       rules: 'required',
       componentProps: {
         accept: ['jpg', 'jpeg', 'png'],
-        helpText: '支持 png / jpg，上传至文件服务',
       },
     },
   ];

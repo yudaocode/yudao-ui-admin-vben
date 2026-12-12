@@ -294,11 +294,10 @@ async function handleUpload(options: UploadRequestOption) {
   const name = file.name.replace(/\.[^.]+$/, '');
   uploading.value = true;
   try {
-    // 前端直传时返回 { url }，后端上传时直接返回地址
-    const res: any = await httpRequest(file);
+    const url = await httpRequest(file);
     await uploadMusic({
       modelId: formData.modelId!,
-      fileUrl: res?.url || res,
+      fileUrl: url,
       title: name ? name.slice(0, 100) : undefined,
     });
     options.onSuccess?.({});

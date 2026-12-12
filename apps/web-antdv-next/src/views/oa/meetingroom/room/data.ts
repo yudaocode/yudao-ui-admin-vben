@@ -92,9 +92,6 @@ export function useFormSchema(options: {
       fieldName: 'picUrl',
       label: '会议室图片',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
     },
     {
       fieldName: 'seatCount',
@@ -178,7 +175,6 @@ export function useFormSchema(options: {
       component: 'FileUpload',
       componentProps: {
         maxNumber: 10,
-        multiple: true,
         maxSize: 10,
       },
       formItemClass: 'col-span-2',

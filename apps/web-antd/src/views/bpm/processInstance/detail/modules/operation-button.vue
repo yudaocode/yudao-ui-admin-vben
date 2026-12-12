@@ -856,7 +856,7 @@ function handleFilePreview(file: any) {
     message.warning('文件地址不存在，无法预览');
     return;
   }
-  const url = file.url || file?.response?.url || file?.response;
+  const url = file.url || file?.response;
   if (!url) {
     message.warning('文件地址不存在，无法预览');
     return;
@@ -962,10 +962,8 @@ defineExpose({ loadTodoTask });
                   :accept="APPROVAL_ATTACHMENT_FILE_TYPES"
                   :max-number="10"
                   :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
-                  :multiple="true"
                   :show-description="true"
                   :show-download-icon="false"
-                  help-text="支持多文件/图片上传"
                   @preview="handleFilePreview"
                 />
               </FormItem>
@@ -1032,9 +1030,7 @@ defineExpose({ loadTodoTask });
                   :accept="APPROVAL_ATTACHMENT_FILE_TYPES"
                   :max-number="10"
                   :max-size="APPROVAL_ATTACHMENT_FILE_SIZE"
-                  :multiple="true"
                   :show-description="true"
-                  help-text="支持多文件/图片上传"
                   @preview="handleFilePreview"
                 />
               </FormItem>

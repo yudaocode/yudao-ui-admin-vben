@@ -48,9 +48,6 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'avatar',
       label: '频道头像',
       component: 'ImageUpload',
-      componentProps: {
-        maxNumber: 1,
-      },
       rules: 'required',
     },
     {

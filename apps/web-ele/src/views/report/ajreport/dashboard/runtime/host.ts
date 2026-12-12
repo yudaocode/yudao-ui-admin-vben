@@ -7,7 +7,7 @@ import { AJ_REPORT_TYPE, getReportPagePath } from '@vben/plugins/ajreport';
 import { AjDashboardJsonEditor } from '@vben/plugins/ajreport/dashboard';
 import { useAccessStore } from '@vben/stores';
 
-import { createFile, getFilePage, getFilePresignedUrl } from '#/api/infra/file';
+import { getFilePage } from '#/api/infra/file';
 import {
   designDashboard,
   exportDashboard,
@@ -21,45 +21,19 @@ import {
   getSimpleDataSetList,
 } from '#/api/report/ajreport/data-set';
 import { shareAccessApi } from '#/api/report/ajreport/share/access';
-import { baseRequestClient } from '#/api/request';
 import { useUpload } from '#/components/upload/use-upload';
 
 import { dashboardMessage, dashboardUi } from './ui';
 
 /**
  * 上传设计器图片（图片库、背景图等），返回文件地址。
- * 与应用的上传方式一致（VITE_UPLOAD_TYPE）：后端上传返回地址；前端直连上传默认异步登记文件，
- * waitForFileRecord 时等登记（/infra/file/create）完成再返回，登记失败按上传失败处理（同源 useUpload），
- * 图片库上传后马上刷新列表才能看到新文件
+ * waitForFileRecord 时前端直连上传会等文件登记完成再返回，图片库上传后马上刷新列表才能看到新文件
  */
 async function uploadDashboardFile(
   file: File,
   options?: { waitForFileRecord?: boolean },
 ): Promise<string> {
-  if (
-    options?.waitForFileRecord &&
-    import.meta.env.VITE_UPLOAD_TYPE === 'client'
-  ) {
-    const presigned = await getFilePresignedUrl(file.name);
-    await baseRequestClient.put(presigned.uploadUrl, file, {
-      headers: { 'Content-Type': file.type },
-    });
-    await createFile({
-      configId: presigned.configId,
-      url: presigned.url,
-      path: presigned.path,
-      name: file.name,
-      type: file.type,
-      size: file.size,
-    });
-    return presigned.url;
-  }
-  // 后端上传返回地址字符串，前端直连上传返回 { url }
-  const res: any = await useUpload().httpRequest(file);
-  const url = typeof res === 'string' ? res : res?.url;
-  if (!url) {
-    throw new Error('上传未返回文件地址');
-  }
+  const url = await useUpload(undefined, options).httpRequest(file);
   return url;
 }
 

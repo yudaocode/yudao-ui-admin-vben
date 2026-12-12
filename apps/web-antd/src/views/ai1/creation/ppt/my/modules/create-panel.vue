@@ -164,13 +164,12 @@ async function uploadMaterial(raw: File) {
   uploadFile.value = { raw, uploading: true };
   formData.fileUrl = '';
   try {
-    // 前端直传时返回 { url }，后端上传时直接返回地址
-    const res: any = await httpRequest(raw);
+    const url = await httpRequest(raw);
     if (uploadFile.value?.raw !== raw) {
       return; // 上传期间已移除
     }
     uploadFile.value.uploading = false;
-    formData.fileUrl = res?.url || res?.data || res;
+    formData.fileUrl = url;
     formRef.value?.clearValidate('fileUrl');
   } catch {
     if (uploadFile.value?.raw === raw) {

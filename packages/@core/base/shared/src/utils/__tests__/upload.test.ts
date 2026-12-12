@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkFileType } from '../upload';
+import {
+  checkFileSize,
+  checkFileType,
+  getAcceptString,
+  getUploadLimit,
+} from '../upload';
 
 function createFile(name: string, type = '') {
   return new File(['x'], name, { type });
 }
+
+const MB = 1024 * 1024;
 
 describe('checkFileType', () => {
   it('should allow any file when accepts is empty', () => {
@@ -40,5 +47,55 @@ describe('checkFileType', () => {
     expect(
       checkFileType(createFile('a.mp4', 'video/mp4'), ['image/*', 'mp4']),
     ).toBe(true);
+  });
+
+  it('should infer MIME accepts from extension when the browser gives no MIME', () => {
+    expect(checkFileType(createFile('a.jpg'), ['image/jpeg'])).toBe(true);
+    expect(checkFileType(createFile('a.svg'), ['image/svg+xml'])).toBe(true);
+    expect(checkFileType(createFile('a.webp'), ['image/*'])).toBe(true);
+    expect(checkFileType(createFile('a.pdf'), ['application/pdf'])).toBe(true);
+    expect(checkFileType(createFile('a.png'), ['image/jpeg'])).toBe(false);
+    expect(checkFileType(createFile('a.mp4'), ['video/*'])).toBe(false);
+    expect(checkFileType(createFile('README'), ['image/png'])).toBe(false);
+  });
+});
+
+describe('checkFileSize', () => {
+  it('should allow files equal to the limit and reject larger ones', () => {
+    expect(checkFileSize({ size: 2 * MB }, 2)).toBe(true);
+    expect(checkFileSize({ size: 2 * MB + 1 }, 2)).toBe(false);
+    expect(checkFileSize({ size: 0 }, 2)).toBe(true);
+  });
+
+  it('should not limit when maxSize is omitted or not positive', () => {
+    expect(checkFileSize({ size: 100 * MB })).toBe(true);
+    expect(checkFileSize({ size: 100 * MB }, 0)).toBe(true);
+    expect(checkFileSize({ size: 100 * MB }, -1)).toBe(true);
+    expect(checkFileSize({}, 2)).toBe(true);
+  });
+});
+
+describe('getUploadLimit', () => {
+  it('should keep positive finite numbers', () => {
+    expect(getUploadLimit(1)).toBe(1);
+    expect(getUploadLimit(5)).toBe(5);
+  });
+
+  it('should not limit when maxNumber is omitted, not positive or Infinity', () => {
+    expect(getUploadLimit()).toBeUndefined();
+    expect(getUploadLimit(0)).toBeUndefined();
+    expect(getUploadLimit(-1)).toBeUndefined();
+    expect(getUploadLimit(Infinity)).toBeUndefined();
+  });
+});
+
+describe('getAcceptString', () => {
+  it('should add dots and new Office extensions, keep MIME types', () => {
+    expect(getAcceptString(['doc', '.XLS', 'ppt', 'pdf'])).toBe(
+      '.doc,.docx,.XLS,.xlsx,.ppt,.pptx,.pdf',
+    );
+    expect(getAcceptString(['image/jpeg', 'png'])).toBe('image/jpeg,.png');
+    expect(getAcceptString([])).toBe('');
+    expect(getAcceptString([' ', 'p12'])).toBe('.p12');
   });
 });

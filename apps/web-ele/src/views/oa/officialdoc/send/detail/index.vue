@@ -93,7 +93,6 @@ watch(
           v-if="data?.fileUrls?.length"
           :model-value="data.fileUrls"
           disabled
-          multiple
         />
         <span v-else>-</span>
       </template>

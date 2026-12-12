@@ -264,8 +264,7 @@ const { httpRequest } = useUpload();
 async function uploadAudio(wav: Blob, fileName: string): Promise<string> {
   const name = `${(fileName || 'asr').replace(/\.[^.]+$/, '')}.wav`;
   const file = new File([wav], name, { type: 'audio/wav' });
-  const res: any = await httpRequest(file);
-  return res?.url || res?.data || res;
+  return httpRequest(file);
 }
 
 /** 识别：转为 WAV 并上传后提交识别，成功、失败都会生成记录 */

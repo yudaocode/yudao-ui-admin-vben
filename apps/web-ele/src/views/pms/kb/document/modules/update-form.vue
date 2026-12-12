@@ -155,7 +155,6 @@ const [Modal, modalApi] = useVbenModal({
           v-else
           :model-value="slotProps.componentField.modelValue"
           :accept="['doc', 'xls', 'ppt', 'txt', 'pdf']"
-          :max-number="1"
           :max-size="PmsKnowledgeUploadFileSize"
           @update:file-size="handleFileSizeChange"
           @update:model-value="

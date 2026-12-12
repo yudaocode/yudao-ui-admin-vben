@@ -114,7 +114,6 @@ const [Form, formApi] = useVbenForm({
       label: '图片',
       component: markRaw(ImageUpload),
       componentProps: {
-        maxNumber: 1,
         showDescription: false,
       },
     },

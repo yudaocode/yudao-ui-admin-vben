@@ -93,7 +93,6 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: [],
       componentProps: {
         maxNumber: 5,
-        multiple: true,
         showDescription: false,
       },
     },

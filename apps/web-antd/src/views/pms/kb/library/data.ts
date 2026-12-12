@@ -216,9 +216,6 @@ export function useLibraryFormSchema(currentUserId?: number): VbenFormSchema[] {
     },
     {
       component: markRaw(ImageUpload),
-      componentProps: {
-        maxNumber: 1,
-      },
       fieldName: 'coverUrl',
       label: '知识库封面',
     },

@@ -104,7 +104,6 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: [],
       componentProps: {
         maxNumber: 5,
-        multiple: true,
       },
       formItemClass: 'col-span-3',
     },

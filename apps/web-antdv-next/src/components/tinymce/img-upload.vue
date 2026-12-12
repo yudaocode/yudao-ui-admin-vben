@@ -55,8 +55,7 @@ async function customRequest(info: UploadRequestOption) {
     if (props.uploadImage) {
       url = await props.uploadImage(file);
     } else {
-      const result = await httpRequest(file);
-      url = typeof result === 'string' ? result : result.url;
+      url = await httpRequest(file);
     }
     emit('done', name, url);
   } catch {

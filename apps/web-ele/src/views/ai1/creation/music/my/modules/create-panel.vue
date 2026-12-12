@@ -289,12 +289,11 @@ function beforeUpload(file: UploadRawFile) {
 }
 
 async function httpRequest(options: UploadRequestOptions) {
-  // 前端直传时返回 { url }，后端上传时直接返回地址
-  const res: any = await uploadFile(options.file);
+  const url = await uploadFile(options.file);
   const name = options.file.name.replace(/\.[^.]+$/, '');
   return uploadMusic({
     modelId: formData.modelId!,
-    fileUrl: res?.url || res,
+    fileUrl: url,
     title: name ? name.slice(0, 100) : undefined,
   });
 }

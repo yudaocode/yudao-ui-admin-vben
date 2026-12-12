@@ -73,8 +73,8 @@ import { isEmpty } from '@vben/utils';
 
 import { message, Modal, notification } from 'antdv-next';
 
-import { uploadFile as uploadFileApi } from '#/api/infra/file';
 import { FileUpload, ImageUpload } from '#/components/upload';
+import { useUpload } from '#/components/upload/use-upload';
 
 import { DatePicker, RangePicker } from './date-picker';
 import { createThemeAwareButton } from './theme-aware-button';
@@ -826,13 +826,12 @@ async function initComponentAdapter() {
       imageUpload: {
         upload: async (file: File, onProgress?: (percent: number) => void) => {
           try {
-            const response = await uploadFileApi({ file }, (progressEvent) => {
+            return await useUpload().httpRequest(file, (progressEvent) => {
               const percent = progressEvent.total
                 ? Math.round((progressEvent.loaded * 100) / progressEvent.total)
                 : 0;
               onProgress?.(percent);
             });
-            return response?.data?.url ?? response?.url ?? '';
           } catch {
             throw new Error($t('ui.tiptap.upload.uploadFailed'));
           }

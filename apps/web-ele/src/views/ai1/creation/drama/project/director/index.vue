@@ -819,8 +819,7 @@ async function handleSaveReference() {
     const file = new File([videoBlob.value!], `${filename()}-白模预演.mp4`, {
       type: 'video/mp4',
     });
-    const res = await httpRequest(file);
-    const fileUrl: string = typeof res === 'string' ? res : res?.url;
+    const fileUrl = await httpRequest(file);
     await createDramaMotionReference({
       projectId: props.detail.project.id,
       name: `${title.value.slice(0, 40)} · 白模预演`,

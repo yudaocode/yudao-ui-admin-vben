@@ -302,12 +302,7 @@ const [Modal, modalApi] = useVbenModal({
         />
       </ElFormItem>
       <ElFormItem label="附件" prop="fileUrls">
-        <FileUpload
-          v-model="formData.fileUrls"
-          :max-number="5"
-          :max-size="5"
-          multiple
-        />
+        <FileUpload v-model="formData.fileUrls" :max-number="5" :max-size="5" />
       </ElFormItem>
 
       <div class="mb-3 mt-5 flex items-center justify-between">

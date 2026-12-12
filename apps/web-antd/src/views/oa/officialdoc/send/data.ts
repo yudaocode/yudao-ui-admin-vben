@@ -195,7 +195,6 @@ export function useFormSchema(options: {
       formItemClass: 'col-span-2',
       componentProps: {
         maxNumber: 10,
-        multiple: true,
       },
     },
     {
@@ -204,9 +203,7 @@ export function useFormSchema(options: {
       component: 'FileUpload',
       formItemClass: 'col-span-2',
       componentProps: {
-        maxNumber: 1,
         accept: ['pdf'],
-        helpText: '支持上传 .pdf 格式的正式公文',
       },
     },
   ];

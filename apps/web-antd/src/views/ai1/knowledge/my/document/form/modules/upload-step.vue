@@ -131,9 +131,8 @@ async function customRequest(info: UploadRequestOption) {
       const percent = Math.trunc((e.loaded / e.total!) * 100);
       info.onProgress!({ percent });
     };
-    const res: any = await httpRequest(file, progressEvent);
-    info.onSuccess!(res);
-    const url = typeof res === 'string' ? res : res?.url;
+    const url = await httpRequest(file, progressEvent);
+    info.onSuccess!(url);
     if (url) {
       emit('update:modelValue', {
         ...props.modelValue,

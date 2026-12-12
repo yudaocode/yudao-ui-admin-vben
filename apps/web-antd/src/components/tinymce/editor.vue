@@ -148,8 +148,7 @@ const initOptions = computed((): InitOptions => {
           props.uploadImage ??
           (async (image: File) => {
             const { httpRequest } = useUpload();
-            const result = await httpRequest(image);
-            return typeof result === 'string' ? result : result.url;
+            return httpRequest(image);
           });
         uploadImage(file)
           .then((url) => {

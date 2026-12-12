@@ -76,7 +76,6 @@ async function submitForm() {
       :disabled="!editable"
       :max-number="100"
       :max-size="5"
-      multiple
     />
     <Empty v-else description="暂无附件" />
     <template #footer>
