@@ -11,7 +11,7 @@ import {
   IotRuleSceneTriggerTypeEnum,
   isDeviceTrigger,
 } from '@vben/constants';
-import { CronUtils, isEmptyVal, isObject } from '@vben/utils';
+import { isEmptyVal, isObject, isValidQuartzCron } from '@vben/utils';
 
 /**
  * 判断普通 ID 选择值是否缺失。
@@ -287,7 +287,7 @@ export function validateTriggerItem(
     if (!trigger.cronExpression) {
       return `${prefix}：CRON 表达式不能为空`;
     }
-    if (!CronUtils.validate(trigger.cronExpression)) {
+    if (!isValidQuartzCron(trigger.cronExpression)) {
       return `${prefix}：CRON 表达式格式不正确`;
     }
   }

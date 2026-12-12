@@ -214,6 +214,7 @@ onMounted(() => {
                 <Form.Item label="CRON 表达式" required>
                   <CronTab
                     :model-value="triggerItem.cronExpression"
+                    placeholder="如 0 0 12 * * ?"
                     @update:model-value="
                       (value) => updateTriggerCronConfig(index, value)
                     "
