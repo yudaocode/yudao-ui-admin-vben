@@ -49,10 +49,6 @@
       "types": "./src/markmap/index.ts",
       "default": "./src/markmap/index.ts"
     },
-    "./tinyflow": {
-      "types": "./src/tinyflow/index.ts",
-      "default": "./src/tinyflow/index.ts"
-    },
     "./code-editor": {
       "types": "./src/code-editor/index.ts",
       "default": "./src/code-editor/index.ts"
@@ -76,7 +72,6 @@
   },
   "dependencies": {
     "@kjgl77/datav-vue3": "catalog:",
-    "@tinyflow-ai/vue": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-highlight": "catalog:",
     "@tiptap/extension-image": "catalog:",

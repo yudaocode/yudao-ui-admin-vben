@@ -95,6 +95,17 @@ function applyArrayToStringFields(
   }
 }
 
+/**
+ * 按 fieldMappingTime 的格式拆分区间时间
+ *
+ * 无法解析的值原样透传（如组件已按 value-format 输出的字符串），保持表单值转换的既有契约；
+ * 展示用的 formatDate 对无法解析的输入返回空文案
+ */
+function formatRangeTime(time: any, format: string) {
+  const formatted = formatDate(time, format);
+  return formatted === '' ? time : formatted;
+}
+
 function applyRangeTimeFields(
   values: Record<string, any>,
   fieldMappingTime?: FieldMappingTime,
@@ -129,10 +140,10 @@ function applyRangeTimeFields(
         ? format
         : [format, format];
       values[startTimeKey] = startTime
-        ? formatDate(startTime, startTimeFormat)
+        ? formatRangeTime(startTime, startTimeFormat)
         : undefined;
       values[endTimeKey] = endTime
-        ? formatDate(endTime, endTimeFormat)
+        ? formatRangeTime(endTime, endTimeFormat)
         : undefined;
     }
     Reflect.deleteProperty(values, field);

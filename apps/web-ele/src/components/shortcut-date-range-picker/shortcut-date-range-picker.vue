@@ -63,6 +63,8 @@ function emitDateRangePicker() {
 onMounted(() => {
   handleShortcutDaysChange();
 });
+
+defineExpose({ times }); // 暴露当前日期范围，与 change 事件的参数一致
 </script>
 
 <template>

@@ -72,7 +72,6 @@ catalog:
   '@tanstack/store': ^0.11.2
   '@tanstack/vue-form': ^1.33.5
   '@tanstack/vue-store': ^0.11.2
-  '@tinyflow-ai/vue': ^1.3.7
   '@tinymce/tinymce-vue': ^6.3.0
   '@tiptap/core': ^3.32.0
   '@tiptap/extension-highlight': ^3.32.0

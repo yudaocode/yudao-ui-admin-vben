@@ -7,7 +7,7 @@ import { formatDateTime } from '@vben/utils';
 
 import { ElTag, ElTimeline, ElTimelineItem } from 'element-plus';
 
-defineOptions({ name: 'OperateLogV2' });
+defineOptions({ name: 'OperateLog' });
 
 withDefaults(defineProps<OperateLogProps>(), {
   logList: () => [],

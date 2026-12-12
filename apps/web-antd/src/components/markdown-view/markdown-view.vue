@@ -17,11 +17,27 @@ const props = defineProps<MarkdownViewProps>();
 const { copy } = useClipboard(); // 初始化 copy 到粘贴板
 const contentRef = ref<HTMLElement | null>(null);
 
+const HTML_ATTR_ESCAPES: Record<string, string> = {
+  '"': '&quot;',
+  '&': '&amp;',
+  "'": '&#39;',
+  '<': '&lt;',
+  '>': '&gt;',
+};
+
+/** 转义写入 HTML 属性的代码原文：避免闭合属性注入事件，浏览器读取 dataset 时还原为原文 */
+function escapeHtmlAttr(value: string) {
+  return value.replaceAll(
+    /["&'<>]/g,
+    (char) => HTML_ATTR_ESCAPES[char] ?? char,
+  );
+}
+
 const md = new MarkdownIt({
   highlight(str, lang) {
     if (lang && hljs.getLanguage(lang)) {
       try {
-        const copyHtml = `<div id="copy" data-copy='${str}' style="position: absolute; right: 10px; top: 5px; color: #fff;cursor: pointer;">复制</div>`;
+        const copyHtml = `<div id="copy" data-copy='${escapeHtmlAttr(str)}' style="position: absolute; right: 10px; top: 5px; color: #fff;cursor: pointer;">复制</div>`;
         return `<pre style="position: relative;">${copyHtml}<code class="hljs">${hljs.highlight(str, { language: lang, ignoreIllegals: true }).value}</code></pre>`;
       } catch {}
     }

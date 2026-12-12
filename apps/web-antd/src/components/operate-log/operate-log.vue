@@ -7,7 +7,7 @@ import { formatDateTime } from '@vben/utils';
 
 import { Tag, Timeline } from 'ant-design-vue';
 
-defineOptions({ name: 'OperateLogV2' });
+defineOptions({ name: 'OperateLog' });
 
 withDefaults(defineProps<OperateLogProps>(), {
   logList: () => [],

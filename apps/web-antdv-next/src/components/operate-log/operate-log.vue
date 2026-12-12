@@ -5,9 +5,9 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel, getDictObj } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
-import { Tag, Timeline } from 'antdv-next';
+import { Tag, Timeline, TimelineItem } from 'antdv-next';
 
-defineOptions({ name: 'OperateLogV2' });
+defineOptions({ name: 'OperateLog' });
 
 withDefaults(defineProps<OperateLogProps>(), {
   logList: () => [],

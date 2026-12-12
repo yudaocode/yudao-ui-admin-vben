@@ -54,17 +54,42 @@ describe('dateUtils', () => {
       expect(formatted).toMatch(/2024-10-30/);
     });
 
-    it('should return original input if date is invalid', () => {
-      const invalid = 'not-a-date';
-      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-      const formatted = formatDate(invalid);
-      expect(formatted).toBe(invalid);
-      expect(spy).toHaveBeenCalledOnce();
+    it('should return emptyText if date is invalid', () => {
+      expect(formatDate('not-a-date')).toBe('');
+      expect(formatDate('not-a-date', 'YYYY-MM-DD', '-')).toBe('-');
+      expect(formatDate(Number.NaN, 'YYYY-MM-DD', '-')).toBe('-');
+    });
+
+    it('should convert ISO strings with offset to the current timezone', () => {
+      setCurrentTimezone('Asia/Shanghai');
+      expect(formatDate('2024-10-30T20:34:56+08:00', 'YYYY-MM-DD HH:mm')).toBe(
+        '2024-10-30 20:34',
+      );
+      expect(formatDate(sampleISO, 'YYYY-MM-DD HH:mm:ss')).toBe(
+        '2024-10-30 20:34:56',
+      );
     });
 
     it('should apply given format', () => {
       const formatted = formatDate(sampleISO, 'YYYY-MM-DD HH:mm');
       expect(formatted).toMatch(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+    });
+
+    it('should return emptyText for empty values', () => {
+      expect(formatDate(undefined)).toBe('');
+      expect(formatDate(null as any, 'YYYY-MM-DD', '-')).toBe('-');
+      expect(formatDate('', 'YYYY-MM-DD', '-')).toBe('-');
+    });
+
+    it('should treat 0 as a valid timestamp', () => {
+      setCurrentTimezone('UTC');
+      expect(formatDate(0)).toBe('1970-01-01');
+    });
+
+    it('should not shift calendar date strings across timezones', () => {
+      setCurrentTimezone('America/New_York');
+      expect(formatDate('2024-05-01')).toBe('2024-05-01');
+      expect(formatDate('2024-05', 'YYYY-MM')).toBe('2024-05');
     });
   });
 
@@ -75,6 +100,17 @@ describe('dateUtils', () => {
     it('should format date into full datetime', () => {
       const result = formatDateTime(sampleISO);
       expect(result).toMatch(/2024-10-30 \d{2}:\d{2}:\d{2}/);
+    });
+
+    it('should return emptyText for empty values', () => {
+      expect(formatDateTime(undefined, '-')).toBe('-');
+    });
+
+    it('should format to seconds like the former formatDate(time) callers', () => {
+      setCurrentTimezone('UTC');
+      expect(formatDateTime(0)).toBe('1970-01-01 00:00:00');
+      expect(formatDateTime(sampleTimestamp)).toBe('2024-10-30 12:34:56');
+      expect(formatDateTime('not-a-date', '-')).toBe('-');
     });
   });
 
