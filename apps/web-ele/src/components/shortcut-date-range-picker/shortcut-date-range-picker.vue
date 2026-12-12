@@ -49,6 +49,13 @@ async function handleShortcutDaysChange() {
 
 /** 日期范围改变 */
 function handleDateRangeChange() {
+  // 按天补齐起止时间（日期面板不带时间，手动选择的结束日可能是 00:00:00），与单选快捷项一样传 Dayjs
+  if (times.value && times.value.length === 2) {
+    times.value = [
+      dayjs(times.value[0]).startOf('day'),
+      dayjs(times.value[1]).endOf('day'),
+    ];
+  }
   emitDateRangePicker();
 }
 
