@@ -27,6 +27,13 @@ export interface ErpProductCategorySaveReqVO {
   status: number; // 开启状态，参见 CommonStatusEnum 枚举
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[]; // 创建成功的名称数组
+  updateNames: string[]; // 更新成功的名称数组
+  failureNames: Record<string, string>; // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询产品分类列表 */
 export function getProductCategoryList(params?: ErpProductCategoryListReqVO) {
   return requestClient.get<ErpProductCategoryRespVO[]>(
@@ -68,5 +75,18 @@ export function deleteProductCategory(id: number) {
 export function exportProductCategory(params: ErpProductCategoryListReqVO) {
   return requestClient.download('/erp/product-category/export-excel', {
     params,
+  });
+}
+
+/** 下载产品分类导入模板 */
+export function importProductCategoryTemplate() {
+  return requestClient.download('/erp/product-category/get-import-template');
+}
+
+/** 导入产品分类 */
+export function importProductCategory(file: File, updateSupport: boolean) {
+  return requestClient.upload<ErpImportRespVO>('/erp/product-category/import', {
+    file,
+    updateSupport,
   });
 }

@@ -48,6 +48,13 @@ export interface ErpSupplierSaveReqVO {
   bankAddress?: string; // 开户地址
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[]; // 创建成功的名称数组
+  updateNames: string[]; // 更新成功的名称数组
+  failureNames: Record<string, string>; // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询供应商分页 */
 export function getSupplierPage(params: ErpSupplierPageReqVO) {
   return requestClient.get<PageResult<ErpSupplierRespVO>>(
@@ -84,4 +91,17 @@ export function deleteSupplier(id: number) {
 /** 导出供应商 Excel */
 export function exportSupplier(params: ErpSupplierPageReqVO) {
   return requestClient.download('/erp/supplier/export-excel', { params });
+}
+
+/** 下载供应商导入模板 */
+export function importSupplierTemplate() {
+  return requestClient.download('/erp/supplier/get-import-template');
+}
+
+/** 导入供应商 */
+export function importSupplier(file: File, updateSupport: boolean) {
+  return requestClient.upload<ErpImportRespVO>('/erp/supplier/import', {
+    file,
+    updateSupport,
+  });
 }

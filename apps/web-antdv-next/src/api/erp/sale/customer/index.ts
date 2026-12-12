@@ -48,6 +48,13 @@ export interface ErpCustomerSaveReqVO {
   bankAddress?: string; // 开户地址
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[]; // 创建成功的名称数组
+  updateNames: string[]; // 更新成功的名称数组
+  failureNames: Record<string, string>; // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询客户分页 */
 export function getCustomerPage(params: ErpCustomerPageReqVO) {
   return requestClient.get<PageResult<ErpCustomerRespVO>>(
@@ -84,4 +91,17 @@ export function deleteCustomer(id: number) {
 /** 导出客户 Excel */
 export function exportCustomer(params: ErpCustomerPageReqVO) {
   return requestClient.download('/erp/customer/export-excel', { params });
+}
+
+/** 下载客户导入模板 */
+export function importCustomerTemplate() {
+  return requestClient.download('/erp/customer/get-import-template');
+}
+
+/** 导入客户 */
+export function importCustomer(file: File, updateSupport: boolean) {
+  return requestClient.upload<ErpImportRespVO>('/erp/customer/import', {
+    file,
+    updateSupport,
+  });
 }

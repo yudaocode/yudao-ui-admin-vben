@@ -23,6 +23,13 @@ export interface ErpProductUnitSaveReqVO {
   status: number; // 单位状态，参见 CommonStatusEnum 枚举
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[]; // 创建成功的名称数组
+  updateNames: string[]; // 更新成功的名称数组
+  failureNames: Record<string, string>; // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询产品单位分页 */
 export function getProductUnitPage(params: ErpProductUnitPageReqVO) {
   return requestClient.get<PageResult<ErpProductUnitRespVO>>(
@@ -63,4 +70,17 @@ export function deleteProductUnit(id: number) {
 /** 导出产品单位 Excel */
 export function exportProductUnit(params: ErpProductUnitPageReqVO) {
   return requestClient.download('/erp/product-unit/export-excel', { params });
+}
+
+/** 下载产品单位导入模板 */
+export function importProductUnitTemplate() {
+  return requestClient.download('/erp/product-unit/get-import-template');
+}
+
+/** 导入产品单位 */
+export function importProductUnit(file: File, updateSupport: boolean) {
+  return requestClient.upload<ErpImportRespVO>('/erp/product-unit/import', {
+    file,
+    updateSupport,
+  });
 }

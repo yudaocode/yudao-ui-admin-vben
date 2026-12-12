@@ -291,7 +291,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['
   ];
 }
 
-/** 导入表单 */
+/** 导入员工档案的附加字段：重复员工处理策略 */
 export function useImportFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -307,12 +307,6 @@ export function useImportFormSchema(): VbenFormSchema[] {
         ],
         isButton: true,
       },
-    },
-    {
-      fieldName: 'file',
-      label: 'Excel 文件',
-      component: 'Input',
-      rules: 'required',
     },
   ];
 }

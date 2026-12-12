@@ -32,6 +32,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
+  import: [];
   'update:discountPrice': [discountPrice: number | undefined];
   'update:items': [items: SaleOrderItemRow[]];
   'update:totalPrice': [totalPrice: number];
@@ -311,6 +312,12 @@ onMounted(async () => {
             label: '添加销售产品',
             type: 'default',
             onClick: handleAdd,
+          },
+          {
+            label: '导入明细',
+            type: 'default',
+            auth: ['erp:sale-order:create'],
+            onClick: () => emit('import'),
           },
         ]"
       />

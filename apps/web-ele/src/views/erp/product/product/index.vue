@@ -18,9 +18,15 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
+import ImportForm from './modules/import-form.vue';
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
+  destroyOnClose: true,
+});
+
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
   destroyOnClose: true,
 });
 
@@ -48,6 +54,11 @@ async function handleDelete(row: ErpProductRespVO) {
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 导入产品 */
+function handleImport() {
+  importModalApi.open();
 }
 
 /** 导出产品 */
@@ -108,6 +119,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               onClick: () => handleForm(),
             },
             {
+              label: $t('ui.actionTitle.import'),
+              type: 'primary',
+              icon: ACTION_ICON.UPLOAD,
+              auth: ['erp:product:create'],
+              onClick: handleImport,
+            },
+            {
               label: $t('ui.actionTitle.export'),
               type: 'primary',
               icon: ACTION_ICON.DOWNLOAD,
@@ -146,5 +164,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
     <!-- 表单弹窗 -->
     <FormModal @success="handleRefresh" />
+    <ImportModal @success="handleRefresh" />
   </Page>
 </template>

@@ -46,6 +46,13 @@ export interface ProductSaveReqVO {
   minPrice?: number; // 最低价格，单位：元
 }
 
+/** ERP 通用导入 Response VO */
+export interface ErpImportRespVO {
+  createNames: string[]; // 创建成功的名称数组
+  updateNames: string[]; // 更新成功的名称数组
+  failureNames: Record<string, string>; // 导入失败集合，key 为名称，value 为失败原因
+}
+
 /** 查询产品分页 */
 export function getProductPage(params: ErpProductPageReqVO) {
   return requestClient.get<PageResult<ErpProductRespVO>>('/erp/product/page', {
@@ -81,4 +88,17 @@ export function deleteProduct(id: number) {
 /** 导出产品 Excel */
 export function exportProduct(params: ErpProductPageReqVO) {
   return requestClient.download('/erp/product/export-excel', { params });
+}
+
+/** 下载产品导入模板 */
+export function importProductTemplate() {
+  return requestClient.download('/erp/product/get-import-template');
+}
+
+/** 导入产品 */
+export function importProduct(file: File, updateSupport: boolean) {
+  return requestClient.upload<ErpImportRespVO>('/erp/product/import', {
+    file,
+    updateSupport,
+  });
 }

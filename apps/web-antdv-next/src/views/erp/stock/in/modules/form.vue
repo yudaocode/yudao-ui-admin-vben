@@ -2,7 +2,11 @@
 <script lang="ts" setup>
 import type { FormType, StockInItemRow } from '../data';
 
-import type { ErpStockInRespVO, ErpStockInSaveReqVO } from '#/api/erp/stock/in';
+import type {
+  ErpImportRespVO,
+  ErpStockInRespVO,
+  ErpStockInSaveReqVO,
+} from '#/api/erp/stock/in';
 
 import { computed, ref } from 'vue';
 
@@ -15,6 +19,7 @@ import { createStockIn, getStockIn, updateStockIn } from '#/api/erp/stock/in';
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
+import ImportForm from './import-form.vue';
 import ItemForm from './item-form.vue';
 
 const emit = defineEmits<{ success: [] }>();
@@ -56,6 +61,23 @@ function handleUpdateItems(items: StockInItemRow[]) {
   formApi.setValues({
     items,
   });
+}
+
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
+  destroyOnClose: true,
+});
+
+/** 导入其它入库单明细 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 追加导入的其它入库单明细：新增时默认带的未选产品空行会被移除 */
+function handleImportItems(result: ErpImportRespVO) {
+  if (result.rows.length === 0) return;
+  const items = (formData.value?.items ?? []).filter((item) => item.productId);
+  handleUpdateItems([...items, ...result.rows]);
 }
 
 const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
@@ -122,8 +144,10 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
           :items="formData?.items ?? []"
           :disabled="formType === 'detail'"
           @update:items="handleUpdateItems"
+          @import="handleImport"
         />
       </template>
     </Form>
+    <ImportModal @success="handleImportItems" />
   </Modal>
 </template>

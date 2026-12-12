@@ -3,7 +3,6 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { markRaw } from 'vue';
 
-import { z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
@@ -223,7 +222,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
     },
   ];
 }
-/** 导入客户的表单 */
+/** 导入客户的附加字段：负责人 */
 export function useImportFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -243,24 +242,6 @@ export function useImportFormSchema(): VbenFormSchema[] {
         disabled: (values) => values.id,
       },
       rules: 'required',
-    },
-    {
-      fieldName: 'file',
-      label: '客户数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        checkedChildren: '是',
-        unCheckedChildren: '否',
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的客户数据',
     },
   ];
 }

@@ -79,9 +79,9 @@ export interface IotDeviceAuthInfoRespVO {
 
 /** IoT 设备导入 Response VO */
 export interface IotDeviceImportRespVO {
-  createDeviceNames?: string[]; // 创建成功的设备名称数组
-  updateDeviceNames?: string[]; // 更新成功的设备名称数组
-  failureDeviceNames?: Record<string, string>; // 导入失败的设备集合，key 为设备名称，value 为失败原因
+  createDeviceNames: string[]; // 创建成功的设备名称数组
+  updateDeviceNames: string[]; // 更新成功的设备名称数组
+  failureDeviceNames: Record<string, string>; // 导入失败的设备集合，key 为设备名称，value 为失败原因
 }
 
 /** IoT 设备属性 Response VO */

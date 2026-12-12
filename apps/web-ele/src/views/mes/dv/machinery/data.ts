@@ -260,30 +260,6 @@ export function useGridColumns(): VxeTableGridOptions<MesDvMachineryRespVO>['col
   ];
 }
 
-/** 导入表单 */
-export function useImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '设备数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-    {
-      fieldName: 'updateSupport',
-      label: '是否覆盖',
-      component: 'Switch',
-      componentProps: {
-        activeText: '是',
-        inactiveText: '否',
-      },
-      rules: z.boolean().default(false),
-      help: '是否更新已经存在的设备数据',
-    },
-  ];
-}
-
 /** 设备选择弹窗的搜索表单 */
 export function useMachinerySelectGridFormSchema(): VbenFormSchema[] {
   return [

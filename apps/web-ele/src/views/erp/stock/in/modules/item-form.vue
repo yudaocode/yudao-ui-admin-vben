@@ -30,7 +30,10 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false,
 });
 
-const emit = defineEmits<{ 'update:items': [items: StockInItemRow[]] }>();
+const emit = defineEmits<{
+  import: [];
+  'update:items': [items: StockInItemRow[]];
+}>();
 
 const tableData = ref<StockInItemRow[]>([]);
 const productOptions = ref<ErpProductRespVO[]>([]);
@@ -303,6 +306,12 @@ onMounted(async () => {
             label: '添加入库产品',
             type: 'default',
             onClick: handleAdd,
+          },
+          {
+            label: '导入明细',
+            type: 'default',
+            auth: ['erp:stock-in:create'],
+            onClick: () => emit('import'),
           },
         ]"
       />

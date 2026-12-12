@@ -3,6 +3,7 @@
 import type { FormType, PurchaseOrderItemRow } from '../data';
 
 import type {
+  ErpImportRespVO,
   ErpPurchaseOrderRespVO,
   ErpPurchaseOrderSaveReqVO,
 } from '#/api/erp/purchase/order';
@@ -23,6 +24,7 @@ import {
 import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
+import ImportForm from './import-form.vue';
 import PurchaseOrderItemForm from './item-form.vue';
 
 const emit = defineEmits<{ success: [] }>();
@@ -69,6 +71,23 @@ function handleUpdateItems(items: PurchaseOrderItemRow[]) {
   formApi.setValues({
     items,
   });
+}
+
+const [ImportModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
+  destroyOnClose: true,
+});
+
+/** 导入采购订单明细 */
+function handleImport() {
+  importModalApi.open();
+}
+
+/** 追加导入的采购订单明细：新增时默认带的未选产品空行会被移除 */
+function handleImportItems(result: ErpImportRespVO) {
+  if (result.rows.length === 0) return;
+  const items = (formData.value?.items ?? []).filter((item) => item.productId);
+  handleUpdateItems([...items, ...result.rows]);
 }
 
 /** 更新优惠金额 */
@@ -166,10 +185,12 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
           :disabled="formType === 'detail'"
           :discount-percent="formData?.discountPercent ?? 0"
           @update:items="handleUpdateItems"
+          @import="handleImport"
           @update:discount-price="handleUpdateDiscountPrice"
           @update:total-price="handleUpdateTotalPrice"
         />
       </template>
     </Form>
+    <ImportModal @success="handleImportItems" />
   </Modal>
 </template>
