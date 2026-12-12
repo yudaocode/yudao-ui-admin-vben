@@ -16,11 +16,11 @@ function isAccessible(
 
   const value = binding.value;
 
-  if (!value) return;
   // 角色与权限码各自判断，不随 accessMode 切换（对齐 Vue3 v-hasRole / v-hasPermi）
   const authMethod =
     binding.arg === 'role' ? hasAccessByRoles : hasAccessByCodes;
 
+  // 单个字符串按一项处理；空值、空串和非法值没有有效项，按无权限移除
   const values = Array.isArray(value) ? value : [value];
 
   if (!authMethod(values)) {
@@ -34,6 +34,8 @@ const mounted = (el: Element, binding: DirectiveBinding<string | string[]>) => {
 
 const authDirective: Directive = {
   mounted,
+  // 绑定值随后变为空或无效时同样移除，对齐 Vue3 函数式指令覆盖 mounted + updated
+  updated: mounted,
 };
 
 export function registerAccessDirective(app: App) {

@@ -55,8 +55,8 @@ function isIfShow(action: ActionItem): boolean {
     isIfShow = ifShow(action);
   }
   if (isIfShow) {
-    isIfShow =
-      hasAccessByCodes(action.auth || []) || (action.auth || []).length === 0;
+    // 未配置 auth 时不做权限判断；配置了就按有效权限码判断，[]、空串等无效值不显示
+    isIfShow = action.auth === undefined || hasAccessByCodes(action.auth);
   }
   return isIfShow;
 }
@@ -64,13 +64,7 @@ function isIfShow(action: ActionItem): boolean {
 /** 处理按钮 actions */
 const getActions = computed(() => {
   return (toRaw(props.actions) || [])
-    .filter((action) => {
-      return (
-        (hasAccessByCodes(action.auth || []) ||
-          (action.auth || []).length === 0) &&
-        isIfShow(action)
-      );
-    })
+    .filter((action) => isIfShow(action))
     .map((action) => {
       const { popConfirm } = action;
       return {
@@ -86,13 +80,7 @@ const getActions = computed(() => {
 
 const getDropdownList = computed((): any[] => {
   return (toRaw(props.dropDownActions) || [])
-    .filter((action) => {
-      return (
-        (hasAccessByCodes(action.auth || []) ||
-          (action.auth || []).length === 0) &&
-        isIfShow(action)
-      );
-    })
+    .filter((action) => isIfShow(action))
     .map((action, index) => {
       const { label, popConfirm } = action;
       return {

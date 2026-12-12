@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { ActionItem } from '#/components/table-action';
 import type { HrmRecruitCandidateStatusValue } from '#/views/hrm/utils/constants';
 
 import { computed, onMounted, ref } from 'vue';
@@ -604,7 +605,7 @@ async function handleBatchSuccess() {
 /** 行操作 actions */
 function getRowActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
   const primary = getPrimaryAction(row);
-  const actions = [
+  const actions: ActionItem[] = [
     {
       label: $t('common.edit'),
       type: 'primary' as const,
@@ -620,7 +621,6 @@ function getRowActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
       type: 'primary' as const,
       link: true,
       icon: ACTION_ICON.EDIT,
-      auth: [],
       onClick: () => handlePrimaryAction(primary.command, row),
     });
   }
@@ -631,7 +631,6 @@ function getRowActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
 function getRowDropDownActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
   return getMoreActions(row).map((action) => ({
     label: action.label,
-    auth: [] as string[],
     type: (action.command === 'delete' ? 'danger' : 'primary') as
       | 'danger'
       | 'primary',

@@ -463,7 +463,6 @@ function getRowActions(row: HrmEmployeeApi.Employee) {
 function getRowDropDownActions(row: HrmEmployeeApi.Employee) {
   return getEmployeeMoreActions(row).map((action) => ({
     label: action.label,
-    auth: [] as string[],
     danger: action.command === 'delete',
     ...(action.command === 'delete'
       ? {

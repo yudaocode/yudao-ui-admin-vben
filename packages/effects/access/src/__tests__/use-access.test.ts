@@ -3,6 +3,7 @@ import {
   h,
   nextTick,
   reactive,
+  ref,
   resolveDirective,
   withDirectives,
 } from 'vue';
@@ -171,6 +172,35 @@ describe('useAccess.hasAccessByCodes', () => {
       expect(hasAccessByCodes(codes as string[])).toBe(false);
     }
   });
+
+  it('后端权限码含空串或空白时，无效项不参与比较', () => {
+    setAccess(['', '  ', 'system:user:query']);
+    const { hasAccessByCodes } = useAccess();
+
+    expect(hasAccessByCodes(['', 'system:user:delete'])).toBe(false);
+    expect(hasAccessByCodes([''])).toBe(false);
+    expect(hasAccessByCodes(['  ', 'system:user:delete'])).toBe(false);
+    expect(hasAccessByCodes(['', 'system:user:query'])).toBe(true);
+  });
+
+  it('混合输入等同只给其中的有效项（普通账号与 *:*:* 账号）', () => {
+    const { hasAccessByCodes } = useAccess();
+    const sparseCodes: string[] = [];
+    sparseCodes[2] = 'system:user:query'; // 前两个是空位
+
+    setAccess(['system:user:query']);
+    expect(hasAccessByCodes(['', 'system:user:query'])).toBe(true);
+    expect(hasAccessByCodes(['', 'system:user:delete'])).toBe(false);
+    expect(hasAccessByCodes([' ', ALL_PERMISSION])).toBe(false);
+    expect(
+      hasAccessByCodes([null, 'system:user:query'] as unknown as string[]),
+    ).toBe(true);
+    expect(hasAccessByCodes(sparseCodes)).toBe(true);
+
+    setAccess(['', ALL_PERMISSION]);
+    expect(hasAccessByCodes(['', 'system:user:delete'])).toBe(true);
+    expect(hasAccessByCodes(['', '  '])).toBe(false);
+  });
 });
 
 describe('useAccess.hasAccessByRoles', () => {
@@ -231,6 +261,17 @@ describe('useAccess.hasAccessByRoles', () => {
     expect(hasAccessByRoles(['common'])).toBe(false);
     state.userRoles = undefined as unknown as string[];
     expect(hasAccessByRoles(['common'])).toBe(false);
+  });
+
+  it('后端角色含空串时，混合输入只按有效角色判断', () => {
+    setAccess([''], ['', 'common']);
+    const { hasAccessByRoles, hasAccessByCodes } = useAccess();
+
+    expect(hasAccessByRoles(['', 'tenant_admin'])).toBe(false);
+    expect(hasAccessByRoles([''])).toBe(false);
+    expect(hasAccessByRoles(['', 'common'])).toBe(true);
+    // 角色与权限码互不推导
+    expect(hasAccessByCodes(['', 'common'])).toBe(false);
   });
 });
 
@@ -313,19 +354,96 @@ describe('权限入口', () => {
     expect(await renderControl([])).not.toContain('ok');
   });
 
-  it('无值时保留无条件渲染约定（v-access 空值、AccessControl codes=null）', async () => {
-    setAccess([], []);
-    expect(await render(() => () => accessButton('code', ''))).toContain('ok');
+  it('v-access 挂载时值为空或非法则隐藏，*:*:* 与 super_admin 也不放行', async () => {
+    setAccess(['', ALL_PERMISSION], ['', 'super_admin']);
+    const sparseValue: string[] = [];
+    sparseValue.length = 2;
+    const invalidValues: unknown[] = [
+      '',
+      '  ',
+      undefined,
+      null,
+      0,
+      false,
+      {},
+      [],
+      [''],
+      [' ', null],
+      sparseValue,
+    ];
+    for (const arg of ['code', 'role'] as const) {
+      for (const value of invalidValues) {
+        expect(
+          await render(() => () => accessButton(arg, value as string[])),
+        ).not.toContain('ok');
+      }
+    }
+  });
+
+  it('v-access 已允许后绑定值变为空或非法时隐藏', async () => {
+    setAccess([ALL_PERMISSION], ['super_admin']);
+    const invalidValues: unknown[] = [undefined, null, '', '  ', [], ['']];
+    for (const arg of ['code', 'role'] as const) {
+      for (const invalid of invalidValues) {
+        const value = ref<unknown>(
+          arg === 'code' ? 'system:user:query' : 'tenant_admin',
+        );
+        const el = document.createElement('div');
+        const app = createApp({
+          setup: () => () => accessButton(arg, value.value as string[]),
+        });
+        registerAccessDirective(app);
+        app.mount(el);
+        await nextTick();
+        expect(el.innerHTML).toContain('ok');
+
+        value.value = invalid;
+        await nextTick();
+        expect(el.innerHTML).not.toContain('ok');
+        app.unmount();
+      }
+    }
+  });
+
+  it('v-access 合法字符串和混合数组按有效项判断', async () => {
+    setAccess(['', 'system:user:query'], ['', 'common']);
+    const renderDirective = (arg: 'code' | 'role', value: string | string[]) =>
+      render(() => () => accessButton(arg, value));
+
+    expect(await renderDirective('code', 'system:user:query')).toContain('ok');
+    expect(await renderDirective('code', ['', 'system:user:query'])).toContain(
+      'ok',
+    );
     expect(
-      await render(
-        () => () =>
-          h(
-            AccessControl,
-            { codes: null as unknown as string[], type: 'code' },
-            () => 'ok',
+      await renderDirective('code', ['', 'system:user:delete']),
+    ).not.toContain('ok');
+    expect(await renderDirective('role', 'common')).toContain('ok');
+    expect(await renderDirective('role', ['', 'tenant_admin'])).not.toContain(
+      'ok',
+    );
+  });
+
+  it('access-control 未传 codes 时不做权限判断，未登录或无权限也显示', async () => {
+    for (const type of ['code', 'role'] as const) {
+      expect(
+        await render(() => () => h(AccessControl, { type }, () => 'ok')),
+      ).toContain('ok');
+    }
+  });
+
+  it('access-control 显式传入无效 codes 时不渲染（[]、null、空串、非数组、[undefined]）', async () => {
+    setAccess(['', ALL_PERMISSION], ['', 'super_admin']);
+    const invalidCodes: unknown[] = [null, [], [''], ['  '], [undefined], 'x'];
+    for (const type of ['code', 'role'] as const) {
+      for (const codes of invalidCodes) {
+        expect(
+          await render(
+            () => () =>
+              h(AccessControl, { codes: codes as string[], type }, () => 'ok'),
           ),
-      ),
-    ).toContain('ok');
+        ).not.toContain('ok');
+      }
+    }
   });
 });
 

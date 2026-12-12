@@ -52,8 +52,8 @@ function isIfShow(action: ActionItem): boolean {
     isIfShow = ifShow(action);
   }
   if (isIfShow) {
-    isIfShow =
-      hasAccessByCodes(action.auth || []) || (action.auth || []).length === 0;
+    // 未配置 auth 时不做权限判断；配置了就按有效权限码判断，[]、空串等无效值不显示
+    isIfShow = action.auth === undefined || hasAccessByCodes(action.auth);
   }
   return isIfShow;
 }
