@@ -131,16 +131,6 @@ export function erpCountInputFormatter(num: number | string | undefined) {
 }
 
 /**
- * 【ERP】格式化数量，保留三位小数
- *
- * @param cellValue 数量
- * @return 格式化后的数量
- */
-export function erpCountTableColumnFormatter(cellValue: any) {
-  return erpNumberFormatter(cellValue, ERP_COUNT_DIGIT);
-}
-
-/**
  * 【ERP】格式化金额，保留二位小数
  *
  * 例如说：库存数量
@@ -150,16 +140,6 @@ export function erpCountTableColumnFormatter(cellValue: any) {
  */
 export function erpPriceInputFormatter(num: number | string | undefined) {
   return erpNumberFormatter(num, ERP_PRICE_DIGIT);
-}
-
-/**
- * 【ERP】格式化金额，保留二位小数
- *
- * @param cellValue 数量
- * @return 格式化后的数量
- */
-export function erpPriceTableColumnFormatter(cellValue: any) {
-  return erpNumberFormatter(cellValue, ERP_PRICE_DIGIT);
 }
 
 /**
