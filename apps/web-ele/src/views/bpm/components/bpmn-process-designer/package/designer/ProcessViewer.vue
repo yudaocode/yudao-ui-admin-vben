@@ -3,7 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { UndoOutlined, ZoomInOutlined, ZoomOutOutlined } from '@vben/icons';
-import { formatDate, formatPast2 } from '@vben/utils';
+import { formatDate, formatDuration } from '@vben/utils';
 
 import BpmnViewer from 'bpmn-js/lib/Viewer';
 import MoveCanvasModule from 'diagram-js/lib/navigation/movecanvas';
@@ -460,7 +460,7 @@ onBeforeUnmount(() => {
             width="100"
           >
             <template #default="{ row }">
-              {{ formatPast2(row.durationInMillis) }}
+              {{ formatDuration(row.durationInMillis) }}
             </template>
           </ElTableColumn>
         </ElTable>

@@ -135,7 +135,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'durationInMillis',
       title: '流程耗时',
       minWidth: 180,
-      formatter: 'formatPast2',
+      formatter: 'formatDuration',
     },
     {
       field: 'tasks',

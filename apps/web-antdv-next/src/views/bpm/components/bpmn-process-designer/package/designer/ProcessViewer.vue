@@ -13,7 +13,7 @@ import {
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { UndoOutlined, ZoomInOutlined, ZoomOutOutlined } from '@vben/icons';
-import { formatDate, formatPast2 } from '@vben/utils';
+import { formatDate, formatDuration } from '@vben/utils';
 
 import { Button, Modal, Row, SpaceCompact, Table } from 'antdv-next';
 import BpmnViewer from 'bpmn-js/lib/Viewer';
@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
               />
             </template>
             <template v-else-if="column.key === 'durationInMillis'">
-              {{ formatPast2(record.durationInMillis) }}
+              {{ formatDuration(record.durationInMillis) }}
             </template>
           </template>
         </Table>

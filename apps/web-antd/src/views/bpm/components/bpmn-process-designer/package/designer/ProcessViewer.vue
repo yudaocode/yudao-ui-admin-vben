@@ -3,7 +3,7 @@ import { h, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { UndoOutlined, ZoomInOutlined, ZoomOutOutlined } from '@vben/icons';
-import { formatDate, formatPast2 } from '@vben/utils';
+import { formatDate, formatDuration } from '@vben/utils';
 
 import { Button, ButtonGroup, Modal, Row, Table } from 'ant-design-vue';
 import BpmnViewer from 'bpmn-js/lib/Viewer';
@@ -450,7 +450,7 @@ onBeforeUnmount(() => {
             width="100"
           >
             <template #default="{ record }">
-              {{ formatPast2(record.durationInMillis) }}
+              {{ formatDuration(record.durationInMillis) }}
             </template>
           </Table.Column>
         </Table>

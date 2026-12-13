@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   formatDate,
   formatDateTime,
+  formatDuration,
   getCurrentTimezone,
   getSystemTimezone,
   isDate,
@@ -174,6 +175,23 @@ describe('dateUtils', () => {
       const d = dayjs('2024-01-01T00:00:00Z');
       // 校验时区转换生效（小时变化）
       expect(d.tz().format('HH')).not.toBe('00');
+    });
+  });
+
+  // ===============================
+  // formatDuration
+  // ===============================
+  describe('formatDuration', () => {
+    it('should show real 0 milliseconds as 0 seconds', () => {
+      expect(formatDuration(0)).toBe('0 秒');
+      expect(formatDuration(999)).toBe('0 秒');
+    });
+
+    it('should format each unit', () => {
+      expect(formatDuration(1000)).toBe('1 秒');
+      expect(formatDuration(61_000)).toBe('1 分钟');
+      expect(formatDuration(3_600_000)).toBe('1 小时 0 分钟');
+      expect(formatDuration(90_061_000)).toBe('1 天1 小时 1 分钟');
     });
   });
 });

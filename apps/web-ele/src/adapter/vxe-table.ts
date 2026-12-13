@@ -19,8 +19,8 @@ import {
   erpCountInputFormatter,
   erpNumberFormatter,
   fenToYuan,
+  formatDuration,
   formatFileSize,
-  formatPast2,
   isFunction,
   isString,
 } from '@vben/utils';
@@ -356,9 +356,12 @@ setupVbenVxeTable({
     // 这里可以自行扩展 vxe-table 的全局配置，比如自定义格式化
     // vxeUI.formats.add
 
-    vxeUI.formats.add('formatPast2', {
+    vxeUI.formats.add('formatDuration', {
       tableCellFormatMethod({ cellValue }) {
-        return formatPast2(cellValue);
+        // 无耗时显示 -；真实的 0 毫秒仍显示 0 秒
+        return cellValue === null || cellValue === undefined
+          ? '-'
+          : formatDuration(cellValue);
       },
     });
 

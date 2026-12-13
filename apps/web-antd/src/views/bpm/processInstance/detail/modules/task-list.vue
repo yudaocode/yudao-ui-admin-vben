@@ -93,7 +93,7 @@ function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'durationInMillis',
       title: '耗时',
       minWidth: 180,
-      formatter: 'formatPast2',
+      formatter: 'formatDuration',
     },
   ];
 }

@@ -16,8 +16,8 @@ import {
   erpCountInputFormatter,
   erpNumberFormatter,
   fenToYuan,
+  formatDuration,
   formatFileSize,
-  formatPast2,
 } from '@vben/utils';
 
 import { Button, Image, ImageViewer, Switch, Tag } from 'tdesign-vue-next';
@@ -200,9 +200,9 @@ setupVbenVxeTable({
     // 这里可以自行扩展 vxe-table 的全局配置，比如自定义格式化
     // vxeUI.formats.add
 
-    vxeUI.formats.add('formatPast2', {
+    vxeUI.formats.add('formatDuration', {
       tableCellFormatMethod({ cellValue }) {
-        return formatPast2(cellValue);
+        return formatDuration(cellValue);
       },
     });
 
