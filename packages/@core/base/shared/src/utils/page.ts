@@ -1,14 +1,11 @@
-/** 分页结果；@vben/request 的 PageResult 由此转发 */
-export interface PageResult<T> {
-  list: T[];
-  total: number;
-}
-
 const DEFAULT_PAGE_SIZE = 200;
 
-/** 自动翻页加载完整列表。 */
+/** 自动翻页加载完整列表；requestPage 的返回结构与 @vben/request 的 PageResult 一致 */
 export async function getAllPageItems<T>(
-  requestPage: (pageNo: number, pageSize: number) => Promise<PageResult<T>>,
+  requestPage: (
+    pageNo: number,
+    pageSize: number,
+  ) => Promise<{ list: T[]; total: number }>,
   pageSize = DEFAULT_PAGE_SIZE,
 ): Promise<T[]> {
   const result: T[] = [];

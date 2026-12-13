@@ -83,10 +83,17 @@ interface PageParam {
   pageSize?: number;
 }
 
+/** 分页结果 */
+interface PageResult<T> {
+  list: T[];
+  total: number;
+}
+
 export type {
   HttpResponse,
   MakeErrorMessageFn,
   PageParam,
+  PageResult,
   RequestClientConfig,
   RequestClientOptions,
   RequestContentType,
@@ -95,5 +102,3 @@ export type {
   ResponseInterceptorConfig,
   SseRequestOptions,
 };
-
-export type { PageResult } from '@vben/utils';
