@@ -55,16 +55,17 @@ export enum MessageType {
   WXCARD = 'wxcard', // 卡券消息
 }
 
-/** 素材类型枚举 */
+/** 素材类型枚举（与后端 MpMaterialDO.type 一致，为字符串） */
 export enum MaterialType {
-  IMAGE = 1, // 图片
-  VOICE = 2, // 语音
-  VIDEO = 3, // 视频
-  THUMB = 4, // 缩略图
+  IMAGE = 'image', // 图片
+  VOICE = 'voice', // 语音
+  VIDEO = 'video', // 视频
+  THUMB = 'thumb', // 缩略图
 }
 
-/** 菜单类型枚举 */
+/** 菜单类型枚举（与后端 MpMenuDO.type 的 WxConsts.MenuButtonType 一致） */
 export enum MenuType {
+  ARTICLE_VIEW_LIMITED = 'article_view_limited', // 跳转图文消息
   CLICK = 'click', // 点击推事件
   LOCATION_SELECT = 'location_select', // 发送位置
   MEDIA_ID = 'media_id', // 下发消息
