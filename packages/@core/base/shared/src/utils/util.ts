@@ -52,23 +52,23 @@ export function getNestedValue<T>(obj: T, path: string): any {
 }
 
 /**
- * 获取链接的参数值（值类型）
+ * 获取链接的查询参数值（数字类型）
  * @param key 参数键名
  * @param urlStr 链接地址，默认为当前浏览器的地址
  */
-export function getUrlNumberValue(
+export function getNumberQueryParam(
   key: string,
   urlStr: string = location.href,
 ): number {
-  return Number(getUrlValue(key, urlStr));
+  return Number(getQueryParam(key, urlStr));
 }
 
 /**
- * 获取链接的参数值
+ * 获取链接的查询参数值
  * @param key 参数键名
  * @param urlStr 链接地址，默认为当前浏览器的地址
  */
-export function getUrlValue(
+export function getQueryParam(
   key: string,
   urlStr: string = location.href,
 ): string {
@@ -83,7 +83,7 @@ const SOCIAL_ROUTE_KEY = 'socialRoute';
 /**
  * 获得第三方登录（社交登录、社交绑定）的回调地址
  *
- * 1. params 需要整体 encode 一次，否则钉钉回调会丢失参数，配合 getUrlValue() 使用
+ * 1. params 需要整体 encode 一次，否则钉钉回调会丢失参数，配合 getQueryParam() 使用
  * 2. hash 路由时，回调地址不能带 #，否则 code、state 会被拼接到 # 之后，导致回调参数丢失（https://t.zsxq.com/QY7xI）。
  *    所以回调到 # 之前的页面，并通过 socialRoute 参数记录目标路由，配合 restoreSocialRoute() 使用
  *
@@ -118,7 +118,7 @@ export function restoreSocialRoute(): void {
   }
   let route: string;
   try {
-    route = getUrlValue(SOCIAL_ROUTE_KEY);
+    route = getQueryParam(SOCIAL_ROUTE_KEY);
   } catch {
     // 地址无法解析（例如说，非法的 % 编码），保持原样
     return;
@@ -161,7 +161,7 @@ export interface SocialRouterHistory {
  * 清理第三方登录回调的 search，只保留 redirect，且不改变 redirect 的编码
  *
  * 1. 路由 query 中的 redirect（例如说，社交登录页回填的 redirect）：原样保留
- * 2. buildSocialRedirectUri() 整体 encode 的参数：只保留其中的 redirect，并按同样的方式 encode，配合 getUrlValue() 使用
+ * 2. buildSocialRedirectUri() 整体 encode 的参数：只保留其中的 redirect，并按同样的方式 encode，配合 getQueryParam() 使用
  * 3. 其它参数（code、authCode、state 等授权参数，以及 type、socialRoute）：全部清理
  */
 function cleanSocialSearch(search: string): string {

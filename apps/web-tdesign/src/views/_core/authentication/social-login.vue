@@ -10,7 +10,7 @@ import { AuthenticationLogin, Verification, z } from '@vben/common-ui';
 import { isCaptchaEnable, isTenantEnable } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
-import { getUrlValue } from '@vben/utils';
+import { getQueryParam } from '@vben/utils';
 
 import {
   checkCaptcha,
@@ -70,8 +70,8 @@ async function fetchTenantList() {
 }
 
 /** 尝试登录：当账号已经绑定，socialLogin 会直接获得 token */
-const socialType = Number(getUrlValue('type'));
-const redirect = getUrlValue('redirect');
+const socialType = Number(getQueryParam('type'));
+const redirect = getQueryParam('redirect');
 const socialCode = query?.code as string;
 const socialState = query?.state as string;
 async function tryLogin() {

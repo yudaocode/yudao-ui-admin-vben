@@ -13,8 +13,8 @@ import { $t } from '@vben/locales';
 import { useAccessStore } from '@vben/stores';
 import {
   clearSocialCallback,
+  getQueryParam,
   getSocialCallback,
-  getUrlValue,
   isPositiveId,
   parseId,
 } from '@vben/utils';
@@ -81,8 +81,8 @@ async function fetchTenantList() {
 }
 
 /** 尝试登录：当账号已经绑定，socialLogin 会直接获得 token */
-const socialType = Number(getUrlValue('type'));
-const redirect = (route.query.redirect as string) || getUrlValue('redirect');
+const socialType = Number(getQueryParam('type'));
+const redirect = (route.query.redirect as string) || getQueryParam('redirect');
 const { code: socialCode, state: socialState } = getSocialCallback();
 async function tryLogin() {
   // 尝试登录

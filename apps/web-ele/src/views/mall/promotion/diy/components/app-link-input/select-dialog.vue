@@ -6,7 +6,7 @@ import type { AppLink } from './data';
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { getUrlValue, parseId } from '@vben/utils';
+import { getQueryParam, parseId } from '@vben/utils';
 
 import {
   ElButton,
@@ -96,7 +96,7 @@ function handleAppLinkSelected(appLink: AppLink) {
       // 返显
       detailSelectDialog.value.id =
         parseId(
-          getUrlValue('id', `http://127.0.0.1${activeAppLink.value.path}`),
+          getQueryParam('id', `http://127.0.0.1${activeAppLink.value.path}`),
         ) || undefined;
       detailSelectModalApi.open();
       break;

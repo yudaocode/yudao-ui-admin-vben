@@ -10,8 +10,8 @@ import { getDictLabel } from '@vben/hooks';
 import {
   buildSocialRedirectUri,
   clearSocialCallback,
+  getQueryParam,
   getSocialCallback,
-  getUrlValue,
 } from '@vben/utils';
 
 import { Button, Card, Image, message } from 'antdv-next';
@@ -129,7 +129,7 @@ async function onBind(bind: any) {
   }
   try {
     // 计算 redirectUri
-    // tricky: type 需要先 encode 一次，否则钉钉回调会丢失。配合 getUrlValue() 使用
+    // tricky: type 需要先 encode 一次，否则钉钉回调会丢失。配合 getQueryParam() 使用
     const href = router.resolve('/profile').href;
     const redirectUri = buildSocialRedirectUri(href, { type });
 
@@ -143,7 +143,7 @@ async function onBind(bind: any) {
 /** 监听路由变化，处理社交绑定回调 */
 async function bindSocial() {
   // 社交绑定
-  const type = Number(getUrlValue('type'));
+  const type = Number(getQueryParam('type'));
   const { code, state } = getSocialCallback();
   if (!code) {
     return;

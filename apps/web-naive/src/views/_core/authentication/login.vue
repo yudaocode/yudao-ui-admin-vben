@@ -98,7 +98,7 @@ async function handleThirdLogin(type: number) {
   }
   try {
     // 计算 redirectUri
-    // tricky: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。配合 social-login.vue#getUrlValue() 使用
+    // tricky: type、redirect 需要先 encode 一次，否则钉钉回调会丢失。配合 social-login.vue#getQueryParam() 使用
     const redirectUri = `${
       location.origin
     }/auth/social-login?${encodeURIComponent(

@@ -6,7 +6,7 @@ import {
   clearSocialCallback,
   getNestedValue,
   getSocialCallback,
-  getUrlValue,
+  getQueryParam,
   restoreSocialRoute,
 } from '../util';
 
@@ -194,10 +194,10 @@ describe('social callback', () => {
     ).toBe(true);
 
     socialCallback(redirectUri, 'code=test_code&state=test_state');
-    expect(getUrlValue('type')).toBe('20');
-    expect(getUrlValue('redirect')).toBe(redirect);
+    expect(getQueryParam('type')).toBe('20');
+    expect(getQueryParam('redirect')).toBe(redirect);
     // 登录成功后，路由守卫会 decode 一次 redirect 再跳转
-    expect(decodeURIComponent(getUrlValue('redirect'))).toBe(
+    expect(decodeURIComponent(getQueryParam('redirect'))).toBe(
       '/system/user?id=1&tab=a#b',
     );
     expect(getSocialCallback()).toEqual({
@@ -221,8 +221,8 @@ describe('social callback', () => {
     restoreSocialRoute();
     expect(location.pathname).toBe('/admin/');
     expect(location.hash).toBe('#/auth/social-login');
-    expect(getUrlValue('type')).toBe('20');
-    expect(getUrlValue('redirect')).toBe(redirect);
+    expect(getQueryParam('type')).toBe('20');
+    expect(getQueryParam('redirect')).toBe(redirect);
     expect(getSocialCallback()).toEqual({
       code: 'test_code',
       state: 'test_state',
@@ -240,10 +240,10 @@ describe('social callback', () => {
     expect(location.hash).toBe('#/auth/social-login');
     expect(location.href).not.toContain('test_code');
     expect(getSocialCallback()).toEqual({ code: '', state: '' });
-    // 只保留 redirect，且 getUrlValue() 读取结果不变（没有多 decode）
-    expect(getUrlValue('redirect')).toBe(redirect);
-    expect(getUrlValue('type')).toBe('');
-    expect(getUrlValue('socialRoute')).toBe('');
+    // 只保留 redirect，且 getQueryParam() 读取结果不变（没有多 decode）
+    expect(getQueryParam('redirect')).toBe(redirect);
+    expect(getQueryParam('type')).toBe('');
+    expect(getQueryParam('socialRoute')).toBe('');
   });
 
   it('should sync vue-router history when clearing history callback', () => {
@@ -292,15 +292,15 @@ describe('social callback', () => {
     expect(routerHistory.replace).toHaveBeenCalledTimes(1);
     expect(location.pathname).toBe('/auth/social-login');
     expect(getSocialCallback()).toEqual({ code: '', state: '' });
-    expect(getUrlValue('redirect')).toBe(target);
-    expect(getUrlValue('type')).toBe('');
+    expect(getQueryParam('redirect')).toBe(target);
+    expect(getQueryParam('type')).toBe('');
     expect(location.href).not.toContain('test_code');
     expect(location.href).not.toContain('other');
 
     // 再次清理（例如说，刷新后）：没有需要清理的参数，不再修改地址
     clearSocialCallback(routerHistory);
     expect(routerHistory.replace).toHaveBeenCalledTimes(1);
-    expect(getUrlValue('redirect')).toBe(target);
+    expect(getQueryParam('redirect')).toBe(target);
   });
 
   it('should clear all callback params without redirect', () => {
@@ -324,7 +324,7 @@ describe('social callback', () => {
     socialCallback(redirectUri, 'code=test_code&state=test_state');
     restoreSocialRoute();
     expect(location.hash).toBe('#/profile');
-    expect(getUrlValue('type')).toBe('20');
+    expect(getQueryParam('type')).toBe('20');
   });
 
   it('should not restore route when not needed', () => {
