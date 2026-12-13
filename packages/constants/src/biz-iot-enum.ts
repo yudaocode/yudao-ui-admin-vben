@@ -26,15 +26,15 @@ export const DEVICE_SELECTOR_OPTIONS = {
  * 设备状态汇总；label / value 给业务用，tagType 给 UI 层做颜色映射（不同框架可能各取所需）
  */
 export const IoTDeviceStatusEnum = {
-  // 在线状态
+  // 在线状态：value 与后端场景联动的设备状态条件值一致（"1" 在线、"2" 离线）
   ONLINE: {
     label: '在线',
-    value: 'online',
+    value: '1',
     tagType: 'success',
   },
   OFFLINE: {
     label: '离线',
-    value: 'offline',
+    value: '2',
     tagType: 'danger',
   },
   // 启用状态
@@ -330,6 +330,18 @@ export const IotDeviceMessageMethodEnum = {
     method: 'thing.shadow.update',
     name: '设备影子更新',
     upstream: true,
+  },
+
+  // ========== 透传 ==========
+  RAW_POST: {
+    method: 'thing.raw.post',
+    name: '透传上报',
+    upstream: true,
+  },
+  RAW_PUSH: {
+    method: 'thing.raw.push',
+    name: '透传下发',
+    upstream: false,
   },
 } as const;
 

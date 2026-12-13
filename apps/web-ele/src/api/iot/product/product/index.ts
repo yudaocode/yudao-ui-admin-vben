@@ -99,6 +99,7 @@ export enum ProtocolTypeEnum {
   MODBUS_TCP_CLIENT = 'modbus_tcp_client',
   MODBUS_TCP_SERVER = 'modbus_tcp_server',
   MQTT = 'mqtt',
+  OPC_UA_CLIENT = 'opc_ua_client',
   TCP = 'tcp',
   UDP = 'udp',
   WEBSOCKET = 'websocket',
