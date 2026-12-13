@@ -5,7 +5,11 @@ import type { AiKnowledgeDocumentRespVO } from '#/api/ai1/knowledge/document';
 
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  KnowledgeDocumentProcessStatusEnum,
+  KnowledgeImportResultEnum,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -17,11 +21,7 @@ import {
 } from '#/api/ai1/knowledge/document';
 import { DictTag } from '#/components/dict-tag';
 
-import {
-  KnowledgeDocumentProcessStatusEnum,
-  KnowledgeImportResultEnum,
-  KnowledgeImportResultOptions,
-} from '../../../../constants';
+import { KnowledgeImportResultOptions } from '../../../../constants';
 
 const props = defineProps({
   modelValue: {

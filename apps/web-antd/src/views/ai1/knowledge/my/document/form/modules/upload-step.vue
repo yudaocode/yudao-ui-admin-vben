@@ -9,6 +9,7 @@ import type { AxiosProgressEvent } from '#/api/infra/file';
 
 import { computed, getCurrentInstance, inject, reactive, ref } from 'vue';
 
+import { KnowledgeDocumentSourceEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { getAcceptString, isHttpUrl } from '@vben/utils';
 
@@ -25,8 +26,6 @@ import {
 } from 'ant-design-vue';
 
 import { useUpload } from '#/components/upload/use-upload';
-
-import { KnowledgeDocumentSourceEnum } from '../../../../constants';
 
 const props = defineProps({
   modelValue: {
@@ -85,9 +84,7 @@ const allowedExtensions = new Set(
 const maxFileSize = 15; // 最大文件大小(MB)
 
 // 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型
-const acceptedFileTypes = computed(() =>
-  getAcceptString(supportedFileTypes),
-);
+const acceptedFileTypes = computed(() => getAcceptString(supportedFileTypes));
 
 /** 表单数据 */
 const modelData = computed({

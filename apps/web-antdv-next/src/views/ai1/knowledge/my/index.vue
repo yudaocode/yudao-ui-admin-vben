@@ -7,7 +7,11 @@ import { onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  KnowledgeRetrievalModeEnum,
+  KnowledgeSearchIndexStatusEnum,
+} from '@vben/constants';
 
 import { Avatar, message } from 'antdv-next';
 
@@ -21,10 +25,6 @@ import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
 import { KnowledgeForm } from '../components';
-import {
-  KnowledgeRetrievalModeEnum,
-  KnowledgeSearchIndexStatusEnum,
-} from '../constants';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'AiKnowledgeConfig' });

@@ -6,7 +6,7 @@ import type { AiModelRespVO } from '#/api/ai1/model';
 import { computed, nextTick, onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { AiModelTypeEnum } from '@vben/constants';
+import { AiImagePlatformEnum, AiModelTypeEnum } from '@vben/constants';
 
 import {
   Button,
@@ -22,7 +22,6 @@ import {
 
 import { getSimpleModelList } from '#/api/ai1/model';
 import {
-  AiImagePlatformEnum,
   DOU_BAO_UNREGISTERED,
   getImageModelCapability,
   IMAGE_MODEL_CAPABILITIES,

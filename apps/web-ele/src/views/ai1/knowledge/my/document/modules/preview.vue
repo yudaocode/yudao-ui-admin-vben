@@ -8,7 +8,11 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE } from '@vben/constants';
+import {
+  AiKnowledgeDocumentPreviewTypeEnum,
+  DICT_TYPE,
+  KnowledgeParseEngineEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromUrl } from '@vben/utils';
 
@@ -28,8 +32,6 @@ import {
 import { previewKnowledgeDocument } from '#/api/ai1/knowledge/document';
 import { DictTag } from '#/components/dict-tag';
 import { MarkdownView } from '#/components/markdown-view';
-
-import { KnowledgeParseEngineEnum } from '../../../constants';
 
 /** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' });

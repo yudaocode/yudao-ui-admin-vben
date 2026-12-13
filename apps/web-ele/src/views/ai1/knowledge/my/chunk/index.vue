@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, KnowledgeChunkSourceEnum } from '@vben/constants';
 
 import { ElLoading, ElMessage, ElTag } from 'element-plus';
 
@@ -20,7 +20,6 @@ import {
 import { getKnowledgeDocument } from '#/api/ai1/knowledge/document';
 import { $t } from '#/locales';
 
-import { KnowledgeChunkSourceEnum } from '../../constants';
 import { useGridColumns, useGridFormSchema } from './data';
 import ChunkForm from './modules/form.vue';
 

@@ -3,7 +3,11 @@ import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, ref } from 'vue';
 
-import { AiImageModeEnum, AiModelTypeEnum } from '@vben/constants';
+import {
+  AiImageModeEnum,
+  AiImagePlatformEnum,
+  AiModelTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -20,7 +24,6 @@ import {
 
 import { getSimpleModelList } from '#/api/ai1/model';
 import {
-  AiImagePlatformEnum,
   getImageModelCapability,
   getMjVersion,
   getMjVersionByFlag,

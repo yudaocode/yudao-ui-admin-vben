@@ -14,7 +14,11 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page } from '@vben/common-ui';
-import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
+import {
+  AiModelTypeEnum,
+  DICT_TYPE,
+  KnowledgeRetrievalModeEnum,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -43,10 +47,7 @@ import {
 import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
 
-import {
-  getDefaultSearchConfig,
-  KnowledgeRetrievalModeEnum,
-} from '../../constants';
+import { getDefaultSearchConfig } from '../../constants';
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number]; // 召回命中结果
 

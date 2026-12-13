@@ -18,7 +18,13 @@ import {
 } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
+import {
+  AiModelTypeEnum,
+  DICT_TYPE,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeImportResultEnum,
+  KnowledgeParseEngineEnum,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -52,11 +58,8 @@ import { getSimpleModelList } from '#/api/ai1/model';
 
 import {
   getDefaultParseConfig,
-  KnowledgeChunkStrategyEnum,
   KnowledgeDelimiterPresets,
-  KnowledgeImportResultEnum,
   KnowledgeImportResultOptions,
-  KnowledgeParseEngineEnum,
   KnowledgeRegexPresets,
 } from '../../../../constants';
 

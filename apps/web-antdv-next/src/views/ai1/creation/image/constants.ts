@@ -6,17 +6,7 @@
  * 3. 决定表单显示哪些字段、可选值与上限；后端只做 VO 的必要校验
  * 4. 「已登记」不代表已与真实上游联调
  */
-import { AiImageModeEnum } from '@vben/constants';
-
-/** AI 绘图涉及的平台（与后端 AiPlatformEnum 的 platform 一致） */
-export const AiImagePlatformEnum = {
-  OPENAI: 'OPENAI',
-  ALIBABA: 'ALIBABA',
-  SILICONFLOW: 'SILICONFLOW',
-  STABILITYAI: 'STABILITYAI',
-  BYTEDANCE: 'BYTEDANCE',
-  MIDJOURNEY: 'MIDJOURNEY',
-};
+import { AiImageModeEnum, AiImagePlatformEnum } from '@vben/constants';
 
 /** AI 绘图输入图片角色的名称 */
 export const AiImageInputRoleLabels: Record<string, string> = {

@@ -9,7 +9,12 @@ import type {
 import { computed, ref } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { AiImageModeEnum, AiImageStatusEnum, DICT_TYPE } from '@vben/constants';
+import {
+  AiImageModeEnum,
+  AiImagePlatformEnum,
+  AiImageStatusEnum,
+  DICT_TYPE,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromImageUrl, formatDate } from '@vben/utils';
 
@@ -18,7 +23,6 @@ import { Button, Dropdown, Image, message, Progress, Tag } from 'antdv-next';
 import { midjourneyAction } from '#/api/ai1/creation/image';
 import { DictTag } from '#/components/dict-tag';
 import {
-  AiImagePlatformEnum,
   isMjGridButton,
   isMjHiddenButton,
   isMjInpaintButton,

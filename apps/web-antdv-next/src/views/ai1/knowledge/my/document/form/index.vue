@@ -12,6 +12,7 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { KnowledgeChunkStrategyEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -20,7 +21,6 @@ import { Card } from 'antdv-next';
 import { getKnowledge } from '#/api/ai1/knowledge';
 import { getKnowledgeDocument } from '#/api/ai1/knowledge/document';
 
-import { KnowledgeChunkStrategyEnum } from '../../../constants';
 import ProcessStep from './modules/process-step.vue';
 import SplitStep from './modules/split-step.vue';
 import UploadStep from './modules/upload-step.vue';

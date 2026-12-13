@@ -7,7 +7,11 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeDocumentProcessStatusEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElLoading, ElMessage, ElTooltip } from 'element-plus';
@@ -26,8 +30,6 @@ import { $t } from '#/locales';
 import {
   isKnowledgeDocumentProcessing,
   isKnowledgeDocumentUnfinished,
-  KnowledgeChunkStrategyEnum,
-  KnowledgeDocumentProcessStatusEnum,
 } from '../../constants';
 import { useGridColumns, useGridFormSchema } from './data';
 import ImagesModal from './modules/images.vue';

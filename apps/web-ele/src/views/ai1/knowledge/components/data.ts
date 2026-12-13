@@ -1,16 +1,16 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-
-import { getSimpleModelList } from '#/api/ai1/model';
-
 import {
+  AiModelTypeEnum,
+  DICT_TYPE,
   KnowledgeDedupStrategyEnum,
   KnowledgeFusionStrategyEnum,
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum,
-} from '../constants';
+} from '@vben/constants';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+
+import { getSimpleModelList } from '#/api/ai1/model';
 
 /** 知识库表单：基本信息 */
 export function useBasicFormSchema(): VbenFormSchema[] {

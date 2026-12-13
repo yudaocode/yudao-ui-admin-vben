@@ -8,7 +8,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, KnowledgeRetrievalModeEnum } from '@vben/constants';
 import { merge } from '@vben/utils';
 
 import { message, TabPane, Tabs } from 'antdv-next';
@@ -25,7 +25,6 @@ import {
   getDefaultDedupConfig,
   getDefaultParseConfig,
   getDefaultSearchConfig,
-  KnowledgeRetrievalModeEnum,
 } from '../constants';
 import {
   useBasicFormSchema,
