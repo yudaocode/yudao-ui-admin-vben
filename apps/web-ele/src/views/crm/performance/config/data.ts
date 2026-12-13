@@ -1,10 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
-import { PerformanceConfigObjectTypeEnum } from '#/api/crm/performance/config';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 

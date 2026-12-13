@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { BizTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
@@ -14,7 +14,6 @@ import { Image } from 'ant-design-vue';
 
 import { getBusinessPageByCustomer } from '#/api/crm/business';
 import { getContactPageByCustomer } from '#/api/crm/contact';
-import { BizTypeEnum } from '#/api/crm/permission';
 
 /** 新增/修改的表单 */
 export function useFormSchema(

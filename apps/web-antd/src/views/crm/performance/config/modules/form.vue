@@ -5,6 +5,7 @@ import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
 import { erpPriceInputFormatter } from '@vben/utils';
 
 import { Form as AntForm, Input, message } from 'ant-design-vue';
@@ -13,10 +14,8 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createPerformanceConfig,
   getPerformanceConfig,
-  PerformanceConfigObjectTypeEnum,
   updatePerformanceConfig,
 } from '#/api/crm/performance/config';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
 import { monthFields, useFormSchema } from '../data';

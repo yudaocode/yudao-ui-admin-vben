@@ -5,6 +5,7 @@ import type { CrmPermissionRespVO } from '#/api/crm/permission';
 import { ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { PermissionLevelEnum } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
 import { ElMessage } from 'element-plus';
@@ -14,7 +15,6 @@ import {
   deletePermissionList,
   deleteSelfPermission,
   getPermissionList,
-  PermissionLevelEnum,
 } from '#/api/crm/permission';
 import { $t } from '#/locales';
 

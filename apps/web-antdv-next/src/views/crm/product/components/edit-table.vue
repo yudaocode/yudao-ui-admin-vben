@@ -5,12 +5,12 @@ import type { CrmProductRespVO } from '#/api/crm/product';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
+import { BizTypeEnum } from '@vben/constants';
 import { buildShortId, erpPriceMultiply } from '@vben/utils';
 
 import { InputNumber, Select } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { getSimpleProductList } from '#/api/crm/product';
 import { $t } from '#/locales';
 

@@ -4,6 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmPerformanceConfigRespVO } from '#/api/crm/performance/config';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { PerformanceConfigObjectTypeEnum } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -11,7 +12,6 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deletePerformanceConfig,
   getPerformanceConfigPage,
-  PerformanceConfigObjectTypeEnum,
 } from '#/api/crm/performance/config';
 import { $t } from '#/locales';
 

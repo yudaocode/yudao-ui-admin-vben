@@ -1,10 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { BizTypeEnum, DICT_TYPE, PermissionLevelEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { BizTypeEnum, PermissionLevelEnum } from '#/api/crm/permission';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 是否为非负责人的权限级别（负责人级别不可在此选择） */

@@ -7,6 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { parseId } from '@vben/utils';
@@ -15,7 +16,6 @@ import { ElCard, ElTabPane, ElTabs } from 'element-plus';
 
 import { TableAction } from '#/adapter/vxe-table';
 import { getOperateLogPage } from '#/api/crm/operate-log';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { getProduct } from '#/api/crm/product';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';

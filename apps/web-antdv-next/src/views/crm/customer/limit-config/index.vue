@@ -6,6 +6,7 @@ import type { CrmCustomerLimitConfigRespVO } from '#/api/crm/customer/limit-conf
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { LimitConfType } from '@vben/constants';
 
 import { message, TabPane, Tabs } from 'antdv-next';
 
@@ -13,7 +14,6 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteCustomerLimitConfig,
   getCustomerLimitConfigPage,
-  LimitConfType,
 } from '#/api/crm/customer/limit-config';
 import { $t } from '#/locales';
 

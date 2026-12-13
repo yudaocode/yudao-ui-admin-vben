@@ -2,11 +2,10 @@ import type { VbenFormSchema } from '@vben/common-ui';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, LimitConfType } from '@vben/constants';
 import { getBoolDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
-import { LimitConfType } from '#/api/crm/customer/limit-config';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 

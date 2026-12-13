@@ -12,13 +12,13 @@ import type {
 import { onMounted, ref } from 'vue';
 
 import { ContentWrap, Page } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { useUserStore } from '@vben/stores';
 import { erpPriceInputFormatter, handleTree } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { getPerformanceTargetSummary } from '#/api/crm/statistics/performance-target';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';

@@ -8,6 +8,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { LimitConfType } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -15,7 +16,6 @@ import { useVbenForm } from '#/adapter/form';
 import {
   createCustomerLimitConfig,
   getCustomerLimitConfig,
-  LimitConfType,
   updateCustomerLimitConfig,
 } from '#/api/crm/customer/limit-config';
 import { $t } from '#/locales';

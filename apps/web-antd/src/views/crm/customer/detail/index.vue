@@ -7,6 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
@@ -20,7 +21,6 @@ import {
   updateCustomerDealStatus,
 } from '#/api/crm/customer';
 import { getOperateLogPage } from '#/api/crm/operate-log';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';

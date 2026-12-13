@@ -4,6 +4,7 @@ import type { CrmCustomerTransferReqVO } from '#/api/crm/customer';
 import { computed } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -13,7 +14,6 @@ import { transferClue } from '#/api/crm/clue';
 import { transferContact } from '#/api/crm/contact';
 import { transferContract } from '#/api/crm/contract';
 import { transferCustomer } from '#/api/crm/customer';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
 import { useTransferFormSchema } from './data';

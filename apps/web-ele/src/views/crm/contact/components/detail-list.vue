@@ -10,6 +10,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 
 import { ElButton, ElMessage } from 'element-plus';
 
@@ -20,7 +21,6 @@ import {
   getContactPageByBusiness,
   getContactPageByCustomer,
 } from '#/api/crm/contact';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
 import { useDetailListColumns } from './data';

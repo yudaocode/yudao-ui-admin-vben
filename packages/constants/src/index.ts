@@ -1,5 +1,6 @@
 export * from './biz-ai1-enum';
 export * from './biz-bpm-enum';
+export * from './biz-crm-enum';
 export * from './biz-erp-enum';
 export * from './biz-infra-enum';
 export * from './biz-iot-enum';

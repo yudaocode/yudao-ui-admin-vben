@@ -7,6 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 
 import { Button } from 'antdv-next';
 
@@ -15,7 +16,6 @@ import {
   getContractPageByBusiness,
   getContractPageByCustomer,
 } from '#/api/crm/contract';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 
 import { useDetailListColumns } from './data';

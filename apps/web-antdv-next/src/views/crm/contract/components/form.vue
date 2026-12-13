@@ -8,6 +8,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 import { erpPriceMultiply } from '@vben/utils';
 
 import { message } from 'antdv-next';
@@ -18,7 +19,6 @@ import {
   getContract,
   updateContract,
 } from '#/api/crm/contract';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { $t } from '#/locales';
 import { ProductEditTable } from '#/views/crm/product/components';
 

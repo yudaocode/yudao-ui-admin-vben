@@ -7,13 +7,13 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { BizTypeEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
 import { Card, TabPane, Tabs } from 'antdv-next';
 
 import { getOperateLogPage } from '#/api/crm/operate-log';
-import { BizTypeEnum } from '#/api/crm/permission';
 import { getReceivable } from '#/api/crm/receivable';
 import { useDescription } from '#/components/description';
 import { OperateLog } from '#/components/operate-log';

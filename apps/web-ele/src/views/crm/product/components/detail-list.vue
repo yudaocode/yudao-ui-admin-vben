@@ -6,12 +6,12 @@ import type { CrmContractProductRespVO } from '#/api/crm/contract';
 
 import { ref } from 'vue';
 
+import { BizTypeEnum } from '@vben/constants';
 import { erpPriceInputFormatter } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBusiness } from '#/api/crm/business';
 import { getContract } from '#/api/crm/contract';
-import { BizTypeEnum } from '#/api/crm/permission';
 
 import { useDetailListColumns } from './data';
 
