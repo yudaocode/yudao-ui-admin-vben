@@ -234,12 +234,9 @@ export const MesProWorkOrderSourceTypeEnum = {
 
 /** MES 生产任务状态枚举 */
 export const MesProTaskStatusEnum = {
-  PREPARE: MesOrderStatusConstants.DRAFT,
-  CONFIRMED: MesOrderStatusConstants.CONFIRMED,
-  APPROVING: MesOrderStatusConstants.APPROVING,
-  PRODUCING: MesOrderStatusConstants.APPROVED,
-  FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELLED: MesOrderStatusConstants.CANCELLED,
+  PREPARE: MesOrderStatusConstants.DRAFT, // 草稿
+  FINISHED: MesOrderStatusConstants.FINISHED, // 已完成
+  CANCELED: MesOrderStatusConstants.CANCELLED, // 已取消
 } as const;
 
 /** MES 生产报工状态枚举 */
