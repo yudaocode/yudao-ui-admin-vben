@@ -47,7 +47,7 @@ export namespace OaWorkReportApi {
     periodKey: string; // 汇报周期标识
     status: number; // 汇报状态
     startTime: number | string; // 开始日期
-    createTime: number | string; // 创建时间
+    createTime: Date; // 创建时间
   }
 
   /** 工作汇报员工统计 */
