@@ -294,12 +294,12 @@ export function getDictObj(dictType: string, value: any): DictItem | null {
 }
 
 /**
- * 获取字典数组 用于select radio 等
+ * 获取字典选项，用于值类型由参数决定的场景，保留 colorType、cssClass
  * 值类型固定时使用 getIntDictOptions、getStringDictOptions、getBoolDictOptions
  *
  * @param dictType 字典类型
  * @param valueType 字典值类型，默认 string 类型
- * @returns 字典数组
+ * @returns 字典选项
  */
 export function getDictOptions(
   dictType: string,
@@ -321,31 +321,15 @@ export function getDictOptions(
   dictType: string,
   valueType: 'boolean' | 'number' | 'string' = 'string',
 ): DictDataType[] {
-  const dictOpts = getDictItems(dictType);
-  const dictOptions: DictDataType[] = [];
-  if (dictOpts.length > 0) {
-    let dictValue: boolean | number | string = '';
-    dictOpts.forEach((d) => {
-      switch (valueType) {
-        case 'boolean': {
-          dictValue = `${d.value}` === 'true';
-          break;
-        }
-        case 'number': {
-          dictValue = Number.parseInt(`${d.value}`);
-          break;
-        }
-        case 'string': {
-          dictValue = `${d.value}`;
-          break;
-        }
-        // No default
-      }
-      dictOptions.push({
-        value: dictValue,
-        label: d.label,
-      });
-    });
+  switch (valueType) {
+    case 'boolean': {
+      return getBoolDictOptions(dictType);
+    }
+    case 'number': {
+      return getIntDictOptions(dictType);
+    }
+    default: {
+      return getStringDictOptions(dictType);
+    }
   }
-  return dictOptions.length > 0 ? dictOptions : [];
 }
