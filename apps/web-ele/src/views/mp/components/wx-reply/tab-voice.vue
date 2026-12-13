@@ -53,7 +53,7 @@ const uploadData = reactive({
 
 /** 语音上传前校验 */
 function beforeVoiceUpload(rawFile: UploadRawFile) {
-  return useBeforeUpload(UploadType.Voice, 10)(rawFile);
+  return useBeforeUpload(UploadType.Voice, 2)(rawFile);
 }
 
 /** 上传成功 */
