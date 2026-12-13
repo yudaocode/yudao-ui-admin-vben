@@ -15,8 +15,7 @@ import {
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { AES } from '@vben-core/shared/utils';
-
+import { aesEncrypt } from './utils/aes';
 import { resetSize } from './utils/util';
 
 /**
@@ -90,7 +89,7 @@ function submit() {
   checking.value = true;
   // 发送后端请求
   const captchaVerification = secretKey.value
-    ? AES.encrypt(`${backToken.value}---${userCode.value}`, secretKey.value)
+    ? aesEncrypt(`${backToken.value}---${userCode.value}`, secretKey.value)
     : `${backToken.value}---${userCode.value}`;
   const data = {
     captchaType: captchaType.value,
