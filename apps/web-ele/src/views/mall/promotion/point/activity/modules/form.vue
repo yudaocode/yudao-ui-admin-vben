@@ -18,7 +18,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { cloneDeep, convertToInteger, formatToFraction } from '@vben/utils';
+import { cloneDeep, fenToYuanString, yuanToFen } from '@vben/utils';
 
 import { ElButton, ElInputNumber, ElMessage } from 'element-plus';
 
@@ -126,7 +126,7 @@ async function getSpuDetails(
     if (products !== undefined) {
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
-        product.price = formatToFraction(product.price) as unknown as number;
+        product.price = fenToYuanString(product.price) as unknown as number;
       }
       config = product || config;
     }
@@ -167,7 +167,7 @@ const [Modal, modalApi] = useVbenModal({
       );
       // 价格需要转为分
       products.forEach((item) => {
-        item.price = convertToInteger(item.price);
+        item.price = yuanToFen(item.price);
       });
       // 提交表单
       const data = (await formApi.getValues()) as PointActivitySaveReqVO;

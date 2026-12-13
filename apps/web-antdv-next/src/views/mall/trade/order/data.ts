@@ -6,7 +6,7 @@ import { markRaw } from 'vue';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import { fenToYuanString, yuanToFen } from '@vben/utils';
 
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
 import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
@@ -340,10 +340,10 @@ export function usePriceFormSchema(): VbenFormSchema[] {
         triggerFields: ['payPrice', 'adjustPrice'],
         disabled: true,
         trigger(values, form) {
-          const originalPrice = convertToInteger(values.payPrice);
-          const adjustPrice = convertToInteger(values.adjustPrice);
+          const originalPrice = yuanToFen(values.payPrice);
+          const adjustPrice = yuanToFen(values.adjustPrice);
           const newPrice = originalPrice + adjustPrice;
-          void form.setFieldValue('newPayPrice', formatToFraction(newPrice));
+          void form.setFieldValue('newPayPrice', fenToYuanString(newPrice));
         },
       },
     },

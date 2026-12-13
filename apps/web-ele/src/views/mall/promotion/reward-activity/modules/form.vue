@@ -13,7 +13,7 @@ import {
   PromotionConditionTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { cloneDeep, convertToInteger, formatToFraction } from '@vben/utils';
+import { cloneDeep, fenToYuanString, yuanToFen } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
 
@@ -117,9 +117,9 @@ const [Modal, modalApi] = useVbenModal({
       // 深拷贝 rules 避免修改原始数据
       const rules = cloneDeep(data.rules) as unknown as RewardActivityRuleVO[];
       rules.forEach((item: any) => {
-        item.discountPrice = convertToInteger(item.discountPrice || 0);
+        item.discountPrice = yuanToFen(item.discountPrice || 0);
         if (data.conditionType === PromotionConditionTypeEnum.PRICE.type) {
-          item.limit = convertToInteger(item.limit || 0);
+          item.limit = yuanToFen(item.limit || 0);
         }
       });
       data.rules = rules;
@@ -165,9 +165,9 @@ const [Modal, modalApi] = useVbenModal({
         result.endTime ? String(result.endTime) : undefined,
       ] as any[];
       result.rules?.forEach((item: any) => {
-        item.discountPrice = formatToFraction(item.discountPrice || 0);
+        item.discountPrice = fenToYuanString(item.discountPrice || 0);
         if (result.conditionType === PromotionConditionTypeEnum.PRICE.type) {
-          item.limit = formatToFraction(item.limit || 0);
+          item.limit = fenToYuanString(item.limit || 0);
         }
       });
       formData.value = result;

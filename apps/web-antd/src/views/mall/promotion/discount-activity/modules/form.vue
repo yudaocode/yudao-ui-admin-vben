@@ -20,9 +20,8 @@ import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { PromotionDiscountTypeEnum } from '@vben/constants';
 import {
   cloneDeep,
-  convertToInteger,
   erpCalculatePercentage,
-  formatToFraction,
+  fenToYuanString,
   yuanToFen,
 } from '@vben/utils';
 
@@ -147,8 +146,8 @@ async function getSpuDetails(
         // 转换为元显示
         config = {
           ...product,
-          discountPercent: Number(formatToFraction(product.discountPercent)),
-          discountPrice: Number(formatToFraction(product.discountPrice)),
+          discountPercent: Number(fenToYuanString(product.discountPercent)),
+          discountPrice: Number(fenToYuanString(product.discountPrice)),
         };
       }
     }
@@ -212,9 +211,7 @@ function handleSkuDiscountPercentChange(row: SkuExtension) {
   // 计算优惠金额
   const price = typeof row.price === 'number' ? row.price : Number(row.price);
   row.productConfig.discountPrice = Number(
-    formatToFraction(
-      price - price * (row.productConfig.discountPercent! / 100),
-    ),
+    fenToYuanString(price - price * (row.productConfig.discountPercent! / 100)),
   );
 }
 
@@ -246,8 +243,8 @@ const [Modal, modalApi] = useVbenModal({
       ) as DiscountActivityProductVO[];
       // 转换金额为分
       products.forEach((item) => {
-        item.discountPercent = convertToInteger(item.discountPercent);
-        item.discountPrice = convertToInteger(item.discountPrice);
+        item.discountPercent = yuanToFen(item.discountPercent);
+        item.discountPrice = yuanToFen(item.discountPrice);
       });
       const data = cloneDeep(
         await formApi.getValues(),
@@ -321,7 +318,7 @@ const [Modal, modalApi] = useVbenModal({
                 <template #default="{ row }">
                   <InputNumber
                     v-model:value="row.productConfig.discountPrice"
-                    :max="Number(formatToFraction(row.price))"
+                    :max="Number(fenToYuanString(row.price))"
                     :min="0"
                     :precision="2"
                     :step="0.1"

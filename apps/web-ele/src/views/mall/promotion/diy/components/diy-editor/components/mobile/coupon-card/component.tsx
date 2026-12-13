@@ -7,7 +7,7 @@ import {
   CouponTemplateValidityTypeEnum,
   PromotionDiscountTypeEnum,
 } from '@vben/constants';
-import { floatToFixed2, formatDate } from '@vben/utils';
+import { fenToYuanFixed2, formatDate } from '@vben/utils';
 
 /** 有效期 */
 export const CouponValidTerm = defineComponent({
@@ -47,7 +47,7 @@ export const CouponDiscount = defineComponent({
     let suffix = ' 折';
     // 满减
     if (coupon.discountType === PromotionDiscountTypeEnum.PRICE.type) {
-      value = floatToFixed2(coupon.discountPrice);
+      value = fenToYuanFixed2(coupon.discountPrice);
       suffix = ' 元';
     }
     return () => (
@@ -72,11 +72,11 @@ export const CouponDiscountDesc = defineComponent({
     const coupon = props.coupon;
     // 使用条件
     const useCondition =
-      coupon.usePrice > 0 ? `满${floatToFixed2(coupon.usePrice)}元，` : '';
+      coupon.usePrice > 0 ? `满${fenToYuanFixed2(coupon.usePrice)}元，` : '';
     // 优惠描述
     const discountDesc =
       coupon.discountType === PromotionDiscountTypeEnum.PRICE.type
-        ? `减${floatToFixed2(coupon.discountPrice)}元`
+        ? `减${fenToYuanFixed2(coupon.discountPrice)}元`
         : `打${(coupon.discountPercent ?? 0) / 10}折`;
     return () => (
       <div>

@@ -17,7 +17,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { cloneDeep, convertToInteger, formatToFraction } from '@vben/utils';
+import { cloneDeep, fenToYuanString, yuanToFen } from '@vben/utils';
 
 import { Button, InputNumber, message } from 'ant-design-vue';
 
@@ -127,10 +127,10 @@ async function getSpuDetails(
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
         // 分转元
-        product.bargainFirstPrice = formatToFraction(
+        product.bargainFirstPrice = fenToYuanString(
           product.bargainFirstPrice,
         ) as unknown as number;
-        product.bargainMinPrice = formatToFraction(
+        product.bargainMinPrice = fenToYuanString(
           product.bargainMinPrice,
         ) as unknown as number;
       }
@@ -177,8 +177,8 @@ const [Modal, modalApi] = useVbenModal({
       }
       // 价格需要转为分
       products.forEach((item) => {
-        item.bargainFirstPrice = convertToInteger(item.bargainFirstPrice);
-        item.bargainMinPrice = convertToInteger(item.bargainMinPrice);
+        item.bargainFirstPrice = yuanToFen(item.bargainFirstPrice);
+        item.bargainMinPrice = yuanToFen(item.bargainMinPrice);
       });
 
       // 提交表单
@@ -188,11 +188,11 @@ const [Modal, modalApi] = useVbenModal({
         // 用户每次砍价金额元转分
         randomMinPrice:
           values.randomMinPrice !== null && values.randomMinPrice !== undefined
-            ? convertToInteger(values.randomMinPrice)
+            ? yuanToFen(values.randomMinPrice)
             : undefined,
         randomMaxPrice:
           values.randomMaxPrice !== null && values.randomMaxPrice !== undefined
-            ? convertToInteger(values.randomMaxPrice)
+            ? yuanToFen(values.randomMaxPrice)
             : undefined,
         // 合并砍价商品配置（砍价活动只有一个商品）
         ...products[0],
@@ -241,12 +241,12 @@ const [Modal, modalApi] = useVbenModal({
         randomMinPrice:
           formData.value.randomMinPrice !== null &&
           formData.value.randomMinPrice !== undefined
-            ? formatToFraction(formData.value.randomMinPrice)
+            ? fenToYuanString(formData.value.randomMinPrice)
             : undefined,
         randomMaxPrice:
           formData.value.randomMaxPrice !== null &&
           formData.value.randomMaxPrice !== undefined
-            ? formatToFraction(formData.value.randomMaxPrice)
+            ? fenToYuanString(formData.value.randomMaxPrice)
             : undefined,
       });
     } finally {

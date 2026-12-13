@@ -12,7 +12,7 @@ import { ref, watch } from 'vue';
 
 import {
   assignExistingKeys,
-  formatToFraction,
+  fenToYuanString,
   getNestedValue,
   isEmpty,
 } from '@vben/utils';
@@ -646,17 +646,17 @@ defineExpose({
       </VxeColumn>
       <VxeColumn align="center" title="销售价(元)" width="80">
         <template #default="{ row }">
-          {{ formatToFraction(row.price) }}
+          {{ fenToYuanString(row.price) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="市场价(元)" width="80">
         <template #default="{ row }">
-          {{ formatToFraction(row.marketPrice) }}
+          {{ fenToYuanString(row.marketPrice) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="成本价(元)" width="80">
         <template #default="{ row }">
-          {{ formatToFraction(row.costPrice) }}
+          {{ fenToYuanString(row.costPrice) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="库存" width="80">

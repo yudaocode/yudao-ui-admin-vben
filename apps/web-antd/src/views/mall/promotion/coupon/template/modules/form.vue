@@ -9,7 +9,7 @@ import {
   CouponTemplateTakeTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import { fenToYuanString, yuanToFen } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -124,13 +124,13 @@ async function processSubmitData(
     ...formValues,
     productScopeValues,
     // 金额转换：元转分
-    discountPrice: convertToInteger(formValues.discountPrice),
+    discountPrice: yuanToFen(formValues.discountPrice),
     discountPercent:
       formValues.discountPercent === undefined
         ? undefined
         : formValues.discountPercent * 10,
-    discountLimitPrice: convertToInteger(formValues.discountLimitPrice),
-    usePrice: convertToInteger(formValues.usePrice),
+    discountLimitPrice: yuanToFen(formValues.discountLimitPrice),
+    usePrice: yuanToFen(formValues.usePrice),
     // 处理有效期时间
     validStartTime:
       formValues.validTimes && formValues.validTimes.length === 2
@@ -157,13 +157,13 @@ async function processLoadData(data: CouponTemplateRespVO): Promise<any> {
   return {
     ...data,
     // 金额转换：分转元
-    discountPrice: formatToFraction(data.discountPrice),
+    discountPrice: fenToYuanString(data.discountPrice),
     discountPercent:
       data.discountPercent === undefined
         ? undefined
         : data.discountPercent / 10,
-    discountLimitPrice: formatToFraction(data.discountLimitPrice),
-    usePrice: formatToFraction(data.usePrice),
+    discountLimitPrice: fenToYuanString(data.discountLimitPrice),
+    usePrice: fenToYuanString(data.usePrice),
     // 处理有效期时间
     validTimes:
       data.validStartTime && data.validEndTime

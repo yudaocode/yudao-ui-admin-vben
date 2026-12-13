@@ -11,7 +11,7 @@ import { useRoute } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
-import { convertToInteger, formatToFraction } from '@vben/utils';
+import { fenToYuanString, yuanToFen } from '@vben/utils';
 
 import { ElButton, ElCard, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
@@ -224,11 +224,11 @@ async function handleSubmit() {
   values.skus = formData.value.skus!.map((item) => ({
     ...item,
     name: values.name,
-    price: convertToInteger(item.price),
-    marketPrice: convertToInteger(item.marketPrice),
-    costPrice: convertToInteger(item.costPrice),
-    firstBrokeragePrice: convertToInteger(item.firstBrokeragePrice),
-    secondBrokeragePrice: convertToInteger(item.secondBrokeragePrice),
+    price: yuanToFen(item.price),
+    marketPrice: yuanToFen(item.marketPrice),
+    costPrice: yuanToFen(item.costPrice),
+    firstBrokeragePrice: yuanToFen(item.firstBrokeragePrice),
+    secondBrokeragePrice: yuanToFen(item.secondBrokeragePrice),
   }));
   // 处理轮播图列表：上传组件可能返回对象或字符串，统一处理成字符串数组
   const newSliderPicUrls: any[] = [];
@@ -269,11 +269,11 @@ async function getDetail() {
     // 金额转换：分转元
     res.skus = res.skus?.map((item) => ({
       ...item,
-      price: Number(formatToFraction(item.price)),
-      marketPrice: Number(formatToFraction(item.marketPrice)),
-      costPrice: Number(formatToFraction(item.costPrice)),
-      firstBrokeragePrice: Number(formatToFraction(item.firstBrokeragePrice)),
-      secondBrokeragePrice: Number(formatToFraction(item.secondBrokeragePrice)),
+      price: Number(fenToYuanString(item.price)),
+      marketPrice: Number(fenToYuanString(item.marketPrice)),
+      costPrice: Number(fenToYuanString(item.costPrice)),
+      firstBrokeragePrice: Number(fenToYuanString(item.firstBrokeragePrice)),
+      secondBrokeragePrice: Number(fenToYuanString(item.secondBrokeragePrice)),
     }));
     initializingForm.value = true;
     formData.value = res;
