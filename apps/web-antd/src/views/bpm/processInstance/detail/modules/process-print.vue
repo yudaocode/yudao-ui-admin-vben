@@ -415,9 +415,7 @@ async function loadPrintLookupMaps(formFieldsObj: FormFieldRule[]) {
       (deptList ?? []).map((item) => [String(item.id), item.name] as const),
     ),
     userMap: new Map(
-      (userList ?? []).map(
-        (item) => [String(item.id), item.nickname] as const,
-      ),
+      (userList ?? []).map((item) => [String(item.id), item.nickname] as const),
     ),
   } satisfies PrintLookupMaps;
 }
@@ -508,12 +506,10 @@ function formatPrintField(
       const options = getDictOptions(dictType, valueType);
       return mapValuesWithOptions(value, options);
     }
-    case 'Editor':
     case 'Tinymce': {
       return isEmptyValue(value) ? '' : String(value);
     }
-    case 'FileUpload':
-    case 'UploadFile': {
+    case 'FileUpload': {
       return renderFileListHtml(value);
     }
     case 'IframeComponent': {
@@ -525,9 +521,7 @@ function formatPrintField(
       return iframeUrl ? createFileLinkHtml(iframeUrl) : '';
     }
     case 'ImagesUpload':
-    case 'ImageUpload':
-    case 'UploadImg':
-    case 'UploadImgs': {
+    case 'ImageUpload': {
       return renderImageListHtml(value);
     }
     case 'switch': {

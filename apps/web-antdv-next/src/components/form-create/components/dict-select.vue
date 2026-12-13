@@ -1,6 +1,6 @@
 <!-- 数据字典 Select 选择器 -->
 <script lang="ts" setup>
-import type { DictSelectProps } from '../typing';
+import type { DictSelectProps } from '../types';
 
 import { computed, useAttrs } from 'vue';
 

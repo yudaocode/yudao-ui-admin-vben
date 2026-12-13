@@ -1,4 +1,4 @@
-import type { ApiSelectProps } from '#/components/form-create/typing';
+import type { ApiSelectProps } from '#/components/form-create/types';
 
 import { defineComponent, onMounted, ref, useAttrs } from 'vue';
 

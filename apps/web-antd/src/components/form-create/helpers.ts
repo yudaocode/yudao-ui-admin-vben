@@ -2,9 +2,11 @@ import type { Rule } from '@form-create/ant-design-vue';
 
 import type { Ref } from 'vue';
 
-import type { Menu } from '#/components/form-create/typing';
+import type { Menu } from '#/components/form-create/types';
 
-import { isRef, nextTick, onMounted } from 'vue';
+import { isRef, nextTick, onMounted, watch } from 'vue';
+
+import { buildUUID } from '@vben/utils';
 
 import formCreate from '@form-create/ant-design-vue';
 
@@ -55,12 +57,10 @@ export function decodeFields(fields: string[]) {
 export function setConfAndFields(
   designerRef: any,
   conf: string,
-  fields: string | string[],
+  fields: string[],
 ) {
   designerRef.value.setOption(decodeConf(conf));
-  // 处理 fields 参数类型，确保传入 decodeFields 的是 string[] 类型
-  const fieldsArray = Array.isArray(fields) ? fields : [fields];
-  designerRef.value.setRule(decodeFields(fieldsArray));
+  designerRef.value.setRule(decodeFields(fields));
 }
 
 /** 设置表单的 Conf 和 Fields，适用 form-create 场景 */
@@ -231,7 +231,7 @@ export async function useFormCreateDesigner(designer: Ref) {
     // 移除自带的上传组件规则，使用 uploadFileRule、uploadImgRule、uploadImgsRule 替代
     designer.value?.removeMenuItem('upload');
     // 移除自带的富文本组件规则，使用 editorRule 替代
-    designer.value?.removeMenuItem('fc-editor');
+    designer.value?.removeMenuItem('fcEditor');
     const components = [
       editorRule,
       uploadFileRule,
@@ -326,9 +326,51 @@ export async function useFormCreateDesigner(designer: Ref) {
     designer.value?.addMenu(menu);
   }
 
+  /**
+   * 修复重复的字段 ID 问题：复制组件时，设计器只替换由字母、数字、下划线组成的字段 ID，Vue3 设计器生成的带 `-` 的 UUID 字段会重复
+   *
+   * 对应 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ICM22X
+   */
+  function fixDuplicateFields() {
+    const rules = designer.value?.getRule() || [];
+    const fieldIds = new Set<string>();
+    let hasChanges = false;
+    rules.forEach((rule: any) => {
+      if (!rule.field) {
+        return;
+      }
+      if (fieldIds.has(rule.field)) {
+        rule.field = buildUUID();
+        hasChanges = true;
+      } else {
+        fieldIds.add(rule.field);
+      }
+    });
+    if (hasChanges) {
+      designer.value?.setRule(rules);
+    }
+    return hasChanges;
+  }
+
   onMounted(async () => {
     await nextTick();
     buildFormComponents();
     buildSystemMenu();
+
+    // 监听设计器内容变化，自动修复重复的字段 ID
+    let isFixing = false; // 防止无限循环
+    watch(
+      () => designer.value?.getRule(),
+      async () => {
+        if (isFixing) {
+          return;
+        }
+        isFixing = true;
+        await nextTick();
+        fixDuplicateFields();
+        isFixing = false;
+      },
+      { deep: true },
+    );
   });
 }

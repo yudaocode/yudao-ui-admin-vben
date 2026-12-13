@@ -1,4 +1,4 @@
-import type { SelectRuleOption } from '#/components/form-create/typing';
+import type { SelectRuleOption } from '#/components/form-create/types';
 
 import { buildUUID, cloneDeep } from '@vben/utils';
 

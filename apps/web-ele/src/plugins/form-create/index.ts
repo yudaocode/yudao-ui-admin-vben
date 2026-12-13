@@ -67,6 +67,7 @@ const FcFileUpload = useFormCreateComponent(
     accept: ['doc', 'xls', 'ppt', 'txt', 'pdf'],
     maxNumber: 5,
     maxSize: 5,
+    showDescription: true,
     ...attrs,
   }),
 );
