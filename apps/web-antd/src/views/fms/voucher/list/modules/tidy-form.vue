@@ -3,11 +3,11 @@ import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 import type { FmsVoucherTidyReqVO } from '#/api/fms/voucher';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { FMS_VOUCHER_TIDY_TYPE } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
 import { tidyVoucher } from '#/api/fms/voucher';
-import { FMS_VOUCHER_TIDY_TYPE } from '#/views/fms/utils/constants';
 
 import { useTidyFormSchema } from '../data';
 

@@ -5,16 +5,16 @@ import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 import { markRaw } from 'vue';
 
 import { z } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
-import { getIntDictOptions } from '@vben/hooks';
-
 import {
+  DICT_TYPE,
   FMS_ACCOUNTING_STANDARD_OPTIONS,
   FMS_CURRENCY_OPTIONS,
   FMS_LEDGER_BALANCE_MODE_OPTIONS,
   FMS_SUBJECT_LEVEL_MAX,
   FMS_SUBJECT_LEVEL_MIN,
-} from '#/views/fms/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
 import { UserSelect } from '#/views/system/user/components';
 
 /** 列表字段 */

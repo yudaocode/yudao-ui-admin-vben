@@ -8,7 +8,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, FMS_FINANCE_INDICATOR_TYPE } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -18,7 +18,6 @@ import {
   updateFinanceIndicator,
 } from '#/api/fms/config/finance-indicator';
 import { $t } from '#/locales';
-import { FMS_FINANCE_INDICATOR_TYPE } from '#/views/fms/utils/constants';
 
 import { useFormSchema } from '../data';
 

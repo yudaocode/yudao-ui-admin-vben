@@ -9,6 +9,10 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  FMS_SUBJECT_BALANCE_NODE_TYPE,
+  FMS_SUBJECT_LEVEL_MAX,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 
@@ -21,10 +25,6 @@ import {
 } from '#/api/fms/ledger';
 import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_SUBJECT_BALANCE_NODE_TYPE,
-  FMS_SUBJECT_LEVEL_MAX,
-} from '#/views/fms/utils/constants';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
 import { flattenSubjectBalanceTree, useGridColumns } from './data';

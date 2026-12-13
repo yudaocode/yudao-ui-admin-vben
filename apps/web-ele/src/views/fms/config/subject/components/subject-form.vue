@@ -12,7 +12,12 @@ import type {
 import { computed, reactive, ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_PARENT_ID_ROOT,
+  FMS_SUBJECT_TYPE,
+} from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import {
@@ -42,11 +47,6 @@ import {
 } from '#/views/fms/config/auxiliary/components';
 import { FmsCurrencySelect } from '#/views/fms/config/currency/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_PARENT_ID_ROOT,
-  FMS_SUBJECT_TYPE,
-} from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsSubjectForm' });
 

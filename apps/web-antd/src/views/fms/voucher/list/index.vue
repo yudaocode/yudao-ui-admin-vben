@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { FMS_VOUCHER_STATUS } from '@vben/constants';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
 import {
@@ -32,7 +33,6 @@ import {
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_VOUCHER_STATUS } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
 import { buildVoucherListPrintHtml, FmsVoucherPrintForm } from '../components';

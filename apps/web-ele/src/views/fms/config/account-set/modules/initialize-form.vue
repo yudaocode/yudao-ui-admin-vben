@@ -7,18 +7,18 @@ import type {
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
-
-import dayjs from 'dayjs';
-import { ElAlert, ElMessage } from 'element-plus';
-
-import { initializeAccountSet } from '#/api/fms/config/account-set';
 import {
   FMS_ACCOUNTING_STANDARD_OPTIONS,
   FMS_CURRENCY_CODE,
   FMS_DEFAULT_SUBJECT_CODE_RULE,
   FMS_DEFAULT_SUBJECT_LEVEL,
   FMS_LEDGER_BALANCE_MODE,
-} from '#/views/fms/utils/constants';
+} from '@vben/constants';
+
+import dayjs from 'dayjs';
+import { ElAlert, ElMessage } from 'element-plus';
+
+import { initializeAccountSet } from '#/api/fms/config/account-set';
 
 import { useInitializeFormSchema } from '../data';
 

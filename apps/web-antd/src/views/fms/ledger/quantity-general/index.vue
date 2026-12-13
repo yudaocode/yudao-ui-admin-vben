@@ -9,6 +9,7 @@ import type {
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@vben/constants';
 import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 
 import { Card } from 'ant-design-vue';
@@ -20,10 +21,6 @@ import {
 } from '#/api/fms/ledger';
 import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_SUBJECT_LEVEL_MAX,
-  FMS_SUBJECT_LEVEL_MIN,
-} from '#/views/fms/utils/constants';
 import { buildPeriodFilename } from '#/views/fms/utils/format';
 
 import { flattenBalanceTree, useGridColumns } from './data';

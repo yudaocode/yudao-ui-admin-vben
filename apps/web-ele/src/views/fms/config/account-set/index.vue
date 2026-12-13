@@ -4,11 +4,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { FmsAccountUserLevelEnum } from '@vben/constants';
 
 import { ElTag } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { FmsAccountUserLevelEnum } from '#/api/fms/config/account-user';
 import { useFmsStore } from '#/views/fms/store/fms';
 
 import { useGridColumns } from './data';

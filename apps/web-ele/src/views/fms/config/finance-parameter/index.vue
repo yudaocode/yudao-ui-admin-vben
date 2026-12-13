@@ -7,6 +7,15 @@ import type { FmsFinanceParameterRespVO } from '#/api/fms/config/finance-paramet
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  FMS_ACCOUNTING_STANDARD_OPTIONS,
+  FMS_DEFAULT_SUBJECT_CODE_RULE,
+  FMS_DEFAULT_SUBJECT_LEVEL,
+  FMS_LEDGER_BALANCE_MODE,
+  FMS_SUBJECT_CODE_LENGTH_MAX,
+  FMS_SUBJECT_CODE_LENGTH_MIN,
+  FMS_SUBJECT_LEVEL_MAX,
+} from '@vben/constants';
 
 import {
   ElAlert,
@@ -26,15 +35,6 @@ import {
   updateFinanceParameter,
 } from '#/api/fms/config/finance-parameter';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_ACCOUNTING_STANDARD_OPTIONS,
-  FMS_DEFAULT_SUBJECT_CODE_RULE,
-  FMS_DEFAULT_SUBJECT_LEVEL,
-  FMS_LEDGER_BALANCE_MODE,
-  FMS_SUBJECT_CODE_LENGTH_MAX,
-  FMS_SUBJECT_CODE_LENGTH_MIN,
-  FMS_SUBJECT_LEVEL_MAX,
-} from '#/views/fms/utils/constants';
 
 import { useFormSchema } from './data';
 

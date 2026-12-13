@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, FMS_CLOSING_TEMPLATE_CATEGORY } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -27,7 +27,6 @@ import {
   getClosingTemplateList,
 } from '#/api/fms/closing/template';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_CLOSING_TEMPLATE_CATEGORY } from '#/views/fms/utils/constants';
 
 import TemplateForm from './template-form.vue';
 

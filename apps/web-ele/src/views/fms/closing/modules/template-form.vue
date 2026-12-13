@@ -9,6 +9,10 @@ import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  FMS_CLOSING_TEMPLATE_CATEGORY,
+  FMS_DEBIT_CREDIT_DIRECTION,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -28,10 +32,6 @@ import {
   updateClosingTemplate,
 } from '#/api/fms/closing/template';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
-import {
-  FMS_CLOSING_TEMPLATE_CATEGORY,
-  FMS_DEBIT_CREDIT_DIRECTION,
-} from '#/views/fms/utils/constants';
 
 import { useTemplateFormSchema } from '../data';
 

@@ -11,6 +11,7 @@ import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { FMS_CLOSING_TYPE, FMS_DEBIT_CREDIT_DIRECTION } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -25,10 +26,6 @@ import {
 import { useVbenForm } from '#/adapter/form';
 import { updateSpecialClosingSettings } from '#/api/fms/closing/scheme';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
-import {
-  FMS_CLOSING_TYPE,
-  FMS_DEBIT_CREDIT_DIRECTION,
-} from '#/views/fms/utils/constants';
 
 import { useSpecialClosingSettingsFormSchema } from '../data';
 

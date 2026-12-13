@@ -5,7 +5,8 @@ import type {
   FmsLedgerMultiColumnRespVO,
 } from '#/api/fms/ledger';
 
-import { FMS_DEBIT_CREDIT_DIRECTION } from '#/views/fms/utils/constants';
+import { FMS_DEBIT_CREDIT_DIRECTION } from '@vben/constants';
+
 import { formatMoney } from '#/views/fms/utils/format';
 
 /** 列表基础字段，动态科目列由 buildMultiColumnColumns 追加 */

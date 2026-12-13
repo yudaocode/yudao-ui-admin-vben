@@ -8,6 +8,7 @@ import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { FMS_AUXILIARY_TYPE } from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -17,7 +18,6 @@ import {
 } from '#/api/fms/config/auxiliary/item';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
 import { useItemFormSchema } from '../data';
 

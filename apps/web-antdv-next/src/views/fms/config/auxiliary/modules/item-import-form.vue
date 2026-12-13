@@ -5,6 +5,7 @@ import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { FMS_AUXILIARY_TYPE } from '@vben/constants';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
 import { Button, message, Result, Table, Upload } from 'antdv-next';
@@ -13,7 +14,6 @@ import {
   getAuxiliaryItemImportTemplate,
   importAuxiliaryItem,
 } from '#/api/fms/config/auxiliary/item';
-import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsAuxiliaryItemImportForm' });
 

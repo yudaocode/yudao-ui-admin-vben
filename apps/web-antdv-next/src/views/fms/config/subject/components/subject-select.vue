@@ -3,13 +3,13 @@ import type { FmsSubjectRespVO } from '#/api/fms/config/subject';
 
 import { computed, ref, watch } from 'vue';
 
+import { FMS_SUBJECT_STATUS } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { Select } from 'antdv-next';
 
 import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_SUBJECT_STATUS } from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsSubjectSelect' });
 

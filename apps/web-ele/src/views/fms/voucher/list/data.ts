@@ -4,14 +4,13 @@ import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, FMS_VOUCHER_TIDY_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import { NumberRangeInput } from '#/components/number-range-input';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
-import { FMS_VOUCHER_TIDY_TYPE } from '#/views/fms/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS);

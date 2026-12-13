@@ -7,7 +7,11 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  FMS_SUBJECT_STATUS,
+  FMS_SUBJECT_TYPE,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
@@ -31,10 +35,6 @@ import {
 } from '#/api/fms/config/subject';
 import { DictTag } from '#/components/dict-tag';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_SUBJECT_STATUS,
-  FMS_SUBJECT_TYPE,
-} from '#/views/fms/utils/constants';
 
 import { FmsSubjectForm as Form } from './components';
 import { useGridColumns } from './data';

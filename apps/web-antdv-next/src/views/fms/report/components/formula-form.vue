@@ -10,7 +10,11 @@ import type { FmsCashFlowAdjustmentRespVO } from '#/api/fms/report/cash-flow-sta
 
 import { computed, ref } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  FMS_FORMULA_RULE,
+  FMS_SUBJECT_STATUS,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import {
@@ -31,10 +35,6 @@ import { updateCashFlowAdjustmentFormula } from '#/api/fms/report/cash-flow-stat
 import { updateIncomeStatementFormula } from '#/api/fms/report/income-statement';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_FORMULA_RULE,
-  FMS_SUBJECT_STATUS,
-} from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
 defineOptions({ name: 'FmsReportFormulaForm' });

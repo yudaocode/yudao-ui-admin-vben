@@ -9,7 +9,6 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { ElEmpty } from 'element-plus';
 
-import { FMS_HOME_METRIC_COLORS } from '#/views/fms/utils/constants';
 import { formatAmount } from '#/views/fms/utils/format';
 
 defineOptions({ name: 'FmsHomeMetricCharts' });
@@ -20,6 +19,15 @@ const props = defineProps<{
   metricDetail?: FmsHomeMetricDetailRespVO;
   selectedMetricKey?: string;
 }>();
+
+/** 首页指标颜色 */
+const FMS_HOME_METRIC_COLORS = [
+  '#4e80ee',
+  '#f6bd16',
+  '#5ad8a6',
+  '#e8684a',
+  '#9270ca',
+];
 
 const trendChartOptions = computed<EChartsOption>(() => {
   const commonOptions: EChartsOption = {

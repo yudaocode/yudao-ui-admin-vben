@@ -9,7 +9,7 @@ import { useRoute } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, FMS_AUXILIARY_TYPE } from '@vben/constants';
 import { downloadFileFromBlobPart, isEmpty, parseId } from '@vben/utils';
 
 import { ElCard, ElEmpty, ElMessage, ElSwitch, ElTag } from 'element-plus';
@@ -27,7 +27,6 @@ import {
 } from '#/api/fms/config/auxiliary/type';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_AUXILIARY_TYPE } from '#/views/fms/utils/constants';
 
 import { FmsAuxiliaryItemForm as ItemForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';

@@ -6,9 +6,10 @@ import type { FmsIncomeStatementCheckRespVO } from '#/api/fms/report/income-stat
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { FMS_REPORT_TYPE } from '@vben/constants';
+
 import { Alert, Button } from 'antdv-next';
 
-import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
 defineOptions({ name: 'FmsReportCheckAlert' });

@@ -4,16 +4,16 @@ import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 import { ref } from 'vue';
 
 import { useAccess } from '@vben/access';
+import {
+  FMS_VOUCHER_ATTACHMENT_FILE_TYPES,
+  FMS_VOUCHER_STATUS,
+} from '@vben/constants';
 
 import { Button, Empty, message, Modal } from 'ant-design-vue';
 
 import { updateVoucherAttachments } from '#/api/fms/voucher';
 import { FileUpload } from '#/components/upload';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_VOUCHER_ATTACHMENT_FILE_TYPES,
-  FMS_VOUCHER_STATUS,
-} from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsVoucherAttachmentForm' });
 

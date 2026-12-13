@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
-import { FMS_ACCOUNTING_STANDARD_OPTIONS } from '#/views/fms/utils/constants';
+import { FMS_ACCOUNTING_STANDARD_OPTIONS } from '@vben/constants';
 
 /** 财务参数表单 */
 export function useFormSchema(

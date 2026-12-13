@@ -5,6 +5,7 @@ import type { FmsLedgerListReqVO } from '#/api/fms/ledger';
 import { computed, reactive, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
+import { FMS_SUBJECT_LEVEL_MAX } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDate, traverseTreeValues } from '@vben/utils';
 
@@ -14,7 +15,6 @@ import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import FmsLedgerMonthRangePicker from '#/views/fms/ledger/components/month-range-picker.vue';
 import FmsLedgerPrintButton from '#/views/fms/ledger/components/print-button.vue';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_SUBJECT_LEVEL_MAX } from '#/views/fms/utils/constants';
 
 defineOptions({ name: 'FmsLedgerSearchBar' });
 

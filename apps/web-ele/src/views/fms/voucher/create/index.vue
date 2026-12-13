@@ -30,7 +30,13 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_STATUS,
+  FMS_VOUCHER_STATUS,
+  FmsAccountUserLevelEnum,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import {
@@ -56,7 +62,6 @@ import {
   ElTag,
 } from 'element-plus';
 
-import { FmsAccountUserLevelEnum } from '#/api/fms/config/account-user';
 import { getSimpleAuxiliaryItemList } from '#/api/fms/config/auxiliary/item';
 import { getSimpleAuxiliaryTypeList } from '#/api/fms/config/auxiliary/type';
 import { getSimpleSubjectList } from '#/api/fms/config/subject';
@@ -81,12 +86,6 @@ import {
 import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_STATUS,
-  FMS_VOUCHER_MONEY_UNITS,
-  FMS_VOUCHER_STATUS,
-} from '#/views/fms/utils/constants';
-import {
   formatPeriodLabel,
   formatSubjectBalance as formatSubjectBalanceText,
   formatSubjectDisplay,
@@ -97,6 +96,21 @@ import { FmsVoucherPrintForm } from '../components';
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';
 
 defineOptions({ name: 'FmsVoucherCreate' });
+
+/** 凭证金额位数 */
+const FMS_VOUCHER_MONEY_UNITS = [
+  '亿',
+  '千',
+  '百',
+  '十',
+  '万',
+  '千',
+  '百',
+  '十',
+  '元',
+  '角',
+  '分',
+] as const;
 
 const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE);
 

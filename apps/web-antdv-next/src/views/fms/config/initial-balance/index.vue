@@ -14,7 +14,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_SUBJECT_TYPE,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -30,10 +34,6 @@ import {
   saveInitialBalance,
 } from '#/api/fms/config/initial-balance';
 import { useFmsStore } from '#/views/fms/store/fms';
-import {
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_SUBJECT_TYPE,
-} from '#/views/fms/utils/constants';
 import { formatAmount, formatQuantity } from '#/views/fms/utils/format';
 
 import { AMOUNT_FIELDS, DIRECT_SUM_FIELDS, useGridColumns } from './data';

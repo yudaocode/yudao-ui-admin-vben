@@ -1,10 +1,11 @@
 import type { FmsAccountSetRespVO } from '#/api/fms/config/account-set';
 
+import { FmsAccountUserLevelEnum } from '@vben/constants';
+
 import { defineStore } from 'pinia';
 
 import { getCurrentMonth } from '#/api/fms/closing/period';
 import { getAccountSetList } from '#/api/fms/config/account-set';
-import { FmsAccountUserLevelEnum } from '#/api/fms/config/account-user';
 
 const FMS_ACCOUNT_SET_CACHE_KEY = 'fmsAccountSet'; // 当前账套缓存 Key，仅在 FMS 模块内部使用
 

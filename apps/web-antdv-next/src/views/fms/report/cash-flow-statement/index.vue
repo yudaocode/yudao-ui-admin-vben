@@ -12,6 +12,7 @@ import type {
 import { computed, reactive, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { FMS_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
@@ -33,7 +34,6 @@ import {
   FmsReportPrintButton,
 } from '#/views/fms/report/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_REPORT_TYPE } from '#/views/fms/utils/constants';
 import { formatMoney } from '#/views/fms/utils/format';
 
 import { useGridColumns } from './data';

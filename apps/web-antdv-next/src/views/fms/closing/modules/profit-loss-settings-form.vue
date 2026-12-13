@@ -9,6 +9,7 @@ import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { FMS_CLOSING_VOUCHER_TYPE, FMS_SUBJECT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Checkbox, message, Tooltip } from 'antdv-next';
@@ -16,10 +17,6 @@ import dayjs from 'dayjs';
 
 import { useVbenForm } from '#/adapter/form';
 import { saveProfitLossSettings } from '#/api/fms/closing/scheme';
-import {
-  FMS_CLOSING_VOUCHER_TYPE,
-  FMS_SUBJECT_TYPE,
-} from '#/views/fms/utils/constants';
 
 import { useProfitLossSettingsFormSchema } from '../data';
 

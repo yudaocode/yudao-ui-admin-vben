@@ -118,21 +118,6 @@ export const FMS_VOUCHER_ATTACHMENT_FILE_TYPES: string[] = [
   'bmp',
 ];
 
-/** 凭证金额位数 */
-export const FMS_VOUCHER_MONEY_UNITS = [
-  '亿',
-  '千',
-  '百',
-  '十',
-  '万',
-  '千',
-  '百',
-  '十',
-  '元',
-  '角',
-  '分',
-] as const;
-
 /** 凭证整理方式 */
 export const FMS_VOUCHER_TIDY_TYPE = {
   FILL_GAPS: 1,
@@ -237,11 +222,9 @@ export const FMS_INCOME_FORMULA_RULE_OPTIONS = [
   { label: '损益发生额', value: FMS_FORMULA_RULE.PROFIT_LOSS_AMOUNT },
 ] as const;
 
-/** 首页指标颜色 */
-export const FMS_HOME_METRIC_COLORS = [
-  '#4e80ee',
-  '#f6bd16',
-  '#5ad8a6',
-  '#e8684a',
-  '#9270ca',
-];
+/** FMS 账套用户权限级别枚举 */
+export enum FmsAccountUserLevelEnum {
+  OWNER = 1, // 主管
+  READ = 2, // 查看者
+  WRITE = 3, // 会计
+}

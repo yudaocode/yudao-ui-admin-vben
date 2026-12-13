@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { FMS_CLOSING_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Card, Checkbox, message, Spin } from 'antdv-next';
@@ -23,7 +24,6 @@ import {
 import { getSimpleSubjectList } from '#/api/fms/config/subject';
 import { getSimpleVoucherWordList } from '#/api/fms/config/voucher-word';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { FMS_CLOSING_TYPE } from '#/views/fms/utils/constants';
 
 import ProfitLossSettingsForm from './profit-loss-settings-form.vue';
 import SchemeCard from './scheme-card.vue';

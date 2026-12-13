@@ -13,6 +13,11 @@ import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 import { computed, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import {
+  FMS_CLOSING_TIME_TYPE,
+  FMS_DEBIT_CREDIT_DIRECTION,
+  FMS_FORMULA_RULE,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -31,11 +36,6 @@ import {
   updateClosingScheme,
 } from '#/api/fms/closing/scheme';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
-import {
-  FMS_CLOSING_TIME_TYPE,
-  FMS_DEBIT_CREDIT_DIRECTION,
-  FMS_FORMULA_RULE,
-} from '#/views/fms/utils/constants';
 
 import { useSchemeFormSchema } from '../data';
 
