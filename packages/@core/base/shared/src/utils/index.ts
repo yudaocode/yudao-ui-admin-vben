@@ -14,6 +14,7 @@ export * from './merge';
 export * from './nprogress';
 export * from './page';
 export * from './resources';
+export * from './social';
 export * from './stack';
 export * from './state-handler';
 export * from './to';
