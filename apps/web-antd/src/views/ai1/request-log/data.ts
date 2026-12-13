@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { getSimpleModelList } from '#/api/ai1/model';
@@ -46,7 +46,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '业务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_REQUEST_LOG_BIZ_TYPE),
         allowClear: true,
         placeholder: '请选择业务类型',
       },
@@ -66,7 +66,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '模型平台',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        options: getStringDictOptions(DICT_TYPE.AI_PLATFORM),
         allowClear: true,
         placeholder: '请选择模型平台',
       },
@@ -99,7 +99,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_REQUEST_LOG_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_REQUEST_LOG_STATUS),
         allowClear: true,
         placeholder: '请选择状态',
       },

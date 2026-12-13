@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -58,7 +58,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_JOB_LOG_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_JOB_LOG_STATUS),
         allowClear: true,
         placeholder: '请选择任务状态',
       },

@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
@@ -59,7 +59,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '发送状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_SEND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SMS_SEND_STATUS),
         allowClear: true,
         placeholder: '请选择发送状态',
       },
@@ -78,7 +78,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '接收状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS),
         allowClear: true,
         placeholder: '请选择接收状态',
       },

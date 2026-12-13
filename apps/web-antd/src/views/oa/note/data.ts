@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -36,7 +36,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '笔记类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_NOTE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE),
         placeholder: '请选择笔记类型',
       },
       rules: z.number().default(OA_NOTE_TYPE.MINE),
@@ -47,7 +47,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         // 笔记优先级只开放一般和重要
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number').filter(
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(
           (item) => item.value <= OA_PRIORITY.IMPORTANT,
         ),
         placeholder: '请选择优先级',
@@ -224,7 +224,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         // 笔记优先级只开放一般和重要
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number').filter(
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(
           (item) => item.value <= OA_PRIORITY.IMPORTANT,
         ),
         allowClear: true,

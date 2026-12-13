@@ -10,7 +10,7 @@ import {
   PromotionDiscountTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -55,7 +55,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优惠劵类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE),
       },
       rules: 'required',
       defaultValue: PromotionProductScopeEnum.ALL.scope,
@@ -87,7 +87,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优惠类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE),
       },
       rules: 'required',
       defaultValue: PromotionDiscountTypeEnum.PRICE.type,
@@ -165,7 +165,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '领取方式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_COUPON_TAKE_TYPE),
       },
       rules: 'required',
       defaultValue: CouponTemplateTakeTypeEnum.USER.type,
@@ -208,9 +208,8 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '有效期类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
+        options: getIntDictOptions(
           DICT_TYPE.PROMOTION_COUPON_TEMPLATE_VALIDITY_TYPE,
-          'number',
         ),
       },
       defaultValue: CouponTemplateValidityTypeEnum.DATE.type,
@@ -314,7 +313,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择优惠类型',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE),
       },
     },
     {
@@ -324,7 +323,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择优惠券状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {

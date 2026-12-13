@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 import { useAccess } from '@vben/access';
 import { confirm, Spinner, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime, getFileNameFromUrl } from '@vben/utils';
 
@@ -459,13 +459,12 @@ const [Drawer, drawerApi] = useVbenDrawer({
                     v-model:value="workItem.priority"
                     class="!w-full"
                     :options="
-                      getDictOptions(
-                        DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
-                        'number',
-                      ).map((item) => ({
-                        label: item.label,
-                        value: item.value,
-                      }))
+                      getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY).map(
+                        (item) => ({
+                          label: item.label,
+                          value: item.value,
+                        }),
+                      )
                     "
                     @change="saveInlineWorkItem"
                     @blur="cancelInlineEditing"

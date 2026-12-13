@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AjShareRespVO } from '#/api/report/ajreport/share';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -15,14 +15,12 @@ export function useShareFormSchema(): VbenFormSchema[] {
       label: '有效期',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS),
         placeholder: '请选择有效期',
       },
       // 默认字典第一项
-      defaultValue: getDictOptions(
-        DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS,
-        'number',
-      )[0]?.value,
+      defaultValue: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS)[0]
+        ?.value,
       rules: 'selectRequired',
     },
     {
@@ -92,7 +90,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '有效期类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.REPORT_AJ_SHARE_VALID_DAYS),
         allowClear: true,
         placeholder: '请选择有效期类型',
       },

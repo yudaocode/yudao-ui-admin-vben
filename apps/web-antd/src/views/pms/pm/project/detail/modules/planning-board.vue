@@ -6,7 +6,7 @@ import { onMounted, reactive, ref } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { getAllPageItems, parseId } from '@vben/utils';
 
@@ -552,12 +552,10 @@ defineExpose({ refresh: getPlanningData });
             v-model:value="backlogDraft.type"
             class="!w-[92px]"
             :options="
-              getDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE, 'number').map(
-                (item) => ({
-                  label: item.label,
-                  value: item.value,
-                }),
-              )
+              getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).map((item) => ({
+                label: item.label,
+                value: item.value,
+              }))
             "
           />
           <Input
@@ -751,12 +749,10 @@ defineExpose({ refresh: getPlanningData });
               v-model:value="iterationDrafts[iteration.id]!.type"
               class="!w-[92px]"
               :options="
-                getDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE, 'number').map(
-                  (item) => ({
-                    label: item.label,
-                    value: item.value,
-                  }),
-                )
+                getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).map((item) => ({
+                  label: item.label,
+                  value: item.value,
+                }))
               "
             />
             <Input

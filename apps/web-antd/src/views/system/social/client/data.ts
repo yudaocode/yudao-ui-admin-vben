@@ -7,7 +7,7 @@ import {
   DICT_TYPE,
   SystemUserSocialTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -36,7 +36,7 @@ export function useFormSchema(): VbenFormSchema<SocialClientSaveReqVO>[] {
       label: '社交平台',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE),
         placeholder: '请选择社交平台',
       },
       rules: 'required',
@@ -46,7 +46,7 @@ export function useFormSchema(): VbenFormSchema<SocialClientSaveReqVO>[] {
       label: '用户类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.USER_TYPE),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -100,7 +100,7 @@ export function useFormSchema(): VbenFormSchema<SocialClientSaveReqVO>[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -126,7 +126,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '社交平台',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE),
         placeholder: '请选择社交平台',
         allowClear: true,
       },
@@ -136,7 +136,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.USER_TYPE),
         placeholder: '请选择用户类型',
         allowClear: true,
       },
@@ -155,7 +155,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         allowClear: true,
       },

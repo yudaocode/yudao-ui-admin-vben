@@ -11,7 +11,7 @@ import {
   MesAutoCodeRuleCode,
   MesWmStockTakingTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -78,7 +78,7 @@ export function useFormSchema(
       label: '盘点类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
       rules: 'selectRequired',
@@ -171,7 +171,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
     },
@@ -303,9 +303,8 @@ export function useParamFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '条件类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
+        options: getIntDictOptions(
           DICT_TYPE.MES_WM_STOCK_TAKING_PLAN_PARAM_TYPE,
-          'number',
         ),
         placeholder: '请选择条件类型',
         // 条件类型变化：清空已选条件值，避免残留旧类型的条件值
@@ -402,7 +401,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
     },

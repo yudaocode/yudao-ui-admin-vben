@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -32,7 +32,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '内容类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_CHANNEL_MATERIAL_TYPE),
         buttonStyle: 'solid',
         optionType: 'button',
       },

@@ -7,7 +7,7 @@ import type { MesWmReturnSalesLineRespVO } from '#/api/mes/wm/return-sales/line'
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -184,7 +184,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_RETURN_SALES_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_RETURN_SALES_STATUS),
         placeholder: '请选择单据状态',
       },
     },

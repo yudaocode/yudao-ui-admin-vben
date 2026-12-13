@@ -10,7 +10,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
 import { Button, Dropdown, Menu, message, Tabs } from 'ant-design-vue';
 
@@ -60,7 +60,7 @@ const statusTabOptions = computed(() => {
   for (const item of statusCounts.value) {
     countMap[item.status] = item.count;
   }
-  return getDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS, 'number').map(
+  return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS).map(
     (item) => ({
       label: item.label,
       value: String(item.value),

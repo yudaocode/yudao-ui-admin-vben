@@ -14,7 +14,7 @@ import {
   MesAutoCodeRuleCode,
   MesWmSalesNoticeStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -293,10 +293,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS),
         placeholder: '请选择单据状态',
       },
     },
@@ -534,7 +531,7 @@ export function useLineFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },

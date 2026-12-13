@@ -7,7 +7,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DeviceStateEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
 import { Card, Empty, Spin } from 'ant-design-vue';
 
@@ -24,11 +24,7 @@ const deviceList = ref<IotDeviceRespVO[]>([]);
 const hasData = computed(() => deviceList.value.length > 0);
 
 const stateOptions = computed(
-  () =>
-    getDictOptions(
-      DICT_TYPE.IOT_DEVICE_STATE,
-      'number',
-    ) as NumberDictDataType[],
+  () => getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE) as NumberDictDataType[],
 ); // 状态图例选项，取自设备状态字典
 
 const stateColorMap: Record<number, string> = {

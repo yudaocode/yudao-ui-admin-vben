@@ -9,7 +9,7 @@ import {
   MesAutoCodeRuleCode,
   MesDvRepairStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -202,7 +202,7 @@ export function useFormSchema(
         buttonStyle: 'solid',
         disabled: true,
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT),
       },
       // 验收信息为已确认(≥FINISHED)态自动产生的只读回显字段
       dependencies: {
@@ -269,7 +269,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_RESULT),
         placeholder: '请选择维修结果',
       },
     },
@@ -279,7 +279,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_REPAIR_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_REPAIR_STATUS),
         placeholder: '请选择状态',
       },
     },

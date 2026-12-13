@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { formatWorkflowDuration } from '#/views/ai1/utils/format';
@@ -16,7 +16,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_WORKFLOW_RUN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_WORKFLOW_RUN_STATUS),
         placeholder: '全部',
         allowClear: true,
       },

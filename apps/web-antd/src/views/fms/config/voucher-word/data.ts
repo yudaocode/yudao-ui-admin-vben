@@ -4,7 +4,7 @@ import type { FmsVoucherWordRespVO } from '#/api/fms/config/voucher-word';
 
 import { z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions } from '@vben/hooks';
 
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<FmsVoucherWordRespVO>['columns'] {
@@ -84,7 +84,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },

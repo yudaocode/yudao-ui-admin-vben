@@ -14,7 +14,7 @@ import {
   DICT_TYPE,
   MesAutoCodePartTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -74,7 +74,7 @@ export function useFormSchema(): VbenFormSchema<MesMdAutoCodeRuleSaveReqVO>[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },
@@ -99,10 +99,7 @@ export function useFormSchema(): VbenFormSchema<MesMdAutoCodeRuleSaveReqVO>[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(
-          DICT_TYPE.MES_MD_AUTO_CODE_PADDED_METHOD,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_PADDED_METHOD),
       },
       dependencies: {
         triggerFields: ['padded'],
@@ -117,7 +114,7 @@ export function useFormSchema(): VbenFormSchema<MesMdAutoCodeRuleSaveReqVO>[] {
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -160,7 +157,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -279,7 +276,7 @@ export function usePartFormSchema(): VbenFormSchema<MesMdAutoCodePartSaveReqVO>[
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_PART_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_PART_TYPE),
         placeholder: '请选择分段类型',
       },
       rules: 'selectRequired',
@@ -368,10 +365,7 @@ export function usePartFormSchema(): VbenFormSchema<MesMdAutoCodePartSaveReqVO>[
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_MD_AUTO_CODE_CYCLE_METHOD,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_MD_AUTO_CODE_CYCLE_METHOD),
         placeholder: '请选择循环方式',
       },
       dependencies: {

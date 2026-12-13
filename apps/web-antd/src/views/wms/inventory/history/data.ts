@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -16,7 +16,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.WMS_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_ORDER_TYPE),
         placeholder: '请选择单据类型',
       },
     },

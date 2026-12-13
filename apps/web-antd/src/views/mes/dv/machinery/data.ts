@@ -9,7 +9,7 @@ import {
   MesAutoCodeRuleCode,
   MesDvMachineryStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -109,7 +109,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS),
       },
       rules: z.number().default(MesDvMachineryStatusEnum.STOP),
     },
@@ -202,7 +202,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS),
         placeholder: '请选择设备状态',
       },
     },

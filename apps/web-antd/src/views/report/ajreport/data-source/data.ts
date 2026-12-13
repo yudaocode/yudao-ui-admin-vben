@@ -6,7 +6,7 @@ import type {
 } from '#/api/report/ajreport/data-source';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -245,7 +245,7 @@ export function useFormSchema(
       label: '数据源类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE),
         placeholder: '请选择数据源类型',
         disabled: isUpdate,
         // 只在用户选择时触发，打开弹窗时 setValues 回填类型不触发
@@ -291,7 +291,7 @@ export function useFormSchema(
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -328,7 +328,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '数据源类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE),
         placeholder: '请选择数据源类型',
         allowClear: true,
       },

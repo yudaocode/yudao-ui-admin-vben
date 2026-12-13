@@ -7,7 +7,7 @@ import {
   DICT_TYPE,
   SystemDataScopeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -57,7 +57,7 @@ export function useFormSchema(): VbenFormSchema<RoleSaveReqVO>[] {
       label: '角色状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -106,7 +106,7 @@ export function useAssignDataPermissionFormSchema(): VbenFormSchema[] {
       fieldName: 'dataScope',
       label: '权限范围',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE),
       },
     },
     {
@@ -188,7 +188,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '角色状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择角色状态',
         allowClear: true,
       },

@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -57,7 +57,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         mode: 'multiple',
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE),
         placeholder: '请选择请假类型',
       },
     },
@@ -67,10 +67,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         placeholder: '请选择审批状态',
       },
     },

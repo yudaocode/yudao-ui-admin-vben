@@ -8,7 +8,7 @@ import type {
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { IterationSelect } from '#/views/pms/pm/iteration/components';
@@ -58,7 +58,7 @@ export function useGridFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY).map(
           (item) => ({
             label: item.label,
             value: item.value,

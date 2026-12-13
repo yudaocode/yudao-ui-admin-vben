@@ -7,7 +7,7 @@ import { computed, ref } from 'vue';
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { downloadFileFromBlob } from '@vben/utils';
@@ -126,7 +126,7 @@ const [PermissionListModal, permissionListModalApi] = useVbenModal({
 
 // 文件分类选项
 const categoryOptions = computed(() =>
-  getDictOptions(DICT_TYPE.OA_FILE_CATEGORY, 'number'),
+  getIntDictOptions(DICT_TYPE.OA_FILE_CATEGORY),
 );
 // 是否可新建文件夹、上传文件
 const canCreate = computed(

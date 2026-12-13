@@ -8,7 +8,7 @@ import {
   CommonStatusEnum,
   DICT_TYPE,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { isPositiveId } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -54,7 +54,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '执行后端',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE),
       },
       help: ({ rootValues }) =>
         `${
@@ -224,7 +224,9 @@ export function useFormSchema(): VbenFormSchema[] {
         rules: (values) =>
           values.status === CommonStatusEnum.ENABLE
             ? z
-                .array(userIdSchema, { message: '开启前请至少选择一个可用用户' })
+                .array(userIdSchema, {
+                  message: '开启前请至少选择一个可用用户',
+                })
                 .min(1, { message: '开启前请至少选择一个可用用户' })
             : z.array(userIdSchema).default([]),
       },
@@ -236,7 +238,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -264,7 +266,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '执行后端',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE),
         placeholder: '请选择执行后端',
         allowClear: true,
       },
@@ -274,7 +276,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         allowClear: true,
       },

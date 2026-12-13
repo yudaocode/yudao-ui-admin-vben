@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaProjectRespVO } from '#/api/ai1/creation/drama/project';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -42,7 +42,7 @@ export function useProjectGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择项目状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_PROJECT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_PROJECT_STATUS),
       },
     },
     {
@@ -52,7 +52,7 @@ export function useProjectGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择成片状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_STATUS),
       },
     },
     {
@@ -62,7 +62,7 @@ export function useProjectGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择是否公开',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
     },
     {

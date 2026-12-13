@@ -10,7 +10,7 @@ import {
   MesDvCheckRecordStatusEnum,
   MesDvSubjectTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -137,7 +137,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_CHECK_RECORD_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CHECK_RECORD_STATUS),
         placeholder: '请选择状态',
       },
     },

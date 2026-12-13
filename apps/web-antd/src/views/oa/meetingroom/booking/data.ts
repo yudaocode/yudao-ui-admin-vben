@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime, handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -113,10 +113,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '会议提醒',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_REMINDER_TYPE),
         placeholder: '请选择提醒方式',
       },
       rules: z.number().default(OaMeetingRoomReminderType.NONE),
@@ -188,10 +185,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         allowClear: true,
         placeholder: '请选择单据状态',
@@ -241,7 +237,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '使用状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_MEETING_ROOM_USE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_MEETING_ROOM_USE_STATUS),
         allowClear: true,
         placeholder: '请选择使用状态',
       },

@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridPropTypes } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -63,7 +63,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '售后方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_WAY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_AFTER_SALE_WAY),
         placeholder: '请选择售后方式',
         allowClear: true,
       },
@@ -73,7 +73,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '售后类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_AFTER_SALE_TYPE),
         placeholder: '请选择售后类型',
         allowClear: true,
       },

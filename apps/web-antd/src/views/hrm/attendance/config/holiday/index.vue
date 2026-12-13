@@ -4,7 +4,7 @@ import type { HrmAttendanceHolidayApi } from '#/api/hrm/attendance/holiday';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'ant-design-vue';
 
@@ -60,10 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             ...item,
             componentProps: {
               ...item.componentProps,
-              options: getDictOptions(
-                DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE,
-                'number',
-              ),
+              options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE),
             },
           }
         : item,

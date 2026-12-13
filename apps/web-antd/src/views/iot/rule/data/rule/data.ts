@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDataRuleRespVO } from '#/api/iot/rule/data/rule';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleDataSinkList } from '#/api/iot/rule/data/sink';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -25,7 +25,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '规则状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         allowClear: true,
       },
@@ -76,7 +76,7 @@ export function useRuleFormSchema(): VbenFormSchema[] {
       label: '规则状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       defaultValue: 0,
       rules: 'required',

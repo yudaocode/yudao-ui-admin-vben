@@ -11,7 +11,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { MesQcResultValueType } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import {
   Form as AForm,
@@ -68,7 +68,7 @@ const [Form, formApi] = useVbenForm({
 /** 获取字典选项（valueSpecification 为系统字典类型名） */
 function getValueOptions(dictType?: string) {
   return dictType
-    ? getDictOptions(dictType, 'string').map(({ label, value }) => ({
+    ? getStringDictOptions(dictType).map(({ label, value }) => ({
         label,
         value: String(value),
       }))

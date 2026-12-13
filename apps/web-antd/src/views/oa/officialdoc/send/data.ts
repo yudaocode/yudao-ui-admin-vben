@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime, handleTree } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
@@ -95,10 +95,7 @@ export function useFormSchema(options: {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_SECRET_LEVEL),
         placeholder: '请选择密级',
       },
     },
@@ -108,10 +105,7 @@ export function useFormSchema(options: {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_URGENCY_LEVEL),
         placeholder: '请选择紧急程度',
       },
     },
@@ -121,10 +115,7 @@ export function useFormSchema(options: {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_OFFICIAL_DOC_PUBLIC_CATEGORY),
         placeholder: '请选择公开类别',
       },
     },
@@ -237,7 +228,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS, 'number'),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         ],
         allowClear: true,
         placeholder: '请选择流程状态',

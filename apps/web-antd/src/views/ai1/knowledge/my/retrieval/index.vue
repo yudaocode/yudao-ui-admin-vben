@@ -15,7 +15,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page } from '@vben/common-ui';
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -76,9 +76,8 @@ const overrides = reactive<Record<SearchConfigKey, number | undefined>>({
   rerankCandidateCount: undefined,
 }); // 本次参数覆盖：全部可空，空表示沿用库配置
 
-const fusionStrategyOptions = getDictOptions(
+const fusionStrategyOptions = getIntDictOptions(
   DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY,
-  'number',
 );
 
 /** 库配置：只用于展示与 placeholder，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导，不套用默认值 */

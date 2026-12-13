@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   discountFormat,
@@ -28,7 +28,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '优惠类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE),
         placeholder: '请选择优惠类型',
         allowClear: true,
       },

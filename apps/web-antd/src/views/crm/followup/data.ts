@@ -7,7 +7,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
@@ -42,7 +42,7 @@ export function useFormSchema(
       label: '跟进类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_FOLLOW_UP_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_FOLLOW_UP_TYPE),
       },
       rules: 'required',
     },

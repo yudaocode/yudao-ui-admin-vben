@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -14,9 +14,8 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择拼团状态',
         allowClear: true,
-        options: getDictOptions(
+        options: getIntDictOptions(
           DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS,
-          'number',
         ),
       },
     },

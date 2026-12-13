@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { formatDuration, formatFileSize } from '../../constants';
 
@@ -23,10 +23,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '处理状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_PROCESS_STATUS),
         placeholder: '请选择处理状态',
         allowClear: true,
       },

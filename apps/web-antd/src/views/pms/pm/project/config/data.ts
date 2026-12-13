@@ -6,7 +6,7 @@ import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { PmsProjectMemberLevel } from '#/views/pms/pm/utils/constants';
@@ -188,10 +188,9 @@ export function useProjectMemberFormSchema(
       label: '权限级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL,
-          'number',
-        ).filter((option) => option.value !== PmsProjectMemberLevel.OWNER),
+        options: getIntDictOptions(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL).filter(
+          (option) => option.value !== PmsProjectMemberLevel.OWNER,
+        ),
         placeholder: '请选择权限级别',
       },
       defaultValue: PmsProjectMemberLevel.WRITE,

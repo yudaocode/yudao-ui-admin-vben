@@ -6,7 +6,7 @@ import type { ImGroupManagerRespVO } from '#/api/im/manager/group';
 import { nextTick, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button, message, Modal } from 'ant-design-vue';
 
@@ -40,7 +40,7 @@ function useGroupSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_GROUP_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_GROUP_STATUS),
         placeholder: '请选择群状态',
       },
     },

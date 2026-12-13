@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -40,7 +40,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '紧急程度',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_APPLY_URGENCY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_APPLY_URGENCY),
         placeholder: '请选择紧急程度',
       },
       rules: 'required',
@@ -71,10 +71,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '报销方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD),
         placeholder: '请选择报销方式',
       },
       rules: 'required',
@@ -137,10 +134,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: [
           { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-          ...getDictOptions(
-            DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-            'number',
-          ).filter((item) => item.value !== BpmProcessInstanceStatus.NOT_START),
+          ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(
+            (item) => item.value !== BpmProcessInstanceStatus.NOT_START,
+          ),
         ],
         allowClear: true,
         placeholder: '请选择审批状态',

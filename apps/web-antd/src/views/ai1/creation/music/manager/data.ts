@@ -10,7 +10,7 @@ import {
   DICT_TYPE,
   isAiMusicRunning,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
@@ -53,7 +53,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择音乐状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_MUSIC_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_MUSIC_STATUS),
       },
     },
     {
@@ -63,7 +63,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择生成模式',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_GENERATE_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_GENERATE_MODE),
       },
     },
     {
@@ -73,7 +73,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择是否公开',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
     },
     {

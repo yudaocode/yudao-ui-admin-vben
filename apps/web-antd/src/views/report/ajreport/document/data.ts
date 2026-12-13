@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import {
   AJ_CODE_PATTERN,
   AJ_DOCUMENT_TYPES,
@@ -21,8 +21,8 @@ export const DOCUMENT_TYPE_ICONS: Record<string, string> = {
 
 /** 类型选项：只列 Excel、Word、PDF（字典里还有大屏、打印模板） */
 function getDocumentTypeOptions() {
-  return getDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE, 'string').filter(
-    (dict) => AJ_DOCUMENT_TYPES.includes(dict.value),
+  return getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE).filter((dict) =>
+    AJ_DOCUMENT_TYPES.includes(dict.value),
   );
 }
 
@@ -145,7 +145,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },

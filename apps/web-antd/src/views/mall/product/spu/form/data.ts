@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleBrandList } from '#/api/mall/product/brand';
@@ -219,7 +219,7 @@ export function useDeliveryFormSchema(): VbenFormSchema[] {
       label: '配送方式',
       component: 'CheckboxGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE),
       },
       rules: 'required',
     },

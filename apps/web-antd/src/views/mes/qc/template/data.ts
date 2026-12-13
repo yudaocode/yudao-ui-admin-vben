@@ -11,7 +11,7 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -73,7 +73,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
@@ -86,7 +86,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         mode: 'multiple',
-        options: getDictOptions(DICT_TYPE.MES_QC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_TYPE),
         placeholder: '请选择检测种类',
       },
       rules: z.array(z.number()).min(1, '检测种类不能为空'),
@@ -131,7 +131,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_TYPE),
         placeholder: '请选择检测种类',
       },
     },
@@ -141,7 +141,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },

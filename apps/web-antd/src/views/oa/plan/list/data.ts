@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -24,7 +24,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '计划类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PLAN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE),
         placeholder: '请选择计划类型',
       },
       rules: z.number().default(OA_PLAN_TYPE.DAY),
@@ -34,7 +34,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '计划状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PLAN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS),
         placeholder: '请选择计划状态',
       },
       rules: z.number().default(OA_PLAN_STATUS.UNFINISHED),
@@ -170,7 +170,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '计划类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PLAN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE),
         allowClear: true,
         placeholder: '请选择计划类型',
       },
@@ -180,7 +180,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '计划状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PLAN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PLAN_STATUS),
         allowClear: true,
         placeholder: '请选择计划状态',
       },

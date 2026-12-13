@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defect-record';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 表单类型 */
 export type FormType = 'create' | 'update';
@@ -28,7 +28,7 @@ export function useDefectRecordInlineFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DEFECT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL),
         placeholder: '请选择缺陷等级',
       },
       rules: 'selectRequired',

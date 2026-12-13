@@ -12,7 +12,7 @@ import {
   MesAutoCodeRuleCode,
   MesWmTransferTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -107,7 +107,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: headerReadonly,
-        options: getDictOptions(DICT_TYPE.MES_WM_TRANSFER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_TRANSFER_TYPE),
         placeholder: '请选择转移单类型',
       },
       rules: 'selectRequired',
@@ -262,7 +262,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_TRANSFER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_TRANSFER_TYPE),
         placeholder: '请选择转移单类型',
       },
     },
@@ -272,7 +272,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_TRANSFER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_TRANSFER_STATUS),
         placeholder: '请选择单据状态',
       },
     },

@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Form, Input, message, Radio, Select } from 'ant-design-vue';
 
@@ -124,9 +124,7 @@ function handleTypeChange(type: number) {
       >
         <Select
           :value="formData.type"
-          :options="
-            getDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM, 'number') as any
-          "
+          :options="getIntDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM) as any"
           placeholder="请选择目的类型"
           @change="(value: any) => handleTypeChange(value as number)"
         />
@@ -177,7 +175,7 @@ function handleTypeChange(type: number) {
       >
         <Radio.Group v-model:value="formData.status">
           <Radio
-            v-for="dict in getDictOptions(DICT_TYPE.COMMON_STATUS, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="String(dict.value)"
             :value="dict.value"
           >

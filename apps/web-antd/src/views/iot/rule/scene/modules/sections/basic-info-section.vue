@@ -2,7 +2,7 @@
 import type { IotSceneRuleSaveReqVO } from '#/api/iot/rule/scene';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import { useVModel } from '@vueuse/core';
@@ -57,9 +57,8 @@ const formData = useVModel(props, 'modelValue', emit);
           <Form.Item label="场景状态" name="status" required>
             <Radio.Group v-model:value="formData.status">
               <Radio
-                v-for="(dict, index) in getDictOptions(
+                v-for="(dict, index) in getIntDictOptions(
                   DICT_TYPE.COMMON_STATUS,
-                  'number',
                 )"
                 :key="index"
                 :value="dict.value"

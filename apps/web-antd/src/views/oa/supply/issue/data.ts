@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -145,7 +145,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '管理类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE),
         allowClear: true,
         placeholder: '请选择管理类型',
       },
@@ -155,7 +155,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '使用类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_USE_TYPE),
         allowClear: true,
         placeholder: '请选择使用类型',
       },

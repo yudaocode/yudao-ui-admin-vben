@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import {
@@ -33,7 +33,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(HrmSalaryTaxType.SALARY),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_SALARY_TAX_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_SALARY_TAX_TYPE),
         placeholder: '请选择个税类型',
       },
     },

@@ -8,7 +8,7 @@ import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { fromTimestampPickerValue, toTimestampPickerValue } from '@vben/utils';
 
 import {
@@ -303,7 +303,7 @@ const [Modal, modalApi] = useVbenModal({
             v-model:value="row.transportType"
             allow-clear
             class="w-full"
-            :options="getDictOptions(DICT_TYPE.OA_TRANSPORT_TYPE, 'number')"
+            :options="getIntDictOptions(DICT_TYPE.OA_TRANSPORT_TYPE)"
             placeholder="请选择交通方式"
           />
         </template>

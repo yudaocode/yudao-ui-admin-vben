@@ -12,7 +12,7 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { Button } from 'ant-design-vue';
 
@@ -129,7 +129,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -228,7 +228,7 @@ export function useRouteProcessFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_LINK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_LINK_TYPE),
         placeholder: '请选择',
       },
       rules: z.number().default(3),
@@ -442,7 +442,7 @@ export function useRouteProductFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TIME_UNIT_TYPE),
+        options: getStringDictOptions(DICT_TYPE.MES_TIME_UNIT_TYPE),
         placeholder: '请选择',
       },
       defaultValue: 'MINUTE',

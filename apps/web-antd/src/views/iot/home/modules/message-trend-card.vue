@@ -9,7 +9,7 @@ import type {
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { Card, Empty, Select } from 'ant-design-vue';
@@ -50,7 +50,7 @@ const hasData = computed(() => {
 });
 
 const intervalOptions = computed(() =>
-  getDictOptions(DICT_TYPE.DATE_INTERVAL, 'number').map((item) => ({
+  getIntDictOptions(DICT_TYPE.DATE_INTERVAL).map((item) => ({
     label: item.label,
     value: item.value as number,
   })),

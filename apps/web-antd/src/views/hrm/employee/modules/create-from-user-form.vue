@@ -6,7 +6,7 @@ import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   DatePicker,
@@ -37,15 +37,11 @@ const loading = ref(false);
 const selectedUserIds = ref<number[]>([]);
 const boundUserIds = ref<number[]>([]);
 const employees = ref<any[]>([]);
-const employeeTypeOptions = getDictOptions(
-  DICT_TYPE.HRM_EMPLOYEE_TYPE,
-  'number',
-).map(({ label, value }) => ({ label, value: Number(value) }));
+const employeeTypeOptions = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE).map(
+  ({ label, value }) => ({ label, value: Number(value) }),
+);
 const nonFormalStatusSet = new Set<number>(HRM_EMPLOYEE_NON_FORMAL_STATUSES);
-const nonFormalStatusOptions = getDictOptions(
-  DICT_TYPE.HRM_EMPLOYEE_STATUS,
-  'number',
-)
+const nonFormalStatusOptions = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS)
   .filter(({ value }) => nonFormalStatusSet.has(Number(value)))
   .map(({ label, value }) => ({ label, value: Number(value) }));
 
@@ -106,9 +102,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-async function handleUserChange(
-  users: undefined | UserRespVO | UserRespVO[],
-) {
+async function handleUserChange(users: undefined | UserRespVO | UserRespVO[]) {
   const list = Array.isArray(users) ? users : [];
   if (users && !Array.isArray(users)) {
     list.push(users);

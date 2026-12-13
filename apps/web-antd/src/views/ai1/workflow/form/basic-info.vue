@@ -4,7 +4,7 @@ import type { Rule } from 'ant-design-vue/es/form';
 import { ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Form, Input, Select } from 'ant-design-vue';
 
@@ -53,7 +53,7 @@ defineExpose({ validate });
     <Form.Item label="状态" name="status">
       <Select
         v-model:value="modelData.status"
-        :options="getDictOptions(DICT_TYPE.COMMON_STATUS, 'number')"
+        :options="getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
         placeholder="请选择状态"
       />
     </Form.Item>

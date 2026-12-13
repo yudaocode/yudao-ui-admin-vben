@@ -15,7 +15,7 @@ import {
   DICT_TYPE,
   isAiDramaRunning,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Divider, Input, message, Tag } from 'ant-design-vue';
@@ -80,7 +80,7 @@ function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL),
+        options: getStringDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_ROLE_LEVEL),
         placeholder: '请选择角色等级',
       },
       formItemClass: 'col-span-1',
@@ -91,7 +91,7 @@ function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
       },
       formItemClass: 'col-span-1',
@@ -109,10 +109,7 @@ function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.AI_DRAMA_CHARACTER_COSTUME_TIER,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_CHARACTER_COSTUME_TIER),
         placeholder: '请选择服装档次',
       },
       formItemClass: 'col-span-1',

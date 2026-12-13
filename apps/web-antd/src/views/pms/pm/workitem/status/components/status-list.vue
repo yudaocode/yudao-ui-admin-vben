@@ -8,7 +8,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -278,13 +278,12 @@ const [Modal, modalApi] = useVbenModal({
               <Select
                 v-model:value="element.statusType"
                 :options="
-                  getDictOptions(
-                    DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE,
-                    'number',
-                  ).map((item) => ({
-                    label: item.label,
-                    value: item.value,
-                  }))
+                  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map(
+                    (item) => ({
+                      label: item.label,
+                      value: item.value,
+                    }),
+                  )
                 "
                 class="!w-[120px]"
               />

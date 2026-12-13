@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { BizTypeEnum, PermissionLevelEnum } from '#/api/crm/permission';
 import { getSimpleUserList } from '#/api/system/user';
@@ -57,10 +57,9 @@ export function useTransferFormSchema(): VbenFormSchema[] {
       label: '老负责人权限级别',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.CRM_PERMISSION_LEVEL,
-          'number',
-        ).filter((dict) => isNonOwnerLevel(dict.value)),
+        options: getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(
+          (dict) => isNonOwnerLevel(dict.value),
+        ),
       },
       dependencies: {
         triggerFields: ['oldOwnerHandler'],
@@ -137,10 +136,9 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '权限级别',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.CRM_PERMISSION_LEVEL,
-          'number',
-        ).filter((dict) => isNonOwnerLevel(dict.value)),
+        options: getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(
+          (dict) => isNonOwnerLevel(dict.value),
+        ),
       },
       rules: 'required',
     },

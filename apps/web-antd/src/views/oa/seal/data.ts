@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -69,7 +69,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '印章类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_TYPE),
         placeholder: '请选择印章类型',
       },
       rules: 'required',
@@ -79,7 +79,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '印章分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_CATEGORY),
         allowClear: true,
         placeholder: '请选择印章分类',
       },
@@ -104,7 +104,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(OaSealStatus.AVAILABLE),
@@ -197,7 +197,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '印章分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_CATEGORY),
         allowClear: true,
         placeholder: '请选择印章分类',
       },
@@ -213,7 +213,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_STATUS),
         allowClear: true,
         placeholder: '请选择状态',
       },
@@ -223,7 +223,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '印章类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_TYPE),
         allowClear: true,
         placeholder: '请选择印章类型',
       },

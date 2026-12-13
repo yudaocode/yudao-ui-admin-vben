@@ -8,7 +8,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
 import {
@@ -40,7 +40,7 @@ import ImportForm from './modules/import-form.vue';
 
 defineOptions({ name: 'FmsSubject' });
 
-const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
+const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE);
 
 const { hasAccessByCodes } = useAccess();
 const fmsStore = useFmsStore();

@@ -12,7 +12,7 @@ import {
   MesDvCheckResultEnum,
   MesDvSubjectTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message, Modal } from 'ant-design-vue';
 
@@ -79,7 +79,7 @@ const [Form, formApi] = useVbenForm({
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.MES_DV_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CHECK_RESULT),
       },
       rules: 'selectRequired',
     },

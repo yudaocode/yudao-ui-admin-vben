@@ -6,7 +6,7 @@ import { ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'ant-design-vue';
 
@@ -111,10 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         component: 'Select',
         componentProps: {
           allowClear: true,
-          options: getDictOptions(
-            DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS,
-            'number',
-          ),
+          options: getIntDictOptions(DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS),
           placeholder: '请选择查看状态',
         },
       },

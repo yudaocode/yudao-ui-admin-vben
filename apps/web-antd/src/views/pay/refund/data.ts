@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { fenToYuan, formatDateTime } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择退款渠道',
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
       },
     },
     {
@@ -78,7 +78,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择退款状态',
-        options: getDictOptions(DICT_TYPE.PAY_REFUND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_REFUND_STATUS),
       },
     },
     {

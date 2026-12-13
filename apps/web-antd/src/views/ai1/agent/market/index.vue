@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -95,7 +95,7 @@ onMounted(() => {
           <Form.Item label="分类" class="mb-4">
             <Select
               v-model:value="queryParams.category"
-              :options="getDictOptions(DICT_TYPE.AI_AGENT_CATEGORY, 'number')"
+              :options="getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY)"
               placeholder="请选择分类"
               allow-clear
               class="!w-60"

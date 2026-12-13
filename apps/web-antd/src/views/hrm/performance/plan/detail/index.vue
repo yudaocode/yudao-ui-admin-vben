@@ -10,7 +10,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions, useTabs } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions, useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -245,7 +245,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE),
         placeholder: '请选择',
       },
     },
@@ -255,7 +255,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS),
         placeholder: '请选择',
       },
     },
@@ -265,10 +265,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS),
         placeholder: '请选择',
       },
     },

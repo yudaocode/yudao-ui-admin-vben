@@ -10,7 +10,7 @@ import {
   MesProWorkOrderSourceTypeEnum,
   MesProWorkOrderTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { MdClientSelect } from '#/views/mes/md/client/components';
@@ -203,10 +203,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE),
       },
     },
     {
@@ -228,7 +225,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE),
       },
     },
     {
@@ -312,7 +309,7 @@ export function useScheduleFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS),
       },
     },
     {

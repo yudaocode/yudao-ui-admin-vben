@@ -6,7 +6,7 @@ import type { MesProAndonRecordRespVO } from '#/api/mes/pro/andon/record';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE, MesProWorkOrderStatusEnum } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -61,7 +61,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -249,7 +249,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_LEVEL),
         placeholder: '由呼叫原因自动带出',
       },
     },
@@ -263,7 +263,7 @@ export function useFormSchema(
             component: 'Select',
             componentProps: {
               disabled: true,
-              options: getDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS, 'number'),
+              options: getIntDictOptions(DICT_TYPE.MES_PRO_ANDON_STATUS),
             },
           },
           {
