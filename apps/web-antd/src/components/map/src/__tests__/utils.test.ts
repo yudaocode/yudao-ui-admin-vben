@@ -18,6 +18,7 @@ beforeEach(() => {
   scripts = [];
   Reflect.deleteProperty(window, 'BMapGL');
   Reflect.deleteProperty(window, CALLBACK_NAME);
+  vi.stubEnv('VITE_BAIDU_MAP_KEY', 'test-key');
   vi.spyOn(document.body, 'append').mockImplementation((...nodes) => {
     scripts.push(nodes[0] as HTMLScriptElement);
   });
@@ -26,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   Reflect.deleteProperty(window, 'BMapGL');
   Reflect.deleteProperty(window, CALLBACK_NAME);
 });
@@ -37,6 +39,35 @@ describe('loadBaiduMapSdk', () => {
 
     await loadBaiduMapSdk();
     expect(scripts).toHaveLength(0);
+  });
+
+  it('rejects a missing or blank key before requesting and allows a retry', async () => {
+    const loadBaiduMapSdk = await importLoader();
+
+    for (const key of [undefined, '', '   ']) {
+      vi.stubEnv('VITE_BAIDU_MAP_KEY', key);
+      await expect(loadBaiduMapSdk()).rejects.toThrow('百度地图 Key 未配置');
+    }
+    expect(scripts).toHaveLength(0);
+    expect(getCallback()).toBeUndefined();
+
+    vi.stubEnv('VITE_BAIDU_MAP_KEY', 'test-key');
+    const retry = loadBaiduMapSdk();
+    expect(scripts).toHaveLength(1);
+    getCallback()();
+    await expect(retry).resolves.toBeUndefined();
+  });
+
+  it('encodes the key in the SDK url', async () => {
+    vi.stubEnv('VITE_BAIDU_MAP_KEY', 'a&b=c d');
+    const loadBaiduMapSdk = await importLoader();
+    const pending = loadBaiduMapSdk();
+
+    const sdkUrl = new URL(scripts[0]?.src ?? '');
+    expect(sdkUrl.searchParams.get('ak')).toBe('a&b=c d');
+    expect(sdkUrl.searchParams.get('callback')).toBe(CALLBACK_NAME);
+    getCallback()();
+    await pending;
   });
 
   it('shares an in-flight load and cleans up on success', async () => {
