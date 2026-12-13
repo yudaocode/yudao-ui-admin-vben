@@ -140,7 +140,7 @@ onMounted(() => {
           <Info :contact="detailData" />
         </ElTabPane>
         <ElTabPane label="操作日志" name="3">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </ElTabPane>
         <ElTabPane label="团队成员" name="4">
           <PermissionList

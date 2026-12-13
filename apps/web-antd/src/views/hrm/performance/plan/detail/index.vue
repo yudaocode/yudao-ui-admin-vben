@@ -130,11 +130,16 @@ async function getPlan() {
 }
 
 async function getOperateLog() {
-  const data = await getOperateLogPage({
-    bizType: HrmBizType.PERFORMANCE_PLAN,
-    bizId: planId,
-  });
-  logList.value = data.list;
+  logLoading.value = true;
+  try {
+    const data = await getOperateLogPage({
+      bizType: HrmBizType.PERFORMANCE_PLAN,
+      bizId: planId,
+    });
+    logList.value = data.list;
+  } finally {
+    logLoading.value = false;
+  }
 }
 
 async function getEmployeeStatistics() {
@@ -553,7 +558,7 @@ onMounted(async () => {
           </EmployeeGrid>
         </Tabs.TabPane>
         <Tabs.TabPane key="operateLog" tab="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="logLoading" :log-list="logList" />
         </Tabs.TabPane>
       </Tabs>
     </Card>

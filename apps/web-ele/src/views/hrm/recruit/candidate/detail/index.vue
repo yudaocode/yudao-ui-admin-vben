@@ -127,7 +127,7 @@ onMounted(() => {
           <InterviewList :interview-list="interviewList" />
         </ElTabPane>
         <ElTabPane label="操作日志" name="operateLog">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </ElTabPane>
       </ElTabs>
     </ElCard>

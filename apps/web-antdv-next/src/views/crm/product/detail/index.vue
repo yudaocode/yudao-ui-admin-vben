@@ -103,7 +103,7 @@ onMounted(() => {
           <Info :product="detailData" />
         </TabPane>
         <TabPane tab="操作日志" key="2" :force-render="true">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </TabPane>
       </Tabs>
     </Card>

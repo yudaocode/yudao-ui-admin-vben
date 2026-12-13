@@ -425,7 +425,7 @@ onMounted(() => {
         <MaterialFiles :employee-id="employeeId" @success="getOperateLog" />
       </ElTabPane>
       <ElTabPane label="操作记录" name="operateLog">
-        <OperateLog :log-list="logList" />
+        <OperateLog :loading="loading" :log-list="logList" />
       </ElTabPane>
     </ElTabs>
   </Page>

@@ -173,7 +173,11 @@ onMounted(() => {
             :show-action="true"
             @quit-team="handleBack"
           />
-          <OperateLog v-else-if="item.key === '4'" :log-list="logList" />
+          <OperateLog
+            v-else-if="item.key === '4'"
+            :loading="loading"
+            :log-list="logList"
+          />
         </template>
       </Tabs>
     </Card>

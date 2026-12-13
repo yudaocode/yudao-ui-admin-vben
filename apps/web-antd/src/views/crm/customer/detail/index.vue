@@ -294,7 +294,7 @@ onMounted(() => {
           <ReceivableDetailsList :customer-id="customerId" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="操作日志" key="8" :force-render="true">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </Tabs.TabPane>
       </Tabs>
     </Card>

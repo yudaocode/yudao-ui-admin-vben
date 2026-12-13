@@ -295,7 +295,7 @@ onMounted(() => {
           <ReceivableDetailsList :customer-id="customerId" />
         </ElTabPane>
         <ElTabPane label="操作日志" name="8">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </ElTabPane>
       </ElTabs>
     </ElCard>

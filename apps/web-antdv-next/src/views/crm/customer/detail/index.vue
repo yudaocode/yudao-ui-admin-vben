@@ -300,7 +300,11 @@ onMounted(() => {
             <ReceivablePlanDetailsList :customer-id="customerId" />
             <ReceivableDetailsList :customer-id="customerId" />
           </template>
-          <OperateLog v-else-if="item.key === '8'" :log-list="logList" />
+          <OperateLog
+            v-else-if="item.key === '8'"
+            :loading="loading"
+            :log-list="logList"
+          />
         </template>
       </Tabs>
     </Card>

@@ -139,7 +139,7 @@ onMounted(() => {
           <Info :contact="detailData" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="操作日志" key="3" :force-render="true">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </Tabs.TabPane>
         <Tabs.TabPane tab="团队成员" key="4" :force-render="true">
           <PermissionList

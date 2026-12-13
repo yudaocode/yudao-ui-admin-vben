@@ -110,7 +110,7 @@ onMounted(() => {
           <Info :post="post" />
         </ElTabPane>
         <ElTabPane name="log" label="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </ElTabPane>
       </ElTabs>
     </ElCard>

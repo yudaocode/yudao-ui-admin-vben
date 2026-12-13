@@ -127,7 +127,7 @@ onMounted(() => {
           <InterviewList :interview-list="interviewList" />
         </Tabs.TabPane>
         <Tabs.TabPane key="operateLog" tab="操作日志">
-          <OperateLog :log-list="logList" />
+          <OperateLog :loading="loading" :log-list="logList" />
         </Tabs.TabPane>
       </Tabs>
     </Card>

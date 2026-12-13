@@ -422,7 +422,7 @@ onMounted(() => {
         <MaterialFiles :employee-id="employeeId" @success="getOperateLog" />
       </TabPane>
       <TabPane key="operateLog" tab="操作记录">
-        <OperateLog :log-list="logList" />
+        <OperateLog :loading="loading" :log-list="logList" />
       </TabPane>
     </Tabs>
   </Page>
