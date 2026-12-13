@@ -7,6 +7,7 @@ import type { DeptRespVO } from '#/api/system/dept';
 import { nextTick, onMounted, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeLibraryMemberLevel } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import {
@@ -25,7 +26,6 @@ import {
   updateKnowledgeLibraryMemberList,
 } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
-import { PmsKnowledgeLibraryMemberLevel } from '#/views/pms/kb/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 import {

@@ -6,13 +6,13 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { PmsProjectStatus } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
 import { ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
 import { getProject } from '#/api/pms/pm/project';
-import { PmsProjectStatus } from '#/views/pms/pm/utils/constants';
 
 import ProjectAnnouncementList from './modules/announcement-list.vue';
 import ProjectBasicInfo from './modules/basic-info.vue';

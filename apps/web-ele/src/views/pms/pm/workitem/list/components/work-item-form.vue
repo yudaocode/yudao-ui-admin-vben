@@ -4,7 +4,13 @@ import type { PmsWorkItemSaveReqVO } from '#/api/pms/pm/workitem';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsProjectType,
+  PmsWorkItemDefectType,
+  PmsWorkItemPriority,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -17,12 +23,6 @@ import {
   getWorkItem,
   updateWorkItem,
 } from '#/api/pms/pm/workitem';
-import {
-  PmsProjectType,
-  PmsWorkItemDefectType,
-  PmsWorkItemPriority,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 
 import { WorkItemLabelList, WorkItemLabelSelect } from '../../label/components';
 import { useWorkItemFormSchema } from '../data';

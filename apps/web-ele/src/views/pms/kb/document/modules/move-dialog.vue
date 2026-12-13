@@ -11,6 +11,7 @@ import type {
 import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeRootId } from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -21,7 +22,6 @@ import {
   moveKnowledgeFolder,
 } from '#/api/pms/kb/content/folder';
 import { KnowledgeLibrarySelect } from '#/views/pms/kb/library/components';
-import { PmsKnowledgeRootId } from '#/views/pms/kb/utils/constants';
 import { canManageKnowledgeContent } from '#/views/pms/kb/utils/permission';
 
 defineOptions({ name: 'PmsKnowledgeContentMoveDialog' });

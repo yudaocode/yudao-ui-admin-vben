@@ -5,12 +5,12 @@ import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsProjectMemberLevel } from '@vben/constants';
 
 import { ElAvatar, ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { updateProjectMemberList } from '#/api/pms/pm/project/member';
-import { PmsProjectMemberLevel } from '#/views/pms/pm/utils/constants';
 
 import { useProjectMemberFormSchema } from '../data';
 

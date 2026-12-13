@@ -10,7 +10,13 @@ import type {
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  PmsProjectType,
+  PmsWorkItemStatusType,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
@@ -39,11 +45,6 @@ import {
   getProjectTemplate,
   updateProjectTemplate,
 } from '#/api/pms/pm/project/template';
-import {
-  PmsProjectType,
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 import { getWorkItemTypeCode } from '#/views/pms/pm/utils/format';
 
 defineOptions({ name: 'PmsProjectTemplateForm' });

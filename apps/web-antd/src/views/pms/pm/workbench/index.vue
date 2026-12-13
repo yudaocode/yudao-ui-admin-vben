@@ -13,7 +13,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsWorkItemType } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
@@ -42,7 +42,6 @@ import { getWorkItemStatusList } from '#/api/pms/pm/workitem/status';
 import {
   PmsWorkbenchTab,
   PmsWorkbenchTabOptions,
-  PmsWorkItemType,
 } from '#/views/pms/pm/utils/constants';
 import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 

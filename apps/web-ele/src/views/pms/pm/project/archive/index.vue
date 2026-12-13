@@ -4,16 +4,16 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import {
+  PmsProjectSceneType,
+  PmsProjectSortType,
+  PmsProjectStatus,
+} from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProjectPage, restoreProject } from '#/api/pms/pm/project';
-import {
-  PmsProjectSceneType,
-  PmsProjectSortType,
-  PmsProjectStatus,
-} from '#/views/pms/pm/utils/constants';
 
 import { useGridColumns } from './data';
 

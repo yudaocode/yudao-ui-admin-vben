@@ -6,6 +6,11 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page } from '@vben/common-ui';
+import {
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
@@ -18,11 +23,6 @@ import {
 } from '#/api/pms/pm/project/favorite';
 import { exitProject } from '#/api/pms/pm/project/member';
 import { IterationList } from '#/views/pms/pm/iteration/components';
-import {
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 import {
   WorkItemAllList,
   WorkItemList,

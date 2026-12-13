@@ -1,9 +1,8 @@
-import { formatFileSize } from '@vben/utils';
-
 import {
   PmsKnowledgeDocumentStatus,
   PmsKnowledgeObjectType,
-} from './constants';
+} from '@vben/constants';
+import { formatFileSize } from '@vben/utils';
 
 /** 获得知识对象图标 */
 export function getKnowledgeObjectIcon(type: number) {

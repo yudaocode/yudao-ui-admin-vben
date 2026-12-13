@@ -5,6 +5,7 @@ import type { PmsKnowledgeGroupRespVO } from '#/api/pms/kb/library/group';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeGroupType } from '@vben/constants';
 
 import { ElButton, ElMessage } from 'element-plus';
 
@@ -14,7 +15,6 @@ import {
   getKnowledgeGroupList,
   updateKnowledgeGroupSort,
 } from '#/api/pms/kb/library/group';
-import { PmsKnowledgeGroupType } from '#/views/pms/kb/utils/constants';
 
 import { useKnowledgeGroupGridColumns } from '../data';
 import KnowledgeGroupForm from './group-form.vue';

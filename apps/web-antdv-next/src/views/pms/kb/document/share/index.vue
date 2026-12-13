@@ -6,12 +6,12 @@ import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Spinner } from '@vben/common-ui';
+import { PmsKnowledgeDocumentType } from '@vben/constants';
 
 import { Card, Empty } from 'antdv-next';
 
 import { getPublicKnowledgeDocument } from '#/api/pms/kb/interaction/share';
 import { FilePreview } from '#/components/file-preview';
-import { PmsKnowledgeDocumentType } from '#/views/pms/kb/utils/constants';
 
 defineOptions({ name: 'PmsKnowledgeDocumentShare' });
 

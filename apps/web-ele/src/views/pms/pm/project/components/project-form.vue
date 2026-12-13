@@ -4,15 +4,12 @@ import type { PmsProjectSaveReqVO } from '#/api/pms/pm/project';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsProjectLevel, PmsProjectType } from '@vben/constants';
 
 import { ElMessage, ElRadioButton, ElRadioGroup } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { createProject, getProject, updateProject } from '#/api/pms/pm/project';
-import {
-  PmsProjectLevel,
-  PmsProjectType,
-} from '#/views/pms/pm/utils/constants';
 
 import { useProjectFormSchema } from '../list/data';
 

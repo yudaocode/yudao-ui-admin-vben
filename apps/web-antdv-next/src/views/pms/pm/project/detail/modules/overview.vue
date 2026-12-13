@@ -12,7 +12,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsIterationStatus, PmsProjectType } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
@@ -34,10 +34,6 @@ import {
 import { getIterationPage } from '#/api/pms/pm/iteration';
 import { getProjectOverview } from '#/api/pms/pm/project';
 import { getProjectAnnouncementList } from '#/api/pms/pm/project/announcement';
-import {
-  PmsIterationStatus,
-  PmsProjectType,
-} from '#/views/pms/pm/utils/constants';
 import {
   formatPmsDate,
   formatProjectCompletionRate,

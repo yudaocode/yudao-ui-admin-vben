@@ -4,19 +4,19 @@ import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsProjectType,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemPriority,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { IterationSelect } from '#/views/pms/pm/iteration/components';
 import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
-import {
-  PmsProjectType,
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemPriority,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 
 import { WorkItemSelect } from '../components';
 import { WorkItemLabelSelect } from '../label/components';

@@ -5,6 +5,7 @@ import type { PmsIterationRespVO } from '#/api/pms/pm/iteration';
 import { useRouter } from 'vue-router';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsIterationStatus } from '@vben/constants';
 
 import { Button, message, Progress } from 'ant-design-vue';
 
@@ -14,7 +15,6 @@ import {
   deleteIteration,
   getIterationPage,
 } from '#/api/pms/pm/iteration';
-import { PmsIterationStatus } from '#/views/pms/pm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from '../list/data';
 import IterationForm from './iteration-form.vue';

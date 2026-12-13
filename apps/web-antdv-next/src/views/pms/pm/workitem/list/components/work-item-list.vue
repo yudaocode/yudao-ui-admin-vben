@@ -12,7 +12,11 @@ import { useRoute } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemStatusType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import {
@@ -53,10 +57,6 @@ import {
   updateWorkItemStatus,
 } from '#/api/pms/pm/workitem';
 import { getWorkItemStatusList } from '#/api/pms/pm/workitem/status';
-import {
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemStatusType,
-} from '#/views/pms/pm/utils/constants';
 import {
   formatPmsDate,
   getPriorityColor,

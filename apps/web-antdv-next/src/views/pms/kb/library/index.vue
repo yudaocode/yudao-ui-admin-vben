@@ -8,6 +8,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeGroupType, PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { parseId } from '@vben/utils';
@@ -39,10 +40,6 @@ import {
   moveKnowledgeLibraryToGroup,
 } from '#/api/pms/kb/library/group';
 import { exitKnowledgeLibrary } from '#/api/pms/kb/library/member';
-import {
-  PmsKnowledgeGroupType,
-  PmsKnowledgeObjectType,
-} from '#/views/pms/kb/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import KnowledgeLibraryForm from './modules/form.vue';

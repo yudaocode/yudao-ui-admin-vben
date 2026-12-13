@@ -6,6 +6,7 @@ import { reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { PmsWorkItemLifecycleStatus, PmsWorkItemType } from '@vben/constants';
 import { downloadFileFromBlobPart, parseId } from '@vben/utils';
 
 import {
@@ -18,10 +19,6 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportWorkItemList, getWorkItemPage } from '#/api/pms/pm/workitem';
-import {
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 
 import { WorkItemDetail } from '../../detail/components';
 import { useGridColumns, useWorkItemSearchFormSchema } from '../data';

@@ -14,7 +14,13 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsProjectGroupType,
+  PmsProjectSceneType,
+  PmsProjectStatus,
+  PmsProjectType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -49,12 +55,6 @@ import {
   moveProjectToGroup,
 } from '#/api/pms/pm/project/group';
 import { exitProject } from '#/api/pms/pm/project/member';
-import {
-  PmsProjectGroupType,
-  PmsProjectSceneType,
-  PmsProjectStatus,
-  PmsProjectType,
-} from '#/views/pms/pm/utils/constants';
 import {
   formatPmsDate,
   formatProjectCompletionRate,

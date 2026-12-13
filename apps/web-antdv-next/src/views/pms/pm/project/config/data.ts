@@ -5,11 +5,10 @@ import type { PmsProjectMemberRespVO } from '#/api/pms/pm/project/member';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsProjectMemberLevel } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { PmsProjectMemberLevel } from '#/views/pms/pm/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 公告列表的字段 */

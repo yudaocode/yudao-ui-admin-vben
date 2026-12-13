@@ -5,6 +5,7 @@ import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { PmsProjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { getAllPageItems } from '@vben/utils';
 
@@ -21,7 +22,6 @@ import {
 
 import { getIterationPage } from '#/api/pms/pm/iteration';
 import { getWorkItemPage } from '#/api/pms/pm/workitem';
-import { PmsProjectType } from '#/views/pms/pm/utils/constants';
 import { formatPmsDate } from '#/views/pms/pm/utils/format';
 import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 

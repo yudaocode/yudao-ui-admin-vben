@@ -15,7 +15,14 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsIterationStatus,
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemStatusType,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
@@ -56,11 +63,6 @@ import {
 } from '#/views/pms/pm/iteration/components';
 import {
   PmsIterationOverviewCardOptions,
-  PmsIterationStatus,
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
 } from '#/views/pms/pm/utils/constants';
 import {
   formatPmsDate,

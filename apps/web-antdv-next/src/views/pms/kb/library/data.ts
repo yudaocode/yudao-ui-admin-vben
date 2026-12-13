@@ -6,9 +6,10 @@ import type { PmsKnowledgeLibraryMemberRespVO } from '#/api/pms/kb/library/membe
 
 import { markRaw } from 'vue';
 
+import { PmsKnowledgeLibraryMemberLevel } from '@vben/constants';
+
 import { z } from '#/adapter/form';
 import { ImageUpload } from '#/components/upload';
-import { PmsKnowledgeLibraryMemberLevel } from '#/views/pms/kb/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */

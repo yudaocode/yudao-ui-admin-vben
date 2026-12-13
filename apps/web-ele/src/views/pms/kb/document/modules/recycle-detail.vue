@@ -8,6 +8,7 @@ import type {
 import { computed, onMounted, ref } from 'vue';
 
 import { Spinner } from '@vben/common-ui';
+import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime } from '@vben/utils';
 
@@ -22,7 +23,6 @@ import {
 
 import { getKnowledgeContentRecyclePreview } from '#/api/pms/kb/recycle';
 import { FilePreview } from '#/components/file-preview';
-import { PmsKnowledgeObjectType } from '#/views/pms/kb/utils/constants';
 import { formatKnowledgeFileSize } from '#/views/pms/kb/utils/format';
 
 defineOptions({ name: 'PmsKnowledgeRecycleDetail' });

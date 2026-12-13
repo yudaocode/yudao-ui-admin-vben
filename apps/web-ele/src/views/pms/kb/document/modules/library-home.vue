@@ -8,6 +8,7 @@ import type { PmsKnowledgeLibraryRespVO } from '#/api/pms/kb/library';
 import { computed, ref, watch } from 'vue';
 
 import { Spinner } from '@vben/common-ui';
+import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -21,7 +22,6 @@ import {
 } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { PmsKnowledgeObjectType } from '#/views/pms/kb/utils/constants';
 
 import { useLibraryHomeGridColumns } from '../data';
 import { getKnowledgeTreeNodeIcon } from '../types';

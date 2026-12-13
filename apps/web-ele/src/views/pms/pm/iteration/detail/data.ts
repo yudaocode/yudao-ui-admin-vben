@@ -3,7 +3,7 @@ import type { EChartsOption } from '@vben/plugins/echarts';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsIterationOverviewRespVO } from '#/api/pms/pm/iteration';
 
-import { PmsWorkItemStatusType } from '#/views/pms/pm/utils/constants';
+import { PmsWorkItemStatusType } from '@vben/constants';
 
 type BurnDown = PmsIterationOverviewRespVO['burnDowns'][number];
 

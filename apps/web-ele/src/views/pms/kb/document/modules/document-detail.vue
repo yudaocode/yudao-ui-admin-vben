@@ -5,7 +5,11 @@ import type { PmsKnowledgeDocumentLabelRespVO } from '#/api/pms/kb/content/docum
 import { computed } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsKnowledgeContentLevel,
+  PmsKnowledgeDocumentType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
@@ -25,10 +29,6 @@ import {
 
 import { deleteKnowledgeDocument } from '#/api/pms/kb/content/document';
 import { FilePreview } from '#/components/file-preview';
-import {
-  PmsKnowledgeContentLevel,
-  PmsKnowledgeDocumentType,
-} from '#/views/pms/kb/utils/constants';
 import {
   formatKnowledgeFileSize,
   getKnowledgeDocumentStatusTagType,

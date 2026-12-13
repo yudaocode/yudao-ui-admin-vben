@@ -5,12 +5,13 @@ import type { PmsProjectGroupRespVO } from '#/api/pms/pm/project/group';
 
 import { markRaw } from 'vue';
 
-import { z } from '#/adapter/form';
 import {
   PmsProjectLevel,
   PmsProjectSortType,
   PmsProjectType,
-} from '#/views/pms/pm/utils/constants';
+} from '@vben/constants';
+
+import { z } from '#/adapter/form';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 列表的搜索表单 */

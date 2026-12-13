@@ -6,6 +6,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
+import { PmsProjectGroupType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Tooltip } from 'ant-design-vue';
@@ -17,7 +18,6 @@ import {
   getProjectGroupList,
   updateProjectGroupSort,
 } from '#/api/pms/pm/project/group';
-import { PmsProjectGroupType } from '#/views/pms/pm/utils/constants';
 
 import { useGridColumns } from './data';
 import ProjectGroupForm from './project-group-form.vue';

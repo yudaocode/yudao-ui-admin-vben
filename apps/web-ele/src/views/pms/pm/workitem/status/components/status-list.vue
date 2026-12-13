@@ -7,7 +7,11 @@ import type {
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsWorkItemStatusType,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -35,10 +39,6 @@ import {
   updateWorkItemStatusConfig,
   updateWorkItemStatusSort,
 } from '#/api/pms/pm/workitem/status';
-import {
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 
 import StatusDeleteForm from './status-delete-form.vue';
 

@@ -1,13 +1,13 @@
 import type { PmsProjectRespVO } from '#/api/pms/pm/project';
 
-import dayjs from 'dayjs';
-
 import {
   PmsIterationStatus,
   PmsWorkItemPriority,
   PmsWorkItemStatusType,
   PmsWorkItemType,
-} from './constants';
+} from '@vben/constants';
+
+import dayjs from 'dayjs';
 
 /** 获得工作项类型编码 */
 export function getWorkItemTypeCode(type: number) {

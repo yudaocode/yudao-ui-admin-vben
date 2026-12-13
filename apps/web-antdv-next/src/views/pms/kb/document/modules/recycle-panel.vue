@@ -8,6 +8,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { confirm } from '@vben/common-ui';
+import { PmsKnowledgeObjectType } from '@vben/constants';
 
 import { Button, message, Tabs } from 'antdv-next';
 
@@ -18,7 +19,6 @@ import {
   permanentDeleteKnowledgeRecycle,
   restoreKnowledgeRecycle,
 } from '#/api/pms/kb/recycle';
-import { PmsKnowledgeObjectType } from '#/views/pms/kb/utils/constants';
 import { formatKnowledgeFileSize } from '#/views/pms/kb/utils/format';
 
 import { useRecycleGridColumns } from '../data';

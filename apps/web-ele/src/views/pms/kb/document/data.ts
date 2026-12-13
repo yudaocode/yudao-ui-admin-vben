@@ -6,16 +6,16 @@ import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getIntDictOptions } from '@vben/hooks';
-
-import { z } from '#/adapter/form';
 import {
+  DICT_TYPE,
   PmsKnowledgeContentLevel,
   PmsKnowledgeObjectType,
   PmsKnowledgeUploadFileSize,
   PmsKnowledgeUploadFileTypes,
-} from '#/views/pms/kb/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { z } from '#/adapter/form';
 
 import KnowledgeDocumentLabelSelect from './modules/document-label-select.vue';
 import { getKnowledgeTreeNodeTypeName } from './types';

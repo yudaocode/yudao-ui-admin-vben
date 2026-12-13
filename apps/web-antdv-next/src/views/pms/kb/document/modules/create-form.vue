@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeDocumentType } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { createKnowledgeDocument } from '#/api/pms/kb/content/document';
-import { PmsKnowledgeDocumentType } from '#/views/pms/kb/utils/constants';
 
 import { useFormSchema } from '../data';
 

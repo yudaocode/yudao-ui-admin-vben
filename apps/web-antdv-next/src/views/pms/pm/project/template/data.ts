@@ -2,10 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsProjectTemplateRespVO } from '#/api/pms/pm/project/template';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsProjectType } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-
-import { PmsProjectType } from '#/views/pms/pm/utils/constants';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

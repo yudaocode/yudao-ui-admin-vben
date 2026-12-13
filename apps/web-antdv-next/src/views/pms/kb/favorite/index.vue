@@ -7,6 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
+import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Tabs } from 'antdv-next';
@@ -16,7 +17,6 @@ import {
   deleteKnowledgeFavorite,
   getKnowledgeFavoritePage,
 } from '#/api/pms/kb/interaction/favorite';
-import { PmsKnowledgeObjectType } from '#/views/pms/kb/utils/constants';
 import {
   formatKnowledgeFileSize,
   getKnowledgeObjectIcon,

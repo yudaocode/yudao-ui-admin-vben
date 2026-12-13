@@ -2,15 +2,12 @@
 import type { PmsKnowledgeDocumentCreateReqVO } from '#/api/pms/kb/content/document';
 
 import { useVbenModal } from '@vben/common-ui';
+import { PmsKnowledgeDocumentType, PmsKnowledgeRootId } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { createKnowledgeDocument } from '#/api/pms/kb/content/document';
-import {
-  PmsKnowledgeDocumentType,
-  PmsKnowledgeRootId,
-} from '#/views/pms/kb/utils/constants';
 
 import { useUploadFormSchema } from '../data';
 

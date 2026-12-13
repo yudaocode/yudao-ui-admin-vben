@@ -5,7 +5,13 @@ import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, Spinner, useVbenDrawer, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsProjectStatus,
+  PmsProjectType,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime, getFileNameFromUrl } from '@vben/utils';
@@ -36,12 +42,6 @@ import {
 } from '#/api/pms/pm/workitem';
 import { IterationSelect } from '#/views/pms/pm/iteration/components';
 import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
-import {
-  PmsProjectStatus,
-  PmsProjectType,
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 import { getWorkItemStatusTagType } from '#/views/pms/pm/utils/format';
 
 import { WorkItemSelect } from '../../components';

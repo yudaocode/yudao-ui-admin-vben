@@ -5,7 +5,13 @@ import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 import { onMounted, reactive, ref } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsIterationStatus,
+  PmsWorkItemDefectType,
+  PmsWorkItemPriority,
+  PmsWorkItemType,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { getAllPageItems, parseId } from '@vben/utils';
@@ -42,12 +48,6 @@ import {
   IterationForm,
   IterationStartForm,
 } from '#/views/pms/pm/iteration/components';
-import {
-  PmsIterationStatus,
-  PmsWorkItemDefectType,
-  PmsWorkItemPriority,
-  PmsWorkItemType,
-} from '#/views/pms/pm/utils/constants';
 import {
   formatPmsDate,
   getIterationStatusTagType,

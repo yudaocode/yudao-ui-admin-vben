@@ -10,7 +10,11 @@ import type { DeptRespVO } from '#/api/system/dept';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  PmsKnowledgeContentIdentityType,
+  PmsKnowledgeContentLevel,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
@@ -32,10 +36,6 @@ import {
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { getKnowledgeLibraryMemberList } from '#/api/pms/kb/library/member';
 import { getDeptList } from '#/api/system/dept';
-import {
-  PmsKnowledgeContentIdentityType,
-  PmsKnowledgeContentLevel,
-} from '#/views/pms/kb/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 import { useGridColumns, usePermissionFormSchema } from '../data';

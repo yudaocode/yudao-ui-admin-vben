@@ -7,12 +7,11 @@ import type {
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsWorkItemStatusType } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { IterationSelect } from '#/views/pms/pm/iteration/components';
-import { PmsWorkItemStatusType } from '#/views/pms/pm/utils/constants';
 
 import ProjectSelect from './modules/project-select.vue';
 

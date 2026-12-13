@@ -23,6 +23,7 @@ import {
   Spinner,
   useVbenModal,
 } from '@vben/common-ui';
+import { PmsKnowledgeObjectType, PmsKnowledgeRootId } from '@vben/constants';
 import { isPositiveId, parseId } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
@@ -48,10 +49,6 @@ import {
 } from '#/api/pms/kb/interaction/like';
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { exitKnowledgeLibrary } from '#/api/pms/kb/library/member';
-import {
-  PmsKnowledgeObjectType,
-  PmsKnowledgeRootId,
-} from '#/views/pms/kb/utils/constants';
 import { canEditKnowledgeContent } from '#/views/pms/kb/utils/permission';
 
 import { KnowledgeMemberForm } from '../library/components';

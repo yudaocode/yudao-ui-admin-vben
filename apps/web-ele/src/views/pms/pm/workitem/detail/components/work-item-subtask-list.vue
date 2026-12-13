@@ -5,6 +5,10 @@ import type { PmsWorkItemStatusRespVO } from '#/api/pms/pm/workitem/status';
 
 import { ref, watch } from 'vue';
 
+import {
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemStatusType,
+} from '@vben/constants';
 import { getAllPageItems } from '@vben/utils';
 
 import {
@@ -25,10 +29,6 @@ import {
   updateWorkItemStatus,
 } from '#/api/pms/pm/workitem';
 import { getWorkItemStatusList } from '#/api/pms/pm/workitem/status';
-import {
-  PmsWorkItemLifecycleStatus,
-  PmsWorkItemStatusType,
-} from '#/views/pms/pm/utils/constants';
 
 import { useColumns } from '../data';
 

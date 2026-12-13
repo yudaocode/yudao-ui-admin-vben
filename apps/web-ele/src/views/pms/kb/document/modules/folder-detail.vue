@@ -7,6 +7,7 @@ import type { PmsKnowledgeFolderRespVO } from '#/api/pms/kb/content/folder';
 import { computed, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
+import { PmsKnowledgeContentLevel } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime } from '@vben/utils';
 
@@ -21,7 +22,6 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteKnowledgeFolder } from '#/api/pms/kb/content/folder';
-import { PmsKnowledgeContentLevel } from '#/views/pms/kb/utils/constants';
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,

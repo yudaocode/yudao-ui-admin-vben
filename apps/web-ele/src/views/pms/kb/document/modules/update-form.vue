@@ -2,6 +2,10 @@
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  PmsKnowledgeDocumentType,
+  PmsKnowledgeUploadFileSize,
+} from '@vben/constants';
 
 import { ElButton, ElMessage } from 'element-plus';
 
@@ -12,10 +16,6 @@ import {
 } from '#/api/pms/kb/content/document';
 import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { FileUpload } from '#/components/upload';
-import {
-  PmsKnowledgeDocumentType,
-  PmsKnowledgeUploadFileSize,
-} from '#/views/pms/kb/utils/constants';
 
 import { useUpdateFormSchema } from '../data';
 

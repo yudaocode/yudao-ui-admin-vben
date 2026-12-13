@@ -4,7 +4,7 @@ import type { UploadFile } from 'element-plus';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, PmsWorkItemType } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart } from '@vben/utils';
@@ -16,7 +16,6 @@ import {
   getWorkItemImportTemplate,
   importWorkItem,
 } from '#/api/pms/pm/workitem';
-import { PmsWorkItemType } from '#/views/pms/pm/utils/constants';
 
 import { useWorkItemImportFormSchema } from '../data';
 
