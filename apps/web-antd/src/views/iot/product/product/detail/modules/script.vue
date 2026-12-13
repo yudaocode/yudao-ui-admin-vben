@@ -1,11 +1,16 @@
 <!-- 数据解析 -->
 <script lang="ts" setup>
-import type { IotProductRespVO, IotProductScriptDebugReqVO, IotProductScriptDebugRespVO } from '#/api/iot/product/product';
+import type {
+  IotProductRespVO,
+  IotProductScriptDebugReqVO,
+  IotProductScriptDebugRespVO,
+} from '#/api/iot/product/product';
 
 import { computed, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, JsonViewer } from '@vben/common-ui';
+import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
 import {
   Button,
@@ -43,8 +48,6 @@ const SCRIPT_MAX_BYTES = 32 * 1024; // 脚本 UTF-8 最大字节数
 const SCRIPT_PLACEHOLDER =
   'function decode(ctx) { ... }\nfunction encode(ctx) { ... }';
 const DEBUG_HEX_PLACEHOLDER = '输入 HEX，例如 01 03 02 00 FA';
-const DEBUG_JSON_PLACEHOLDER =
-  '输入 JSON 消息，例如 {"method":"thing.property.set","params":{}}';
 
 const DEBUG_ERROR_TYPE_LABELS: Record<string, string> = {
   ERROR: '运行错误',
@@ -147,7 +150,14 @@ function handleRestore() {
 // ========== 调试 ==========
 const debugDirection = ref<'decode' | 'encode'>('decode');
 const debugInputHex = ref(''); // 上行解码：输入 HEX
-const debugInputJson = ref(''); // 下行编码：输入 JSON 消息
+const debugInputJson = ref(
+  JSON.stringify(
+    { method: 'thing.property.set', requestId: 'debug-1', params: {} },
+    null,
+    2,
+  ),
+); // 下行编码：输入 JSON 消息（JSON 文本）
+const debugMessageError = ref(''); // 下行编码输入消息的 JSON 校验错误
 const debugLoading = ref(false);
 const debugResult = ref<IotProductScriptDebugRespVO>();
 const debugResultDirection = ref<'decode' | 'encode'>('decode'); // 调试结果对应的方向
@@ -182,8 +192,8 @@ async function handleDebug() {
     let debugMessage: any;
     try {
       debugMessage = JSON.parse(debugInputJson.value);
-    } catch {
-      message.warning('请输入合法的 JSON 消息');
+    } catch (error) {
+      message.warning(`请输入合法的 JSON 消息：${(error as Error).message}`);
       return;
     }
     if (
@@ -314,14 +324,21 @@ async function handleDebug() {
           :spellcheck="false"
           class="font-mono"
         />
-        <Textarea
-          v-else
-          v-model:value="debugInputJson"
-          :placeholder="DEBUG_JSON_PLACEHOLDER"
-          :rows="5"
-          :spellcheck="false"
-          class="font-mono"
-        />
+        <template v-else>
+          <div class="h-[220px]">
+            <CodeEditor
+              v-model:value="debugInputJson"
+              :mode="MODE.JSON"
+              bordered
+              @validate="
+                debugMessageError = $event.valid ? '' : ($event.message ?? '')
+              "
+            />
+          </div>
+          <div v-if="debugMessageError" class="mt-1 text-xs text-destructive">
+            JSON 格式错误：{{ debugMessageError }}
+          </div>
+        </template>
         <div class="mt-3">
           <Button :loading="debugLoading" type="primary" @click="handleDebug">
             调试

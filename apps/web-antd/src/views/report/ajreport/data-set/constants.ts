@@ -3,6 +3,8 @@ import type {
   AjDataSetTransform,
 } from '#/api/report/ajreport/data-set';
 
+import { AJ_MONACO_MODE } from '@vben/plugins/ajreport/components';
+
 /**
  * AJ 数据集页面用到的常量、类型：只在数据集作用域内使用
  *
@@ -93,13 +95,11 @@ export const AJ_SCRIPT_TRANSFORM_TYPES: string[] = [
   AJ_TRANSFORM_TYPE.GROOVY,
 ];
 
-/** 代码编辑器（CodeMirror）的模式：未加载的模式按纯文本显示 */
-export const AJ_EDITOR_MODE = {
-  SQL: 'text/x-sql',
-  JSON: 'application/json',
-  JAVASCRIPT: 'javascript',
-  JAVA: 'text/x-java',
-} as const;
+/**
+ * 代码编辑器（AjMonacoEditor）的模式：Monaco 语言 id，同 @vben/plugins/ajreport/components 的 AJ_MONACO_MODE；
+ * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
+ */
+export const AJ_EDITOR_MODE = AJ_MONACO_MODE;
 
 /** 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑） */
 export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<

@@ -57,6 +57,10 @@
       "types": "./src/ajreport/index.ts",
       "default": "./src/ajreport/index.ts"
     },
+    "./ajreport/components": {
+      "types": "./src/ajreport/components/index.ts",
+      "default": "./src/ajreport/components/index.ts"
+    },
     "./ajreport/runtime": {
       "types": "./src/ajreport/runtime/index.ts",
       "default": "./src/ajreport/runtime/index.ts"
@@ -106,6 +110,7 @@
     "markmap-lib": "catalog:",
     "markmap-toolbar": "catalog:",
     "markmap-view": "catalog:",
+    "monaco-editor": "catalog:",
     "mpegts.js": "catalog:",
     "qrcode": "catalog:",
     "video.js": "catalog:",

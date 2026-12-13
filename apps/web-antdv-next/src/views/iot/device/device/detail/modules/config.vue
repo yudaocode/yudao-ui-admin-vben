@@ -2,11 +2,13 @@
 <script lang="ts" setup>
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
-import { computed, ref, watchEffect } from 'vue';
+import { ref, watchEffect } from 'vue';
 
+import { JsonViewer } from '@vben/common-ui';
 import { IotDeviceMessageMethodEnum } from '@vben/constants';
+import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
-import { Alert, Button, message, Popconfirm, TextArea } from 'antdv-next';
+import { Alert, Button, message, Popconfirm } from 'antdv-next';
 
 import { sendDeviceMessage, updateDevice } from '#/api/iot/device/device';
 
@@ -20,7 +22,8 @@ const loading = ref(false);
 const pushLoading = ref(false);
 const saveLoading = ref(false);
 const config = ref<any>({}); // 设备配置对象，只存储 config 字段
-const configString = ref(''); // 编辑器中的配置 JSON 字符串
+const configString = ref(''); // 编辑中的配置 JSON 文本
+const jsonError = ref(''); // 编辑中的配置 JSON 校验错误
 
 /** 监听 props.device 的变化，只更新 config 字段 */
 watchEffect(() => {
@@ -36,22 +39,12 @@ watchEffect(() => {
 
 const isEditing = ref(false);
 
-const formattedConfig = computed(() => {
-  try {
-    if (typeof config.value === 'string') {
-      return JSON.stringify(JSON.parse(config.value), null, 2);
-    }
-    return JSON.stringify(config.value, null, 2);
-  } catch {
-    return JSON.stringify(config.value, null, 2);
-  }
-}); // 格式化的配置用于只读展示
-
 /** 进入编辑模式 */
 function enableEdit() {
   isEditing.value = true;
   // 重新同步编辑器内容
   configString.value = JSON.stringify(config.value, null, 2);
+  jsonError.value = '';
 }
 
 /** 取消编辑 */
@@ -64,6 +57,7 @@ function cancelEdit() {
     configString.value = '{}';
   }
   isEditing.value = false;
+  jsonError.value = '';
 }
 
 /** 保存设备配置 */
@@ -72,8 +66,7 @@ async function saveConfig() {
   try {
     config.value = JSON.parse(configString.value);
   } catch (error) {
-    console.error('JSON格式错误:', error);
-    message.error('JSON格式错误，请修正后再提交！');
+    message.error(`JSON格式错误，请修正后再提交！${(error as Error).message}`);
     return;
   }
   saveLoading.value = true;
@@ -130,25 +123,34 @@ async function updateDeviceConfig() {
     />
 
     <!-- 代码视图 - 只读展示 -->
-    <pre
+    <div
       v-if="!isEditing"
-      class="m-0 h-[460px] overflow-y-auto whitespace-pre-wrap break-words rounded border border-[#d9d9d9] bg-[#f5f5f5] p-3 font-mono text-[13px] leading-normal text-[#333] dark:border-[#3a3a3a] dark:bg-[#1a1a1a] dark:text-gray-300"
-      v-text="formattedConfig"
-    ></pre>
+      class="h-[460px] overflow-y-auto rounded border border-border p-3"
+    >
+      <JsonViewer :value="config" copyable expanded />
+    </div>
 
-    <!-- 编辑器视图 - 可编辑 -->
-    <TextArea
-      v-else
-      v-model:value="configString"
-      class="!h-[460px] font-mono text-[13px]"
-      placeholder="请输入 JSON 格式的配置信息"
-    />
+    <!-- 编辑器视图 - 可编辑：JSON 校验错误时禁用保存 -->
+    <template v-else>
+      <div class="h-[460px]">
+        <CodeEditor
+          v-model:value="configString"
+          :mode="MODE.JSON"
+          bordered
+          @validate="jsonError = $event.valid ? '' : ($event.message ?? '')"
+        />
+      </div>
+      <div v-if="jsonError" class="mt-1 text-xs text-destructive">
+        JSON 格式错误：{{ jsonError }}
+      </div>
+    </template>
 
     <!-- 操作按钮 -->
     <div class="mt-4 flex justify-center gap-2">
       <Button v-if="isEditing" @click="cancelEdit">取消</Button>
       <Button
         v-if="isEditing"
+        :disabled="!!jsonError"
         :loading="saveLoading"
         type="primary"
         @click="saveConfig"

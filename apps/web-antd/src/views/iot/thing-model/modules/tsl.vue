@@ -3,12 +3,13 @@ import type { Ref } from 'vue';
 
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
-import { computed, inject, ref, watch } from 'vue';
+import { inject, ref } from 'vue';
 
-import { useVbenModal } from '@vben/common-ui';
+import { JsonViewer, useVbenModal } from '@vben/common-ui';
 import { IOT_PROVIDE_KEY } from '@vben/constants';
+import { CodeEditor, MODE } from '@vben/plugins/code-editor';
 
-import { Radio, Textarea } from 'ant-design-vue';
+import { Alert, Radio } from 'ant-design-vue';
 
 import { getThingModelTSLByProductId } from '#/api/iot/thing-model';
 
@@ -16,7 +17,8 @@ const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT);
 
 const viewMode = ref<'editor' | 'view'>('view');
 const thingModelTSL = ref<any>({});
-const tslString = ref('');
+const tslString = ref('{}'); // 编辑器视图的 JSON 文本
+const tslError = ref(''); // 编辑器视图的 JSON 校验错误
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
@@ -30,24 +32,21 @@ const [Modal, modalApi] = useVbenModal({
         product?.value?.id || 0,
       );
       tslString.value = JSON.stringify(thingModelTSL.value, null, 2);
+      tslError.value = '';
     } finally {
       modalApi.unlock();
     }
   },
 });
 
-const formattedTSL = computed(() =>
-  JSON.stringify(thingModelTSL.value, null, 2),
-); // 只读视图下，格式化后的 TSL 字符串
-
-/** 编辑器内容变化时，同步到数据对象；编辑过程中 JSON 可能是中间态，解析失败保留原值 */
-watch(tslString, (newValue) => {
+/** 编辑器内容变化：JSON 合法时同步到代码视图；输入中途不合法时保留文本，代码视图仍展示最近一次合法的内容 */
+function handleTslChange(text: string) {
   try {
-    thingModelTSL.value = JSON.parse(newValue);
+    thingModelTSL.value = JSON.parse(text);
   } catch {
-    // 中间态忽略
+    // 错误由编辑器的校验结果展示
   }
-});
+}
 </script>
 
 <template>
@@ -59,23 +58,36 @@ watch(tslString, (newValue) => {
           <Radio.Button value="editor">编辑器视图</Radio.Button>
         </Radio.Group>
       </div>
-      <!-- 代码视图：只读展示（pre / code 必须紧贴，避免显示出空白） -->
-      <div
-        v-if="viewMode === 'view'"
-        class="max-h-[600px] overflow-y-auto rounded border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800"
-      >
-        <pre
-          class="m-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-normal"
-        ><code>{{ formattedTSL }}</code></pre>
-      </div>
+      <!-- 代码视图：只读的 JSON 树 -->
+      <template v-if="viewMode === 'view'">
+        <Alert
+          v-if="tslError"
+          class="!mb-2"
+          message="编辑器视图的内容不是合法的 JSON，这里展示最近一次合法的内容"
+          show-icon
+          type="warning"
+        />
+        <div
+          class="max-h-[600px] overflow-y-auto rounded border border-border p-3"
+        >
+          <JsonViewer :value="thingModelTSL" copyable expanded />
+        </div>
+      </template>
       <!-- 编辑器视图：可编辑 -->
-      <Textarea
-        v-else
-        v-model:value="tslString"
-        :rows="20"
-        class="font-mono text-[13px]"
-        placeholder="请输入 JSON 格式的物模型 TSL"
-      />
+      <template v-else>
+        <div class="h-[500px]">
+          <CodeEditor
+            v-model:value="tslString"
+            :mode="MODE.JSON"
+            bordered
+            @change="handleTslChange"
+            @validate="tslError = $event.valid ? '' : ($event.message ?? '')"
+          />
+        </div>
+        <div v-if="tslError" class="mt-1 text-xs text-destructive">
+          JSON 格式错误：{{ tslError }}
+        </div>
+      </template>
     </div>
   </Modal>
 </template>

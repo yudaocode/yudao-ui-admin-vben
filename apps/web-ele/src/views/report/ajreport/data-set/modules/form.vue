@@ -390,6 +390,7 @@ async function validateAll(): Promise<boolean> {
 
 const testing = ref(false);
 const testResultText = ref('[]'); // 测试预览的结果（JSON 文本，可编辑，保存时取第一行作为结果样例）
+const testResultError = ref(''); // 测试预览结果的 JSON 校验错误
 const testColumns = ref<string[]>([]); // 测试预览的结果列名（JDBC 元数据），查询结果为空时用来生成只含字段名的结果样例
 
 /** 当前配置是否就是测试通过的配置 */
@@ -503,9 +504,11 @@ const [Modal, modalApi] = useVbenModal({
     let testResult: unknown;
     try {
       testResult = JSON.parse(testResultText.value);
-    } catch {
+    } catch (error) {
       activeTab.value = 'test';
-      ElMessage.error('测试预览的结果不是合法的 JSON');
+      ElMessage.error(
+        `测试预览的结果不是合法的 JSON：${error instanceof Error ? error.message : String(error)}`,
+      );
       return;
     }
     const values = await formApi.getValues();
@@ -550,6 +553,7 @@ const [Modal, modalApi] = useVbenModal({
     activeTab.value = 'params';
     testedConfig.value = undefined;
     testResultText.value = '[]';
+    testResultError.value = '';
     testColumns.value = [];
     modalApi.lock();
     try {
@@ -591,7 +595,10 @@ const [Modal, modalApi] = useVbenModal({
         <div class="w-full">
           <ScriptEditor
             :model-value="slotProps.modelValue"
-            :mode="queryExample ? AJ_EDITOR_MODE.JSON : AJ_EDITOR_MODE.SQL"
+            :mode="
+              queryExample ? AJ_EDITOR_MODE.JAVASCRIPT : AJ_EDITOR_MODE.SQL
+            "
+            :param-hints="sqlParamHints"
             height="220px"
             @update:model-value="
               slotProps.componentField['onUpdate:modelValue']($event)
@@ -659,7 +666,13 @@ const [Modal, modalApi] = useVbenModal({
             v-model="testResultText"
             :mode="AJ_EDITOR_MODE.JSON"
             height="360px"
+            @validate="
+              testResultError = $event.valid ? '' : ($event.message ?? '')
+            "
           />
+          <div v-if="testResultError" class="mt-1 text-xs text-destructive">
+            JSON 格式错误：{{ testResultError }}
+          </div>
         </div>
       </ElTabPane>
     </ElTabs>

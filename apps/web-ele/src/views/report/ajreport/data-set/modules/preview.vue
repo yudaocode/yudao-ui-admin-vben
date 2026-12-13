@@ -34,7 +34,9 @@ const [Modal, modalApi] = useVbenModal({
       const data = await getDataSet(row.id);
       if (data.sampleResult) {
         try {
-          sampleResult.value = JSON.parse(data.sampleResult);
+          JSON.parse(data.sampleResult);
+          // 传原文给 JsonViewer 解析，较长的数字（如雪花编号）不丢精度
+          sampleResult.value = data.sampleResult;
         } catch {
           ElMessage.error('结果样例不是合法的 JSON');
         }

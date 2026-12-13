@@ -1,5 +1,5 @@
 export interface JsonViewerProps {
-  /** 要展示的结构数据 */
+  /** 要展示的数据：字符串按 JSON 文本解析（超过 15 位的数字保留原文），不是 JSON 时原样展示 */
   value: any;
   /** 展开深度 */
   expandDepth?: number;

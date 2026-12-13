@@ -408,6 +408,9 @@ catalogs:
     medium-zoom:
       specifier: ^1.1.0
       version: 1.1.0
+    monaco-editor:
+      specifier: 0.52.2
+      version: 0.52.2
     mpegts.js:
       specifier: 1.8.2
       version: 1.8.2
@@ -2333,6 +2336,9 @@ importers:
       markmap-view:
         specifier: 'catalog:'
         version: 0.18.12(markmap-common@0.18.9)
+      monaco-editor:
+        specifier: 'catalog:'
+        version: 0.52.2
       mpegts.js:
         specifier: 'catalog:'
         version: 1.8.2
@@ -9909,6 +9915,9 @@ packages:
   modern-tar@0.8.4:
     resolution: {integrity: sha512-gN54ddmyzEg10orwZ2u4OOv+bjpMWdIl5jIkodK97bMq8QBSL5c0D7YX0lT1Ooz+99S7+PvFbnxzdjgHo1r41g==}
     engines: {node: '>=18.0.0'}
+
+  monaco-editor@0.52.2:
+    resolution: {integrity: sha512-GEQWEZmfkOGLdd3XK8ryrfWz3AIP8YymVXiPHEdewrUq7mh0qrKrfHLNCXcbB6sTnMLnOZ3ztSiKcciFUkIJwQ==}
 
   mpd-parser@0.22.1:
     resolution: {integrity: sha512-fwBebvpyPUU8bOzvhX0VQZgSohncbgYwUyJJoTSNpmy7ccD2ryiCvM7oRkn/xQH5cv73/xU7rJSNCLjdGFor0Q==}
@@ -20153,6 +20162,8 @@ snapshots:
       min-dash: 5.1.0
 
   modern-tar@0.8.4: {}
+
+  monaco-editor@0.52.2: {}
 
   mpd-parser@0.22.1:
     dependencies:

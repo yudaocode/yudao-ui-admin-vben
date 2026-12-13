@@ -75,6 +75,7 @@ const message = useMessage();
 const formData = ref<Record<string, any>>({});
 const inputShow = ref<Record<string, boolean>>({}); // 控制表单是否显示
 const dialogVisibleStaticData = ref(false);
+const staticDataError = ref(''); // 静态数据的 JSON 校验错误
 const methodsVisible = ref(false);
 
 /** 无论哪个输入框改变 都需要触发事件 将值回传 */
@@ -150,6 +151,15 @@ const saveData = () => {
   emit('onChanged', formData.value);
   dialogVisibleStaticData.value = false;
   methodsVisible.value = false;
+};
+
+/** 静态数据：草稿不是合法的 JSON 时提示实际错误，不回写 */
+const saveStaticData = () => {
+  if (staticDataError.value) {
+    message.error(`JSON 格式错误：${staticDataError.value}`);
+    return;
+  }
+  saveData();
 };
 
 /** 静态数据 */
@@ -396,13 +406,16 @@ setDefaultValue();
                 v-model="formData[item.name]"
                 mode="code"
                 height="400px"
+                @validate="
+                  staticDataError = $event.valid ? '' : ($event.message ?? '')
+                "
               />
               <template #footer>
                 <span class="dialog-footer">
                   <Button @click="dialogVisibleStaticData = false">
                     取 消
                   </Button>
-                  <Button type="primary" @click="saveData">确 定</Button>
+                  <Button type="primary" @click="saveStaticData">确 定</Button>
                 </span>
               </template>
             </Modal>

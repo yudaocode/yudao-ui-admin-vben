@@ -175,6 +175,7 @@ catalog:
   markmap-view: ^0.18.12
   mediabunny: 1.61.1
   medium-zoom: ^1.1.0
+  monaco-editor: 0.52.2
   mpegts.js: 1.8.2
   naive-ui: ^2.44.1
   nitropack: ^2.13.4
