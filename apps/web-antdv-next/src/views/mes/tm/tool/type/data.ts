@@ -9,7 +9,7 @@ import {
   MesAutoCodeRuleCode,
   MesMaintenTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -76,7 +76,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(true),
     },
@@ -86,7 +86,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE),
         placeholder: '请选择保养维护类型',
       },
       dependencies: {
@@ -154,7 +154,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE),
         placeholder: '请选择保养维护类型',
       },
     },

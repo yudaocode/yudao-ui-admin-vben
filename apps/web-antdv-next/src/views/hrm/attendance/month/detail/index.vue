@@ -7,7 +7,7 @@ import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 import { formatDate, parseId } from '@vben/utils';
 
 import {
@@ -49,9 +49,8 @@ const dailyStatusFilter =
   ref<(typeof dailyStatusOptions)[number]['value']>('all');
 const leaveTypeFilter = ref<string>();
 
-const leaveTypeOptions = getDictOptions(
+const leaveTypeOptions = getStringDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE,
-  'string',
 );
 
 const employeeId = computed(() => parseId(route.params.employeeId) as number);

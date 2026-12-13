@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import {
   Alert,
@@ -105,13 +105,12 @@ const originalAuxiliaryTypeIds = ref<number[]>([]); // 修改前的辅助核算�
 const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]);
 const subjectCandidates = ref<FmsSubjectRespVO[]>([]); // 当前账套同类科目，用于编码识别和重名提示
 
-const balanceDirectionOptions = getDictOptions(
+const balanceDirectionOptions = getIntDictOptions(
   DICT_TYPE.FMS_DEBIT_CREDIT_DIRECTION,
-  'number',
 );
 
 const categoryOptions = computed(() =>
-  getDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
+  getStringDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
     .filter((dict) => dict.value.startsWith(`${formData.value.type}-`))
     .map((dict) => ({
       ...dict,

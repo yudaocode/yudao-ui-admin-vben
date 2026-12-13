@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleCategoryList } from '#/api/bpm/category';
 import { getSimpleProcessDefinitionList } from '#/api/bpm/definition';
@@ -62,10 +62,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '流程状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         placeholder: '请选择流程状态',
         allowClear: true,
       },

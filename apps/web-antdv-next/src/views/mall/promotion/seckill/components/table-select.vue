@@ -12,7 +12,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { fenToYuan, formatDate, handleTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -72,7 +72,7 @@ const formSchema = computed<VbenFormSchema[]>(() => [
     componentProps: {
       placeholder: '请选择活动状态',
       allowClear: true,
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
     },
   },
 ]); // 搜索表单 Schema

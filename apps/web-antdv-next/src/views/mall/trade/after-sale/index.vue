@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { Button, Image, TabPane, Tabs, Tag } from 'antdv-next';
 
@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 /** 初始化 */
 onMounted(() => {
-  for (const dict of getDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
+  for (const dict of getStringDictOptions(DICT_TYPE.TRADE_AFTER_SALE_STATUS)) {
     statusTabs.value.push({
       label: dict.label,
       value: dict.value.toString(),

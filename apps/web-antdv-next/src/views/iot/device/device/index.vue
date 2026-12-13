@@ -13,7 +13,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, isEmpty, parseId } from '@vben/utils';
 
@@ -155,11 +155,7 @@ async function handleDeleteBatch() {
 }
 
 /** 记录勾选的设备编号 */
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: IotDeviceRespVO[];
-}) {
+function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
   checkedIds.value = [
     ...new Set(
       [...records, ...gridApi.grid.getCheckboxReserveRecords()].map(
@@ -331,7 +327,7 @@ onMounted(async () => {
         <Select
           v-model:value="queryParams.deviceType"
           :options="
-            getDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE, 'number').map(
+            getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE).map(
               (dict) => ({ label: dict.label, value: dict.value as any }),
             )
           "
@@ -345,9 +341,10 @@ onMounted(async () => {
           allow-clear
           style="width: 200px"
           :options="
-            getDictOptions(DICT_TYPE.IOT_DEVICE_STATE, 'number').map(
-              (dict) => ({ label: dict.label, value: dict.value as any }),
-            )
+            getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE).map((dict) => ({
+              label: dict.label,
+              value: dict.value as any,
+            }))
           "
         />
         <Select

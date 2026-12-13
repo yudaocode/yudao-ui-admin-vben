@@ -12,7 +12,7 @@ import {
   MesAutoCodeRuleCode,
   MesWmStockTakingTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -123,7 +123,7 @@ export function useFormSchema(
       label: '盘点类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
       rules: 'selectRequired',
@@ -222,7 +222,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TYPE),
         placeholder: '请选择盘点类型',
       },
     },
@@ -259,10 +259,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS),
         placeholder: '请选择单据状态',
       },
     },

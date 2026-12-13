@@ -4,7 +4,11 @@ import type { AiWriteSceneParams } from '#/api/ai1/creation/write';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import {
+  getDictLabel,
+  getIntDictOptions,
+  getStringDictOptions,
+} from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -77,7 +81,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择写作类型',
-        options: getDictOptions(DICT_TYPE.AI_WRITE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_WRITE_TYPE),
       },
     },
     {
@@ -87,7 +91,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         allowClear: true,
         placeholder: '请选择平台',
-        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        options: getStringDictOptions(DICT_TYPE.AI_PLATFORM),
       },
     },
     {

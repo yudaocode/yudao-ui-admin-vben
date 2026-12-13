@@ -11,7 +11,7 @@ import {
   MesCalShiftMethodEnum,
   MesCalShiftTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -86,7 +86,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE),
         placeholder: '请选择班组类型',
       },
       rules: 'selectRequired',
@@ -119,7 +119,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE),
         placeholder: '请选择轮班方式',
       },
       rules: 'selectRequired',
@@ -130,7 +130,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_SHIFT_METHOD, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_METHOD),
         placeholder: '请选择倒班方式',
       },
       dependencies: {
@@ -209,7 +209,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_SHIFT_TYPE),
         placeholder: '请选择轮班方式',
       },
     },
@@ -219,7 +219,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_PLAN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_PLAN_STATUS),
         placeholder: '请选择状态',
       },
     },

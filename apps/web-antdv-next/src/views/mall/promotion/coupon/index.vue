@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { message, TabPane, Tabs } from 'antdv-next';
 
@@ -52,7 +52,7 @@ function getStatusTabs() {
       value: 'all',
     },
   ];
-  const statusOptions = getDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS);
+  const statusOptions = getStringDictOptions(DICT_TYPE.PROMOTION_COUPON_STATUS);
   for (const option of statusOptions) {
     tabs.push({
       label: option.label,

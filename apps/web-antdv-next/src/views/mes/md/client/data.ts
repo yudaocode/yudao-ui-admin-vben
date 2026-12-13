@@ -9,7 +9,7 @@ import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -91,7 +91,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CLIENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CLIENT_TYPE),
         placeholder: '请选择客户类型',
       },
       rules: 'selectRequired',
@@ -214,7 +214,7 @@ export function useFormSchema(
       componentProps: {
         buttonStyle: 'solid',
         optionType: 'button',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -276,7 +276,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_CLIENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CLIENT_TYPE),
         placeholder: '请选择客户类型',
       },
     },
@@ -286,7 +286,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },

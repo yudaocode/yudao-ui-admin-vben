@@ -6,7 +6,7 @@ import type { OaReimbursementApi } from '#/api/oa/reimbursement';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { cloneDeep, formatDateTime, isEqual } from '@vben/utils';
 
 import { Button, DatePicker, Input, InputNumber, Select } from 'antdv-next';
@@ -33,7 +33,7 @@ const emit = defineEmits<{
 }>();
 
 const tableData = ref<OaReimbursementApi.ReimbursementItem[]>([]); // 报销明细数据
-const expenseTypeOptions = getDictOptions(DICT_TYPE.OA_EXPENSE_TYPE, 'number'); // 费用类型选项
+const expenseTypeOptions = getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE); // 费用类型选项
 // 报销金额上限 9999999999999999.99，超出双精度安全整数，取运行时可精确表示的值
 const maxPrice = 10_000_000_000_000_000;
 

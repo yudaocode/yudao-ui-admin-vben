@@ -5,7 +5,7 @@ import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import { NumberRangeInput } from '#/components/number-range-input';
@@ -14,10 +14,7 @@ import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components
 import { FMS_VOUCHER_TIDY_TYPE } from '#/views/fms/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
-const voucherStatusOptions = getDictOptions(
-  DICT_TYPE.FMS_VOUCHER_STATUS,
-  'number',
-);
+const voucherStatusOptions = getIntDictOptions(DICT_TYPE.FMS_VOUCHER_STATUS);
 
 /** 拆分数字区间到最小/最大查询字段 */
 function splitNumberRange(minFieldName: string, maxFieldName: string) {

@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
@@ -53,7 +53,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '工作性质',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE),
         placeholder: '请选择工作性质',
         allowClear: true,
       },
@@ -251,7 +251,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       defaultValue: HrmRecruitJobNature.FULL_TIME,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_JOB_NATURE),
         placeholder: '请选择工作性质',
         allowClear: true,
       },
@@ -292,7 +292,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       defaultValue: HrmRecruitWorkTime.UNLIMITED,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_WORK_TIME, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_WORK_TIME),
         placeholder: '请选择工作经验',
         allowClear: true,
       },
@@ -303,7 +303,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       defaultValue: HrmRecruitPostEducation.UNLIMITED,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_RECRUIT_POST_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_EDUCATION),
         placeholder: '请选择学历要求',
         allowClear: true,
       },
@@ -379,10 +379,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'RadioGroup',
       defaultValue: HrmRecruitEmergencyLevel.URGENT,
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_RECRUIT_EMERGENCY_LEVEL),
         buttonStyle: 'solid',
         optionType: 'button',
       },

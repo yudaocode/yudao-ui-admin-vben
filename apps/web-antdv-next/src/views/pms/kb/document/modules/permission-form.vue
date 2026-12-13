@@ -11,7 +11,7 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { Alert, Button, message, Select, Tag, TreeSelect } from 'antdv-next';
@@ -334,13 +334,12 @@ onMounted(async () => {
             v-else
             v-model:value="row.level"
             :options="
-              getDictOptions(
-                DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL,
-                'number',
-              ).map((item) => ({
-                label: item.label,
-                value: item.value,
-              }))
+              getIntDictOptions(DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL).map(
+                (item) => ({
+                  label: item.label,
+                  value: item.value,
+                }),
+              )
             "
           />
         </template>

@@ -5,7 +5,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   Alert,
@@ -68,9 +68,8 @@ const dimensionWeightTotal = computed(() =>
   ),
 );
 
-const scoreCalculationOptions = getDictOptions(
+const scoreCalculationOptions = getIntDictOptions(
   DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION,
-  'number',
 );
 
 function validate() {

@@ -15,7 +15,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, isAiVideoRunning } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Card, message, Pagination, Select } from 'antdv-next';
@@ -223,7 +223,7 @@ onBeforeUnmount(stopPolling);
             </span>
             <Select
               v-model:value="myQuery.type"
-              :options="getDictOptions(DICT_TYPE.AI_VIDEO_TYPE, 'number')"
+              :options="getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
               placeholder="全部类型"
               allow-clear
               class="!w-[130px]"

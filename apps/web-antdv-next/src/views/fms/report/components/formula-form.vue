@@ -11,7 +11,7 @@ import type { FmsCashFlowAdjustmentRespVO } from '#/api/fms/report/cash-flow-sta
 import { computed, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   Alert,
@@ -68,7 +68,7 @@ const formulaList = ref<FormulaRow[]>([]); // 编辑中的公式项列表
 const subjectId = ref<number>(); // 待添加的科目编号
 const rules = ref<number>(FMS_FORMULA_RULE.BALANCE); // 待添加的取数规则
 const operator = ref<'+' | '-'>('+'); // 待添加的运算符
-const formulaRuleOptions = getDictOptions(DICT_TYPE.FMS_FORMULA_RULE, 'number');
+const formulaRuleOptions = getIntDictOptions(DICT_TYPE.FMS_FORMULA_RULE);
 
 const enabledSubjects = computed(() =>
   subjects.value.filter(

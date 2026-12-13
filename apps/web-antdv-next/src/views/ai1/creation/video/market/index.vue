@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -111,7 +111,7 @@ onMounted(() => {
           <FormItem label="类型">
             <Select
               v-model:value="queryParams.type"
-              :options="getDictOptions(DICT_TYPE.AI_VIDEO_TYPE, 'number')"
+              :options="getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
               placeholder="请选择类型"
               allow-clear
               class="!w-[240px]"

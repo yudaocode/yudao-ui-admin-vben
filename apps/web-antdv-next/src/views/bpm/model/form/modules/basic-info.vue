@@ -11,7 +11,7 @@ import { ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -283,7 +283,7 @@ defineExpose({ validate });
       <FormItem label="流程类型" name="type">
         <RadioGroup v-model:value="modelData.type">
           <Radio
-            v-for="dict in getDictOptions(DICT_TYPE.BPM_MODEL_TYPE, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.BPM_MODEL_TYPE)"
             :key="dict.value as number"
             :value="dict.value"
           >
@@ -294,10 +294,7 @@ defineExpose({ validate });
       <FormItem label="是否可见" name="visible">
         <RadioGroup v-model:value="modelData.visible">
           <Radio
-            v-for="dict in getDictOptions(
-              DICT_TYPE.INFRA_BOOLEAN_STRING,
-              'boolean',
-            )"
+            v-for="dict in getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
             :key="dict.label"
             :value="dict.value"
           >

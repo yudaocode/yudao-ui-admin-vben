@@ -4,7 +4,7 @@ import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
 import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -120,7 +120,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_TYPE),
         placeholder: '请选择档案状态',
       },
     },

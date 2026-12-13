@@ -9,7 +9,7 @@ import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { fromTimestampPickerValue, toTimestampPickerValue } from '@vben/utils';
 
@@ -334,7 +334,7 @@ const [Modal, modalApi] = useVbenModal({
             v-model:value="row.expenseType"
             allow-clear
             class="w-full"
-            :options="getDictOptions(DICT_TYPE.OA_EXPENSE_TYPE, 'number')"
+            :options="getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE)"
             placeholder="请选择费用类型"
           />
         </template>

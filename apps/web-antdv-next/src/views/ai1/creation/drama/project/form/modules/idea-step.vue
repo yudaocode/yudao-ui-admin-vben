@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import type { Rule } from 'antdv-next';
 
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 import type { AiModelRespVO } from '#/api/ai1/model';
 import type { AiSkillRespVO } from '#/api/ai1/skill';
 
@@ -23,7 +21,7 @@ import {
   AiModelTypeEnum,
   DICT_TYPE,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   Alert,
@@ -113,7 +111,7 @@ const generating = ref(false);
 
 const advancedActive = ref<string[]>([]); // 高级设置：默认折叠，标题显示当前取值
 const styleOptions = computed(() =>
-  getDictOptions(DICT_TYPE.AI_DRAMA_STYLE, 'number'),
+  getIntDictOptions(DICT_TYPE.AI_DRAMA_STYLE),
 );
 const skillOptions = computed(() =>
   skillList.value.map((item) => ({ label: item.name, value: item.id })),

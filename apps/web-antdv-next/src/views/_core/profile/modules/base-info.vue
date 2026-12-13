@@ -6,7 +6,7 @@ import type { SystemUserProfileApi } from '#/api/system/user/profile';
 import { watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
 
 import { message } from 'antdv-next';
@@ -58,7 +58,7 @@ const [Form, formApi] = useVbenForm({
       fieldName: 'sex',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         buttonStyle: 'solid',
         optionType: 'button',
       },

@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { NoticeSaveReqVO } from '#/api/system/notice';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -32,7 +32,7 @@ export function useFormSchema(): VbenFormSchema<NoticeSaveReqVO>[] {
       label: '公告类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_NOTICE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_NOTICE_TYPE),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -49,7 +49,7 @@ export function useFormSchema(): VbenFormSchema<NoticeSaveReqVO>[] {
       label: '公告状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -83,7 +83,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '公告状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择公告状态',
         allowClear: true,
       },

@@ -9,7 +9,7 @@ import {
   DICT_TYPE,
   IotAlertReceiveTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleSceneRuleList } from '#/api/iot/rule/scene';
 import { getSimpleUserList } from '#/api/system/user';
@@ -59,7 +59,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '告警级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_ALERT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_ALERT_LEVEL),
         placeholder: '请选择告警级别',
       },
       rules: 'required',
@@ -69,7 +69,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '配置状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -109,7 +109,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '接收类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_ALERT_RECEIVE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_ALERT_RECEIVE_TYPE),
         mode: 'multiple',
         placeholder: '请选择接收类型',
       },
@@ -191,7 +191,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '配置状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择配置状态',
         allowClear: true,
       },

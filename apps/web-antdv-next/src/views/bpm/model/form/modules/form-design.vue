@@ -4,7 +4,7 @@ import type { BpmFormRespVO } from '#/api/bpm/form';
 import { ref, watch } from 'vue';
 
 import { BpmModelFormType, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import FormCreate from '@form-create/antdv-next';
@@ -94,9 +94,8 @@ defineExpose({ validate });
     <FormItem label="表单类型" name="formType" class="mb-5">
       <RadioGroup v-model:value="modelData.formType">
         <Radio
-          v-for="(dict, index) in getDictOptions(
+          v-for="(dict, index) in getIntDictOptions(
             DICT_TYPE.BPM_MODEL_FORM_TYPE,
-            'number',
           )"
           :key="index"
           :value="dict.value"

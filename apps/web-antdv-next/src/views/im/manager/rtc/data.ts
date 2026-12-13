@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { UserSelect } from '#/views/system/user/components';
@@ -26,10 +26,7 @@ export function useRtcGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(
-          DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.IM_RTC_CALL_CONVERSATION_TYPE),
         placeholder: '请选择会话类型',
       },
     },
@@ -39,7 +36,7 @@ export function useRtcGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_RTC_CALL_MEDIA_TYPE),
         placeholder: '请选择媒体类型',
       },
     },
@@ -49,7 +46,7 @@ export function useRtcGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_RTC_CALL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_RTC_CALL_STATUS),
         placeholder: '请选择通话状态',
       },
     },
@@ -59,7 +56,7 @@ export function useRtcGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_RTC_CALL_END_REASON, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_RTC_CALL_END_REASON),
         placeholder: '请选择结束原因',
       },
     },

@@ -7,7 +7,7 @@ import type { MesWmSalesNoticeRespVO } from '#/api/mes/wm/sales-notice';
 import { markRaw, nextTick, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message, Modal } from 'antdv-next';
 
@@ -72,10 +72,7 @@ function useSearchSchema(hasFixedStatus: boolean): VbenFormSchema[] {
             component: 'Select',
             componentProps: {
               allowClear: true,
-              options: getDictOptions(
-                DICT_TYPE.MES_WM_SALES_NOTICE_STATUS,
-                'number',
-              ),
+              options: getIntDictOptions(DICT_TYPE.MES_WM_SALES_NOTICE_STATUS),
               placeholder: '请选择单据状态',
             },
           } as VbenFormSchema,

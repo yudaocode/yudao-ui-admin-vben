@@ -5,7 +5,7 @@ import type { MesQcDefectRespVO } from '#/api/mes/qc/defect';
 import { h } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -62,7 +62,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
       rules: 'required',
@@ -73,7 +73,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DEFECT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL),
         placeholder: '请选择缺陷等级',
       },
       rules: 'required',
@@ -117,7 +117,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
     },
@@ -127,7 +127,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_DEFECT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DEFECT_LEVEL),
         placeholder: '请选择缺陷等级',
       },
     },

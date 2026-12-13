@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { HrmAttendanceHolidayType } from '#/views/hrm/utils/constants';
@@ -35,10 +35,7 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(HrmAttendanceHolidayType.REST),
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE),
         placeholder: '请选择日期类型',
       },
     },

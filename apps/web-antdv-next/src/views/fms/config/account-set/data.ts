@@ -6,7 +6,7 @@ import { markRaw } from 'vue';
 
 import { z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   FMS_ACCOUNTING_STANDARD_OPTIONS,
@@ -385,7 +385,7 @@ export function useAddMemberFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL).map(
           ({ label, value }) => ({ label, value }),
         ),
         placeholder: '请选择权限级别',

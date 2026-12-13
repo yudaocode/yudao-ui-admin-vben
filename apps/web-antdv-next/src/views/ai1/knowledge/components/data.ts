@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { getSimpleModelList } from '#/api/ai1/model';
 
@@ -51,7 +51,7 @@ export function useBasicFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: 'required',
     },
@@ -70,10 +70,7 @@ export function useBasicFormSchema(): VbenFormSchema[] {
       help: '只影响之后的导入；导入预览和提交复查都读这份设置。',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_DEDUP_STRATEGY),
       },
     },
     {
@@ -81,7 +78,7 @@ export function useBasicFormSchema(): VbenFormSchema[] {
       label: '冲突动作',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_DEDUP_ACTION),
       },
       dependencies: {
         triggerFields: ['dedupConfig.strategy'],
@@ -102,10 +99,7 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       label: '检索模式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE,
-          'string',
-        ),
+        options: getStringDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE),
         buttonStyle: 'solid',
         optionType: 'button',
       },
@@ -172,10 +166,7 @@ export function useSearchFormSchema(): VbenFormSchema[] {
       label: '融合策略',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY),
       },
       dependencies: {
         triggerFields: ['retrievalMode'],
@@ -235,13 +226,11 @@ export function useParseFormSchema(): VbenFormSchema[] {
       help: 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取。Docling：独立解析服务，可配置扫描页 OCR 与表格结构识别；服务地址、超时等由部署配置管理，此处不可编辑。',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE,
-          'number',
-        ).map((item) =>
-          item.value === KnowledgeParseEngineEnum.BUILTIN
-            ? { ...item, label: 'Tika' }
-            : item,
+        options: getIntDictOptions(DICT_TYPE.AI_KNOWLEDGE_PARSE_ENGINE).map(
+          (item) =>
+            item.value === KnowledgeParseEngineEnum.BUILTIN
+              ? { ...item, label: 'Tika' }
+              : item,
         ),
         buttonStyle: 'solid',
         optionType: 'button',

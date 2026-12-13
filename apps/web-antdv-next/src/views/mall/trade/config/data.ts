@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 export const schema: VbenFormSchema[] = [
   {
@@ -100,7 +100,7 @@ export const schema: VbenFormSchema[] = [
     label: '分佣模式',
     component: 'RadioGroup',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.BROKERAGE_ENABLED_CONDITION, 'number'),
+      options: getIntDictOptions(DICT_TYPE.BROKERAGE_ENABLED_CONDITION),
       buttonStyle: 'solid',
       optionType: 'button',
     },
@@ -116,7 +116,7 @@ export const schema: VbenFormSchema[] = [
     label: '分销关系绑定',
     component: 'RadioGroup',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.BROKERAGE_BIND_MODE, 'number'),
+      options: getIntDictOptions(DICT_TYPE.BROKERAGE_BIND_MODE),
       buttonStyle: 'solid',
       optionType: 'button',
     },
@@ -231,7 +231,7 @@ export const schema: VbenFormSchema[] = [
     label: '提现方式',
     component: 'CheckboxGroup',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE, 'number'),
+      options: getIntDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE),
     },
     rules: 'required',
     dependencies: {

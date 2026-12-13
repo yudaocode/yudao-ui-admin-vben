@@ -10,7 +10,7 @@ import { reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import {
   fromTimestampPickerValue,
   handleTree,
@@ -232,9 +232,7 @@ watch(
           <FormItem label="调整原因" name="changeReason">
             <Select
               v-model:value="formData.changeReason"
-              :options="
-                getDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON, 'number')
-              "
+              :options="getIntDictOptions(DICT_TYPE.HRM_SALARY_CHANGE_REASON)"
               class="w-full"
               placeholder="请选择调整原因"
             />

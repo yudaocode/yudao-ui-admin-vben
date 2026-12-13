@@ -3,7 +3,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  getBoolDictOptions,
+  getIntDictOptions,
+  getStringDictOptions,
+} from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -38,7 +42,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择平台',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        options: getStringDictOptions(DICT_TYPE.AI_PLATFORM),
       },
     },
     {
@@ -48,7 +52,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择生成方式',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_IMAGE_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_IMAGE_MODE),
       },
     },
     {
@@ -67,7 +71,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择绘画状态',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_IMAGE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_IMAGE_STATUS),
       },
     },
     {
@@ -77,7 +81,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择是否发布',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
     },
     {

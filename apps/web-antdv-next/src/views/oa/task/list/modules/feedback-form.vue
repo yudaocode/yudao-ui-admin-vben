@@ -3,7 +3,7 @@ import type { OaTaskApi } from '#/api/oa/task';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'antdv-next';
 
@@ -62,8 +62,8 @@ const [Modal, modalApi] = useVbenModal({
     // 我的任务反馈时，只允许选择未提交之前的状态
     const options =
       mode === 'published'
-        ? getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number')
-        : getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number').filter(
+        ? getIntDictOptions(DICT_TYPE.OA_TASK_STATUS)
+        : getIntDictOptions(DICT_TYPE.OA_TASK_STATUS).filter(
             (item) =>
               item.value >= OA_TASK_STATUS.NEW &&
               item.value <= OA_TASK_STATUS.SUBMITTED,

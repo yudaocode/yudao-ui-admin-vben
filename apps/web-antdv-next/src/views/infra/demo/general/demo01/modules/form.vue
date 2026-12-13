@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Form, FormItem, Input, message, Radio, RadioGroup } from 'antdv-next';
 
@@ -110,7 +110,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       <FormItem label="性别" name="sex">
         <RadioGroup v-model:value="formData.sex">
           <Radio
-            v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
             :key="dict.value.toString()"
             :value="dict.value"
           >

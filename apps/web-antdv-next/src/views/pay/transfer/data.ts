@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 import { fenToYuan, formatDateTime } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
@@ -30,7 +30,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '转账渠道',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
         allowClear: true,
         placeholder: '请选择支付渠道',
       },
@@ -49,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '转账状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS),
+        options: getStringDictOptions(DICT_TYPE.PAY_TRANSFER_STATUS),
         allowClear: true,
         placeholder: '请选择转账状态',
       },

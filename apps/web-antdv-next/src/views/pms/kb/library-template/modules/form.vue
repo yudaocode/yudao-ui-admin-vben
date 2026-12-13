@@ -11,7 +11,7 @@ import { computed, markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'antdv-next';
 
@@ -60,12 +60,10 @@ const formSchema: VbenFormSchema[] = [
     label: '模板状态',
     component: 'RadioGroup',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number').map(
-        (item) => ({
-          label: item.label,
-          value: item.value,
-        }),
-      ),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS).map((item) => ({
+        label: item.label,
+        value: item.value,
+      })),
     },
     defaultValue: CommonStatusEnum.ENABLE,
     rules: z.number(),

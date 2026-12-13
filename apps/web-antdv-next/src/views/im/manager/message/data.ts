@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { GroupSelect } from '#/views/im/manager/group/components';
@@ -35,7 +35,7 @@ export function usePrivateGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_CONTENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_CONTENT_TYPE),
         placeholder: '请选择内容类型',
       },
     },
@@ -155,7 +155,7 @@ export function useGroupGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.IM_CONTENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IM_CONTENT_TYPE),
         placeholder: '请选择内容类型',
       },
     },

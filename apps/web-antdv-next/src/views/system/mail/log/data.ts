@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { getSimpleMailAccountList } from '#/api/system/mail/account';
@@ -38,7 +38,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.USER_TYPE),
         allowClear: true,
         placeholder: '请选择用户类型',
       },
@@ -48,7 +48,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '发送状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS),
         allowClear: true,
         placeholder: '请选择发送状态',
       },

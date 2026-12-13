@@ -6,7 +6,7 @@ import type { MesWmMiscReceiptLineRespVO } from '#/api/mes/wm/misc-receipt/line'
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -89,7 +89,7 @@ export function useFormSchema(
       label: '杂项类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE),
         placeholder: '请选择杂项类型',
       },
       rules: 'selectRequired',
@@ -161,7 +161,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_TYPE),
         placeholder: '请选择杂项类型',
       },
     },
@@ -198,7 +198,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_MISC_RECEIPT_STATUS),
         placeholder: '请选择单据状态',
       },
     },

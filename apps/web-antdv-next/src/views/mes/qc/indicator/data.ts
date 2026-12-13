@@ -9,7 +9,7 @@ import {
   MesAutoCodeRuleCode,
   MesQcResultValueType,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -69,7 +69,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
       rules: 'required',
@@ -92,7 +92,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
         // 结果值类型变化时清空结果值属性
         onChange: () =>
           formApi?.setFieldValue('resultSpecification', undefined),
-        options: getDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE),
         placeholder: '请选择结果值类型',
       },
       rules: 'required',
@@ -153,7 +153,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
     },
@@ -163,7 +163,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_RESULT_TYPE),
         placeholder: '请选择结果值类型',
       },
     },
@@ -244,7 +244,7 @@ export function useSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_INDICATOR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_INDICATOR_TYPE),
         placeholder: '请选择检测项类型',
       },
     },

@@ -14,7 +14,7 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { Badge, Button, DatePicker, message, Select, Tabs } from 'antdv-next';
@@ -60,10 +60,7 @@ const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
 });
 const activeTab = ref<WorkbenchTab>(PmsWorkbenchTab.ALL); // 当前事项类型
 const tabs = PmsWorkbenchTabOptions;
-const priorityOptions = getDictOptions(
-  DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
-  'number',
-);
+const priorityOptions = getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY);
 const countData = ref<PmsWorkbenchCountRespVO>({
   requirementCount: 0,
   taskCount: 0,

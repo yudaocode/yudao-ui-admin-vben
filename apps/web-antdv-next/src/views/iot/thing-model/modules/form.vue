@@ -17,7 +17,7 @@ import {
   IoTDataSpecsDataTypeEnum,
   IoTThingModelTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
 import { cloneDeep, isEmpty } from '@vben/utils';
 
@@ -125,9 +125,7 @@ function buildEmptyFormData(): ThingModelFormData {
 }
 
 /** 回显数据时，规整各分支字段确保子表单可绑定 */
-function normalizeFormData(
-  result: IotThingModelRespVO,
-): ThingModelFormData {
+function normalizeFormData(result: IotThingModelRespVO): ThingModelFormData {
   const next: any = { ...result, type: Number(result.type) };
   if (isEmpty(next.property)) {
     next.dataType = IoTDataSpecsDataTypeEnum.INT;
@@ -214,7 +212,7 @@ function removeDataSpecs(val: any) {
       <FormItem :rules="ThingModelFormRules.type" label="功能类型" name="type">
         <RadioGroup v-model:value="formData.type">
           <RadioButton
-            v-for="dict in getDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
             :key="String(dict.value)"
             :value="Number(dict.value)"
           >

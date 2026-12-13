@@ -15,7 +15,7 @@ import { onBeforeRouteLeave } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
@@ -44,7 +44,7 @@ import TrialBalanceDialog from './modules/trial-balance-dialog.vue';
 
 defineOptions({ name: 'FmsInitialBalance' });
 
-const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
+const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE);
 
 /** 辅助核算余额 */
 type AssistBalance = FmsInitialBalanceRespVO['assistBalances'][number];

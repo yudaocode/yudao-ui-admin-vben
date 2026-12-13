@@ -7,7 +7,7 @@ import type { DataSpecsNumberData } from '#/api/iot/thing-model';
 import { computed } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { useVModel } from '@vueuse/core';
 import { FormItem, Input, Select } from 'antdv-next';
@@ -21,7 +21,7 @@ const dataSpecs = useVModel(
 ) as Ref<DataSpecsNumberData>;
 
 const unitOptions = computed(() =>
-  getDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT, 'string'),
+  getStringDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT),
 ); // 单位字典选项
 
 /** 单位下拉变化时，拆出 unitName 与 unit 回写 */

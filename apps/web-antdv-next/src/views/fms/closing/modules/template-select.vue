@@ -9,7 +9,7 @@ import { computed, ref } from 'vue';
 import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Dropdown, Menu, message, Table, Tabs } from 'antdv-next';
@@ -29,9 +29,8 @@ const emit = defineEmits<{
   select: [template?: FmsClosingTemplateRespVO];
 }>();
 
-const categoryOptions = getDictOptions(
+const categoryOptions = getIntDictOptions(
   DICT_TYPE.FMS_CLOSING_TEMPLATE_CATEGORY,
-  'number',
 );
 
 /** 弹窗数据 */

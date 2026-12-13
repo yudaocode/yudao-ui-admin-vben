@@ -12,7 +12,7 @@ import {
   MesProWorkOrderSourceTypeEnum,
   MesProWorkOrderTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { Button } from 'antdv-next';
 
@@ -62,7 +62,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS),
       },
       dependencies: {
         triggerFields: [''],
@@ -113,10 +113,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: headerReadonly,
-        options: getDictOptions(
-          DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_SOURCE_TYPE),
         placeholder: '请选择工单来源',
         // 工单来源变更：非客户订单时清空来源单据编号和客户
         onChange: async (value: number) => {
@@ -150,7 +147,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: headerReadonly,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE),
         placeholder: '请选择工单类型',
         // 工单类型变更：非代工/采购时清空供应商
         onChange: async (value: number) => {
@@ -304,7 +301,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE),
         placeholder: '请选择工单类型',
       },
     },
@@ -603,7 +600,7 @@ export function useWorkOrderSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_ORDER_STATUS),
         placeholder: '请选择工单状态',
       },
     },

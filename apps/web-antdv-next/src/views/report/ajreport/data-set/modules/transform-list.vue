@@ -7,7 +7,7 @@ import { computed, ref, toRaw } from 'vue';
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import { Alert, Button, Input, message, Select, Table } from 'antdv-next';
@@ -70,9 +70,8 @@ function getStageOptions(item: TransformRow) {
 
 /** 转换类型的选项：没有脚本权限时不提供脚本类型（已有的保留以便显示）；前置处理不提供 dict */
 function getTypeOptions(item: TransformRow) {
-  return getDictOptions(
+  return getStringDictOptions(
     DICT_TYPE.REPORT_AJ_DATA_SET_TRANSFORM_TYPE,
-    'string',
   ).filter((option) => {
     const value = option.value as string;
     if (isBeforeStage(item) && !AJ_SCRIPT_TRANSFORM_TYPES.includes(value)) {

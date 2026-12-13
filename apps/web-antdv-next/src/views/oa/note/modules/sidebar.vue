@@ -2,7 +2,7 @@
 import type { OaNoteCategoryApi } from '#/api/oa/note/category';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 defineOptions({ name: 'OaNoteSidebar' });
 
@@ -68,7 +68,7 @@ const emit = defineEmits<{
       全部类型
     </div>
     <div
-      v-for="dict in getDictOptions(DICT_TYPE.OA_NOTE_TYPE, 'number')"
+      v-for="dict in getIntDictOptions(DICT_TYPE.OA_NOTE_TYPE)"
       :key="dict.value"
       class="flex h-10 cursor-pointer items-center rounded px-3 hover:bg-accent"
       :class="{

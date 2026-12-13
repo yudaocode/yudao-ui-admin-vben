@@ -5,7 +5,7 @@ import { onMounted, reactive, ref } from 'vue';
 
 import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
 import {
@@ -192,9 +192,10 @@ onMounted(() => {
             allow-clear
             class="w-full"
             :options="[
-              ...getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number').map(
-                (dict) => ({ label: dict.label, value: dict.value as any }),
-              ),
+              ...getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).map((dict) => ({
+                label: dict.label,
+                value: dict.value as any,
+              })),
             ]"
           />
         </FormItem>

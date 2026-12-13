@@ -10,7 +10,7 @@ import {
   MesMaintenTypeEnum,
   MesToolStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { Button } from 'antdv-next';
@@ -163,7 +163,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS),
       },
       rules: z.number().default(MesToolStatusEnum.STORE),
     },
@@ -173,7 +173,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_MAINTEN_TYPE),
         placeholder: '请选择保养维护类型',
       },
     },
@@ -263,7 +263,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -385,7 +385,7 @@ export function useToolSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_TM_TOOL_STATUS),
         placeholder: '请选择状态',
       },
     },

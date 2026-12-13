@@ -16,7 +16,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, Page, Spinner, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { formatDateTime, getAllPageItems, parseId } from '@vben/utils';
@@ -111,7 +111,7 @@ const cards = computed(() =>
   })),
 ); // 状态统计卡片
 const typeDistribution = computed(() =>
-  getDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE, 'number').map((option) => ({
+  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).map((option) => ({
     type: option.value,
     name: option.label,
     count: overview.value.typeCountMap[option.value] || 0,
@@ -136,7 +136,7 @@ const statusDistribution = computed(() => {
     [PmsWorkItemStatusType.PROCESSING]: overview.value.processingCount,
     [PmsWorkItemStatusType.COMPLETED]: overview.value.completedCount,
   };
-  return getDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE, 'number').map(
+  return getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map(
     (option) => ({
       name: option.label,
       count: statusCountMap[option.value] ?? 0,

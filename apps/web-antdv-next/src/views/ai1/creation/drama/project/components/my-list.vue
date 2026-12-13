@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaProjectRespVO } from '#/api/ai1/creation/drama/project';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { message } from 'antdv-next';
 
@@ -44,7 +44,7 @@ function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '全部',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_PROJECT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_PROJECT_STATUS),
       },
     },
     {
@@ -54,7 +54,7 @@ function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '全部',
         allowClear: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_STATUS),
       },
     },
   ];

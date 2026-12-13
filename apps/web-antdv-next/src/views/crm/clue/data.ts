@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
 import { getSimpleUserList } from '#/api/system/user';
@@ -37,7 +37,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '客户来源',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_SOURCE),
         placeholder: '请选择客户来源',
       },
     },
@@ -104,7 +104,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '客户行业',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
         placeholder: '请选择客户行业',
       },
     },
@@ -113,7 +113,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '客户级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_CUSTOMER_LEVEL),
         placeholder: '请选择客户级别',
       },
     },
