@@ -11,19 +11,19 @@ export interface AppLink {
   type?: APP_LINK_TYPE_ENUM; // 链接的类型
 }
 
-/** APP 链接类型（需要特殊处理，例如商品详情） */
+/** APP 链接类型（需要特殊处理，例如商品详情）；只在内存里比较，不写入装修数据 */
 export enum APP_LINK_TYPE_ENUM {
   ACTIVITY_COMBINATION, // 拼团活动
-  ACTIVITY_POINT, // 积分商城活动
   ACTIVITY_SECKILL, // 秒杀活动
+  ACTIVITY_POINT, // 积分商城活动
   ARTICLE_DETAIL, // 文章详情
   COUPON_DETAIL, // 优惠券详情
   DIY_PAGE_DETAIL, // 自定义页面详情
   PRODUCT_CATEGORY_LIST, // 品类列表
-  PRODUCT_DETAIL_COMBINATION, // 拼团商品详情
-  PRODUCT_DETAIL_NORMAL, // 商品详情
-  PRODUCT_DETAIL_SECKILL, // 秒杀商品详情
   PRODUCT_LIST, // 商品列表
+  PRODUCT_DETAIL_NORMAL, // 商品详情
+  PRODUCT_DETAIL_COMBINATION, // 拼团商品详情
+  PRODUCT_DETAIL_SECKILL, // 秒杀商品详情
 }
 
 /** APP 链接列表（做一下持久化？） */

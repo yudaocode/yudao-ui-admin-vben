@@ -9,24 +9,15 @@ import VueDraggable from 'vuedraggable';
 /** 拖拽组件封装 */
 defineOptions({ name: 'Draggable' });
 
-const props = defineProps({
-  modelValue: {
-    type: Array,
-    default: () => [],
-  }, // 绑定值
-  emptyItem: {
-    type: Object,
-    default: () => ({}),
-  }, // 空的元素：点击添加按钮时，创建元素并添加到列表；默认为空对象
-  limit: {
-    type: Number,
-    default: Number.MAX_VALUE,
-  }, // 数量限制：默认为 0，表示不限制
-  min: {
-    type: Number,
-    default: 1,
-  }, // 最小数量：默认为1
-});
+const props = withDefaults(
+  defineProps<{
+    emptyItem?: unknown; // 空的元素：点击添加按钮时，深拷贝后添加到列表；默认为空对象，字符串列表传 ''
+    limit?: number; // 数量限制：0 表示不限制
+    min?: number; // 最小数量
+    modelValue: any[]; // 绑定值
+  }>(),
+  { emptyItem: () => ({}), limit: 0, min: 1 },
+);
 
 const emit = defineEmits<{ 'update:modelValue': [value: any[]] }>();
 
@@ -34,7 +25,7 @@ const formData = useVModel(props, 'modelValue', emit);
 
 /** 处理添加 */
 function handleAdd() {
-  return formData.value.push(cloneDeep(props.emptyItem || {}));
+  return formData.value.push(cloneDeep(props.emptyItem));
 }
 
 /** 处理删除 */
@@ -79,7 +70,7 @@ function handleDelete(index: number) {
       </div>
     </template>
   </VueDraggable>
-  <Tooltip :title="limit < Number.MAX_VALUE ? `最多添加${limit}个` : undefined">
+  <Tooltip :title="limit > 0 ? `最多添加${limit}个` : undefined">
     <Button
       type="primary"
       ghost

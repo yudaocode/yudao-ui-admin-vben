@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { PropType } from 'vue';
+
 import type { NavigationBarProperty } from './components/mobile/navigation-bar/config';
 import type { DiyComponent, DiyComponentLibrary, PageConfig } from './util';
 
@@ -43,7 +45,10 @@ defineOptions({
 });
 
 const props = defineProps({
-  modelValue: { type: [String, Object], default: undefined }, // 页面配置，支持 Json 字符串；新页面的 property 可能为空
+  modelValue: {
+    type: [String, Object] as PropType<PageConfig | string>,
+    default: undefined,
+  }, // 页面配置，支持 Json 字符串；新页面的 property 可能为空
   title: { type: String, default: '' }, // 标题
   libs: { type: Array<DiyComponentLibrary>, default: () => [] }, // 组件库
   showNavigationBar: { type: Boolean, default: true }, // 是否显示顶部导航栏
@@ -52,7 +57,11 @@ const props = defineProps({
   previewUrl: { type: String, default: '' }, // 预览地址：提供了预览地址，才会显示预览按钮
 });
 
-const emits = defineEmits(['reset', 'save', 'update:modelValue']);
+const emits = defineEmits<{
+  reset: [];
+  save: [];
+  'update:modelValue': [value: PageConfig | string];
+}>();
 
 const qrcode = useQRCode(() => props.previewUrl, {
   errorCorrectionLevel: 'H',

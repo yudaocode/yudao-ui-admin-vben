@@ -5,7 +5,7 @@ import type {
   DiyPagePropertyUpdateRequestVO,
 } from '#/api/mall/promotion/diy/page';
 import type { DiyTemplatePropertyRespVO } from '#/api/mall/promotion/diy/template';
-import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components'; // 商城的 DIY 组件，在 DiyEditor 目录下
+import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -144,7 +144,7 @@ async function submitForm() {
   }
 }
 
-/** 刷新当前 Tab */
+/** 编辑器重置时，记录当前编辑的页面后刷新当前 Tab */
 function handleEditorReset() {
   sessionStorage.setItem(DIY_PAGE_INDEX_KEY, `${selectedTemplateItem.value}`);
   refreshTab();

@@ -51,13 +51,7 @@ watch(
   <ComponentContainerProperty v-model="formData.style">
     <ElForm label-width="80px" :model="formData">
       <ElCard header="搜索热词" class="property-group" shadow="never">
-        <Draggable
-          v-model="formData.hotKeywords"
-          :empty-item="{
-            type: 'input',
-            placeholder: '请输入热词',
-          }"
-        >
+        <Draggable v-model="formData.hotKeywords" empty-item="" :min="0">
           <template #default="{ index }">
             <ElInput
               v-model="formData.hotKeywords[index]"

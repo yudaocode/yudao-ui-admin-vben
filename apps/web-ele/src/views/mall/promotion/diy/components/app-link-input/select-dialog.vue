@@ -60,9 +60,10 @@ const [DetailSelectModal, detailSelectModalApi] = useVbenModal({
 
 defineExpose({ open });
 
-/** 打开弹窗 */
-async function open(link: string) {
-  activeAppLink.value.path = link;
+/** 打开弹窗：新建的热区还没有链接，按空链接处理 */
+async function open(link = '') {
+  // 进入页面时先重置 activeAppLink，保留当前链接：自定义链接不在列表里，直接确定时不能被清空
+  activeAppLink.value = { name: '', path: link };
   modalApi.open();
   // 滚动到当前的链接
   const group = APP_LINK_GROUP_LIST.find((group) =>
@@ -83,8 +84,11 @@ async function open(link: string) {
 
 /** 处理 APP 链接选中 */
 function handleAppLinkSelected(appLink: AppLink) {
+  // 只有不同链接时才更新（避免重复触发）
   if (!isSameLink(appLink.path, activeAppLink.value.path)) {
-    activeAppLink.value = appLink;
+    // 拷贝后再改 path，不改写 APP_LINK_GROUP_LIST 常量；新链接的 path 为空时沿用当前 path
+    const path = appLink.path || activeAppLink.value.path;
+    activeAppLink.value = { ...appLink, path };
   }
   switch (appLink.type) {
     case APP_LINK_TYPE_ENUM.PRODUCT_CATEGORY_LIST: {

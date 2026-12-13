@@ -96,8 +96,6 @@ const routes: RouteRecordRaw[] = [
         name: 'DiyPageDecorate',
         meta: {
           title: '页面装修',
-          noCache: false,
-          hidden: true,
           activePath: '/mall/promotion/diy-template/diy-page',
         },
         component: () =>

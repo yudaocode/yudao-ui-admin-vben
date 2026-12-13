@@ -8,6 +8,8 @@ import type {
 import { onMounted, ref, unref } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { useTabs } from '@vben/hooks';
+
 import { ElLoading, ElMessage } from 'element-plus';
 
 import {
@@ -19,6 +21,7 @@ import { DiyEditor, PAGE_LIBS } from '#/views/mall/promotion/diy/components';
 defineOptions({ name: 'DiyPageDecorate' });
 
 const route = useRoute();
+const { refreshTab } = useTabs();
 
 const formData = ref<DiyPagePropertyRespVO>();
 
@@ -49,6 +52,11 @@ async function submitForm() {
   }
 }
 
+/** 编辑器重置时，刷新当前 Tab */
+function handleEditorReset() {
+  refreshTab();
+}
+
 /** 初始化 */
 onMounted(() => {
   if (!route.params.id) {
@@ -65,6 +73,7 @@ onMounted(() => {
     v-model="formData!.property"
     :title="formData!.name"
     :libs="PAGE_LIBS"
+    @reset="handleEditorReset"
     @save="submitForm"
   />
 </template>

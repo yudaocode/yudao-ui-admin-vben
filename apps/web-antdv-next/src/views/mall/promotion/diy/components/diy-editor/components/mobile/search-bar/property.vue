@@ -51,13 +51,7 @@ watch(
   <ComponentContainerProperty v-model="formData.style">
     <Form :model="formData" :label-col="{ style: { width: '80px' } }">
       <Card title="搜索热词" class="property-group">
-        <Draggable
-          v-model="formData.hotKeywords"
-          :empty-item="{
-            type: 'input',
-            placeholder: '请输入热词',
-          }"
-        >
+        <Draggable v-model="formData.hotKeywords" empty-item="" :min="0">
           <template #default="{ index }">
             <Input
               v-model:value="formData.hotKeywords[index]"

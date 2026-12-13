@@ -5,7 +5,7 @@ import type {
   DiyPagePropertyUpdateRequestVO,
 } from '#/api/mall/promotion/diy/page';
 import type { DiyTemplatePropertyRespVO } from '#/api/mall/promotion/diy/template';
-import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components'; // 商城的 DIY 组件，在 DiyEditor 目录下
+import type { DiyComponentLibrary } from '#/views/mall/promotion/diy/components';
 
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -67,9 +67,8 @@ async function getPageDetail(id: any) {
   }
 }
 
-/** 模板选项切换 */
-function handleTemplateItemChange(valObj: any) {
-  const val = valObj.target.value;
+/** 模板选项切换：入参是选项下标，重置后恢复页面时也直接传下标 */
+function handleTemplateItemChange(val: number) {
   // 缓存模版编辑数据
   currentFormDataMap.value.set(
     templateItems.value[selectedTemplateItem.value]?.name || '',
@@ -139,7 +138,7 @@ async function submitForm() {
   }
 }
 
-/** 刷新当前 Tab */
+/** 编辑器重置时，记录当前编辑的页面后刷新当前 Tab */
 function handleEditorReset() {
   sessionStorage.setItem(DIY_PAGE_INDEX_KEY, `${selectedTemplateItem.value}`);
   refreshTab();
@@ -197,7 +196,7 @@ onMounted(async () => {
         :value="selectedTemplateItem"
         class="flex items-center"
         size="large"
-        @change="handleTemplateItemChange"
+        @change="(e) => handleTemplateItemChange(e.target.value)"
       >
         <template v-for="item in templateItems" :key="item.key">
           <Radio.Button :value="item.key">

@@ -1,4 +1,3 @@
-// oxlint-disable typescript/require-array-sort-compare
 /** 坐标点 */
 export interface Point {
   x: number;
@@ -57,15 +56,11 @@ export function isContains(hotArea: Rect, point: Point): boolean {
  * @param b 坐标点二
  */
 export function createRect(a: Point, b: Point): Rect {
-  // 计算矩形的范围
-  let [left, left2] = [a.x, b.x].toSorted();
-  left = left ?? 0;
-  left2 = left2 ?? 0;
-  let [top, top2] = [a.y, b.y].toSorted();
-  top = top ?? 0;
-  top2 = top2 ?? 0;
-  const right = left2 + 1;
-  const bottom = top2 + 1;
+  // 计算矩形的范围：按数值取最小、最大坐标（默认 sort 按字符串比较，坐标 ≥ 10 时会算错）
+  const left = Math.min(a.x, b.x);
+  const top = Math.min(a.y, b.y);
+  const right = Math.max(a.x, b.x) + 1;
+  const bottom = Math.max(a.y, b.y) + 1;
   const height = bottom - top;
   const width = right - left;
   return { left, right, top, bottom, height, width };

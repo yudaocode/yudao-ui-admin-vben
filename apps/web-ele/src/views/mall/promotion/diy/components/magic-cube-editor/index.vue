@@ -23,7 +23,7 @@ const props = defineProps({
   modelValue: {
     type: Array as () => Rect[],
     default: () => [],
-  }, // 热区列表
+  }, // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
   rows: {
     type: Number,
     default: 4,
@@ -38,7 +38,11 @@ const props = defineProps({
   }, // 方块大小，单位px，默认75px
 });
 
-const emit = defineEmits(['update:modelValue', 'hotAreaSelected']);
+// 载荷是调用方传入的扩展元素加上新建的 Rect，不能标成调用方的元素类型
+const emit = defineEmits<{
+  hotAreaSelected: [hotArea: any, index: number]; // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）
+  'update:modelValue': [value: any[]];
+}>();
 
 /** 方块 */
 type Cube = {

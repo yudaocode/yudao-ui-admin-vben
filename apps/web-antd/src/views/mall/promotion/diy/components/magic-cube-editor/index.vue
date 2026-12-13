@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import type { Point, Rect } from './util';
 
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
+
+import { useElementSize } from '@vueuse/core';
 
 import { createRect, isContains, isOverlap } from './util';
 
@@ -23,7 +25,7 @@ const props = defineProps({
   modelValue: {
     type: Array as () => Rect[],
     default: () => [],
-  }, // 热区列表
+  }, // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
   rows: {
     type: Number,
     default: 4,
@@ -38,7 +40,11 @@ const props = defineProps({
   }, // 方块大小，单位px，默认75px
 });
 
-const emit = defineEmits(['update:modelValue', 'hotAreaSelected']);
+// 载荷是调用方传入的扩展元素加上新建的 Rect，不能标成调用方的元素类型
+const emit = defineEmits<{
+  hotAreaSelected: [hotArea: any, index: number]; // 回传 modelValue 里的原元素（魔方项、导航栏单元格等）
+  'update:modelValue': [value: any[]];
+}>();
 
 /** 方块 */
 type Cube = {
@@ -46,6 +52,16 @@ type Cube = {
 } & Point;
 
 const cubes = ref<Cube[][]>([]); // 魔方矩阵：所有的方块
+
+const containerRef = ref<HTMLElement>();
+const { width: containerWidth } = useElementSize(containerRef);
+const actualCubeSize = computed(() => {
+  if (!containerWidth.value || !props.cols) return props.cubeSize;
+  return Math.min(
+    props.cubeSize,
+    Math.floor(containerWidth.value / props.cols),
+  );
+}); // 实际方块大小：面板宽度不够时按列数等分，方块和热区都按它定位
 
 /** 监听行数、列数变化 */
 watch(
@@ -200,54 +216,58 @@ function eachCube(callback: (x: number, y: number, cube: Cube) => void) {
 }
 </script>
 <template>
-  <table class="relative border-collapse border-spacing-0">
-    <!-- 底层：魔方矩阵 -->
-    <tbody>
-      <tr v-for="(rowCubes, row) in cubes" :key="row">
-        <td
-          v-for="(cube, col) in rowCubes"
-          :key="col"
-          class="box-border cursor-pointer border text-center align-middle hover:bg-primary-100 active:bg-primary-200"
-          :class="[{ active: cube.active }]"
-          :style="{
-            width: `${cubeSize}px`,
-            height: `${cubeSize}px`,
-          }"
-          @click="handleCubeClick(row, col)"
-          @mouseenter="handleCellHover(row, col)"
-        >
-          <IconifyIcon icon="lucide:plus" class="inline-block size-6" />
-        </td>
-      </tr>
-    </tbody>
-    <!-- 顶层：热区 -->
-    <div
-      v-for="(hotArea, index) in hotAreas"
-      :key="index"
-      class="absolute box-border flex items-center justify-center border border-primary bg-primary-200"
-      :style="{
-        top: `${cubeSize * hotArea.top}px`,
-        left: `${cubeSize * hotArea.left}px`,
-        height: `${cubeSize * hotArea.height}px`,
-        width: `${cubeSize * hotArea.width}px`,
-      }"
-      @click="handleHotAreaSelected(hotArea, index)"
-      @mouseover="exitHotAreaSelectMode"
-    >
-      <!-- 右上角热区删除按钮 -->
+  <div ref="containerRef" class="w-full">
+    <table class="relative border-collapse border-spacing-0">
+      <!-- 底层：魔方矩阵 -->
+      <tbody>
+        <tr v-for="(rowCubes, row) in cubes" :key="row">
+          <td
+            v-for="(cube, col) in rowCubes"
+            :key="col"
+            class="box-border cursor-pointer border text-center align-middle hover:bg-primary-100 active:bg-primary-200"
+            :class="{ 'bg-primary-100': cube.active }"
+            :style="{
+              width: `${actualCubeSize}px`,
+              height: `${actualCubeSize}px`,
+            }"
+            @click="handleCubeClick(row, col)"
+            @mouseenter="handleCellHover(row, col)"
+          >
+            <IconifyIcon icon="lucide:plus" class="inline-block size-6" />
+          </td>
+        </tr>
+      </tbody>
+      <!-- 顶层：热区 -->
       <div
-        v-if="selectedHotAreaIndex === index && hotArea.width && hotArea.height"
-        class="absolute -right-2 -top-2 z-[1] size-6 h-4 w-4 items-center rounded-lg bg-card"
-        @click="handleDeleteHotArea(index)"
+        v-for="(hotArea, index) in hotAreas"
+        :key="index"
+        class="absolute box-border flex items-center justify-center border border-primary bg-primary-200"
+        :style="{
+          top: `${actualCubeSize * hotArea.top}px`,
+          left: `${actualCubeSize * hotArea.left}px`,
+          height: `${actualCubeSize * hotArea.height}px`,
+          width: `${actualCubeSize * hotArea.width}px`,
+        }"
+        @click="handleHotAreaSelected(hotArea, index)"
+        @mouseover="exitHotAreaSelectMode"
       >
-        <IconifyIcon
-          icon="lucide:x"
-          class="inset-0 items-center bg-primary text-white"
-        />
+        <!-- 右上角热区删除按钮 -->
+        <div
+          v-if="
+            selectedHotAreaIndex === index && hotArea.width && hotArea.height
+          "
+          class="absolute -right-2 -top-2 z-[1] size-6 h-4 w-4 items-center rounded-lg bg-card"
+          @click="handleDeleteHotArea(index)"
+        >
+          <IconifyIcon
+            icon="lucide:x"
+            class="inset-0 items-center bg-primary text-white"
+          />
+        </div>
+        <span v-if="hotArea.width">
+          {{ `${hotArea.width}×${hotArea.height}` }}
+        </span>
       </div>
-      <span v-if="hotArea.width">
-        {{ `${hotArea.width}×${hotArea.height}` }}
-      </span>
-    </div>
-  </table>
+    </table>
+  </div>
 </template>
