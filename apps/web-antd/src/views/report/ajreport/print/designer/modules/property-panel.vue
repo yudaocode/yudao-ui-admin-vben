@@ -23,7 +23,7 @@ import {
   Switch,
 } from 'ant-design-vue';
 
-import ColorPicker from '#/components/color-picker/color-picker.vue';
+import { ColorPicker } from '#/components/color-picker';
 
 import DraftInput from './draft-input.vue';
 import OptionEditor from './option-editor.vue';

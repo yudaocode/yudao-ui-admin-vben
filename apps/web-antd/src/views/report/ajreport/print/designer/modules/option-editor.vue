@@ -7,7 +7,7 @@ import { getSwitchContract } from '@vben/plugins/ajreport/runtime';
 
 import { Select, Switch } from 'ant-design-vue';
 
-import ColorPicker from '#/components/color-picker/color-picker.vue';
+import { ColorPicker } from '#/components/color-picker';
 
 import DraftInput from './draft-input.vue';
 
