@@ -13,6 +13,7 @@ export * from './biz-mp-enum';
 export * from './biz-oa-enum';
 export * from './biz-pay-enum';
 export * from './biz-pms-enum';
+export * from './biz-report-enum';
 export * from './biz-system-enum';
 export * from './biz-wms-enum';
 export * from './core';

@@ -6,6 +6,7 @@ import { computed, ref, toRaw } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
+import { AJ_DATA_SET_PERMISSION } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -20,7 +21,6 @@ import {
 import { verifyDataSetParam } from '#/api/report/ajreport/data-set';
 
 import {
-  AJ_DATA_SET_PERMISSION,
   AJ_EDITOR_MODE,
   AJ_PARAM_TYPE_OPTIONS,
   AJ_VALIDATION_RULE_TEMPLATE,

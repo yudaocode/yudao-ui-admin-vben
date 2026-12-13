@@ -3,20 +3,23 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AjDataSetRespVO } from '#/api/report/ajreport/data-set';
 import type { AjDataSourceRespVO } from '#/api/report/ajreport/data-source';
 
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import {
+  AJ_DATA_SET_CACHE_TIME_MAX,
+  AJ_DATA_SET_TYPE,
+  AJ_QUERY_MAX_LENGTH,
+  CommonStatusEnum,
+  DICT_TYPE,
+} from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
+import { AJ_CODE_PATTERN } from '@vben/plugins/ajreport';
 
 import { z } from '#/adapter/form';
 import { getSimpleDataSourceList } from '#/api/report/ajreport/data-source';
 
 import {
   AJ_CACHE_TIME_TIP,
-  AJ_CODE_PATTERN,
-  AJ_DATA_SET_CACHE_TIME_MAX,
-  AJ_DATA_SET_TYPE,
   AJ_HTTP_HEADER_PLACEHOLDER,
   AJ_HTTP_METHOD_OPTIONS,
-  AJ_QUERY_MAX_LENGTH,
 } from './constants';
 
 /** 数据源下拉的选项：值为数据源编码 */

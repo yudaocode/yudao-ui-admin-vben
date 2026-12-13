@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { AJ_DATA_SET_PERMISSION, DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
@@ -24,7 +24,6 @@ import {
 } from '#/api/report/ajreport/data-set';
 import { $t } from '#/locales';
 
-import { AJ_DATA_SET_PERMISSION } from './constants';
 import { useGridColumns, useGridFormSchema } from './data';
 import CopyForm from './modules/copy-form.vue';
 import Form from './modules/form.vue';

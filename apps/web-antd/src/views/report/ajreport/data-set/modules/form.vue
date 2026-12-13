@@ -1,11 +1,8 @@
 <!-- 数据集新增和编辑表单 -->
 <script lang="ts" setup>
-import type {
-  AjDataSourceFamily,
-  ParamRow,
-  SqlParamHint,
-  TransformRow,
-} from '../constants';
+import type { AjDataSourceFamily } from '@vben/constants';
+
+import type { ParamRow, SqlParamHint, TransformRow } from '../constants';
 
 import type {
   AjDataSetParam,
@@ -18,6 +15,14 @@ import type { AjDataSourceRespVO } from '#/api/report/ajreport/data-source';
 import { computed, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  AJ_DATA_SET_TYPE,
+  AJ_DATA_SOURCE_FAMILY,
+  AJ_PAGE_PARAM_NAMES,
+  AJ_SAMPLE_RESULT_MAX_LENGTH,
+  AJ_TRANSFORM_SCRIPT_MAX_LENGTH,
+  AJ_VALIDATION_SCRIPT_MAX_LENGTH,
+} from '@vben/constants';
 
 import {
   Button,
@@ -40,8 +45,6 @@ import { getSimpleDataSourceList } from '#/api/report/ajreport/data-source';
 import { $t } from '#/locales';
 
 import {
-  AJ_DATA_SET_TYPE,
-  AJ_DATA_SOURCE_FAMILY,
   AJ_DEFAULT_HTTP_HEADER,
   AJ_DYNAMIC_SQL_EXAMPLE,
   AJ_DYNAMIC_SQL_TIP,
@@ -52,12 +55,8 @@ import {
   AJ_MONGODB_QUERY_EXAMPLE,
   AJ_MYBATIS_SQL_EXAMPLE,
   AJ_MYBATIS_SQL_TIP,
-  AJ_PAGE_PARAM_NAMES,
   AJ_REDIS_QUERY_EXAMPLE,
-  AJ_SAMPLE_RESULT_MAX_LENGTH,
   AJ_SAMPLE_RESULT_MAX_TEXT,
-  AJ_TRANSFORM_SCRIPT_MAX_LENGTH,
-  AJ_VALIDATION_SCRIPT_MAX_LENGTH,
   getDataSourceFamily,
   getQueryEditorTip,
 } from '../constants';

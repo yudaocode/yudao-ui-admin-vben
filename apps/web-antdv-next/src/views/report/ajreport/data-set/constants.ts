@@ -1,8 +1,11 @@
+import type { AjDataSourceFamily } from '@vben/constants';
+
 import type {
   AjDataSetParam,
   AjDataSetTransform,
 } from '#/api/report/ajreport/data-set';
 
+import { AJ_DATA_SOURCE_FAMILY, AJ_TRANSFORM_TYPE } from '@vben/constants';
 import { AJ_MONACO_MODE } from '@vben/plugins/ajreport/components';
 
 /**
@@ -16,38 +19,12 @@ export type ParamRow = AjDataSetParam & { nameLocked?: boolean };
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
 export type TransformRow = AjDataSetTransform & { key: number };
 
-/** 数据集权限码 */
-export const AJ_DATA_SET_PERMISSION = {
-  QUERY: 'report:aj:data-set:query',
-  CREATE: 'report:aj:data-set:create',
-  UPDATE: 'report:aj:data-set:update',
-  DELETE: 'report:aj:data-set:delete',
-  COPY: 'report:aj:data-set:copy',
-  SCRIPT: 'report:aj:data-set:script', // 脚本权限：JS 校验规则、JS/Groovy 数据转换
-} as const;
-
-/** 数据集类型取值，与后端 AjDataSetTypeEnum 一致 */
-export const AJ_DATA_SET_TYPE = { SQL: 'sql', HTTP: 'http' } as const;
-
-/** 编码类字段允许的字符：英文字母、数字、下划线 */
-export const AJ_CODE_PATTERN = /^\w+$/;
-
 /** 经 HTTP 请求执行的数据源类型，与后端 AjDataSourceTypeEnum 的 Family.HTTP 一致 */
 const AJ_HTTP_DATA_SOURCE_TYPES = new Set(['elasticsearch_sql', 'http']);
 /** MongoDB 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.MONGODB 一致 */
 const AJ_MONGODB_DATA_SOURCE_TYPES = new Set(['mongodb']);
 /** Redis 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.REDIS 一致 */
 const AJ_REDIS_DATA_SOURCE_TYPES = new Set(['redis']);
-
-/** 数据源的执行方式，与后端 AjDataSourceTypeEnum.Family 一致：数据集表单按它切换查询写法、参数说明 */
-export const AJ_DATA_SOURCE_FAMILY = {
-  JDBC: 'jdbc',
-  HTTP: 'http',
-  MONGODB: 'mongodb',
-  REDIS: 'redis',
-} as const;
-export type AjDataSourceFamily =
-  (typeof AJ_DATA_SOURCE_FAMILY)[keyof typeof AJ_DATA_SOURCE_FAMILY];
 
 /** 数据源类型转执行方式；数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库 */
 export function getDataSourceFamily(
@@ -81,20 +58,6 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
   "key": "report:sales:\${month}"
 }`;
 
-/** 数据转换类型取值，与后端 AjDataSetTransformTypeEnum 一致；js、javaBean 是脚本，需要脚本权限 */
-export const AJ_TRANSFORM_TYPE = {
-  JS: 'js',
-  GROOVY: 'javaBean',
-  DICT: 'dict',
-} as const;
-/** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
-export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' } as const;
-/** 属于脚本的转换类型 */
-export const AJ_SCRIPT_TRANSFORM_TYPES: string[] = [
-  AJ_TRANSFORM_TYPE.JS,
-  AJ_TRANSFORM_TYPE.GROOVY,
-];
-
 /**
  * 代码编辑器（AjMonacoEditor）的模式：Monaco 语言 id，同 @vben/plugins/ajreport/components 的 AJ_MONACO_MODE；
  * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
@@ -120,12 +83,6 @@ export const AJ_PARAM_TYPE_OPTIONS = [
   { label: 'sql（脚本返回 SQL 片段）', value: 'sql' },
 ];
 
-/** 数据集结果缓存时长上限（秒），同后端 AjDataSetSaveReqVO.CACHE_TIME_MAX */
-export const AJ_DATA_SET_CACHE_TIME_MAX = 86_400;
-
-/** 分页参数名：数据集里带这两个参数时名称不可改 */
-export const AJ_PAGE_PARAM_NAMES = new Set(['pageNo', 'pageSize']);
-
 /** HTTP 数据集的请求方法（后端按 HttpMethod 接受其他方法，例如导入的定义） */
 export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'GET', value: 'GET' },
@@ -134,16 +91,8 @@ export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'DELETE', value: 'DELETE' },
 ];
 
-/** 查询内容长度上限，同后端 AjDataSetSaveReqVO.QUERY_MAX_LENGTH */
-export const AJ_QUERY_MAX_LENGTH = 21_845;
-/** 结果样例长度上限，同后端 AjDataSetSaveReqVO.SAMPLE_RESULT_MAX_LENGTH */
-export const AJ_SAMPLE_RESULT_MAX_LENGTH = 262_144;
 /** 结果样例超长时，单个文本值截短到的长度 */
 export const AJ_SAMPLE_RESULT_MAX_TEXT = 200;
-/** 参数校验规则长度上限 */
-export const AJ_VALIDATION_SCRIPT_MAX_LENGTH = 2048;
-/** 数据转换内容长度上限 */
-export const AJ_TRANSFORM_SCRIPT_MAX_LENGTH = 10_800;
 
 /**
  * 参数提示的种类，对应后端 AjSqlTemplate 的规则：

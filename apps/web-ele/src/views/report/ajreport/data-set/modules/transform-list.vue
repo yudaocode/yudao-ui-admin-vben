@@ -6,7 +6,13 @@ import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  AJ_DATA_SET_PERMISSION,
+  AJ_SCRIPT_TRANSFORM_TYPES,
+  AJ_TRANSFORM_STAGE,
+  AJ_TRANSFORM_TYPE,
+  DICT_TYPE,
+} from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
@@ -22,13 +28,9 @@ import {
 } from 'element-plus';
 
 import {
-  AJ_DATA_SET_PERMISSION,
   AJ_GROOVY_TRANSFORM_TEMPLATE,
   AJ_JS_TRANSFORM_TEMPLATE,
   AJ_SCRIPT_TRANSFORM_EDITOR,
-  AJ_SCRIPT_TRANSFORM_TYPES,
-  AJ_TRANSFORM_STAGE,
-  AJ_TRANSFORM_TYPE,
 } from '../constants';
 import ScriptEditor from './script-editor.vue';
 
