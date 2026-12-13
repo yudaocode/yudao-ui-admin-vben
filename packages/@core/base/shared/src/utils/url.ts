@@ -1,6 +1,6 @@
 import { openWindow } from './window';
 
-const SAFE_PROTOCOLS = new Set(['http:', 'https:']);
+const SAFE_PROTOCOLS = new Set(['blob:', 'http:', 'https:']);
 
 /**
  * URL 验证
