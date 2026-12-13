@@ -26,7 +26,7 @@ export namespace OaVehicleApplyApi {
     fileUrls?: string[]; // 附件地址列表
     userName?: string; // 申请人姓名
     deptName?: string; // 申请部门
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

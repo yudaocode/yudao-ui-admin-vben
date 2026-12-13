@@ -12,7 +12,7 @@ export namespace OaAttendanceApi {
     deptName?: string; // 部门名称
     type: number; // 考勤类型
     status: number; // 考勤状态
-    attendanceTime: string; // 考勤时间
+    attendanceTime: Date; // 考勤时间
     attendanceIp?: string; // 考勤 IP
     remark?: string; // 备注
     createTime?: Date; // 创建时间

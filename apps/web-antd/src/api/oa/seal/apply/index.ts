@@ -39,7 +39,7 @@ export namespace OaSealApplyApi {
     processInstanceId?: string; // 流程实例编号
     actualUseTime?: Date; // 实际用印时间
     actualReturnTime?: Date; // 实际归还时间
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

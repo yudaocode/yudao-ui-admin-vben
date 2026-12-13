@@ -19,7 +19,7 @@ export namespace AuthApi {
     accessToken: string;
     refreshToken: string;
     userId: number;
-    expiresTime: number;
+    expiresTime: Date;
   }
 
   /** 扫码登录二维码 */

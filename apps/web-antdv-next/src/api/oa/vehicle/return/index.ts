@@ -25,7 +25,7 @@ export namespace OaVehicleReturnApi {
     deptName?: string; // 申请部门
     applyNo?: string; // 用车申请单号
     vehicleNo?: string; // 车牌号
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

@@ -20,7 +20,7 @@ export namespace OaPlanApi {
     startTime: Date; // 开始时间
     endTime: Date; // 结束时间
     fileUrls: string[]; // 附件地址列表
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 
   /** OA 工作计划报表 */

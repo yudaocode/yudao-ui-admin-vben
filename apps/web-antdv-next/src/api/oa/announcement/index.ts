@@ -20,7 +20,7 @@ export namespace OaAnnouncementApi {
     receiverUserNames?: string[]; // 接收人用户昵称列表
     readStatus?: boolean; // 当前接收人是否已读
     forwarded?: boolean; // 当前接收人是否已转发给下属
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

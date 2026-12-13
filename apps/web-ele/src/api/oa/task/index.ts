@@ -42,7 +42,7 @@ export namespace OaTaskApi {
     receiverUserIds: number[]; // 接收人用户编号列表
     receivers?: TaskReceiver[]; // 接收人列表
     logs?: TaskLog[]; // 反馈日志列表
-    publishTime?: string; // 发布时间
+    publishTime?: Date; // 发布时间
     createTime?: Date; // 创建时间
     updateTime?: Date; // 修改时间
   }

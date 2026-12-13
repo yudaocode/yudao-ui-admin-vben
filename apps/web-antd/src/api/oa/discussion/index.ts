@@ -23,7 +23,7 @@ export namespace OaDiscussionApi {
     voteStartTime?: Date; // 投票开始时间
     voteEndTime?: Date; // 投票结束时间
     voteOptions?: OaDiscussionVoteApi.VoteOption[]; // 投票选项列表
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

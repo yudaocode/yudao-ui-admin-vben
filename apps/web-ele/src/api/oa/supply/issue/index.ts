@@ -25,7 +25,7 @@ export namespace OaSupplyIssueApi {
     creatorName?: string; // 申请人
     deptName?: string; // 申请部门
     useType?: number; // 使用类型
-    createTime?: string; // 申请时间
+    createTime?: Date; // 申请时间
   }
 }
 

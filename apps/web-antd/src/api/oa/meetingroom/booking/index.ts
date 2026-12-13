@@ -29,7 +29,7 @@ export namespace OaMeetingRoomBookingApi {
     processInstanceId?: string; // 流程实例编号
     remark?: string; // 备注
     fileUrls: string[]; // 附件
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 
