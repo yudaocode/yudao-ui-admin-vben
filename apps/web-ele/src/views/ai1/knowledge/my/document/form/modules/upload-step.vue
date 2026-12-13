@@ -13,7 +13,7 @@ import type { AxiosProgressEvent } from '#/api/infra/file';
 import { computed, getCurrentInstance, inject, reactive, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { generateAcceptedFileTypes, isHttpUrl } from '@vben/utils';
+import { getAcceptString, isHttpUrl } from '@vben/utils';
 
 import {
   ElButton,
@@ -89,7 +89,7 @@ const maxFileSize = 15; // 最大文件大小(MB)
 
 // 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型
 const acceptedFileTypes = computed(() =>
-  generateAcceptedFileTypes(supportedFileTypes),
+  getAcceptString(supportedFileTypes),
 );
 
 /** 表单数据 */

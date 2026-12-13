@@ -5,7 +5,8 @@ import {
   checkFileType,
   getAcceptString,
   getUploadLimit,
-} from '../upload';
+  isImageFile,
+} from '../file';
 
 function createFile(name: string, type = '') {
   return new File(['x'], name, { type });
@@ -92,10 +93,38 @@ describe('getUploadLimit', () => {
 describe('getAcceptString', () => {
   it('should add dots and new Office extensions, keep MIME types', () => {
     expect(getAcceptString(['doc', '.XLS', 'ppt', 'pdf'])).toBe(
-      '.doc,.docx,.XLS,.xlsx,.ppt,.pptx,.pdf',
+      '.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf',
     );
     expect(getAcceptString(['image/jpeg', 'png'])).toBe('image/jpeg,.png');
     expect(getAcceptString([])).toBe('');
     expect(getAcceptString([' ', 'p12'])).toBe('.p12');
+  });
+
+  it('should keep wildcard MIME types and remove duplicates', () => {
+    expect(getAcceptString(['image/*', 'video/mp4'])).toBe('image/*,video/mp4');
+    expect(getAcceptString(['DOC', 'DOCX', 'doc'])).toBe('.doc,.docx');
+  });
+
+  it('should cover the knowledge document types (old generateAcceptedFileTypes)', () => {
+    expect(
+      getAcceptString(['TXT', 'MARKDOWN', 'PDF', 'XLSX', 'XLS', 'DOC', 'MD']),
+    ).toBe('.txt,.markdown,.pdf,.xlsx,.xls,.doc,.docx,.md');
+  });
+});
+
+describe('isImageFile', () => {
+  it('should judge by file extension', () => {
+    expect(isImageFile('a.PNG')).toBe(true);
+    expect(isImageFile('a.pdf')).toBe(false);
+    expect(isImageFile('')).toBe(false);
+    expect(isImageFile(undefined)).toBe(false);
+  });
+
+  it('should support MIME, dotted and plain accepts', () => {
+    expect(isImageFile('a.jpg', ['image/jpeg'])).toBe(true);
+    expect(isImageFile('a.svg', ['image/*'])).toBe(true);
+    expect(isImageFile('a.png', ['.png'])).toBe(true);
+    expect(isImageFile('a.png', ['jpg'])).toBe(false);
+    expect(isImageFile('a.png', [])).toBe(false);
   });
 });

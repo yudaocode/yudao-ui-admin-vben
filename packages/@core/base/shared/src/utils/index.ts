@@ -5,6 +5,7 @@ export * from './dom';
 export * from './download';
 export * from './encrypt';
 export * from './error';
+export * from './file';
 export * from './format-number';
 export * from './id';
 export * from './inference';
@@ -19,7 +20,6 @@ export * from './to';
 export * from './tree';
 export * from './unique';
 export * from './update-css-variables';
-export * from './upload';
 export * from './url';
 export * from './util';
 export * from './uuid'; // add by 芋艿：从 vben2.0 复制

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { getFileNameFromUrl, isImage } from '@vben/utils';
+import { getFileNameFromUrl, isImageFile } from '@vben/utils';
 
 defineOptions({ name: 'BpmTaskEvidence' });
 
@@ -47,7 +47,7 @@ function normalizeAttachments(attachments?: null | string | string[]) {
 
 /** 判断是否图片附件 */
 function isImageAttachment(url: string) {
-  return isImage(getFileNameFromUrl(url));
+  return isImageFile(getFileNameFromUrl(url));
 }
 </script>
 
