@@ -11,7 +11,7 @@ import type {
 import { ref, watch } from 'vue';
 
 import {
-  copyValueToTarget,
+  assignExistingKeys,
   formatToFraction,
   getNestedValue,
   isEmpty,
@@ -82,7 +82,7 @@ const skuList = ref<SkuRow[]>([createEmptySku()]);
 function batchAdd() {
   validateProperty();
   formData.value!.skus!.forEach((item: SkuRow) => {
-    copyValueToTarget(item, skuList.value[0]);
+    assignExistingKeys(item, skuList.value[0]);
   });
 }
 
