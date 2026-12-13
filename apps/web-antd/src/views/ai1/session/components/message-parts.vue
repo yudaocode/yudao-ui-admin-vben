@@ -32,10 +32,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  answer: [
-    ask: SessionMessageAskData,
-    answers: SessionMessageAskAnswer[],
-  ]; // 回答提问
+  answer: [ask: SessionMessageAskData, answers: SessionMessageAskAnswer[]]; // 回答提问
 }>();
 
 const latestTodoPart = computed(() =>
@@ -174,6 +171,7 @@ function isLastPart(part: SessionMessagePart) {
     margin: 18px 0 8px;
     font-size: 15px;
     line-height: 1.6;
+    color: hsl(var(--foreground));
   }
 
   :deep(h1) {
@@ -187,10 +185,16 @@ function isLastPart(part: SessionMessagePart) {
   :deep(ul),
   :deep(ol) {
     margin-bottom: 10px;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
   }
 
   :deep(li) {
     margin: 4px 0 4px 20px;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
   }
 
   :deep(ul > li) {

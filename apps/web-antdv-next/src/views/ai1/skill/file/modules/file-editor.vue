@@ -277,10 +277,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
             class="mb-3 whitespace-pre-wrap break-words rounded border border-primary/30 bg-primary/5 px-3 py-2 font-mono text-sm leading-relaxed"
             v-text="preview.frontmatter"
           ></div>
-          <MarkdownView
-            class="skill-markdown-preview"
-            :content="preview.body"
-          />
+          <MarkdownView :content="preview.body" />
         </div>
       </div>
     </template>
@@ -288,11 +285,3 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
     <DraftModal v-if="skillId" @apply="handleApplyDraft" />
   </div>
 </template>
-
-<style scoped>
-/* 深色主题：MarkdownView 正文、标题、列表固定为浅色主题文字色，这里改用主题前景色，浅色主题保持原样 */
-.dark .skill-markdown-preview,
-.dark .skill-markdown-preview :deep(:is(h1, h2, h3, h4, h5, h6, ul, ol, li)) {
-  color: hsl(var(--foreground));
-}
-</style>

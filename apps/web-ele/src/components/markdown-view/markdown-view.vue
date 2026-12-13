@@ -11,13 +11,19 @@ import hljs from 'highlight.js';
 
 import 'highlight.js/styles/vs2015.min.css';
 
-// 定义组件属性
-const props = defineProps<MarkdownViewProps>();
+// html、linkify、breaks 同 markdown-it，默认关闭；调用方按保存时的渲染选项开启，使预览与保存结果一致
+const props = withDefaults(defineProps<MarkdownViewProps>(), {
+  html: false,
+  linkify: false,
+  breaks: false,
+});
 
-const { copy } = useClipboard(); // 初始化 copy 到粘贴板
+const { copy } = useClipboard({ legacy: true }); // 初始化 copy 到粘贴板；非安全上下文没有 Clipboard API 时退回 execCommand
 const contentRef = ref<HTMLElement | null>(null);
+// 代码块复制原文：按渲染顺序保存在组件内，HTML 中只放序号，避免净化改写或移除属性中的原文
+let copyTexts: string[] = [];
 
-const HTML_ATTR_ESCAPES: Record<string, string> = {
+const HTML_ESCAPES: Record<string, string> = {
   '"': '&quot;',
   '&': '&amp;',
   "'": '&#39;',
@@ -25,46 +31,71 @@ const HTML_ATTR_ESCAPES: Record<string, string> = {
   '>': '&gt;',
 };
 
-/** 转义写入 HTML 属性的代码原文：避免闭合属性注入事件，浏览器读取 dataset 时还原为原文 */
-function escapeHtmlAttr(value: string) {
-  return value.replaceAll(
-    /["&'<>]/g,
-    (char) => HTML_ATTR_ESCAPES[char] ?? char,
-  );
+/** 转义写入 HTML 的代码原文 */
+function escapeHtml(value: string) {
+  return value.replaceAll(/["&'<>]/g, (char) => HTML_ESCAPES[char] ?? char);
 }
 
-const md = new MarkdownIt({
-  highlight(str, lang) {
-    if (lang && hljs.getLanguage(lang)) {
-      try {
-        const copyHtml = `<div id="copy" data-copy='${escapeHtmlAttr(str)}' style="position: absolute; right: 10px; top: 5px; color: #fff;cursor: pointer;">复制</div>`;
-        return `<pre style="position: relative;">${copyHtml}<code class="hljs">${hljs.highlight(str, { language: lang, ignoreIllegals: true }).value}</code></pre>`;
-      } catch {}
-    }
-    return ``;
-  },
-});
+const md = computed(
+  () =>
+    new MarkdownIt({
+      html: props.html,
+      linkify: props.linkify,
+      breaks: props.breaks,
+      highlight(str, lang) {
+        // 语言标记、代码正文均来自不可信输入，输出 HTML 前必须转义；复制原文只放序号，不写入属性
+        const languageHtml = `<span style="position: absolute; left: 10px; top: 5px; color: #fff;">${escapeHtml(lang || 'text')}</span>`;
+        const copyHtml = `<div id="copy" data-copy-index="${copyTexts.push(str) - 1}" style="position: absolute; right: 10px; top: 5px; color: #fff;cursor: pointer;">复制</div>`;
+        let codeHtml = escapeHtml(str);
+        if (lang && hljs.getLanguage(lang)) {
+          try {
+            codeHtml = hljs.highlight(str, {
+              language: lang,
+              ignoreIllegals: true,
+            }).value;
+          } catch {}
+        }
+        return `<pre style="position: relative;">${languageHtml}${copyHtml}<code class="hljs">${codeHtml}</code></pre>`;
+      },
+    }),
+);
 
-/** 渲染 markdown */
+/** 渲染 markdown，经 DOMPurify 净化后输出，开启内嵌 HTML 时不保留脚本、事件和危险协议 */
 const renderedMarkdown = computed(() => {
-  return md.render(props.content);
+  // 每次渲染重新收集复制原文，序号与本次输出的代码块一一对应
+  copyTexts = [];
+  return md.value.render(props.content);
 });
 
 /** 初始化 */
 onMounted(async () => {
   // 添加 copy 监听
-  contentRef.value?.addEventListener('click', (e: any) => {
-    if (e.target.id === 'copy') {
-      copy(e.target?.dataset?.copy);
-      ElMessage.success('复制成功!');
+  contentRef.value?.addEventListener('click', (e: MouseEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.id !== 'copy') {
+      return;
     }
+    // 按序号取回原文；仅接受渲染生成的十进制序号，空白、负数、小数等非法值或越界（如内嵌 HTML 伪造的复制按钮）时不复制
+    const index = target.dataset.copyIndex;
+    if (index === undefined || !/^(?:0|[1-9]\d*)$/.test(index)) {
+      return;
+    }
+    const text = copyTexts[Number(index)];
+    if (text === undefined) {
+      return;
+    }
+    copy(text);
+    ElMessage.success('复制成功!');
   });
 });
 </script>
 
 <template>
-  <!-- eslint-disable-next-line vue/no-v-html -->
-  <div ref="contentRef" class="markdown-view" v-html="renderedMarkdown"></div>
+  <div
+    ref="contentRef"
+    class="markdown-view"
+    v-dompurify-html="renderedMarkdown"
+  ></div>
 </template>
 
 <style lang="scss">
@@ -74,7 +105,7 @@ onMounted(async () => {
   font-size: 0.95rem;
   font-weight: 400;
   line-height: 1.6rem;
-  color: #3b3e55;
+  color: hsl(var(--foreground)); // 跟随主题明暗，标题、列表继承此颜色
   text-align: left;
   letter-spacing: 0;
 
@@ -128,7 +159,7 @@ onMounted(async () => {
   h6 {
     margin: 24px 0 8px;
     font-weight: 600;
-    color: #3b3e55;
+    color: inherit;
   }
 
   h1 {
@@ -168,7 +199,7 @@ onMounted(async () => {
     margin: 0 0 8px;
     font-size: 16px;
     line-height: 24px;
-    color: #3b3e55; // var(--color-CG600);
+    color: inherit;
   }
 
   li {
@@ -194,7 +225,7 @@ onMounted(async () => {
     margin-bottom: 1rem;
     font-size: 16px;
     line-height: 24px;
-    color: #3b3e55; // var(--color-G900);
+    color: inherit;
     list-style-type: disc;
   }
 
