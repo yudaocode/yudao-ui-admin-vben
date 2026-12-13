@@ -5,7 +5,7 @@ import type { CrmProductRespVO } from '#/api/crm/product';
 
 import { nextTick, onMounted, ref, watch } from 'vue';
 
-import { buildShortUUID, erpPriceMultiply } from '@vben/utils';
+import { buildShortId, erpPriceMultiply } from '@vben/utils';
 
 import { InputNumber, Select } from 'antdv-next';
 
@@ -33,7 +33,7 @@ const productOptions = ref<CrmProductRespVO[]>([]);
 /** 添加产品 */
 async function handleAdd() {
   const row = {
-    id: buildShortUUID('crm-product'),
+    id: buildShortId('crm-product'),
     count: 1,
   };
   const { row: insertedRow } = await gridApi.grid.insertAt(row, -1);
@@ -81,7 +81,7 @@ function handleUpdateValue(row: any) {
     row.contractPrice = row.sellingPrice;
   }
   if (index === -1) {
-    row.id = buildShortUUID('crm-product');
+    row.id = buildShortId('crm-product');
     tableData.value.push(row);
   } else {
     tableData.value[index] = row;

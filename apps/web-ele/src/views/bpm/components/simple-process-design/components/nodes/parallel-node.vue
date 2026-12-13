@@ -5,7 +5,7 @@ import { inject, nextTick, ref, watch } from 'vue';
 
 import { BpmNodeTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { buildShortUUID as generateUUID } from '@vben/utils';
+import { buildShortId as generateUUID } from '@vben/utils';
 
 import { ElButton, ElInput } from 'element-plus';
 
