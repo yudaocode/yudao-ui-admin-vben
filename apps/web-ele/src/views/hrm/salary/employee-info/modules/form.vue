@@ -8,7 +8,7 @@ import { computed, reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 import {
@@ -433,9 +433,8 @@ watch(
               placeholder="请选择调整原因"
             >
               <ElOption
-                v-for="item in getDictOptions(
+                v-for="item in getIntDictOptions(
                   DICT_TYPE.HRM_SALARY_CHANGE_REASON,
-                  'number',
                 )"
                 :key="String(item.value)"
                 :label="item.label"

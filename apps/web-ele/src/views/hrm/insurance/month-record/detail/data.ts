@@ -5,7 +5,7 @@ import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/mon
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { InsuranceSchemeSelect } from '#/views/hrm/insurance/scheme/components';
 import {
@@ -131,7 +131,7 @@ export function useEmployeeRecordFormSchema(
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_INSURANCE_EMP_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_INSURANCE_EMP_STATUS),
         disabled: true,
       },
     },

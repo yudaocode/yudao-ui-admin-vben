@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -30,7 +30,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '日程类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE),
         placeholder: '请选择日程类型',
       },
       rules: z.number().default(OA_SCHEDULE_TYPE.REMINDER),
@@ -40,7 +40,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         placeholder: '请选择优先级',
       },
       rules: z.number().default(OA_PRIORITY.NORMAL),
@@ -158,7 +158,7 @@ export function useGridFormSchema(
       label: '日程类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE),
         clearable: true,
         placeholder: '请选择日程类型',
       },
@@ -168,7 +168,7 @@ export function useGridFormSchema(
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         clearable: true,
         placeholder: '请选择优先级',
       },

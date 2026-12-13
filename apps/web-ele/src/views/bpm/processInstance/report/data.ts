@@ -8,7 +8,7 @@ import type { BpmProcessInstanceRespVO } from '#/api/bpm/process-instance';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { NumberRangeInput } from '#/components/number-range-input';
@@ -104,10 +104,7 @@ export function useGridFormSchema(
       componentProps: {
         placeholder: '请选择流程状态',
         clearable: true,
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
       },
     },
     {
@@ -180,41 +177,40 @@ export function useGridColumns(
   formFields: FormField[] = [],
 ): VxeTableGridOptions['columns'] {
   // 基础列配置
-  const baseColumns: VxeGridPropTypes.Columns<BpmProcessInstanceRespVO> =
-    [
-      {
-        field: 'name',
-        title: '流程名称',
-        minWidth: 250,
-        fixed: 'left',
+  const baseColumns: VxeGridPropTypes.Columns<BpmProcessInstanceRespVO> = [
+    {
+      field: 'name',
+      title: '流程名称',
+      minWidth: 250,
+      fixed: 'left',
+    },
+    {
+      field: 'startUser.nickname',
+      title: '流程发起人',
+      minWidth: 200,
+    },
+    {
+      field: 'status',
+      title: '流程状态',
+      minWidth: 120,
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS },
       },
-      {
-        field: 'startUser.nickname',
-        title: '流程发起人',
-        minWidth: 200,
-      },
-      {
-        field: 'status',
-        title: '流程状态',
-        minWidth: 120,
-        cellRender: {
-          name: 'CellDict',
-          props: { type: DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS },
-        },
-      },
-      {
-        field: 'startTime',
-        title: '发起时间',
-        minWidth: 180,
-        formatter: 'formatDateTime',
-      },
-      {
-        field: 'endTime',
-        title: '结束时间',
-        minWidth: 180,
-        formatter: 'formatDateTime',
-      },
-    ];
+    },
+    {
+      field: 'startTime',
+      title: '发起时间',
+      minWidth: 180,
+      formatter: 'formatDateTime',
+    },
+    {
+      field: 'endTime',
+      title: '结束时间',
+      minWidth: 180,
+      formatter: 'formatDateTime',
+    },
+  ];
 
   // 动态表单字段列配置：根据表单字段生成对应的列，从 formVariables 中获取值
   const formFieldColumns = formFields.map((item) => ({

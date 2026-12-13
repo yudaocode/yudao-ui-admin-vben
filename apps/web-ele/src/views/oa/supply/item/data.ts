@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -61,7 +61,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '类别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY),
         placeholder: '请选择类别',
       },
       rules: 'required',
@@ -71,7 +71,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '管理类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE),
         placeholder: '请选择管理类型',
       },
       rules: 'required',
@@ -242,7 +242,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '类别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_CATEGORY),
         clearable: true,
         placeholder: '请选择类别',
       },
@@ -252,7 +252,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '管理类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SUPPLY_MANAGE_TYPE),
         clearable: true,
         placeholder: '请选择管理类型',
       },

@@ -3,7 +3,7 @@ import type { VxeGridPropTypes } from '#/adapter/vxe-table';
 import type { ArticleCategorySimpleRespVO } from '#/api/mall/promotion/article/category';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleArticleCategoryList } from '#/api/mall/promotion/article/category';
@@ -80,7 +80,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '是否热门',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },
@@ -89,7 +89,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '是否轮播图',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },
@@ -116,7 +116,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -160,7 +160,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },

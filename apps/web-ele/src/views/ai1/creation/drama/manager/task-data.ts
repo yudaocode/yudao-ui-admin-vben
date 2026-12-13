@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaTaskRespVO } from '#/api/ai1/creation/drama/task';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
@@ -24,7 +24,7 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '全部类型',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_TASK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_TASK_TYPE),
       },
     },
     {
@@ -34,7 +34,7 @@ export function useTaskGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.AI_DRAMA_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_DRAMA_STATUS),
       },
     },
     {

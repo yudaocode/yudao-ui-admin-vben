@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 
@@ -36,7 +36,7 @@ export function useGridFormSchema(events: ReportFormEvents): VbenFormSchema[] {
       defaultValue: OA_PLAN_TYPE.DAY,
       componentProps: {
         isButton: true,
-        options: getDictOptions(DICT_TYPE.OA_PLAN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PLAN_TYPE),
         onChange: () => events.onTypeChange(),
       },
     },

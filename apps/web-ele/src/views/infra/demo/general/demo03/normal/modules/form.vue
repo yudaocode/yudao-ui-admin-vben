@@ -10,7 +10,7 @@ import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElDatePicker,
@@ -149,9 +149,8 @@ const [Modal, modalApi] = useVbenModal({
       <ElFormItem label="性别" prop="sex">
         <ElRadioGroup v-model="formData.sex">
           <ElRadio
-            v-for="(dict, index) in getDictOptions(
+            v-for="(dict, index) in getIntDictOptions(
               DICT_TYPE.SYSTEM_USER_SEX,
-              'number',
             )"
             :key="index"
             :label="dict.value"

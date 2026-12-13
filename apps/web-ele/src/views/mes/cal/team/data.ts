@@ -5,7 +5,7 @@ import type { MesCalTeamRespVO } from '#/api/mes/cal/team';
 import { h } from 'vue';
 
 import { DICT_TYPE, MesAutoCodeRuleCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -71,7 +71,7 @@ export function useFormSchema(
       label: '班组类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE),
       },
       rules: 'selectRequired',
     },
@@ -116,7 +116,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE),
         placeholder: '请选择班组类型',
       },
     },

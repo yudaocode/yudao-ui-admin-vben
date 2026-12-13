@@ -3,7 +3,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiVideoRespVO } from '#/api/ai1/creation/video';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import {
+  getBoolDictOptions,
+  getIntDictOptions,
+  getStringDictOptions,
+} from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -31,7 +35,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择创作类型',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.AI_VIDEO_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE),
       },
     },
     {
@@ -41,7 +45,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择平台',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        options: getStringDictOptions(DICT_TYPE.AI_PLATFORM),
       },
     },
     {
@@ -51,7 +55,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.AI_VIDEO_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_VIDEO_STATUS),
       },
     },
     {
@@ -61,7 +65,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择是否公开',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
     },
     {

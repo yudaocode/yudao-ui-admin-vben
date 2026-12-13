@@ -6,7 +6,7 @@ import { computed, nextTick, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 import {
@@ -293,10 +293,7 @@ const [Modal, modalApi] = useVbenModal({
             placeholder="请选择交通方式"
           >
             <ElOption
-              v-for="item in getDictOptions(
-                DICT_TYPE.OA_TRANSPORT_TYPE,
-                'number',
-              )"
+              v-for="item in getIntDictOptions(DICT_TYPE.OA_TRANSPORT_TYPE)"
               :key="String(item.value)"
               :label="item.label"
               :value="item.value"

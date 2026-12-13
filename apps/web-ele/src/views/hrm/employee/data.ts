@@ -5,7 +5,7 @@ import type { HrmEmployeeApi } from '#/api/hrm/employee';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -121,7 +121,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
         clearable: true,
       },
@@ -193,7 +193,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '聘用形式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE),
         placeholder: '请选择聘用形式',
         clearable: true,
       },
@@ -837,7 +837,7 @@ export function useEmployeePersonalFormSchema(
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
         clearable: true,
       },
@@ -870,7 +870,7 @@ export function useEmployeePersonalFormSchema(
       label: '最高学历',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION),
         placeholder: '请选择最高学历',
         clearable: true,
       },
@@ -890,17 +890,15 @@ export function useEmployeeEntryFormSchema(
   isFieldVisible: (name: string) => boolean,
   formType: string,
 ): VbenFormSchema[] {
-  const entryStatusOptions = getDictOptions(
+  const entryStatusOptions = getIntDictOptions(
     DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS,
-    'number',
   ).filter((item) =>
     formType === 'update'
       ? true
       : HRM_EMPLOYEE_CREATE_ENTRY_STATUSES.includes(item.value as 1 | 2),
   );
-  const nonFormalStatusOptions = getDictOptions(
+  const nonFormalStatusOptions = getIntDictOptions(
     DICT_TYPE.HRM_EMPLOYEE_STATUS,
-    'number',
   ).filter((item) =>
     HRM_EMPLOYEE_NON_FORMAL_STATUSES.includes(
       item.value as 3 | 4 | 5 | 6 | 7 | 8,
@@ -971,7 +969,7 @@ export function useEmployeeEntryFormSchema(
       rules: 'required',
       defaultValue: HrmEmployeeType.FORMAL,
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE),
         disabled: formType === 'update',
         placeholder: '请选择聘用形式',
         clearable: true,
@@ -1276,7 +1274,7 @@ export function useEducationFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: 'required',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_EDUCATION),
         clearable: true,
       },
     },

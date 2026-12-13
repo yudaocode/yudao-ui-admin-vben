@@ -6,7 +6,7 @@ import { h } from 'vue';
 
 import { JsonViewer } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -29,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.USER_TYPE),
         clearable: true,
         placeholder: '请选择用户类型',
       },

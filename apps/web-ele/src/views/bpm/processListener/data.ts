@@ -7,7 +7,7 @@ import {
   CommonStatusEnum,
   DICT_TYPE,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -38,7 +38,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
@@ -48,7 +48,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE),
         placeholder: '请选择类型',
         clearable: true,
       },
@@ -91,9 +91,8 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '值类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
+        options: getStringDictOptions(
           DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE,
-          'string',
         ),
         placeholder: '请选择值类型',
         clearable: true,
@@ -144,7 +143,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择类型',
-        options: getDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE),
         clearable: true,
       },
     },

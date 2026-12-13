@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ConfigRespVO, ConfigSaveReqVO } from '#/api/infra/config';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -59,7 +59,7 @@ export function useFormSchema(): VbenFormSchema<ConfigSaveReqVO>[] {
       label: '是否可见',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       defaultValue: true,
       rules: 'required',
@@ -101,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '系统内置',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_CONFIG_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_CONFIG_TYPE),
         placeholder: '请选择系统内置',
         clearable: true,
       },

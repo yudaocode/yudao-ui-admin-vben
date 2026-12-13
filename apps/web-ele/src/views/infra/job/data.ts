@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { ElTimeline, ElTimelineItem } from 'element-plus';
@@ -119,7 +119,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_JOB_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_JOB_STATUS),
         clearable: true,
         placeholder: '请选择任务状态',
       },

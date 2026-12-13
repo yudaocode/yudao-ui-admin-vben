@@ -9,7 +9,7 @@ import {
   CommonStatusEnum,
   DICT_TYPE,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleModelProviderList } from '#/api/ai1/model/provider';
@@ -37,7 +37,7 @@ export function useModelFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请输入平台',
-        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        options: getStringDictOptions(DICT_TYPE.AI_PLATFORM),
         clearable: true,
       },
       rules: 'required',
@@ -48,7 +48,7 @@ export function useModelFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请输入模型类型',
-        options: getDictOptions(DICT_TYPE.AI_MODEL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_MODEL_TYPE),
         clearable: true,
       },
       dependencies: {
@@ -123,7 +123,7 @@ export function useModelFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -236,7 +236,7 @@ export function useModelGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '全部类型',
-        options: getDictOptions(DICT_TYPE.AI_MODEL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_MODEL_TYPE),
         clearable: true,
       },
     },
@@ -394,7 +394,7 @@ export function useProviderFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择平台',
-        options: getDictOptions(DICT_TYPE.AI_PLATFORM, 'string'),
+        options: getStringDictOptions(DICT_TYPE.AI_PLATFORM),
         clearable: true,
       },
       rules: 'required',
@@ -459,7 +459,7 @@ export function useProviderFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },

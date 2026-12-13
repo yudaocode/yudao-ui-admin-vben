@@ -17,7 +17,7 @@ import {
   ModbusRawDataTypeEnum,
   ModbusRawDataTypeOptions,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElMessage } from 'element-plus';
 
@@ -43,9 +43,7 @@ const propertyList = computed(() => {
 }); // 筛选属性类型的物模型
 
 /** 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP） */
-function isBitIndexVisible(
-  values: Partial<IotDeviceModbusPointRespVO>,
-) {
+function isBitIndexVisible(values: Partial<IotDeviceModbusPointRespVO>) {
   return (
     (values.functionCode === ModbusFunctionCodeEnum.READ_HOLDING_REGISTERS ||
       values.functionCode === ModbusFunctionCodeEnum.READ_INPUT_REGISTERS) &&
@@ -228,7 +226,7 @@ function useFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -298,8 +296,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交请求
-    const data =
-      (await formApi.getValues()) as IotDeviceModbusPointRespVO;
+    const data = (await formApi.getValues()) as IotDeviceModbusPointRespVO;
     try {
       data.deviceId = deviceId.value;
       // 位索引隐藏时（例如改了功能码、数据类型）不提交，后端会清空

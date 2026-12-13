@@ -5,7 +5,7 @@ import type { MesQcPendingInspectRespVO } from '#/api/mes/qc/pending-inspect';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { MdItemSelect } from '#/views/mes/md/item/components';
 
@@ -35,7 +35,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_QC_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_QC_TYPE),
         placeholder: '请选择检验类型',
       },
     },

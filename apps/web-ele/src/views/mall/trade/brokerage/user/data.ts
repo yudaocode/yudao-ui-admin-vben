@@ -4,7 +4,7 @@ import type { BrokerageUserRespVO } from '#/api/mall/trade/brokerage/user';
 
 import { useAccess } from '@vben/access';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { fenToYuan } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
@@ -302,7 +302,7 @@ export function useOrderListFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.BROKERAGE_RECORD_STATUS),
       },
     },
     {

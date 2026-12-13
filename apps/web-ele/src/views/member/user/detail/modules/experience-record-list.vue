@@ -6,7 +6,7 @@ import type { MemberExperienceRecordRespVO } from '#/api/member/experience-recor
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElTag } from 'element-plus';
 
@@ -26,7 +26,7 @@ function useGridFormSchema(): VbenFormSchema[] {
       label: '业务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MEMBER_EXPERIENCE_BIZ_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MEMBER_EXPERIENCE_BIZ_TYPE),
         placeholder: '请选择业务类型',
         clearable: true,
       },

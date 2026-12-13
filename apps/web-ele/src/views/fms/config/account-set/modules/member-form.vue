@@ -6,7 +6,7 @@ import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElAlert,
@@ -34,10 +34,9 @@ const emit = defineEmits<{ success: [] }>();
 
 const accountSet = ref<FmsAccountSetRespVO>(); // 当前账套
 const memberList = ref<FmsAccountUserRespVO[]>([]); // 账套成员列表
-const levelOptions = getDictOptions(
-  DICT_TYPE.FMS_ACCOUNT_USER_LEVEL,
-  'number',
-).map(({ label, value }) => ({ label, value: Number(value) })); // 权限级别选项
+const levelOptions = getIntDictOptions(DICT_TYPE.FMS_ACCOUNT_USER_LEVEL).map(
+  ({ label, value }) => ({ label, value: Number(value) }),
+); // 权限级别选项
 
 /** 移除账套成员 */
 function handleRemove(index: number) {

@@ -6,7 +6,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
 import { getContactListByCustomer } from '#/api/crm/contact';
@@ -133,7 +133,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       component: 'RadioGroup',
       componentProps: {
         isButton: true,
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         placeholder: '请选择是否关键决策人',
       },
       defaultValue: false,
@@ -143,7 +143,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       label: '性别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         placeholder: '请选择性别',
       },
     },

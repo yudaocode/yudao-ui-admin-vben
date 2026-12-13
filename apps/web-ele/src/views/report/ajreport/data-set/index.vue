@@ -10,7 +10,7 @@ import { ref } from 'vue';
 import { useAccess } from '@vben/access';
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
@@ -59,9 +59,8 @@ const [CopyFormModal, copyFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const dataSetTypeOptions = getDictOptions(
+const dataSetTypeOptions = getStringDictOptions(
   DICT_TYPE.REPORT_AJ_DATA_SET_TYPE,
-  'string',
 ); // 数据集类型：新增时选择
 const checkedIds = ref<number[]>([]);
 const exportLoading = ref(false);

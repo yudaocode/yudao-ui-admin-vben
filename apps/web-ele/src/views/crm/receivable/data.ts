@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
 import { getSimpleContractList } from '#/api/crm/contract';
@@ -108,7 +108,8 @@ export function useFormSchema(): VbenFormSchema[] {
               void form.setFieldValue(
                 'price',
                 contract
-                  ? (contract.totalPrice ?? 0) - (contract.totalReceivablePrice ?? 0)
+                  ? (contract.totalPrice ?? 0) -
+                      (contract.totalReceivablePrice ?? 0)
                   : undefined,
               );
             },
@@ -162,7 +163,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '回款方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.CRM_RECEIVABLE_RETURN_TYPE),
         placeholder: '请选择回款方式',
       },
     },

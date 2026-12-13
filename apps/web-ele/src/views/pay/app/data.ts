@@ -5,7 +5,7 @@ import type { PayAppPageItemRespVO } from '#/api/pay/app';
 import { h } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { InputUpload } from '#/components/upload';
@@ -29,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择开启状态',
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
       },
     },
@@ -213,7 +213,7 @@ export function useAppFormSchema(): VbenFormSchema[] {
       component: 'RadioGroup',
       rules: z.number().default(CommonStatusEnum.ENABLE),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {
@@ -302,7 +302,7 @@ export function useChannelFormSchema(formType: string = ''): VbenFormSchema[] {
       component: 'RadioGroup',
       rules: z.number().default(CommonStatusEnum.ENABLE),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
   ];

@@ -4,7 +4,7 @@ import type { TenantSaveReqVO } from '#/api/system/tenant';
 import type { TenantPackageSimpleRespVO } from '#/api/system/tenant-package';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleTenantPackageList } from '#/api/system/tenant-package';
@@ -128,7 +128,7 @@ export function useFormSchema(): VbenFormSchema<TenantSaveReqVO>[] {
       label: '租户状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -172,7 +172,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择状态',
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
     },
     {

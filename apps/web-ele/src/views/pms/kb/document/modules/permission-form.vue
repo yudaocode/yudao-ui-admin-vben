@@ -11,7 +11,7 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import {
@@ -342,9 +342,8 @@ onMounted(async () => {
           <ElTag v-if="row.ownerStatus" type="success">管理员</ElTag>
           <ElSelect v-else v-model="row.level">
             <ElOption
-              v-for="option in getDictOptions(
+              v-for="option in getIntDictOptions(
                 DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL,
-                'number',
               )"
               :key="option.value"
               :label="option.label"

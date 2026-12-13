@@ -6,7 +6,7 @@ import { onMounted, reactive, ref } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { getAllPageItems, parseId } from '@vben/utils';
 
@@ -556,10 +556,7 @@ defineExpose({ refresh: getPlanningData });
         >
           <ElSelect v-model="backlogDraft.type" class="!w-[92px]">
             <ElOption
-              v-for="option in getDictOptions(
-                DICT_TYPE.PMS_WORK_ITEM_TYPE,
-                'number',
-              )"
+              v-for="option in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)"
               :key="option.value"
               :label="option.label"
               :value="option.value"
@@ -777,9 +774,8 @@ defineExpose({ refresh: getPlanningData });
               class="!w-[92px]"
             >
               <ElOption
-                v-for="option in getDictOptions(
+                v-for="option in getIntDictOptions(
                   DICT_TYPE.PMS_WORK_ITEM_TYPE,
-                  'number',
                 )"
                 :key="option.value"
                 :label="option.label"

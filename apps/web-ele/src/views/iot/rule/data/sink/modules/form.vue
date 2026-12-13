@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElForm,
@@ -132,10 +132,7 @@ function handleTypeChange(type: number) {
           @change="(value: any) => handleTypeChange(value as number)"
         >
           <ElOption
-            v-for="dict in getDictOptions(
-              DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM,
-              'number',
-            )"
+            v-for="dict in getIntDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM)"
             :key="String(dict.value)"
             :label="dict.label"
             :value="dict.value"
@@ -188,7 +185,7 @@ function handleTypeChange(type: number) {
       >
         <ElRadioGroup v-model="formData.status">
           <ElRadio
-            v-for="dict in getDictOptions(DICT_TYPE.COMMON_STATUS, 'number')"
+            v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
             :key="String(dict.value)"
             :value="dict.value"
           >

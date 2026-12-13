@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
@@ -129,7 +129,7 @@ export function useBatchSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_QUALITY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_QUALITY_STATUS),
         placeholder: '请选择质量状态',
       },
     },

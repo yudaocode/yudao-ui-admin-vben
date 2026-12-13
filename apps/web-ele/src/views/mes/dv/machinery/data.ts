@@ -9,7 +9,7 @@ import {
   MesAutoCodeRuleCode,
   MesDvMachineryStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -106,7 +106,7 @@ export function useFormSchema(
       label: '设备状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS),
       },
       rules: z.number().default(MesDvMachineryStatusEnum.STOP),
     },
@@ -199,7 +199,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_MACHINERY_STATUS),
         placeholder: '请选择设备状态',
       },
     },

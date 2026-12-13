@@ -13,7 +13,7 @@ import {
   MesProWorkOrderStatusEnum,
   MesProWorkOrderTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -184,10 +184,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_WM_OUTSOURCE_RECEIPT_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_OUTSOURCE_RECEIPT_STATUS),
         placeholder: '请选择单据状态',
       },
     },

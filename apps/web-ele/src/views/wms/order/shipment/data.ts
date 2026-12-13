@@ -6,7 +6,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -53,7 +53,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_ORDER_STATUS),
         placeholder: '请选择单据状态',
       },
       fieldName: 'status',
@@ -100,7 +100,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE),
         placeholder: '请选择出库类型',
       },
       fieldName: 'type',
@@ -347,7 +347,7 @@ export function useFormSchema({
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE),
         placeholder: '请选择出库类型',
       },
       fieldName: 'type',

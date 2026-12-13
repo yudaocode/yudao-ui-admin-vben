@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { erpPriceInputFormatter, fenToYuan, formatDateTime } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择支付渠道',
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
       },
     },
     {
@@ -69,7 +69,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         placeholder: '请选择支付状态',
-        options: getDictOptions(DICT_TYPE.PAY_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PAY_ORDER_STATUS),
       },
     },
     {

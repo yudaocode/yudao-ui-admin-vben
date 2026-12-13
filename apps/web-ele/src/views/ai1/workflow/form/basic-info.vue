@@ -4,7 +4,7 @@ import type { FormRules } from 'element-plus';
 import { ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElForm, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus';
 
@@ -56,7 +56,7 @@ defineExpose({ validate });
         placeholder="请选择状态"
       >
         <ElOption
-          v-for="dict in getDictOptions(DICT_TYPE.COMMON_STATUS, 'number')"
+          v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
           :key="dict.value"
           :label="dict.label"
           :value="dict.value"

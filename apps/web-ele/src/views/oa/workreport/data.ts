@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -159,7 +159,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '汇报状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_WORK_REPORT_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_WORK_REPORT_STATUS),
         clearable: true,
         placeholder: '请选择汇报状态',
       },

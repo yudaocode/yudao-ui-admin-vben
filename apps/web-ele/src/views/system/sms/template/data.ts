@@ -4,7 +4,7 @@ import type { SmsChannelSimpleRespVO } from '#/api/system/sms/channel';
 import type { SmsTemplateSaveReqVO } from '#/api/system/sms/template';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
@@ -34,7 +34,7 @@ export function useFormSchema(): VbenFormSchema<SmsTemplateSaveReqVO>[] {
       label: '短信类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE),
         placeholder: '请选择短信类型',
       },
       rules: 'required',
@@ -74,7 +74,7 @@ export function useFormSchema(): VbenFormSchema<SmsTemplateSaveReqVO>[] {
       label: '开启状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -116,7 +116,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '短信类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE),
         clearable: true,
         placeholder: '请选择短信类型',
       },
@@ -126,7 +126,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '开启状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择开启状态',
       },

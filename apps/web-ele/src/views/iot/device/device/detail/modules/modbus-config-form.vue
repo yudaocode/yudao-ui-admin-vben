@@ -11,7 +11,7 @@ import {
   ModbusFrameFormatEnum,
   ModbusModeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElMessage } from 'element-plus';
 
@@ -144,7 +144,7 @@ const [Form, formApi] = useVbenForm({
       label: '工作模式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_MODBUS_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE),
       },
       dependencies: {
         triggerFields: [''],
@@ -158,7 +158,7 @@ const [Form, formApi] = useVbenForm({
       label: '帧格式',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT),
       },
       dependencies: {
         triggerFields: [''],
@@ -172,7 +172,7 @@ const [Form, formApi] = useVbenForm({
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -189,8 +189,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交请求
-    const data =
-      (await formApi.getValues()) as IotDeviceModbusConfigRespVO;
+    const data = (await formApi.getValues()) as IotDeviceModbusConfigRespVO;
     try {
       data.deviceId = deviceId.value;
       await saveDeviceModbusConfig(data);

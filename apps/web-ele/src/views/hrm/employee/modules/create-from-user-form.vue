@@ -6,7 +6,7 @@ import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElDatePicker,
@@ -96,9 +96,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-async function handleUserChange(
-  users: undefined | UserRespVO | UserRespVO[],
-) {
+async function handleUserChange(users: undefined | UserRespVO | UserRespVO[]) {
   const list = Array.isArray(users) ? users : [];
   if (users && !Array.isArray(users)) {
     list.push(users);
@@ -199,10 +197,7 @@ async function removeRow(index: number) {
           @change="() => handleTypeChange(row)"
         >
           <ElOption
-            v-for="item in getDictOptions(
-              DICT_TYPE.HRM_EMPLOYEE_TYPE,
-              'number',
-            )"
+            v-for="item in getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE)"
             :key="String(item.value)"
             :label="item.label"
             :value="item.value"
@@ -220,9 +215,8 @@ async function removeRow(index: number) {
         />
         <ElSelect v-else v-model="row.status" class="w-full">
           <ElOption
-            v-for="item in getDictOptions(
+            v-for="item in getIntDictOptions(
               DICT_TYPE.HRM_EMPLOYEE_STATUS,
-              'number',
             ).filter((option) =>
               HRM_EMPLOYEE_NON_FORMAL_STATUSES.includes(
                 Number(option.value) as 3 | 4 | 5 | 6 | 7 | 8,

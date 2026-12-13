@@ -31,7 +31,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 import {
   formatDate,
@@ -98,7 +98,7 @@ import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';
 
 defineOptions({ name: 'FmsVoucherCreate' });
 
-const subjectTypeOptions = getDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE, 'number');
+const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE);
 
 /** 分录辅助核算表单项，选择项目前只有类别 */
 interface VoucherEntryAuxiliaryForm extends Partial<

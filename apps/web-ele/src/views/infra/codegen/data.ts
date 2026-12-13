@@ -6,7 +6,7 @@ import type {
 } from '#/api/infra/codegen';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getDataSourceConfigList } from '#/api/infra/data-source-config';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -119,10 +119,7 @@ export function useGenerationInfoBaseFormSchema(): VbenFormSchema[] {
       fieldName: 'templateType',
       label: '生成模板',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE),
         class: 'w-full',
       },
       rules: 'selectRequired',
@@ -132,7 +129,7 @@ export function useGenerationInfoBaseFormSchema(): VbenFormSchema[] {
       fieldName: 'frontType',
       label: '前端类型',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE),
         class: 'w-full',
       },
       rules: 'selectRequired',
@@ -142,7 +139,7 @@ export function useGenerationInfoBaseFormSchema(): VbenFormSchema[] {
       fieldName: 'scene',
       label: '生成场景',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_CODEGEN_SCENE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_CODEGEN_SCENE),
         class: 'w-full',
       },
       rules: 'selectRequired',

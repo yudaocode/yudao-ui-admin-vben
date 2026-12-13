@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeviceGroupList } from '#/api/iot/device/group';
@@ -221,7 +221,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '设备类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_PRODUCT_DEVICE_TYPE),
         placeholder: '请选择设备类型',
         clearable: true,
       },
@@ -231,7 +231,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '设备状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_DEVICE_STATE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_DEVICE_STATE),
         placeholder: '请选择设备状态',
         clearable: true,
       },

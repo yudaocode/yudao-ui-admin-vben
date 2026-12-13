@@ -8,7 +8,7 @@ import { computed, ref, watch } from 'vue';
 
 import { ProfileBaseSetting, z } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElMessage } from 'element-plus';
 
@@ -58,7 +58,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       fieldName: 'sex',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX),
         buttonStyle: 'solid',
         optionType: 'button',
       },

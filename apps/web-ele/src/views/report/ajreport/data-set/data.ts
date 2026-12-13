@@ -4,7 +4,7 @@ import type { AjDataSetRespVO } from '#/api/report/ajreport/data-set';
 import type { AjDataSourceRespVO } from '#/api/report/ajreport/data-source';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleDataSourceList } from '#/api/report/ajreport/data-source';
@@ -178,7 +178,7 @@ export function useFormSchema(
       label: '状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -353,7 +353,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '数据集类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.REPORT_AJ_DATA_SET_TYPE),
         placeholder: '请选择数据集类型',
         clearable: true,
       },

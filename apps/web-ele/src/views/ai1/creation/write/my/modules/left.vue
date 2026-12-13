@@ -17,7 +17,7 @@ import {
   AiWriteTypeEnum,
   DICT_TYPE,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -71,7 +71,7 @@ const targetLanguageOptions = computed(() =>
 
 /** 查询数字字典的选项 */
 function getNumberDictOptions(dictType: string) {
-  return getDictOptions(dictType, 'number').map((item) => ({
+  return getIntDictOptions(dictType).map((item) => ({
     label: item.label,
     value: item.value as number,
   }));

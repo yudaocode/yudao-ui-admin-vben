@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -117,10 +117,7 @@ onMounted(() => {
               class="!w-[240px]"
             >
               <ElOption
-                v-for="dict in getDictOptions(
-                  DICT_TYPE.AI_VIDEO_TYPE,
-                  'number',
-                )"
+                v-for="dict in getIntDictOptions(DICT_TYPE.AI_VIDEO_TYPE)"
                 :key="dict.value"
                 :label="dict.label"
                 :value="dict.value"

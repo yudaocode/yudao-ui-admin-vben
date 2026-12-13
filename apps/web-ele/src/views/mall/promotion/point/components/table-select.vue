@@ -8,7 +8,7 @@ import { computed } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPointActivityPage } from '#/api/mall/promotion/point';
@@ -44,7 +44,7 @@ const formSchema = computed<VbenFormSchema[]>(() => [
     label: '活动状态',
     component: 'Select',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       placeholder: '请选择活动状态',
       clearable: true,
     },

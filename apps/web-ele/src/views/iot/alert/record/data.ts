@@ -5,7 +5,7 @@ import type { IotDeviceRespVO } from '#/api/iot/device/device';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
 import { getSimpleDeviceList } from '#/api/iot/device/device';
@@ -45,7 +45,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '告警级别',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_ALERT_LEVEL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_ALERT_LEVEL),
         placeholder: '请选择告警级别',
         clearable: true,
       },
@@ -95,7 +95,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '是否处理',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         placeholder: '请选择是否处理',
         clearable: true,
       },

@@ -12,7 +12,7 @@ import {
   MesAutoCodeRuleCode,
   MesProWorkOrderStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -98,7 +98,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE),
         placeholder: '请选择退料类型',
       },
       rules: 'required',
@@ -180,7 +180,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_RETURN_ISSUE_TYPE),
         placeholder: '请选择退料类型',
       },
     },

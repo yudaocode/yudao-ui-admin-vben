@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -51,7 +51,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用印类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE),
         placeholder: '请选择用印类型',
       },
       defaultValue: OaSealApplyType.CONTRACT,
@@ -62,7 +62,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '用印方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_USE_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_USE_MODE),
         placeholder: '请选择用印方式',
       },
       defaultValue: OaSealUseMode.ONSITE,
@@ -222,10 +222,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '单据状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(
-          DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS),
         clearable: true,
         placeholder: '请选择单据状态',
       },
@@ -235,7 +232,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用印类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_APPLY_TYPE),
         clearable: true,
         placeholder: '请选择用印类型',
       },
@@ -245,7 +242,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用印方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_USE_MODE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_USE_MODE),
         clearable: true,
         placeholder: '请选择用印方式',
       },
@@ -255,7 +252,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用印状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_SEAL_USE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_SEAL_USE_STATUS),
         clearable: true,
         placeholder: '请选择用印状态',
       },
@@ -265,7 +262,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '紧急',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
         clearable: true,
         placeholder: '请选择',
       },

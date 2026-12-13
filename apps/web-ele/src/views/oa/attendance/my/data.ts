@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -14,7 +14,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '考勤类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE),
         clearable: true,
         placeholder: '请选择考勤类型',
       },
@@ -24,7 +24,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '考勤状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS),
         clearable: true,
         placeholder: '请选择考勤状态',
       },

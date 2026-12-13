@@ -6,7 +6,7 @@ import {
   PromotionConditionTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
@@ -28,7 +28,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '活动状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择活动状态',
         clearable: true,
       },
@@ -140,7 +140,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '条件类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_CONDITION_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_CONDITION_TYPE),
       },
       rules: z.number().default(PromotionConditionTypeEnum.PRICE.type),
     },
@@ -149,7 +149,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '活动范围',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PROMOTION_PRODUCT_SCOPE),
       },
       rules: z.number().default(PromotionProductScopeEnum.ALL.scope),
     },

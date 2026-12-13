@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
@@ -37,13 +37,11 @@ const statusTabOptions = computed(() => {
   for (const item of statusCounts.value) {
     countMap[item.status] = item.count;
   }
-  return getDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS, 'number').map(
-    (item) => ({
-      label: item.label,
-      value: String(item.value),
-      count: countMap[Number(item.value)] ?? 0,
-    }),
-  );
+  return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map((item) => ({
+    label: item.label,
+    value: String(item.value),
+    count: countMap[Number(item.value)] ?? 0,
+  }));
 });
 
 const [FormModal, formModalApi] = useVbenModal({

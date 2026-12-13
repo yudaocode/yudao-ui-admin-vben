@@ -5,7 +5,7 @@ import type { DeliveryPickUpStoreSimpleRespVO } from '#/api/mall/trade/delivery/
 import { markRaw } from 'vue';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { convertToInteger, formatToFraction } from '@vben/utils';
 
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
@@ -29,7 +29,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '订单类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_ORDER_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_ORDER_TYPE),
         placeholder: '请选择订单类型',
         clearable: true,
       },
@@ -39,7 +39,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '订单状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_ORDER_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_ORDER_STATUS),
         placeholder: '请选择订单状态',
         clearable: true,
       },
@@ -49,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '支付方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
+        options: getStringDictOptions(DICT_TYPE.PAY_CHANNEL_CODE),
         placeholder: '请选择支付方式',
         clearable: true,
       },
@@ -68,7 +68,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '订单来源',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TERMINAL, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TERMINAL),
         placeholder: '请选择订单来源',
         clearable: true,
       },
@@ -78,7 +78,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '配送方式',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE),
         placeholder: '请选择配送方式',
         clearable: true,
       },

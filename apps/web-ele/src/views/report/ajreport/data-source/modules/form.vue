@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { ElAlert, ElButton, ElMessage } from 'element-plus';
 
@@ -221,9 +221,8 @@ const [Modal, modalApi] = useVbenModal({
         await formApi.setValues(buildFormValues(formData.value));
       } else {
         // 新增时，默认选中字典的第一个类型（同源），并设置它的连接项、第三方鉴权默认值
-        const type = getDictOptions(
+        const type = getStringDictOptions(
           DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE,
-          'string',
         )[0]?.value;
         if (type) {
           await formApi.setValues({

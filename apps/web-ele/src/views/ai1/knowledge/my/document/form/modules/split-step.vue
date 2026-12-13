@@ -4,9 +4,7 @@ import type { FormInstance, FormRules } from 'element-plus';
 import type { PropType } from 'vue';
 
 import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
-import type {
-  AiKnowledgeDocumentImportPreviewRespVO,
-} from '#/api/ai1/knowledge/document';
+import type { AiKnowledgeDocumentImportPreviewRespVO } from '#/api/ai1/knowledge/document';
 import type { AiModelRespVO } from '#/api/ai1/model';
 
 import {
@@ -20,7 +18,7 @@ import {
 
 import { useVbenModal } from '@vben/common-ui';
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -89,9 +87,7 @@ const currentFile = ref<any>(null);
 const submitLoading = ref(false);
 const ruleFormRef = ref<FormInstance>();
 const chatModelList = ref<AiModelRespVO[]>([]); // 智能分段模型
-const previewList = ref<
-  AiKnowledgeDocumentImportPreviewRespVO[]
->([]); // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
+const previewList = ref<AiKnowledgeDocumentImportPreviewRespVO[]>([]); // 最近一次导入预览的结果，与 modelData.list 顺序一一对应
 const previewChanged = ref(false); // 是否因提交时结果变化而重新预览
 
 const ruleRules: FormRules = {
@@ -126,9 +122,8 @@ const ruleRules: FormRules = {
   ],
 };
 
-const chunkStrategyOptions = getDictOptions(
+const chunkStrategyOptions = getIntDictOptions(
   DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY,
-  'number',
 );
 
 const parseSummary = computed(() => {

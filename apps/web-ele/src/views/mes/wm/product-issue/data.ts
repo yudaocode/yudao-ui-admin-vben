@@ -12,7 +12,7 @@ import {
   MesAutoCodeRuleCode,
   MesProWorkOrderStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -171,10 +171,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(
-          DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MES_WM_PRODUCT_ISSUE_STATUS),
         placeholder: '请选择单据状态',
       },
     },

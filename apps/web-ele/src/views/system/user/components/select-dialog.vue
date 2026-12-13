@@ -7,7 +7,7 @@ import type { UserRespVO } from '#/api/system/user';
 import { nextTick, ref } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton, ElCol, ElDialog, ElMessage, ElRow } from 'element-plus';
 
@@ -63,7 +63,7 @@ function useUserSelectGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
       },
     },

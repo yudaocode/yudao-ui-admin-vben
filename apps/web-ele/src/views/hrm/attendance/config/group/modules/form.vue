@@ -7,7 +7,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import {
@@ -104,17 +104,14 @@ const dialogTitle = computed(() =>
     : $t('ui.actionTitle.edit', ['考勤组']),
 );
 
-const lateEarlyDeductMethodOptions = getDictOptions(
+const lateEarlyDeductMethodOptions = getIntDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD,
-  'number',
 );
-const absenteeismDeductMethodOptions = getDictOptions(
+const absenteeismDeductMethodOptions = getIntDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_ABSENTEEISM_DEDUCT_METHOD,
-  'number',
 );
-const misscardDeductMethodOptions = getDictOptions(
+const misscardDeductMethodOptions = getIntDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_MISSCARD_DEDUCT_METHOD,
-  'number',
 );
 
 function deductUnitText(method?: number) {

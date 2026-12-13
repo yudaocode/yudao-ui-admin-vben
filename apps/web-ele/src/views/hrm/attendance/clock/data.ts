@@ -6,7 +6,7 @@ import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -99,7 +99,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE),
         placeholder: '请选择打卡类型',
       },
     },
@@ -119,10 +119,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         clearable: true,
         multiple: true,
-        options: getDictOptions(
-          DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE),
         placeholder: '请选择打卡来源',
       },
     },
@@ -311,7 +308,7 @@ export function useClockFormSchema(): VbenFormSchema[] {
       component: 'Select',
       rules: z.number().default(HrmAttendanceClockType.ON_DUTY),
       componentProps: {
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE),
         placeholder: '请选择打卡类型',
       },
     },

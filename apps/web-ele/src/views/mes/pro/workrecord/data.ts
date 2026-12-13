@@ -5,7 +5,7 @@ import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
@@ -40,7 +40,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_WORK_RECORD_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_WORK_RECORD_TYPE),
         placeholder: '请选择操作类型',
       },
     },

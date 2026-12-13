@@ -4,7 +4,7 @@ import type { NumberDictDataType } from '@vben/hooks';
 import { ref, watch } from 'vue';
 
 import { DICT_TYPE, MesWmStockTakingParamTypeEnum } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElOption, ElSelect } from 'element-plus';
 
@@ -39,9 +39,8 @@ const emit = defineEmits<{
   ];
 }>();
 
-const qualityStatusOptions = getDictOptions(
+const qualityStatusOptions = getIntDictOptions(
   DICT_TYPE.MES_WM_QUALITY_STATUS,
-  'number',
 ) as NumberDictDataType[];
 
 const locationWarehouseId = ref<number>(); // 库区选择器临时数据：选仓库后传给库区选择器

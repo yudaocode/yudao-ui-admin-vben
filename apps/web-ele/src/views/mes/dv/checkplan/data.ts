@@ -10,7 +10,7 @@ import {
   MesDvCheckPlanStatusEnum,
   MesDvSubjectTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -84,7 +84,7 @@ export function useFormSchema(
       label: '方案类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE),
       },
       rules: z.number().default(MesDvSubjectTypeEnum.CHECK),
     },
@@ -116,7 +116,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_CYCLE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CYCLE_TYPE),
         placeholder: '请选择周期类型',
       },
       rules: 'selectRequired',
@@ -173,7 +173,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_SUBJECT_TYPE),
         placeholder: '请选择方案类型',
       },
     },
@@ -183,7 +183,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_DV_CHECK_PLAN_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CHECK_PLAN_STATUS),
         placeholder: '请选择状态',
       },
     },

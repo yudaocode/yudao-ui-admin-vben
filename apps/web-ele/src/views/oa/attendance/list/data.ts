@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import {
@@ -28,8 +28,8 @@ export function getAttendanceStatusOptions(type?: number) {
       [OA_ATTENDANCE_TYPE.LEAVE]: [OA_ATTENDANCE_STATUS.LEAVE],
       [OA_ATTENDANCE_TYPE.TRAVEL]: [OA_ATTENDANCE_STATUS.TRAVEL],
     }[type ?? 0] ?? [];
-  return getDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS, 'number').filter(
-    (item) => allowedStatusValues.includes(item.value),
+  return getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS).filter((item) =>
+    allowedStatusValues.includes(item.value),
   );
 }
 
@@ -122,7 +122,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '考勤类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE),
         clearable: true,
         placeholder: '请选择考勤类型',
       },
@@ -132,7 +132,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '考勤状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS),
         clearable: true,
         placeholder: '请选择考勤状态',
       },

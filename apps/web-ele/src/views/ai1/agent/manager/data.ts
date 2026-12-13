@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentRespVO } from '#/api/ai1/agent';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -22,7 +22,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_AGENT_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY),
         placeholder: '请选择分类',
         clearable: true,
       },
@@ -32,7 +32,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         placeholder: '请选择状态',
         clearable: true,
       },

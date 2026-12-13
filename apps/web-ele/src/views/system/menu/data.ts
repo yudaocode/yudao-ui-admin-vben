@@ -12,7 +12,7 @@ import {
   DICT_TYPE,
   SystemMenuTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { handleTree, isHttpUrl } from '@vben/utils';
 
@@ -101,7 +101,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '菜单类型',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.SYSTEM_MENU_TYPE),
       },
       rules: z.number().default(SystemMenuTypeEnum.DIR),
     },
@@ -232,7 +232,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '菜单状态',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
       },
       rules: z.number().default(CommonStatusEnum.ENABLE),
     },
@@ -393,7 +393,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },

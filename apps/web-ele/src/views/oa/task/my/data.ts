@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 import { UserSelect } from '#/views/system/user/components';
@@ -26,7 +26,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_TYPE),
         clearable: true,
         placeholder: '请选择类型',
       },
@@ -36,7 +36,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },

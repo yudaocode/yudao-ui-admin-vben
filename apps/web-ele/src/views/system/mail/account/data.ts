@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MailAccountSaveReqVO } from '#/api/system/mail/account';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getBoolDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
@@ -73,7 +73,7 @@ export function useFormSchema(): VbenFormSchema<MailAccountSaveReqVO>[] {
       label: '是否开启 SSL',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(true),
     },
@@ -82,7 +82,7 @@ export function useFormSchema(): VbenFormSchema<MailAccountSaveReqVO>[] {
       label: '是否开启 STARTTLS',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING, 'boolean'),
+        options: getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING),
       },
       rules: z.boolean().default(false),
     },

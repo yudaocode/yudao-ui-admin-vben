@@ -5,7 +5,7 @@ import type { Ref } from 'vue';
 import type { DataSpecsNumberData } from '#/api/iot/thing-model';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { useVModel } from '@vueuse/core';
 import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus';
@@ -123,9 +123,8 @@ function validateStep(_rule: any, _value: any) {
       @change="unitChange"
     >
       <ElOption
-        v-for="(item, index) in getDictOptions(
+        v-for="(item, index) in getStringDictOptions(
           DICT_TYPE.IOT_THING_MODEL_UNIT,
-          'string',
         )"
         :key="index"
         :label="`${item.label}-${item.value}`"

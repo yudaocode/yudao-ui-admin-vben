@@ -3,14 +3,12 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSandboxInstanceApi } from '#/api/ai1/sandbox/instance';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getSandboxConfigSimpleList } from '#/api/ai1/sandbox';
 
 /** 列表的搜索表单：沙箱配置含已停用；从配置列表「查看容器」进入时预填配置 */
-export function useGridFormSchema(
-  sandboxConfigId?: number,
-): VbenFormSchema[] {
+export function useGridFormSchema(sandboxConfigId?: number): VbenFormSchema[] {
   return [
     {
       fieldName: 'sandboxConfigId',
@@ -31,7 +29,7 @@ export function useGridFormSchema(
       label: '状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS),
         placeholder: '全部状态',
         clearable: true,
       },

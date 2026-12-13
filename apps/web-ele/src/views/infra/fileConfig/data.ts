@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FileConfigRespVO } from '#/api/infra/file-config';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -32,7 +32,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '存储器',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_FILE_STORAGE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_FILE_STORAGE),
         placeholder: '请选择存储器',
       },
       rules: 'required',
@@ -276,7 +276,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '存储器',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.INFRA_FILE_STORAGE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.INFRA_FILE_STORAGE),
         placeholder: '请选择存储器',
         clearable: true,
       },

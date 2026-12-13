@@ -4,7 +4,7 @@
  * 最低薪资 + 最高薪资 + 单位 + 面议，在视觉上合并成一个表单项（对齐源 vue3）。
  */
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElCheckbox, ElInputNumber, ElSelect } from 'element-plus';
 
@@ -30,10 +30,7 @@ const emit = defineEmits<{
 }>();
 
 /** 薪资单位字典选项 */
-const salaryUnitOptions = getDictOptions(
-  DICT_TYPE.HRM_RECRUIT_SALARY_UNIT,
-  'number',
-);
+const salaryUnitOptions = getIntDictOptions(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT);
 
 /** 清空数值时统一提交 undefined，保留零值 */
 function toOptionalNumber(

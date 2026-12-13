@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 
@@ -19,7 +19,7 @@ export function useLeaveFormSchema(): VbenFormSchema[] {
       rules: 'required',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE, 'string'),
+        options: getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE),
         placeholder: '请选择请假类型',
       },
     },

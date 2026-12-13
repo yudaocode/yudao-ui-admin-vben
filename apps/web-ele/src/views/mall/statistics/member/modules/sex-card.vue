@@ -6,7 +6,7 @@ import type { MemberSexStatisticsRespVO } from '#/api/mall/statistics/member';
 import { onMounted, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { ElCard } from 'element-plus';
@@ -27,7 +27,7 @@ async function loadMemberSexStatisticsList() {
   loading.value = true;
   try {
     const list = await getMemberSexStatisticsList();
-    const dictDataList = getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number');
+    const dictDataList = getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX);
     dictDataList.push({ label: '未知', value: null } as any);
     const chartData = dictDataList.map((dictData: any) => {
       const userCount = list.find(

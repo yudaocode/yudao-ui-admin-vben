@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -29,7 +29,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '公告类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE),
         placeholder: '请选择公告类型',
       },
       rules: z.number().default(OA_ANNOUNCEMENT_TYPE.ANNOUNCEMENT),
@@ -39,7 +39,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         placeholder: '请选择优先级',
       },
       rules: z.number().default(OA_PRIORITY.NORMAL),
@@ -101,7 +101,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '公告类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE),
         clearable: true,
         placeholder: '请选择公告类型',
       },
@@ -111,7 +111,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '优先级',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_PRIORITY),
         clearable: true,
         placeholder: '请选择优先级',
       },

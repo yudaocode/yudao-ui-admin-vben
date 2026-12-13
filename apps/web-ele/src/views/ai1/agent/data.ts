@@ -4,7 +4,7 @@ import type { AiModelRespVO } from '#/api/ai1/model';
 import { markRaw } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { isPositiveId } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -113,7 +113,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.AI_AGENT_CATEGORY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY),
         placeholder: '请选择分类',
       },
       rules: z.number({ message: '分类不能为空' }).default(0),

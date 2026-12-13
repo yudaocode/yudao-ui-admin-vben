@@ -5,7 +5,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
@@ -42,7 +42,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '任务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_TYPE),
         placeholder: '请选择任务类型',
       },
       rules: z.number().default(OA_TASK_TYPE.WORK),
@@ -62,7 +62,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         placeholder: '请选择任务状态',
       },
       rules: z.number().default(OA_TASK_STATUS.NEW),
@@ -156,7 +156,7 @@ export function useFeedbackFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         placeholder: '请选择任务状态',
       },
       rules: 'required',
@@ -192,7 +192,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_TYPE),
         clearable: true,
         placeholder: '请选择类型',
       },
@@ -202,7 +202,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '任务状态',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_TASK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.OA_TASK_STATUS),
         clearable: true,
         placeholder: '请选择状态',
       },

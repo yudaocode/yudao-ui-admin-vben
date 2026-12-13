@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree, isIdType, parseId } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
@@ -58,7 +58,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.HRM_ATTENDANCE_YES_NO, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.HRM_ATTENDANCE_YES_NO).map(
           (item) => ({
             label: item.label,
             value: item.value === 1,

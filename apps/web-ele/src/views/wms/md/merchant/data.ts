@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { h } from 'vue';
 
 import { DICT_TYPE, generateWmsCode } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -59,7 +59,7 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE),
         placeholder: '请选择往来企业类型',
       },
       rules: 'required',
@@ -175,7 +175,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.WMS_MERCHANT_TYPE),
         placeholder: '请选择往来企业类型',
       },
     },

@@ -8,7 +8,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -284,9 +284,8 @@ const [Modal, modalApi] = useVbenModal({
               />
               <ElSelect v-model="element.statusType" class="!w-[120px]">
                 <ElOption
-                  v-for="option in getDictOptions(
+                  v-for="option in getIntDictOptions(
                     DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE,
-                    'number',
                   )"
                   :key="option.value"
                   :label="option.label"

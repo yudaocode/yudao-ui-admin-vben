@@ -6,7 +6,7 @@ import type { OaVehicleApi } from '#/api/oa/vehicle';
 import { nextTick, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import { ElButton, ElDialog } from 'element-plus';
 
@@ -57,7 +57,7 @@ function useSelectGridFormSchema(): VbenFormSchema[] {
       label: '车辆分类',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY, 'string'),
+        options: getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY),
         clearable: true,
         placeholder: '请选择车辆分类',
       },

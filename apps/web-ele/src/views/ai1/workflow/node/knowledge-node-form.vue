@@ -4,7 +4,7 @@ import type { AiKnowledgeRespVO } from '#/api/ai1/knowledge';
 import { onMounted, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getStringDictOptions } from '@vben/hooks';
 
 import {
   ElForm,
@@ -78,9 +78,7 @@ onMounted(async () => {
         class="w-full"
         placeholder="使用知识库配置"
         clearable
-        :options="
-          getDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE, 'string')
-        "
+        :options="getStringDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE)"
         @change="handleRetrievalModeChange"
       />
     </ElFormItem>

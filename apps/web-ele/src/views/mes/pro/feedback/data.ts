@@ -11,7 +11,7 @@ import {
   MesProTaskStatusEnum,
   MesProWorkOrderStatusEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton } from 'element-plus';
 
@@ -45,7 +45,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE),
         placeholder: '请选择报工类型',
       },
     },
@@ -97,7 +97,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         clearable: true,
-        options: getDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_STATUS, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_STATUS),
         placeholder: '请选择状态',
       },
     },
@@ -238,7 +238,7 @@ export function useFormSchema(
       component: 'Select',
       componentProps: {
         disabled: isHeaderReadonly,
-        options: getDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_PRO_FEEDBACK_TYPE),
         placeholder: '请选择报工类型',
       },
       rules: 'required',

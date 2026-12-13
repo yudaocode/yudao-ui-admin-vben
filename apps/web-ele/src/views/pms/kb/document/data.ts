@@ -7,7 +7,7 @@ import type { PmsKnowledgeRecycleRespVO } from '#/api/pms/kb/recycle';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import {
@@ -221,10 +221,7 @@ export function usePermissionFormSchema(): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         class: '!w-[280px]',
-        options: getDictOptions(
-          DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.PMS_KNOWLEDGE_CONTENT_LEVEL),
       },
       defaultValue: PmsKnowledgeContentLevel.PREVIEW,
       dependencies: {

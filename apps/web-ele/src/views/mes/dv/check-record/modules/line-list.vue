@@ -12,7 +12,7 @@ import {
   MesDvCheckResultEnum,
   MesDvSubjectTypeEnum,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
@@ -77,7 +77,7 @@ const [Form, formApi] = useVbenForm({
       label: '结果',
       component: 'RadioGroup',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.MES_DV_CHECK_RESULT, 'number'),
+        options: getIntDictOptions(DICT_TYPE.MES_DV_CHECK_RESULT),
       },
       rules: 'selectRequired',
     },

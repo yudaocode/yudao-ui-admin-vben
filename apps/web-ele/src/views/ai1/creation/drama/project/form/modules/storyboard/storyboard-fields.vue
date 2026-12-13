@@ -5,18 +5,14 @@ import type {
   StoryboardFormData,
 } from './storyboard-fields';
 
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
-import type {
-  AiDramaStoryboardRespVO,
-} from '#/api/ai1/creation/drama/storyboard';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
+import type { AiDramaStoryboardRespVO } from '#/api/ai1/creation/drama/storyboard';
 import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 import {
   ElAutocomplete,
@@ -111,7 +107,7 @@ const resolutionOptions = computed(() =>
   resolutions.value.map((item) => ({ label: item, value: item })),
 );
 const sceneTypeOptions = computed(() =>
-  getDictOptions(DICT_TYPE.AI_DRAMA_SCENE_TYPE, 'number'),
+  getIntDictOptions(DICT_TYPE.AI_DRAMA_SCENE_TYPE),
 );
 const locationOptions = computed(() =>
   props.detail.locations.map((item) => ({ label: item.name, value: item.id })),

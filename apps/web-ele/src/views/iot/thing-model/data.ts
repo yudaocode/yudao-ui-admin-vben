@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { DICT_TYPE, getDataTypeOptionsLabel } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -13,7 +13,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '功能类型',
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE),
         placeholder: '请选择功能类型',
         clearable: true,
       },

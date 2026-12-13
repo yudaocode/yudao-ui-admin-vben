@@ -8,7 +8,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, getAllPageItems } from '@vben/utils';
 
 import dayjs from 'dayjs';
@@ -52,8 +52,8 @@ const queryParams = reactive({
   type: undefined,
   priority: undefined,
 }); // 查询参数
-const typeOptions = getDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE, 'number'); // 日程类型选项
-const priorityOptions = getDictOptions(DICT_TYPE.OA_PRIORITY, 'number'); // 优先级选项
+const typeOptions = getIntDictOptions(DICT_TYPE.OA_SCHEDULE_TYPE); // 日程类型选项
+const priorityOptions = getIntDictOptions(DICT_TYPE.OA_PRIORITY); // 优先级选项
 const calendarLoading = ref(false); // 日历加载中
 const calendarDate = ref<Dayjs>(dayjs()); // 当前日历日期
 const calendarView = ref<'day' | 'month' | 'week'>('month'); // 当前视图

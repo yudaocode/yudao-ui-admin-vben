@@ -5,7 +5,7 @@ import type { PmsWorkItemRespVO } from '#/api/pms/pm/workitem';
 import { markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getDictOptions } from '@vben/hooks';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { Tinymce as RichTextarea } from '#/components/tinymce';
@@ -106,13 +106,12 @@ export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
         collapseTags: true,
         collapseTagsTooltip: true,
         multiple: true,
-        options: getDictOptions(
-          DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE,
-          'number',
-        ).map((item) => ({
-          label: item.label,
-          value: item.value,
-        })),
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE).map(
+          (item) => ({
+            label: item.label,
+            value: item.value,
+          }),
+        ),
         placeholder: '全部状态',
       },
     },
@@ -125,7 +124,7 @@ export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
         collapseTags: true,
         collapseTagsTooltip: true,
         multiple: true,
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, 'number').map(
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY).map(
           (item) => ({
             label: item.label,
             value: item.value,
@@ -420,7 +419,7 @@ export function useWorkItemFormSchema(
     {
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY),
       },
       defaultValue: PmsWorkItemPriority.MEDIUM,
       fieldName: 'priority',
@@ -526,7 +525,7 @@ export function useWorkItemFormSchema(
     {
       component: 'Select',
       componentProps: {
-        options: getDictOptions(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE, 'number'),
+        options: getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE),
       },
       dependencies: {
         if: (values) =>

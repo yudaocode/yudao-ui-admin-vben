@@ -11,7 +11,7 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
@@ -64,7 +64,7 @@ const boardTableRef = ref<HTMLElement>();
 const statusSortables = new Map<number, Sortable>(); // 状态分组拖拽实例
 let boardSortable: Sortable | undefined; // 看板拖拽实例
 const enabledWorkItemTypeOptions = computed(() =>
-  getDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE, 'number').filter((item) =>
+  getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE).filter((item) =>
     formData.value.itemTypes.includes(item.value),
   ),
 );
@@ -115,12 +115,10 @@ const basicFormSchema: VbenFormSchema[] = [
     label: '模板状态',
     component: 'RadioGroup',
     componentProps: {
-      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number').map(
-        (item) => ({
-          label: item.label,
-          value: item.value,
-        }),
-      ),
+      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS).map((item) => ({
+        label: item.label,
+        value: item.value,
+      })),
     },
     rules: z.number(),
   },
@@ -689,10 +687,7 @@ onBeforeUnmount(destroySortables);
             @change="handleItemTypesChange"
           >
             <ElCheckbox
-              v-for="item in getDictOptions(
-                DICT_TYPE.PMS_WORK_ITEM_TYPE,
-                'number',
-              )"
+              v-for="item in getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_TYPE)"
               :key="item.value"
               :value="item.value"
             >
@@ -775,9 +770,8 @@ onBeforeUnmount(destroySortables);
                   <template #default="scope">
                     <ElSelect class="w-full" v-model="scope.row.statusType">
                       <ElOption
-                        v-for="item in getDictOptions(
+                        v-for="item in getIntDictOptions(
                           DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE,
-                          'number',
                         )"
                         :key="item.value"
                         :label="item.label"

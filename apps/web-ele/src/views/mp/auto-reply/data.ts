@@ -8,7 +8,7 @@ import {
   DICT_TYPE,
   RequestMessageTypes,
 } from '@vben/constants';
-import { getDictOptions } from '@vben/hooks';
+import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { WxReply } from '#/views/mp/components';
 
@@ -89,7 +89,7 @@ export function useFormSchema(msgType: AutoReplyMsgType): VbenFormSchema[] {
       component: 'Select',
       componentProps: {
         placeholder: '请选择',
-        options: getDictOptions(DICT_TYPE.MP_MESSAGE_TYPE).filter((d) =>
+        options: getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE).filter((d) =>
           RequestMessageTypes.has(d.value),
         ),
       },
@@ -104,10 +104,7 @@ export function useFormSchema(msgType: AutoReplyMsgType): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择匹配类型',
         clearable: true,
-        options: getDictOptions(
-          DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH,
-          'number',
-        ),
+        options: getIntDictOptions(DICT_TYPE.MP_AUTO_REPLY_REQUEST_MATCH),
       },
       rules: 'required',
     });
