@@ -7,7 +7,7 @@ import { DatePicker, Radio, RadioGroup } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { $t } from '#/locales';
-import { getRangePickerDefaultProps } from '#/utils/rangePickerProps';
+import { getRangePickerDefaultProps } from '#/utils/range-picker-props';
 
 /** 快捷日期范围选择组件 */
 defineOptions({ name: 'ShortcutDateRangePicker' });
@@ -93,7 +93,7 @@ defineExpose({ times }); // 暴露当前日期范围，与 change 事件的参�
       :format="rangePickerProps.format"
       :value-format="rangePickerProps.valueFormat"
       :placeholder="rangePickerProps.placeholder"
-      :presets="rangePickerProps.presets"
+      :presets="presets"
       class="!w-full !max-w-96"
       @change="handleDateRangeChange"
     />

@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 import { ElDatePicker, ElRadio, ElRadioGroup } from 'element-plus';
 
 import { $t } from '#/locales';
-import { getRangePickerDefaultProps } from '#/utils/rangePickerProps';
+import { getRangePickerDefaultProps } from '#/utils/range-picker-props';
 
 /** 快捷日期范围选择组件 */
 defineOptions({ name: 'ShortcutDateRangePicker' });
@@ -88,7 +88,7 @@ defineExpose({ times }); // 暴露当前日期范围，与 change 事件的参�
     <ElDatePicker
       v-model="times as any"
       type="daterange"
-      :shortcuts="rangePickerProps.shortcuts"
+      :shortcuts="shortcuts"
       :format="rangePickerProps.format"
       :value-format="rangePickerProps.valueFormat"
       :start-placeholder="rangePickerProps.startPlaceholder"

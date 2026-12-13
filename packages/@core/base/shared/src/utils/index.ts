@@ -5,7 +5,7 @@ export * from './dom';
 export * from './download';
 export * from './encrypt';
 export * from './error';
-export * from './formatNumber';
+export * from './format-number';
 export * from './id';
 export * from './inference';
 export * from './letter';
