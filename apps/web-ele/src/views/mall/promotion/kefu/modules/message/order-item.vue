@@ -4,7 +4,7 @@ import type { KeFuMessageRespVO } from '#/api/mall/promotion/kefu/message';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { fenToYuan, isObject, jsonParse } from '@vben/utils';
+import { fenToYuan, isObject, safeJsonParse } from '@vben/utils';
 
 import ProductItem from './product-item.vue';
 
@@ -18,7 +18,7 @@ const { push } = useRouter();
 const getMessageContent = computed(() =>
   props.message === undefined
     ? props.order
-    : jsonParse(props!.message!.content),
+    : safeJsonParse(props!.message!.content),
 );
 
 /** 查看订单详情 */

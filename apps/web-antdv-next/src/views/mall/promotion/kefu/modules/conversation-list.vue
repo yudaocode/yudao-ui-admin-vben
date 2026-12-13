@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { confirm } from '@vben/common-ui';
 import { KeFuMessageContentTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatPast, jsonParse } from '@vben/utils';
+import { formatPast, safeJsonParse } from '@vben/utils';
 
 import { Avatar, message } from 'antdv-next';
 
@@ -63,7 +63,7 @@ const getConversationDisplayText = computed(
       }
       case KeFuMessageContentTypeEnum.TEXT: {
         return replaceEmoji(
-          jsonParse(lastMessageContent).text || lastMessageContent,
+          safeJsonParse(lastMessageContent).text || lastMessageContent,
         );
       }
       case KeFuMessageContentTypeEnum.VIDEO: {

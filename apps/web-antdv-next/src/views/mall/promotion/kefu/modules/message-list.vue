@@ -11,7 +11,7 @@ import { computed, reactive, ref, toRefs, unref, watch } from 'vue';
 
 import { KeFuMessageContentTypeEnum, UserTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate, isEmpty, jsonParse } from '@vben/utils';
+import { formatDate, isEmpty, safeJsonParse } from '@vben/utils';
 
 import { useScroll } from '@vueuse/core';
 import { Avatar, Empty, Image, notification, TextArea } from 'antdv-next';
@@ -50,7 +50,7 @@ const skipGetMessageList = ref(false);
 const loadHistory = ref(false); // 加载历史消息
 
 const getMessageContent = computed(
-  () => (item: any) => jsonParse(item.content),
+  () => (item: any) => safeJsonParse(item.content),
 );
 
 /** 获得消息列表 */
