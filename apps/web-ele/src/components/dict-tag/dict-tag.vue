@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { getDictObj, getDictOptions } from '@vben/hooks';
+import { getDictObj, getStringDictOptions } from '@vben/hooks';
 import { isValidColor, TinyColor } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
@@ -91,7 +91,7 @@ const dictTags = computed(() => {
     return [];
   }
   const values = new Set(dictValues.value);
-  return getDictOptions(props.type)
+  return getStringDictOptions(props.type)
     .filter((option) => option.label && values.has(option.value))
     .map((option) => {
       const dict = getDictObj(props.type, option.value);

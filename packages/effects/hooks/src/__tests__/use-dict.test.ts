@@ -101,6 +101,57 @@ describe('use-dict compatibility layer', () => {
     expect(dict.getDictObj('system_user_sex', null)).toBeNull();
   });
 
+  it('provides named option getters with the same values and color metadata', async () => {
+    const { dict } = await setup();
+    dict.setupDictHandler(async () => [
+      ...GENDER,
+      { dictType: 'system_user_sex', label: '未知', value: '0' },
+    ]);
+    await dict.preloadDicts();
+
+    expect(dict.getIntDictOptions('system_user_sex')).toEqual([
+      { colorType: 'primary', cssClass: 'gender-male', label: '男', value: 1 },
+      { colorType: 'danger', cssClass: '', label: '女', value: 2 },
+      { label: '未知', value: 0 },
+    ]);
+    expect(dict.getStringDictOptions('system_user_sex')).toEqual([
+      {
+        colorType: 'primary',
+        cssClass: 'gender-male',
+        label: '男',
+        value: '1',
+      },
+      { colorType: 'danger', cssClass: '', label: '女', value: '2' },
+      { label: '未知', value: '0' },
+    ]);
+    expect(dict.getBoolDictOptions('infra_boolean_string')).toEqual([
+      { label: '是', value: true },
+      { label: '否', value: false },
+    ]);
+    expect(dict.getIntDictOptions('unknown_type')).toEqual([]);
+    expect(dict.getStringDictOptions('unknown_type')).toEqual([]);
+    expect(dict.getBoolDictOptions('unknown_type')).toEqual([]);
+
+    // 值与旧入口 getDictOptions(type, valueType) 逐项一致，旧入口仍只返回 label、value
+    const pick = (options: Array<{ label: string; value: unknown }>) =>
+      options.map(({ label, value }) => ({ label, value }));
+    for (const type of ['system_user_sex', 'infra_boolean_string']) {
+      expect(pick(dict.getIntDictOptions(type))).toStrictEqual(
+        dict.getDictOptions(type, 'number'),
+      );
+      expect(pick(dict.getStringDictOptions(type))).toStrictEqual(
+        dict.getDictOptions(type),
+      );
+      expect(pick(dict.getBoolDictOptions(type))).toStrictEqual(
+        dict.getDictOptions(type, 'boolean'),
+      );
+    }
+    expect(Object.keys(dict.getDictOptions('system_user_sex')[0]!)).toEqual([
+      'value',
+      'label',
+    ]);
+  });
+
   it('waits for the first load when there is no cache', async () => {
     const { dict } = await setup();
     const request = deferred<SimpleDictData[]>();

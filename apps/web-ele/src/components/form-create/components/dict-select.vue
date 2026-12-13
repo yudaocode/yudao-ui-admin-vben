@@ -4,7 +4,11 @@ import type { DictSelectProps } from '../types';
 
 import { computed, ref, useAttrs, watch } from 'vue';
 
-import { getDictOptions } from '@vben/hooks';
+import {
+  getBoolDictOptions,
+  getIntDictOptions,
+  getStringDictOptions,
+} from '@vben/hooks';
 
 import {
   ElCheckbox,
@@ -44,13 +48,13 @@ watch(
 const getDictOption = computed(() => {
   switch (props.valueType) {
     case 'bool': {
-      return getDictOptions(props.dictType, 'boolean');
+      return getBoolDictOptions(props.dictType);
     }
     case 'int': {
-      return getDictOptions(props.dictType, 'number');
+      return getIntDictOptions(props.dictType);
     }
     case 'str': {
-      return getDictOptions(props.dictType, 'string');
+      return getStringDictOptions(props.dictType);
     }
     default: {
       return [];

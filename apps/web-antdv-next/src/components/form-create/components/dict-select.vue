@@ -4,7 +4,11 @@ import type { DictSelectProps } from '../types';
 
 import { computed, useAttrs } from 'vue';
 
-import { getDictOptions } from '@vben/hooks';
+import {
+  getBoolDictOptions,
+  getIntDictOptions,
+  getStringDictOptions,
+} from '@vben/hooks';
 
 import { Checkbox, CheckboxGroup, Radio, RadioGroup, Select } from 'antdv-next';
 
@@ -21,13 +25,13 @@ const attrs = useAttrs();
 const getDictOption = computed(() => {
   switch (props.valueType) {
     case 'bool': {
-      return getDictOptions(props.dictType, 'boolean');
+      return getBoolDictOptions(props.dictType);
     }
     case 'int': {
-      return getDictOptions(props.dictType, 'number');
+      return getIntDictOptions(props.dictType);
     }
     case 'str': {
-      return getDictOptions(props.dictType, 'string');
+      return getStringDictOptions(props.dictType);
     }
     default: {
       return [];
