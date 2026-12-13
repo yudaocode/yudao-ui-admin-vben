@@ -15,7 +15,7 @@ export interface MesDvMaintenRecordSaveReqVO {
   id?: number; // 编号
   planId?: number; // 计划编号
   machineryId: number; // 设备编号
-  maintenTime: Date | number; // 保养时间
+  maintenTime: Date; // 保养时间
   userId?: number; // 用户编号
   remark?: string; // 备注
 }
@@ -35,7 +35,7 @@ export interface MesDvMaintenRecordRespVO {
   machineryName?: string; // 设备名称
   machineryBrand?: string; // 品牌
   machinerySpecification?: string; // 规格型号
-  maintenTime: Date | number; // 保养时间
+  maintenTime: Date; // 保养时间
   userId?: number; // 用户编号
   nickname?: string; // 保养人名称
   status: number; // 状态

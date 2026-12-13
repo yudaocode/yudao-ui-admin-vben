@@ -37,10 +37,10 @@ export interface PmsProjectRespVO {
   icon: string; // 项目图标
   startTime?: number | string; // 开始时间
   endTime?: number | string; // 截止时间
-  archiveTime?: number; // 归档时间
-  recycleTime?: number; // 移入回收站时间
-  accessTime?: number; // 最近访问时间
-  createTime?: number; // 创建时间
+  archiveTime?: Date; // 归档时间
+  recycleTime?: Date; // 移入回收站时间
+  accessTime?: Date; // 最近访问时间
+  createTime?: Date; // 创建时间
   creator?: string; // 创建人编号
   creatorName?: string; // 创建人姓名
   adminNames: string[]; // 项目管理员姓名列表

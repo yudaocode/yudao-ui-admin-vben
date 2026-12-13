@@ -75,14 +75,14 @@ export interface AiUsageDetailRespVO {
   cacheEligibleRequestCount: number; // 缓存覆盖的基数
   cacheReadInputTokens?: null | number; // 覆盖请求的缓存读取 Token 合计
   cacheCoveredInputTokens?: null | number; // 覆盖请求的完整输入 Token 合计
-  lastUsedTime?: Date | number | string; // 最近使用时间
+  lastUsedTime?: Date; // 最近使用时间
 }
 
 /** AI【我的】使用概览 Response VO，只统计当前登录用户 */
 export interface AiUsageMyRespVO {
   days: number; // 统计天数
-  beginTime: Date | number | string; // 统计开始时间
-  endTime: Date | number | string; // 统计结束时间
+  beginTime: Date; // 统计开始时间
+  endTime: Date; // 统计结束时间
   sessionCount: number; // 会话数：范围内产生对话请求的去重会话
   messageCount: number; // 消息数：用户与助手消息合计
   previousSessionCount: number; // 上一周期的会话数

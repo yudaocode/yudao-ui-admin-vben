@@ -22,8 +22,8 @@ export namespace HrmPortalPerformanceAssessmentApi {
     appealStatus?: number; // 申诉状态
     appealTime?: Date; // 申诉处理时间
     appealComment?: string; // 申诉处理意见
-    startTime?: string; // 开始日期
-    endTime?: string; // 结束日期
+    startTime?: Date; // 开始日期
+    endTime?: Date; // 结束日期
     archiveTime?: Date; // 归档时间
   }
 

@@ -48,7 +48,7 @@ export interface MesWmStockTakingTaskResultRespVO {
   areaName?: string; // 库位名称
   quantity?: number; // 账面数量
   takingQuantity?: number; // 实盘数量
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
   remark?: string; // 备注
 }
 

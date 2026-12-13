@@ -29,12 +29,12 @@ export interface ApiAccessLogRespVO {
   operateModule: string; // 操作模块
   operateName: string; // 操作名
   operateType: number; // 操作分类
-  beginTime: string; // 开始请求时间
-  endTime: string; // 结束请求时间
+  beginTime: Date; // 开始请求时间
+  endTime: Date; // 结束请求时间
   duration: number; // 执行时长
   resultCode: number; // 结果码
   resultMsg?: string; // 结果提示
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询 API 访问日志分页 */

@@ -15,7 +15,7 @@ export namespace OaAttendanceApi {
     attendanceTime: string; // 考勤时间
     attendanceIp?: string; // 考勤 IP
     remark?: string; // 备注
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 
   /** OA 考勤周报 */
@@ -27,10 +27,10 @@ export namespace OaAttendanceApi {
     dailyAttendances: {
       clockInId?: number; // 上班考勤记录编号
       clockInStatus?: number; // 上班打卡状态
-      clockInTime?: string; // 上班打卡时间
+      clockInTime?: Date; // 上班打卡时间
       clockOutId?: number; // 下班考勤记录编号
       clockOutStatus?: number; // 下班打卡状态
-      clockOutTime?: string; // 下班打卡时间
+      clockOutTime?: Date; // 下班打卡时间
       date: string; // 日期
     }[]; // 每日考勤列表
   }

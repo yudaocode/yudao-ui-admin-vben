@@ -50,7 +50,7 @@ export interface MesProAndonRecordRespVO {
   handlerUserId?: number; // 处置人编号
   handlerUserNickname?: string; // 处置人昵称
   remark?: string; // 备注
-  createTime: number; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询安灯呼叫记录分页 */

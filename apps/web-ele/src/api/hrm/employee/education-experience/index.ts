@@ -8,8 +8,8 @@ export namespace HrmEmployeeEducationExperienceApi {
     education?: number; // 学历
     graduateSchool?: string; // 毕业院校
     major?: string; // 专业
-    admissionTime?: number; // 入学日期
-    graduationTime?: number; // 毕业日期
+    admissionTime?: Date; // 入学日期
+    graduationTime?: Date; // 毕业日期
     teachingMethods?: number; // 教学方式
     firstDegree?: boolean; // 是否第一学历
     sort?: number; // 排序

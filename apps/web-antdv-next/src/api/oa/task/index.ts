@@ -10,7 +10,7 @@ export namespace OaTaskApi {
     userName?: string; // 接收人昵称
     deptName?: string; // 接收人部门名称
     status: number; // 接收状态
-    updateTime: string; // 更新时间
+    updateTime: Date; // 更新时间
   }
 
   /** OA 任务反馈日志 */
@@ -20,7 +20,7 @@ export namespace OaTaskApi {
     userName?: string; // 反馈人昵称
     status?: number; // 变更后的状态
     content?: string; // 反馈内容
-    createTime: string; // 反馈时间
+    createTime: Date; // 反馈时间
   }
 
   /** OA 任务 */
@@ -35,16 +35,16 @@ export namespace OaTaskApi {
     title: string; // 标题
     description: string; // 任务描述
     comment?: string; // 任务评价
-    startTime: number | string; // 开始时间
-    endTime: number | string; // 结束时间
+    startTime: Date; // 开始时间
+    endTime: Date; // 结束时间
     top?: boolean; // 是否置顶
     canceled?: boolean; // 是否取消
     receiverUserIds: number[]; // 接收人用户编号列表
     receivers?: TaskReceiver[]; // 接收人列表
     logs?: TaskLog[]; // 反馈日志列表
     publishTime?: string; // 发布时间
-    createTime?: string; // 创建时间
-    updateTime?: string; // 修改时间
+    createTime?: Date; // 创建时间
+    updateTime?: Date; // 修改时间
   }
 
   /** OA 任务反馈 */

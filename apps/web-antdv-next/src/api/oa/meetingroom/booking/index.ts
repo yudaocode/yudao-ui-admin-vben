@@ -12,8 +12,8 @@ export namespace OaMeetingRoomBookingApi {
     roomLocation?: string; // 位置
     roomType?: number; // 会议室类型
     title?: string; // 会议主题
-    startTime?: string; // 开始时间
-    endTime?: string; // 结束时间
+    startTime?: Date; // 开始时间
+    endTime?: Date; // 结束时间
     moderatorUserId?: number; // 主持人编号
     moderatorName?: string; // 主持人
     attendeeUserIds: number[]; // 参会人编号

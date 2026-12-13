@@ -31,14 +31,14 @@ export interface AiRequestLogRespVO {
   model: string; // 模型标识
   status: number; // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
   errorMessage?: null | string; // 错误信息
-  beginTime: number; // 开始时间
-  endTime: null | number; // 结束时间
+  beginTime: Date; // 开始时间
+  endTime: Date | null; // 结束时间
   duration: null | number; // 耗时（毫秒）
   inputTokens?: null | number; // 输入 Token，未知为 null
   outputTokens?: null | number; // 输出 Token，未知为 null
   totalTokens?: null | number; // 合计 Token，未知为 null
   responseMetadata?: null | Record<string, any>; // 响应元数据
-  createTime: number; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** AI 请求日志统计 Response VO */
@@ -64,9 +64,7 @@ export function getRequestLogPage(params: AiRequestLogPageReqVO) {
 
 /** 查询请求日志 */
 export function getRequestLog(id: number) {
-  return requestClient.get<AiRequestLogRespVO>(
-    `/ai1/request-log/get?id=${id}`,
-  );
+  return requestClient.get<AiRequestLogRespVO>(`/ai1/request-log/get?id=${id}`);
 }
 
 /** 查询请求日志统计：统计全部匹配记录，不受分页影响 */

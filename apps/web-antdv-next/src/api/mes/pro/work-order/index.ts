@@ -30,7 +30,7 @@ export interface MesProWorkOrderSaveReqVO {
   clientId?: number; // 客户编号
   vendorId?: number; // 供应商编号
   batchCode?: string; // 批次号
-  requestDate: number; // 需求日期
+  requestDate: Date; // 需求日期
   parentId?: number; // 父工单编号
   remark?: string; // 备注
 }
@@ -59,14 +59,14 @@ export interface MesProWorkOrderRespVO {
   vendorCode?: string; // 供应商编码
   vendorName?: string; // 供应商名称
   batchCode?: string; // 批次号
-  requestDate?: number; // 需求日期
+  requestDate?: Date; // 需求日期
   parentId?: number; // 父工单编号
   parentCode?: string; // 父工单编码
-  finishDate?: number; // 完成时间
-  cancelDate?: number; // 取消时间
+  finishDate?: Date; // 完成时间
+  cancelDate?: Date; // 取消时间
   status?: number; // 工单状态
   remark?: string; // 备注
-  createTime: number; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询生产工单分页 */

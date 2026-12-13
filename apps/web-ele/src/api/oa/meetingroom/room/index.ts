@@ -23,7 +23,7 @@ export namespace OaMeetingRoomApi {
     sort?: number; // 排序
     remark?: string; // 备注
     fileUrls: string[]; // 附件
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

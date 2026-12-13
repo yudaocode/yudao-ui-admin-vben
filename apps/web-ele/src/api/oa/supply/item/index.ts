@@ -21,7 +21,7 @@ export namespace OaSupplyItemApi {
     sort?: number; // 显示顺序
     remark?: string; // 备注
     deptName?: string; // 所属部门
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

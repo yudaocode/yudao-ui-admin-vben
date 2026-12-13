@@ -19,7 +19,7 @@ export interface BpmProcessDefinitionRespVO {
   categoryName?: string; // 流程分类名字
   description: string; // 流程描述
   icon?: string; // 流程图标
-  deploymentTime: number; // 部署时间
+  deploymentTime: Date; // 部署时间
   suspensionState: number; // 中断状态，参见 SuspensionState 枚举
   modelType: number; // 流程模型的类型，参见 BpmModelTypeEnum 枚举
   modelId: string; // 流程模型的编号
@@ -47,7 +47,9 @@ export function getProcessDefinition(id?: string, key?: string) {
 }
 
 /** 查询流程定义分页 */
-export function getProcessDefinitionPage(params: BpmProcessDefinitionPageReqVO) {
+export function getProcessDefinitionPage(
+  params: BpmProcessDefinitionPageReqVO,
+) {
   return requestClient.get<PageResult<BpmProcessDefinitionRespVO>>(
     '/bpm/process-definition/page',
     { params },

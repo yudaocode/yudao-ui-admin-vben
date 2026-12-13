@@ -28,7 +28,7 @@ export interface OperateLogRespVO {
   requestUrl: string; // 请求地址
   userIp: string; // 用户 IP
   userAgent: string; // 浏览器 UserAgent
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询操作日志分页 */

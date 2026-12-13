@@ -24,7 +24,7 @@ export interface ApiErrorLogRespVO {
   requestParams: string; // 请求参数
   userIp: string; // 用户 IP
   userAgent: string; // 浏览器 UA
-  exceptionTime: string; // 异常发生时间
+  exceptionTime: Date; // 异常发生时间
   exceptionName: string; // 异常名
   exceptionMessage: string; // 异常导致的消息
   exceptionRootCauseMessage: string; // 异常导致的根消息
@@ -34,9 +34,9 @@ export interface ApiErrorLogRespVO {
   exceptionMethodName: string; // 异常发生的方法名
   exceptionLineNumber: number; // 异常发生的方法所在行
   processStatus: number; // 处理状态
-  processTime: string; // 处理时间
+  processTime: Date; // 处理时间
   processUserId?: number; // 处理用户编号
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询 API 错误日志分页 */

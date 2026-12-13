@@ -143,13 +143,13 @@ export interface BpmProcessInstanceCopyRespVO {
   startUser: UserSimpleBaseVO; // 发起人
   processInstanceId: string; // 流程实例编号
   processInstanceName: string; // 流程实例的名称
-  processInstanceStartTime: number; // 流程实例的发起时间
+  processInstanceStartTime: Date; // 流程实例的发起时间
   activityId: string; // 抄送的节点编号
   activityName: string; // 抄送的节点名称
   taskId: string; // 抄送的任务编号
   reason: string; // 抄送意见
   createUser: UserSimpleBaseVO; // 抄送人
-  createTime: number; // 抄送时间
+  createTime: Date; // 抄送时间
   summary: {
     key: string;
     value: string;

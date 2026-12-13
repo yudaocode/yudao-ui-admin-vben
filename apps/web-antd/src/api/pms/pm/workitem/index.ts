@@ -105,8 +105,8 @@ export interface PmsWorkItemRespVO {
   statusName: string; // 看板状态名称
   status: number; // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   lifecycleStatus: number; // 生命周期状态，参见 PmsWorkItemLifecycleStatusEnum 枚举
-  archiveTime?: number; // 归档时间
-  recycleTime?: number; // 移入回收站时间
+  archiveTime?: Date; // 归档时间
+  recycleTime?: Date; // 移入回收站时间
   iterationId?: number; // 所属迭代编号
   iterationName: string; // 所属迭代名称
   parentId?: number; // 父工作项编号
@@ -121,7 +121,7 @@ export interface PmsWorkItemRespVO {
   labelIds?: number[]; // 标签编号列表
   labels?: PmsWorkItemLabelRespVO[]; // 标签列表
   sort: number; // 看板内显示顺序
-  createTime: number; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 工作项看板列 Response VO */

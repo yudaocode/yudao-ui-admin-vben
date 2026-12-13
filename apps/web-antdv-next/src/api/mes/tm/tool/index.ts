@@ -24,7 +24,7 @@ export interface MesTmToolSaveReqVO {
   availableQuantity: number; // 可用数量
   maintenType?: number; // 保养维护类型
   nextMaintenPeriod?: number; // 下次保养周期（次数）
-  nextMaintenDate?: Date | number; // 下次保养日期
+  nextMaintenDate?: Date; // 下次保养日期
   status: number; // 状态
   remark?: string; // 备注
 }
@@ -42,7 +42,7 @@ export interface MesTmToolRespVO {
   availableQuantity?: number; // 可用数量
   maintenType?: number; // 保养维护类型
   nextMaintenPeriod?: number; // 下次保养周期（次数）
-  nextMaintenDate?: Date | number; // 下次保养日期
+  nextMaintenDate?: Date; // 下次保养日期
   status: number; // 状态
   remark?: string; // 备注
   createTime: Date; // 创建时间

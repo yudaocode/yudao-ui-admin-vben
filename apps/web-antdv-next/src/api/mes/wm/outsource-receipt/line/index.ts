@@ -14,8 +14,8 @@ export interface MesWmOutsourceReceiptLineSaveReqVO {
   receiptId: number; // 入库单编号
   itemId: number; // 物料编号
   quantity: number; // 入库数量
-  productionDate?: number; // 生产日期
-  expireDate?: number; // 有效期
+  productionDate?: Date; // 生产日期
+  expireDate?: Date; // 有效期
   lotNumber?: string; // 生产批号
   iqcCheckFlag?: boolean; // 是否需要质检
   remark?: string; // 备注
@@ -33,8 +33,8 @@ export interface MesWmOutsourceReceiptLineRespVO {
   quantity?: number; // 入库数量
   batchId?: number; // 批次编号
   batchCode?: string; // 批次编码
-  productionDate?: number; // 生产日期
-  expireDate?: number; // 有效期
+  productionDate?: Date; // 生产日期
+  expireDate?: Date; // 有效期
   lotNumber?: string; // 生产批号
   iqcCheckFlag?: boolean; // 是否需要质检
   remark?: string; // 备注

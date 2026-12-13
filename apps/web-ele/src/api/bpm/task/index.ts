@@ -31,8 +31,8 @@ export interface BpmTaskRespVO {
   id: string; // 编号
   name: string; // 任务名字
   status: number; // 任务状态，参见 BpmTaskStatusEnum 枚举
-  createTime: number; // 创建时间
-  endTime: number; // 结束时间
+  createTime: Date; // 创建时间
+  endTime: Date; // 结束时间
   durationInMillis: number; // 持续时间
   reason: string; // 审批理由
   attachments?: string[]; // 审批附件

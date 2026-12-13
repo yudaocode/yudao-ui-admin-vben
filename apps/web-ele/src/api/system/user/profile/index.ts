@@ -11,8 +11,8 @@ export namespace SystemUserProfileApi {
     sex?: number;
     avatar?: string;
     loginIp: string;
-    loginDate: string;
-    createTime: string;
+    loginDate: Date;
+    createTime: Date;
     roles: any[];
     dept: any;
     posts: any[];

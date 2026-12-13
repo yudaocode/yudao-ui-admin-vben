@@ -22,7 +22,7 @@ export namespace OaVehicleApi {
     status?: number; // 车辆信息管理状态
     sort?: number; // 显示顺序
     remark?: string; // 备注
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

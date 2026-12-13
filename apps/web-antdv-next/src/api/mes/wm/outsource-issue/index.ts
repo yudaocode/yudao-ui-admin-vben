@@ -18,7 +18,7 @@ export interface MesWmOutsourceIssueSaveReqVO {
   name: string; // 发料单名称
   vendorId?: number; // 供应商ID
   workOrderId: number; // 生产工单ID
-  issueDate?: number; // 发料日期
+  issueDate?: Date; // 发料日期
   remark?: string; // 备注
 }
 
@@ -33,7 +33,7 @@ export interface MesWmOutsourceIssueRespVO {
   workOrderId?: number; // 生产工单ID
   workOrderCode?: string; // 生产工单编码
   workOrderName?: string; // 生产工单名称
-  issueDate: number; // 发料日期
+  issueDate: Date; // 发料日期
   status: number; // 单据状态
   remark?: string; // 备注
   createTime: Date; // 创建时间

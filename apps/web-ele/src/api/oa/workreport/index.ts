@@ -36,7 +36,7 @@ export namespace OaWorkReportApi {
     deptId?: number; // 汇报人部门编号
     deptName?: string; // 汇报人部门名称
     createTime?: string; // 创建时间
-    updateTime?: string; // 更新时间
+    updateTime?: Date; // 更新时间
   }
 
   /** 工作汇报统计的汇报明细 */
@@ -46,7 +46,7 @@ export namespace OaWorkReportApi {
     title: string; // 汇报标题
     periodKey: string; // 汇报周期标识
     status: number; // 汇报状态
-    startTime: number | string; // 开始日期
+    startTime: Date; // 开始日期
     createTime: Date; // 创建时间
   }
 

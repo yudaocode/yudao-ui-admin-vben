@@ -6,7 +6,7 @@ export namespace OaNoteCategoryApi {
     id?: number; // 目录编号
     name: string; // 目录名称
     sort: number; // 显示排序
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

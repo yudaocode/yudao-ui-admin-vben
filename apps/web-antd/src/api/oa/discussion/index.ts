@@ -20,8 +20,8 @@ export namespace OaDiscussionApi {
     liked?: boolean; // 当前用户是否已点赞
     likeUserNames?: string[]; // 点赞人用户昵称列表
     voteMultiple?: boolean; // 投票是否允许多选
-    voteStartTime?: string; // 投票开始时间
-    voteEndTime?: string; // 投票结束时间
+    voteStartTime?: Date; // 投票开始时间
+    voteEndTime?: Date; // 投票结束时间
     voteOptions?: OaDiscussionVoteApi.VoteOption[]; // 投票选项列表
     createTime?: string; // 创建时间
   }

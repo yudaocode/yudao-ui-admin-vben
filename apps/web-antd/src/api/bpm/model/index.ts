@@ -38,7 +38,7 @@ export interface BpmModelRespVO {
   managerUserIds?: number[]; // 可管理用户编号数组
   sort?: number; // 排序值
   processDefinition: BpmProcessDefinitionRespVO; // 最新部署的流程定义
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
   bpmnXml: string; // BPMN XML
   simpleModel?: Record<string, unknown>; // 仿钉钉流程设计模型
   startUsers?: UserSimpleBaseVO[]; // 可发起的用户

@@ -23,7 +23,7 @@ export interface JobLogRespVO {
   duration?: number; // 执行时长
   status: number; // 任务状态，参见 JobLogStatusEnum 枚举
   result?: string; // 结果数据
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询定时任务日志分页 */

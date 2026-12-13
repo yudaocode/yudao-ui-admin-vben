@@ -14,7 +14,7 @@ export interface Demo01ContactSaveReqVO {
   id?: number; // 编号
   name: string; // 名字
   sex: number; // 性别
-  birthday: Date | string; // 出生年
+  birthday: Date; // 出生年
   description: string; // 简介
   avatar?: string; // 头像
 }
@@ -24,7 +24,7 @@ export interface Demo01ContactRespVO {
   id: number; // 编号
   name: string; // 名字
   sex: number; // 性别
-  birthday: Date | string; // 出生年
+  birthday: Date; // 出生年
   description: string; // 简介
   avatar?: string; // 头像
   createTime: Date; // 创建时间

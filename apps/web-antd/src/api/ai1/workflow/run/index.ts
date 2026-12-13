@@ -13,10 +13,10 @@ export namespace AiWorkflowRunApi {
     inputs?: null | Record<string, any>; // 调用参数；分页不返回
     outputs?: null | Record<string, any>; // 结束节点输出，仅成功时有值；分页不返回
     errorMessage?: null | string; // 失败原因
-    startTime: number; // 开始时间
-    endTime?: null | number; // 结束时间；运行中为空
+    startTime: Date; // 开始时间
+    endTime?: Date | null; // 结束时间；运行中为空
     duration?: null | number; // 耗时，单位：毫秒；运行中为空
-    createTime?: number; // 创建时间
+    createTime?: Date; // 创建时间
     nodes?: NodeSummary[]; // 节点摘要，按开始时间升序；仅 /get 返回
   }
 
@@ -27,8 +27,8 @@ export namespace AiWorkflowRunApi {
     status: number; // 节点状态，见 AiWorkflowNodeRunStatusEnum
     errorMessage?: null | string; // 失败、取消原因
     retryCount?: number; // 已重试次数
-    startTime: number; // 开始时间
-    endTime?: null | number; // 结束时间；运行中为空
+    startTime: Date; // 开始时间
+    endTime?: Date | null; // 结束时间；运行中为空
     duration?: null | number; // 耗时，单位：毫秒；运行中为空
   }
 

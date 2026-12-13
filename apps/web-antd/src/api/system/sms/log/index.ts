@@ -28,16 +28,16 @@ export interface SmsLogRespVO {
   userId?: number; // 用户编号
   userType?: number; // 用户类型，参见 UserTypeEnum 枚举
   sendStatus: number; // 发送状态，参见 SmsSendStatusEnum 枚举类
-  sendTime?: string; // 发送时间
+  sendTime?: Date; // 发送时间
   apiSendCode?: string; // 短信 API 发送结果的编码
   apiSendMsg?: string; // 短信 API 发送失败的提示
   apiRequestId?: string; // 短信 API 发送返回的唯一请求 ID
   apiSerialNo?: string; // 短信 API 发送返回的序号
   receiveStatus: number; // 接收状态，参见 SmsReceiveStatusEnum 枚举类
-  receiveTime?: string; // 接收时间
+  receiveTime?: Date; // 接收时间
   apiReceiveCode?: string; // API 接收结果的编码
   apiReceiveMsg?: string; // API 接收结果的说明
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询短信日志分页 */

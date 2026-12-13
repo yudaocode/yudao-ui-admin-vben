@@ -6,7 +6,7 @@ export namespace HrmAttendanceHolidayApi {
   /** 节假日 */
   export interface AttendanceHoliday {
     id?: number; // 节假日编号
-    date?: number | string; // 日期
+    date?: Date; // 日期
     type: number; // 日期类型
     createTime?: Date; // 创建时间
   }

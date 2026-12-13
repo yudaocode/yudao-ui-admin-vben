@@ -21,7 +21,7 @@ export interface LoginLogRespVO {
   result: number; // 登录结果，参见 LoginResultEnum 枚举类
   userIp: string; // 用户 IP
   userAgent?: string; // 浏览器 UserAgent
-  createTime: string; // 登录时间
+  createTime: Date; // 登录时间
 }
 
 /** 查询登录日志分页 */

@@ -36,7 +36,7 @@ export interface MesProFeedbackSaveReqVO {
   materialScrapQuantity?: number; // 料废数量
   otherScrapQuantity?: number; // 其他废品数量
   feedbackUserId: number; // 报工人编号
-  feedbackTime: number; // 报工时间
+  feedbackTime: Date; // 报工时间
   approveUserId: number; // 审核人编号
   remark?: string; // 备注
 }
@@ -47,7 +47,7 @@ export interface MesProFeedbackRespVO {
   code?: string; // 报工单编号
   type?: number; // 报工类型
   channel?: string; // 报工途径
-  feedbackTime?: number; // 报工时间
+  feedbackTime?: Date; // 报工时间
   workstationId?: number; // 工作站编号
   workstationCode?: string; // 工作站编码
   workstationName?: string; // 工作站名称
@@ -68,7 +68,7 @@ export interface MesProFeedbackRespVO {
   itemSpecification?: string; // 规格型号
   unitMeasureId?: number; // 单位编号
   unitMeasureName?: string; // 单位名称
-  expireDate?: number; // 过期日期
+  expireDate?: Date; // 过期日期
   lotNumber?: string; // 生产批号
   scheduledQuantity?: number; // 排产数量
   feedbackQuantity?: number; // 本次报工数量
@@ -84,7 +84,7 @@ export interface MesProFeedbackRespVO {
   approveUserNickname?: string; // 审核人昵称
   status?: number; // 状态
   remark?: string; // 备注
-  createTime: number; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询生产报工分页 */

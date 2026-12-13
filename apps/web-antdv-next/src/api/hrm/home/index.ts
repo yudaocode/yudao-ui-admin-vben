@@ -91,7 +91,7 @@ export namespace HrmHomeApi {
     content: string; // 事项内容
     typeId?: number; // 关联业务编号
     date: [number, number, number] | string; // 事项日期
-    eventTime?: Date | number | string; // 事项时间
+    eventTime?: Date; // 事项时间
   }
 }
 

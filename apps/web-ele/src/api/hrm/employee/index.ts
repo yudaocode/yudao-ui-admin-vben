@@ -18,7 +18,7 @@ export namespace HrmEmployeeApi {
     sex?: number; // 性别
     email?: string; // 邮箱
     nativePlace?: string; // 籍贯
-    birthday?: number; // 出生时间
+    birthday?: Date; // 出生时间
     age?: number; // 年龄
     address?: string; // 户籍地址
     highestEducation?: number; // 最高学历
@@ -29,10 +29,10 @@ export namespace HrmEmployeeApi {
     entryStatus?: number; // 入职状态
     status?: number; // 员工状态
     type?: number; // 聘用形式
-    entryTime?: number; // 入职时间
+    entryTime?: Date; // 入职时间
     probation?: number; // 试用期，单位月
-    regularTime?: number; // 转正时间
-    leaveTime?: number; // 离职时间
+    regularTime?: Date; // 转正时间
+    leaveTime?: Date; // 离职时间
     postName?: string; // 岗位
     postLevel?: string; // 岗位职级
     workCity?: string; // 工作城市
@@ -40,7 +40,7 @@ export namespace HrmEmployeeApi {
     workDetailAddress?: string; // 工作详细地址
     channelId?: number; // 招聘渠道编号
     channelName?: string; // 招聘渠道名称
-    companyAgeStartTime?: number; // 司龄开始时间
+    companyAgeStartTime?: Date; // 司龄开始时间
     companyAge?: number; // 司龄，单位年
     candidateId?: number; // 招聘候选人编号
     salaryCardNumber?: string; // 银行卡号
@@ -51,7 +51,7 @@ export namespace HrmEmployeeApi {
     socialSecurityNumber?: string; // 个人社保账号
     accumulationFundNumber?: string; // 个人公积金账号
     remark?: string; // 备注
-    createTime?: number; // 创建时间
+    createTime?: Date; // 创建时间
   }
 
   /** 员工状态数量 */
@@ -82,7 +82,7 @@ export namespace HrmEmployeeApi {
     newPostLevel?: string; // 新岗位职级；未填写表示不变
     newWorkAddress?: string; // 新工作地点；未填写表示不变
     newLeaderEmployeeId?: number; // 新直属上级员工编号；未填写表示不变
-    effectTime?: number; // 生效时间
+    effectTime?: Date; // 生效时间
     remark?: string; // 备注
   }
 
@@ -109,7 +109,7 @@ export namespace HrmEmployeeApi {
     leaderEmployeeId?: number; // 直属上级员工编号
     type: number; // 聘用形式
     status?: number; // 非正式员工状态
-    entryTime: number; // 入职时间
+    entryTime: Date; // 入职时间
     probation?: number; // 试用期，单位月
     postName?: string; // 岗位
     postLevel?: string; // 岗位职级
@@ -136,9 +136,9 @@ export namespace HrmEmployeeApi {
   /** 员工离职 */
   export interface QuitReq {
     employeeId?: number; // 员工编号
-    planQuitTime?: number; // 计划离职时间
-    applyQuitTime?: number; // 申请离职时间
-    salarySettlementTime?: number; // 薪资结算时间
+    planQuitTime?: Date; // 计划离职时间
+    applyQuitTime?: Date; // 申请离职时间
+    salarySettlementTime?: Date; // 薪资结算时间
     type?: number; // 离职类型
     reason?: number; // 离职原因
     remark?: string; // 备注

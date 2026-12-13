@@ -18,7 +18,7 @@ export namespace OaSupplyIssueApi {
     status?: number; // 状态
     issueUserId?: number; // 发放人编号
     issueUserName?: string; // 发放人
-    issueTime?: string; // 发放时间
+    issueTime?: Date; // 发放时间
     issueRemark?: string; // 发放备注
     returnRemark?: string; // 归还备注
     no?: string; // 申请单号

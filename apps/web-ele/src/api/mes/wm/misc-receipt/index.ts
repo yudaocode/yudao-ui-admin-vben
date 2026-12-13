@@ -22,7 +22,7 @@ export interface MesWmMiscReceiptSaveReqVO {
   sourceDocType?: string; // 来源单据类型
   sourceDocId?: number; // 来源单据 ID
   sourceDocCode?: string; // 来源单据编码
-  receiptDate: number; // 入库日期
+  receiptDate: Date; // 入库日期
   remark?: string; // 备注
 }
 
@@ -35,7 +35,7 @@ export interface MesWmMiscReceiptRespVO {
   sourceDocType?: string; // 来源单据类型
   sourceDocId?: number; // 来源单据 ID
   sourceDocCode?: string; // 来源单据编码
-  receiptDate?: number; // 入库日期
+  receiptDate?: Date; // 入库日期
   status?: number; // 状态
   remark?: string; // 备注
   createTime?: Date; // 创建时间

@@ -16,8 +16,8 @@ export interface MesWmItemReceiptLineSaveReqVO {
   arrivalNoticeLineId?: number; // 到货通知单行编号
   itemId: number; // 物料编号
   receivedQuantity: number; // 入库数量
-  productionDate?: number; // 生产日期
-  expireDate?: number; // 有效期
+  productionDate?: Date; // 生产日期
+  expireDate?: Date; // 有效期
   lotNumber?: string; // 生产批号
   remark?: string; // 备注
 }
@@ -37,8 +37,8 @@ export interface MesWmItemReceiptLineRespVO {
   receivedQuantity?: number; // 入库数量
   batchId?: number; // 批次编号
   batchCode?: string; // 批次编码
-  productionDate?: number; // 生产日期
-  expireDate?: number; // 有效期
+  productionDate?: Date; // 生产日期
+  expireDate?: Date; // 有效期
   lotNumber?: string; // 生产批号
   remark?: string; // 备注
   createTime: Date; // 创建时间

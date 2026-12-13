@@ -25,7 +25,7 @@ export interface BpmFormRespVO {
   fields: string[]; // 表单项的数组，JSON 字符串的数组
   status: number; // 表单状态，参见 CommonStatusEnum 枚举
   remark: string; // 备注
-  createTime: number; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询动态表单分页 */

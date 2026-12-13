@@ -35,7 +35,7 @@ export namespace HrmAttendanceGroupApi {
   /** 特殊日期 */
   export interface SpecialDate {
     type?: number; // 日期类型
-    date?: Date | number | string; // 特殊日期
+    date?: Date; // 特殊日期
   }
 
   /** 扣款规则 */

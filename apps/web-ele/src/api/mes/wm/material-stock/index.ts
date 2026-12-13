@@ -43,7 +43,7 @@ export interface MesWmMaterialStockRespVO {
   vendorId?: number; // 供应商编号
   vendorName?: string; // 供应商名称
   quantity: number; // 在库数量
-  receiptTime?: string; // 入库时间
+  receiptTime?: Date; // 入库时间
   frozen: boolean; // 是否冻结
   createTime: Date; // 创建时间
 }

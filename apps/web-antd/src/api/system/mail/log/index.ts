@@ -30,10 +30,10 @@ export interface MailLogRespVO {
   templateContent: string; // 邮件内容
   templateParams: Record<string, any>; // 邮件参数
   sendStatus: number; // 发送状态，参见 MailSendStatusEnum 枚举
-  sendTime?: string; // 发送时间
+  sendTime?: Date; // 发送时间
   sendMessageId?: string; // 发送返回的消息 ID
   sendException?: string; // 发送异常
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询邮件日志分页 */

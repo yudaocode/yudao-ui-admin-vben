@@ -8,7 +8,7 @@ export namespace OaOfficialDocReceiveApi {
     id?: number; // 编号
     sendId?: number; // 来源发文编号
     sendDeptName?: string; // 发文部门
-    issueTime?: string; // 发文日期
+    issueTime?: Date; // 发文日期
     signerName?: string; // 签发人
     disclosureType?: number; // 公开类别
     receiveType?: number; // 收文类型
@@ -33,7 +33,7 @@ export namespace OaOfficialDocReceiveApi {
     handleStatus?: number; // 办理状态
     processInstanceId?: string; // 流程实例编号
     creator?: string; // 创建人编号
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

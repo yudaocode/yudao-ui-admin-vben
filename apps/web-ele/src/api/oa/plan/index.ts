@@ -17,8 +17,8 @@ export namespace OaPlanApi {
     content: string; // 计划内容
     summary?: string; // 计划总结
     comment?: string; // 计划点评
-    startTime: number | string; // 开始时间
-    endTime: number | string; // 结束时间
+    startTime: Date; // 开始时间
+    endTime: Date; // 结束时间
     fileUrls: string[]; // 附件地址列表
     createTime?: string; // 创建时间
   }
@@ -37,7 +37,7 @@ export namespace OaPlanApi {
     summary?: string; // 计划总结
     comment?: string; // 计划点评
     fileUrls?: string[]; // 附件地址列表
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

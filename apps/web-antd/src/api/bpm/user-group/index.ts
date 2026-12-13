@@ -26,7 +26,7 @@ export interface BpmUserGroupRespVO {
   description: string; // 描述
   userIds: number[]; // 成员编号数组
   status: number; // 状态，参见 CommonStatusEnum 枚举
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
 }
 
 /** 查询用户组分页 */
@@ -39,9 +39,7 @@ export function getUserGroupPage(params: BpmUserGroupPageReqVO) {
 
 /** 查询用户组 */
 export function getUserGroup(id: number) {
-  return requestClient.get<BpmUserGroupRespVO>(
-    `/bpm/user-group/get?id=${id}`,
-  );
+  return requestClient.get<BpmUserGroupRespVO>(`/bpm/user-group/get?id=${id}`);
 }
 
 /** 新增用户组 */
@@ -61,7 +59,5 @@ export function deleteUserGroup(id: number) {
 
 /** 查询用户组精简列表 */
 export function getSimpleUserGroupList() {
-  return requestClient.get<BpmUserGroupRespVO[]>(
-    '/bpm/user-group/simple-list',
-  );
+  return requestClient.get<BpmUserGroupRespVO[]>('/bpm/user-group/simple-list');
 }

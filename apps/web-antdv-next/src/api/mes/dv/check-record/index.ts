@@ -16,7 +16,7 @@ export interface MesDvCheckRecordSaveReqVO {
   id?: number; // 编号
   planId?: number; // 点检计划编号
   machineryId: number; // 设备编号
-  checkTime: Date | number; // 点检时间
+  checkTime: Date; // 点检时间
   userId?: number; // 点检人编号
   remark?: string; // 备注
 }
@@ -36,7 +36,7 @@ export interface MesDvCheckRecordRespVO {
   machineryName?: string; // 设备名称
   machineryBrand?: string; // 品牌
   machinerySpecification?: string; // 规格型号
-  checkTime: Date | number; // 点检时间
+  checkTime: Date; // 点检时间
   userId?: number; // 点检人编号
   nickname?: string; // 点检人名称
   status: number; // 状态

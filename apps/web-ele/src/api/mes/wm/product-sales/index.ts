@@ -26,7 +26,7 @@ export interface MesWmProductSalesSaveReqVO {
   name: string; // 出库单名称
   clientId: number; // 客户ID
   salesOrderCode?: string; // 销售订单号
-  salesDate: number; // 出库日期
+  salesDate: Date; // 出库日期
   noticeId?: number; // 发货通知单ID
   contactName?: string; // 收货人
   contactTelephone?: string; // 联系方式
@@ -44,7 +44,7 @@ export interface MesWmProductSalesRespVO {
   clientId?: number; // 客户ID
   clientName?: string; // 客户名称
   salesOrderCode?: string; // 销售订单号
-  salesDate?: number; // 出库日期
+  salesDate?: Date; // 出库日期
   noticeId?: number; // 发货通知单ID
   noticeCode?: string; // 发货通知单编号
   clientCode?: string; // 客户编码

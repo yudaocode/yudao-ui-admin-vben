@@ -31,7 +31,7 @@ export interface MesQcPendingInspectRespVO {
   taskCode?: string; // 生产任务编码
   clientId?: number; // 客户 ID
   clientName?: string; // 客户名称
-  recordTime?: number; // 记录时间
+  recordTime?: Date; // 记录时间
 }
 
 /** 查询待检任务分页 */

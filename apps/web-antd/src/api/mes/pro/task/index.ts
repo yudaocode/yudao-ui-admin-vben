@@ -27,9 +27,9 @@ export interface MesProTaskSaveReqVO {
   processId?: number; // 工序编号
   itemId?: number; // 产品物料编号
   quantity?: number; // 排产数量
-  startTime?: number; // 开始生产时间
+  startTime?: Date; // 开始生产时间
   duration?: number; // 生产时长（工作日）
-  endTime?: number; // 结束生产时间
+  endTime?: Date; // 结束生产时间
   colorCode?: string; // 甘特图显示颜色
   remark?: string; // 备注
 }
@@ -78,13 +78,13 @@ export interface MesProTaskRespVO {
   changedQuantity?: number; // 调整数量
   clientId?: number; // 客户编号
   clientName?: string; // 客户名称
-  startTime?: number; // 开始生产时间
+  startTime?: Date; // 开始生产时间
   duration?: number; // 生产时长（工作日）
-  endTime?: number; // 结束生产时间
+  endTime?: Date; // 结束生产时间
   colorCode?: string; // 甘特图显示颜色
-  requestDate?: number; // 需求日期
-  finishDate?: number; // 完成日期
-  cancelDate?: number; // 取消日期
+  requestDate?: Date; // 需求日期
+  finishDate?: Date; // 完成日期
+  cancelDate?: Date; // 取消日期
   status?: number; // 任务状态
   checkFlag?: boolean; // 是否质检（派生自工艺路线工序 checkFlag）
   remark?: string; // 备注

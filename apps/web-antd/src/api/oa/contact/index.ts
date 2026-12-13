@@ -13,7 +13,7 @@ export namespace OaContactApi {
     categoryName?: string; // 接收人的分类名称
     handleStatus: boolean; // 处理状态
     creatorName?: string; // 实际共享人昵称
-    createTime: string; // 共享时间
+    createTime: Date; // 共享时间
   }
 
   /** OA 联系人 */
@@ -39,7 +39,7 @@ export namespace OaContactApi {
     handleStatus?: boolean; // 当前接收人的处理状态
     sharedCategoryId?: number; // 当前接收人的分类编号
     sharedCategoryName?: string; // 当前接收人的分类名称
-    createTime?: string; // 创建时间
+    createTime?: Date; // 创建时间
   }
 }
 

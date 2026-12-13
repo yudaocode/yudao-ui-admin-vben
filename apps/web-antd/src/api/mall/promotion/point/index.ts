@@ -84,7 +84,7 @@ export interface PointActivity {
   totalStock: number; // 积分商城活动总库存
   remark?: string; // 备注
   sort: number; // 排序
-  createTime: string; // 创建时间
+  createTime: Date; // 创建时间
   products: PointProduct[]; // 积分商城商品
   spuName: string; // 商品名称
   picUrl: string; // 商品主图
