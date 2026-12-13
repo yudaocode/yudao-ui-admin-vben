@@ -4,6 +4,7 @@ import type { Conversation, FriendLite } from '../../types';
 
 import { computed, ref } from 'vue';
 
+import { ImContentType, ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Button, Input, message, Modal } from 'antdv-next';
@@ -11,11 +12,7 @@ import { Button, Input, message, Modal } from 'antdv-next';
 import { createGroup } from '#/api/im/group';
 import CardBubble from '#/views/im/home/components/card/card-bubble.vue';
 
-import {
-  ImContentType,
-  ImConversationType,
-  isGroupConversation,
-} from '../../../utils/constants';
+import { isGroupConversation } from '../../../utils/constants';
 import { getConversationKey } from '../../../utils/conversation';
 import { buildDefaultGroupName } from '../../../utils/group';
 import { serializeMessage } from '../../../utils/message';

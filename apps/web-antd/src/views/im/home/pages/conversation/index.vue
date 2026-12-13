@@ -4,11 +4,11 @@ import type { Conversation } from '../../types';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Button, Dropdown, Input, Menu } from 'ant-design-vue';
 
-import { ImConversationType } from '../../../utils/constants';
 import {
   filterConversationsByKeyword,
   getConversationKey,

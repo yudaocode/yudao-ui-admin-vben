@@ -3,14 +3,11 @@ import type { GroupMemberLite } from '../../../../components/group';
 
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, IM_AT_ALL_USER_ID } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
-import {
-  IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-} from '#/views/im/utils/constants';
+import { IM_AT_ALL_NICKNAME } from '#/views/im/utils/constants';
 
 import { GroupMember } from '../../../../components/group';
 

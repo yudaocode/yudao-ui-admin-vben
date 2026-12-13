@@ -1,24 +1,22 @@
 import type {
   ImRtcCallEndReasonValue,
-  ImRtcCallStageValue,
   ImRtcParticipantStatusValue,
-} from '../../utils/constants';
+} from '@vben/constants';
+
+import type { ImRtcCallStageValue } from '../../utils/constants';
 
 import type { ImRtcCallRespVO, ImRtcGroupCallRespVO } from '#/api/im/rtc';
 
 import { computed, ref } from 'vue';
 
+import { ImConversationType, ImRtcCallStatus } from '@vben/constants';
 import { isEqual } from '@vben/utils';
 
 import { defineStore } from 'pinia';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import {
-  ImConversationType,
-  ImRtcCallStage,
-  ImRtcCallStatus,
-} from '../../utils/constants';
+import { ImRtcCallStage } from '../../utils/constants';
 import { useFriendStore } from './friend-store';
 import { useGroupStore } from './group-store';
 

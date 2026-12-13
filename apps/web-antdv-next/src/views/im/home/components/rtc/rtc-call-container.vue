@@ -7,6 +7,7 @@ import type { CallParticipantVM } from './rtc-call-participant-tile.vue';
 
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 
+import { ImConversationType, ImRtcCallMediaType } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { useIntervalFn } from '@vueuse/core';
@@ -23,11 +24,7 @@ import {
 } from '#/api/im/rtc';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '#/views/im/utils/config';
-import {
-  ImConversationType,
-  ImRtcCallMediaType,
-  ImRtcCallStage,
-} from '#/views/im/utils/constants';
+import { ImRtcCallStage } from '#/views/im/utils/constants';
 import { getSenderAvatar, getSenderDisplayName } from '#/views/im/utils/user';
 
 import { useLiveKitRoom } from '../../composables/use-livekit-room';

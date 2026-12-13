@@ -2,9 +2,9 @@ import type { GroupLite, User } from '../types';
 
 import { reactive, ref } from 'vue';
 
-import { acceptHMRUpdate, defineStore } from 'pinia';
+import { ImFriendAddSource } from '@vben/constants';
 
-import { ImFriendAddSource } from '../../utils/constants';
+import { acceptHMRUpdate, defineStore } from 'pinia';
 
 /** 用户名片浮层状态；addSource 承接后端 ImFriendAddSourceEnum 的任意取值 */
 interface UserInfoCardState {

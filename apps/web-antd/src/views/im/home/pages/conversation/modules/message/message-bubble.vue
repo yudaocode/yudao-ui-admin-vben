@@ -13,6 +13,7 @@ import type {
 
 import { computed, onBeforeUnmount } from 'vue';
 
+import { ImContentType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { formatFileSize, openSafeUrl } from '@vben/utils';
 
@@ -21,7 +22,6 @@ import { Image } from 'ant-design-vue';
 import { CardBubble } from '#/views/im/home/components/card';
 import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
-import { ImContentType } from '#/views/im/utils/constants';
 import { summarizeMessageContent } from '#/views/im/utils/conversation';
 import {
   getFileIconInfo,

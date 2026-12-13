@@ -4,17 +4,17 @@ import type { GroupLite } from '../../../../types';
 
 import { computed, nextTick, provide, ref, watch } from 'vue';
 
+import {
+  ImConversationType,
+  ImRtcCallMediaType,
+  ImRtcCallStatus,
+} from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { message, Popover, Tooltip } from 'ant-design-vue';
 
 import { createCall, leaveCall } from '#/api/im/rtc';
 import { getCurrentUserId } from '#/views/im/utils/auth';
-import {
-  ImConversationType,
-  ImRtcCallMediaType,
-  ImRtcCallStatus,
-} from '#/views/im/utils/constants';
 import { getClientConversationId } from '#/views/im/utils/db';
 import { resolveCallEndReasonText } from '#/views/im/utils/message';
 import {

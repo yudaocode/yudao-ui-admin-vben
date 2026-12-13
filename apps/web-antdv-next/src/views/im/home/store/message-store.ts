@@ -10,21 +10,20 @@ import type {
   MessageDO,
 } from '../types';
 
-import { compareId } from '@vben/utils';
-
-import { acceptHMRUpdate, defineStore } from 'pinia';
-
-import { maxImId } from '#/views/im/utils/pull';
-
 import {
   IM_AT_ALL_USER_ID,
   ImContentType,
   ImConversationType,
   ImMessageReceiptStatus,
   ImMessageStatus,
-  isGroupNotification,
-  isNormalMessage,
-} from '../../utils/constants';
+} from '@vben/constants';
+import { compareId } from '@vben/utils';
+
+import { acceptHMRUpdate, defineStore } from 'pinia';
+
+import { maxImId } from '#/views/im/utils/pull';
+
+import { isGroupNotification, isNormalMessage } from '../../utils/constants';
 import { resolveConversationLastContent } from '../../utils/conversation';
 import {
   getClientConversationId,

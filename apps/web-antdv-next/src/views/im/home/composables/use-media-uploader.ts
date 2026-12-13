@@ -10,6 +10,7 @@ import type { Conversation, Message } from '../types';
 
 import type { AxiosProgressEvent } from '#/api/infra/file';
 
+import { ImContentType, ImMessageStatus } from '@vben/constants';
 import { isOpenableUrl } from '@vben/utils';
 
 import { message } from 'antdv-next';
@@ -22,7 +23,6 @@ import {
   MESSAGE_VIDEO_MAX_MB,
   MESSAGE_VOICE_MAX_MB,
 } from '../../utils/config';
-import { ImContentType, ImMessageStatus } from '../../utils/constants';
 import { getDb } from '../../utils/db';
 import {
   BLOB_URL_PREFIX,

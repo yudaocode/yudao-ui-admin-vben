@@ -4,6 +4,7 @@ import type { ImForwardModeValue } from '#/views/im/utils/constants';
 
 import { computed, reactive, ref } from 'vue';
 
+import { ImContentType, ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
@@ -20,11 +21,7 @@ import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { useFriendStore } from '#/views/im/home/store/friend-store';
 import { useGroupStore } from '#/views/im/home/store/group-store';
 import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
-import {
-  ImContentType,
-  ImConversationType,
-  ImForwardMode,
-} from '#/views/im/utils/constants';
+import { ImForwardMode } from '#/views/im/utils/constants';
 import {
   getConversationKey,
   summarizeMessageContent,

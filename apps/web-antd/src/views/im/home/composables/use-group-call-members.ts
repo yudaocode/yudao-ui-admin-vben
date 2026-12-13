@@ -2,7 +2,8 @@ import type { ComputedRef, Ref } from 'vue';
 
 import { computed } from 'vue';
 
-import { ImConversationType } from '../../utils/constants';
+import { ImConversationType } from '@vben/constants';
+
 import { getSenderAvatar, getSenderDisplayName } from '../../utils/user';
 import { useRtcStore } from '../store/rtc-store';
 

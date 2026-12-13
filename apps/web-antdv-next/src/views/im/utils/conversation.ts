@@ -16,9 +16,9 @@ import type {
   TipSegment,
 } from './message';
 
+import { ImContentType, ImConversationType } from '@vben/constants';
+
 import {
-  ImContentType,
-  ImConversationType,
   isFriendChatTip,
   isGroupNotification,
   isRtcCallTip,

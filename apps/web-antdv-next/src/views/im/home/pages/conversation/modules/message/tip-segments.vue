@@ -7,7 +7,8 @@
 <script lang="ts" setup>
 import type { TipSegment } from '#/views/im/utils/message';
 
-import { IM_AT_ALL_USER_ID } from '#/views/im/utils/constants';
+import { IM_AT_ALL_USER_ID } from '@vben/constants';
+
 import { openMentionUserInfoCardAtEvent } from '#/views/im/utils/user';
 
 defineOptions({ name: 'ImTipSegments' });

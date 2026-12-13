@@ -7,6 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { IM_AT_ALL_USER_ID } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -16,10 +17,7 @@ import {
   formatUserLabel,
 } from '#/views/im/manager/utils/format';
 import { MESSAGE_GROUP_READ_ENABLED } from '#/views/im/utils/config';
-import {
-  IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-} from '#/views/im/utils/constants';
+import { IM_AT_ALL_NICKNAME } from '#/views/im/utils/constants';
 
 import { MessageContentPreview } from '../components';
 import { useGroupGridColumns, useGroupGridFormSchema } from '../data';

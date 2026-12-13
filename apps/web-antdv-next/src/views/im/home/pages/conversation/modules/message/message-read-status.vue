@@ -4,16 +4,16 @@ import type { Message } from '../../../../types';
 
 import { computed, ref } from 'vue';
 
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  ImConversationType,
+  ImMessageReceiptStatus,
+} from '@vben/constants';
 
 import { Popover, TabPane, Tabs } from 'antdv-next';
 
 import { getGroupReadUsers as apiGetGroupReadUsers } from '#/api/im/message/group';
 
-import {
-  ImConversationType,
-  ImMessageReceiptStatus,
-} from '../../../../../utils/constants';
 import { PagedScroller } from '../../../../components';
 import { GroupMember } from '../../../../components/group';
 import { useMessageStore } from '../../../../store/message-store';

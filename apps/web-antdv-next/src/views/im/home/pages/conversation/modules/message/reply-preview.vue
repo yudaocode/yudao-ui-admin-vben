@@ -13,11 +13,11 @@ import type {
 
 import { computed } from 'vue';
 
+import { ImContentType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { formatFileSize } from '@vben/utils';
 
 import { CardLineLabel } from '#/views/im/home/components/card';
-import { ImContentType } from '#/views/im/utils/constants';
 import { getClientConversationId } from '#/views/im/utils/db';
 import { getFileIconInfo, parseMessage } from '#/views/im/utils/message';
 import { formatSeconds } from '#/views/im/utils/time';

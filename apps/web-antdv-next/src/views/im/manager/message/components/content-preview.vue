@@ -1,7 +1,12 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  ImContentType,
+  ImRtcCallEndReason,
+  ImRtcCallMediaType,
+} from '@vben/constants';
 import { getDictObj } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { formatFileSize, openSafeUrl } from '@vben/utils';
@@ -11,9 +16,6 @@ import { Image } from 'antdv-next';
 import { CardLineLabel } from '#/views/im/home/components/card';
 import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
 import {
-  ImContentType,
-  ImRtcCallEndReason,
-  ImRtcCallMediaType,
   isFriendChatTip,
   isGroupNotification,
   isRtcCallTip,

@@ -10,6 +10,12 @@ import type {
 
 import type { ImConversationReadRespVO } from '#/api/im/conversation/read';
 
+import {
+  IM_AT_ALL_USER_ID,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus,
+} from '@vben/constants';
 import { compareId, debounce } from '@vben/utils';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
@@ -18,13 +24,7 @@ import { pullMyConversationReadList as apiPullMyConversationReadList } from '#/a
 import { maxImId } from '#/views/im/utils/pull';
 
 import { CONVERSATION_RECENT_FORWARD_MAX } from '../../utils/config';
-import {
-  IM_AT_ALL_USER_ID,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
-  isNormalMessage,
-} from '../../utils/constants';
+import { isNormalMessage } from '../../utils/constants';
 import {
   getClientConversationId,
   getDb,

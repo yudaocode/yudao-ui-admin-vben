@@ -6,7 +6,7 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 import { computed, h, nextTick, ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, ImFriendAddSource } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon as Icon } from '@vben/icons';
 
@@ -15,7 +15,6 @@ import { Button, Checkbox, Dropdown, Input, Menu, message } from 'antdv-next';
 import { getSimpleUser } from '#/api/system/user';
 import { formatDate } from '#/views/im/utils/time';
 
-import { ImFriendAddSource } from '../../../utils/constants';
 import { toUserCardTarget } from '../../../utils/message';
 import { getGenderColor, getGenderIcon } from '../../../utils/user';
 import { useFriendStore } from '../../store/friend-store';

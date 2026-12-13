@@ -13,7 +13,11 @@ import type {
   ImFriendRequestRespVO,
 } from '#/api/im/friend/request';
 
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  ImConversationType,
+  ImFriendRequestHandleResult,
+} from '@vben/constants';
 import { compareId } from '@vben/utils';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
@@ -38,10 +42,6 @@ import {
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config';
-import {
-  ImConversationType,
-  ImFriendRequestHandleResult,
-} from '../../utils/constants';
 import { getDb, initDb, StorageKeys } from '../../utils/db';
 import { runIncrementalPull } from '../../utils/pull';
 import {

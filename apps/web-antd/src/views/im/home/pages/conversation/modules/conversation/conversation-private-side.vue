@@ -3,6 +3,7 @@ import type { Conversation, Friend } from '../../../../types';
 
 import { computed, ref, watch } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import {
@@ -18,7 +19,6 @@ import {
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { useFriendStore } from '#/views/im/home/store/friend-store';
 import { useGroupStore } from '#/views/im/home/store/group-store';
-import { ImConversationType } from '#/views/im/utils/constants';
 import {
   getFriendDisplayName,
   getGroupDisplayName,

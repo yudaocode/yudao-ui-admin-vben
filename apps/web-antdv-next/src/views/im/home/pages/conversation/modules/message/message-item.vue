@@ -11,6 +11,14 @@ import type {
 import { computed, inject } from 'vue';
 
 import { confirm } from '@vben/common-ui';
+import {
+  ImContentType,
+  ImConversationType,
+  ImFriendAddSource,
+  ImGroupMemberRole,
+  ImMessageReceiptStatus,
+  ImMessageStatus,
+} from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { isUndefined } from '@vben/utils';
@@ -31,13 +39,7 @@ import {
   MESSAGE_TIME_TIP_GAP_MS,
 } from '#/views/im/utils/config';
 import {
-  ImContentType,
-  ImConversationType,
   ImForwardMode,
-  ImFriendAddSource,
-  ImGroupMemberRole,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
   isFriendChatTip,
   isGroupNotification,
   isMediaMessageType,

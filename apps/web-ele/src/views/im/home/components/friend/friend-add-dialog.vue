@@ -3,6 +3,7 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
 
+import { ImFriendAddSource } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 
@@ -11,7 +12,6 @@ import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
 import { getSimpleUserListByNickname } from '#/api/system/user';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { ImFriendAddSource } from '../../../utils/constants';
 import { getGenderColor, getGenderIcon } from '../../../utils/user';
 import { useFriendStore } from '../../store/friend-store';
 import UserAvatar from '../user/user-avatar.vue';

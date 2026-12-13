@@ -11,7 +11,13 @@ import type {
 import type { ImGroupRespVO } from '#/api/im/group';
 import type { ImGroupMemberRespVO } from '#/api/im/group/member';
 
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  ImContentType,
+  ImConversationType,
+  ImGroupMemberRole,
+  ImMessageStatus,
+} from '@vben/constants';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
@@ -27,12 +33,6 @@ import {
   updateGroupMember as apiUpdateGroupMember,
 } from '#/api/im/group/member';
 
-import {
-  ImContentType,
-  ImConversationType,
-  ImGroupMemberRole,
-  ImMessageStatus,
-} from '../../utils/constants';
 import { getClientConversationId, getDb, initDb } from '../../utils/db';
 import {
   enqueueConversationWrite,

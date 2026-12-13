@@ -3,6 +3,7 @@ import type { MaterialMessage } from '#/views/im/utils/message';
 
 import { computed, ref } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { openSafeUrl } from '@vben/utils';
 
@@ -11,7 +12,6 @@ import { Modal, Spin } from 'ant-design-vue';
 import { getChannelMaterial } from '#/api/im/channel/material';
 import { useChannelStore } from '#/views/im/home/store/channel-store';
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
-import { ImConversationType } from '#/views/im/utils/constants';
 import { parseMessage } from '#/views/im/utils/message';
 
 const props = defineProps<{

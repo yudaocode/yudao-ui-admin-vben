@@ -4,6 +4,7 @@ import type { Conversation, FriendLite } from '../../types';
 
 import { computed, ref } from 'vue';
 
+import { ImContentType, ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
@@ -11,11 +12,7 @@ import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
 import { createGroup } from '#/api/im/group';
 import CardBubble from '#/views/im/home/components/card/card-bubble.vue';
 
-import {
-  ImContentType,
-  ImConversationType,
-  isGroupConversation,
-} from '../../../utils/constants';
+import { isGroupConversation } from '../../../utils/constants';
 import { getConversationKey } from '../../../utils/conversation';
 import { buildDefaultGroupName } from '../../../utils/group';
 import { serializeMessage } from '../../../utils/message';

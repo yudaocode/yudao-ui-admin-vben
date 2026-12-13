@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 
+import { ImGroupMemberRole } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
-import { ImGroupMemberRole } from '#/views/im/utils/constants';
 
 import { GroupRequestListDialog } from '../../../../components/group';
 import { useGroupRequestStore } from '../../../../store/group-request-store';

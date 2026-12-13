@@ -4,9 +4,10 @@ import type { UserInfoRelation } from './user-info.vue';
 import { computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { ImConversationType } from '@vben/constants';
+
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { ImConversationType } from '../../../utils/constants';
 import { getFriendDisplayName } from '../../../utils/user';
 import { useConversationStore } from '../../store/conversation-store';
 import { useFriendStore } from '../../store/friend-store';

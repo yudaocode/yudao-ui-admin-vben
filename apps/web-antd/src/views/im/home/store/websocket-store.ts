@@ -20,6 +20,16 @@ import type {
 
 import type { ImChannelMessagePullRespVO } from '#/api/im/message/channel';
 
+import {
+  ImContentType,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus,
+  ImRtcCallMediaType,
+  ImRtcParticipantStatus,
+  ImWebSocketMessageType,
+} from '@vben/constants';
+
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
 import { readChannelMessages as apiReadChannelMessages } from '#/api/im/message/channel';
@@ -36,13 +46,6 @@ import {
   WS_RECONNECT_MAX_MS,
 } from '../../utils/config';
 import {
-  ImContentType,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
-  ImRtcCallMediaType,
-  ImRtcParticipantStatus,
-  ImWebSocketMessageType,
   isFriendChatTip,
   isFriendNotification,
   isGroupRequestNotification,

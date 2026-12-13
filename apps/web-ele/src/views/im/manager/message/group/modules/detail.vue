@@ -3,7 +3,7 @@ import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group
 
 import { ref } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, IM_AT_ALL_USER_ID } from '@vben/constants';
 
 import { ElDescriptions, ElDescriptionsItem, ElDialog } from 'element-plus';
 
@@ -15,10 +15,7 @@ import {
   formatUserLabel,
 } from '#/views/im/manager/utils/format';
 import { MESSAGE_GROUP_READ_ENABLED } from '#/views/im/utils/config';
-import {
-  IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-} from '#/views/im/utils/constants';
+import { IM_AT_ALL_NICKNAME } from '#/views/im/utils/constants';
 
 import { MessageContentPreview } from '../../components';
 

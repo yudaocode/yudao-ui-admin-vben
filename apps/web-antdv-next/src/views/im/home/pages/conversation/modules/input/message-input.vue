@@ -13,6 +13,12 @@ import {
   watch,
 } from 'vue';
 
+import {
+  IM_AT_ALL_USER_ID,
+  ImContentType,
+  ImConversationType,
+  ImGroupMemberRole,
+} from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { isOpenableUrl, parseId } from '@vben/utils';
 
@@ -40,12 +46,6 @@ import {
   DANGEROUS_FILE_EXTENSIONS,
   MESSAGE_GROUP_READ_ENABLED,
 } from '#/views/im/utils/config';
-import {
-  IM_AT_ALL_USER_ID,
-  ImContentType,
-  ImConversationType,
-  ImGroupMemberRole,
-} from '#/views/im/utils/constants';
 import { getConversationKey } from '#/views/im/utils/conversation';
 import { serializeMessage, withQuotePayload } from '#/views/im/utils/message';
 import { getMemberDisplayName } from '#/views/im/utils/user';

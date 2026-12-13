@@ -3,10 +3,9 @@ import type { GroupMemberLite } from './group-member.vue';
 
 import { computed } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, ImGroupMemberRole } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
-import { ImGroupMemberRole } from '../../../utils/constants';
 import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupMemberItem' });

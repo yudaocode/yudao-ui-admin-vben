@@ -3,11 +3,12 @@ import type { ChannelDO } from '../types';
 
 import type { ImChannelRespVO } from '#/api/im/manager/channel';
 
+import { ImConversationType } from '@vben/constants';
+
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
 import { getSimpleChannelList } from '#/api/im/manager/channel';
 
-import { ImConversationType } from '../../utils/constants';
 import { getDb, initDb } from '../../utils/db';
 import {
   ResourceRequestKey,

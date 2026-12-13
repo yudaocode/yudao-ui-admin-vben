@@ -12,6 +12,7 @@ import type {
 
 import { computed, inject, ref, watch } from 'vue';
 
+import { ImContentType, ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { compareId, isPositiveId } from '@vben/utils';
@@ -30,8 +31,6 @@ import dayjs from 'dayjs';
 import { useMessagePuller } from '#/views/im/home/composables/use-message-puller';
 import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import {
-  ImContentType,
-  ImConversationType,
   isFriendChatTip,
   isGroupNotification,
 } from '#/views/im/utils/constants';

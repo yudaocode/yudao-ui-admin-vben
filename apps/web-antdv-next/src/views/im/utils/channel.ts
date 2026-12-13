@@ -1,5 +1,6 @@
+import { ImConversationType } from '@vben/constants';
+
 import { useChannelStore } from '../home/store/channel-store';
-import { ImConversationType } from './constants';
 
 /**
  * 构建频道会话描述（type / targetId / name / avatar）

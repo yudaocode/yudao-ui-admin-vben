@@ -8,6 +8,12 @@ import type { ImPrivateMessageRespVO } from '#/api/im/message/private';
 
 import { watch } from 'vue';
 
+import {
+  ImContentType,
+  ImConversationType,
+  ImMessageStatus,
+} from '@vben/constants';
+
 import { pullChannelMessageList as apiPullChannelMessageList } from '#/api/im/message/channel';
 import {
   getGroupMessageList as apiGetGroupMessageList,
@@ -25,13 +31,7 @@ import {
   MESSAGE_PRIVATE_PULL_SIZE,
   MESSAGE_PRIVATE_READ_ENABLED,
 } from '../../utils/config';
-import {
-  ImContentType,
-  ImConversationType,
-  ImMessageStatus,
-  isFriendChatTip,
-  isFriendNotification,
-} from '../../utils/constants';
+import { isFriendChatTip, isFriendNotification } from '../../utils/constants';
 import { initDb } from '../../utils/db';
 import {
   generateClientMessageId,

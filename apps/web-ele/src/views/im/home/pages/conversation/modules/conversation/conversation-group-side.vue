@@ -5,7 +5,7 @@ import type { Conversation, GroupLite } from '../../../../types';
 import { computed, ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, ImGroupMemberRole } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { compareId, isUndefined } from '@vben/utils';
 
@@ -21,7 +21,6 @@ import {
 import { muteAll, updateGroup } from '#/api/im/group';
 import { updateGroupMember } from '#/api/im/group/member';
 import { getCurrentUserId } from '#/views/im/utils/auth';
-import { ImGroupMemberRole } from '#/views/im/utils/constants';
 import { toGroupCardTarget } from '#/views/im/utils/message';
 import { isGroupQuit } from '#/views/im/utils/user';
 

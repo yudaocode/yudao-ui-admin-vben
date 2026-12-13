@@ -5,12 +5,12 @@ import { computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { prompt } from '@vben/common-ui';
+import { ImConversationType, ImGroupAddSource } from '@vben/constants';
 
 import { ElInput, ElMessage } from 'element-plus';
 
 import { applyJoinGroup } from '#/api/im/group/request';
 
-import { ImConversationType, ImGroupAddSource } from '../../../utils/constants';
 import { getGroupDisplayName } from '../../../utils/user';
 import { useConversationStore } from '../../store/conversation-store';
 import { useGroupStore } from '../../store/group-store';

@@ -2,6 +2,11 @@ import type { DbClient } from '../../utils/db';
 import type { QuoteMessage, TextMessage } from '../../utils/message';
 import type { Conversation, Message, MessageDO } from '../types';
 
+import {
+  ImContentType,
+  ImConversationType,
+  ImMessageStatus,
+} from '@vben/constants';
 import { compareId } from '@vben/utils';
 
 import { readChannelMessages as apiReadChannelMessages } from '#/api/im/message/channel';
@@ -22,11 +27,6 @@ import {
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_PRIVATE_READ_ENABLED,
 } from '../../utils/config';
-import {
-  ImContentType,
-  ImConversationType,
-  ImMessageStatus,
-} from '../../utils/constants';
 import { getClientConversationId, getDb } from '../../utils/db';
 import {
   generateClientMessageId,

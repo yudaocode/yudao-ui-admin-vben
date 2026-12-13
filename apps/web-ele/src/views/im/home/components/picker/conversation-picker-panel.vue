@@ -3,12 +3,12 @@ import type { Conversation } from '../../types';
 
 import { computed, ref } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { isUndefined } from '@vben/utils';
 
 import { ElInput, ElMessage } from 'element-plus';
 
-import { ImConversationType } from '../../../utils/constants';
 import {
   filterConversationsByKeyword,
   getConversationKey,

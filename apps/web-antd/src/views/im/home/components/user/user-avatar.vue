@@ -3,11 +3,11 @@ import type { User } from '../../types';
 
 import { computed } from 'vue';
 
+import { ImFriendAddSource } from '@vben/constants';
 import { isPositiveId, parseId } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
-import { ImFriendAddSource } from '../../../utils/constants';
 import { getAvatarBgColor, getAvatarText } from '../../../utils/user';
 import { useImUiStore } from '../../store/ui-store';
 

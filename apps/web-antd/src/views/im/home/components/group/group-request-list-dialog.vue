@@ -4,11 +4,11 @@ import type { ImGroupRequestRespVO } from '#/api/im/group/request';
 import { computed, ref, watch } from 'vue';
 
 import { prompt } from '@vben/common-ui';
+import { ImGroupRequestHandleResult } from '@vben/constants';
 
 import { Empty, Input, message, Modal, Spin } from 'ant-design-vue';
 
 import { getGroupRequestListByGroupId } from '#/api/im/group/request';
-import { ImGroupRequestHandleResult } from '#/views/im/utils/constants';
 
 import { useGroupRequestStore } from '../../store/group-request-store';
 import UserAvatar from '../user/user-avatar.vue';

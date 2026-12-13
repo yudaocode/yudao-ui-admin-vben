@@ -13,7 +13,12 @@
 import type { Conversation, Friend, Group, User } from '../home/types';
 import type { MentionCandidate } from './message';
 
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  IM_AT_ALL_USER_ID,
+  ImConversationType,
+  ImFriendAddSource,
+} from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
@@ -22,12 +27,7 @@ import { useConversationStore } from '../home/store/conversation-store';
 import { useFriendStore } from '../home/store/friend-store';
 import { useGroupStore } from '../home/store/group-store';
 import { useImUiStore } from '../home/store/ui-store';
-import {
-  IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-  ImConversationType,
-  ImFriendAddSource,
-} from './constants';
+import { IM_AT_ALL_NICKNAME } from './constants';
 
 const SystemUserSexEnum = {
   FEMALE: 2,

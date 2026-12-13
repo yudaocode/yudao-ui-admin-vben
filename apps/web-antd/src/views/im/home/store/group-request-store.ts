@@ -3,6 +3,7 @@ import type { GroupRequestDO } from '../types';
 
 import type { ImGroupRequestRespVO } from '#/api/im/group/request';
 
+import { ImGroupRequestHandleResult } from '@vben/constants';
 import { compareId } from '@vben/utils';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
@@ -14,7 +15,6 @@ import {
   pullMyGroupRequestList as apiPullMyGroupRequestList,
   refuseGroupRequest as apiRefuseGroupRequest,
 } from '#/api/im/group/request';
-import { ImGroupRequestHandleResult } from '#/views/im/utils/constants';
 
 import { getDb, initDb, StorageKeys } from '../../utils/db';
 import { runIncrementalPull } from '../../utils/pull';

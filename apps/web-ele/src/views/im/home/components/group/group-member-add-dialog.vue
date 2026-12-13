@@ -3,14 +3,13 @@ import type { GroupMemberLite } from './group-member.vue';
 
 import { computed, ref } from 'vue';
 
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, ImGroupMemberRole } from '@vben/constants';
 
 import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { inviteGroupMember } from '#/api/im/group/member';
 import { getCurrentUserId } from '#/views/im/utils/auth';
 import { GROUP_MAX_MEMBER } from '#/views/im/utils/config';
-import { ImGroupMemberRole } from '#/views/im/utils/constants';
 
 import { useFriendStore } from '../../store/friend-store';
 import { useGroupStore } from '../../store/group-store';

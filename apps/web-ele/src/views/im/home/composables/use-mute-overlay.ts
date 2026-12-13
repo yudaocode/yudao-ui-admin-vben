@@ -2,9 +2,10 @@ import type { ComputedRef } from 'vue';
 
 import { computed, onScopeDispose, ref } from 'vue';
 
+import { ImConversationType, ImGroupMemberRole } from '@vben/constants';
+
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { ImConversationType, ImGroupMemberRole } from '../../utils/constants';
 import { isGroupQuit } from '../../utils/user';
 import { useConversationStore } from '../store/conversation-store';
 import { useGroupStore } from '../store/group-store';

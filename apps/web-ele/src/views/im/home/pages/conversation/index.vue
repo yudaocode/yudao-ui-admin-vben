@@ -4,6 +4,7 @@ import type { Conversation } from '../../types';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import {
@@ -14,7 +15,6 @@ import {
   ElInput,
 } from 'element-plus';
 
-import { ImConversationType } from '../../../utils/constants';
 import {
   filterConversationsByKeyword,
   getConversationKey,

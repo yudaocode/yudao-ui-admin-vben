@@ -4,14 +4,13 @@ import type { FriendRequest, User } from '../../../types';
 import { computed, ref } from 'vue';
 
 import { prompt } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, ImFriendRequestHandleResult } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { ElButton, ElInput, ElMessage } from 'element-plus';
 
 import { getCurrentUserId } from '#/views/im/utils/auth';
 
-import { ImFriendRequestHandleResult } from '../../../../utils/constants';
 import { UserAvatar, UserInfo } from '../../../components/user';
 import { useFriendStore } from '../../../store/friend-store';
 

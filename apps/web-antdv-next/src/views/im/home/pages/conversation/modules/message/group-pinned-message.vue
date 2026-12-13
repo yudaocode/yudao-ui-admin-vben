@@ -3,16 +3,13 @@ import type { Message } from '../../../../types';
 
 import { computed, ref, watch } from 'vue';
 
+import { ImConversationType, ImGroupMemberRole } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Button, message } from 'antdv-next';
 
 import { unpinGroupMessage as apiUnpinGroupMessage } from '#/api/im/group';
 import { getCurrentUserId } from '#/views/im/utils/auth';
-import {
-  ImConversationType,
-  ImGroupMemberRole,
-} from '#/views/im/utils/constants';
 import { resolveConversationLastContent } from '#/views/im/utils/conversation';
 import { getSenderDisplayName, isGroupQuit } from '#/views/im/utils/user';
 

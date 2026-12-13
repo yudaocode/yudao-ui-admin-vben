@@ -9,9 +9,9 @@ import type { Conversation } from './types';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+import { ImConversationType } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 
-import { ImConversationType } from '../utils/constants';
 import { closeDb, initDb, StorageKeys } from '../utils/db';
 import { clearMessageSyncState } from '../utils/message-sync';
 import { clearResourceRequests } from '../utils/resource-request';

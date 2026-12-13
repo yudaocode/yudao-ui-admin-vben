@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { ImFriendAddSource } from '../../../utils/constants';
+import { ImFriendAddSource } from '@vben/constants';
+
 import UserAvatar from '../user/user-avatar.vue';
 
 defineOptions({ name: 'ImGroupMember' });

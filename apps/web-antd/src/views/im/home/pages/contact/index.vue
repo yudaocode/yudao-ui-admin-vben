@@ -12,11 +12,11 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm } from '@vben/common-ui';
+import { ImConversationType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Input, message } from 'ant-design-vue';
 
-import { ImConversationType } from '../../../utils/constants';
 import { StorageKeys } from '../../../utils/db';
 import {
   getFriendDisplayName,
