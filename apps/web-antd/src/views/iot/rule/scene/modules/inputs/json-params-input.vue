@@ -12,7 +12,7 @@ import {
   JsonParamsInputTypeEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { isEmptyVal } from '@vben/utils';
+import { isBlankValue } from '@vben/utils';
 
 import { useVModel } from '@vueuse/core';
 import { Button, Input, Popover, Tag } from 'ant-design-vue';
@@ -218,7 +218,7 @@ function handleParamsChange() {
     // 必填参数校验
     for (const param of paramsList.value) {
       const value = parsed[param.identifier];
-      if (param.required && isEmptyVal(value)) {
+      if (param.required && isBlankValue(value)) {
         jsonError.value = JSON_PARAMS_INPUT_CONSTANTS.PARAM_REQUIRED_ERROR(
           param.name,
         );

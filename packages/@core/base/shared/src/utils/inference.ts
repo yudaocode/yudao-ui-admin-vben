@@ -64,7 +64,7 @@ function isEmpty<T = unknown>(value?: T): boolean {
  * @param value 要检查的值。
  * @returns 如果值为空值，返回 true，否则返回 false。
  */
-function isEmptyVal(value?: unknown): value is '' | null | undefined {
+function isBlankValue(value?: unknown): value is '' | null | undefined {
   return value === '' || value === null || value === undefined;
 }
 
@@ -165,9 +165,9 @@ function getFirstNonNullOrUndefined<T>(
 
 export {
   getFirstNonNullOrUndefined,
+  isBlankValue,
   isBoolean,
   isEmpty,
-  isEmptyVal,
   isFunction,
   isHttpUrl,
   isMacOs,

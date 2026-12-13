@@ -11,7 +11,7 @@ import {
   IotRuleSceneTriggerTypeEnum,
   isDeviceTrigger,
 } from '@vben/constants';
-import { isEmptyVal, isObject, isValidQuartzCron } from '@vben/utils';
+import { isBlankValue, isObject, isValidQuartzCron } from '@vben/utils';
 
 /**
  * 判断普通 ID 选择值是否缺失。
@@ -35,7 +35,7 @@ function isRequiredIdMissing(value: unknown): boolean {
  * @returns 是否缺失
  */
 function isDeviceIdMissing(value: unknown): boolean {
-  return isEmptyVal(value);
+  return isBlankValue(value);
 }
 
 /**
@@ -51,7 +51,7 @@ function isDeviceIdMissing(value: unknown): boolean {
  * @returns 是否为空
  */
 export function isActionParamsEmpty(params?: unknown): boolean {
-  if (isEmptyVal(params)) {
+  if (isBlankValue(params)) {
     return true;
   }
 
@@ -135,7 +135,7 @@ export function validateTriggerCondition(
     if (!condition.operator) {
       return `${path}：操作符不能为空`;
     }
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}：设备状态不能为空`;
     }
     return null;
@@ -149,7 +149,7 @@ export function validateTriggerCondition(
     if (!condition.operator) {
       return `${path}：操作符不能为空`;
     }
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}：比较值不能为空`;
     }
     return null;
@@ -167,7 +167,7 @@ export function validateTriggerCondition(
       return null;
     }
 
-    if (isEmptyVal(condition.param)) {
+    if (isBlankValue(condition.param)) {
       return `${path}：时间值不能为空`;
     }
 
@@ -259,7 +259,7 @@ export function validateTriggerItem(
       if (!trigger.operator) {
         return `${prefix}：操作符不能为空`;
       }
-      if (isEmptyVal(trigger.value)) {
+      if (isBlankValue(trigger.value)) {
         return `${prefix}：设备状态不能为空`;
       }
     } else {
@@ -275,7 +275,7 @@ export function validateTriggerItem(
         if (!trigger.operator) {
           return `${prefix}：操作符不能为空`;
         }
-        if (isEmptyVal(trigger.value)) {
+        if (isBlankValue(trigger.value)) {
           return `${prefix}：参数值不能为空`;
         }
       }
