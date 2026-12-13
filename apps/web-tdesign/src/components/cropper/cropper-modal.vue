@@ -31,8 +31,6 @@ let filename = '';
 const src = ref(props.src || '');
 const previewSource = ref('');
 const cropper = ref<CropperType>();
-let scaleX = 1;
-let scaleY = 1;
 
 const [Modal, modalApi] = useVbenModal({
   onConfirm: handleOk,
@@ -93,13 +91,37 @@ function handleReady(cropperInstance: CropperType) {
 }
 
 function handlerToolbar(event: string, arg?: number) {
-  if (event === 'scaleX') {
-    scaleX = arg = scaleX === -1 ? 1 : -1;
+  if (!cropper.value) {
+    return;
   }
-  if (event === 'scaleY') {
-    scaleY = arg = scaleY === -1 ? 1 : -1;
+  const cropperImage = cropper.value.getCropperImage();
+  const cropperSelection = cropper.value.getCropperSelection();
+  switch (event) {
+    case 'reset': {
+      cropperImage?.$resetTransform();
+      // 重置变换后图片贴在左上角，重新居中
+      cropperImage?.$center('contain');
+      cropperSelection?.$reset();
+      break;
+    }
+    case 'rotate': {
+      cropperImage?.$rotate(`${arg}deg`);
+      break;
+    }
+    case 'scaleX': {
+      // 2.x 的 $scale 与当前矩阵相乘，每次传 -1 就是翻转一次
+      cropperImage?.$scale(-1, 1);
+      break;
+    }
+    case 'scaleY': {
+      cropperImage?.$scale(1, -1);
+      break;
+    }
+    case 'zoom': {
+      cropperImage?.$zoom(arg!);
+      break;
+    }
   }
-  (cropper?.value as any)?.[event]?.(arg);
 }
 
 async function handleOk() {

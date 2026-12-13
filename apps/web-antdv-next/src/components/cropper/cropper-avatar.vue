@@ -1,13 +1,14 @@
 <script lang="ts" setup>
 import type { CSSProperties } from 'vue';
 
-import type { CropperAvatarProps } from './typing';
+import type { CropperAvatarProps, CropperChangeResult } from './types';
 
 import { computed, ref, unref, watch, watchEffect } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
+import { preferences } from '@vben/preferences';
 
 import { Button, message } from 'antdv-next';
 
@@ -21,13 +22,15 @@ const props = withDefaults(defineProps<CropperAvatarProps>(), {
   showBtn: true,
   btnProps: () => ({}),
   btnText: '',
-  uploadApi: () => Promise.resolve(),
   size: 5,
 });
 
-const emit = defineEmits(['update:value', 'change']);
+const emit = defineEmits<{
+  change: [result: CropperChangeResult];
+  'update:value': [value: string];
+}>();
 
-const sourceValue = ref(props.value || '');
+const sourceValue = ref(props.value || ''); // 当前展示的图片 URL
 const [CropperModal, modalApi] = useVbenModal({
   connectedComponent: cropperModal,
 });
@@ -56,19 +59,22 @@ watch(
   },
 );
 
-function handleUploadSuccess({ data, source }: any) {
-  sourceValue.value = source;
-  emit('change', { data, source });
+/** 上传成功：回显上传后的 URL，提示后发出 change */
+function handleUploadSuccess(result: CropperChangeResult) {
+  sourceValue.value = result.data;
   message.success($t('ui.cropper.uploadSuccess'));
+  emit('change', result);
 }
 
-const closeModal = () => modalApi.close();
-const openModal = () => modalApi.open();
+function open() {
+  modalApi.open();
+}
 
-defineExpose({
-  closeModal,
-  openModal,
-});
+function close() {
+  modalApi.close();
+}
+
+defineExpose({ close, open });
 </script>
 
 <template>
@@ -78,7 +84,7 @@ defineExpose({
     <div
       class="group relative cursor-pointer overflow-hidden rounded-full border border-gray-200 bg-card"
       :style="getImageWrapperStyle"
-      @click="openModal"
+      @click="open"
     >
       <!-- 遮罩层 -->
       <div
@@ -98,19 +104,13 @@ defineExpose({
       </div>
       <!-- 头像图片 -->
       <img
-        v-if="sourceValue"
-        :src="sourceValue"
+        :src="sourceValue || preferences.app.defaultAvatar"
         alt="avatar"
         class="h-full w-full object-cover"
       />
     </div>
     <!-- 上传按钮 -->
-    <Button
-      v-if="showBtn"
-      class="mx-auto mt-2"
-      @click="openModal"
-      v-bind="btnProps"
-    >
+    <Button v-if="showBtn" class="mx-auto mt-2" @click="open" v-bind="btnProps">
       {{ btnText ? btnText : $t('ui.cropper.selectImage') }}
     </Button>
 
