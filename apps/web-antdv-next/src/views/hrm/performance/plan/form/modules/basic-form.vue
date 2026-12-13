@@ -3,12 +3,12 @@ import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 
 import { computed } from 'vue';
 
-import { Col, DatePicker, FormItem, Input, Row, Select } from 'antdv-next';
-
 import {
   HrmPerformanceCycleType,
   HrmPerformanceCycleTypeOptions,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { Col, DatePicker, FormItem, Input, Row, Select } from 'antdv-next';
 
 import ScopeForm from './scope-form.vue';
 

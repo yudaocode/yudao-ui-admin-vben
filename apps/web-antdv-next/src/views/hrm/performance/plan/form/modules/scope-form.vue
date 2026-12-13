@@ -4,18 +4,18 @@ import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, ref } from 'vue';
 
+import {
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+  HrmPerformancePlanScopeType,
+} from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { Button, Select, TreeSelect } from 'antdv-next';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
-import {
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-  HrmPerformancePlanScopeType,
-} from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmPerformancePlanScopeForm' });
 

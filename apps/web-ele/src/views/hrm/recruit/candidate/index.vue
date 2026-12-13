@@ -1,15 +1,24 @@
 <script lang="ts" setup>
+import type { HrmRecruitCandidateStatusValue } from '@vben/constants';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
 import type { ActionItem } from '#/components/table-action';
-import type { HrmRecruitCandidateStatusValue } from '#/views/hrm/utils/constants';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+  HrmRecruitCandidateStatus,
+  HrmRecruitInterviewResult,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 
 import {
@@ -35,14 +44,6 @@ import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 import EmployeeForm from '#/views/hrm/employee/modules/form.vue';
 import { executeBatch } from '#/views/hrm/utils/batch';
-import {
-  HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-  HrmRecruitCandidateStatus,
-  HrmRecruitInterviewResult,
-} from '#/views/hrm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import ChannelBatchForm from './modules/channel-batch-form.vue';

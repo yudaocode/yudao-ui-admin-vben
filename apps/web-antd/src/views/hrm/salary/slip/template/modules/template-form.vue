@@ -5,6 +5,11 @@ import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  HrmSalaryOptionCategoryCode,
+  HrmSalaryOptionCode,
+  HrmSalarySlipTemplateOptionType,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -14,11 +19,6 @@ import {
   getSalarySlipTemplate,
   updateSalarySlipTemplate,
 } from '#/api/hrm/salary/slip/template';
-import {
-  HrmSalaryOptionCategoryCode,
-  HrmSalaryOptionCode,
-  HrmSalarySlipTemplateOptionType,
-} from '#/views/hrm/utils/constants';
 
 import { SalaryOptionSelect } from '../../components';
 import TemplateOptionEditor from './template-option-editor.vue';

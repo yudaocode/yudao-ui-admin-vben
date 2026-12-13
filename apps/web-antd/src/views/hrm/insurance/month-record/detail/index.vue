@@ -7,6 +7,10 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import {
+  HrmInsuranceEmployeeStatus,
+  HrmInsuranceMonthStatus,
+} from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -25,10 +29,6 @@ import {
   getInsuranceMonthEmployeeRecordPage,
   stopInsuranceMonthEmployeeRecordList,
 } from '#/api/hrm/insurance/month-record/employee';
-import {
-  HrmInsuranceEmployeeStatus,
-  HrmInsuranceMonthStatus,
-} from '#/views/hrm/utils/constants';
 import { formatHrmMoney } from '#/views/hrm/utils/format';
 
 import { useGridColumns, useGridFormSchema } from './data';

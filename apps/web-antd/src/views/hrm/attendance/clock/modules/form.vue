@@ -4,6 +4,7 @@ import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmAttendanceClockType } from '@vben/constants';
 import { formatDate } from '@vben/utils';
 
 import { Alert, message } from 'ant-design-vue';
@@ -16,7 +17,6 @@ import {
   updateAttendanceClock,
 } from '#/api/hrm/attendance/clock';
 import { $t } from '#/locales';
-import { HrmAttendanceClockType } from '#/views/hrm/utils/constants';
 import { formatHrmShiftTimeRange } from '#/views/hrm/utils/format';
 
 import { useClockFormSchema } from '../data';

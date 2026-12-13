@@ -4,14 +4,15 @@ import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
 
 import { computed, nextTick, watch } from 'vue';
 
-import { ElInput, ElSelect, ElSwitch, ElTag } from 'element-plus';
-
-import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   HrmSalaryOptionCategoryCode,
   HrmSalaryOptionCode,
   HrmSalarySlipTemplateOptionType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { ElInput, ElSelect, ElSwitch, ElTag } from 'element-plus';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 
 import { useTemplateOptionGridColumns } from '../data';
 

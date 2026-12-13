@@ -5,6 +5,7 @@ import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmInsuranceSchemeType } from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -13,7 +14,6 @@ import {
   updateInsuranceMonthEmployeeRecord,
 } from '#/api/hrm/insurance/month-record/employee';
 import { getInsuranceScheme } from '#/api/hrm/insurance/scheme';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
 
 import { useEmployeeRecordFormSchema } from '../data';
 import ProjectGrid from './project-grid.vue';

@@ -5,7 +5,7 @@ import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmAttendanceClockType } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
@@ -14,7 +14,6 @@ import dayjs from 'dayjs';
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
-import { HrmAttendanceClockType } from '#/views/hrm/utils/constants';
 
 /** 部门多选 ApiTreeSelect 配置 */
 export function useDeptTreeSelectProps() {

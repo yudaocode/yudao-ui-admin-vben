@@ -6,7 +6,13 @@ import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
+  HrmAttendanceAbsenteeismDeductMethod,
+  HrmAttendanceLateEarlyDeductMethod,
+  HrmAttendanceMisscardDeductMethod,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
@@ -30,12 +36,6 @@ import {
   updateAttendanceGroup,
 } from '#/api/hrm/attendance/group';
 import { $t } from '#/locales';
-import {
-  HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
-  HrmAttendanceAbsenteeismDeductMethod,
-  HrmAttendanceLateEarlyDeductMethod,
-  HrmAttendanceMisscardDeductMethod,
-} from '#/views/hrm/utils/constants';
 import {
   formatHrmAttendanceDeductUnit as formatDeductUnit,
   formatHrmAttendanceSpecialDate,

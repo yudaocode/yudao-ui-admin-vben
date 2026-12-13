@@ -4,7 +4,7 @@ import {
   HrmPerformanceQuotaScoreType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
 
 type AssessmentConfigVO = HrmPerformanceAssessmentTemplateApi.AssessmentConfig;
 type AssessmentDimensionVO =

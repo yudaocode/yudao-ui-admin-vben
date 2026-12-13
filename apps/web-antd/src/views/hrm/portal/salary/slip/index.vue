@@ -7,6 +7,7 @@ import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmSalarySlipSort } from '@vben/constants';
 
 import { Card, Empty, Spin, Tag } from 'ant-design-vue';
 
@@ -15,7 +16,6 @@ import {
   getSalarySlipList,
   markSalarySlipRead,
 } from '#/api/hrm/portal/salary/slip';
-import { HrmSalarySlipSort } from '#/views/hrm/utils/constants';
 import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
 
 import { buildSalarySlipListParams, useFilterFormSchema } from './data';

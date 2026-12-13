@@ -4,6 +4,7 @@ import type { HrmEmployeeApi } from '#/api/hrm/employee';
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmEmployeeChangeReason } from '@vben/constants';
 
 import { message } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -13,7 +14,6 @@ import {
   promoteEmployee,
   transferEmployee,
 } from '#/api/hrm/employee';
-import { HrmEmployeeChangeReason } from '#/views/hrm/utils/constants';
 
 import { EmployeeSelect } from '../components';
 import { usePositionChangeFormSchema } from '../data';

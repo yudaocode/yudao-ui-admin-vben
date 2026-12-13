@@ -7,6 +7,7 @@ import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
 import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { HrmAttendanceClockSource } from '@vben/constants';
 import { downloadFileFromBlobPart } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
@@ -19,7 +20,6 @@ import {
   getAttendanceClockPage,
 } from '#/api/hrm/attendance/clock';
 import { $t } from '#/locales';
-import { HrmAttendanceClockSource } from '#/views/hrm/utils/constants';
 
 import {
   buildRecordQueryParams,

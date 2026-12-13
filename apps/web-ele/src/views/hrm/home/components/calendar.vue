@@ -7,6 +7,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { HrmHomeCalendarItemType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import dayjs from 'dayjs';
@@ -21,7 +22,6 @@ import {
 
 import { deleteEmployeePersonalNote } from '#/api/hrm/employee/personal-note';
 import { $t } from '#/locales';
-import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 import { getHrmLunarDateInfo } from '#/views/hrm/utils/format';
 
 import PersonalNoteForm from '../modules/personal-note-form.vue';

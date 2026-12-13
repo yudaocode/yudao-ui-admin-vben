@@ -3,6 +3,7 @@ export * from './biz-bpm-enum';
 export * from './biz-crm-enum';
 export * from './biz-erp-enum';
 export * from './biz-fms-enum';
+export * from './biz-hrm-enum';
 export * from './biz-infra-enum';
 export * from './biz-iot-enum';
 export * from './biz-mall-enum';

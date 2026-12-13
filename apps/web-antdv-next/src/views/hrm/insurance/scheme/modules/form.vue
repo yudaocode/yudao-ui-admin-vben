@@ -6,7 +6,11 @@ import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
 import { computed, reactive, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmInsuranceProjectType,
+  HrmInsuranceSchemeType,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import {
@@ -36,10 +40,6 @@ import {
   getInsuranceStandardTypeList,
 } from '#/api/hrm/insurance/standard';
 import { $t } from '#/locales';
-import {
-  HrmInsuranceProjectType,
-  HrmInsuranceSchemeType,
-} from '#/views/hrm/utils/constants';
 import {
   formatHrmInsuranceProjectName,
   formatHrmMoney,

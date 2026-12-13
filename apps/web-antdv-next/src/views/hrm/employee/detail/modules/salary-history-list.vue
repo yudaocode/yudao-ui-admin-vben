@@ -5,12 +5,12 @@ import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-rec
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { HrmSalaryMonthStatus } from '@vben/constants';
 
 import { Card, Descriptions, DescriptionsItem } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryEmployeeMonthRecordPage } from '#/api/hrm/salary/month-record/employee';
-import { HrmSalaryMonthStatus } from '#/views/hrm/utils/constants';
 import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
 
 import {

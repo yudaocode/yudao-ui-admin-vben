@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmPerformanceAssessmentStageStatus } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -8,7 +9,6 @@ import {
   submitPerformanceAssessmentAppeal,
 } from '#/api/hrm/portal/performance/assessment';
 import { FileUpload } from '#/components/upload';
-import { HrmPerformanceAssessmentStageStatus } from '#/views/hrm/utils/constants';
 
 import { useAppealFormSchema } from '../data';
 

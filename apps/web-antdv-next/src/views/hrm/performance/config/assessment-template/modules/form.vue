@@ -4,6 +4,10 @@ import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HrmPerformanceScoreCalculation,
+  HrmPerformanceUpperLimitType,
+} from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -13,10 +17,6 @@ import {
   updatePerformanceAssessmentTemplate,
 } from '#/api/hrm/performance/config/assessment-template';
 import { $t } from '#/locales';
-import {
-  HrmPerformanceScoreCalculation,
-  HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
 
 import { ConfigEditor } from '../components';
 import { useFormSchema } from '../data';

@@ -7,7 +7,7 @@ import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmSalaryOptionType } from '@vben/constants';
 
 import { Button, Dropdown, Menu, message, Switch, Tabs, Tag } from 'antdv-next';
 
@@ -21,7 +21,6 @@ import {
 } from '#/api/hrm/salary/config/option';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { HrmSalaryOptionType } from '#/views/hrm/utils/constants';
 
 import {
   filterSalaryOptions,

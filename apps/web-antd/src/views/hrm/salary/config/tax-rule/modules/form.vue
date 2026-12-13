@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { HrmSalaryTaxCycleType, HrmSalaryTaxType } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -12,10 +13,6 @@ import {
   updateSalaryTaxRule,
 } from '#/api/hrm/salary/config/tax-rule';
 import { $t } from '#/locales';
-import {
-  HrmSalaryTaxCycleType,
-  HrmSalaryTaxType,
-} from '#/views/hrm/utils/constants';
 
 import { useFormSchema } from '../data';
 

@@ -5,11 +5,10 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { HrmRecruitCandidateStatus } from '@vben/constants';
 
 import dayjs from 'dayjs';
 import { ElCard } from 'element-plus';
-
-import { HrmRecruitCandidateStatus } from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmHomeRecruitSurvey' });
 

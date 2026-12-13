@@ -3,11 +3,10 @@ import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/perform
 
 import { computed } from 'vue';
 
+import { HrmPerformanceStageType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Input, Tabs } from 'ant-design-vue';
-
-import { HrmPerformanceStageType } from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmPortalPerformanceTaskTabs' });
 

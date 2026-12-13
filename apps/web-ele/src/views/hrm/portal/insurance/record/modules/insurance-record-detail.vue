@@ -5,14 +5,13 @@ import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/rec
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@vben/constants';
 
 import { ElDescriptions, ElDescriptionsItem } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInsuranceRecord } from '#/api/hrm/portal/insurance/record';
 import { DictTag } from '#/components/dict-tag';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
 import { formatHrmMoney } from '#/views/hrm/utils/format';
 
 import { buildProjectFooterMethod, useProjectGridColumns } from '../data';

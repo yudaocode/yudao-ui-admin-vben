@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitCandidateStatusValue } from '#/views/hrm/utils/constants';
+import type { HrmRecruitCandidateStatusValue } from '@vben/constants';
 
 import { computed, ref } from 'vue';
 

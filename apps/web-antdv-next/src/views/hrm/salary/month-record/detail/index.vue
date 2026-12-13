@@ -8,6 +8,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { HrmSalaryMonthStatus } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -19,7 +20,6 @@ import {
   getSalaryMonthRecord,
 } from '#/api/hrm/salary/month-record';
 import { getSalaryMonthEmployeeRecordPage } from '#/api/hrm/salary/month-record/employee';
-import { HrmSalaryMonthStatus } from '#/views/hrm/utils/constants';
 
 import {
   buildDetailGridColumns,

@@ -3,15 +3,9 @@ import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
 import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
 import type { HrmSalaryGroupApi } from '#/api/hrm/salary/config/group';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
-
-import dayjs from 'dayjs';
-import { SolarDay } from 'tyme4ts';
-
 import {
   AGE_UNLIMITED_VALUE,
+  DICT_TYPE,
   HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
   HrmAttendanceLateEarlyDeductMethod,
@@ -24,7 +18,12 @@ import {
   HrmEmployeeTeachingMethodOptions,
   HrmInsuranceProjectType,
   SALARY_NEGOTIABLE_VALUE,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { getDictLabel } from '@vben/hooks';
+import { formatDate, formatDateTime } from '@vben/utils';
+
+import dayjs from 'dayjs';
+import { SolarDay } from 'tyme4ts';
 
 /** 格式化薪资组适用范围 */
 export function formatSalaryGroupScope(

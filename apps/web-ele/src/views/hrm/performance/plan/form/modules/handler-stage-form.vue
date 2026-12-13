@@ -4,15 +4,16 @@ import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 
 import { nextTick, watch } from 'vue';
 
+import {
+  HrmPerformanceHandlerTypeOptions,
+  HrmPerformanceRaterType,
+} from '@vben/constants';
+
 import { ElButton, ElOption, ElSelect } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
 import { RaterLevelSelect } from '#/views/hrm/performance/components';
-import {
-  HrmPerformanceHandlerTypeOptions,
-  HrmPerformanceRaterType,
-} from '#/views/hrm/utils/constants';
 
 import { useHandlerStageGridColumns } from '../../data';
 

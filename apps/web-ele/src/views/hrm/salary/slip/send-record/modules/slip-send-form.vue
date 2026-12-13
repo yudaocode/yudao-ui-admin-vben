@@ -6,6 +6,7 @@ import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
 import { computed, ref } from 'vue';
 
 import { confirm, prompt, useVbenModal } from '@vben/common-ui';
+import { HrmSalaryOptionCategoryCode } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import {
@@ -31,7 +32,6 @@ import {
   getSalarySlipTemplateList,
 } from '#/api/hrm/salary/slip/template';
 import { getSimpleDeptList } from '#/api/system/dept';
-import { HrmSalaryOptionCategoryCode } from '#/views/hrm/utils/constants';
 
 import TemplateForm from '../../template/modules/template-form.vue';
 import TemplateOptionEditor from '../../template/modules/template-option-editor.vue';

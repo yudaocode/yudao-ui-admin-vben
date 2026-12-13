@@ -4,12 +4,11 @@ import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmPerformancePlanStatus } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
-import { HrmPerformancePlanStatus } from '#/views/hrm/utils/constants';
 import { formatHrmDateRange } from '#/views/hrm/utils/format-performance';
 
 /** 列表搜索 */

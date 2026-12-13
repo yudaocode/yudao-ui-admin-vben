@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmSalarySocialSecurityMonthType } from '@vben/constants';
 
 import { ElAlert, ElButton, ElMessage } from 'element-plus';
 
@@ -12,7 +13,6 @@ import {
   updateSalaryConfig,
 } from '#/api/hrm/salary/config/config';
 import { $t } from '#/locales';
-import { HrmSalarySocialSecurityMonthType } from '#/views/hrm/utils/constants';
 
 import { useFormSchema } from './data';
 

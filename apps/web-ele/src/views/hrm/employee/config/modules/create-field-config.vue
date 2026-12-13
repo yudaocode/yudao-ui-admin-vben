@@ -3,6 +3,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { onMounted, ref } from 'vue';
 
+import { HrmEmployeeEntryStatus } from '@vben/constants';
+
 import { ElMessage, ElSwitch } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -10,7 +12,6 @@ import {
   getEmployeeCreateFieldConfigList,
   saveEmployeeCreateFieldConfig,
 } from '#/api/hrm/employee/config';
-import { HrmEmployeeEntryStatus } from '#/views/hrm/utils/constants';
 
 import { useCreateFieldGridColumns } from '../data';
 

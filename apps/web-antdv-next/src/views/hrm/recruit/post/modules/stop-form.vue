@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitPostStatus } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
 import { updateRecruitPostStatus } from '#/api/hrm/recruit/post';
 import { $t } from '#/locales';
-import { HrmRecruitPostStatus } from '#/views/hrm/utils/constants';
 
 import { useStopFormSchema } from '../data';
 

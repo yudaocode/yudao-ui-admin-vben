@@ -4,12 +4,12 @@ import type { HrmEmployeeApi } from '#/api/hrm/employee';
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmEmployeeChangeReason } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { regularEmployee } from '#/api/hrm/employee';
-import { HrmEmployeeChangeReason } from '#/views/hrm/utils/constants';
 
 import { EmployeeSelect } from '../components';
 import { useRegularFormSchema } from '../data';

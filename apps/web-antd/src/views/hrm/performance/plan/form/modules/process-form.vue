@@ -5,6 +5,15 @@ import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 import { computed, nextTick, watch } from 'vue';
 
 import {
+  HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceQuotaSettingType,
+  HrmPerformanceRaterType,
+  HrmPerformanceRaterTypeOptions,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent,
+} from '@vben/constants';
+
+import {
   Button,
   Col,
   Form,
@@ -18,14 +27,6 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
 import { RaterLevelSelect } from '#/views/hrm/performance/components';
-import {
-  HrmPerformanceAppealTimeoutAction,
-  HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
-  HrmPerformanceRaterTypeOptions,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent,
-} from '#/views/hrm/utils/constants';
 
 import { useReviewEditGridColumns } from '../../data';
 import HandlerStageForm from './handler-stage-form.vue';

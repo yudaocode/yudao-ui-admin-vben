@@ -4,7 +4,13 @@ import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmEmployeeEntryStatus,
+  HrmRecruitCandidateStatus,
+  HrmRecruitInterviewResult,
+  HrmRecruitInterviewType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
@@ -14,12 +20,6 @@ import { getRangePickerDefaultProps } from '#/utils';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
 import { ChannelSelect } from '#/views/hrm/recruit/channel/components';
 import { PostSelect } from '#/views/hrm/recruit/post/components';
-import {
-  HrmEmployeeEntryStatus,
-  HrmRecruitCandidateStatus,
-  HrmRecruitInterviewResult,
-  HrmRecruitInterviewType,
-} from '#/views/hrm/utils/constants';
 
 /** 新增/修改候选人表单 */
 export function useFormSchema(): VbenFormSchema[] {

@@ -2,18 +2,18 @@
 import type { HrmEmployeeApi } from '#/api/hrm/employee';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HrmEmployeeEntryStatus,
+  HrmEmployeeQuitReason,
+  HrmEmployeeQuitReasonOptions,
+  HrmEmployeeQuitType,
+} from '@vben/constants';
 
 import { message } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { quitEmployee } from '#/api/hrm/employee';
 import { getEmployeeQuitInfo } from '#/api/hrm/employee/quit-info';
-import {
-  HrmEmployeeEntryStatus,
-  HrmEmployeeQuitReason,
-  HrmEmployeeQuitReasonOptions,
-  HrmEmployeeQuitType,
-} from '#/views/hrm/utils/constants';
 
 import { useQuitFormSchema } from '../data';
 

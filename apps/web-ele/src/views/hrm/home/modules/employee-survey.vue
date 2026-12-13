@@ -1,19 +1,16 @@
 <script lang="ts" setup>
+import type { HrmEmployeeSurveyTypeValue } from '@vben/constants';
+
 import type { HrmHomeApi } from '#/api/hrm/home';
-import type { HrmEmployeeSurveyTypeValue } from '#/views/hrm/utils/constants';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@vben/constants';
 
 import dayjs from 'dayjs';
 import { ElCard } from 'element-plus';
-
-import {
-  HrmEmployeeStatusTab,
-  HrmEmployeeSurveyType,
-} from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmHomeEmployeeSurvey' });
 

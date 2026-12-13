@@ -5,13 +5,9 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@vben/constants';
 
 import { ElCard } from 'element-plus';
-
-import {
-  HrmEmployeeStatusTab,
-  HrmEmployeeTodoType,
-} from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmHomeTodoSurvey' });
 

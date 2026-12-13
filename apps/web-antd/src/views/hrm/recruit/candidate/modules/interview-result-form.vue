@@ -4,12 +4,12 @@ import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitInterviewResult } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
 import { updateRecruitInterviewResult } from '#/api/hrm/recruit/interview';
 import { $t } from '#/locales';
-import { HrmRecruitInterviewResult } from '#/views/hrm/utils/constants';
 
 import { useInterviewResultFormSchema } from '../data';
 

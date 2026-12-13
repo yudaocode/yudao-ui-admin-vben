@@ -7,6 +7,7 @@ import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmHomeCalendarItemType } from '@vben/constants';
 
 import { Col, Row, Spin } from 'antdv-next';
 
@@ -14,7 +15,6 @@ import { getEmployee } from '#/api/hrm/portal/employee';
 import { getEmployeeHomeCalendar } from '#/api/hrm/portal/home/calendar';
 import { getUnreadSalarySlipSummary } from '#/api/hrm/portal/salary/slip';
 import { HrmHomeCalendar } from '#/views/hrm/home/components';
-import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
 
 import EmployeeSurvey from './modules/employee-survey.vue';

@@ -4,6 +4,11 @@ import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 import { computed } from 'vue';
 
 import {
+  HrmPerformanceCycleType,
+  HrmPerformanceCycleTypeOptions,
+} from '@vben/constants';
+
+import {
   ElCol,
   ElDatePicker,
   ElFormItem,
@@ -12,11 +17,6 @@ import {
   ElRow,
   ElSelect,
 } from 'element-plus';
-
-import {
-  HrmPerformanceCycleType,
-  HrmPerformanceCycleTypeOptions,
-} from '#/views/hrm/utils/constants';
 
 import ScopeForm from './scope-form.vue';
 

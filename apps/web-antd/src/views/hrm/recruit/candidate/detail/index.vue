@@ -7,6 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
+import { HrmBizType } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -17,7 +18,6 @@ import { getRecruitCandidate } from '#/api/hrm/recruit/candidate';
 import { getRecruitInterviewListByCandidate } from '#/api/hrm/recruit/interview';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
-import { HrmBizType } from '#/views/hrm/utils/constants';
 
 import Form from '../modules/form.vue';
 import Header from './modules/header.vue';

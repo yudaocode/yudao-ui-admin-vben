@@ -4,10 +4,11 @@ import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/
 
 import { nextTick, watch } from 'vue';
 
+import { HrmPerformanceQuotaScoreType } from '@vben/constants';
+
 import { Button, Input, InputNumber, Select } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { HrmPerformanceQuotaScoreType } from '#/views/hrm/utils/constants';
 import { isCompletionRateQuota } from '#/views/hrm/utils/performance';
 
 import { useQuotaGridColumns } from '../data';

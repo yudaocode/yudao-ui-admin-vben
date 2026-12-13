@@ -6,7 +6,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HRM_WEEK_OPTIONS } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 import { formatDate, parseId } from '@vben/utils';
 
@@ -25,7 +25,6 @@ import {
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAttendanceMonthDetail } from '#/api/hrm/attendance/statistics';
 import { DictTag } from '#/components/dict-tag';
-import { HRM_WEEK_OPTIONS } from '#/views/hrm/utils/constants';
 import {
   formatHrmDateTime,
   formatHrmDays,

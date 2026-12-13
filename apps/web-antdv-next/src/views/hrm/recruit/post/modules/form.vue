@@ -4,15 +4,6 @@ import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
-
-import { message } from 'antdv-next';
-
-import {
-  createRecruitPost,
-  getRecruitPost,
-  updateRecruitPost,
-} from '#/api/hrm/recruit/post';
-import { $t } from '#/locales';
 import {
   AGE_UNLIMITED_VALUE,
   HrmRecruitEmergencyLevel,
@@ -22,7 +13,16 @@ import {
   HrmRecruitWorkTime,
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
+import { message } from 'antdv-next';
+
+import {
+  createRecruitPost,
+  getRecruitPost,
+  updateRecruitPost,
+} from '#/api/hrm/recruit/post';
+import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 

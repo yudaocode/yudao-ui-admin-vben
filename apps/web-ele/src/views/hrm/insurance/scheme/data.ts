@@ -3,8 +3,9 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { markRaw } from 'vue';
 
+import { HrmInsuranceSchemeType } from '@vben/constants';
+
 import { z } from '#/adapter/form';
-import { HrmInsuranceSchemeType } from '#/views/hrm/utils/constants';
 import { formatHrmMoney } from '#/views/hrm/utils/format';
 import { AreaCascader } from '#/views/system/area/components';
 

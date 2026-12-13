@@ -6,6 +6,7 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { HrmInsuranceMonthStatus } from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -16,7 +17,6 @@ import {
   getInsuranceMonthRecordList,
   getLastInsuranceMonthRecord,
 } from '#/api/hrm/insurance/month-record';
-import { HrmInsuranceMonthStatus } from '#/views/hrm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import FirstMonthForm from './modules/first-month-form.vue';

@@ -7,7 +7,12 @@ import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
 import { computed, reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmSalaryChangeReason,
+  HrmSalaryOptionCategoryCode,
+  HrmSalaryRecordType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
@@ -38,11 +43,6 @@ import {
 } from '#/api/hrm/salary/employee-info';
 import { $t } from '#/locales';
 import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
-import {
-  HrmSalaryChangeReason,
-  HrmSalaryOptionCategoryCode,
-  HrmSalaryRecordType,
-} from '#/views/hrm/utils/constants';
 
 import { ChangeTemplateSelect } from '../components';
 import { useSalaryEditOptionGridColumns } from '../data';

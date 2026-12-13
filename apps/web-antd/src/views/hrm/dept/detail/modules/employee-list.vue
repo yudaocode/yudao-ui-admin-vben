@@ -4,11 +4,12 @@ import type { HrmEmployeeApi } from '#/api/hrm/employee';
 
 import { useRouter } from 'vue-router';
 
+import { HrmEmployeeStatusTab } from '@vben/constants';
+
 import { Button } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getEmployeePage } from '#/api/hrm/employee';
-import { HrmEmployeeStatusTab } from '#/views/hrm/utils/constants';
 
 import { useEmployeeGridColumns, useEmployeeGridFormSchema } from '../data';
 

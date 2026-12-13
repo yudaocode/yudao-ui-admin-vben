@@ -5,7 +5,8 @@ import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
 import {
   HRM_SALARY_SLIP_SORT_OPTIONS,
   HrmSalarySlipSort,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+
 import { formatHrmMoney } from '#/views/hrm/utils/format';
 
 export interface SalarySlipFilterValues {

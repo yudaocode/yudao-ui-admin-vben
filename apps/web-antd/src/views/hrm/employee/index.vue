@@ -9,6 +9,13 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, prompt, useVbenModal } from '@vben/common-ui';
+import {
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+  HrmEmployeeStatusTab,
+  HrmEmployeeSurveyType,
+  HrmEmployeeTodoType,
+} from '@vben/constants';
 import { downloadFileFromBlobPart, isPositiveId, parseId } from '@vben/utils';
 
 import { Button, Dropdown, Input, Menu, message, Tabs } from 'ant-design-vue';
@@ -24,13 +31,6 @@ import {
   sendEmployeeProfileFillMessage,
 } from '#/api/hrm/employee';
 import { $t } from '#/locales';
-import {
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-  HrmEmployeeStatusTab,
-  HrmEmployeeSurveyType,
-  HrmEmployeeTodoType,
-} from '#/views/hrm/utils/constants';
 
 import {
   getEmployeeStatusTabItems,

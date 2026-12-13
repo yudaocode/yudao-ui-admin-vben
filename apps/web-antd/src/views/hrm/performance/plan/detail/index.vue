@@ -9,7 +9,11 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmBizType,
+  HrmPerformancePlanStatus,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions, useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { isPositiveId, parseId } from '@vben/utils';
@@ -43,10 +47,6 @@ import {
 } from '#/api/hrm/performance/plan';
 import { OperateLog } from '#/components/operate-log';
 import { $t } from '#/locales';
-import {
-  HrmBizType,
-  HrmPerformancePlanStatus,
-} from '#/views/hrm/utils/constants';
 
 import AssessmentAddForm from '../modules/assessment-add-form.vue';
 import Header from './modules/header.vue';
@@ -68,6 +68,7 @@ const activeTab = ref(
 );
 const plan = ref<HrmPerformancePlanApi.PerformancePlan>({ name: '' });
 const logList = ref<OperateLogRespVO[]>([]);
+const logLoading = ref(true);
 const stageCountList = ref<HrmPerformancePlanApi.PerformanceStageCount[]>([]);
 const levelList = ref<string[]>([]);
 const checkedEmployeeIds = ref<number[]>([]);

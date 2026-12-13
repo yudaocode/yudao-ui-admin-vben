@@ -5,18 +5,18 @@ import type { UserRespVO } from '#/api/system/user';
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { DatePicker, Input, InputNumber, message, Select } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
-import {
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-} from '#/views/hrm/utils/constants';
 import { DeptTreeSelect } from '#/views/system/dept/components';
 import { UserSelect } from '#/views/system/user/components';
 

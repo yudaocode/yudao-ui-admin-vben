@@ -6,6 +6,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { HrmEmployeeStatusTab } from '@vben/constants';
 
 import { Button, TabPane, Tabs } from 'antdv-next';
 
@@ -14,7 +15,6 @@ import {
   getSalaryEmployeeInfoPage,
   getSalaryEmployeeInfoStatusCount,
 } from '#/api/hrm/salary/employee-info';
-import { HrmEmployeeStatusTab } from '#/views/hrm/utils/constants';
 
 import {
   getSalaryEmployeeStatusTabItems,

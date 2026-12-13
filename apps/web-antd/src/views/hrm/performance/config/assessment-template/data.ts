@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
 
-import { HrmPerformanceQuotaType } from '#/views/hrm/utils/constants';
+import { HrmPerformanceQuotaType } from '@vben/constants';
 
 /** 列表搜索 */
 export function useGridFormSchema(): VbenFormSchema[] {

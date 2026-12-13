@@ -4,6 +4,7 @@ import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitInterviewType } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -13,7 +14,6 @@ import {
 } from '#/api/hrm/recruit/interview';
 import { $t } from '#/locales';
 import { executeBatch } from '#/views/hrm/utils/batch';
-import { HrmRecruitInterviewType } from '#/views/hrm/utils/constants';
 
 import { useInterviewFormSchema } from '../data';
 

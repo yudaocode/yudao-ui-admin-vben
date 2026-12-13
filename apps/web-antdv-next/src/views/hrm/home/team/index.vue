@@ -5,6 +5,7 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmHomeCalendarItemType } from '@vben/constants';
 
 import { Col, Row, Spin } from 'antdv-next';
 
@@ -12,7 +13,6 @@ import {
   getTeamHomeCalendar,
   getTeamHomeStatisticsSummary,
 } from '#/api/hrm/home';
-import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 
 import { HrmHomeCalendar } from '../components';
 import HrmTeamOverview from './modules/team-overview.vue';

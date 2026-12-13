@@ -4,6 +4,11 @@ import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
 
 import { onMounted, ref } from 'vue';
 
+import {
+  HrmSalaryChangeRecordStatus,
+  HrmSalaryRecordType,
+} from '@vben/constants';
+
 import { Card, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -13,10 +18,6 @@ import {
   getSalaryChangeRecordList,
 } from '#/api/hrm/salary/change-record';
 import { $t } from '#/locales';
-import {
-  HrmSalaryChangeRecordStatus,
-  HrmSalaryRecordType,
-} from '#/views/hrm/utils/constants';
 
 import { useChangeRecordGridColumns } from '../../data';
 

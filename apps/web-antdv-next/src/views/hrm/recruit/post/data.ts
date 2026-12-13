@@ -5,16 +5,10 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
-import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, handleTree } from '@vben/utils';
-
-import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { DictTag } from '#/components/dict-tag';
-import { EmployeeSelect } from '#/views/hrm/employee/components';
 import {
   AGE_UNLIMITED_VALUE,
+  CommonStatusEnum,
+  DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
   HrmRecruitJobNature,
@@ -24,7 +18,14 @@ import {
   HrmRecruitWorkTime,
   SALARY_NEGOTIABLE_UNIT_VALUE,
   SALARY_NEGOTIABLE_VALUE,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+import { formatDate, handleTree } from '@vben/utils';
+
+import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
+import { getSimpleDeptList } from '#/api/system/dept';
+import { DictTag } from '#/components/dict-tag';
+import { EmployeeSelect } from '#/views/hrm/employee/components';
 import {
   formatRecruitPostAge,
   formatRecruitPostProgress,

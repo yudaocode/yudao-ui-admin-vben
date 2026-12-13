@@ -3,10 +3,11 @@ import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
 
 import { computed, ref } from 'vue';
 
+import { HrmSalaryOptionCategoryCode } from '@vben/constants';
+
 import { ElOption, ElSelect } from 'element-plus';
 
 import { getSalaryOptionSimpleList } from '#/api/hrm/salary/config/option';
-import { HrmSalaryOptionCategoryCode } from '#/views/hrm/utils/constants';
 
 defineOptions({ name: 'HrmSalaryOptionSelect' });
 

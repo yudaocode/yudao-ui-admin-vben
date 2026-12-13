@@ -13,6 +13,10 @@ import {
   useVbenDrawer,
   useVbenModal,
 } from '@vben/common-ui';
+import {
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceStageType,
+} from '@vben/constants';
 
 import { Card, message, Pagination } from 'antdv-next';
 
@@ -26,10 +30,6 @@ import {
   getPerformanceAssessmentTargetConfirmationTaskPage,
   getPerformanceAssessmentTaskCount,
 } from '#/api/hrm/portal/performance/assessment';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceStageType,
-} from '#/views/hrm/utils/constants';
 import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
 
 import PerformanceAssessmentDetail from './modules/detail-drawer.vue';

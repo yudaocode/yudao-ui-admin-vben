@@ -4,6 +4,10 @@ import type { HrmEmployeeContractApi } from '#/api/hrm/employee/contract';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  HrmEmployeeContractStatus,
+  HrmEmployeeContractType,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -13,10 +17,6 @@ import {
   updateEmployeeContract,
 } from '#/api/hrm/employee/contract';
 import { $t } from '#/locales';
-import {
-  HrmEmployeeContractStatus,
-  HrmEmployeeContractType,
-} from '#/views/hrm/utils/constants';
 
 import { useContractFormSchema } from '../../data';
 

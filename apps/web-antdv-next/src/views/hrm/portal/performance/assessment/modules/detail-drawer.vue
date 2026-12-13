@@ -5,7 +5,7 @@ import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/perform
 import { nextTick, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmPerformanceStageType } from '@vben/constants';
 import { getFileNameFromUrl, openWindow } from '@vben/utils';
 
 import {
@@ -25,7 +25,6 @@ import {
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
 import { ProcessRecordTimeline } from '#/views/hrm/performance/assessment/components';
-import { HrmPerformanceStageType } from '#/views/hrm/utils/constants';
 import {
   formatHrmDate,
   formatHrmDateTime,

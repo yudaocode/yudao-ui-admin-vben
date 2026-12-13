@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui';
+import { HrmSalaryOptionCategoryCode } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -9,7 +10,6 @@ import {
   getSalaryOptionList,
 } from '#/api/hrm/salary/config/option';
 import { $t } from '#/locales';
-import { HrmSalaryOptionCategoryCode } from '#/views/hrm/utils/constants';
 
 import { useFormSchema } from '../data';
 

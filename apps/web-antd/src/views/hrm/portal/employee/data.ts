@@ -1,11 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { HrmEmployeeIdTypeOptions } from '#/views/hrm/utils/constants';
 
 /** 员工可编辑档案表单 */
 export function useEmployeeFormSchema(

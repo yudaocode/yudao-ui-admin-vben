@@ -5,6 +5,13 @@ import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
 import { computed, ref, watch } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+} from '@vben/constants';
 
 import { ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
@@ -18,13 +25,6 @@ import {
 import { getEmployeeCreateFieldConfigList } from '#/api/hrm/employee/config';
 import { convertRecruitCandidateToEmployee } from '#/api/hrm/recruit/candidate';
 import { $t } from '#/locales';
-import {
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-} from '#/views/hrm/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 import { EmployeeSelect } from '../components';

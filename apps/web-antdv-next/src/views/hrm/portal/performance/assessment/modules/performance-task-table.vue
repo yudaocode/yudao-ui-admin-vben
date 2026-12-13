@@ -5,17 +5,17 @@ import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/perform
 import { computed, nextTick, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceAppealStatus,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceStageType,
+} from '@vben/constants';
 
 import { Button, Tag } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { DictTag } from '#/components/dict-tag';
-import {
-  HrmPerformanceAppealStatus,
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceStageType,
-} from '#/views/hrm/utils/constants';
 import { formatHrmDate, formatHrmScore } from '#/views/hrm/utils/format';
 
 import { useTaskGridColumns } from '../data';

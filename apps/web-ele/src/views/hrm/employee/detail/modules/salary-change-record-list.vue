@@ -2,14 +2,13 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmSalaryRecordType } from '@vben/constants';
 
 import { ElCard } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryChangeRecordList } from '#/api/hrm/salary/change-record';
 import { DictTag } from '#/components/dict-tag';
-import { HrmSalaryRecordType } from '#/views/hrm/utils/constants';
 
 import { useSalaryChangeRecordGridColumns } from '../data';
 

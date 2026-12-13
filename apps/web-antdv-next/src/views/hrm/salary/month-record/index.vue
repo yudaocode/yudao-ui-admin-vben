@@ -7,6 +7,10 @@ import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-rec
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import {
+  HrmSalaryEmployeeChangeType,
+  HrmSalaryMonthStatus,
+} from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import {
@@ -32,10 +36,6 @@ import {
   getSalaryMonthEmployeeChangeCount,
   getSalaryMonthEmployeeRecordPage,
 } from '#/api/hrm/salary/month-record/employee';
-import {
-  HrmSalaryEmployeeChangeType,
-  HrmSalaryMonthStatus,
-} from '#/views/hrm/utils/constants';
 import { formatHrmDateRange } from '#/views/hrm/utils/format';
 
 import SlipSendForm from '../slip/send-record/modules/slip-send-form.vue';

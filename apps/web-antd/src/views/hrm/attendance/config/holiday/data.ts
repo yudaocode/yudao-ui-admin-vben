@@ -1,11 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmAttendanceHolidayType } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { HrmAttendanceHolidayType } from '#/views/hrm/utils/constants';
 
 /** 新增/修改节假日表单 */
 export function useFormSchema(): VbenFormSchema[] {

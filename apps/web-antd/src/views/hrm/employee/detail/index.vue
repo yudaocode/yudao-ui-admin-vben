@@ -7,6 +7,12 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, Page, prompt, useVbenModal } from '@vben/common-ui';
+import {
+  HrmBizType,
+  HrmEmployeeChangeType,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeStatus,
+} from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { isPositiveId, parseId } from '@vben/utils';
 
@@ -28,12 +34,6 @@ import {
 import { getOperateLogPage } from '#/api/hrm/operate-log';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
-import {
-  HrmBizType,
-  HrmEmployeeChangeType,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeStatus,
-} from '#/views/hrm/utils/constants';
 
 import Form from '../modules/form.vue';
 import FullTimeForm from '../modules/full-time-form.vue';

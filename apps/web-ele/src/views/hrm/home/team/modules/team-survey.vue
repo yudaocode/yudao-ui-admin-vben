@@ -3,14 +3,14 @@ import type { HrmHomeApi } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmTeamHomeAgeRangeType,
+  HrmTeamHomeCompanyAgeRangeType,
+} from '@vben/constants';
 
 import { ElCard } from 'element-plus';
 
-import {
-  HrmTeamHomeAgeRangeType,
-  HrmTeamHomeCompanyAgeRangeType,
-} from '#/views/hrm/utils/constants';
 import {
   formatHrmAnalysisDictType,
   formatHrmAnalysisRangeType,

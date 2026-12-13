@@ -1,15 +1,15 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getIntDictOptions } from '@vben/hooks';
-
-import { z } from '#/adapter/form';
 import {
+  DICT_TYPE,
   HrmSalaryTaxCycleType,
   HrmSalaryTaxCycleTypeOptions,
   HrmSalaryTaxType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { getIntDictOptions } from '@vben/hooks';
+
+import { z } from '#/adapter/form';
 import { formatHrmYesNo } from '#/views/hrm/utils/format';
 
 /** 新增/修改计税规则表单 */

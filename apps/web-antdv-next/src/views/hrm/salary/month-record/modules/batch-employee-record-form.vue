@@ -6,6 +6,7 @@ import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-rec
 import { nextTick, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
+import { HRM_SALARY_COMPUTED_OPTION_CODES } from '@vben/constants';
 
 import { InputNumber, message } from 'antdv-next';
 
@@ -19,7 +20,6 @@ import {
   getSalaryOptionNumberValue,
   updateSalaryOptionValue,
 } from '#/views/hrm/salary/utils/option';
-import { HRM_SALARY_COMPUTED_OPTION_CODES } from '#/views/hrm/utils/constants';
 
 import { buildEditableGridColumns } from '../data';
 

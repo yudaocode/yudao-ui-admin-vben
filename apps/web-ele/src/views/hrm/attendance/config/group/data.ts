@@ -3,16 +3,16 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { markRaw } from 'vue';
 
+import {
+  HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
+  HRM_WEEK_OPTIONS,
+  HrmAttendanceHolidayType,
+} from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
-import {
-  HRM_ATTENDANCE_POINT_RADIUS_OPTIONS,
-  HRM_WEEK_OPTIONS,
-  HrmAttendanceHolidayType,
-} from '#/views/hrm/utils/constants';
 
 export { formatHrmAttendanceWeeks } from '#/views/hrm/utils/format';
 

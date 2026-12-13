@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 
 import { confirm, useVbenForm, useVbenModal } from '@vben/common-ui';
+import { HrmRecruitCandidateStatus } from '@vben/constants';
 
 import { message } from 'antdv-next';
 
@@ -10,7 +11,6 @@ import {
   getCleanRecruitCandidateIdList,
 } from '#/api/hrm/recruit/candidate';
 import { executeBatch } from '#/views/hrm/utils/batch';
-import { HrmRecruitCandidateStatus } from '#/views/hrm/utils/constants';
 
 import { useCleanFormSchema } from '../data';
 

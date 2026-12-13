@@ -4,7 +4,11 @@ import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaType,
+  HrmPerformanceUpperLimitType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import {
@@ -19,10 +23,6 @@ import {
   Tag,
 } from 'antdv-next';
 
-import {
-  HrmPerformanceQuotaType,
-  HrmPerformanceUpperLimitType,
-} from '#/views/hrm/utils/constants';
 import {
   getQuotaWeightTotal,
   isHundred,

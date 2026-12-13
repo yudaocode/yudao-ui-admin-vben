@@ -3,16 +3,16 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
 import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmEmployeeStatus,
+  HrmEmployeeStatusTab,
+  HrmSalaryRecordType,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
-import {
-  HrmEmployeeStatus,
-  HrmEmployeeStatusTab,
-  HrmSalaryRecordType,
-} from '#/views/hrm/utils/constants';
 import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
 
 /** 薪资档案状态页签 */

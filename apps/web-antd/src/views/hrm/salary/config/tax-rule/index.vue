@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryTaxRuleApi } from '#/api/hrm/salary/config/tax-rule';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@vben/constants';
 
 import { message, Tag } from 'ant-design-vue';
 
@@ -14,7 +14,6 @@ import {
 } from '#/api/hrm/salary/config/tax-rule';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { HrmSalaryTaxCycleTypeOptions } from '#/views/hrm/utils/constants';
 import { formatHrmYesNo } from '#/views/hrm/utils/format';
 
 import Form from './modules/form.vue';

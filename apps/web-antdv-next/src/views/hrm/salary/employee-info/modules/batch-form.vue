@@ -9,7 +9,12 @@ import type { DeptSimpleRespVO } from '#/api/system/dept';
 import { reactive, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmSalaryBatchAdjustType,
+  HrmSalaryChangeReason,
+  HrmSalaryOptionCategoryCode,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import {
   fromTimestampPickerValue,
@@ -42,11 +47,6 @@ import {
 } from '#/api/hrm/salary/employee-info';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { EmployeeSelect as HrmEmployeeSelect } from '#/views/hrm/employee/components';
-import {
-  HrmSalaryBatchAdjustType,
-  HrmSalaryChangeReason,
-  HrmSalaryOptionCategoryCode,
-} from '#/views/hrm/utils/constants';
 
 import { useBatchSalaryEditGridColumns } from '../data';
 

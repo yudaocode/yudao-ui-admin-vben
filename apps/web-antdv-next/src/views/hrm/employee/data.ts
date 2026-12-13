@@ -4,18 +4,8 @@ import type { HrmEmployeeApi } from '#/api/hrm/employee';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
-import { getDictLabel, getIntDictOptions } from '@vben/hooks';
-import { handleTree } from '@vben/utils';
-
-import dayjs from 'dayjs';
-
-import { z } from '#/adapter/form';
-import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
-import { getRecruitChannelSimpleList } from '#/api/hrm/recruit/channel';
-import { getSimpleDeptList } from '#/api/system/dept';
-import { getRangePickerDefaultProps } from '#/utils';
 import {
+  DICT_TYPE,
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
   HRM_EMPLOYEE_NO_PROBATION_MONTHS,
   HRM_EMPLOYEE_NON_FORMAL_STATUSES,
@@ -35,7 +25,17 @@ import {
   HrmEmployeeStatusTab,
   HrmEmployeeTeachingMethodOptions,
   HrmEmployeeType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { getDictLabel, getIntDictOptions } from '@vben/hooks';
+import { handleTree } from '@vben/utils';
+
+import dayjs from 'dayjs';
+
+import { z } from '#/adapter/form';
+import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
+import { getRecruitChannelSimpleList } from '#/api/hrm/recruit/channel';
+import { getSimpleDeptList } from '#/api/system/dept';
+import { getRangePickerDefaultProps } from '#/utils';
 import { AreaCascader } from '#/views/system/area/components';
 
 /** 从后台用户批量建档字段 */

@@ -5,6 +5,10 @@ import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/perform
 import { computed, nextTick, ref } from 'vue';
 
 import { confirm, useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceConfirmationResult,
+} from '@vben/constants';
 import { getFileNameFromUrl, openWindow } from '@vben/utils';
 
 import { Button, Descriptions, message } from 'ant-design-vue';
@@ -15,10 +19,6 @@ import {
   handlePerformanceAssessmentAppeal,
   handlePerformanceAssessmentResultAudit,
 } from '#/api/hrm/portal/performance/assessment';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceConfirmationResult,
-} from '#/views/hrm/utils/constants';
 import { formatHrmDateTime, formatHrmScore } from '#/views/hrm/utils/format';
 
 import { useHandleFormSchema, useHandleQuotaGridColumns } from '../data';

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
+import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '@vben/constants';
+
 import { Select } from 'antdv-next';
 
-import { HRM_PERFORMANCE_RATER_MAX_LEVEL } from '#/views/hrm/utils/constants';
 import { formatHrmPerformanceRaterLevel } from '#/views/hrm/utils/format-performance';
 
 defineOptions({ name: 'HrmPerformanceRaterLevelSelect' });

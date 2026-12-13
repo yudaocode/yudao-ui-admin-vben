@@ -6,7 +6,17 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  HrmPerformanceAppealTimeoutAction,
+  HrmPerformanceCycleType,
+  HrmPerformancePlanScopeType,
+  HrmPerformancePlanStatus,
+  HrmPerformanceQuotaSettingType,
+  HrmPerformanceRaterType,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent,
+} from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { isPositiveId, parseId } from '@vben/utils';
@@ -21,16 +31,6 @@ import {
   updatePerformancePlan,
 } from '#/api/hrm/performance/plan';
 import { $t } from '#/locales';
-import {
-  HrmPerformanceAppealTimeoutAction,
-  HrmPerformanceCycleType,
-  HrmPerformancePlanScopeType,
-  HrmPerformancePlanStatus,
-  HrmPerformanceQuotaSettingType,
-  HrmPerformanceRaterType,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent,
-} from '#/views/hrm/utils/constants';
 import { formatHrmPerformanceReviewStageName } from '#/views/hrm/utils/format-performance';
 import { createDefaultAssessmentConfig } from '#/views/hrm/utils/performance';
 

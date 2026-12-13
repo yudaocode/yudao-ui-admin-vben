@@ -5,11 +5,11 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { HrmHomeCalendarItemType } from '@vben/constants';
 
 import { ElCol, ElRow } from 'element-plus';
 
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '#/api/hrm/home';
-import { HrmHomeCalendarItemType } from '#/views/hrm/utils/constants';
 
 import { HrmHomeCalendar } from '../components';
 import HrmHomeEmployeeSurvey from '../modules/employee-survey.vue';

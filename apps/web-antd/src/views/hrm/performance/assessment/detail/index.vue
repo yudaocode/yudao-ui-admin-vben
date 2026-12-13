@@ -6,7 +6,11 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformancePlanStatus,
+} from '@vben/constants';
 import { getDictLabel, useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
@@ -28,10 +32,6 @@ import {
   getPerformanceAssessmentProcessRecordList,
 } from '#/api/hrm/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformancePlanStatus,
-} from '#/views/hrm/utils/constants';
 import {
   formatHrmDateRange,
   formatHrmPerformanceCycleType,

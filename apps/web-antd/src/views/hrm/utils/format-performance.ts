@@ -1,12 +1,11 @@
 import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 
-import { formatDateTime } from '@vben/utils';
-
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceCycleTypeOptions,
   HrmPerformanceRaterType,
-} from '#/views/hrm/utils/constants';
+} from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 /** 格式化绩效评分人层级 */
 export function formatHrmPerformanceRaterLevel(

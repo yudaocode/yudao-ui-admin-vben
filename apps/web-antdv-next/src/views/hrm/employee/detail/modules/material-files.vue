@@ -4,6 +4,7 @@ import type { HrmEmployeeFileApi } from '#/api/hrm/employee/file';
 import { onMounted, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
+import { HrmEmployeeFileGroups } from '@vben/constants';
 
 import { Button, Card, Modal, Spin } from 'antdv-next';
 
@@ -12,7 +13,6 @@ import {
   saveEmployeeFiles,
 } from '#/api/hrm/employee/file';
 import { FileUpload } from '#/components/upload';
-import { HrmEmployeeFileGroups } from '#/views/hrm/utils/constants';
 const props = defineProps<{ employeeId: number }>();
 const emit = defineEmits(['success']);
 const { hasAccessByCodes } = useAccess();

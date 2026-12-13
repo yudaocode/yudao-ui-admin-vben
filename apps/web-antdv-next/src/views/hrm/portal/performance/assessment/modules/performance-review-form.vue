@@ -5,7 +5,11 @@ import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/perform
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 
 import { prompt, useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceRaterType,
+} from '@vben/constants';
 
 import { useDebounceFn } from '@vueuse/core';
 import {
@@ -26,10 +30,6 @@ import {
   scorePerformanceAssessment,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceRaterType,
-} from '#/views/hrm/utils/constants';
 import {
   isCompletionRateQuota,
   isValidActualValue,

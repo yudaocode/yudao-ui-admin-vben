@@ -4,15 +4,15 @@ import type { HrmEmployeeApi } from '#/api/hrm/employee';
 import { ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import {
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+  HrmEmployeeChangeReason,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { convertEmployeeToFullTime } from '#/api/hrm/employee';
-import {
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-  HrmEmployeeChangeReason,
-} from '#/views/hrm/utils/constants';
 
 import { EmployeeSelect } from '../components';
 import { useFullTimeFormSchema } from '../data';

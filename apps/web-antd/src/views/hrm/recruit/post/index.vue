@@ -1,13 +1,14 @@
 <script lang="ts" setup>
+import type { HrmRecruitPostStatusValue } from '@vben/constants';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
-import type { HrmRecruitPostStatusValue } from '#/views/hrm/utils/constants';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, HrmRecruitPostStatus } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { Button, message, Tabs } from 'ant-design-vue';
@@ -19,7 +20,6 @@ import {
   updateRecruitPostStatus,
 } from '#/api/hrm/recruit/post';
 import { $t } from '#/locales';
-import { HrmRecruitPostStatus } from '#/views/hrm/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
