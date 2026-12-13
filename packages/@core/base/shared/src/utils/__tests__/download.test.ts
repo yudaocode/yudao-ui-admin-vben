@@ -4,6 +4,7 @@ import { downloadFileFromImageUrl, downloadFileFromUrl } from '../download';
 
 describe('downloadFileFromUrl', () => {
   let clicked: string[] = [];
+  let links: { attached: boolean; rel: string; target: string }[] = [];
   const originalUserAgent = window.navigator.userAgent;
 
   function useChromeUserAgent() {
@@ -16,9 +17,15 @@ describe('downloadFileFromUrl', () => {
 
   beforeEach(() => {
     clicked = [];
+    links = [];
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
       function mockClick(this: HTMLAnchorElement) {
         clicked.push(this.download);
+        links.push({
+          attached: this.isConnected,
+          rel: this.rel,
+          target: this.target,
+        });
       },
     );
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -54,6 +61,53 @@ describe('downloadFileFromUrl', () => {
     });
 
     expect(clicked).toEqual(['report.pdf', 'custom.pdf']);
+  });
+
+  it('downloads same-origin, blob and data urls in place', async () => {
+    const blobUrl = URL.createObjectURL(new Blob(['x']));
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    const open = vi.spyOn(window, 'open');
+
+    await downloadFileFromUrl({ source: '/admin-api/infra/file/4/get/a.txt' });
+    await downloadFileFromUrl({ fileName: 'b.txt', source: blobUrl });
+    await downloadFileFromUrl({ source: 'data:text/plain;base64,eA==' });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    expect(clicked).toEqual(['a.txt', 'b.txt', 'downloaded_file']);
+    expect(links).toEqual(
+      Array.from({ length: 3 }, () => ({
+        attached: true,
+        rel: '',
+        target: '',
+      })),
+    );
+    expect(document.querySelectorAll('a')).toHaveLength(0);
+    // 调用方传入的 blob: 地址由调用方自己释放
+    expect(revoke).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens cross-origin urls in a new window without opener', async () => {
+    const open = vi.spyOn(window, 'open');
+
+    await downloadFileFromUrl({
+      source: 'https://cdn.example.com/files/report.pdf',
+    });
+
+    expect(links).toEqual([
+      { attached: true, rel: 'noopener', target: '_blank' },
+    ]);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('rejects empty or unparsable urls', async () => {
+    await expect(downloadFileFromUrl({ source: '' })).rejects.toThrow(
+      'Invalid URL.',
+    );
+    await expect(downloadFileFromUrl({ source: 'http://[' })).rejects.toThrow(
+      'Invalid URL.',
+    );
+    expect(clicked).toEqual([]);
   });
 });
 

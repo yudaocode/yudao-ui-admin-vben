@@ -1,5 +1,3 @@
-import { openWindow } from './window';
-
 interface DownloadOptions<T = string> {
   fileName?: string;
   source: T;
@@ -10,7 +8,10 @@ const DEFAULT_FILENAME = 'downloaded_file';
 
 /**
  * 通过 URL 下载文件，支持跨域
- * @throws {Error} - 当下载失败时抛出错误
+ *
+ * 同源、blob: 与 data: 地址按 download 属性直接下载，不打开新窗口；跨域地址的 download 属性会被浏览器忽略，
+ * 此时按 target 打开（默认新窗口，带 noopener），不替换当前页面。不释放调用方传入的 blob: 地址
+ * @throws {Error} - 地址为空或无法解析时抛出错误
  */
 export async function downloadFileFromUrl({
   fileName,
@@ -20,24 +21,27 @@ export async function downloadFileFromUrl({
   if (!source || typeof source !== 'string') {
     throw new Error('Invalid URL.');
   }
-
-  const isChrome = window.navigator.userAgent.toLowerCase().includes('chrome');
-  const isSafari = window.navigator.userAgent.toLowerCase().includes('safari');
-
-  if (/iP/.test(window.navigator.userAgent)) {
-    console.error('Your browser does not support download!');
-    return;
+  let url: URL;
+  try {
+    url = new URL(source, window.location.href);
+  } catch {
+    throw new Error('Invalid URL.');
   }
 
-  if (isChrome || isSafari) {
-    triggerDownload(source, resolveFileName(source, fileName));
-    return;
+  const link = document.createElement('a');
+  link.href = source;
+  link.download = resolveFileName(source, fileName);
+  link.style.display = 'none';
+  if (
+    !['blob:', 'data:'].includes(url.protocol) &&
+    url.origin !== window.location.origin
+  ) {
+    link.target = target;
+    link.rel = 'noopener';
   }
-  if (!source.includes('?')) {
-    source += '?download';
-  }
-
-  openWindow(source, { target });
+  document.body.append(link);
+  link.click();
+  link.remove();
 }
 
 /**
