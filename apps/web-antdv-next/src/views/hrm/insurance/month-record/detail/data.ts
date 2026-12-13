@@ -7,7 +7,6 @@ import { markRaw } from 'vue';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 
-import { AreaCascader } from '#/components/area';
 import { InsuranceSchemeSelect } from '#/views/hrm/insurance/scheme/components';
 import {
   formatHrmDate,
@@ -15,6 +14,7 @@ import {
   formatHrmMoney,
   formatHrmRate,
 } from '#/views/hrm/utils/format';
+import { AreaCascader } from '#/views/system/area/components';
 
 type InsuranceSchemeChange = (
   scheme?: import('#/api/hrm/insurance/scheme').HrmInsuranceSchemeApi.InsuranceScheme,

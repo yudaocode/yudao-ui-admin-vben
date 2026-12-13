@@ -8,7 +8,7 @@ import { getDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
 import { getSimpleUserList } from '#/api/system/user';
-import { AreaCascader } from '#/components/area';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

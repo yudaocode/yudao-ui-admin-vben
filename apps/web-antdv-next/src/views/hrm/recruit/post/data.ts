@@ -11,7 +11,6 @@ import { formatDate, handleTree } from '@vben/utils';
 
 import { getRecruitPostTypeList } from '#/api/hrm/recruit/post/type';
 import { getSimpleDeptList } from '#/api/system/dept';
-import { AreaCascader } from '#/components/area';
 import { DictTag } from '#/components/dict-tag';
 import { EmployeeSelect } from '#/views/hrm/employee/components';
 import {
@@ -32,6 +31,7 @@ import {
   formatRecruitPostSalary,
   formatRecruitPostSchedule,
 } from '#/views/hrm/utils/format';
+import { AreaCascader } from '#/views/system/area/components';
 
 import AgeRangeField from './modules/age-range-field.vue';
 import SalaryRangeField from './modules/salary-range-field.vue';

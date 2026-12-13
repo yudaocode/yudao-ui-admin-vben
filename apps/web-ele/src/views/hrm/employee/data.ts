@@ -14,7 +14,6 @@ import { z } from '#/adapter/form';
 import { getInsuranceSchemeSimpleList } from '#/api/hrm/insurance/scheme';
 import { getRecruitChannelSimpleList } from '#/api/hrm/recruit/channel';
 import { getSimpleDeptList } from '#/api/system/dept';
-import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
 import {
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
@@ -37,6 +36,7 @@ import {
   HrmEmployeeTeachingMethodOptions,
   HrmEmployeeType,
 } from '#/views/hrm/utils/constants';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 从后台用户批量建档字段 */
 export function useCreateFromUserGridColumns(): VxeTableGridOptions['columns'] {

@@ -8,8 +8,8 @@ import { getDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
-import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

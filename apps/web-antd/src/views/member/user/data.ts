@@ -13,8 +13,8 @@ import { z } from '#/adapter/form';
 import { getSimpleGroupList } from '#/api/member/group';
 import { getSimpleLevelList } from '#/api/member/level';
 import { getSimpleTagList } from '#/api/member/tag';
-import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

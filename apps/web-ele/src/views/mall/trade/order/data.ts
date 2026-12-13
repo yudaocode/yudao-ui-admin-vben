@@ -10,8 +10,8 @@ import { convertToInteger, formatToFraction } from '@vben/utils';
 
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
 import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
-import { AreaCascader } from '#/components/area';
 import { getRangePickerDefaultProps } from '#/utils';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 关联数据 */
 let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = [];

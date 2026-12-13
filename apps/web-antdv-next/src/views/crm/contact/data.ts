@@ -12,7 +12,7 @@ import { useUserStore } from '@vben/stores';
 import { getContactListByCustomer } from '#/api/crm/contact';
 import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
-import { AreaCascader } from '#/components/area';
+import { AreaCascader } from '#/views/system/area/components';
 
 /** 新增/修改的表单 */
 export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {

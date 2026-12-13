@@ -11,9 +11,9 @@ import { Descriptions, DescriptionsItem, Spin, Tag } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTravelApply } from '#/api/oa/travel/apply';
-import { AreaCascader } from '#/components/area';
 import { DictTag } from '#/components/dict-tag';
 import { FileUpload } from '#/components/upload';
+import { AreaCascader } from '#/views/system/area/components';
 
 import { useItemDetailGridColumns } from '../data';
 

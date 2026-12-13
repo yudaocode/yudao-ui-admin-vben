@@ -9,6 +9,19 @@ import { ElCascader } from 'element-plus';
 
 import { getAreaTree } from '#/api/system/area';
 
+interface Props {
+  checkStrictly?: boolean; // 是否允许选中非末级地区
+  clearable?: boolean;
+  filterable?: boolean;
+  maxLevel?: number; // 最多展示到第几级：1 省、2 市、3 区，不传展示全部
+  modelValue?: number; // 选中的地区编号，回显时组件自行查找省市区路径
+  placeholder?: string;
+}
+
+type AreaTreeNode = AreaNodeRespVO & {
+  children?: AreaTreeNode[];
+};
+
 defineOptions({ name: 'AreaCascader' });
 
 const props = withDefaults(defineProps<Props>(), {
@@ -23,19 +36,6 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   'update:modelValue': [value?: number];
 }>();
-
-interface Props {
-  checkStrictly?: boolean;
-  clearable?: boolean;
-  filterable?: boolean;
-  maxLevel?: number;
-  modelValue?: number;
-  placeholder?: string;
-}
-
-type AreaTreeNode = AreaNodeRespVO & {
-  children?: AreaTreeNode[];
-};
 
 const areaTree = ref<AreaTreeNode[]>([]);
 const loading = ref(false);

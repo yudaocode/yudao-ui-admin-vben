@@ -34,9 +34,9 @@ import {
   getTravelApply,
   updateTravelApply,
 } from '#/api/oa/travel/apply';
-import { AreaCascader } from '#/components/area';
 import { FileUpload } from '#/components/upload';
 import { $t } from '#/locales';
+import { AreaCascader } from '#/views/system/area/components';
 
 import { useItemGridColumns } from '../data';
 
