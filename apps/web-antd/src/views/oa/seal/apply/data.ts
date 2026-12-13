@@ -4,14 +4,13 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OaSealApplyType, OaSealUseMode } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OaSealApplyType, OaSealUseMode } from '#/views/oa/utils/constants';
 
 import { SealSelect } from '../components';
 

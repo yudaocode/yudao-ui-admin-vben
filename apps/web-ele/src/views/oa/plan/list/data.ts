@@ -1,12 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

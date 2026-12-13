@@ -4,14 +4,13 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '#/views/oa/utils/constants';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

@@ -3,13 +3,13 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { OA_TASK_STATUS } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Spin } from 'antdv-next';
 
 import { getReceivedAnnouncementPage } from '#/api/oa/announcement';
 import { getTaskStatusCount } from '#/api/oa/task';
-import { OA_TASK_STATUS } from '#/views/oa/utils/constants';
 
 defineOptions({ name: 'OaHomeTaskCount' });
 

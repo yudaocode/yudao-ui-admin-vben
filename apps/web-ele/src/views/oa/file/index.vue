@@ -6,7 +6,13 @@ import { computed, ref } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  OA_FILE_CATEGORY,
+  OA_FILE_NODE_TYPE,
+  OA_FILE_PARENT_ID_ROOT,
+  OA_FILE_PERMISSION_LEVEL,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
@@ -32,10 +38,6 @@ import {
   restoreFileNode,
 } from '#/api/oa/file/node';
 import {
-  OA_FILE_CATEGORY,
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PARENT_ID_ROOT,
-  OA_FILE_PERMISSION_LEVEL,
   OA_FILE_SCOPE,
   OA_FILE_SCOPE_OPTIONS,
 } from '#/views/oa/utils/constants';

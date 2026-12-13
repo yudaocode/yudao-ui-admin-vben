@@ -4,6 +4,7 @@ import type { OaPlanApi } from '#/api/oa/plan';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_PLAN_TYPE } from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -11,7 +12,6 @@ import dayjs from 'dayjs';
 import { useVbenForm } from '#/adapter/form';
 import { createPlan, getPlan, updatePlan } from '#/api/oa/plan';
 import { $t } from '#/locales';
-import { OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 import { useFormSchema } from '../data';
 

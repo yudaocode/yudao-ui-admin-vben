@@ -5,13 +5,13 @@ import type { OaTaskApi } from '#/api/oa/task';
 import { computed, nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_TASK_STATUS } from '@vben/constants';
 
 import { Button, Progress } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTask } from '#/api/oa/task';
 import { useDescription } from '#/components/description';
-import { OA_TASK_STATUS } from '#/views/oa/utils/constants';
 import { getTaskStatusProgress } from '#/views/oa/utils/format';
 
 import {

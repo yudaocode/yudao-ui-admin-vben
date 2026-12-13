@@ -4,7 +4,7 @@ import type { OaWorkReportApi } from '#/api/oa/workreport';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { formatDate, formatDateTime } from '@vben/utils';
 
 import { Table, TabPane, Tabs } from 'antdv-next';
@@ -12,10 +12,7 @@ import dayjs from 'dayjs';
 
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import {
-  OA_WEEKDAY_NAMES,
-  OA_WORK_REPORT_TYPE,
-} from '#/views/oa/utils/constants';
+import { OA_WEEKDAY_NAMES } from '#/views/oa/utils/constants';
 import { getWorkReportWeekStart } from '#/views/oa/utils/format';
 
 import WorkReportForm from '../../modules/form.vue';

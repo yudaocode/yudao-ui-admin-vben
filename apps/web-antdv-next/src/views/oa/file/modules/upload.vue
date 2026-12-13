@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
 
+import { OA_FILE_NODE_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Upload } from 'antdv-next';
 
 import { createFileNode } from '#/api/oa/file/node';
 import { useUpload } from '#/components/upload/use-upload';
-import { OA_FILE_NODE_TYPE } from '#/views/oa/utils/constants';
 
 type UploadRequestOption = any;
 

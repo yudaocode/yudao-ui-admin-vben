@@ -5,7 +5,11 @@ import type { OaOfficialDocReceiveApi } from '#/api/oa/officialdoc/receive';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OaOfficialDocHandleStatus,
+} from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
 import { message, Tag } from 'antdv-next';
@@ -20,7 +24,6 @@ import {
 } from '#/api/oa/officialdoc/receive';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { OaOfficialDocHandleStatus } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';

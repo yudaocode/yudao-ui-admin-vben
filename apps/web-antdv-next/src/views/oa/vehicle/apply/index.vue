@@ -3,7 +3,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OA_VEHICLE_RETURN_STATUS,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { message, Tag } from 'antdv-next';
@@ -18,7 +22,6 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 import { router } from '#/router';
-import { OA_VEHICLE_RETURN_STATUS } from '#/views/oa/utils/constants';
 
 import ReturnForm from '../return/modules/form.vue';
 import { useGridColumns, useGridFormSchema } from './data';

@@ -4,14 +4,13 @@ import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { Button, Empty, Progress, Spin } from 'antdv-next';
 
 import { getCompletedTaskRanking, getTaskStatusCount } from '#/api/oa/task';
 import { DictTag } from '#/components/dict-tag';
-import { OA_TASK_STATUS } from '#/views/oa/utils/constants';
 
 import OaHomePanel from './panel.vue';
 

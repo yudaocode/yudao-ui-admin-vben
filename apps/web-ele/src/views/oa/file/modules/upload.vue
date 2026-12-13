@@ -3,13 +3,13 @@ import type { UploadRequestOptions } from 'element-plus';
 
 import { ref } from 'vue';
 
+import { OA_FILE_NODE_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElMessage, ElUpload } from 'element-plus';
 
 import { createFileNode } from '#/api/oa/file/node';
 import { useUpload } from '#/components/upload/use-upload';
-import { OA_FILE_NODE_TYPE } from '#/views/oa/utils/constants';
 
 defineOptions({ name: 'OaFileUpload' });
 

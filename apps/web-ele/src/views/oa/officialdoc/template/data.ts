@@ -2,11 +2,14 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
 
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  OaOfficialDocSeparatorType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { OaOfficialDocSeparatorType } from '#/views/oa/utils/constants';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

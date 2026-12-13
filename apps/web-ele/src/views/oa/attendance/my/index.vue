@@ -5,7 +5,7 @@ import type { OaAttendanceApi } from '#/api/oa/attendance';
 import { computed, onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
@@ -17,7 +17,6 @@ import {
   getMyAttendancePage,
   getMyTodayAttendanceList,
 } from '#/api/oa/attendance';
-import { OA_ATTENDANCE_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 

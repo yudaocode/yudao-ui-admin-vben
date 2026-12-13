@@ -4,14 +4,14 @@ import type { UserRespVO } from '#/api/system/user';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  OaMeetingRoomBookingScope,
+  OaMeetingRoomStatus,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import {
-  OaMeetingRoomBookingScope,
-  OaMeetingRoomStatus,
-} from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */

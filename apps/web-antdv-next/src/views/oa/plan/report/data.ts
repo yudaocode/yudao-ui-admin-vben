@@ -1,13 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import dayjs from 'dayjs';
 
 import { z } from '#/adapter/form';
-import { OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 /** 报表搜索表单的事件回调 */
 interface ReportFormEvents {

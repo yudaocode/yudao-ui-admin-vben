@@ -7,6 +7,7 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_FILE_SUBJECT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElMessage } from 'element-plus';
@@ -18,7 +19,6 @@ import {
 } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
-import { OA_FILE_SUBJECT_TYPE } from '#/views/oa/utils/constants';
 
 import { usePermissionGridColumns } from '../data';
 import PermissionForm from './permission-form.vue';

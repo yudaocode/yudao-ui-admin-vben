@@ -5,6 +5,10 @@ import type { DeptSimpleRespVO } from '#/api/system/dept';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  OA_FILE_PERMISSION_LEVEL,
+  OA_FILE_SUBJECT_TYPE,
+} from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { message, TreeSelect } from 'ant-design-vue';
@@ -13,10 +17,6 @@ import { useVbenForm } from '#/adapter/form';
 import { saveFilePermission } from '#/api/oa/file/permission';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { $t } from '#/locales';
-import {
-  OA_FILE_PERMISSION_LEVEL,
-  OA_FILE_SUBJECT_TYPE,
-} from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 import { usePermissionFormSchema } from '../data';

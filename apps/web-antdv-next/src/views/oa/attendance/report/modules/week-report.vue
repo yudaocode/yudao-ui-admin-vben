@@ -4,13 +4,13 @@ import type { OaAttendanceApi } from '#/api/oa/attendance';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
+import { OA_ATTENDANCE_TYPE } from '@vben/constants';
 
 import { Button } from 'antdv-next';
 import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAttendanceWeekReport } from '#/api/oa/attendance';
-import { OA_ATTENDANCE_TYPE } from '#/views/oa/utils/constants';
 
 import Form from '../../list/modules/form.vue';
 import {

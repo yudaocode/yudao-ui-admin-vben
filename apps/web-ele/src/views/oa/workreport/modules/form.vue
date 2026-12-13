@@ -4,6 +4,7 @@ import type { OaWorkReportApi } from '#/api/oa/workreport';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import dayjs from 'dayjs';
@@ -27,7 +28,6 @@ import {
   updateWorkReport,
 } from '#/api/oa/workreport';
 import { $t } from '#/locales';
-import { OA_WORK_REPORT_TYPE } from '#/views/oa/utils/constants';
 import {
   formatWorkReportWeek,
   getWorkReportWeekOptions,

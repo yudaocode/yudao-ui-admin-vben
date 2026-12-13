@@ -5,6 +5,7 @@ import type { OaWorkReportApi } from '#/api/oa/workreport';
 import { computed, ref, toRaw } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@vben/constants';
 
 import { message, TabPane, Tabs } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -17,10 +18,6 @@ import {
   submitWorkReport,
 } from '#/api/oa/workreport';
 import { $t } from '#/locales';
-import {
-  OA_WORK_REPORT_STATUS,
-  OA_WORK_REPORT_TYPE,
-} from '#/views/oa/utils/constants';
 import {
   formatWorkReportWeek,
   getWorkReportWeekStart,

@@ -4,11 +4,10 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@vben/constants';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
-import { OA_CONTACT_SCENE_TYPE } from '#/views/oa/utils/constants';
 
 /** 姓名拼音首字母选项 */
 const ALPHABET_OPTIONS = [

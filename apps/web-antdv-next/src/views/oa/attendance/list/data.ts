@@ -3,14 +3,14 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  OA_ATTENDANCE_STATUS,
+  OA_ATTENDANCE_TYPE,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import {
-  OA_ATTENDANCE_STATUS,
-  OA_ATTENDANCE_TYPE,
-} from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 获得考勤状态选项：上班打卡可选正常、迟到；下班打卡可选正常、早退；请假、出差分别仅可选对应状态 */

@@ -5,6 +5,7 @@ import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import { ContentWrap, Page } from '@vben/common-ui';
+import { OA_DISCUSSION_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDate, parseId } from '@vben/utils';
 
@@ -15,7 +16,6 @@ import {
   createDiscussionLike,
   deleteDiscussionLike,
 } from '#/api/oa/discussion/like';
-import { OA_DISCUSSION_TYPE } from '#/views/oa/utils/constants';
 
 import Reply from './modules/reply.vue';
 import Vote from './modules/vote.vue';

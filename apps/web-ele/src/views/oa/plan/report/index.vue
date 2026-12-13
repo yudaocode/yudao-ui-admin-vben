@@ -5,7 +5,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaPlanApi } from '#/api/oa/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
 
 import dayjs from 'dayjs';
 import { ElLink } from 'element-plus';
@@ -13,7 +13,6 @@ import { ElLink } from 'element-plus';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPlanReportPage } from '#/api/oa/plan';
 import { DictTag } from '#/components/dict-tag';
-import { OA_PLAN_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CommentForm from './modules/comment-form.vue';

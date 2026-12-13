@@ -3,15 +3,13 @@ import type { OaMailMessageApi } from '#/api/oa/mail/message';
 
 import { computed, ref, watch } from 'vue';
 
+import { OA_MAIL_FOLDER_KEY } from '@vben/constants';
 import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 
 import { Button, Empty } from 'ant-design-vue';
 
 import { downloadMailMessageAttachment } from '#/api/oa/mail/message';
-import {
-  OA_MAIL_COMPOSE_MODE,
-  OA_MAIL_FOLDER_KEY,
-} from '#/views/oa/utils/constants';
+import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils/constants';
 
 /** 邮件详情 */
 defineOptions({ name: 'OaMailMessageDetail' });

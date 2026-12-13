@@ -4,7 +4,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OaSealStatus } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
@@ -12,7 +12,6 @@ import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OaSealStatus } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 部门树选择配置 */

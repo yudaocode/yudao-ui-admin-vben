@@ -1,12 +1,10 @@
 import type { CSSProperties } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
 import { getDictObj } from '@vben/hooks';
 import { isValidColor } from '@vben/utils';
 
 import dayjs from 'dayjs';
-
-import { OA_TASK_STATUS } from './constants';
 
 /** 获得讨论投票方式 */
 export function getDiscussionVoteModeName(multiple?: boolean) {

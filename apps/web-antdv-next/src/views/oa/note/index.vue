@@ -6,6 +6,7 @@ import type { OaNoteCategoryApi } from '#/api/oa/note/category';
 import { onMounted, ref, toRaw } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_NOTE_SCENE_TYPE } from '@vben/constants';
 import { isEmpty } from '@vben/utils';
 
 import { Button, Card, message } from 'antdv-next';
@@ -20,7 +21,6 @@ import {
 } from '#/api/oa/note';
 import { getNoteCategoryList } from '#/api/oa/note/category';
 import { $t } from '#/locales';
-import { OA_NOTE_SCENE_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CategoryList from './modules/category-list.vue';

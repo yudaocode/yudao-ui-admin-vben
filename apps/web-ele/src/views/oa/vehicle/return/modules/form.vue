@@ -5,7 +5,10 @@ import type { OaVehicleReturnApi } from '#/api/oa/vehicle/return';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  OA_VEHICLE_RETURN_STATUS,
+} from '@vben/constants';
 import { formatDateTime } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
@@ -18,7 +21,6 @@ import {
   updateVehicleReturn,
 } from '#/api/oa/vehicle/return';
 import { $t } from '#/locales';
-import { OA_VEHICLE_RETURN_STATUS } from '#/views/oa/utils/constants';
 
 import { OaVehicleApplySelect } from '../../apply/components';
 import { useFormSchema } from '../data';

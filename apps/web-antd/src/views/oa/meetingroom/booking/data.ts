@@ -4,7 +4,11 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OaMeetingRoomReminderType,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime, handleTree } from '@vben/utils';
 
@@ -12,7 +16,6 @@ import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OaMeetingRoomReminderType } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 新增/修改的表单 */

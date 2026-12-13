@@ -2,14 +2,13 @@
 import type { OaTaskApi } from '#/api/oa/task';
 
 import { useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { feedbackTask } from '#/api/oa/task';
-import { OA_TASK_STATUS } from '#/views/oa/utils/constants';
 
 import { useFeedbackFormSchema } from '../data';
 

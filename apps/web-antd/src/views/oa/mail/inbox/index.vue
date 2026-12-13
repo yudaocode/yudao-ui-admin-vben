@@ -7,7 +7,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { CommonStatusEnum, OA_MAIL_FOLDER_KEY } from '@vben/constants';
 
 import { message, Spin } from 'ant-design-vue';
 
@@ -22,10 +22,7 @@ import {
   syncMailMessageList,
   updateMailMessageRead,
 } from '#/api/oa/mail/message';
-import {
-  OA_MAIL_COMPOSE_MODE,
-  OA_MAIL_FOLDER_KEY,
-} from '#/views/oa/utils/constants';
+import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils/constants';
 
 import MailFolderList from './modules/folder-list.vue';
 import MailMessageDetail from './modules/message-detail.vue';

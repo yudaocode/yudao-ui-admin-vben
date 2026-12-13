@@ -3,18 +3,18 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaFileNodeApi } from '#/api/oa/file/node';
 import type { OaFilePermissionApi } from '#/api/oa/file/permission';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  OA_FILE_CATEGORY,
+  OA_FILE_NODE_TYPE,
+  OA_FILE_PERMISSION_LEVEL,
+  OA_FILE_SUBJECT_TYPE,
+} from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { formatFileSize } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
-import {
-  OA_FILE_CATEGORY,
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PERMISSION_LEVEL,
-  OA_FILE_SUBJECT_TYPE,
-} from '#/views/oa/utils/constants';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

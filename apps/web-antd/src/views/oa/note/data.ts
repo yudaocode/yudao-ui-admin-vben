@@ -4,18 +4,18 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  DICT_TYPE,
+  OA_NOTE_SCENE_TYPE,
+  OA_NOTE_TYPE,
+  OA_PRIORITY,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import {
-  OA_NOTE_SCENE_TYPE,
-  OA_NOTE_TYPE,
-  OA_PRIORITY,
-} from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 import { OaNoteCategorySelect } from './components';

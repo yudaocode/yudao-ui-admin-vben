@@ -7,6 +7,7 @@ import type { ActionItem } from '#/components/table-action';
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_CONTACT_SCENE_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
 import {
@@ -31,7 +32,6 @@ import {
 } from '#/api/oa/contact';
 import { getContactCategoryList } from '#/api/oa/contact/category';
 import { $t } from '#/locales';
-import { OA_CONTACT_SCENE_TYPE } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import CategoryList from './modules/category-list.vue';

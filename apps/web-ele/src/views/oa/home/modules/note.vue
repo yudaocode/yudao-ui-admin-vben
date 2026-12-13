@@ -3,12 +3,12 @@ import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
+import { OA_NOTE_TYPE, OA_PRIORITY } from '@vben/constants';
 import { formatDate } from '@vben/utils';
 
 import { ElButton, ElEmpty, ElInput, ElMessage } from 'element-plus';
 
 import { createNote, getMyNotePage } from '#/api/oa/note';
-import { OA_NOTE_TYPE, OA_PRIORITY } from '#/views/oa/utils/constants';
 
 import OaHomePanel from './panel.vue';
 

@@ -5,7 +5,11 @@ import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OaMeetingRoomUseStatus,
+} from '@vben/constants';
 
 import { message, Tag } from 'antdv-next';
 
@@ -20,7 +24,6 @@ import {
 } from '#/api/oa/meetingroom/booking';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { OaMeetingRoomUseStatus } from '#/views/oa/utils/constants';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';

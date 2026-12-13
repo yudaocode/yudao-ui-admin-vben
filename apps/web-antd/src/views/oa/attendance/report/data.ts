@@ -4,13 +4,12 @@ import type { OaAttendanceApi } from '#/api/oa/attendance';
 
 import { markRaw } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { formatDate } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
-import { OA_ATTENDANCE_TYPE } from '#/views/oa/utils/constants';
 import { UserSelect } from '#/views/system/user/components';
 
 /** 获得日期所在周的周一 */

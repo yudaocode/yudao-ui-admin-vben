@@ -5,6 +5,7 @@ import type { OaDiscussionVoteApi } from '#/api/oa/discussion/vote';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_DISCUSSION_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElColorPicker, ElInput, ElMessage } from 'element-plus';
@@ -15,7 +16,6 @@ import {
   getDiscussion,
   updateDiscussion,
 } from '#/api/oa/discussion';
-import { OA_DISCUSSION_TYPE } from '#/views/oa/utils/constants';
 
 import { useFormSchema } from '../data';
 

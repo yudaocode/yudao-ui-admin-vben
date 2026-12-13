@@ -4,6 +4,7 @@ import type { OaFileNodeApi } from '#/api/oa/file/node';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
@@ -17,10 +18,6 @@ import {
   updateFileNodeParent,
 } from '#/api/oa/file/node';
 import { $t } from '#/locales';
-import {
-  OA_FILE_NODE_TYPE,
-  OA_FILE_PARENT_ID_ROOT,
-} from '#/views/oa/utils/constants';
 
 import { useNodeFormSchema } from '../data';
 

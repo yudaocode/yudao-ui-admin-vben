@@ -1,13 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
-import { OA_WORK_REPORT_TYPE } from '#/views/oa/utils/constants';
 
 /** 汇报类型页签 */
 export const workReportTypeTabs = [

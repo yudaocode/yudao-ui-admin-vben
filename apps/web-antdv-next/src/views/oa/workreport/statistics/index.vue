@@ -5,6 +5,7 @@ import type { DeptSimpleRespVO } from '#/api/system/dept';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { OA_WORK_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -20,7 +21,6 @@ import {
 import dayjs from 'dayjs';
 
 import { getWorkReportStatistics } from '#/api/oa/workreport';
-import { OA_WORK_REPORT_TYPE } from '#/views/oa/utils/constants';
 import { DeptTreeSelect } from '#/views/system/dept/components';
 
 import Detail from './modules/detail.vue';
