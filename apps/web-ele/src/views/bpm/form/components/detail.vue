@@ -7,7 +7,7 @@ import { useVbenModal } from '@vben/common-ui';
 import FormCreate from '@form-create/element-ui';
 
 import { getForm } from '#/api/bpm/form';
-import { setConfAndFields2 } from '#/components/form-create';
+import { setPreviewConfAndFields } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
@@ -25,7 +25,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     modalApi.lock();
     try {
       formConfig.value = await getForm(data.id);
-      setConfAndFields2(
+      setPreviewConfAndFields(
         formConfig.value,
         formConfig.value.conf,
         formConfig.value.fields,

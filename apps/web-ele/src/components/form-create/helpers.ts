@@ -1,8 +1,8 @@
 import type { Rule } from '@form-create/element-ui';
 
-import type { Ref } from 'vue';
+import type { MaybeRef, Ref } from 'vue';
 
-import type { Menu } from '#/components/form-create/types';
+import type { FormCreatePreview, Menu } from '#/components/form-create/types';
 
 import { isRef, nextTick, onMounted, watch } from 'vue';
 
@@ -24,7 +24,7 @@ import {
 } from './rules';
 
 /** 编码表单 Conf */
-export function encodeConf(designerRef: any) {
+export function encodeConf(designerRef: Ref) {
   // 关联案例：https://gitee.com/yudaocode/yudao-ui-admin-vue3/pulls/834/
   return formCreate.toJson(designerRef.value.getOption());
 }
@@ -35,7 +35,7 @@ export function decodeConf(conf: string) {
 }
 
 /** 编码表单 Fields */
-export function encodeFields(designerRef: any) {
+export function encodeFields(designerRef: Ref) {
   const rule = designerRef.value.getRule();
   const fields: string[] = [];
   rule.forEach((item: any) => {
@@ -55,7 +55,7 @@ export function decodeFields(fields: string[]) {
 
 /** 设置表单的 Conf 和 Fields，适用 FcDesigner 场景 */
 export function setConfAndFields(
-  designerRef: any,
+  designerRef: Ref,
   conf: string,
   fields: string[],
 ) {
@@ -64,19 +64,17 @@ export function setConfAndFields(
 }
 
 /** 设置表单的 Conf 和 Fields，适用 form-create 场景 */
-export function setConfAndFields2(
-  detailPreview: any,
+export function setPreviewConfAndFields(
+  detailPreview: MaybeRef<FormCreatePreview>,
   conf: string,
   fields: string[],
-  value?: any,
+  value?: FormCreatePreview['value'],
 ) {
-  if (isRef(detailPreview)) {
-    detailPreview = detailPreview.value;
-  }
-  detailPreview.option = decodeConf(conf);
-  detailPreview.rule = decodeFields(fields);
+  const preview = isRef(detailPreview) ? detailPreview.value : detailPreview;
+  preview.option = decodeConf(conf);
+  preview.rule = decodeFields(fields);
   if (value) {
-    detailPreview.value = value;
+    preview.value = value;
   }
 }
 
@@ -228,7 +226,7 @@ export async function useFormCreateDesigner(designer: Ref) {
 
   /** 构建表单组件 */
   function buildFormComponents() {
-    // 移除自带的上传组件规则，使用 uploadFileRule、uploadImgRule、uploadImgsRule 替代
+    // 移除自带的上传组件规则，使用 uploadFileRule、uploadImageRule、uploadImagesRule 替代
     designer.value?.removeMenuItem('upload');
     // 移除自带的富文本组件规则，使用 editorRule 替代
     designer.value?.removeMenuItem('fcEditor');
@@ -327,7 +325,7 @@ export async function useFormCreateDesigner(designer: Ref) {
   }
 
   /**
-   * 修复重复的字段 ID 问题：复制组件时，设计器只替换由字母、数字、下划线组成的字段 ID，Vue3 设计器生成的带 `-` 的 UUID 字段会重复
+   * 修复重复的字段 ID 问题：复制组件时，设计器只替换由字母、数字、下划线组成的字段 ID，Vue3 自定义组件规则生成的带 `-` 的 UUID 字段会重复
    *
    * 对应 issue：https://gitee.com/yudaocode/yudao-ui-admin-vue3/issues/ICM22X
    */

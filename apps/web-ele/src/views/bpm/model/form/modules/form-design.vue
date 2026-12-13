@@ -22,7 +22,7 @@ import {
 } from 'element-plus';
 
 import { getForm } from '#/api/bpm/form';
-import { setConfAndFields2 } from '#/components/form-create';
+import { setPreviewConfAndFields } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 
 type FormCreateRule = {
@@ -66,7 +66,7 @@ watch(
   async (newFormId) => {
     if (newFormId && modelData.value.formType === BpmModelFormType.NORMAL) {
       const data = await getForm(newFormId);
-      setConfAndFields2(formPreview.value, data.conf, data.fields);
+      setPreviewConfAndFields(formPreview.value, data.conf, data.fields);
       // 设置只读
       formPreview.value.rule.forEach((item) => {
         item.props = { ...item.props, disabled: true };

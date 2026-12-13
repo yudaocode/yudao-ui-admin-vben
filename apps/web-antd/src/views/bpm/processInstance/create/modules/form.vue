@@ -23,7 +23,10 @@ import {
   createProcessInstance,
   getApprovalDetail as getApprovalDetailApi,
 } from '#/api/bpm/process-instance';
-import { decodeFields, setConfAndFields2 } from '#/components/form-create';
+import {
+  decodeFields,
+  setPreviewConfAndFields,
+} from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
 import {
@@ -144,7 +147,12 @@ async function initProcessInfo(row: any, formVariables?: any) {
       }
     }
 
-    setConfAndFields2(detailForm, row.formConf, row.formFields, formVariables);
+    setPreviewConfAndFields(
+      detailForm,
+      row.formConf,
+      row.formFields,
+      formVariables,
+    );
     subFormsPermission = undefined;
 
     // 在配置中禁用 form-create 自带的提交和重置按钮

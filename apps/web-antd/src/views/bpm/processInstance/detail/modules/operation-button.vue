@@ -58,7 +58,7 @@ import {
   returnTask,
   transferTask,
 } from '#/api/bpm/task';
-import { setConfAndFields2 } from '#/components/form-create';
+import { setPreviewConfAndFields } from '#/components/form-create';
 import { FileUpload } from '#/components/upload';
 import { $t } from '#/locales';
 import { useFormCreate } from '#/plugins/form-create';
@@ -781,7 +781,7 @@ function loadTodoTask(task: any) {
   // 处理 approve 表单
   if (task && task.formId && task.formConf) {
     const tempApproveForm: { option?: any; rule?: any; value?: any } = {};
-    setConfAndFields2(
+    setPreviewConfAndFields(
       tempApproveForm,
       task.formConf,
       task.formFields,

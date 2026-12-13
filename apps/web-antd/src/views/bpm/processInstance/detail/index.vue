@@ -45,7 +45,7 @@ import {
 import { resubmitTask } from '#/api/bpm/task';
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
-import { setConfAndFields2 } from '#/components/form-create';
+import { setPreviewConfAndFields } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 import { router } from '#/router';
 import { registerComponent } from '#/utils';
@@ -166,7 +166,7 @@ async function getApprovalDetail() {
         // 避免刷新 form-create 显示不了
         detailForm.value.value = processInstance.value.formVariables;
       } else {
-        setConfAndFields2(
+        setPreviewConfAndFields(
           detailForm,
           processDefinition.value.formConf,
           processDefinition.value.formFields,

@@ -13,7 +13,7 @@ import { ElButton } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTaskListByProcessInstanceId } from '#/api/bpm/task';
-import { setConfAndFields2 } from '#/components/form-create';
+import { setPreviewConfAndFields } from '#/components/form-create';
 import { useFormCreate } from '#/plugins/form-create';
 import { TaskEvidence } from '#/views/bpm/processInstance/components';
 
@@ -124,7 +124,7 @@ async function handleShowFormDetail(row: BpmTaskRespVO) {
     option: {},
     value: row,
   };
-  setConfAndFields2(
+  setPreviewConfAndFields(
     taskForm,
     row.formConf,
     row.formFields || [],
