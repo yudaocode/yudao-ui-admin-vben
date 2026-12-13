@@ -8,7 +8,7 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
-import { dataURLtoBlob, isFunction, isNumber } from '@vben/utils';
+import { dataUrlToBlob, isFunction, isNumber } from '@vben/utils';
 
 import { Avatar, Button, Space, Tooltip, Upload } from 'tdesign-vue-next';
 
@@ -131,7 +131,7 @@ async function handleOk() {
       message.warning('未选择图片');
       return;
     }
-    const blob = dataURLtoBlob(previewSource.value);
+    const blob = dataUrlToBlob(previewSource.value);
     // 裁剪结果固定为 PNG（见 cropper.vue 中 canvas.toBlob 的 image/png），文件名后缀必须与内容一致，
     // 否则后端会报不支持的文件类型；直接裁剪已有图片（未重新选择文件）时 filename 为空，使用默认名
     const dotIndex = filename.lastIndexOf('.');

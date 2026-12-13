@@ -11,7 +11,7 @@ import { ref, shallowRef } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
-import { dataURLtoBlob } from '@vben/utils';
+import { dataUrlToBlob } from '@vben/utils';
 
 import {
   Avatar,
@@ -149,7 +149,7 @@ async function handleOk() {
   modalLoading(true);
   try {
     const url = await props.uploadApi({
-      file: dataURLtoBlob(source),
+      file: dataUrlToBlob(source),
       filename: uploadFilename,
       name: 'file',
     });
