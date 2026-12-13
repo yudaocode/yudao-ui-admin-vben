@@ -16,7 +16,7 @@ const emit = defineEmits<{ success: [result: ErpImportRespVO] }>();
 /** 拼接采购订单明细导入结果：成功解析的明细数量，失败原因最多展示 10 条 */
 function formatResult(result: ErpImportRespVO) {
   const failureCount = Object.keys(result.failureNames).length;
-  return `成功解析明细：${result.rows.length} 条；失败数量：${failureCount} 条;${formatExcelImportFailures(result.failureNames, 10)}`;
+  return `成功解析明细：${result.rows.length} 条；\n失败数量：${failureCount} 条;${formatExcelImportFailures(result.failureNames, 10)}`;
 }
 </script>
 

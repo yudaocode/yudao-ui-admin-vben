@@ -16,7 +16,7 @@ const emit = defineEmits<{ success: [result: ErpImportRespVO] }>();
 /** 拼接其它出库明细导入结果：成功解析的明细数量，失败原因最多展示 10 条 */
 function formatResult(result: ErpImportRespVO) {
   const failureCount = Object.keys(result.failureNames).length;
-  return `成功解析明细：${result.rows.length} 条；失败数量：${failureCount} 条;${formatExcelImportFailures(result.failureNames, 10)}`;
+  return `成功解析明细：${result.rows.length} 条；\n失败数量：${failureCount} 条;${formatExcelImportFailures(result.failureNames, 10)}`;
 }
 </script>
 
@@ -26,7 +26,7 @@ function formatResult(result: ErpImportRespVO) {
     file-label="导入文件"
     :import-api="importStockOutItem"
     :template-api="importStockOutItemTemplate"
-    template-file-name="其它出库明细导入模板.xls"
+    template-file-name="其它出库单明细导入模板.xls"
     :format-result="formatResult"
     @success="emit('success', $event)"
   />

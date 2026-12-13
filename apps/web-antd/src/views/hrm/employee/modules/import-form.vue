@@ -2,7 +2,10 @@
 import type { HrmEmployeeApi } from '#/api/hrm/employee';
 
 import { importEmployee, importEmployeeTemplate } from '#/api/hrm/employee';
-import { ExcelImportForm } from '#/components/excel-import-form';
+import {
+  ExcelImportForm,
+  formatExcelImportFailures,
+} from '#/components/excel-import-form';
 
 import { useImportFormSchema } from '../data';
 
@@ -19,9 +22,18 @@ function handleImport(
   return importEmployee(file, values.duplicateStrategy);
 }
 
-/** 拼接员工档案导入结果：新增、更新、跳过和失败的人数 */
+/** 拼接员工档案导入结果：新增、更新、跳过和失败的工号，各占一行 */
 function formatResult(result: HrmEmployeeApi.ImportResp) {
-  return `新增 ${result.createJobNumbers.length} 人；更新 ${result.updateJobNumbers.length} 人；跳过 ${result.skipJobNumbers.length} 人；失败 ${Object.keys(result.failureJobNumbers).length} 人`;
+  const joinNames = (names: string[]) =>
+    names.map((name) => `< ${name} >`).join('');
+  let text = `上传成功数量：${result.createJobNumbers.length};`;
+  text += joinNames(result.createJobNumbers);
+  text += `\n更新成功数量：${result.updateJobNumbers.length};`;
+  text += joinNames(result.updateJobNumbers);
+  text += `\n跳过数量：${result.skipJobNumbers.length};`;
+  text += joinNames(result.skipJobNumbers);
+  text += `\n更新失败数量：${Object.keys(result.failureJobNumbers).length};`;
+  return text + formatExcelImportFailures(result.failureJobNumbers);
 }
 </script>
 

@@ -64,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
       emit('success', result);
       const text = props.formatResult?.(result);
       if (text) {
-        await alert(text, '导入结果');
+        await alert(text, '导入结果', { contentClass: 'break-words' });
       } else {
         message.success($t('ui.actionMessage.operationSuccess'));
       }
