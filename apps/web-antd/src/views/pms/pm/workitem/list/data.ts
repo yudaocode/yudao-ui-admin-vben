@@ -582,7 +582,7 @@ export function useWorkItemFormSchema(
     {
       component: markRaw(RichTextarea),
       componentProps: {
-        height: '240px',
+        height: '320px',
       },
       fieldName: 'description',
       formItemClass: 'col-span-2',

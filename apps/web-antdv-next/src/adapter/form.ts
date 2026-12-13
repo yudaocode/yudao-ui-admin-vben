@@ -26,6 +26,7 @@ async function initSetupVbenForm() {
         Radio: 'checked',
         // VbenTiptap uses Vue's standard modelValue/update:modelValue pair.
         RichEditor: 'modelValue',
+        RichTextarea: 'modelValue', // Tinymce 使用 v-model（modelValue）
         Switch: 'checked',
         Upload: 'fileList',
       },

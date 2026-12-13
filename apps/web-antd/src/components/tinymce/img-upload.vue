@@ -1,79 +1,49 @@
 <script lang="ts" setup>
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
-import type { PropType } from 'vue';
-
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { $t } from '@vben/locales';
 
 import { Button, Upload } from 'ant-design-vue';
 
-import { useUpload } from '#/components/upload/use-upload';
-
 defineOptions({ name: 'TinymceImageUpload' });
 
-const props = defineProps({
-  uploadImage: {
-    type: Function as PropType<(file: File) => Promise<string>>,
-    default: undefined,
-  },
-  disabled: {
-    default: false,
-    type: Boolean,
-  },
-  fullscreen: {
-    default: false,
-    type: Boolean,
-  }, // 图片上传，是否放到全屏的位置
-});
+const props = defineProps<{
+  disabled?: boolean; // 是否禁用
+  fullscreen?: boolean; // 编辑器是否全屏：全屏时按钮固定定位，避免被全屏编辑器遮挡
+  uploadImage: (file: File) => Promise<string>; // 上传图片，返回图片地址
+}>();
 
-const emit = defineEmits(['uploading', 'done', 'error']);
+const emit = defineEmits<{ done: [url: string] }>();
 
-const uploading = ref(false);
+const uploading = ref(false); // 是否上传中
 
-const getButtonProps = computed(() => {
-  const { disabled } = props;
-  return {
-    disabled,
-  };
-});
-
+/** 逐个上传图片，成功后交给编辑器插入 */
 async function customRequest(info: UploadRequestOption<any>) {
-  // 1. emit 上传中
-  const file = info.file as File;
-  const name = file?.name;
-  if (!uploading.value) {
-    emit('uploading', name);
-    uploading.value = true;
-  }
-
-  // 2. 执行上传
-  const { httpRequest } = useUpload();
+  uploading.value = true;
   try {
-    let url: string;
-    if (props.uploadImage) {
-      url = await props.uploadImage(file);
-    } else {
-      url = await httpRequest(file);
-    }
-    emit('done', name, url);
-  } catch {
-    emit('error', name);
+    const url = await props.uploadImage(info.file as File);
+    emit('done', url);
+    info.onSuccess?.(url);
+  } catch (error: any) {
+    info.onError?.(error);
   } finally {
     uploading.value = false;
   }
 }
 </script>
+
 <template>
-  <div :class="[{ fullscreen }]" class="tinymce-image-upload">
+  <div :class="{ fullscreen }" class="tinymce-image-upload">
     <Upload
+      :custom-request="customRequest"
+      :disabled="disabled"
       :show-upload-list="false"
       accept=".jpg,.jpeg,.gif,.png,.webp"
       multiple
-      :custom-request="customRequest"
     >
-      <Button type="primary" v-bind="{ ...getButtonProps }">
+      <Button :disabled="disabled" :loading="uploading" type="primary">
         {{ $t('ui.upload.imgUpload') }}
       </Button>
     </Upload>

@@ -185,7 +185,7 @@ export function useFormSchema(options: {
       component: 'RichTextarea',
       formItemClass: 'col-span-2',
       componentProps: {
-        height: 320,
+        height: 480,
       },
     },
     {

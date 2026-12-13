@@ -71,6 +71,7 @@ export function useFormSchema(): VbenFormSchema<MailTemplateSaveReqVO>[] {
       fieldName: 'content',
       label: '模板内容',
       component: 'RichTextarea',
+      componentProps: { height: 520 }, // 弹窗较窄，菜单栏会折行，加高保证编辑区可用
       rules: 'required',
     },
     {
@@ -102,9 +103,8 @@ export function useSendMailFormSchema(): VbenFormSchema[] {
       label: '模板内容',
       component: 'RichTextarea',
       componentProps: {
-        options: {
-          readonly: true,
-        },
+        height: 520,
+        readonly: true,
       },
     },
     {
