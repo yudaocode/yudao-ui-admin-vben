@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   MemberGroupRespVO,
-  MemberGroupUpdateReqVO,
+  MemberGroupSaveReqVO,
 } from '#/api/member/group';
 
 import { computed, ref } from 'vue';
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as MemberGroupUpdateReqVO;
+      const data = (await formApi.getValues()) as MemberGroupSaveReqVO;
       await (formData.value?.id ? updateGroup(data) : createGroup(data));
       await modalApi.close();
       emit('success');

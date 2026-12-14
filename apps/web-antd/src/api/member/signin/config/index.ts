@@ -1,16 +1,8 @@
 import { requestClient } from '#/api/request';
 
-/** 签到规则创建 Request VO */
-export interface MemberSignInConfigCreateReqVO {
-  day: number; // 签到第 x 天
-  point: number; // 奖励积分
-  experience: number; // 奖励经验
-  status: number; // 状态，参见 CommonStatusEnum 枚举
-}
-
-/** 签到规则更新 Request VO */
-export interface MemberSignInConfigUpdateReqVO {
-  id: number; // 规则自增主键
+/** 签到规则创建/修改 Request VO */
+export interface MemberSignInConfigSaveReqVO {
+  id?: number; // 规则自增主键
   day: number; // 签到第 x 天
   point: number; // 奖励积分
   experience: number; // 奖励经验
@@ -28,12 +20,12 @@ export interface MemberSignInConfigRespVO {
 }
 
 /** 新增签到规则 */
-export function createSignInConfig(data: MemberSignInConfigCreateReqVO) {
+export function createSignInConfig(data: MemberSignInConfigSaveReqVO) {
   return requestClient.post<number>('/member/sign-in/config/create', data);
 }
 
 /** 更新签到规则 */
-export function updateSignInConfig(data: MemberSignInConfigUpdateReqVO) {
+export function updateSignInConfig(data: MemberSignInConfigSaveReqVO) {
   return requestClient.put<boolean>('/member/sign-in/config/update', data);
 }
 

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   MemberLevelRespVO,
-  MemberLevelUpdateReqVO,
+  MemberLevelSaveReqVO,
 } from '#/api/member/level';
 
 import { computed, ref } from 'vue';
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as MemberLevelUpdateReqVO;
+      const data = (await formApi.getValues()) as MemberLevelSaveReqVO;
       await (formData.value?.id ? updateLevel(data) : createLevel(data));
       await modalApi.close();
       emit('success');

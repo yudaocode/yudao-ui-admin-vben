@@ -1,6 +1,6 @@
 <!-- 会员标签新增和编辑表单 -->
 <script lang="ts" setup>
-import type { MemberTagRespVO, MemberTagUpdateReqVO } from '#/api/member/tag';
+import type { MemberTagRespVO, MemberTagSaveReqVO } from '#/api/member/tag';
 
 import { computed, ref } from 'vue';
 
@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as MemberTagUpdateReqVO;
+      const data = (await formApi.getValues()) as MemberTagSaveReqVO;
       await (formData.value?.id ? updateTag(data) : createTag(data));
       await modalApi.close();
       emit('success');

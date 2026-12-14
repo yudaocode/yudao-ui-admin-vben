@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   MemberSignInConfigRespVO,
-  MemberSignInConfigUpdateReqVO,
+  MemberSignInConfigSaveReqVO,
 } from '#/api/member/signin/config';
 
 import { computed, ref } from 'vue';
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     if (!valid) return;
     modalApi.lock();
     try {
-      const data = (await formApi.getValues()) as MemberSignInConfigUpdateReqVO;
+      const data = (await formApi.getValues()) as MemberSignInConfigSaveReqVO;
       if (!((data.point ?? 0) > 0 || (data.experience ?? 0) > 0)) {
         message.error('奖励积分与奖励经验至少配置一个');
         return;

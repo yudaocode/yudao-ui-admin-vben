@@ -9,16 +9,9 @@ export interface MemberGroupPageReqVO extends PageParam {
   createTime?: string[]; // 创建时间
 }
 
-/** 用户分组创建 Request VO */
-export interface MemberGroupCreateReqVO {
-  name: string; // 名称
-  remark?: string; // 备注
-  status: number; // 状态，参见 CommonStatusEnum 枚举
-}
-
-/** 用户分组更新 Request VO */
-export interface MemberGroupUpdateReqVO {
-  id: number; // 编号
+/** 用户分组创建/修改 Request VO */
+export interface MemberGroupSaveReqVO {
+  id?: number; // 编号
   name: string; // 名称
   remark?: string; // 备注
   status: number; // 状态，参见 CommonStatusEnum 枚举
@@ -40,12 +33,12 @@ export interface MemberGroupSimpleRespVO {
 }
 
 /** 新增用户分组 */
-export function createGroup(data: MemberGroupCreateReqVO) {
+export function createGroup(data: MemberGroupSaveReqVO) {
   return requestClient.post<number>('/member/group/create', data);
 }
 
 /** 更新用户分组 */
-export function updateGroup(data: MemberGroupUpdateReqVO) {
+export function updateGroup(data: MemberGroupSaveReqVO) {
   return requestClient.put<boolean>('/member/group/update', data);
 }
 
