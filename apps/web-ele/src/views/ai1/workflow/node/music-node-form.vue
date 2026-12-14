@@ -19,8 +19,8 @@ import {
 } from 'element-plus';
 
 import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai1/workflow/utils';
 
-import { WORKFLOW_MEDIA_TIMEOUTS } from './constants';
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：生成音乐节点配置。参数与音乐创作页的灵感模式、自定义模式一致，运行时按创作页的请求校验 */

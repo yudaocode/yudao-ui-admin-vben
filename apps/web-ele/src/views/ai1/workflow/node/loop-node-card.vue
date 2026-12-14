@@ -7,8 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 import { Handle, Position } from '@vue-flow/core';
 
 import { DictTag } from '#/components/dict-tag';
-
-import { getRunBorderClass } from './run-status';
+import { getRunBorderClass } from '#/views/ai1/workflow/utils';
 
 /** AI 工作流：画布上的循环容器。体内节点是它的子节点（parentNode），拖到边缘时容器自动扩大 */
 defineOptions({ name: 'AiWorkflowLoopNodeCard' });

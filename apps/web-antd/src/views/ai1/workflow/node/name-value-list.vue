@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WorkflowNameValue } from './constants';
+import type { WorkflowNameValue } from '#/views/ai1/workflow/utils';
 
 import { computed } from 'vue';
 

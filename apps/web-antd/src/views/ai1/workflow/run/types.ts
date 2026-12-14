@@ -1,5 +1,5 @@
 import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
-import type { WorkflowGraph } from '#/views/ai1/workflow/graph/graph';
+import type { WorkflowGraph } from '#/views/ai1/workflow/utils';
 
 /** 运行抽屉的打开参数 */
 export interface WorkflowRunDrawerData {

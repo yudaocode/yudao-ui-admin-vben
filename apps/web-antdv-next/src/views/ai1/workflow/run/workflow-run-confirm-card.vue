@@ -1,12 +1,23 @@
 <script lang="ts" setup>
-import type { WorkflowConfirmField } from '../node/constants';
+import type { WorkflowConfirmField } from '#/views/ai1/workflow/utils';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Form, FormItem, Input, InputNumber, message, RadioGroup, Select, Spin, TextArea } from 'antdv-next';
+import {
+  Button,
+  Form,
+  FormItem,
+  Input,
+  InputNumber,
+  message,
+  RadioGroup,
+  Select,
+  Spin,
+  TextArea,
+} from 'antdv-next';
 
 import { confirmWorkflowRun, getWorkflowRunNode } from '#/api/ai1/workflow/run';
 

@@ -32,8 +32,8 @@ import {
   isVideoModelOfType,
   VIDEO_ROLE_LABELS,
 } from '#/views/ai1/utils';
+import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai1/workflow/utils';
 
-import { WORKFLOW_MEDIA_TIMEOUTS } from './constants';
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：生成视频节点配置。参数与视频创作页一致（视频生成、数字人口播、动作模仿），运行时按创作页的请求、模型校验 */

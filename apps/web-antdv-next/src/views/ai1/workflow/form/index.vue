@@ -15,8 +15,8 @@ import {
   getWorkflow,
   updateWorkflow,
 } from '#/api/ai1/workflow';
+import { isVueFlowGraph } from '#/views/ai1/workflow/utils';
 
-import { isVueFlowGraph } from '../graph/graph';
 import BasicInfo from './basic-info.vue';
 import WorkflowDesign from './workflow-design.vue';
 

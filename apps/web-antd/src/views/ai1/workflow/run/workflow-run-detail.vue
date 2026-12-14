@@ -34,9 +34,11 @@ import {
 } from '#/api/ai1/workflow/run';
 import { DictTag } from '#/components/dict-tag';
 import { formatWorkflowDuration, formatWorkflowJson } from '#/views/ai1/utils';
+import {
+  getWorkflowNodeLabel,
+  parseWorkflowRunGraph,
+} from '#/views/ai1/workflow/utils';
 
-import { parseWorkflowRunGraph } from '../graph/graph';
-import { getWorkflowNodeLabel } from '../node/constants';
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue';
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue';
 

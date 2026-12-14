@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WorkflowConfirmField } from '../node/constants';
+import type { WorkflowConfirmField } from '#/views/ai1/workflow/utils';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 

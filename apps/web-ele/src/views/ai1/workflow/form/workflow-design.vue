@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { WorkflowGraph } from '../graph/graph';
 import type { WorkflowRunDrawerData } from '../run/types';
 
 import type { AiWorkflowGraphError } from '#/api/ai1/workflow';
 import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type { WorkflowGraph } from '#/views/ai1/workflow/utils';
 
 import { computed, inject, ref } from 'vue';
 
@@ -16,8 +16,8 @@ import { IconifyIcon } from '@vben/icons';
 import { ElAlert, ElButton, ElMessage } from 'element-plus';
 
 import { validateWorkflow as validateWorkflowApi } from '#/api/ai1/workflow';
+import { validateWorkflowGraph } from '#/views/ai1/workflow/utils';
 
-import { validateWorkflowGraph } from '../graph/graph';
 import WorkflowRunDrawer from '../run/workflow-run-drawer.vue';
 import WorkflowRunRecordList from '../run/workflow-run-record-list.vue';
 import WorkflowGraphEditor from './workflow-graph-editor.vue';

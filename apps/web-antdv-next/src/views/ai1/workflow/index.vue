@@ -18,9 +18,9 @@ import {
   getWorkflowPage,
 } from '#/api/ai1/workflow';
 import { $t } from '#/locales';
+import { parseWorkflowGraph } from '#/views/ai1/workflow/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import { parseWorkflowGraph } from './graph/graph';
 import WorkflowRunDrawer from './run/workflow-run-drawer.vue';
 import WorkflowRunRecordList from './run/workflow-run-record-list.vue';
 

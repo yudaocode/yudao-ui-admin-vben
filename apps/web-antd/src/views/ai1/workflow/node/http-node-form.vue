@@ -1,11 +1,15 @@
 <script lang="ts" setup>
-import type { WorkflowNameValue } from './constants';
+import type { WorkflowNameValue } from '#/views/ai1/workflow/utils';
 
 import { ref, watch } from 'vue';
 
 import { Form, Input, InputNumber, Radio, Select } from 'ant-design-vue';
 
-import { WORKFLOW_HTTP_BODY_TYPES, WORKFLOW_HTTP_METHODS } from './constants';
+import {
+  WORKFLOW_HTTP_BODY_TYPES,
+  WORKFLOW_HTTP_METHODS,
+} from '#/views/ai1/workflow/utils';
+
 import NameValueList from './name-value-list.vue';
 import NodeReferenceTags from './node-reference-tags.vue';
 

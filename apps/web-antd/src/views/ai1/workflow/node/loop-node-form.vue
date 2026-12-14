@@ -5,7 +5,8 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Form, Input, InputNumber, Radio } from 'ant-design-vue';
 
-import { WORKFLOW_LOOP_MODES } from './constants';
+import { WORKFLOW_LOOP_MODES } from '#/views/ai1/workflow/utils';
+
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：循环节点配置。体内节点在画布的循环容器内编辑 */

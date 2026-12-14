@@ -6,8 +6,8 @@ import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@vben/constants';
 import { ElForm, ElFormItem, ElInput, ElInputNumber } from 'element-plus';
 
 import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai1/workflow/utils';
 
-import { WORKFLOW_MEDIA_TIMEOUTS } from './constants';
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：文字识别、语音识别节点配置。复用图片识别、语音识别的同一条识别链路，只有模型类型、文件类型不同 */

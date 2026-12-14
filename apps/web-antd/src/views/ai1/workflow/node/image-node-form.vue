@@ -33,8 +33,8 @@ import {
   MJ_VERSIONS,
   parseSize,
 } from '#/views/ai1/creation/image/constants';
+import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '#/views/ai1/workflow/utils';
 
-import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from './constants';
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：生图节点配置。参数与画图页一致（通用模型、Seedream、Midjourney），运行时按画图页的请求校验 */

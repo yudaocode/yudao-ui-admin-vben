@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { WorkflowCondition, WorkflowConditionCase } from './constants';
+import type {
+  WorkflowCondition,
+  WorkflowConditionCase,
+} from '#/views/ai1/workflow/utils';
 
 import { computed } from 'vue';
 
@@ -13,7 +16,8 @@ import {
   nextConditionCaseId,
   toConditionCaseHandle,
   WORKFLOW_CONDITION_OPERATORS,
-} from './constants';
+} from '#/views/ai1/workflow/utils';
+
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：条件分支节点配置。按顺序求值，第一个命中的分支生效，都不命中走「默认」 */

@@ -11,10 +11,12 @@ import { MarkerType, useVueFlow, VueFlow } from '@vue-flow/core';
 
 import {
   getWorkflowLoopStyle,
+  getWorkflowNodeLabel,
   normalizeEdgeIds,
   sortParentNodesFirst,
-} from '../graph/graph';
-import { getWorkflowNodeLabel, summarizeWorkflowNode } from '../node/constants';
+  summarizeWorkflowNode,
+} from '#/views/ai1/workflow/utils';
+
 import LoopNodeCard from '../node/loop-node-card.vue';
 import WorkflowNodeCard from '../node/workflow-node-card.vue';
 

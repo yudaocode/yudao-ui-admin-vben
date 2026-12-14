@@ -6,7 +6,7 @@ import type {
   WorkflowGraphError,
   WorkflowGraphNode,
   WorkflowStartParameter,
-} from '../graph/graph';
+} from '#/views/ai1/workflow/utils';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -24,33 +24,31 @@ import { Alert, Button, Empty, Input, message, Tag } from 'antdv-next';
 import { getSimpleAgentList } from '#/api/ai1/agent';
 import { getSimpleKnowledgeList } from '#/api/ai1/knowledge';
 import { getSimpleModelList } from '#/api/ai1/model';
-
 import {
   createDefaultWorkflowGraph,
-  getWorkflowLoopStyle,
-  isVueFlowGraph,
-  nextEdgeId,
-  normalizeEdgeIds,
-  sortParentNodesFirst,
-  WORKFLOW_LOOP_BODY_OFFSET,
-  WORKFLOW_TEMPLATE_OUTPUT_KEY,
-} from '../graph/graph';
-import AgentNodeForm from '../node/agent-node-form.vue';
-import CodeNodeForm from '../node/code-node-form.vue';
-import ConditionNodeForm from '../node/condition-node-form.vue';
-import ConfirmNodeForm from '../node/confirm-node-form.vue';
-import {
   createWorkflowNodeConfig,
   getWorkflowCodeOutputFields,
   getWorkflowConfirmOutputFields,
   getWorkflowLoopOutputFields,
+  getWorkflowLoopStyle,
   getWorkflowNodeLabel,
+  isVueFlowGraph,
+  nextEdgeId,
   nextWorkflowNodeId,
+  normalizeEdgeIds,
+  sortParentNodesFirst,
   summarizeWorkflowExtraNode,
   summarizeWorkflowNode,
   WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS,
+  WORKFLOW_LOOP_BODY_OFFSET,
   WORKFLOW_LOOP_ITEM_FIELDS,
-} from '../node/constants';
+  WORKFLOW_TEMPLATE_OUTPUT_KEY,
+} from '#/views/ai1/workflow/utils';
+
+import AgentNodeForm from '../node/agent-node-form.vue';
+import CodeNodeForm from '../node/code-node-form.vue';
+import ConditionNodeForm from '../node/condition-node-form.vue';
+import ConfirmNodeForm from '../node/confirm-node-form.vue';
 import EndNodeForm from '../node/end-node-form.vue';
 import FileRecognizeNodeForm from '../node/file-recognize-node-form.vue';
 import HttpNodeForm from '../node/http-node-form.vue';
@@ -101,25 +99,25 @@ const NODE_TYPES = [
   AiWorkflowNodeTypeEnum.END,
 ];
 /** 可添加、删除的节点，按此顺序列在节点面板；开始、结束节点固定各一个 */
-const ADDABLE_NODE_TYPES = [
-  AiWorkflowNodeTypeEnum.LLM,
-  AiWorkflowNodeTypeEnum.KNOWLEDGE,
-  AiWorkflowNodeTypeEnum.CONDITION,
-  AiWorkflowNodeTypeEnum.TEMPLATE,
+const ADDABLE_NODE_TYPES = new Set([
   AiWorkflowNodeTypeEnum.AGENT,
-  AiWorkflowNodeTypeEnum.SEARCH,
-  AiWorkflowNodeTypeEnum.IMAGE,
-  AiWorkflowNodeTypeEnum.VIDEO,
-  AiWorkflowNodeTypeEnum.MUSIC,
-  AiWorkflowNodeTypeEnum.SPEECH,
   AiWorkflowNodeTypeEnum.ASR,
-  AiWorkflowNodeTypeEnum.OCR,
-  AiWorkflowNodeTypeEnum.MINDMAP,
-  AiWorkflowNodeTypeEnum.LOOP,
+  AiWorkflowNodeTypeEnum.CODE,
+  AiWorkflowNodeTypeEnum.CONDITION,
   AiWorkflowNodeTypeEnum.CONFIRM,
   AiWorkflowNodeTypeEnum.HTTP,
-  AiWorkflowNodeTypeEnum.CODE,
-];
+  AiWorkflowNodeTypeEnum.IMAGE,
+  AiWorkflowNodeTypeEnum.KNOWLEDGE,
+  AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.LOOP,
+  AiWorkflowNodeTypeEnum.MINDMAP,
+  AiWorkflowNodeTypeEnum.MUSIC,
+  AiWorkflowNodeTypeEnum.OCR,
+  AiWorkflowNodeTypeEnum.SEARCH,
+  AiWorkflowNodeTypeEnum.SPEECH,
+  AiWorkflowNodeTypeEnum.TEMPLATE,
+  AiWorkflowNodeTypeEnum.VIDEO,
+]);
 
 const {
   fitView,
@@ -140,7 +138,7 @@ function nodeTypeLabelOf(type: string) {
 
 /** 节点是否可删除：开始、结束节点不可删除 */
 function isRemovable(type: string) {
-  return ADDABLE_NODE_TYPES.includes(type);
+  return ADDABLE_NODE_TYPES.has(type);
 }
 
 /** 初始图：深拷贝存量图，避免直接修改外部数据；边编号统一为不含特殊字符的 edge_N */

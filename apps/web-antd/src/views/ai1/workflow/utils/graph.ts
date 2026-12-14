@@ -3,11 +3,11 @@
  *
  * 与后端运行图校验（AiWorkflowRunGraphValidator）对齐：节点 type 为 start / template / llm / knowledge / condition / end，配置放在 data.config；
  * 引用格式为 {{节点编号.字段}}，开始节点的字段为参数名，模板节点的字段为 output。
- * 节点类型见 AiWorkflowNodeTypeEnum；大模型、知识检索、条件分支节点的定义见 ../node/constants.ts
+ * 节点类型见 AiWorkflowNodeTypeEnum；大模型、知识检索、条件分支节点的定义见 ./node.ts
  */
 import { AiWorkflowNodeTypeEnum } from '@vben/constants';
 
-import { validateWorkflowExtraNode } from '../node/constants';
+import { validateWorkflowExtraNode } from './node';
 
 /** 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE */
 export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output';

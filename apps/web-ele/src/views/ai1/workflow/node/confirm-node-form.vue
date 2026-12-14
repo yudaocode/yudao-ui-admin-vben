@@ -11,7 +11,8 @@ import {
   ElSelect,
 } from 'element-plus';
 
-import { WORKFLOW_CONFIRM_FIELD_TYPES } from './constants';
+import { WORKFLOW_CONFIRM_FIELD_TYPES } from '#/views/ai1/workflow/utils';
+
 import NodeReferenceTags from './node-reference-tags.vue';
 
 /** AI 工作流：人工确认节点配置。运行到本节点前挂起，在运行详情中填写表单后继续 */

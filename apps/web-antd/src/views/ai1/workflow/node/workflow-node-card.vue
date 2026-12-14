@@ -6,9 +6,10 @@ import { AiWorkflowNodeTypeEnum, DICT_TYPE } from '@vben/constants';
 import { Handle, Position, useVueFlow } from '@vue-flow/core';
 
 import { DictTag } from '#/components/dict-tag';
-
-import { getConditionHandles } from './constants';
-import { getRunBorderClass } from './run-status';
+import {
+  getConditionHandles,
+  getRunBorderClass,
+} from '#/views/ai1/workflow/utils';
 
 /** AI 工作流：画布节点卡片。条件节点按分支渲染多个出边端口，端口编号即 edge.sourceHandle */
 defineOptions({ name: 'AiWorkflowNodeCard' });
