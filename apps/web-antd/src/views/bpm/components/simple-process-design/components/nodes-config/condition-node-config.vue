@@ -10,11 +10,8 @@ import { cloneDeep } from '@vben/utils';
 import { Input } from 'ant-design-vue';
 
 import { ConditionType } from '../../consts';
-import {
-  getConditionShowText,
-  getDefaultConditionNodeName,
-  useFormFieldsAndStartUser,
-} from '../../helpers';
+import { getConditionShowText, useFormFieldsAndStartUser } from '../../helpers';
+import { getDefaultConditionNodeName } from '../../utils';
 import Condition from './modules/condition.vue';
 
 defineOptions({

@@ -80,9 +80,9 @@ import {
   useNodeName,
   useWatchNode,
 } from '../../helpers';
+import { convertTimeUnit, getApproveTypeText } from '../../utils';
 import FieldsPermissionSetting from './modules/fields-permission-setting.vue';
 import UserTaskListener from './modules/user-task-listener.vue';
-import { convertTimeUnit, getApproveTypeText } from './utils';
 
 defineOptions({ name: 'UserTaskNodeConfig' });
 

@@ -30,7 +30,7 @@ import {
   TimeUnitType,
 } from '../../consts';
 import { useNodeName, useWatchNode } from '../../helpers';
-import { convertTimeUnit } from './utils';
+import { convertTimeUnit } from '../../utils';
 
 defineOptions({ name: 'DelayTimerNodeConfig' });
 

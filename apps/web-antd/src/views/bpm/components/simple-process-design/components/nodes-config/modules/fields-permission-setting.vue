@@ -3,7 +3,7 @@
 import { Col, Radio, RadioGroup, Row } from 'ant-design-vue';
 
 import { FieldPermissionType } from '../../../consts';
-import { getSubFieldPermission } from '../../../helpers';
+import { getSubFieldPermission } from '../../../utils';
 
 defineOptions({ name: 'FieldsPermissionSetting' });
 

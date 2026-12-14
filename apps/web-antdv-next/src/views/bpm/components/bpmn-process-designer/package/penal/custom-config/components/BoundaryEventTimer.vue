@@ -14,12 +14,12 @@ import {
   TypographyText,
 } from 'antdv-next';
 
-import { convertTimeUnit } from '#/views/bpm/components/simple-process-design/components/nodes-config/utils';
 import {
   TIME_UNIT_TYPES,
   TIMEOUT_HANDLER_TYPES,
   TimeUnitType,
 } from '#/views/bpm/components/simple-process-design/consts';
+import { convertTimeUnit } from '#/views/bpm/components/simple-process-design/utils';
 
 defineOptions({ name: 'ElementCustomConfig4BoundaryEventTimer' });
 const props = defineProps({

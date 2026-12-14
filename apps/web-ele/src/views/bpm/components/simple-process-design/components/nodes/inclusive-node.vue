@@ -14,10 +14,8 @@ import {
   DEFAULT_CONDITION_GROUP_VALUE,
   NODE_DEFAULT_TEXT,
 } from '../../consts';
-import {
-  getDefaultInclusiveConditionNodeName,
-  useTaskStatusClass,
-} from '../../helpers';
+import { useTaskStatusClass } from '../../helpers';
+import { getDefaultInclusiveConditionNodeName } from '../../utils';
 import ConditionNodeConfig from '../nodes-config/condition-node-config.vue';
 import ProcessNodeTree from '../process-node-tree.vue';
 import NodeHandler from './node-handler.vue';

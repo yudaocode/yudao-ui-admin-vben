@@ -33,7 +33,7 @@ import {
   applySubFormsPermission,
   hasSubForm,
   isSubFieldPermissionField,
-} from '#/views/bpm/components/simple-process-design/helpers';
+} from '#/views/bpm/components/simple-process-design/utils';
 import {
   ProcessInstanceBpmnViewer,
   ProcessInstanceSimpleViewer,

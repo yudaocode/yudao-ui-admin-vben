@@ -3,7 +3,7 @@
 import { ElCol, ElRadio, ElRadioGroup, ElRow } from 'element-plus';
 
 import { FieldPermissionType } from '../../../consts';
-import { getSubFieldPermission } from '../../../helpers';
+import { getSubFieldPermission } from '../../../utils';
 
 defineOptions({ name: 'FieldsPermissionSetting' });
 

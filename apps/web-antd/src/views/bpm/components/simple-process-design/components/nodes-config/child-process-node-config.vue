@@ -44,7 +44,7 @@ import {
   TimeUnitType,
 } from '../../consts';
 import { useFormFields, useNodeName, useWatchNode } from '../../helpers';
-import { convertTimeUnit } from './utils';
+import { convertTimeUnit } from '../../utils';
 
 defineOptions({ name: 'ChildProcessNodeConfig' });
 

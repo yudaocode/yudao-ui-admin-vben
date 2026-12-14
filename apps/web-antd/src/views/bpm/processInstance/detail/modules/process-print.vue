@@ -29,7 +29,7 @@ import { registerComponent } from '#/utils';
 import {
   getSubFieldPermission,
   getSubFieldPermissionField,
-} from '#/views/bpm/components/simple-process-design/helpers';
+} from '#/views/bpm/components/simple-process-design/utils';
 
 /** 打印的表单字段 */
 interface FormFieldItem {
