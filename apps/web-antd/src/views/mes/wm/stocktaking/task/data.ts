@@ -163,7 +163,7 @@ export function useFormSchema(
       componentProps: {
         format: 'YYYY-MM-DD',
         placeholder: '请选择盘点日期',
-        valueFormat: 'YYYY-MM-DD',
+        valueFormat: 'x',
       },
       rules: 'required',
     },

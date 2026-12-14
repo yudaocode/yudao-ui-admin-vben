@@ -148,15 +148,16 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getAndonRecord(data.id);
       const initial: MesProAndonRecordRespVO = { ...formData.value };
       // 处置模式下，默认填充处置时间和处置人，方便快速保存
-      if (isUpdate.value) {
-        if (!initial.handleTime) {
-          initial.handleTime = Date.now();
-        }
-        if (!initial.handlerUserId) {
-          initial.handlerUserId = userStore.userInfo?.id;
-        }
+      if (isUpdate.value && !initial.handlerUserId) {
+        initial.handlerUserId = userStore.userInfo?.id;
       }
-      await formApi.setValues(initial);
+      await formApi.setValues({
+        ...initial,
+        handleTime:
+          isUpdate.value && !initial.handleTime
+            ? Date.now()
+            : initial.handleTime,
+      });
     } finally {
       modalApi.unlock();
     }

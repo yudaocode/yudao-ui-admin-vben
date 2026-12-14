@@ -43,7 +43,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         type: 'datetime',
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         placeholder: '请选择出车时间',
       },
       rules: 'required',
@@ -55,7 +55,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         type: 'datetime',
         format: 'YYYY-MM-DD HH:mm:ss',
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
+        valueFormat: 'x',
         placeholder: '请选择回车时间',
       },
       rules: 'required',

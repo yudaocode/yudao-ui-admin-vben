@@ -32,7 +32,7 @@ export interface AiRequestLogRespVO {
   status: number; // 状态，参见 AiRequestLogStatusEnum 枚举，对应 ai1_request_log_status 字典
   errorMessage?: null | string; // 错误信息
   beginTime: Date; // 开始时间
-  endTime: Date | null; // 结束时间
+  endTime: Date; // 结束时间
   duration: null | number; // 耗时（毫秒）
   inputTokens?: null | number; // 输入 Token，未知为 null
   outputTokens?: null | number; // 输出 Token，未知为 null

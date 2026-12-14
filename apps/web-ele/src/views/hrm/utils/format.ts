@@ -133,8 +133,8 @@ export function formatHrmDate(value?: Date | null | number | string): string {
 
 /** 格式化 HRM 日期范围 */
 export function formatHrmDateRange(
-  startTime?: null | number | string,
-  endTime?: null | number | string,
+  startTime?: Date | null | number | string,
+  endTime?: Date | null | number | string,
 ): string {
   if (!startTime && !endTime) {
     return '-';

@@ -58,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验预计回车时间晚于出车时间
     const data = (await formApi.getValues()) as OaVehicleApplyApi.VehicleApply;
-    if (data.startTime! >= data.endTime!) {
+    if (Number(data.startTime) >= Number(data.endTime)) {
       message.warning('预计回车时间必须晚于预计出车时间');
       return;
     }

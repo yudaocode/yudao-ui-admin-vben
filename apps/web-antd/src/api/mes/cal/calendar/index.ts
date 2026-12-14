@@ -12,7 +12,7 @@ export interface MesCalCalendarListReqVO {
 
 /** MES 排班日历 Response VO */
 export interface MesCalCalendarRespVO {
-  day: string; // 日期
+  day: Date; // 日期
   shiftType?: number; // 轮班方式
   teamShifts?: MesCalCalendarTeamShiftItemRespVO[]; // 班组排班列表
 }

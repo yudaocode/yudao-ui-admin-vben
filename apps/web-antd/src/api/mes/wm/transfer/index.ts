@@ -22,7 +22,7 @@ export interface MesWmTransferSaveReqVO {
   destinationAddress?: string; // 目的地
   carrier?: string; // 承运商
   shippingNumber?: string; // 运输单号
-  transferDate: string; // 转移日期
+  transferDate: Date; // 转移日期
   remark?: string; // 备注
 }
 
@@ -39,7 +39,7 @@ export interface MesWmTransferRespVO {
   carrier?: string; // 承运商
   shippingNumber?: string; // 运输单号
   confirmFlag?: boolean; // 是否已确认
-  transferDate?: string; // 转移日期
+  transferDate?: Date; // 转移日期
   status?: number; // 单据状态
   remark?: string; // 备注
 }

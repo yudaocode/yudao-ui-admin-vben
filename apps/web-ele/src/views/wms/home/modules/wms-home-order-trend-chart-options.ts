@@ -55,17 +55,11 @@ const orderDefinitions: OrderDefinition[] = [
   },
 ];
 
-/** 格式化趋势接口返回的时间戳为图表横轴日期 */
-function formatTrendTime(time: number | string) {
-  const date = new Date(time);
-  return Number.isNaN(date.getTime()) ? `${time}` : formatDate(date, 'MM-DD');
-}
-
 /** 单据趋势图表配置 */
 export function getOrderTrendChartOptions(
   list: WmsHomeOrderTrendRespVO[],
 ): EChartsOption {
-  const labels = list.map((item) => formatTrendTime(item.time));
+  const labels = list.map((item) => formatDate(item.time, 'MM-DD'));
   return {
     color: orderDefinitions.map((item) => item.color),
     grid: { bottom: 24, containLabel: true, left: 28, right: 24, top: 48 },

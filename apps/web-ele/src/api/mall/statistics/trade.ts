@@ -1,6 +1,6 @@
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 
-import { formatDateTime } from '@vben/utils';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { requestClient } from '#/api/request';
 
@@ -110,8 +110,8 @@ export function getOrderCountTrendComparison(
     {
       params: {
         type,
-        beginTime: formatDateTime(beginTime),
-        endTime: formatDateTime(endTime),
+        beginTime: formatDateWithPattern(beginTime),
+        endTime: formatDateWithPattern(endTime),
       },
     },
   );

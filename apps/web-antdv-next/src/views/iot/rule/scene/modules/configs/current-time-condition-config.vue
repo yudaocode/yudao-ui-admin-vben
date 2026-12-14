@@ -17,6 +17,7 @@ import {
   Tag,
   TimePicker,
 } from 'antdv-next';
+import dayjs from 'dayjs';
 
 /** 当前时间条件配置组件 */
 defineOptions({ name: 'CurrentTimeConditionConfig' });
@@ -118,10 +119,14 @@ function updateConditionField(field: any, value: any) {
 
 /**
  * 处理第一个时间值变化
- * @param value 时间值
+ * @param value 时间值；已配置 value-format，运行时为字符串，清空时为 null
  */
-function handleTimeValueChange(value: any) {
-  const normalized = dayjsToString(value);
+function handleTimeValueChange(value: unknown) {
+  if (Array.isArray(value)) return;
+  const normalized =
+    typeof value === 'string' || dayjs.isDayjs(value)
+      ? dayjsToString(value)
+      : '';
   const currentParams = condition.value.param
     ? condition.value.param.split(',')
     : [];
@@ -135,10 +140,14 @@ function handleTimeValueChange(value: any) {
 
 /**
  * 处理第二个时间值变化
- * @param value 时间值
+ * @param value 时间值；已配置 value-format，运行时为字符串，清空时为 null
  */
-function handleTimeValue2Change(value: any) {
-  const normalized = dayjsToString(value);
+function handleTimeValue2Change(value: unknown) {
+  if (Array.isArray(value)) return;
+  const normalized =
+    typeof value === 'string' || dayjs.isDayjs(value)
+      ? dayjsToString(value)
+      : '';
   const currentParams = condition.value.param
     ? condition.value.param.split(',')
     : [''];

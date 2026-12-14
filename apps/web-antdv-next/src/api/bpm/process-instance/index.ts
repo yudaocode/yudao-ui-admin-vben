@@ -42,7 +42,7 @@ export interface BpmProcessInstanceRespVO {
   categoryName?: string; // 流程分类名称
   status: number; // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   startTime?: Date; // 发起时间
-  endTime: string; // 结束时间
+  endTime: Date; // 结束时间
   durationInMillis?: number; // 持续时间
   createTime: string; // 创建时间
   formVariables: Record<string, any>; // 表单值

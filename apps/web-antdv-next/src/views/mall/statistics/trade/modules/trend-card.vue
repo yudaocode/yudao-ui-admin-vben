@@ -14,6 +14,7 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import {
   downloadFileFromBlobPart,
   fenToYuan,
+  formatDateWithPattern,
   formatRatioAsPercent,
   isSameDay,
 } from '@vben/utils';
@@ -60,8 +61,8 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
     adjustedTimes = [dayjs(times[0]).subtract(1, 'd'), times[1]];
   }
   searchTimes.value = [
-    dayjs(adjustedTimes[0]).format('YYYY-MM-DD HH:mm:ss'),
-    dayjs(adjustedTimes[1]).format('YYYY-MM-DD HH:mm:ss'),
+    formatDateWithPattern(adjustedTimes[0]),
+    formatDateWithPattern(adjustedTimes[1]),
   ];
 
   // 查询数据

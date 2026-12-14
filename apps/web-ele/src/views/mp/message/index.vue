@@ -90,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <WxAccountSelect @change="handleAccountChange" />
       </template>
       <template #createTime="{ row }">
-        {{ row.createTime ? formatDateWithPattern(row.createTime) : '' }}
+        {{ formatDateWithPattern(row.createTime) }}
       </template>
 
       <template #sendFrom="{ row }">

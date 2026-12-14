@@ -143,14 +143,10 @@ const [Modal, modalApi] = useVbenModal({
       // 提交请求
       if (formData.value?.id) {
         await updateStockTaking({ ...formData.value, ...data });
-        formData.value = { ...formData.value, ...data };
+        formData.value = await getStockTaking(formData.value.id);
       } else {
         const id = await createStockTaking(data);
-        formData.value = {
-          ...data,
-          id,
-          status: MesWmStockTakingTaskStatusEnum.PREPARE,
-        } as MesWmStockTakingTaskRespVO;
+        formData.value = await getStockTaking(id);
         await formApi.setFieldValue('id', id);
         await formApi.setFieldValue('status', formData.value.status);
         formType.value = 'update';

@@ -6,8 +6,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { ref } from 'vue';
 
 import { buildSortingField } from '@vben/request';
+import { formatDateWithPattern } from '@vben/utils';
 
-import dayjs from 'dayjs';
 import { ElCard } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -25,8 +25,8 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
     return;
   }
   searchTimes.value = [
-    dayjs(times[0]).format('YYYY-MM-DD HH:mm:ss'),
-    dayjs(times[1]).format('YYYY-MM-DD HH:mm:ss'),
+    formatDateWithPattern(times[0]),
+    formatDateWithPattern(times[1]),
   ];
   // ShortcutDateRangePicker 初始化会先触发 change，此时 Grid 可能还没 mount：https://gitee.com/yudaocode/yudao-ui-admin-vben/issues/IJXOKO
   if (typeof gridApi.grid?.commitProxy === 'function') {

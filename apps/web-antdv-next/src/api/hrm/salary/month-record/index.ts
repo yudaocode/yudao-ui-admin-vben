@@ -12,8 +12,8 @@ export namespace HrmSalaryMonthRecordApi {
     year?: number; // 年份
     month?: number; // 月份
     employeeCount?: number; // 员工数量
-    startTime?: string; // 开始日期
-    endTime?: string; // 结束日期
+    startTime?: Date; // 开始日期
+    endTime?: Date; // 结束日期
     expectedPaySalary?: number; // 应发工资
     personalInsuranceAmount?: number; // 个人社保金额
     personalProvidentFundAmount?: number; // 个人公积金金额
@@ -45,8 +45,8 @@ export namespace HrmSalaryMonthRecordApi {
     title?: string; // 标题
     year?: number; // 年份
     month?: number; // 月份
-    startTime?: string; // 开始日期
-    endTime?: string; // 结束日期
+    startTime?: Date; // 开始日期
+    endTime?: Date; // 结束日期
     socialSecurityYearMonth?: string; // 社保年月
     payrollEmployeeCount?: number; // 计薪员工人数
     salaryEmployeeCount?: number; // 已定薪员工人数

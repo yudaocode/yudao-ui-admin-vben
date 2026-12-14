@@ -121,7 +121,7 @@ export function useFormSchema(
         disabled: headerReadonly,
         format: 'YYYY-MM-DD',
         placeholder: '请选择转移日期',
-        valueFormat: 'YYYY-MM-DD 00:00:00',
+        valueFormat: 'x',
       },
       rules: 'required',
     },

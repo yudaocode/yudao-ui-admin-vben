@@ -59,7 +59,7 @@ const exportLoading = ref(false);
 const edited = ref(false); // 是否存在未保存修改
 const subjectType = ref<number>(FMS_SUBJECT_TYPE.ASSET);
 const tableData = ref<FmsInitialBalanceViewRow[]>([]);
-const accountStartTime = ref<number>();
+const accountStartTime = ref<Date>();
 const currentMonth = ref<string>();
 const assistSubject = ref<FmsInitialBalanceViewRow>(); // 正在添加辅助核算明细的科目
 const accountSetId = computed(() => fmsStore.getAccountSetId);

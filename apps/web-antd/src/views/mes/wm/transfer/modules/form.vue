@@ -167,14 +167,10 @@ const [Modal, modalApi] = useVbenModal({
     try {
       if (formData.value?.id) {
         await updateTransfer({ ...formData.value, ...data });
-        formData.value = { ...formData.value, ...data };
+        formData.value = await getTransfer(formData.value.id);
       } else {
         const id = await createTransfer(data);
-        formData.value = {
-          ...data,
-          id,
-          status: MesWmTransferStatusEnum.PREPARE,
-        };
+        formData.value = await getTransfer(id);
         formType.value = 'update';
         // 创建成功后切换编辑态，重挂 schema 并回填主键 / 状态
         formApi.setState({ schema: useFormSchema(formType.value, formApi) });

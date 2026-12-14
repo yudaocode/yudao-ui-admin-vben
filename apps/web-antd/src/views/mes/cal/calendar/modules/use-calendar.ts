@@ -66,7 +66,7 @@ export function useCalendar() {
       for (const item of list || []) {
         const day = item.day ? dayjs(item.day).format('YYYY-MM-DD') : '';
         if (day) {
-          map.set(day, { ...item, day });
+          map.set(day, item);
         }
       }
       calendarDayMap.value = map;

@@ -74,17 +74,23 @@ export function fromTimestampPickerValue(value: unknown): number | undefined {
 }
 
 /**
- * 按 dayjs 格式串格式化日期，默认 YYYY-MM-DD HH:mm:ss；空值返回 ''
+ * 按 dayjs 格式串格式化日期，默认 YYYY-MM-DD HH:mm:ss
  *
- * 与 formatDateTime 不同：不做时区换算
+ * 与 formatDateTime 不同：不做时区换算，按本地时间格式化
+ *
+ * @param date 时间；数字 0 是合法时间戳
+ * @param format 格式
+ * @returns 格式化结果；空值、空串和无法解析的输入返回 ''
  */
-export function formatDateWithPattern(date: Date, format?: string): string {
-  // 日期不存在，则返回空
-  if (!date) {
+export function formatDateWithPattern(
+  date?: dayjs.ConfigType,
+  format = 'YYYY-MM-DD HH:mm:ss',
+): string {
+  if (date === undefined || date === null || date === '') {
     return '';
   }
-  // 日期存在，则进行格式化
-  return date ? dayjs(date).format(format ?? 'YYYY-MM-DD HH:mm:ss') : '';
+  const value = dayjs(date);
+  return value.isValid() ? value.format(format) : '';
 }
 
 export function isDate(value: any): value is Date {

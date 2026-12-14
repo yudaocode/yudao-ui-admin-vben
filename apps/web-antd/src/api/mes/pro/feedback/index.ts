@@ -25,7 +25,7 @@ export interface MesProFeedbackSaveReqVO {
   workOrderId: number; // 生产工单编号
   taskId: number; // 生产任务编号
   itemId: number; // 产品物料编号
-  expireDate?: number; // 过期日期
+  expireDate?: Date; // 过期日期
   lotNumber?: string; // 生产批号
   scheduledQuantity?: number; // 排产数量
   feedbackQuantity: number; // 本次报工数量

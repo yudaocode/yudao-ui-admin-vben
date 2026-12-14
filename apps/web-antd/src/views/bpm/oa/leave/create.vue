@@ -109,15 +109,9 @@ async function onSubmit() {
   if (startUserSelectTasks.value?.length > 0) {
     data.startUserSelectAssignees = startUserSelectAssignees.value;
   }
-  // 格式化开始时间和结束时间的值
-  const submitData: LeaveCreateData = {
-    ...data,
-    startTime: Number(data.startTime),
-    endTime: Number(data.endTime),
-  };
   try {
     formLoading.value = true;
-    await createLeave(submitData);
+    await createLeave(data);
     // 关闭并提示
     message.success($t('ui.actionMessage.operationSuccess'));
     await closeCurrentTab();
@@ -135,9 +129,7 @@ async function onUpdate() {
   const data: BpmOALeaveUpdateReqVO = { id: Number(query.id) };
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
     if (values[field] !== originalData.value[field]) {
-      data[field] = ['endTime', 'startTime'].includes(field)
-        ? Number(values[field])
-        : values[field];
+      data[field] = values[field];
     }
   }
   try {

@@ -1,8 +1,6 @@
 import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 
-import { formatDateTime } from '@vben/utils';
-
-import dayjs from 'dayjs';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { requestClient } from '#/api/request';
 
@@ -77,12 +75,7 @@ export function getMemberSummary() {
 /** 查询会员分析数据 */
 export function getMemberAnalyse(params: MemberAnalyseReqVO) {
   return requestClient.get<MemberAnalyseRespVO>('/statistics/member/analyse', {
-    params: {
-      times: [
-        dayjs(params.times![0]).format('YYYY-MM-DD HH:mm:ss'),
-        dayjs(params.times![1]).format('YYYY-MM-DD HH:mm:ss'),
-      ],
-    },
+    params,
   });
 }
 
@@ -120,7 +113,10 @@ export function getMemberRegisterCountList(beginTime: Date, endTime: Date) {
     '/statistics/member/register-count-list',
     {
       params: {
-        times: [formatDateTime(beginTime), formatDateTime(endTime)],
+        times: [
+          formatDateWithPattern(beginTime),
+          formatDateWithPattern(endTime),
+        ],
       },
     },
   );

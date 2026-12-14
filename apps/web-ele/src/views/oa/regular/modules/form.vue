@@ -26,7 +26,7 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['转正申请']);
 });
 
-const rangeTimes = ref<{ endTime?: string; startTime?: string }>({}); // 起止时间，用于计算天数
+const rangeTimes = ref<{ endTime?: Date; startTime?: Date }>({}); // 起止时间，用于计算天数
 /** 按起止时间差计算天数，不足一天向上取整（时间戳单位为毫秒） */
 const days = computed(() => {
   if (!rangeTimes.value.startTime || !rangeTimes.value.endTime) {

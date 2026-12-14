@@ -64,8 +64,8 @@ export interface BargainActivitySaveReqVO {
   bargainMinPrice: number; // 砍价底价
   stock: number; // 活动库存
   totalLimitCount: number; // 总限购数量
-  startTime: string; // 活动开始时间
-  endTime: string; // 活动结束时间
+  startTime: Date; // 活动开始时间
+  endTime: Date; // 活动结束时间
   helpMaxCount: number; // 最大助力次数
   bargainCount: number; // 最大帮砍次数
   randomMinPrice: number; // 用户每次砍价的最小金额

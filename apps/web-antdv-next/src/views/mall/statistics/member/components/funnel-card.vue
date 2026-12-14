@@ -3,7 +3,7 @@ import type { Dayjs } from 'dayjs';
 
 import { ref } from 'vue';
 
-import { formatFenToYuan } from '@vben/utils';
+import { formatDateWithPattern, formatFenToYuan } from '@vben/utils';
 
 import { Card } from 'antdv-next';
 
@@ -24,7 +24,7 @@ async function loadData(times: [Dayjs, Dayjs]) {
   loading.value = true;
   try {
     analyseData.value = await getMemberAnalyse({
-      times: times as unknown as string[],
+      times: [formatDateWithPattern(times[0]), formatDateWithPattern(times[1])],
     });
   } finally {
     loading.value = false;

@@ -90,11 +90,14 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 统一日期边界为自然日起止，提交由列表单独操作
+      // 统一日期边界为自然日起止，结束时间舍去毫秒避免后端保存进位到次日，提交由列表单独操作
       const data = {
         ...values,
         startTime: dayjs(Number(values.startTime)).startOf('day').valueOf(),
-        endTime: dayjs(Number(values.endTime)).endOf('day').valueOf(),
+        endTime: dayjs(Number(values.endTime))
+          .endOf('day')
+          .millisecond(0)
+          .valueOf(),
         workItems: items,
         planItems: plans,
       };
@@ -153,15 +156,12 @@ const [Modal, modalApi] = useVbenModal({
       reportType.value = detail.type;
       workItems.value = detail.workItems || [];
       planItems.value = detail.planItems || [];
-      // 日期控件使用时间戳格式，回填时转换日期值
-      const startTime = dayjs(detail.startTime).valueOf();
-      const endTime = dayjs(detail.endTime).valueOf();
-      periodValue.value = startTime;
-      reportWeek.value = formatWorkReportWeek(startTime);
+      periodValue.value = detail.startTime;
+      reportWeek.value = formatWorkReportWeek(detail.startTime);
       weekOptions.value = getWorkReportWeekOptions(
         Number(reportWeek.value.split('-')[0]),
       );
-      await formApi.setValues({ ...detail, startTime, endTime });
+      await formApi.setValues(detail);
     } finally {
       modalApi.unlock();
     }
