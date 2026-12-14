@@ -106,25 +106,27 @@ const NODE_TYPES = [
   AiWorkflowNodeTypeEnum.END,
 ];
 /** 可添加、删除的节点，按此顺序列在节点面板；开始、结束节点固定各一个 */
+/* eslint-disable perfectionist/sort-sets -- 保留节点面板展示顺序 */
 const ADDABLE_NODE_TYPES = new Set([
-  AiWorkflowNodeTypeEnum.AGENT,
-  AiWorkflowNodeTypeEnum.ASR,
-  AiWorkflowNodeTypeEnum.CODE,
+  AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.KNOWLEDGE,
   AiWorkflowNodeTypeEnum.CONDITION,
+  AiWorkflowNodeTypeEnum.TEMPLATE,
+  AiWorkflowNodeTypeEnum.AGENT,
+  AiWorkflowNodeTypeEnum.SEARCH,
+  AiWorkflowNodeTypeEnum.IMAGE,
+  AiWorkflowNodeTypeEnum.VIDEO,
+  AiWorkflowNodeTypeEnum.MUSIC,
+  AiWorkflowNodeTypeEnum.SPEECH,
+  AiWorkflowNodeTypeEnum.ASR,
+  AiWorkflowNodeTypeEnum.OCR,
+  AiWorkflowNodeTypeEnum.MINDMAP,
+  AiWorkflowNodeTypeEnum.LOOP,
   AiWorkflowNodeTypeEnum.CONFIRM,
   AiWorkflowNodeTypeEnum.HTTP,
-  AiWorkflowNodeTypeEnum.IMAGE,
-  AiWorkflowNodeTypeEnum.KNOWLEDGE,
-  AiWorkflowNodeTypeEnum.LLM,
-  AiWorkflowNodeTypeEnum.LOOP,
-  AiWorkflowNodeTypeEnum.MINDMAP,
-  AiWorkflowNodeTypeEnum.MUSIC,
-  AiWorkflowNodeTypeEnum.OCR,
-  AiWorkflowNodeTypeEnum.SEARCH,
-  AiWorkflowNodeTypeEnum.SPEECH,
-  AiWorkflowNodeTypeEnum.TEMPLATE,
-  AiWorkflowNodeTypeEnum.VIDEO,
+  AiWorkflowNodeTypeEnum.CODE,
 ]);
+/* eslint-enable perfectionist/sort-sets */
 
 const {
   fitView,
