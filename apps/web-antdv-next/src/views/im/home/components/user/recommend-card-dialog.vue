@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CardTarget } from '../../../utils/message';
+import type { CardTarget } from '../../../utils';
 import type { Conversation, FriendLite } from '../../types';
 
 import { computed, ref } from 'vue';
@@ -12,11 +12,14 @@ import { Button, Input, message, Modal } from 'antdv-next';
 import { createGroup } from '#/api/im/group';
 import CardBubble from '#/views/im/home/components/card/card-bubble.vue';
 
-import { isGroupConversation } from '../../../utils/constants';
-import { getConversationKey } from '../../../utils/conversation';
-import { buildDefaultGroupName } from '../../../utils/group';
-import { serializeMessage } from '../../../utils/message';
-import { getGroupDisplayName, isGroupQuit } from '../../../utils/user';
+import {
+  buildDefaultGroupName,
+  getConversationKey,
+  getGroupDisplayName,
+  isGroupConversation,
+  isGroupQuit,
+  serializeMessage,
+} from '../../../utils';
 import { useMessageSender } from '../../composables/use-message-sender';
 import { useConversationStore } from '../../store/conversation-store';
 import { useFriendStore } from '../../store/friend-store';

@@ -31,7 +31,7 @@ import {
   formatRecruitPostProgress,
   formatRecruitPostSalary,
   formatRecruitPostSchedule,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 import { AreaCascader } from '#/views/system/area/components';
 
 import AgeRangeField from './modules/age-range-field.vue';

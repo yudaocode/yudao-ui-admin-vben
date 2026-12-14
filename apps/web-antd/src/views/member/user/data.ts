@@ -5,7 +5,7 @@ import { h, markRaw } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { fenToYuanString, yuanToFen } from '@vben/utils';
+import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 
@@ -441,7 +441,7 @@ export function useBalanceFormSchema(): VbenFormSchema[] {
         trigger(values, form) {
           void form.setFieldValue(
             'balanceResult',
-            fenToYuanString(
+            formatFenToYuan(
               yuanToFen(values.balance) +
                 yuanToFen(values.changeBalance) * values.changeType,
             ),

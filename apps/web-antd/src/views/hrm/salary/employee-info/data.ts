@@ -13,7 +13,7 @@ import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
-import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 
 /** 薪资档案状态页签 */
 export function getSalaryEmployeeStatusTabItems() {

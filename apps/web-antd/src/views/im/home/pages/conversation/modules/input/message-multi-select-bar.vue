@@ -11,8 +11,11 @@ import { message } from 'ant-design-vue';
 import { useMessageMultiSelect } from '#/views/im/home/composables/use-message-multi-select';
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { useMessageStore } from '#/views/im/home/store/message-store';
-import { ImForwardMode, isNormalMessage } from '#/views/im/utils/constants';
-import { getClientConversationId } from '#/views/im/utils/db';
+import {
+  getClientConversationId,
+  ImForwardMode,
+  isNormalMessage,
+} from '#/views/im/utils';
 
 import { IM_FORWARD_DIALOG_KEY } from '../message/forward/keys';
 

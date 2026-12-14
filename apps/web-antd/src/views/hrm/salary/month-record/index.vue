@@ -35,7 +35,7 @@ import {
   getSalaryMonthEmployeeChangeCount,
   getSalaryMonthEmployeeRecordPage,
 } from '#/api/hrm/salary/month-record/employee';
-import { formatHrmDateRange } from '#/views/hrm/utils/format';
+import { formatHrmDateRange } from '#/views/hrm/utils';
 
 import SlipSendForm from '../slip/send-record/modules/slip-send-form.vue';
 import { buildFooterMethod, buildGridColumns, useGridFormSchema } from './data';

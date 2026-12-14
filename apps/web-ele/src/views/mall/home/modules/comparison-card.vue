@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
+import { formatDecimal, formatPercent } from '@vben/utils';
 
 import { ElCard, ElTag } from 'element-plus';
 
@@ -33,15 +34,13 @@ const percent = computed(() => {
   return ((curValue - refValue) / refValue) * 100;
 }); // 环比百分比
 
-const formattedValue = computed(() => {
-  const numValue = Number(props.value);
-  return numValue.toFixed(props.decimals);
-}); // 今日数据
+const formattedValue = computed(() =>
+  formatDecimal(props.value, props.decimals),
+); // 今日数据
 
-const formattedReference = computed(() => {
-  const numValue = Number(props.reference);
-  return numValue.toFixed(props.decimals);
-}); // 昨日数据
+const formattedReference = computed(() =>
+  formatDecimal(props.reference, props.decimals),
+); // 昨日数据
 </script>
 
 <template>
@@ -57,7 +56,7 @@ const formattedReference = computed(() => {
           :class="percent > 0 ? 'text-red-500' : 'text-green-500'"
           class="flex items-center gap-0.5"
         >
-          {{ Math.abs(percent).toFixed(2) }}%
+          {{ formatPercent(Math.abs(percent)) }}%
           <IconifyIcon
             :icon="percent > 0 ? 'ep:caret-top' : 'ep:caret-bottom'"
             class="text-sm"

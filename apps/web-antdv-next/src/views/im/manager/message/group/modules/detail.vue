@@ -14,8 +14,10 @@ import {
   formatJsonText,
   formatUserLabel,
 } from '#/views/im/manager/utils/format';
-import { MESSAGE_GROUP_READ_ENABLED } from '#/views/im/utils/config';
-import { IM_AT_ALL_NICKNAME } from '#/views/im/utils/constants';
+import {
+  IM_AT_ALL_NICKNAME,
+  MESSAGE_GROUP_READ_ENABLED,
+} from '#/views/im/utils';
 
 import { MessageContentPreview } from '../../components';
 

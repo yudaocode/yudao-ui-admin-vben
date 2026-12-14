@@ -9,7 +9,7 @@ import { HrmInsuranceSchemeType } from '@vben/constants';
 
 import { updateInsuranceMonthEmployeeRecord } from '#/api/hrm/insurance/month-record/employee';
 import { getInsuranceScheme } from '#/api/hrm/insurance/scheme';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useBatchEmployeeRecordFormSchema } from '../data';
 import ProjectGrid from './project-grid.vue';

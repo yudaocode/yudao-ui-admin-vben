@@ -3,7 +3,7 @@ import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
 
 import { Card, Descriptions, DescriptionsItem } from 'antdv-next';
 
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 defineProps<{
   record: HrmSalaryMonthRecordApi.SalaryMonthRecord;

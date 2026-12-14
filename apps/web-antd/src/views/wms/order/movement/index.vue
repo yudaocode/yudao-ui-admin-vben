@@ -15,6 +15,7 @@ import {
 import {
   downloadFileFromBlobPart,
   formatDateTime,
+  formatYuan,
   isUndefined,
 } from '@vben/utils';
 
@@ -34,11 +35,7 @@ import {
 } from '#/api/wms/order/movement';
 import { getMovementOrderDetailListByOrderId } from '#/api/wms/order/movement/detail';
 import { $t } from '#/locales';
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-} from '#/views/wms/utils/format';
+import { formatQuantity, multiplyPrice } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import MovementOrderDetail from './modules/detail.vue';
@@ -258,12 +255,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="单价(元)" align="right" width="120">
             <template #default="{ row: detail }">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </template>
           </VxeColumn>
           <VxeColumn title="金额(元)" align="right" width="120">
             <template #default="{ row: detail }">
-              {{ formatPrice(getDetailTotalPrice(detail)) || '-' }}
+              {{ formatYuan(getDetailTotalPrice(detail)) }}
             </template>
           </VxeColumn>
         </VxeTable>
@@ -301,7 +298,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </div>
         <div class="flex items-center justify-between">
           <span>金额：</span>
-          <span>{{ formatPrice(row.totalPrice) }}</span>
+          <span>{{ formatYuan(row.totalPrice) }}</span>
         </div>
       </template>
       <template #operateInfo="{ row }">

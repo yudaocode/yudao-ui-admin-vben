@@ -43,7 +43,7 @@ import {
   getDramaProps,
   getSelectedImageUrl,
   hasDramaArchive,
-} from '#/views/ai1/utils/drama';
+} from '#/views/ai1/utils';
 
 import DramaAssetImage from './asset/asset-image.vue';
 import CharacterDrawer from './asset/character-drawer.vue';

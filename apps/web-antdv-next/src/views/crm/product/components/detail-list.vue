@@ -7,7 +7,7 @@ import type { CrmContractProductRespVO } from '#/api/crm/contract';
 import { ref } from 'vue';
 
 import { BizTypeEnum } from '@vben/constants';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { formatPercent, formatYuan } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getBusiness } from '#/api/crm/business';
@@ -22,6 +22,7 @@ const props = defineProps<{
 
 const discountPercent = ref(0);
 const totalProductPrice = ref(0);
+const totalPrice = ref<number>(); // 实际金额，取接口值，与服务端舍入一致
 
 const [Grid] = useVbenVxeGrid({
   gridOptions: {
@@ -39,6 +40,7 @@ const [Grid] = useVbenVxeGrid({
               : await getContract(props.bizId);
           discountPercent.value = data.discountPercent ?? 0;
           totalProductPrice.value = data.totalProductPrice ?? 0;
+          totalPrice.value = data.totalPrice;
           return data.products;
         },
       },
@@ -61,15 +63,13 @@ const [Grid] = useVbenVxeGrid({
     <Grid />
     <div class="flex flex-col items-end justify-end">
       <span class="ml-4 font-bold text-red-500">
-        {{ `产品总金额：${erpPriceInputFormatter(totalProductPrice)}元` }}
+        {{ `产品总金额：${formatYuan(totalProductPrice)}元` }}
       </span>
       <span class="font-bold text-red-500">
-        {{ `整单折扣：${erpPriceInputFormatter(discountPercent)}%` }}
+        {{ `整单折扣：${formatPercent(discountPercent)}%` }}
       </span>
       <span class="font-bold text-red-500">
-        {{
-          `实际金额：${erpPriceInputFormatter(totalProductPrice * (1 - discountPercent / 100))}元`
-        }}
+        {{ `实际金额：${totalPrice == null ? '' : `${formatYuan(totalPrice)}元`}` }}
       </span>
     </div>
   </div>

@@ -15,6 +15,7 @@ import {
 import {
   downloadFileFromBlobPart,
   formatDateTime,
+  formatYuan,
   isUndefined,
 } from '@vben/utils';
 
@@ -34,11 +35,7 @@ import {
 } from '#/api/wms/order/check';
 import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import { $t } from '#/locales';
-import {
-  formatPrice,
-  formatQuantity,
-  getLossClass,
-} from '#/views/wms/utils/format';
+import { formatQuantity, getLossClass } from '#/views/wms/utils';
 
 import {
   getDetailActualPrice,
@@ -261,12 +258,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="单价(元)" align="right" width="120">
             <template #default="{ row: detail }">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </template>
           </VxeColumn>
           <VxeColumn title="实际金额(元)" align="right" width="140">
             <template #default="{ row: detail }">
-              {{ formatPrice(getDetailActualPrice(detail)) || '-' }}
+              {{ formatYuan(getDetailActualPrice(detail)) }}
             </template>
           </VxeColumn>
           <VxeColumn title="盈亏数量" align="right" width="120">
@@ -279,7 +276,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <VxeColumn title="实际盈亏金额(元)" align="right" width="160">
             <template #default="{ row: detail }">
               <span :class="getLossClass(getDetailDifferencePrice(detail))">
-                {{ formatPrice(getDetailDifferencePrice(detail)) || '-' }}
+                {{ formatYuan(getDetailDifferencePrice(detail)) }}
               </span>
             </template>
           </VxeColumn>
@@ -320,16 +317,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </div>
         <div class="flex items-center justify-between">
           <span>总金额：</span>
-          <span>{{ formatPrice(row.totalPrice) }}</span>
+          <span>{{ formatYuan(row.totalPrice) }}</span>
         </div>
         <div class="flex items-center justify-between">
           <span>实际金额：</span>
-          <span>{{ formatPrice(row.actualPrice) }}</span>
+          <span>{{ formatYuan(row.actualPrice) }}</span>
         </div>
         <div class="flex items-center justify-between">
           <span>盈亏金额：</span>
           <span :class="getLossClass(getOrderDifferencePrice(row))">
-            {{ formatPrice(getOrderDifferencePrice(row)) }}
+            {{ formatYuan(getOrderDifferencePrice(row)) }}
           </span>
         </div>
       </template>

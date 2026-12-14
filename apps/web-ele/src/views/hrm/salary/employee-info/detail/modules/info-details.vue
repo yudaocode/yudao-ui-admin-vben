@@ -17,7 +17,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 
 import { useSalaryOptionGridColumns } from '../../data';
 

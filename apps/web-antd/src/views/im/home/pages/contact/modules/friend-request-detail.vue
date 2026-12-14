@@ -9,7 +9,7 @@ import { getDictLabel } from '@vben/hooks';
 
 import { Button, Input, message } from 'ant-design-vue';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
 import { UserAvatar, UserInfo } from '../../../components/user';
 import { useFriendStore } from '../../../store/friend-store';

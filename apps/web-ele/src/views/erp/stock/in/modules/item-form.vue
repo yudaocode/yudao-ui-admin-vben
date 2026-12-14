@@ -5,11 +5,7 @@ import type { ErpProductRespVO } from '#/api/erp/product/product';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
-import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
-} from '@vben/utils';
+import { formatCount, formatYuan, multiplyAmount } from '@vben/utils';
 
 import { ElInput, ElInputNumber, ElOption, ElSelect } from 'element-plus';
 
@@ -169,7 +165,7 @@ function initRow(row: StockInItemRow) {
     row.productPrice !== undefined &&
     row.count !== null &&
     row.count !== undefined
-      ? (erpPriceMultiply(row.productPrice, row.count) ?? 0)
+      ? (multiplyAmount(row.productPrice, row.count) ?? 0)
       : undefined;
 }
 
@@ -252,7 +248,7 @@ onMounted(async () => {
         class="!w-full"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.count) || '-' }}</span>
+      <span v-else>{{ formatCount(row.count) }}</span>
     </template>
     <template #productPrice="{ row }">
       <ElInputNumber
@@ -264,7 +260,7 @@ onMounted(async () => {
         class="!w-full"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpPriceInputFormatter(row.productPrice) || '-' }}</span>
+      <span v-else>{{ formatYuan(row.productPrice) }}</span>
     </template>
     <template #remark="{ row }">
       <ElInput v-if="!disabled" v-model="row.remark" class="w-full" />
@@ -291,10 +287,8 @@ onMounted(async () => {
         <div class="flex justify-between text-sm text-muted-foreground">
           <span class="font-medium text-foreground">合计：</span>
           <div class="flex space-x-4">
-            <span>数量：{{ erpCountInputFormatter(summaries.count) }}</span>
-            <span>
-              金额：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-            </span>
+            <span>数量：{{ formatCount(summaries.count) }}</span>
+            <span> 金额：{{ formatYuan(summaries.totalPrice) }} </span>
           </div>
         </div>
       </div>

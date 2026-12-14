@@ -12,7 +12,7 @@ import {
   DICT_TYPE,
   TradeOrderStatusEnum,
 } from '@vben/constants';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { ElImage, ElTag } from 'element-plus';
 
@@ -150,7 +150,7 @@ onMounted(async () => {
                 class="flex items-center justify-between text-xs text-gray-500"
               >
                 <span>
-                  原价：{{ fenToYuan(item.price!) }} 元 / 数量：{{
+                  原价：{{ formatFenToYuan(item.price!) }} 元 / 数量：{{
                     item.count
                   }}个
                 </span>

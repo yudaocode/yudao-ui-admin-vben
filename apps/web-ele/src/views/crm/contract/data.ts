@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter, erpPriceMultiply } from '@vben/utils';
+import { formatYuan, multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleBusinessList } from '#/api/crm/business';
@@ -241,9 +241,9 @@ export function useFormSchema(
         triggerFields: ['totalProductPrice', 'discountPercent'],
         trigger(values, form) {
           const discountPrice =
-            erpPriceMultiply(
+            multiplyAmount(
               values.totalProductPrice,
-              values.discountPercent / 100,
+              percentToRatio(values.discountPercent),
             ) ?? 0;
           void form.setFieldValue(
             'totalPrice',
@@ -323,7 +323,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '合同金额（元）',
       field: 'totalPrice',
       minWidth: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '下单时间',
@@ -363,16 +363,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '已回款金额（元）',
       field: 'totalReceivablePrice',
       minWidth: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '未回款金额（元）',
       field: 'unReceivablePrice',
       minWidth: 140,
       formatter: ({ row }) => {
-        return erpPriceInputFormatter(
-          row.totalPrice - row.totalReceivablePrice,
-        );
+        return formatYuan(row.totalPrice - row.totalReceivablePrice);
       },
     },
     {

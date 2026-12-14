@@ -21,8 +21,6 @@ import { compareId } from '@vben/utils';
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
-import { maxImId } from '#/views/im/utils/pull';
-
 import { isGroupNotification, isNormalMessage } from '../../utils/constants';
 import { resolveConversationLastContent } from '../../utils/conversation';
 import {
@@ -48,6 +46,7 @@ import {
   MessageTerminalPriority,
   reduceMessageState,
 } from '../../utils/message-sync';
+import { maxImId } from '../../utils/pull';
 import { isGroupQuit, tryGetSenderDisplayName } from '../../utils/user';
 import { useConversationStore } from './conversation-store';
 import { useGroupStore } from './group-store';

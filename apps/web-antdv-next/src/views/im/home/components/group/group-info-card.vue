@@ -11,7 +11,7 @@ import { Input, message } from 'antdv-next';
 
 import { applyJoinGroup } from '#/api/im/group/request';
 
-import { getGroupDisplayName } from '../../../utils/user';
+import { getGroupDisplayName } from '../../../utils';
 import { useConversationStore } from '../../store/conversation-store';
 import { useGroupStore } from '../../store/group-store';
 import { useImUiStore } from '../../store/ui-store';

@@ -8,7 +8,7 @@ import type {
   FileMessage,
   MergeMessage,
   TextMessage,
-} from '#/views/im/utils/message';
+} from '#/views/im/utils';
 
 import { computed, inject, ref, watch } from 'vue';
 
@@ -31,28 +31,22 @@ import {
 import { useMessagePuller } from '#/views/im/home/composables/use-message-puller';
 import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import {
-  isFriendChatTip,
-  isGroupNotification,
-} from '#/views/im/utils/constants';
-import {
   buildFacePreviewText,
   buildRecallTip,
   buildRecallTipSegments,
-} from '#/views/im/utils/conversation';
-import { getClientConversationId } from '#/views/im/utils/db';
-import {
+  formatHistoryTime,
   getCardLabelInfo,
+  getClientConversationId,
+  getMemberDisplayName,
+  getSenderDisplayName,
+  getSenderRealNickname,
+  isFriendChatTip,
+  isGroupNotification,
   parseMessage,
   resolveFriendNotificationSegments,
   resolveFriendNotificationText,
   resolveGroupNotificationSegments,
-} from '#/views/im/utils/message';
-import { formatHistoryTime } from '#/views/im/utils/time';
-import {
-  getMemberDisplayName,
-  getSenderDisplayName,
-  getSenderRealNickname,
-} from '#/views/im/utils/user';
+} from '#/views/im/utils';
 
 import { GroupMember } from '../../../../components/group';
 import { UserAvatar } from '../../../../components/user';

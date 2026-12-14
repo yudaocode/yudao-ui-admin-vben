@@ -23,7 +23,6 @@ import { getDictLabel } from '@vben/hooks';
 import { formatDate, formatDateTime } from '@vben/utils';
 
 import dayjs from 'dayjs';
-import { SolarDay } from 'tyme4ts';
 
 /** 格式化薪资组适用范围 */
 export function formatSalaryGroupScope(
@@ -102,16 +101,6 @@ function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
   return end - start;
 }
 
-/** 格式化 HRM 金额 */
-export function formatHrmMoney(value?: null | number): string {
-  return (value || 0).toFixed(2);
-}
-
-/** 格式化 HRM 比例 */
-export function formatHrmRate(value?: null | number): string {
-  return value === undefined || value === null ? '-' : `${value.toFixed(2)}%`;
-}
-
 /** 格式化 HRM 参保项目名称 */
 export function formatHrmInsuranceProjectName(
   project: HrmInsuranceSchemeApi.Project,
@@ -125,19 +114,6 @@ export function formatHrmInsuranceProjectName(
   return (
     getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type) || '-'
   );
-}
-
-/** 格式化 HRM 绩效分数 */
-export function formatHrmScore(value?: null | number): string {
-  return value === undefined || value === null ? '-' : value.toFixed(2);
-}
-
-/** 格式化 HRM 天数 */
-export function formatHrmDays(value?: null | number): string {
-  return (value || 0)
-    .toFixed(2)
-    .replace(/\.00$/, '')
-    .replace(/(\.\d)0$/, '$1');
 }
 
 /** 格式化 HRM 日期时间 */
@@ -256,14 +232,6 @@ export function formatHrmEmployeeTeachingMethod(value?: null | number): string {
   );
 }
 
-/** 格式化带千分位的 HRM 金额 */
-export function formatHrmMoneyWithThousands(value?: null | number): string {
-  return (value || 0).toLocaleString('zh-CN', {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  });
-}
-
 /** 格式化 HRM 分析项的字典分类 */
 export function formatHrmAnalysisDictType(
   dictType: string,
@@ -282,33 +250,6 @@ export function formatHrmAnalysisRangeType(
   return type === null || type === undefined
     ? '未填写'
     : rangeNames[type] || '未知';
-}
-
-export interface HrmLunarDateInfo {
-  dayText: string;
-  monthDayText: string;
-}
-
-/** 获得 HRM 日历农历信息 */
-export function getHrmLunarDateInfo(value: string): HrmLunarDateInfo {
-  const [year, month, day] = value.split('-').map(Number);
-  if (!year || !month || !day) {
-    return { dayText: '', monthDayText: '' };
-  }
-  try {
-    const solarDay = SolarDay.fromYmd(year, month, day);
-    const lunarDay = solarDay.getLunarDay();
-    const lunarFestival = lunarDay.getFestival();
-    const solarFestival = solarDay.getFestival();
-    const lunarDayName = lunarDay.getName();
-    return {
-      dayText:
-        lunarFestival?.getName() || solarFestival?.getName() || lunarDayName,
-      monthDayText: `${lunarDay.getLunarMonth().getName()}${lunarDayName}`,
-    };
-  } catch {
-    return { dayText: '', monthDayText: '' };
-  }
 }
 
 /** 格式化招聘职位薪资范围 */

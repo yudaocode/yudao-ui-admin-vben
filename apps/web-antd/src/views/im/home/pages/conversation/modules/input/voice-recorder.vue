@@ -11,7 +11,7 @@ import {
 
 import { Button, message } from 'ant-design-vue';
 
-import { formatSeconds } from '#/views/im/utils/time';
+import { formatSeconds } from '#/views/im/utils';
 
 defineOptions({ name: 'ImVoiceRecorder' });
 

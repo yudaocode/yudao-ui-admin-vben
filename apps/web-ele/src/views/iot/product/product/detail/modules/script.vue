@@ -33,7 +33,7 @@ import {
   getUtf8ByteLength,
   hexToBytes,
   sha256ShortHash,
-} from '#/views/iot/utils/raw';
+} from '#/views/iot/utils';
 
 interface Props {
   product: IotProductRespVO;

@@ -8,8 +8,7 @@ import { CommonStatusEnum, ImGroupMemberRole } from '@vben/constants';
 import { Button, message, Modal } from 'antdv-next';
 
 import { inviteGroupMember } from '#/api/im/group/member';
-import { getCurrentUserId } from '#/views/im/utils/auth';
-import { GROUP_MAX_MEMBER } from '#/views/im/utils/config';
+import { getCurrentUserId, GROUP_MAX_MEMBER } from '#/views/im/utils';
 
 import { useFriendStore } from '../../store/friend-store';
 import { useGroupStore } from '../../store/group-store';

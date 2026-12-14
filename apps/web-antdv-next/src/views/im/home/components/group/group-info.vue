@@ -8,9 +8,9 @@ import { CommonStatusEnum } from '@vben/constants';
 
 import { Button } from 'antdv-next';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { getMemberDisplayName, isGroupQuit } from '../../../utils/user';
+import { getMemberDisplayName, isGroupQuit } from '../../../utils';
 import { useFriendStore } from '../../store/friend-store';
 import { useGroupStore } from '../../store/group-store';
 import GroupAvatar from './group-avatar.vue';

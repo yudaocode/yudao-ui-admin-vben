@@ -61,8 +61,7 @@ import {
 } from '#/api/ai1/creation/drama/canvas';
 import { getDramaProjectDetailMy } from '#/api/ai1/creation/drama/project';
 import { getSimpleModelList } from '#/api/ai1/model';
-import { getSelectedImageUrl } from '#/views/ai1/utils/drama';
-import { isVideoModelOfType } from '#/views/ai1/utils/video';
+import { getSelectedImageUrl, isVideoModelOfType } from '#/views/ai1/utils';
 
 import {
   cloneDramaCanvasNodes,

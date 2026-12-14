@@ -34,7 +34,7 @@ import {
   FmsReportPrintButton,
 } from '#/views/fms/report/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 import { useGridColumns } from './data';
 
@@ -485,7 +485,7 @@ function itemClass(item: FmsCashFlowStatementRow) {
           :controls="false"
           :precision="2"
         />
-        <span v-else>{{ formatMoney(row.yearAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.yearAmount) }}</span>
       </template>
       <template #currentAmount="{ row }">
         <InputNumber
@@ -503,7 +503,7 @@ function itemClass(item: FmsCashFlowStatementRow) {
           :controls="false"
           :precision="2"
         />
-        <span v-else>{{ formatMoney(row.currentAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.currentAmount) }}</span>
       </template>
     </Grid>
     <div

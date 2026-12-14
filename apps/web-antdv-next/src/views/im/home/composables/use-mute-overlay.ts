@@ -4,9 +4,9 @@ import { computed, onScopeDispose, ref } from 'vue';
 
 import { ImConversationType, ImGroupMemberRole } from '@vben/constants';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { isGroupQuit } from '../../utils/user';
+import { isGroupQuit } from '../../utils';
 import { useConversationStore } from '../store/conversation-store';
 import { useGroupStore } from '../store/group-store';
 

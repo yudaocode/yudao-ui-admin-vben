@@ -12,7 +12,7 @@ import { ElInput, ElMessage } from 'element-plus';
 import {
   filterConversationsByKeyword,
   getConversationKey,
-} from '../../../utils/conversation';
+} from '../../../utils';
 import GroupAvatar from '../group/group-avatar.vue';
 import UserAvatar from '../user/user-avatar.vue';
 

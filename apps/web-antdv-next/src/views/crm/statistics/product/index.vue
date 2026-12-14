@@ -184,14 +184,14 @@ const [ProductSalesGrid, productSalesGridApi] = useVbenVxeGrid({
       {
         field: 'productPrice',
         title: '销售单价（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 140,
       },
       { field: 'productCount', title: '数量', minWidth: 120 },
       {
         field: 'productTotalPrice',
         title: '订单产品小计（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 160,
       },
     ],
@@ -238,7 +238,7 @@ const [ProductCategoryGrid, productCategoryGridApi] = useVbenVxeGrid({
       {
         field: 'productTotalPrice',
         title: '销售金额（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 160,
       },
     ],

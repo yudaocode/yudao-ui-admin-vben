@@ -13,15 +13,13 @@ import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
-} from '#/views/ai1/utils/format';
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-} from '#/views/ai1/utils/speech';
+} from '#/views/ai1/utils';
 
 /** 状态的标签类型 */
 export function getSpeechStatusTagType(status?: number) {

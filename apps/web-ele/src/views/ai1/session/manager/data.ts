@@ -15,7 +15,7 @@ import { useAgentFilterSchema } from '#/views/ai1/agent/data';
 import {
   formatSessionMessageTokens,
   getReasoningLevelLabel,
-} from '#/views/ai1/utils/format';
+} from '#/views/ai1/utils';
 
 /** 列表搜索表单的跳转预填值 */
 export interface SessionFilterDefaults {

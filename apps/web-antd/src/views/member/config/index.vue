@@ -52,9 +52,7 @@ async function getConfigInfo() {
   };
   formData.value = res;
   // 转换金额单位
-  res.pointTradeDeductUnitPrice = Number.parseFloat(
-    fenToYuan(res.pointTradeDeductUnitPrice),
-  );
+  res.pointTradeDeductUnitPrice = fenToYuan(res.pointTradeDeductUnitPrice);
   await formApi.setValues(res);
 }
 

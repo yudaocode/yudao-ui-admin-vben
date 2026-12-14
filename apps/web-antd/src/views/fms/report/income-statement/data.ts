@@ -1,7 +1,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsReportItemRespVO } from '#/api/fms/report';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import { fmsAmountColumnFormatter } from '#/views/fms/utils';
 
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<FmsReportItemRespVO>['columns'] {
@@ -18,14 +18,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsReportItemRespVO>['colu
       title: '本年累计金额',
       minWidth: 180,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
     {
       field: 'currentAmount',
       title: '本期金额',
       minWidth: 180,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
   ];
 }

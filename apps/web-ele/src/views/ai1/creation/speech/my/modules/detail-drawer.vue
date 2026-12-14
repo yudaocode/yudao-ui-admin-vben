@@ -20,18 +20,16 @@ import {
 
 import { getSpeechMy } from '#/api/ai1/creation/speech';
 import {
-  formatSpeechSize,
-  formatSpeechSpeed,
-  getSpeechFormatLabel,
-  getSpeechVoiceLabel,
-} from '#/views/ai1/utils/format';
-import {
   AiSpeechStatusEnum,
   AiSpeechStatusLabels,
   canPlaySpeech,
   downloadSpeech,
+  formatSpeechSize,
+  formatSpeechSpeed,
+  getSpeechFormatLabel,
+  getSpeechVoiceLabel,
   isSpeechRunning,
-} from '#/views/ai1/utils/speech';
+} from '#/views/ai1/utils';
 
 /** AI 语音：详情抽屉 */
 defineOptions({ name: 'AiSpeechDetailDrawer' });

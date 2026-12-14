@@ -5,16 +5,13 @@ import type { WmsCheckOrderDetailRespVO } from '#/api/wms/order/check/detail';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { formatYuan } from '@vben/utils';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { getCheckOrder } from '#/api/wms/order/check';
 import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import { useDescription } from '#/components/description';
-import {
-  formatPrice,
-  formatQuantity,
-  getLossClass,
-} from '#/views/wms/utils/format';
+import { formatQuantity, getLossClass } from '#/views/wms/utils';
 
 import {
   getCheckDetailFooter,
@@ -114,7 +111,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
         </VxeColumn>
         <VxeColumn title="单价(元)" align="right" width="120">
           <template #default="{ row }">
-            {{ formatPrice(row.price) || '-' }}
+            {{ formatYuan(row.price) }}
           </template>
         </VxeColumn>
         <VxeColumn
@@ -134,7 +131,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
           width="140"
         >
           <template #default="{ row }">
-            {{ formatPrice(row.actualPrice) || '-' }}
+            {{ formatYuan(row.actualPrice) }}
           </template>
         </VxeColumn>
         <VxeColumn
@@ -157,7 +154,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
         >
           <template #default="{ row }">
             <span :class="getLossClass(row.differencePrice)">
-              {{ formatPrice(row.differencePrice) || '-' }}
+              {{ formatYuan(row.differencePrice) }}
             </span>
           </template>
         </VxeColumn>

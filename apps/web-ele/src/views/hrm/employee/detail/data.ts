@@ -13,7 +13,7 @@ import {
   formatHrmEmployeeTeachingMethod,
   formatHrmMoney,
   formatHrmYearMonth,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 function actionColumn(): NonNullable<VxeTableGridOptions['columns']>[number] {
   return {

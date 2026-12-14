@@ -8,7 +8,7 @@ import { handleTree } from '@vben/utils';
 import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
-import { formatSalaryGroupScope } from '#/views/hrm/utils/format';
+import { formatSalaryGroupScope } from '#/views/hrm/utils';
 
 import { TaxRuleSelect } from '../tax-rule/components';
 

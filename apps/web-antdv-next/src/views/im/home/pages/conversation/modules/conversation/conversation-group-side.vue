@@ -13,9 +13,11 @@ import { Button, Drawer, Input, message, Popover, Switch } from 'antdv-next';
 
 import { muteAll, updateGroup } from '#/api/im/group';
 import { updateGroupMember } from '#/api/im/group/member';
-import { getCurrentUserId } from '#/views/im/utils/auth';
-import { toGroupCardTarget } from '#/views/im/utils/message';
-import { isGroupQuit } from '#/views/im/utils/user';
+import {
+  getCurrentUserId,
+  isGroupQuit,
+  toGroupCardTarget,
+} from '#/views/im/utils';
 
 import {
   GroupAdminSetDialog,

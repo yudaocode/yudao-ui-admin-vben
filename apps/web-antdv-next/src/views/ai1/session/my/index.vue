@@ -11,7 +11,7 @@ import type {
   SessionMessageAskAnswer,
   SessionStreamHandlers,
 } from '#/api/ai1/session/message';
-import type { AiSessionMessageItem } from '#/views/ai1/utils/session';
+import type { AiSessionMessageItem } from '#/views/ai1/utils';
 
 import {
   computed,
@@ -73,17 +73,15 @@ import {
 } from '#/api/ai1/session/message';
 import { $t } from '#/locales';
 import {
-  getReasoningLevels,
-  resolveReasoningLevel,
-} from '#/views/ai1/utils/reasoning';
-import {
   AI_SESSION_UPDATE_KEY,
   cachedSessionViewKeys,
+  getReasoningLevels,
   getSessionMessageAsk,
   getSessionMessageText,
   getSessionSubAgents,
   isSessionSummaryMessage,
-} from '#/views/ai1/utils/session';
+  resolveReasoningLevel,
+} from '#/views/ai1/utils';
 
 import {
   SessionMemoryDrawer,

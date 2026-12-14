@@ -5,16 +5,13 @@ import type { WmsShipmentOrderDetailRespVO } from '#/api/wms/order/shipment/deta
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { formatYuan } from '@vben/utils';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import { getShipmentOrder } from '#/api/wms/order/shipment';
 import { getShipmentOrderDetailListByOrderId } from '#/api/wms/order/shipment/detail';
 import { useDescription } from '#/components/description';
-import {
-  formatPrice,
-  formatQuantity,
-  multiplyPrice,
-} from '#/views/wms/utils/format';
+import { formatQuantity, multiplyPrice } from '#/views/wms/utils';
 
 import { getDetailFooter, useDetailSchema } from '../data';
 
@@ -106,12 +103,12 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
         <VxeColumn field="unit" title="单位" align="center" width="100" />
         <VxeColumn title="单价" align="right" width="140">
           <template #default="{ row }">
-            {{ formatPrice(row.price) || '-' }}
+            {{ formatYuan(row.price) }}
           </template>
         </VxeColumn>
         <VxeColumn field="totalPrice" title="总价" align="right" width="140">
           <template #default="{ row }">
-            {{ formatPrice(row.totalPrice) || '-' }}
+            {{ formatYuan(row.totalPrice) }}
           </template>
         </VxeColumn>
       </VxeTable>

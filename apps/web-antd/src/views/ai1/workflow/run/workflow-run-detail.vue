@@ -33,10 +33,7 @@ import {
   stopWorkflowRun,
 } from '#/api/ai1/workflow/run';
 import { DictTag } from '#/components/dict-tag';
-import {
-  formatWorkflowDuration,
-  formatWorkflowJson,
-} from '#/views/ai1/utils/format';
+import { formatWorkflowDuration, formatWorkflowJson } from '#/views/ai1/utils';
 
 import { parseWorkflowRunGraph } from '../graph/graph';
 import { getWorkflowNodeLabel } from '../node/constants';

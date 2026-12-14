@@ -23,10 +23,13 @@ import {
 } from 'element-plus';
 
 import { getSimpleUser } from '#/api/system/user';
-import { formatDate } from '#/views/im/utils/time';
+import { formatDate } from '#/views/im/utils';
 
-import { toUserCardTarget } from '../../../utils/message';
-import { getGenderColor, getGenderIcon } from '../../../utils/user';
+import {
+  getGenderColor,
+  getGenderIcon,
+  toUserCardTarget,
+} from '../../../utils';
 import { useFriendStore } from '../../store/friend-store';
 import FriendAddDialog from '../friend/friend-add-dialog.vue';
 import RecommendCardDialog from './recommend-card-dialog.vue';

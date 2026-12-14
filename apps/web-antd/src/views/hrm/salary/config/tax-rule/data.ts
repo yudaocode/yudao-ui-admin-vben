@@ -10,7 +10,7 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmYesNo } from '#/views/hrm/utils';
 
 /** 新增/修改计税规则表单 */
 export function useFormSchema(): VbenFormSchema[] {

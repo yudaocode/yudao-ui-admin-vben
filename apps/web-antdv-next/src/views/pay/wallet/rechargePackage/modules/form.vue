@@ -74,8 +74,8 @@ const [Modal, modalApi] = useVbenModal({
     try {
       const detail = await getWalletRechargePackage(data.id);
       // 金额由分转为元
-      detail.payPrice = Number.parseFloat(fenToYuan(detail.payPrice));
-      detail.bonusPrice = Number.parseFloat(fenToYuan(detail.bonusPrice));
+      detail.payPrice = fenToYuan(detail.payPrice);
+      detail.bonusPrice = fenToYuan(detail.bonusPrice);
       formData.value = detail;
       await formApi.setValues(detail);
     } finally {

@@ -32,7 +32,7 @@ import {
   formatWorkReportWeek,
   getWorkReportWeekOptions,
   getWorkReportWeekStart,
-} from '#/views/oa/utils/format';
+} from '#/views/oa/utils';
 
 import { useFormSchema } from '../data';
 

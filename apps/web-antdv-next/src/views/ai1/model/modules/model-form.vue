@@ -16,7 +16,7 @@ import {
   buildReasoningFormValue,
   buildReasoningSaveData,
   validateReasoningFormValue,
-} from '#/views/ai1/utils/reasoning';
+} from '#/views/ai1/utils';
 
 import { useModelFormSchema } from '../data';
 import ReasoningConfig from './reasoning-config.vue';

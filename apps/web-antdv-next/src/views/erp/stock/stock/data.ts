@@ -58,7 +58,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'count',
       title: '库存量',
       minWidth: 100,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'warehouseName',

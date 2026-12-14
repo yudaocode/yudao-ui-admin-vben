@@ -12,9 +12,9 @@ import { Button, Dropdown, Input, Menu } from 'antdv-next';
 import {
   filterConversationsByKeyword,
   getConversationKey,
-} from '../../../utils/conversation';
-import { StorageKeys } from '../../../utils/db';
-import { getGroupDisplayName } from '../../../utils/user';
+  getGroupDisplayName,
+  StorageKeys,
+} from '../../../utils';
 import { ResizableAside } from '../../components';
 import { FriendAddDialog } from '../../components/friend';
 import { GroupCreateDialog } from '../../components/group';

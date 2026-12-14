@@ -10,7 +10,7 @@ import type {
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
-import { handleTree } from '@vben/utils';
+import { fenToYuan, handleTree } from '@vben/utils';
 
 import { message, Modal } from 'antdv-next';
 
@@ -143,19 +143,19 @@ async function expandChange(
   const res = (await getSpuDetail(row.id)) as ProductSpuRespVO;
   res.skus?.forEach((item) => {
     if (typeof item.price === 'number') {
-      item.price = Math.round(item.price * 100);
+      item.price = fenToYuan(item.price);
     }
     if (typeof item.marketPrice === 'number') {
-      item.marketPrice = Math.round(item.marketPrice * 100);
+      item.marketPrice = fenToYuan(item.marketPrice);
     }
     if (typeof item.costPrice === 'number') {
-      item.costPrice = Math.round(item.costPrice * 100);
+      item.costPrice = fenToYuan(item.costPrice);
     }
     if (typeof item.firstBrokeragePrice === 'number') {
-      item.firstBrokeragePrice = Math.round(item.firstBrokeragePrice * 100);
+      item.firstBrokeragePrice = fenToYuan(item.firstBrokeragePrice);
     }
     if (typeof item.secondBrokeragePrice === 'number') {
-      item.secondBrokeragePrice = Math.round(item.secondBrokeragePrice * 100);
+      item.secondBrokeragePrice = fenToYuan(item.secondBrokeragePrice);
     }
   });
   propertyList.value = getPropertyList(res);

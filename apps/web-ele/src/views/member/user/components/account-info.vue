@@ -2,7 +2,7 @@
 import type { MemberUserRespVO } from '#/api/member/user';
 import type { PayWalletRespVO } from '#/api/pay/wallet/balance';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { ElCard } from 'element-plus';
 
@@ -46,17 +46,17 @@ const [Descriptions] = useDescription({
     {
       field: 'balance',
       label: '当前余额',
-      render: (val) => fenToYuan(val || 0),
+      render: (val) => formatFenToYuan(val || 0),
     },
     {
       field: 'totalExpense',
       label: '支出金额',
-      render: (val) => fenToYuan(val || 0),
+      render: (val) => formatFenToYuan(val || 0),
     },
     {
       field: 'totalRecharge',
       label: '充值金额',
-      render: (val) => fenToYuan(val || 0),
+      render: (val) => formatFenToYuan(val || 0),
     },
   ],
 });

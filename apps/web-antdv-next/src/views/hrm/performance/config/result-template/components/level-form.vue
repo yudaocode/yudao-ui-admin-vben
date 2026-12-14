@@ -11,7 +11,7 @@ import {
   isSameNumber,
   isValidPerformanceCoefficient,
   isValidPerformanceScore,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 import { useLevelGridColumns } from '../data';
 

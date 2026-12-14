@@ -131,19 +131,19 @@ export function useGridColumns(
       field: 'price',
       title: '价格(元)',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'marketPrice',
       title: '市场价(元)',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'costPrice',
       title: '成本价(元)',
       minWidth: 100,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'salesCount',

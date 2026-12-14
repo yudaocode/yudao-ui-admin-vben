@@ -11,7 +11,12 @@ import { ref } from 'vue';
 import { confirm, SummaryCard } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
-import { downloadFileFromBlobPart, fenToYuan, isSameDay } from '@vben/utils';
+import {
+  downloadFileFromBlobPart,
+  fenToYuan,
+  formatRatioAsPercent,
+  isSameDay,
+} from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElButton, ElCard, ElCol, ElRow } from 'element-plus';
@@ -40,11 +45,7 @@ const { renderEcharts } = useEcharts(chartRef);
 /** 计算环比百分比 */
 const calculateRelativeRate = (value?: number, reference?: number): string => {
   const refValue = Number(reference || 0);
-  const curValue = Number(value || 0);
-  if (!refValue || refValue === 0) {
-    return '0.00';
-  }
-  return (((curValue - refValue) / refValue) * 100).toFixed(2);
+  return formatRatioAsPercent(Number(value || 0) - refValue, refValue);
 };
 
 /** 处理日期范围变化 */
@@ -149,7 +150,7 @@ async function handleExport() {
           icon-bg-color="bg-blue-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.turnoverPrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.turnoverPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.turnoverPrice,
@@ -168,7 +169,7 @@ async function handleExport() {
           icon-bg-color="bg-purple-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.orderPayPrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.orderPayPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.orderPayPrice,
@@ -187,7 +188,7 @@ async function handleExport() {
           icon-bg-color="bg-yellow-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.rechargePrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.rechargePrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.rechargePrice,
@@ -205,7 +206,7 @@ async function handleExport() {
           icon-bg-color="bg-green-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.expensePrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.expensePrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.expensePrice,
@@ -223,7 +224,7 @@ async function handleExport() {
           icon-bg-color="bg-cyan-100"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(trendSummary?.value?.walletPayPrice || 0))"
+          :value="fenToYuan(trendSummary?.value?.walletPayPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.walletPayPrice,
@@ -241,11 +242,7 @@ async function handleExport() {
           icon-bg-color="bg-orange-100"
           prefix="￥"
           :decimals="2"
-          :value="
-            Number(
-              fenToYuan(trendSummary?.value?.brokerageSettlementPrice || 0),
-            )
-          "
+          :value="fenToYuan(trendSummary?.value?.brokerageSettlementPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.brokerageSettlementPrice,
@@ -264,9 +261,7 @@ async function handleExport() {
           icon-bg-color="bg-red-100"
           prefix="￥"
           :decimals="2"
-          :value="
-            Number(fenToYuan(trendSummary?.value?.afterSaleRefundPrice || 0))
-          "
+          :value="fenToYuan(trendSummary?.value?.afterSaleRefundPrice || 0)"
           :percent="
             calculateRelativeRate(
               trendSummary?.value?.afterSaleRefundPrice,

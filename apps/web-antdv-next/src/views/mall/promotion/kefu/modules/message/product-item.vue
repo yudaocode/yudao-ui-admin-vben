@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Button, Image } from 'antdv-next';
 
@@ -65,7 +65,7 @@ function openDetail(spuId: number) {
         <span>销量: {{ salesCount || 0 }}</span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-red-500">￥{{ fenToYuan(price) }}</span>
+        <span class="text-red-500">￥{{ formatFenToYuan(price) }}</span>
         <Button size="small" text type="primary">详情</Button>
       </div>
     </div>

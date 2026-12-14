@@ -43,7 +43,7 @@ import { $t } from '#/locales';
 import {
   formatHrmInsuranceProjectName,
   formatHrmMoney,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import { useInsuranceBaseFormSchema } from '../data';
 

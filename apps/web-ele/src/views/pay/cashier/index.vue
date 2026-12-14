@@ -16,7 +16,7 @@ import {
   PayOrderStatusEnum,
 } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
-import { fenToYuan, formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 import { useQRCode } from '@vueuse/integrations/useQRCode';
 import {
@@ -338,7 +338,7 @@ onBeforeUnmount(() => {
           {{ payOrder?.body }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="支付金额">
-          {{ `￥${fenToYuan(payOrder?.price || 0)}` }}
+          {{ `￥${formatFenToYuan(payOrder?.price || 0)}` }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="创建时间">
           {{ formatDate(payOrder?.createTime) }}

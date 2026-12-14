@@ -6,7 +6,7 @@ import { ref } from 'vue';
 import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { addGroupAdmin, removeGroupAdmin } from '#/api/im/group';
-import { GROUP_ADMIN_MAX_COUNT } from '#/views/im/utils/config';
+import { GROUP_ADMIN_MAX_COUNT } from '#/views/im/utils';
 
 import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 

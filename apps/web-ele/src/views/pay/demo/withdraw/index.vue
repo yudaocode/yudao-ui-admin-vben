@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayDemoWithdrawRespVO } from '#/api/pay/demo/withdraw';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { ElLoading, ElMessage, ElTag } from 'element-plus';
 
@@ -113,7 +113,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <ElTag v-else-if="row.type === 3">钱包余额</ElTag>
       </template>
       <template #price="{ row }">
-        <span>￥{{ fenToYuan(row.price) }}</span>
+        <span>￥{{ formatFenToYuan(row.price) }}</span>
       </template>
       <template #status="{ row }">
         <ElTag v-if="row.status === 0 && !row.payTransferId" type="warning">

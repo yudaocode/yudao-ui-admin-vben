@@ -95,7 +95,7 @@ async function loadOrderCountTrendComparison(beginTime: Dayjs, endTime: Dayjs) {
     const config = timeRangeConfig[timeRangeType.value];
     // 情况一：seriesCount 为 2（近 30 天）
     if (config.seriesCount === 2) {
-      const orderPayPriceData: string[] = [];
+      const orderPayPriceData: number[] = [];
       const orderPayCountData: number[] = [];
       for (const item of list) {
         dates.push(item.value.date);
@@ -118,8 +118,8 @@ async function loadOrderCountTrendComparison(beginTime: Dayjs, endTime: Dayjs) {
       );
     } else {
       // 情况二：seriesCount 为 4
-      const refPriceData: string[] = [];
-      const curPriceData: string[] = [];
+      const refPriceData: number[] = [];
+      const curPriceData: number[] = [];
       const refCountData: number[] = [];
       const curCountData: number[] = [];
       for (const item of list) {

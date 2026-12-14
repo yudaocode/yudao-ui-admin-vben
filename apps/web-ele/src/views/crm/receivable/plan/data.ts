@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { formatYuan } from '@vben/utils';
 
 import { getSimpleContractList } from '#/api/crm/contract';
 import { getSimpleCustomerList } from '#/api/crm/customer';
@@ -216,7 +216,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '计划回款金额（元）',
       field: 'price',
       minWidth: 160,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '计划回款日期',
@@ -258,7 +258,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '实际回款金额（元）',
       field: 'receivable.price',
       minWidth: 160,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '实际回款日期',
@@ -272,9 +272,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 160,
       formatter: ({ row }) => {
         if (row.receivable) {
-          return erpPriceInputFormatter(row.price - row.receivable.price);
+          return formatYuan(row.price - row.receivable.price);
         }
-        return erpPriceInputFormatter(row.price);
+        return formatYuan(row.price);
       },
     },
     {

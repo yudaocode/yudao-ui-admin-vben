@@ -24,10 +24,10 @@ import {
 import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
 import {
+  buildFmsTablePrintHtml,
   buildPeriodFilename,
   formatPeriodLabel,
-} from '#/views/fms/utils/format';
-import { buildFmsTablePrintHtml } from '#/views/fms/utils/print';
+} from '#/views/fms/utils';
 
 import { buildFooterMethod, useGridColumns, useGridFormSchema } from './data';
 

@@ -16,7 +16,7 @@ import {
   PayOrderStatusEnum,
 } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
-import { fenToYuan, formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 import {
   Button,
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
           {{ payOrder?.body }}
         </DescriptionsItem>
         <DescriptionsItem label="支付金额">
-          {{ `￥${fenToYuan(payOrder?.price || 0)}` }}
+          {{ `￥${formatFenToYuan(payOrder?.price || 0)}` }}
         </DescriptionsItem>
         <DescriptionsItem label="创建时间">
           {{ formatDate(payOrder?.createTime) }}

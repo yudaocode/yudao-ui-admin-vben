@@ -2,7 +2,7 @@ import type { EChartsOption } from '@vben/plugins/echarts';
 
 import type { WmsHomeInventorySummaryRespVO } from '#/api/wms/home';
 
-import { formatQuantity } from '#/views/wms/utils/format';
+import { formatQuantity } from '#/views/wms/utils';
 
 export interface InventoryChartItem {
   name: string;

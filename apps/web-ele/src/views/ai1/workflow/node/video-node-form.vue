@@ -31,7 +31,7 @@ import {
   getVideoModelCapability,
   isVideoModelOfType,
   VIDEO_ROLE_LABELS,
-} from '#/views/ai1/utils/video';
+} from '#/views/ai1/utils';
 
 import { WORKFLOW_MEDIA_TIMEOUTS } from './constants';
 import NodeReferenceTags from './node-reference-tags.vue';

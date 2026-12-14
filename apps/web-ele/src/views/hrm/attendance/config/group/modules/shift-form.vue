@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { ElAlert } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
-import { formatHrmAttendanceShiftDuration } from '#/views/hrm/utils/format';
+import { formatHrmAttendanceShiftDuration } from '#/views/hrm/utils';
 
 import { useShiftFormSchema } from '../data';
 

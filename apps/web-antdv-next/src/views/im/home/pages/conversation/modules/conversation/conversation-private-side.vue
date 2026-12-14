@@ -19,10 +19,7 @@ import {
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { useFriendStore } from '#/views/im/home/store/friend-store';
 import { useGroupStore } from '#/views/im/home/store/group-store';
-import {
-  getFriendDisplayName,
-  getGroupDisplayName,
-} from '#/views/im/utils/user';
+import { getFriendDisplayName, getGroupDisplayName } from '#/views/im/utils';
 
 import { GroupCreateDialog } from '../../../../components/group';
 import { UserAvatar } from '../../../../components/user';

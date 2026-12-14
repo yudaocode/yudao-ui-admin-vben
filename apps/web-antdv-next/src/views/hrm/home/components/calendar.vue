@@ -15,7 +15,7 @@ import dayjs from 'dayjs';
 
 import { deleteEmployeePersonalNote } from '#/api/hrm/employee/personal-note';
 import { $t } from '#/locales';
-import { getHrmLunarDateInfo } from '#/views/hrm/utils/format';
+import { getHrmLunarDateInfo } from '#/views/hrm/utils/lunar';
 
 import PersonalNoteForm from '../modules/personal-note-form.vue';
 

@@ -10,7 +10,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { Button, Result, Table } from 'antdv-next';
 
 import { getTrialBalance } from '#/api/fms/config/initial-balance';
-import { formatAmount } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsTrialBalanceDialog' });
 
@@ -21,15 +21,15 @@ const rows = computed(() =>
     ? [
         {
           name: '期初余额（综合本位币）',
-          debitAmount: formatAmount(result.value.openingDebitAmount),
-          creditAmount: formatAmount(result.value.openingCreditAmount),
-          differenceAmount: formatAmount(result.value.openingDifferenceAmount),
+          debitAmount: formatFmsAmount(result.value.openingDebitAmount),
+          creditAmount: formatFmsAmount(result.value.openingCreditAmount),
+          differenceAmount: formatFmsAmount(result.value.openingDifferenceAmount),
         },
         {
           name: '累计发生额（综合本位币）',
-          debitAmount: formatAmount(result.value.yearDebitAmount),
-          creditAmount: formatAmount(result.value.yearCreditAmount),
-          differenceAmount: formatAmount(result.value.yearDifferenceAmount),
+          debitAmount: formatFmsAmount(result.value.yearDebitAmount),
+          creditAmount: formatFmsAmount(result.value.yearCreditAmount),
+          differenceAmount: formatFmsAmount(result.value.yearDifferenceAmount),
         },
       ]
     : [],

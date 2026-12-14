@@ -8,7 +8,7 @@ import { isPositiveId, parseId } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
-import { getAvatarBgColor, getAvatarText } from '../../../utils/user';
+import { getAvatarBgColor, getAvatarText } from '../../../utils';
 import { useImUiStore } from '../../store/ui-store';
 
 defineOptions({ name: 'ImUserAvatar', inheritAttrs: false });

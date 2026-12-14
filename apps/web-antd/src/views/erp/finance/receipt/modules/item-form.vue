@@ -7,7 +7,7 @@ import type { ErpSaleReturnRespVO } from '#/api/erp/sale/return';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { ErpBizType } from '@vben/constants';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { formatYuan } from '@vben/utils';
 
 import { Input, InputNumber, message } from 'ant-design-vue';
 
@@ -218,7 +218,6 @@ defineExpose({ validate });
           v-model:value="row.receiptPrice"
           :precision="2"
           :disabled="disabled"
-          :formatter="erpPriceInputFormatter"
           placeholder="请输入本次收款"
           @change="handleRowChange(row)"
         />
@@ -252,15 +251,13 @@ defineExpose({ validate });
           <div class="flex justify-between text-sm text-muted-foreground">
             <span class="font-medium text-foreground">合计：</span>
             <div class="flex space-x-4">
+              <span> 合计收款：{{ formatYuan(summaries.totalPrice) }} </span>
               <span>
-                合计收款：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-              </span>
-              <span>
-                已收金额：{{ erpPriceInputFormatter(summaries.receiptedPrice) }}
+                已收金额：{{ formatYuan(summaries.receiptedPrice) }}
               </span>
               <span>
                 本次收款：
-                {{ erpPriceInputFormatter(summaries.receiptPrice) }}
+                {{ formatYuan(summaries.receiptPrice) }}
               </span>
             </div>
           </div>

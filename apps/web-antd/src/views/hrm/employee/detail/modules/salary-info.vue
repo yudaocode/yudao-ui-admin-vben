@@ -9,7 +9,7 @@ import { Card, Descriptions, Empty } from 'ant-design-vue';
 
 import { getSalaryEmployeeInfo } from '#/api/hrm/salary/employee-info';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDate, formatHrmMoney } from '#/views/hrm/utils';
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
 const salaryInfo = ref<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>();

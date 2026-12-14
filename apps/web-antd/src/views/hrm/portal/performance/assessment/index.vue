@@ -30,7 +30,7 @@ import {
   getPerformanceAssessmentTargetConfirmationTaskPage,
   getPerformanceAssessmentTaskCount,
 } from '#/api/hrm/portal/performance/assessment';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import PerformanceAssessmentDetail from './modules/detail-drawer.vue';
 import PerformanceAppealForm from './modules/performance-appeal-form.vue';

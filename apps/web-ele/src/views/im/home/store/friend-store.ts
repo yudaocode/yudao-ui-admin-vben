@@ -39,8 +39,8 @@ import {
   pullMyFriendRequestList as apiPullMyFriendRequestList,
   refuseFriendRequest as apiRefuseFriendRequest,
 } from '#/api/im/friend/request';
-import { getCurrentUserId } from '#/views/im/utils/auth';
 
+import { getCurrentUserId } from '../../utils/auth';
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config';
 import { getDb, initDb, StorageKeys } from '../../utils/db';
 import { runIncrementalPull } from '../../utils/pull';

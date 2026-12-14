@@ -6,7 +6,10 @@ import { markRaw } from 'vue';
 
 import { NumberRangeInput } from '#/components/number-range-input';
 import { FmsVoucherWordSelect } from '#/views/fms/config/voucher-word/components';
-import { formatMoney } from '#/views/fms/utils/format';
+import {
+  fmsEntryAmountColumnFormatter,
+  formatFmsAmount,
+} from '#/views/fms/utils';
 
 /** 拆分数字区间到最小/最大查询字段 */
 function splitNumberRange(minFieldName: string, maxFieldName: string) {
@@ -88,14 +91,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsVoucherStatisticsRespVO
       title: '借方金额',
       minWidth: 180,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
     {
       field: 'creditAmount',
       title: '贷方金额',
       minWidth: 180,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
   ];
 }
@@ -123,7 +126,7 @@ export function buildFooterMethod(getMinLevel: () => number | undefined) {
             sum + (item[column.field as 'creditAmount' | 'debitAmount'] || 0),
           0,
         );
-        return formatMoney(total);
+        return formatFmsAmount(total);
       }),
     ];
   };

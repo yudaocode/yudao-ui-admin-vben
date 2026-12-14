@@ -45,7 +45,7 @@ import {
   MODBUS_PDU_MIN_BYTES,
   MODBUS_WRITE_FUNCTION_CODES,
   RAW_PAYLOAD_MAX_BYTES,
-} from '#/views/iot/utils/raw';
+} from '#/views/iot/utils';
 
 import DeviceDetailsMessage from './message.vue';
 

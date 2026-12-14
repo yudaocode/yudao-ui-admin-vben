@@ -9,9 +9,12 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { ElButton, ElMessage } from 'element-plus';
 
 import { unpinGroupMessage as apiUnpinGroupMessage } from '#/api/im/group';
-import { getCurrentUserId } from '#/views/im/utils/auth';
-import { resolveConversationLastContent } from '#/views/im/utils/conversation';
-import { getSenderDisplayName, isGroupQuit } from '#/views/im/utils/user';
+import {
+  getCurrentUserId,
+  getSenderDisplayName,
+  isGroupQuit,
+  resolveConversationLastContent,
+} from '#/views/im/utils';
 
 import { useGroupStore } from '../../../../store/group-store';
 

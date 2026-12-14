@@ -10,7 +10,7 @@ import { ElDialog, ElEmpty, ElTooltip } from 'element-plus';
 
 import { getMeetingRoomBookingSchedule } from '#/api/oa/meetingroom/booking';
 import { DictTag } from '#/components/dict-tag';
-import { OA_WEEKDAY_NAMES } from '#/views/oa/utils/constants';
+import { OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaMeetingRoomScheduleDialog' });
 

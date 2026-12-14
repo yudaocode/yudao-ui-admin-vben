@@ -29,7 +29,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDeviceMessagePage } from '#/api/iot/device/device';
-import { base64ToHex, IotRawMessageMethodEnum } from '#/views/iot/utils/raw';
+import { base64ToHex, IotRawMessageMethodEnum } from '#/views/iot/utils';
 
 const props = defineProps<{
   deviceId: number;

@@ -1,6 +1,7 @@
 /**
  * WMS 展示格式化和表单配置
  */
+import { formatCount, formatDecimal, formatYuan } from '@vben/utils';
 
 type DecimalValue = null | number | string | undefined;
 
@@ -42,20 +43,9 @@ function sumDecimal<T>(list: T[], getter: (item: T) => DecimalValue) {
   return sum;
 }
 
-/** 格式化数量 */
+/** 格式化数量，WMS 保留两位 */
 export function formatQuantity(value?: null | number | string) {
-  const decimalValue = toFiniteDecimal(value);
-  return decimalValue === undefined
-    ? ''
-    : decimalValue.toFixed(QUANTITY_PRECISION);
-}
-
-/** 格式化金额 */
-export function formatPrice(value?: null | number | string) {
-  const decimalValue = toFiniteDecimal(value);
-  return decimalValue === undefined
-    ? ''
-    : decimalValue.toFixed(PRICE_PRECISION);
+  return formatCount(value, QUANTITY_PRECISION);
 }
 
 /** 金额四舍五入 */
@@ -115,23 +105,17 @@ export function formatSumPrice<T>(
   list: T[],
   getter: (item: T) => DecimalValue,
 ) {
-  return formatPrice(sumPrice(list, getter));
+  return formatYuan(sumPrice(list, getter), PRICE_PRECISION);
 }
 
 /** 格式化重量 */
 export function formatWeight(value?: null | number | string) {
-  const decimalValue = toFiniteDecimal(value);
-  return decimalValue === undefined
-    ? ''
-    : decimalValue.toFixed(WEIGHT_PRECISION);
+  return formatDecimal(value, WEIGHT_PRECISION);
 }
 
 /** 格式化长宽高 */
 export function formatDimension(value?: null | number | string) {
-  const decimalValue = toFiniteDecimal(value);
-  return decimalValue === undefined
-    ? ''
-    : decimalValue.toFixed(DIMENSION_PRECISION);
+  return formatDecimal(value, DIMENSION_PRECISION);
 }
 
 /** 格式化长宽高组合 */

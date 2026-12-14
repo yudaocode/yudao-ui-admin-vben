@@ -1,4 +1,4 @@
-import { erpCalculatePercentage, erpPriceInputFormatter } from '@vben/utils';
+import { formatRatioAsPercent, formatYuan } from '@vben/utils';
 
 /** 图例配置 */
 function getLegend(extra: Record<string, any> = {}) {
@@ -119,7 +119,7 @@ export function getChartOptions(
             type: 'line',
             yAxisIndex: 0,
             data: res.map((s: any) =>
-              erpCalculatePercentage(s.businessWinCount, s.businessCount),
+              Number(formatRatioAsPercent(s.businessWinCount, s.businessCount)),
             ),
           },
           {
@@ -226,7 +226,7 @@ export function getChartOptions(
             return [
               data.statusName || params.name,
               `商机数：${data.businessCount || 0} 个`,
-              `商机金额：${erpPriceInputFormatter(data.totalPrice || 0)} 元`,
+              `商机金额：${formatYuan(data.totalPrice || 0)} 元`,
               `赢单率：${data.statusPercent || 0}%`,
             ].join('<br/>');
           },

@@ -116,13 +116,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'count',
       title: '出入库数量',
       width: 120,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'totalCount',
       title: '库存量',
       width: 100,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'creatorName',

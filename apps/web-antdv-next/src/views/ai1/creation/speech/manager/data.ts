@@ -13,15 +13,13 @@ import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
-} from '#/views/ai1/utils/format';
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-} from '#/views/ai1/utils/speech';
+} from '#/views/ai1/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

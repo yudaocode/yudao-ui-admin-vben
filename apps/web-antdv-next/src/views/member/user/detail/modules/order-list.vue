@@ -5,7 +5,7 @@ import type { TradeOrderPageItemRespVO } from '#/api/mall/trade/order';
 import { useRouter } from 'vue-router';
 
 import { DICT_TYPE } from '@vben/constants';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image, Tag } from 'antdv-next';
 
@@ -100,7 +100,7 @@ const [Grid] = useVbenVxeGrid({
             </div>
             <div class="text-gray-500">
               {{
-                `原价：${fenToYuan(item.price!)} 元 / 数量：${item.count} 个`
+                `原价：${formatFenToYuan(item.price!)} 元 / 数量：${item.count} 个`
               }}
               |
               <DictTag

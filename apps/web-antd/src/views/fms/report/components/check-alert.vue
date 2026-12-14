@@ -10,7 +10,7 @@ import { FMS_REPORT_TYPE } from '@vben/constants';
 
 import { Alert, Button } from 'ant-design-vue';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsReportCheckAlert' });
 
@@ -58,7 +58,7 @@ const unmappedSubjectText = computed(() => {
 
 /** 格式化差额绝对值 */
 function formatCheckAmount(amount?: number) {
-  return formatMoney(Math.abs(Number(amount || 0))) || '0.00';
+  return formatFmsAmount(Math.abs(Number(amount || 0)));
 }
 </script>
 

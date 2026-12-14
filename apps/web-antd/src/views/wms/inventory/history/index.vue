@@ -4,10 +4,11 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsInventoryHistoryRespVO } from '#/api/wms/inventory/history';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { formatYuan } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInventoryHistoryPage } from '#/api/wms/inventory/history';
-import { formatPrice, formatQuantity } from '#/views/wms/utils/format';
+import { formatQuantity } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
@@ -89,14 +90,14 @@ const [Grid] = useVbenVxeGrid({
           </div>
           <div v-if="hasValue(row.price)" class="flex justify-between gap-2">
             <span class="shrink-0">单价：</span>
-            <span>{{ formatPrice(row.price) }}</span>
+            <span>{{ formatYuan(row.price) }}</span>
           </div>
           <div
             v-if="hasValue(row.totalPrice)"
             class="flex justify-between gap-2"
           >
             <span class="shrink-0">金额：</span>
-            <span>{{ formatPrice(row.totalPrice) }}</span>
+            <span>{{ formatYuan(row.totalPrice) }}</span>
           </div>
         </div>
       </template>

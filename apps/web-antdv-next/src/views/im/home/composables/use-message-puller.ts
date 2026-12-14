@@ -1,4 +1,4 @@
-import type { DbClient } from '../../utils/db';
+import type { DbClient } from '../../utils';
 import type { PulledMessage } from '../store/message-store';
 import type { Message } from '../types';
 
@@ -25,20 +25,20 @@ import {
   pullPrivateMessageList as apiPullPrivateMessageList,
 } from '#/api/im/message/private';
 
-import { buildChannelConversationStub } from '../../utils/channel';
 import {
+  buildChannelConversationStub,
+  generateClientMessageId,
+  getFriendDisplayName,
+  getGroupDisplayName,
+  getPrivateMessagePeerId,
+  initDb,
+  isFriendChatTip,
+  isFriendNotification,
   MESSAGE_GROUP_PULL_SIZE,
   MESSAGE_PRIVATE_PULL_SIZE,
   MESSAGE_PRIVATE_READ_ENABLED,
-} from '../../utils/config';
-import { isFriendChatTip, isFriendNotification } from '../../utils/constants';
-import { initDb } from '../../utils/db';
-import {
-  generateClientMessageId,
-  getPrivateMessagePeerId,
-} from '../../utils/message';
-import { runMinIdPull } from '../../utils/pull';
-import { getFriendDisplayName, getGroupDisplayName } from '../../utils/user';
+  runMinIdPull,
+} from '../../utils';
 import { useConversationStore } from '../store/conversation-store';
 import { useFriendStore } from '../store/friend-store';
 import { useGroupRequestStore } from '../store/group-request-store';

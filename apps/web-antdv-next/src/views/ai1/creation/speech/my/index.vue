@@ -1,7 +1,7 @@
 <!-- 语音合成页 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
-import type { SpeechModel } from '#/views/ai1/utils/speech';
+import type { SpeechModel } from '#/views/ai1/utils';
 
 import {
   computed,
@@ -27,7 +27,7 @@ import {
 } from '#/api/ai1/creation/speech';
 import { getSimpleModelList } from '#/api/ai1/model';
 import { $t } from '#/locales';
-import { buildSpeechModels, isSpeechRunning } from '#/views/ai1/utils/speech';
+import { buildSpeechModels, isSpeechRunning } from '#/views/ai1/utils';
 
 import CreatePanel from './modules/create-panel.vue';
 import DetailDrawer from './modules/detail-drawer.vue';

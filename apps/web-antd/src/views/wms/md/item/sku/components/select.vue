@@ -4,15 +4,13 @@ import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
 
+import { formatYuan } from '@vben/utils';
+
 import { message, Modal } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getItemSkuPage } from '#/api/wms/md/item/sku';
-import {
-  formatDimensionText,
-  formatPrice,
-  formatWeight,
-} from '#/views/wms/utils/format';
+import { formatDimensionText, formatWeight } from '#/views/wms/utils';
 
 import {
   useSkuSelectGridColumns,
@@ -215,10 +213,10 @@ defineExpose({ open: openModal });
       <template #priceInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
           <div v-if="row.costPrice !== undefined">
-            成本价：{{ formatPrice(row.costPrice) }}
+            成本价：{{ formatYuan(row.costPrice) }}
           </div>
           <div v-if="row.sellingPrice !== undefined">
-            销售价：{{ formatPrice(row.sellingPrice) }}
+            销售价：{{ formatYuan(row.sellingPrice) }}
           </div>
         </div>
       </template>

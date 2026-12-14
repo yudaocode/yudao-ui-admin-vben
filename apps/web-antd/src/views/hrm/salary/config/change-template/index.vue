@@ -12,7 +12,7 @@ import {
   getSalaryChangeTemplateList,
 } from '#/api/hrm/salary/config/change-template';
 import { $t } from '#/locales';
-import { formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmYesNo } from '#/views/hrm/utils';
 
 import { useGridColumns } from './data';
 import Form from './modules/form.vue';

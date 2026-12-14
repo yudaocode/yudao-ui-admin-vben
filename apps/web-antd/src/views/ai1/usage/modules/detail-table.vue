@@ -10,10 +10,7 @@ import { Card, Empty, Tabs, Tooltip } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getUsagePage } from '#/api/ai1/usage';
-import {
-  formatUsageCacheCoverage,
-  formatUsageRate,
-} from '#/views/ai1/utils/format';
+import { formatUsageCacheCoverage, formatUsageRate } from '#/views/ai1/utils';
 
 import { useDetailColumns } from '../data';
 

@@ -19,7 +19,7 @@ import { Button, Image, message } from 'antdv-next';
 
 import { getMusicDetail } from '#/api/ai1/creation/music';
 import { DictTag } from '#/components/dict-tag';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils/format';
+import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：作品详情抽屉 */
 defineOptions({ name: 'AiMusicDetailDrawer' });

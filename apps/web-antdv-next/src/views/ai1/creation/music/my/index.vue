@@ -31,7 +31,7 @@ import {
   getMusicMyPage,
 } from '#/api/ai1/creation/music';
 import { $t } from '#/locales';
-import { getMusicTitle } from '#/views/ai1/utils/format';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 import { MusicDetailDrawer, MusicList, MusicPlayer } from '../components';
 import CreatePanel from './modules/create-panel.vue';

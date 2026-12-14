@@ -19,7 +19,7 @@ import {
 import dayjs from 'dayjs';
 
 import { getUsageTrendList } from '#/api/ai1/usage';
-import { formatUsageRate, formatUsageTokens } from '#/views/ai1/utils/format';
+import { formatUsageRate, formatUsageTokens } from '#/views/ai1/utils';
 
 /** AI 用量分析：趋势 */
 defineOptions({ name: 'AiUsageTrendChart' });

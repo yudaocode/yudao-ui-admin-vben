@@ -12,9 +12,13 @@ import { useRoute } from 'vue-router';
 import { ImConversationType } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 
-import { closeDb, initDb, StorageKeys } from '../utils/db';
-import { clearMessageSyncState } from '../utils/message-sync';
-import { clearResourceRequests } from '../utils/resource-request';
+import {
+  clearMessageSyncState,
+  clearResourceRequests,
+  closeDb,
+  initDb,
+  StorageKeys,
+} from '../utils';
 import { GroupInfoCard } from './components/group';
 import { RtcCallContainer } from './components/rtc';
 import { UserInfoCard } from './components/user';

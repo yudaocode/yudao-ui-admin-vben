@@ -13,7 +13,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { fenToYuan, formatDate, handleTree } from '@vben/utils';
+import { formatDate, formatFenToYuan, handleTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
@@ -53,7 +53,7 @@ const formatCombinationPrice = (products: CombinationProductRespVO[]) => {
   const combinationPrice = Math.min(
     ...products.map((item) => item.combinationPrice || 0),
   );
-  return `￥${fenToYuan(combinationPrice)}`;
+  return `￥${formatFenToYuan(combinationPrice)}`;
 };
 
 const formSchema = computed<VbenFormSchema[]>(() => [
@@ -122,7 +122,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       title: '原价',
       minWidth: 100,
       formatter: ({ cellValue }) => {
-        return cellValue ? `￥${fenToYuan(cellValue)}` : '-';
+        return cellValue ? `￥${formatFenToYuan(cellValue)}` : '-';
       },
     },
     {

@@ -3,7 +3,7 @@ import type {
   SessionMessageChunk,
   SessionMessageWebPage,
 } from '#/api/ai1/session/message';
-import type { AiSessionMessageItem } from '#/views/ai1/utils/session';
+import type { AiSessionMessageItem } from '#/views/ai1/utils';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -13,8 +13,10 @@ import { isOpenableUrl } from '@vben/utils';
 
 import { Button, Radio } from 'ant-design-vue';
 
-import { getSessionKnowledgeLabel } from '#/views/ai1/utils/format';
-import { getSessionWebPages } from '#/views/ai1/utils/session';
+import {
+  getSessionKnowledgeLabel,
+  getSessionWebPages,
+} from '#/views/ai1/utils';
 
 /** AI 会话的来源栏：展示单条助手消息的网页、知识引用；整个会话共用一个，窄屏时叠在会话上方 */
 defineOptions({ name: 'AiSessionMessageSources' });

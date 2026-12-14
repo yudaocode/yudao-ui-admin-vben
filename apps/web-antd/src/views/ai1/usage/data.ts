@@ -14,7 +14,7 @@ import {
   formatUsageCount,
   formatUsageDuration,
   formatUsageTokens,
-} from '#/views/ai1/utils/format';
+} from '#/views/ai1/utils';
 
 /** 默认时间范围：近 7 天（含今天） */
 export function getDefaultUsageTimes(): [string, string] {

@@ -4,7 +4,7 @@ import type { OaDiscussionVoteApi } from '#/api/oa/discussion/vote';
 
 import { computed, ref, toRef, watch } from 'vue';
 
-import { formatDate } from '@vben/utils';
+import { formatDate, formatRatioAsPercent } from '@vben/utils';
 
 import {
   Button,
@@ -20,7 +20,7 @@ import {
 } from 'antdv-next';
 
 import { voteDiscussion } from '#/api/oa/discussion/vote';
-import { getDiscussionVoteModeName } from '#/views/oa/utils/format';
+import { getDiscussionVoteModeName } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaDiscussionVote' });
 
@@ -80,9 +80,9 @@ const voteCount = computed(() =>
 
 /** 获得投票选项百分比 */
 function getVotePercentage(option: OaDiscussionVoteApi.VoteOption) {
-  return voteCount.value > 0
-    ? Math.round(((option.voteCount || 0) / voteCount.value) * 100)
-    : 0;
+  return Number(
+    formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0),
+  );
 }
 
 /** 提交投票 */

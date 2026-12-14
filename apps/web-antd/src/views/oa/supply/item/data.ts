@@ -312,7 +312,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '参考单价',
       width: 100,
       align: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'stockQuantity',

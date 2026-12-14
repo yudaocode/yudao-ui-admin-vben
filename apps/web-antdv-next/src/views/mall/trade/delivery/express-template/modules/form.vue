@@ -150,13 +150,13 @@ const [Modal, modalApi] = useVbenModal({
       // 转换金额单位
       formData.value.charges?.forEach(
         (item: DeliveryExpressTemplateChargeSaveReqVO) => {
-          item.startPrice = Number.parseFloat(fenToYuan(item.startPrice));
-          item.extraPrice = Number.parseFloat(fenToYuan(item.extraPrice));
+          item.startPrice = fenToYuan(item.startPrice);
+          item.extraPrice = fenToYuan(item.extraPrice);
         },
       );
       formData.value.frees?.forEach(
         (item: DeliveryExpressTemplateFreeSaveReqVO) => {
-          item.freePrice = Number.parseFloat(fenToYuan(item.freePrice));
+          item.freePrice = fenToYuan(item.freePrice);
         },
       );
       await formApi.setValues(formData.value!);

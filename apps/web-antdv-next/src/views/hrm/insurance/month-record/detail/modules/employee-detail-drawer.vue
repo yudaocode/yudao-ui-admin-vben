@@ -10,7 +10,7 @@ import { Button } from 'antdv-next';
 
 import { getInsuranceMonthEmployeeRecord } from '#/api/hrm/insurance/month-record/employee';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDate } from '#/views/hrm/utils/format';
+import { formatHrmDate } from '#/views/hrm/utils';
 
 import ProjectGrid from './project-grid.vue';
 

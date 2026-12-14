@@ -13,7 +13,7 @@ import {
 import {
   cloneAssessmentConfig,
   createDefaultAssessmentConfig,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPerformancePlanIndicatorForm' });
 

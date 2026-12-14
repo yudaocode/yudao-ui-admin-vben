@@ -5,10 +5,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Avatar, Button, Empty, Spin, Tag } from 'antdv-next';
 
-import {
-  formatAgentAvatarText,
-  formatHomeRecentTime,
-} from '#/views/ai1/utils/format';
+import { formatAgentAvatarText, formatHomeRecentTime } from '#/views/ai1/utils';
 
 import { getAvatarStyle } from '../utils';
 

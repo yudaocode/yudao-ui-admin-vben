@@ -151,7 +151,7 @@ export function useGridColumns(
           field: 'count',
           title: '合同金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }
@@ -267,7 +267,7 @@ export function useGridColumns(
           field: 'count',
           title: '回款金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }

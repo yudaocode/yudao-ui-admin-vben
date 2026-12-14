@@ -12,7 +12,7 @@ import {
   DICT_TYPE,
   TradeOrderStatusEnum,
 } from '@vben/constants';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image, Tag } from 'antdv-next';
 
@@ -146,7 +146,7 @@ onMounted(async () => {
               </div>
               <div class="text-gray-500">
                 {{
-                  `原价：${fenToYuan(item.price!)} 元 / 数量：${item.count} 个`
+                  `原价：${formatFenToYuan(item.price!)} 元 / 数量：${item.count} 个`
                 }}
                 |
                 <DictTag

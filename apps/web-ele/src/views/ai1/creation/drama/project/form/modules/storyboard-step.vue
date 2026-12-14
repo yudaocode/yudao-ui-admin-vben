@@ -50,10 +50,7 @@ import {
 } from '#/api/ai1/creation/drama/script';
 import { generateDramaStoryboardVideoBatch } from '#/api/ai1/creation/drama/storyboard';
 import { getSimpleModelList } from '#/api/ai1/model';
-import {
-  getVideoModelCapability,
-  isVideoModelOfType,
-} from '#/views/ai1/utils/video';
+import { getVideoModelCapability, isVideoModelOfType } from '#/views/ai1/utils';
 
 import AudioForm from './asset/audio-form.vue';
 import ComposeBar from './storyboard/compose-bar.vue';

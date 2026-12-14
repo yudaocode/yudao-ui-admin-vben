@@ -1,7 +1,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsLedgerSubjectBalanceRespVO } from '#/api/fms/ledger';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import { fmsEntryAmountColumnFormatter } from '#/views/fms/utils';
 
 /** 科目余额表行（平铺树节点，携带父节点键供 VXE transform 树表使用） */
 export type SubjectBalanceRow = Omit<
@@ -32,8 +32,7 @@ function buildMoneyColumn(field: string, title: string) {
     title,
     width: 125,
     align: 'right' as const,
-    formatter: ({ cellValue }: { cellValue?: number }) =>
-      formatMoney(cellValue),
+    formatter: fmsEntryAmountColumnFormatter,
   };
 }
 

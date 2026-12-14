@@ -6,8 +6,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { CommonStatusEnum, IM_AT_ALL_USER_ID } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
-import { IM_AT_ALL_NICKNAME } from '#/views/im/utils/constants';
+import { getCurrentUserId, IM_AT_ALL_NICKNAME } from '#/views/im/utils';
 
 import { GroupMember } from '../../../../components/group';
 

@@ -18,10 +18,7 @@ import {
   submitWorkReport,
 } from '#/api/oa/workreport';
 import { $t } from '#/locales';
-import {
-  formatWorkReportWeek,
-  getWorkReportWeekStart,
-} from '#/views/oa/utils/format';
+import { formatWorkReportWeek, getWorkReportWeekStart } from '#/views/oa/utils';
 
 import { useGridColumns, useGridFormSchema, workReportTypeTabs } from './data';
 import Form from './modules/form.vue';

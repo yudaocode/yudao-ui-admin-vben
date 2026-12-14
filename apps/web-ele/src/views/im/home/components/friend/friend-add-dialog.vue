@@ -10,9 +10,9 @@ import { useUserStore } from '@vben/stores';
 import { ElButton, ElDialog, ElInput, ElMessage } from 'element-plus';
 
 import { getSimpleUserListByNickname } from '#/api/system/user';
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { getGenderColor, getGenderIcon } from '../../../utils/user';
+import { getGenderColor, getGenderIcon } from '../../../utils';
 import { useFriendStore } from '../../store/friend-store';
 import UserAvatar from '../user/user-avatar.vue';
 

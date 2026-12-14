@@ -232,13 +232,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     ...monthFields.map((item) => ({
       field: item.prop,
       title: item.label,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       width: 120,
     })),
     {
       field: 'yearTargetPrice',
       title: '年度目标',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       width: 140,
     },
     {

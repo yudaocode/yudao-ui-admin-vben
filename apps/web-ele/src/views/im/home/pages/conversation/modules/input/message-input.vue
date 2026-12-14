@@ -2,7 +2,7 @@
 import type { GroupMemberLite } from '../../../../components/group';
 
 import type { Conversation } from '#/views/im/home/types';
-import type { FaceMessage, QuoteMessage } from '#/views/im/utils/message';
+import type { FaceMessage, QuoteMessage } from '#/views/im/utils';
 
 import {
   computed,
@@ -41,14 +41,15 @@ import { useMuteOverlay } from '#/views/im/home/composables/use-mute-overlay';
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { useFriendStore } from '#/views/im/home/store/friend-store';
 import { useGroupStore } from '#/views/im/home/store/group-store';
-import { getCurrentUserId } from '#/views/im/utils/auth';
 import {
   DANGEROUS_FILE_EXTENSIONS,
+  getConversationKey,
+  getCurrentUserId,
+  getMemberDisplayName,
   MESSAGE_GROUP_READ_ENABLED,
-} from '#/views/im/utils/config';
-import { getConversationKey } from '#/views/im/utils/conversation';
-import { serializeMessage, withQuotePayload } from '#/views/im/utils/message';
-import { getMemberDisplayName } from '#/views/im/utils/user';
+  serializeMessage,
+  withQuotePayload,
+} from '#/views/im/utils';
 
 import { FacePicker } from '../../../../components/picker';
 import ReplyPreview from '../message/reply-preview.vue';

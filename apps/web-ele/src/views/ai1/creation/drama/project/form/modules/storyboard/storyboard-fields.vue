@@ -35,8 +35,7 @@ import {
 
 import { getSimpleModelList } from '#/api/ai1/model';
 import { ImageUpload } from '#/components/upload';
-import { getDramaProps } from '#/views/ai1/utils/drama';
-import { getVideoModelCapability } from '#/views/ai1/utils/video';
+import { getDramaProps, getVideoModelCapability } from '#/views/ai1/utils';
 
 /** AI 短剧：镜头的编辑字段，单镜编辑区与新增镜头弹窗共用；按生成设置、镜头内容、提示词、参考素材分区 */
 defineOptions({ name: 'AiDramaStoryboardFields' });

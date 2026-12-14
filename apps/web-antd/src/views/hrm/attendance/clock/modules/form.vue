@@ -17,7 +17,7 @@ import {
   updateAttendanceClock,
 } from '#/api/hrm/attendance/clock';
 import { $t } from '#/locales';
-import { formatHrmShiftTimeRange } from '#/views/hrm/utils/format';
+import { formatHrmShiftTimeRange } from '#/views/hrm/utils';
 
 import { useClockFormSchema } from '../data';
 

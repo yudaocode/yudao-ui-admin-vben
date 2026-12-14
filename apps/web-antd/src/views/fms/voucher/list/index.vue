@@ -33,7 +33,7 @@ import {
   updateVoucherReviewStatus,
 } from '#/api/fms/voucher';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsEntryAmount } from '#/views/fms/utils';
 
 import { buildVoucherListPrintHtml, FmsVoucherPrintForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
@@ -648,7 +648,7 @@ onMounted(() => {
         >
           <div v-for="entry in row.entries" :key="entry.id">
             {{
-              Number(entry.debitAmount) ? formatMoney(entry.debitAmount) : ''
+              formatFmsEntryAmount(entry.debitAmount)
             }}
           </div>
         </div>
@@ -659,7 +659,7 @@ onMounted(() => {
         >
           <div v-for="entry in row.entries" :key="entry.id">
             {{
-              Number(entry.creditAmount) ? formatMoney(entry.creditAmount) : ''
+              formatFmsEntryAmount(entry.creditAmount)
             }}
           </div>
         </div>

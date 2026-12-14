@@ -9,7 +9,7 @@ import { getDictLabel } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
-import { formatHrmDateRange } from '#/views/hrm/utils/format-performance';
+import { formatHrmPerformanceDateRange } from '#/views/hrm/utils';
 
 /** 列表搜索 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -69,7 +69,8 @@ export function useGridColumns(): VxeTableGridOptions<HrmPerformancePlanApi.Perf
       title: '起止日期',
       minWidth: 190,
       align: 'center',
-      formatter: ({ row }) => formatHrmDateRange(row.startTime, row.endTime),
+      formatter: ({ row }) =>
+        formatHrmPerformanceDateRange(row.startTime, row.endTime),
     },
     {
       field: 'employeeCount',

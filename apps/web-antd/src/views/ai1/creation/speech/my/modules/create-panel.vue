@@ -2,7 +2,7 @@
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
-import type { SpeechModel } from '#/views/ai1/utils/speech';
+import type { SpeechModel } from '#/views/ai1/utils';
 
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -28,11 +28,11 @@ import {
 } from 'ant-design-vue';
 
 import { generateSpeech } from '#/api/ai1/creation/speech';
-import { getSpeechFormatLabel } from '#/views/ai1/utils/format';
 import {
+  getSpeechFormatLabel,
   getSpeechTextLength,
   SPEECH_TEXT_UNIT_GBK,
-} from '#/views/ai1/utils/speech';
+} from '#/views/ai1/utils';
 
 /** AI 语音：合成面板 */
 defineOptions({ name: 'AiSpeechCreatePanel' });

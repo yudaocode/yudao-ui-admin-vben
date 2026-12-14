@@ -5,7 +5,7 @@ import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { ref, watch } from 'vue';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
@@ -134,14 +134,14 @@ function calculateWidth() {
             class="text-base"
             :style="{ color: property.fields.price.color }"
           >
-            ￥{{ fenToYuan(spu.price as any) }}
+            ￥{{ formatFenToYuan(spu.price as any) }}
           </span>
           <!-- 市场价 -->
           <span
             v-if="property.fields.marketPrice.show && spu.marketPrice"
             class="ml-1 text-xs line-through"
             :style="{ color: property.fields.marketPrice.color }"
-            >￥{{ fenToYuan(spu.marketPrice) }}
+            >￥{{ formatFenToYuan(spu.marketPrice) }}
           </span>
         </div>
         <div class="text-xs">

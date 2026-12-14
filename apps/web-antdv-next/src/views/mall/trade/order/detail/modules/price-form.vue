@@ -4,7 +4,7 @@ import type { TradeOrderDetailRespVO } from '#/api/mall/trade/order';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { fenToYuan, yuanToFen } from '@vben/utils';
+import { fenToYuan, formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -19,7 +19,7 @@ const emit = defineEmits<{ success: [] }>();
 const formData = ref({
   id: 0,
   payPrice: '0',
-  adjustPrice: '0',
+  adjustPrice: 0,
   newPayPrice: '0',
 });
 
@@ -65,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value.id = data.id;
-      formData.value.payPrice = fenToYuan(data.payPrice || 0);
+      formData.value.payPrice = formatFenToYuan(data.payPrice || 0);
       formData.value.adjustPrice = fenToYuan(data.adjustPrice || 0);
       formData.value.newPayPrice = formData.value.payPrice;
       await formApi.setValues(formData.value);

@@ -16,11 +16,11 @@ import { ElButton, ElDivider } from 'element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSessionMessagePage } from '#/api/ai1/session/message';
 import { useDescription } from '#/components/description';
-import { formatSessionMessageExtraText } from '#/views/ai1/utils/format';
 import {
+  formatSessionMessageExtraText,
   getSessionMessageText,
   getSessionSubAgents,
-} from '#/views/ai1/utils/session';
+} from '#/views/ai1/utils';
 
 import { useDetailSchema, useMessageGridColumns } from '../data';
 

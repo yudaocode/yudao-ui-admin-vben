@@ -5,10 +5,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElAvatar, ElButton, ElEmpty, ElTag } from 'element-plus';
 
-import {
-  formatAgentAvatarText,
-  formatHomeRecentTime,
-} from '#/views/ai1/utils/format';
+import { formatAgentAvatarText, formatHomeRecentTime } from '#/views/ai1/utils';
 
 import { getAvatarStyle } from '../utils';
 

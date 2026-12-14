@@ -10,7 +10,7 @@ import { ref } from 'vue';
 
 import { Page, prompt, SummaryCard, useVbenModal } from '@vben/common-ui';
 import { DeliveryTypeEnum, TradeOrderStatusEnum } from '@vben/constants';
-import { fenToYuan } from '@vben/utils';
+import { fenToYuan, formatFenToYuan } from '@vben/utils';
 
 import { ElCard, ElImage, ElMessage, ElTag } from 'element-plus';
 
@@ -222,7 +222,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           icon-bg-color="text-purple-500"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(summary?.orderPayPrice || 0))"
+          :value="fenToYuan(summary?.orderPayPrice || 0)"
         />
         <SummaryCard
           class="flex flex-1"
@@ -240,7 +240,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           icon-bg-color="text-green-500"
           prefix="￥"
           :decimals="2"
-          :value="Number(fenToYuan(summary?.afterSalePrice || 0))"
+          :value="fenToYuan(summary?.afterSalePrice || 0)"
         />
       </div>
     </ElCard>
@@ -272,7 +272,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 </ElTag>
               </div>
               <span class="text-xs text-gray-500">
-                {{ fenToYuan(item.price!) }} 元 x {{ item.count }}
+                {{ formatFenToYuan(item.price!) }} 元 x {{ item.count }}
               </span>
             </div>
           </div>

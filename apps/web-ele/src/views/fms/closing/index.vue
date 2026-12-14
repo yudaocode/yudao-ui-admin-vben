@@ -23,7 +23,7 @@ import {
 } from '#/api/fms/closing/period';
 import { getAccountSet } from '#/api/fms/config/account-set';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 import SchemeList from './modules/scheme-list.vue';
 import StatusCard from './modules/status-card.vue';
@@ -276,7 +276,7 @@ function disabledMonth(date: Date) {
                 ? 'success'
                 : 'warning'
             "
-            :value="formatMoney(overview.profitLossBalance)"
+            :value="formatFmsAmount(overview.profitLossBalance)"
             title="损益结转"
           />
           <StatusCard
@@ -310,7 +310,7 @@ function disabledMonth(date: Date) {
                 ? 'success'
                 : 'danger'
             "
-            :value="`差额 ${formatMoney(overview.balanceSheetDifference)}`"
+            :value="`差额 ${formatFmsAmount(overview.balanceSheetDifference)}`"
             title="资产负债平衡"
           />
           <StatusCard

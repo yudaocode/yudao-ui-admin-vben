@@ -9,7 +9,12 @@ import {
   CouponTemplateTakeTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { fenToYuanString, yuanToFen } from '@vben/utils';
+import {
+  discountToPercent,
+  fenToYuan,
+  percentToDiscount,
+  yuanToFen,
+} from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
 
@@ -128,7 +133,7 @@ async function processSubmitData(
     discountPercent:
       formValues.discountPercent === undefined
         ? undefined
-        : formValues.discountPercent * 10,
+        : discountToPercent(formValues.discountPercent),
     discountLimitPrice: yuanToFen(formValues.discountLimitPrice),
     usePrice: yuanToFen(formValues.usePrice),
     // 处理有效期时间
@@ -157,13 +162,13 @@ async function processLoadData(data: CouponTemplateRespVO): Promise<any> {
   return {
     ...data,
     // 金额转换：分转元
-    discountPrice: fenToYuanString(data.discountPrice),
+    discountPrice: fenToYuan(data.discountPrice),
     discountPercent:
       data.discountPercent === undefined
         ? undefined
-        : data.discountPercent / 10,
-    discountLimitPrice: fenToYuanString(data.discountLimitPrice),
-    usePrice: fenToYuanString(data.usePrice),
+        : percentToDiscount(data.discountPercent),
+    discountLimitPrice: fenToYuan(data.discountLimitPrice),
+    usePrice: fenToYuan(data.usePrice),
     // 处理有效期时间
     validTimes:
       data.validStartTime && data.validEndTime

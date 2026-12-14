@@ -43,7 +43,7 @@ import {
 } from '#/api/ai1/creation/music';
 import { getSimpleModelList } from '#/api/ai1/model';
 import { useUpload } from '#/components/upload/use-upload';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils/format';
+import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：左侧创作面板（灵感、自定义、续写、上传） */
 defineOptions({ name: 'AiMusicCreatePanel' });

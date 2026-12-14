@@ -13,7 +13,7 @@ import {
   formatHrmInsuranceProjectName,
   formatHrmMoney,
   formatHrmRate,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 import { AreaCascader } from '#/views/system/area/components';
 
 type InsuranceSchemeChange = (

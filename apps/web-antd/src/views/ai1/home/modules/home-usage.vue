@@ -11,6 +11,7 @@ import { AI_HOME_USAGE_DAYS } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { usePreferences } from '@vben/preferences';
+import { formatRatioAsPercent } from '@vben/utils';
 
 import {
   Button,
@@ -29,7 +30,7 @@ import {
   formatHomeAgentName,
   formatHomeDelta,
   formatHomeTokens,
-} from '#/views/ai1/utils/format';
+} from '#/views/ai1/utils';
 
 import { CHART_COLORS } from '../utils';
 
@@ -225,7 +226,7 @@ const agentShares = computed(() => {
   return top.map((item, index) => ({
     ...item,
     color: CHART_COLORS[index]!,
-    percent: `${((item.messageCount / total) * 100).toFixed(1)}%`,
+    percent: `${formatRatioAsPercent(item.messageCount, total, 1)}%`,
   }));
 }); // Agent 消息占比：前几个单独展示，其余合并为「其他」
 

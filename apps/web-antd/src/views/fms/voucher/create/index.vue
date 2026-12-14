@@ -92,7 +92,7 @@ import {
   formatSubjectBalance as formatSubjectBalanceText,
   formatSubjectDisplay,
   formatUppercaseMoney,
-} from '#/views/fms/utils/format';
+} from '#/views/fms/utils';
 
 import { FmsVoucherPrintForm } from '../components';
 import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';

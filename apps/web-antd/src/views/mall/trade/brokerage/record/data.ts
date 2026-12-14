@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -105,7 +105,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '金额',
       minWidth: 60,
-      formatter: ({ row }) => `￥${fenToYuan(row.price)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.price)}`,
     },
     {
       field: 'description',

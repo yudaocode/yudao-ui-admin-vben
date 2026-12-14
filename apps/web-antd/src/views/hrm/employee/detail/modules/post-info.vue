@@ -8,7 +8,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { Card, Descriptions } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDateTime } from '#/views/hrm/utils/format';
+import { formatHrmDateTime } from '#/views/hrm/utils';
 
 import ChangeRecordList from './change-record-list.vue';
 import QuitInfo from './quit-info.vue';

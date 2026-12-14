@@ -220,19 +220,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'purchasePrice',
       title: '采购价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'salePrice',
       title: '销售价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'minPrice',
       title: '最低价格',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'status',

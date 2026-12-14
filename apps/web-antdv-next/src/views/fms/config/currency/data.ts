@@ -5,7 +5,7 @@ import type { FmsCurrencyRespVO } from '#/api/fms/config/currency';
 import { DICT_TYPE } from '@vben/constants';
 
 import { z } from '#/adapter/form';
-import { formatExchangeRate } from '#/views/fms/utils/format';
+import { formatExchangeRate } from '#/views/fms/utils';
 
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<FmsCurrencyRespVO>['columns'] {

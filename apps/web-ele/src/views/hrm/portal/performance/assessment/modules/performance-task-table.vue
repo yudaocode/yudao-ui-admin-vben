@@ -16,7 +16,7 @@ import { ElButton as Button, ElTag as Tag } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmDate, formatHrmScore } from '#/views/hrm/utils/format';
+import { formatHrmDate, formatHrmScore } from '#/views/hrm/utils';
 
 import { useTaskGridColumns } from '../data';
 

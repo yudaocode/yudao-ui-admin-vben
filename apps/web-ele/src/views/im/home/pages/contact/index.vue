@@ -17,12 +17,12 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { ElInput, ElMessage } from 'element-plus';
 
-import { StorageKeys } from '../../../utils/db';
 import {
   getFriendDisplayName,
   getGroupDisplayName,
   isGroupQuit,
-} from '../../../utils/user';
+  StorageKeys,
+} from '../../../utils';
 import { ResizableAside } from '../../components';
 import { UserInfo } from '../../components/user';
 import { useConversationStore } from '../../store/conversation-store';

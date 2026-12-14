@@ -15,7 +15,7 @@ import {
   formatGroupLabel,
   formatUserLabel,
 } from '#/views/im/manager/utils/format';
-import { resolveCallDuration } from '#/views/im/utils/time';
+import { resolveCallDuration } from '#/views/im/utils';
 
 import { useRtcGridColumns, useRtcGridFormSchema } from './data';
 import Detail from './modules/detail.vue';

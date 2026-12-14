@@ -29,7 +29,7 @@ import {
 } from 'antdv-next';
 
 import { ImageUpload } from '#/components/upload';
-import { getVideoModelCapability } from '#/views/ai1/utils/video';
+import { getVideoModelCapability } from '#/views/ai1/utils';
 
 import { DRAMA_CANVAS_LABELS, DRAMA_IMAGE_PURPOSES } from '../canvas';
 

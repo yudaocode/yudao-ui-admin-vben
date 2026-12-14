@@ -13,7 +13,7 @@ import { formatDate } from '@vben/utils';
 import { Button, Empty, Progress, Spin, Tag } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils/format';
+import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：作品列表（我的作品、音乐广场共用） */
 defineOptions({ name: 'AiMusicList' });

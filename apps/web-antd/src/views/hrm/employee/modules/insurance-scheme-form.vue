@@ -6,7 +6,7 @@ import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
 import { updateEmployeeScheme } from '#/api/hrm/insurance/employee-info';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useInsuranceSchemeFormSchema } from '../data';
 

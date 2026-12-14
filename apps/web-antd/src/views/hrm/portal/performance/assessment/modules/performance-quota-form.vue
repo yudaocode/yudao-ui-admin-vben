@@ -19,10 +19,7 @@ import {
   getPerformanceAssessment,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import {
-  isCompletionRateQuota,
-  isValidTargetValue,
-} from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota, isValidTargetValue } from '#/views/hrm/utils';
 
 import PerformanceQuotaGrid from './performance-quota-grid.vue';
 

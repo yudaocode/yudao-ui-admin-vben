@@ -11,7 +11,7 @@ import { parseId } from '@vben/utils';
 import { ElButton } from 'element-plus';
 
 import { getSalarySlipSendRecord } from '#/api/hrm/salary/slip/send-record';
-import { formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmYearMonth } from '#/views/hrm/utils';
 
 import SlipList from './modules/slip-list.vue';
 

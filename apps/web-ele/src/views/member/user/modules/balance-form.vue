@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { fenToYuan, yuanToFen } from '@vben/utils';
+import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
 
@@ -75,7 +75,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       const wallet = await getWallet({ userId: user.id });
       formData.value.id = user.id;
       formData.value.nickname = user.nickname || '';
-      formData.value.balance = fenToYuan(wallet.balance);
+      formData.value.balance = formatFenToYuan(wallet.balance);
       formData.value.changeType = 1; // 默认增加余额
       formData.value.changeBalance = 0; // 变动余额默认 0
       await formApi.setValues(formData.value);

@@ -9,7 +9,7 @@ import type {
   MergeMessage,
   TextMessage,
   VideoMessage,
-} from '#/views/im/utils/message';
+} from '#/views/im/utils';
 
 import { computed, onBeforeUnmount } from 'vue';
 
@@ -21,14 +21,14 @@ import { ElImage } from 'element-plus';
 
 import { CardBubble } from '#/views/im/home/components/card';
 import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
-import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
-import { summarizeMessageContent } from '#/views/im/utils/conversation';
 import {
+  formatSeconds,
   getFileIconInfo,
+  MESSAGE_MERGE_PREVIEW_LINES,
   parseMessage,
   parseTextSegments,
-} from '#/views/im/utils/message';
-import { formatSeconds } from '#/views/im/utils/time';
+  summarizeMessageContent,
+} from '#/views/im/utils';
 
 import MaterialBubble from './material-bubble.vue';
 import TipSegments from './tip-segments.vue';

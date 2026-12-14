@@ -10,11 +10,13 @@ import { isUndefined } from '@vben/utils';
 
 import { ElTag } from 'element-plus';
 
-import { buildRecallTip } from '#/views/im/utils/conversation';
-import { formatConversationTime } from '#/views/im/utils/time';
-import { getSenderDisplayName } from '#/views/im/utils/user';
+import {
+  buildRecallTip,
+  formatConversationTime,
+  getSenderDisplayName,
+  isNormalMessage,
+} from '#/views/im/utils';
 
-import { isNormalMessage } from '../../../../../utils/constants';
 import { GroupAvatar } from '../../../../components/group';
 import { UserAvatar } from '../../../../components/user';
 import { useConversationStore } from '../../../../store/conversation-store';

@@ -14,7 +14,7 @@ import {
 } from '#/api/hrm/salary/config/tax-rule';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmYesNo } from '#/views/hrm/utils';
 
 import Form from './modules/form.vue';
 

@@ -15,8 +15,7 @@ import {
   getSalarySlipPage,
   updateSalarySlipRemark,
 } from '#/api/hrm/salary/slip';
-import { executeBatch } from '#/views/hrm/utils/batch';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { executeBatch, formatHrmMoney } from '#/views/hrm/utils';
 
 import SlipDetail from './slip-detail.vue';
 

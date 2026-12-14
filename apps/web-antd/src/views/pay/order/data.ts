@@ -6,7 +6,11 @@ import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import { erpPriceInputFormatter, fenToYuan, formatDateTime } from '@vben/utils';
+import {
+  formatDateTime,
+  formatFenToYuan,
+  formatPercent,
+} from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 
@@ -96,19 +100,19 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '支付金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'refundPrice',
       title: '退款金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'channelFeePrice',
       title: '手续金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'no',
@@ -192,17 +196,26 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '支付金额',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'channelFeePrice',
       label: '手续费',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'channelFeeRate',
       label: '手续费比例',
-      render: (val) => `${erpPriceInputFormatter(val)}%`,
+      render: (val) => {
+        const percent = formatPercent(val);
+        return percent ? `${percent}%` : '';
+      },
     },
     {
       field: 'successTime',
@@ -257,7 +270,10 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'refundPrice',
       label: '退款金额',
-      render: (val) => `￥${fenToYuan(val)}`,
+      render: (val) => {
+        const yuan = formatFenToYuan(val);
+        return yuan ? `￥${yuan}` : '';
+      },
     },
     {
       field: 'notifyUrl',

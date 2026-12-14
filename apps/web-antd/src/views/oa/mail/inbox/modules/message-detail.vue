@@ -9,7 +9,7 @@ import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
 import { Button, Empty } from 'ant-design-vue';
 
 import { downloadMailMessageAttachment } from '#/api/oa/mail/message';
-import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils/constants';
+import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils';
 
 /** 邮件详情 */
 defineOptions({ name: 'OaMailMessageDetail' });

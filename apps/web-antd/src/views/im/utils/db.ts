@@ -5,7 +5,7 @@ import { toRaw } from 'vue';
 import { ImConversationType } from '@vben/constants';
 import { compareId, isPositiveId, parseId } from '@vben/utils';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from './auth';
 
 export const DB_SCHEMA_VERSION = 2;
 

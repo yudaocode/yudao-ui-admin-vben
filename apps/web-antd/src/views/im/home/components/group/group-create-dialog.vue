@@ -7,7 +7,7 @@ import { Button, message, Modal } from 'ant-design-vue';
 
 import { createGroup } from '#/api/im/group';
 
-import { buildDefaultGroupName } from '../../../utils/group';
+import { buildDefaultGroupName } from '../../../utils';
 import { useFriendStore } from '../../store/friend-store';
 import { useGroupStore } from '../../store/group-store';
 import FriendPickerPanel from '../picker/friend-picker-panel.vue';

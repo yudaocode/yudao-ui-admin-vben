@@ -6,7 +6,7 @@ import type { CombinationActivityRespVO } from '#/api/mall/promotion/combination
 
 import { ref, watch } from 'vue';
 
-import { fenToYuan, isIdType, parseId } from '@vben/utils';
+import { formatFenToYuan, isIdType, parseId } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
@@ -172,7 +172,7 @@ function calculateWidth() {
             class="text-base"
             :style="{ color: property.fields.price.color }"
           >
-            ￥{{ fenToYuan(spu.price || Infinity) }}
+            ￥{{ formatFenToYuan(spu.price || Infinity) }}
           </span>
           <!-- 市场价 -->
           <span
@@ -180,7 +180,7 @@ function calculateWidth() {
             class="ml-1 text-xs line-through"
             :style="{ color: property.fields.marketPrice.color }"
           >
-            ￥{{ fenToYuan(spu.marketPrice) }}
+            ￥{{ formatFenToYuan(spu.marketPrice) }}
           </span>
         </div>
         <div class="text-xs">

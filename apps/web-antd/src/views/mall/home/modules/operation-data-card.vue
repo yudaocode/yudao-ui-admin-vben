@@ -78,7 +78,7 @@ async function loadProductData() {
 /** 查询钱包充值数据 */
 async function loadWalletRechargeData() {
   const paySummary = await getWalletRechargePrice();
-  data.rechargePrice.value = Number(fenToYuan(paySummary.rechargePrice || 0));
+  data.rechargePrice.value = fenToYuan(paySummary.rechargePrice || 0);
 }
 
 /** 跳转到对应页面 */

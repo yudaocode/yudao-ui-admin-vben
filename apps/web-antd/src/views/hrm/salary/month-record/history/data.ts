@@ -4,7 +4,7 @@ import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
 
 import { formatDate } from '@vben/utils';
 
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

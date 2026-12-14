@@ -15,7 +15,7 @@ import { IconifyIcon } from '@vben/icons';
 import { ElButton, ElMessage, ElTag } from 'element-plus';
 
 import { stopSessionMessageMy } from '#/api/ai1/session/message';
-import { getSessionMessageStatusInfo } from '#/views/ai1/utils/session';
+import { getSessionMessageStatusInfo } from '#/views/ai1/utils';
 
 import SessionSubAgentDrawer from './sub-agent-drawer.vue';
 

@@ -15,7 +15,7 @@ import {
   formatHrmDateTime,
   formatHrmEmployeeQuitReason,
   formatHrmEmployeeQuitType,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPortalEmployeePostInfo' });
 

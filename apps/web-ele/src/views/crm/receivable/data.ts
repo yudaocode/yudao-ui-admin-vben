@@ -264,7 +264,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '回款金额（元）',
       field: 'price',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '回款方式',
@@ -284,7 +284,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '合同金额（元）',
       field: 'contract.totalPrice',
       minWidth: 150,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '负责人',

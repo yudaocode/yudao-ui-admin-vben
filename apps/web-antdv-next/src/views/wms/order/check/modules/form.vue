@@ -16,7 +16,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { OrderStatusEnum, OrderUpdateStatusList } from '@vben/constants';
-import { isEqual } from '@vben/utils';
+import { formatYuan, isEqual } from '@vben/utils';
 
 import { InputNumber, message } from 'antdv-next';
 
@@ -35,15 +35,14 @@ import { $t } from '#/locales';
 import { WmsItemSkuSelect } from '#/views/wms/md/item/sku/components';
 import {
   dividePrice,
-  formatPrice,
   formatQuantity,
+  generateOrderNo,
   getLossClass,
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
   sumPrice,
-} from '#/views/wms/utils/format';
-import { generateOrderNo } from '#/views/wms/utils/order';
+} from '#/views/wms/utils';
 
 import {
   getCheckDetailFooter,
@@ -180,7 +179,7 @@ async function handleWarehouseConfirm() {
 function syncActualPriceField() {
   void formApi.setFieldValue(
     'actualPrice',
-    formatPrice(actualPrice.value) || '0.00',
+    formatYuan(actualPrice.value) || '0.00',
   );
 }
 
@@ -698,7 +697,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
           >
             <template #default="{ row }">
               <span :class="getLossClass(row.differencePrice)">
-                {{ formatPrice(row.differencePrice) || '-' }}
+                {{ formatYuan(row.differencePrice) }}
               </span>
             </template>
           </VxeColumn>

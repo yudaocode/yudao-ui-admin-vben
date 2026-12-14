@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MindMapStatus } from '#/views/ai1/utils/mindmap';
+import type { MindMapStatus } from '#/views/ai1/utils';
 
 import {
   computed,
@@ -25,7 +25,7 @@ import {
   buildMindMapFileName,
   getMindMapExportScale,
   processMindMapContent,
-} from '#/views/ai1/utils/mindmap';
+} from '#/views/ai1/utils';
 
 const props = withDefaults(
   defineProps<{

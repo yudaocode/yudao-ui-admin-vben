@@ -11,7 +11,7 @@ import {
   PromotionDiscountTypeEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { fenToYuanFixed2 } from '@vben/utils';
+import { formatFenToYuan, percentToDiscount } from '@vben/utils';
 
 import { useVModel } from '@vueuse/core';
 import {
@@ -89,16 +89,18 @@ watch(
           <ElText size="large" truncated>{{ coupon.name }}</ElText>
           <ElText type="info" truncated>
             <span v-if="coupon.usePrice > 0">
-              满{{ fenToYuanFixed2(coupon.usePrice) }}元，
+              满{{ formatFenToYuan(coupon.usePrice) }}元，
             </span>
             <span
               v-if="
                 coupon.discountType === PromotionDiscountTypeEnum.PRICE.type
               "
             >
-              减{{ fenToYuanFixed2(coupon.discountPrice) }}元
+              减{{ formatFenToYuan(coupon.discountPrice) }}元
             </span>
-            <span v-else> 打{{ coupon.discountPercent }}折 </span>
+            <span v-else-if="coupon.discountPercent != null">
+              打{{ percentToDiscount(coupon.discountPercent) }}折
+            </span>
           </ElText>
         </div>
         <ElFormItem label-width="0">

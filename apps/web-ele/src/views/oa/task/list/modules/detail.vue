@@ -12,7 +12,7 @@ import { ElButton, ElProgress } from 'element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTask } from '#/api/oa/task';
 import { useDescription } from '#/components/description';
-import { getTaskStatusProgress } from '#/views/oa/utils/format';
+import { getTaskStatusProgress } from '#/views/oa/utils';
 
 import {
   useDetailSchema,

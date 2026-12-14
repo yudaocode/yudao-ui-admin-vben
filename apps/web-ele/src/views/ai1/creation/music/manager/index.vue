@@ -25,7 +25,7 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getMusicPage, updateMusic } from '#/api/ai1/creation/music';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { getMusicTitle } from '#/views/ai1/utils/format';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 

@@ -1,5 +1,4 @@
-import type { DbClient } from '../../utils/db';
-import type { QuoteMessage, TextMessage } from '../../utils/message';
+import type { DbClient, QuoteMessage, TextMessage } from '../../utils';
 import type { Conversation, Message, MessageDO } from '../types';
 
 import {
@@ -21,18 +20,19 @@ import {
   recallPrivateMessage as apiRecallPrivateMessage,
   sendPrivateMessage as apiSendPrivateMessage,
 } from '#/api/im/message/private';
-import { maxImId } from '#/views/im/utils/pull';
-
 import {
+  maxImId,
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_PRIVATE_READ_ENABLED,
-} from '../../utils/config';
-import { getClientConversationId, getDb } from '../../utils/db';
+} from '#/views/im/utils';
+
 import {
   generateClientMessageId,
+  getClientConversationId,
+  getDb,
   serializeMessage,
   withQuotePayload,
-} from '../../utils/message';
+} from '../../utils';
 import { useConversationStore } from '../store/conversation-store';
 import { useMessageStore } from '../store/message-store';
 

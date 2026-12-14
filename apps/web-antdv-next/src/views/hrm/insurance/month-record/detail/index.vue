@@ -30,7 +30,7 @@ import {
   getInsuranceMonthEmployeeRecordPage,
   stopInsuranceMonthEmployeeRecordList,
 } from '#/api/hrm/insurance/month-record/employee';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import AddEmployeeForm from './modules/add-employee-form.vue';

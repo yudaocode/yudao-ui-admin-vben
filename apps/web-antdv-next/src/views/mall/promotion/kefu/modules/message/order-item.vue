@@ -4,7 +4,7 @@ import type { KeFuMessageRespVO } from '#/api/mall/promotion/kefu/message';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { fenToYuan, isObject, safeJsonParse } from '@vben/utils';
+import { formatFenToYuan, isObject, safeJsonParse } from '@vben/utils';
 
 import ProductItem from './product-item.vue';
 
@@ -113,7 +113,7 @@ function formatOrderStatus(order: any) {
           共 {{ getMessageContent?.productCount }} 件商品,总金额:
         </div>
         <div class="text-sm font-medium leading-normal">
-          ￥{{ fenToYuan(getMessageContent?.payPrice) }}
+          ￥{{ formatFenToYuan(getMessageContent?.payPrice) }}
         </div>
       </div>
     </div>

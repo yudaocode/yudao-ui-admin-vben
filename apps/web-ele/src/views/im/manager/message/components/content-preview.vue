@@ -14,24 +14,20 @@ import { formatFileSize, openSafeUrl } from '@vben/utils';
 import { ElImage } from 'element-plus';
 
 import { CardLineLabel } from '#/views/im/home/components/card';
-import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
 import {
+  buildFacePreviewText,
+  formatSeconds,
+  getFileIconInfo,
   isFriendChatTip,
   isGroupNotification,
   isRtcCallTip,
-} from '#/views/im/utils/constants';
-import {
-  buildFacePreviewText,
-  summarizeMessageContent,
-} from '#/views/im/utils/conversation';
-import {
-  getFileIconInfo,
+  MESSAGE_MERGE_PREVIEW_LINES,
   parseMessage,
   parseRtcCallPayload,
   resolveFriendNotificationText,
   resolveGroupNotificationText,
-} from '#/views/im/utils/message';
-import { formatSeconds } from '#/views/im/utils/time';
+  summarizeMessageContent,
+} from '#/views/im/utils';
 
 defineOptions({ name: 'ImManagerMessageContentPreview' });
 

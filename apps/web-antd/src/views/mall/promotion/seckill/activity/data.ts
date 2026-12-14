@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckill-config';
@@ -188,7 +189,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ row }) => `￥${(row.marketPrice / 100).toFixed(2)}`,
+      formatter: ({ row }) => `￥${formatFenToYuan(row.marketPrice)}`,
     },
     {
       field: 'seckillPrice',
@@ -201,7 +202,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         const seckillPrice = Math.min(
           ...row.products.map((item: any) => item.seckillPrice),
         );
-        return `￥${(seckillPrice / 100).toFixed(2)}`;
+        return `￥${formatFenToYuan(seckillPrice)}`;
       },
     },
     {

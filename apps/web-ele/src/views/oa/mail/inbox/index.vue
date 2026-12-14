@@ -22,7 +22,7 @@ import {
   syncMailMessageList,
   updateMailMessageRead,
 } from '#/api/oa/mail/message';
-import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils/constants';
+import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils';
 
 import MailFolderList from './modules/folder-list.vue';
 import MailMessageDetail from './modules/message-detail.vue';

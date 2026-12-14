@@ -29,11 +29,11 @@ async function getConfigInfo() {
   }
   formData.value = res;
   // 转换金额单位
-  formData.value.deliveryExpressFreePrice = Number.parseFloat(
-    fenToYuan(formData.value.deliveryExpressFreePrice!),
+  formData.value.deliveryExpressFreePrice = fenToYuan(
+    formData.value.deliveryExpressFreePrice!,
   );
-  formData.value.brokerageWithdrawMinPrice = Number.parseFloat(
-    fenToYuan(formData.value.brokerageWithdrawMinPrice!),
+  formData.value.brokerageWithdrawMinPrice = fenToYuan(
+    formData.value.brokerageWithdrawMinPrice!,
   );
   formData.value!.type = activeKey.value;
   formApi.updateSchema(schema);

@@ -5,7 +5,7 @@ import { computed, ref } from 'vue';
 
 import { Button, Modal } from 'antdv-next';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
 import { useGroupStore } from '../../store/group-store';
 import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';

@@ -181,7 +181,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'price',
       title: '价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {

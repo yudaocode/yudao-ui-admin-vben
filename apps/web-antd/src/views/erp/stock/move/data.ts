@@ -115,7 +115,7 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: '库存',
       minWidth: 80,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'productBarCode',
@@ -152,7 +152,7 @@ export function useFormItemColumns(
       title: '金额',
       minWidth: 120,
       fixed: 'right',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',
@@ -281,13 +281,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '总金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {

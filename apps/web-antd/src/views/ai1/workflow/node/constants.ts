@@ -15,7 +15,7 @@ import {
   AiWorkflowNodeTypeLabels,
 } from '@vben/constants';
 
-import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '#/views/ai1/utils/video';
+import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '#/views/ai1/utils';
 
 /** 条件节点默认出口的 sourceHandle */
 export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default';

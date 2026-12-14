@@ -12,7 +12,7 @@ import {
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import { formatTokenCount } from '#/views/ai1/utils/format';
+import { formatTokenCount } from '#/views/ai1/utils';
 
 /** 关联数据 */
 let userList: UserSimpleRespVO[] = [];

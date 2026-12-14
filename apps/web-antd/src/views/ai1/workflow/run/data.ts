@@ -6,7 +6,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { formatWorkflowDuration } from '#/views/ai1/utils/format';
+import { formatWorkflowDuration } from '#/views/ai1/utils';
 
 /** 运行记录的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

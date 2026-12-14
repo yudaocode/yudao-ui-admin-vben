@@ -6,7 +6,7 @@ import type {
   CardMessage,
   MentionCandidate,
   TextMessage,
-} from '#/views/im/utils/message';
+} from '#/views/im/utils';
 
 import { computed, inject } from 'vue';
 
@@ -31,41 +31,35 @@ import {
   cancelMuteMember,
 } from '#/api/im/group';
 import { removeGroupMember } from '#/api/im/group/member';
-import { getCurrentUserId } from '#/views/im/utils/auth';
 import {
+  buildQuoteFromMessage,
+  buildRecallTipSegments,
+  extractAddableFace,
+  formatTimeTip,
+  getCurrentUserId,
+  getMemberDisplayName,
+  getMentionCandidates,
+  getQuoteFromMessage,
+  getSenderDisplayName,
+  getSenderRealNickname,
+  ImForwardMode,
+  isFriendChatTip,
+  isGroupNotification,
+  isGroupQuit,
+  isMediaMessageType,
+  isNormalMessage,
+  isRtcCallTip,
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_PRIVATE_READ_ENABLED,
   MESSAGE_RECALL_WINDOW_MS,
   MESSAGE_TIME_TIP_GAP_MS,
-} from '#/views/im/utils/config';
-import {
-  ImForwardMode,
-  isFriendChatTip,
-  isGroupNotification,
-  isMediaMessageType,
-  isNormalMessage,
-  isRtcCallTip,
-} from '#/views/im/utils/constants';
-import { buildRecallTipSegments } from '#/views/im/utils/conversation';
-import {
-  buildQuoteFromMessage,
-  extractAddableFace,
-  getQuoteFromMessage,
   parseMessage,
   parseRtcCallPayload,
   resolveFriendNotificationSegments,
   resolveGroupNotificationSegments,
   resolveRtcCallPrivateBubbleText,
   resolveRtcCallTipSegments,
-} from '#/views/im/utils/message';
-import { formatTimeTip } from '#/views/im/utils/time';
-import {
-  getMemberDisplayName,
-  getMentionCandidates,
-  getSenderDisplayName,
-  getSenderRealNickname,
-  isGroupQuit,
-} from '#/views/im/utils/user';
+} from '#/views/im/utils';
 
 import { UserAvatar } from '../../../../components/user';
 import {

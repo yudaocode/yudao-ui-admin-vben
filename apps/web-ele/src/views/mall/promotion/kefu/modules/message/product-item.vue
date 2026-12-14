@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { ElButton, ElImage } from 'element-plus';
 
@@ -65,7 +65,7 @@ function openDetail(spuId: number) {
         <span>销量: {{ salesCount || 0 }}</span>
       </div>
       <div class="flex items-center justify-between">
-        <span class="text-red-500">￥{{ fenToYuan(price) }}</span>
+        <span class="text-red-500">￥{{ formatFenToYuan(price) }}</span>
         <ElButton size="small" type="text">详情</ElButton>
       </div>
     </div>

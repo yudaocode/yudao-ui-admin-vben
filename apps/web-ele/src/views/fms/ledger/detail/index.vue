@@ -31,7 +31,7 @@ import {
 } from '#/api/fms/ledger';
 import { FmsLedgerSearchBar } from '#/views/fms/ledger/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { buildPeriodFilename } from '#/views/fms/utils/format';
+import { buildPeriodFilename } from '#/views/fms/utils';
 
 import { getLedgerRowClassName, useGridColumns } from './data';
 

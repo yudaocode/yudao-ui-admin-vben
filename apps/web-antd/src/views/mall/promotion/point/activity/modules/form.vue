@@ -18,7 +18,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { cloneDeep, fenToYuanString, yuanToFen } from '@vben/utils';
+import { cloneDeep, fenToYuan, yuanToFen } from '@vben/utils';
 
 import { Button, InputNumber, message } from 'ant-design-vue';
 
@@ -126,7 +126,7 @@ async function getSpuDetails(
     if (products !== undefined) {
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
-        product.price = fenToYuanString(product.price) as unknown as number;
+        product.price = fenToYuan(product.price);
       }
       config = product || config;
     }

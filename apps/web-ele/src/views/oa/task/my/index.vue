@@ -10,7 +10,7 @@ import { ElLoading, ElMessage, ElProgress, ElTag } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteReceivedTask, getReceivedTaskPage } from '#/api/oa/task';
 import { $t } from '#/locales';
-import { getTaskStatusProgress } from '#/views/oa/utils/format';
+import { getTaskStatusProgress } from '#/views/oa/utils';
 
 import Detail from '../list/modules/detail.vue';
 import { useGridColumns, useGridFormSchema } from './data';

@@ -12,7 +12,7 @@ import dayjs from 'dayjs';
 
 import { getSimpleAgentList } from '#/api/ai1/agent';
 import { getSessionMyList } from '#/api/ai1/session';
-import { cachedSessionViewKeys } from '#/views/ai1/utils/session';
+import { cachedSessionViewKeys } from '#/views/ai1/utils';
 
 import AgentList from './modules/agent-list.vue';
 import AiHomeUsage from './modules/home-usage.vue';

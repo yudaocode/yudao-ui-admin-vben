@@ -11,7 +11,12 @@ import { useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { fromTimestampPickerValue, toTimestampPickerValue } from '@vben/utils';
+import {
+  formatFenToYuan,
+  fromTimestampPickerValue,
+  toTimestampPickerValue,
+  yuanToFen,
+} from '@vben/utils';
 
 import {
   Button,
@@ -81,14 +86,13 @@ const days = computed(() => {
   );
 }); // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
-const totalPrice = computed(() =>
-  (
-    formData.value.items.reduce(
-      (sum, item) => sum + Math.round((item.price || 0) * 100),
-      0,
-    ) / 100
-  ).toFixed(2),
-); // 报销总金额，最终以服务端计算结果为准
+const totalPrice = computed(() => {
+  const totalFen = formData.value.items.reduce(
+    (sum, item) => sum + yuanToFen(item.price ?? 0),
+    0,
+  );
+  return formatFenToYuan(totalFen);
+}); // 报销总金额，最终以服务端计算结果为准
 
 const [ApplySelect, applySelectModalApi] = useVbenModal({
   connectedComponent: ApplySelectModal,

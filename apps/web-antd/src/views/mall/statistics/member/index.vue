@@ -70,7 +70,7 @@ onMounted(async () => {
         <Col :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="累计充值金额"
-            :value="Number(fenToYuan(summary?.rechargePrice || 0))"
+            :value="fenToYuan(summary?.rechargePrice || 0)"
             :decimals="2"
             prefix="￥"
             icon="fa-solid:money-check-alt"
@@ -81,7 +81,7 @@ onMounted(async () => {
         <Col :md="6" :sm="12" :xs="24">
           <SummaryCard
             title="累计消费金额"
-            :value="Number(fenToYuan(summary?.expensePrice || 0))"
+            :value="fenToYuan(summary?.expensePrice || 0)"
             :decimals="2"
             prefix="￥"
             icon="fa-solid:yen-sign"

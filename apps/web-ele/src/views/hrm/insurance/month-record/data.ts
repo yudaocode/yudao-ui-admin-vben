@@ -4,7 +4,7 @@ import type { HrmInsuranceMonthRecordApi } from '#/api/hrm/insurance/month-recor
 
 import { formatDate } from '@vben/utils';
 
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

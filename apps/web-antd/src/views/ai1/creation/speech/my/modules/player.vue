@@ -7,8 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Slider } from 'ant-design-vue';
 
-import { formatMusicDuration } from '#/views/ai1/utils/format';
-import { downloadSpeech } from '#/views/ai1/utils/speech';
+import { downloadSpeech, formatMusicDuration } from '#/views/ai1/utils';
 
 /** AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 */
 defineOptions({ name: 'AiSpeechPlayer' });

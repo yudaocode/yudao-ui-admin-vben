@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MergeMessage } from '#/views/im/utils/message';
+import type { MergeMessage } from '#/views/im/utils';
 
 import { computed, ref } from 'vue';
 
@@ -9,8 +9,7 @@ import { Modal } from 'ant-design-vue';
 
 import { UserAvatar } from '#/views/im/home/components/user';
 import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
-import { parseMessage } from '#/views/im/utils/message';
-import { formatMergeItemTime } from '#/views/im/utils/time';
+import { formatMergeItemTime, parseMessage } from '#/views/im/utils';
 
 import MessageBubble from '../message-bubble.vue';
 

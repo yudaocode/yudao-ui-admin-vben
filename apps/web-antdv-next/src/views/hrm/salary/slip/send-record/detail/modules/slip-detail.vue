@@ -8,7 +8,7 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalarySlip } from '#/api/hrm/salary/slip';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 import { useSlipOptionGridColumns } from '../../data';
 

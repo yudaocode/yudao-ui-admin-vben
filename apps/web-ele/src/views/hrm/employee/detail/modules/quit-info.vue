@@ -19,7 +19,7 @@ import {
   formatHrmDateTime,
   formatHrmEmployeeQuitReason,
   formatHrmEmployeeQuitType,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 const props = defineProps<{ employeeId: number }>();
 const emit = defineEmits(['edit']);

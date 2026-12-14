@@ -6,7 +6,7 @@ import type { CrmProductRespVO } from '#/api/crm/product';
 import { nextTick, onMounted, ref, watch } from 'vue';
 
 import { BizTypeEnum } from '@vben/constants';
-import { buildShortId, erpPriceMultiply } from '@vben/utils';
+import { buildShortId, multiplyAmount } from '@vben/utils';
 
 import { InputNumber, Select } from 'antdv-next';
 
@@ -62,13 +62,13 @@ function handleProductChange(productId: any, row: any) {
   row.productPrice = product.price;
   row.sellingPrice = product.price;
   row.count = 1;
-  row.totalPrice = erpPriceMultiply(row.sellingPrice, row.count) ?? 0;
+  row.totalPrice = multiplyAmount(row.sellingPrice, row.count) ?? 0;
   handleUpdateValue(row);
 }
 
 /** 金额变动时重新计算合计 */
 function handlePriceChange(row: any) {
-  row.totalPrice = erpPriceMultiply(row.sellingPrice, row.count) ?? 0;
+  row.totalPrice = multiplyAmount(row.sellingPrice, row.count) ?? 0;
   handleUpdateValue(row);
 }
 

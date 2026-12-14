@@ -21,7 +21,6 @@ import { compareId, debounce } from '@vben/utils';
 import { acceptHMRUpdate, defineStore } from 'pinia';
 
 import { pullMyConversationReadList as apiPullMyConversationReadList } from '#/api/im/conversation/read';
-import { maxImId } from '#/views/im/utils/pull';
 
 import { CONVERSATION_RECENT_FORWARD_MAX } from '../../utils/config';
 import { isNormalMessage } from '../../utils/constants';
@@ -37,7 +36,7 @@ import {
   enqueueConversationWrites,
   isRelationTerminated,
 } from '../../utils/message-sync';
-import { runIncrementalPull } from '../../utils/pull';
+import { maxImId, runIncrementalPull } from '../../utils/pull';
 import { useMessageStore } from './message-store';
 
 const PERSIST_DRAFT_DEBOUNCE_MS = 500;

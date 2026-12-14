@@ -14,7 +14,7 @@ import {
   exportAttendanceMonthDailyOverview,
   getAttendanceMonthDailyOverviewPage,
 } from '#/api/hrm/attendance/statistics';
-import { getHrmOverviewTextClass } from '#/views/hrm/utils/format';
+import { getHrmOverviewTextClass } from '#/views/hrm/utils';
 
 import {
   buildOverviewGridColumns,

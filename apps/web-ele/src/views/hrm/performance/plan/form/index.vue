@@ -38,8 +38,10 @@ import {
   updatePerformancePlan,
 } from '#/api/hrm/performance/plan';
 import { $t } from '#/locales';
-import { formatHrmPerformanceReviewStageName } from '#/views/hrm/utils/format-performance';
-import { createDefaultAssessmentConfig } from '#/views/hrm/utils/performance';
+import {
+  createDefaultAssessmentConfig,
+  formatHrmPerformanceReviewStageName,
+} from '#/views/hrm/utils';
 
 import BasicForm from './modules/basic-form.vue';
 import IndicatorForm from './modules/indicator-form.vue';

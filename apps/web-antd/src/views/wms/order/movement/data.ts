@@ -7,7 +7,7 @@ import { h, markRaw } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
@@ -16,13 +16,12 @@ import { buildNumberRangeSchema } from '#/components/number-range-input';
 import { getRangePickerDefaultProps } from '#/utils';
 import { WmsWarehouseSelect } from '#/views/wms/md/warehouse/components';
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
 /** 表单类型 */
 export type FormType = 'create' | 'update';
@@ -235,7 +234,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '总金额',
-      render: (val) => formatPrice(val) || '-',
+      render: (val) => formatYuan(val),
     },
     {
       field: 'createTime',

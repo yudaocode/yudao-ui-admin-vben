@@ -13,7 +13,7 @@ import {
   PromotionConditionTypeEnum,
   PromotionProductScopeEnum,
 } from '@vben/constants';
-import { cloneDeep, fenToYuanString, yuanToFen } from '@vben/utils';
+import { cloneDeep, fenToYuan, yuanToFen } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -165,9 +165,9 @@ const [Modal, modalApi] = useVbenModal({
         result.endTime ? String(result.endTime) : undefined,
       ] as any[];
       result.rules?.forEach((item: any) => {
-        item.discountPrice = fenToYuanString(item.discountPrice || 0);
+        item.discountPrice = fenToYuan(item.discountPrice || 0);
         if (result.conditionType === PromotionConditionTypeEnum.PRICE.type) {
-          item.limit = fenToYuanString(item.limit || 0);
+          item.limit = fenToYuan(item.limit || 0);
         }
       });
       formData.value = result;

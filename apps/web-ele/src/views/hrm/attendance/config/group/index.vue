@@ -12,7 +12,7 @@ import {
   getAttendanceGroupPage,
 } from '#/api/hrm/attendance/group';
 import { $t } from '#/locales';
-import { formatHrmAttendanceWeeks } from '#/views/hrm/utils/format';
+import { formatHrmAttendanceWeeks } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';

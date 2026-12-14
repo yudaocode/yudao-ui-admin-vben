@@ -9,7 +9,7 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { ElCard, ElEmpty } from 'element-plus';
 
-import { formatHrmMoneyWithThousands } from '#/views/hrm/utils/format';
+import { formatHrmMoneyWithThousands } from '#/views/hrm/utils';
 
 import { getSalaryDeptPieChartOptions } from '../chart-options';
 

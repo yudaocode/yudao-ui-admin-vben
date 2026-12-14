@@ -14,7 +14,7 @@ import { ElCard } from 'element-plus';
 import {
   formatHrmAnalysisDictType,
   formatHrmAnalysisRangeType,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import TeamSurveyChart from './team-survey-chart.vue';
 

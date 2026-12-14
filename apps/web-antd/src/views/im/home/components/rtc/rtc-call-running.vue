@@ -5,7 +5,7 @@ import { computed, onUnmounted, ref, watch } from 'vue';
 
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { formatCallDuration } from '#/views/im/utils/time';
+import { formatCallDuration } from '#/views/im/utils';
 
 import { useMediaStreamElement } from '../../composables/use-media-stream-element';
 import UserAvatar from '../user/user-avatar.vue';

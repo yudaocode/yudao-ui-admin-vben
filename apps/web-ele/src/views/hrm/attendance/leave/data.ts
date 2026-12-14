@@ -7,7 +7,7 @@ import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 import { formatDate, handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
-import { getHrmMonthRange } from '#/views/hrm/utils/format';
+import { getHrmMonthRange } from '#/views/hrm/utils';
 
 /** 部门多选 ApiTreeSelect 配置 */
 export function useDeptTreeSelectProps() {

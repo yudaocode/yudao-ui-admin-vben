@@ -4,7 +4,7 @@ import type { UploadFile, UploadInstance } from 'element-plus';
 
 import type { AiAsrRespVO } from '#/api/ai1/creation/asr';
 import type { AiModelRespVO } from '#/api/ai1/model';
-import type { WavRecorder } from '#/views/ai1/utils/asr';
+import type { WavRecorder } from '#/views/ai1/utils';
 
 import {
   computed,
@@ -40,7 +40,7 @@ import {
   convertToWav,
   getAsrMaxSeconds,
   startWavRecorder,
-} from '#/views/ai1/utils/asr';
+} from '#/views/ai1/utils';
 
 import History from './modules/history-drawer.vue';
 

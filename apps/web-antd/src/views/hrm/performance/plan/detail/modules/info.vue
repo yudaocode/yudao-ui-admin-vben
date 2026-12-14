@@ -9,13 +9,13 @@ import { formatDateTime } from '@vben/utils';
 import { Collapse, Descriptions } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { formatHrmDate } from '#/views/hrm/utils/format';
 import {
+  formatHrmDate,
   formatHrmPerformanceAppealTimeout,
   formatHrmPerformancePlanCycle,
   formatHrmPerformanceQuotaSettingType,
   formatHrmPerformanceRaterType,
-} from '#/views/hrm/utils/format-performance';
+} from '#/views/hrm/utils';
 
 import { useReviewStageGridColumns } from '../../data';
 

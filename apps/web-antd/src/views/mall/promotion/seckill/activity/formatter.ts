@@ -1,4 +1,4 @@
-import { formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 // 全局变量，用于存储配置列表
 let configList: any[] = [];
@@ -22,7 +22,7 @@ export function formatSeckillPrice(products: any[]): string {
     return '￥0.00';
   }
   const seckillPrice = Math.min(...products.map((item) => item.seckillPrice));
-  return `￥${(seckillPrice / 100).toFixed(2)}`;
+  return `￥${formatFenToYuan(seckillPrice)}`;
 }
 
 /** 格式化活动时间范围 */

@@ -23,7 +23,7 @@ export function useBusinessDetailListColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalPrice',
       title: '商机金额（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'dealTime',

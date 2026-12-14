@@ -14,8 +14,7 @@ import { isEqual } from '@vben/utils';
 
 import { defineStore } from 'pinia';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
-
+import { getCurrentUserId } from '../../utils/auth';
 import { ImRtcCallStage } from '../../utils/constants';
 import { useFriendStore } from './friend-store';
 import { useGroupStore } from './group-store';

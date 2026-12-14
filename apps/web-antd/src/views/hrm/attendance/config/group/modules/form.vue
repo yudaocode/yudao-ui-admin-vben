@@ -40,7 +40,7 @@ import {
   formatHrmAttendanceDeductUnit as formatDeductUnit,
   formatHrmAttendanceSpecialDate,
   formatHrmAttendanceWeeks,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import { useGroupBaseFormSchema } from '../data';
 import PointForm from './point-form.vue';

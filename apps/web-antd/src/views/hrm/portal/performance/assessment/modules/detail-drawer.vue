@@ -21,7 +21,7 @@ import {
   formatHrmDate,
   formatHrmDateTime,
   formatHrmScore,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import { useQuotaGridColumns, useReviewGridColumns } from '../data';
 

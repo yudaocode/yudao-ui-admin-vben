@@ -5,7 +5,7 @@ import type { HrmSalarySlipSendRecordApi } from '#/api/hrm/salary/slip/send-reco
 
 import { formatDate } from '@vben/utils';
 
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 export { formatHrmYearMonth };
 export function useGridFormSchema(): VbenFormSchema[] {

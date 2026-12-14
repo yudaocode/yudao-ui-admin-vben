@@ -3,7 +3,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formatYuan } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
 
@@ -17,7 +17,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '合同金额（元）',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'orderDate',
@@ -27,7 +27,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalReceivablePrice',
       label: '回款金额（元）',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'ownerUserName',
@@ -58,7 +58,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '合同金额（元）',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'orderDate',

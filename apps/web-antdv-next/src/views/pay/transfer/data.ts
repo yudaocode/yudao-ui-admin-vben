@@ -6,7 +6,7 @@ import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
-import { fenToYuan, formatDateTime } from '@vben/utils';
+import { formatDateTime, formatFenToYuan } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -105,7 +105,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '转账金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'merchantTransferId',
@@ -204,7 +204,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'price',
       label: '转账金额',
       render: (val) =>
-        h(Tag, { color: 'success' }, () => `￥${fenToYuan(val || 0)}`),
+        h(Tag, { color: 'success' }, () => `￥${formatFenToYuan(val || 0)}`),
     },
     {
       field: 'successTime',

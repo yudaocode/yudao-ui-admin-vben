@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MaterialMessage } from '#/views/im/utils/message';
+import type { MaterialMessage } from '#/views/im/utils';
 
 import { computed, ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { ElDialog } from 'element-plus';
 import { getChannelMaterial } from '#/api/im/channel/material';
 import { useChannelStore } from '#/views/im/home/store/channel-store';
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
-import { parseMessage } from '#/views/im/utils/message';
+import { parseMessage } from '#/views/im/utils';
 
 const props = defineProps<{
   content: string;

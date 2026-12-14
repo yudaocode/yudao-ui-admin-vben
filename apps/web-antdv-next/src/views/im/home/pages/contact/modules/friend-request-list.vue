@@ -9,7 +9,7 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Badge } from 'antdv-next';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
 import { UserAvatar } from '../../../components/user';
 import { useFriendStore } from '../../../store/friend-store';

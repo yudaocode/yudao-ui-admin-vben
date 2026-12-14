@@ -15,7 +15,7 @@ import { getEmployee } from '#/api/hrm/portal/employee';
 import { getEmployeeHomeCalendar } from '#/api/hrm/portal/home/calendar';
 import { getUnreadSalarySlipSummary } from '#/api/hrm/portal/salary/slip';
 import { HrmHomeCalendar } from '#/views/hrm/home/components';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import EmployeeSurvey from './modules/employee-survey.vue';
 

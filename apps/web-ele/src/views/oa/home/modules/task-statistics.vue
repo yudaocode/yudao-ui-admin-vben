@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router';
 
 import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import { formatRatioAsPercent } from '@vben/utils';
 
 import { ElButton, ElEmpty, ElProgress } from 'element-plus';
 
@@ -60,9 +61,7 @@ const { renderEcharts } = useEcharts(rankingChartRef);
 
 /** 获得任务状态占比 */
 function getStatusPercentage(count: number) {
-  return taskTotal.value === 0
-    ? 0
-    : Math.round((count / taskTotal.value) * 100);
+  return Number(formatRatioAsPercent(count, taskTotal.value, 0));
 }
 
 /** 渲染任务完成排行图 */

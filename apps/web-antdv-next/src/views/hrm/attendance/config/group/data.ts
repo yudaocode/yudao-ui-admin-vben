@@ -14,7 +14,7 @@ import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { HrmEmployeeMultiSelect } from '#/views/hrm/employee/components';
 
-export { formatHrmAttendanceWeeks } from '#/views/hrm/utils/format';
+export { formatHrmAttendanceWeeks } from '#/views/hrm/utils';
 
 /** 考勤组基础信息表单 */
 export function useGroupBaseFormSchema(): VbenFormSchema[] {

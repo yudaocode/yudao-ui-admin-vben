@@ -7,7 +7,7 @@ import { Page } from '@vben/common-ui';
 
 import { ElButton, ElCard, ElResult, ElStep, ElSteps } from 'element-plus';
 
-import { redirectBoundEmployeeFromOpeningGuide } from '#/views/hrm/utils/employee';
+import { redirectBoundEmployeeFromOpeningGuide } from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPortalOpeningGuide' });
 

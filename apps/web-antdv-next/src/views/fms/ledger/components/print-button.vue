@@ -9,8 +9,7 @@ import { Button, message } from 'antdv-next';
 
 import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatPeriodLabel } from '#/views/fms/utils/format';
-import { buildFmsTablePrintHtml } from '#/views/fms/utils/print';
+import { buildFmsTablePrintHtml, formatPeriodLabel } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsLedgerPrintButton' });
 

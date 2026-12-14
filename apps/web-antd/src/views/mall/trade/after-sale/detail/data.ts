@@ -3,7 +3,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { fenToYuan, formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
@@ -112,7 +112,7 @@ export function useAfterSaleInfoSchema(): DescriptionItemSchema[] {
     {
       field: 'refundPrice',
       label: '退款金额',
-      render: (val) => fenToYuan(val ?? 0),
+      render: (val) => formatFenToYuan(val ?? 0),
     },
     {
       field: 'applyReason',
@@ -182,7 +182,7 @@ export function useProductColumns() {
       field: 'price',
       title: '商品原价',
       minWidth: 150,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'count',
@@ -193,7 +193,7 @@ export function useProductColumns() {
       field: 'payPrice',
       title: '合计',
       minWidth: 150,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
   ];
 }

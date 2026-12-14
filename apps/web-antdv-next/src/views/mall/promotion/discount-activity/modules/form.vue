@@ -19,9 +19,11 @@ import { computed, ref } from 'vue';
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { PromotionDiscountTypeEnum } from '@vben/constants';
 import {
+  basisPointsToPercent,
   cloneDeep,
-  erpCalculatePercentage,
-  fenToYuanString,
+  fenToYuan,
+  formatRatioAsPercent,
+  percentToBasisPoints,
   yuanToFen,
 } from '@vben/utils';
 
@@ -143,11 +145,11 @@ async function getSpuDetails(
     if (products !== undefined) {
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
-        // 转换为元显示
+        // 折扣基点转百分数、金额分转元显示
         config = {
           ...product,
-          discountPercent: Number(fenToYuanString(product.discountPercent)),
-          discountPrice: Number(fenToYuanString(product.discountPrice)),
+          discountPercent: basisPointsToPercent(product.discountPercent),
+          discountPrice: fenToYuan(product.discountPrice),
         };
       }
     }
@@ -190,12 +192,12 @@ function handleSkuDiscountPriceChange(row: SkuExtension) {
   row.productConfig.discountType = PromotionDiscountTypeEnum.PRICE.type;
   // 计算折扣百分比
   const price = typeof row.price === 'number' ? row.price : Number(row.price);
-  const percent = erpCalculatePercentage(
-    price - yuanToFen(row.productConfig.discountPrice!),
-    price,
+  row.productConfig.discountPercent = Number(
+    formatRatioAsPercent(
+      price - yuanToFen(row.productConfig.discountPrice!),
+      price,
+    ),
   );
-  row.productConfig.discountPercent =
-    typeof percent === 'number' ? percent : Number(percent);
 }
 
 /** 处理 SKU 折扣百分比变动 */
@@ -208,11 +210,11 @@ function handleSkuDiscountPercentChange(row: SkuExtension) {
   }
   // 设置优惠类型：折扣
   row.productConfig.discountType = PromotionDiscountTypeEnum.PERCENT.type;
-  // 计算优惠金额
+  // 计算优惠金额：与后端一致，先按基点算出应付金额并舍入到分，再与原价相减
   const price = typeof row.price === 'number' ? row.price : Number(row.price);
-  row.productConfig.discountPrice = Number(
-    fenToYuanString(price - price * (row.productConfig.discountPercent! / 100)),
-  );
+  const basisPoints = percentToBasisPoints(row.productConfig.discountPercent!);
+  const payPrice = Math.round((price * basisPoints) / 10_000);
+  row.productConfig.discountPrice = fenToYuan(price - payPrice);
 }
 
 /** 重置表单 */
@@ -241,9 +243,9 @@ const [Modal, modalApi] = useVbenModal({
       const products = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       ) as DiscountActivityProductVO[];
-      // 转换金额为分
+      // 折扣百分数转基点、金额元转分
       products.forEach((item) => {
-        item.discountPercent = yuanToFen(item.discountPercent);
+        item.discountPercent = percentToBasisPoints(item.discountPercent);
         item.discountPrice = yuanToFen(item.discountPrice);
       });
       const data = cloneDeep(
@@ -318,7 +320,7 @@ const [Modal, modalApi] = useVbenModal({
                 <template #default="{ row }">
                   <InputNumber
                     v-model:value="row.productConfig.discountPrice"
-                    :max="Number(fenToYuanString(row.price))"
+                    :max="fenToYuan(row.price)"
                     :min="0"
                     :precision="2"
                     :step="0.1"

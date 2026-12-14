@@ -9,7 +9,7 @@ import type {
   QuoteMessage,
   TextMessage,
   VideoMessage,
-} from '#/views/im/utils/message';
+} from '#/views/im/utils';
 
 import { computed } from 'vue';
 
@@ -18,10 +18,13 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { formatFileSize } from '@vben/utils';
 
 import { CardLineLabel } from '#/views/im/home/components/card';
-import { getClientConversationId } from '#/views/im/utils/db';
-import { getFileIconInfo, parseMessage } from '#/views/im/utils/message';
-import { formatSeconds } from '#/views/im/utils/time';
-import { getSenderDisplayName } from '#/views/im/utils/user';
+import {
+  formatSeconds,
+  getClientConversationId,
+  getFileIconInfo,
+  getSenderDisplayName,
+  parseMessage,
+} from '#/views/im/utils';
 
 import { useConversationStore } from '../../../../store/conversation-store';
 import { useMessageStore } from '../../../../store/message-store';

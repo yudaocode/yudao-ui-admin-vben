@@ -9,7 +9,7 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { Empty, Spin } from 'antdv-next';
 
-import { formatAmount } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsHomeMetricCharts' });
 
@@ -36,7 +36,8 @@ const trendChartOptions = computed<EChartsOption>(() => {
     legend: { top: 0 },
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (value) => formatAmount(Number(value)),
+      valueFormatter: (value) =>
+        formatFmsAmount(typeof value === 'number' ? value : undefined),
     },
     yAxis: {
       type: 'value',
@@ -85,7 +86,8 @@ const structureChartOptions = computed<EChartsOption>(() => ({
   color: FMS_HOME_METRIC_COLORS,
   tooltip: {
     trigger: 'item',
-    valueFormatter: (value) => formatAmount(Number(value)),
+    valueFormatter: (value) =>
+      formatFmsAmount(typeof value === 'number' ? value : undefined),
   },
   legend: { bottom: 0 },
   series: [

@@ -8,7 +8,7 @@ import { IconifyIcon } from '@vben/icons';
 import { Button, message, Slider } from 'antdv-next';
 
 import { playMusic } from '#/api/ai1/creation/music';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils/format';
+import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：底部播放器 */
 defineOptions({ name: 'AiMusicPlayer' });

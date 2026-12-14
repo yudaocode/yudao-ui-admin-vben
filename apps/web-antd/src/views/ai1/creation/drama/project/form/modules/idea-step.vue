@@ -48,7 +48,7 @@ import {
 import { generateDramaScript } from '#/api/ai1/creation/drama/script';
 import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleSkillList } from '#/api/ai1/skill';
-import { DRAMA_ASPECT_RATIOS } from '#/views/ai1/utils/drama';
+import { DRAMA_ASPECT_RATIOS } from '#/views/ai1/utils';
 
 import { readJsonField, useScriptCreate } from './use-script-create';
 

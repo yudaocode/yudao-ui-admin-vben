@@ -7,7 +7,7 @@ import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
-import { DRAMA_ASPECT_RATIOS } from '#/views/ai1/utils/drama';
+import { DRAMA_ASPECT_RATIOS } from '#/views/ai1/utils';
 
 /** 项目列表的搜索表单 */
 export function useProjectGridFormSchema(): VbenFormSchema[] {

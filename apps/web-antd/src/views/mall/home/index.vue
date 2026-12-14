@@ -7,7 +7,7 @@ import type { TradeOrderSummaryRespVO } from '#/api/mall/statistics/trade';
 import { onMounted, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Col, Row } from 'ant-design-vue';
 
@@ -67,9 +67,9 @@ onMounted(async () => {
             title="销售额"
             prefix="￥"
             :decimals="2"
-            :value="fenToYuan(orderComparison?.value?.orderPayPrice || 0)"
+            :value="formatFenToYuan(orderComparison?.value?.orderPayPrice || 0)"
             :reference="
-              fenToYuan(orderComparison?.reference?.orderPayPrice || 0)
+              formatFenToYuan(orderComparison?.reference?.orderPayPrice || 0)
             "
           />
         </Col>

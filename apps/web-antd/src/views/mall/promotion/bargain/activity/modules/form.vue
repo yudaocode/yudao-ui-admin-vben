@@ -17,7 +17,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { cloneDeep, fenToYuanString, yuanToFen } from '@vben/utils';
+import { cloneDeep, fenToYuan, yuanToFen } from '@vben/utils';
 
 import { Button, InputNumber, message } from 'ant-design-vue';
 
@@ -127,12 +127,8 @@ async function getSpuDetails(
       const product = products.find((item) => item.skuId === sku.id);
       if (product) {
         // 分转元
-        product.bargainFirstPrice = fenToYuanString(
-          product.bargainFirstPrice,
-        ) as unknown as number;
-        product.bargainMinPrice = fenToYuanString(
-          product.bargainMinPrice,
-        ) as unknown as number;
+        product.bargainFirstPrice = fenToYuan(product.bargainFirstPrice);
+        product.bargainMinPrice = fenToYuan(product.bargainMinPrice);
       }
       config = product || config;
     }
@@ -241,12 +237,12 @@ const [Modal, modalApi] = useVbenModal({
         randomMinPrice:
           formData.value.randomMinPrice !== null &&
           formData.value.randomMinPrice !== undefined
-            ? fenToYuanString(formData.value.randomMinPrice)
+            ? fenToYuan(formData.value.randomMinPrice)
             : undefined,
         randomMaxPrice:
           formData.value.randomMaxPrice !== null &&
           formData.value.randomMaxPrice !== undefined
-            ? fenToYuanString(formData.value.randomMaxPrice)
+            ? fenToYuan(formData.value.randomMaxPrice)
             : undefined,
       });
     } finally {

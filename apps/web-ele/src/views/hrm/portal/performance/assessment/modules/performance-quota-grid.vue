@@ -15,7 +15,7 @@ import {
 } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { isCompletionRateQuota } from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota } from '#/views/hrm/utils';
 
 import { useQuotaEditGridColumns } from '../data';
 

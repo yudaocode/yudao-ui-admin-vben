@@ -18,7 +18,7 @@ import { Image } from 'ant-design-vue';
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { formatMusicDuration } from '#/views/ai1/utils/format';
+import { formatMusicDuration } from '#/views/ai1/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

@@ -6,7 +6,7 @@ import {
   getSalaryLeafOptions,
   getSalaryOptionValue,
 } from '#/views/hrm/salary/utils/option';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 export { buildFooterMethod, useGridFormSchema } from '../data';
 

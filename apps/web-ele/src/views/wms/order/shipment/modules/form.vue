@@ -34,11 +34,11 @@ import { WmsInventorySelect } from '#/views/wms/inventory/components';
 import {
   dividePrice,
   formatQuantity,
+  generateOrderNo,
   multiplyPrice,
   PRICE_PRECISION,
   QUANTITY_PRECISION,
-} from '#/views/wms/utils/format';
-import { generateOrderNo } from '#/views/wms/utils/order';
+} from '#/views/wms/utils';
 
 import { getDetailFooter, useFormSchema } from '../data';
 

@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@vben/constants';
-import { erpPriceInputFormatter } from '@vben/utils';
+import { formatYuan } from '@vben/utils';
 
 import { Form as AntForm, FormItem, Input, message } from 'antdv-next';
 
@@ -25,9 +25,7 @@ const emit = defineEmits<{ success: [] }>();
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}业绩目标`);
 const formData = ref<CrmPerformanceConfigRespVO>();
 const yearTargetPrice = ref(0);
-const yearTargetPriceText = computed(() =>
-  erpPriceInputFormatter(yearTargetPrice.value),
-);
+const yearTargetPriceText = computed(() => formatYuan(yearTargetPrice.value));
 
 const [Form, formApi] = useVbenForm({
   handleValuesChange(values) {

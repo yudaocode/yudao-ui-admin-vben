@@ -9,7 +9,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { BizTypeEnum } from '@vben/constants';
-import { erpPriceMultiply } from '@vben/utils';
+import { multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -46,7 +46,7 @@ async function handleUpdateProducts(products: any) {
   const discountPrice =
     discountPercent === null || discountPercent === undefined
       ? 0
-      : erpPriceMultiply(totalProductPrice, discountPercent / 100);
+      : multiplyAmount(totalProductPrice, percentToRatio(discountPercent));
   const totalPrice = totalProductPrice - (discountPrice ?? 0);
   await formApi.setFieldValue('totalProductPrice', totalProductPrice);
   await formApi.setFieldValue('totalPrice', totalPrice);

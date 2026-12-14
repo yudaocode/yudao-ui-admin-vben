@@ -22,10 +22,13 @@ import {
   noAnswerCallCheck,
   rejectCall,
 } from '#/api/im/rtc';
-import { getCurrentUserId } from '#/views/im/utils/auth';
-import { RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS } from '#/views/im/utils/config';
-import { ImRtcCallStage } from '#/views/im/utils/constants';
-import { getSenderAvatar, getSenderDisplayName } from '#/views/im/utils/user';
+import {
+  getCurrentUserId,
+  getSenderAvatar,
+  getSenderDisplayName,
+  ImRtcCallStage,
+  RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS,
+} from '#/views/im/utils';
 
 import { useLiveKitRoom } from '../../composables/use-livekit-room';
 import { useRtcStore } from '../../store/rtc-store';

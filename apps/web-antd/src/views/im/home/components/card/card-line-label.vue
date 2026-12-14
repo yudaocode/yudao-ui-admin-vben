@@ -3,7 +3,7 @@ import { computed } from 'vue';
 
 import { IconifyIcon as Icon } from '@vben/icons';
 
-import { getCardLabelInfo } from '#/views/im/utils/message';
+import { getCardLabelInfo } from '#/views/im/utils';
 
 defineOptions({ name: 'ImCardLineLabel' });
 

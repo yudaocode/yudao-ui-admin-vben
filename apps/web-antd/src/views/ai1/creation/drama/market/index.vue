@@ -23,8 +23,8 @@ import { getDramaProjectMarketPage } from '#/api/ai1/creation/drama/project';
 import {
   DRAMA_ASPECT_RATIOS,
   DRAMA_DURATION_TYPES,
-} from '#/views/ai1/utils/drama';
-import { formatDramaDuration } from '#/views/ai1/utils/format';
+  formatDramaDuration,
+} from '#/views/ai1/utils';
 
 import { DramaProjectPublicDetail } from '../project/components';
 

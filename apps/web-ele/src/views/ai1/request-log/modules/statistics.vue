@@ -4,7 +4,7 @@ import type { AiRequestLogStatisticsRespVO } from '#/api/ai1/request-log';
 import { ref } from 'vue';
 
 import { getRequestLogStatistics } from '#/api/ai1/request-log';
-import { formatTokenCount } from '#/views/ai1/utils/format';
+import { formatTokenCount } from '#/views/ai1/utils';
 
 /** AI 请求日志的统计：全部匹配筛选条件的记录 */
 defineOptions({ name: 'AiRequestLogStatistics' });

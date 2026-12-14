@@ -4,7 +4,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { useUserStore } from '@vben/stores';
-import { erpPriceMultiply } from '@vben/utils';
+import { multiplyAmount, percentToRatio } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getSimpleBusinessStatusTypeList } from '#/api/crm/business/status';
@@ -156,9 +156,9 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
         triggerFields: ['totalProductPrice', 'discountPercent'],
         trigger(values, form) {
           const discountPrice =
-            erpPriceMultiply(
+            multiplyAmount(
               values.totalProductPrice,
-              values.discountPercent / 100,
+              percentToRatio(values.discountPercent),
             ) ?? 0;
           void form.setFieldValue(
             'totalPrice',
@@ -214,7 +214,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'totalPrice',
       title: '商机金额（元）',
       width: 140,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'dealTime',

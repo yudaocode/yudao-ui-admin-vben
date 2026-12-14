@@ -13,7 +13,7 @@ import dayjs from 'dayjs';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInsuranceRecordList } from '#/api/hrm/portal/insurance/record';
 import { DictTag } from '#/components/dict-tag';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import InsuranceRecordDetail from './modules/insurance-record-detail.vue';

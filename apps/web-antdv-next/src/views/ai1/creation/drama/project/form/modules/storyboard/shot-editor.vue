@@ -33,10 +33,7 @@ import {
   updateDramaStoryboard,
   useDramaPreviousLastFrame,
 } from '#/api/ai1/creation/drama/storyboard';
-import {
-  getDramaStoryboardFrame,
-  hasDramaArchive,
-} from '#/views/ai1/utils/drama';
+import { getDramaStoryboardFrame, hasDramaArchive } from '#/views/ai1/utils';
 
 import DramaAssetImage from '../asset/asset-image.vue';
 import ImportVideoForm from './import-video-form.vue';

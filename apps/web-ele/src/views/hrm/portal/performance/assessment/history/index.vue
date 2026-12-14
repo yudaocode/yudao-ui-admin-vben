@@ -11,7 +11,7 @@ import { ElTag } from 'element-plus';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPerformanceAssessmentPage } from '#/api/hrm/portal/performance/assessment';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import { useHistoryGridColumns, useHistoryGridFormSchema } from '../data';
 import PerformanceAssessmentDetail from '../modules/detail-drawer.vue';

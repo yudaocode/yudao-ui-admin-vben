@@ -13,7 +13,7 @@ import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 import { useAgentFilterSchema } from '#/views/ai1/agent/data';
-import { formatTokenCount } from '#/views/ai1/utils/format';
+import { formatTokenCount } from '#/views/ai1/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

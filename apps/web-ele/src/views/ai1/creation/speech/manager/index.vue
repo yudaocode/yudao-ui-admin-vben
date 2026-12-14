@@ -14,7 +14,7 @@ import {
   AiSpeechStatusEnum,
   AiSpeechStatusLabels,
   isSpeechRunning,
-} from '#/views/ai1/utils/speech';
+} from '#/views/ai1/utils';
 
 import {
   getSpeechStatusTagType,

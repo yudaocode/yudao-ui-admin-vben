@@ -7,7 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button } from 'ant-design-vue';
 
-import { formatAmount } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsHomeMetricCards' });
 
@@ -88,7 +88,7 @@ function scrollCards(direction: -1 | 1) {
             {{ metric.name }}
           </div>
           <div class="mt-2.5 truncate text-[22px] font-semibold">
-            {{ formatAmount(metric.amount) }}
+            {{ formatFmsAmount(metric.amount) }}
           </div>
         </button>
       </div>

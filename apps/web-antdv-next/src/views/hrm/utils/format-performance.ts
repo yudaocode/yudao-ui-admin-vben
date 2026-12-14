@@ -84,7 +84,7 @@ export function formatHrmPerformanceRaterType(type?: number): string {
 }
 
 /** 格式化 HRM 日期范围 */
-export function formatHrmDateRange(
+export function formatHrmPerformanceDateRange(
   startDate?: Date | number | string,
   endDate?: Date | number | string,
 ): string {

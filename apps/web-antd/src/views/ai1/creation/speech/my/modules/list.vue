@@ -7,17 +7,15 @@ import { formatDate } from '@vben/utils';
 import { Button, Empty, Spin, Tag } from 'ant-design-vue';
 
 import {
+  AiSpeechStatusEnum,
+  canPlaySpeech,
+  downloadSpeech,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
-} from '#/views/ai1/utils/format';
-import {
-  AiSpeechStatusEnum,
-  canPlaySpeech,
-  downloadSpeech,
   isSpeechRunning,
-} from '#/views/ai1/utils/speech';
+} from '#/views/ai1/utils';
 
 /** AI 语音：我的语音列表 */
 defineOptions({ name: 'AiSpeechList' });

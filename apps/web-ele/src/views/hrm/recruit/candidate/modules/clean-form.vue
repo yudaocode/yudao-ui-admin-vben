@@ -10,7 +10,7 @@ import {
   eliminateRecruitCandidate,
   getCleanRecruitCandidateIdList,
 } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useCleanFormSchema } from '../data';
 

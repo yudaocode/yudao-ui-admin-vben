@@ -7,7 +7,10 @@ import type {
 
 import { FMS_DEBIT_CREDIT_DIRECTION } from '@vben/constants';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import {
+  fmsAmountColumnFormatter,
+  fmsEntryAmountColumnFormatter,
+} from '#/views/fms/utils';
 
 /** 列表基础字段，动态科目列由 buildMultiColumnColumns 追加 */
 export function useGridColumns(): VxeTableGridOptions<FmsLedgerDetailRespVO>['columns'] {
@@ -26,14 +29,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerDetailRespVO>['co
       title: '借方',
       width: 125,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
     {
       field: 'creditAmount',
       title: '贷方',
       width: 125,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
     { field: 'balanceDirection', title: '方向', width: 70, align: 'center' },
     {
@@ -41,7 +44,7 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerDetailRespVO>['co
       title: '余额',
       width: 130,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
   ];
 }
@@ -58,8 +61,7 @@ export function buildMultiColumnColumns(
         title: `${column.subjectCode}/${column.subjectName}`,
         minWidth: 145,
         align: 'right' as const,
-        formatter: ({ cellValue }: { cellValue?: number }) =>
-          formatMoney(cellValue),
+        formatter: fmsEntryAmountColumnFormatter,
       }));
   const debitChildren = buildChildColumns(FMS_DEBIT_CREDIT_DIRECTION.DEBIT);
   const creditChildren = buildChildColumns(FMS_DEBIT_CREDIT_DIRECTION.CREDIT);

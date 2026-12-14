@@ -7,7 +7,7 @@ import { IconifyIcon } from '@vben/icons';
 import { ElButton, ElCheckbox, ElLink } from 'element-plus';
 
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsClosingSchemeCard' });
 
@@ -58,7 +58,7 @@ const fmsStore = useFmsStore();
     </div>
     <!-- 待结转金额 -->
     <div class="min-h-[82px] rounded-md bg-background p-4 shadow-sm">
-      <div class="text-[18px] font-semibold">{{ formatMoney(balance) }}</div>
+      <div class="text-[18px] font-semibold">{{ formatFmsAmount(balance) }}</div>
       <div
         class="mt-2 flex min-h-6 items-center justify-between text-xs text-muted-foreground"
       >

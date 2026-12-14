@@ -6,9 +6,9 @@ import { computed, ref, watch } from 'vue';
 import {
   buildGroupAvatar,
   getCachedGroupAvatar,
+  getMemberDisplayName,
   setCachedGroupAvatar,
-} from '../../../utils/group';
-import { getMemberDisplayName } from '../../../utils/user';
+} from '../../../utils';
 import { useFriendStore } from '../../store/friend-store';
 import { useGroupStore } from '../../store/group-store';
 import UserAvatar from '../user/user-avatar.vue';

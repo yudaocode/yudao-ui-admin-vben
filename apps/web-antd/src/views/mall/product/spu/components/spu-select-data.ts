@@ -7,7 +7,7 @@ import type { ProductSkuSavePropertyReqVO } from '#/api/mall/product/spu';
 
 import { computed } from 'vue';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -92,7 +92,7 @@ export function useGridColumns(
       title: '商品售价(元)',
       minWidth: 90,
       align: 'center',
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'salesCount',
@@ -163,7 +163,7 @@ export function useSkuGridColumns(): VxeGridProps['columns'] {
       width: 120,
       align: 'center',
       formatter: ({ cellValue }) => {
-        return fenToYuan(cellValue);
+        return formatFenToYuan(cellValue);
       },
     },
   ];

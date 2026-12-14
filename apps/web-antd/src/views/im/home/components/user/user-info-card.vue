@@ -6,9 +6,9 @@ import { useRouter } from 'vue-router';
 
 import { ImConversationType } from '@vben/constants';
 
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
-import { getFriendDisplayName } from '../../../utils/user';
+import { getFriendDisplayName } from '../../../utils';
 import { useConversationStore } from '../../store/conversation-store';
 import { useFriendStore } from '../../store/friend-store';
 import { useImUiStore } from '../../store/ui-store';

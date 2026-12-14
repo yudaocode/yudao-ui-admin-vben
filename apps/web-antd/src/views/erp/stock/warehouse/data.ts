@@ -149,13 +149,13 @@ export function useGridColumns(
       field: 'warehousePrice',
       title: '仓储费',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'truckagePrice',
       title: '搬运费',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'principal',

@@ -11,8 +11,8 @@ import {
   formatHrmDate,
   formatHrmDateTime,
   formatHrmScore,
-} from '#/views/hrm/utils/format';
-import { isCompletionRateQuota } from '#/views/hrm/utils/performance';
+  isCompletionRateQuota,
+} from '#/views/hrm/utils';
 
 type PortalAssessment =
   HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;

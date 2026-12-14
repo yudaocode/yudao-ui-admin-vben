@@ -7,7 +7,7 @@ import {
   HrmSalarySlipSort,
 } from '@vben/constants';
 
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 export interface SalarySlipFilterValues {
   monthRange?: string[];

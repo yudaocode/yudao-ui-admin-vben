@@ -1,7 +1,13 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsLedgerQuantityGeneralRespVO } from '#/api/fms/ledger';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import {
+  fmsEntryAmountColumnFormatter,
+  fmsEntryQuantityColumnFormatter,
+  fmsQuantityColumnFormatter,
+  fmsUnitPriceColumnFormatter,
+  formatFmsAmount,
+} from '#/views/fms/utils';
 
 /** 平铺数量金额总账树，去掉下级节点引用 */
 export function flattenBalanceTree(
@@ -14,14 +20,18 @@ export function flattenBalanceTree(
 }
 
 /** 构建数值列 */
-function buildNumberColumn(field: string, title: string, width: number) {
+function buildNumberColumn(
+  field: string,
+  title: string,
+  width: number,
+  formatter: (params: { cellValue?: null | number | string }) => string,
+) {
   return {
     field,
     title,
     width,
     align: 'right' as const,
-    formatter: ({ cellValue }: { cellValue?: number }) =>
-      formatMoney(cellValue),
+    formatter,
   };
 }
 
@@ -46,15 +56,15 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRe
           width: 70,
           align: 'center',
         },
-        buildNumberColumn('openingQuantity', '数量', 105),
-        buildNumberColumn('openingUnitPrice', '单价', 110),
+        buildNumberColumn('openingQuantity', '数量', 105, fmsQuantityColumnFormatter),
+        buildNumberColumn('openingUnitPrice', '单价', 110, fmsUnitPriceColumnFormatter),
         {
           field: 'openingAmount',
           title: '金额',
           width: 125,
           align: 'right',
           formatter: ({ row }) =>
-            formatMoney(row.openingDebitAmount || row.openingCreditAmount),
+            formatFmsAmount(row.openingDebitAmount || row.openingCreditAmount),
         },
       ],
     },
@@ -62,32 +72,32 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRe
       title: '本期借方',
       align: 'center',
       children: [
-        buildNumberColumn('periodDebitQuantity', '数量', 105),
-        buildNumberColumn('periodDebitAmount', '金额', 125),
+        buildNumberColumn('periodDebitQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
+        buildNumberColumn('periodDebitAmount', '金额', 125, fmsEntryAmountColumnFormatter),
       ],
     },
     {
       title: '本期贷方',
       align: 'center',
       children: [
-        buildNumberColumn('periodCreditQuantity', '数量', 105),
-        buildNumberColumn('periodCreditAmount', '金额', 125),
+        buildNumberColumn('periodCreditQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
+        buildNumberColumn('periodCreditAmount', '金额', 125, fmsEntryAmountColumnFormatter),
       ],
     },
     {
       title: '本年累计借方',
       align: 'center',
       children: [
-        buildNumberColumn('yearDebitQuantity', '数量', 105),
-        buildNumberColumn('yearDebitAmount', '金额', 125),
+        buildNumberColumn('yearDebitQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
+        buildNumberColumn('yearDebitAmount', '金额', 125, fmsEntryAmountColumnFormatter),
       ],
     },
     {
       title: '本年累计贷方',
       align: 'center',
       children: [
-        buildNumberColumn('yearCreditQuantity', '数量', 105),
-        buildNumberColumn('yearCreditAmount', '金额', 125),
+        buildNumberColumn('yearCreditQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
+        buildNumberColumn('yearCreditAmount', '金额', 125, fmsEntryAmountColumnFormatter),
       ],
     },
     {
@@ -100,15 +110,15 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRe
           width: 70,
           align: 'center',
         },
-        buildNumberColumn('endingQuantity', '数量', 105),
-        buildNumberColumn('endingUnitPrice', '单价', 110),
+        buildNumberColumn('endingQuantity', '数量', 105, fmsQuantityColumnFormatter),
+        buildNumberColumn('endingUnitPrice', '单价', 110, fmsUnitPriceColumnFormatter),
         {
           field: 'endingAmount',
           title: '金额',
           width: 125,
           align: 'right',
           formatter: ({ row }) =>
-            formatMoney(row.endingDebitAmount || row.endingCreditAmount),
+            formatFmsAmount(row.endingDebitAmount || row.endingCreditAmount),
         },
       ],
     },

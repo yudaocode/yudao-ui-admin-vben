@@ -81,7 +81,7 @@ const columns: VxeTableGridOptions['columns'] = [
     field: 'orderPayPrice',
     title: '支付金额（元）',
     minWidth: 120,
-    formatter: 'formatFenToYuanAmount',
+    formatter: 'formatFenToYuan',
     sortable: true,
   },
   {

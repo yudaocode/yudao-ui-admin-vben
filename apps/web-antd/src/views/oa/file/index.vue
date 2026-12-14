@@ -29,10 +29,7 @@ import {
   recycleFileNode,
   restoreFileNode,
 } from '#/api/oa/file/node';
-import {
-  OA_FILE_SCOPE,
-  OA_FILE_SCOPE_OPTIONS,
-} from '#/views/oa/utils/constants';
+import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '#/views/oa/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import NodeForm from './modules/node-form.vue';

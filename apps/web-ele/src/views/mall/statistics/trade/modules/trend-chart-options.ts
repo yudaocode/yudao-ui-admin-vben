@@ -9,10 +9,10 @@ export function getTradeTrendChartOptions(
   // 处理数据：将分转换为元
   const processedData = data.map((item) => ({
     ...item,
-    turnoverPrice: Number(fenToYuan(item.turnoverPrice)),
-    orderPayPrice: Number(fenToYuan(item.orderPayPrice)),
-    rechargePrice: Number(fenToYuan(item.rechargePrice)),
-    expensePrice: Number(fenToYuan(item.expensePrice)),
+    turnoverPrice: fenToYuan(item.turnoverPrice),
+    orderPayPrice: fenToYuan(item.orderPayPrice),
+    rechargePrice: fenToYuan(item.rechargePrice),
+    expensePrice: fenToYuan(item.expensePrice),
   }));
 
   return {

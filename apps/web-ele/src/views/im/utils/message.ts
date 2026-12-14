@@ -18,10 +18,10 @@ import { useUserStore } from '@vben/stores';
 import { parseId } from '@vben/utils';
 
 import tipAudioUrl from '#/assets/audio/im/message-tip.mp3';
-import { getCurrentUserId } from '#/views/im/utils/auth';
 
 import { useFriendStore } from '../home/store/friend-store';
 import { useGroupStore } from '../home/store/group-store';
+import { getCurrentUserId } from './auth';
 import { formatCallDuration } from './time';
 
 export type { QuoteMessage } from '../home/types';

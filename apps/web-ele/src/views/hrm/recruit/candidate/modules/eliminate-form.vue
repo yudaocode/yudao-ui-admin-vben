@@ -7,7 +7,7 @@ import { ElMessage } from 'element-plus';
 
 import { eliminateRecruitCandidate } from '#/api/hrm/recruit/candidate';
 import { $t } from '#/locales';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useEliminateFormSchema } from '../data';
 

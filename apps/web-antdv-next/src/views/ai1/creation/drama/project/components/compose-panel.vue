@@ -37,7 +37,7 @@ import {
   DRAMA_ASPECT_RATIOS,
   DRAMA_TRANSITION_NONE,
   DRAMA_TRANSITIONS,
-} from '#/views/ai1/utils/drama';
+} from '#/views/ai1/utils';
 
 import AudioGenerateForm from './audio-generate-form.vue';
 

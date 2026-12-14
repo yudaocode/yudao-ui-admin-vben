@@ -3,7 +3,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
-import { erpPriceInputFormatter, formatDateTime } from '@vben/utils';
+import { formatDateTime, formatYuan } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
 
@@ -21,7 +21,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '计划回款金额',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'returnTime',
@@ -31,7 +31,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'receivable',
       label: '实际回款金额',
-      render: (val) => erpPriceInputFormatter(val?.price ?? 0),
+      render: (val) => formatYuan(val?.price ?? 0),
     },
   ];
 }
@@ -59,7 +59,7 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'price',
       label: '计划回款金额',
-      render: (val) => erpPriceInputFormatter(val),
+      render: (val) => formatYuan(val),
     },
     {
       field: 'returnType',
@@ -77,14 +77,14 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
     {
       field: 'receivable',
       label: '实际回款金额',
-      render: (val) => erpPriceInputFormatter(val ?? 0),
+      render: (val) => formatYuan(val ?? 0),
     },
     {
       field: 'receivableRemain',
       label: '未回款金额',
       render: (val, data) => {
         const paid = data?.receivable?.price ?? 0;
-        return erpPriceInputFormatter(Math.max(val - paid, 0));
+        return formatYuan(Math.max(val - paid, 0));
       },
     },
     {

@@ -10,7 +10,7 @@ import { message, Progress, Tag } from 'ant-design-vue';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteReceivedTask, getReceivedTaskPage } from '#/api/oa/task';
 import { $t } from '#/locales';
-import { getTaskStatusProgress } from '#/views/oa/utils/format';
+import { getTaskStatusProgress } from '#/views/oa/utils';
 
 import Detail from '../list/modules/detail.vue';
 import { useGridColumns, useGridFormSchema } from './data';

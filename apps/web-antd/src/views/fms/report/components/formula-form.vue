@@ -34,7 +34,7 @@ import { updateCashFlowAdjustmentFormula } from '#/api/fms/report/cash-flow-stat
 import { updateIncomeStatementFormula } from '#/api/fms/report/income-statement';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsReportFormulaForm' });
 
@@ -255,7 +255,7 @@ function summaryAmount(field: keyof FormulaRow) {
     const amount = Number(item[field] || 0);
     total += item.operator === '-' ? -amount : amount;
   }
-  return formatMoney(total);
+  return formatFmsAmount(total);
 }
 </script>
 
@@ -317,16 +317,16 @@ function summaryAmount(field: keyof FormulaRow) {
           {{ getRuleName(record.rules) }}
         </template>
         <template v-else-if="column.key === 'closingAmount'">
-          {{ formatMoney(record.closingAmount) }}
+          {{ formatFmsAmount(record.closingAmount) }}
         </template>
         <template v-else-if="column.key === 'openingAmount'">
-          {{ formatMoney(record.openingAmount) }}
+          {{ formatFmsAmount(record.openingAmount) }}
         </template>
         <template v-else-if="column.key === 'currentAmount'">
-          {{ formatMoney(record.currentAmount) }}
+          {{ formatFmsAmount(record.currentAmount) }}
         </template>
         <template v-else-if="column.key === 'yearAmount'">
-          {{ formatMoney(record.yearAmount) }}
+          {{ formatFmsAmount(record.yearAmount) }}
         </template>
         <template v-else-if="column.key === 'action'">
           <Button danger type="link" @click="handleRemove(index)">

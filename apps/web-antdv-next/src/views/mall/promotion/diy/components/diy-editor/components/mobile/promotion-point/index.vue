@@ -8,7 +8,7 @@ import type {
 
 import { ref, watch } from 'vue';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
@@ -177,7 +177,7 @@ function calculateWidth() {
             {{
               !spu.pointPrice || spu.pointPrice === 0
                 ? ''
-                : `+${fenToYuan(spu.pointPrice)}元`
+                : `+${formatFenToYuan(spu.pointPrice)}元`
             }}
           </span>
           <!-- 市场价 -->
@@ -186,7 +186,7 @@ function calculateWidth() {
             :style="{ color: property.fields.marketPrice.color }"
             class="ml-1 text-xs line-through"
           >
-            ￥{{ fenToYuan(spu.marketPrice) }}
+            ￥{{ formatFenToYuan(spu.marketPrice) }}
           </span>
         </div>
         <div class="text-xs">

@@ -29,7 +29,7 @@ import {
   formatHrmDateTime,
   formatHrmDays,
   formatHrmMoney,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import {
   buildCalendarDays,

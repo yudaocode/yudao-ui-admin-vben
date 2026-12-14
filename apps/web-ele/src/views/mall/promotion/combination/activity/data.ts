@@ -3,7 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -183,7 +183,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '原价',
       minWidth: 100,
       formatter: ({ cellValue }) => {
-        return `¥${(cellValue / 100).toFixed(2)}`;
+        return `¥${formatFenToYuan(cellValue)}`;
       },
     },
     {
@@ -195,7 +195,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         const combinationPrice = Math.min(
           ...row.products.map((item: any) => item.combinationPrice),
         );
-        return `¥${(combinationPrice / 100).toFixed(2)}`;
+        return `¥${formatFenToYuan(combinationPrice)}`;
       },
     },
     {

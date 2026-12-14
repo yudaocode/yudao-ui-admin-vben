@@ -15,7 +15,7 @@ import { ContentWrap, Page } from '@vben/common-ui';
 import { BizTypeEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { useUserStore } from '@vben/stores';
-import { erpPriceInputFormatter, handleTree } from '@vben/utils';
+import { formatRatioAsPercent, formatYuan, handleTree } from '@vben/utils';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -112,14 +112,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
       {
         field: 'targetPrice',
         title: '目标金额（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 160,
         slots: { default: 'targetPrice' },
       },
       {
         field: 'currentPrice',
         title: '完成金额（元）',
-        formatter: 'formatAmount2',
+        formatter: 'formatYuan',
         minWidth: 160,
         slots: { default: 'currentPrice' },
       },
@@ -238,8 +238,7 @@ function buildSummaryRow(data: CrmStatisticsPerformanceTargetRespVO[]) {
     (sum, item) => sum + Number(item.currentPrice || 0),
     0,
   );
-  const completionRate =
-    targetTotal > 0 ? ((currentTotal / targetTotal) * 100).toFixed(2) : '0.00';
+  const completionRate = formatRatioAsPercent(currentTotal, targetTotal);
   return {
     month: 13,
     monthName: '合计',
@@ -275,10 +274,10 @@ onMounted(() => {
       <EchartsUI class="mb-5 h-[500px] w-full" ref="chartRef" />
       <Grid>
         <template #targetPrice="{ row }">
-          {{ erpPriceInputFormatter(row.targetPrice) }}
+          {{ formatYuan(row.targetPrice) }}
         </template>
         <template #currentPrice="{ row }">
-          {{ erpPriceInputFormatter(row.currentPrice) }}
+          {{ formatYuan(row.currentPrice) }}
         </template>
       </Grid>
     </ContentWrap>

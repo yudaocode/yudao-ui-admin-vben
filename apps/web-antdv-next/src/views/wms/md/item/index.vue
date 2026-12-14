@@ -7,7 +7,7 @@ import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, formatYuan } from '@vben/utils';
 
 import { Card, message } from 'antdv-next';
 
@@ -15,11 +15,7 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteItem, exportItem, getItemPage } from '#/api/wms/md/item';
 import { $t } from '#/locales';
 import { WmsItemCategoryTree } from '#/views/wms/md/item/category/components';
-import {
-  formatDimensionText,
-  formatPrice,
-  formatWeight,
-} from '#/views/wms/utils/format';
+import { formatDimensionText, formatWeight } from '#/views/wms/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
@@ -240,10 +236,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <template #priceInfo="{ row }">
             <div class="flex flex-col gap-1 py-1 leading-5">
               <div v-if="hasValue(row.costPrice)">
-                成本价：{{ formatPrice(row.costPrice) }}
+                成本价：{{ formatYuan(row.costPrice) }}
               </div>
               <div v-if="hasValue(row.sellingPrice)">
-                销售价：{{ formatPrice(row.sellingPrice) }}
+                销售价：{{ formatYuan(row.sellingPrice) }}
               </div>
             </div>
           </template>

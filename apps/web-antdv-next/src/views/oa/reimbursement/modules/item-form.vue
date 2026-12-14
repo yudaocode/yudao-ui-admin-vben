@@ -7,7 +7,13 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { cloneDeep, formatDateTime, isEqual } from '@vben/utils';
+import {
+  cloneDeep,
+  formatDateTime,
+  formatFenToYuan,
+  isEqual,
+  yuanToFen,
+} from '@vben/utils';
 
 import { Button, DatePicker, Input, InputNumber, Select } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -43,13 +49,13 @@ const totalInvoiceCount = computed(() =>
 );
 
 /** 报销总金额 */
-const totalPrice = computed(
-  () =>
-    tableData.value.reduce(
-      (total, item) => total + Math.round((item.price || 0) * 100),
-      0,
-    ) / 100,
-);
+const totalPrice = computed(() => {
+  const totalFen = tableData.value.reduce(
+    (total, item) => total + yuanToFen(item.price ?? 0),
+    0,
+  );
+  return formatFenToYuan(totalFen);
+});
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

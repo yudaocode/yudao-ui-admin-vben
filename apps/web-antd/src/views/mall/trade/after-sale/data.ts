@@ -116,7 +116,7 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       field: 'refundPrice',
       title: '订单金额',
       width: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'user.nickname',

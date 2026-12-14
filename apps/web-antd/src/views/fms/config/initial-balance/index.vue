@@ -34,7 +34,7 @@ import {
   saveInitialBalance,
 } from '#/api/fms/config/initial-balance';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatAmount, formatQuantity } from '#/views/fms/utils/format';
+import { formatFmsAmount, formatFmsQuantity } from '#/views/fms/utils';
 
 import { AMOUNT_FIELDS, DIRECT_SUM_FIELDS, useGridColumns } from './data';
 import AmountInput from './modules/amount-input.vue';
@@ -608,7 +608,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatQuantity(row.openingQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.openingQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #openingAmount="{ row }">
@@ -617,7 +617,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.openingAmount"
           @change="handleAmountChange(row)"
         />
-        <span v-else>{{ formatAmount(row.openingAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.openingAmount) }}</span>
       </template>
 
       <template #yearDebitQuantity="{ row }">
@@ -628,7 +628,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatQuantity(row.yearDebitQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.yearDebitQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #yearDebitAmount="{ row }">
@@ -637,7 +637,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.yearDebitAmount"
           @change="handleAmountChange(row)"
         />
-        <span v-else>{{ formatAmount(row.yearDebitAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.yearDebitAmount) }}</span>
       </template>
 
       <template #yearCreditQuantity="{ row }">
@@ -648,7 +648,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatQuantity(row.yearCreditQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #yearCreditAmount="{ row }">
@@ -657,16 +657,16 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.yearCreditAmount"
           @change="handleAmountChange(row)"
         />
-        <span v-else>{{ formatAmount(row.yearCreditAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.yearCreditAmount) }}</span>
       </template>
 
       <template #yearOpeningQuantity="{ row }">
         <span>
-          {{ formatQuantity(row.yearOpeningQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #yearOpeningAmount="{ row }">
-        <span>{{ formatAmount(row.yearOpeningAmount) }}</span>
+        <span>{{ formatFmsAmount(row.yearOpeningAmount) }}</span>
       </template>
 
       <template #profitLossQuantity="{ row }">
@@ -677,7 +677,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleProfitLossAmountChange"
         />
         <span v-else>
-          {{ formatQuantity(row.profitLossQuantity, row.quantityAccounting) }}
+          {{ formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #profitLossAmount="{ row }">
@@ -686,7 +686,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           v-model="row.profitLossAmount"
           @change="handleProfitLossAmountChange"
         />
-        <span v-else>{{ formatAmount(row.profitLossAmount) }}</span>
+        <span v-else>{{ formatFmsAmount(row.profitLossAmount) }}</span>
       </template>
     </Grid>
   </Page>

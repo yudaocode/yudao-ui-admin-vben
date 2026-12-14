@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { Conversation, FriendLite, Message } from '#/views/im/home/types';
-import type { ImForwardModeValue } from '#/views/im/utils/constants';
+import type { ImForwardModeValue } from '#/views/im/utils';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -20,19 +20,18 @@ import { useMessageSender } from '#/views/im/home/composables/use-message-sender
 import { useConversationStore } from '#/views/im/home/store/conversation-store';
 import { useFriendStore } from '#/views/im/home/store/friend-store';
 import { useGroupStore } from '#/views/im/home/store/group-store';
-import { MESSAGE_MERGE_PREVIEW_LINES } from '#/views/im/utils/config';
-import { ImForwardMode } from '#/views/im/utils/constants';
 import {
-  getConversationKey,
-  summarizeMessageContent,
-} from '#/views/im/utils/conversation';
-import { buildDefaultGroupName } from '#/views/im/utils/group';
-import {
+  buildDefaultGroupName,
   buildMergeMessagePayload,
+  getConversationKey,
+  getGroupDisplayName,
+  ImForwardMode,
+  isGroupQuit,
+  MESSAGE_MERGE_PREVIEW_LINES,
   removeQuotePayload,
   serializeMessage,
-} from '#/views/im/utils/message';
-import { getGroupDisplayName, isGroupQuit } from '#/views/im/utils/user';
+  summarizeMessageContent,
+} from '#/views/im/utils';
 
 defineOptions({ name: 'ImMessageForwardDialog' });
 

@@ -6,9 +6,10 @@ import type { ErpProductRespVO } from '#/api/erp/product/product';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import {
-  erpCountInputFormatter,
-  erpPriceInputFormatter,
-  erpPriceMultiply,
+  formatCount,
+  formatYuan,
+  multiplyAmount,
+  percentToRatio,
 } from '@vben/utils';
 
 import { Input, InputNumber, Select } from 'antdv-next';
@@ -107,7 +108,7 @@ watch(
     const discountPrice =
       props.discountPercent === null || props.discountPercent === undefined
         ? 0
-        : erpPriceMultiply(totalPrice, props.discountPercent / 100);
+        : multiplyAmount(totalPrice, percentToRatio(props.discountPercent));
     const finalTotalPrice = totalPrice - discountPrice!;
     // 通知父组件更新
     emit('update:discountPrice', discountPrice);
@@ -184,9 +185,12 @@ function initRow(row: PurchaseOrderItemRow) {
     row.count !== null &&
     row.count !== undefined
   ) {
-    row.totalProductPrice = erpPriceMultiply(row.productPrice, row.count) ?? 0;
+    row.totalProductPrice = multiplyAmount(row.productPrice, row.count) ?? 0;
     row.taxPrice =
-      erpPriceMultiply(row.totalProductPrice, (row.taxPercent || 0) / 100) ?? 0;
+      multiplyAmount(
+        row.totalProductPrice,
+        percentToRatio(row.taxPercent || 0),
+      ) ?? 0;
     row.totalPrice = row.totalProductPrice + row.taxPrice;
   } else {
     row.totalProductPrice = undefined;
@@ -248,7 +252,7 @@ onMounted(async () => {
         :precision="3"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpCountInputFormatter(row.count) || '-' }}</span>
+      <span v-else>{{ formatCount(row.count) }}</span>
     </template>
     <template #productPrice="{ row }">
       <InputNumber
@@ -258,7 +262,7 @@ onMounted(async () => {
         :precision="2"
         @change="handleRowChange(row)"
       />
-      <span v-else>{{ erpPriceInputFormatter(row.productPrice) || '-' }}</span>
+      <span v-else>{{ formatYuan(row.productPrice) }}</span>
     </template>
     <template #remark="{ row }">
       <Input v-if="!disabled" v-model:value="row.remark" class="w-full" />
@@ -296,14 +300,10 @@ onMounted(async () => {
         <div class="flex justify-between text-sm text-muted-foreground">
           <span class="font-medium text-foreground">合计：</span>
           <div class="flex space-x-4">
-            <span>数量：{{ erpCountInputFormatter(summaries.count) }}</span>
-            <span>
-              金额：{{ erpPriceInputFormatter(summaries.totalProductPrice) }}
-            </span>
-            <span>税额：{{ erpPriceInputFormatter(summaries.taxPrice) }}</span>
-            <span>
-              税额合计：{{ erpPriceInputFormatter(summaries.totalPrice) }}
-            </span>
+            <span>数量：{{ formatCount(summaries.count) }}</span>
+            <span> 金额：{{ formatYuan(summaries.totalProductPrice) }} </span>
+            <span>税额：{{ formatYuan(summaries.taxPrice) }}</span>
+            <span> 税额合计：{{ formatYuan(summaries.totalPrice) }} </span>
           </div>
         </div>
       </div>

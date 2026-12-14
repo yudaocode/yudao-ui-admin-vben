@@ -13,7 +13,7 @@ import {
   updateRecruitInterview,
 } from '#/api/hrm/recruit/interview';
 import { $t } from '#/locales';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { useInterviewFormSchema } from '../data';
 

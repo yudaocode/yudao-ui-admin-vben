@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SpeechModel } from '#/views/ai1/utils/speech';
+import type { SpeechModel } from '#/views/ai1/utils';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -15,10 +15,7 @@ import {
 } from 'element-plus';
 
 import { getSimpleModelList } from '#/api/ai1/model';
-import {
-  buildSpeechModels,
-  SPEECH_TEXT_UNIT_GBK,
-} from '#/views/ai1/utils/speech';
+import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK } from '#/views/ai1/utils';
 
 import { WORKFLOW_MEDIA_TIMEOUTS } from './constants';
 import NodeReferenceTags from './node-reference-tags.vue';

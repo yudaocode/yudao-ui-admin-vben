@@ -12,8 +12,7 @@ import dayjs from 'dayjs';
 
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
-import { OA_WEEKDAY_NAMES } from '#/views/oa/utils/constants';
-import { getWorkReportWeekStart } from '#/views/oa/utils/format';
+import { getWorkReportWeekStart, OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 import WorkReportForm from '../../modules/form.vue';
 

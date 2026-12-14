@@ -13,7 +13,7 @@ import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 import { getSimpleModelProviderList } from '#/api/ai1/model/provider';
-import { buildReasoningFormValue } from '#/views/ai1/utils/reasoning';
+import { buildReasoningFormValue } from '#/views/ai1/utils';
 
 /** 是否为对话模型：温度、上下文窗口、输出 Token 上限、输入能力、思考配置只对对话模型生效 */
 function isChatModel(values: Record<string, any>) {

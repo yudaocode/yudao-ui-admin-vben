@@ -115,19 +115,19 @@ async function handleTabChange(key: any) {
         {
           title: '合同金额（元）',
           field: 'contractPrice',
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
           minWidth: 160,
         },
         {
           title: '回款金额（元）',
           field: 'receivablePrice',
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
           minWidth: 160,
         },
         {
           title: '未回款金额（元）',
           field: 'unreceivedPrice',
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
           minWidth: 160,
         },
       );

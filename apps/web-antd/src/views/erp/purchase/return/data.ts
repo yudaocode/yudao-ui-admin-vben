@@ -4,7 +4,7 @@ import type { ErpPurchaseReturnItemRespVO } from '#/api/erp/purchase/return';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { erpNumberFormatter, erpPriceInputFormatter } from '@vben/utils';
+import { formatYuan } from '@vben/utils';
 
 import { z } from '#/adapter/form';
 import { getAccountSimpleList } from '#/api/erp/finance/account';
@@ -135,7 +135,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         class: '!w-full',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
       },
     },
@@ -147,7 +147,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         class: '!w-full',
         placeholder: '优惠后金额',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value) => formatYuan(value),
         disabled: true,
       },
       dependencies: {
@@ -173,7 +173,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         disabled: formType === 'detail',
         placeholder: '请输入其他费用',
         precision: 2,
-        formatter: erpPriceInputFormatter,
+        formatter: (value, info) =>
+          info?.userTyping ? info.input : formatYuan(value),
       },
     },
     {
@@ -227,7 +228,7 @@ export function useFormItemColumns(
       field: 'stockCount',
       title: '库存',
       minWidth: 80,
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'productBarCode',
@@ -248,7 +249,7 @@ export function useFormItemColumns(
     {
       field: 'inCount',
       title: '已入库',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.inCount !== undefined,
@@ -256,7 +257,7 @@ export function useFormItemColumns(
     {
       field: 'returnCount',
       title: '已退货',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
       fixed: 'right',
       visible: formData && formData[0]?.returnCount !== undefined,
@@ -280,7 +281,7 @@ export function useFormItemColumns(
       fixed: 'right',
       title: '产品金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       fixed: 'right',
@@ -294,14 +295,14 @@ export function useFormItemColumns(
       field: 'taxPrice',
       title: '税额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'totalPrice',
       fixed: 'right',
       title: '合计金额',
       minWidth: 120,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',
@@ -470,26 +471,26 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '应退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'refundPrice',
       title: '已退金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'unRefundPrice',
       title: '未退金额',
       formatter: ({ row }) => {
-        return `${erpNumberFormatter(row.totalPrice - row.refundPrice, 2)}元`;
+        return `${formatYuan(row.totalPrice - row.refundPrice)}元`;
       },
       minWidth: 120,
     },
@@ -587,31 +588,31 @@ export function useOrderGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'totalCount',
       title: '总数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'inCount',
       title: '已入库数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'returnCount',
       title: '已退货数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
       minWidth: 120,
     },
     {
       field: 'totalProductPrice',
       title: '金额合计',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
     {
       field: 'totalPrice',
       title: '含税金额',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       minWidth: 120,
     },
   ];

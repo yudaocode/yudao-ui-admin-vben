@@ -27,8 +27,7 @@ import dayjs from 'dayjs';
 import { getSchedulePage } from '#/api/oa/schedule';
 import Detail from '#/views/oa/schedule/list/modules/detail.vue';
 import Form from '#/views/oa/schedule/list/modules/form.vue';
-import { OA_WEEKDAY_NAMES } from '#/views/oa/utils/constants';
-import { getOaPriorityStyle } from '#/views/oa/utils/format';
+import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaScheduleCalendar' });
 

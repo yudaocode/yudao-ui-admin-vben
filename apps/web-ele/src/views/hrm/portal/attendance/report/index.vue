@@ -15,8 +15,7 @@ import {
   exportAttendanceMonthDetail,
   getAttendanceMonthDetail,
 } from '#/api/hrm/portal/attendance/statistics';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
-import { formatHrmDays } from '#/views/hrm/utils/format';
+import { checkHrmPortalAccess, formatHrmDays } from '#/views/hrm/utils';
 
 import AttendanceCalendar from './modules/attendance-calendar.vue';
 import AttendanceLeaveList from './modules/attendance-leave-list.vue';

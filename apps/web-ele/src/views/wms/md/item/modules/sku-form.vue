@@ -13,7 +13,7 @@ import {
   DIMENSION_PRECISION,
   PRICE_PRECISION,
   WEIGHT_PRECISION,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
 interface SkuRow extends WmsItemSkuRespVO {
   seq: number;

@@ -4,12 +4,12 @@ import {
   CouponTemplateValidityTypeEnum,
   PromotionDiscountTypeEnum,
 } from '@vben/constants';
-import { fenToYuanFixed2, formatDate } from '@vben/utils';
+import { formatDate, formatFenToYuan } from '@vben/utils';
 
 /** 格式化【优惠金额/折扣】 */
 export function discountFormat(row: CouponTemplateRespVO) {
   if (row.discountType === PromotionDiscountTypeEnum.PRICE.type) {
-    return `¥${fenToYuanFixed2(row.discountPrice)}`;
+    return `¥${formatFenToYuan(row.discountPrice)}`;
   }
   if (row.discountType === PromotionDiscountTypeEnum.PERCENT.type) {
     return `${row.discountPercent}%`;
@@ -58,5 +58,5 @@ export function remainedCountFormat(row: CouponTemplateRespVO) {
 
 /** 格式化【最低消费】 */
 export function usePriceFormat(row: CouponTemplateRespVO) {
-  return `¥${fenToYuanFixed2(row.usePrice)}`;
+  return `¥${formatFenToYuan(row.usePrice)}`;
 }

@@ -4,7 +4,7 @@ import type { ProductSpuRespVO, RuleConfig, SpuProperty } from './type';
 import { ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
-import { fenToYuanString } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Button, Image } from 'antdv-next';
 
@@ -146,7 +146,7 @@ watch(
     />
     <VxeColumn align="center" title="商品售价" min-width="90">
       <template #default="{ row }">
-        {{ fenToYuanString(row.price) }}
+        {{ formatFenToYuan(row.price) }}
       </template>
     </VxeColumn>
     <VxeColumn field="salesCount" align="center" title="销量" min-width="90" />

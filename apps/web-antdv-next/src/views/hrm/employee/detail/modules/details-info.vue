@@ -13,10 +13,7 @@ import {
 } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
-import {
-  formatHrmDateTime,
-  formatHrmEmployeeIdType,
-} from '#/views/hrm/utils/format';
+import { formatHrmDateTime, formatHrmEmployeeIdType } from '#/views/hrm/utils';
 
 defineProps<{ employee: HrmEmployeeApi.Employee }>();
 

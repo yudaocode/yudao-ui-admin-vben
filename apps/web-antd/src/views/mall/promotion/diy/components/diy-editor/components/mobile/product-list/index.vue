@@ -5,7 +5,7 @@ import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { onMounted, ref, watch } from 'vue';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
@@ -139,7 +139,7 @@ onMounted(() => {
               class="text-xs"
               :style="{ color: property.fields.price.color }"
             >
-              ￥{{ fenToYuan(spu.price || 0) }}
+              ￥{{ formatFenToYuan(spu.price || 0) }}
             </span>
           </div>
         </div>

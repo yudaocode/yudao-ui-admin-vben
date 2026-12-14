@@ -21,7 +21,7 @@ import {
   formatHrmDate,
   formatHrmDateTime,
   formatHrmEmployeeIdType,
-} from '#/views/hrm/utils/format';
+} from '#/views/hrm/utils';
 
 import {
   useCertificateGridColumns,

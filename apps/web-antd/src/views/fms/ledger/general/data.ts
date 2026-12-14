@@ -1,7 +1,10 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsLedgerGeneralRespVO } from '#/api/fms/ledger';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import {
+  fmsAmountColumnFormatter,
+  fmsEntryAmountColumnFormatter,
+} from '#/views/fms/utils';
 
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<FmsLedgerGeneralRespVO>['columns'] {
@@ -21,14 +24,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerGeneralRespVO>['c
       title: '借方',
       width: 140,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
     {
       field: 'creditAmount',
       title: '贷方',
       width: 140,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsEntryAmountColumnFormatter,
     },
     { field: 'balanceDirection', title: '方向', width: 80, align: 'center' },
     {
@@ -36,7 +39,7 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerGeneralRespVO>['c
       title: '余额',
       width: 150,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
   ];
 }

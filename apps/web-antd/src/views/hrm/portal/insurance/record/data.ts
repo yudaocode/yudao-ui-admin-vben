@@ -4,7 +4,7 @@ import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/rec
 
 import { formatDate } from '@vben/utils';
 
-import { formatHrmMoney, formatHrmRate } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmRate } from '#/views/hrm/utils';
 
 /** 列表搜索表单 */
 export function useGridFormSchema(

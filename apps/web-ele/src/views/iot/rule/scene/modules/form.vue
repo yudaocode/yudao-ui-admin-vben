@@ -23,7 +23,7 @@ import { $t } from '#/locales';
 import {
   validateSceneRuleActions,
   validateSceneRuleTriggers,
-} from '#/views/iot/utils/scene-rule';
+} from '#/views/iot/utils';
 
 import ActionSection from './sections/action-section.vue';
 import BasicInfoSection from './sections/basic-info-section.vue';

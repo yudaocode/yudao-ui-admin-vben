@@ -8,7 +8,7 @@ import { IconifyIcon as Icon } from '@vben/icons';
 import { ElMessage, ElPopover } from 'element-plus';
 
 import { getActiveCall, joinCall, leaveCall } from '#/api/im/rtc';
-import { getCurrentUserId } from '#/views/im/utils/auth';
+import { getCurrentUserId } from '#/views/im/utils';
 
 import { useGroupCallMembers } from '../../composables/use-group-call-members';
 import { useGroupStore } from '../../store/group-store';

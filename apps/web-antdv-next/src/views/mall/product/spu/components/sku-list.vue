@@ -12,7 +12,8 @@ import { ref, watch } from 'vue';
 
 import {
   assignExistingKeys,
-  fenToYuanString,
+  formatFenToYuan,
+  formatYuan,
   getNestedValue,
   isEmpty,
 } from '@vben/utils';
@@ -72,8 +73,7 @@ function createEmptySku(): SkuRow {
 }
 
 function formatDetailMoney(value: null | number | string | undefined) {
-  const amount = Number(value ?? 0);
-  return Number.isFinite(amount) ? amount.toFixed(2) : '0.00';
+  return formatYuan(value ?? 0) || '0.00';
 }
 
 const skuList = ref<SkuRow[]>([createEmptySku()]);
@@ -600,17 +600,17 @@ defineExpose({
       </VxeColumn>
       <VxeColumn align="center" title="销售价(元)" width="80">
         <template #default="{ row }">
-          {{ fenToYuanString(row.price) }}
+          {{ formatFenToYuan(row.price) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="市场价(元)" width="80">
         <template #default="{ row }">
-          {{ fenToYuanString(row.marketPrice) }}
+          {{ formatFenToYuan(row.marketPrice) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="成本价(元)" width="80">
         <template #default="{ row }">
-          {{ fenToYuanString(row.costPrice) }}
+          {{ formatFenToYuan(row.costPrice) }}
         </template>
       </VxeColumn>
       <VxeColumn align="center" title="库存" width="80">

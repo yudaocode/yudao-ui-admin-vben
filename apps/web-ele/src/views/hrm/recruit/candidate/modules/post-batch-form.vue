@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
 import { updateRecruitCandidatePost } from '#/api/hrm/recruit/candidate';
-import { executeBatch } from '#/views/hrm/utils/batch';
+import { executeBatch } from '#/views/hrm/utils';
 
 import { usePostBatchFormSchema } from '../data';
 

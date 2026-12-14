@@ -25,7 +25,7 @@ import {
 } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatDramaDuration } from '#/views/ai1/utils/format';
+import { formatDramaDuration } from '#/views/ai1/utils';
 
 import { DramaComposePanel } from '../../../components';
 

@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 import dayjs from 'dayjs';
 import { ElAvatar, ElButton, ElCard, ElEmpty } from 'element-plus';
 
-import { formatHrmDate } from '#/views/hrm/utils/format';
+import { formatHrmDate } from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPortalEmployeeSurvey' });
 

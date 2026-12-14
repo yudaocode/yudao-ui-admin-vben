@@ -11,7 +11,7 @@ import { ElButton, ElImage, ElLink, ElMessage } from 'element-plus';
 
 import { getMusic } from '#/api/ai1/creation/music';
 import { useDescription } from '#/components/description';
-import { formatMusicDuration } from '#/views/ai1/utils/format';
+import { formatMusicDuration } from '#/views/ai1/utils';
 
 import { useDetailSchema } from '../data';
 

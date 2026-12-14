@@ -39,7 +39,7 @@ import {
   getDramaProjectDetailMy,
 } from '#/api/ai1/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
-import { getDramaStep, hasDramaRunning } from '#/views/ai1/utils/drama';
+import { getDramaStep, hasDramaRunning } from '#/views/ai1/utils';
 
 import AssetStep from './modules/asset-step.vue';
 import IdeaStep from './modules/idea-step.vue';

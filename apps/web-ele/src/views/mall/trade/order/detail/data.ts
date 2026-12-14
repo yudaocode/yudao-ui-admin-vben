@@ -4,7 +4,7 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { h } from 'vue';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
-import { fenToYuan, formatDateTime } from '@vben/utils';
+import { formatDateTime, formatFenToYuan } from '@vben/utils';
 
 import { DictTag } from '#/components/dict-tag';
 
@@ -99,46 +99,46 @@ export function useOrderPriceSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '商品总额',
-      render: (val) => `${fenToYuan(val ?? 0)} 元`,
+      render: (val) => `${formatFenToYuan(val ?? 0)} 元`,
     },
     {
       field: 'deliveryPrice',
       label: '运费金额',
-      render: (val) => `${fenToYuan(val ?? 0)} 元`,
+      render: (val) => `${formatFenToYuan(val ?? 0)} 元`,
     },
     {
       field: 'adjustPrice',
       label: '订单调价',
-      render: (val) => `${fenToYuan(val ?? 0)} 元`,
+      render: (val) => `${formatFenToYuan(val ?? 0)} 元`,
     },
     {
       field: 'couponPrice',
       label: '优惠劵优惠',
       render: (val) =>
-        h('span', { class: 'text-red-500' }, `${fenToYuan(val ?? 0)} 元`),
+        h('span', { class: 'text-red-500' }, `${formatFenToYuan(val ?? 0)} 元`),
     },
     {
       field: 'vipPrice',
       label: 'VIP 优惠',
       render: (val) =>
-        h('span', { class: 'text-red-500' }, `${fenToYuan(val ?? 0)} 元`),
+        h('span', { class: 'text-red-500' }, `${formatFenToYuan(val ?? 0)} 元`),
     },
     {
       field: 'discountPrice',
       label: '活动优惠',
       render: (val) =>
-        h('span', { class: 'text-red-500' }, `${fenToYuan(val ?? 0)} 元`),
+        h('span', { class: 'text-red-500' }, `${formatFenToYuan(val ?? 0)} 元`),
     },
     {
       field: 'pointPrice',
       label: '积分抵扣',
       render: (val) =>
-        h('span', { class: 'text-red-500' }, `${fenToYuan(val ?? 0)} 元`),
+        h('span', { class: 'text-red-500' }, `${formatFenToYuan(val ?? 0)} 元`),
     },
     {
       field: 'payPrice',
       label: '应付金额',
-      render: (val) => `${fenToYuan(val ?? 0)} 元`,
+      render: (val) => `${formatFenToYuan(val ?? 0)} 元`,
     },
   ];
 }
@@ -213,7 +213,7 @@ export function useProductColumns(): VxeTableGridOptions['columns'] {
       field: 'price',
       title: '商品原价',
       width: 150,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'count',
@@ -224,7 +224,7 @@ export function useProductColumns(): VxeTableGridOptions['columns'] {
       field: 'payPrice',
       title: '合计',
       width: 150,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'afterSaleStatus',

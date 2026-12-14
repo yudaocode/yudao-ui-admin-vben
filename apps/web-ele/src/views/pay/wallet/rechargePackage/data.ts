@@ -118,13 +118,13 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'payPrice',
       title: '支付金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'bonusPrice',
       title: '赠送金额',
       minWidth: 120,
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
     },
     {
       field: 'status',

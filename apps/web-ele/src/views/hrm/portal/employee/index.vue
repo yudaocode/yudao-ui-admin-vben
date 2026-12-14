@@ -12,7 +12,7 @@ import { ElButton, ElCard, ElTabPane, ElTabs } from 'element-plus';
 
 import { getEmployee } from '#/api/hrm/portal/employee';
 import { getEmployeeFieldConfigList } from '#/api/hrm/portal/employee/field-config';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import EmployeeBaseInfo from './modules/employee-base-info.vue';
 import EmployeeForm from './modules/employee-form.vue';

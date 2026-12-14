@@ -27,7 +27,7 @@ import {
   getQuotaWeightTotal,
   isHundred,
   validateAssessmentConfig,
-} from '#/views/hrm/utils/performance';
+} from '#/views/hrm/utils';
 
 import DimensionForm from '../modules/dimension-form.vue';
 import QuotaGrid from './quota-grid.vue';

@@ -12,7 +12,7 @@ import { Descriptions, DescriptionsItem } from 'antdv-next';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInsuranceRecord } from '#/api/hrm/portal/insurance/record';
 import { DictTag } from '#/components/dict-tag';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 
 import { buildProjectFooterMethod, useProjectGridColumns } from '../data';
 

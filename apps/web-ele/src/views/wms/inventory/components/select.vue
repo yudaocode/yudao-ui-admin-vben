@@ -8,7 +8,7 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInventoryPage } from '#/api/wms/inventory';
-import { formatQuantity } from '#/views/wms/utils/format';
+import { formatQuantity } from '#/views/wms/utils';
 
 import {
   useInventorySelectGridColumns,

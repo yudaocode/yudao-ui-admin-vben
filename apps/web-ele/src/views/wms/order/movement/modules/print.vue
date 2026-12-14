@@ -7,17 +7,16 @@ import { computed, nextTick, ref } from 'vue';
 import { Barcode, BarcodeFormatEnum } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { getMovementOrder } from '#/api/wms/order/movement';
 import { getMovementOrderDetailListByOrderId } from '#/api/wms/order/movement/detail';
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   multiplyPrice,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
 interface PrintRow extends WmsMovementOrderDetailRespVO {
   totalPrice?: number;
@@ -121,7 +120,7 @@ defineExpose({ print });
           单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') || '-' }}
         </div>
         <div>总数量：{{ formatQuantity(printData.totalQuantity) || '-' }}</div>
-        <div>总金额：{{ formatPrice(printData.totalPrice) || '-' }}</div>
+        <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
         <div class="col-span-3 grid grid-cols-2 gap-x-6">
           <div>
             创建：{{ formatDateTime(printData.createTime) || '-' }} /
@@ -182,10 +181,10 @@ defineExpose({ print });
               {{ formatQuantity(detail.quantity) || '-' }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.totalPrice) || '-' }}
+              {{ formatYuan(detail.totalPrice) }}
             </td>
           </tr>
           <tr v-if="printRows.length > 0">

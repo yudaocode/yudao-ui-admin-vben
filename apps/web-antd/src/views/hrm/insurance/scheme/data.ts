@@ -6,7 +6,7 @@ import { markRaw } from 'vue';
 import { HrmInsuranceSchemeType } from '@vben/constants';
 
 import { z } from '#/adapter/form';
-import { formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmMoney } from '#/views/hrm/utils';
 import { AreaCascader } from '#/views/system/area/components';
 
 /** 参保方案基础信息表单 */

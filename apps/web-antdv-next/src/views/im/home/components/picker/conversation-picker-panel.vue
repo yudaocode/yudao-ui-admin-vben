@@ -12,7 +12,7 @@ import { Input, message } from 'antdv-next';
 import {
   filterConversationsByKeyword,
   getConversationKey,
-} from '../../../utils/conversation';
+} from '../../../utils';
 import GroupAvatar from '../group/group-avatar.vue';
 import UserAvatar from '../user/user-avatar.vue';
 

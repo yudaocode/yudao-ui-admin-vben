@@ -9,7 +9,7 @@ import { ElCard, ElDescriptions, ElDescriptionsItem } from 'element-plus';
 
 import { ACTION_ICON, TableAction } from '#/adapter/vxe-table';
 import { getInsuranceEmployeeInfo } from '#/api/hrm/insurance/employee-info';
-import { formatHrmMonth, formatHrmYesNo } from '#/views/hrm/utils/format';
+import { formatHrmMonth, formatHrmYesNo } from '#/views/hrm/utils';
 
 import InsuranceInfoForm from './insurance-info-form.vue';
 

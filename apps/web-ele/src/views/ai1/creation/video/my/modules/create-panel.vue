@@ -30,7 +30,7 @@ import {
   getVideoInputRoles,
   getVideoModelCapability,
   isVideoModelOfType,
-} from '#/views/ai1/utils/video';
+} from '#/views/ai1/utils';
 
 import ModelSelect from './model-select.vue';
 import ParamsForm from './params-form.vue';

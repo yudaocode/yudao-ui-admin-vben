@@ -11,7 +11,7 @@ import { Descriptions, DescriptionsItem, Image, Spin } from 'antdv-next';
 
 import { getDramaProjectMarketDetail } from '#/api/ai1/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
-import { formatDramaDuration } from '#/views/ai1/utils/format';
+import { formatDramaDuration } from '#/views/ai1/utils';
 
 /** AI 短剧：公开项目详情 */
 defineOptions({ name: 'AiDramaPublicDetail' });

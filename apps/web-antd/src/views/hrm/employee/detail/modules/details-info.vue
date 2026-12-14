@@ -8,10 +8,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { Collapse, Descriptions } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
-import {
-  formatHrmDateTime,
-  formatHrmEmployeeIdType,
-} from '#/views/hrm/utils/format';
+import { formatHrmDateTime, formatHrmEmployeeIdType } from '#/views/hrm/utils';
 
 defineProps<{ employee: HrmEmployeeApi.Employee }>();
 

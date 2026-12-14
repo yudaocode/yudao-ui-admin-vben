@@ -10,7 +10,7 @@ import { ElButton, ElLink, ElMessage } from 'element-plus';
 
 import { getSpeech } from '#/api/ai1/creation/speech';
 import { useDescription } from '#/components/description';
-import { canPlaySpeech, downloadSpeech } from '#/views/ai1/utils/speech';
+import { canPlaySpeech, downloadSpeech } from '#/views/ai1/utils';
 
 import { useDetailSchema } from '../data';
 

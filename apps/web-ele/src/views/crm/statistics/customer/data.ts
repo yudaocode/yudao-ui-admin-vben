@@ -7,8 +7,8 @@ import { useUserStore } from '@vben/stores';
 import {
   beginOfDay,
   endOfDay,
-  erpCalculatePercentage,
   formatDateTime,
+  formatRatioAsPercent,
   handleTree,
 } from '@vben/utils';
 
@@ -138,13 +138,13 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '合同总金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'receivablePrice',
           title: '回款金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'source',
@@ -214,7 +214,7 @@ export function useGridColumns(
           title: '客户成交率(%)',
           minWidth: 200,
           formatter: ({ row }) => {
-            return erpCalculatePercentage(
+            return formatRatioAsPercent(
               row.customerDealCount,
               row.customerCreateCount,
             );
@@ -224,33 +224,27 @@ export function useGridColumns(
           field: 'contractPrice',
           title: '合同总金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'receivablePrice',
           title: '回款金额',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'creceivablePrice',
           title: '未回款金额',
           minWidth: 200,
           formatter: ({ row }) => {
-            return erpCalculatePercentage(
-              row.receivablePrice,
-              row.contractPrice,
-            );
+            return formatRatioAsPercent(row.receivablePrice, row.contractPrice);
           },
         },
         {
           field: 'ccreceivablePrice',
           title: '回款完成率(%)',
           formatter: ({ row }) => {
-            return erpCalculatePercentage(
-              row.receivablePrice,
-              row.contractPrice,
-            );
+            return formatRatioAsPercent(row.receivablePrice, row.contractPrice);
           },
         },
       ];

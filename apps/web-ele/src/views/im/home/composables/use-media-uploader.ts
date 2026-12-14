@@ -1,11 +1,11 @@
-import type { DbClient } from '../../utils/db';
 import type {
   AudioMessage,
+  DbClient,
   FileMessage,
   ImageMessage,
   QuoteMessage,
   VideoMessage,
-} from '../../utils/message';
+} from '../../utils';
 import type { Conversation, Message } from '../types';
 
 import type { AxiosProgressEvent } from '#/api/infra/file';
@@ -18,19 +18,17 @@ import { ElMessage as message } from 'element-plus';
 import { uploadFile } from '#/api/infra/file';
 
 import {
+  BLOB_URL_PREFIX,
+  generateClientMessageId,
+  getDb,
   MESSAGE_FILE_MAX_MB,
   MESSAGE_IMAGE_MAX_MB,
   MESSAGE_VIDEO_MAX_MB,
   MESSAGE_VOICE_MAX_MB,
-} from '../../utils/config';
-import { getDb } from '../../utils/db';
-import {
-  BLOB_URL_PREFIX,
-  generateClientMessageId,
   parseMessage,
   serializeMessage,
   withQuotePayload,
-} from '../../utils/message';
+} from '../../utils';
 import { useMessageStore } from '../store/message-store';
 import { useMessageSender } from './use-message-sender';
 

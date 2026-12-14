@@ -3,7 +3,7 @@ import type { Dayjs } from 'dayjs';
 
 import { ref } from 'vue';
 
-import { fenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
 
 import { ElCard } from 'element-plus';
 
@@ -128,7 +128,7 @@ const calculateRelativeRate = (value?: number, reference?: number) => {
             </div>
             <div class="flex flex-col justify-center">
               <div class="font-bold">
-                客单价：{{ fenToYuan(analyseData?.atv || 0) }}
+                客单价：{{ formatFenToYuan(analyseData?.atv || 0) }}
               </div>
             </div>
           </div>

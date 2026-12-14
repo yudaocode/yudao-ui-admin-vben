@@ -29,10 +29,7 @@ import {
   scorePerformanceAssessment,
 } from '#/api/hrm/portal/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
-import {
-  isCompletionRateQuota,
-  isValidActualValue,
-} from '#/views/hrm/utils/performance';
+import { isCompletionRateQuota, isValidActualValue } from '#/views/hrm/utils';
 
 import { useReviewEditGridColumns } from '../data';
 

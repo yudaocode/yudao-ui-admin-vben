@@ -11,7 +11,7 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { formatMcpDisplayUrl } from '#/views/ai1/utils/format';
+import { formatMcpDisplayUrl } from '#/views/ai1/utils';
 
 const PUBLIC_STATUS_OPTIONS = [
   { label: '已公开', value: true },

@@ -14,7 +14,7 @@ import {
   getDramaProps,
   getDramaStoryboardFrame,
   getSelectedImageUrl,
-} from '#/views/ai1/utils/drama';
+} from '#/views/ai1/utils';
 
 export type DramaCanvasKind =
   | 'audio'

@@ -37,7 +37,7 @@ import { updateCashFlowAdjustmentFormula } from '#/api/fms/report/cash-flow-stat
 import { updateIncomeStatementFormula } from '#/api/fms/report/income-statement';
 import { FmsSubjectSelect } from '#/views/fms/config/subject/components';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { formatMoney } from '#/views/fms/utils/format';
+import { formatFmsAmount } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsReportFormulaForm' });
 
@@ -243,7 +243,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
       const amount = Number(item[field] || 0);
       total += item.operator === '-' ? -amount : amount;
     }
-    return formatMoney(total);
+    return formatFmsAmount(total);
   });
 }
 </script>
@@ -324,7 +324,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
           label="期末数"
         >
           <template #default="{ row }">
-            {{ formatMoney(row.closingAmount) }}
+            {{ formatFmsAmount(row.closingAmount) }}
           </template>
         </ElTableColumn>
         <ElTableColumn
@@ -333,7 +333,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
           label="年初数"
         >
           <template #default="{ row }">
-            {{ formatMoney(row.openingAmount) }}
+            {{ formatFmsAmount(row.openingAmount) }}
           </template>
         </ElTableColumn>
         <ElTableColumn
@@ -342,7 +342,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
           label="本期金额"
         >
           <template #default="{ row }">
-            {{ formatMoney(row.currentAmount) }}
+            {{ formatFmsAmount(row.currentAmount) }}
           </template>
         </ElTableColumn>
         <ElTableColumn
@@ -351,7 +351,7 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
           label="本年累计金额"
         >
           <template #default="{ row }">
-            {{ formatMoney(row.yearAmount) }}
+            {{ formatFmsAmount(row.yearAmount) }}
           </template>
         </ElTableColumn>
         <ElTableColumn align="center" label="操作" width="80">

@@ -17,8 +17,11 @@ import {
 
 import { getVideo, getVideoDetail } from '#/api/ai1/creation/video';
 import { DictTag } from '#/components/dict-tag';
-import { formatVideoOptions } from '#/views/ai1/utils/format';
-import { VIDEO_MODE_LABELS, VIDEO_ROLE_LABELS } from '#/views/ai1/utils/video';
+import {
+  formatVideoOptions,
+  VIDEO_MODE_LABELS,
+  VIDEO_ROLE_LABELS,
+} from '#/views/ai1/utils';
 
 /** AI 视频：作品详情（创作页：本人或已公开；视频生成管理：管理员视角） */
 defineOptions({ name: 'AiVideoDetail' });

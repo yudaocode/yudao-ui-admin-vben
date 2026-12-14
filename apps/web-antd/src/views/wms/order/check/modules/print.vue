@@ -7,19 +7,18 @@ import { computed, nextTick, ref } from 'vue';
 import { Barcode, BarcodeFormatEnum } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { formatDate, formatDateTime } from '@vben/utils';
+import { formatDate, formatDateTime, formatYuan } from '@vben/utils';
 
 import { getCheckOrder } from '#/api/wms/order/check';
 import { getCheckOrderDetailListByOrderId } from '#/api/wms/order/check/detail';
 import {
-  formatPrice,
   formatQuantity,
   formatSumPrice,
   formatSumQuantity,
   getLossClass,
   sumPrice,
   sumQuantity,
-} from '#/views/wms/utils/format';
+} from '#/views/wms/utils';
 
 import {
   getDetailActualPrice,
@@ -144,12 +143,12 @@ defineExpose({ print });
             {{ formatQuantity(printData.totalQuantity) || '-' }}
           </span>
         </div>
-        <div>总金额：{{ formatPrice(printData.totalPrice) || '-' }}</div>
-        <div>实际金额：{{ formatPrice(printData.actualPrice) || '-' }}</div>
+        <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
+        <div>实际金额：{{ formatYuan(printData.actualPrice) }}</div>
         <div>
           实际盈亏金额：
           <span :class="getLossClass(getOrderDifferencePrice(printData))">
-            {{ formatPrice(getOrderDifferencePrice(printData)) || '-' }}
+            {{ formatYuan(getOrderDifferencePrice(printData)) }}
           </span>
         </div>
         <div class="col-span-3 grid grid-cols-2 gap-x-6">
@@ -227,13 +226,13 @@ defineExpose({ print });
               {{ formatQuantity(detail.quantity) || '-' }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.price) || '-' }}
+              {{ formatYuan(detail.price) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               {{ formatQuantity(detail.checkQuantity) || '-' }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatPrice(detail.actualPrice) || '-' }}
+              {{ formatYuan(detail.actualPrice) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               <span :class="getLossClass(detail.differenceQuantity)">
@@ -242,7 +241,7 @@ defineExpose({ print });
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               <span :class="getLossClass(detail.differencePrice)">
-                {{ formatPrice(detail.differencePrice) || '-' }}
+                {{ formatYuan(detail.differencePrice) }}
               </span>
             </td>
           </tr>
@@ -284,7 +283,7 @@ defineExpose({ print });
               class="border border-solid border-[#dcdfe6] bg-[#f5f7fa] p-2 text-right"
             >
               <span :class="getLossClass(totalDifferencePrice)">
-                {{ formatPrice(totalDifferencePrice) }}
+                {{ formatYuan(totalDifferencePrice) }}
               </span>
             </td>
           </tr>

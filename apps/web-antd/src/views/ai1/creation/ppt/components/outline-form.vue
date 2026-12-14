@@ -9,7 +9,7 @@ import { AiPptModeEnum, AiPptSourceEnum } from '@vben/constants';
 import { Empty, Spin } from 'ant-design-vue';
 
 import { getPpt, getPptMy } from '#/api/ai1/creation/ppt';
-import { formatPptLanguage } from '#/views/ai1/utils/format';
+import { formatPptLanguage } from '#/views/ai1/utils';
 
 type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
 

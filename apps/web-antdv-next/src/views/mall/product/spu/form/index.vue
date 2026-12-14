@@ -11,7 +11,7 @@ import { useRoute } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
-import { fenToYuanString, yuanToFen } from '@vben/utils';
+import { fenToYuan, yuanToFen } from '@vben/utils';
 
 import { Button, Card, message } from 'antdv-next';
 
@@ -269,11 +269,11 @@ async function getDetail() {
     // 金额转换：分转元
     res.skus = res.skus?.map((item) => ({
       ...item,
-      price: Number(fenToYuanString(item.price)),
-      marketPrice: Number(fenToYuanString(item.marketPrice)),
-      costPrice: Number(fenToYuanString(item.costPrice)),
-      firstBrokeragePrice: Number(fenToYuanString(item.firstBrokeragePrice)),
-      secondBrokeragePrice: Number(fenToYuanString(item.secondBrokeragePrice)),
+      price: fenToYuan(item.price),
+      marketPrice: fenToYuan(item.marketPrice),
+      costPrice: fenToYuan(item.costPrice),
+      firstBrokeragePrice: fenToYuan(item.firstBrokeragePrice),
+      secondBrokeragePrice: fenToYuan(item.secondBrokeragePrice),
     }));
     initializingForm.value = true;
     formData.value = res;

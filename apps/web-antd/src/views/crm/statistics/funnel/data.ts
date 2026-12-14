@@ -124,7 +124,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'dealTime',
@@ -197,7 +197,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机金额（元）',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
         {
           field: 'dealTime',
@@ -276,7 +276,7 @@ export function useGridColumns(
           field: 'totalPrice',
           title: '商机总金额(元)',
           minWidth: 200,
-          formatter: 'formatAmount2',
+          formatter: 'formatYuan',
         },
       ];
     }

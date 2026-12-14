@@ -1,7 +1,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FmsBalanceSheetRowRespVO } from '#/api/fms/report/balance-sheet';
 
-import { formatMoney } from '#/views/fms/utils/format';
+import { fmsAmountColumnFormatter } from '#/views/fms/utils';
 
 /** 列表字段 */
 export function useGridColumns(): VxeTableGridOptions<FmsBalanceSheetRowRespVO>['columns'] {
@@ -24,14 +24,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsBalanceSheetRowRespVO>[
       title: '期末余额',
       width: 140,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
     {
       field: 'assetOpeningAmount',
       title: '年初余额',
       width: 140,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
     {
       field: 'liabilityName',
@@ -51,14 +51,14 @@ export function useGridColumns(): VxeTableGridOptions<FmsBalanceSheetRowRespVO>[
       title: '期末余额',
       width: 140,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
     {
       field: 'liabilityOpeningAmount',
       title: '年初余额',
       width: 140,
       align: 'right',
-      formatter: ({ cellValue }) => formatMoney(cellValue),
+      formatter: fmsAmountColumnFormatter,
     },
   ];
 }

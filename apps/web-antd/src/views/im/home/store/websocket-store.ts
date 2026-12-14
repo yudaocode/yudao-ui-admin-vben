@@ -35,8 +35,8 @@ import { acceptHMRUpdate, defineStore } from 'pinia';
 import { readChannelMessages as apiReadChannelMessages } from '#/api/im/message/channel';
 import { readGroupMessages as apiReadGroupMessages } from '#/api/im/message/group';
 import { readPrivateMessages as apiReadPrivateMessages } from '#/api/im/message/private';
-import { getCurrentUserId, getRefreshToken } from '#/views/im/utils/auth';
 
+import { getCurrentUserId, getRefreshToken } from '../../utils/auth';
 import { buildChannelConversationStub } from '../../utils/channel';
 import {
   MESSAGE_GROUP_READ_ENABLED,

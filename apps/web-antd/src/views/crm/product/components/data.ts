@@ -26,29 +26,29 @@ export function useDetailListColumns(
     {
       field: 'productPrice',
       title: '产品价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'businessPrice',
       title: '商机价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       visible: showBusinessPrice,
     },
     {
       field: 'contractPrice',
       title: '合同价格（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
       visible: !showBusinessPrice,
     },
     {
       field: 'count',
       title: '数量',
-      formatter: 'formatAmount3',
+      formatter: 'formatCount',
     },
     {
       field: 'totalPrice',
       title: '合计金额（元）',
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
   ];
 }
@@ -81,7 +81,7 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       field: 'productPrice',
       title: '价格（元）',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       field: 'sellingPrice',
@@ -99,7 +99,7 @@ export function useProductEditTableColumns(): VxeTableGridOptions['columns'] {
       field: 'totalPrice',
       title: '合计',
       minWidth: 100,
-      formatter: 'formatAmount2',
+      formatter: 'formatYuan',
     },
     {
       title: '操作',

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { AiVideoOptions } from '#/api/ai1/creation/video';
-import type { VideoModelCapability } from '#/views/ai1/utils/video';
+import type { VideoModelCapability } from '#/views/ai1/utils';
 
 import {
   AI_VIDEO_PROMPT_EXPANSION_MODE_OPTIONS,

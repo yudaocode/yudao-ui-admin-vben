@@ -10,7 +10,7 @@ import {
   getSalaryLeafOptions,
   getSalaryOptionValue,
 } from '#/views/hrm/salary/utils/option';
-import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils/format';
+import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils';
 
 /** 部门单选 ApiTreeSelect 配置 */
 export function useDeptTreeSelectProps() {

@@ -4,7 +4,7 @@ import { computed } from 'vue';
 
 import { ImConversationType } from '@vben/constants';
 
-import { getSenderAvatar, getSenderDisplayName } from '../../utils/user';
+import { getSenderAvatar, getSenderDisplayName } from '../../utils';
 import { useRtcStore } from '../store/rtc-store';
 
 /** 群通话成员视图模型：已加入 + 接入中；pending 头像 UI 半透明，joined 不透明 */

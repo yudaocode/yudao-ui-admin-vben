@@ -13,7 +13,7 @@ import {
   formatJsonText,
   formatUserLabel,
 } from '#/views/im/manager/utils/format';
-import { MESSAGE_PRIVATE_READ_ENABLED } from '#/views/im/utils/config';
+import { MESSAGE_PRIVATE_READ_ENABLED } from '#/views/im/utils';
 
 import { MessageContentPreview } from '../../components';
 

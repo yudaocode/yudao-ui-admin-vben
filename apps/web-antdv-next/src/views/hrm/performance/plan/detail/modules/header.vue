@@ -8,9 +8,9 @@ import { Card, Descriptions, DescriptionsItem } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatHrmDateRange,
+  formatHrmPerformanceDateRange,
   formatHrmPerformancePlanCycle,
-} from '#/views/hrm/utils/format-performance';
+} from '#/views/hrm/utils';
 
 defineOptions({ name: 'HrmPerformancePlanDetailsHeader' });
 
@@ -63,7 +63,7 @@ const emit = defineEmits<{ back: [] }>();
           {{ formatHrmPerformancePlanCycle(plan) }}
         </DescriptionsItem>
         <DescriptionsItem label="起止日期">
-          {{ formatHrmDateRange(plan.startTime, plan.endTime) }}
+          {{ formatHrmPerformanceDateRange(plan.startTime, plan.endTime) }}
         </DescriptionsItem>
         <DescriptionsItem label="考核模板">
           {{ plan.assessmentTemplateName || '-' }}

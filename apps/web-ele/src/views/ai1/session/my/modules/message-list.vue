@@ -3,7 +3,7 @@ import type {
   SessionMessageAsk,
   SessionMessageAskAnswer,
 } from '#/api/ai1/session/message';
-import type { AiSessionMessageItem } from '#/views/ai1/utils/session';
+import type { AiSessionMessageItem } from '#/views/ai1/utils';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -22,13 +22,11 @@ import { ElButton, ElMessage } from 'element-plus';
 import {
   formatTokenCount,
   getSessionKnowledgeLabel,
-} from '#/views/ai1/utils/format';
-import {
   getSessionMessageText,
   getSessionWebPages,
   isSessionSummaryMessage,
   isSessionUserMessage,
-} from '#/views/ai1/utils/session';
+} from '#/views/ai1/utils';
 
 import {
   SessionMessageFiles,

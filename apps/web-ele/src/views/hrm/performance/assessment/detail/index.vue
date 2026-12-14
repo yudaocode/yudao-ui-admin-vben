@@ -36,9 +36,9 @@ import {
 } from '#/api/hrm/performance/assessment';
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatHrmDateRange,
   formatHrmPerformanceCycleType,
-} from '#/views/hrm/utils/format-performance';
+  formatHrmPerformanceDateRange,
+} from '#/views/hrm/utils';
 
 import { ProcessRecordTimeline } from '../components';
 import { useScoreGridColumns } from '../data';
@@ -307,7 +307,7 @@ onMounted(getDetail);
         {{ detail.currentHandlerName || '-' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="考核时间">
-        {{ formatHrmDateRange(detail.startTime, detail.endTime) }}
+        {{ formatHrmPerformanceDateRange(detail.startTime, detail.endTime) }}
       </ElDescriptionsItem>
     </ElDescriptions>
 

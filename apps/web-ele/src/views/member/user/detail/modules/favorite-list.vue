@@ -37,7 +37,7 @@ const columns = [
   {
     field: 'price',
     title: '商品售价',
-    formatter: 'formatFenToYuanAmount',
+    formatter: 'formatFenToYuan',
     minWidth: 120,
   },
   {

@@ -9,6 +9,7 @@ import { computed } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { formatFenToYuan } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPointActivityPage } from '#/api/mall/promotion/point';
@@ -85,7 +86,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       minWidth: 100,
       align: 'center',
       formatter: ({ cellValue }) => {
-        return `¥${(cellValue / 100).toFixed(2)}`;
+        return `¥${formatFenToYuan(cellValue)}`;
       },
     },
     {

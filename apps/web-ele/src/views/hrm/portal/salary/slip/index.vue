@@ -16,7 +16,7 @@ import {
   getSalarySlipList,
   markSalarySlipRead,
 } from '#/api/hrm/portal/salary/slip';
-import { checkHrmPortalAccess } from '#/views/hrm/utils/employee';
+import { checkHrmPortalAccess } from '#/views/hrm/utils';
 
 import { buildSalarySlipListParams, useFilterFormSchema } from './data';
 import SalarySlipGrid from './modules/slip-grid.vue';

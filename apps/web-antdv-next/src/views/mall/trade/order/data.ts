@@ -6,7 +6,7 @@ import { markRaw } from 'vue';
 
 import { DeliveryTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import { fenToYuanString, yuanToFen } from '@vben/utils';
+import { formatFenToYuan, yuanToFen } from '@vben/utils';
 
 import { getSimpleDeliveryExpressList } from '#/api/mall/trade/delivery/express';
 import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
@@ -224,7 +224,7 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
     {
       field: 'payPrice',
       title: '实际支付',
-      formatter: 'formatFenToYuanAmount',
+      formatter: 'formatFenToYuan',
       minWidth: 180,
     },
     {
@@ -343,7 +343,7 @@ export function usePriceFormSchema(): VbenFormSchema[] {
           const originalPrice = yuanToFen(values.payPrice);
           const adjustPrice = yuanToFen(values.adjustPrice);
           const newPrice = originalPrice + adjustPrice;
-          void form.setFieldValue('newPayPrice', fenToYuanString(newPrice));
+          void form.setFieldValue('newPayPrice', formatFenToYuan(newPrice));
         },
       },
     },

@@ -11,7 +11,7 @@ import { Card, Descriptions, DescriptionsItem } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSalaryEmployeeMonthRecordPage } from '#/api/hrm/salary/month-record/employee';
-import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils/format';
+import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 import {
   useSalaryHistoryGridColumns,

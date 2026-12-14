@@ -19,7 +19,7 @@ import {
   handlePerformanceAssessmentAppeal,
   handlePerformanceAssessmentResultAudit,
 } from '#/api/hrm/portal/performance/assessment';
-import { formatHrmDateTime, formatHrmScore } from '#/views/hrm/utils/format';
+import { formatHrmDateTime, formatHrmScore } from '#/views/hrm/utils';
 
 import { useHandleFormSchema, useHandleQuotaGridColumns } from '../data';
 

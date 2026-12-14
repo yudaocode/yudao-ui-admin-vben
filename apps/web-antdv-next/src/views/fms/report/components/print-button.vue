@@ -6,7 +6,7 @@ import { Button, message } from 'antdv-next';
 
 import { FmsPrintPreview } from '#/views/fms/components/print';
 import { useFmsStore } from '#/views/fms/store/fms';
-import { buildFmsTablePrintHtml } from '#/views/fms/utils/print';
+import { buildFmsTablePrintHtml } from '#/views/fms/utils';
 
 defineOptions({ name: 'FmsReportPrintButton' });
 
