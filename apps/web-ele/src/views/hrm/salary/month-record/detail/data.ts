@@ -3,10 +3,10 @@ import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
 import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
 
 import {
+  formatHrmMoney,
   getSalaryLeafOptions,
   getSalaryOptionValue,
-} from '#/views/hrm/salary/utils/option';
-import { formatHrmMoney } from '#/views/hrm/utils';
+} from '#/views/hrm/utils';
 
 export { buildFooterMethod, useGridFormSchema } from '../data';
 

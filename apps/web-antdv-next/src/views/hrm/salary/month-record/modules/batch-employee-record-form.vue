@@ -19,7 +19,7 @@ import {
   getSalaryLeafOptions,
   getSalaryOptionNumberValue,
   updateSalaryOptionValue,
-} from '#/views/hrm/salary/utils/option';
+} from '#/views/hrm/utils';
 
 import { buildEditableGridColumns } from '../data';
 

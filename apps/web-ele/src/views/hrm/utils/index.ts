@@ -5,3 +5,4 @@ export * from './format';
 export * from './format-performance';
 export * from './number';
 export * from './performance';
+export * from './salary';

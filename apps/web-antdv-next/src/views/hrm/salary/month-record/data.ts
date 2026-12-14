@@ -7,10 +7,11 @@ import { formatDateTime, handleTree } from '@vben/utils';
 
 import { getSimpleDeptList } from '#/api/system/dept';
 import {
+  formatHrmDays,
+  formatHrmMoney,
   getSalaryLeafOptions,
   getSalaryOptionValue,
-} from '#/views/hrm/salary/utils/option';
-import { formatHrmDays, formatHrmMoney } from '#/views/hrm/utils';
+} from '#/views/hrm/utils';
 
 /** 部门单选 ApiTreeSelect 配置 */
 export function useDeptTreeSelectProps() {
