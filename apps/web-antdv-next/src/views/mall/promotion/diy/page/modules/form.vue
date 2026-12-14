@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   DiyPageRespVO,
-  DiyPageUpdateReqVO,
+  DiyPageSaveReqVO,
 } from '#/api/mall/promotion/diy/page';
 
 import { computed, ref } from 'vue';
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as DiyPageUpdateReqVO;
+      const data = (await formApi.getValues()) as DiyPageSaveReqVO;
       await (formData.value?.id ? updateDiyPage(data) : createDiyPage(data));
       await modalApi.close();
       emit('success');

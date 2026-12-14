@@ -7,9 +7,9 @@ import type {
 import type {
   SeckillActivityDetailRespVO,
   SeckillActivityRespVO,
-  SeckillActivityUpdateReqVO,
-  SeckillProductBaseVO,
+  SeckillActivitySaveReqVO,
   SeckillProductRespVO,
+  SeckillProductSaveReqVO,
 } from '#/api/mall/promotion/seckill/seckill-activity';
 import type {
   RuleConfig,
@@ -44,8 +44,8 @@ defineOptions({ name: 'PromotionSeckillActivityForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-// 秒杀商品配置：后端 SeckillProductBaseVO，spuId 沿用原提交结构（后端不接收）
-type SeckillProductConfig = SeckillProductBaseVO & { spuId?: number };
+// 秒杀商品配置：后端 SeckillProductSaveReqVO，spuId 沿用原提交结构（后端不接收）
+type SeckillProductConfig = SeckillProductSaveReqVO & { spuId?: number };
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}秒杀活动`);
 const formData = ref<SeckillActivityDetailRespVO>();
@@ -181,7 +181,7 @@ const [Modal, modalApi] = useVbenModal({
       const data = {
         ...values,
         products,
-      } as SeckillActivityUpdateReqVO;
+      } as SeckillActivitySaveReqVO;
 
       await (formData.value?.id
         ? updateSeckillActivity(data)

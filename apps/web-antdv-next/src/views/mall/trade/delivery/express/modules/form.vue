@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   DeliveryExpressRespVO,
-  DeliveryExpressUpdateReqVO,
+  DeliveryExpressSaveReqVO,
 } from '#/api/mall/trade/delivery/express';
 
 import { computed, ref } from 'vue';
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as DeliveryExpressUpdateReqVO;
+      const data = (await formApi.getValues()) as DeliveryExpressSaveReqVO;
       await (formData.value?.id
         ? updateDeliveryExpress(data)
         : createDeliveryExpress(data));

@@ -4,8 +4,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeliveryExpressSimpleRespVO } from '#/api/mall/trade/delivery/express';
 import type { DeliveryPickUpStoreRespVO } from '#/api/mall/trade/delivery/pick-up-store';
 import type {
-  TradeOrderDetailItemRespVO,
   TradeOrderDetailRespVO,
+  TradeOrderItemRespVO,
 } from '#/api/mall/trade/order';
 
 import { onMounted, ref } from 'vue';
@@ -122,7 +122,7 @@ const [ProductGrid, productGridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<TradeOrderDetailItemRespVO>,
+  } as VxeTableGridOptions<TradeOrderItemRespVO>,
 });
 
 const [ExpressTrackGrid, expressTrackGridApi] = useVbenVxeGrid({

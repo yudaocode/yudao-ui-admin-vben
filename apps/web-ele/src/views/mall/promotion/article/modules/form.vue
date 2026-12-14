@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   ArticleRespVO,
-  ArticleUpdateReqVO,
+  ArticleSaveReqVO,
 } from '#/api/mall/promotion/article';
 
 import { computed, ref } from 'vue';
@@ -52,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as ArticleUpdateReqVO;
+      const data = (await formApi.getValues()) as ArticleSaveReqVO;
       await (formData.value?.id ? updateArticle(data) : createArticle(data));
       await modalApi.close();
       emit('success');

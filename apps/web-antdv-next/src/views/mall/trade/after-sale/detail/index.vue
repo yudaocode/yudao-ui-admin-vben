@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AfterSaleDetailRespVO } from '#/api/mall/trade/after-sale';
-import type { TradeOrderDetailItemRespVO } from '#/api/mall/trade/order';
+import type { TradeOrderItemRespVO } from '#/api/mall/trade/order';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -90,7 +90,7 @@ const [ProductGrid, productGridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<TradeOrderDetailItemRespVO>,
+  } as VxeTableGridOptions<TradeOrderItemRespVO>,
 });
 
 const [OperateLogGrid, operateLogGridApi] = useVbenVxeGrid({

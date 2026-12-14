@@ -3,7 +3,7 @@
 import type {
   RewardActivityRespVO,
   RewardActivityRuleVO,
-  RewardActivityUpdateReqVO,
+  RewardActivitySaveReqVO,
 } from '#/api/mall/promotion/reward/reward-activity';
 
 import { computed, ref } from 'vue';
@@ -33,7 +33,7 @@ import RewardRule from './reward-rule.vue';
 const emit = defineEmits<{ success: [] }>();
 
 /** 表单数据：后端 VO + 仅前端使用的活动时间段、商品/分类选择 */
-type RewardActivityFormData = Partial<RewardActivityUpdateReqVO> & {
+type RewardActivityFormData = Partial<RewardActivitySaveReqVO> & {
   productCategoryIds?: number[];
   productSpuIds?: number[];
   startAndEndTime?: any[];
@@ -124,8 +124,8 @@ const [Modal, modalApi] = useVbenModal({
       });
       data.rules = rules;
       await (data.id
-        ? updateRewardActivity(data as RewardActivityUpdateReqVO)
-        : createRewardActivity(data as RewardActivityUpdateReqVO));
+        ? updateRewardActivity(data as RewardActivitySaveReqVO)
+        : createRewardActivity(data as RewardActivitySaveReqVO));
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));

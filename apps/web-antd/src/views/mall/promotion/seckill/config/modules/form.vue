@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   SeckillConfigRespVO,
-  SeckillConfigUpdateReqVO,
+  SeckillConfigSaveReqVO,
 } from '#/api/mall/promotion/seckill/seckill-config';
 
 import { computed, ref } from 'vue';
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as SeckillConfigUpdateReqVO;
+      const data = (await formApi.getValues()) as SeckillConfigSaveReqVO;
       await (formData.value?.id
         ? updateSeckillConfig(data)
         : createSeckillConfig(data));

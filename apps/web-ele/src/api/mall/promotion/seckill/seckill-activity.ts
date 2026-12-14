@@ -60,8 +60,9 @@ export interface SeckillActivityDetailRespVO {
   products: SeckillProductRespVO[]; // 秒杀商品
 }
 
-/** 秒杀活动创建 Request VO */
-export interface SeckillActivityCreateReqVO {
+/** 秒杀活动保存 Request VO */
+export interface SeckillActivitySaveReqVO {
+  id?: number; // 秒杀活动id
   spuId: number; // 秒杀活动商品 id
   name: string; // 秒杀活动名称
   remark?: string; // 备注
@@ -71,29 +72,14 @@ export interface SeckillActivityCreateReqVO {
   configIds: number[]; // 秒杀时段 id
   totalLimitCount?: number; // 总限购数量
   singleLimitCount?: number; // 单次限购数量
-  products?: SeckillProductBaseVO[]; // 秒杀商品
+  products?: SeckillProductSaveReqVO[]; // 秒杀商品
 }
 
-/** SeckillProductBaseVO */
-export interface SeckillProductBaseVO {
+/** SeckillProductSaveReqVO */
+export interface SeckillProductSaveReqVO {
   skuId: number; // 商品 SKU 编号
   seckillPrice: number; // 秒杀金额，单位：分
   stock: number; // 秒杀库存
-}
-
-/** 秒杀活动更新 Request VO */
-export interface SeckillActivityUpdateReqVO {
-  spuId: number; // 秒杀活动商品 id
-  name: string; // 秒杀活动名称
-  remark?: string; // 备注
-  startTime: Date; // 活动开始时间
-  endTime: Date; // 活动结束时间
-  sort: number; // 排序
-  configIds: number[]; // 秒杀时段 id
-  totalLimitCount?: number; // 总限购数量
-  singleLimitCount?: number; // 单次限购数量
-  id?: number; // 秒杀活动id
-  products?: SeckillProductBaseVO[]; // 秒杀商品
 }
 
 /** 查询秒杀活动分页 */
@@ -119,12 +105,12 @@ export function getSeckillActivity(id: number) {
 }
 
 /** 新增秒杀活动 */
-export function createSeckillActivity(data: SeckillActivityCreateReqVO) {
+export function createSeckillActivity(data: SeckillActivitySaveReqVO) {
   return requestClient.post<number>('/promotion/seckill-activity/create', data);
 }
 
 /** 更新秒杀活动 */
-export function updateSeckillActivity(data: SeckillActivityUpdateReqVO) {
+export function updateSeckillActivity(data: SeckillActivitySaveReqVO) {
   return requestClient.put<boolean>('/promotion/seckill-activity/update', data);
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { DeliveryExpressTemplateChargeBaseVO } from '#/api/mall/trade/delivery/express-template';
+import type { DeliveryExpressTemplateChargeSaveReqVO } from '#/api/mall/trade/delivery/express-template';
 import type { AreaNodeRespVO } from '#/api/system/area';
 
 import { computed, nextTick, ref, watch } from 'vue';
@@ -11,7 +11,7 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { CHARGE_MODE_TITLE_MAP, useChargesColumns } from '../data';
 
 interface Props {
-  items?: DeliveryExpressTemplateChargeBaseVO[];
+  items?: DeliveryExpressTemplateChargeSaveReqVO[];
   chargeMode?: number;
   areaTree?: AreaNodeRespVO[];
 }

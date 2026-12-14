@@ -6,7 +6,7 @@ import type {
 } from '#/api/mall/product/spu';
 import type {
   BargainActivityRespVO,
-  BargainActivityUpdateReqVO,
+  BargainActivitySaveReqVO,
   BargainProduct,
 } from '#/api/mall/promotion/bargain/bargain-activity';
 import type {
@@ -196,7 +196,7 @@ const [Modal, modalApi] = useVbenModal({
             : undefined,
         // 合并砍价商品配置（砍价活动只有一个商品）
         ...products[0],
-      } as BargainActivityUpdateReqVO;
+      } as BargainActivitySaveReqVO;
 
       await (formData.value?.id
         ? updateBargainActivity(data)

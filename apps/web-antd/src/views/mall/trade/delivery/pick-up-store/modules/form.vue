@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   DeliveryPickUpStoreRespVO,
-  DeliveryPickUpStoreUpdateReqVO,
+  DeliveryPickUpStoreSaveReqVO,
 } from '#/api/mall/trade/delivery/pick-up-store';
 
 import { computed, ref } from 'vue';
@@ -80,8 +80,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data =
-        (await formApi.getValues()) as DeliveryPickUpStoreUpdateReqVO;
+      const data = (await formApi.getValues()) as DeliveryPickUpStoreSaveReqVO;
       await (formData.value?.id
         ? updateDeliveryPickUpStore(data)
         : createDeliveryPickUpStore(data));

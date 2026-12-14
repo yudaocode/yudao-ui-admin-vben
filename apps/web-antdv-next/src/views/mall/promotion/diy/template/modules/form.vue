@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   DiyTemplateRespVO,
-  DiyTemplateUpdateReqVO,
+  DiyTemplateSaveReqVO,
 } from '#/api/mall/promotion/diy/template';
 
 import { computed, ref } from 'vue';
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as DiyTemplateUpdateReqVO;
+      const data = (await formApi.getValues()) as DiyTemplateSaveReqVO;
       await (formData.value?.id
         ? updateDiyTemplate(data)
         : createDiyTemplate(data));

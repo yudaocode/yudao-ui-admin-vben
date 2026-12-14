@@ -6,9 +6,9 @@ import type {
 } from '#/api/mall/product/spu';
 import type {
   CombinationActivityRespVO,
-  CombinationActivityUpdateReqVO,
-  CombinationProductBaseVO,
+  CombinationActivitySaveReqVO,
   CombinationProductRespVO,
+  CombinationProductSaveReqVO,
 } from '#/api/mall/promotion/combination/combination-activity';
 import type {
   RuleConfig,
@@ -106,7 +106,7 @@ async function getSpuDetails(
 
   // 为每个 SKU 配置拼团活动相关的配置
   selectSkus?.forEach((sku) => {
-    let config: CombinationProductBaseVO = {
+    let config: CombinationProductSaveReqVO = {
       spuId: res.id!,
       skuId: sku.id!,
       combinationPrice: 0,
@@ -125,7 +125,7 @@ async function getSpuDetails(
     // 动态添加 productConfig 属性到 SKU
     (
       sku as ProductSkuRespVO & {
-        productConfig: CombinationProductBaseVO;
+        productConfig: CombinationProductSaveReqVO;
       }
     ).productConfig = config;
   });
@@ -154,7 +154,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 获取拼团商品配置（深拷贝避免直接修改原对象）
-      const products: CombinationProductBaseVO[] = cloneDeep(
+      const products: CombinationProductSaveReqVO[] = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
       );
       if (products.length === 0) {
@@ -171,7 +171,7 @@ const [Modal, modalApi] = useVbenModal({
       const data = {
         ...values,
         products,
-      } as CombinationActivityUpdateReqVO;
+      } as CombinationActivitySaveReqVO;
 
       await (formData.value?.id
         ? updateCombinationActivity(data)

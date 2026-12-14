@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   BannerRespVO,
-  BannerUpdateReqVO,
+  BannerSaveReqVO,
 } from '#/api/mall/promotion/banner';
 
 import { computed, ref } from 'vue';
@@ -46,7 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as BannerUpdateReqVO;
+      const data = (await formApi.getValues()) as BannerSaveReqVO;
       await (formData.value?.id ? updateBanner(data) : createBanner(data));
       await modalApi.close();
       emit('success');

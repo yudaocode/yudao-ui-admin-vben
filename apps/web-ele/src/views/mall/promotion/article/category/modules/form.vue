@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   ArticleCategoryRespVO,
-  ArticleCategoryUpdateReqVO,
+  ArticleCategorySaveReqVO,
 } from '#/api/mall/promotion/article/category';
 
 import { computed, ref } from 'vue';
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as ArticleCategoryUpdateReqVO;
+      const data = (await formApi.getValues()) as ArticleCategorySaveReqVO;
       await (formData.value?.id
         ? updateArticleCategory(data)
         : createArticleCategory(data));

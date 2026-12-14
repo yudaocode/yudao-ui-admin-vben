@@ -1,10 +1,10 @@
 <!-- 运费模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
-  DeliveryExpressTemplateChargeBaseVO,
-  DeliveryExpressTemplateFreeBaseVO,
+  DeliveryExpressTemplateChargeSaveReqVO,
+  DeliveryExpressTemplateFreeSaveReqVO,
   DeliveryExpressTemplateRespVO,
-  DeliveryExpressTemplateUpdateReqVO,
+  DeliveryExpressTemplateSaveReqVO,
 } from '#/api/mall/trade/delivery/express-template';
 import type { AreaNodeRespVO } from '#/api/system/area';
 
@@ -30,7 +30,7 @@ import FreeItemForm from './free-item-form.vue';
 
 const emit = defineEmits<{ success: [] }>();
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}快递模板`);
-const formData = ref<Partial<DeliveryExpressTemplateUpdateReqVO>>();
+const formData = ref<Partial<DeliveryExpressTemplateSaveReqVO>>();
 const chargeItemFormRef = ref<InstanceType<typeof ChargeItemForm>>();
 const freeItemFormRef = ref<InstanceType<typeof FreeItemForm>>();
 const areaTree = ref<AreaNodeRespVO[]>([]);
@@ -56,10 +56,9 @@ const [Form, formApi] = useVbenForm({
 
 /** 更新运费设置 */
 const handleUpdateCharges = async (
-  charges: DeliveryExpressTemplateChargeBaseVO[],
+  charges: DeliveryExpressTemplateChargeSaveReqVO[],
 ) => {
-  formData.value =
-    await formApi.getValues<DeliveryExpressTemplateUpdateReqVO>();
+  formData.value = await formApi.getValues<DeliveryExpressTemplateSaveReqVO>();
   formData.value.charges = charges;
   await formApi.setValues({
     charges,
@@ -68,10 +67,9 @@ const handleUpdateCharges = async (
 
 /** 更新包邮设置 */
 const handleUpdateFrees = async (
-  frees: DeliveryExpressTemplateFreeBaseVO[],
+  frees: DeliveryExpressTemplateFreeSaveReqVO[],
 ) => {
-  formData.value =
-    await formApi.getValues<DeliveryExpressTemplateUpdateReqVO>();
+  formData.value = await formApi.getValues<DeliveryExpressTemplateSaveReqVO>();
   formData.value.frees = frees;
   await formApi.setValues({
     frees,
@@ -102,13 +100,13 @@ const [Modal, modalApi] = useVbenModal({
       // 提交请求
       const data = cloneDeep(
         await formApi.getValues(),
-      ) as DeliveryExpressTemplateUpdateReqVO;
+      ) as DeliveryExpressTemplateSaveReqVO;
       // 转换金额单位
-      data.charges?.forEach((item: DeliveryExpressTemplateChargeBaseVO) => {
+      data.charges?.forEach((item: DeliveryExpressTemplateChargeSaveReqVO) => {
         item.startPrice = yuanToFen(item.startPrice);
         item.extraPrice = yuanToFen(item.extraPrice);
       });
-      data.frees?.forEach((item: DeliveryExpressTemplateFreeBaseVO) => {
+      data.frees?.forEach((item: DeliveryExpressTemplateFreeSaveReqVO) => {
         item.freePrice = yuanToFen(item.freePrice);
       });
       await (formData.value?.id
@@ -151,13 +149,13 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = await getDeliveryExpressTemplate(data.id);
       // 转换金额单位
       formData.value.charges?.forEach(
-        (item: DeliveryExpressTemplateChargeBaseVO) => {
+        (item: DeliveryExpressTemplateChargeSaveReqVO) => {
           item.startPrice = Number.parseFloat(fenToYuan(item.startPrice));
           item.extraPrice = Number.parseFloat(fenToYuan(item.extraPrice));
         },
       );
       formData.value.frees?.forEach(
-        (item: DeliveryExpressTemplateFreeBaseVO) => {
+        (item: DeliveryExpressTemplateFreeSaveReqVO) => {
           item.freePrice = Number.parseFloat(fenToYuan(item.freePrice));
         },
       );

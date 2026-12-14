@@ -25,21 +25,13 @@ export interface ArticleCategorySimpleRespVO {
   name: string; // 文章分类名称
 }
 
-/** 文章分类创建 Request VO */
-export interface ArticleCategoryCreateReqVO {
+/** 文章分类创建/修改 Request VO */
+export interface ArticleCategorySaveReqVO {
+  id?: number; // 文章分类编号
   name: string; // 文章分类名称
   picUrl?: string; // 图标地址
   status: number; // 状态，参见 CommonStatusEnum 枚举
   sort: number; // 排序
-}
-
-/** 文章分类更新 Request VO */
-export interface ArticleCategoryUpdateReqVO {
-  name: string; // 文章分类名称
-  picUrl?: string; // 图标地址
-  status: number; // 状态，参见 CommonStatusEnum 枚举
-  sort: number; // 排序
-  id: number; // 文章分类编号
 }
 
 /** 查询文章分类分页 */
@@ -65,12 +57,12 @@ export function getArticleCategory(id: number) {
 }
 
 /** 新增文章分类 */
-export function createArticleCategory(data: ArticleCategoryCreateReqVO) {
+export function createArticleCategory(data: ArticleCategorySaveReqVO) {
   return requestClient.post<number>('/promotion/article-category/create', data);
 }
 
 /** 更新文章分类 */
-export function updateArticleCategory(data: ArticleCategoryUpdateReqVO) {
+export function updateArticleCategory(data: ArticleCategorySaveReqVO) {
   return requestClient.put<boolean>('/promotion/article-category/update', data);
 }
 

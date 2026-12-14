@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { RewardActivityUpdateReqVO } from '#/api/mall/promotion/reward/reward-activity';
+import type { RewardActivitySaveReqVO } from '#/api/mall/promotion/reward/reward-activity';
 
 import { computed } from 'vue';
 
@@ -23,7 +23,7 @@ import RewardRuleCouponSelect from './reward-rule-coupon-select.vue';
 defineOptions({ name: 'RewardRule' });
 
 const props = defineProps<{
-  modelValue: Partial<RewardActivityUpdateReqVO>;
+  modelValue: Partial<RewardActivitySaveReqVO>;
 }>();
 
 const emits = defineEmits<{

@@ -43,8 +43,9 @@ export interface DeliveryPickUpStoreSimpleRespVO {
   verifyUserIds: number[]; // 绑定用户编号组数
 }
 
-/** 自提门店创建 Request VO */
-export interface DeliveryPickUpStoreCreateReqVO {
+/** 自提门店创建/修改 Request VO */
+export interface DeliveryPickUpStoreSaveReqVO {
+  id?: number; // 编号
   name: string; // 门店名称
   introduction?: string; // 门店简介
   phone: string; // 门店手机
@@ -56,22 +57,6 @@ export interface DeliveryPickUpStoreCreateReqVO {
   latitude: number; // 纬度
   longitude: number; // 经度
   status: number; // 门店状态
-}
-
-/** 自提门店更新 Request VO */
-export interface DeliveryPickUpStoreUpdateReqVO {
-  name: string; // 门店名称
-  introduction?: string; // 门店简介
-  phone: string; // 门店手机
-  areaId: number; // 区域编号
-  detailAddress: string; // 门店详细地址
-  logo: string; // 门店 logo
-  openingTime: string; // 营业开始时间
-  closingTime: string; // 营业结束时间
-  latitude: number; // 纬度
-  longitude: number; // 经度
-  status: number; // 门店状态
-  id: number; // 编号
 }
 
 /** 自提门店绑定核销人 Request VO */
@@ -105,9 +90,7 @@ export function getSimpleDeliveryPickUpStoreList() {
 }
 
 /** 新增自提门店 */
-export function createDeliveryPickUpStore(
-  data: DeliveryPickUpStoreCreateReqVO,
-) {
+export function createDeliveryPickUpStore(data: DeliveryPickUpStoreSaveReqVO) {
   return requestClient.post<number>(
     '/trade/delivery/pick-up-store/create',
     data,
@@ -115,9 +98,7 @@ export function createDeliveryPickUpStore(
 }
 
 /** 更新自提门店 */
-export function updateDeliveryPickUpStore(
-  data: DeliveryPickUpStoreUpdateReqVO,
-) {
+export function updateDeliveryPickUpStore(data: DeliveryPickUpStoreSaveReqVO) {
   return requestClient.put<boolean>(
     '/trade/delivery/pick-up-store/update',
     data,

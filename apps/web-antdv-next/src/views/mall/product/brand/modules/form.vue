@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   ProductBrandRespVO,
-  ProductBrandUpdateReqVO,
+  ProductBrandSaveReqVO,
 } from '#/api/mall/product/brand';
 
 import { computed, ref } from 'vue';
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as ProductBrandUpdateReqVO;
+      const data = (await formApi.getValues()) as ProductBrandSaveReqVO;
       await (formData.value?.id ? updateBrand(data) : createBrand(data));
       await modalApi.close();
       emit('success');
