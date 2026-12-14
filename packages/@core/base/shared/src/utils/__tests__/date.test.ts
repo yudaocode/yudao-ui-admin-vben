@@ -8,7 +8,14 @@ import {
   formatDateTime,
   formatDuration,
   getCurrentTimezone,
+  getDateRange,
+  getDayRange,
+  getLast1Year,
+  getLastNDays,
+  getLastWeekRange,
   getSystemTimezone,
+  getThisMonthRange,
+  getThisWeekRange,
   isDate,
   isDayjsObject,
   setCurrentTimezone,
@@ -175,6 +182,116 @@ describe('dateUtils', () => {
       const d = dayjs('2024-01-01T00:00:00Z');
       // 校验时区转换生效（小时变化）
       expect(d.tz().format('HH')).not.toBe('00');
+    });
+  });
+
+  // ===============================
+  // 快捷日期范围
+  // ===============================
+  describe('shortcut date ranges', () => {
+    /** 把范围格式化成本地时间文本，便于断言起止边界 */
+    function format(range: [dayjs.Dayjs, dayjs.Dayjs]) {
+      return range.map((date) => date.format('YYYY-MM-DD HH:mm:ss.SSS'));
+    }
+
+    /** 按本地时间固定「现在」 */
+    function mockNow(...args: [number, number, number, number?]) {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(args[0], args[1] - 1, args[2], args[3] ?? 10));
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should cover whole local days and keep Dayjs', () => {
+      const range = getDateRange('2026-12-01 12:00:00', new Date(2026, 11, 3));
+      expect(range.every((date) => dayjs.isDayjs(date))).toBe(true);
+      expect(format(range)).toEqual([
+        '2026-12-01 00:00:00.000',
+        '2026-12-03 23:59:59.999',
+      ]);
+    });
+
+    it('should end last N days at yesterday', () => {
+      mockNow(2026, 12, 16); // 周三
+      expect(format(getLastNDays(1))).toEqual([
+        '2026-12-15 00:00:00.000',
+        '2026-12-15 23:59:59.999',
+      ]);
+      expect(format(getLastNDays(7))).toEqual([
+        '2026-12-09 00:00:00.000',
+        '2026-12-15 23:59:59.999',
+      ]);
+      expect(format(getLastNDays(30))).toEqual([
+        '2026-11-16 00:00:00.000',
+        '2026-12-15 23:59:59.999',
+      ]);
+      expect(format(getDayRange(new Date(), 0))).toEqual([
+        '2026-12-16 00:00:00.000',
+        '2026-12-16 23:59:59.999',
+      ]);
+      expect(format(getDayRange(new Date(), -1))).toEqual(
+        format(getLastNDays(1)),
+      );
+    });
+
+    it('should start this week on Monday and end at yesterday', () => {
+      mockNow(2026, 12, 16, 0); // 周三 00:00
+      expect(format(getThisWeekRange())).toEqual([
+        '2026-12-14 00:00:00.000',
+        '2026-12-15 23:59:59.999',
+      ]);
+      expect(format(getLastWeekRange())).toEqual([
+        '2026-12-07 00:00:00.000',
+        '2026-12-13 23:59:59.999',
+      ]);
+      expect(format(getThisMonthRange())).toEqual([
+        '2026-12-01 00:00:00.000',
+        '2026-12-15 23:59:59.999',
+      ]);
+    });
+
+    it('should treat Sunday as the last day of the week', () => {
+      mockNow(2026, 12, 13, 23); // 周日 23:00
+      expect(format(getThisWeekRange())).toEqual([
+        '2026-12-07 00:00:00.000',
+        '2026-12-12 23:59:59.999',
+      ]);
+      expect(format(getLastWeekRange())).toEqual([
+        '2026-11-30 00:00:00.000',
+        '2026-12-06 23:59:59.999',
+      ]);
+    });
+
+    it('should not reverse ranges on Monday or the first day of month', () => {
+      mockNow(2026, 12, 14); // 周一
+      expect(format(getThisWeekRange())).toEqual([
+        '2026-12-14 00:00:00.000',
+        '2026-12-14 23:59:59.999',
+      ]);
+      mockNow(2026, 12, 1); // 月初，周二
+      expect(format(getThisMonthRange())).toEqual([
+        '2026-12-01 00:00:00.000',
+        '2026-12-01 23:59:59.999',
+      ]);
+      expect(format(getThisWeekRange())).toEqual([
+        '2026-11-30 00:00:00.000',
+        '2026-11-30 23:59:59.999',
+      ]);
+    });
+
+    it('should count last 1 year by calendar year rather than 365 days', () => {
+      mockNow(2024, 3, 1); // 闰年，365 天前是 2023-03-02
+      expect(format(getLast1Year())).toEqual([
+        '2023-03-01 00:00:00.000',
+        '2024-02-29 23:59:59.999',
+      ]);
+      mockNow(2024, 2, 29);
+      expect(format(getLast1Year())).toEqual([
+        '2023-02-28 00:00:00.000',
+        '2024-02-28 23:59:59.999',
+      ]);
     });
   });
 

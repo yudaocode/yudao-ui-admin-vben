@@ -2,6 +2,8 @@ import type { DataComparisonRespVO } from '#/api/mall/statistics/common';
 
 import { formatDateTime } from '@vben/utils';
 
+import dayjs from 'dayjs';
+
 import { requestClient } from '#/api/request';
 
 /** 会员统计 Response VO */
@@ -63,7 +65,7 @@ export interface MemberCountRespVO {
 
 /** 会员注册数量 Response VO */
 export interface MemberRegisterCountRespVO {
-  date: Date; // 日期
+  date: string; // 日期
   count: number; // 数量
 }
 
@@ -77,8 +79,8 @@ export function getMemberAnalyse(params: MemberAnalyseReqVO) {
   return requestClient.get<MemberAnalyseRespVO>('/statistics/member/analyse', {
     params: {
       times: [
-        formatDateTime(params.times![0]),
-        formatDateTime(params.times![1]),
+        dayjs(params.times![0]).format('YYYY-MM-DD HH:mm:ss'),
+        dayjs(params.times![1]).format('YYYY-MM-DD HH:mm:ss'),
       ],
     },
   });

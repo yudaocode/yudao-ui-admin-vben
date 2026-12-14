@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 import { MpMsgType as MsgType } from '@vben/constants';
-import { formatDate2 } from '@vben/utils';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Image, Modal, Tag } from 'ant-design-vue';
 
@@ -90,7 +90,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <WxAccountSelect @change="handleAccountChange" />
       </template>
       <template #createTime="{ row }">
-        {{ row.createTime ? formatDate2(row.createTime) : '' }}
+        {{ row.createTime ? formatDateWithPattern(row.createTime) : '' }}
       </template>
 
       <template #sendFrom="{ row }">

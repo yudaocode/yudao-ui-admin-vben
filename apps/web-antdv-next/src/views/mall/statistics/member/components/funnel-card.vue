@@ -23,7 +23,6 @@ async function loadData(times: [Dayjs, Dayjs]) {
   }
   loading.value = true;
   try {
-    // times 为日期对象，由 getMemberAnalyse 内部统一格式化
     analyseData.value = await getMemberAnalyse({
       times: times as unknown as string[],
     });

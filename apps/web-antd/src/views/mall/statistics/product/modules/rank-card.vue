@@ -6,9 +6,9 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { ref } from 'vue';
 
 import { buildSortingField } from '@vben/request';
-import { formatDateTime } from '@vben/utils';
 
 import { Card } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductStatisticsRankPage } from '#/api/mall/statistics/product';
@@ -25,8 +25,8 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
     return;
   }
   searchTimes.value = [
-    formatDateTime(times[0]) as string,
-    formatDateTime(times[1]) as string,
+    dayjs(times[0]).format('YYYY-MM-DD HH:mm:ss'),
+    dayjs(times[1]).format('YYYY-MM-DD HH:mm:ss'),
   ];
   // ShortcutDateRangePicker 初始化会先触发 change，此时 Grid 可能还没 mount：https://gitee.com/yudaocode/yudao-ui-admin-vben/issues/IJXOKO
   if (typeof gridApi.grid?.commitProxy === 'function') {

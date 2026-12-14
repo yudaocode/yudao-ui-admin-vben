@@ -11,12 +11,7 @@ import { ref } from 'vue';
 import { confirm, SummaryCard } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
-import {
-  downloadFileFromBlobPart,
-  fenToYuan,
-  formatDateTime,
-  isSameDay,
-} from '@vben/utils';
+import { downloadFileFromBlobPart, fenToYuan, isSameDay } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElButton, ElCard, ElCol, ElRow } from 'element-plus';
@@ -64,8 +59,8 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
     adjustedTimes = [dayjs(times[0]).subtract(1, 'd'), times[1]];
   }
   searchTimes.value = [
-    formatDateTime(adjustedTimes[0]) as string,
-    formatDateTime(adjustedTimes[1]) as string,
+    dayjs(adjustedTimes[0]).format('YYYY-MM-DD HH:mm:ss'),
+    dayjs(adjustedTimes[1]).format('YYYY-MM-DD HH:mm:ss'),
   ];
 
   // 查询数据

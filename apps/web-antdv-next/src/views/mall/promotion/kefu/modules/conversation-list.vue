@@ -6,7 +6,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { confirm } from '@vben/common-ui';
 import { KeFuMessageContentTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatPast, safeJsonParse } from '@vben/utils';
+import { formatRelativeTime, safeJsonParse } from '@vben/utils';
 
 import { Avatar, message } from 'antdv-next';
 
@@ -31,7 +31,7 @@ function calculationLastMessageTime() {
   kefuStore.getConversationList?.forEach((item) => {
     lastMessageTimeMap.value.set(
       item.id,
-      formatPast(item.lastMessageTime, 'YYYY-MM-DD'),
+      formatRelativeTime(item.lastMessageTime, 'YYYY-MM-DD'),
     );
   });
 }

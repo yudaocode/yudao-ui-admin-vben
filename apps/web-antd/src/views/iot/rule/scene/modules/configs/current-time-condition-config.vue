@@ -7,7 +7,7 @@ import { computed, watch } from 'vue';
 
 import { IotRuleSceneTriggerTimeOperatorEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDayjs } from '@vben/utils';
+import { dayjsToString } from '@vben/utils';
 
 import { useVModel } from '@vueuse/core';
 import {
@@ -123,7 +123,7 @@ function updateConditionField(field: any, value: any) {
  * @param value 时间值
  */
 function handleTimeValueChange(value: Dayjs | null | string) {
-  const normalized = formatDayjs(value);
+  const normalized = dayjsToString(value);
   const currentParams = condition.value.param
     ? condition.value.param.split(',')
     : [];
@@ -140,7 +140,7 @@ function handleTimeValueChange(value: Dayjs | null | string) {
  * @param value 时间值
  */
 function handleTimeValue2Change(value: Dayjs | null | string) {
-  const normalized = formatDayjs(value);
+  const normalized = dayjsToString(value);
   const currentParams = condition.value.param
     ? condition.value.param.split(',')
     : [''];

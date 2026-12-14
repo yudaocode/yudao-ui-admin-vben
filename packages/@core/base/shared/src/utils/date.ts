@@ -73,7 +73,12 @@ export function fromTimestampPickerValue(value: unknown): number | undefined {
   return Number.isFinite(timestamp) ? timestamp : undefined;
 }
 
-export function formatDate2(date: Date, format?: string): string {
+/**
+ * 按 dayjs 格式串格式化日期，默认 YYYY-MM-DD HH:mm:ss；空值返回 ''
+ *
+ * 与 formatDateTime 不同：不做时区换算
+ */
+export function formatDateWithPattern(date: Date, format?: string): string {
   // 日期不存在，则返回空
   if (!date) {
     return '';
@@ -145,7 +150,7 @@ export const getCurrentTimezone = () => {
  * - 已经是字符串：原样返回（保持 `value-format` 已格式化的结果）
  * - 兜底的 Dayjs：调用 `.format()` 转默认 ISO 字符串
  */
-export function formatDayjs(
+export function dayjsToString(
   value: dayjs.Dayjs | null | string | undefined,
 ): string {
   if (!value) {
@@ -155,10 +160,12 @@ export function formatDayjs(
 }
 
 /**
+ * 按 yyyy-MM-dd 风格的格式串格式化日期；空值返回 ''
+ *
  * @param {Date | number | string} time 需要转换的时间
  * @param {string} fmt 需要转换的格式 如 yyyy-MM-dd、yyyy-MM-dd HH:mm:ss
  */
-export function formatTime(time: Date | number | string, fmt: string) {
+export function formatDateByPattern(time: Date | number | string, fmt: string) {
   if (time) {
     const date = new Date(time);
     const o = {
@@ -227,7 +234,7 @@ export function getWeek(dateTime: Date): number {
  * @description param 3天：   60 * 60* 24 * 1000 * 3
  * @returns 返回拼接后的时间字符串
  */
-export function formatPast(
+export function formatRelativeTime(
   param: Date | string,
   format = 'YYYY-MM-DD HH:mm:ss',
 ): string {
@@ -403,49 +410,70 @@ export function isSameDay(a: dayjs.ConfigType, b: dayjs.ConfigType): boolean {
 export function getDayRange(
   date: dayjs.ConfigType,
   days: number,
-): [dayjs.ConfigType, dayjs.ConfigType] {
+): [dayjs.Dayjs, dayjs.Dayjs] {
   const day = dayjs(date).add(days, 'd');
   return getDateRange(day, day);
 }
 
 /**
- * 获取最近7天的开始时间、截止时间
+ * 获取最近 N 天的开始时间、截止时间，截止昨天
+ * @param days 天数
  */
-export function getLast7Days(): [dayjs.ConfigType, dayjs.ConfigType] {
-  const lastWeekDay = dayjs().subtract(7, 'd');
-  const yesterday = dayjs().subtract(1, 'd');
-  return getDateRange(lastWeekDay, yesterday);
+export function getLastNDays(days: number): [dayjs.Dayjs, dayjs.Dayjs] {
+  const today = dayjs();
+  return getDateRange(today.subtract(days, 'd'), today.subtract(1, 'd'));
+}
+
+/** 获取本周一，不随 dayjs 语言的周起始日变化 */
+function getWeekStart(today: dayjs.Dayjs): dayjs.Dayjs {
+  return today.subtract((today.day() + 6) % 7, 'd');
+}
+
+/** 获取从指定日期截止昨天的范围；起始日是今天时截止今天，避免逆序范围 */
+function getRangeUntilYesterday(
+  beginDate: dayjs.Dayjs,
+  today: dayjs.Dayjs,
+): [dayjs.Dayjs, dayjs.Dayjs] {
+  return getDateRange(
+    beginDate,
+    beginDate.isSame(today, 'd') ? today : today.subtract(1, 'd'),
+  );
+}
+
+/** 获取本周的开始时间、截止时间，从周一截止昨天 */
+export function getThisWeekRange(): [dayjs.Dayjs, dayjs.Dayjs] {
+  const today = dayjs();
+  return getRangeUntilYesterday(getWeekStart(today), today);
+}
+
+/** 获取上周一至上周日的开始时间、截止时间 */
+export function getLastWeekRange(): [dayjs.Dayjs, dayjs.Dayjs] {
+  const weekStart = getWeekStart(dayjs());
+  return getDateRange(weekStart.subtract(7, 'd'), weekStart.subtract(1, 'd'));
+}
+
+/** 获取本月的开始时间、截止时间，从月初截止昨天 */
+export function getThisMonthRange(): [dayjs.Dayjs, dayjs.Dayjs] {
+  const today = dayjs();
+  return getRangeUntilYesterday(today.startOf('M'), today);
 }
 
 /**
- * 获取最近30天的开始时间、截止时间
+ * 获取最近1年的开始时间、截止时间，按自然年回推，截止昨天
  */
-export function getLast30Days(): [dayjs.ConfigType, dayjs.ConfigType] {
-  const lastMonthDay = dayjs().subtract(30, 'd');
-  const yesterday = dayjs().subtract(1, 'd');
-  return getDateRange(lastMonthDay, yesterday);
+export function getLast1Year(): [dayjs.Dayjs, dayjs.Dayjs] {
+  const today = dayjs();
+  return getDateRange(today.subtract(1, 'y'), today.subtract(1, 'd'));
 }
 
 /**
- * 获取最近1年的开始时间、截止时间
- */
-export function getLast1Year(): [dayjs.ConfigType, dayjs.ConfigType] {
-  const lastYearDay = dayjs().subtract(1, 'y');
-  const yesterday = dayjs().subtract(1, 'd');
-  return getDateRange(lastYearDay, yesterday);
-}
-
-/**
- * 获取指定日期的开始时间、截止时间
+ * 获取指定日期的开始时间、截止时间（本地时间的当日 00:00:00.000 至 23:59:59.999）
  * @param beginDate 开始日期
  * @param endDate 截止日期
  */
 export function getDateRange(
   beginDate: dayjs.ConfigType,
   endDate: dayjs.ConfigType,
-): [string, string] {
-  return [
-    dayjs(beginDate).startOf('d').format('YYYY-MM-DD HH:mm:ss'),
-    dayjs(endDate).endOf('d').format('YYYY-MM-DD HH:mm:ss'),
-  ];
+): [dayjs.Dayjs, dayjs.Dayjs] {
+  return [dayjs(beginDate).startOf('d'), dayjs(endDate).endOf('d')];
 }
