@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayAppPageItemRespVO } from '#/api/pay/app';
+import type { PayAppRespVO } from '#/api/pay/app';
 
 import { h } from 'vue';
 
@@ -49,7 +49,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: PayAppPageItemRespVO,
+    row: PayAppRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
   return [

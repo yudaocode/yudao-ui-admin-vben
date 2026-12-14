@@ -1,7 +1,7 @@
 <!-- 支付应用列表页 -->
 <script lang="ts" setup>
 import type { ActionItem, VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { PayAppPageItemRespVO } from '#/api/pay/app';
+import type { PayAppRespVO } from '#/api/pay/app';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, PayChannelEnum } from '@vben/constants';
@@ -36,7 +36,7 @@ function handleForm(id?: number) {
 }
 
 /** 删除支付应用 */
-async function handleDelete(row: PayAppPageItemRespVO) {
+async function handleDelete(row: PayAppRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -54,7 +54,7 @@ async function handleDelete(row: PayAppPageItemRespVO) {
 /** 更新支付应用状态 */
 async function handleStatusChange(
   newStatus: number,
-  row: PayAppPageItemRespVO,
+  row: PayAppRespVO,
 ): Promise<boolean | undefined> {
   const text = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用';
   try {
@@ -71,13 +71,13 @@ async function handleStatusChange(
 }
 
 /** 新增或编辑支付渠道 */
-function handleChannelForm(row: PayAppPageItemRespVO, channelCode: string) {
+function handleChannelForm(row: PayAppRespVO, channelCode: string) {
   channelFormModalApi.setData({ appId: row.id, code: channelCode }).open();
 }
 
 /** 生成渠道配置按钮 */
 function createChannelConfigAction(
-  row: PayAppPageItemRespVO,
+  row: PayAppRespVO,
   channelCode: string,
 ): ActionItem[] {
   const exists = row.channelCodes?.includes(channelCode);
@@ -118,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<PayAppPageItemRespVO>,
+  } as VxeTableGridOptions<PayAppRespVO>,
 });
 </script>
 

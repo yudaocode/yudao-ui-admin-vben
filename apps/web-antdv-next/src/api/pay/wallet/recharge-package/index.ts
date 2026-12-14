@@ -9,17 +9,9 @@ export interface WalletRechargePackagePageReqVO extends PageParam {
   createTime?: string[]; // 创建时间
 }
 
-/** 充值套餐创建 Request VO */
-export interface WalletRechargePackageCreateReqVO {
-  name: string; // 套餐名
-  payPrice: number; // 支付金额
-  bonusPrice: number; // 赠送金额
-  status: number; // 状态，参见 CommonStatusEnum 枚举
-}
-
-/** 充值套餐更新 Request VO */
-export interface WalletRechargePackageUpdateReqVO {
-  id: number; // 编号
+/** 充值套餐创建/修改 Request VO */
+export interface WalletRechargePackageSaveReqVO {
+  id?: number; // 编号
   name: string; // 套餐名
   payPrice: number; // 支付金额
   bonusPrice: number; // 赠送金额
@@ -55,7 +47,7 @@ export function getWalletRechargePackage(id: number) {
 
 /** 新增钱包充值套餐 */
 export function createWalletRechargePackage(
-  data: WalletRechargePackageCreateReqVO,
+  data: WalletRechargePackageSaveReqVO,
 ) {
   return requestClient.post<number>(
     '/pay/wallet-recharge-package/create',
@@ -65,7 +57,7 @@ export function createWalletRechargePackage(
 
 /** 更新钱包充值套餐 */
 export function updateWalletRechargePackage(
-  data: WalletRechargePackageUpdateReqVO,
+  data: WalletRechargePackageSaveReqVO,
 ) {
   return requestClient.put<boolean>(
     '/pay/wallet-recharge-package/update',

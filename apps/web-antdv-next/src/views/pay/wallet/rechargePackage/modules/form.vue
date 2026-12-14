@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type {
   WalletRechargePackageRespVO,
-  WalletRechargePackageUpdateReqVO,
+  WalletRechargePackageSaveReqVO,
 } from '#/api/pay/wallet/recharge-package';
 
 import { computed, ref } from 'vue';
@@ -49,7 +49,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 提交请求，金额由元转为分
       const data =
-        (await formApi.getValues()) as WalletRechargePackageUpdateReqVO;
+        (await formApi.getValues()) as WalletRechargePackageSaveReqVO;
       data.payPrice = yuanToFen(data.payPrice);
       data.bonusPrice = yuanToFen(data.bonusPrice);
       await (formData.value?.id

@@ -1,6 +1,6 @@
 <!-- 支付应用新增和编辑表单 -->
 <script lang="ts" setup>
-import type { PayAppRespVO, PayAppUpdateReqVO } from '#/api/pay/app';
+import type { PayAppRespVO, PayAppSaveReqVO } from '#/api/pay/app';
 
 import { computed, ref } from 'vue';
 
@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       // 提交请求
-      const data = (await formApi.getValues()) as PayAppUpdateReqVO;
+      const data = (await formApi.getValues()) as PayAppSaveReqVO;
       await (formData.value?.id ? updateApp(data) : createApp(data));
       await modalApi.close();
       // 发送操作成功的事件

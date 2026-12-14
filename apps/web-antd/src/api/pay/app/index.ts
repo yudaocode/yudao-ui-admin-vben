@@ -10,20 +10,9 @@ export interface PayAppPageReqVO extends PageParam {
   createTime?: string[]; // 创建时间
 }
 
-/** 支付应用信息创建 Request VO */
-export interface PayAppCreateReqVO {
-  appKey: string; // 应用标识
-  name: string; // 应用名
-  status: number; // 开启状态，参见 CommonStatusEnum 枚举
-  remark?: string; // 备注
-  orderNotifyUrl: string; // 支付结果的回调地址
-  refundNotifyUrl: string; // 退款结果的回调地址
-  transferNotifyUrl?: string; // 转账结果的回调地址
-}
-
-/** 支付应用信息更新 Request VO */
-export interface PayAppUpdateReqVO {
-  id: number; // 应用编号
+/** 支付应用信息创建/修改 Request VO */
+export interface PayAppSaveReqVO {
+  id?: number; // 应用编号
   appKey: string; // 应用标识
   name: string; // 应用名
   status: number; // 开启状态，参见 CommonStatusEnum 枚举
@@ -50,25 +39,12 @@ export interface PayAppRespVO {
   refundNotifyUrl: string; // 退款结果的回调地址
   transferNotifyUrl?: string; // 转账结果的回调地址
   createTime: Date; // 创建时间
-}
-
-/** 支付应用信息分页查询 Response VO，相比于支付信息，还会多出应用渠道的开关信息 */
-export interface PayAppPageItemRespVO {
-  id: number; // 应用编号
-  appKey: string; // 应用标识
-  name: string; // 应用名
-  status: number; // 开启状态，参见 CommonStatusEnum 枚举
-  remark?: string; // 备注
-  orderNotifyUrl: string; // 支付结果的回调地址
-  refundNotifyUrl: string; // 退款结果的回调地址
-  transferNotifyUrl?: string; // 转账结果的回调地址
-  createTime: Date; // 创建时间
-  channelCodes: string[]; // 已配置的支付渠道编码
+  channelCodes?: string[]; // 已配置的支付渠道编码，仅分页返回
 }
 
 /** 查询支付应用分页 */
 export function getAppPage(params: PayAppPageReqVO) {
-  return requestClient.get<PageResult<PayAppPageItemRespVO>>('/pay/app/page', {
+  return requestClient.get<PageResult<PayAppRespVO>>('/pay/app/page', {
     params,
   });
 }
@@ -79,12 +55,12 @@ export function getApp(id: number) {
 }
 
 /** 新增支付应用 */
-export function createApp(data: PayAppCreateReqVO) {
+export function createApp(data: PayAppSaveReqVO) {
   return requestClient.post<number>('/pay/app/create', data);
 }
 
 /** 更新支付应用 */
-export function updateApp(data: PayAppUpdateReqVO) {
+export function updateApp(data: PayAppSaveReqVO) {
   return requestClient.put<boolean>('/pay/app/update', data);
 }
 
