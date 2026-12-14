@@ -41,7 +41,7 @@ import {
   getProjectTemplate,
   updateProjectTemplate,
 } from '#/api/pms/pm/project/template';
-import { getWorkItemTypeCode } from '#/views/pms/pm/utils/format';
+import { getWorkItemTypeCode } from '#/views/pms/pm/utils';
 
 defineOptions({ name: 'PmsProjectTemplateForm' });
 

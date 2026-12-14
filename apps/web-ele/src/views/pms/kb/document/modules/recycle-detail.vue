@@ -23,7 +23,7 @@ import {
 
 import { getKnowledgeContentRecyclePreview } from '#/api/pms/kb/recycle';
 import { FilePreview } from '#/components/file-preview';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils/format';
+import { formatKnowledgeFileSize } from '#/views/pms/kb/utils';
 
 defineOptions({ name: 'PmsKnowledgeRecycleDetail' });
 

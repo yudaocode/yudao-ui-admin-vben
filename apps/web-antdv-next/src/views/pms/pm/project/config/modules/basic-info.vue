@@ -11,7 +11,7 @@ import { Descriptions, DescriptionsItem, Divider, message } from 'antdv-next';
 
 import { ACTION_ICON, TableAction } from '#/adapter/vxe-table';
 import { archiveProject, recycleProject } from '#/api/pms/pm/project';
-import { formatPmsDate } from '#/views/pms/pm/utils/format';
+import { formatPmsDate } from '#/views/pms/pm/utils';
 
 import { ProjectForm } from '../../components';
 

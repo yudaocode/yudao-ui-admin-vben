@@ -54,7 +54,7 @@ import {
   getIterationStatusTagType,
   getPriorityColor,
   getWorkItemStatusTagType,
-} from '#/views/pms/pm/utils/format';
+} from '#/views/pms/pm/utils';
 import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 import { WorkItemForm } from '#/views/pms/pm/workitem/list/components';
 

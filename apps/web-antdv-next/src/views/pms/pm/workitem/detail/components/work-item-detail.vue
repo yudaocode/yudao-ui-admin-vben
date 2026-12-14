@@ -42,7 +42,7 @@ import {
 } from '#/api/pms/pm/workitem';
 import { IterationSelect } from '#/views/pms/pm/iteration/components';
 import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
-import { getWorkItemStatusTagType } from '#/views/pms/pm/utils/format';
+import { getWorkItemStatusTagType } from '#/views/pms/pm/utils';
 
 import { WorkItemSelect } from '../../components';
 import WorkItemForm from '../../list/components/work-item-form.vue';

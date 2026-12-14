@@ -22,7 +22,7 @@ import {
   moveKnowledgeFolder,
 } from '#/api/pms/kb/content/folder';
 import { KnowledgeLibrarySelect } from '#/views/pms/kb/library/components';
-import { canManageKnowledgeContent } from '#/views/pms/kb/utils/permission';
+import { canManageKnowledgeContent } from '#/views/pms/kb/utils';
 
 defineOptions({ name: 'PmsKnowledgeContentMoveDialog' });
 

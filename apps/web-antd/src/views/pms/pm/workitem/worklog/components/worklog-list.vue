@@ -13,7 +13,7 @@ import { Space } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getWorkItemWorkLogSummary } from '#/api/pms/pm/workitem/worklog';
-import { formatWorkHours } from '#/views/pms/pm/utils/format';
+import { formatWorkHours } from '#/views/pms/pm/utils';
 
 import { useColumns } from '../data';
 import WorkLogForm from './worklog-form.vue';

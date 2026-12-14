@@ -20,7 +20,7 @@ import {
 import {
   formatKnowledgeFileSize,
   getKnowledgeObjectIcon,
-} from '#/views/pms/kb/utils/format';
+} from '#/views/pms/kb/utils';
 
 import { useGridColumns } from './data';
 

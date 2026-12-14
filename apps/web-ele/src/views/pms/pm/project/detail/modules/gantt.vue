@@ -22,7 +22,7 @@ import {
 
 import { getIterationPage } from '#/api/pms/pm/iteration';
 import { getWorkItemPage } from '#/api/pms/pm/workitem';
-import { formatPmsDate } from '#/views/pms/pm/utils/format';
+import { formatPmsDate } from '#/views/pms/pm/utils';
 import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 
 defineOptions({ name: 'PmsProjectGantt' });

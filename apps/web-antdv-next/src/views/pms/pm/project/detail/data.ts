@@ -5,7 +5,7 @@ import type { PmsProjectWorkLogReportItemRespVO } from '#/api/pms/pm/workitem/wo
 import dayjs from 'dayjs';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { formatDateWithWeekday } from '#/views/pms/pm/utils/format';
+import { formatDateWithWeekday } from '#/views/pms/pm/utils';
 
 /** 工时报表行：迭代分组行包含工作项子行 */
 export type ReportRow = PmsProjectWorkLogReportItemRespVO & {

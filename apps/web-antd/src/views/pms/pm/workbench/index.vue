@@ -39,10 +39,7 @@ import {
   updateWorkItemStatus,
 } from '#/api/pms/pm/workitem';
 import { getWorkItemStatusList } from '#/api/pms/pm/workitem/status';
-import {
-  PmsWorkbenchTab,
-  PmsWorkbenchTabOptions,
-} from '#/views/pms/pm/utils/constants';
+import { PmsWorkbenchTab, PmsWorkbenchTabOptions } from '#/views/pms/pm/utils';
 import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 
 import {

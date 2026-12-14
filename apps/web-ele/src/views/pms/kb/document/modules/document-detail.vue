@@ -30,13 +30,11 @@ import {
 import { deleteKnowledgeDocument } from '#/api/pms/kb/content/document';
 import { FilePreview } from '#/components/file-preview';
 import {
-  formatKnowledgeFileSize,
-  getKnowledgeDocumentStatusTagType,
-} from '#/views/pms/kb/utils/format';
-import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
-} from '#/views/pms/kb/utils/permission';
+  formatKnowledgeFileSize,
+  getKnowledgeDocumentStatusTagType,
+} from '#/views/pms/kb/utils';
 
 import KnowledgeDocumentComment from './document-comment.vue';
 

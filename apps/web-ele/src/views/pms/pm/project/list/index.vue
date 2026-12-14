@@ -60,7 +60,7 @@ import {
   formatPmsDate,
   formatProjectCompletionRate,
   formatProjectWorkItemCounts,
-} from '#/views/pms/pm/utils/format';
+} from '#/views/pms/pm/utils';
 
 import { ProjectForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';

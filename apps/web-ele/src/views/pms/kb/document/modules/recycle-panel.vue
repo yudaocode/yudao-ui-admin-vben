@@ -19,7 +19,7 @@ import {
   permanentDeleteKnowledgeRecycle,
   restoreKnowledgeRecycle,
 } from '#/api/pms/kb/recycle';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils/format';
+import { formatKnowledgeFileSize } from '#/views/pms/kb/utils';
 
 import { useRecycleGridColumns } from '../data';
 import KnowledgeRecycleDetail from './recycle-detail.vue';

@@ -14,7 +14,7 @@ import { Button, Tabs } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getKnowledgeRecentViewRecordList } from '#/api/pms/kb/interaction/view-record';
-import { getKnowledgeObjectIcon } from '#/views/pms/kb/utils/format';
+import { getKnowledgeObjectIcon } from '#/views/pms/kb/utils';
 
 import { useGridColumns } from './data';
 

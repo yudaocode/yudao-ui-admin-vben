@@ -18,7 +18,7 @@ import { deleteKnowledgeFolder } from '#/api/pms/kb/content/folder';
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
-} from '#/views/pms/kb/utils/permission';
+} from '#/views/pms/kb/utils';
 
 import { useFolderContentGridColumns } from '../data';
 import { getKnowledgeTreeNodeIcon } from '../types';

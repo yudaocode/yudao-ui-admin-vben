@@ -38,7 +38,7 @@ import {
   formatPmsDate,
   formatProjectCompletionRate,
   getIterationStatusTagType,
-} from '#/views/pms/pm/utils/format';
+} from '#/views/pms/pm/utils';
 import { WorkItemDetail } from '#/views/pms/pm/workitem/detail/components';
 
 defineOptions({ name: 'PmsProjectOverview' });

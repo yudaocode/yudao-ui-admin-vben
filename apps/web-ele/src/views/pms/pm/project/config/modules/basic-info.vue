@@ -16,7 +16,7 @@ import {
 } from 'element-plus';
 
 import { archiveProject, recycleProject } from '#/api/pms/pm/project';
-import { formatPmsDate } from '#/views/pms/pm/utils/format';
+import { formatPmsDate } from '#/views/pms/pm/utils';
 
 import { ProjectForm } from '../../components';
 

@@ -10,7 +10,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { PmsWorkItemConfigurationOptions } from '#/views/pms/pm/utils/constants';
+import { PmsWorkItemConfigurationOptions } from '#/views/pms/pm/utils';
 import { WorkItemStatusList } from '#/views/pms/pm/workitem/status/components';
 
 import { useCollaborationConfigColumns } from '../data';

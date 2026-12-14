@@ -13,7 +13,7 @@ import { ElLink } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getKnowledgeDocumentSearchPage } from '#/api/pms/kb/content/document';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils/format';
+import { formatKnowledgeFileSize } from '#/views/pms/kb/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 

@@ -49,7 +49,7 @@ import {
 } from '#/api/pms/kb/interaction/like';
 import { getKnowledgeLibrary } from '#/api/pms/kb/library';
 import { exitKnowledgeLibrary } from '#/api/pms/kb/library/member';
-import { canEditKnowledgeContent } from '#/views/pms/kb/utils/permission';
+import { canEditKnowledgeContent } from '#/views/pms/kb/utils';
 
 import { KnowledgeMemberForm } from '../library/components';
 import KnowledgeDocumentCreateForm from './modules/create-form.vue';

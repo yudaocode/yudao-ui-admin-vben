@@ -63,7 +63,7 @@ import {
   formatPmsDate,
   getPriorityColor,
   getWorkItemStatusTagType,
-} from '#/views/pms/pm/utils/format';
+} from '#/views/pms/pm/utils';
 
 import { WorkItemDetail } from '../../detail/components';
 import { WorkItemStatusList } from '../../status/components';

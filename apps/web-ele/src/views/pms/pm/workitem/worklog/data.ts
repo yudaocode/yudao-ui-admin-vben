@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PmsWorkItemWorkLogRespVO } from '#/api/pms/pm/workitem/worklog';
 
-import { formatWorkHours } from '#/views/pms/pm/utils/format';
+import { formatWorkHours } from '#/views/pms/pm/utils';
 
 /** 登记/修改工时的表单 */
 export function useWorkLogFormSchema(
