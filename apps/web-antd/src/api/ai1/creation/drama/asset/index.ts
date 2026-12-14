@@ -101,7 +101,7 @@ export interface AiDramaAppearanceRespVO {
 
 /** AI 短剧角色形象创建 / 修改 Request VO */
 export interface AiDramaAppearanceSaveReqVO {
-  id?: number; // 编号（修改时必填）
+  id?: number; // 编号
   characterId?: number; // 角色编号（创建时必填）
   changeReason?: string; // 变化原因
   description?: string; // 形象设定
@@ -132,7 +132,7 @@ export interface AiDramaCharacterRespVO {
 
 /** AI 短剧角色创建 / 修改 Request VO */
 export interface AiDramaCharacterSaveReqVO {
-  id?: number; // 编号（修改时必填）
+  id?: number; // 编号
   projectId?: number; // 项目编号（创建时必填）
   name: string; // 角色名称
   aliases?: string; // 别名、称呼，多个以逗号分隔
@@ -171,7 +171,7 @@ export interface AiDramaLocationRespVO {
 
 /** AI 短剧场景创建 / 修改 Request VO */
 export interface AiDramaLocationSaveReqVO {
-  id?: number; // 编号（修改时必填）
+  id?: number; // 编号
   projectId?: number; // 项目编号（创建时必填）
   name: string; // 场景名称
   description?: string; // 场景设定
@@ -212,7 +212,7 @@ export interface AiDramaVisualAssetRespVO {
 
 /** AI 短剧道具创建 / 修改 Request VO：关键帧由分镜生成，不经过这里 */
 export interface AiDramaVisualAssetSaveReqVO {
-  id?: number; // 编号（修改时必填）
+  id?: number; // 编号
   projectId?: number; // 项目编号（创建时必填）
   title: string; // 资产名称
   prompt?: string; // 出图提示词
