@@ -4,7 +4,7 @@ import type { Dayjs } from 'dayjs';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { formatDate } from '@vben/utils';
+import { formatDate, formatDateWithPattern } from '@vben/utils';
 
 import { Button, Calendar, Empty, Spin } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -23,9 +23,6 @@ const { push } = useRouter();
 const schedules = ref<Schedule[]>([]); // 当前月份日程
 const selectedDate = ref<Dayjs>(dayjs()); // 当前选中日期
 const selectedDateKey = computed(() => selectedDate.value.format('YYYY-MM-DD')); // 选中日期标识
-const selectedDateTitle = computed(() =>
-  selectedDate.value.format('MM 月 DD 日日程'),
-); // 选中日期标题
 const selectedSchedules = computed(() =>
   schedules.value.filter(
     (item) =>
@@ -104,7 +101,9 @@ onMounted(() => {
         :fullscreen="false"
       >
         <template #headerRender>
-          <strong>{{ selectedDate.format('YYYY 年 MM 月') }}</strong>
+          <strong>{{
+            formatDateWithPattern(selectedDate, 'YYYY 年 MM 月')
+          }}</strong>
         </template>
         <template #dateFullCellRender="{ date }">
           <div class="relative flex h-full items-center justify-center">
@@ -117,7 +116,7 @@ onMounted(() => {
                 ),
               }"
             >
-              {{ date.format('D') }}
+              {{ formatDateWithPattern(date as Dayjs, 'D') }}
             </span>
             <i
               v-if="hasSchedule(date as Dayjs)"
@@ -130,7 +129,7 @@ onMounted(() => {
       <!-- 选中日期的日程 -->
       <div class="border-border min-h-[90px] border-t pt-3">
         <div class="mb-2 text-[13px] font-semibold">
-          {{ selectedDateTitle }}
+          {{ formatDateWithPattern(selectedDate, 'MM 月 DD 日日程') }}
         </div>
         <Empty
           v-if="selectedSchedules.length === 0"

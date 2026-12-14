@@ -9,6 +9,7 @@ import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { HrmHomeCalendarItemType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Button, Calendar, Card, Empty, message, Spin, Tag } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -142,11 +143,6 @@ function eventTagColor(type: number) {
   }
 }
 
-/** 格式化事项时间 */
-function formatItemTime(eventTime?: Date | number | string) {
-  return eventTime ? dayjs(eventTime).format('HH:mm') : '';
-}
-
 /** 切换到上月 */
 function handlePrevMonth() {
   calendarDate.value = calendarDate.value.subtract(1, 'month');
@@ -187,7 +183,7 @@ watch(calendarDate, async (date, oldDate) => {
         <template #headerRender>
           <div class="mb-2 flex items-center justify-between px-1">
             <div class="text-sm font-medium">
-              {{ calendarDate.format('YYYY 年 MM 月') }}
+              {{ formatDateWithPattern(calendarDate, 'YYYY 年 MM 月') }}
             </div>
             <div class="flex items-center gap-1">
               <Button size="small" @click="handlePrevMonth">
@@ -214,7 +210,9 @@ watch(calendarDate, async (date, oldDate) => {
             }"
             @click.stop="selectDate(date)"
           >
-            <span class="leading-[18px]">{{ date.format('DD') }}</span>
+            <span class="leading-[18px]">{{
+              formatDateWithPattern(date as Dayjs, 'DD')
+            }}</span>
             <span
               class="max-w-full truncate text-[10px] leading-[14px]"
               :class="
@@ -235,10 +233,10 @@ watch(calendarDate, async (date, oldDate) => {
 
       <div class="bg-muted mt-4 flex items-center rounded px-3.5 py-2.5">
         <div class="mr-2.5 text-[38px] font-bold leading-none">
-          {{ dayjs(selectedDate).format('DD') }}
+          {{ formatDateWithPattern(selectedDate, 'DD') }}
         </div>
         <div>
-          <div>{{ dayjs(selectedDate).format('dddd') }}</div>
+          <div>{{ formatDateWithPattern(selectedDate, 'dddd') }}</div>
           <div class="text-muted-foreground mt-1 text-xs">
             {{ getHrmLunarDateInfo(selectedDate).monthDayText }}
           </div>
@@ -268,7 +266,11 @@ watch(calendarDate, async (date, oldDate) => {
             v-if="shouldShowItemTime(item)"
             class="text-muted-foreground flex-none text-xs tabular-nums"
           >
-            {{ formatItemTime(item.eventTime) }}
+            {{
+              item.eventTime
+                ? formatDateWithPattern(item.eventTime, 'HH:mm')
+                : ''
+            }}
           </span>
           <button
             class="min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-left font-inherit"

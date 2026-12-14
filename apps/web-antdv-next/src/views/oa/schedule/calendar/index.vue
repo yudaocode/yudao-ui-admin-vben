@@ -9,7 +9,11 @@ import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, getAllPageItems } from '@vben/utils';
+import {
+  formatDate,
+  formatDateWithPattern,
+  getAllPageItems,
+} from '@vben/utils';
 
 import {
   Button,
@@ -84,7 +88,7 @@ const visibleDates = computed(() =>
 ); // 周视图、日视图展示的日期
 const calendarTitle = computed(() =>
   calendarView.value === 'month'
-    ? calendarDate.value.format('YYYY 年 MM 月')
+    ? formatDateWithPattern(calendarDate.value, 'YYYY 年 MM 月')
     : `${calendarRange.value[0].slice(0, 10)} ~ ${calendarRange.value[1].slice(0, 10)}`,
 ); // 当前视图标题
 const calendarList = ref<OaScheduleApi.Schedule[]>([]); // 当前视图日程列表
@@ -289,7 +293,7 @@ onMounted(() => {
                   ),
                 }"
               >
-                {{ date.format('DD') }}
+                {{ formatDateWithPattern(date as Dayjs, 'DD') }}
               </div>
               <button
                 v-for="schedule in getCalendarDaySchedules(
@@ -341,7 +345,7 @@ onMounted(() => {
               class="border-border min-h-60 border border-solid p-3"
             >
               <Button type="link" class="mb-3 !px-0" @click="openDay(date)">
-                {{ dayjs(date).format('MM-DD') }}
+                {{ formatDateWithPattern(date, 'MM-DD') }}
                 {{ OA_WEEKDAY_NAMES[dayjs(date).day()] }}
               </Button>
               <Empty

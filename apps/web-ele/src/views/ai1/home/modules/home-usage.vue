@@ -11,7 +11,7 @@ import { AI_HOME_USAGE_DAYS } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { usePreferences } from '@vben/preferences';
-import { formatRatioAsPercent } from '@vben/utils';
+import { formatDateWithPattern, formatRatioAsPercent } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import {
@@ -302,8 +302,8 @@ defineExpose({ getUsage });
     <span class="text-base font-semibold text-foreground">使用概览</span>
     <ElTag size="small" type="info" class="ml-2.5">我的</ElTag>
     <span v-if="usage" class="ml-3 text-[13px] text-muted-foreground">
-      {{ dayjs(usage.beginTime).format('YYYY-MM-DD') }} 至
-      {{ dayjs(usage.endTime).format('YYYY-MM-DD') }}
+      {{ formatDateWithPattern(usage.beginTime, 'YYYY-MM-DD') }} 至
+      {{ formatDateWithPattern(usage.endTime, 'YYYY-MM-DD') }}
     </span>
     <div class="ml-auto flex items-center">
       <ElRadioGroup

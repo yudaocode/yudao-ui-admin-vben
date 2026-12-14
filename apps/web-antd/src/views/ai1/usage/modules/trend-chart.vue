@@ -7,6 +7,7 @@ import { computed, nextTick, ref, shallowRef, watch } from 'vue';
 
 import { AiUsageGranularityEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import { formatDateWithPattern } from '@vben/utils';
 
 import {
   Card,
@@ -148,7 +149,7 @@ const options = computed<EChartsOption>(() => {
       minInterval: interval,
       axisLabel: {
         formatter: (value: number) =>
-          dayjs(value).format(hour ? 'MM-DD HH:mm' : 'MM-DD'),
+          formatDateWithPattern(value, hour ? 'MM-DD HH:mm' : 'MM-DD'),
         hideOverlap: true,
       },
       // Tooltip 标题：吸附到最近的时间点，按统计粒度展示，而不是鼠标所在的任意时刻
@@ -156,7 +157,7 @@ const options = computed<EChartsOption>(() => {
         snap: true,
         label: {
           formatter: ({ value }: any) =>
-            dayjs(value as number).format(timeFormat),
+            formatDateWithPattern(value as number, timeFormat),
         },
       },
     },

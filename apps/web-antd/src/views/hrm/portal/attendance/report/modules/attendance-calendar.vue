@@ -3,7 +3,7 @@ import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics
 
 import { computed } from 'vue';
 
-import { formatDate } from '@vben/utils';
+import { formatDate, formatDateWithPattern } from '@vben/utils';
 
 import { Calendar, Spin, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -130,7 +130,7 @@ function isCurrentMonth(date: string) {
           ]"
         >
           <div class="mb-2 flex items-center justify-between font-semibold">
-            <span>{{ date.format('DD') }}</span>
+            <span>{{ formatDateWithPattern(date, 'DD') }}</span>
             <Tag
               v-if="
                 isCurrentMonth(date.format('YYYY-MM-DD')) &&

@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { FMS_VOUCHER_STATUS } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { downloadFileFromBlobPart, formatDateWithPattern } from '@vben/utils';
 
 import { Button, Dropdown, Menu, message, Tag } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -273,10 +273,12 @@ async function handlePrintList() {
     message.warning('暂无可打印的凭证');
     return;
   }
-  const startPeriod = dayjs(`${lastMonthRange.value[0]}-01`).format(
+  const startPeriod = formatDateWithPattern(
+    `${lastMonthRange.value[0]}-01`,
     'YYYY年第MM期',
   );
-  const endPeriod = dayjs(`${lastMonthRange.value[1]}-01`).format(
+  const endPeriod = formatDateWithPattern(
+    `${lastMonthRange.value[1]}-01`,
     'YYYY年第MM期',
   );
   printFormRef.value?.previewHtml(
@@ -632,9 +634,7 @@ onMounted(() => {
           class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:border-border [&>div]:min-h-[28px] [&>div]:overflow-hidden [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div]:border-0 [&>div]:border-b [&>div]:border-dashed [&>div]:leading-[28px] [&>div:last-child]:border-b-0"
         >
           <div v-for="entry in row.entries" :key="entry.id">
-            {{
-              formatFmsEntryAmount(entry.debitAmount)
-            }}
+            {{ formatFmsEntryAmount(entry.debitAmount) }}
           </div>
         </div>
       </template>
@@ -643,9 +643,7 @@ onMounted(() => {
           class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:border-border [&>div]:min-h-[28px] [&>div]:overflow-hidden [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div]:border-0 [&>div]:border-b [&>div]:border-dashed [&>div]:leading-[28px] [&>div:last-child]:border-b-0"
         >
           <div v-for="entry in row.entries" :key="entry.id">
-            {{
-              formatFmsEntryAmount(entry.creditAmount)
-            }}
+            {{ formatFmsEntryAmount(entry.creditAmount) }}
           </div>
         </div>
       </template>

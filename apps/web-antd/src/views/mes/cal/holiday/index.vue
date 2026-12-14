@@ -7,6 +7,7 @@ import { onMounted, ref, watch } from 'vue';
 import { useAccess } from '@vben/access';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { HolidayType } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Button, Calendar, message, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -157,7 +158,7 @@ onMounted(handleRefresh);
         <template #headerRender>
           <div class="flex items-center justify-between p-3">
             <div class="text-base font-medium">
-              {{ currentDate.format('YYYY 年 MM 月') }}
+              {{ formatDateWithPattern(currentDate, 'YYYY 年 MM 月') }}
             </div>
             <div class="flex items-center gap-2">
               <Button @click="handlePrevMonth">上月</Button>
@@ -180,7 +181,7 @@ onMounted(handleRefresh);
                     date.isSame(currentDate, 'month'),
                 }"
               >
-                {{ date.format('DD') }}
+                {{ formatDateWithPattern(date, 'DD') }}
               </span>
               <Tag
                 v-if="

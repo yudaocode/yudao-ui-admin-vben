@@ -13,8 +13,8 @@ import { useAccess } from '@vben/access';
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { FMS_CLOSING_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
-import dayjs from 'dayjs';
 import { ElButton, ElCard, ElCheckbox, ElMessage } from 'element-plus';
 
 import { getClosingSchemeList } from '#/api/fms/closing/scheme';
@@ -59,7 +59,7 @@ const closingSchemes = ref<FmsClosingSchemeRespVO[]>([]); // 结账方案列表
 const selectedSchemeIds = ref<number[]>([]);
 
 const monthLabel = computed(() =>
-  dayjs(`${props.month}-01`).format('YYYY年MM月'),
+  formatDateWithPattern(`${props.month}-01`, 'YYYY年MM月'),
 ); // 会计期间文本
 const otherSchemes = computed(() =>
   closingSchemes.value.filter(

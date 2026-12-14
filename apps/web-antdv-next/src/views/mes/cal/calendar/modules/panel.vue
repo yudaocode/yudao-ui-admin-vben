@@ -3,6 +3,8 @@ import type { Dayjs } from 'dayjs';
 
 import type { MesCalCalendarRespVO } from '#/api/mes/cal/calendar';
 
+import { formatDateWithPattern } from '@vben/utils';
+
 import { Button, Calendar, Spin } from 'antdv-next';
 import dayjs from 'dayjs';
 
@@ -42,7 +44,7 @@ function handleToday() {
           <template #headerRender>
             <div class="flex items-center justify-between p-3">
               <div class="text-base font-medium">
-                {{ currentDate.format('YYYY 年 MM 月') }}
+                {{ formatDateWithPattern(currentDate, 'YYYY 年 MM 月') }}
               </div>
               <div class="flex items-center gap-2">
                 <Button @click="handlePrevMonth">上月</Button>
@@ -60,7 +62,7 @@ function handleToday() {
                 :holiday-set="holidaySet"
               />
               <div v-else class="text-muted-foreground/50 p-1 text-base">
-                {{ date.format('DD') }}
+                {{ formatDateWithPattern(date as Dayjs, 'DD') }}
               </div>
             </div>
           </template>

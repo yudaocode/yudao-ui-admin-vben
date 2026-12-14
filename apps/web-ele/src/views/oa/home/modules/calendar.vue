@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { formatDate } from '@vben/utils';
+import { formatDate, formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElButton, ElCalendar, ElEmpty } from 'element-plus';
@@ -23,9 +23,6 @@ const selectedDate = ref(new Date()); // 当前选中日期
 const selectedDateKey = computed(() =>
   dayjs(selectedDate.value).format('YYYY-MM-DD'),
 ); // 选中日期标识
-const selectedDateTitle = computed(() =>
-  dayjs(selectedDate.value).format('MM 月 DD 日日程'),
-); // 选中日期标题
 const selectedSchedules = computed(() =>
   schedules.value.filter(
     (item) =>
@@ -102,11 +99,13 @@ onMounted(() => {
     </div>
     <ElCalendar v-model="selectedDate" class="home-calendar">
       <template #header>
-        <strong>{{ dayjs(selectedDate).format('YYYY 年 MM 月') }}</strong>
+        <strong>{{
+          formatDateWithPattern(selectedDate, 'YYYY 年 MM 月')
+        }}</strong>
       </template>
       <template #date-cell="{ data }">
         <div class="relative flex h-full items-center justify-center">
-          <span>{{ dayjs(data.date).format('D') }}</span>
+          <span>{{ formatDateWithPattern(data.date, 'D') }}</span>
           <i
             v-if="hasSchedule(data.date)"
             class="bg-primary absolute bottom-[2px] right-[3px] h-[5px] w-[5px] rounded-full"
@@ -117,7 +116,9 @@ onMounted(() => {
 
     <!-- 选中日期的日程 -->
     <div class="border-border min-h-[90px] border-t pt-3">
-      <div class="mb-2 text-[13px] font-semibold">{{ selectedDateTitle }}</div>
+      <div class="mb-2 text-[13px] font-semibold">
+        {{ formatDateWithPattern(selectedDate, 'MM 月 DD 日日程') }}
+      </div>
       <ElEmpty
         v-if="selectedSchedules.length === 0"
         :image-size="48"

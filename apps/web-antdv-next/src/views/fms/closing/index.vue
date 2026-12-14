@@ -8,6 +8,7 @@ import { computed, reactive, ref, watch } from 'vue';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Alert, Button, Card, DatePicker, message, Spin } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -35,11 +36,8 @@ const startMonth = ref(dayjs().format('YYYY-MM')); // 账套启用期间
 const loading = ref(false);
 const submitting = ref(false); // 结账操作的提交中
 const monthLabel = computed(() =>
-  dayjs(`${month.value}-01`).format('YYYY年MM月'),
+  formatDateWithPattern(`${month.value}-01`, 'YYYY年MM月'),
 ); // 会计期间文本
-const currentMonthLabel = computed(() =>
-  dayjs(`${currentMonth.value}-01`).format('YYYY年MM月'),
-); // 当前会计期间文本
 const isCurrentPeriod = computed(() => month.value === currentMonth.value); // 是否当前会计期间
 const overview = reactive<FmsClosingOverviewRespVO>({
   month: month.value,
@@ -354,7 +352,8 @@ function disabledMonth(date: Dayjs) {
           v-if="!overview.closed && isBeforeCurrentPeriod"
           class="text-warning"
         >
-          结账目标不能早于当前会计期间 {{ currentMonthLabel }}
+          结账目标不能早于当前会计期间
+          {{ formatDateWithPattern(`${currentMonth}-01`, 'YYYY年MM月') }}
         </span>
       </div>
     </Card>
