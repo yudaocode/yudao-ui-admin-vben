@@ -9,7 +9,7 @@ export namespace HrmSalaryChangeRecordApi {
     employeeId?: number; // 员工编号
     recordType?: number; // 记录类型
     changeReason?: number; // 调整原因
-    effectTime?: number; // 生效日期
+    effectTime?: Date; // 生效日期
     beforeTotal?: number; // 调整前正式工资
     afterTotal?: number; // 调整后正式工资
     probationBeforeTotal?: number; // 调整前试用期工资

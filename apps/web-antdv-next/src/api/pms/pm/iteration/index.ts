@@ -24,8 +24,8 @@ export interface PmsIterationSaveReqVO {
 /** 项目迭代开始 Request VO */
 export interface PmsIterationStartReqVO {
   id: number; // 迭代编号
-  startTime: number; // 开始时间
-  endTime: number; // 结束时间
+  startTime: Date | number; // 开始时间
+  endTime: Date | number; // 结束时间
 }
 
 /** 项目迭代 Response VO */

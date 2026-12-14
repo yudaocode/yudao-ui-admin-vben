@@ -8,8 +8,8 @@ export namespace HrmPortalAttendanceLeaveApi {
   /** 请假创建 */
   export interface LeaveCreate {
     type?: string; // 请假类型
-    startTime?: number; // 请假开始时间
-    endTime?: number; // 请假结束时间
+    startTime?: Date | number; // 请假开始时间
+    endTime?: Date | number; // 请假结束时间
     day?: number; // 请假天数
     reason?: string; // 请假事由
     remark?: string; // 备注

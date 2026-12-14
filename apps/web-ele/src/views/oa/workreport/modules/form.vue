@@ -156,8 +156,8 @@ const [Modal, modalApi] = useVbenModal({
       reportType.value = detail.type;
       workItems.value = detail.workItems || [];
       planItems.value = detail.planItems || [];
-      periodValue.value = detail.startTime;
-      reportWeek.value = formatWorkReportWeek(detail.startTime);
+      periodValue.value = Number(detail.startTime);
+      reportWeek.value = formatWorkReportWeek(periodValue.value);
       weekOptions.value = getWorkReportWeekOptions(
         Number(reportWeek.value.split('-')[0]),
       );

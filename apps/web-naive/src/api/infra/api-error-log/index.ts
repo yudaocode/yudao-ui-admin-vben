@@ -15,7 +15,7 @@ export namespace InfraApiErrorLogApi {
     requestUrl: string;
     userIp: string;
     userAgent: string;
-    exceptionTime: string;
+    exceptionTime: Date;
     exceptionName: string;
     exceptionMessage: string;
     exceptionRootCauseMessage: string;
@@ -26,9 +26,9 @@ export namespace InfraApiErrorLogApi {
     exceptionLineNumber: number;
     processUserId: number;
     processStatus: number;
-    processTime: string;
+    processTime: Date;
     resultCode: number;
-    createTime: string;
+    createTime: Date;
   }
 }
 

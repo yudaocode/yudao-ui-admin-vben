@@ -109,7 +109,7 @@ export namespace HrmEmployeeApi {
     leaderEmployeeId?: number; // 直属上级员工编号
     type: number; // 聘用形式
     status?: number; // 非正式员工状态
-    entryTime: Date; // 入职时间
+    entryTime: Date | number; // 入职时间
     probation?: number; // 试用期，单位月
     postName?: string; // 岗位
     postLevel?: string; // 岗位职级

@@ -15,7 +15,7 @@ export namespace InfraJobLogApi {
     endTime: Date;
     duration: string;
     status: number;
-    createTime?: string;
+    createTime?: Date;
     result: string;
   }
 }

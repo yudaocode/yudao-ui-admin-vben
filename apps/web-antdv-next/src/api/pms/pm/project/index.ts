@@ -69,7 +69,7 @@ export interface PmsProjectOverviewAssignedWorkItemRespVO {
   type: number; // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string; // 工作项标题
   status: number; // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
-  endTime?: number; // 截止时间
+  endTime?: Date; // 截止时间
   progress: number; // 完成进度
 }
 

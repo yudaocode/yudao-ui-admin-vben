@@ -8,8 +8,8 @@ export namespace OaTravelApplyApi {
     id?: number; // 编号
     no?: string; // 单据编号
     reason?: string; // 出差事由
-    startTime?: number | string; // 开始日期
-    endTime?: number | string; // 结束日期
+    startTime?: Date | number; // 开始日期
+    endTime?: Date | number; // 结束日期
     days?: number; // 出差天数
     companion?: string; // 同行人
     estimatedPrice?: number; // 预计费用
@@ -20,7 +20,7 @@ export namespace OaTravelApplyApi {
     creatorName?: string; // 申请人姓名
     deptId?: number; // 申请部门编号
     deptName?: string; // 申请部门名称
-    createTime?: number | string; // 创建时间
+    createTime?: Date; // 创建时间
     remark?: string; // 备注
     items: TravelApplyItem[]; // 明细
     fileUrls: string[]; // 附件地址列表
@@ -30,8 +30,8 @@ export namespace OaTravelApplyApi {
   export interface TravelApplyItem {
     departureAreaId?: number; // 出发地区编号
     arrivalAreaId?: number; // 到达地区编号
-    startTime?: number | string; // 开始日期
-    endTime?: number | string; // 结束日期
+    startTime?: Date | number; // 开始日期
+    endTime?: Date | number; // 结束日期
     transportType?: number; // 交通方式
     remark?: string; // 备注
   }

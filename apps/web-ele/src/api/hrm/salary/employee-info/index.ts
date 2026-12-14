@@ -20,7 +20,7 @@ export namespace HrmSalaryEmployeeInfoApi {
     entryTime?: Date; // 入职时间
     regularTime?: Date; // 转正时间
     changeReason?: number; // 调整原因
-    effectTime?: number; // 生效日期
+    effectTime?: Date; // 生效日期
     changeType?: number; // 薪资状态
     probationSalary?: number; // 试用期工资
     regularSalary?: number; // 正式工资
@@ -36,7 +36,7 @@ export namespace HrmSalaryEmployeeInfoApi {
     employeeId?: number; // 员工编号
     recordType?: number; // 记录类型
     changeReason?: number; // 调整原因
-    effectTime?: number; // 生效日期
+    effectTime?: Date | number; // 生效日期
     remark?: string; // 备注
     salaryOptions?: HrmSalaryOptionApi.OptionValue[]; // 薪资项列表
     probationSalaryOptions?: HrmSalaryOptionApi.OptionValue[]; // 试用期薪资项列表
@@ -48,7 +48,7 @@ export namespace HrmSalaryEmployeeInfoApi {
     deptIds: number[]; // 部门编号数组
     type: number; // 聘用形式
     changeReason?: number; // 调整原因
-    effectTime?: number; // 生效日期
+    effectTime?: Date | number; // 生效日期
     remark?: string; // 备注
     salaryOptions: HrmSalaryOptionApi.OptionValue[]; // 薪资项列表
   }

@@ -46,8 +46,8 @@ export interface PmsWorkItemSaveReqVO {
   parentId?: number; // 父工作项编号
   relatedRequirementId?: number; // 关联需求编号
   defectType?: number; // 缺陷类型，参见 PmsWorkItemDefectTypeEnum 枚举
-  startTime?: number | string; // 开始时间
-  endTime?: number | string; // 截止时间
+  startTime?: Date | number; // 开始时间
+  endTime?: Date | number; // 截止时间
   estimatedHours?: number; // 预估工时，单位：小时
   progress: number; // 完成进度
   fileUrls?: string[]; // 附件地址列表
@@ -113,8 +113,8 @@ export interface PmsWorkItemRespVO {
   relatedRequirementId?: number; // 关联需求编号
   relatedRequirementName?: string; // 关联需求标题
   defectType?: number; // 缺陷类型，参见 PmsWorkItemDefectTypeEnum 枚举
-  startTime?: number | string; // 开始时间
-  endTime?: number | string; // 截止时间
+  startTime?: Date | number; // 开始时间
+  endTime?: Date | number; // 截止时间
   estimatedHours?: number; // 预估工时
   progress: number; // 完成进度
   fileUrls?: string[]; // 附件地址列表
