@@ -17,6 +17,7 @@ import IoTProductThingModel from '#/views/iot/thing-model/index.vue';
 
 import ProductDetailsHeader from './modules/header.vue';
 import ProductDetailsInfo from './modules/info.vue';
+import ProductDetailsScript from './modules/script.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -28,6 +29,7 @@ const activeTab = ref('info');
 const productTabItems = [
   { key: 'info', label: '产品信息' },
   { key: 'thingModel', label: '物模型（功能定义）' },
+  { key: 'script', label: '数据解析' },
 ];
 
 /** 向子组件提供产品信息 */
@@ -37,7 +39,11 @@ provide(IOT_PROVIDE_KEY.PRODUCT, detailData);
 async function getDetail(productId: number) {
   loading.value = true;
   try {
+    const deviceCount = detailData.value.deviceCount; // 保留已查询的设备数量
     detailData.value = await getProduct(productId);
+    if (deviceCount !== undefined) {
+      detailData.value.deviceCount = deviceCount;
+    }
   } catch {
     message.error('获取产品详情失败');
   } finally {
@@ -93,6 +99,12 @@ onMounted(async () => {
         />
         <IoTProductThingModel
           v-else-if="item.key === 'thingModel' && activeTab === 'thingModel'"
+        />
+        <!-- 不随页签切换销毁，避免丢失未保存的修改 -->
+        <ProductDetailsScript
+          v-else-if="item.key === 'script' && detailData.id"
+          :product="detailData"
+          @refresh="() => getDetail(id)"
         />
       </template>
     </Tabs>
