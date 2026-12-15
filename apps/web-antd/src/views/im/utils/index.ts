@@ -5,6 +5,7 @@ export * from './constants';
 export * from './conversation';
 export * from './db';
 export * from './emoji';
+export * from './format';
 export * from './group';
 export * from './image';
 export * from './message';

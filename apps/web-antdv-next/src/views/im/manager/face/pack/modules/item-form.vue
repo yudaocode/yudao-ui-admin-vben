@@ -17,7 +17,7 @@ import {
   updateManagerFacePackItem,
 } from '#/api/im/manager/face/item';
 import { $t } from '#/locales';
-import { probeImageSize } from '#/views/im/manager/utils/format';
+import { probeManagerImageSize } from '#/views/im/utils';
 
 import { useItemFormSchema } from '../data';
 
@@ -59,7 +59,7 @@ async function applyImageSize(url?: string) {
   }
   lastUrl.value = url;
   try {
-    const size = await probeImageSize(url);
+    const size = await probeManagerImageSize(url);
     await formApi.setFieldValue('width', size.width);
     await formApi.setFieldValue('height', size.height);
   } catch {

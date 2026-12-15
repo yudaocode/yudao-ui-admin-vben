@@ -7,7 +7,7 @@ import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerFriendRequestPage } from '#/api/im/manager/friend/request';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import {
   useFriendRequestGridColumns,

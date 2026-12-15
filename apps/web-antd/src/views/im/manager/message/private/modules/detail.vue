@@ -12,8 +12,8 @@ import {
   formatDateTimeText,
   formatJsonText,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import { MESSAGE_PRIVATE_READ_ENABLED } from '#/views/im/utils';
+  MESSAGE_PRIVATE_READ_ENABLED,
+} from '#/views/im/utils';
 
 import { MessageContentPreview } from '../../components';
 

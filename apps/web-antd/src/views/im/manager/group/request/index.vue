@@ -7,10 +7,7 @@ import { Page } from '@vben/common-ui';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerGroupRequestPage } from '#/api/im/manager/group/request';
-import {
-  formatGroupLabel,
-  formatUserLabel,
-} from '#/views/im/manager/utils/format';
+import { formatGroupLabel, formatUserLabel } from '#/views/im/utils';
 
 import {
   useGroupRequestGridColumns,

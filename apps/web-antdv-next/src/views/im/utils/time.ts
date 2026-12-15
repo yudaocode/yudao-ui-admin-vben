@@ -133,16 +133,16 @@ export function formatDate(
   return dayjs(date).format(format);
 }
 
-/** 接通到结束的通话时长；任一时间缺失返回 '-' */
+/** 接通到结束的通话时长；任一时间缺失返回空串 */
 export function resolveCallDuration(
   acceptTime: Date | string | undefined,
   endTime: Date | string | undefined,
 ): string {
   if (!acceptTime || !endTime) {
-    return '-';
+    return '';
   }
   const seconds = Math.floor(
     (new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000,
   );
-  return seconds > 0 ? formatCallDuration(seconds) : '-';
+  return seconds > 0 ? formatCallDuration(seconds) : '';
 }

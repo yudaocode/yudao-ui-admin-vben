@@ -18,7 +18,7 @@ import {
   unbanManagerGroup,
 } from '#/api/im/manager/group';
 import { DictTag } from '#/components/dict-tag';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import { useGroupGridColumns, useGroupGridFormSchema } from './data';
 import BanForm from './modules/ban-form.vue';

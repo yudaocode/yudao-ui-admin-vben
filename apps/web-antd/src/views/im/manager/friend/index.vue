@@ -9,7 +9,7 @@ import { Page } from '@vben/common-ui';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getManagerFriendPage } from '#/api/im/manager/friend';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import { useFriendGridColumns, useFriendGridFormSchema } from './data';
 

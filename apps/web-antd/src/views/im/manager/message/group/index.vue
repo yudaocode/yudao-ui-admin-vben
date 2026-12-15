@@ -15,8 +15,6 @@ import { getManagerGroupMessagePage } from '#/api/im/manager/message/group';
 import {
   formatGroupLabel,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import {
   IM_AT_ALL_NICKNAME,
   MESSAGE_GROUP_READ_ENABLED,
 } from '#/views/im/utils';

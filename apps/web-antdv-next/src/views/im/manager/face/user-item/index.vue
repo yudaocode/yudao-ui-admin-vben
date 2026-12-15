@@ -13,7 +13,7 @@ import {
   getManagerFaceUserItemPage,
 } from '#/api/im/manager/face/user-item';
 import { $t } from '#/locales';
-import { formatUserLabel } from '#/views/im/manager/utils/format';
+import { formatUserLabel } from '#/views/im/utils';
 
 import {
   useUserItemGridColumns,

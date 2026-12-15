@@ -16,8 +16,8 @@ import {
   formatDateTimeText,
   formatGroupLabel,
   formatUserLabel,
-} from '#/views/im/manager/utils/format';
-import { resolveCallDuration } from '#/views/im/utils';
+  resolveCallDuration,
+} from '#/views/im/utils';
 
 const visible = ref(false);
 const detailData = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO);

@@ -20,10 +20,7 @@ import {
 
 import { getManagerGroupMemberList } from '#/api/im/manager/group';
 import { DictTag } from '#/components/dict-tag';
-import {
-  formatDateTimeText,
-  formatUserLabel,
-} from '#/views/im/manager/utils/format';
+import { formatDateTimeText, formatUserLabel } from '#/views/im/utils';
 
 const visible = ref(false);
 const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);

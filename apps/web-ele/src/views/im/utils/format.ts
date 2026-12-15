@@ -6,9 +6,9 @@ export function formatUserLabel(
   userId: number | undefined,
 ) {
   if (!userId) {
-    return '-';
+    return '';
   }
-  return `${nickname || '-'} (${userId})`;
+  return nickname ? `${nickname} (${userId})` : String(userId);
 }
 
 /** 展示群名称 */
@@ -17,14 +17,14 @@ export function formatGroupLabel(
   groupId: number | undefined,
 ) {
   if (!groupId) {
-    return '-';
+    return '';
   }
-  return `${name || '-'} (${groupId})`;
+  return name ? `${name} (${groupId})` : String(groupId);
 }
 
 /** 展示日期时间 */
 export function formatDateTimeText(value?: Date | number | string) {
-  return value ? formatDateTime(value) : '-';
+  return value ? formatDateTime(value) : '';
 }
 
 /** 格式化 JSON */
@@ -40,7 +40,7 @@ export function formatJsonText(content?: string) {
 }
 
 /** 探测图片尺寸 */
-export function probeImageSize(url: string) {
+export function probeManagerImageSize(url: string) {
   return new Promise<{ height: number; width: number }>((resolve, reject) => {
     const img = new Image();
     img.addEventListener('load', () => {
