@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRespVO,
+  HrmEmployeeStatusCountRespVO,
+} from '#/api/hrm/employee';
 
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -16,7 +17,7 @@ import {
   HrmEmployeeSurveyType,
   HrmEmployeeTodoType,
 } from '@vben/constants';
-import { downloadFileFromBlobPart, isPositiveId, parseId } from '@vben/utils';
+import { download, isPositiveId, parseId } from '@vben/utils';
 
 import {
   Button,
@@ -63,9 +64,9 @@ const employeePath = route.path;
 const { hasAccessByCodes } = useAccess();
 
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME));
-const statusCounts = ref<HrmEmployeeApi.StatusCount[]>([]);
+const statusCounts = ref<HrmEmployeeStatusCountRespVO[]>([]);
 const checkedIds = ref<number[]>([]);
-const checkedEmployees = ref<HrmEmployeeApi.Employee[]>([]);
+const checkedEmployees = ref<HrmEmployeeRespVO[]>([]);
 const exportLoading = ref(false);
 const batchDeleteLoading = ref(false);
 
@@ -139,7 +140,7 @@ const [InsuranceSchemeModal, insuranceSchemeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function isEmployeeInsuranceEligible(employee: HrmEmployeeApi.Employee) {
+function isEmployeeInsuranceEligible(employee: HrmEmployeeRespVO) {
   return (
     (employee.status === HrmEmployeeStatus.REGULAR ||
       employee.status === HrmEmployeeStatus.PROBATION) &&
@@ -212,7 +213,7 @@ function handleDetail(id?: number) {
   push({ name: 'HrmEmployeeDetail', params: { id } });
 }
 
-function getEmployeeMoreActions(employee: HrmEmployeeApi.Employee) {
+function getEmployeeMoreActions(employee: HrmEmployeeRespVO) {
   const actions: Array<{ command: string; label: string }> = [];
   if (
     hasAccessByCodes(['hrm:insurance:employee-info:update']) &&
@@ -259,10 +260,7 @@ function getEmployeeMoreActions(employee: HrmEmployeeApi.Employee) {
   return actions;
 }
 
-async function handleMoreCommand(
-  command: string,
-  employee: HrmEmployeeApi.Employee,
-) {
+async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
   if (!employee.id) return;
   if (command === 'insurance-scheme') {
     insuranceSchemeModalApi.setData([employee.id]).open();
@@ -356,13 +354,11 @@ async function handleExport() {
   try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportEmployee({
-      pageNo: 1,
-      pageSize: 100,
       ...formValues,
       ...getHomeFilters(),
       statusCategory: statusCategory.value,
-    } as PageParam);
-    downloadFileFromBlobPart({ fileName: '员工档案.xlsx', source: data });
+    });
+    download.excel(data, '员工档案.xlsx');
   } finally {
     exportLoading.value = false;
   }
@@ -445,7 +441,7 @@ function getBatchDropDownActions() {
   return actions;
 }
 
-function getRowActions(row: HrmEmployeeApi.Employee) {
+function getRowActions(row: HrmEmployeeRespVO) {
   return [
     {
       label: $t('common.edit'),
@@ -457,7 +453,7 @@ function getRowActions(row: HrmEmployeeApi.Employee) {
   ];
 }
 
-function getRowDropDownActions(row: HrmEmployeeApi.Employee) {
+function getRowDropDownActions(row: HrmEmployeeRespVO) {
   return getEmployeeMoreActions(row).map((action) => ({
     label: action.label,
     danger: action.command === 'delete',
@@ -475,7 +471,7 @@ function getRowDropDownActions(row: HrmEmployeeApi.Employee) {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmEmployeeApi.Employee[];
+  records: HrmEmployeeRespVO[];
 }) {
   checkedEmployees.value = records;
   checkedIds.value = records.map((item) => item.id!);
@@ -539,7 +535,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               ...filters,
               // 普通页签展示点击后的人数，本月入职人数由列表 total 展示
               surveyType: isEntrySurvey.value ? undefined : filters.surveyType,
-            } as PageParam),
+            }),
           ]);
           entryTotal.value = data.total;
           statusCounts.value = counts;
@@ -549,7 +545,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmEmployeeApi.Employee>,
+  } as VxeTableGridOptions<HrmEmployeeRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

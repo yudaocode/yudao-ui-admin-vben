@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaPlanApi } from '#/api/oa/plan';
+import type { OaPlanRespVO } from '#/api/oa/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -31,12 +31,12 @@ function handleCreate() {
 }
 
 /** 编辑工作计划 */
-function handleEdit(row: OaPlanApi.Plan) {
+function handleEdit(row: OaPlanRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除工作计划 */
-async function handleDelete(row: OaPlanApi.Plan) {
+async function handleDelete(row: OaPlanRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -76,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaPlanApi.Plan>,
+  } as VxeTableGridOptions<OaPlanRespVO>,
 });
 </script>
 

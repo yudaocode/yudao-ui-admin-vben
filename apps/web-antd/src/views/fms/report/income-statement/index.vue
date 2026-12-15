@@ -9,7 +9,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { DocAlert, Page } from '@vben/common-ui';
 import { FMS_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button } from 'ant-design-vue';
 
@@ -95,10 +95,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportIncomeStatement(queryParams);
-    downloadFileFromBlobPart({
-      fileName: `利润表-${periodLabel.value}.xls`,
-      source: data,
-    });
+    download.excel(data, `利润表-${periodLabel.value}.xls`);
   } finally {
     exportLoading.value = false;
   }

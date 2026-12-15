@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaRegularApplyApi } from '#/api/oa/regular';
+import type {
+  OaRegularApplyRespVO,
+  OaRegularApplySaveReqVO,
+} from '#/api/oa/regular';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaRegularApplyApi.RegularApply>();
+const formData = ref<OaRegularApplyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['转正申请'])
@@ -66,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaRegularApplyApi.RegularApply;
+    const data = (await formApi.getValues()) as OaRegularApplySaveReqVO;
     try {
       await (formData.value?.id
         ? updateRegularApply(data)
@@ -86,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaRegularApplyApi.RegularApply;
+    const data = modalApi.getData() as OaRegularApplyRespVO;
     if (!data || !data.id) {
       return;
     }

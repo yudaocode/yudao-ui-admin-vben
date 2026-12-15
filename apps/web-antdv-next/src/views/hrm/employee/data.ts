@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { markRaw } from 'vue';
 
@@ -203,7 +203,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50, fixed: 'left' },
     {
@@ -314,7 +314,7 @@ export function useImportFormSchema(): VbenFormSchema[] {
 }
 
 /** 默认员工表单数据 */
-export function createDefaultEmployeeFormData(): HrmEmployeeApi.Employee {
+export function createDefaultEmployeeFormData(): HrmEmployeeRespVO {
   return {
     name: '',
     jobNumber: '',

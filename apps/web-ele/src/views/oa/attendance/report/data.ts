@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceWeekReportRespVO } from '#/api/oa/attendance';
 
 import { markRaw } from 'vue';
 
@@ -25,7 +25,7 @@ export function getWeekDayIndex(field: string) {
 /** 获得打卡展示文案 */
 export function getClockText(
   attendance:
-    | OaAttendanceApi.AttendanceWeekReport['dailyAttendances'][number]
+    | OaAttendanceWeekReportRespVO['dailyAttendances'][number]
     | undefined,
   attendanceType: number,
 ) {

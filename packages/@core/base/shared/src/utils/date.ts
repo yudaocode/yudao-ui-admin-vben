@@ -328,6 +328,34 @@ export function formatDuration(ms: number): string {
 }
 
 /**
+ * 将秒数格式化为 mm:ss，分钟累计、不进位到小时，例如 75 秒为 01:15
+ *
+ * @param seconds 秒数；空值和非有限值返回空串，0 显示 00:00
+ */
+export function formatSeconds(seconds?: null | number): string {
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) {
+    return '';
+  }
+  const total = Math.max(0, Math.floor(seconds));
+  const minute = Math.floor(total / 60);
+  const second = total % 60;
+  return `${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
+}
+
+/**
+ * 格式化毫秒耗时：不足 1 秒显示整数毫秒（120 ms），否则按秒保留 2 位小数（1.00 s）
+ *
+ * @param ms 毫秒；空值和非有限值返回空串，0 显示 0 ms
+ */
+export function formatMsDuration(ms?: null | number): string {
+  if (ms === undefined || ms === null || !Number.isFinite(ms)) {
+    return '';
+  }
+  const rounded = Math.round(ms);
+  return rounded < 1000 ? `${rounded} ms` : `${(ms / 1000).toFixed(2)} s`;
+}
+
+/**
  * 设置起始日期，时间为00:00:00
  * @param param 传入日期
  * @returns 带时间00:00:00的日期

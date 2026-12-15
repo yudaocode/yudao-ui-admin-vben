@@ -3,6 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiUsageDetailRespVO } from '#/api/ai1/usage';
 
 import { AiModelTypeEnum, AiUsageDimensionEnum } from '@vben/constants';
+import { formatMsDuration } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
@@ -10,11 +11,7 @@ import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { useAgentFilterSchema } from '#/views/ai1/agent/data';
-import {
-  formatUsageCount,
-  formatUsageDuration,
-  formatUsageTokens,
-} from '#/views/ai1/utils';
+import { formatUsageCount, formatUsageTokens } from '#/views/ai1/utils';
 
 /** 默认时间范围：近 7 天（含今天） */
 export function getDefaultUsageTimes(): [string, string] {
@@ -166,7 +163,7 @@ export function useDetailColumns(
       field: 'avgDuration',
       title: '成功平均响应',
       minWidth: 120,
-      formatter: ({ cellValue }) => formatUsageDuration(cellValue),
+      formatter: ({ cellValue }) => formatMsDuration(cellValue),
     },
     {
       field: 'lastUsedTime',

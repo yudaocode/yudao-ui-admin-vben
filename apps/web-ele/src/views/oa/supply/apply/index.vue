@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSupplyApplyApi } from '#/api/oa/supply/apply';
+import type { OaSupplyApplyRespVO } from '#/api/oa/supply/apply';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
@@ -45,17 +45,17 @@ function handleCreate() {
 }
 
 /** 编辑领用申请 */
-function handleEdit(row: OaSupplyApplyApi.SupplyApply) {
+function handleEdit(row: OaSupplyApplyRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看领用申请详情 */
-function handleDetail(row: OaSupplyApplyApi.SupplyApply) {
+function handleDetail(row: OaSupplyApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除领用申请 */
-async function handleDelete(row: OaSupplyApplyApi.SupplyApply) {
+async function handleDelete(row: OaSupplyApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -69,7 +69,7 @@ async function handleDelete(row: OaSupplyApplyApi.SupplyApply) {
 }
 
 /** 提交领用申请 */
-async function handleSubmit(row: OaSupplyApplyApi.SupplyApply) {
+async function handleSubmit(row: OaSupplyApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在提交中...',
   });
@@ -83,7 +83,7 @@ async function handleSubmit(row: OaSupplyApplyApi.SupplyApply) {
 }
 
 /** 取消领用申请 */
-async function handleCancel(row: OaSupplyApplyApi.SupplyApply) {
+async function handleCancel(row: OaSupplyApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: '正在取消中...',
   });
@@ -97,7 +97,7 @@ async function handleCancel(row: OaSupplyApplyApi.SupplyApply) {
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaSupplyApplyApi.SupplyApply) {
+function handleProcessDetail(row: OaSupplyApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSupplyApplyApi.SupplyApply>,
+  } as VxeTableGridOptions<OaSupplyApplyRespVO>,
 });
 </script>
 

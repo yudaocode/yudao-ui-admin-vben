@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AuthApi } from '#/api/core/auth';
+import type { AuthQrcodeCreateRespVO } from '#/api/core/auth';
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -20,7 +20,7 @@ defineOptions({ name: 'QrCodeLogin' });
 const route = useRoute();
 const router = useRouter();
 const accessStore = useAccessStore();
-const ticket = ref<AuthApi.QrcodeCreateResult>();
+const ticket = ref<AuthQrcodeCreateRespVO>();
 const loading = ref(false);
 const error = ref('');
 const qrcode = useQRCode(

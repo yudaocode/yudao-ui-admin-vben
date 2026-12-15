@@ -29,7 +29,7 @@ import {
   getImageMy,
 } from '#/api/ai1/creation/image';
 import { DictTag } from '#/components/dict-tag';
-import { AiImageInputRoleLabels } from '#/views/ai1/creation/image/constants';
+import { AiImageInputRoleLabels } from '#/views/ai1/utils';
 
 /** AI 绘图：作品详情（我的作品：主人视角；图片市场：公开视角；作品管理：管理员视角） */
 defineOptions({ name: 'AiImageDetail' });

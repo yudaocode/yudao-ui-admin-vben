@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSealApplyApi } from '#/api/oa/seal/apply';
+import type { OaSealApplyRespVO } from '#/api/oa/seal/apply';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +22,7 @@ const props = defineProps<{ id?: number | string }>(); // 用印申请编号，B
 
 const route = useRoute();
 const detailLoading = ref(false); // 详情的加载中
-const detailData = ref<OaSealApplyApi.SealApply>(); // 详情数据
+const detailData = ref<OaSealApplyRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   bordered: true,

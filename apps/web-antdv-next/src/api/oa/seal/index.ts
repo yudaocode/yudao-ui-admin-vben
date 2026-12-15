@@ -2,50 +2,80 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaSealApi {
-  /** OA 印章 */
-  export interface Seal {
-    id?: number; // 编号
-    deptId?: number; // 所属部门编号
-    deptName?: string; // 所属部门
-    no?: string; // 印章编号
-    name?: string; // 印章名称
-    type?: number; // 印章类型
-    category?: number; // 印章分类
-    keeperUserId?: number; // 保管人用户编号
-    keeperDeptId?: number; // 保管部门编号
-    status?: number; // 印章台账状态
-    purchaseTime?: Date; // 购买时间
-    enableTime?: Date; // 启用时间
-    disableTime?: Date; // 停用时间
-    picUrl?: string; // 印章照片地址
-    keeperName?: string; // 保管人
-    keeperDeptName?: string; // 保管部门
-    sort?: number; // 显示顺序
-    remark?: string; // 备注
-    createTime?: Date; // 创建时间
-  }
+/** OA 印章 */
+export interface OaSealRespVO {
+  id?: number; // 编号
+  deptId?: number; // 所属部门编号
+  deptName?: string; // 所属部门
+  no?: string; // 印章编号
+  name?: string; // 印章名称
+  type?: number; // 印章类型
+  category?: number; // 印章分类
+  keeperUserId?: number; // 保管人用户编号
+  keeperDeptId?: number; // 保管部门编号
+  status?: number; // 印章台账状态
+  purchaseTime?: Date; // 购买时间
+  enableTime?: Date; // 启用时间
+  disableTime?: Date; // 停用时间
+  picUrl?: string; // 印章照片地址
+  keeperName?: string; // 保管人
+  keeperDeptName?: string; // 保管部门
+  sort?: number; // 显示顺序
+  remark?: string; // 备注
+  createTime?: Date; // 创建时间
+}
+
+/** 印章新增/修改 Request VO */
+export interface OaSealSaveReqVO {
+  id?: number; // 编号
+  deptId?: number; // 所属部门编号
+  name?: string; // 印章名称
+  type?: number; // 印章类型
+  category?: number; // 印章分类
+  keeperUserId?: number; // 保管人用户编号
+  keeperDeptId?: number; // 保管部门编号
+  status?: number; // 印章台账状态
+  purchaseTime?: Date; // 购买时间
+  enableTime?: Date; // 启用时间
+  disableTime?: Date; // 停用时间
+  picUrl?: string; // 印章照片地址
+  sort?: number; // 显示顺序
+  remark?: string; // 备注
+}
+
+/** 印章分页 Request VO */
+export interface OaSealPageReqVO extends PageParam {
+  no?: string; // 编号
+  name?: string; // 名称
+  category?: number; // 分类
+  type?: number; // 类型
+  keeperUserId?: number; // 保管人编号
+  deptId?: number; // 所属部门编号
+  status?: number; // 状态
+  purchaseTime?: string[]; // 购买时间范围
+  enableTime?: string[]; // 启用时间范围
+  disableTime?: string[]; // 停用时间范围
 }
 
 /** 查询印章分页 */
-export function getSealPage(params: PageParam) {
-  return requestClient.get<PageResult<OaSealApi.Seal>>('/oa/seal/page', {
+export function getSealPage(params: OaSealPageReqVO) {
+  return requestClient.get<PageResult<OaSealRespVO>>('/oa/seal/page', {
     params,
   });
 }
 
 /** 查询印章详情 */
 export function getSeal(id: number) {
-  return requestClient.get<OaSealApi.Seal>('/oa/seal/get', { params: { id } });
+  return requestClient.get<OaSealRespVO>('/oa/seal/get', { params: { id } });
 }
 
 /** 新增印章 */
-export function createSeal(data: Partial<OaSealApi.Seal>) {
+export function createSeal(data: Partial<OaSealSaveReqVO>) {
   return requestClient.post<number>('/oa/seal/create', data);
 }
 
 /** 修改印章 */
-export function updateSeal(data: Partial<OaSealApi.Seal>) {
+export function updateSeal(data: Partial<OaSealSaveReqVO>) {
   return requestClient.put<boolean>('/oa/seal/update', data);
 }
 

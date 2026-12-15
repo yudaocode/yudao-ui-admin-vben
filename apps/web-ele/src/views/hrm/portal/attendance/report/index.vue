@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElButton, ElCard, ElDatePicker } from 'element-plus';
@@ -41,7 +41,7 @@ const leaveListRef = ref<InstanceType<typeof AttendanceLeaveList>>();
 
 const attendanceCycle = computed(() => {
   const month = dayjs(selectedMonth.value);
-  return `${formatDate(month.toDate(), 'MM')}月01日~${formatDate(month.toDate(), 'MM')}月${formatDate(
+  return `${formatDate(month.toDate(), 'MM')}月01日 至 ${formatDate(month.toDate(), 'MM')}月${formatDate(
     month.endOf('month').toDate(),
     'DD',
   )}日`;
@@ -114,10 +114,10 @@ async function handleExport() {
       month.year(),
       month.month() + 1,
     );
-    downloadFileFromBlobPart({
-      fileName: `${formatDate(month.toDate(), 'YYYY年MM月')}个人考勤日报.xls`,
-      source: data,
-    });
+    download.excel(
+      data,
+      `${formatDate(month.toDate(), 'YYYY年MM月')}个人考勤日报.xls`,
+    );
   } finally {
     exportLoading.value = false;
   }

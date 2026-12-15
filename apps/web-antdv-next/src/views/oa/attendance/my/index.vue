@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceRespVO } from '#/api/oa/attendance';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -23,7 +23,7 @@ import { useGridColumns, useGridFormSchema } from './data';
 defineOptions({ name: 'OaAttendanceMy' });
 
 const clockLoading = ref(false); // 打卡的加载中
-const todayAttendanceList = ref<OaAttendanceApi.Attendance[]>([]); // 今日考勤记录
+const todayAttendanceList = ref<OaAttendanceRespVO[]>([]); // 今日考勤记录
 
 /** 获得打卡按钮文案 */
 const clockButtonText = computed(() => {
@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.Attendance>,
+  } as VxeTableGridOptions<OaAttendanceRespVO>,
 });
 
 /** 初始化 */

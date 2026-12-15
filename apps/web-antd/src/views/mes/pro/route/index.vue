@@ -7,7 +7,7 @@ import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Tooltip } from 'ant-design-vue';
 
@@ -89,7 +89,7 @@ async function handleDelete(row: MesProRouteRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportRoute(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工艺路线.xls', source: data });
+  download.excel(data, '工艺路线.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

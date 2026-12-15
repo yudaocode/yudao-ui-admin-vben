@@ -6,7 +6,7 @@ import type { ConfigRespVO } from '#/api/infra/config';
 import { ref } from 'vue';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -80,7 +80,7 @@ function handleRowCheckboxChange({ records }: { records: ConfigRespVO[] }) {
 /** 导出参数配置 */
 async function handleExport() {
   const data = await exportConfig(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '参数配置.xls', source: data });
+  download.excel(data, '参数配置.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

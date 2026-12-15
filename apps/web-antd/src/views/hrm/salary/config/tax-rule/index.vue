@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryTaxRuleApi } from '#/api/hrm/salary/config/tax-rule';
+import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, HrmSalaryTaxCycleTypeOptions } from '@vben/constants';
@@ -33,11 +33,11 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmSalaryTaxRuleApi.SalaryTaxRule) {
+function handleEdit(row: HrmSalaryTaxRuleRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
-async function handleDelete(row: HrmSalaryTaxRuleApi.SalaryTaxRule) {
+async function handleDelete(row: HrmSalaryTaxRuleRespVO) {
   await confirm(`确认删除计税规则"${row.name}"吗？`);
   await deleteSalaryTaxRule(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
@@ -109,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryTaxRuleApi.SalaryTaxRule>,
+  } as VxeTableGridOptions<HrmSalaryTaxRuleRespVO>,
 });
 </script>
 

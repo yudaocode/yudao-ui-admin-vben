@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
+import type { HrmSalarySlipTemplateOptionVO } from '#/api/hrm/salary/slip/template';
 
 import { computed, nextTick, watch } from 'vue';
 
@@ -21,13 +21,13 @@ defineOptions({ name: 'HrmSalarySlipTemplateOptionEditor' });
 const props = withDefaults(
   defineProps<{
     maxHeight?: number;
-    modelValue?: HrmSalarySlipTemplateApi.TemplateOption[];
+    modelValue?: HrmSalarySlipTemplateOptionVO[];
   }>(),
   { maxHeight: 420, modelValue: () => [] },
 );
 const emit = defineEmits<{
-  remove: [option: HrmSalarySlipTemplateApi.TemplateOption];
-  'update:modelValue': [options: HrmSalarySlipTemplateApi.TemplateOption[]];
+  remove: [option: HrmSalarySlipTemplateOptionVO];
+  'update:modelValue': [options: HrmSalarySlipTemplateOptionVO[]];
 }>();
 
 const categoryOptions = computed(() =>
@@ -38,7 +38,7 @@ const categoryOptions = computed(() =>
 
 const displayOptions = computed(() => {
   const options = props.modelValue || [];
-  const result: HrmSalarySlipTemplateApi.TemplateOption[] = [];
+  const result: HrmSalarySlipTemplateOptionVO[] = [];
   categoryOptions.value.forEach((category) => {
     result.push(
       category,
@@ -74,7 +74,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'code', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalarySlipTemplateApi.TemplateOption>,
+  } as VxeTableGridOptions<HrmSalarySlipTemplateOptionVO>,
 });
 
 watch(
@@ -87,8 +87,8 @@ watch(
 );
 
 function compareOption(
-  first: HrmSalarySlipTemplateApi.TemplateOption,
-  second: HrmSalarySlipTemplateApi.TemplateOption,
+  first: HrmSalarySlipTemplateOptionVO,
+  second: HrmSalarySlipTemplateOptionVO,
 ) {
   return (first.sort || 0) - (second.sort || 0);
 }
@@ -115,7 +115,7 @@ function addCategory() {
   ]);
 }
 
-function removeOption(option: HrmSalarySlipTemplateApi.TemplateOption) {
+function removeOption(option: HrmSalarySlipTemplateOptionVO) {
   emit(
     'update:modelValue',
     (props.modelValue || [])
@@ -131,17 +131,14 @@ function removeOption(option: HrmSalarySlipTemplateApi.TemplateOption) {
 }
 
 function handleVisibleChange(
-  option: HrmSalarySlipTemplateApi.TemplateOption,
+  option: HrmSalarySlipTemplateOptionVO,
   visible: boolean,
 ) {
   option.hidden = !visible;
   emit('update:modelValue', [...(props.modelValue || [])]);
 }
 
-function moveOption(
-  option: HrmSalarySlipTemplateApi.TemplateOption,
-  offset: number,
-) {
+function moveOption(option: HrmSalarySlipTemplateOptionVO, offset: number) {
   const siblings = getSiblingOptions(option);
   const target = siblings[siblings.indexOf(option) + offset];
   if (!target) return;
@@ -151,7 +148,7 @@ function moveOption(
   emit('update:modelValue', [...(props.modelValue || [])]);
 }
 
-function getSiblingOptions(option: HrmSalarySlipTemplateApi.TemplateOption) {
+function getSiblingOptions(option: HrmSalarySlipTemplateOptionVO) {
   return (props.modelValue || [])
     .filter((item) =>
       option.type === HrmSalarySlipTemplateOptionType.CATEGORY
@@ -162,11 +159,11 @@ function getSiblingOptions(option: HrmSalarySlipTemplateApi.TemplateOption) {
     .toSorted(compareOption);
 }
 
-function isFirstOption(option: HrmSalarySlipTemplateApi.TemplateOption) {
+function isFirstOption(option: HrmSalarySlipTemplateOptionVO) {
   return getSiblingOptions(option)[0] === option;
 }
 
-function isLastOption(option: HrmSalarySlipTemplateApi.TemplateOption) {
+function isLastOption(option: HrmSalarySlipTemplateOptionVO) {
   const siblings = getSiblingOptions(option);
   return siblings[siblings.length - 1] === option;
 }

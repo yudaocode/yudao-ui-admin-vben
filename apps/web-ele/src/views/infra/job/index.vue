@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { InfraJobStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -99,7 +99,7 @@ function handleRowCheckboxChange({ records }: { records: JobRespVO[] }) {
 /** 导出定时任务 */
 async function handleExport() {
   const data = await exportJob(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '定时任务.xls', source: data });
+  download.excel(data, '定时任务.xls');
 }
 
 /** 更新定时任务状态 */

@@ -1,4 +1,3 @@
-export * from './property-util';
 export { default as SkuList } from './sku-list.vue';
 export { default as SkuTableSelect } from './sku-table-select.vue';
 export { default as SpuAndSkuList } from './spu-and-sku-list.vue';

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
 
 import { formatDate } from '@vben/utils';
 
@@ -32,7 +32,7 @@ export function buildHistoryQueryParams(formValues: Record<string, unknown>) {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmSalaryMonthRecordApi.SalaryMonthRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmSalaryMonthRecordRespVO>['columns'] {
   return [
     {
       field: 'title',

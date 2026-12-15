@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type {
+  OaMailAccountRespVO,
+  OaMailAccountSaveReqVO,
+} from '#/api/oa/mail/account';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaMailAccountApi.MailAccount>();
+const formData = ref<OaMailAccountRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['邮箱账号'])
@@ -53,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaMailAccountApi.MailAccount;
+    const data = (await formApi.getValues()) as OaMailAccountSaveReqVO;
     try {
       await (formData.value?.id
         ? updateMailAccount(data)
@@ -72,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaMailAccountApi.MailAccount;
+    const data = modalApi.getData() as OaMailAccountRespVO;
     if (!data || !data.id) {
       return;
     }

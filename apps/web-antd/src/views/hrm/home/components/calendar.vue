@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHomeCalendarItemRespVO } from '#/api/hrm/home';
 
 import { computed, ref, watch } from 'vue';
 
@@ -36,14 +36,14 @@ const props = defineProps<{
   getCalendarItems: (params: {
     endDate: string;
     startDate: string;
-  }) => Promise<HrmHomeApi.HomeCalendarItem[]>;
-  isItemClickable?: (item: HrmHomeApi.HomeCalendarItem) => boolean;
-  itemFilter?: (item: HrmHomeApi.HomeCalendarItem) => boolean;
-  showItemTime?: (item: HrmHomeApi.HomeCalendarItem) => boolean;
+  }) => Promise<HrmHomeCalendarItemRespVO[]>;
+  isItemClickable?: (item: HrmHomeCalendarItemRespVO) => boolean;
+  itemFilter?: (item: HrmHomeCalendarItemRespVO) => boolean;
+  showItemTime?: (item: HrmHomeCalendarItemRespVO) => boolean;
 }>();
 
 const emit = defineEmits<{
-  itemClick: [item: HrmHomeApi.HomeCalendarItem];
+  itemClick: [item: HrmHomeCalendarItemRespVO];
 }>();
 
 dayjs.locale('zh-cn');
@@ -52,7 +52,7 @@ const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
 const calendarDate = ref<Dayjs>(dayjs());
 const selectedDate = ref(dayjs().format('YYYY-MM-DD'));
-const calendarItems = ref<HrmHomeApi.HomeCalendarItem[]>([]);
+const calendarItems = ref<HrmHomeCalendarItemRespVO[]>([]);
 const showAllEvents = ref(false);
 
 const [PersonalNoteFormModal, personalNoteFormModalApi] = useVbenModal({
@@ -96,19 +96,19 @@ function selectDate(date: Dayjs) {
 }
 
 /** 是否可打开日历事项 */
-function canOpenItem(item: HrmHomeApi.HomeCalendarItem) {
+function canOpenItem(item: HrmHomeCalendarItemRespVO) {
   return props.isItemClickable?.(item) === true;
 }
 
 /** 是否展示事项时间 */
-function shouldShowItemTime(item: HrmHomeApi.HomeCalendarItem) {
+function shouldShowItemTime(item: HrmHomeCalendarItemRespVO) {
   return (
     !!item.eventTime && (props.showItemTime ? props.showItemTime(item) : true)
   );
 }
 
 /** 日历事项点击操作 */
-function handleItemClick(item: HrmHomeApi.HomeCalendarItem) {
+function handleItemClick(item: HrmHomeCalendarItemRespVO) {
   if (canOpenItem(item)) {
     emit('itemClick', item);
   }

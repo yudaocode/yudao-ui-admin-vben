@@ -8,7 +8,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -135,13 +135,7 @@ async function handleGenerate(row: CodegenTableRespVO) {
   });
   try {
     const res = await downloadCodegen(row.id);
-    const blob = new Blob([res], { type: 'application/zip' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `codegen-${row.className}.zip`;
-    link.click();
-    window.URL.revokeObjectURL(url);
+    download.zip(res, `codegen-${row.className}.zip`);
     ElMessage.success('代码生成成功');
   } finally {
     loadingInstance.close();

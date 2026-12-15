@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 
 import { computed, ref } from 'vue';
 
@@ -32,7 +32,7 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const optionList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
+const optionList = ref<HrmSalaryOptionRespVO[]>([]);
 const selectableOptionList = computed(() =>
   optionList.value.filter(
     (option) => option.parentCode !== HrmSalaryOptionCategoryCode.ROOT,

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaOvertimeApi } from '#/api/oa/overtime';
+import type {
+  OaOvertimeApplyRespVO,
+  OaOvertimeApplySaveReqVO,
+} from '#/api/oa/overtime';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaOvertimeApi.OvertimeApply>();
+const formData = ref<OaOvertimeApplyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['加班申请'])
@@ -62,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaOvertimeApi.OvertimeApply;
+    const data = (await formApi.getValues()) as OaOvertimeApplySaveReqVO;
     try {
       await (formData.value?.id
         ? updateOvertimeApply(data)
@@ -81,7 +84,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaOvertimeApi.OvertimeApply;
+    const data = modalApi.getData() as OaOvertimeApplyRespVO;
     if (!data || !data.id) {
       return;
     }

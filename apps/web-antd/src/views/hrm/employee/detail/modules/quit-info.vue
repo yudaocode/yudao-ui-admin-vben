@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeQuitInfoApi } from '#/api/hrm/employee/quit-info';
+import type { HrmEmployeeQuitInfoRespVO } from '#/api/hrm/employee/quit-info';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,7 +20,7 @@ const props = defineProps<{ employeeId: number }>();
 const emit = defineEmits(['edit']);
 const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
-const quitInfo = ref<HrmEmployeeQuitInfoApi.EmployeeQuitInfo>();
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>();
 
 async function getQuitInfo() {
   loading.value = true;

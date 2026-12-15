@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaAnnouncementApi } from '#/api/oa/announcement';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { useDetailSchema } from '../data';
 
 const emit = defineEmits(['read']);
 
-const formData = ref<OaAnnouncementApi.Announcement>(); // 公告详情
+const formData = ref<OaAnnouncementRespVO>(); // 公告详情
 
 const [Descriptions] = useDescription({
   border: true,

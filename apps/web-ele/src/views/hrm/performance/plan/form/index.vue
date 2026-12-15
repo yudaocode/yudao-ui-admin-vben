@@ -1,6 +1,11 @@
 <script lang="ts" setup>
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformanceResultTemplateRespVO } from '#/api/hrm/performance/config/result-template';
+import type {
+  HrmPerformancePlanHandlerStage,
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanReviewStage,
+  HrmPerformancePlanScope,
+} from '#/api/hrm/performance/plan';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -57,12 +62,8 @@ const { closeCurrentTab } = useTabs();
 const formLoading = ref(false);
 const currentStep = ref(0);
 const customDateRange = ref<string[]>([]);
-const resultTemplateList = ref<
-  HrmPerformanceResultTemplateApi.PerformanceResultTemplate[]
->([]);
-const formData = ref<HrmPerformancePlanApi.PerformancePlan>(
-  createDefaultFormData(),
-);
+const resultTemplateList = ref<HrmPerformanceResultTemplateRespVO[]>([]);
+const formData = ref<HrmPerformancePlanRespVO>(createDefaultFormData());
 
 const viewMode = computed(() => route.query.type === 'view');
 const planEditable = computed(
@@ -88,7 +89,7 @@ const steps = [
 const indicatorFormRef = ref<InstanceType<typeof IndicatorForm>>();
 const resultFormRef = ref<InstanceType<typeof ResultForm>>();
 
-function createDefaultPlanScope(): HrmPerformancePlanApi.PerformanceScope {
+function createDefaultPlanScope(): HrmPerformancePlanScope {
   return {
     type: HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
     employeeIds: [],
@@ -96,7 +97,7 @@ function createDefaultPlanScope(): HrmPerformancePlanApi.PerformanceScope {
   };
 }
 
-function createDefaultReviewStages(): HrmPerformancePlanApi.PerformanceReviewStage[] {
+function createDefaultReviewStages(): HrmPerformancePlanReviewStage[] {
   return [
     {
       name: '员工自评',
@@ -119,14 +120,14 @@ function createDefaultReviewStages(): HrmPerformancePlanApi.PerformanceReviewSta
   ];
 }
 
-function createDefaultHandlerStage(): HrmPerformancePlanApi.PerformanceHandlerStage {
+function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
     level: 1,
   };
 }
 
-function createDefaultFormData(): HrmPerformancePlanApi.PerformancePlan {
+function createDefaultFormData(): HrmPerformancePlanRespVO {
   return {
     name: '',
     cycleType: HrmPerformanceCycleType.MONTH,
@@ -252,7 +253,7 @@ function validateScopes(): string | undefined {
 
 function validateHandlerStages(
   enabled: boolean,
-  value: HrmPerformancePlanApi.PerformanceHandlerStage[] | undefined,
+  value: HrmPerformancePlanHandlerStage[] | undefined,
 ): string | undefined {
   if (!enabled) return undefined;
   if (!value?.length || value.length > 3) return '请配置 1 至 3 个处理节点';

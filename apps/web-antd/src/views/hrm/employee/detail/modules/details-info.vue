@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { Collapse, Descriptions } from 'ant-design-vue';
 import { DictTag } from '#/components/dict-tag';
 import { formatHrmDateTime, formatHrmEmployeeIdType } from '#/views/hrm/utils';
 
-defineProps<{ employee: HrmEmployeeApi.Employee }>();
+defineProps<{ employee: HrmEmployeeRespVO }>();
 
 const activeKeys = ref(['basicInfo', 'systemInfo']);
 </script>

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaContactApi } from '#/api/oa/contact';
-import type { OaContactCategoryApi } from '#/api/oa/contact/category';
+import type { OaContactRespVO } from '#/api/oa/contact';
+import type { OaContactCategoryRespVO } from '#/api/oa/contact/category';
 import type { ActionItem } from '#/components/table-action';
 
 import { onMounted, ref } from 'vue';
@@ -71,7 +71,7 @@ const currentUserId = useUserStore().userInfo?.id; // 当前用户编号
 const activeScene = ref<number>(OA_CONTACT_SCENE_TYPE.MINE); // 当前列表场景，不作为查询参数传递
 const activeCategory = ref('all'); // 左侧当前选中的分类
 const queryCategoryId = ref<number>(); // 查询的分类编号
-const categoryList = ref<OaContactCategoryApi.ContactCategory[]>([]); // 联系人分类列表
+const categoryList = ref<OaContactCategoryRespVO[]>([]); // 联系人分类列表
 
 /** 刷新表格 */
 function handleRefresh() {
@@ -124,7 +124,7 @@ async function handleSceneSelect(index: string) {
 }
 
 /** 判断是否为联系人创建人 */
-function isContactOwner(contact: OaContactApi.Contact) {
+function isContactOwner(contact: OaContactRespVO) {
   return contact.ownerUserId === currentUserId;
 }
 
@@ -134,22 +134,22 @@ function handleCreate() {
 }
 
 /** 修改联系人 */
-function handleEdit(row: OaContactApi.Contact) {
+function handleEdit(row: OaContactRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看联系人详情 */
-function handleDetail(row: OaContactApi.Contact) {
+function handleDetail(row: OaContactRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 共享联系人 */
-function handleShare(row: OaContactApi.Contact) {
+function handleShare(row: OaContactRespVO) {
   shareFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 移动/处理共享联系人 */
-function handleMove(row: OaContactApi.Contact) {
+function handleMove(row: OaContactRespVO) {
   handleFormModalApi.setData(row).open();
 }
 
@@ -160,7 +160,7 @@ async function handleShareHandled() {
 }
 
 /** 删除联系人 */
-async function handleDelete(row: OaContactApi.Contact) {
+async function handleDelete(row: OaContactRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -178,7 +178,7 @@ async function handleDelete(row: OaContactApi.Contact) {
 }
 
 /** 行操作 */
-function getRowActions(row: OaContactApi.Contact): ActionItem[] {
+function getRowActions(row: OaContactRespVO): ActionItem[] {
   const actions: ActionItem[] = [
     {
       label: '共享',
@@ -292,7 +292,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaContactApi.Contact>,
+  } as VxeTableGridOptions<OaContactRespVO>,
 });
 
 /** 初始化 */

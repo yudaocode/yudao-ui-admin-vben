@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -31,9 +31,7 @@ const router = useRouter();
 const { closeCurrentTab } = useTabs();
 const employeeId = computed(() => parseId(route.params.employeeId) as number);
 
-const employeeInfo = ref<
-  Partial<HrmPerformanceAssessmentApi.PerformanceAssessment>
->({});
+const employeeInfo = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const planOptions = ref<{ label: string; value: number }[]>([]);
 const checkedIds = ref<number[]>([]);
 
@@ -110,14 +108,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },

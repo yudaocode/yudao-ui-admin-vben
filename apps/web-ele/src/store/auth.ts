@@ -1,6 +1,11 @@
 import type { AuthPermissionInfo, Recordable, UserInfo } from '@vben/types';
 
-import type { AuthApi } from '#/api';
+import type {
+  AuthLoginRespVO,
+  AuthRegisterReqVO,
+  AuthSmsLoginReqVO,
+  AuthSocialLoginReqVO,
+} from '#/api';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -55,19 +60,19 @@ export const useAuthStore = defineStore('auth', () => {
     // 异步处理用户登录操作并获取 accessToken
     let userInfo: null | UserInfo = null;
     try {
-      let loginResult: AuthApi.LoginResult;
+      let loginResult: AuthLoginRespVO;
       loginLoading.value = true;
       switch (type) {
         case 'mobile': {
-          loginResult = await smsLogin(params as AuthApi.SmsLoginParams);
+          loginResult = await smsLogin(params as AuthSmsLoginReqVO);
           break;
         }
         case 'register': {
-          loginResult = await register(params as AuthApi.RegisterParams);
+          loginResult = await register(params as AuthRegisterReqVO);
           break;
         }
         case 'social': {
-          loginResult = await socialLogin(params as AuthApi.SocialLoginParams);
+          loginResult = await socialLogin(params as AuthSocialLoginReqVO);
           break;
         }
         default: {

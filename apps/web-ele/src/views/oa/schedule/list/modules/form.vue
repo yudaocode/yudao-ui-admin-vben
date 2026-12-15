@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaScheduleApi } from '#/api/oa/schedule';
+import type { OaScheduleRespVO, OaScheduleSaveReqVO } from '#/api/oa/schedule';
 
 import { computed, ref } from 'vue';
 
@@ -16,7 +16,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'OaScheduleForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<OaScheduleApi.Schedule>();
+const formData = ref<OaScheduleRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['日程'])
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验日程时间
-    const data = (await formApi.getValues()) as OaScheduleApi.Schedule;
+    const data = (await formApi.getValues()) as OaScheduleSaveReqVO;
     if (Number(data.endTime) <= Number(data.startTime)) {
       ElMessage.error('结束时间必须晚于开始时间');
       return;
@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaScheduleApi.Schedule;
+    const data = modalApi.getData() as OaScheduleRespVO;
     if (!data || !data.id) {
       return;
     }

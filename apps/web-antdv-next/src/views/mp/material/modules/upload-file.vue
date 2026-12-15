@@ -9,13 +9,9 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Upload } from 'antdv-next';
 
-import {
-  beforeImageUpload,
-  beforeVoiceUpload,
-  HEADERS,
-  UPLOAD_URL,
-  UploadType,
-} from './upload';
+import { uploadPermanentMaterial } from '#/api/mp/material';
+
+import { beforeImageUpload, beforeVoiceUpload, UploadType } from './upload';
 
 const props = defineProps<{
   accountId: number;
@@ -41,28 +37,11 @@ const onBeforeUpload =
 const customRequest: UploadProps['customRequest'] = async function (options) {
   const { file, onError, onSuccess } = options;
 
-  const formData = new FormData();
-  formData.append('file', file as File);
-  formData.append('type', uploadData.type);
-  formData.append('title', uploadData.title);
-  formData.append('introduction', uploadData.introduction);
-  formData.append('accountId', String(props.accountId));
-
   try {
-    const response = await fetch(UPLOAD_URL, {
-      body: formData,
-      headers: HEADERS.value,
-      method: 'POST',
+    const res = await uploadPermanentMaterial(file as File, {
+      ...uploadData,
+      accountId: props.accountId,
     });
-
-    const res = await response.json();
-
-    if (res?.code !== 0) {
-      fileList.value = [];
-      message.error(`上传出错：${res?.msg || '上传失败'}`);
-      onError?.(new Error(res?.msg || '上传失败'));
-      return;
-    }
 
     // 清空上传时的各种数据
     fileList.value = [];
@@ -74,7 +53,6 @@ const customRequest: UploadProps['customRequest'] = async function (options) {
     emit('uploaded');
   } catch (error: any) {
     fileList.value = [];
-    message.error(`上传失败: ${error?.message || '请重试'}`);
     onError?.(error);
   }
 };
@@ -82,11 +60,9 @@ const customRequest: UploadProps['customRequest'] = async function (options) {
 
 <template>
   <Upload
-    :action="UPLOAD_URL"
     :before-upload="onBeforeUpload"
     :custom-request="customRequest"
     :file-list="fileList"
-    :headers="HEADERS"
     :multiple="true"
   >
     <Button type="primary">

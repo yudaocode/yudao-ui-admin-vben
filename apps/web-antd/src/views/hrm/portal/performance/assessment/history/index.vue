@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPortalPerformanceAssessmentRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -48,10 +48,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPortalPerformanceAssessmentApi.AssessmentSummary>,
+  } as VxeTableGridOptions<HrmPortalPerformanceAssessmentRespVO>,
 });
 
-function openDetail(row: HrmPortalPerformanceAssessmentApi.AssessmentSummary) {
+function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
   detailDrawerApi.setData({ row }).open();
 }
 

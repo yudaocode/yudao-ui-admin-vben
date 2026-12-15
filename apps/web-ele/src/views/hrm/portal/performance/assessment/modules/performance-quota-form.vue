@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { computed, ref } from 'vue';
 
@@ -34,14 +36,13 @@ interface DimensionGroup {
   dimensionId?: number;
   key: string;
   name: string;
-  quotas: HrmPerformanceAssessmentApi.AssessmentQuota[];
+  quotas: HrmPerformanceAssessmentQuotaRespVO[];
   weight: number;
 }
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 
 const dimensionGroups = computed<DimensionGroup[]>(() => {
   const groups = new Map<string, DimensionGroup>();
@@ -125,7 +126,7 @@ function addQuota(group: DimensionGroup) {
 }
 
 /** 删除指标 */
-function removeQuota(quota: HrmPerformanceAssessmentApi.AssessmentQuota) {
+function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const index = detail.value.quotas?.indexOf(quota) ?? -1;
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1);

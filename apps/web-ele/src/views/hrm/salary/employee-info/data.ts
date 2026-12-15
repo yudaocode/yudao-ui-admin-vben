@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import {
   DICT_TYPE,
@@ -129,16 +129,14 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 获得员工当前工资合计 */
-export function getSalaryEmployeeTotal(
-  row: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo,
-) {
+export function getSalaryEmployeeTotal(row: HrmSalaryEmployeeInfoRespVO) {
   return row.status === HrmEmployeeStatus.PROBATION
     ? row.probationSalary
     : row.regularSalary;
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50, fixed: 'left' },
     {
@@ -226,7 +224,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmSalaryEmployeeInfoApi.S
 }
 
 /** 员工调薪记录列表字段 */
-export function useChangeRecordGridColumns(): VxeTableGridOptions<HrmSalaryChangeRecordApi.SalaryChangeRecord>['columns'] {
+export function useChangeRecordGridColumns(): VxeTableGridOptions<HrmSalaryChangeRecordRespVO>['columns'] {
   return [
     {
       field: 'recordType',

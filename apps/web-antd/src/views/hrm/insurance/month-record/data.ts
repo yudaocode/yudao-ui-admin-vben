@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthRecordApi } from '#/api/hrm/insurance/month-record';
+import type { HrmInsuranceMonthRecordRespVO } from '#/api/hrm/insurance/month-record';
 
 import { formatDate } from '@vben/utils';
 
@@ -26,7 +26,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmInsuranceMonthRecordRespVO>['columns'] {
   return [
     {
       field: 'title',

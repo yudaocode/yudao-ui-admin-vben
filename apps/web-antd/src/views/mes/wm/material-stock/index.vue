@@ -6,7 +6,7 @@ import type { MesWmMaterialStockRespVO } from '#/api/mes/wm/material-stock';
 import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, Card, message } from 'ant-design-vue';
 
@@ -42,7 +42,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     itemTypeId: searchItemTypeId.value,
   });
-  downloadFileFromBlobPart({ fileName: '库存台账.xls', source: data });
+  download.excel(data, '库存台账.xls');
 }
 
 const searchItemTypeId = ref<number | undefined>(undefined); // 选择物料分类

@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { OaSealApi } from '#/api/oa/seal';
-import type { OaSealApplyApi } from '#/api/oa/seal/apply';
+import type { OaSealRespVO } from '#/api/oa/seal';
+import type {
+  OaSealApplyRespVO,
+  OaSealApplySaveReqVO,
+} from '#/api/oa/seal/apply';
 
 import { computed, ref } from 'vue';
 
@@ -20,14 +23,14 @@ import { SealSelect } from '../../components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaSealApplyApi.SealApply>();
+const formData = ref<OaSealApplyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['用印申请'])
     : $t('ui.actionTitle.create', ['用印申请']);
 });
 
-const selectedSeal = ref<OaSealApi.Seal>(); // 已选印章，用于回显
+const selectedSeal = ref<OaSealRespVO>(); // 已选印章，用于回显
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -50,7 +53,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 保存草稿，提交审批由列表单独操作
-    const data = (await formApi.getValues()) as OaSealApplyApi.SealApply;
+    const data = (await formApi.getValues()) as OaSealApplySaveReqVO;
     try {
       await (formData.value?.id
         ? updateSealApply(data)
@@ -70,7 +73,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaSealApplyApi.SealApply;
+    const data = modalApi.getData() as OaSealApplyRespVO;
     if (!data || !data.id) {
       return;
     }

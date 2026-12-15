@@ -2,7 +2,7 @@
 import type { VbenFormSchema } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import type { AuthApi } from '#/api';
+import type { TenantRespVO } from '#/api/system/tenant';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -29,7 +29,7 @@ const CODE_LENGTH = 4;
 const forgetPasswordRef = ref();
 
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]); // 租户列表
+const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;

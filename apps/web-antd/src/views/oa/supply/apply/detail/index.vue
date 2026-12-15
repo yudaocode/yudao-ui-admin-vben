@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSupplyApplyApi } from '#/api/oa/supply/apply';
+import type { OaSupplyApplyRespVO } from '#/api/oa/supply/apply';
 
 import { nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +22,7 @@ defineOptions({ name: 'OaSupplyApplyBusinessDetail' });
 const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
 const detailLoading = ref(false); // 详情加载中
-const formData = ref<OaSupplyApplyApi.SupplyApply>(); // 申请详情
+const formData = ref<OaSupplyApplyRespVO>(); // 申请详情
 
 const [Descriptions] = useDescription({
   bordered: true,

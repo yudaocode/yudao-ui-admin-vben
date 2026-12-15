@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 
 import { computed, ref } from 'vue';
 
@@ -50,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     // 提交表单
     const values = await formApi.getValues();
-    const payload: HrmRecruitInterviewApi.RecruitInterview = {
+    const payload: HrmRecruitInterviewRespVO = {
       id: interviewId.value,
       candidateId: candidateIds.value[0],
       type: values.type,
@@ -100,7 +100,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       candidateIdOrIds: number | number[];
       createTitle?: string;
-      interview?: HrmRecruitInterviewApi.RecruitInterview;
+      interview?: HrmRecruitInterviewRespVO;
       type: FormType;
     };
     if (!data) {

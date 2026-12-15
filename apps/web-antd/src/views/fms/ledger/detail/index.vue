@@ -12,7 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import {
-  downloadFileFromBlobPart,
+  download,
   formatDate,
   getTreeValuesWithAncestors,
   handleTree,
@@ -214,14 +214,14 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerDetail(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '明细账',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }

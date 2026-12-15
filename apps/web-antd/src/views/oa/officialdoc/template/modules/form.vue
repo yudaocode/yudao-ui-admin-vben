@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>();
+const formData = ref<OaOfficialDocTemplateRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['套红模板'])
@@ -46,8 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as OaOfficialDocTemplateApi.OfficialDocTemplate;
+    const data = (await formApi.getValues()) as OaOfficialDocTemplateRespVO;
     try {
       await (formData.value?.id
         ? updateOfficialDocTemplate(data)

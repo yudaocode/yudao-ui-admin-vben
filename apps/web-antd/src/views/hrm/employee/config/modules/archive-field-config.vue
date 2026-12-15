@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeConfigApi } from '#/api/hrm/employee/config';
+import type { HrmEmployeeFieldConfigRespVO } from '#/api/hrm/employee/config';
 
 import { onMounted, ref } from 'vue';
 
@@ -16,7 +16,7 @@ import { useArchiveFieldGridColumns } from '../data';
 
 defineOptions({ name: 'HrmEmployeeArchiveFieldConfig' });
 
-const list = ref<HrmEmployeeConfigApi.FieldConfig[]>([]);
+const list = ref<HrmEmployeeFieldConfigRespVO[]>([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -26,7 +26,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'name', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmEmployeeConfigApi.FieldConfig>,
+  } as VxeTableGridOptions<HrmEmployeeFieldConfigRespVO>,
 });
 
 async function getList() {
@@ -39,11 +39,11 @@ async function getList() {
   }
 }
 
-function handleVisibleChange(field: HrmEmployeeConfigApi.FieldConfig) {
+function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO) {
   if (!field.visible) field.editable = false;
 }
 
-function handleEditableChange(field: HrmEmployeeConfigApi.FieldConfig) {
+function handleEditableChange(field: HrmEmployeeFieldConfigRespVO) {
   if (field.editable) field.visible = true;
 }
 

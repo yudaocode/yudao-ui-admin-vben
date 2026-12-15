@@ -1,15 +1,13 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { buildSortingField } from '@vben/request';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -47,12 +45,10 @@ async function handleExport() {
     });
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAttendanceLeave({
-      pageNo: 1,
-      pageSize: 100,
       ...buildLeaveQueryParams(formValues),
       ...buildSortingField(gridApi.grid.getSortColumns()),
-    } as PageParam);
-    downloadFileFromBlobPart({ fileName: '请假记录.xls', source: data });
+    });
+    download.excel(data, '请假记录.xls');
   } catch {
     //
   } finally {
@@ -98,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>,
+  } as VxeTableGridOptions<HrmAttendanceLeaveRespVO>,
 });
 </script>
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeSurveyTypeValue } from '@vben/constants';
 
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsEmployeeSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -15,7 +15,7 @@ import dayjs from 'dayjs';
 defineOptions({ name: 'HrmHomeEmployeeSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeEmployeeSurvey;
+  survey?: HrmHrHomeStatisticsEmployeeSurvey;
 }>();
 
 const router = useRouter();

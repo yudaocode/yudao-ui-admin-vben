@@ -9,7 +9,7 @@ import { ref } from 'vue';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElCard, ElLoading, ElMessage } from 'element-plus';
 
@@ -89,7 +89,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     itemTypeId: selectedItemTypeId.value,
   });
-  downloadFileFromBlobPart({ fileName: '物料产品.xls', source: data });
+  download.excel(data, '物料产品.xls');
 }
 
 /** 分类树点击 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -30,17 +30,17 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [post: HrmRecruitPostApi.RecruitPost | undefined];
+  change: [post: HrmRecruitPostRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const postList = ref<HrmRecruitPostApi.RecruitPost[]>([]);
-const selectedPost = ref<HrmRecruitPostApi.RecruitPost>();
+const postList = ref<HrmRecruitPostRespVO[]>([]);
+const selectedPost = ref<HrmRecruitPostRespVO>();
 const loading = ref(false);
 
 const postOptions = computed(() => {
   const options = postList.value.filter(
-    (post): post is HrmRecruitPostApi.RecruitPost & { id: number } =>
+    (post): post is HrmRecruitPostRespVO & { id: number } =>
       post.id !== undefined,
   );
   const currentPost = selectedPost.value;
@@ -50,10 +50,7 @@ const postOptions = computed(() => {
   ) {
     return options;
   }
-  return [
-    currentPost as HrmRecruitPostApi.RecruitPost & { id: number },
-    ...options,
-  ];
+  return [currentPost as HrmRecruitPostRespVO & { id: number }, ...options];
 });
 
 const selectValue = computed({
@@ -62,7 +59,7 @@ const selectValue = computed({
 });
 
 /** 格式化招聘职位选项 */
-function formatPostLabel(post: HrmRecruitPostApi.RecruitPost) {
+function formatPostLabel(post: HrmRecruitPostRespVO) {
   return post.deptName ? `${post.postName}（${post.deptName}）` : post.postName;
 }
 

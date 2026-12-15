@@ -2,8 +2,11 @@
 import type { Rule } from 'antdv-next';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
-import type { OaTravelReimbursementApi } from '#/api/oa/travel/reimbursement';
+import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
+import type {
+  OaTravelReimbursementItem,
+  OaTravelReimbursementRespVO,
+} from '#/api/oa/travel/reimbursement';
 
 import { computed, nextTick, reactive, ref } from 'vue';
 
@@ -53,9 +56,7 @@ const emit = defineEmits(['success']);
 
 const formRef = ref();
 const formLoading = ref(false);
-const formData = ref<OaTravelReimbursementApi.TravelReimbursement>(
-  createDefaultFormData(),
-); // 单据
+const formData = ref<OaTravelReimbursementRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
   startTime: [
@@ -108,7 +109,7 @@ function openApplySelect() {
 }
 
 /** 选择关联单据，仅带入事由及出差日期，仍允许独立修改 */
-function handleApplySelect(apply: OaTravelApplyApi.TravelApply) {
+function handleApplySelect(apply: OaTravelApplyRespVO) {
   formData.value.travelApplyId = apply.id;
   formData.value.travelApplyNo = apply.no;
   formData.value.reason = apply.reason;
@@ -137,7 +138,7 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
         }),
       ];
     },
-  } as VxeTableGridOptions<OaTravelReimbursementApi.TravelReimbursementItem>,
+  } as VxeTableGridOptions<OaTravelReimbursementItem>,
 });
 
 /** 新增费用明细 */
@@ -159,7 +160,7 @@ async function reloadItems() {
 }
 
 /** 构造默认单据 */
-function createDefaultFormData(): OaTravelReimbursementApi.TravelReimbursement {
+function createDefaultFormData(): OaTravelReimbursementRespVO {
   return {
     status: BpmProcessInstanceStatus.NOT_START,
     items: [],

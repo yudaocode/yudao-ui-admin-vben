@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import {
   CommonStatusEnum,
@@ -135,7 +135,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<OaOfficialDocTemplateApi.OfficialDocTemplate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaOfficialDocTemplateRespVO>['columns'] {
   return [
     {
       field: 'id',

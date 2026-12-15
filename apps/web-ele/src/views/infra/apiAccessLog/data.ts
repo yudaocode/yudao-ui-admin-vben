@@ -227,7 +227,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'beginTime',
       render: (val, data) => {
         if (val && data?.endTime) {
-          return `${formatDateTime(val)} ~ ${formatDateTime(data.endTime)}`;
+          return `${formatDateTime(val)} 至 ${formatDateTime(data.endTime)}`;
         }
         return '';
       },

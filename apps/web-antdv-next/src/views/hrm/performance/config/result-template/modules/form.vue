@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
+import type {
+  HrmPerformanceResultTemplateLevel,
+  HrmPerformanceResultTemplateRespVO,
+} from '#/api/hrm/performance/config/result-template';
 
 import { ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const levels = ref<HrmPerformanceResultTemplateApi.ResultLevel[]>([]);
+const levels = ref<HrmPerformanceResultTemplateLevel[]>([]);
 const levelFormRef = ref<InstanceType<typeof LevelForm>>();
 const formType = ref<'create' | 'update'>('create');
 
@@ -37,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!levelFormRef.value?.validate()) return;
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: HrmPerformanceResultTemplateApi.PerformanceResultTemplate = {
+    const data: HrmPerformanceResultTemplateRespVO = {
       ...values,
       name: values.name as string,
       levels: levels.value,

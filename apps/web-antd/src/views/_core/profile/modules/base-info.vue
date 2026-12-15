@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { Recordable } from '@vben/types';
 
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type {
+  UserProfileRespVO,
+  UserProfileUpdateReqVO,
+} from '#/api/system/user/profile';
 
 import { watch } from 'vue';
 
@@ -15,7 +18,7 @@ import { useVbenForm, z } from '#/adapter/form';
 import { updateUserProfile } from '#/api/system/user/profile';
 
 const props = defineProps<{
-  profile?: SystemUserProfileApi.UserProfileRespVO;
+  profile?: UserProfileRespVO;
 }>();
 const emit = defineEmits<{
   (e: 'success'): void;
@@ -81,7 +84,7 @@ async function handleSubmit(values: Recordable<any>) {
     if (values.mobile === '') {
       values.mobile = undefined;
     }
-    await updateUserProfile(values as SystemUserProfileApi.UpdateProfileReqVO);
+    await updateUserProfile(values as UserProfileUpdateReqVO);
     // 关闭并提示
     emit('success');
     message.success($t('ui.actionMessage.operationSuccess'));

@@ -10,6 +10,7 @@ import { useAccess } from '@vben/access';
 import { alert, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatMsDuration } from '@vben/utils';
 
 import { ElAvatar, ElCard, ElEmpty, ElLoading, ElMessage } from 'element-plus';
 
@@ -85,7 +86,7 @@ async function handleTest(row: AiModelRespVO) {
   testingId.value = row.id;
   try {
     const result = await testModel(row.id);
-    const detail = `${result.message}${result.elapsedMs === undefined ? '' : `（${result.elapsedMs}ms）`}`;
+    const detail = `${result.message}${result.elapsedMs === undefined ? '' : `（${formatMsDuration(result.elapsedMs)}）`}`;
     if (result.success) {
       ElMessage.success(detail);
     } else {

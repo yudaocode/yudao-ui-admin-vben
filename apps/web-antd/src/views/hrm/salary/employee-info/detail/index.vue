@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -29,8 +29,8 @@ const tabs = useTabs();
 const employeeId = parseId(route.params.id) as number;
 const loading = ref(false);
 const activeTab = ref('salaryEmployee');
-const employee = ref({} as HrmEmployeeApi.Employee);
-const salaryEmployee = ref<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>({});
+const employee = ref({} as HrmEmployeeRespVO);
+const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({});
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>();
 const [EmployeeInfoModal, employeeInfoModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -61,7 +61,7 @@ async function getData() {
   }
 }
 
-function openSetSalary(record?: HrmSalaryChangeRecordApi.SalaryChangeRecord) {
+function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
   employeeInfoModalApi.setData({ employeeId, recordId: record?.id }).open();
 }
 

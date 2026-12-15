@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpStockRespVO } from '#/api/erp/stock/stock';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportStock, getStockPage } from '#/api/erp/stock/stock';
@@ -17,7 +17,7 @@ defineOptions({ name: 'ErpStock' });
 /** 导出产品库存 */
 async function handleExport() {
   const data = await exportStock(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '产品库存.xls', source: data });
+  download.excel(data, '产品库存.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

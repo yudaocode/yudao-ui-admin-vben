@@ -47,7 +47,7 @@ async function getDetail(deviceId: number) {
     await getProductData(detailData.value.productId);
     await loadThingModelList(detailData.value.productId);
   } catch {
-    message.error('获取设备详情失败');
+    // 不阻断页签参数的处理
   } finally {
     loading.value = false;
   }
@@ -58,7 +58,7 @@ async function getProductData(productId: number) {
   try {
     product.value = await getProduct(productId);
   } catch {
-    message.error('获取产品详情失败');
+    // 产品加载失败不阻断物模型加载
   }
 }
 
@@ -68,7 +68,6 @@ async function loadThingModelList(productId: number) {
     const data = await getThingModelList({ productId });
     thingModelList.value = data || [];
   } catch {
-    message.error('获取物模型列表失败');
     thingModelList.value = [];
   }
 }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +21,7 @@ withDefaults(defineProps<{ showBookings?: boolean }>(), {
 const open = ref(false); // 弹窗是否打开
 const dialogTitle = ref(''); // 弹窗标题
 const loading = ref(false); // 日程加载中
-const list = ref<OaMeetingRoomBookingApi.MeetingRoomBooking[]>([]); // 五天内的有效预定
+const list = ref<OaMeetingRoomBookingRespVO[]>([]); // 五天内的有效预定
 const dates = ref<number[]>([]); // 日期选项
 const selectedDate = ref(0); // 当前日期零点
 

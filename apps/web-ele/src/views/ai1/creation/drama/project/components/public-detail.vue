@@ -6,12 +6,12 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import { ElDescriptions, ElDescriptionsItem, ElImage } from 'element-plus';
 
 import { getDramaProjectMarketDetail } from '#/api/ai1/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
-import { formatDramaDuration } from '#/views/ai1/utils';
 
 /** AI 短剧：公开项目详情 */
 defineOptions({ name: 'AiDramaPublicDetail' });
@@ -64,7 +64,7 @@ const [Modal, modalApi] = useVbenModal({
             {{ detail.userNickname || '-' }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="时长">
-            {{ formatDramaDuration(detail.composeDuration) }}
+            {{ formatSeconds(detail.composeDuration) }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="画风">
             <DictTag

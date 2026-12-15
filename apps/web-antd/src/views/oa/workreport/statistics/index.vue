@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { OaWorkReportApi } from '#/api/oa/workreport';
+import type {
+  OaWorkReportStatisticsReqVO,
+  OaWorkReportStatisticsRespVO,
+  OaWorkReportUserStatistics,
+} from '#/api/oa/workreport';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -44,7 +48,7 @@ const deptTreeRef = ref<InstanceType<typeof DeptTreeSelect>>();
 const reportDate = ref<[string, string]>(
   getDefaultReportDate(activeType.value),
 ); // 统计日期范围
-const queryParams = reactive<OaWorkReportApi.StatisticsReq>({
+const queryParams = reactive<OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
   startTime: '',
   endTime: '',
@@ -52,7 +56,7 @@ const queryParams = reactive<OaWorkReportApi.StatisticsReq>({
   queryEndTime: '',
   deptId: undefined,
 });
-const statistics = ref<OaWorkReportApi.Statistics>({
+const statistics = ref<OaWorkReportStatisticsRespVO>({
   userCount: 0,
   expectedCount: 0,
   submittedCount: 0,
@@ -213,10 +217,7 @@ function handleDeptSelect(dept?: DeptSimpleRespVO) {
 }
 
 /** 打开员工汇报明细 */
-function openStatisticsDetail(
-  user: OaWorkReportApi.UserStatistics,
-  tab: string,
-) {
+function openStatisticsDetail(user: OaWorkReportUserStatistics, tab: string) {
   detailModalApi.setData({ user, tab, queryParams: { ...queryParams } }).open();
 }
 
@@ -320,7 +321,7 @@ onMounted(() => {
                     class="cursor-pointer text-green-500"
                     @click="
                       openStatisticsDetail(
-                        record as OaWorkReportApi.UserStatistics,
+                        record as OaWorkReportUserStatistics,
                         'submitted',
                       )
                     "
@@ -336,7 +337,7 @@ onMounted(() => {
                     "
                     @click="
                       openStatisticsDetail(
-                        record as OaWorkReportApi.UserStatistics,
+                        record as OaWorkReportUserStatistics,
                         'missing',
                       )
                     "

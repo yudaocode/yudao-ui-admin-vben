@@ -7,7 +7,7 @@ import { useRoute } from 'vue-router';
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { PmsWorkItemLifecycleStatus, PmsWorkItemType } from '@vben/constants';
-import { downloadFileFromBlobPart, parseId } from '@vben/utils';
+import { download, parseId } from '@vben/utils';
 
 import {
   ElButton,
@@ -145,7 +145,7 @@ async function handleExport() {
     ...queryParams,
     ...(await gridApi.formApi.getValues()),
   });
-  downloadFileFromBlobPart({ fileName: '全部事项.xlsx', source: data });
+  download.excel(data, '全部事项.xlsx');
 }
 
 defineExpose({ refresh: () => gridApi.reload() });

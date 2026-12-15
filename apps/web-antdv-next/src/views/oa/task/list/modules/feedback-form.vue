@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaTaskApi } from '#/api/oa/task';
+import type { OaTaskFeedbackReqVO, OaTaskRespVO } from '#/api/oa/task';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, OA_TASK_STATUS } from '@vben/constants';
@@ -34,7 +34,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单，失败时保留输入内容
-    const data = (await formApi.getValues()) as OaTaskApi.TaskFeedback;
+    const data = (await formApi.getValues()) as OaTaskFeedbackReqVO;
     try {
       await feedbackTask(data);
       // 关闭并提示
@@ -50,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as { mode: string; task: OaTaskApi.Task };
+    const data = modalApi.getData() as { mode: string; task: OaTaskRespVO };
     if (!data?.task) {
       return;
     }

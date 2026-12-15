@@ -10,7 +10,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Button, Card } from 'ant-design-vue';
 
@@ -102,14 +102,10 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerGeneral(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
-        '总账',
-        queryParams.startMonth,
-        queryParams.endMonth,
-      ),
-      source: data,
-    });
+    download.excel(
+      data,
+      buildPeriodFilename('总账', queryParams.startMonth, queryParams.endMonth),
+    );
   } finally {
     exportLoading.value = false;
   }

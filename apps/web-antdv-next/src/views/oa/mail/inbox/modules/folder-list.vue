@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
-import type { OaMailFolderApi } from '#/api/oa/mail/folder';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
+import type { OaMailFolderRespVO } from '#/api/oa/mail/folder';
 
 import { Button } from 'antdv-next';
 
@@ -10,10 +10,10 @@ import { MailAccountSelect } from '../../account/components';
 defineOptions({ name: 'OaMailFolderList' });
 
 defineProps<{
-  accounts: OaMailAccountApi.MailAccount[];
+  accounts: OaMailAccountRespVO[];
   composing: boolean;
   folderKey: string;
-  folders: OaMailFolderApi.MailFolder[];
+  folders: OaMailFolderRespVO[];
   operating: boolean;
   syncing: boolean;
 }>();

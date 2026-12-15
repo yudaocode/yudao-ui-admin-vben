@@ -5,7 +5,7 @@ import type { MesDvRepairRespVO } from '#/api/mes/dv/repair';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvRepairStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -71,7 +71,7 @@ async function handleDelete(row: MesDvRepairRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportRepair(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '维修工单.xls', source: data });
+  download.excel(data, '维修工单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

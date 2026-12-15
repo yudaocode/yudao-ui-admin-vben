@@ -17,8 +17,8 @@ import { ElButton, ElDialog, ElMessage } from 'element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
 import { getSpuDetail, getSpuPage } from '#/api/mall/product/spu';
+import { getPropertyList } from '#/views/mall/utils';
 
-import { getPropertyList } from './property-util';
 import SkuList from './sku-list.vue';
 import { useGridColumns, useGridFormSchema } from './spu-select-data';
 

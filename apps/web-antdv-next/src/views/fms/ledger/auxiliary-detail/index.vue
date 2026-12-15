@@ -14,7 +14,7 @@ import { useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Button, Card, Empty, Input, Tooltip } from 'antdv-next';
 
@@ -213,14 +213,14 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerAuxiliaryDetail(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '核算项目明细账',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }

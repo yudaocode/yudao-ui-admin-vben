@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceRespVO } from '#/api/oa/attendance';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -26,12 +26,12 @@ function handleRefresh() {
 }
 
 /** 修改考勤记录 */
-function handleEdit(row: OaAttendanceApi.Attendance) {
+function handleEdit(row: OaAttendanceRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除考勤记录 */
-async function handleDelete(row: OaAttendanceApi.Attendance) {
+async function handleDelete(row: OaAttendanceRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -71,7 +71,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.Attendance>,
+  } as VxeTableGridOptions<OaAttendanceRespVO>,
 });
 </script>
 

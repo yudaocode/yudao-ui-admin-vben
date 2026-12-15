@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiSandboxApi } from '#/api/ai1/sandbox';
+import type { AiSandboxConfigRespVO } from '#/api/ai1/sandbox';
 
 import { ref } from 'vue';
 
@@ -22,7 +22,7 @@ const activeTab = ref('config'); // 当前页签：config 沙箱配置；instanc
 const instanceConfigId = ref<number>(); // 沙箱实例页签预填的配置：从「查看容器」进入时带入
 
 /** 查看容器：切到沙箱实例页签，按该配置筛选 */
-function handleOpenInstance(config: AiSandboxApi.SandboxConfig) {
+function handleOpenInstance(config: AiSandboxConfigRespVO) {
   instanceConfigId.value = config.id;
   activeTab.value = 'instance';
 }

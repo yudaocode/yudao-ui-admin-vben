@@ -6,7 +6,7 @@ import type { SmsLogRespVO } from '#/api/system/sms/log';
 import { onMounted } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportSmsLog, getSmsLogPage } from '#/api/system/sms/log';
@@ -32,7 +32,7 @@ function handleDetail(row: SmsLogRespVO) {
 /** 导出短信日志 */
 async function handleExport() {
   const data = await exportSmsLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '短信日志.xls', source: data });
+  download.excel(data, '短信日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

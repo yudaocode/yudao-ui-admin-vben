@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipSendRecordApi } from '#/api/hrm/salary/slip/send-record';
-import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
+import type {
+  HrmSalarySlipSendEmployeeRespVO,
+  HrmSalarySlipSendReqVO,
+} from '#/api/hrm/salary/slip/send-record';
+import type { HrmSalarySlipTemplateRespVO } from '#/api/hrm/salary/slip/template';
 
 import { computed, ref } from 'vue';
 
@@ -38,7 +41,7 @@ import TemplateOptionEditor from '../../template/modules/template-option-editor.
 import { useSendEmployeeGridColumns } from '../data';
 
 type EmployeeQueryParams = Pick<
-  HrmSalarySlipSendRecordApi.SendReq,
+  HrmSalarySlipSendReqVO,
   'deptId' | 'search' | 'sent'
 >;
 
@@ -59,9 +62,9 @@ const employeeQueryApplied = ref<EmployeeQueryParams>();
 const employeeQueryDraft = ref<EmployeeQueryParams>({});
 const monthRecordId = ref<number>();
 const selectedEmployeeIdSet = ref<Set<number>>(new Set());
-const templateList = ref<HrmSalarySlipTemplateApi.SalarySlipTemplate[]>([]);
+const templateList = ref<HrmSalarySlipTemplateRespVO[]>([]);
 const selectedTemplateId = ref<number>();
-const sendTemplate = ref<HrmSalarySlipTemplateApi.SalarySlipTemplate>();
+const sendTemplate = ref<HrmSalarySlipTemplateRespVO>();
 const templateEditorRef = ref<InstanceType<typeof TemplateOptionEditor>>();
 
 const [TemplateFormModal, templateFormModalApi] = useVbenModal({
@@ -152,7 +155,7 @@ function handleSelectionChange() {
   const records = [
     ...(employeeGridApi.grid.getCheckboxReserveRecords?.() || []),
     ...(employeeGridApi.grid.getCheckboxRecords?.() || []),
-  ] as HrmSalarySlipSendRecordApi.SendEmployee[];
+  ] as HrmSalarySlipSendEmployeeRespVO[];
   selectedEmployeeIdSet.value = new Set(
     records.map((record) => record.employeeId),
   );
@@ -195,7 +198,7 @@ const [EmployeeGrid, employeeGridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'employeeId', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalarySlipSendRecordApi.SendEmployee>,
+  } as VxeTableGridOptions<HrmSalarySlipSendEmployeeRespVO>,
   gridEvents: {
     checkboxAll: handleSelectionChange,
     checkboxChange: handleSelectionChange,

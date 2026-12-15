@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type { UserProfileRespVO } from '#/api/system/user/profile';
 import type { CropperUploadParams } from '#/components/cropper';
 
 import { IconifyIcon } from '@vben/icons';
@@ -12,7 +12,7 @@ import { CropperAvatar } from '#/components/cropper';
 import { useUpload } from '#/components/upload/use-upload';
 
 defineProps<{
-  profile?: SystemUserProfileApi.UserProfileRespVO;
+  profile?: UserProfileRespVO;
 }>();
 
 const emit = defineEmits<{ success: [] }>();

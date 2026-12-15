@@ -6,7 +6,7 @@ import { h } from 'vue';
 
 import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatMsDuration } from '@vben/utils';
 
 import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
@@ -183,8 +183,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'duration',
       title: '耗时',
       minWidth: 90,
-      formatter: ({ cellValue }) =>
-        cellValue === null || cellValue === undefined ? '' : `${cellValue} ms`,
+      formatter: ({ cellValue }) => formatMsDuration(cellValue),
     },
     {
       field: 'platform',
@@ -294,7 +293,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'duration',
       label: '耗时',
       span: 2,
-      render: (val) => (val === null || val === undefined ? '' : `${val} ms`),
+      render: (val) => formatMsDuration(val),
     },
     {
       field: 'errorMessage',

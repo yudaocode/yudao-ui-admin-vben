@@ -3,8 +3,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-
-import { formatDuration, formatFileSize } from '../../constants';
+import { formatFileSize, formatMsDuration } from '@vben/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -88,7 +87,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'processDuration',
       title: '耗时',
       width: 90,
-      formatter: ({ cellValue }) => formatDuration(cellValue),
+      formatter: ({ cellValue }) => formatMsDuration(cellValue),
     },
     {
       field: 'processErrorMessage',

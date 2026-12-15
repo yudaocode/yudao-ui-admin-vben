@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipApi } from '#/api/hrm/salary/slip';
+import type {
+  HrmSalarySlipOptionRespVO,
+  HrmSalarySlipRespVO,
+} from '#/api/hrm/salary/slip';
 
 import { ref } from 'vue';
 
@@ -14,16 +17,16 @@ import { useSlipOptionGridColumns } from '../../data';
 
 defineOptions({ name: 'HrmSalarySlipDetail' });
 
-const detail = ref<HrmSalarySlipApi.SalarySlip>({});
+const detail = ref<HrmSalarySlipRespVO>({});
 
-function getOptionRowKey(option: HrmSalarySlipApi.SlipOption) {
+function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {
   return option.code === undefined
     ? `category-${option.sort}`
     : `option-${option.code}`;
 }
 
 /** 补充树节点 key，并去掉叶子节点的空 children */
-function normalizeSlipOptions(options?: HrmSalarySlipApi.SlipOption[]): any[] {
+function normalizeSlipOptions(options?: HrmSalarySlipOptionRespVO[]): any[] {
   return (options || []).map((option) => ({
     ...option,
     key: getOptionRowKey(option),

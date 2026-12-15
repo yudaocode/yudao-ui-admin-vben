@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaLeaveApi } from '#/api/oa/leave';
+import type { OaLeaveApplyRespVO, OaLeaveApplySaveReqVO } from '#/api/oa/leave';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaLeaveApi.LeaveApply>();
+const formData = ref<OaLeaveApplyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['请假申请'])
@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaLeaveApi.LeaveApply;
+    const data = (await formApi.getValues()) as OaLeaveApplySaveReqVO;
     try {
       await (formData.value?.id
         ? updateLeaveApply(data)
@@ -86,7 +86,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaLeaveApi.LeaveApply;
+    const data = modalApi.getData() as OaLeaveApplyRespVO;
     if (!data || !data.id) {
       return;
     }

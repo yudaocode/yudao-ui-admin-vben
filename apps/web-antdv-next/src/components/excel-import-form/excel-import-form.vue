@@ -5,7 +5,7 @@ import type { ExcelImportApi, ExcelImportTemplateApi } from './types';
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { alert, useVbenModal } from '@vben/common-ui';
-import { checkFileType, downloadFileFromBlobPart } from '@vben/utils';
+import { checkFileType, download } from '@vben/utils';
 
 import { Button, message, Upload } from 'antdv-next';
 
@@ -126,7 +126,7 @@ function handleRemove() {
 async function handleDownload() {
   if (!props.templateApi) return;
   const data = await props.templateApi();
-  downloadFileFromBlobPart({ fileName: props.templateFileName, source: data });
+  download.excel(data, props.templateFileName);
 }
 </script>
 

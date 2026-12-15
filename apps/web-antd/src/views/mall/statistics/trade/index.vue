@@ -34,8 +34,11 @@ async function loadTradeStatisticsSummary() {
 /** 初始化 */
 onMounted(async () => {
   loading.value = true;
-  await loadTradeStatisticsSummary();
-  loading.value = false;
+  try {
+    await loadTradeStatisticsSummary();
+  } finally {
+    loading.value = false;
+  }
 });
 </script>
 

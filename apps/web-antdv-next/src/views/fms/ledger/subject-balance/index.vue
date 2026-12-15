@@ -14,7 +14,7 @@ import {
   FMS_SUBJECT_LEVEL_MAX,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Button, Card } from 'antdv-next';
 
@@ -126,14 +126,14 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerSubjectBalance(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '科目余额表',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }

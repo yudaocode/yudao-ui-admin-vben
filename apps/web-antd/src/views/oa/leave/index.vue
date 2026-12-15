@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaLeaveApi } from '#/api/oa/leave';
+import type { OaLeaveApplyRespVO } from '#/api/oa/leave';
 
 import { useRouter } from 'vue-router';
 
@@ -43,17 +43,17 @@ function handleCreate() {
 }
 
 /** 编辑请假申请 */
-function handleEdit(row: OaLeaveApi.LeaveApply) {
+function handleEdit(row: OaLeaveApplyRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看请假申请详情 */
-function handleDetail(row: OaLeaveApi.LeaveApply) {
+function handleDetail(row: OaLeaveApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaLeaveApi.LeaveApply) {
+async function handleSubmit(row: OaLeaveApplyRespVO) {
   await submitLeaveApply(row.id!, {});
   message.success('提交成功');
   handleRefresh();
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaLeaveApi.LeaveApply>,
+  } as VxeTableGridOptions<OaLeaveApplyRespVO>,
 });
 </script>
 

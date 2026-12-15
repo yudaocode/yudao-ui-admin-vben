@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceWeekReportRespVO } from '#/api/oa/attendance';
 
 import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
@@ -94,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAttendanceApi.AttendanceWeekReport>,
+  } as VxeTableGridOptions<OaAttendanceWeekReportRespVO>,
 });
 </script>
 

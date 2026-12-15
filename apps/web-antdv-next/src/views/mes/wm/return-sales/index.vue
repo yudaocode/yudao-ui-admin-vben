@@ -5,7 +5,7 @@ import type { MesWmReturnSalesRespVO } from '#/api/mes/wm/return-sales';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmReturnSalesStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -89,7 +89,7 @@ async function handleCancel(row: MesWmReturnSalesRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportReturnSales(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '销售退货单.xls', source: data });
+  download.excel(data, '销售退货单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

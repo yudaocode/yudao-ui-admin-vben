@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceMonthEmployeeProjectRespVO } from '#/api/hrm/insurance/month-record/employee';
 
 import { nextTick, watch } from 'vue';
 
@@ -22,13 +22,13 @@ defineOptions({ name: 'HrmInsuranceMonthRecordProjectGrid' });
 const props = withDefaults(
   defineProps<{
     mode?: 'detail' | 'edit';
-    rows: HrmInsuranceMonthEmployeeRecordApi.Project[];
+    rows: HrmInsuranceMonthEmployeeProjectRespVO[];
     schemeType?: number;
   }>(),
   { mode: 'edit', schemeType: undefined },
 );
 
-type ProjectRow = HrmInsuranceMonthEmployeeRecordApi.Project;
+type ProjectRow = HrmInsuranceMonthEmployeeProjectRespVO;
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

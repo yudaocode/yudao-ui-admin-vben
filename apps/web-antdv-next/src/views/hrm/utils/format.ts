@@ -1,7 +1,10 @@
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
-import type { HrmSalaryGroupApi } from '#/api/hrm/salary/config/group';
+import type {
+  HrmAttendanceGroupShift,
+  HrmAttendanceGroupSpecialDate,
+} from '#/api/hrm/attendance/group';
+import type { HrmInsuranceSchemeProjectRespVO } from '#/api/hrm/insurance/scheme';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
+import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';
 
 import {
   AGE_UNLIMITED_VALUE,
@@ -26,7 +29,7 @@ import dayjs from 'dayjs';
 
 /** 格式化薪资组适用范围 */
 export function formatSalaryGroupScope(
-  salaryGroup: HrmSalaryGroupApi.SalaryGroup,
+  salaryGroup: HrmSalaryGroupRespVO,
 ): string {
   return [
     ...(salaryGroup.deptNames || []),
@@ -48,8 +51,8 @@ export function formatHrmAttendanceWeeks(weeks?: number[]): string {
 
 /** 格式化考勤特殊日期 */
 export function formatHrmAttendanceSpecialDate(
-  specialDate: HrmAttendanceGroupApi.SpecialDate,
-  shifts?: HrmAttendanceGroupApi.Shift[],
+  specialDate: HrmAttendanceGroupSpecialDate,
+  shifts?: HrmAttendanceGroupShift[],
 ): string {
   if (specialDate.type === HrmAttendanceHolidayType.REST) {
     return '休息';
@@ -75,7 +78,7 @@ export function formatHrmAttendanceDeductUnit(method: number): string {
 
 /** 格式化考勤班次工作时长 */
 export function formatHrmAttendanceShiftDuration(
-  shift: HrmAttendanceGroupApi.Shift,
+  shift: HrmAttendanceGroupShift,
 ): string {
   let duration = getTimeRangeMinutes(shift.startTime, shift.endTime);
   if (shift.excludeRestTime) {
@@ -101,7 +104,7 @@ function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
 
 /** 格式化 HRM 参保项目名称 */
 export function formatHrmInsuranceProjectName(
-  project: HrmInsuranceSchemeApi.Project,
+  project: HrmInsuranceSchemeProjectRespVO,
 ): string {
   if (
     project.type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||
@@ -112,22 +115,25 @@ export function formatHrmInsuranceProjectName(
   return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type) || '';
 }
 
-/** 格式化 HRM 日期时间 */
+/** 格式化 HRM 日期时间：空值和数值 0 都留白 */
 export function formatHrmDateTime(
   value?: Date | null | number | string,
 ): string {
-  if (value === undefined || value === null || value === '') {
+  if (!value) {
     return '';
   }
   return formatDateTime(value);
 }
 
-/** 格式化 HRM 日期 */
+/** 格式化 HRM 日期：空值和数值 0 都留白 */
 export function formatHrmDate(value?: Date | null | number | string): string {
-  return formatDate(value ?? undefined);
+  if (!value) {
+    return '';
+  }
+  return formatDate(value);
 }
 
-/** 格式化 HRM 日期范围 */
+/** 格式化 HRM 日期范围：起止都为空时留白 */
 export function formatHrmDateRange(
   startTime?: Date | null | number | string,
   endTime?: Date | null | number | string,
@@ -135,9 +141,7 @@ export function formatHrmDateRange(
   if (!startTime && !endTime) {
     return '';
   }
-  const start = startTime ? formatDate(startTime, 'YYYY-MM-DD') : '';
-  const end = endTime ? formatDate(endTime, 'YYYY-MM-DD') : '';
-  return `${start} ~ ${end}`;
+  return `${formatHrmDate(startTime)} 至 ${formatHrmDate(endTime)}`;
 }
 
 /** 格式化 HRM 年月 */
@@ -156,9 +160,9 @@ export function formatHrmYearMonth(
   return `${year}-${String(month).padStart(2, '0')}`;
 }
 
-/** 格式化 HRM 月份 */
+/** 格式化 HRM 月份：空值和数值 0 都留白 */
 export function formatHrmMonth(value?: Date | null | number | string): string {
-  if (value === undefined || value === null || value === '') {
+  if (!value) {
     return '';
   }
   const text = formatDateTime(value);
@@ -248,9 +252,7 @@ export function formatHrmAnalysisRangeType(
 }
 
 /** 格式化招聘职位薪资范围 */
-export function formatRecruitPostSalary(
-  post: HrmRecruitPostApi.RecruitPost,
-): string {
+export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
   if (
     post.minSalary === SALARY_NEGOTIABLE_VALUE &&
     post.maxSalary === SALARY_NEGOTIABLE_VALUE
@@ -271,9 +273,7 @@ export function formatRecruitPostSalary(
 }
 
 /** 格式化招聘职位年龄要求 */
-export function formatRecruitPostAge(
-  post: HrmRecruitPostApi.RecruitPost,
-): string {
+export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
   if (
     post.minAge === AGE_UNLIMITED_VALUE &&
     post.maxAge === AGE_UNLIMITED_VALUE
@@ -295,18 +295,14 @@ export function formatRecruitPostAge(
 }
 
 /** 格式化招聘职位进度百分比 */
-export function formatRecruitPostSchedule(
-  post: HrmRecruitPostApi.RecruitPost,
-): string {
+export function formatRecruitPostSchedule(post: HrmRecruitPostRespVO): string {
   return post.recruitSchedule === undefined || post.recruitSchedule === null
     ? ''
     : `${post.recruitSchedule}%`;
 }
 
 /** 格式化招聘职位进度 */
-export function formatRecruitPostProgress(
-  post: HrmRecruitPostApi.RecruitPost,
-): string {
+export function formatRecruitPostProgress(post: HrmRecruitPostRespVO): string {
   const joinedCount = post.hasEntryNum ?? 0;
   const recruitCount = post.recruitNum ?? 0;
   if (!recruitCount) {

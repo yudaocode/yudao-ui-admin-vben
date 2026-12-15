@@ -16,7 +16,6 @@ import { formatDate } from '@vben/utils';
 import {
   Button,
   Empty,
-  message,
   Modal,
   Space,
   SpaceCompact,
@@ -152,7 +151,6 @@ async function getList() {
       await renderChartWhenReady();
     }
   } catch {
-    message.error('获取数据失败');
     list.value = [];
     total.value = 0;
   } finally {

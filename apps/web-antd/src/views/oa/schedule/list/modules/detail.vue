@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaScheduleApi } from '#/api/oa/schedule';
+import type { OaScheduleRespVO } from '#/api/oa/schedule';
 
 import { computed, ref } from 'vue';
 
@@ -22,7 +22,7 @@ const emit = defineEmits(['edit']); // 修改日程事件
 const { hasAccessByCodes } = useAccess();
 const userStore = useUserStore(); // 当前用户信息
 
-const formData = ref<OaScheduleApi.Schedule>(); // 日程详情
+const formData = ref<OaScheduleRespVO>(); // 日程详情
 const modalOpened = ref(false); // 弹窗是否打开，关闭后不继续标记已读
 
 /** 是否允许修改，仅创建人且有修改权限时展示 */

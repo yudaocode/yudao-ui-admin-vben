@@ -10,13 +10,12 @@ import { computed, onMounted, ref } from 'vue';
 import { Spinner } from '@vben/common-ui';
 import { PmsKnowledgeObjectType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatFileSize } from '@vben/utils';
 
 import { Alert, Breadcrumb, Button, Empty, Tag } from 'ant-design-vue';
 
 import { getKnowledgeContentRecyclePreview } from '#/api/pms/kb/recycle';
 import { FilePreview } from '#/components/file-preview';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils';
 
 defineOptions({ name: 'PmsKnowledgeRecycleDetail' });
 
@@ -243,7 +242,7 @@ onMounted(() => openNode(nodes.value[0]?.key || ''));
               v-if="preview.fileSize !== undefined && preview.fileSize !== null"
               class="text-xs text-muted-foreground"
             >
-              {{ formatKnowledgeFileSize(preview.fileSize) }}
+              {{ formatFileSize(preview.fileSize) }}
             </span>
           </div>
           <FilePreview

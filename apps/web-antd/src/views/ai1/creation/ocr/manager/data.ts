@@ -7,21 +7,13 @@ import { h } from 'vue';
 
 import { AiOcrStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatMsDuration } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-
-/** 识别耗时：毫秒转秒 */
-function formatOcrDuration(duration?: number) {
-  if (duration === undefined || duration === null) {
-    return '-';
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`;
-}
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -138,7 +130,7 @@ export function useGridColumns(): VxeTableGridOptions<AiOcrRespVO>['columns'] {
       field: 'duration',
       title: '耗时',
       width: 100,
-      formatter: ({ cellValue }) => formatOcrDuration(cellValue),
+      formatter: ({ cellValue }) => formatMsDuration(cellValue),
     },
     {
       field: 'errorMessage',
@@ -198,7 +190,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'duration',
       label: '耗时',
-      render: (val) => formatOcrDuration(val),
+      render: (val) => formatMsDuration(val),
     },
     {
       field: 'createTime',

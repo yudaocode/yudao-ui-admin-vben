@@ -13,16 +13,7 @@ import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { formatDate } from '@vben/utils';
 
-import {
-  Button,
-  Empty,
-  message,
-  Modal,
-  Space,
-  Spin,
-  Table,
-  Tag,
-} from 'ant-design-vue';
+import { Button, Empty, Modal, Space, Spin, Table, Tag } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 import { getHistoryDevicePropertyList } from '#/api/iot/device/device';
@@ -151,7 +142,6 @@ async function getList() {
       await renderChartWhenReady();
     }
   } catch {
-    message.error('获取数据失败');
     list.value = [];
     total.value = 0;
   } finally {

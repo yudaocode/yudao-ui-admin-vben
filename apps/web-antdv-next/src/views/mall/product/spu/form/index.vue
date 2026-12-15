@@ -17,7 +17,8 @@ import { Button, Card, message } from 'antdv-next';
 
 import { useVbenForm } from '#/adapter/form';
 import { createSpu, getSpuDetail, updateSpu } from '#/api/mall/product/spu';
-import { getPropertyList, SkuList } from '#/views/mall/product/spu/components';
+import { SkuList } from '#/views/mall/product/spu/components';
+import { getPropertyList } from '#/views/mall/utils';
 
 import {
   useDeliveryFormSchema,

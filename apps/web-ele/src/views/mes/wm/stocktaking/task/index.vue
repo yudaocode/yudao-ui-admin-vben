@@ -5,7 +5,7 @@ import type { MesWmStockTakingTaskRespVO } from '#/api/mes/wm/stocktaking/task';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmStockTakingTaskStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -83,7 +83,7 @@ async function handleDelete(row: MesWmStockTakingTaskRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportStockTaking(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '盘点任务.xls', source: data });
+  download.excel(data, '盘点任务.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

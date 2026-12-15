@@ -5,7 +5,7 @@ import type { MesQcRqcRespVO } from '#/api/mes/qc/rqc';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesQcStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -62,7 +62,7 @@ async function handleDelete(row: MesQcRqcRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportRqc(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '退货检验单.xls', source: data });
+  download.excel(data, '退货检验单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

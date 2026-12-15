@@ -82,7 +82,9 @@ async function getSubjectList() {
   }
   loading.value = true;
   try {
-    subjectList.value = await getSimpleSubjectList(accountSetId.value);
+    subjectList.value = await getSimpleSubjectList({
+      accountSetId: accountSetId.value,
+    });
   } finally {
     loading.value = false;
   }

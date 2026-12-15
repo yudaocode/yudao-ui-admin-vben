@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 
 export type SalaryOptionTab = 'enterprise' | 'system';
 
@@ -35,32 +35,24 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 工资项是否为分类 */
-export function isSalaryOptionCategory(
-  option: HrmSalaryOptionApi.SalaryOption,
-) {
+export function isSalaryOptionCategory(option: HrmSalaryOptionRespVO) {
   return !option.parentCode;
 }
 
 /** 工资项是否为企业可选分类 */
-export function isOptionalSalaryCategory(
-  option: HrmSalaryOptionApi.SalaryOption,
-) {
+export function isOptionalSalaryCategory(option: HrmSalaryOptionRespVO) {
   return (
     isSalaryOptionCategory(option) && !!option.templateId && !option.systemFlag
   );
 }
 
 /** 工资项是否为企业项目 */
-export function isEnterpriseSalaryOption(
-  option: HrmSalaryOptionApi.SalaryOption,
-) {
+export function isEnterpriseSalaryOption(option: HrmSalaryOptionRespVO) {
   return !isSalaryOptionCategory(option) && !option.systemFlag;
 }
 
 /** 工资项是否为系统标准项 */
-export function isSystemStandardSalaryOption(
-  option: HrmSalaryOptionApi.SalaryOption,
-) {
+export function isSystemStandardSalaryOption(option: HrmSalaryOptionRespVO) {
   return (
     !isSalaryOptionCategory(option) && !!option.templateId && option.systemFlag
   );
@@ -68,7 +60,7 @@ export function isSystemStandardSalaryOption(
 
 /** 按页签过滤工资项，并隐藏未启用的企业项目 */
 export function filterSalaryOptions(
-  options: HrmSalaryOptionApi.SalaryOption[],
+  options: HrmSalaryOptionRespVO[],
   tab: SalaryOptionTab,
 ) {
   if (tab === 'system') {
@@ -92,8 +84,8 @@ export function filterSalaryOptions(
 
 /** 获取分类下尚未启用的标准工资项 */
 export function getInactiveSalaryStandardOptions(
-  options: HrmSalaryOptionApi.SalaryOption[],
-  category: HrmSalaryOptionApi.SalaryOption,
+  options: HrmSalaryOptionRespVO[],
+  category: HrmSalaryOptionRespVO,
 ) {
   return options.filter(
     (item) =>
@@ -104,7 +96,7 @@ export function getInactiveSalaryStandardOptions(
 /** 工资项列表字段 */
 export function useGridColumns(
   tab: SalaryOptionTab,
-): VxeTableGridOptions<HrmSalaryOptionApi.SalaryOption>['columns'] {
+): VxeTableGridOptions<HrmSalaryOptionRespVO>['columns'] {
   return [
     {
       field: 'name',

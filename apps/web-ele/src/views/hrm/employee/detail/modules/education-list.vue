@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeEducationExperienceApi } from '#/api/hrm/employee/education-experience';
+import type { HrmEmployeeEducationExperienceRespVO } from '#/api/hrm/employee/education-experience';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -27,15 +27,11 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(
-  row?: HrmEmployeeEducationExperienceApi.EmployeeEducationExperience,
-) {
+function openForm(row?: HrmEmployeeEducationExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeEducationExperienceApi.EmployeeEducationExperience,
-) {
+async function handleDelete(row: HrmEmployeeEducationExperienceRespVO) {
   if (!row.id) return;
   await deleteEmployeeEducationExperience(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -54,7 +50,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeEducationExperienceApi.EmployeeEducationExperience>,
+  } as VxeTableGridOptions<HrmEmployeeEducationExperienceRespVO>,
 });
 </script>
 

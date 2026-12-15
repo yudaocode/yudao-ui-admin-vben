@@ -350,7 +350,6 @@ async function handleDeploy() {
     await router.push({ name: 'BpmModel' });
   } catch (error: any) {
     console.error('发布失败:', error);
-    ElMessage.warning(error.message || '发布失败');
   } finally {
     deployLoading.value = false;
   }

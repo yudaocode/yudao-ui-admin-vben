@@ -19,11 +19,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import {
-  downloadFileFromBlobPart,
-  getAllPageItems,
-  parseId,
-} from '@vben/utils';
+import { download, getAllPageItems, parseId } from '@vben/utils';
 
 import {
   Avatar,
@@ -554,10 +550,7 @@ async function handleBoardSort(statusGroup: BoardStatusGroup) {
 /** 导出工作项 */
 async function handleExport() {
   const data = await exportWorkItemList(queryParams);
-  downloadFileFromBlobPart({
-    fileName: `${workItemTypeName.value}.xlsx`,
-    source: data,
-  });
+  download.excel(data, `${workItemTypeName.value}.xlsx`);
 }
 
 defineExpose({ refresh: getWorkItemList });

@@ -9,14 +9,14 @@ import {
 } from '@vben/constants';
 import { getDictObj } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { formatFileSize, openSafeUrl } from '@vben/utils';
+import { formatFileSize, formatSeconds, openSafeUrl } from '@vben/utils';
 
 import { Image } from 'ant-design-vue';
 
 import { CardLineLabel } from '#/views/im/home/components/card';
 import {
   buildFacePreviewText,
-  formatSeconds,
+  formatCallDuration,
   getFileIconInfo,
   getImageUrl,
   isFriendChatTip,
@@ -124,7 +124,7 @@ const rtcCallTipText = computed(() => {
   }
   const duration = rtcPayload.durationSeconds ?? 0;
   if (duration > 0) {
-    segments.push(`时长 ${formatSeconds(duration)}`);
+    segments.push(`时长 ${formatCallDuration(duration)}`);
   }
   return segments.join('，');
 });

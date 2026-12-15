@@ -1,4 +1,4 @@
-import type { PageParam, PageResult } from '@vben/request';
+import type { AxiosRequestConfig, PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
@@ -56,6 +56,32 @@ export function getMaterialPage(params: MpMaterialPageReqVO) {
   return requestClient.get<PageResult<MpMaterialRespVO>>('/mp/material/page', {
     params,
   });
+}
+
+/** 上传临时素材 */
+export function uploadTemporaryMaterial(
+  file: File,
+  data: MpMaterialUploadTemporaryReqVO,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress'],
+) {
+  return requestClient.upload<MpMaterialUploadRespVO>(
+    '/mp/material/upload-temporary',
+    { ...data, file },
+    { onUploadProgress },
+  );
+}
+
+/** 上传永久素材 */
+export function uploadPermanentMaterial(
+  file: File,
+  data: MpMaterialUploadPermanentReqVO,
+  onUploadProgress?: AxiosRequestConfig['onUploadProgress'],
+) {
+  return requestClient.upload<MpMaterialUploadRespVO>(
+    '/mp/material/upload-permanent',
+    { ...data, file },
+    { onUploadProgress },
+  );
 }
 
 /** 删除素材 */

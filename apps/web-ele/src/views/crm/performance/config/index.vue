@@ -65,20 +65,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
+          const { deptObjectId, userObjectId, ...queryValues } = formValues;
           let objectId: number | undefined;
           if (formValues.objectType === PerformanceConfigObjectTypeEnum.DEPT) {
-            objectId = formValues.deptObjectId;
+            objectId = deptObjectId;
           }
           if (formValues.objectType === PerformanceConfigObjectTypeEnum.USER) {
-            objectId = formValues.userObjectId;
+            objectId = userObjectId;
           }
           return await getPerformanceConfigPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-            ...formValues,
-            deptObjectId: undefined,
+            ...queryValues,
             objectId,
-            userObjectId: undefined,
             year: formValues.year ? Number(formValues.year) : undefined,
           });
         },

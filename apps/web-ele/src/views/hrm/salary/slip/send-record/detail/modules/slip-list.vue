@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipApi } from '#/api/hrm/salary/slip';
+import type { HrmSalarySlipRespVO } from '#/api/hrm/salary/slip';
 
 import { ref } from 'vue';
 
@@ -23,7 +23,7 @@ defineOptions({ name: 'HrmSalarySlipList' });
 
 const props = defineProps<{ sendRecordId: number }>();
 
-const checkedRows = ref<HrmSalarySlipApi.SalarySlip[]>([]);
+const checkedRows = ref<HrmSalarySlipRespVO[]>([]);
 
 const [SlipDetailModal, slipDetailModalApi] = useVbenModal({
   connectedComponent: SlipDetail,
@@ -33,7 +33,7 @@ const [SlipDetailModal, slipDetailModalApi] = useVbenModal({
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmSalarySlipApi.SalarySlip[];
+  records: HrmSalarySlipRespVO[];
 }) {
   checkedRows.value = records;
 }
@@ -59,10 +59,7 @@ async function handleBatchRemark(clear: boolean) {
   }
   const success = await executeBatch(
     checkedRows.value
-      .filter(
-        (item): item is HrmSalarySlipApi.SalarySlip & { id: number } =>
-          !!item.id,
-      )
+      .filter((item): item is HrmSalarySlipRespVO & { id: number } => !!item.id)
       .map((item) => updateSalarySlipRemark({ id: item.id, remark })),
   );
   if (success) {
@@ -222,7 +219,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxConfig: {
       highlight: true,
     },
-  } as VxeTableGridOptions<HrmSalarySlipApi.SalarySlip>,
+  } as VxeTableGridOptions<HrmSalarySlipRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

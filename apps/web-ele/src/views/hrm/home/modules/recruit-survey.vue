@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsRecruitSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -13,7 +13,7 @@ import { ElCard } from 'element-plus';
 defineOptions({ name: 'HrmHomeRecruitSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeRecruitSurvey;
+  survey?: HrmHrHomeStatisticsRecruitSurvey;
 }>();
 
 type RecruitAction = 'joined' | 'pending-entry' | 'post';

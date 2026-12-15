@@ -5,7 +5,7 @@ import type { ApiErrorLogRespVO } from '#/api/infra/api-error-log';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { InfraApiErrorLogProcessStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -56,7 +56,7 @@ async function handleProcess(id: number, processStatus: number) {
 /** 导出 API 错误日志 */
 async function handleExport() {
   const data = await exportApiErrorLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: 'API 错误日志.xls', source: data });
+  download.excel(data, 'API 错误日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

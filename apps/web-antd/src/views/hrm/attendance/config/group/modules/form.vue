@@ -1,7 +1,14 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type {
+  HrmAttendanceGroupDeductRule,
+  HrmAttendanceGroupPoint,
+  HrmAttendanceGroupRespVO,
+  HrmAttendanceGroupShift,
+  HrmAttendanceGroupSpecialDate,
+  HrmAttendanceGroupWifi,
+} from '#/api/hrm/attendance/group';
 
 import { computed, ref } from 'vue';
 
@@ -57,7 +64,7 @@ const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i;
 const deductionFormRef = ref<FormInstance>();
 
 const formType = ref<'create' | 'update'>('create');
-const formData = ref<HrmAttendanceGroupApi.AttendanceGroup>(createDefault());
+const formData = ref<HrmAttendanceGroupRespVO>(createDefault());
 
 const [BaseForm, baseFormApi] = useVbenForm({
   commonConfig: {
@@ -116,7 +123,7 @@ function deductUnitText(method?: number) {
   return method === undefined ? '' : `元/${formatDeductUnit(method)}`;
 }
 
-function createDefaultDeductRule(): HrmAttendanceGroupApi.DeductRule {
+function createDefaultDeductRule(): HrmAttendanceGroupDeductRule {
   return {
     lateMethod: HrmAttendanceLateEarlyDeductMethod.FIXED_MONTH,
     lateDeductMoney: 0,
@@ -129,7 +136,7 @@ function createDefaultDeductRule(): HrmAttendanceGroupApi.DeductRule {
   };
 }
 
-function createDefault(): HrmAttendanceGroupApi.AttendanceGroup {
+function createDefault(): HrmAttendanceGroupRespVO {
   return {
     name: '',
     deptIds: [],
@@ -158,7 +165,7 @@ function createDefault(): HrmAttendanceGroupApi.AttendanceGroup {
   };
 }
 
-function formatPointCoordinate(point: HrmAttendanceGroupApi.Point) {
+function formatPointCoordinate(point: HrmAttendanceGroupPoint) {
   if (point.longitude === undefined || point.latitude === undefined) {
     return '-';
   }
@@ -174,10 +181,7 @@ function openShiftForm(index?: number) {
     .open();
 }
 
-function handleShiftConfirm(
-  shift: HrmAttendanceGroupApi.Shift,
-  index?: number,
-) {
+function handleShiftConfirm(shift: HrmAttendanceGroupShift, index?: number) {
   const duplicatedWeek = formData.value.shifts?.some(
     (item, itemIndex) =>
       itemIndex !== index &&
@@ -210,7 +214,7 @@ function openSpecialDateForm(index?: number) {
 }
 
 function handleSpecialDateConfirm(
-  specialDate: HrmAttendanceGroupApi.SpecialDate,
+  specialDate: HrmAttendanceGroupSpecialDate,
   index?: number,
 ) {
   const duplicatedDate = formData.value.specialDates?.some(
@@ -242,10 +246,7 @@ function openPointForm(index?: number) {
     .open();
 }
 
-function handlePointConfirm(
-  point: HrmAttendanceGroupApi.Point,
-  index?: number,
-) {
+function handlePointConfirm(point: HrmAttendanceGroupPoint, index?: number) {
   const points = [...(formData.value.points || [])];
   if (index === undefined) points.push(point);
   else points[index] = point;
@@ -267,7 +268,7 @@ function openWifiForm(index?: number) {
     .open();
 }
 
-function handleWifiConfirm(wifi: HrmAttendanceGroupApi.Wifi, index?: number) {
+function handleWifiConfirm(wifi: HrmAttendanceGroupWifi, index?: number) {
   const wifis = [...(formData.value.wifis || [])];
   if (index === undefined) wifis.push(wifi);
   else wifis[index] = wifi;

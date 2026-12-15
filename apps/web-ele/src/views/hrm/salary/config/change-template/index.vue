@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
+import type { HrmSalaryChangeTemplateRespVO } from '#/api/hrm/salary/config/change-template';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,13 +32,11 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmSalaryChangeTemplateApi.SalaryChangeTemplate) {
+function handleEdit(row: HrmSalaryChangeTemplateRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
-async function handleDelete(
-  row: HrmSalaryChangeTemplateApi.SalaryChangeTemplate,
-) {
+async function handleDelete(row: HrmSalaryChangeTemplateRespVO) {
   await confirm(`确认删除调薪模板"${row.name}"吗？`);
   await deleteSalaryChangeTemplate(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -60,7 +58,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryChangeTemplateApi.SalaryChangeTemplate>,
+  } as VxeTableGridOptions<HrmSalaryChangeTemplateRespVO>,
 });
 </script>
 

@@ -18,7 +18,9 @@ import {
   ElUpload,
 } from 'element-plus';
 
-import { beforeVideoUpload, HEADERS, UPLOAD_URL, UploadType } from './upload';
+import { uploadPermanentMaterial } from '#/api/mp/material';
+
+import { beforeVideoUpload, UploadType } from './upload';
 
 const props = withDefaults(
   defineProps<{
@@ -66,35 +68,11 @@ async function submitVideo() {
 
 /** 自定义上传 */
 const customRequest: UploadProps['httpRequest'] = async function (options) {
-  const { file, onError, onSuccess } = options;
-
-  const formData = new FormData();
-  formData.append('file', file as File);
-  formData.append('type', uploadData.type);
-  formData.append('title', uploadData.title);
-  formData.append('introduction', uploadData.introduction);
-  formData.append('accountId', String(props.accountId));
-
   try {
-    const response = await fetch(UPLOAD_URL, {
-      body: formData,
-      headers: HEADERS.value,
-      method: 'POST',
+    const res = await uploadPermanentMaterial(options.file, {
+      ...uploadData,
+      accountId: props.accountId,
     });
-
-    const res = await response.json();
-
-    if (res?.code !== 0) {
-      fileList.value = [];
-      const errorMessage = res?.msg || '上传响应格式错误';
-      ElMessage.error(`上传出错：${errorMessage}`);
-      const error = new Error(errorMessage) as any;
-      error.status = 200;
-      error.method = 'POST';
-      error.url = UPLOAD_URL;
-      onError?.(error);
-      return;
-    }
 
     // 清空上传时的各种数据
     fileList.value = [];
@@ -103,12 +81,11 @@ const customRequest: UploadProps['httpRequest'] = async function (options) {
 
     emit('update:open', false);
     ElMessage.success('上传成功');
-    onSuccess?.(res);
     emit('uploaded');
-  } catch (error: any) {
+    return res;
+  } catch (error) {
     fileList.value = [];
-    ElMessage.error(`上传失败: ${error.message}`);
-    onError?.(error);
+    throw error;
   }
 };
 </script>
@@ -126,12 +103,10 @@ const customRequest: UploadProps['httpRequest'] = async function (options) {
     </template>
     <ElUpload
       ref="uploadVideoRef"
-      :action="UPLOAD_URL"
       :auto-upload="false"
       :before-upload="beforeVideoUpload"
       :http-request="customRequest"
       :file-list="fileList"
-      :headers="HEADERS"
       :limit="1"
       :multiple="true"
       class="mb-4"

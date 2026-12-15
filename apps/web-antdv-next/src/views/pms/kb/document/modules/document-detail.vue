@@ -13,7 +13,7 @@ import {
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatFileSize } from '@vben/utils';
 
 import {
   Avatar,
@@ -30,7 +30,6 @@ import { FilePreview } from '#/components/file-preview';
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
-  formatKnowledgeFileSize,
   getKnowledgeDocumentStatusTagType,
 } from '#/views/pms/kb/utils';
 
@@ -218,7 +217,7 @@ async function handleDelete() {
           v-if="document.fileSize !== undefined"
           class="text-xs text-muted-foreground"
         >
-          {{ formatKnowledgeFileSize(document.fileSize) }}
+          {{ formatFileSize(document.fileSize) }}
         </span>
         <a
           v-if="document.downloadStatus"

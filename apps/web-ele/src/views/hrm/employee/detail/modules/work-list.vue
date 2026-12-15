@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeWorkExperienceApi } from '#/api/hrm/employee/work-experience';
+import type { HrmEmployeeWorkExperienceRespVO } from '#/api/hrm/employee/work-experience';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,13 +25,11 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeWorkExperienceApi.EmployeeWorkExperience) {
+function openForm(row?: HrmEmployeeWorkExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeWorkExperienceApi.EmployeeWorkExperience,
-) {
+async function handleDelete(row: HrmEmployeeWorkExperienceRespVO) {
   if (!row.id) return;
   await deleteEmployeeWorkExperience(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -50,7 +48,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeWorkExperienceApi.EmployeeWorkExperience>,
+  } as VxeTableGridOptions<HrmEmployeeWorkExperienceRespVO>,
 });
 </script>
 

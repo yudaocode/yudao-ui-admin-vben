@@ -21,7 +21,7 @@ import {
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElAlert, ElButton, ElMessage, ElOption, ElSelect } from 'element-plus';
@@ -177,7 +177,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportInitialBalance(accountSetId.value);
-    downloadFileFromBlobPart({ fileName: '财务初始余额.xlsx', source: data });
+    download.excel(data, '财务初始余额.xlsx');
   } finally {
     exportLoading.value = false;
   }
@@ -649,7 +649,9 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #yearCreditAmount="{ row }">
@@ -663,7 +665,9 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
 
       <template #yearOpeningQuantity="{ row }">
         <span>
-          {{ formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #yearOpeningAmount="{ row }">
@@ -678,7 +682,9 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleProfitLossAmountChange"
         />
         <span v-else>
-          {{ formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #profitLossAmount="{ row }">

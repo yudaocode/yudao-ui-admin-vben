@@ -17,7 +17,9 @@ import {
   Upload,
 } from 'ant-design-vue';
 
-import { beforeVideoUpload, HEADERS, UPLOAD_URL, UploadType } from './upload';
+import { uploadPermanentMaterial } from '#/api/mp/material';
+
+import { beforeVideoUpload, UploadType } from './upload';
 
 const props = withDefaults(
   defineProps<{
@@ -81,24 +83,12 @@ async function submitVideo() {
     message.warning('请选择视频');
     return;
   }
-  const formData = new FormData();
-  formData.append('file', selectedFile.value);
-  formData.append('type', uploadData.type);
-  formData.append('title', uploadData.title);
-  formData.append('introduction', uploadData.introduction);
-  formData.append('accountId', String(props.accountId));
   uploading.value = true;
   try {
-    const response = await fetch(UPLOAD_URL, {
-      body: formData,
-      headers: HEADERS.value,
-      method: 'POST',
+    await uploadPermanentMaterial(selectedFile.value, {
+      ...uploadData,
+      accountId: props.accountId,
     });
-    const res = await response.json();
-    if (res?.code !== 0) {
-      message.error(`上传出错：${res?.msg || '上传响应格式错误'}`);
-      return;
-    }
     // 清空上传时的各种数据
     handleRemove();
     uploadData.title = '';
@@ -106,8 +96,6 @@ async function submitVideo() {
     emit('update:open', false);
     message.success('上传成功');
     emit('uploaded');
-  } catch (error: any) {
-    message.error(`上传失败: ${error.message}`);
   } finally {
     uploading.value = false;
   }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
 import { computed, ref, watch } from 'vue';
 
@@ -15,7 +15,7 @@ import { OA_MAIL_COMPOSE_MODE } from '#/views/oa/utils';
 defineOptions({ name: 'OaMailMessageDetail' });
 
 const props = defineProps<{
-  detail?: OaMailMessageApi.MailMessage;
+  detail?: OaMailMessageRespVO;
   detailError: string;
   folderKey: string;
   operating: boolean;

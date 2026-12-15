@@ -12,7 +12,7 @@ import { ElButton, ElInputNumber } from 'element-plus';
 import { getCouponTemplateList } from '#/api/mall/promotion/coupon/coupon-template';
 import { DictTag } from '#/components/dict-tag';
 import { CouponSelect } from '#/views/mall/promotion/coupon/components';
-import { discountFormat } from '#/views/mall/promotion/coupon/formatter';
+import { discountFormat } from '#/views/mall/utils';
 
 defineOptions({ name: 'RewardRuleCouponSelect' });
 

@@ -2,7 +2,10 @@
 import type { Recordable } from '@vben/types';
 
 import type { VbenFormSchema } from '#/adapter/form';
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type {
+  UserProfileRespVO,
+  UserProfileUpdateReqVO,
+} from '#/api/system/user/profile';
 
 import { computed, ref, watch } from 'vue';
 
@@ -16,7 +19,7 @@ import { updateUserProfile } from '#/api/system/user/profile';
 import { $t } from '#/locales';
 
 const props = defineProps<{
-  profile?: SystemUserProfileApi.UserProfileRespVO;
+  profile?: UserProfileRespVO;
 }>();
 const emit = defineEmits<{
   (e: 'success'): void;
@@ -71,7 +74,7 @@ async function handleSubmit(values: Recordable<any>) {
   try {
     profileBaseSettingRef.value.getFormApi().setLoading(true);
     // 提交表单
-    await updateUserProfile(values as SystemUserProfileApi.UpdateProfileReqVO);
+    await updateUserProfile(values as UserProfileUpdateReqVO);
     // 关闭并提示
     emit('success');
     ElMessage.success($t('ui.actionMessage.operationSuccess'));

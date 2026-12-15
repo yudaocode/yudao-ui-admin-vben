@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import {
@@ -56,17 +56,17 @@ function handleCreate() {
 }
 
 /** 编辑用车申请草稿 */
-function handleEdit(row: OaVehicleApplyApi.VehicleApply) {
+function handleEdit(row: OaVehicleApplyRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 查看用车申请详情 */
-function handleDetail(row: OaVehicleApplyApi.VehicleApply) {
+function handleDetail(row: OaVehicleApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 审批进度 */
-function handleProcessDetail(row: OaVehicleApplyApi.VehicleApply) {
+function handleProcessDetail(row: OaVehicleApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -74,7 +74,7 @@ function handleProcessDetail(row: OaVehicleApplyApi.VehicleApply) {
 }
 
 /** 发起还车 */
-function handleReturn(row: OaVehicleApplyApi.VehicleApply) {
+function handleReturn(row: OaVehicleApplyRespVO) {
   returnFormModalApi.setData({ applyId: row.id }).open();
 }
 
@@ -84,7 +84,7 @@ function handleReturnSuccess() {
 }
 
 /** 删除用车申请草稿 */
-async function handleDelete(row: OaVehicleApplyApi.VehicleApply) {
+async function handleDelete(row: OaVehicleApplyRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -99,7 +99,7 @@ async function handleDelete(row: OaVehicleApplyApi.VehicleApply) {
 }
 
 /** 提交用车申请 */
-async function handleSubmit(row: OaVehicleApplyApi.VehicleApply) {
+async function handleSubmit(row: OaVehicleApplyRespVO) {
   const hideLoading = message.loading({
     content: '正在提交中...',
     duration: 0,
@@ -114,7 +114,7 @@ async function handleSubmit(row: OaVehicleApplyApi.VehicleApply) {
 }
 
 /** 取消用车申请 */
-async function handleCancel(row: OaVehicleApplyApi.VehicleApply) {
+async function handleCancel(row: OaVehicleApplyRespVO) {
   const hideLoading = message.loading({
     content: '正在取消中...',
     duration: 0,
@@ -155,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaVehicleApplyApi.VehicleApply>,
+  } as VxeTableGridOptions<OaVehicleApplyRespVO>,
 });
 </script>
 

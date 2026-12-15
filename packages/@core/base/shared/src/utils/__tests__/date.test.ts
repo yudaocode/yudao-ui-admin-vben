@@ -8,6 +8,8 @@ import {
   formatDate,
   formatDateTime,
   formatDuration,
+  formatMsDuration,
+  formatSeconds,
   getCurrentTimezone,
   getDateRange,
   getDayRange,
@@ -318,5 +320,36 @@ describe('dateUtils', () => {
       expect(formatDuration(3_600_000)).toBe('1 小时 0 分钟');
       expect(formatDuration(90_061_000)).toBe('1 天1 小时 1 分钟');
     });
+  });
+});
+
+describe('formatSeconds', () => {
+  it('空值和非有限值返回空串，0 显示 00:00', () => {
+    expect(formatSeconds()).toBe('');
+    expect(formatSeconds(null)).toBe('');
+    expect(formatSeconds(Number.NaN)).toBe('');
+    expect(formatSeconds(0)).toBe('00:00');
+  });
+
+  it('分钟累计，不进位到小时', () => {
+    expect(formatSeconds(75.9)).toBe('01:15');
+    expect(formatSeconds(3725)).toBe('62:05');
+  });
+});
+
+describe('formatMsDuration', () => {
+  it('空值和非有限值返回空串，0 显示 0 ms', () => {
+    expect(formatMsDuration()).toBe('');
+    expect(formatMsDuration(null)).toBe('');
+    expect(formatMsDuration(Number.NaN)).toBe('');
+    expect(formatMsDuration(Number.POSITIVE_INFINITY)).toBe('');
+    expect(formatMsDuration(0)).toBe('0 ms');
+  });
+
+  it('不足 1 秒显示整数毫秒，否则按秒固定 2 位小数', () => {
+    expect(formatMsDuration(120.4)).toBe('120 ms');
+    expect(formatMsDuration(999)).toBe('999 ms');
+    expect(formatMsDuration(1000)).toBe('1.00 s');
+    expect(formatMsDuration(1234)).toBe('1.23 s');
   });
 });

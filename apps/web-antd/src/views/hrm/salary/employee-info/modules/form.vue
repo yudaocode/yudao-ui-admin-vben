@@ -3,9 +3,15 @@ import type { Rule } from 'ant-design-vue/es/form';
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type {
+  HrmSalaryChangeOptionVO,
+  HrmSalaryChangeTemplateRespVO,
+} from '#/api/hrm/salary/config/change-template';
+import type {
+  HrmSalaryOptionRespVO,
+  HrmSalaryOptionValueVO,
+} from '#/api/hrm/salary/config/option';
+import type { HrmSalaryEmployeeInfoUpdateReqVO } from '#/api/hrm/salary/employee-info';
 
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -56,20 +62,16 @@ const formRef = ref();
 const formLoading = ref(false);
 const dialogTitle = ref('定薪/调薪');
 const employeeDisabled = ref(false);
-const salaryOptionList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
-const salaryTemplateList = ref<
-  HrmSalaryChangeTemplateApi.SalaryChangeTemplate[]
->([]);
+const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]);
+const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]);
 const selectedTemplateId = ref<number>();
 const minEffectDate = ref<string>();
 const beforeTotal = ref(0);
 const probationBeforeTotal = ref(0);
-let salaryDraftMap = new Map<number, HrmSalaryOptionApi.OptionValue>();
-let probationDraftMap = new Map<number, HrmSalaryOptionApi.OptionValue>();
+let salaryDraftMap = new Map<number, HrmSalaryOptionValueVO>();
+let probationDraftMap = new Map<number, HrmSalaryOptionValueVO>();
 
-const formData = ref<HrmSalaryEmployeeInfoApi.UpdateReq>(
-  createDefaultFormData(),
-);
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData());
 const formRules = reactive<Record<string, Rule[]>>({
   employeeId: [{ required: true, message: '员工不能为空', trigger: 'change' }],
   recordType: [
@@ -138,7 +140,7 @@ function disabledEffectDate(current: Dayjs) {
   );
 }
 
-function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateReq {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,
@@ -159,8 +161,8 @@ function buildDefaultOptionValues() {
 }
 
 function resetDraftMaps(
-  salaryOptions: HrmSalaryOptionApi.OptionValue[] = [],
-  probationSalaryOptions: HrmSalaryOptionApi.OptionValue[] = [],
+  salaryOptions: HrmSalaryOptionValueVO[] = [],
+  probationSalaryOptions: HrmSalaryOptionValueVO[] = [],
 ) {
   salaryDraftMap = new Map(
     salaryOptions
@@ -187,7 +189,7 @@ function syncDraftMaps() {
   }
 }
 
-function getSelectedOptionDefinitions(): HrmSalaryChangeTemplateApi.ChangeOption[] {
+function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
   const template = salaryTemplateList.value.find(
     (item) => item.id === selectedTemplateId.value,
   );
@@ -208,9 +210,7 @@ function getSelectedOptionDefinitions(): HrmSalaryChangeTemplateApi.ChangeOption
   }));
 }
 
-function buildSelectedOptions(
-  draftMap: Map<number, HrmSalaryOptionApi.OptionValue>,
-) {
+function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter((item) => item.code !== undefined)
     .map((item) => {

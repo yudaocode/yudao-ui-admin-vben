@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryTaxRuleApi } from '#/api/hrm/salary/config/tax-rule';
+import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [rule: HrmSalaryTaxRuleApi.SalaryTaxRule | undefined];
+  change: [rule: HrmSalaryTaxRuleRespVO | undefined];
   'update:modelValue': [value?: number];
 }>();
 
 const loading = ref(false);
-const options = ref<(HrmSalaryTaxRuleApi.SalaryTaxRule & { id: number })[]>([]);
+const options = ref<(HrmSalaryTaxRuleRespVO & { id: number })[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,
@@ -42,7 +42,7 @@ async function loadOptions() {
   try {
     const data = await getSalaryTaxRuleList();
     options.value = data.filter(
-      (item): item is HrmSalaryTaxRuleApi.SalaryTaxRule & { id: number } =>
+      (item): item is HrmSalaryTaxRuleRespVO & { id: number } =>
         item.id !== undefined,
     );
   } finally {

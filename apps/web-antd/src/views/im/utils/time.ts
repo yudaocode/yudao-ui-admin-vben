@@ -1,3 +1,5 @@
+import { formatSeconds } from '@vben/utils';
+
 import dayjs from 'dayjs';
 
 // ====================================================================
@@ -107,22 +109,17 @@ export function formatMergeItemTime(timestamp: number): string {
   return dayjs(timestamp).format('MM-DD HH:mm');
 }
 
-/** RTC 通话时长（秒）→ "00:06" / "1:23:45" */
-export function formatCallDuration(seconds: number | undefined): string {
-  const total = Math.max(0, Math.floor(seconds || 0));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-}
-
-/** 秒数格式化为 mm:ss */
-export function formatSeconds(seconds?: number): string {
-  const value = Math.max(0, seconds || 0);
-  const minute = Math.floor(value / 60);
-  const second = Math.floor(value % 60);
-  return `${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}`;
+/** RTC 通话时长（秒）：不足 1 小时为 mm:ss（00:06），满 1 小时为 h:mm:ss（1:23:45）；空值返回空串 */
+export function formatCallDuration(seconds?: null | number): string {
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds)) {
+    return '';
+  }
+  const total = Math.max(0, Math.floor(seconds));
+  const hour = Math.floor(total / 3600);
+  if (hour === 0) {
+    return formatSeconds(total);
+  }
+  return `${hour}:${formatSeconds(total % 3600)}`;
 }
 
 /** 接通到结束的通话时长；任一时间缺失返回空串 */
@@ -136,5 +133,5 @@ export function resolveCallDuration(
   const seconds = Math.floor(
     (new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000,
   );
-  return seconds > 0 ? formatCallDuration(seconds) : '';
+  return seconds >= 0 ? formatCallDuration(seconds) : '';
 }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
+import type { HrmPerformanceResultTemplateLevel } from '#/api/hrm/performance/config/result-template';
 
 import { nextTick, watch } from 'vue';
 
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
   disabled: false,
 });
 
-const modelValue = defineModel<HrmPerformanceResultTemplateApi.ResultLevel[]>({
+const modelValue = defineModel<HrmPerformanceResultTemplateLevel[]>({
   required: true,
 });
 
@@ -33,7 +33,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceResultTemplateApi.ResultLevel>,
+  } as VxeTableGridOptions<HrmPerformanceResultTemplateLevel>,
 });
 
 watch(
@@ -114,7 +114,7 @@ function addLevel() {
   ];
 }
 
-function removeLevel(row: HrmPerformanceResultTemplateApi.ResultLevel) {
+function removeLevel(row: HrmPerformanceResultTemplateLevel) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }
 

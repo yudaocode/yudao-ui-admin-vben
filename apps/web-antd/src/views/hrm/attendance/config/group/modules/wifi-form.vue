@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupWifi } from '#/api/hrm/attendance/group';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useWifiFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceGroupWifiForm' });
 
 const emit = defineEmits<{
-  confirm: [wifi: HrmAttendanceGroupApi.Wifi, index?: number];
+  confirm: [wifi: HrmAttendanceGroupWifi, index?: number];
 }>();
 const editIndex = ref<number>();
 
@@ -29,7 +29,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     emit(
       'confirm',
-      (await formApi.getValues()) as HrmAttendanceGroupApi.Wifi,
+      (await formApi.getValues()) as HrmAttendanceGroupWifi,
       editIndex.value,
     );
     await modalApi.close();

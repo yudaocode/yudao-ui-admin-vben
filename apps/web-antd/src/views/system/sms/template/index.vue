@@ -6,7 +6,7 @@ import type { SmsTemplateRespVO } from '#/api/system/sms/template';
 import { onMounted, ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -96,7 +96,7 @@ function handleRowCheckboxChange({
 /** 导出短信模板 */
 async function handleExport() {
   const data = await exportSmsTemplate(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '短信模板.xls', source: data });
+  download.excel(data, '短信模板.xls');
 }
 
 /** 发送测试短信 */

@@ -13,7 +13,7 @@ import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 import { AI_MCP_TRANSPORT_OPTIONS, AiMcpTransportEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { isEmpty } from '@vben/utils';
+import { formatMsDuration, isEmpty } from '@vben/utils';
 
 import {
   ElAlert,
@@ -359,7 +359,7 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
                 {{ testResult.serverVersion || '-' }}
               </ElDescriptionsItem>
               <ElDescriptionsItem label="耗时">
-                {{ testResult.elapsedMs }} ms
+                {{ formatMsDuration(testResult.elapsedMs) }}
               </ElDescriptionsItem>
               <ElDescriptionsItem label="发现工具">
                 {{ testResult.toolCount }} 个

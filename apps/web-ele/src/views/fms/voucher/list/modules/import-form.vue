@@ -11,7 +11,7 @@ import type { FmsVoucherImportRespVO } from '#/api/fms/voucher';
 import { computed, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, downloadFileFromUrl } from '@vben/utils';
+import { download, downloadFileFromUrl } from '@vben/utils';
 
 import {
   ElButton,
@@ -67,7 +67,7 @@ async function downloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getVoucherImportTemplate(accountSetId.value);
-    downloadFileFromBlobPart({ fileName: '凭证导入模板.xlsx', source: data });
+    download.excel(data, '凭证导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }

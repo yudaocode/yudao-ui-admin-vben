@@ -2,43 +2,69 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaOfficialDocSendApi {
-  /** OA 公文发文 */
-  export interface OfficialDocSend {
-    id?: number; // 编号
-    templateId?: number; // 套红模板编号
-    title?: string; // 公文标题
-    noPrefix?: string; // 字号
-    year?: number; // 年份
-    sequence?: number; // 第几号文
-    secrecyLevel?: number; // 密级
-    urgencyLevel?: number; // 紧急程度
-    disclosureType?: number; // 公开类别
-    issueTime?: string; // 发文日期
-    sendDeptId?: number; // 发文部门编号
-    mainDeptIds?: number[]; // 主送部门编号列表
-    copyDeptIds?: number[]; // 抄送部门编号列表
-    content?: string; // 公文正文
-    fileUrls?: string[]; // 附件地址列表
-    formalFileUrl?: string; // 正式公文地址
-    remark?: string; // 附注
-    no?: string; // 单据编号
-    documentNo?: string; // 公文文号
-    signerUserId?: number; // 签发人编号
-    signerName?: string; // 签发人
-    sendDeptName?: string; // 发文部门
-    mainDeptNames?: string[]; // 主送部门
-    copyDeptNames?: string[]; // 抄送部门
-    status?: number; // 审批状态
-    processInstanceId?: string; // 流程实例编号
-    creator?: string; // 创建人编号
-    createTime?: Date; // 创建时间
-  }
+/** OA 公文发文 */
+export interface OaOfficialDocSendRespVO {
+  id?: number; // 编号
+  templateId?: number; // 套红模板编号
+  title?: string; // 公文标题
+  noPrefix?: string; // 字号
+  year?: number; // 年份
+  sequence?: number; // 第几号文
+  secrecyLevel?: number; // 密级
+  urgencyLevel?: number; // 紧急程度
+  disclosureType?: number; // 公开类别
+  issueTime?: string; // 发文日期
+  sendDeptId?: number; // 发文部门编号
+  mainDeptIds?: number[]; // 主送部门编号列表
+  copyDeptIds?: number[]; // 抄送部门编号列表
+  content?: string; // 公文正文
+  fileUrls?: string[]; // 附件地址列表
+  formalFileUrl?: string; // 正式公文地址
+  remark?: string; // 附注
+  no?: string; // 单据编号
+  documentNo?: string; // 公文文号
+  signerUserId?: number; // 签发人编号
+  signerName?: string; // 签发人
+  sendDeptName?: string; // 发文部门
+  mainDeptNames?: string[]; // 主送部门
+  copyDeptNames?: string[]; // 抄送部门
+  status?: number; // 审批状态
+  processInstanceId?: string; // 流程实例编号
+  creator?: string; // 创建人编号
+  createTime?: Date; // 创建时间
+}
+
+/** 公文发文新增/修改 Request VO */
+export interface OaOfficialDocSendSaveReqVO {
+  id?: number; // 编号
+  templateId?: number; // 套红模板编号
+  title?: string; // 公文标题
+  noPrefix?: string; // 字号
+  year?: number; // 年份
+  sequence?: number; // 第几号文
+  secrecyLevel?: number; // 密级
+  urgencyLevel?: number; // 紧急程度
+  disclosureType?: number; // 公开类别
+  issueTime?: string; // 发文日期
+  sendDeptId?: number; // 发文部门编号
+  mainDeptIds?: number[]; // 主送部门编号列表
+  copyDeptIds?: number[]; // 抄送部门编号列表
+  content?: string; // 公文正文
+  fileUrls?: string[]; // 附件地址列表
+  formalFileUrl?: string; // 正式公文地址
+  remark?: string; // 附注
+}
+
+/** 公文发文分页 Request VO */
+export interface OaOfficialDocSendPageReqVO extends PageParam {
+  title?: string; // 公文标题
+  documentNo?: string; // 发文字号
+  status?: number; // 流程状态
 }
 
 /** 查询公文发文分页 */
-export function getOfficialDocSendPage(params: PageParam) {
-  return requestClient.get<PageResult<OaOfficialDocSendApi.OfficialDocSend>>(
+export function getOfficialDocSendPage(params: OaOfficialDocSendPageReqVO) {
+  return requestClient.get<PageResult<OaOfficialDocSendRespVO>>(
     '/oa/officialdoc-send/page',
     { params },
   );
@@ -46,7 +72,7 @@ export function getOfficialDocSendPage(params: PageParam) {
 
 /** 查询公文发文 */
 export function getOfficialDocSend(id: number) {
-  return requestClient.get<OaOfficialDocSendApi.OfficialDocSend>(
+  return requestClient.get<OaOfficialDocSendRespVO>(
     '/oa/officialdoc-send/get',
     { params: { id } },
   );
@@ -54,14 +80,14 @@ export function getOfficialDocSend(id: number) {
 
 /** 新增公文发文 */
 export function createOfficialDocSend(
-  data: Partial<OaOfficialDocSendApi.OfficialDocSend>,
+  data: Partial<OaOfficialDocSendSaveReqVO>,
 ) {
   return requestClient.post<number>('/oa/officialdoc-send/create', data);
 }
 
 /** 修改公文发文 */
 export function updateOfficialDocSend(
-  data: Partial<OaOfficialDocSendApi.OfficialDocSend>,
+  data: Partial<OaOfficialDocSendSaveReqVO>,
 ) {
   return requestClient.put<boolean>('/oa/officialdoc-send/update', data);
 }

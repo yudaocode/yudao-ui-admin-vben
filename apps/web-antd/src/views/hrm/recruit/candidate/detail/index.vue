@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
@@ -34,10 +34,10 @@ const tabs = useTabs();
 const candidateId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const candidate = ref<HrmRecruitCandidateApi.RecruitCandidate>(
-  {} as HrmRecruitCandidateApi.RecruitCandidate,
+const candidate = ref<HrmRecruitCandidateRespVO>(
+  {} as HrmRecruitCandidateRespVO,
 );
-const interviewList = ref<HrmRecruitInterviewApi.RecruitInterview[]>([]);
+const interviewList = ref<HrmRecruitInterviewRespVO[]>([]);
 const logList = ref<OperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({

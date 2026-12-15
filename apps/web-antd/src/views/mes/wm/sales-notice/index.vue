@@ -5,7 +5,7 @@ import type { MesWmSalesNoticeRespVO } from '#/api/mes/wm/sales-notice';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmSalesNoticeStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -71,7 +71,7 @@ async function handleDelete(row: MesWmSalesNoticeRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportSalesNotice(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '发货通知单.xls', source: data });
+  download.excel(data, '发货通知单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

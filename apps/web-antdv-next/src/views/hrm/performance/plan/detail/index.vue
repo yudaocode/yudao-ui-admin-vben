@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanStageCountRespVO,
+} from '#/api/hrm/performance/plan';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { computed, onMounted, ref, watch } from 'vue';
@@ -67,10 +70,10 @@ const employeeTotal = ref(0);
 const activeTab = ref(
   route.query.tab === 'employees' ? 'employees' : 'details',
 );
-const plan = ref<HrmPerformancePlanApi.PerformancePlan>({ name: '' });
+const plan = ref<HrmPerformancePlanRespVO>({ name: '' });
 const logList = ref<OperateLogRespVO[]>([]);
 const logLoading = ref(true);
-const stageCountList = ref<HrmPerformancePlanApi.PerformanceStageCount[]>([]);
+const stageCountList = ref<HrmPerformancePlanStageCountRespVO[]>([]);
 const levelList = ref<string[]>([]);
 const checkedEmployeeIds = ref<number[]>([]);
 const [AssessmentAddModal, assessmentAddModalApi] = useVbenModal({
@@ -387,25 +390,19 @@ const [EmployeeGrid, employeeGridApi] = useVbenVxeGrid({
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedEmployeeIds.value = records
-        .map(
-          (row: HrmPerformanceAssessmentApi.PerformanceAssessment) =>
-            row.employeeId,
-        )
+        .map((row: HrmPerformanceAssessmentRespVO) => row.employeeId)
         .filter((employeeId): employeeId is number => !!employeeId);
     },
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceAssessment[];
+      records: HrmPerformanceAssessmentRespVO[];
     }) => {
       checkedEmployeeIds.value = records
-        .map(
-          (row: HrmPerformanceAssessmentApi.PerformanceAssessment) =>
-            row.employeeId,
-        )
+        .map((row: HrmPerformanceAssessmentRespVO) => row.employeeId)
         .filter((employeeId): employeeId is number => !!employeeId);
     },
   },

@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import type { Rule } from 'antdv-next';
 
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 import type { AiModelRespVO } from '#/api/ai1/model';
 
@@ -18,6 +16,7 @@ import {
   DICT_TYPE,
   isAiMusicRunning,
 } from '@vben/constants';
+import { formatSeconds } from '@vben/utils';
 
 import {
   Button,
@@ -254,7 +253,7 @@ defineExpose({ open });
           </span>
         </template>
         <template v-else-if="column.key === 'duration'">
-          {{ record.duration ? `${Math.round(record.duration)} 秒` : '' }}
+          {{ formatSeconds(record.duration) }}
         </template>
         <template v-else-if="column.key === 'action'">
           <Button

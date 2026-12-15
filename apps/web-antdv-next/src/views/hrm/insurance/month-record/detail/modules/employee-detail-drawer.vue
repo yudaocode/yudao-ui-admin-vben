@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '#/api/hrm/insurance/month-record/employee';
 
 import { computed, ref } from 'vue';
 
@@ -18,13 +18,10 @@ defineOptions({ name: 'HrmInsuranceMonthEmployeeDetail' });
 
 const props = defineProps<{ editable?: boolean }>();
 const emit = defineEmits<{
-  edit: [
-    detail: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord,
-  ];
+  edit: [detail: HrmInsuranceMonthEmployeeRecordRespVO];
 }>();
 
-const detail =
-  ref<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>();
+const detail = ref<HrmInsuranceMonthEmployeeRecordRespVO>();
 const projects = computed(() => [
   ...(detail.value?.socialSecurityProjectList || []),
   ...(detail.value?.providentFundProjectList || []),

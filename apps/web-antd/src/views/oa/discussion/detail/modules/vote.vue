@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
-import type { OaDiscussionVoteApi } from '#/api/oa/discussion/vote';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
+import type { OaVoteOptionRespVO } from '#/api/oa/discussion/vote';
 
 import { computed, ref, toRef, watch } from 'vue';
 
@@ -24,7 +24,7 @@ import { getDiscussionVoteModeName } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaDiscussionVote' });
 
-const props = defineProps<{ detail: OaDiscussionApi.Discussion }>();
+const props = defineProps<{ detail: OaDiscussionRespVO }>();
 const emit = defineEmits(['success']); // 投票成功
 const detail = toRef(props, 'detail'); // 讨论详情
 
@@ -73,7 +73,7 @@ const voteCount = computed(() =>
 ); // 投票总票数
 
 /** 获得投票选项百分比 */
-function getVotePercentage(option: OaDiscussionVoteApi.VoteOption) {
+function getVotePercentage(option: OaVoteOptionRespVO) {
   return Number(
     formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0),
   );

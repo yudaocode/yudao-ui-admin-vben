@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 import { Page, useVbenModal } from '@vben/common-ui';
 import { ProductStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, Card, Input, message, Space } from 'antdv-next';
 
@@ -99,7 +99,7 @@ async function handleDelete(row: IotProductRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportProduct(queryParams.value);
-  downloadFileFromBlobPart({ fileName: '物联网产品.xls', source: data });
+  download.excel(data, '物联网产品.xls');
 }
 
 /** 打开物模型管理 */

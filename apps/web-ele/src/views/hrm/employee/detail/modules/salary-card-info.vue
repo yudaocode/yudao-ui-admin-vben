@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeSalaryCardApi } from '#/api/hrm/employee/salary-card';
+import type { HrmEmployeeSalaryCardRespVO } from '#/api/hrm/employee/salary-card';
 
 import { onMounted, ref } from 'vue';
 
@@ -22,7 +22,7 @@ import SalaryCardForm from './salary-card-form.vue';
 
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const salaryCard = ref<HrmEmployeeSalaryCardApi.EmployeeSalaryCard>();
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: SalaryCardForm,

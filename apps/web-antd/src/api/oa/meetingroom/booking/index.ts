@@ -2,47 +2,78 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaMeetingRoomBookingApi {
-  /** OA 会议室预定 */
-  export interface MeetingRoomBooking {
-    id?: number; // 编号
-    no?: string; // 预定单号
-    roomId?: number; // 会议室编号
-    roomName?: string; // 会议室
-    roomLocation?: string; // 位置
-    roomType?: number; // 会议室类型
-    title?: string; // 会议主题
-    startTime?: Date; // 开始时间
-    endTime?: Date; // 结束时间
-    moderatorUserId?: number; // 主持人编号
-    moderatorName?: string; // 主持人
-    attendeeUserIds: number[]; // 参会人编号
-    attendeeNames?: string[]; // 参会人
-    reminderType?: number; // 提醒方式
-    description?: string; // 会议内容
-    deptId?: number; // 申请部门编号
-    deptName?: string; // 申请部门
-    creatorName?: string; // 申请人
-    status?: number; // 审批状态
-    useStatus?: number; // 使用状态
-    needApproval?: boolean; // 需要审批
-    processInstanceId?: string; // 流程实例编号
-    remark?: string; // 备注
-    fileUrls: string[]; // 附件
-    createTime?: Date; // 创建时间
-  }
+/** OA 会议室预定 */
+export interface OaMeetingRoomBookingRespVO {
+  id?: number; // 编号
+  no?: string; // 预定单号
+  roomId?: number; // 会议室编号
+  roomName?: string; // 会议室
+  roomLocation?: string; // 位置
+  roomType?: number; // 会议室类型
+  title?: string; // 会议主题
+  startTime?: Date; // 开始时间
+  endTime?: Date; // 结束时间
+  moderatorUserId?: number; // 主持人编号
+  moderatorName?: string; // 主持人
+  attendeeUserIds: number[]; // 参会人编号
+  attendeeNames?: string[]; // 参会人
+  reminderType?: number; // 提醒方式
+  description?: string; // 会议内容
+  deptId?: number; // 申请部门编号
+  deptName?: string; // 申请部门
+  creatorName?: string; // 申请人
+  status?: number; // 审批状态
+  useStatus?: number; // 使用状态
+  needApproval?: boolean; // 需要审批
+  processInstanceId?: string; // 流程实例编号
+  remark?: string; // 备注
+  fileUrls: string[]; // 附件
+  createTime?: Date; // 创建时间
+}
+
+/** 会议室预定新增/修改 Request VO */
+export interface OaMeetingRoomBookingSaveReqVO {
+  id?: number; // 编号
+  roomId?: number; // 会议室编号
+  title?: string; // 会议主题
+  startTime?: Date; // 开始时间
+  endTime?: Date; // 结束时间
+  moderatorUserId?: number; // 主持人编号
+  attendeeUserIds: number[]; // 参会人编号
+  reminderType?: number; // 提醒方式
+  description?: string; // 会议内容
+  remark?: string; // 备注
+  fileUrls: string[]; // 附件
+}
+
+/** 会议室预定分页 Request VO */
+export interface OaMeetingRoomBookingPageReqVO extends PageParam {
+  no?: string; // 单据编号
+  roomName?: string; // 会议室名称
+  title?: string; // 会议主题
+  moderatorName?: string; // 主持人姓名
+  deptId?: number; // 申请部门编号
+  status?: number; // 审批状态
+  useStatus?: number; // 使用状态
+  startTime?: string[]; // 会议开始时间
+  endTime?: string[]; // 会议结束时间
+  creator?: string; // 创建人编号
+  createTime?: string[]; // 创建时间
 }
 
 /** 查询会议室预定分页 */
-export function getMeetingRoomBookingPage(params: PageParam) {
-  return requestClient.get<
-    PageResult<OaMeetingRoomBookingApi.MeetingRoomBooking>
-  >('/oa/meeting-room-booking/page', { params });
+export function getMeetingRoomBookingPage(
+  params: OaMeetingRoomBookingPageReqVO,
+) {
+  return requestClient.get<PageResult<OaMeetingRoomBookingRespVO>>(
+    '/oa/meeting-room-booking/page',
+    { params },
+  );
 }
 
 /** 查询会议室预定详情 */
 export function getMeetingRoomBooking(id: number) {
-  return requestClient.get<OaMeetingRoomBookingApi.MeetingRoomBooking>(
+  return requestClient.get<OaMeetingRoomBookingRespVO>(
     '/oa/meeting-room-booking/get',
     { params: { id } },
   );
@@ -50,14 +81,14 @@ export function getMeetingRoomBooking(id: number) {
 
 /** 新增会议室预定 */
 export function createMeetingRoomBooking(
-  data: Partial<OaMeetingRoomBookingApi.MeetingRoomBooking>,
+  data: Partial<OaMeetingRoomBookingSaveReqVO>,
 ) {
   return requestClient.post<number>('/oa/meeting-room-booking/create', data);
 }
 
 /** 修改会议室预定 */
 export function updateMeetingRoomBooking(
-  data: Partial<OaMeetingRoomBookingApi.MeetingRoomBooking>,
+  data: Partial<OaMeetingRoomBookingSaveReqVO>,
 ) {
   return requestClient.put<boolean>('/oa/meeting-room-booking/update', data);
 }
@@ -103,7 +134,7 @@ export function getMeetingRoomBookingSchedule(
   startTime: string,
   endTime: string,
 ) {
-  return requestClient.get<OaMeetingRoomBookingApi.MeetingRoomBooking[]>(
+  return requestClient.get<OaMeetingRoomBookingRespVO[]>(
     '/oa/meeting-room-booking/schedule',
     { params: { roomId, startTime, endTime } },
   );

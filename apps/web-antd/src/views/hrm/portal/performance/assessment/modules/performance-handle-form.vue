@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceHandleStageReqVO } from '#/api/hrm/portal/performance/assessment';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -27,11 +28,10 @@ defineOptions({ name: 'HrmPortalPerformanceHandleForm' });
 
 const props = defineProps<{ mode: 'appeal' | 'result-audit' }>();
 const emit = defineEmits<{ success: [] }>();
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 
 type PerformanceQuota = NonNullable<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
+  HrmPerformanceAssessmentRespVO['quotas']
 >[number];
 
 const title = computed(() =>
@@ -134,7 +134,7 @@ async function submitForm(pass: boolean) {
   }
   modalApi.lock();
   try {
-    const data: HrmPortalPerformanceAssessmentApi.HandleStageReq = {
+    const data: HrmPortalPerformanceHandleStageReqVO = {
       assessmentId: detail.value.id,
       stageId: detail.value.currentStage.id,
       pass: pass

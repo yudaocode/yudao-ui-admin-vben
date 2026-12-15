@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -98,7 +98,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostApi.RecruitPost>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostRespVO>['columns'] {
   return [
     {
       field: 'postName',
@@ -479,7 +479,7 @@ export function useHeaderSchema(): DescriptionItemSchema[] {
       field: 'recruitSchedule',
       label: '招聘进度',
       render: (_val, data) =>
-        formatRecruitPostProgress(data as HrmRecruitPostApi.RecruitPost),
+        formatRecruitPostProgress(data as HrmRecruitPostRespVO),
     },
   ];
 }
@@ -532,13 +532,13 @@ export function useBasicInfoSchema(): DescriptionItemSchema[] {
       field: 'minSalary',
       label: '薪资范围',
       render: (_val, data) =>
-        formatRecruitPostSalary(data as HrmRecruitPostApi.RecruitPost),
+        formatRecruitPostSalary(data as HrmRecruitPostRespVO),
     },
     {
       field: 'minAge',
       label: '年龄要求',
       render: (_val, data) =>
-        formatRecruitPostAge(data as HrmRecruitPostApi.RecruitPost),
+        formatRecruitPostAge(data as HrmRecruitPostRespVO),
     },
     {
       field: 'latestEntryTime',

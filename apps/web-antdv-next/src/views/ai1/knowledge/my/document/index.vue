@@ -26,11 +26,11 @@ import {
 } from '#/api/ai1/knowledge/document';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-
 import {
   isKnowledgeDocumentProcessing,
   isKnowledgeDocumentUnfinished,
-} from '../../constants';
+} from '#/views/ai1/utils';
+
 import { useGridColumns, useGridFormSchema } from './data';
 import ImagesModal from './modules/images.vue';
 import PreviewModal from './modules/preview.vue';

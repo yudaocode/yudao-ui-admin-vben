@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaOfficialDocReceiveApi } from '#/api/oa/officialdoc/receive';
+import type { OaOfficialDocReceiveRespVO } from '#/api/oa/officialdoc/receive';
 
 import { computed, ref } from 'vue';
 
@@ -23,7 +23,7 @@ const emit = defineEmits(['success']);
 
 const userStore = useUserStore(); // 当前用户
 
-const formData = ref<OaOfficialDocReceiveApi.OfficialDocReceive>(); // 表单数据
+const formData = ref<OaOfficialDocReceiveRespVO>(); // 表单数据
 
 const getTitle = computed(() => {
   return formData.value?.id
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = {
       ...formData.value,
       ...values,
-    } as OaOfficialDocReceiveApi.OfficialDocReceive;
+    } as OaOfficialDocReceiveRespVO;
     try {
       await (formData.value?.id
         ? updateOfficialDocReceive(data)

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -35,7 +35,7 @@ const router = useRouter();
 const statusCount = ref<Record<number, number>>({});
 const activeStatus = ref<number>(HrmPerformancePlanStatus.NOT_STARTED);
 
-function getStageCountList(plan: HrmPerformancePlanApi.PerformancePlan) {
+function getStageCountList(plan: HrmPerformancePlanRespVO) {
   return Object.entries(plan.stageCountMap || {})
     .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
     .filter((item) => item.count > 0)
@@ -68,7 +68,7 @@ function openDetail(id: number, tab?: string) {
 }
 
 async function handleAction(
-  plan: HrmPerformancePlanApi.PerformancePlan,
+  plan: HrmPerformancePlanRespVO,
   action: 'archive' | 'interview' | 'score' | 'terminate',
 ) {
   const actionName = {
@@ -87,14 +87,14 @@ async function handleAction(
   handleRefresh();
 }
 
-async function handleDelete(plan: HrmPerformancePlanApi.PerformancePlan) {
+async function handleDelete(plan: HrmPerformancePlanRespVO) {
   await confirm(`确认删除绩效计划"${plan.name}"？`);
   await deletePerformancePlan(plan.id!);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();
 }
 
-function buildActions(row: HrmPerformancePlanApi.PerformancePlan) {
+function buildActions(row: HrmPerformancePlanRespVO) {
   const actions: Record<string, unknown>[] = [
     {
       label: '查看考核设置',
@@ -214,7 +214,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformancePlanApi.PerformancePlan>,
+  } as VxeTableGridOptions<HrmPerformancePlanRespVO>,
 });
 
 function handleStatusChange(key: number | string) {

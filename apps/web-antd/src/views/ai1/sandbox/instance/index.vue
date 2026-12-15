@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSandboxInstanceApi } from '#/api/ai1/sandbox/instance';
+import type { AiSandboxInstanceRespVO } from '#/api/ai1/sandbox/instance';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -48,7 +48,7 @@ function getConfigName(id: number) {
 }
 
 /** 查看会话：在会话管理中按配置与实例筛选 */
-function handleOpenSession(row: AiSandboxInstanceApi.SandboxInstance) {
+function handleOpenSession(row: AiSandboxInstanceRespVO) {
   router.push({
     name: 'AiSessionManager',
     query: {
@@ -86,7 +86,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiSandboxInstanceApi.SandboxInstance>,
+  } as VxeTableGridOptions<AiSandboxInstanceRespVO>,
 });
 </script>
 
@@ -103,7 +103,11 @@ const [Grid] = useVbenVxeGrid({
       </template>
       <template #sessions="{ row }">
         <template v-if="row.sessions?.length">
-          <div v-for="session in row.sessions" :key="session.id" class="truncate">
+          <div
+            v-for="session in row.sessions"
+            :key="session.id"
+            class="truncate"
+          >
             {{ session.title || `会话#${session.id}` }}
           </div>
         </template>

@@ -2,44 +2,64 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaTravelApplyApi {
-  /** OA 出差申请 */
-  export interface TravelApply {
-    id?: number; // 编号
-    no?: string; // 单据编号
-    reason?: string; // 出差事由
-    startTime?: Date; // 开始日期
-    endTime?: Date; // 结束日期
-    days?: number; // 出差天数
-    companion?: string; // 同行人
-    estimatedPrice?: number; // 预计费用
-    reimburseStatus?: boolean; // 报销状态
-    status?: number; // 审批状态
-    processInstanceId?: string; // 流程实例编号
-    creator?: string; // 申请人编号
-    creatorName?: string; // 申请人姓名
-    deptId?: number; // 申请部门编号
-    deptName?: string; // 申请部门名称
-    createTime?: Date; // 创建时间
-    remark?: string; // 备注
-    items: TravelApplyItem[]; // 明细
-    fileUrls: string[]; // 附件地址列表
-  }
+/** OA 出差申请 */
+export interface OaTravelApplyRespVO {
+  id?: number; // 编号
+  no?: string; // 单据编号
+  reason?: string; // 出差事由
+  startTime?: Date; // 开始日期
+  endTime?: Date; // 结束日期
+  days?: number; // 出差天数
+  companion?: string; // 同行人
+  estimatedPrice?: number; // 预计费用
+  reimburseStatus?: boolean; // 报销状态
+  status?: number; // 审批状态
+  processInstanceId?: string; // 流程实例编号
+  creator?: string; // 申请人编号
+  creatorName?: string; // 申请人姓名
+  deptId?: number; // 申请部门编号
+  deptName?: string; // 申请部门名称
+  createTime?: Date; // 创建时间
+  remark?: string; // 备注
+  items: OaTravelApplyItem[]; // 明细
+  fileUrls: string[]; // 附件地址列表
+}
 
-  /** OA 出差申请行程明细 */
-  export interface TravelApplyItem {
-    departureAreaId?: number; // 出发地区编号
-    arrivalAreaId?: number; // 到达地区编号
-    startTime?: Date; // 开始日期
-    endTime?: Date; // 结束日期
-    transportType?: number; // 交通方式
-    remark?: string; // 备注
-  }
+/** 出差申请新增/修改 Request VO */
+export interface OaTravelApplySaveReqVO {
+  id?: number; // 编号
+  reason?: string; // 出差事由
+  startTime?: Date; // 开始日期
+  endTime?: Date; // 结束日期
+  companion?: string; // 同行人
+  estimatedPrice?: number; // 预计费用
+  remark?: string; // 备注
+  items: OaTravelApplyItem[]; // 明细
+  fileUrls: string[]; // 附件地址列表
+}
+
+/** OA 出差申请行程明细 */
+export interface OaTravelApplyItem {
+  departureAreaId?: number; // 出发地区编号
+  arrivalAreaId?: number; // 到达地区编号
+  startTime?: Date; // 开始日期
+  endTime?: Date; // 结束日期
+  transportType?: number; // 交通方式
+  remark?: string; // 备注
+}
+
+/** 出差申请分页 Request VO */
+export interface OaTravelApplyPageReqVO extends PageParam {
+  no?: string; // 单据编号
+  status?: number; // 审批状态
+  deptId?: number; // 申请部门编号
+  createTime?: string[]; // 创建时间
+  reimburseStatus?: boolean; // 报销状态
 }
 
 /** 获得本人出差申请分页 */
-export function getTravelApplyPage(params: PageParam) {
-  return requestClient.get<PageResult<OaTravelApplyApi.TravelApply>>(
+export function getTravelApplyPage(params: OaTravelApplyPageReqVO) {
+  return requestClient.get<PageResult<OaTravelApplyRespVO>>(
     '/oa/travel-apply/page',
     { params },
   );
@@ -47,26 +67,25 @@ export function getTravelApplyPage(params: PageParam) {
 
 /** 获得本人已通过的出差申请 */
 export function getApprovedTravelApplyList() {
-  return requestClient.get<OaTravelApplyApi.TravelApply[]>(
+  return requestClient.get<OaTravelApplyRespVO[]>(
     '/oa/travel-apply/approved-list',
   );
 }
 
 /** 获得出差申请详情 */
 export function getTravelApply(id: number) {
-  return requestClient.get<OaTravelApplyApi.TravelApply>(
-    '/oa/travel-apply/get',
-    { params: { id } },
-  );
+  return requestClient.get<OaTravelApplyRespVO>('/oa/travel-apply/get', {
+    params: { id },
+  });
 }
 
 /** 创建出差申请草稿 */
-export function createTravelApply(data: OaTravelApplyApi.TravelApply) {
+export function createTravelApply(data: OaTravelApplySaveReqVO) {
   return requestClient.post<number>('/oa/travel-apply/create', data);
 }
 
 /** 修改出差申请草稿 */
-export function updateTravelApply(data: OaTravelApplyApi.TravelApply) {
+export function updateTravelApply(data: OaTravelApplySaveReqVO) {
   return requestClient.put<boolean>('/oa/travel-apply/update', data);
 }
 

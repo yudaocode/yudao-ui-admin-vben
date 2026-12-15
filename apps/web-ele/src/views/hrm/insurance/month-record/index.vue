@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthRecordApi } from '#/api/hrm/insurance/month-record';
+import type { HrmInsuranceMonthRecordRespVO } from '#/api/hrm/insurance/month-record';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -25,7 +25,7 @@ defineOptions({ name: 'HrmInsuranceMonthRecord' });
 
 const router = useRouter();
 const createLoading = ref(false);
-const latestRecord = ref<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>();
+const latestRecord = ref<HrmInsuranceMonthRecordRespVO>();
 
 const [FirstMonthModal, firstMonthModalApi] = useVbenModal({
   connectedComponent: FirstMonthForm,
@@ -50,7 +50,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>,
+  } as VxeTableGridOptions<HrmInsuranceMonthRecordRespVO>,
 });
 
 async function loadLatestRecord() {
@@ -96,9 +96,7 @@ async function handleCreateNext() {
   }
 }
 
-async function handleDelete(
-  row: HrmInsuranceMonthRecordApi.InsuranceMonthRecord,
-) {
+async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
   if (!row.id) return;
   await deleteInsuranceMonthRecord(row.id);
   ElMessage.success('删除成功');
@@ -106,9 +104,7 @@ async function handleDelete(
   await gridApi.query();
 }
 
-function isLatestEditableRecord(
-  row: HrmInsuranceMonthRecordApi.InsuranceMonthRecord,
-) {
+function isLatestEditableRecord(row: HrmInsuranceMonthRecordRespVO) {
   return (
     row.id === latestRecord.value?.id &&
     row.status === HrmInsuranceMonthStatus.UNARCHIVED

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeRespVO,
+  HrmEmployeeTransferReqVO,
+} from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
@@ -27,7 +30,7 @@ export type PositionChangeMode = 'demote' | 'promote' | 'transfer';
 
 /** 弹窗打开时传入的数据 */
 export type PositionChangeFormData = {
-  employee: HrmEmployeeApi.Employee;
+  employee: HrmEmployeeRespVO;
   mode: PositionChangeMode;
 };
 
@@ -76,7 +79,7 @@ const [Modal, modalApi] = useVbenModal({
       await config.submit({
         ...values,
         newLeaderEmployeeId: leaderEmployeeId.value,
-      } as HrmEmployeeApi.TransferReq);
+      } as HrmEmployeeTransferReqVO);
       message.success(`${config.title}成功`);
       await modalApi.close();
       emit('success');

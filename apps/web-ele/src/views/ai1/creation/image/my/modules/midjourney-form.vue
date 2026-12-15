@@ -49,7 +49,7 @@ import {
   MJ_MODES,
   MJ_RATIOS,
   MJ_VERSIONS,
-} from '#/views/ai1/creation/image/constants';
+} from '#/views/ai1/utils';
 
 /** AI 绘图：Midjourney 的创作表单（五种模式；参数按版本门禁） */
 defineOptions({ name: 'AiImageMidjourneyForm' });

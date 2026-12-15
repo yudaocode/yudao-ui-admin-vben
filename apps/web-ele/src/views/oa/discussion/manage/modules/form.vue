@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
-import type { OaDiscussionVoteApi } from '#/api/oa/discussion/vote';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
+import type { OaVoteOptionRespVO } from '#/api/oa/discussion/vote';
 
 import { computed, ref } from 'vue';
 
@@ -21,15 +21,13 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const formData = ref<OaDiscussionApi.Discussion>();
+const formData = ref<OaDiscussionRespVO>();
 const isUpdate = computed(() => !!formData.value?.id); // 是否修改
 const getTitle = computed(() => (isUpdate.value ? '修改讨论' : '发布讨论'));
-const voteOptions = ref<OaDiscussionVoteApi.VoteOption[]>(
-  createDefaultVoteOptions(),
-); // 投票选项
+const voteOptions = ref<OaVoteOptionRespVO[]>(createDefaultVoteOptions()); // 投票选项
 
 /** 创建默认投票选项 */
-function createDefaultVoteOptions(): OaDiscussionVoteApi.VoteOption[] {
+function createDefaultVoteOptions(): OaVoteOptionRespVO[] {
   return [
     { title: '', color: '#409EFF', sort: 0 },
     { title: '', color: '#67C23A', sort: 1 },
@@ -69,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = (await formApi.getValues()) as OaDiscussionApi.Discussion;
+    const values = (await formApi.getValues()) as OaDiscussionRespVO;
     // 校验并整理投票选项
     if (values.type === OA_DISCUSSION_TYPE.VOTE) {
       if (
@@ -87,7 +85,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单，非投票讨论不携带投票配置
-    const data: OaDiscussionApi.Discussion = {
+    const data: OaDiscussionRespVO = {
       ...values,
       id: formData.value?.id,
       voteMultiple:

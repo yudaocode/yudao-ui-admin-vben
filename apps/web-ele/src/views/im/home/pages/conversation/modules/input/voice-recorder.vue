@@ -9,9 +9,9 @@ import {
   watch,
 } from 'vue';
 
-import { ElButton, ElMessage } from 'element-plus';
+import { formatSeconds } from '@vben/utils';
 
-import { formatSeconds } from '#/views/im/utils';
+import { ElButton, ElMessage } from 'element-plus';
 
 defineOptions({ name: 'ImVoiceRecorder' });
 

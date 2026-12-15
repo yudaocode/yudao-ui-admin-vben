@@ -150,19 +150,19 @@ async function handleSave() {
   }
   try {
     await validateAllSteps();
-    const data = {
-      ...formData.value,
-      graph: JSON.stringify(workflowData.value),
-    };
-    await (actionType === 'update'
-      ? updateWorkflow(data)
-      : createWorkflow(data));
-    ElMessage.success('保存成功');
-    await backToList();
-  } catch (error: any) {
-    console.error('保存失败:', error);
-    ElMessage.warning(error.message || '请完善所有步骤的必填信息');
+  } catch (error) {
+    ElMessage.warning(
+      error instanceof Error ? error.message : '请完善所有步骤的必填信息',
+    );
+    return;
   }
+  const data = {
+    ...formData.value,
+    graph: JSON.stringify(workflowData.value),
+  };
+  await (actionType === 'update' ? updateWorkflow(data) : createWorkflow(data));
+  ElMessage.success('保存成功');
+  await backToList();
 }
 
 /** 步骤切换处理 */

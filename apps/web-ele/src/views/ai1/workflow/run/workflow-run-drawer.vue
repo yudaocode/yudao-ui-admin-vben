@@ -3,7 +3,7 @@ import type { FormInstance } from 'element-plus';
 
 import type { WorkflowRunDrawerData } from './types';
 
-import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
 
 import { nextTick, ref } from 'vue';
 
@@ -198,7 +198,7 @@ async function handleRun() {
 
 /** 运行进度：同步未结束状态，并转发给画布着色；切换运行时（run 为空）只清除画布状态 */
 function handleRunChange(
-  run: AiWorkflowRunApi.Run | undefined,
+  run: AiWorkflowRunRespVO | undefined,
   statusMap: Record<string, number>,
 ) {
   if (run) {

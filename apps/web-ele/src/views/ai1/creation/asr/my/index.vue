@@ -20,7 +20,11 @@ import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import { AiAsrStatusEnum, AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import {
+  downloadFileFromBlobPart,
+  formatDate,
+  formatMsDuration,
+} from '@vben/utils';
 
 import { useClipboard } from '@vueuse/core';
 import {
@@ -104,9 +108,10 @@ const resultMeta = computed(() => {
   if (!current) {
     return '';
   }
-  const duration = current.duration
-    ? ` · ${(current.duration / 1000).toFixed(1)} 秒`
-    : '';
+  const duration =
+    current.duration === undefined || current.duration === null
+      ? ''
+      : ` · ${formatMsDuration(current.duration)}`;
   return `${current.modelName || ''}${duration}`;
 }); // 结果说明：识别模型、耗时
 

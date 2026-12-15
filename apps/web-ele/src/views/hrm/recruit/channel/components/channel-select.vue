@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -32,19 +32,17 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [channel: HrmRecruitChannelApi.RecruitChannel | undefined];
+  change: [channel: HrmRecruitChannelRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
-const channelList = ref<HrmRecruitChannelApi.RecruitChannel[]>([]);
-const selectedChannel = ref<HrmRecruitChannelApi.RecruitChannel>();
+const channelList = ref<HrmRecruitChannelRespVO[]>([]);
+const selectedChannel = ref<HrmRecruitChannelRespVO>();
 const loading = ref(false);
 
 const channelOptions = computed(() => {
   const options = channelList.value.filter(
-    (
-      channel,
-    ): channel is HrmRecruitChannelApi.RecruitChannel & { id: number } =>
+    (channel): channel is HrmRecruitChannelRespVO & { id: number } =>
       channel.id !== undefined && !props.excludeIds.includes(channel.id),
   );
   const currentChannel = selectedChannel.value;
@@ -56,7 +54,7 @@ const channelOptions = computed(() => {
     return options;
   }
   return [
-    currentChannel as HrmRecruitChannelApi.RecruitChannel & { id: number },
+    currentChannel as HrmRecruitChannelRespVO & { id: number },
     ...options,
   ];
 });

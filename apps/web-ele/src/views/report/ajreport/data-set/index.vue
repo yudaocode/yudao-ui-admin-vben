@@ -12,7 +12,7 @@ import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { AJ_DATA_SET_PERMISSION, DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import {
   ElButton,
@@ -120,7 +120,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportDataSet(checkedIds.value);
-    downloadFileFromBlobPart({ fileName: 'dataset.json', source: data });
+    download.json(data, 'dataset.json');
   } finally {
     exportLoading.value = false;
   }

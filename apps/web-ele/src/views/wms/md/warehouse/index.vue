@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -55,7 +55,7 @@ async function handleDelete(row: WmsWarehouseRespVO) {
 /** 导出仓库 */
 async function handleExport() {
   const data = await exportWarehouse(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '仓库.xls', source: data });
+  download.excel(data, '仓库.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

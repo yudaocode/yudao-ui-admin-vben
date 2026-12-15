@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type { OaNoteCategoryRespVO } from '#/api/oa/note/category';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -7,7 +7,7 @@ import { getIntDictOptions } from '@vben/hooks';
 defineOptions({ name: 'OaNoteSidebar' });
 
 defineProps<{
-  categories: OaNoteCategoryApi.NoteCategory[]; // 本人的目录列表
+  categories: OaNoteCategoryRespVO[]; // 本人的目录列表
   categoryId?: number; // 当前目录编号
   type?: number; // 当前笔记类型
 }>();

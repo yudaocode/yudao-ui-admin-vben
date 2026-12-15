@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmInsuranceEmployeeInfoApi } from '#/api/hrm/insurance/employee-info';
+import type { HrmInsuranceEmployeeInfoRespVO } from '#/api/hrm/insurance/employee-info';
 
 import { ref } from 'vue';
 
@@ -48,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) return;
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
-      row?: HrmInsuranceEmployeeInfoApi.InsuranceEmployeeInfo;
+      row?: HrmInsuranceEmployeeInfoRespVO;
     };
     employeeId.value = currentEmployeeId;
     await formApi.reset();

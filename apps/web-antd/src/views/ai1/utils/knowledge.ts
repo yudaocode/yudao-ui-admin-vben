@@ -1,4 +1,4 @@
-/** AI 知识库相关的枚举、预设与工具；选项文案走字典 ai1_knowledge_* */
+/** AI 知识库的文档状态判断、默认配置与分段预设；选项文案走字典 ai1_knowledge_* */
 
 import {
   KnowledgeDedupActionEnum,
@@ -59,31 +59,6 @@ export const KnowledgeRegexPresets = [
   },
   { label: '数字编号', value: String.raw`(?m)^\d+\.\s` },
 ];
-
-/** 格式化文件大小 */
-export function formatFileSize(size?: number) {
-  if (size === undefined || size === null) {
-    return '-';
-  }
-  if (size < 1024) {
-    return `${size} B`;
-  }
-  if (size < 1024 * 1024) {
-    return `${(size / 1024).toFixed(1)} KB`;
-  }
-  return `${(size / 1024 / 1024).toFixed(1)} MB`;
-}
-
-/** 格式化耗时 */
-export function formatDuration(ms?: number) {
-  if (ms === undefined || ms === null) {
-    return '-';
-  }
-  if (ms < 1000) {
-    return `${ms} ms`;
-  }
-  return `${(ms / 1000).toFixed(1)} s`;
-}
 
 /** 默认的知识库配置 */
 export function getDefaultSearchConfig() {

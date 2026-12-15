@@ -2,7 +2,10 @@
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
+import type {
+  OaTravelApplyItem,
+  OaTravelApplyRespVO,
+} from '#/api/oa/travel/apply';
 
 import { computed, nextTick, reactive, ref } from 'vue';
 
@@ -43,7 +46,7 @@ const emit = defineEmits(['success']);
 
 const formRef = ref();
 const formLoading = ref(false); // 表单加载及保存状态
-const formData = ref<OaTravelApplyApi.TravelApply>(createDefaultFormData()); // 单据
+const formData = ref<OaTravelApplyRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
   startTime: [
@@ -79,7 +82,7 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaTravelApplyApi.TravelApplyItem>,
+  } as VxeTableGridOptions<OaTravelApplyItem>,
 });
 
 /** 新增行程明细 */
@@ -101,7 +104,7 @@ async function reloadItems() {
 }
 
 /** 构造默认单据 */
-function createDefaultFormData(): OaTravelApplyApi.TravelApply {
+function createDefaultFormData(): OaTravelApplyRespVO {
   return {
     status: BpmProcessInstanceStatus.NOT_START,
     items: [],

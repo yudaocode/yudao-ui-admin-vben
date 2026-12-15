@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalarySlipSendRecordApi } from '#/api/hrm/salary/slip/send-record';
+import type { HrmSalarySlipSendRecordRespVO } from '#/api/hrm/salary/slip/send-record';
 
 import { useRouter } from 'vue-router';
 
@@ -73,7 +73,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmSalarySlipSendRecordApi.SalarySlipSendRecord>,
+  } as VxeTableGridOptions<HrmSalarySlipSendRecordRespVO>,
 });
 </script>
 

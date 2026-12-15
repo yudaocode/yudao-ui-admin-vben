@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaRegularApplyApi } from '#/api/oa/regular';
+import type { OaRegularApplyRespVO } from '#/api/oa/regular';
 
 import { useRouter } from 'vue-router';
 
@@ -43,12 +43,12 @@ function handleCreate() {
 }
 
 /** 修改转正申请 */
-function handleEdit(row: OaRegularApplyApi.RegularApply) {
+function handleEdit(row: OaRegularApplyRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看转正申请详情 */
-function handleDetail(row: OaRegularApplyApi.RegularApply) {
+function handleDetail(row: OaRegularApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -64,7 +64,7 @@ function handleProcessDetail(processInstanceId?: string) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaRegularApplyApi.RegularApply) {
+async function handleSubmit(row: OaRegularApplyRespVO) {
   await submitRegularApply(row.id!, {});
   ElMessage.success('提交成功');
   handleRefresh();
@@ -97,7 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaRegularApplyApi.RegularApply>,
+  } as VxeTableGridOptions<OaRegularApplyRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceAssessmentQuotaRespVO } from '#/api/hrm/performance/assessment';
 
 import { nextTick, watch } from 'vue';
 
@@ -22,10 +22,10 @@ import { useQuotaEditGridColumns } from '../data';
 const props = defineProps<{
   allowEdit?: boolean; // 维度是否允许编辑；不允许时目标值沿用考核模板
   disabled?: boolean;
-  rows: HrmPerformanceAssessmentApi.AssessmentQuota[];
+  rows: HrmPerformanceAssessmentQuotaRespVO[];
 }>();
 const emit = defineEmits<{
-  remove: [row: HrmPerformanceAssessmentApi.AssessmentQuota];
+  remove: [row: HrmPerformanceAssessmentQuotaRespVO];
 }>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -36,7 +36,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentApi.AssessmentQuota>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentQuotaRespVO>,
 });
 
 watch(

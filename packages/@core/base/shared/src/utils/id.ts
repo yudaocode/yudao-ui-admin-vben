@@ -47,7 +47,11 @@ for (let i = 0; i <= 15; i++) {
   hexList[i] = i.toString(16);
 }
 
+/** 生成 32 位不带连字符的 UUID v4 */
 export function buildUUID(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID().replaceAll('-', '');
+  }
   let uuid = '';
   for (let i = 1; i <= 36; i++) {
     switch (i) {

@@ -4,11 +4,23 @@ import type {
 } from '#/api/infra/file';
 
 import { useAppConfig } from '@vben/hooks';
+import { $t } from '@vben/locales';
+import { RequestClient } from '@vben/request';
+
+import { message } from 'antdv-next';
 
 import { createFile, getFilePresignedUrl, uploadFile } from '#/api/infra/file';
-import { baseRequestClient } from '#/api/request';
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+// 预签名直传用独立客户端，不带令牌和租户头
+const presignedUploadClient = new RequestClient();
+// 直传不经过业务请求层，失败时在这里提示
+presignedUploadClient.addResponseInterceptor({
+  rejected: (error) => {
+    message.error($t('ui.upload.uploadError'));
+    throw error;
+  },
+});
 
 /**
  * 上传类型
@@ -49,7 +61,7 @@ export function useUpload(
       // 1.2 获取文件预签名地址
       const presignedInfo = await getFilePresignedUrl(fileName, directory);
       // 1.3 上传文件
-      await baseRequestClient.put(presignedInfo.uploadUrl, file, {
+      await presignedUploadClient.put(presignedInfo.uploadUrl, file, {
         headers: {
           'Content-Type': file.type || 'application/octet-stream',
         },

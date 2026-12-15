@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -149,7 +149,7 @@ function handleConfig() {
 async function handleExport() {
   // 发起导出
   const data = await exportBarcode(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '条码清单.xls', source: data });
+  download.excel(data, '条码清单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMailProviderApi } from '#/api/oa/mail/provider';
+import type { OaMailProviderRespVO } from '#/api/oa/mail/provider';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const list = ref<OaMailProviderApi.MailProvider[]>([]); // 启用的邮箱服务配置
+const list = ref<OaMailProviderRespVO[]>([]); // 启用的邮箱服务配置
 const options = computed(() =>
   list.value.map((item) => ({ label: item.name, value: item.id! })),
 );

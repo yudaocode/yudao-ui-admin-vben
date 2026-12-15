@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { formatDateTime, handleTree } from '@vben/utils';
 
@@ -57,18 +57,15 @@ export function useGridFormSchema(): VbenFormSchema[] {
 
 /** 构建动态表格列 */
 export function buildGridColumns(
-  optionHeaders?: HrmSalaryOptionApi.SalaryOption[],
-): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>['columns'] {
+  optionHeaders?: HrmSalaryOptionRespVO[],
+): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>['columns'] {
   const optionColumns = getSalaryLeafOptions(optionHeaders).map((option) => ({
     align: 'right' as const,
     field: `option-${option.code}`,
     minWidth: 120,
     title: option.name,
-    formatter: ({
-      row,
-    }: {
-      row: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord;
-    }) => formatHrmMoney(getSalaryOptionValue(row, option.code)),
+    formatter: ({ row }: { row: HrmSalaryMonthEmployeeRecordRespVO }) =>
+      formatHrmMoney(getSalaryOptionValue(row, option.code)),
   }));
   return [
     {
@@ -112,8 +109,8 @@ export function buildGridColumns(
 
 /** 在线编辑工资字段 */
 export function buildEditableGridColumns(
-  options: Array<Pick<HrmSalaryOptionApi.SalaryOption, 'code' | 'name'>>,
-): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>['columns'] {
+  options: Array<Pick<HrmSalaryOptionRespVO, 'code' | 'name'>>,
+): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>['columns'] {
   return [
     { field: 'employeeName', fixed: 'left', title: '员工姓名', minWidth: 150 },
     { field: 'jobNumber', fixed: 'left', title: '工号', width: 120 },

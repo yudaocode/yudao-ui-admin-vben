@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupPoint } from '#/api/hrm/attendance/group';
 
 import { ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { usePointFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceGroupPointForm' });
 
 const emit = defineEmits<{
-  confirm: [point: HrmAttendanceGroupApi.Point, index?: number];
+  confirm: [point: HrmAttendanceGroupPoint, index?: number];
 }>();
 
 const editIndex = ref<number>();
@@ -54,7 +54,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     emit(
       'confirm',
-      (await formApi.getValues()) as HrmAttendanceGroupApi.Point,
+      (await formApi.getValues()) as HrmAttendanceGroupPoint,
       editIndex.value,
     );
     await modalApi.close();

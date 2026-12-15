@@ -34,7 +34,7 @@ import {
   isMjGridButton,
   isMjHiddenButton,
   isMjInpaintButton,
-} from '#/views/ai1/creation/image/constants';
+} from '#/views/ai1/utils';
 
 /** AI 绘图：作品卡片（我的作品可操作；图片市场只读） */
 defineOptions({ name: 'AiImageCard' });

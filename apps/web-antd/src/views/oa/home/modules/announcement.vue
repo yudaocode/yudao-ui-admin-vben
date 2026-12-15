@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { TableColumnsType } from 'ant-design-vue';
 
-import type { OaAnnouncementApi } from '#/api/oa/announcement';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -23,7 +23,7 @@ defineOptions({ name: 'OaHomeAnnouncement' });
 const { push } = useRouter();
 const loading = ref(false); // 区块加载中
 const loadError = ref(false); // 区块加载失败
-const list = ref<OaAnnouncementApi.Announcement[]>([]); // 公告列表
+const list = ref<OaAnnouncementRespVO[]>([]); // 公告列表
 
 const [DetailModal, detailModalApi] = useVbenModal({
   connectedComponent: OaAnnouncementDetail,

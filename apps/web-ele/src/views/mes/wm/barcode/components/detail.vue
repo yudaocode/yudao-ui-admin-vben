@@ -62,7 +62,6 @@ async function openByBusiness(
     }
   } catch {
     barcodeData.value = { bizCode, bizId, bizName, bizType, content: '' };
-    ElMessage.error('加载条码数据失败');
   }
 }
 

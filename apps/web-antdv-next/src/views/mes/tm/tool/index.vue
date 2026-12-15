@@ -7,7 +7,7 @@ import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, Card, message } from 'antdv-next';
 
@@ -70,7 +70,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     toolTypeId: selectedToolTypeId.value,
   });
-  downloadFileFromBlobPart({ fileName: '工具.xls', source: data });
+  download.excel(data, '工具.xls');
 }
 
 /** 工具类型选中变化 */

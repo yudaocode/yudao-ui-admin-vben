@@ -2,7 +2,10 @@
 import type { HrmRecruitCandidateStatusValue } from '@vben/constants';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type {
+  HrmRecruitCandidateRespVO,
+  HrmRecruitStatusCountRespVO,
+} from '#/api/hrm/recruit/candidate';
 import type { ActionItem } from '#/components/table-action';
 
 import { computed, onMounted, ref } from 'vue';
@@ -62,7 +65,7 @@ const route = useRoute();
 const { hasAccessByCodes } = useAccess();
 
 const activeStatus = ref('all');
-const statusCounts = ref<HrmRecruitCandidateApi.StatusCount[]>([]);
+const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([]);
 const checkedIds = ref<number[]>([]);
 
 const statusTabOptions = computed(() => {
@@ -220,7 +223,7 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: HrmRecruitCandidateApi.RecruitCandidate) {
+function handleEdit(row: HrmRecruitCandidateRespVO) {
   formModalApi.setData(row).open();
 }
 
@@ -261,9 +264,7 @@ function openBatchInterview() {
 }
 
 /** 登记面试结果 */
-async function openInterviewResult(
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
-) {
+async function openInterviewResult(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.interviewId) {
     ElMessage.warning('请先安排面试');
     return;
@@ -273,9 +274,7 @@ async function openInterviewResult(
 }
 
 /** 更改面试安排 */
-async function openInterviewChange(
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
-) {
+async function openInterviewChange(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id || !candidate.interviewId) {
     return;
   }
@@ -290,9 +289,7 @@ async function openInterviewChange(
 }
 
 /** 取消面试 */
-async function openInterviewCancel(
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
-) {
+async function openInterviewCancel(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.interviewId) {
     return;
   }
@@ -323,7 +320,7 @@ function openBatchChannelForm() {
 }
 
 /** 淘汰 */
-function openEliminateForm(candidate: HrmRecruitCandidateApi.RecruitCandidate) {
+function openEliminateForm(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id) {
     return;
   }
@@ -336,7 +333,7 @@ function openBatchEliminateForm() {
 }
 
 /** 转员工 */
-function openEntryForm(candidate: HrmRecruitCandidateApi.RecruitCandidate) {
+function openEntryForm(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.id) {
     return;
   }
@@ -373,9 +370,7 @@ function openEntryForm(candidate: HrmRecruitCandidateApi.RecruitCandidate) {
 }
 
 /** 确认入职 */
-function handleConfirmEntry(
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
-) {
+function handleConfirmEntry(candidate: HrmRecruitCandidateRespVO) {
   if (!candidate.employeeId) {
     return;
   }
@@ -391,7 +386,7 @@ function openCleanForm() {
 
 /** 获得候选人的主操作 */
 function getPrimaryAction(
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
+  candidate: HrmRecruitCandidateRespVO,
 ): undefined | { command: string; label: string } {
   if (
     hasAccessByCodes(['hrm:recruit:interview:update']) &&
@@ -436,7 +431,7 @@ function getPrimaryAction(
 }
 
 /** 获得候选人的更多操作 */
-function getMoreActions(candidate: HrmRecruitCandidateApi.RecruitCandidate) {
+function getMoreActions(candidate: HrmRecruitCandidateRespVO) {
   const actions: Array<{ command: string; label: string }> = [];
   if (
     hasAccessByCodes(['hrm:recruit:interview:update']) &&
@@ -487,7 +482,7 @@ function getMoreActions(candidate: HrmRecruitCandidateApi.RecruitCandidate) {
 /** 主操作 */
 async function handlePrimaryAction(
   command: string,
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
+  candidate: HrmRecruitCandidateRespVO,
 ) {
   if (command === 'interview-result') {
     await openInterviewResult(candidate);
@@ -513,7 +508,7 @@ async function handlePrimaryAction(
 /** 更多操作 */
 async function handleMoreCommand(
   command: string,
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
+  candidate: HrmRecruitCandidateRespVO,
 ) {
   if (command === 'primary-pass') {
     await handleStatus(candidate, HrmRecruitCandidateStatus.PRIMARY_PASS);
@@ -550,7 +545,7 @@ async function handleMoreCommand(
 
 /** 修改状态 */
 async function handleStatus(
-  candidate: HrmRecruitCandidateApi.RecruitCandidate,
+  candidate: HrmRecruitCandidateRespVO,
   status: HrmRecruitCandidateStatusValue,
 ) {
   if (!candidate.id) {
@@ -562,7 +557,7 @@ async function handleStatus(
 }
 
 /** 删除 */
-async function handleDelete(row: HrmRecruitCandidateApi.RecruitCandidate) {
+async function handleDelete(row: HrmRecruitCandidateRespVO) {
   if (!row.id) {
     return;
   }
@@ -604,7 +599,7 @@ async function handleBatchSuccess() {
 }
 
 /** 行操作 actions */
-function getRowActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
+function getRowActions(row: HrmRecruitCandidateRespVO) {
   const primary = getPrimaryAction(row);
   const actions: ActionItem[] = [
     {
@@ -629,7 +624,7 @@ function getRowActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
 }
 
 /** 行更多操作 */
-function getRowDropDownActions(row: HrmRecruitCandidateApi.RecruitCandidate) {
+function getRowDropDownActions(row: HrmRecruitCandidateRespVO) {
   return getMoreActions(row).map((action) => ({
     label: action.label,
     type: (action.command === 'delete' ? 'danger' : 'primary') as
@@ -714,7 +709,7 @@ function getBatchDropDownActions() {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmRecruitCandidateApi.RecruitCandidate[];
+  records: HrmRecruitCandidateRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -761,7 +756,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmRecruitCandidateApi.RecruitCandidate>,
+  } as VxeTableGridOptions<HrmRecruitCandidateRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

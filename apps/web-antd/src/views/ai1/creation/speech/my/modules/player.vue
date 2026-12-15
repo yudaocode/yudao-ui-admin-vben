@@ -4,10 +4,11 @@ import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import { Button, message, Slider } from 'ant-design-vue';
 
-import { downloadSpeech, formatMusicDuration } from '#/views/ai1/utils';
+import { downloadSpeech } from '#/views/ai1/utils';
 
 /** AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 */
 defineOptions({ name: 'AiSpeechPlayer' });
@@ -196,7 +197,7 @@ onDeactivated(() => audioRef.value?.pause());
     <!-- 进度 -->
     <div class="flex min-w-0 flex-1 items-center gap-2.5">
       <span class="w-11 text-right text-xs text-gray-500">
-        {{ formatMusicDuration(currentTime) }}
+        {{ formatSeconds(currentTime) }}
       </span>
       <Slider
         :value="sliderValue"
@@ -208,7 +209,7 @@ onDeactivated(() => audioRef.value?.pause());
         @change="handleSeek"
       />
       <span class="w-11 text-xs text-gray-500">
-        {{ duration ? formatMusicDuration(duration) : '' }}
+        {{ duration ? formatSeconds(duration) : '' }}
       </span>
     </div>
 

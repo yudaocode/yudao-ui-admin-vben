@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSupplyItemApi } from '#/api/oa/supply/item';
+import type { OaSupplyItemRespVO } from '#/api/oa/supply/item';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
@@ -40,17 +40,17 @@ async function handleCreate() {
 }
 
 /** 编辑办公用品 */
-function handleEdit(row: OaSupplyItemApi.SupplyItem) {
+function handleEdit(row: OaSupplyItemRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 办公用品入库 */
-function handleStockIn(row: OaSupplyItemApi.SupplyItem) {
+function handleStockIn(row: OaSupplyItemRespVO) {
   stockFormModalApi.setData(row).open();
 }
 
 /** 删除办公用品 */
-async function handleDelete(row: OaSupplyItemApi.SupplyItem) {
+async function handleDelete(row: OaSupplyItemRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSupplyItemApi.SupplyItem>,
+  } as VxeTableGridOptions<OaSupplyItemRespVO>,
 });
 </script>
 

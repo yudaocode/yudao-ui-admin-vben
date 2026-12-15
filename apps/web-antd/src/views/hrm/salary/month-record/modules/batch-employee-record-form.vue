@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { nextTick, ref } from 'vue';
 
@@ -29,11 +29,9 @@ const emit = defineEmits(['success']);
 
 const edited = ref(false);
 const editedEmployeeIdSet = ref<Set<number>>(new Set());
-const list = ref<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord[]>(
-  [],
-);
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]);
 const editableOptions = ref<
-  NonNullable<HrmSalaryMonthRecordApi.SalaryMonthRecord['optionHeaders']>
+  NonNullable<HrmSalaryMonthRecordRespVO['optionHeaders']>
 >([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -45,7 +43,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -104,7 +102,7 @@ const [Modal, modalApi] = useVbenModal({
         employeeName?: string;
         jobNumber?: string;
       };
-      record: HrmSalaryMonthRecordApi.SalaryMonthRecord;
+      record: HrmSalaryMonthRecordRespVO;
     };
     if (!record?.id) return;
     modalApi.lock();
@@ -138,7 +136,7 @@ function handleOptionChange(employeeRecordId?: number) {
 }
 
 function handleOptionUpdate(
-  record: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord,
+  record: HrmSalaryMonthEmployeeRecordRespVO,
   optionCode: number,
   value: null | number,
 ) {

@@ -9,12 +9,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEmpty,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
 
 import {
   Button,
@@ -147,7 +142,7 @@ async function handleExport() {
   try {
     exportLoading.value = true;
     const data = await exportDemo01Contact(queryParams);
-    downloadFileFromBlobPart({ fileName: '示例联系人.xls', source: data });
+    download.excel(data, '示例联系人.xls');
   } finally {
     exportLoading.value = false;
   }

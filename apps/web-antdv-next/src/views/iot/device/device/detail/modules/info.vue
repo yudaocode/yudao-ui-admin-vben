@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '#/api/iot/device/device';
+import type {
+  IotDeviceAuthInfoRespVO,
+  IotDeviceRespVO,
+} from '#/api/iot/device/device';
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
 import { computed, ref } from 'vue';
@@ -34,9 +37,7 @@ const props = defineProps<Props>();
 
 const authDialogVisible = ref(false);
 const authPasswordVisible = ref(false);
-const authInfo = ref<IotDeviceAuthInfoRespVO>(
-  {} as IotDeviceAuthInfoRespVO,
-);
+const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO);
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>();
 
 const hasLocation = computed(() => {
@@ -66,12 +67,8 @@ async function copyToClipboard(text: string) {
 /** 打开设备认证信息弹框 */
 async function handleAuthInfoDialogOpen() {
   if (!props.device.id) return;
-  try {
-    authInfo.value = await getDeviceAuthInfo(props.device.id);
-    authDialogVisible.value = true;
-  } catch {
-    message.error('获取设备认证信息失败，请检查网络连接或联系管理员');
-  }
+  authInfo.value = await getDeviceAuthInfo(props.device.id);
+  authDialogVisible.value = true;
 }
 
 /** 关闭设备认证信息弹框 */

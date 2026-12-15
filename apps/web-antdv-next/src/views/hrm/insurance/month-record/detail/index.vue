@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthRecordApi } from '#/api/hrm/insurance/month-record';
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceMonthRecordRespVO } from '#/api/hrm/insurance/month-record';
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '#/api/hrm/insurance/month-record/employee';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -46,11 +46,9 @@ const tabs = useTabs();
 
 const monthRecordId = parseId(route.params.id) as number;
 const recordLoading = ref(true);
-const monthRecord = ref<HrmInsuranceMonthRecordApi.InsuranceMonthRecord>({});
+const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({});
 const checkedIds = ref<number[]>([]);
-const selectedRows = ref<
-  HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord[]
->([]);
+const selectedRows = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]);
 const activeStatus = ref<number>(HrmInsuranceEmployeeStatus.NORMAL);
 
 const editable = computed(
@@ -60,13 +58,10 @@ const editable = computed(
 const stoppableSelectedIds = computed(() =>
   selectedRows.value
     .filter(
-      (row: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord) =>
+      (row: HrmInsuranceMonthEmployeeRecordRespVO) =>
         row.status === HrmInsuranceEmployeeStatus.NORMAL,
     )
-    .map(
-      (row: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord) =>
-        row.id!,
-    )
+    .map((row: HrmInsuranceMonthEmployeeRecordRespVO) => row.id!)
     .filter(Boolean),
 );
 
@@ -114,9 +109,7 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleEditEmployee(
-  row: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord,
-) {
+function handleEditEmployee(row: HrmInsuranceMonthEmployeeRecordRespVO) {
   employeeRecordModalApi.setData(row).open();
 }
 
@@ -133,7 +126,7 @@ function handleStatusChange(status: number) {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord[];
+  records: HrmInsuranceMonthEmployeeRecordRespVO[];
 }) {
   selectedRows.value = records;
   checkedIds.value = records.map((row) => row.id!).filter(Boolean);
@@ -170,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

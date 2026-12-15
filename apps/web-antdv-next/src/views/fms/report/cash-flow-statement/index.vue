@@ -14,7 +14,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { DocAlert, Page } from '@vben/common-ui';
 import { FMS_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Alert, Button, InputNumber, message, Tooltip } from 'antdv-next';
 
@@ -124,10 +124,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportCashFlowStatement(queryParams);
-    downloadFileFromBlobPart({
-      fileName: `现金流量表-${periodLabel.value}.xls`,
-      source: data,
-    });
+    download.excel(data, `现金流量表-${periodLabel.value}.xls`);
   } finally {
     exportLoading.value = false;
   }

@@ -31,10 +31,10 @@ import {
 } from '#/api/mall/promotion/bargain/bargain-activity';
 import { $t } from '#/locales';
 import {
-  getPropertyList,
   SpuAndSkuList,
   SpuSkuSelect,
 } from '#/views/mall/product/spu/components';
+import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';
 

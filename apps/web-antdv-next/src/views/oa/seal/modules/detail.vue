@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSealApi } from '#/api/oa/seal';
+import type { OaSealRespVO } from '#/api/oa/seal';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<OaSealApi.Seal>(); // 印章详情
+const formData = ref<OaSealRespVO>(); // 印章详情
 
 const [Descriptions] = useDescription({
   bordered: true,

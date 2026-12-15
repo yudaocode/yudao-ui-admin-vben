@@ -2,14 +2,15 @@
 import type { UploadFile, UploadProps } from 'ant-design-vue';
 
 import type { MpDraftArticle } from '#/api/mp/draft';
+import type { MpMaterialUploadRespVO } from '#/api/mp/material';
 
 import { computed, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 
-import { Button, Image, message, Modal, Upload } from 'ant-design-vue';
+import { Button, Image, Modal, Upload } from 'ant-design-vue';
 
+import { uploadPermanentMaterial } from '#/api/mp/material';
 import { WxMaterialSelect } from '#/views/mp/components';
 import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
 
@@ -25,11 +26,6 @@ const emit = defineEmits<{
   'update:modelValue': [value: MpDraftArticle];
 }>();
 
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-permanent`; // 上传永久素材的地址
-const accessStore = useAccessStore();
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
 const newsItem = computed<MpDraftArticle>({
   get() {
     return props.modelValue;
@@ -40,15 +36,6 @@ const newsItem = computed<MpDraftArticle>({
 });
 
 const dialogVisible = ref(false);
-
-interface CoverUploadResponse {
-  code?: number;
-  data?: {
-    mediaId?: unknown;
-    url?: unknown;
-  };
-  msg?: string;
-}
 
 const fileList = ref<UploadFile[]>([]);
 const uploadData = computed(() => ({
@@ -72,44 +59,40 @@ function onMaterialSelected(item: any) {
 const onBeforeUpload = (file: UploadFile) =>
   useBeforeUpload(UploadType.Image, 2)(file as any);
 
+/** 自定义上传：上传永久素材 */
+const customRequest: UploadProps['customRequest'] = (options) => {
+  const { file, onError, onProgress, onSuccess } = options;
+  uploadPermanentMaterial(file as File, uploadData.value, (e) => {
+    const percent = e.total ? Math.trunc((e.loaded / e.total) * 100) : 0;
+    onProgress?.({ percent });
+  })
+    .then((res) => onSuccess?.(res))
+    .catch(onError);
+};
+
 /** 上传状态处理 */
 const onUploadChange: UploadProps['onChange'] = (info) => {
   fileList.value = info.fileList;
-  const result = parseCoverUploadChange<CoverUploadResponse>(info);
+  const result = parseCoverUploadChange<MpMaterialUploadRespVO>(info);
   if (result.error) {
-    onUploadError(result.error);
+    onUploadError();
   } else if (result.response) {
     onUploadSuccess(result.response);
   }
 };
 
 /** 上传成功处理 */
-function onUploadSuccess(res: CoverUploadResponse) {
-  const data = res.data;
-  if (
-    res.code !== 0 ||
-    !data ||
-    typeof data.mediaId !== 'string' ||
-    typeof data.url !== 'string'
-  ) {
-    fileList.value = [];
-    const errorMessage =
-      res.code === 0 ? '上传响应格式错误' : res.msg || '上传失败';
-    message.error(`上传出错：${errorMessage}`);
-    return false;
-  }
-
+function onUploadSuccess(res: MpMaterialUploadRespVO) {
   // 重置上传文件的表单
   fileList.value = [];
   // 设置草稿的封面字段
-  newsItem.value.thumbMediaId = data.mediaId;
-  newsItem.value.thumbUrl = data.url;
+  newsItem.value.thumbMediaId = res.mediaId;
+  newsItem.value.thumbUrl = res.url;
 }
 
 /** 上传失败处理 */
-function onUploadError(err: Error) {
+function onUploadError() {
   fileList.value = [];
-  message.error(`上传失败: ${err.message}`);
 }
 </script>
 
@@ -132,10 +115,8 @@ function onUploadError(err: Error) {
       <div class="m-[5px]">
         <div class="flex items-center justify-center">
           <Upload
-            :action="UPLOAD_URL"
-            :headers="HEADERS"
+            :custom-request="customRequest"
             :file-list="fileList"
-            :data="uploadData"
             :before-upload="onBeforeUpload"
             @change="onUploadChange"
           >

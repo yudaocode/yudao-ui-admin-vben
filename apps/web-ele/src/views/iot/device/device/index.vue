@@ -15,7 +15,7 @@ import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, isEmpty, parseId } from '@vben/utils';
+import { download, isEmpty, parseId } from '@vben/utils';
 
 import {
   ElButton,
@@ -174,12 +174,8 @@ function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
 
 /** 导出设备 */
 async function handleExport() {
-  const data = await exportDevice({
-    ...queryParams.value,
-    pageNo: 1,
-    pageSize: 999_999,
-  });
-  downloadFileFromBlobPart({ fileName: '物联网设备.xls', source: data });
+  const data = await exportDevice(queryParams.value);
+  download.excel(data, '物联网设备.xls');
 }
 
 /** 导入设备 */

@@ -40,7 +40,7 @@ async function getDetail(productId: number) {
       detailData.value.deviceCount = deviceCount;
     }
   } catch {
-    ElMessage.error('获取产品详情失败');
+    // 不阻断页签参数的处理和设备数量的查询
   } finally {
     loading.value = false;
   }
@@ -51,7 +51,6 @@ async function getDeviceCountData(productId: number) {
   try {
     return await getDeviceCount(productId);
   } catch {
-    ElMessage.error('获取设备数量失败');
     return 0;
   }
 }

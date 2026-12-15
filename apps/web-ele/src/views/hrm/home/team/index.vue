@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type {
+  HrmHomeCalendarItemRespVO,
+  HrmTeamHomeStatisticsRespVO,
+} from '#/api/hrm/home';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -22,7 +25,7 @@ defineOptions({ name: 'HrmTeamHome' });
 
 const router = useRouter();
 const loading = ref(false);
-const summary = ref<HrmHomeApi.TeamHomeStatisticsResp>();
+const summary = ref<HrmTeamHomeStatisticsRespVO>();
 const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>();
 
 /** 获得团队工作台统计 */
@@ -36,12 +39,12 @@ async function getSummary() {
 }
 
 /** 团队日历中的员工事项支持跳转详情 */
-function isCalendarItemClickable(item: HrmHomeApi.HomeCalendarItem) {
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
   return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId;
 }
 
 /** 打开下属员工档案 */
-function openCalendarItem(item: HrmHomeApi.HomeCalendarItem) {
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
   if (item.typeId) {
     router.push({ name: 'HrmEmployeeDetail', params: { id: item.typeId } });
   }

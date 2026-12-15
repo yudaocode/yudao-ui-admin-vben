@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import type { FormRules } from 'element-plus';
 
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 import type { AiModelRespVO } from '#/api/ai1/model';
 
@@ -18,6 +16,7 @@ import {
   DICT_TYPE,
   isAiMusicRunning,
 } from '@vben/constants';
+import { formatSeconds } from '@vben/utils';
 
 import {
   ElButton,
@@ -256,7 +255,7 @@ defineExpose({ open });
       </ElTableColumn>
       <ElTableColumn label="时长" width="80" align="center">
         <template #default="{ row }">
-          {{ row.duration ? `${Math.round(row.duration)} 秒` : '' }}
+          {{ formatSeconds(row.duration) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="操作" width="80" align="center">

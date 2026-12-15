@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsSalarySurvey } from '#/api/hrm/home';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -16,7 +16,7 @@ import { getSalaryDeptPieChartOptions } from '../chart-options';
 defineOptions({ name: 'HrmHomeSalarySurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeSalarySurvey;
+  survey?: HrmHrHomeStatisticsSalarySurvey;
 }>();
 
 const router = useRouter();

@@ -5,6 +5,7 @@ import type { AiDramaProjectRespVO } from '#/api/ai1/creation/drama/project';
 import { confirm } from '@vben/common-ui';
 import { AiDramaStatusEnum, DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -15,7 +16,6 @@ import {
 } from '#/api/ai1/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import { formatDramaDuration } from '#/views/ai1/utils';
 
 import {
   useProjectGridColumns,
@@ -86,7 +86,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           class="inline-flex items-center text-primary"
         >
           <IconifyIcon icon="lucide:circle-play" class="mr-1" />
-          {{ formatDramaDuration(row.composeDuration) }}
+          {{ formatSeconds(row.composeDuration) }}
         </a>
         <DictTag
           v-else-if="row.composeStatus"

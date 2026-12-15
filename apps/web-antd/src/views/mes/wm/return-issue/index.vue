@@ -5,7 +5,7 @@ import type { MesWmReturnIssueRespVO } from '#/api/mes/wm/return-issue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmReturnIssueStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -89,7 +89,7 @@ async function handleCancel(row: MesWmReturnIssueRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportReturnIssue(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产退料单.xls', source: data });
+  download.excel(data, '生产退料单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

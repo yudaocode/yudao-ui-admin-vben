@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactApi } from '#/api/oa/contact';
+import type { OaContactRespVO } from '#/api/oa/contact';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<OaContactApi.Contact>(); // 联系人详情
+const formData = ref<OaContactRespVO>(); // 联系人详情
 
 const [Descriptions] = useDescription({
   bordered: true,

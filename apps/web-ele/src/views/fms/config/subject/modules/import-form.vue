@@ -12,7 +12,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   ElButton,
@@ -72,7 +72,7 @@ async function handleDownloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getSubjectImportTemplate();
-    downloadFileFromBlobPart({ fileName: '科目导入模板.xlsx', source: data });
+    download.excel(data, '科目导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }

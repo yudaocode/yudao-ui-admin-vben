@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaFilePermissionApi } from '#/api/oa/file/permission';
+import type { OaFilePermissionRespVO } from '#/api/oa/file/permission';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
 
@@ -37,7 +37,7 @@ const [PermissionFormModal, permissionFormModalApi] = useVbenModal({
 });
 
 /** 获得共享对象名称 */
-function getSubjectName(row: OaFilePermissionApi.FilePermission) {
+function getSubjectName(row: OaFilePermissionRespVO) {
   const name =
     row.subjectType === OA_FILE_SUBJECT_TYPE.USER
       ? userList.value.find((item) => item.id === row.subjectId)?.nickname
@@ -60,11 +60,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaFilePermissionApi.FilePermission>,
+  } as VxeTableGridOptions<OaFilePermissionRespVO>,
 });
 
 /** 打开新增、修改表单 */
-function openForm(formType: string, row?: OaFilePermissionApi.FilePermission) {
+function openForm(formType: string, row?: OaFilePermissionRespVO) {
   permissionFormModalApi
     .setData({ formType, nodeId: nodeId.value, row })
     .open();

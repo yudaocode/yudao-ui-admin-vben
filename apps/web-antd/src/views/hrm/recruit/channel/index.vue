@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -41,19 +41,19 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: HrmRecruitChannelApi.RecruitChannel) {
+function handleEdit(row: HrmRecruitChannelRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除 */
-function handleDelete(row: HrmRecruitChannelApi.RecruitChannel) {
+function handleDelete(row: HrmRecruitChannelRespVO) {
   deleteModalApi.setData(row).open();
 }
 
 /** 状态切换 */
 async function handleStatusChange(
   newStatus: number,
-  row: HrmRecruitChannelApi.RecruitChannel,
+  row: HrmRecruitChannelRespVO,
 ): Promise<boolean | undefined> {
   try {
     await confirm(
@@ -94,7 +94,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmRecruitChannelApi.RecruitChannel>,
+  } as VxeTableGridOptions<HrmRecruitChannelRespVO>,
 });
 </script>
 

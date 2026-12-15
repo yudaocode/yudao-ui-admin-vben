@@ -11,12 +11,11 @@ import {
   isAiMusicRunning,
 } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatSeconds } from '@vben/utils';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-import { formatMusicDuration } from '#/views/ai1/utils';
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -140,7 +139,7 @@ export function useGridColumns(): VxeTableGridOptions<AiMusicRespVO>['columns'] 
       field: 'duration',
       title: '时长',
       width: 80,
-      formatter: ({ cellValue }) => formatMusicDuration(cellValue),
+      formatter: ({ cellValue }) => formatSeconds(cellValue),
     },
     {
       field: 'publicStatus',
@@ -240,7 +239,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'duration',
       label: '时长',
-      render: (val) => formatMusicDuration(val),
+      render: (val) => formatSeconds(val),
     },
     {
       field: 'playCount',
@@ -262,7 +261,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
         const extendSeconds = data?.extendSeconds;
         return extendSeconds === undefined || extendSeconds === null
           ? String(val)
-          : `${val}（从 ${formatMusicDuration(extendSeconds)} 续写）`;
+          : `${val}（从 ${formatSeconds(extendSeconds)} 续写）`;
       },
     },
     {

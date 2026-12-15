@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeProjectUpdateReqVO,
+} from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ const emit = defineEmits(['success']);
 const recordIds = ref<number[]>([]);
 const schemeId = ref<number>();
 const schemeType = ref<number>();
-const projectList = ref<HrmInsuranceMonthEmployeeRecordApi.Project[]>([]);
+const projectList = ref<HrmInsuranceMonthEmployeeProjectRespVO[]>([]);
 const isProportionScheme = computed(
   () => schemeType.value === HrmInsuranceSchemeType.PROPORTION,
 );
@@ -35,7 +38,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-function buildProjectUpdateList(): HrmInsuranceMonthEmployeeRecordApi.ProjectUpdateReq[] {
+function buildProjectUpdateList(): HrmInsuranceMonthEmployeeProjectUpdateReqVO[] {
   return projectList.value.map((project) => ({
     schemeProjectId: project.schemeProjectId!,
     ...(isProportionScheme.value
@@ -47,9 +50,7 @@ function buildProjectUpdateList(): HrmInsuranceMonthEmployeeRecordApi.ProjectUpd
   }));
 }
 
-async function handleSchemeChange(
-  scheme?: HrmInsuranceSchemeApi.InsuranceScheme,
-) {
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   schemeId.value = scheme?.id;
   if (!scheme?.id) {
     projectList.value = [];

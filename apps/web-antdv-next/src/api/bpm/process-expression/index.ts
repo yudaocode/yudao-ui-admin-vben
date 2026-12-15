@@ -27,7 +27,9 @@ export interface BpmProcessExpressionRespVO {
 }
 
 /** 查询流程表达式分页 */
-export function getProcessExpressionPage(params: BpmProcessExpressionPageReqVO) {
+export function getProcessExpressionPage(
+  params: BpmProcessExpressionPageReqVO,
+) {
   return requestClient.get<PageResult<BpmProcessExpressionRespVO>>(
     '/bpm/process-expression/page',
     { params },
@@ -56,11 +58,4 @@ export function deleteProcessExpression(id: number) {
   return requestClient.delete<boolean>(
     `/bpm/process-expression/delete?id=${id}`,
   );
-}
-
-/** 导出流程表达式 Excel（后端暂无 export-excel 接口，保留现有调用） */
-export function exportProcessExpression(params: BpmProcessExpressionPageReqVO) {
-  return requestClient.download('/bpm/process-expression/export-excel', {
-    params,
-  });
 }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type { HrmPerformanceArchiveEmployeeRespVO } from '#/api/hrm/performance/assessment';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -56,19 +56,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'employeeId', isHover: true },
     checkboxConfig: { highlight: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentApi.PerformanceArchiveEmployee>,
+  } as VxeTableGridOptions<HrmPerformanceArchiveEmployeeRespVO>,
   gridEvents: {
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceArchiveEmployee[];
+      records: HrmPerformanceArchiveEmployeeRespVO[];
     }) => {
       checkedEmployeeIds.value = records.map((r) => r.employeeId);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentApi.PerformanceArchiveEmployee[];
+      records: HrmPerformanceArchiveEmployeeRespVO[];
     }) => {
       checkedEmployeeIds.value = records.map((r) => r.employeeId);
     },

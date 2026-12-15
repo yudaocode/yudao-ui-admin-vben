@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { ref, watch } from 'vue';
 
@@ -16,7 +16,7 @@ defineOptions({ name: 'HrmAttendanceLeaveProcessDetail' });
 const props = defineProps<{ id: string }>();
 
 const loading = ref(false);
-const leave = ref<HrmAttendanceLeaveApi.AttendanceLeave>();
+const leave = ref<HrmAttendanceLeaveRespVO>();
 
 async function loadLeave() {
   const id = parseId(props.id);

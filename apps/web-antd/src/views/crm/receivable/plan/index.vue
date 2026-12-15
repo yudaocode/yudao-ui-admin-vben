@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Tabs } from 'ant-design-vue';
 
@@ -80,7 +80,7 @@ async function handleExport() {
     sceneType: Number(sceneType.value),
     ...formValues,
   });
-  downloadFileFromBlobPart({ fileName: '回款计划.xls', source: data });
+  download.excel(data, '回款计划.xls');
 }
 
 /** 基于回款计划新增回款 */

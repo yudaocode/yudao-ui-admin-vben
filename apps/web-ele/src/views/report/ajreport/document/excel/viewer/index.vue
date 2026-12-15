@@ -44,7 +44,7 @@ import {
   AjUniverSheet as UniverSheet,
   XLSX_IO_MODE,
 } from '@vben/plugins/ajreport/runtime';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   ElButton,
@@ -743,10 +743,7 @@ async function handleExport(
       ? await encodeBrowserXlsx()
       : { blob: await fetchExportFile(exportType), warnings: [] as string[] };
     if (result) {
-      downloadFileFromBlobPart({
-        fileName,
-        source: new Blob([result.blob], { type: mimeType }),
-      });
+      download.file(result.blob, fileName, mimeType);
       if (result.warnings.length > 0) {
         ElNotification.warning({
           message: `文件已导出，但以下内容可能没有保留：${result.warnings.join('；')}`,

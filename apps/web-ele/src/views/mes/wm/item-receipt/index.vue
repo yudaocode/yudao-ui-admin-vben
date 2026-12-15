@@ -5,7 +5,7 @@ import type { MesWmItemReceiptRespVO } from '#/api/mes/wm/item-receipt';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmItemReceiptStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -83,7 +83,7 @@ async function handleCancel(row: MesWmItemReceiptRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportItemReceipt(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '采购入库单.xls', source: data });
+  download.excel(data, '采购入库单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

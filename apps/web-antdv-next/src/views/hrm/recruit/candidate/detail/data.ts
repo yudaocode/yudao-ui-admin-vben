@@ -1,5 +1,5 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -109,7 +109,7 @@ export function useRecruitInfoSchema(): DescriptionItemSchema[] {
 }
 
 /** 面试记录表格列 */
-export function useInterviewColumns(): VxeTableGridOptions<HrmRecruitInterviewApi.RecruitInterview>['columns'] {
+export function useInterviewColumns(): VxeTableGridOptions<HrmRecruitInterviewRespVO>['columns'] {
   return [
     { field: 'stageNumber', title: '面试轮次', width: 100 },
     {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { computed } from 'vue';
 
@@ -9,7 +9,7 @@ import { Select } from 'ant-design-vue';
 defineOptions({ name: 'OaMailAccountSelect' });
 
 const props = defineProps<{
-  accounts: OaMailAccountApi.MailAccount[];
+  accounts: OaMailAccountRespVO[];
   disabled?: boolean;
 }>();
 

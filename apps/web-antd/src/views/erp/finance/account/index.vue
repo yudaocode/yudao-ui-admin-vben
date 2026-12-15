@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpAccountRespVO } from '#/api/erp/finance/account';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -55,7 +55,7 @@ async function handleDelete(row: ErpAccountRespVO) {
 /** 导出结算账户 */
 async function handleExport() {
   const data = await exportAccount(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '结算账户信息.xls', source: data });
+  download.excel(data, '结算账户信息.xls');
 }
 
 /** 更新结算账户默认状态 */

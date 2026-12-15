@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSealApplyApi } from '#/api/oa/seal/apply';
+import type { OaSealApplyRespVO } from '#/api/oa/seal/apply';
 
 import { useRouter } from 'vue-router';
 
@@ -48,17 +48,17 @@ function handleCreate() {
 }
 
 /** 编辑用印申请 */
-function handleEdit(row: OaSealApplyApi.SealApply) {
+function handleEdit(row: OaSealApplyRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看用印申请详情 */
-function handleDetail(row: OaSealApplyApi.SealApply) {
+function handleDetail(row: OaSealApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 查看审批进度 */
-function handleProcessDetail(row: OaSealApplyApi.SealApply) {
+function handleProcessDetail(row: OaSealApplyRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -66,21 +66,21 @@ function handleProcessDetail(row: OaSealApplyApi.SealApply) {
 }
 
 /** 提交用印申请 */
-async function handleSubmit(row: OaSealApplyApi.SealApply) {
+async function handleSubmit(row: OaSealApplyRespVO) {
   await submitSealApply(row.id!);
   ElMessage.success('提交成功');
   handleRefresh();
 }
 
 /** 撤销用印申请 */
-async function handleCancel(row: OaSealApplyApi.SealApply) {
+async function handleCancel(row: OaSealApplyRespVO) {
   await cancelSealApply(row.id!);
   ElMessage.success('撤销成功');
   handleRefresh();
 }
 
 /** 删除用印申请 */
-async function handleDelete(row: OaSealApplyApi.SealApply) {
+async function handleDelete(row: OaSealApplyRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.no]),
   });
@@ -120,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSealApplyApi.SealApply>,
+  } as VxeTableGridOptions<OaSealApplyRespVO>,
 });
 </script>
 

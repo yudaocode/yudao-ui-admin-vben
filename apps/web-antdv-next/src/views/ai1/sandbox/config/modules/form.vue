@@ -1,10 +1,14 @@
 <script lang="ts" setup>
-import type { AiSandboxApi } from '#/api/ai1/sandbox';
+import type {
+  AiSandboxConfigRespVO,
+  AiSandboxConfigTestRespVO,
+} from '#/api/ai1/sandbox';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { AiSandboxBackendTypeEnum } from '@vben/constants';
+import { formatMsDuration } from '@vben/utils';
 
 import { Alert, Button, message } from 'antdv-next';
 
@@ -23,9 +27,9 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'AiSandboxForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<AiSandboxApi.SandboxConfig>();
+const formData = ref<AiSandboxConfigRespVO>();
 const testLoading = ref(false); // 测试中
-const testResult = ref<AiSandboxApi.SandboxConfigTest>(); // 测试结果
+const testResult = ref<AiSandboxConfigTestRespVO>(); // 测试结果
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['沙箱配置'])
@@ -65,7 +69,7 @@ async function handleTest() {
     testResult.value = await testSandboxConfig({
       ...formData.value,
       ...values,
-    } as AiSandboxApi.SandboxConfig);
+    } as AiSandboxConfigRespVO);
   } finally {
     testLoading.value = false;
   }
@@ -83,7 +87,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = {
       ...formData.value,
       ...values,
-    } as AiSandboxApi.SandboxConfig;
+    } as AiSandboxConfigRespVO;
     try {
       await (formData.value?.id
         ? updateSandboxConfig(data)
@@ -131,7 +135,7 @@ const [Modal, modalApi] = useVbenModal({
       class="mx-4 mt-2"
       :type="testResult.success ? 'success' : 'error'"
       :message="testResult.success ? '测试通过' : '测试未通过'"
-      :description="`${testResult.message}（耗时 ${testResult.elapsedMs} ms）`"
+      :description="`${testResult.message}（耗时 ${formatMsDuration(testResult.elapsedMs)}）`"
       show-icon
     />
     <template #prepend-footer>

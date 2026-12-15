@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaAttendanceApi } from '#/api/oa/attendance';
+import type { OaAttendanceRespVO } from '#/api/oa/attendance';
 
 import { ref } from 'vue';
 
@@ -18,7 +18,7 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'OaAttendanceForm' });
 
 const emit = defineEmits(['success']);
-const formData = ref<OaAttendanceApi.Attendance>();
+const formData = ref<OaAttendanceRespVO>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

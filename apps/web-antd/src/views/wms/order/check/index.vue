@@ -12,12 +12,7 @@ import {
   OrderStatusEnum,
   OrderUpdateStatusList,
 } from '@vben/constants';
-import {
-  downloadFileFromBlobPart,
-  formatDateTime,
-  formatYuan,
-  isUndefined,
-} from '@vben/utils';
+import { download, formatDateTime, formatYuan, isUndefined } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -107,7 +102,7 @@ async function handleDelete(row: WmsCheckOrderRespVO) {
 /** 导出盘库单 */
 async function handleExport() {
   const data = await exportCheckOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '盘库单.xls', source: data });
+  download.excel(data, '盘库单.xls');
 }
 
 /** 打印盘库单 */

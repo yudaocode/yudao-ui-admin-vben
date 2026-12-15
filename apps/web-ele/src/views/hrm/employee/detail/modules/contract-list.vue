@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeContractApi } from '#/api/hrm/employee/contract';
+import type { HrmEmployeeContractRespVO } from '#/api/hrm/employee/contract';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -26,11 +26,11 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeContractApi.EmployeeContract) {
+function openForm(row?: HrmEmployeeContractRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(row: HrmEmployeeContractApi.EmployeeContract) {
+async function handleDelete(row: HrmEmployeeContractRespVO) {
   if (!row.id) return;
   await deleteEmployeeContract(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -49,7 +49,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeContractApi.EmployeeContract>,
+  } as VxeTableGridOptions<HrmEmployeeContractRespVO>,
 });
 </script>
 

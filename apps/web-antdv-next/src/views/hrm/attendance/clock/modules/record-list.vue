@@ -1,14 +1,12 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
+import type { HrmAttendanceClockRespVO } from '#/api/hrm/attendance/clock';
 
 import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { HrmAttendanceClockSource } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -39,7 +37,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function isManualClock(row: HrmAttendanceClockApi.AttendanceClock) {
+function isManualClock(row: HrmAttendanceClockRespVO) {
   return row.sourceType === HrmAttendanceClockSource.MANUAL;
 }
 
@@ -54,7 +52,7 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmAttendanceClockApi.AttendanceClock) {
+function handleEdit(row: HrmAttendanceClockRespVO) {
   formModalApi.setData({ id: row.id, type: 'update' }).open();
 }
 
@@ -89,12 +87,10 @@ async function handleExport() {
       title: '导出确认',
     });
     const formValues = await gridApi.formApi.getValues();
-    const data = await exportAttendanceClock({
-      pageNo: 1,
-      pageSize: 100,
-      ...buildRecordQueryParams(formValues),
-    } as PageParam);
-    downloadFileFromBlobPart({ fileName: '打卡记录.xls', source: data });
+    const data = await exportAttendanceClock(
+      buildRecordQueryParams(formValues),
+    );
+    download.excel(data, '打卡记录.xls');
   } catch {
     //
   } finally {
@@ -107,40 +103,28 @@ const [Grid, gridApi] = useVbenVxeGrid({
     schema: useRecordGridFormSchema(),
   },
   gridEvents: {
-    checkboxAll: ({
-      records,
-    }: {
-      records: HrmAttendanceClockApi.AttendanceClock[];
-    }) => {
+    checkboxAll: ({ records }: { records: HrmAttendanceClockRespVO[] }) => {
       checkedIds.value = [
         ...gridApi.grid.getCheckboxReserveRecords(),
         ...records,
       ]
-        .filter((row: HrmAttendanceClockApi.AttendanceClock) =>
-          isManualClock(row),
-        )
-        .map((row: HrmAttendanceClockApi.AttendanceClock) => row.id!)
+        .filter((row: HrmAttendanceClockRespVO) => isManualClock(row))
+        .map((row: HrmAttendanceClockRespVO) => row.id!)
         .filter(Boolean);
     },
-    checkboxChange: ({
-      records,
-    }: {
-      records: HrmAttendanceClockApi.AttendanceClock[];
-    }) => {
+    checkboxChange: ({ records }: { records: HrmAttendanceClockRespVO[] }) => {
       checkedIds.value = [
         ...gridApi.grid.getCheckboxReserveRecords(),
         ...records,
       ]
-        .filter((row: HrmAttendanceClockApi.AttendanceClock) =>
-          isManualClock(row),
-        )
-        .map((row: HrmAttendanceClockApi.AttendanceClock) => row.id!)
+        .filter((row: HrmAttendanceClockRespVO) => isManualClock(row))
+        .map((row: HrmAttendanceClockRespVO) => row.id!)
         .filter(Boolean);
     },
   },
   gridOptions: {
     checkboxConfig: {
-      checkMethod: ({ row }: { row: HrmAttendanceClockApi.AttendanceClock }) =>
+      checkMethod: ({ row }: { row: HrmAttendanceClockRespVO }) =>
         isManualClock(row),
       highlight: true,
       reserve: true,
@@ -167,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>,
+  } as VxeTableGridOptions<HrmAttendanceClockRespVO>,
 });
 </script>
 

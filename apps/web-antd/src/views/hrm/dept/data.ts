@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeDeptStatisticsRespVO } from '#/api/hrm/employee';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { handleTree } from '@vben/utils';
@@ -117,7 +117,7 @@ export async function getHrmDeptList(formValues?: {
 /** 构建含直属与下级统计的扁平部门列表 */
 function buildDeptList(
   deptList: DeptSimpleRespVO[],
-  statisticsList: HrmEmployeeApi.DeptStatistics[],
+  statisticsList: HrmEmployeeDeptStatisticsRespVO[],
 ): HrmDeptRow[] {
   const withDirect = deptList.map((dept) => {
     const found = statisticsList.find((item) => item.deptId === dept.id);

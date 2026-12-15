@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsMerchantRespVO } from '#/api/wms/md/merchant';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -56,7 +56,7 @@ async function handleDelete(row: WmsMerchantRespVO) {
 /** 导出往来企业 */
 async function handleExport() {
   const data = await exportMerchant(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '往来企业.xls', source: data });
+  download.excel(data, '往来企业.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

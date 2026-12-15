@@ -15,11 +15,10 @@ import { computed } from 'vue';
 
 import { ImContentType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
-import { formatFileSize } from '@vben/utils';
+import { formatFileSize, formatSeconds } from '@vben/utils';
 
 import { CardLineLabel } from '#/views/im/home/components/card';
 import {
-  formatSeconds,
   getClientConversationId,
   getFileIconInfo,
   getImageUrl,

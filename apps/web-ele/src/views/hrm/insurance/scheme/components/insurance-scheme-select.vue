@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -25,12 +25,12 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [scheme: HrmInsuranceSchemeApi.InsuranceScheme | undefined];
+  change: [scheme: HrmInsuranceSchemeRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const loading = ref(false);
-const schemeList = ref<HrmInsuranceSchemeApi.InsuranceScheme[]>([]);
+const schemeList = ref<HrmInsuranceSchemeRespVO[]>([]);
 
 const selectValue = computed({
   get: () => props.modelValue,

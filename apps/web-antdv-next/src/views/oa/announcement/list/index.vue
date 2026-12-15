@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaAnnouncementApi } from '#/api/oa/announcement';
+import type { OaAnnouncementRespVO } from '#/api/oa/announcement';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -40,17 +40,17 @@ function handleCreate() {
 }
 
 /** 编辑公告 */
-function handleEdit(row: OaAnnouncementApi.Announcement) {
+function handleEdit(row: OaAnnouncementRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看公告详情 */
-function handleDetail(row: OaAnnouncementApi.Announcement) {
+function handleDetail(row: OaAnnouncementRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除公告 */
-async function handleDelete(row: OaAnnouncementApi.Announcement) {
+async function handleDelete(row: OaAnnouncementRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaAnnouncementApi.Announcement>,
+  } as VxeTableGridOptions<OaAnnouncementRespVO>,
 });
 </script>
 

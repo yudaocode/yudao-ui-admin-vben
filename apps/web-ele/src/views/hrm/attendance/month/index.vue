@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthRecordRespVO } from '#/api/hrm/attendance/statistics';
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton } from 'element-plus';
 
@@ -31,7 +31,7 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function openDetail(row: HrmAttendanceStatisticsApi.MonthRecord) {
+function openDetail(row: HrmAttendanceMonthRecordRespVO) {
   router.push({
     name: 'HrmAttendanceMonthDetail',
     params: {
@@ -55,10 +55,7 @@ async function handleExport() {
     const data = await exportAttendanceMonthRecord(
       buildMonthQueryParams(formValues),
     );
-    downloadFileFromBlobPart({
-      fileName: '员工月度考勤汇总.xls',
-      source: data,
-    });
+    download.excel(data, '员工月度考勤汇总.xls');
   } catch {
     //
   } finally {
@@ -98,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthRecord>,
+  } as VxeTableGridOptions<HrmAttendanceMonthRecordRespVO>,
 });
 </script>
 

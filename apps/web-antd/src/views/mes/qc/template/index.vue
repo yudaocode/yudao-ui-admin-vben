@@ -5,7 +5,7 @@ import type { MesQcTemplateRespVO } from '#/api/mes/qc/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -67,7 +67,7 @@ async function handleDelete(row: MesQcTemplateRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportTemplate(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '质检方案.xls', source: data });
+  download.excel(data, '质检方案.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -27,8 +27,8 @@ const props = defineProps<{ id?: number | string }>();
 const route = useRoute();
 const userStore = useUserStore();
 const loading = ref(false); // 详情加载状态
-const detail = ref<OaOfficialDocSendApi.OfficialDocSend>({}); // 公文详情
-const template = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>(); // 套红模板
+const detail = ref<OaOfficialDocSendRespVO>({}); // 公文详情
+const template = ref<OaOfficialDocTemplateRespVO>(); // 套红模板
 
 const [Descriptions] = useDescription({
   bordered: true,

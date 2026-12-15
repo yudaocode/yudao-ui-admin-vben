@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SystemUserProfileApi } from '#/api/system/user/profile';
+import type { UserProfileRespVO } from '#/api/system/user/profile';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,7 +20,7 @@ const userStore = useUserStore();
 const activeName = ref('basicInfo');
 
 /** 加载个人信息 */
-const profile = ref<SystemUserProfileApi.UserProfileRespVO>();
+const profile = ref<UserProfileRespVO>();
 async function loadProfile() {
   profile.value = await getUserProfile();
 }

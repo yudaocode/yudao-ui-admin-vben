@@ -9,6 +9,7 @@ import { computed, ref } from 'vue';
 
 import { confirm } from '@vben/common-ui';
 import { PmsKnowledgeObjectType } from '@vben/constants';
+import { formatFileSize } from '@vben/utils';
 
 import { ElButton, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
@@ -19,7 +20,6 @@ import {
   permanentDeleteKnowledgeRecycle,
   restoreKnowledgeRecycle,
 } from '#/api/pms/kb/recycle';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils';
 
 import { useRecycleGridColumns } from '../data';
 import KnowledgeRecycleDetail from './recycle-detail.vue';
@@ -169,7 +169,7 @@ function countByType(type: number) {
           </ElButton>
         </template>
         <template #fileSize="{ row }">
-          {{ formatKnowledgeFileSize(row.fileSize) }}
+          {{ formatFileSize(row.fileSize) }}
         </template>
         <template #actions="{ row }">
           <TableAction

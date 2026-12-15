@@ -6,7 +6,7 @@ import type { MesProFeedbackRespVO } from '#/api/mes/pro/feedback';
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProFeedbackStatusEnum } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -79,7 +79,7 @@ async function handleDelete(row: MesProFeedbackRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportFeedback(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产报工.xls', source: data });
+  download.excel(data, '生产报工.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

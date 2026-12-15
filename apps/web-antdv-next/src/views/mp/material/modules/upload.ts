@@ -2,17 +2,7 @@ import type { UploadProps } from 'antdv-next';
 
 import type { UploadRawFile } from '#/views/mp/hooks/use-upload';
 
-import { computed } from 'vue';
-
-import { useAccessStore } from '@vben/stores';
-
 import { UploadType, useBeforeUpload } from '#/views/mp/hooks/use-upload';
-
-const accessStore = useAccessStore();
-const HEADERS = computed(() => ({
-  Authorization: `Bearer ${accessStore.accessToken}`,
-}));
-const UPLOAD_URL = `${import.meta.env.VITE_BASE_URL}/admin-api/mp/material/upload-permanent`;
 
 /** 上传素材时附带的表单字段 */
 interface UploadData {
@@ -46,8 +36,6 @@ export {
   beforeImageUpload,
   beforeVideoUpload,
   beforeVoiceUpload,
-  HEADERS,
-  UPLOAD_URL,
   type UploadData,
   UploadType,
 };

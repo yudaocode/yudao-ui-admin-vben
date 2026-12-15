@@ -56,13 +56,12 @@ import {
   updateKnowledgeDocument,
 } from '#/api/ai1/knowledge/document';
 import { getSimpleModelList } from '#/api/ai1/model';
-
 import {
   getDefaultParseConfig,
   KnowledgeDelimiterPresets,
   KnowledgeImportResultOptions,
   KnowledgeRegexPresets,
-} from '../../../../constants';
+} from '#/views/ai1/utils';
 
 type Rule = any;
 

@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue';
 
 import { AiToolCallStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatMsDuration } from '@vben/utils';
 
 /** AI 会话消息的工具调用：执行时展开，结束后自动收起一次，之后由用户点击切换 */
 defineOptions({ name: 'AiSessionMessageTool' });
@@ -51,7 +52,7 @@ const costText = computed(() => {
   if (!startTime || !endTime) {
     return '';
   }
-  return `${((endTime - startTime) / 1000).toFixed(2)} s`;
+  return formatMsDuration(endTime - startTime);
 });
 </script>
 

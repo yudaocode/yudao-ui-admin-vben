@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { Card } from 'ant-design-vue';
 
@@ -10,7 +10,7 @@ import EducationList from './education-list.vue';
 import TrainingList from './training-list.vue';
 import WorkList from './work-list.vue';
 
-defineProps<{ employee: HrmEmployeeApi.Employee; employeeId: number }>();
+defineProps<{ employee: HrmEmployeeRespVO; employeeId: number }>();
 </script>
 <template>
   <Card :style="{ marginBottom: '15px' }">

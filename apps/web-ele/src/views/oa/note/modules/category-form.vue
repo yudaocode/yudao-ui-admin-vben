@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type {
+  OaNoteCategoryRespVO,
+  OaNoteCategorySaveReqVO,
+} from '#/api/oa/note/category';
 
 import { computed, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { $t } from '#/locales';
 import { useCategoryFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaNoteCategoryApi.NoteCategory>();
+const formData = ref<OaNoteCategoryRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['目录'])
@@ -45,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaNoteCategoryApi.NoteCategory;
+    const data = (await formApi.getValues()) as OaNoteCategorySaveReqVO;
     try {
       await (formData.value?.id
         ? updateNoteCategory(data)

@@ -5,6 +5,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
+import { formatMsDuration } from '@vben/utils';
 
 import { Alert, Descriptions } from 'ant-design-vue';
 
@@ -60,7 +61,7 @@ const [Modal, modalApi] = useVbenModal({
             {{ providerName }}
           </Descriptions.Item>
           <Descriptions.Item label="耗时">
-            {{ result.elapsedMs }} ms
+            {{ formatMsDuration(result.elapsedMs) }}
           </Descriptions.Item>
           <Descriptions.Item label="HTTP 状态码">
             {{

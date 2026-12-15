@@ -2,8 +2,11 @@ import type { Component } from 'vue';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+} from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceAssessmentRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { markRaw } from 'vue';
 
@@ -14,8 +17,7 @@ import {
   isCompletionRateQuota,
 } from '#/views/hrm/utils';
 
-type PortalAssessment =
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+type PortalAssessment = HrmPerformanceAssessmentRespVO;
 type PortalQuota = NonNullable<PortalAssessment['quotas']>[number];
 
 /** 绩效档案搜索表单 */
@@ -34,7 +36,7 @@ export function useHistoryGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 绩效档案列表字段 */
-export function useHistoryGridColumns(): VxeTableGridOptions<HrmPortalPerformanceAssessmentApi.AssessmentSummary>['columns'] {
+export function useHistoryGridColumns(): VxeTableGridOptions<HrmPortalPerformanceAssessmentRespVO>['columns'] {
   return [
     {
       field: 'name',
@@ -372,7 +374,7 @@ export function useAppealFormSchema(fileUpload: Component): VbenFormSchema[] {
 }
 
 /** 制定指标编辑字段 */
-export function useQuotaEditGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentApi.AssessmentQuota>['columns'] {
+export function useQuotaEditGridColumns(): VxeTableGridOptions<HrmPerformanceAssessmentQuotaRespVO>['columns'] {
   return [
     {
       field: 'name',

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSupplyItemApi } from '#/api/oa/supply/item';
+import type { OaSupplyItemRespVO } from '#/api/oa/supply/item';
 
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -13,7 +13,7 @@ import { getSupplyItemSelectPage } from '#/api/oa/supply/item';
 
 defineOptions({ name: 'OaSupplyItemSelectModal' });
 
-const emit = defineEmits<{ select: [item: OaSupplyItemApi.SupplyItem] }>(); // 选择结果
+const emit = defineEmits<{ select: [item: OaSupplyItemRespVO] }>(); // 选择结果
 
 const formSchema: VbenFormSchema[] = [
   {
@@ -98,11 +98,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<OaSupplyItemApi.SupplyItem>,
+  } as VxeTableGridOptions<OaSupplyItemRespVO>,
 });
 
 /** 选择物品 */
-function handleSelect(item: OaSupplyItemApi.SupplyItem) {
+function handleSelect(item: OaSupplyItemRespVO) {
   emit('select', item);
   modalApi.close();
 }

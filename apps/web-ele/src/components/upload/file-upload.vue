@@ -162,7 +162,6 @@ function handleExceed() {
 /** 处理上传错误 */
 function handleUploadError(error: any) {
   console.error('上传错误:', error);
-  ElMessage.error($t('ui.upload.uploadError'));
   // 上传失败时减少计数器
   uploadNumber.value = Math.max(0, uploadNumber.value - 1);
 }

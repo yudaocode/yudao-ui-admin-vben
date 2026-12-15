@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { UploadUserFile } from 'element-plus';
 
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
 import { computed, ref } from 'vue';
 
@@ -28,11 +28,11 @@ import { MailAddressSelect } from '#/views/oa/mail/account/components';
 /** 写信表单 */
 defineOptions({ name: 'OaMailMessageForm' });
 
-const props = defineProps<{ data: OaMailMessageApi.MailMessage }>();
+const props = defineProps<{ data: OaMailMessageRespVO }>();
 const emit = defineEmits(['success', 'close']);
 const formLoading = ref(false);
 const fileList = ref<UploadUserFile[]>([]); // 本次新增附件
-const formData = ref<OaMailMessageApi.MailMessage>({ ...props.data });
+const formData = ref<OaMailMessageRespVO>({ ...props.data });
 
 const wordCount = computed(() => {
   const element = document.createElement('div');

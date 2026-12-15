@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaScheduleApi } from '#/api/oa/schedule';
+import type { OaScheduleRespVO } from '#/api/oa/schedule';
 
 import { nextTick } from 'vue';
 
@@ -32,7 +32,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 /** 是否为日程创建人，仅创建人可以修改、删除 */
-function isCreator(row: OaScheduleApi.Schedule) {
+function isCreator(row: OaScheduleRespVO) {
   return row.creator === String(userStore.userInfo?.id);
 }
 
@@ -59,12 +59,12 @@ function handleEdit(id: number) {
 }
 
 /** 查看日程详情 */
-function handleDetail(row: OaScheduleApi.Schedule) {
+function handleDetail(row: OaScheduleRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除日程 */
-async function handleDelete(row: OaScheduleApi.Schedule) {
+async function handleDelete(row: OaScheduleRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaScheduleApi.Schedule>,
+  } as VxeTableGridOptions<OaScheduleRespVO>,
 });
 </script>
 

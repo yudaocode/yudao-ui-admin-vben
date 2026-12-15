@@ -1,6 +1,6 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import {
   formatHrmMoney,
@@ -12,18 +12,15 @@ export { buildFooterMethod, useGridFormSchema } from '../data';
 
 /** 构建详情员工明细列 */
 export function buildDetailGridColumns(
-  optionHeaders?: HrmSalaryOptionApi.SalaryOption[],
-): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>['columns'] {
+  optionHeaders?: HrmSalaryOptionRespVO[],
+): VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>['columns'] {
   const optionColumns = getSalaryLeafOptions(optionHeaders).map((option) => ({
     align: 'right' as const,
     field: `option-${option.code}`,
     minWidth: 120,
     title: option.name,
-    formatter: ({
-      row,
-    }: {
-      row: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord;
-    }) => formatHrmMoney(getSalaryOptionValue(row, option.code)),
+    formatter: ({ row }: { row: HrmSalaryMonthEmployeeRecordRespVO }) =>
+      formatHrmMoney(getSalaryOptionValue(row, option.code)),
   }));
   return [
     {

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupSpecialDate } from '#/api/hrm/attendance/group';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useSpecialDateFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceGroupSpecialDateForm' });
 
 const emit = defineEmits<{
-  confirm: [specialDate: HrmAttendanceGroupApi.SpecialDate, index?: number];
+  confirm: [specialDate: HrmAttendanceGroupSpecialDate, index?: number];
 }>();
 const editIndex = ref<number>();
 

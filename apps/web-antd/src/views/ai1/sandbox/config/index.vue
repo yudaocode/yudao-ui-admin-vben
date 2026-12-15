@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSandboxApi } from '#/api/ai1/sandbox';
+import type { AiSandboxConfigRespVO } from '#/api/ai1/sandbox';
 
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -26,7 +26,7 @@ import Form from './modules/form.vue';
 defineOptions({ name: 'AiSandboxConfigList' });
 
 const emit = defineEmits<{
-  openInstance: [config: AiSandboxApi.SandboxConfig]; // 查看容器：切到沙箱实例页签，按该配置筛选
+  openInstance: [config: AiSandboxConfigRespVO]; // 查看容器：切到沙箱实例页签，按该配置筛选
 }>();
 
 const router = useRouter();
@@ -54,17 +54,17 @@ function handleCreate() {
 }
 
 /** 编辑沙箱配置 */
-function handleEdit(row: AiSandboxApi.SandboxConfig) {
+function handleEdit(row: AiSandboxConfigRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 查看容器：切到沙箱实例页签，按该配置筛选 */
-function handleOpenInstance(row: AiSandboxApi.SandboxConfig) {
+function handleOpenInstance(row: AiSandboxConfigRespVO) {
   emit('openInstance', row);
 }
 
 /** 查看会话：在会话管理中预填沙箱配置 */
-function handleOpenSession(row: AiSandboxApi.SandboxConfig) {
+function handleOpenSession(row: AiSandboxConfigRespVO) {
   router.push({
     name: 'AiSessionManager',
     query: { sandboxConfigId: String(row.id) },
@@ -72,7 +72,7 @@ function handleOpenSession(row: AiSandboxApi.SandboxConfig) {
 }
 
 /** 删除沙箱配置：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
-async function handleDelete(row: AiSandboxApi.SandboxConfig) {
+async function handleDelete(row: AiSandboxConfigRespVO) {
   await confirm(`确认要删除沙箱配置【${row.name}】吗？`);
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
@@ -90,7 +90,7 @@ async function handleDelete(row: AiSandboxApi.SandboxConfig) {
 /** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */
 async function handleStatusChange(
   newStatus: number,
-  row: AiSandboxApi.SandboxConfig,
+  row: AiSandboxConfigRespVO,
 ): Promise<boolean | undefined> {
   const enable = newStatus === CommonStatusEnum.ENABLE;
   try {
@@ -134,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<AiSandboxApi.SandboxConfig>,
+  } as VxeTableGridOptions<AiSandboxConfigRespVO>,
 });
 
 /** 初始化 */

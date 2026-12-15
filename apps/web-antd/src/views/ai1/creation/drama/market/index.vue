@@ -6,6 +6,7 @@ import { onMounted, reactive, ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import {
   Button,
@@ -20,11 +21,7 @@ import {
 } from 'ant-design-vue';
 
 import { getDramaProjectMarketPage } from '#/api/ai1/creation/drama/project';
-import {
-  DRAMA_ASPECT_RATIOS,
-  DRAMA_DURATION_TYPES,
-  formatDramaDuration,
-} from '#/views/ai1/utils';
+import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '#/views/ai1/utils';
 
 import { DramaProjectPublicDetail } from '../project/components';
 
@@ -177,7 +174,7 @@ onMounted(() => {
                     <span
                       class="absolute bottom-1.5 right-1.5 rounded bg-black/60 px-1.5 text-xs text-white"
                     >
-                      {{ formatDramaDuration(item.composeDuration) }}
+                      {{ formatSeconds(item.composeDuration) }}
                     </span>
                   </div>
                   <div class="p-2.5">

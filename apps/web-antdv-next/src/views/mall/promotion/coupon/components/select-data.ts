@@ -9,7 +9,7 @@ import {
   remainedCountFormat,
   takeLimitCountFormat,
   validityTypeFormat,
-} from '../formatter';
+} from '#/views/mall/utils';
 
 /** 优惠券选择的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

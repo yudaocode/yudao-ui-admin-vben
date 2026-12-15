@@ -6,7 +6,7 @@ import type { RoleRespVO } from '#/api/system/role';
 import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -95,7 +95,7 @@ function handleRowCheckboxChange({ records }: { records: RoleRespVO[] }) {
 /** 导出角色 */
 async function handleExport() {
   const data = await exportRole(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '角色.xls', source: data });
+  download.excel(data, '角色.xls');
 }
 
 /** 分配角色的数据权限 */

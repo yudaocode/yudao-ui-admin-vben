@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
+import type {
+  OaMeetingRoomRespVO,
+  OaMeetingRoomSaveReqVO,
+} from '#/api/oa/meetingroom/room';
 import type { UserRespVO } from '#/api/system/user';
 
 import { computed, ref } from 'vue';
@@ -19,7 +22,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaMeetingRoomApi.MeetingRoom>();
+const formData = ref<OaMeetingRoomRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['会议室'])
@@ -27,9 +30,7 @@ const getTitle = computed(() => {
 });
 
 /** 选择负责人，回显联系方式 */
-function handleManagerChange(
-  user: undefined | UserRespVO | UserRespVO[],
-) {
+function handleManagerChange(user: undefined | UserRespVO | UserRespVO[]) {
   formApi.setFieldValue(
     'managerPhone',
     user && !Array.isArray(user) ? user.mobile : undefined,
@@ -57,7 +58,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaMeetingRoomApi.MeetingRoom;
+    const data = (await formApi.getValues()) as OaMeetingRoomSaveReqVO;
     try {
       await (formData.value?.id
         ? updateMeetingRoom(data)
@@ -76,7 +77,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaMeetingRoomApi.MeetingRoom;
+    const data = modalApi.getData() as OaMeetingRoomRespVO;
     if (!data || !data.id) {
       return;
     }

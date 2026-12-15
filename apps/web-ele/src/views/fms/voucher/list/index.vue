@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { FMS_VOUCHER_STATUS } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import {
@@ -312,7 +312,7 @@ async function handleExport() {
         ? selectedRows.value.map((row) => row.id)
         : undefined;
     const data = await exportVoucher({ ...lastQuery.value, ids });
-    downloadFileFromBlobPart({ fileName: '凭证列表.xls', source: data });
+    download.excel(data, '凭证列表.xls');
   } catch {
     //
   } finally {

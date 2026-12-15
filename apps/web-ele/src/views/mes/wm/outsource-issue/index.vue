@@ -5,7 +5,7 @@ import type { MesWmOutsourceIssueRespVO } from '#/api/mes/wm/outsource-issue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmOutsourceIssueStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -83,7 +83,7 @@ async function handleCancel(row: MesWmOutsourceIssueRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportOutsourceIssue(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '外协发料单.xls', source: data });
+  download.excel(data, '外协发料单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteApi } from '#/api/oa/note';
+import type { OaNoteRespVO } from '#/api/oa/note';
 
 import { ref } from 'vue';
 
@@ -36,7 +36,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 仅提交接收人，避免覆盖笔记正文和其他字段
-    const data = (await formApi.getValues()) as OaNoteApi.Note;
+    const data = (await formApi.getValues()) as OaNoteRespVO;
     try {
       await updateNoteShare(noteId.value, data.receiverUserIds || []);
       // 关闭并提示

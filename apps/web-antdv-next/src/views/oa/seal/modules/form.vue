@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSealApi } from '#/api/oa/seal';
+import type { OaSealRespVO, OaSealSaveReqVO } from '#/api/oa/seal';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaSealApi.Seal>();
+const formData = ref<OaSealRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['印章'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaSealApi.Seal;
+    const data = (await formApi.getValues()) as OaSealSaveReqVO;
     try {
       await (formData.value?.id ? updateSeal(data) : createSeal(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaSealApi.Seal;
+    const data = modalApi.getData() as OaSealRespVO;
     if (!data || !data.id) {
       return;
     }

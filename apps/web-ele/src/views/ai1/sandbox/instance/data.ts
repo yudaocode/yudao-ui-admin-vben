@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSandboxInstanceApi } from '#/api/ai1/sandbox/instance';
+import type { AiSandboxInstanceRespVO } from '#/api/ai1/sandbox/instance';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -38,7 +38,7 @@ export function useGridFormSchema(sandboxConfigId?: number): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiSandboxInstanceApi.SandboxInstance>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiSandboxInstanceRespVO>['columns'] {
   return [
     {
       field: 'id',

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupShift } from '#/api/hrm/attendance/group';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { useShiftFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceGroupShiftForm' });
 
 const emit = defineEmits<{
-  confirm: [shift: HrmAttendanceGroupApi.Shift, index?: number];
+  confirm: [shift: HrmAttendanceGroupShift, index?: number];
 }>();
 const editIndex = ref<number>();
 const currentValues = ref<any>({});

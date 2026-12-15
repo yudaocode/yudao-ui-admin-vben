@@ -23,7 +23,7 @@ import {
   parseDocSnapshot,
   AjUniverDoc as UniverDoc,
 } from '@vben/plugins/ajreport/runtime';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   Button,
@@ -436,10 +436,7 @@ async function handleExport(mode: string) {
             ...data,
           });
     }
-    downloadFileFromBlobPart({
-      fileName: exportFileName('.docx'),
-      source: new Blob([blob], { type: DOCX_MIME_TYPE }),
-    });
+    download.file(blob, exportFileName('.docx'), DOCX_MIME_TYPE);
   } catch (error: any) {
     if (shouldNotify(error)) {
       const tip = mode === IO_MODE.BROWSER ? '；可以改用服务端处理再试' : '';

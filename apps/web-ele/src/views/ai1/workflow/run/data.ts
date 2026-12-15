@@ -1,12 +1,12 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { formatMsDuration } from '@vben/utils';
 
 import { getRangePickerDefaultProps } from '#/utils';
-import { formatWorkflowDuration } from '#/views/ai1/utils';
 
 /** 运行记录的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -34,7 +34,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 运行记录的字段 */
-export function useGridColumns(): VxeTableGridOptions<AiWorkflowRunApi.Run>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<AiWorkflowRunRespVO>['columns'] {
   return [
     {
       field: 'id',
@@ -61,7 +61,7 @@ export function useGridColumns(): VxeTableGridOptions<AiWorkflowRunApi.Run>['col
       title: '耗时',
       width: 90,
       align: 'right',
-      formatter: ({ cellValue }) => formatWorkflowDuration(cellValue),
+      formatter: ({ cellValue }) => formatMsDuration(cellValue),
     },
     {
       field: 'errorMessage',

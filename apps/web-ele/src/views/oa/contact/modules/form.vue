@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactApi } from '#/api/oa/contact';
+import type { OaContactRespVO, OaContactSaveReqVO } from '#/api/oa/contact';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaContactApi.Contact>();
+const formData = ref<OaContactRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['外部联系人'])
@@ -43,7 +43,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaContactApi.Contact;
+    const data = (await formApi.getValues()) as OaContactSaveReqVO;
     try {
       await (formData.value?.id ? updateContact(data) : createContact(data));
       // 关闭并提示
@@ -75,7 +75,7 @@ const [Modal, modalApi] = useVbenModal({
         },
       ]);
       // 修改时，加载联系人数据
-      const data = modalApi.getData() as OaContactApi.Contact;
+      const data = modalApi.getData() as OaContactRespVO;
       if (!data || !data.id) {
         return;
       }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaPlanApi } from '#/api/oa/plan';
+import type { OaPlanRespVO, OaPlanSaveReqVO } from '#/api/oa/plan';
 
 import { computed, ref } from 'vue';
 
@@ -16,7 +16,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaPlanApi.Plan>();
+const formData = ref<OaPlanRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['工作计划'])
@@ -71,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验计划时间
-    const data = (await formApi.getValues()) as OaPlanApi.Plan;
+    const data = (await formApi.getValues()) as OaPlanSaveReqVO;
     if (Number(data.endTime) <= Number(data.startTime)) {
       ElMessage.error('结束时间必须晚于开始时间');
       return;
@@ -94,7 +94,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaPlanApi.Plan;
+    const data = modalApi.getData() as OaPlanRespVO;
     if (!data || !data.id) {
       // 新增时，按默认计划类型初始化周期
       await initPlanPeriod(OA_PLAN_TYPE.DAY);

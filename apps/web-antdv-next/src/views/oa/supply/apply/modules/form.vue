@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { OaSupplyApplyApi } from '#/api/oa/supply/apply';
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
+import type {
+  OaSupplyApplyRespVO,
+  OaSupplyApplySaveReqVO,
+} from '#/api/oa/supply/apply';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +24,7 @@ import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaSupplyApplyApi.SupplyApply>();
+const formData = ref<OaSupplyApplyRespVO>();
 const itemFormRef = ref<InstanceType<typeof ItemForm>>();
 const getTitle = computed(() => {
   return formData.value?.id
@@ -43,7 +46,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新领用明细 */
-function handleUpdateItems(items: OaSupplyIssueApi.SupplyApplyItem[]) {
+function handleUpdateItems(items: OaSupplyIssueRespVO[]) {
   if (formData.value) {
     formData.value.items = items;
   }
@@ -69,7 +72,7 @@ const [Modal, modalApi] = useVbenModal({
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyApplyApi.SupplyApply;
+    const data = (await formApi.getValues()) as OaSupplyApplySaveReqVO;
     try {
       await (formData.value?.id
         ? updateSupplyApply(data)
@@ -88,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as null | OaSupplyApplyApi.SupplyApply;
+    const data = modalApi.getData() as null | OaSupplyApplyRespVO;
     if (!data || !data.id) {
       // 新增时，默认领用日期为当天
       formData.value = { fileUrls: [], items: [] };

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 
 import { markRaw } from 'vue';
 
@@ -357,7 +357,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表的字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmRecruitCandidateApi.RecruitCandidate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmRecruitCandidateRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50, fixed: 'left' },
     {

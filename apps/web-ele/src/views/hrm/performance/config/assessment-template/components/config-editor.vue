@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateConfig,
+  HrmPerformanceAssessmentTemplateDimension,
+} from '#/api/hrm/performance/config/assessment-template';
 
 import { computed, ref } from 'vue';
 
@@ -49,11 +52,9 @@ const props = withDefaults(
   },
 );
 
-const model = defineModel<HrmPerformanceAssessmentTemplateApi.AssessmentConfig>(
-  {
-    required: true,
-  },
-);
+const model = defineModel<HrmPerformanceAssessmentTemplateConfig>({
+  required: true,
+});
 
 const currentDimensionIndex = ref<number>();
 const [DimensionModal, dimensionModalApi] = useVbenModal({
@@ -95,7 +96,7 @@ function openDimensionForm(index?: number) {
 }
 
 function handleDimensionConfirm(
-  dimension: HrmPerformanceAssessmentTemplateApi.AssessmentDimension,
+  dimension: HrmPerformanceAssessmentTemplateDimension,
 ) {
   model.value.dimensions ||= [];
   if (currentDimensionIndex.value === undefined) {

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -27,7 +27,7 @@ import { useReviewStageGridColumns } from '../../data';
 defineOptions({ name: 'HrmPerformancePlanDetailsInfo' });
 
 const props = defineProps<{
-  plan: HrmPerformancePlanApi.PerformancePlan;
+  plan: HrmPerformancePlanRespVO;
 }>();
 
 const activeNames = ref(['basicInfo', 'reviewStages']);

@@ -6,7 +6,7 @@ import type { ActionItem } from '#/components/table-action/typing';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvCheckPlanStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -68,7 +68,7 @@ async function handleDelete(row: MesDvCheckPlanRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportCheckPlan(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '点检保养方案.xls', source: data });
+  download.excel(data, '点检保养方案.xls');
 }
 
 /** 启用点检保养方案 */

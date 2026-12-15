@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type { HrmRecruitCandidateEntryReqVO } from '#/api/hrm/recruit/candidate';
 
 import { computed, ref, watch } from 'vue';
 
@@ -84,7 +84,7 @@ const [EntryForm, entryFormApi] = useVbenForm({
   layout: 'horizontal',
   async handleValuesChange(values, fieldsChanged) {
     if (fieldsChanged.includes('type') && formType.value !== 'update') {
-      await handleTypeChange(values as HrmEmployeeApi.Employee);
+      await handleTypeChange(values as HrmEmployeeRespVO);
     }
   },
   schema: [],
@@ -101,7 +101,7 @@ watch(entrySchema, (schema) => entryFormApi.setState({ schema }), {
 });
 
 /** 切换聘用形式时清理互斥字段 */
-async function handleTypeChange(values: HrmEmployeeApi.Employee) {
+async function handleTypeChange(values: HrmEmployeeRespVO) {
   if (values.type === HrmEmployeeType.FORMAL) {
     if (values.probation === null || values.probation === undefined) {
       await entryFormApi.setFieldValue(
@@ -143,7 +143,7 @@ async function loadCreateFieldConfig() {
   };
 }
 
-function buildSubmitData(values: HrmEmployeeApi.Employee) {
+function buildSubmitData(values: HrmEmployeeRespVO) {
   if (formType.value === 'update') {
     return values;
   }
@@ -152,10 +152,10 @@ function buildSubmitData(values: HrmEmployeeApi.Employee) {
   if (!visibleFields) {
     return values;
   }
-  const submitData: Partial<HrmEmployeeApi.Employee> = {};
+  const submitData: Partial<HrmEmployeeRespVO> = {};
   for (const [name, value] of Object.entries(values)) {
     if (visibleFields.has(name)) {
-      submitData[name as keyof HrmEmployeeApi.Employee] = value as never;
+      submitData[name as keyof HrmEmployeeRespVO] = value as never;
     }
   }
   if (formType.value === 'confirm' || formType.value === 'rehire') {
@@ -163,7 +163,7 @@ function buildSubmitData(values: HrmEmployeeApi.Employee) {
   } else if (formType.value === 'candidate') {
     submitData.candidateId = candidateId.value ?? values.candidateId;
   }
-  return submitData as HrmEmployeeApi.Employee;
+  return submitData as HrmEmployeeRespVO;
 }
 
 const [Modal, modalApi] = useVbenModal({
@@ -184,14 +184,14 @@ const [Modal, modalApi] = useVbenModal({
         userId: userId.value,
         candidateId: candidateId.value,
         id: employeeId.value,
-      } as HrmEmployeeApi.Employee;
+      } as HrmEmployeeRespVO;
       const submitData = buildSubmitData(values);
       if (formType.value === 'create') {
         await createEmployee(submitData);
         message.success($t('ui.actionMessage.createSuccess'));
       } else if (formType.value === 'candidate') {
         await convertRecruitCandidateToEmployee(
-          submitData as HrmRecruitCandidateApi.EntryReq,
+          submitData as HrmRecruitCandidateEntryReqVO,
         );
         message.success($t('ui.actionMessage.createSuccess'));
       } else if (formType.value === 'confirm') {
@@ -215,7 +215,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as {
-      defaultData?: Partial<HrmEmployeeApi.Employee>;
+      defaultData?: Partial<HrmEmployeeRespVO>;
       id?: number;
       type?: string;
     };

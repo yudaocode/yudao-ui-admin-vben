@@ -9,9 +9,9 @@ import {
   watch,
 } from 'vue';
 
-import { Button, message } from 'antdv-next';
+import { formatSeconds } from '@vben/utils';
 
-import { formatSeconds } from '#/views/im/utils';
+import { Button, message } from 'antdv-next';
 
 defineOptions({ name: 'ImVoiceRecorder' });
 

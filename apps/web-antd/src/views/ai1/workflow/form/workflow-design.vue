@@ -4,7 +4,7 @@ import type { Ref } from 'vue';
 import type { WorkflowRunDrawerData } from '../run/types';
 
 import type { AiWorkflowGraphError } from '#/api/ai1/workflow';
-import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
 import type { WorkflowGraph } from '#/views/ai1/workflow/utils';
 
 import { computed, inject, ref } from 'vue';
@@ -108,7 +108,7 @@ function openRecords() {
 
 /** 运行进度：画布节点按运行状态着色 */
 function handleRunChange(
-  _run: AiWorkflowRunApi.Run | undefined,
+  _run: AiWorkflowRunRespVO | undefined,
   statusMap: Record<string, number>,
 ) {
   graphEditorRef.value?.setRunStatus(statusMap);

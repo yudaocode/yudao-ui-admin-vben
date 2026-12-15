@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
 
 import { ref } from 'vue';
 
@@ -41,17 +41,17 @@ function handleCreate() {
 }
 
 /** 编辑会议室 */
-function handleEdit(row: OaMeetingRoomApi.MeetingRoom) {
+function handleEdit(row: OaMeetingRoomRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看会议室预定信息 */
-function handleSchedule(row: OaMeetingRoomApi.MeetingRoom) {
+function handleSchedule(row: OaMeetingRoomRespVO) {
   scheduleDialogRef.value?.open(row.id!, row.name!);
 }
 
 /** 删除会议室 */
-async function handleDelete(row: OaMeetingRoomApi.MeetingRoom) {
+async function handleDelete(row: OaMeetingRoomRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMeetingRoomApi.MeetingRoom>,
+  } as VxeTableGridOptions<OaMeetingRoomRespVO>,
 });
 </script>
 

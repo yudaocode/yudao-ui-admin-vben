@@ -1,6 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentApi } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceAssessmentStageRespVO,
+  HrmPerformanceProcessRecordRespVO,
+} from '#/api/hrm/performance/assessment';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -56,10 +61,8 @@ const archived = route.query.archived === 'true';
 
 const loading = ref(false);
 const recordLoading = ref(false);
-const detail = ref<HrmPerformanceAssessmentApi.PerformanceAssessment>({});
-const processRecordList = ref<
-  HrmPerformanceAssessmentApi.PerformanceProcessRecord[]
->([]);
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
+const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]);
 const activeTab = ref('score');
 
 const stageList = computed(() =>
@@ -145,9 +148,7 @@ async function getDetail() {
   }
 }
 
-function buildQuotaScoreRows(
-  quota: HrmPerformanceAssessmentApi.PerformanceAssessmentQuota,
-) {
+function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
     stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id),
   );
@@ -161,8 +162,8 @@ function buildQuotaScoreRows(
 }
 
 function buildScoreRow(
-  quota: HrmPerformanceAssessmentApi.PerformanceAssessmentQuota,
-  stage?: HrmPerformanceAssessmentApi.PerformanceAssessmentStage,
+  quota: HrmPerformanceAssessmentQuotaRespVO,
+  stage?: HrmPerformanceAssessmentStageRespVO,
   score?: number,
   comment?: string,
 ) {

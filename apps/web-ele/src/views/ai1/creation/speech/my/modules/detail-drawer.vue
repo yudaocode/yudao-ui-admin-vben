@@ -11,7 +11,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatFileSize } from '@vben/utils';
 
 import { useClipboard } from '@vueuse/core';
 import {
@@ -26,7 +26,6 @@ import { getSpeechMy } from '#/api/ai1/creation/speech';
 import {
   canPlaySpeech,
   downloadSpeech,
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -202,7 +201,7 @@ async function copyText() {
             {{ formatSpeechSpeed(detail.speed) }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="音频大小">
-            {{ formatSpeechSize(detail.audioSize) }}
+            {{ formatFileSize(detail.audioSize) }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="创建时间">
             {{ formatDate(detail.createTime, 'YYYY-MM-DD HH:mm:ss') }}

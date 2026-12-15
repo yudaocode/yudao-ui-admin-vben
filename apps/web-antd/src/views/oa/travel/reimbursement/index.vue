@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelReimbursementApi } from '#/api/oa/travel/reimbursement';
+import type { OaTravelReimbursementRespVO } from '#/api/oa/travel/reimbursement';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@vben/constants';
@@ -45,17 +45,17 @@ function handleCreate() {
 }
 
 /** 修改差旅报销 */
-function handleEdit(row: OaTravelReimbursementApi.TravelReimbursement) {
+function handleEdit(row: OaTravelReimbursementRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 查看差旅报销详情 */
-function handleDetail(row: OaTravelReimbursementApi.TravelReimbursement) {
+function handleDetail(row: OaTravelReimbursementRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 判断单据是否允许修改、提交及删除 */
-function isEditable(row: OaTravelReimbursementApi.TravelReimbursement) {
+function isEditable(row: OaTravelReimbursementRespVO) {
   return [
     BpmProcessInstanceStatus.CANCEL,
     BpmProcessInstanceStatus.NOT_START,
@@ -64,7 +64,7 @@ function isEditable(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 删除差旅报销 */
-async function handleDelete(row: OaTravelReimbursementApi.TravelReimbursement) {
+async function handleDelete(row: OaTravelReimbursementRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -79,7 +79,7 @@ async function handleDelete(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 提交差旅报销 */
-async function handleSubmit(row: OaTravelReimbursementApi.TravelReimbursement) {
+async function handleSubmit(row: OaTravelReimbursementRespVO) {
   const hideLoading = message.loading({
     content: '正在提交中...',
     duration: 0,
@@ -94,7 +94,7 @@ async function handleSubmit(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 撤回差旅报销 */
-async function handleCancel(row: OaTravelReimbursementApi.TravelReimbursement) {
+async function handleCancel(row: OaTravelReimbursementRespVO) {
   const hideLoading = message.loading({
     content: '正在撤回中...',
     duration: 0,
@@ -109,7 +109,7 @@ async function handleCancel(row: OaTravelReimbursementApi.TravelReimbursement) {
 }
 
 /** 查看审批进度 */
-function handleProgress(row: OaTravelReimbursementApi.TravelReimbursement) {
+function handleProgress(row: OaTravelReimbursementRespVO) {
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
@@ -143,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTravelReimbursementApi.TravelReimbursement>,
+  } as VxeTableGridOptions<OaTravelReimbursementRespVO>,
 });
 </script>
 

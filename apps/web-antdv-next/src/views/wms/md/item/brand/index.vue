@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsItemBrandRespVO } from '#/api/wms/md/item/brand';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -56,7 +56,7 @@ async function handleDelete(row: WmsItemBrandRespVO) {
 /** 导出商品品牌 */
 async function handleExport() {
   const data = await exportItemBrand(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '商品品牌.xls', source: data });
+  download.excel(data, '商品品牌.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

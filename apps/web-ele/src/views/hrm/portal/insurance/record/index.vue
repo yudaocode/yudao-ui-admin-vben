@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/record';
+import type { HrmPortalInsuranceRecordRespVO } from '#/api/hrm/portal/insurance/record';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -55,7 +55,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPortalInsuranceRecordApi.PortalInsuranceRecord>,
+  } as VxeTableGridOptions<HrmPortalInsuranceRecordRespVO>,
 });
 
 function openDetail(record: any) {

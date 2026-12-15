@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { computed, onMounted, ref } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'OaMailAddressSelect' });
 
 const modelValue = defineModel<string[]>(); // 选中的邮箱地址
 const loading = ref(false); // 列表加载中
-const accounts = ref<OaMailAccountApi.MailAccount[]>([]); // 当前租户邮箱及归属人
+const accounts = ref<OaMailAccountRespVO[]>([]); // 当前租户邮箱及归属人
 
 // 回复、草稿中的外部地址也需要正常回显
 const options = computed(() => {

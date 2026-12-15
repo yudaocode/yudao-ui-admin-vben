@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ErpCustomerRespVO } from '#/api/erp/sale/customer';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -65,7 +65,7 @@ function handleImport() {
 /** 导出客户 */
 async function handleExport() {
   const data = await exportCustomer(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '客户信息.xls', source: data });
+  download.excel(data, '客户信息.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

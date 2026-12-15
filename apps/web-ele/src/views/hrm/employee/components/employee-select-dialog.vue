@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { nextTick, ref } from 'vue';
 
@@ -25,7 +25,7 @@ import { getSimpleDeptList } from '#/api/system/dept';
 import { DictTag } from '#/components/dict-tag';
 
 const emit = defineEmits<{
-  selected: [rows: HrmEmployeeApi.Employee[]];
+  selected: [rows: HrmEmployeeRespVO[]];
 }>();
 
 const open = ref(false);
@@ -33,9 +33,9 @@ const multiple = ref(false);
 const entryStatus = ref<number>();
 const disabledIds = ref<number[]>([]);
 const enabledIds = ref<number[] | undefined>(undefined);
-const selectedRowMap = ref(new Map<number, HrmEmployeeApi.Employee>());
+const selectedRowMap = ref(new Map<number, HrmEmployeeRespVO>());
 const selectedRadioId = ref<number>();
-const selectedRadioRow = ref<HrmEmployeeApi.Employee>();
+const selectedRadioRow = ref<HrmEmployeeRespVO>();
 
 function useGridFormSchema(): VbenFormSchema[] {
   return [
@@ -72,7 +72,7 @@ function useGridFormSchema(): VbenFormSchema[] {
 
 function useGridColumns(
   isMulti: boolean,
-): VxeTableGridOptions<HrmEmployeeApi.Employee>['columns'] {
+): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
     {
       type: isMulti ? 'checkbox' : undefined,
@@ -92,7 +92,7 @@ function useGridColumns(
   ];
 }
 
-function isRowDisabled(row: HrmEmployeeApi.Employee) {
+function isRowDisabled(row: HrmEmployeeRespVO) {
   if (!row.id || disabledIds.value.includes(row.id)) {
     return true;
   }
@@ -131,12 +131,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     checkboxConfig: {
-      checkMethod: ({ row }: { row: HrmEmployeeApi.Employee }) =>
-        !isRowDisabled(row),
+      checkMethod: ({ row }: { row: HrmEmployeeRespVO }) => !isRowDisabled(row),
     },
   },
   gridEvents: {
-    checkboxChange: ({ records }: { records: HrmEmployeeApi.Employee[] }) => {
+    checkboxChange: ({ records }: { records: HrmEmployeeRespVO[] }) => {
       for (const row of gridApi.grid?.getData() || []) {
         if (row.id) {
           selectedRowMap.value.delete(row.id);
@@ -148,7 +147,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         }
       }
     },
-    checkboxAll: ({ records }: { records: HrmEmployeeApi.Employee[] }) => {
+    checkboxAll: ({ records }: { records: HrmEmployeeRespVO[] }) => {
       selectedRowMap.value.clear();
       for (const row of records) {
         if (row.id) {
@@ -156,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         }
       }
     },
-    cellClick: ({ row }: { row: HrmEmployeeApi.Employee }) => {
+    cellClick: ({ row }: { row: HrmEmployeeRespVO }) => {
       if (multiple.value || isRowDisabled(row) || !row.id) {
         return;
       }
@@ -236,10 +235,10 @@ defineExpose({ open: handleOpen });
       <template #radio="{ row }">
         <ElRadioGroup v-model="selectedRadioId">
           <ElRadio
-            :disabled="isRowDisabled(row as HrmEmployeeApi.Employee)"
+            :disabled="isRowDisabled(row as HrmEmployeeRespVO)"
             :value="row.id"
             @click.stop
-            @change="selectedRadioRow = row as HrmEmployeeApi.Employee"
+            @change="selectedRadioRow = row as HrmEmployeeRespVO"
           />
         </ElRadioGroup>
       </template>

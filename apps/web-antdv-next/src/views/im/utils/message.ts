@@ -756,7 +756,7 @@ export type GroupNotificationPayload = {
   messageId?: number;
   // 禁言事件
   mutedUserId?: number;
-  muteEndTime?: string;
+  muteEndTime?: Date;
   newAvatar?: string;
   newJoinApproval?: boolean;
   newName?: string;

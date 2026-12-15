@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaResignApplyApi } from '#/api/oa/resign';
+import type {
+  OaResignApplyRespVO,
+  OaResignApplySaveReqVO,
+} from '#/api/oa/resign';
 
 import { computed, ref } from 'vue';
 
@@ -19,7 +22,7 @@ import { UserSelect } from '#/views/system/user/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaResignApplyApi.ResignApply>();
+const formData = ref<OaResignApplyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['离职申请'])
@@ -47,7 +50,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaResignApplyApi.ResignApply;
+    const data = (await formApi.getValues()) as OaResignApplySaveReqVO;
     try {
       await (formData.value?.id
         ? updateResignApply(data)
@@ -66,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaResignApplyApi.ResignApply;
+    const data = modalApi.getData() as OaResignApplyRespVO;
     if (!data || !data.id) {
       return;
     }

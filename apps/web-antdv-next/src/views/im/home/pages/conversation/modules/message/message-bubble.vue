@@ -15,14 +15,13 @@ import { computed, onBeforeUnmount } from 'vue';
 
 import { ImContentType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
-import { formatFileSize, openSafeUrl } from '@vben/utils';
+import { formatFileSize, formatSeconds, openSafeUrl } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
 import { CardBubble } from '#/views/im/home/components/card';
 import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import {
-  formatSeconds,
   getFileIconInfo,
   getImageUrl,
   MESSAGE_MERGE_PREVIEW_LINES,

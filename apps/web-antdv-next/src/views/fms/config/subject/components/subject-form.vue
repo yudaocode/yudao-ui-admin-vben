@@ -393,7 +393,7 @@ const [Modal, modalApi] = useVbenModal({
         data.parent?.id
           ? getSubjectUsage(accountSetId, data.parent.id)
           : undefined,
-        getSubjectList(accountSetId, data.subjectType),
+        getSubjectList({ accountSetId, type: data.subjectType }),
       ]);
       subjectCodeRule.value = financeParameter?.subjectCodeRule || '';
       subjectCandidates.value = subjects;

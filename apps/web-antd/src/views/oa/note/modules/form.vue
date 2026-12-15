@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteApi } from '#/api/oa/note';
+import type { OaNoteRespVO, OaNoteSaveReqVO } from '#/api/oa/note';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaNoteApi.Note>();
+const formData = ref<OaNoteRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['笔记'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaNoteApi.Note;
+    const data = (await formApi.getValues()) as OaNoteSaveReqVO;
     try {
       await (formData.value?.id ? updateNote(data) : createNote(data));
       // 关闭并提示
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaNoteApi.Note;
+    const data = modalApi.getData() as OaNoteRespVO;
     if (!data || !data.id) {
       // 新增时带入列表当前选中的目录
       if (data?.categoryId) {

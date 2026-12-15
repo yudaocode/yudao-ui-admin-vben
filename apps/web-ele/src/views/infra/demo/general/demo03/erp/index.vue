@@ -8,12 +8,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { Download, Plus, Trash2 } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEmpty,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
 
 import {
   ElButton,
@@ -163,7 +158,7 @@ async function handleExport() {
   try {
     exportLoading.value = true;
     const data = await exportDemo03Student(queryParams);
-    downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+    download.excel(data, '学生.xls');
   } finally {
     exportLoading.value = false;
   }

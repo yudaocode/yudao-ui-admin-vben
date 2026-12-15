@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaNoteApi } from '#/api/oa/note';
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type { OaNoteRespVO } from '#/api/oa/note';
+import type { OaNoteCategoryRespVO } from '#/api/oa/note/category';
 
 import { onMounted, ref, toRaw } from 'vue';
 
@@ -54,7 +54,7 @@ const [CategoryListModal, categoryListModalApi] = useVbenModal({
 const activeScene = ref<number>(OA_NOTE_SCENE_TYPE.MINE); // 当前列表场景，不作为查询参数传递
 const queryCategoryId = ref<number>(); // 左侧选中的目录编号
 const queryType = ref<number>(); // 左侧选中的笔记类型
-const categoryList = ref<OaNoteCategoryApi.NoteCategory[]>([]); // 笔记目录列表
+const categoryList = ref<OaNoteCategoryRespVO[]>([]); // 笔记目录列表
 const checkedIds = ref<number[]>([]); // 选中笔记编号
 
 /** 刷新表格 */
@@ -112,17 +112,17 @@ function handleCreate() {
 }
 
 /** 编辑笔记 */
-function handleEdit(row: OaNoteApi.Note) {
+function handleEdit(row: OaNoteRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看笔记详情 */
-function handleDetail(row: OaNoteApi.Note) {
+function handleDetail(row: OaNoteRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 共享笔记 */
-function handleShare(row: OaNoteApi.Note) {
+function handleShare(row: OaNoteRespVO) {
   shareFormModalApi.setData({ id: row.id }).open();
 }
 
@@ -139,7 +139,7 @@ async function handleCategoryChange() {
 }
 
 /** 修改收藏状态 */
-async function handleFavorite(row: OaNoteApi.Note) {
+async function handleFavorite(row: OaNoteRespVO) {
   if (!row.id) {
     return;
   }
@@ -148,7 +148,7 @@ async function handleFavorite(row: OaNoteApi.Note) {
 }
 
 /** 表格多选变更 */
-function handleRowCheckboxChange({ records }: { records: OaNoteApi.Note[] }) {
+function handleRowCheckboxChange({ records }: { records: OaNoteRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -178,7 +178,7 @@ async function handleDeleteBatch() {
 }
 
 /** 删除笔记 */
-async function handleDelete(row: OaNoteApi.Note) {
+async function handleDelete(row: OaNoteRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -193,7 +193,7 @@ async function handleDelete(row: OaNoteApi.Note) {
 }
 
 /** 移除收到的共享笔记 */
-async function handleDeleteReceived(row: OaNoteApi.Note) {
+async function handleDeleteReceived(row: OaNoteRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -259,7 +259,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaNoteApi.Note>,
+  } as VxeTableGridOptions<OaNoteRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

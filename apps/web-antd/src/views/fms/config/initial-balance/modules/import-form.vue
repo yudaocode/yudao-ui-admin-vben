@@ -5,7 +5,7 @@ import type { FileType } from 'ant-design-vue/es/upload/interface';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Result, Upload } from 'ant-design-vue';
 
@@ -61,10 +61,7 @@ async function downloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getInitialBalanceImportTemplate(accountSetId.value);
-    downloadFileFromBlobPart({
-      fileName: '财务初始余额导入模板.xlsx',
-      source: data,
-    });
+    download.excel(data, '财务初始余额导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }

@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSandboxApi } from '#/api/ai1/sandbox';
+import type { AiSandboxConfigRespVO } from '#/api/ai1/sandbox';
 
 import { useAccess } from '@vben/access';
 import {
@@ -288,9 +288,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: AiSandboxApi.SandboxConfig,
+    row: AiSandboxConfigRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<AiSandboxApi.SandboxConfig>['columns'] {
+): VxeTableGridOptions<AiSandboxConfigRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     {

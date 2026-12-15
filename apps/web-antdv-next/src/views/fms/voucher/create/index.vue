@@ -275,7 +275,7 @@ async function init() {
     const [wordList, subjectList, auxiliaryTypeList, accountingMonth] =
       await Promise.all([
         getSimpleVoucherWordList(currentAccountSetId),
-        getSimpleSubjectList(currentAccountSetId),
+        getSimpleSubjectList({ accountSetId: currentAccountSetId }),
         getSimpleAuxiliaryTypeList(currentAccountSetId),
         fmsStore.loadCurrentMonth(),
       ]);
@@ -575,7 +575,9 @@ function openSubjectForm(subjectType: number) {
 async function refreshSubjectOptions() {
   const currentAccountSetId = accountSetId.value;
   if (!currentAccountSetId) return;
-  subjects.value = handleTree(await getSimpleSubjectList(currentAccountSetId));
+  subjects.value = handleTree(
+    await getSimpleSubjectList({ accountSetId: currentAccountSetId }),
+  );
 }
 
 /** 打开新增辅助核算项目表单 */

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeSurveyTypeValue } from '@vben/constants';
 
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmTeamHomeStatisticsTeamOverview } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -16,7 +16,7 @@ defineOptions({ name: 'HrmTeamHomeOverview' });
 
 const props = defineProps<{
   leaderEmployeeId?: number;
-  overview?: HrmHomeApi.TeamHomeOverview;
+  overview?: HrmTeamHomeStatisticsTeamOverview;
 }>();
 
 const router = useRouter();

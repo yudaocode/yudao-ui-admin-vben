@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMailProviderApi } from '#/api/oa/mail/provider';
+import type { OaMailProviderRespVO } from '#/api/oa/mail/provider';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -34,12 +34,12 @@ function handleCreate() {
 }
 
 /** 编辑邮箱服务 */
-function handleEdit(row: OaMailProviderApi.MailProvider) {
+function handleEdit(row: OaMailProviderRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 删除邮箱服务 */
-async function handleDelete(row: OaMailProviderApi.MailProvider) {
+async function handleDelete(row: OaMailProviderRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMailProviderApi.MailProvider>,
+  } as VxeTableGridOptions<OaMailProviderRespVO>,
 });
 </script>
 

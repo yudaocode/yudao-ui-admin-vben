@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -32,13 +32,13 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [item: OaVehicleApplyApi.VehicleApply | undefined];
+  change: [item: OaVehicleApplyRespVO | undefined];
   'update:modelValue': [value: number | undefined];
 }>();
 
 const open = ref(false); // 选择申请弹窗是否打开
-const selectedItem = ref<OaVehicleApplyApi.VehicleApply>(); // 当前选中的申请
-const selectedRow = ref<OaVehicleApplyApi.VehicleApply>(); // 弹窗中选中的申请
+const selectedItem = ref<OaVehicleApplyRespVO>(); // 当前选中的申请
+const selectedRow = ref<OaVehicleApplyRespVO>(); // 弹窗中选中的申请
 
 /** 搜索表单 */
 function useSelectGridFormSchema(): VbenFormSchema[] {
@@ -146,9 +146,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaVehicleApplyApi.VehicleApply>,
+  } as VxeTableGridOptions<OaVehicleApplyRespVO>,
   gridEvents: {
-    radioChange: ({ row }: { row: OaVehicleApplyApi.VehicleApply }) => {
+    radioChange: ({ row }: { row: OaVehicleApplyRespVO }) => {
       selectedRow.value = row;
     },
   },

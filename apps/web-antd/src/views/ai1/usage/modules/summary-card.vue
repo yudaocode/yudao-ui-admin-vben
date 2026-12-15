@@ -4,6 +4,7 @@ import type { AiUsageReqVO, AiUsageSummaryRespVO } from '#/api/ai1/usage';
 import { computed, ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
+import { formatMsDuration } from '@vben/utils';
 
 import { Alert, Spin, Tooltip } from 'ant-design-vue';
 
@@ -11,7 +12,6 @@ import { getUsageSummary } from '#/api/ai1/usage';
 import {
   formatUsageCacheCoverage,
   formatUsageCount,
-  formatUsageDuration,
   formatUsageRate,
   formatUsageTokens,
 } from '#/views/ai1/utils';
@@ -74,7 +74,7 @@ const cards = computed<
     },
     {
       label: '成功平均响应',
-      value: formatUsageDuration(s?.avgDuration),
+      value: formatMsDuration(s?.avgDuration),
       tip: '仅统计成功请求耗时',
       description: '只取成功请求的平均耗时',
     },

@@ -3,14 +3,13 @@ import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { AiSpeechStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatFileSize } from '@vben/utils';
 
 import { Button, Empty, Spin, Tag } from 'ant-design-vue';
 
 import {
   canPlaySpeech,
   downloadSpeech,
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -121,7 +120,7 @@ function isPlaying(item: AiSpeechRespVO) {
               {{ item.errorMessage || '生成失败' }}
             </div>
             <div v-else class="text-gray-500">
-              {{ formatSpeechSize(item.audioSize) }}
+              {{ formatFileSize(item.audioSize) }}
               <span class="ml-2">
                 {{ formatDate(item.createTime, 'YYYY-MM-DD HH:mm') }}
               </span>

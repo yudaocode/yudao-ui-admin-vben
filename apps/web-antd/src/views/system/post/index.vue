@@ -6,7 +6,7 @@ import type { PostRespVO } from '#/api/system/post';
 import { ref } from 'vue';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -82,7 +82,7 @@ function handleRowCheckboxChange({ records }: { records: PostRespVO[] }) {
 /** 导出岗位 */
 async function handleExport() {
   const data = await exportPost(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '岗位.xls', source: data });
+  download.excel(data, '岗位.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

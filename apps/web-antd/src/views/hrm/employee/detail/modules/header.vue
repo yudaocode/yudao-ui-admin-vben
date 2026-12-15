@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { computed } from 'vue';
 
@@ -13,7 +13,7 @@ import { DictTag } from '#/components/dict-tag';
 import { useHeaderSchema } from '../../data';
 
 const props = withDefaults(
-  defineProps<{ employee: HrmEmployeeApi.Employee; loading?: boolean }>(),
+  defineProps<{ employee: HrmEmployeeRespVO; loading?: boolean }>(),
   { loading: false },
 );
 const headerData = computed(() => props.employee);

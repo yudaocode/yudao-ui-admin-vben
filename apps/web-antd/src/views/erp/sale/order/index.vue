@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { ErpAuditStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -75,7 +75,7 @@ function handleRowCheckboxChange({
 /** 导出销售订单 */
 async function handleExport() {
   const data = await exportSaleOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '销售订单.xls', source: data });
+  download.excel(data, '销售订单.xls');
 }
 
 /** 审批或反审批销售订单 */

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeContactApi } from '#/api/hrm/employee/contact';
+import type { HrmEmployeeContactRespVO } from '#/api/hrm/employee/contact';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,11 +25,11 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeContactApi.EmployeeContact) {
+function openForm(row?: HrmEmployeeContactRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(row: HrmEmployeeContactApi.EmployeeContact) {
+async function handleDelete(row: HrmEmployeeContactRespVO) {
   if (!row.id) return;
   await deleteEmployeeContact(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
@@ -48,7 +48,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeContactApi.EmployeeContact>,
+  } as VxeTableGridOptions<HrmEmployeeContactRespVO>,
 });
 </script>
 

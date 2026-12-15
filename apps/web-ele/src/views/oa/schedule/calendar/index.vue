@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { OaScheduleApi } from '#/api/oa/schedule';
+import type { OaScheduleRespVO } from '#/api/oa/schedule';
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
@@ -90,9 +90,9 @@ const visibleDates = computed(() =>
 const calendarTitle = computed(() =>
   calendarView.value === 'month'
     ? formatDateWithPattern(calendarDate.value, 'YYYY 年 MM 月')
-    : `${calendarRange.value[0].slice(0, 10)} ~ ${calendarRange.value[1].slice(0, 10)}`,
+    : `${calendarRange.value[0].slice(0, 10)} 至 ${calendarRange.value[1].slice(0, 10)}`,
 ); // 当前视图标题
-const calendarList = ref<OaScheduleApi.Schedule[]>([]); // 当前视图日程列表
+const calendarList = ref<OaScheduleRespVO[]>([]); // 当前视图日程列表
 
 /** ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date */
 const calendarValue = computed({
@@ -103,7 +103,7 @@ const calendarValue = computed({
 });
 
 const calendarScheduleMap = computed(() => {
-  const result = new Map<string, OaScheduleApi.Schedule[]>();
+  const result = new Map<string, OaScheduleRespVO[]>();
   const [rangeBeginTime, rangeEndTime] = calendarRange.value;
   // 跨天日程分别归入覆盖的每个自然日，超出当前显示范围的部分截断
   for (const schedule of calendarList.value) {
@@ -136,7 +136,7 @@ watch(
 async function getCalendarList() {
   calendarLoading.value = true;
   try {
-    calendarList.value = await getAllPageItems<OaScheduleApi.Schedule>(
+    calendarList.value = await getAllPageItems<OaScheduleRespVO>(
       (pageNo, pageSize) =>
         getSchedulePage({
           ...queryParams,

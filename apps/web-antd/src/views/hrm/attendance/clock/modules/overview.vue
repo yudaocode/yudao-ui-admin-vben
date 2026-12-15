@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthDailyOverviewRespVO } from '#/api/hrm/attendance/statistics';
 
 import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Button } from 'ant-design-vue';
 
@@ -56,7 +56,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: { ajax: { query: queryOverview } },
     rowConfig: { keyField: 'employeeId', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthDailyOverview>,
+  } as VxeTableGridOptions<HrmAttendanceMonthDailyOverviewRespVO>,
 });
 
 async function handleExport() {
@@ -73,24 +73,21 @@ async function handleExport() {
     const data = await exportAttendanceMonthDailyOverview(
       buildOverviewQueryParams(await gridApi.formApi.getValues()),
     );
-    downloadFileFromBlobPart({
-      fileName: '员工月度打卡概况.xls',
-      source: data,
-    });
+    download.excel(data, '员工月度打卡概况.xls');
   } finally {
     exportLoading.value = false;
   }
 }
 
 function getDailyOverview(
-  row: HrmAttendanceStatisticsApi.MonthDailyOverview,
+  row: HrmAttendanceMonthDailyOverviewRespVO,
   field: number | string,
 ) {
   return row.dailyClockMap?.[String(field)];
 }
 
 function openDailyDetail(
-  row: HrmAttendanceStatisticsApi.MonthDailyOverview,
+  row: HrmAttendanceMonthDailyOverviewRespVO,
   field: number | string,
 ) {
   dailyDetailModalApi

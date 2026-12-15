@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaTaskApi } from '#/api/oa/task';
+import type { OaTaskRespVO, OaTaskSaveReqVO } from '#/api/oa/task';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaTaskApi.Task>();
+const formData = ref<OaTaskRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['任务'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验任务时间
-    const data = (await formApi.getValues()) as OaTaskApi.Task;
+    const data = (await formApi.getValues()) as OaTaskSaveReqVO;
     if (Number(data.endTime) <= Number(data.startTime)) {
       ElMessage.error('结束时间必须晚于开始时间');
       return;
@@ -65,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 新增时，初始化任务周期为当前时间起的一天
-    const data = modalApi.getData() as OaTaskApi.Task;
+    const data = modalApi.getData() as OaTaskRespVO;
     if (!data || !data.id) {
       const startTime = dayjs().second(0).millisecond(0);
       await formApi.setValues({

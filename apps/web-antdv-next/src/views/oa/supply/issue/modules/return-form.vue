@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
 
 import { computed, ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { returnSupplyApplyItem } from '#/api/oa/supply/issue';
 import { useReturnFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaSupplyIssueApi.SupplyApplyItem>();
+const formData = ref<OaSupplyIssueRespVO>();
 const getTitle = computed(() => `归还确认 - ${formData.value?.itemName || ''}`);
 
 const [Form, formApi] = useVbenForm({
@@ -59,7 +59,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 设置当前归还明细，默认归还剩余数量
-    const data = modalApi.getData() as OaSupplyIssueApi.SupplyApplyItem;
+    const data = modalApi.getData() as OaSupplyIssueRespVO;
     formData.value = data;
     const remainQuantity =
       (data.issuedQuantity || 0) - (data.returnedQuantity || 0);

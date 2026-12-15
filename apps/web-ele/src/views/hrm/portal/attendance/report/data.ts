@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
@@ -111,7 +111,7 @@ export function useLeaveFormSchema(): VbenFormSchema[] {
 }
 
 /** 我的请假申请列表字段 */
-export function useLeaveGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>['columns'] {
+export function useLeaveGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveRespVO>['columns'] {
   return [
     {
       field: 'type',

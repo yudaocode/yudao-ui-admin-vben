@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
-import type { OaMailFolderApi } from '#/api/oa/mail/folder';
-import type { OaMailMessageApi } from '#/api/oa/mail/message';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
+import type { OaMailFolderRespVO } from '#/api/oa/mail/folder';
+import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -36,12 +36,12 @@ const loading = ref(false); // 列表加载中
 const detailLoading = ref(false); // 详情加载中
 const syncing = ref(false); // 同步中
 const operating = ref(false); // 远端操作中
-const accounts = ref<OaMailAccountApi.MailAccount[]>([]); // 本人邮箱账号
-const folders = ref<OaMailFolderApi.MailFolder[]>([]); // 已同步的文件夹
-const list = ref<OaMailMessageApi.MailMessage[]>([]); // 当前页索引
+const accounts = ref<OaMailAccountRespVO[]>([]); // 本人邮箱账号
+const folders = ref<OaMailFolderRespVO[]>([]); // 已同步的文件夹
+const list = ref<OaMailMessageRespVO[]>([]); // 当前页索引
 const total = ref(0); // 邮件总数
-const detail = ref<OaMailMessageApi.MailMessage>(); // 当前邮件
-const composeData = ref<OaMailMessageApi.MailMessage>(); // 写信数据
+const detail = ref<OaMailMessageRespVO>(); // 当前邮件
+const composeData = ref<OaMailMessageRespVO>(); // 写信数据
 const composeKey = ref(0); // 表单重新初始化标识
 const listError = ref(''); // 列表错误
 const detailError = ref(''); // 详情错误
@@ -137,7 +137,7 @@ async function handleSync() {
 }
 
 /** 点击邮件读取正文，成功后同步已读状态 */
-async function handleDetail(row: OaMailMessageApi.MailMessage) {
+async function handleDetail(row: OaMailMessageRespVO) {
   if (queryParams.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS) {
     detail.value = row;
     await openForm(OA_MAIL_COMPOSE_MODE.DRAFT);
@@ -166,7 +166,7 @@ async function handleDetail(row: OaMailMessageApi.MailMessage) {
           await getList(true);
         }
       } catch {
-        ElMessage.error('正文已加载，已读状态更新失败，请重试');
+        // 已读状态更新失败时保留已加载的正文
       }
     }
   } catch {

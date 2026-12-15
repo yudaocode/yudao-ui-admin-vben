@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
 
 import { onMounted, ref } from 'vue';
 
@@ -26,9 +26,9 @@ defineOptions({ name: 'HrmSalaryChangeRecordList' });
 const props = defineProps<{ employeeId: number }>();
 const emit = defineEmits<{
   change: [];
-  edit: [record: HrmSalaryChangeRecordApi.SalaryChangeRecord];
+  edit: [record: HrmSalaryChangeRecordRespVO];
 }>();
-const recordList = ref<HrmSalaryChangeRecordApi.SalaryChangeRecord[]>([]);
+const recordList = ref<HrmSalaryChangeRecordRespVO[]>([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -38,7 +38,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalaryChangeRecordApi.SalaryChangeRecord>,
+  } as VxeTableGridOptions<HrmSalaryChangeRecordRespVO>,
 });
 
 async function getList() {
@@ -51,7 +51,7 @@ async function getList() {
   }
 }
 
-function canEditRecord(record: HrmSalaryChangeRecordApi.SalaryChangeRecord) {
+function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
   if (record.recordType !== HrmSalaryRecordType.FIXED) {
     return record.status !== HrmSalaryChangeRecordStatus.EFFECTIVE;
   }

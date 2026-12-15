@@ -5,7 +5,7 @@ import type { MesQcIqcRespVO } from '#/api/mes/qc/iqc';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesQcStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -62,7 +62,7 @@ async function handleDelete(row: MesQcIqcRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportIqc(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '来料检验单.xls', source: data });
+  download.excel(data, '来料检验单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

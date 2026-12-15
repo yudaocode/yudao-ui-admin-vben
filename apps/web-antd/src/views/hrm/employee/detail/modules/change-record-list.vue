@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
-import type { HrmEmployeeChangeRecordApi } from '#/api/hrm/employee/change-record';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
+import type { HrmEmployeeChangeRecordRespVO } from '#/api/hrm/employee/change-record';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -12,7 +12,7 @@ import PositionChangeForm from '../../modules/position-change-form.vue';
 import { useEmployeeChangeRecordGridColumns } from '../data';
 
 const props = defineProps<{
-  employee: HrmEmployeeApi.Employee;
+  employee: HrmEmployeeRespVO;
   employeeId: number;
 }>();
 const emit = defineEmits(['success']);
@@ -46,7 +46,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeChangeRecordApi.EmployeeChangeRecord>,
+  } as VxeTableGridOptions<HrmEmployeeChangeRecordRespVO>,
 });
 defineExpose({ refresh: () => gridApi.query() });
 </script>

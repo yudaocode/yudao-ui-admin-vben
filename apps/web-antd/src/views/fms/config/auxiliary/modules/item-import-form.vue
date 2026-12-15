@@ -8,7 +8,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { FMS_AUXILIARY_TYPE } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Result, Table, Upload } from 'ant-design-vue';
 
@@ -83,10 +83,7 @@ async function downloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getAuxiliaryItemImportTemplate(auxiliaryType.value.type);
-    downloadFileFromBlobPart({
-      fileName: `${auxiliaryType.value.name}导入模板.xlsx`,
-      source: data,
-    });
+    download.excel(data, `${auxiliaryType.value.name}导入模板.xlsx`);
   } finally {
     templateLoading.value = false;
   }

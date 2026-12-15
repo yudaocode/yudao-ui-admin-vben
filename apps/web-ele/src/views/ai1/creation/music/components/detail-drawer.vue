@@ -11,14 +11,14 @@ import {
 } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatSeconds } from '@vben/utils';
 
 import { useClipboard } from '@vueuse/core';
 import { ElButton, ElImage, ElMessage } from 'element-plus';
 
 import { getMusicDetail } from '#/api/ai1/creation/music';
 import { DictTag } from '#/components/dict-tag';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：作品详情抽屉 */
 defineOptions({ name: 'AiMusicDetailDrawer' });
@@ -43,7 +43,7 @@ const sourceText = computed(() => {
   const mode =
     getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode) || '-';
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    const start = formatMusicDuration(item.extendSeconds);
+    const start = formatSeconds(item.extendSeconds);
     return `${mode} · 续写自 #${item.refMusicId}，从 ${start} 起`;
   }
   if (item.generateMode === AiMusicGenerateModeEnum.CONCAT && item.refMusicId) {
@@ -125,7 +125,7 @@ async function copyLink() {
             <div class="mt-2 text-[13px]">{{ detail.userNickname || '' }}</div>
             <div class="mt-1 text-xs text-[var(--el-text-color-secondary)]">
               {{ formatDate(detail.createTime, 'YYYY-MM-DD HH:mm') }} ·
-              {{ detail.model }} · {{ formatMusicDuration(detail.duration) }}
+              {{ detail.model }} · {{ formatSeconds(detail.duration) }}
             </div>
             <div class="mt-2.5 flex flex-wrap gap-2">
               <ElButton

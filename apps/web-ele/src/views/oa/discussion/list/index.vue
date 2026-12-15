@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaDiscussionApi } from '#/api/oa/discussion';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
 
 import { useRouter } from 'vue-router';
 
@@ -17,7 +17,7 @@ defineOptions({ name: 'OaDiscussionList' });
 const router = useRouter();
 
 /** 打开讨论详情 */
-function handleDetail(row: OaDiscussionApi.Discussion) {
+function handleDetail(row: OaDiscussionRespVO) {
   router.push({
     name: 'OaDiscussionDetail',
     params: { id: row.id },
@@ -57,7 +57,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaDiscussionApi.Discussion>,
+  } as VxeTableGridOptions<OaDiscussionRespVO>,
 });
 </script>
 

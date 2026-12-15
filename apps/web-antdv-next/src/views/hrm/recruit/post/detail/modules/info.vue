@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, ref } from 'vue';
 
@@ -10,7 +10,7 @@ import { useDescription } from '#/components/description';
 import { useBasicInfoSchema } from '../../data';
 
 const props = defineProps<{
-  post: HrmRecruitPostApi.RecruitPost;
+  post: HrmRecruitPostRespVO;
 }>();
 
 const infoData = computed(() => props.post);

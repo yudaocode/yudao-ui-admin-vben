@@ -6,7 +6,7 @@ import type { JobLogRespVO } from '#/api/infra/job-log';
 import { useRoute } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, parseId } from '@vben/utils';
+import { download, parseId } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportJobLog, getJobLogPage } from '#/api/infra/job-log';
@@ -34,7 +34,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     jobId,
   });
-  downloadFileFromBlobPart({ fileName: '任务日志.xls', source: data });
+  download.excel(data, '任务日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

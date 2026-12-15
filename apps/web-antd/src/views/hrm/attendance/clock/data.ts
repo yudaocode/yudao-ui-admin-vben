@@ -1,7 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type {
+  HrmAttendanceClockPageReqVO,
+  HrmAttendanceClockRespVO,
+} from '#/api/hrm/attendance/clock';
+import type { HrmAttendanceMonthDailyOverviewRespVO } from '#/api/hrm/attendance/statistics';
 
 import { markRaw } from 'vue';
 
@@ -123,7 +126,7 @@ export function useRecordGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 打卡明细列表字段 */
-export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>['columns'] {
+export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 48 },
     { field: 'employeeName', title: '员工', width: 100, showOverflow: true },
@@ -181,7 +184,7 @@ export function useRecordGridColumns(): VxeTableGridOptions<HrmAttendanceClockAp
 }
 
 /** 每日考勤详情打卡记录字段 */
-export function useDailyDetailGridColumns(): VxeTableGridOptions<HrmAttendanceClockApi.AttendanceClock>['columns'] {
+export function useDailyDetailGridColumns(): VxeTableGridOptions<HrmAttendanceClockRespVO>['columns'] {
   return [
     {
       field: 'type',
@@ -225,7 +228,7 @@ export function useDailyDetailGridColumns(): VxeTableGridOptions<HrmAttendanceCl
 /** 月度每日考勤概况字段 */
 export function buildOverviewGridColumns(
   queryMonth: string,
-): VxeTableGridOptions<HrmAttendanceStatisticsApi.MonthDailyOverview>['columns'] {
+): VxeTableGridOptions<HrmAttendanceMonthDailyOverviewRespVO>['columns'] {
   const month = dayjs(queryMonth);
   return [
     {
@@ -360,7 +363,9 @@ export function buildOverviewQueryParams(formValues: Record<string, unknown>) {
 }
 
 /** 构建明细查询参数 */
-export function buildRecordQueryParams(formValues: Record<string, unknown>) {
+export function buildRecordQueryParams(
+  formValues: HrmAttendanceClockPageReqVO & { month?: string },
+): HrmAttendanceClockPageReqVO {
   // 月份选择器 valueFormat 为 YYYY-MM；未选择时默认当前月
   const month =
     typeof formValues.month === 'string' && formValues.month

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactApi } from '#/api/oa/contact';
+import type { OaContactRespVO } from '#/api/oa/contact';
 
 import { computed, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import { $t } from '#/locales';
 import { useHandleFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaContactApi.Contact>(); // 处理的共享联系人
+const formData = ref<OaContactRespVO>(); // 处理的共享联系人
 const getTitle = computed(() =>
   formData.value?.handleStatus ? '移动联系人分类' : '处理共享联系人',
 );
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as OaContactApi.Contact;
+    const data = modalApi.getData() as OaContactRespVO;
     if (!data?.id) {
       return;
     }

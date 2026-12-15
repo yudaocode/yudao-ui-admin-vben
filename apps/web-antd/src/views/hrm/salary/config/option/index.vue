@@ -2,7 +2,7 @@
 import type { SalaryOptionTab } from './data';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
 
 import { ref } from 'vue';
 
@@ -44,7 +44,7 @@ import Form from './modules/form.vue';
 defineOptions({ name: 'HrmSalaryOption' });
 
 const activeTab = ref<SalaryOptionTab>('enterprise');
-const sourceOptions = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
+const sourceOptions = ref<HrmSalaryOptionRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -56,11 +56,11 @@ async function queryOptions() {
   return filterSalaryOptions(sourceOptions.value, activeTab.value);
 }
 
-function getInactiveStandardOptions(category: HrmSalaryOptionApi.SalaryOption) {
+function getInactiveStandardOptions(category: HrmSalaryOptionRespVO) {
   return getInactiveSalaryStandardOptions(sourceOptions.value, category);
 }
 
-async function handleUpdateEnabled(option: HrmSalaryOptionApi.SalaryOption) {
+async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
   try {
     await updateSalaryOptionEnabled(option.id, option.enabled);
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -69,7 +69,7 @@ async function handleUpdateEnabled(option: HrmSalaryOptionApi.SalaryOption) {
   }
 }
 
-async function handleUpdateVisible(option: HrmSalaryOptionApi.SalaryOption) {
+async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
   try {
     await updateSalaryOptionVisible(option.id, option.visible);
     message.success($t('ui.actionMessage.operationSuccess'));
@@ -88,7 +88,7 @@ async function handleSync() {
 
 async function handleAddOption(
   command: number | string,
-  category: HrmSalaryOptionApi.SalaryOption,
+  category: HrmSalaryOptionRespVO,
 ) {
   if (command === 'custom') {
     formModalApi.setData({ parentCode: category.code }).open();
@@ -103,7 +103,7 @@ async function handleAddOption(
   await gridApi.query();
 }
 
-async function handleDelete(option: HrmSalaryOptionApi.SalaryOption) {
+async function handleDelete(option: HrmSalaryOptionRespVO) {
   await (option.templateId
     ? updateSalaryOptionEnabled(option.id, false)
     : deleteSalaryOption(option.id));
@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       expandAll: true,
       reserve: true,
     },
-  } as VxeTableGridOptions<HrmSalaryOptionApi.SalaryOption>,
+  } as VxeTableGridOptions<HrmSalaryOptionRespVO>,
 });
 </script>
 

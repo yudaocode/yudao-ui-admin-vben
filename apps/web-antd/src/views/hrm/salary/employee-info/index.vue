@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmEmployeeStatusCountRespVO } from '#/api/hrm/employee';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -30,7 +31,7 @@ defineOptions({ name: 'HrmSalaryEmployeeInfo' });
 const router = useRouter();
 
 const activeStatus = ref(String(HrmEmployeeStatusTab.ACTIVE));
-const statusCounts = ref<HrmSalaryEmployeeInfoApi.StatusCount[]>([]);
+const statusCounts = ref<HrmEmployeeStatusCountRespVO[]>([]);
 const checkedEmployeeIds = ref<number[]>([]);
 
 const statusCategory = computed(() => Number(activeStatus.value));
@@ -89,7 +90,7 @@ function openDetail(employeeId?: number) {
   });
 }
 
-function openSalaryForm(row: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo) {
+function openSalaryForm(row: HrmSalaryEmployeeInfoRespVO) {
   employeeInfoModalApi.setData({ employeeId: row.employeeId }).open();
 }
 
@@ -104,7 +105,7 @@ function openImportForm(type: 'change' | 'fix') {
 function handleRowCheckboxChange({
   records,
 }: {
-  records: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo[];
+  records: HrmSalaryEmployeeInfoRespVO[];
 }) {
   checkedEmployeeIds.value = records
     .map((item) => item.employeeId)
@@ -153,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxConfig: {
       highlight: true,
     },
-  } as VxeTableGridOptions<HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo>,
+  } as VxeTableGridOptions<HrmSalaryEmployeeInfoRespVO>,
   gridEvents: {
     checkboxAll: handleRowCheckboxChange,
     checkboxChange: handleRowCheckboxChange,

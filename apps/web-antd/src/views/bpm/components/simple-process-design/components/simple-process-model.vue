@@ -5,7 +5,7 @@ import { onMounted, provide, ref } from 'vue';
 
 import { BpmNodeTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlob, isString } from '@vben/utils';
+import { download, isString } from '@vben/utils';
 
 import { Button, ButtonGroup, Modal, Row } from 'ant-design-vue';
 
@@ -171,10 +171,10 @@ defineExpose({
 
 /** 导出 JSON */
 function exportJson() {
-  downloadFileFromBlob({
-    fileName: 'model.json',
-    source: new Blob([JSON.stringify(processNodeTree.value)]),
-  });
+  download.json(
+    new Blob([JSON.stringify(processNodeTree.value)]),
+    'model.json',
+  );
 }
 
 /** 导入 JSON */

@@ -5,7 +5,7 @@ import type { MesWmTransferRespVO } from '#/api/mes/wm/transfer';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmTransferStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -88,7 +88,7 @@ async function handleCancel(row: MesWmTransferRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportTransfer(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '转移单.xls', source: data });
+  download.excel(data, '转移单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

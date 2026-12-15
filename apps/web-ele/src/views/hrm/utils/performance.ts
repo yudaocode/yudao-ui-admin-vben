@@ -1,4 +1,7 @@
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type {
+  HrmPerformanceAssessmentTemplateConfig,
+  HrmPerformanceAssessmentTemplateDimension,
+} from '#/api/hrm/performance/config/assessment-template';
 
 import {
   HrmPerformanceQuotaScoreType,
@@ -6,9 +9,8 @@ import {
   HrmPerformanceUpperLimitType,
 } from '@vben/constants';
 
-type AssessmentConfigVO = HrmPerformanceAssessmentTemplateApi.AssessmentConfig;
-type AssessmentDimensionVO =
-  HrmPerformanceAssessmentTemplateApi.AssessmentDimension;
+type AssessmentConfigVO = HrmPerformanceAssessmentTemplateConfig;
+type AssessmentDimensionVO = HrmPerformanceAssessmentTemplateDimension;
 
 /** 创建默认考核配置 */
 export function createDefaultAssessmentConfig(): AssessmentConfigVO {

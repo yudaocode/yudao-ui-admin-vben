@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaVehicleApi } from '#/api/oa/vehicle';
+import type { OaVehicleRespVO, OaVehicleSaveReqVO } from '#/api/oa/vehicle';
 
 import { computed, ref } from 'vue';
 
@@ -14,7 +14,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaVehicleApi.Vehicle>();
+const formData = ref<OaVehicleRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['车辆'])
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaVehicleApi.Vehicle;
+    const data = (await formApi.getValues()) as OaVehicleSaveReqVO;
     try {
       await (formData.value?.id ? updateVehicle(data) : createVehicle(data));
       // 关闭并提示

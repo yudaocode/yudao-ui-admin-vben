@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTaskApi } from '#/api/oa/task';
+import type { OaTaskRespVO } from '#/api/oa/task';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { formatDate } from '@vben/utils';
@@ -28,12 +28,12 @@ function handleRefresh() {
 }
 
 /** 查看任务详情 */
-function handleDetail(row: OaTaskApi.Task) {
+function handleDetail(row: OaTaskRespVO) {
   detailModalApi.setData({ id: row.id, mode: 'received' }).open();
 }
 
 /** 删除接收的任务 */
-async function handleDelete(row: OaTaskApi.Task) {
+async function handleDelete(row: OaTaskRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -73,7 +73,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaTaskApi.Task>,
+  } as VxeTableGridOptions<OaTaskRespVO>,
 });
 </script>
 

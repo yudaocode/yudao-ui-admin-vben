@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryPayrollReadinessEmployee } from '#/api/hrm/salary/month-record';
 
 import { nextTick, onMounted, watch } from 'vue';
 
@@ -14,7 +14,7 @@ import { usePayrollReadinessEmployeeGridColumns } from '../data';
 defineOptions({ name: 'HrmSalaryPayrollReadinessEmployeeList' });
 
 const props = defineProps<{
-  list?: HrmSalaryMonthRecordApi.PayrollReadinessEmployee[];
+  list?: HrmSalaryPayrollReadinessEmployee[];
 }>();
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -24,7 +24,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'employeeId', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmSalaryMonthRecordApi.PayrollReadinessEmployee>,
+  } as VxeTableGridOptions<HrmSalaryPayrollReadinessEmployee>,
 });
 
 async function refreshData() {

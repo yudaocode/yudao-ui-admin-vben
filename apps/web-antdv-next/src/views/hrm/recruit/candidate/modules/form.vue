@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitCandidateApi } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<HrmRecruitCandidateApi.RecruitCandidate>();
+const formData = ref<HrmRecruitCandidateRespVO>();
 const getTitle = computed(() =>
   formData.value?.id ? '编辑候选人' : '新建候选人',
 );
@@ -43,8 +43,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as HrmRecruitCandidateApi.RecruitCandidate;
+    const data = (await formApi.getValues()) as HrmRecruitCandidateRespVO;
     data.resumeUrls ??= [];
     try {
       await (formData.value?.id
@@ -64,7 +63,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data = modalApi.getData() as HrmRecruitCandidateApi.RecruitCandidate;
+    const data = modalApi.getData() as HrmRecruitCandidateRespVO;
     if (!data?.id) {
       await formApi.setValues({ resumeUrls: [], sex: 1 });
       return;

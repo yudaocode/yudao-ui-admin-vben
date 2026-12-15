@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeImportRespVO } from '#/api/hrm/employee';
 
 import { importEmployee, importEmployeeTemplate } from '#/api/hrm/employee';
 import {
@@ -23,7 +23,7 @@ function handleImport(
 }
 
 /** 拼接员工档案导入结果：新增、更新、跳过和失败的工号，各占一行 */
-function formatResult(result: HrmEmployeeApi.ImportResp) {
+function formatResult(result: HrmEmployeeImportRespVO) {
   const joinNames = (names: string[]) =>
     names.map((name) => `< ${name} >`).join('');
   let text = `上传成功数量：${result.createJobNumbers.length};`;

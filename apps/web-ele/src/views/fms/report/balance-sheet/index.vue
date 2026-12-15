@@ -12,7 +12,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { DocAlert, Page } from '@vben/common-ui';
 import { FMS_REPORT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton } from 'element-plus';
 
@@ -96,10 +96,7 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportBalanceSheet(queryParams);
-    downloadFileFromBlobPart({
-      fileName: `资产负债表-${periodLabel.value}.xls`,
-      source: data,
-    });
+    download.excel(data, `资产负债表-${periodLabel.value}.xls`);
   } finally {
     exportLoading.value = false;
   }

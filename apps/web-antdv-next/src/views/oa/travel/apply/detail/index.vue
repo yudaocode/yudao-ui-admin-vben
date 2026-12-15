@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTravelApplyApi } from '#/api/oa/travel/apply';
+import type {
+  OaTravelApplyItem,
+  OaTravelApplyRespVO,
+} from '#/api/oa/travel/apply';
 
 import { nextTick, ref, watch } from 'vue';
 
@@ -22,7 +25,7 @@ defineOptions({ name: 'OaTravelApplyDetail' });
 const props = defineProps<{ id?: number | string }>(); // 单据编号，列表弹窗与 BPM 业务表单共用
 
 const loading = ref(false); // 详情加载中
-const detail = ref<OaTravelApplyApi.TravelApply>({
+const detail = ref<OaTravelApplyRespVO>({
   items: [],
   fileUrls: [],
 }); // 出差申请信息
@@ -36,7 +39,7 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaTravelApplyApi.TravelApplyItem>,
+  } as VxeTableGridOptions<OaTravelApplyItem>,
 });
 
 /** 查询详情 */

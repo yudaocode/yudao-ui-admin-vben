@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaFileNodeApi } from '#/api/oa/file/node';
-import type { OaFilePermissionApi } from '#/api/oa/file/permission';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
+import type { OaFilePermissionRespVO } from '#/api/oa/file/permission';
 
 import {
   DICT_TYPE,
@@ -87,7 +87,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
 
 /** 新建文件夹、重命名、移动、复制的表单 */
 export function useNodeFormSchema(
-  getDirectoryTree: () => OaFileNodeApi.FileNode[],
+  getDirectoryTree: () => OaFileNodeRespVO[],
 ): VbenFormSchema[] {
   return [
     {
@@ -147,7 +147,7 @@ export function useNodeFormSchema(
 
 /** 共享权限列表的列配置 */
 export function usePermissionGridColumns(
-  getSubjectName: (row: OaFilePermissionApi.FilePermission) => string,
+  getSubjectName: (row: OaFilePermissionRespVO) => string,
 ): VxeTableGridOptions['columns'] {
   return [
     {

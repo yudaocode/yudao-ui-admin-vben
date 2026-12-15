@@ -114,7 +114,7 @@ async function init() {
   if (!props.accountSetId) return;
   const [words, subjectList] = await Promise.all([
     getSimpleVoucherWordList(props.accountSetId),
-    getSimpleSubjectList(props.accountSetId),
+    getSimpleSubjectList({ accountSetId: props.accountSetId }),
   ]);
   voucherWords.value = words;
   const parentSubjectIds = new Set(subjectList.map((item) => item.parentId));

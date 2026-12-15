@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { computed, ref } from 'vue';
 
@@ -17,7 +17,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<HrmRecruitChannelApi.RecruitChannel>();
+const formData = ref<HrmRecruitChannelRespVO>();
 const getTitle = computed(() =>
   formData.value?.id
     ? $t('ui.actionTitle.edit', ['招聘渠道'])
@@ -44,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: HrmRecruitChannelApi.RecruitChannel = {
+    const data: HrmRecruitChannelRespVO = {
       id: values.id,
       name: values.name,
       sort: values.sort,
@@ -66,7 +66,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as HrmRecruitChannelApi.RecruitChannel;
+    const data = modalApi.getData() as HrmRecruitChannelRespVO;
     if (!data?.id) {
       await formApi.setValues({
         name: '',

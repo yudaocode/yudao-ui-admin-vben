@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceHolidayApi } from '#/api/hrm/attendance/holiday';
+import type { HrmAttendanceHolidayRespVO } from '#/api/hrm/attendance/holiday';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
@@ -41,11 +41,11 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmAttendanceHolidayApi.AttendanceHoliday) {
+function handleEdit(row: HrmAttendanceHolidayRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
-async function handleDelete(row: HrmAttendanceHolidayApi.AttendanceHoliday) {
+async function handleDelete(row: HrmAttendanceHolidayRespVO) {
   await confirm('确认删除该节假日吗？');
   await deleteAttendanceHoliday(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -84,7 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmAttendanceHolidayApi.AttendanceHoliday>,
+  } as VxeTableGridOptions<HrmAttendanceHolidayRespVO>,
 });
 </script>
 

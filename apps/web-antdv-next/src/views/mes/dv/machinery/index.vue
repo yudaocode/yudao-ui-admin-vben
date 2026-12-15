@@ -8,7 +8,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { BarcodeBizTypeEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -95,7 +95,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     machineryTypeId: selectedMachineryTypeId.value,
   });
-  downloadFileFromBlobPart({ fileName: '设备台账.xls', source: data });
+  download.excel(data, '设备台账.xls');
 }
 
 /** 查看设备条码 */

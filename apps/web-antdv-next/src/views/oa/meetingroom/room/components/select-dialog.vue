@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
 
 import { nextTick, ref } from 'vue';
 
@@ -15,25 +15,21 @@ import ScheduleDialog from './schedule-dialog.vue';
 defineOptions({ name: 'OaMeetingRoomSelectDialog' });
 
 const emit = defineEmits<{
-  selected: [rows: OaMeetingRoomApi.MeetingRoom[]];
+  selected: [rows: OaMeetingRoomRespVO[]];
 }>();
 
 const open = ref(false); // 弹窗是否打开
-const selectedRows = ref<OaMeetingRoomApi.MeetingRoom[]>([]); // 已选会议室列表
+const selectedRows = ref<OaMeetingRoomRespVO[]>([]); // 已选会议室列表
 const preSelectedIds = ref<number[]>([]); // 预选会议室编号列表
 const scheduleDialogRef = ref<InstanceType<typeof ScheduleDialog>>(); // 预定信息弹窗
 
 /** 处理单选切换 */
-function handleRadioChange(row: OaMeetingRoomApi.MeetingRoom) {
+function handleRadioChange(row: OaMeetingRoomRespVO) {
   selectedRows.value = [row];
 }
 
 /** 处理行双击：直接确认选择 */
-async function handleCellDblclick({
-  row,
-}: {
-  row: OaMeetingRoomApi.MeetingRoom;
-}) {
+async function handleCellDblclick({ row }: { row: OaMeetingRoomRespVO }) {
   selectedRows.value = [row];
   await gridApi.grid.setRadioRow(row);
   handleConfirm();
@@ -44,7 +40,7 @@ async function applyPreSelection() {
   if (preSelectedIds.value.length === 0) {
     return;
   }
-  const rows = gridApi.grid.getData() as OaMeetingRoomApi.MeetingRoom[];
+  const rows = gridApi.grid.getData() as OaMeetingRoomRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {
       continue;
@@ -87,17 +83,17 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaMeetingRoomApi.MeetingRoom>,
+  } as VxeTableGridOptions<OaMeetingRoomRespVO>,
   gridEvents: {
     cellDblclick: handleCellDblclick,
-    radioChange: ({ row }: { row: OaMeetingRoomApi.MeetingRoom }) => {
+    radioChange: ({ row }: { row: OaMeetingRoomRespVO }) => {
       handleRadioChange(row);
     },
   },
 });
 
 /** 查看会议室预定信息 */
-function handleSchedule(row: OaMeetingRoomApi.MeetingRoom) {
+function handleSchedule(row: OaMeetingRoomRespVO) {
   scheduleDialogRef.value?.open(row.id!, row.name!);
 }
 

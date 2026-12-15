@@ -145,7 +145,9 @@ async function open(
       : FMS_FORMULA_RULE.DEBIT_AMOUNT;
   formulaList.value = parseFormula(item.formula);
   try {
-    subjects.value = flattenSubjects(await getSimpleSubjectList(accountSetId));
+    subjects.value = flattenSubjects(
+      await getSimpleSubjectList({ accountSetId }),
+    );
   } finally {
     loading.value = false;
   }

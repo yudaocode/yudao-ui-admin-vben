@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
-import type { OaVehicleReturnApi } from '#/api/oa/vehicle/return';
+import type { OaVehicleApplyRespVO } from '#/api/oa/vehicle/apply';
+import type { OaVehicleReturnRespVO } from '#/api/oa/vehicle/return';
 
 import { computed, ref } from 'vue';
 
@@ -26,7 +26,7 @@ import { OaVehicleApplySelect } from '../../apply/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaVehicleReturnApi.VehicleReturn>();
+const formData = ref<OaVehicleReturnRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['还车申请'])
@@ -54,8 +54,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as OaVehicleReturnApi.VehicleReturn;
+    const data = (await formApi.getValues()) as OaVehicleReturnRespVO;
     try {
       await (formData.value?.id
         ? updateVehicleReturn(data)
@@ -94,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 切换申请时带入计划值，还车人可按实际行程修改 */
-async function handleApplyChange(apply?: OaVehicleApplyApi.VehicleApply) {
+async function handleApplyChange(apply?: OaVehicleApplyRespVO) {
   await formApi.setValues({
     actualStartTime: apply?.startTime
       ? formatDateTime(apply.startTime)

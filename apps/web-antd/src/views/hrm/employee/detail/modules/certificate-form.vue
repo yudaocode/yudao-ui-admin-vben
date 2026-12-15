@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeCertificateApi } from '#/api/hrm/employee/certificate';
+import type { HrmEmployeeCertificateRespVO } from '#/api/hrm/employee/certificate';
 
 import { ref } from 'vue';
 
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) return;
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
-      row?: HrmEmployeeCertificateApi.EmployeeCertificate;
+      row?: HrmEmployeeCertificateRespVO;
     };
     employeeId.value = currentEmployeeId;
     editingId.value = row?.id;

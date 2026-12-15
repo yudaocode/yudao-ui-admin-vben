@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type {
+  HrmPerformanceAssessmentRespVO,
+  HrmPerformanceProcessRecordRespVO,
+} from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceAssessmentRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { nextTick, ref } from 'vue';
 
@@ -28,11 +32,9 @@ import { useQuotaGridColumns, useReviewGridColumns } from '../data';
 defineOptions({ name: 'HrmPortalPerformanceAssessmentDetail' });
 
 const activeTab = ref('detail');
-const assessment =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>();
-const recordList = ref<HrmPortalPerformanceAssessmentApi.ProcessRecord[]>([]);
-type PerformanceAssessment =
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+const assessment = ref<HrmPerformanceAssessmentRespVO>();
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]);
+type PerformanceAssessment = HrmPerformanceAssessmentRespVO;
 type PerformanceQuota = NonNullable<PerformanceAssessment['quotas']>[number];
 type PerformanceReviewStage = NonNullable<
   PerformanceAssessment['reviewStages']
@@ -70,8 +72,8 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     const { row, taskType } = drawerApi.getData() as {
       row:
-        | HrmPortalPerformanceAssessmentApi.AssessmentSummary
-        | HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+        | HrmPerformanceAssessmentRespVO
+        | HrmPortalPerformanceAssessmentRespVO;
       taskType?: number;
     };
     if (!row?.id) {
@@ -80,8 +82,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     let stageId: number | undefined;
     if (taskType !== undefined) {
-      const task =
-        row as HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment;
+      const task = row as HrmPerformanceAssessmentRespVO;
       stageId =
         taskType === HrmPerformanceStageType.OTHER_SCORE
           ? task.currentReviewStage?.id

@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesQcIndicatorRespVO } from '#/api/mes/qc/indicator';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -55,7 +55,7 @@ async function handleDelete(row: MesQcIndicatorRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportIndicator(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '质检指标.xls', source: data });
+  download.excel(data, '质检指标.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

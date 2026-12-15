@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalInsuranceRecordApi } from '#/api/hrm/portal/insurance/record';
+import type {
+  HrmPortalInsuranceProjectRespVO,
+  HrmPortalInsuranceRecordRespVO,
+} from '#/api/hrm/portal/insurance/record';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -18,7 +21,7 @@ import { buildProjectFooterMethod, useProjectGridColumns } from '../data';
 
 defineOptions({ name: 'HrmPortalInsuranceRecordDetail' });
 
-const record = ref<HrmPortalInsuranceRecordApi.PortalInsuranceRecord>();
+const record = ref<HrmPortalInsuranceRecordRespVO>();
 const personalTotal = computed(
   () =>
     Number(record.value?.personalInsuranceAmount || 0) +
@@ -40,7 +43,7 @@ const [ProjectGrid, projectGridApi] = useVbenVxeGrid({
     footerMethod: buildProjectFooterMethod(),
     rowConfig: { keyField: 'schemeProjectId', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPortalInsuranceRecordApi.SchemeProject>,
+  } as VxeTableGridOptions<HrmPortalInsuranceProjectRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({

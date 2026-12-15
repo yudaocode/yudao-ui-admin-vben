@@ -1,4 +1,7 @@
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type {
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanReviewStage,
+} from '#/api/hrm/performance/plan';
 
 import {
   HrmPerformanceAppealTimeoutAction,
@@ -21,7 +24,7 @@ export function formatHrmPerformanceRaterLevel(
 
 /** 格式化绩效评分阶段名称 */
 export function formatHrmPerformanceReviewStageName(
-  stage: HrmPerformancePlanApi.PerformanceReviewStage,
+  stage: HrmPerformancePlanReviewStage,
 ): string {
   if (stage.rater?.type === HrmPerformanceRaterType.SELF) {
     return '员工自评';
@@ -37,7 +40,7 @@ export function formatHrmPerformanceReviewStageName(
 
 /** 格式化绩效计划周期 */
 export function formatHrmPerformancePlanCycle(
-  plan: HrmPerformancePlanApi.PerformancePlan,
+  plan: HrmPerformancePlanRespVO,
 ): string {
   return [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : '']
     .filter(Boolean)
@@ -60,7 +63,7 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
 
 /** 格式化绩效申诉超期处理方式 */
 export function formatHrmPerformanceAppealTimeout(
-  plan: HrmPerformancePlanApi.PerformancePlan,
+  plan: HrmPerformancePlanRespVO,
 ): string {
   if (!plan.resultConfirmation || !plan.appealTimeoutDays) return '';
   const action = {

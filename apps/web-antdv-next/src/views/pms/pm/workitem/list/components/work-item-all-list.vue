@@ -8,7 +8,7 @@ import { useRoute } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { PmsWorkItemLifecycleStatus, PmsWorkItemType } from '@vben/constants';
-import { downloadFileFromBlobPart, parseId } from '@vben/utils';
+import { download, parseId } from '@vben/utils';
 
 import { Button, Dropdown, Menu, Progress } from 'antdv-next';
 
@@ -159,7 +159,7 @@ async function handleDataChanged() {
 /** 导出全部事项 */
 async function handleExport() {
   const data = await exportWorkItemList(queryParams);
-  downloadFileFromBlobPart({ fileName: '全部事项.xlsx', source: data });
+  download.excel(data, '全部事项.xlsx');
 }
 
 defineExpose({ refresh: () => gridApi.reload() });

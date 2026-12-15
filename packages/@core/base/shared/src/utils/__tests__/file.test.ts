@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkFileSize,
   checkFileType,
+  formatFileSize,
   getAcceptString,
   getUploadLimit,
   isImageFile,
@@ -126,5 +127,27 @@ describe('isImageFile', () => {
     expect(isImageFile('a.png', ['.png'])).toBe(true);
     expect(isImageFile('a.png', ['jpg'])).toBe(false);
     expect(isImageFile('a.png', [])).toBe(false);
+  });
+});
+
+describe('formatFileSize', () => {
+  it('空值、负数和非有限值返回空串', () => {
+    expect(formatFileSize()).toBe('');
+    expect(formatFileSize(null)).toBe('');
+    expect(formatFileSize(-1)).toBe('');
+    expect(formatFileSize(Number.NaN)).toBe('');
+  });
+
+  it('b 取整，0 显示 0 B', () => {
+    expect(formatFileSize(0)).toBe('0 B');
+    expect(formatFileSize(512)).toBe('512 B');
+    expect(formatFileSize(1023.6)).toBe('1024 B');
+  });
+
+  it('kB 及以上固定保留 2 位小数', () => {
+    expect(formatFileSize(1024)).toBe('1.00 KB');
+    expect(formatFileSize(1234)).toBe('1.21 KB');
+    expect(formatFileSize(1536)).toBe('1.50 KB');
+    expect(formatFileSize(5 * 1024 * 1024)).toBe('5.00 MB');
   });
 });

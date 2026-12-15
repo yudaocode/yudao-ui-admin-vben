@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceResultTemplateApi } from '#/api/hrm/performance/config/result-template';
+import type {
+  HrmPerformanceResultTemplateLevel,
+  HrmPerformanceResultTemplateRespVO,
+} from '#/api/hrm/performance/config/result-template';
 
 /** 列表搜索 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -18,7 +21,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表列 */
-export function useGridColumns(): VxeTableGridOptions<HrmPerformanceResultTemplateApi.PerformanceResultTemplate>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmPerformanceResultTemplateRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 50 },
     { field: 'name', title: '结果模板名称', minWidth: 180 },
@@ -27,7 +30,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmPerformanceResultTempla
       title: '等级设置',
       minWidth: 200,
       formatter: ({ cellValue }) =>
-        (cellValue as HrmPerformanceResultTemplateApi.ResultLevel[] | undefined)
+        (cellValue as HrmPerformanceResultTemplateLevel[] | undefined)
           ?.map((level) => level.name)
           .filter(Boolean)
           .join('、') || '-',
@@ -72,7 +75,7 @@ export function useFormSchema(): VbenFormSchema[] {
 }
 
 /** 结果等级明细列 */
-export function useLevelGridColumns(): VxeTableGridOptions<HrmPerformanceResultTemplateApi.ResultLevel>['columns'] {
+export function useLevelGridColumns(): VxeTableGridOptions<HrmPerformanceResultTemplateLevel>['columns'] {
   return [
     { field: 'name', title: '等级', minWidth: 180, slots: { default: 'name' } },
     {

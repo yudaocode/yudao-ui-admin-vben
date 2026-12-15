@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryGroupApi } from '#/api/hrm/salary/config/group';
+import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -31,11 +31,11 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmSalaryGroupApi.SalaryGroup) {
+function handleEdit(row: HrmSalaryGroupRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
-async function handleDelete(row: HrmSalaryGroupApi.SalaryGroup) {
+async function handleDelete(row: HrmSalaryGroupRespVO) {
   await confirm(`确认删除薪资组"${row.name}"吗？`);
   await deleteSalaryGroup(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
@@ -57,7 +57,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryGroupApi.SalaryGroup>,
+  } as VxeTableGridOptions<HrmSalaryGroupRespVO>,
 });
 </script>
 

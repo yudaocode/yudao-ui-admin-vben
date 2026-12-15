@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanHandlerStage } from '#/api/hrm/performance/plan';
 
 import { nextTick, watch } from 'vue';
 
@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<{ disabled?: boolean }>(), {
   disabled: false,
 });
 
-const model = defineModel<HrmPerformancePlanApi.PerformanceHandlerStage[]>({
+const model = defineModel<HrmPerformancePlanHandlerStage[]>({
   required: true,
 });
 
@@ -38,7 +38,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultHandlerStage(): HrmPerformancePlanApi.PerformanceHandlerStage {
+function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.SUPERIOR,
     level: 1,
@@ -54,9 +54,7 @@ function removeStage(index: number) {
   model.value = model.value.filter((_, stageIndex) => stageIndex !== index);
 }
 
-function handleHandlerTypeChange(
-  stage: HrmPerformancePlanApi.PerformanceHandlerStage,
-) {
+function handleHandlerTypeChange(stage: HrmPerformancePlanHandlerStage) {
   stage.level =
     stage.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.type === HrmPerformanceRaterType.DEPT_LEADER

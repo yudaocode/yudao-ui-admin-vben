@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOvertimeApi } from '#/api/oa/overtime';
+import type { OaOvertimeApplyRespVO } from '#/api/oa/overtime';
 
 import { useRouter } from 'vue-router';
 
@@ -43,12 +43,12 @@ function handleCreate() {
 }
 
 /** 修改加班申请 */
-function handleEdit(row: OaOvertimeApi.OvertimeApply) {
+function handleEdit(row: OaOvertimeApplyRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看加班申请详情 */
-function handleDetail(row: OaOvertimeApi.OvertimeApply) {
+function handleDetail(row: OaOvertimeApplyRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -64,7 +64,7 @@ function handleProcessDetail(processInstanceId?: string) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaOvertimeApi.OvertimeApply) {
+async function handleSubmit(row: OaOvertimeApplyRespVO) {
   try {
     await confirm('确认提交申请？');
   } catch {
@@ -102,7 +102,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaOvertimeApi.OvertimeApply>,
+  } as VxeTableGridOptions<OaOvertimeApplyRespVO>,
 });
 </script>
 

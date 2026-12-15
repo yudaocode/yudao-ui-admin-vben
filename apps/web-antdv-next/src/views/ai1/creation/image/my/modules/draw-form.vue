@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AiImageDrawReqVO, AiImageRespVO } from '#/api/ai1/creation/image';
 import type { AiModelRespVO } from '#/api/ai1/model';
-import type { ImageModelCapability } from '#/views/ai1/creation/image/constants';
+import type { ImageModelCapability } from '#/views/ai1/utils';
 
 import { computed, ref } from 'vue';
 
@@ -29,7 +29,7 @@ import {
 
 import { drawImage, optimizePrompt } from '#/api/ai1/creation/image';
 import { ImageUpload } from '#/components/upload';
-import { getSizeRatio, parseSize } from '#/views/ai1/creation/image/constants';
+import { getSizeRatio, parseSize } from '#/views/ai1/utils';
 
 /** AI 绘图：通用模型、Seedream 的创作表单（字段按模型能力常量显示） */
 defineOptions({ name: 'AiImageDrawForm' });

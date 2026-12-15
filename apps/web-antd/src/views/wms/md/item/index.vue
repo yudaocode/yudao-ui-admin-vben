@@ -7,7 +7,7 @@ import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatYuan } from '@vben/utils';
+import { download, formatYuan } from '@vben/utils';
 
 import { Card, message } from 'ant-design-vue';
 
@@ -86,7 +86,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     categoryId: searchCategoryId.value,
   });
-  downloadFileFromBlobPart({ fileName: '商品.xls', source: data });
+  download.excel(data, '商品.xls');
 }
 
 /** 按商品分类筛选列表 */

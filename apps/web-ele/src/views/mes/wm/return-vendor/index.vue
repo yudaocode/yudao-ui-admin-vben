@@ -5,7 +5,7 @@ import type { MesWmReturnVendorRespVO } from '#/api/mes/wm/return-vendor';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmReturnVendorStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -83,7 +83,7 @@ async function handleCancel(row: MesWmReturnVendorRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportReturnVendor(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '供应商退货单.xls', source: data });
+  download.excel(data, '供应商退货单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

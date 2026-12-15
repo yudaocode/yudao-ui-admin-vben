@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { OaVehicleApi } from '#/api/oa/vehicle';
-import type { OaVehicleApplyApi } from '#/api/oa/vehicle/apply';
+import type { OaVehicleRespVO } from '#/api/oa/vehicle';
+import type {
+  OaVehicleApplyRespVO,
+  OaVehicleApplySaveReqVO,
+} from '#/api/oa/vehicle/apply';
 
 import { computed, ref } from 'vue';
 
@@ -20,7 +23,7 @@ import { OaVehicleSelect } from '../../components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaVehicleApplyApi.VehicleApply>();
+const formData = ref<OaVehicleApplyRespVO>();
 const getTitle = computed(() => {
   return formData.value?.id
     ? $t('ui.actionTitle.edit', ['用车申请'])
@@ -57,7 +60,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验预计回车时间晚于出车时间
-    const data = (await formApi.getValues()) as OaVehicleApplyApi.VehicleApply;
+    const data = (await formApi.getValues()) as OaVehicleApplySaveReqVO;
     if (Number(data.startTime) >= Number(data.endTime)) {
       ElMessage.warning('预计回车时间必须晚于预计出车时间');
       return;
@@ -98,7 +101,7 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 回填选中的车牌号 */
-function handleVehicleSelected(vehicle?: OaVehicleApi.Vehicle) {
+function handleVehicleSelected(vehicle?: OaVehicleRespVO) {
   if (formData.value) {
     formData.value.vehicleNo = vehicle?.no;
   }

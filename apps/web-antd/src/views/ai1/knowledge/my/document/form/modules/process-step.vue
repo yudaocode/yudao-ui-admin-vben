@@ -20,8 +20,7 @@ import {
   getKnowledgeDocumentProcessList,
 } from '#/api/ai1/knowledge/document';
 import { DictTag } from '#/components/dict-tag';
-
-import { KnowledgeImportResultOptions } from '../../../../constants';
+import { KnowledgeImportResultOptions } from '#/views/ai1/utils';
 
 const props = defineProps({
   modelValue: {

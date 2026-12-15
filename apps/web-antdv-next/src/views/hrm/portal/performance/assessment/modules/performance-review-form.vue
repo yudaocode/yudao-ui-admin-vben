@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type { HrmPortalPerformanceScorePreviewRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 
@@ -35,7 +36,7 @@ import { isCompletionRateQuota, isValidActualValue } from '#/views/hrm/utils';
 import { useReviewEditGridColumns } from '../data';
 
 type PortalQuota = NonNullable<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
+  HrmPerformanceAssessmentRespVO['quotas']
 >[number];
 
 defineOptions({ name: 'HrmPortalPerformanceReviewForm' });
@@ -46,10 +47,9 @@ const emit = defineEmits<{
 
 const loading = ref(false);
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 const stageComment = ref('');
-const scorePreview = ref<HrmPortalPerformanceAssessmentApi.ScorePreview>();
+const scorePreview = ref<HrmPortalPerformanceScorePreviewRespVO>();
 
 const currentStage = computed(() => detail.value.currentReviewStage);
 const actualValueEditable = computed(
@@ -173,9 +173,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
   } as VxeTableGridOptions<
-    NonNullable<
-      HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
-    >[number]
+    NonNullable<HrmPerformanceAssessmentRespVO['quotas']>[number]
   >,
 });
 

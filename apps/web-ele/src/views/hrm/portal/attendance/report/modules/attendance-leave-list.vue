@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
 
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -39,7 +39,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>,
+  } as VxeTableGridOptions<HrmAttendanceLeaveRespVO>,
 });
 
 /** 获得我的请假申请列表 */

@@ -13,11 +13,12 @@ import { computed, onMounted, ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { formatDate, formatFenToYuan, handleTree } from '@vben/utils';
+import { formatFenToYuan, handleTree } from '@vben/utils';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getCategoryList } from '#/api/mall/product/category';
 import { getSeckillActivityPage } from '#/api/mall/promotion/seckill/seckill-activity';
+import { formatTimeRange } from '#/views/mall/utils';
 
 interface SeckillTableSelectProps {
   multiple?: boolean; // 是否多选：true - checkbox；false - radio
@@ -100,9 +101,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       field: 'activityTime',
       title: '活动时间',
       minWidth: 210,
-      formatter: ({ row }) => {
-        return `${formatDate(row.startTime, 'YYYY-MM-DD')} ~ ${formatDate(row.endTime, 'YYYY-MM-DD')}`;
-      },
+      formatter: ({ row }) => formatTimeRange(row.startTime, row.endTime),
     },
     {
       field: 'picUrl',

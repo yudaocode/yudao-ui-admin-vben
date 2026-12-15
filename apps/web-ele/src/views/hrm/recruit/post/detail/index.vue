@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { onMounted, ref } from 'vue';
@@ -30,9 +30,7 @@ const tabs = useTabs();
 const postId = parseId(route.params.id) as number;
 const loading = ref(true);
 const activeTab = ref('detail');
-const post = ref<HrmRecruitPostApi.RecruitPost>(
-  {} as HrmRecruitPostApi.RecruitPost,
-);
+const post = ref<HrmRecruitPostRespVO>({} as HrmRecruitPostRespVO);
 const logList = ref<OperateLogRespVO[]>([]);
 
 const [FormModal, formModalApi] = useVbenModal({

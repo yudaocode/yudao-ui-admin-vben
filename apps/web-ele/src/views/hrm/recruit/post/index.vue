@@ -2,7 +2,8 @@
 import type { HrmRecruitPostStatusValue } from '@vben/constants';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitStatusCountRespVO } from '#/api/hrm/recruit/candidate';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -30,7 +31,7 @@ defineOptions({ name: 'HrmRecruitPost' });
 const { push } = useRouter();
 
 const activeStatus = ref(String(HrmRecruitPostStatus.RECRUITING));
-const statusCounts = ref<HrmRecruitPostApi.StatusCount[]>([]);
+const statusCounts = ref<HrmRecruitStatusCountRespVO[]>([]);
 
 const statusTabOptions = computed(() => {
   const countMap: Record<number, number> = {};
@@ -79,7 +80,7 @@ function handleCreate() {
 }
 
 /** 编辑 */
-function handleEdit(row: HrmRecruitPostApi.RecruitPost) {
+function handleEdit(row: HrmRecruitPostRespVO) {
   formModalApi.setData(row).open();
 }
 
@@ -92,12 +93,12 @@ function handleDetail(id?: number) {
 }
 
 /** 是否正在招聘 */
-function isRecruiting(row: HrmRecruitPostApi.RecruitPost) {
+function isRecruiting(row: HrmRecruitPostRespVO) {
   return row.status === HrmRecruitPostStatus.RECRUITING;
 }
 
 /** 修改招聘职位状态 */
-async function handleStatus(row: HrmRecruitPostApi.RecruitPost) {
+async function handleStatus(row: HrmRecruitPostRespVO) {
   if (!row.id) {
     return;
   }
@@ -150,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmRecruitPostApi.RecruitPost>,
+  } as VxeTableGridOptions<HrmRecruitPostRespVO>,
 });
 
 /** 初始化 */

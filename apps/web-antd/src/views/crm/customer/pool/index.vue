@@ -6,7 +6,7 @@ import type { CrmCustomerRespVO } from '#/api/crm/customer';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button } from 'ant-design-vue';
 
@@ -29,7 +29,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     pool: true,
   });
-  downloadFileFromBlobPart({ fileName: '客户公海.xls', source: data });
+  download.excel(data, '客户公海.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

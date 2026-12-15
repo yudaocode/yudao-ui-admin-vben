@@ -6,7 +6,7 @@ import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 import { ref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -56,7 +56,7 @@ async function handleDelete(row: Demo02CategoryRespVO) {
 /** 导出示例分类 */
 async function handleExport() {
   const data = await exportDemo02Category(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '示例分类.xls', source: data });
+  download.excel(data, '示例分类.xls');
 }
 
 /** 展开或折叠全部示例分类 */

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaDiscussionApi } from '#/api/oa/discussion';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
 
 import { useRouter } from 'vue-router';
 
@@ -40,12 +40,12 @@ function handleCreate() {
 }
 
 /** 修改讨论 */
-function handleEdit(row: OaDiscussionApi.Discussion) {
+function handleEdit(row: OaDiscussionRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 打开讨论详情 */
-function handleDetail(row: OaDiscussionApi.Discussion) {
+function handleDetail(row: OaDiscussionRespVO) {
   router.push({
     name: 'OaDiscussionDetail',
     params: { id: row.id },
@@ -53,7 +53,7 @@ function handleDetail(row: OaDiscussionApi.Discussion) {
 }
 
 /** 删除讨论 */
-async function handleDelete(row: OaDiscussionApi.Discussion) {
+async function handleDelete(row: OaDiscussionRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.title]),
     duration: 0,
@@ -100,7 +100,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaDiscussionApi.Discussion>,
+  } as VxeTableGridOptions<OaDiscussionRespVO>,
 });
 </script>
 

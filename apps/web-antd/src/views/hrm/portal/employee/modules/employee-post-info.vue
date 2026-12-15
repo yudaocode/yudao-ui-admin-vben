@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { HrmEmployeeQuitInfoApi } from '#/api/hrm/employee/quit-info';
-import type { HrmPortalEmployeeApi } from '#/api/hrm/portal/employee';
+import type { HrmEmployeeQuitInfoRespVO } from '#/api/hrm/employee/quit-info';
+import type { HrmPortalEmployeeRespVO } from '#/api/hrm/portal/employee';
 
 import { onMounted, ref } from 'vue';
 
@@ -20,11 +20,11 @@ import {
 defineOptions({ name: 'HrmPortalEmployeePostInfo' });
 
 defineProps<{
-  employee: HrmPortalEmployeeApi.PortalEmployee;
+  employee: HrmPortalEmployeeRespVO;
 }>();
 
 const loading = ref(false);
-const quitInfo = ref<HrmEmployeeQuitInfoApi.EmployeeQuitInfo>();
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>();
 
 /** 获得当前员工离职信息 */
 async function getQuitInfo() {

@@ -21,6 +21,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { formatMsDuration } from '@vben/utils';
 
 import {
   Alert,
@@ -46,8 +47,7 @@ import {
 } from '#/api/ai1/knowledge/chunk';
 import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
-
-import { getDefaultSearchConfig } from '../../constants';
+import { getDefaultSearchConfig } from '#/views/ai1/utils';
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number]; // 召回命中结果
 
@@ -520,7 +520,11 @@ onMounted(async () => {
                   "
                   class="ml-auto text-xs text-gray-400"
                 >
-                  {{ compare[column.mode].resp?.diagnostics?.costMs?.total }} ms
+                  {{
+                    formatMsDuration(
+                      compare[column.mode].resp?.diagnostics?.costMs?.total,
+                    )
+                  }}
                 </span>
               </div>
               <Alert
@@ -591,7 +595,7 @@ onMounted(async () => {
           <Tag>融合 {{ resp.diagnostics.fusedCount ?? 0 }} 条</Tag>
           <Tag>重排 {{ resp.diagnostics.rerankCount ?? 0 }} 条</Tag>
           <Tag v-for="(cost, name) in stageCosts" :key="name" color="success">
-            {{ name }} {{ cost }} ms
+            {{ name }} {{ formatMsDuration(cost) }}
           </Tag>
         </div>
         <Alert

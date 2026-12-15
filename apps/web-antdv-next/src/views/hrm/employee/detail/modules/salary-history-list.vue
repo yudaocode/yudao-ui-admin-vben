@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { nextTick, ref } from 'vue';
 
@@ -19,7 +19,7 @@ import {
 } from '../data';
 
 const props = defineProps<{ employeeId: number }>();
-const detail = ref<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>();
+const detail = ref<HrmSalaryMonthEmployeeRecordRespVO>();
 
 const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -38,9 +38,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
   },
 });
 
-async function openDetail(
-  row: HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord,
-) {
+async function openDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
   detail.value = row;
   detailModalApi.open();
   await nextTick();
@@ -64,7 +62,7 @@ const [Grid] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>,
 });
 </script>
 

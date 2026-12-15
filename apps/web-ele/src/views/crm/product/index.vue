@@ -6,7 +6,7 @@ import type { CrmProductRespVO } from '#/api/crm/product';
 import { useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -62,7 +62,7 @@ async function handleDelete(row: CrmProductRespVO) {
 /** 导出产品 */
 async function handleExport() {
   const data = await exportProduct(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '产品.xls', source: data });
+  download.excel(data, '产品.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

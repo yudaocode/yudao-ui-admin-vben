@@ -13,7 +13,7 @@ import {
   FMS_SUBJECT_TYPE,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   Button,
@@ -136,8 +136,11 @@ async function handleExport() {
   }
   exportLoading.value = true;
   try {
-    const data = await exportSubject(accountSetId.value, subjectType.value);
-    downloadFileFromBlobPart({ fileName: '科目设置.xlsx', source: data });
+    const data = await exportSubject({
+      accountSetId: accountSetId.value,
+      type: subjectType.value,
+    });
+    download.excel(data, '科目设置.xlsx');
   } finally {
     exportLoading.value = false;
   }
@@ -263,10 +266,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
             subjectList.value = [];
             return [];
           }
-          const list = await getSubjectList(
-            accountSetId.value,
-            subjectType.value,
-          );
+          const list = await getSubjectList({
+            accountSetId: accountSetId.value,
+            type: subjectType.value,
+          });
           subjectList.value = list;
           checkedIds.value = [];
           return list;

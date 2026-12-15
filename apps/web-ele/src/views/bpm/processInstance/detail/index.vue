@@ -199,7 +199,7 @@ async function getApprovalDetail() {
     // 获取待办任务显示操作按钮
     operationButtonRef.value?.loadTodoTask(data.todoTask);
   } catch {
-    ElMessage.error('获取审批详情失败！');
+    // 不阻断流程图和用户选项的加载
   } finally {
     processInstanceLoading.value = false;
   }

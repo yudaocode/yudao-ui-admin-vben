@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceDailyDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'HrmPortalAttendanceCalendar' });
 
 const props = defineProps<{
   calendarDate: Date;
-  dailyDetails?: HrmAttendanceStatisticsApi.DailyDetail[];
+  dailyDetails?: HrmAttendanceDailyDetailRespVO[];
   loading: boolean;
   selectedMonth: Date;
 }>();
@@ -33,7 +33,7 @@ function getDailyDetail(date: string) {
 }
 
 /** 是否为异常考勤 */
-function isAbnormal(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function isAbnormal(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return false;
   }
@@ -46,7 +46,7 @@ function isAbnormal(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
 }
 
 /** 获取日期状态样式 */
-function getDayStatusClass(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function getDayStatusClass(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return '';
   }
@@ -60,7 +60,7 @@ function getDayStatusClass(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
 }
 
 /** 获取日期标签颜色 */
-function getDayTagColor(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function getDayTagColor(detail?: HrmAttendanceDailyDetailRespVO) {
   if (isAbnormal(detail)) {
     return 'error';
   }
@@ -76,7 +76,7 @@ function getClockStatusName(status?: number) {
 }
 
 /** 获取每日考勤标记 */
-function getDailyBadges(detail?: HrmAttendanceStatisticsApi.DailyDetail) {
+function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
   if (!detail) {
     return [];
   }

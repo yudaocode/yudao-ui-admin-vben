@@ -10,12 +10,7 @@ import { confirm, EllipsisText, useVbenModal } from '@vben/common-ui';
 import { BpmModelFormType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEqual,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEqual } from '@vben/utils';
 
 import { useDebounceFn } from '@vueuse/core';
 import { useSortable } from '@vueuse/integrations/useSortable';
@@ -365,10 +360,10 @@ async function handleExportModel(row: any) {
   const hideLoading = message.loading({ content: '正在导出...', duration: 0 });
   try {
     const data = await exportModel(row.id);
-    downloadFileFromBlobPart({
-      fileName: `${row.key || row.name || 'model'}.json`,
-      source: JSON.stringify(data, null, 2),
-    });
+    download.json(
+      new Blob([JSON.stringify(data, null, 2)]),
+      `${row.key || row.name || 'model'}.json`,
+    );
     message.success('导出成功');
   } finally {
     hideLoading();

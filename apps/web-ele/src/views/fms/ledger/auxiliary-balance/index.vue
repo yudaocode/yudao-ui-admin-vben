@@ -12,7 +12,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { ElButton, ElCard } from 'element-plus';
 
@@ -148,14 +148,14 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerAuxiliaryBalance(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '核算项目余额表',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }

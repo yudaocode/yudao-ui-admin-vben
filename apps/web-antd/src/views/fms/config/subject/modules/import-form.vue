@@ -7,7 +7,7 @@ import type { FmsSubjectImportRespVO } from '#/api/fms/config/subject';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Result, Table, Upload } from 'ant-design-vue';
 
@@ -59,7 +59,7 @@ async function handleDownloadTemplate() {
   templateLoading.value = true;
   try {
     const data = await getSubjectImportTemplate();
-    downloadFileFromBlobPart({ fileName: '科目导入模板.xlsx', source: data });
+    download.excel(data, '科目导入模板.xlsx');
   } finally {
     templateLoading.value = false;
   }

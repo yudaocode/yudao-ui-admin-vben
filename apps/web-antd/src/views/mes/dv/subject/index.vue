@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesDvSubjectRespVO } from '#/api/mes/dv/subject';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -65,7 +65,7 @@ async function handleDelete(row: MesDvSubjectRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportSubject(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '点检保养项目.xls', source: data });
+  download.excel(data, '点检保养项目.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

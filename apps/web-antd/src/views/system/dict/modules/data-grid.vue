@@ -6,7 +6,7 @@ import { ref, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { refreshDicts } from '@vben/hooks';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message, Tag } from 'ant-design-vue';
 
@@ -97,7 +97,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     dictType: props.dictType,
   });
-  downloadFileFromBlobPart({ fileName: '字典数据.xls', source: data });
+  download.excel(data, '字典数据.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

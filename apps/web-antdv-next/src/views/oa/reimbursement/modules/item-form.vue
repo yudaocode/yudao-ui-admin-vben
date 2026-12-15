@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
-import type { OaReimbursementApi } from '#/api/oa/reimbursement';
+import type { OaReimbursementItem } from '#/api/oa/reimbursement';
 
 import { computed, nextTick, ref, watch } from 'vue';
 
@@ -26,7 +26,7 @@ import { useFormItemColumns } from '../data';
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
-    modelValue?: OaReimbursementApi.ReimbursementItem[];
+    modelValue?: OaReimbursementItem[];
   }>(),
   {
     disabled: false,
@@ -35,10 +35,10 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  'update:modelValue': [value: OaReimbursementApi.ReimbursementItem[]];
+  'update:modelValue': [value: OaReimbursementItem[]];
 }>();
 
-const tableData = ref<OaReimbursementApi.ReimbursementItem[]>([]); // 报销明细数据
+const tableData = ref<OaReimbursementItem[]>([]); // 报销明细数据
 const expenseTypeOptions = getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE); // 费用类型选项
 // 报销金额上限 9999999999999999.99，超出双精度安全整数，取运行时可精确表示的值
 const maxPrice = 10_000_000_000_000_000;
@@ -116,7 +116,7 @@ async function handleDelete(index: number) {
 
 /** 处理费用发生时间变更 */
 function handleExpenseTimeChange(
-  row: OaReimbursementApi.ReimbursementItem,
+  row: OaReimbursementItem,
   value?: Dayjs | Dayjs[] | null,
 ) {
   row.expenseTime = value ? String(value.valueOf()) : undefined;

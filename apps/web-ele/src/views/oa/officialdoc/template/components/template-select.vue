@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { onMounted, ref } from 'vue';
 
@@ -33,7 +33,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const templates = ref<OaOfficialDocTemplateApi.OfficialDocTemplate[]>([]); // 套红模板列表
+const templates = ref<OaOfficialDocTemplateRespVO[]>([]); // 套红模板列表
 const loading = ref(false); // 列表的加载中
 
 /** 选中变化 */

@@ -2,26 +2,47 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaMailMessageApi {
-  /** OA 邮件 */
-  export interface MailMessage {
-    id?: number; // 邮件索引编号
-    accountId: number; // 邮箱账号编号
-    subject: string; // 主题
-    sender?: string; // 发件人
-    recipients: string[]; // 收件人
-    ccs: string[]; // 抄送人
-    receiveTime?: Date; // 接收时间
-    readStatus?: boolean; // 是否已读
-    hasAttach?: boolean; // 是否有附件
-    content?: string; // 安全 HTML 正文
-    replyTos?: string[]; // 回复地址
-    attachments?: { name: string; part: string; size: number }[]; // 附件（part 为远端 MIME 部件路径，size 单位为字节）
-    attachmentParts?: string[]; // 保留的原附件路径（空数组表示移除）
-    draftId?: number; // 原草稿编号
-    sourceId?: number; // 原邮件编号
-    mode?: string; // 写信方式
-  }
+/** OA 邮件 */
+export interface OaMailMessageRespVO {
+  id?: number; // 邮件索引编号
+  accountId: number; // 邮箱账号编号
+  subject: string; // 主题
+  sender?: string; // 发件人
+  recipients: string[]; // 收件人
+  ccs: string[]; // 抄送人
+  receiveTime?: Date; // 接收时间
+  readStatus?: boolean; // 是否已读
+  hasAttach?: boolean; // 是否有附件
+  content?: string; // 安全 HTML 正文
+  replyTos?: string[]; // 回复地址
+  attachments?: { name: string; part: string; size: number }[]; // 附件（part 为远端 MIME 部件路径，size 单位为字节）
+  attachmentParts?: string[]; // 保留的原附件路径（空数组表示移除）
+  draftId?: number; // 原草稿编号
+  sourceId?: number; // 原邮件编号
+  mode?: string; // 写信方式
+}
+
+/** 写信及草稿 Request VO */
+export interface OaMailMessageSaveReqVO {
+  accountId: number; // 邮箱账号编号
+  subject: string; // 主题
+  recipients: string[]; // 收件人
+  ccs: string[]; // 抄送人
+  content?: string; // 安全 HTML 正文
+  attachments?: { name: string; part: string; size: number }[]; // 附件（part 为远端 MIME 部件路径，size 单位为字节）
+  attachmentParts?: string[]; // 保留的原附件路径（空数组表示移除）
+  draftId?: number; // 原草稿编号
+  sourceId?: number; // 原邮件编号
+  mode?: string; // 写信方式
+}
+
+/** 邮件分页 Request VO */
+export interface OaMailMessagePageReqVO extends PageParam {
+  accountId?: number; // 邮箱账号编号
+  folderKey?: string; // 文件夹类型
+  keyword?: string; // 主题或发件人
+  readStatus?: boolean; // 是否已读
+  hasAttach?: boolean; // 是否有附件
 }
 
 /** 全量同步远端邮件索引，不受列表分页条件影响 */
@@ -33,8 +54,8 @@ export function syncMailMessageList(accountId: number) {
 }
 
 /** 获得邮件分页 */
-export function getMailMessagePage(params: PageParam) {
-  return requestClient.get<PageResult<OaMailMessageApi.MailMessage>>(
+export function getMailMessagePage(params: OaMailMessagePageReqVO) {
+  return requestClient.get<PageResult<OaMailMessageRespVO>>(
     '/oa/mail-message/page',
     { params },
   );
@@ -42,10 +63,10 @@ export function getMailMessagePage(params: PageParam) {
 
 /** 获得邮件详情 */
 export function getMailMessage(id: number) {
-  return requestClient.get<OaMailMessageApi.MailMessage>(
-    '/oa/mail-message/get',
-    { params: { id }, timeout: 60_000 },
-  );
+  return requestClient.get<OaMailMessageRespVO>('/oa/mail-message/get', {
+    params: { id },
+    timeout: 60_000,
+  });
 }
 
 /** 修改已读状态 */
@@ -88,10 +109,10 @@ export function sendMailMessage(data: FormData) {
 
 /** 获得写信预填数据 */
 export function getMailMessageCompose(id: number, mode: string) {
-  return requestClient.get<OaMailMessageApi.MailMessage>(
-    '/oa/mail-message/compose',
-    { params: { id, mode }, timeout: 60_000 },
-  );
+  return requestClient.get<OaMailMessageSaveReqVO>('/oa/mail-message/compose', {
+    params: { id, mode },
+    timeout: 60_000,
+  });
 }
 
 /** 下载本人邮件附件 */

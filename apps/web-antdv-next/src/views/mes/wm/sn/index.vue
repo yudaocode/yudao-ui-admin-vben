@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesWmSnGroupRespVO } from '#/api/mes/wm/sn';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -45,14 +45,14 @@ function handleCreate() {
 async function handleExport() {
   // 发起导出
   const data = await exportSnGroupExcel(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: 'SN码分组.xls', source: data });
+  download.excel(data, 'SN码分组.xls');
 }
 
 /** 导出 SN 码批次明细 */
 async function handleExportDetail(row: MesWmSnGroupRespVO) {
   // 发起导出
   const data = await exportSnDetailExcel(row.uuid!);
-  downloadFileFromBlobPart({ fileName: 'SN码明细.xls', source: data });
+  download.excel(data, 'SN码明细.xls');
 }
 
 /** 查看 SN 码明细 */

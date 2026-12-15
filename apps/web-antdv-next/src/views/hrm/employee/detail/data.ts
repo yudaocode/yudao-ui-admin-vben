@@ -1,9 +1,9 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeCertificateApi } from '#/api/hrm/employee/certificate';
-import type { HrmEmployeeContactApi } from '#/api/hrm/employee/contact';
-import type { HrmEmployeeEducationExperienceApi } from '#/api/hrm/employee/education-experience';
-import type { HrmEmployeeTrainingExperienceApi } from '#/api/hrm/employee/training-experience';
-import type { HrmEmployeeWorkExperienceApi } from '#/api/hrm/employee/work-experience';
+import type { HrmEmployeeCertificateRespVO } from '#/api/hrm/employee/certificate';
+import type { HrmEmployeeContactRespVO } from '#/api/hrm/employee/contact';
+import type { HrmEmployeeEducationExperienceRespVO } from '#/api/hrm/employee/education-experience';
+import type { HrmEmployeeTrainingExperienceRespVO } from '#/api/hrm/employee/training-experience';
+import type { HrmEmployeeWorkExperienceRespVO } from '#/api/hrm/employee/work-experience';
 
 import {
   formatHrmDateTime,
@@ -26,7 +26,7 @@ function actionColumn(): NonNullable<VxeTableGridOptions['columns']>[number] {
 }
 
 /** 联系人列表字段 */
-export function useContactGridColumns(): VxeTableGridOptions<HrmEmployeeContactApi.EmployeeContact>['columns'] {
+export function useContactGridColumns(): VxeTableGridOptions<HrmEmployeeContactRespVO>['columns'] {
   return [
     { field: 'name', title: '联系人', minWidth: 130 },
     { field: 'relation', title: '关系', width: 100 },
@@ -39,7 +39,7 @@ export function useContactGridColumns(): VxeTableGridOptions<HrmEmployeeContactA
 }
 
 /** 证书列表字段 */
-export function useCertificateGridColumns(): VxeTableGridOptions<HrmEmployeeCertificateApi.EmployeeCertificate>['columns'] {
+export function useCertificateGridColumns(): VxeTableGridOptions<HrmEmployeeCertificateRespVO>['columns'] {
   const dateColumn = (field: string, title: string) => ({
     field,
     title,
@@ -61,7 +61,7 @@ export function useCertificateGridColumns(): VxeTableGridOptions<HrmEmployeeCert
 }
 
 /** 教育经历列表字段 */
-export function useEducationGridColumns(): VxeTableGridOptions<HrmEmployeeEducationExperienceApi.EmployeeEducationExperience>['columns'] {
+export function useEducationGridColumns(): VxeTableGridOptions<HrmEmployeeEducationExperienceRespVO>['columns'] {
   return [
     {
       field: 'education',
@@ -103,7 +103,7 @@ export function useEducationGridColumns(): VxeTableGridOptions<HrmEmployeeEducat
 }
 
 /** 培训经历列表字段 */
-export function useTrainingGridColumns(): VxeTableGridOptions<HrmEmployeeTrainingExperienceApi.EmployeeTrainingExperience>['columns'] {
+export function useTrainingGridColumns(): VxeTableGridOptions<HrmEmployeeTrainingExperienceRespVO>['columns'] {
   return [
     { field: 'course', title: '培训课程', minWidth: 160 },
     { field: 'organizationName', title: '培训机构', minWidth: 160 },
@@ -130,7 +130,7 @@ export function useTrainingGridColumns(): VxeTableGridOptions<HrmEmployeeTrainin
 }
 
 /** 工作经历列表字段 */
-export function useWorkGridColumns(): VxeTableGridOptions<HrmEmployeeWorkExperienceApi.EmployeeWorkExperience>['columns'] {
+export function useWorkGridColumns(): VxeTableGridOptions<HrmEmployeeWorkExperienceRespVO>['columns'] {
   return [
     { field: 'workUnit', title: '工作单位', minWidth: 180 },
     { field: 'postName', title: '职务', minWidth: 130 },

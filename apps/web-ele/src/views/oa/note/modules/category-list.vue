@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaNoteCategoryApi } from '#/api/oa/note/category';
+import type { OaNoteCategoryRespVO } from '#/api/oa/note/category';
 
 import { nextTick } from 'vue';
 
@@ -38,12 +38,12 @@ function handleCreate() {
 }
 
 /** 编辑目录 */
-function handleEdit(row: OaNoteCategoryApi.NoteCategory) {
+function handleEdit(row: OaNoteCategoryRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除目录 */
-async function handleDelete(row: OaNoteCategoryApi.NoteCategory) {
+async function handleDelete(row: OaNoteCategoryRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.name]),
   });
@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       enabled: false,
     },
-  } as VxeTableGridOptions<OaNoteCategoryApi.NoteCategory>,
+  } as VxeTableGridOptions<OaNoteCategoryRespVO>,
 });
 
 const [Modal, modalApi] = useVbenModal({

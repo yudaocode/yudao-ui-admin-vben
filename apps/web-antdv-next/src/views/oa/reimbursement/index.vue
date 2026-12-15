@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaReimbursementApi } from '#/api/oa/reimbursement';
+import type { OaReimbursementRespVO } from '#/api/oa/reimbursement';
 
 import { useRouter } from 'vue-router';
 
@@ -46,12 +46,12 @@ function handleCreate() {
 }
 
 /** 修改费用报销 */
-function handleEdit(row: OaReimbursementApi.Reimbursement) {
+function handleEdit(row: OaReimbursementRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看费用报销详情 */
-function handleDetail(row: OaReimbursementApi.Reimbursement) {
+function handleDetail(row: OaReimbursementRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
@@ -67,7 +67,7 @@ function handleProcessDetail(processInstanceId?: string) {
 }
 
 /** 提交审批 */
-async function handleSubmit(row: OaReimbursementApi.Reimbursement) {
+async function handleSubmit(row: OaReimbursementRespVO) {
   try {
     await confirm('确认提交申请？');
   } catch {
@@ -105,7 +105,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaReimbursementApi.Reimbursement>,
+  } as VxeTableGridOptions<OaReimbursementRespVO>,
 });
 </script>
 

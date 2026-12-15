@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmAttendanceClockApi } from '#/api/hrm/attendance/clock';
+import type {
+  HrmAttendanceClockRespVO,
+  HrmAttendanceClockShiftRespVO,
+} from '#/api/hrm/attendance/clock';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -28,7 +31,7 @@ const emit = defineEmits(['success']);
 const formType = ref<'create' | 'update'>('create');
 const initializingForm = ref(false);
 const shiftLoading = ref(false);
-const shiftInfo = ref<HrmAttendanceClockApi.Shift>();
+const shiftInfo = ref<HrmAttendanceClockShiftRespVO>();
 const formEmployeeId = ref<number>();
 const formAttendanceTime = ref<string>();
 
@@ -122,7 +125,7 @@ const [Modal, modalApi] = useVbenModal({
         );
         return;
       }
-      const payload: HrmAttendanceClockApi.AttendanceClock = {
+      const payload: HrmAttendanceClockRespVO = {
         id: values.id,
         employeeId: values.employeeId,
         type: values.type,

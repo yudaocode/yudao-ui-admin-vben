@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { ErpAuditStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -74,7 +74,7 @@ function handleRowCheckboxChange({
 /** 导出其它出库单 */
 async function handleExport() {
   const data = await exportStockOut(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '其它出库单.xls', source: data });
+  download.excel(data, '其它出库单.xls');
 }
 
 /** 审批或反审批其它出库单 */

@@ -8,7 +8,7 @@ import {
   isAiMusicRunning,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatSeconds } from '@vben/utils';
 
 import {
   ElButton,
@@ -20,7 +20,7 @@ import {
 } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：作品列表（我的作品、音乐广场共用） */
 defineOptions({ name: 'AiMusicList' });
@@ -91,7 +91,7 @@ function getModeTag(
 function getDescription(item: AiMusicRespVO) {
   let text: string;
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`;
+    text = `续写自 #${item.refMusicId}，${formatSeconds(item.extendSeconds)} 起`;
   } else if (
     item.generateMode === AiMusicGenerateModeEnum.CONCAT &&
     item.refMusicId
@@ -227,7 +227,7 @@ function getDescription(item: AiMusicRespVO) {
             {{ item.errorMessage || '生成失败' }}
           </div>
           <div v-else class="text-[var(--el-text-color-secondary)]">
-            {{ formatMusicDuration(item.duration) }}
+            {{ formatSeconds(item.duration) }}
             <span class="ml-2">
               <IconifyIcon icon="ep:headset" class="mr-0.5 inline" />
               {{ item.playCount || 0 }}

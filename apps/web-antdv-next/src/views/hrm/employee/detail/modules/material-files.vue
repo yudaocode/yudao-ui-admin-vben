@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeFileApi } from '#/api/hrm/employee/file';
+import type { HrmEmployeeFileRespVO } from '#/api/hrm/employee/file';
 
 import { onMounted, ref } from 'vue';
 
@@ -18,7 +18,7 @@ const emit = defineEmits(['success']);
 const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
 const saving = ref(false);
-const fileList = ref<HrmEmployeeFileApi.EmployeeFile[]>([]);
+const fileList = ref<HrmEmployeeFileRespVO[]>([]);
 const dialogVisible = ref(false);
 const dialogTitle = ref('');
 const selectedType = ref<number>();

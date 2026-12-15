@@ -154,9 +154,11 @@ async function handleInputConfirm(index: number, propertyId: number) {
       });
       message.success($t('ui.actionMessage.operationSuccess'));
       emit('success', attributeList.value);
-    } catch {
-      message.error($t('ui.actionMessage.operationFailed'));
+    } finally {
+      attributeIndex.value = null;
+      inputValue.value = [];
     }
+    return;
   }
   attributeIndex.value = null;
   inputValue.value = [];

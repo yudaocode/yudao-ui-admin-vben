@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesTmToolTypeRespVO } from '#/api/mes/tm/tool/type';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -64,7 +64,7 @@ async function handleDelete(row: MesTmToolTypeRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportToolType(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工具类型.xls', source: data });
+  download.excel(data, '工具类型.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

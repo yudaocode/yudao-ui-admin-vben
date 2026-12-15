@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateQuota } from '#/api/hrm/performance/config/assessment-template';
 
 import { nextTick, watch } from 'vue';
 
@@ -21,9 +21,9 @@ const props = withDefaults(
     targetValueReadonly: false,
   },
 );
-const modelValue = defineModel<
-  HrmPerformanceAssessmentTemplateApi.AssessmentQuota[]
->({ default: () => [] });
+const modelValue = defineModel<HrmPerformanceAssessmentTemplateQuota[]>({
+  default: () => [],
+});
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
     border: true,
@@ -32,7 +32,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.AssessmentQuota>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateQuota>,
 });
 
 watch(
@@ -57,7 +57,7 @@ function addQuota() {
     },
   ];
 }
-function removeQuota(row: HrmPerformanceAssessmentTemplateApi.AssessmentQuota) {
+function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }
 </script>

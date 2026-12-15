@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
 import { nextTick, ref } from 'vue';
 
@@ -20,12 +20,11 @@ defineOptions({ name: 'HrmPortalPerformanceTargetConfirmForm' });
 
 const emit = defineEmits<{ success: [] }>();
 const submitting = ref(false);
-const detail =
-  ref<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>({});
+const detail = ref<HrmPerformanceAssessmentRespVO>({});
 const comment = ref('');
 
 type PerformanceQuota = NonNullable<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment['quotas']
+  HrmPerformanceAssessmentRespVO['quotas']
 >[number];
 
 const [Grid, gridApi] = useVbenVxeGrid({

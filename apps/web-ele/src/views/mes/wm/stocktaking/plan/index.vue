@@ -5,7 +5,7 @@ import type { MesWmStockTakingPlanRespVO } from '#/api/mes/wm/stocktaking/plan';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -83,7 +83,7 @@ async function handleDelete(row: MesWmStockTakingPlanRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportStockTakingPlan(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '盘点方案.xls', source: data });
+  download.excel(data, '盘点方案.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

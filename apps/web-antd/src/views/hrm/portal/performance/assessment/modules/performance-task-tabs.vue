@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPortalPerformanceTaskCountRespVO } from '#/api/hrm/portal/performance/assessment';
 
 import { computed } from 'vue';
 
@@ -12,7 +12,7 @@ defineOptions({ name: 'HrmPortalPerformanceTaskTabs' });
 
 const props = defineProps<{
   statusTabs: Array<{ count: number; label: string; name: number }>;
-  taskCount: HrmPortalPerformanceAssessmentApi.TaskCount;
+  taskCount: HrmPortalPerformanceTaskCountRespVO;
 }>();
 
 const emit = defineEmits<{

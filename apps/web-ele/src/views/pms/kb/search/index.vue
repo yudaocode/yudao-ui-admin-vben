@@ -7,13 +7,12 @@ import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { parseId } from '@vben/utils';
+import { formatFileSize, parseId } from '@vben/utils';
 
 import { ElLink } from 'element-plus';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getKnowledgeDocumentSearchPage } from '#/api/pms/kb/content/document';
-import { formatKnowledgeFileSize } from '#/views/pms/kb/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
@@ -122,7 +121,7 @@ watch(
           v-if="row.fileSize !== undefined && row.fileSize !== null"
           class="ml-1 text-xs text-[var(--el-text-color-secondary)]"
         >
-          （{{ formatKnowledgeFileSize(row.fileSize) }}）
+          （{{ formatFileSize(row.fileSize) }}）
         </span>
         <div
           v-if="row.contentSummary"

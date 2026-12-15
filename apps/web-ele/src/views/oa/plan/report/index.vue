@@ -2,7 +2,7 @@
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaPlanApi } from '#/api/oa/plan';
+import type { OaPlanReportRespVO } from '#/api/oa/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
@@ -87,7 +87,7 @@ async function handlePeriodChange(step: number) {
 }
 
 /** 打开点评表单 */
-function handleComment(row: OaPlanApi.PlanReport) {
+function handleComment(row: OaPlanReportRespVO) {
   commentFormModalApi.setData({ id: row.planId }).open();
 }
 
@@ -138,7 +138,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaPlanApi.PlanReport>,
+  } as VxeTableGridOptions<OaPlanReportRespVO>,
 });
 </script>
 

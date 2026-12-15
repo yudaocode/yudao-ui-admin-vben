@@ -5,7 +5,7 @@ import type { MesWmArrivalNoticeRespVO } from '#/api/mes/wm/arrival-notice';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmArrivalNoticeStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -75,7 +75,7 @@ function handleReceipt() {
 async function handleExport() {
   // 发起导出
   const data = await exportArrivalNotice(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '到货通知单.xls', source: data });
+  download.excel(data, '到货通知单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -9,7 +9,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import { ref } from 'vue';
 
 import { alert, useVbenModal } from '@vben/common-ui';
-import { checkFileType, downloadFileFromBlobPart } from '@vben/utils';
+import { checkFileType, download } from '@vben/utils';
 
 import { ElButton, ElMessage, ElUpload } from 'element-plus';
 
@@ -144,7 +144,7 @@ function handleExceed(files: File[]) {
 async function handleDownload() {
   if (!props.templateApi) return;
   const data = await props.templateApi();
-  downloadFileFromBlobPart({ fileName: props.templateFileName, source: data });
+  download.excel(data, props.templateFileName);
 }
 </script>
 

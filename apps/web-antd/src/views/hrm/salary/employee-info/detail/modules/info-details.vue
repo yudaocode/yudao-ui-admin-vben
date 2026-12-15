@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmSalaryEmployeeInfoRespVO } from '#/api/hrm/salary/employee-info';
 
 import { nextTick, watch } from 'vue';
 
@@ -17,7 +17,7 @@ import { useSalaryOptionGridColumns } from '../../data';
 defineOptions({ name: 'HrmSalaryEmployeeInfoDetails' });
 
 const props = defineProps<{
-  salaryEmployee: HrmSalaryEmployeeInfoApi.SalaryEmployeeInfo;
+  salaryEmployee: HrmSalaryEmployeeInfoRespVO;
 }>();
 
 const gridOptions = {

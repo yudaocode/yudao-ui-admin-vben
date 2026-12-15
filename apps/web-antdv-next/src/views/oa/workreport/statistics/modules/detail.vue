@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaWorkReportApi } from '#/api/oa/workreport';
+import type {
+  OaWorkReportStatisticsReqVO,
+  OaWorkReportUserStatistics,
+} from '#/api/oa/workreport';
 
 import { computed, ref } from 'vue';
 
@@ -18,9 +21,9 @@ import WorkReportForm from '../../modules/form.vue';
 
 defineOptions({ name: 'OaWorkReportStatisticsDetail' });
 
-const currentUser = ref<OaWorkReportApi.UserStatistics>(); // 当前查看的员工
+const currentUser = ref<OaWorkReportUserStatistics>(); // 当前查看的员工
 const detailTab = ref('submitted'); // 汇报明细当前 Tab
-const queryParams = ref<OaWorkReportApi.StatisticsReq>({
+const queryParams = ref<OaWorkReportStatisticsReqVO>({
   type: OA_WORK_REPORT_TYPE.DAILY,
   startTime: '',
   endTime: '',
@@ -65,7 +68,7 @@ const missingRows = computed(() =>
 const detailData = computed(() => ({
   userName: currentUser.value?.userName,
   deptName: currentUser.value?.deptName,
-  period: `${formatDate(queryParams.value.startTime, 'YYYY-MM-DD')} ~ ${formatDate(queryParams.value.endTime, 'YYYY-MM-DD')}`,
+  period: `${formatDate(queryParams.value.startTime, 'YYYY-MM-DD')} 至 ${formatDate(queryParams.value.endTime, 'YYYY-MM-DD')}`,
 }));
 
 /** 已填汇报的表格列 */
@@ -149,9 +152,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 回填员工及统计条件
     const data = modalApi.getData() as {
-      queryParams: OaWorkReportApi.StatisticsReq;
+      queryParams: OaWorkReportStatisticsReqVO;
       tab: string;
-      user: OaWorkReportApi.UserStatistics;
+      user: OaWorkReportUserStatistics;
     };
     currentUser.value = data.user;
     detailTab.value = data.tab;

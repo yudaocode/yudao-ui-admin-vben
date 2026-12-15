@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmTeamHomeStatisticsTeamSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 
@@ -21,7 +21,7 @@ import TeamSurveyChart from './team-survey-chart.vue';
 defineOptions({ name: 'HrmTeamHomeSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.TeamHomeSurvey;
+  survey?: HrmTeamHomeStatisticsTeamSurvey;
 }>();
 
 const ageRangeNames: Record<number, string> = {

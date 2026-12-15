@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanScope } from '#/api/hrm/performance/plan';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, onMounted, ref } from 'vue';
@@ -21,7 +21,7 @@ defineOptions({ name: 'HrmPerformancePlanScopeForm' });
 
 withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });
 
-const model = defineModel<HrmPerformancePlanApi.PerformanceScope[]>({
+const model = defineModel<HrmPerformancePlanScope[]>({
   required: true,
 });
 
@@ -35,7 +35,7 @@ const hasEmployeeDeptScope = computed(() =>
 
 function createScope(
   type: number = HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
-): HrmPerformancePlanApi.PerformanceScope {
+): HrmPerformancePlanScope {
   return type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT
     ? { type, employeeIds: [], deptIds: [] }
     : { type, employeeType: HrmEmployeeType.FORMAL, employeeStatuses: [] };
@@ -54,13 +54,13 @@ function removeScope(index: number) {
   model.value = model.value.filter((_, scopeIndex) => scopeIndex !== index);
 }
 
-function handleScopeTypeChange(scope: HrmPerformancePlanApi.PerformanceScope) {
+function handleScopeTypeChange(scope: HrmPerformancePlanScope) {
   const replacement = createScope(scope.type);
   const index = model.value.indexOf(scope);
   if (index !== -1) model.value.splice(index, 1, replacement);
 }
 
-function handleEmployTypeChange(scope: HrmPerformancePlanApi.PerformanceScope) {
+function handleEmployTypeChange(scope: HrmPerformancePlanScope) {
   scope.employeeStatuses = [];
 }
 

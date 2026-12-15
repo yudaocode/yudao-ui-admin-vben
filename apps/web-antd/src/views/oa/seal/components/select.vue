@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSealApi } from '#/api/oa/seal';
+import type { OaSealRespVO } from '#/api/oa/seal';
 
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -17,7 +17,7 @@ const props = withDefaults(
     disabled?: boolean;
     modelValue?: number;
     placeholder?: string;
-    selectedSeal?: OaSealApi.Seal;
+    selectedSeal?: OaSealRespVO;
   }>(),
   {
     disabled: false,
@@ -32,9 +32,9 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined];
 }>();
 
-const list = ref<OaSealApi.Seal[]>([]); // 可申请的印章列表
+const list = ref<OaSealRespVO[]>([]); // 可申请的印章列表
 const loading = ref(false); // 列表的加载中
-const currentSeal = ref<OaSealApi.Seal>(); // 已选印章，用于搜索结果之外的回显
+const currentSeal = ref<OaSealRespVO>(); // 已选印章，用于搜索结果之外的回显
 
 /** 下拉印章，已选印章不在搜索结果中时补充回显 */
 const sealOptions = computed(() => {

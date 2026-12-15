@@ -148,6 +148,50 @@ export function downloadFileFromBlobPart({
   triggerDownload(url, fileName);
 }
 
+/** 按指定 MIME 重新包装为 Blob 后下载，文件字节不变 */
+function downloadByMimeType(data: Blob, fileName: string, mimeType: string) {
+  downloadFileFromBlobPart({
+    fileName,
+    source: new Blob([data], { type: mimeType }),
+  });
+}
+
+/** 业务文件下载：按文件类型重新包装 Blob，触发下载后延迟释放对象 URL */
+export const download = {
+  /** 下载文件，未指定 MIME 时按 application/octet-stream */
+  file: (
+    data: Blob,
+    fileName: string,
+    mimeType = 'application/octet-stream',
+  ) => {
+    downloadByMimeType(data, fileName, mimeType);
+  },
+  /** 下载 Excel */
+  excel: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/vnd.ms-excel');
+  },
+  /** 下载 Zip */
+  zip: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/zip');
+  },
+  /** 下载 JSON */
+  json: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/json');
+  },
+  /** 下载 PPTX */
+  pptx: (data: Blob, fileName: string) => {
+    downloadByMimeType(
+      data,
+      fileName,
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    );
+  },
+  /** 下载 PDF */
+  pdf: (data: Blob, fileName: string) => {
+    downloadByMimeType(data, fileName, 'application/pdf');
+  },
+};
+
 /**
  * @description: base64 to blob
  */

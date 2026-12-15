@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { Rule, TableColumnsType } from 'antdv-next';
 
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type {
+  HrmInsuranceSchemeProjectRespVO,
+  HrmInsuranceSchemeRespVO,
+} from '#/api/hrm/insurance/scheme';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -69,9 +72,7 @@ const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],
 );
-const formData = ref<HrmInsuranceSchemeApi.InsuranceScheme>(
-  createDefaultFormData(),
-);
+const formData = ref<HrmInsuranceSchemeRespVO>(createDefaultFormData());
 let syncingBaseForm = false;
 
 const [BaseForm, baseFormApi] = useVbenForm({
@@ -138,9 +139,9 @@ const projectSections = computed(() => [
   },
 ]);
 const projectColumns = computed<
-  TableColumnsType<HrmInsuranceSchemeApi.Project>
+  TableColumnsType<HrmInsuranceSchemeProjectRespVO>
 >(() => {
-  const columns: TableColumnsType<HrmInsuranceSchemeApi.Project> = [
+  const columns: TableColumnsType<HrmInsuranceSchemeProjectRespVO> = [
     { title: '项目名称', key: 'name', minWidth: 150 },
     { title: '默认基数', key: 'baseAmount', width: 140 },
   ];
@@ -167,7 +168,7 @@ const actionsColumnIndex = computed(() =>
   formData.value.type === HrmInsuranceSchemeType.PROPORTION ? 6 : 4,
 );
 
-function createProject(type: number): HrmInsuranceSchemeApi.Project {
+function createProject(type: number): HrmInsuranceSchemeProjectRespVO {
   return {
     type,
     name: isCustomProject(type) ? '' : getProjectTypeName(type),
@@ -179,7 +180,7 @@ function createProject(type: number): HrmInsuranceSchemeApi.Project {
   };
 }
 
-function createDefaultFormData(): HrmInsuranceSchemeApi.InsuranceScheme {
+function createDefaultFormData(): HrmInsuranceSchemeRespVO {
   return {
     name: '',
     householdType: '',
@@ -235,7 +236,7 @@ function addProject(type: number) {
   ];
 }
 
-function removeProject(project: HrmInsuranceSchemeApi.Project) {
+function removeProject(project: HrmInsuranceSchemeProjectRespVO) {
   formData.value.projectList = (formData.value.projectList || []).filter(
     (item) => item !== project,
   );
@@ -345,7 +346,7 @@ function resetStandardProjectValues() {
 
 function validateProjectList(
   _rule: unknown,
-  value: HrmInsuranceSchemeApi.Project[],
+  value: HrmInsuranceSchemeProjectRespVO[],
 ) {
   if (!value?.some((project) => isSocialProject(project.type))) {
     return Promise.reject(new Error('请至少添加一个社保项目'));
@@ -357,7 +358,7 @@ function validateProjectList(
 }
 
 function calculateAmount(
-  project: HrmInsuranceSchemeApi.Project,
+  project: HrmInsuranceSchemeProjectRespVO,
   type: 'corporate' | 'personal',
 ) {
   const proportion =
@@ -366,7 +367,7 @@ function calculateAmount(
 }
 
 function getSectionSummary(
-  projects: HrmInsuranceSchemeApi.Project[],
+  projects: HrmInsuranceSchemeProjectRespVO[],
   column: 'corporateAmount' | 'personalAmount',
 ) {
   const type = column === 'corporateAmount' ? 'corporate' : 'personal';

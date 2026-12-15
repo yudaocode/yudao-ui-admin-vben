@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { computed, ref } from 'vue';
 
@@ -25,7 +25,7 @@ defineOptions({ name: 'OaFileNodeForm' });
 
 const emit = defineEmits(['success']);
 
-interface DirectoryNode extends OaFileNodeApi.FileNode {
+interface DirectoryNode extends OaFileNodeRespVO {
   children?: DirectoryNode[];
 }
 
@@ -112,7 +112,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       formType: string;
       parentId: number;
-      row?: OaFileNodeApi.FileNode;
+      row?: OaFileNodeRespVO;
     };
     formType.value = data.formType;
     parentId.value = data.parentId;

@@ -50,7 +50,9 @@ export function exportProductStatistics(params: ProductStatisticsReqVO) {
 }
 
 /** 查询商品统计排行榜分页（商品维度） */
-export function getProductStatisticsRankPage(params: PageParam) {
+export function getProductStatisticsRankPage(
+  params: PageParam & ProductStatisticsReqVO,
+) {
   return requestClient.get<PageResult<ProductStatisticsRespVO>>(
     '/statistics/product/rank-page',
     { params },

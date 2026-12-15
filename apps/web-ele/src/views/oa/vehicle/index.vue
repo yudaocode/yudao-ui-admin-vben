@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaVehicleApi } from '#/api/oa/vehicle';
+import type { OaVehicleRespVO } from '#/api/oa/vehicle';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -31,12 +31,12 @@ function handleCreate() {
 }
 
 /** 编辑车辆 */
-function handleEdit(row: OaVehicleApi.Vehicle) {
+function handleEdit(row: OaVehicleRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除车辆 */
-async function handleDelete(row: OaVehicleApi.Vehicle) {
+async function handleDelete(row: OaVehicleRespVO) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -76,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaVehicleApi.Vehicle>,
+  } as VxeTableGridOptions<OaVehicleRespVO>,
 });
 </script>
 

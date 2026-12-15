@@ -6,7 +6,7 @@ import type { Demo01ContactRespVO } from '#/api/infra/demo/demo01';
 import { ref } from 'vue';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -86,7 +86,7 @@ function handleRowCheckboxChange({
 /** 导出示例联系人 */
 async function handleExport() {
   const data = await exportDemo01Contact(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '示例联系人.xls', source: data });
+  download.excel(data, '示例联系人.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

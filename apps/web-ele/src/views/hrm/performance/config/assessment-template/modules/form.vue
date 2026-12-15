@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
 
 import { ref } from 'vue';
 
@@ -23,10 +23,7 @@ import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
 
-const configData =
-  ref<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>(
-    createDefault(),
-  );
+const configData = ref<HrmPerformanceAssessmentTemplateRespVO>(createDefault());
 const configEditorRef = ref<InstanceType<typeof ConfigEditor>>();
 const formType = ref<'create' | 'update'>('create');
 
@@ -44,11 +41,10 @@ const [Modal, modalApi] = useVbenModal({
     if (!configEditorRef.value?.validate()) return;
     modalApi.lock();
     const values = await formApi.getValues();
-    const data: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate =
-      {
-        ...configData.value,
-        ...values,
-      };
+    const data: HrmPerformanceAssessmentTemplateRespVO = {
+      ...configData.value,
+      ...values,
+    };
     try {
       await (formType.value === 'create'
         ? createPerformanceAssessmentTemplate(data)
@@ -82,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-function createDefault(): HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate {
+function createDefault(): HrmPerformanceAssessmentTemplateRespVO {
   return {
     name: '',
     illustrate: '',

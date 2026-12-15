@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { downloadFileFromImageUrl, downloadFileFromUrl } from '../download';
+import {
+  download,
+  downloadFileFromImageUrl,
+  downloadFileFromUrl,
+} from '../download';
 
 describe('downloadFileFromUrl', () => {
   let clicked: string[] = [];
@@ -212,5 +216,87 @@ describe('downloadFileFromImageUrl', () => {
       downloadFileFromImageUrl({ source: 'https://cdn.example.com/404.png' }),
     ).rejects.toThrow('Failed to load image');
     expect(clicked).toEqual([]);
+  });
+});
+
+describe('download', () => {
+  const DOCX_MIME_TYPE =
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  let blobs: Blob[] = [];
+  let clicked: string[] = [];
+
+  beforeEach(() => {
+    blobs = [];
+    clicked = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((source) => {
+      if (source instanceof Blob) {
+        blobs.push(source);
+      }
+      return `blob:mock/${blobs.length}`;
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      function mockClick(this: HTMLAnchorElement) {
+        clicked.push(this.download);
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['excel', 'application/vnd.ms-excel'],
+    ['zip', 'application/zip'],
+    ['json', 'application/json'],
+    [
+      'pptx',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    ],
+    ['pdf', 'application/pdf'],
+  ] as const)(
+    '%s rewraps the blob with its MIME type and keeps bytes and file name',
+    async (method, mimeType) => {
+      const bytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00, 0xff]);
+
+      download[method](
+        new Blob([bytes], { type: 'text/plain' }),
+        `报表.${method}`,
+      );
+      const [buffer] = await Promise.all(
+        blobs.map((blob) => blob.arrayBuffer()),
+      );
+
+      expect(clicked).toEqual([`报表.${method}`]);
+      expect(blobs.map((blob) => blob.type)).toEqual([mimeType]);
+      expect(buffer && new Uint8Array(buffer)).toEqual(bytes);
+    },
+  );
+
+  it('file defaults to octet-stream and honours an explicit MIME type', () => {
+    download.file(new Blob(['a'], { type: 'application/json' }), 'a.bin');
+    download.file(new Blob(['b']), 'b.docx', DOCX_MIME_TYPE);
+
+    expect(clicked).toEqual(['a.bin', 'b.docx']);
+    expect(blobs.map((blob) => blob.type)).toEqual([
+      'application/octet-stream',
+      DOCX_MIME_TYPE,
+    ]);
+  });
+
+  it('revokes the object url after the click instead of immediately', () => {
+    vi.useFakeTimers();
+    const revoke = vi
+      .spyOn(URL, 'revokeObjectURL')
+      .mockImplementation(() => {});
+
+    download.excel(new Blob(['x']), 'list.xls');
+
+    expect(clicked).toEqual(['list.xls']);
+    expect(revoke).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(100);
+    expect(revoke).toHaveBeenCalledWith('blob:mock/1');
+    expect(document.querySelectorAll('a')).toHaveLength(0);
   });
 });

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -29,12 +29,12 @@ function handleRefresh() {
 }
 
 /** 发放操作 */
-function handleIssue(row: OaSupplyIssueApi.SupplyApplyItem) {
+function handleIssue(row: OaSupplyIssueRespVO) {
   issueFormModalApi.setData(row).open();
 }
 
 /** 归还操作 */
-function handleReturn(row: OaSupplyIssueApi.SupplyApplyItem) {
+function handleReturn(row: OaSupplyIssueRespVO) {
   returnFormModalApi.setData(row).open();
 }
 
@@ -65,7 +65,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSupplyIssueApi.SupplyApplyItem>,
+  } as VxeTableGridOptions<OaSupplyIssueRespVO>,
 });
 </script>
 

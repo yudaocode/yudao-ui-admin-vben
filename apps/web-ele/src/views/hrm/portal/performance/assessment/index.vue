@@ -1,7 +1,9 @@
 <script lang="ts" setup>
-import type { PageParam } from '@vben/request';
-
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
+import type {
+  HrmPortalPerformanceTaskCountRespVO,
+  HrmPortalPerformanceTaskPageReqVO,
+} from '#/api/hrm/portal/performance/assessment';
 
 import { computed, nextTick, onActivated, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -50,15 +52,13 @@ const loading = ref(false);
 const activeTab = ref<number>(HrmPerformanceStageType.FILL_QUOTA);
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING);
 const keyword = ref('');
-const list = ref<
-  HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment[]
->([]);
+const list = ref<HrmPerformanceAssessmentRespVO[]>([]);
 const total = ref(0);
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
 });
-const taskCount = ref<HrmPortalPerformanceAssessmentApi.TaskCount>({
+const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   fillPendingCount: 0,
   fillCompletedCount: 0,
   targetPendingCount: 0,
@@ -194,9 +194,7 @@ const statusTabs = computed(() => {
 });
 
 /** 打开详情 */
-function openDetail(
-  row: HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment,
-) {
+function openDetail(row: HrmPerformanceAssessmentRespVO) {
   detailDrawerApi.setData({ row, taskType: activeTab.value }).open();
 }
 
@@ -220,9 +218,7 @@ async function confirmResult(id?: number) {
 }
 
 /** 获取任务分页 */
-async function getTaskPage(
-  params: PageParam & { search?: string; stageStatus?: number },
-) {
+async function getTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
     return getPerformanceAssessmentFillQuotaTaskPage(params);
   }

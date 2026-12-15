@@ -5,7 +5,7 @@ import type { MesCalPlanRespVO } from '#/api/mes/cal/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesCalPlanStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -62,7 +62,7 @@ async function handleDelete(row: MesCalPlanRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportPlan(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '排班计划.xls', source: data });
+  download.excel(data, '排班计划.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

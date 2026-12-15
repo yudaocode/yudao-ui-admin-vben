@@ -2,30 +2,46 @@ import type { PageParam, PageResult } from '@vben/request';
 
 import { requestClient } from '#/api/request';
 
-export namespace OaLeaveApi {
-  /** OA 请假申请 */
-  export interface LeaveApply {
-    id?: number; // 编号
-    title?: string; // 标题
-    urgency?: number; // 紧急程度
-    type?: number; // 请假类型
-    startTime?: Date; // 开始时间
-    endTime?: Date; // 结束时间
-    days?: number; // 天数
-    reason?: string; // 申请原因
-    status?: number; // 审批状态
-    processInstanceId?: string; // 流程实例编号
-    fileUrls?: string[]; // 附件地址列表
-    creator?: string; // 申请人编号
-    creatorName?: string; // 申请人昵称
-    createTime?: Date; // 申请时间
-    startUserSelectAssignees?: Record<string, number[]>; // 发起人自选审批人
-  }
+/** OA 请假申请 */
+export interface OaLeaveApplyRespVO {
+  id?: number; // 编号
+  title?: string; // 标题
+  urgency?: number; // 紧急程度
+  type?: number; // 请假类型
+  startTime?: Date; // 开始时间
+  endTime?: Date; // 结束时间
+  days?: number; // 天数
+  reason?: string; // 申请原因
+  status?: number; // 审批状态
+  processInstanceId?: string; // 流程实例编号
+  fileUrls?: string[]; // 附件地址列表
+  creator?: string; // 申请人编号
+  creatorName?: string; // 申请人昵称
+  createTime?: Date; // 申请时间
+  startUserSelectAssignees?: Record<string, number[]>; // 发起人自选审批人
+}
+
+/** 请假申请新增/修改 Request VO */
+export interface OaLeaveApplySaveReqVO {
+  id?: number; // 编号
+  title?: string; // 标题
+  urgency?: number; // 紧急程度
+  type?: number; // 请假类型
+  startTime?: Date; // 开始时间
+  endTime?: Date; // 结束时间
+  reason?: string; // 申请原因
+  fileUrls?: string[]; // 附件地址列表
+}
+
+/** 请假申请分页 Request VO */
+export interface OaLeaveApplyPageReqVO extends PageParam {
+  title?: string; // 标题
+  status?: number; // 审批状态
 }
 
 /** 查询本人请假申请分页 */
-export function getLeaveApplyPage(params: PageParam) {
-  return requestClient.get<PageResult<OaLeaveApi.LeaveApply>>(
+export function getLeaveApplyPage(params: OaLeaveApplyPageReqVO) {
+  return requestClient.get<PageResult<OaLeaveApplyRespVO>>(
     '/oa/leave-apply/page',
     { params },
   );
@@ -33,18 +49,18 @@ export function getLeaveApplyPage(params: PageParam) {
 
 /** 查询请假申请详情 */
 export function getLeaveApply(id: number) {
-  return requestClient.get<OaLeaveApi.LeaveApply>('/oa/leave-apply/get', {
+  return requestClient.get<OaLeaveApplyRespVO>('/oa/leave-apply/get', {
     params: { id },
   });
 }
 
 /** 创建请假申请草稿 */
-export function createLeaveApply(data: Partial<OaLeaveApi.LeaveApply>) {
+export function createLeaveApply(data: Partial<OaLeaveApplySaveReqVO>) {
   return requestClient.post<number>('/oa/leave-apply/create', data);
 }
 
 /** 修改请假申请草稿 */
-export function updateLeaveApply(data: Partial<OaLeaveApi.LeaveApply>) {
+export function updateLeaveApply(data: Partial<OaLeaveApplySaveReqVO>) {
   return requestClient.put<boolean>('/oa/leave-apply/update', data);
 }
 

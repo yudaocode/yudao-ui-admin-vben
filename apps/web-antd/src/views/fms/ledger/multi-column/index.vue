@@ -13,7 +13,7 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import {
-  downloadFileFromBlobPart,
+  download,
   formatDate,
   handleTree,
   traverseTreeValues,
@@ -95,7 +95,7 @@ async function init() {
   }
   queryParams.accountSetId = accountSetId.value;
   const [subjectList, accountingMonth] = await Promise.all([
-    getSimpleSubjectList(accountSetId.value),
+    getSimpleSubjectList({ accountSetId: accountSetId.value }),
     fmsStore.loadCurrentMonth(),
   ]);
   subjects.value = handleTree(subjectList);
@@ -126,14 +126,14 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerMultiColumn(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '多栏账',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }

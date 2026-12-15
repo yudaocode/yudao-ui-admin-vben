@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaMeetingRoomBookingApi } from '#/api/oa/meetingroom/booking';
-import type { OaMeetingRoomApi } from '#/api/oa/meetingroom/room';
+import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
+import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';
 
 import { computed, ref } from 'vue';
 
@@ -21,7 +21,7 @@ import { RoomSelectDialog } from '../../room/components';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaMeetingRoomBookingApi.MeetingRoomBooking>();
+const formData = ref<OaMeetingRoomBookingRespVO>();
 const roomName = ref(''); // 当前选择的会议室名称
 const roomSelectDialogRef = ref<InstanceType<typeof RoomSelectDialog>>(); // 会议室选择弹窗
 const getTitle = computed(() => {
@@ -44,7 +44,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 选择会议室，回显名称和位置 */
-function handleRoomSelect(rows: OaMeetingRoomApi.MeetingRoom[]) {
+function handleRoomSelect(rows: OaMeetingRoomRespVO[]) {
   const room = rows[0];
   if (!room) {
     return;
@@ -65,8 +65,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as OaMeetingRoomBookingApi.MeetingRoomBooking;
+    const data = (await formApi.getValues()) as OaMeetingRoomBookingRespVO;
     try {
       await (formData.value?.id
         ? updateMeetingRoomBooking(data)
@@ -86,8 +85,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 加载数据
-    const data =
-      modalApi.getData() as OaMeetingRoomBookingApi.MeetingRoomBooking;
+    const data = modalApi.getData() as OaMeetingRoomBookingRespVO;
     if (!data || !data.id) {
       return;
     }

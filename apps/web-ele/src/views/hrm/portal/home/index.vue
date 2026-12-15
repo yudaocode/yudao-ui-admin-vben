@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
-import type { HrmPortalEmployeeApi } from '#/api/hrm/portal/employee';
-import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
+import type { HrmHomeCalendarItemRespVO } from '#/api/hrm/home';
+import type { HrmPortalEmployeeRespVO } from '#/api/hrm/portal/employee';
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '#/api/hrm/portal/salary/slip';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -25,12 +25,12 @@ const router = useRouter();
 const accessible = ref(false);
 const initialized = ref(false);
 const loading = ref(false);
-const employee = ref<HrmPortalEmployeeApi.PortalEmployee>();
-const salarySlipSummary = ref<HrmPortalSalarySlipApi.UnreadSummary>();
+const employee = ref<HrmPortalEmployeeRespVO>();
+const salarySlipSummary = ref<HrmPortalSalarySlipUnreadSummaryRespVO>();
 const calendarRef = ref<InstanceType<typeof HrmHomeCalendar>>();
 
 /** 员工端仅为个人备忘展示具体时间 */
-function isCalendarItemTimeVisible(item: HrmHomeApi.HomeCalendarItem) {
+function isCalendarItemTimeVisible(item: HrmHomeCalendarItemRespVO) {
   return item.type === HrmHomeCalendarItemType.NOTE;
 }
 

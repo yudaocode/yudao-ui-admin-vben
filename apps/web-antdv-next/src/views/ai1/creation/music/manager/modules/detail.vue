@@ -6,12 +6,12 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { AiMusicStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
 import { getMusic } from '#/api/ai1/creation/music';
 import { useDescription } from '#/components/description';
-import { formatMusicDuration } from '#/views/ai1/utils';
 
 import { useDetailSchema } from '../data';
 
@@ -107,7 +107,7 @@ function stopPlay() {
             下载
           </a>
           <span class="text-gray-500">
-            {{ formatMusicDuration(data.duration) }}
+            {{ formatSeconds(data.duration) }}
           </span>
         </div>
         <span v-else>-</span>

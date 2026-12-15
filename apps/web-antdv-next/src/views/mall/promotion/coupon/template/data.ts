@@ -13,14 +13,13 @@ import {
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
-
 import {
   discountFormat,
   remainedCountFormat,
   takeLimitCountFormat,
   totalCountFormat,
   validityTypeFormat,
-} from '../formatter';
+} from '#/views/mall/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

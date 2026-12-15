@@ -1,6 +1,9 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceLeaveApi } from '#/api/hrm/attendance/leave';
+import type {
+  HrmAttendanceLeavePageReqVO,
+  HrmAttendanceLeaveRespVO,
+} from '#/api/hrm/attendance/leave';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
@@ -78,7 +81,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 列表字段 */
-export function useGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveApi.AttendanceLeave>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveRespVO>['columns'] {
   return [
     { field: 'employeeName', title: '姓名', minWidth: 110, showOverflow: true },
     { field: 'jobNumber', title: '工号', minWidth: 110, showOverflow: true },
@@ -135,7 +138,9 @@ export function useGridColumns(): VxeTableGridOptions<HrmAttendanceLeaveApi.Atte
 }
 
 /** 构建列表查询参数 */
-export function buildLeaveQueryParams(formValues: Record<string, unknown>) {
+export function buildLeaveQueryParams(
+  formValues: HrmAttendanceLeavePageReqVO & { month?: string },
+): HrmAttendanceLeavePageReqVO {
   // 月份选择器 valueFormat 为 YYYY-MM；未选择时默认当前月
   const month =
     typeof formValues.month === 'string' && formValues.month

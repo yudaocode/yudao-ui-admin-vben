@@ -6,7 +6,7 @@ import {
   remainedCountFormat,
   usePriceFormat,
   validityTypeFormat,
-} from '../formatter';
+} from '#/views/mall/utils';
 
 /** 搜索表单的 schema */
 export function useFormSchema(): VbenFormSchema[] {

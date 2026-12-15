@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaDiscussionApi } from '#/api/oa/discussion';
+import type { OaDiscussionRespVO } from '#/api/oa/discussion';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -25,7 +25,7 @@ defineOptions({ name: 'OaDiscussionDetail' });
 const route = useRoute();
 const loading = ref(false); // 详情加载中
 const likeLoading = ref(false); // 点赞提交中
-const detail = ref<OaDiscussionApi.Discussion>(); // 讨论详情
+const detail = ref<OaDiscussionRespVO>(); // 讨论详情
 const replyRef = ref<InstanceType<typeof Reply>>(); // 回复区域
 
 /** 查询讨论详情，只有进入页面时记录访问 */

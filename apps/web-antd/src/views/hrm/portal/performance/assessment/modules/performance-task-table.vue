@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPortalPerformanceAssessmentApi } from '#/api/hrm/portal/performance/assessment';
+import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
 import { computed, nextTick, watch } from 'vue';
 
@@ -25,14 +25,14 @@ defineOptions({ name: 'HrmPortalPerformanceTaskTable' });
 const props = defineProps<{
   activeStatus: number;
   activeTab: number;
-  list: HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment[];
+  list: HrmPerformanceAssessmentRespVO[];
   loading: boolean;
 }>();
 
 const emit = defineEmits<{
   appeal: [id?: number];
   appealHandle: [assessmentId?: number, stageId?: number];
-  detail: [row: HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment];
+  detail: [row: HrmPerformanceAssessmentRespVO];
   quota: [id?: number];
   resultAudit: [assessmentId?: number, stageId?: number];
   resultConfirm: [id?: number];
@@ -55,7 +55,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<HrmPortalPerformanceAssessmentApi.PortalPerformanceAssessment>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentRespVO>,
 });
 
 watch(

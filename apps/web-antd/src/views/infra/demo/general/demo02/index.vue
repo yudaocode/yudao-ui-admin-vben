@@ -7,12 +7,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import {
-  cloneDeep,
-  downloadFileFromBlobPart,
-  formatDateTime,
-  isEmpty,
-} from '@vben/utils';
+import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
 
 import { Button, Form, Input, message, RangePicker } from 'ant-design-vue';
 
@@ -97,7 +92,7 @@ async function handleExport() {
   try {
     exportLoading.value = true;
     const data = await exportDemo02Category(queryParams);
-    downloadFileFromBlobPart({ fileName: '示例分类.xls', source: data });
+    download.excel(data, '示例分类.xls');
   } finally {
     exportLoading.value = false;
   }

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmTeamHomeStatisticsAnalysisItem } from '#/api/hrm/home';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -12,7 +12,7 @@ import { getTeamSurveyPieChartOptions } from '../../chart-options';
 defineOptions({ name: 'HrmTeamSurveyChart' });
 
 const props = defineProps<{
-  data: HrmHomeApi.TeamHomeAnalysisItem[];
+  data: HrmTeamHomeStatisticsAnalysisItem[];
   formatType: (type: null | number) => string;
   title: string;
 }>();

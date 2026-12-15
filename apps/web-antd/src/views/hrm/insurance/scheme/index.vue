@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -31,11 +31,11 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmInsuranceSchemeApi.InsuranceScheme) {
+function handleEdit(row: HrmInsuranceSchemeRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
-async function handleDelete(row: HrmInsuranceSchemeApi.InsuranceScheme) {
+async function handleDelete(row: HrmInsuranceSchemeRespVO) {
   await confirm(`确认删除参保方案"${row.name}"吗？`);
   await deleteInsuranceScheme(row.id!);
   message.success($t('ui.actionMessage.operationSuccess'));
@@ -57,7 +57,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmInsuranceSchemeApi.InsuranceScheme>,
+  } as VxeTableGridOptions<HrmInsuranceSchemeRespVO>,
 });
 </script>
 

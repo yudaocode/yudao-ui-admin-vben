@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { SalarySlipFilterValues } from './data';
 
-import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
+import type { HrmPortalSalarySlipRespVO } from '#/api/hrm/portal/salary/slip';
 
 import { nextTick, onActivated, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -27,7 +27,7 @@ const router = useRouter();
 const accessible = ref(false);
 const initialized = ref(false);
 const loading = ref(false);
-const slips = ref<HrmPortalSalarySlipApi.PortalSalarySlip[]>([]);
+const slips = ref<HrmPortalSalarySlipRespVO[]>([]);
 
 /** 加载工资条 */
 async function loadSlips(values?: SalarySlipFilterValues) {

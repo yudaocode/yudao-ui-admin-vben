@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeCertificateApi } from '#/api/hrm/employee/certificate';
+import type { HrmEmployeeCertificateRespVO } from '#/api/hrm/employee/certificate';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -25,13 +25,11 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeCertificateApi.EmployeeCertificate) {
+function openForm(row?: HrmEmployeeCertificateRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
-async function handleDelete(
-  row: HrmEmployeeCertificateApi.EmployeeCertificate,
-) {
+async function handleDelete(row: HrmEmployeeCertificateRespVO) {
   if (!row.id) return;
   await deleteEmployeeCertificate(row.id);
   message.success($t('ui.actionMessage.deleteSuccess'));
@@ -50,7 +48,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmEmployeeCertificateApi.EmployeeCertificate>,
+  } as VxeTableGridOptions<HrmEmployeeCertificateRespVO>,
 });
 </script>
 

@@ -5,7 +5,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElMessage, ElMessageBox, ElUpload } from 'element-plus';
 
@@ -99,13 +99,12 @@ async function handleDownloadTemplate() {
     importType.value === 'fix'
       ? await getFixSalaryImportTemplate()
       : await getChangeSalaryImportTemplate();
-  downloadFileFromBlobPart({
-    fileName:
-      importType.value === 'fix'
-        ? '薪资档案定薪导入模板.xls'
-        : '薪资档案调薪导入模板.xls',
-    source: data,
-  });
+  download.excel(
+    data,
+    importType.value === 'fix'
+      ? '薪资档案定薪导入模板.xls'
+      : '薪资档案调薪导入模板.xls',
+  );
 }
 </script>
 

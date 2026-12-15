@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayRefundPageItemRespVO } from '#/api/pay/refund';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 
@@ -33,7 +33,7 @@ function handleDetail(row: PayRefundPageItemRespVO) {
 /** 导出退款订单 */
 async function handleExport() {
   const data = await exportRefund(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '退款订单.xls', source: data });
+  download.excel(data, '退款订单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

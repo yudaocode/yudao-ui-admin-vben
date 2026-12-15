@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaWorkReportApi } from '#/api/oa/workreport';
+import type { OaWorkReportRespVO } from '#/api/oa/workreport';
 
 import { computed, ref, toRaw } from 'vue';
 
@@ -70,19 +70,19 @@ function handleCreate() {
 }
 
 /** 修改工作汇报 */
-function handleEdit(row: OaWorkReportApi.WorkReport) {
+function handleEdit(row: OaWorkReportRespVO) {
   formModalApi
     .setData({ formType: 'update', id: row.id, reportType: activeType.value })
     .open();
 }
 
 /** 查看工作汇报详情 */
-function handleDetail(row: OaWorkReportApi.WorkReport) {
+function handleDetail(row: OaWorkReportRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
 /** 提交或取消提交工作汇报 */
-async function handleStatusChange(row: OaWorkReportApi.WorkReport) {
+async function handleStatusChange(row: OaWorkReportRespVO) {
   const isDraft = row.status === OA_WORK_REPORT_STATUS.DRAFT;
   try {
     await confirm(
@@ -95,7 +95,7 @@ async function handleStatusChange(row: OaWorkReportApi.WorkReport) {
 }
 
 /** 删除工作汇报 */
-async function handleDelete(row: OaWorkReportApi.WorkReport) {
+async function handleDelete(row: OaWorkReportRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.no]),
     duration: 0,
@@ -175,7 +175,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaWorkReportApi.WorkReport>,
+  } as VxeTableGridOptions<OaWorkReportRespVO>,
 });
 </script>
 

@@ -5,7 +5,7 @@ import type { MesWmOutsourceReceiptRespVO } from '#/api/mes/wm/outsource-receipt
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmOutsourceReceiptStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -84,7 +84,7 @@ async function handleCancel(row: MesWmOutsourceReceiptRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportOutsourceReceipt(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '外协入库单.xls', source: data });
+  download.excel(data, '外协入库单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

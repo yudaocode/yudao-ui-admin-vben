@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { DeliveryExpressRespVO } from '#/api/mall/trade/delivery/express';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -32,7 +32,7 @@ function handleRefresh() {
 /** 导出快递公司 */
 async function handleExport() {
   const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '快递公司.xls', source: data });
+  download.excel(data, '快递公司.xls');
 }
 
 /** 新增或编辑快递公司 */

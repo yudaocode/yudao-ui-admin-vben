@@ -10,7 +10,7 @@ import { useRoute } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, FMS_AUXILIARY_TYPE } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty, parseId } from '@vben/utils';
+import { download, isEmpty, parseId } from '@vben/utils';
 
 import { Card, Empty, message, Spin, Switch, Tag } from 'antdv-next';
 
@@ -217,16 +217,11 @@ async function handleExport() {
   try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAuxiliaryItem({
-      pageNo: 1,
-      pageSize: 10,
       accountSetId: accountSetId.value,
       auxiliaryTypeId: currentAuxiliaryType.value.id,
       ...formValues,
     });
-    downloadFileFromBlobPart({
-      fileName: `${currentAuxiliaryType.value.name}.xlsx`,
-      source: data,
-    });
+    download.excel(data, `${currentAuxiliaryType.value.name}.xlsx`);
   } finally {
     exportLoading.value = false;
   }

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryChangeRecordApi } from '#/api/hrm/salary/change-record';
+import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
 
 import { DICT_TYPE, HrmSalaryRecordType } from '@vben/constants';
 
@@ -26,7 +26,7 @@ const [Grid] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true },
-  } as VxeTableGridOptions<HrmSalaryChangeRecordApi.SalaryChangeRecord>,
+  } as VxeTableGridOptions<HrmSalaryChangeRecordRespVO>,
 });
 </script>
 

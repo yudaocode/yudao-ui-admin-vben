@@ -3,7 +3,9 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
-import { formatDate, formatFenToYuan } from '@vben/utils';
+import { formatFenToYuan } from '@vben/utils';
+
+import { formatTimeRange } from '#/views/mall/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
@@ -160,10 +162,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'activityTime',
       title: '活动时间',
       minWidth: 210,
-      formatter: ({ row }) => {
-        if (!row.startTime || !row.endTime) return '';
-        return `${formatDate(row.startTime, 'YYYY-MM-DD')} ~ ${formatDate(row.endTime, 'YYYY-MM-DD')}`;
-      },
+      formatter: ({ row }) => formatTimeRange(row.startTime, row.endTime),
     },
     {
       field: 'picUrl',

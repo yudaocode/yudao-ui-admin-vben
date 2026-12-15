@@ -7,7 +7,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -69,7 +69,7 @@ function handleImport() {
 /** 导出产品分类 */
 async function handleExport() {
   const data = await exportProductCategory(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '产品分类.xls', source: data });
+  download.excel(data, '产品分类.xls');
 }
 
 /** 展开或折叠全部产品分类 */

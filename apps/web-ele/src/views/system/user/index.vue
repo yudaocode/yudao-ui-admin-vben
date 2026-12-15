@@ -9,7 +9,7 @@ import { ref } from 'vue';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElCard, ElLoading, ElMessage } from 'element-plus';
 
@@ -119,7 +119,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     deptId: searchDeptId.value,
   });
-  downloadFileFromBlobPart({ fileName: '用户.xls', source: data });
+  download.excel(data, '用户.xls');
 }
 
 /** 分配用户角色 */

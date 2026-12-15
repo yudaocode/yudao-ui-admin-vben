@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 
@@ -52,7 +52,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as HrmRecruitChannelApi.RecruitChannel;
+    const data = modalApi.getData() as HrmRecruitChannelRespVO;
     if (!data?.id) {
       return;
     }

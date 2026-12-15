@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type {
+  HrmPerformancePlanHandlerStage,
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanReviewStage,
+} from '#/api/hrm/performance/plan';
 
 import { computed, nextTick, watch } from 'vue';
 
@@ -37,7 +41,7 @@ defineOptions({ name: 'HrmPerformancePlanProcessForm' });
 
 defineProps<{ disabled: boolean }>();
 
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 
@@ -61,14 +65,14 @@ const hasSelfStage = computed(() =>
 
 const resultAuditStages = computed({
   get: () => model.value.resultAuditStages || [],
-  set: (value: HrmPerformancePlanApi.PerformanceHandlerStage[]) => {
+  set: (value: HrmPerformancePlanHandlerStage[]) => {
     model.value.resultAuditStages = value;
   },
 });
 
 const appealStages = computed({
   get: () => model.value.appealStages || [],
-  set: (value: HrmPerformancePlanApi.PerformanceHandlerStage[]) => {
+  set: (value: HrmPerformancePlanHandlerStage[]) => {
     model.value.appealStages = value;
   },
 });
@@ -104,7 +108,7 @@ const [ReviewGrid, reviewGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultHandlerStage(): HrmPerformancePlanApi.PerformanceHandlerStage {
+function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
     level: 1,
@@ -171,9 +175,7 @@ function removeReviewStage(index: number) {
   );
 }
 
-function handleRaterTypeChange(
-  stage: HrmPerformancePlanApi.PerformanceReviewStage,
-) {
+function handleRaterTypeChange(stage: HrmPerformancePlanReviewStage) {
   if (!stage.rater) return;
   stage.rater.level =
     stage.rater.type === HrmPerformanceRaterType.SUPERIOR ||

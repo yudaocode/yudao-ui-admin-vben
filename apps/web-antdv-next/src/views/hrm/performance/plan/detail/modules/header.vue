@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
@@ -16,7 +16,7 @@ defineOptions({ name: 'HrmPerformancePlanDetailsHeader' });
 
 defineProps<{
   loading: boolean;
-  plan: HrmPerformancePlanApi.PerformancePlan;
+  plan: HrmPerformancePlanRespVO;
 }>();
 
 const emit = defineEmits<{ back: [] }>();

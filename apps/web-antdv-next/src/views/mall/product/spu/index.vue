@@ -8,7 +8,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { ProductSpuStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, parseId } from '@vben/utils';
+import { download, parseId } from '@vben/utils';
 
 import { message, Tabs } from 'antdv-next';
 
@@ -73,7 +73,7 @@ async function handleExport() {
     ...(await gridApi.formApi.getValues()),
     tabType: Number(tabType.value),
   });
-  downloadFileFromBlobPart({ fileName: '商品.xls', source: data });
+  download.excel(data, '商品.xls');
 }
 
 /** 加载各页签的商品数量 */

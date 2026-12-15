@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { exportOperateLog, getOperateLogPage } from '#/api/system/operate-log';
@@ -26,7 +26,7 @@ function handleDetail(row: OperateLogRespVO) {
 /** 导出操作日志 */
 async function handleExport() {
   const data = await exportOperateLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '操作日志.xls', source: data });
+  download.excel(data, '操作日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

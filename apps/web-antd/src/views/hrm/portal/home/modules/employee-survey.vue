@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { HrmPortalEmployeeApi } from '#/api/hrm/portal/employee';
-import type { HrmPortalSalarySlipApi } from '#/api/hrm/portal/salary/slip';
+import type { HrmPortalEmployeeRespVO } from '#/api/hrm/portal/employee';
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '#/api/hrm/portal/salary/slip';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -13,8 +13,8 @@ import { formatHrmDate } from '#/views/hrm/utils';
 defineOptions({ name: 'HrmPortalEmployeeSurvey' });
 
 const props = defineProps<{
-  employee?: HrmPortalEmployeeApi.PortalEmployee;
-  salarySlipSummary?: HrmPortalSalarySlipApi.UnreadSummary;
+  employee?: HrmPortalEmployeeRespVO;
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO;
 }>();
 
 const router = useRouter();

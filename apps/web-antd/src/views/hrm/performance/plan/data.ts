@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { markRaw } from 'vue';
 
@@ -53,7 +53,7 @@ export function useStatusTabs(countMap: Record<number, number>) {
 }
 
 /** 列表列 */
-export function useGridColumns(): VxeTableGridOptions<HrmPerformancePlanApi.PerformancePlan>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<HrmPerformancePlanRespVO>['columns'] {
   return [
     {
       field: 'name',

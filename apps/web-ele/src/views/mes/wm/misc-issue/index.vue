@@ -5,7 +5,7 @@ import type { MesWmMiscIssueRespVO } from '#/api/mes/wm/misc-issue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmMiscIssueStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -78,7 +78,7 @@ async function handleCancel(row: MesWmMiscIssueRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportMiscIssue(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '杂项出库单.xls', source: data });
+  download.excel(data, '杂项出库单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

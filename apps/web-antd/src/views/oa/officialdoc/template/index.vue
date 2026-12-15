@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -34,12 +34,12 @@ function handleCreate() {
 }
 
 /** 编辑套红模板 */
-function handleEdit(row: OaOfficialDocTemplateApi.OfficialDocTemplate) {
+function handleEdit(row: OaOfficialDocTemplateRespVO) {
   formModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除套红模板 */
-async function handleDelete(row: OaOfficialDocTemplateApi.OfficialDocTemplate) {
+async function handleDelete(row: OaOfficialDocTemplateRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,
@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaOfficialDocTemplateApi.OfficialDocTemplate>,
+  } as VxeTableGridOptions<OaOfficialDocTemplateRespVO>,
 });
 </script>
 

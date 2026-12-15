@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
+import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
 
 import { computed } from 'vue';
 
@@ -22,7 +22,7 @@ import ScopeForm from './scope-form.vue';
 
 defineOptions({ name: 'HrmPerformancePlanBasicForm' });
 
-const model = defineModel<HrmPerformancePlanApi.PerformancePlan>({
+const model = defineModel<HrmPerformancePlanRespVO>({
   required: true,
 });
 const customDateRange = defineModel<string[]>('customDateRange', {

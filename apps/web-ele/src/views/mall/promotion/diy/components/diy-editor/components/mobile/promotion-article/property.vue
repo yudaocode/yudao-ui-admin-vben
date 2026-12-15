@@ -29,13 +29,16 @@ const loading = ref(false);
 /** 查询文章列表 */
 async function queryArticleList(title?: string) {
   loading.value = true;
-  const { list } = await getArticlePage({
-    title,
-    pageNo: 1,
-    pageSize: 10,
-  });
-  articles.value = list;
-  loading.value = false;
+  try {
+    const { list } = await getArticlePage({
+      title,
+      pageNo: 1,
+      pageSize: 10,
+    });
+    articles.value = list;
+  } finally {
+    loading.value = false;
+  }
 }
 
 /** 初始化 */

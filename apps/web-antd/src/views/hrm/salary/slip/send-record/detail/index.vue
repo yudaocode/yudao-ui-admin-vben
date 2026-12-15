@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalarySlipSendRecordApi } from '#/api/hrm/salary/slip/send-record';
+import type { HrmSalarySlipSendRecordRespVO } from '#/api/hrm/salary/slip/send-record';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -23,7 +23,7 @@ const tabs = useTabs();
 
 const recordId = parseId(route.params.id) as number;
 const loading = ref(false);
-const record = ref<HrmSalarySlipSendRecordApi.SalarySlipSendRecord>({});
+const record = ref<HrmSalarySlipSendRecordRespVO>({});
 
 function close() {
   tabs.closeCurrentTab();

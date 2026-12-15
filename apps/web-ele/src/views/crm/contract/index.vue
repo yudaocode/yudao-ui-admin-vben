@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   ElButton,
@@ -90,7 +90,7 @@ async function handleExport() {
     sceneType: Number(sceneType.value),
     ...formValues,
   });
-  downloadFileFromBlobPart({ fileName: '合同.xls', source: data });
+  download.excel(data, '合同.xls');
 }
 
 /** 提交合同审批 */

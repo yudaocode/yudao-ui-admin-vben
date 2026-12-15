@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProAndonStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -72,7 +72,7 @@ async function handleDelete(row: MesProAndonRecordRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportAndonRecord(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '安灯呼叫记录.xls', source: data });
+  download.excel(data, '安灯呼叫记录.xls');
 }
 
 /** 打开安灯设置弹窗 */

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaMailAccountApi } from '#/api/oa/mail/account';
+import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
 import { ElOption, ElSelect } from 'element-plus';
 
@@ -7,7 +7,7 @@ import { ElOption, ElSelect } from 'element-plus';
 defineOptions({ name: 'OaMailAccountSelect' });
 
 defineProps<{
-  accounts: OaMailAccountApi.MailAccount[];
+  accounts: OaMailAccountRespVO[];
   disabled?: boolean;
 }>();
 

@@ -19,7 +19,6 @@ import {
   ElButtonGroup,
   ElDialog,
   ElEmpty,
-  ElMessage,
   ElTable,
   ElTableColumn,
   ElTag,
@@ -129,7 +128,6 @@ async function getList() {
       await renderChartWhenReady();
     }
   } catch {
-    ElMessage.error('获取数据失败');
     list.value = [];
     total.value = 0;
   } finally {

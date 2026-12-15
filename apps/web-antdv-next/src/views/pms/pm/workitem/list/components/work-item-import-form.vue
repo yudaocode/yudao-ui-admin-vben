@@ -7,7 +7,7 @@ import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, PmsWorkItemType } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, Modal, Upload } from 'antdv-next';
 
@@ -53,10 +53,7 @@ function beforeUpload(uploadFile: UploadFile) {
 /** 下载导入模板 */
 async function downloadTemplate() {
   const data = await getWorkItemImportTemplate();
-  downloadFileFromBlobPart({
-    fileName: '工作项导入模板.xlsx',
-    source: data,
-  });
+  download.excel(data, '工作项导入模板.xlsx');
 }
 
 const [ModalComponent, modalApi] = useVbenModal({

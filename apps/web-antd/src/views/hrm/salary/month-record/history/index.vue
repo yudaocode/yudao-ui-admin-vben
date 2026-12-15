@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
 
 import { useRouter } from 'vue-router';
 
@@ -22,7 +22,7 @@ defineOptions({ name: 'HrmSalaryHistory' });
 
 const router = useRouter();
 
-function openDetail(row: HrmSalaryMonthRecordApi.SalaryMonthRecord) {
+function openDetail(row: HrmSalaryMonthRecordRespVO) {
   if (!row.id) {
     return;
   }
@@ -61,7 +61,7 @@ const [Grid] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmSalaryMonthRecordApi.SalaryMonthRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthRecordRespVO>,
 });
 </script>
 

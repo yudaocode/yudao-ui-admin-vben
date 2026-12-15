@@ -1,6 +1,10 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeRecordRespVO,
+} from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { markRaw } from 'vue';
 
@@ -17,10 +21,10 @@ import {
 import { AreaCascader } from '#/views/system/area/components';
 
 type InsuranceSchemeChange = (
-  scheme?: import('#/api/hrm/insurance/scheme').HrmInsuranceSchemeApi.InsuranceScheme,
+  scheme?: HrmInsuranceSchemeRespVO,
 ) => Promise<void> | void;
 
-type ProjectRow = HrmInsuranceMonthEmployeeRecordApi.Project & {
+type ProjectRow = HrmInsuranceMonthEmployeeProjectRespVO & {
   totalAmount?: number;
 };
 
@@ -56,7 +60,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 
 export function useGridColumns(
   editable: boolean,
-): VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>['columns'] {
+): VxeTableGridOptions<HrmInsuranceMonthEmployeeRecordRespVO>['columns'] {
   return [
     { type: 'checkbox' as const, width: 45, visible: editable },
     {

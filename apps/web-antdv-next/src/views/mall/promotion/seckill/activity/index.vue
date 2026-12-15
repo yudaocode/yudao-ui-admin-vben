@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { SeckillActivityRespVO } from '#/api/mall/promotion/seckill/seckill-activity';
+import type { SeckillConfigRespVO } from '#/api/mall/promotion/seckill/seckill-config';
 
-import { onMounted } from 'vue';
+import { onMounted, shallowRef } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -17,12 +18,14 @@ import {
 } from '#/api/mall/promotion/seckill/seckill-activity';
 import { getSeckillConfigList } from '#/api/mall/promotion/seckill/seckill-config';
 import { $t } from '#/locales';
+import { formatConfigNames, formatTimeRange } from '#/views/mall/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
-import { formatConfigNames, formatTimeRange, setConfigList } from './formatter';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'SeckillActivity' });
+
+const configList = shallowRef<SeckillConfigRespVO[]>([]); // 秒杀时段列表
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
@@ -108,8 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 /** 初始化 */
 onMounted(async () => {
   // 获得秒杀时间段配置
-  const configList = await getSeckillConfigList();
-  setConfigList(configList);
+  configList.value = await getSeckillConfigList();
 });
 </script>
 
@@ -145,7 +147,7 @@ onMounted(async () => {
             :key="index"
             class="mr-1"
           >
-            {{ formatConfigNames(configId) }}
+            {{ formatConfigNames(configList, configId) }}
           </Tag>
         </div>
       </template>

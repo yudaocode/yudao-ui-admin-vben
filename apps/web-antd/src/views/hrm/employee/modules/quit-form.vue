@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import {
@@ -56,7 +56,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
-    const employee = modalApi.getData() as HrmEmployeeApi.Employee;
+    const employee = modalApi.getData() as HrmEmployeeRespVO;
     if (!employee) return;
     const isLeft = employee.entryStatus === HrmEmployeeEntryStatus.LEFT;
     modalApi.setState({ title: isLeft ? '修改离职信息' : '办理离职' });

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmHomeApi } from '#/api/hrm/home';
+import type { HrmHrHomeStatisticsTodoSurvey } from '#/api/hrm/home';
 
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
@@ -12,7 +12,7 @@ import { Card } from 'ant-design-vue';
 defineOptions({ name: 'HrmHomeTodoSurvey' });
 
 const props = defineProps<{
-  survey?: HrmHomeApi.HrHomeTodoSurvey;
+  survey?: HrmHrHomeStatisticsTodoSurvey;
 }>();
 
 type TodoAction =

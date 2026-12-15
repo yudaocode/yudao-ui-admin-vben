@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type {
+  AiWorkflowNodeRunRespVO,
+  AiWorkflowRunNode,
+  AiWorkflowRunRespVO,
+} from '#/api/ai1/workflow/run';
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
@@ -13,7 +17,7 @@ import {
   isAiWorkflowWaiting,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatMsDuration } from '@vben/utils';
 
 import {
   Button,
@@ -34,7 +38,7 @@ import {
   stopWorkflowRun,
 } from '#/api/ai1/workflow/run';
 import { DictTag } from '#/components/dict-tag';
-import { formatWorkflowDuration, formatWorkflowJson } from '#/views/ai1/utils';
+import { formatWorkflowJson } from '#/views/ai1/utils';
 import {
   getWorkflowNodeLabel,
   parseWorkflowRunGraph,
@@ -58,14 +62,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   change: [
-    run: AiWorkflowRunApi.Run | undefined,
+    run: AiWorkflowRunRespVO | undefined,
     statusMap: Record<string, number>,
   ]; // 每次轮询结果，用于画布节点着色；切换运行时为空
-  finished: [run: AiWorkflowRunApi.Run]; // 运行进入终态（成功、失败或已取消）
+  finished: [run: AiWorkflowRunRespVO]; // 运行进入终态（成功、失败或已取消）
 }>();
 
 /** 节点执行表格的行：运行摘要字段为空表示节点没有运行记录；循环体内的节点每轮一行 */
-interface NodeRow extends Partial<AiWorkflowRunApi.NodeSummary> {
+interface NodeRow extends Partial<AiWorkflowRunNode> {
   rowKey: string; // 行编号：节点编号#轮次
   nodeKey: string; // 图中的节点编号
   nodeType: string; // 节点类型；图中找不到该节点时为空串
@@ -89,9 +93,9 @@ const { hasAccessByCodes } = useAccess();
 
 const loading = ref(false); // 运行加载中；轮询期间保留已有内容
 const stopping = ref(false); // 停止请求中
-const run = ref<AiWorkflowRunApi.Run>(); // 当前运行，含节点摘要
+const run = ref<AiWorkflowRunRespVO>(); // 当前运行，含节点摘要
 const graph = ref<{ edges: any[]; nodes: any[] }>({ edges: [], nodes: [] }); // 本次运行使用的图
-const nodeDetails = ref<Record<string, AiWorkflowRunApi.Node>>({}); // rowKey → 节点输入输出快照，展开时按需加载
+const nodeDetails = ref<Record<string, AiWorkflowNodeRunRespVO>>({}); // rowKey → 节点输入输出快照，展开时按需加载
 const nodeLoadingKeys = ref<string[]>([]); // 正在加载快照的行
 const expandedKeys = ref<string[]>([]); // 已展开的行（rowKey）；轮询时据此刷新快照
 const selectedKey = ref<string>(); // 表格与回放图中高亮的节点
@@ -135,10 +139,7 @@ const statusMap = computed(() => {
 /** 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后 */
 const nodeRows = computed<NodeRow[]>(() => {
   const graphNodes = new Map(graph.value.nodes.map((node) => [node.id, node]));
-  const toRow = (
-    nodeKey: string,
-    summary?: AiWorkflowRunApi.NodeSummary,
-  ): NodeRow => {
+  const toRow = (nodeKey: string, summary?: AiWorkflowRunNode): NodeRow => {
     const node = graphNodes.get(nodeKey);
     return {
       ...summary,
@@ -387,7 +388,7 @@ defineExpose({ refresh, run, statusMap, stop: handleStop });
           <span class="text-muted-foreground">#{{ run.workflowId }}</span>
         </DescriptionsItem>
         <DescriptionsItem label="耗时">
-          {{ formatWorkflowDuration(run.duration) }}
+          {{ formatMsDuration(run.duration) }}
         </DescriptionsItem>
         <DescriptionsItem label="开始时间">
           {{ formatDateTime(run.startTime) }}
@@ -499,7 +500,7 @@ defineExpose({ refresh, run, statusMap, stop: handleStop });
             <Tag v-else>{{ active ? '未开始' : '未执行' }}</Tag>
           </template>
           <template v-else-if="col.key === 'duration'">
-            {{ formatWorkflowDuration(record.duration) }}
+            {{ formatMsDuration(record.duration) }}
             <div v-if="record.retryCount" class="text-warning text-xs">
               重试 {{ record.retryCount }} 次
             </div>

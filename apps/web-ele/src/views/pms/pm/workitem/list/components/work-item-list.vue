@@ -19,11 +19,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import {
-  downloadFileFromBlobPart,
-  getAllPageItems,
-  parseId,
-} from '@vben/utils';
+import { download, getAllPageItems, parseId } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import {
@@ -563,10 +559,7 @@ async function handleExport() {
     ...filters,
     name: filters.name?.trim() || undefined,
   });
-  downloadFileFromBlobPart({
-    fileName: `${workItemTypeName.value}.xlsx`,
-    source: data,
-  });
+  download.excel(data, `${workItemTypeName.value}.xlsx`);
 }
 
 defineExpose({ refresh: getWorkItemList });

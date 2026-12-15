@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmInsuranceEmployeeInfoApi } from '#/api/hrm/insurance/employee-info';
+import type { HrmInsuranceEmployeeInfoRespVO } from '#/api/hrm/insurance/employee-info';
 
 import { onMounted, ref } from 'vue';
 
@@ -15,7 +15,7 @@ import InsuranceInfoForm from './insurance-info-form.vue';
 
 const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
-const info = ref<HrmInsuranceEmployeeInfoApi.InsuranceEmployeeInfo>();
+const info = ref<HrmInsuranceEmployeeInfoRespVO>();
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: InsuranceInfoForm,

@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { TableColumnCtx } from 'element-plus';
 
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type {
+  HrmInsuranceSchemeProjectRespVO,
+  HrmInsuranceSchemeRespVO,
+} from '#/api/hrm/insurance/scheme';
 
 import { computed, reactive, ref } from 'vue';
 
@@ -69,9 +72,7 @@ const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],
 );
-const formData = ref<HrmInsuranceSchemeApi.InsuranceScheme>(
-  createDefaultFormData(),
-);
+const formData = ref<HrmInsuranceSchemeRespVO>(createDefaultFormData());
 let syncingBaseForm = false;
 
 const [BaseForm, baseFormApi] = useVbenForm({
@@ -138,7 +139,7 @@ const projectSections = computed(() => [
   },
 ]);
 
-function createProject(type: number): HrmInsuranceSchemeApi.Project {
+function createProject(type: number): HrmInsuranceSchemeProjectRespVO {
   return {
     type,
     name: isCustomProject(type) ? '' : getProjectTypeName(type),
@@ -150,7 +151,7 @@ function createProject(type: number): HrmInsuranceSchemeApi.Project {
   };
 }
 
-function createDefaultFormData(): HrmInsuranceSchemeApi.InsuranceScheme {
+function createDefaultFormData(): HrmInsuranceSchemeRespVO {
   return {
     name: '',
     householdType: '',
@@ -206,7 +207,7 @@ function addProject(type: number) {
   ];
 }
 
-function removeProject(project: HrmInsuranceSchemeApi.Project) {
+function removeProject(project: HrmInsuranceSchemeProjectRespVO) {
   formData.value.projectList = (formData.value.projectList || []).filter(
     (item) => item !== project,
   );
@@ -300,7 +301,7 @@ function resetStandardProjectValues() {
 
 function validateProjectList(
   _rule: unknown,
-  value: HrmInsuranceSchemeApi.Project[],
+  value: HrmInsuranceSchemeProjectRespVO[],
 ) {
   if (!value?.some((project) => isSocialProject(project.type))) {
     return Promise.reject(new Error('请至少添加一个社保项目'));
@@ -312,7 +313,7 @@ function validateProjectList(
 }
 
 function calculateAmount(
-  project: HrmInsuranceSchemeApi.Project,
+  project: HrmInsuranceSchemeProjectRespVO,
   type: 'corporate' | 'personal',
 ) {
   const proportion =
@@ -321,8 +322,8 @@ function calculateAmount(
 }
 
 function getProjectSummaries(param: {
-  columns: TableColumnCtx<HrmInsuranceSchemeApi.Project>[];
-  data: HrmInsuranceSchemeApi.Project[];
+  columns: TableColumnCtx<HrmInsuranceSchemeProjectRespVO>[];
+  data: HrmInsuranceSchemeProjectRespVO[];
 }) {
   return param.columns.map((column, index) => {
     if (index === 0) return '总计';
@@ -340,7 +341,7 @@ function getProjectSummaries(param: {
             ? calculateAmount(project, type)
             : Number(
                 project[
-                  column.property as keyof HrmInsuranceSchemeApi.Project
+                  column.property as keyof HrmInsuranceSchemeProjectRespVO
                 ] || 0,
               )),
         0,

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaOvertimeApi } from '#/api/oa/overtime';
+import type { OaOvertimeApplyRespVO } from '#/api/oa/overtime';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -20,7 +20,7 @@ defineOptions({ name: 'OaOvertimeApplyDetail' });
 const props = defineProps<{ id?: number | string }>(); // 加班申请编号，BPM 通过业务编号传入
 const route = useRoute();
 const detailLoading = ref(false); // 详情的加载中
-const detailData = ref<OaOvertimeApi.OvertimeApply>(); // 详情数据
+const detailData = ref<OaOvertimeApplyRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   bordered: true,

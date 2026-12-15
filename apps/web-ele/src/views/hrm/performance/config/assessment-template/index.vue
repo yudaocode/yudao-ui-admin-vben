@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmPerformanceAssessmentTemplateApi } from '#/api/hrm/performance/config/assessment-template';
+import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
 
 import { ref } from 'vue';
 
@@ -36,9 +36,7 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(
-  row: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate,
-) {
+function handleEdit(row: HrmPerformanceAssessmentTemplateRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
@@ -76,19 +74,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
     rowConfig: { keyField: 'id', isHover: true },
     checkboxConfig: { highlight: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate>,
+  } as VxeTableGridOptions<HrmPerformanceAssessmentTemplateRespVO>,
   gridEvents: {
     checkboxAll: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate[];
+      records: HrmPerformanceAssessmentTemplateRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },
     checkboxChange: ({
       records,
     }: {
-      records: HrmPerformanceAssessmentTemplateApi.PerformanceAssessmentTemplate[];
+      records: HrmPerformanceAssessmentTemplateRespVO[];
     }) => {
       checkedIds.value = records.map((r) => r.id!).filter(Boolean);
     },

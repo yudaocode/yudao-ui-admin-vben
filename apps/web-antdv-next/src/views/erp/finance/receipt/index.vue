@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { ErpAuditStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -75,7 +75,7 @@ function handleRowCheckboxChange({
 /** 导出收款单 */
 async function handleExport() {
   const data = await exportFinanceReceipt(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '收款单.xls', source: data });
+  download.excel(data, '收款单.xls');
 }
 
 /** 审批或反审批收款单 */

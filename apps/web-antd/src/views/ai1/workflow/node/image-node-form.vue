@@ -32,7 +32,7 @@ import {
   MJ_RATIOS,
   MJ_VERSIONS,
   parseSize,
-} from '#/views/ai1/creation/image/constants';
+} from '#/views/ai1/utils';
 import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '#/views/ai1/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';

@@ -5,7 +5,7 @@ import type { Demo03StudentInnerRespVO } from '#/api/infra/demo/demo03/inner';
 import { ref } from 'vue';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage, ElTabPane, ElTabs } from 'element-plus';
 
@@ -38,7 +38,7 @@ function handleRefresh() {
 /** 导出学生 */
 async function handleExport() {
   const data = await exportDemo03Student(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+  download.excel(data, '学生.xls');
 }
 
 /** 新增或编辑学生 */

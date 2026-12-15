@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaNoteApi } from '#/api/oa/note';
+import type { OaNoteRespVO } from '#/api/oa/note';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-const formData = ref<OaNoteApi.Note>(); // 笔记详情
+const formData = ref<OaNoteRespVO>(); // 笔记详情
 
 const [Descriptions] = useDescription({
   border: true,

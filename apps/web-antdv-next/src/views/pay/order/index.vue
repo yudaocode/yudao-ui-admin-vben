@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayOrderPageItemRespVO } from '#/api/pay/order';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -33,7 +33,7 @@ function handleDetail(row: PayOrderPageItemRespVO) {
 /** 导出支付订单 */
 async function handleExport() {
   const data = await exportOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '支付订单.xls', source: data });
+  download.excel(data, '支付订单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

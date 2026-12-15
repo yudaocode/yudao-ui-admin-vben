@@ -1,4 +1,4 @@
-import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
 import type { WorkflowGraph } from '#/views/ai1/workflow/utils';
 
 /** 运行抽屉的打开参数 */
@@ -10,7 +10,7 @@ export interface WorkflowRunDrawerData {
   workflowId: number | string; // 工作流编号；新建未保存的工作流需先保存
   workflowName?: string; // run 时展示在抽屉标题中
   onChange?: (
-    run: AiWorkflowRunApi.Run | undefined,
+    run: AiWorkflowRunRespVO | undefined,
     statusMap: Record<string, number>,
   ) => void; // 每次轮询结果，用于画布节点着色；切换运行时 run 为空
 }

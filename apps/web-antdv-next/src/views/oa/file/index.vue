@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { computed, ref } from 'vue';
 
@@ -111,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaFileNodeApi.FileNode>,
+  } as VxeTableGridOptions<OaFileNodeRespVO>,
 });
 
 const [NodeFormModal, nodeFormModalApi] = useVbenModal({
@@ -144,7 +144,7 @@ const canCreate = computed(
 );
 
 /** 打开新建文件夹、重命名、移动、复制表单 */
-function openForm(formType: string, row?: OaFileNodeApi.FileNode) {
+function openForm(formType: string, row?: OaFileNodeRespVO) {
   nodeFormModalApi
     .setData({
       formType,
@@ -191,7 +191,7 @@ async function handleCategory(value: number) {
 }
 
 /** 打开文件或目录 */
-async function handleOpen(row: OaFileNodeApi.FileNode) {
+async function handleOpen(row: OaFileNodeRespVO) {
   if (row.type === OA_FILE_NODE_TYPE.FILE) {
     // 预览沿用下载权限，打开前拦截，避免弹窗一闪
     if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
@@ -225,12 +225,12 @@ async function handlePath(index: number) {
 }
 
 /** 判断本人节点 */
-function isOwner(row: OaFileNodeApi.FileNode) {
+function isOwner(row: OaFileNodeRespVO) {
   return row.creator === String(userStore.userInfo?.id);
 }
 
 /** 获得授权地址后按云盘当前名称下载文件 */
-async function handleDownload(row: OaFileNodeApi.FileNode) {
+async function handleDownload(row: OaFileNodeRespVO) {
   if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
     message.warning('当前仅具有查看文件信息的权限');
     return;
@@ -256,7 +256,7 @@ async function handleDownload(row: OaFileNodeApi.FileNode) {
 }
 
 /** 收藏或取消收藏 */
-async function handleFavorite(row: OaFileNodeApi.FileNode) {
+async function handleFavorite(row: OaFileNodeRespVO) {
   await (row.favorite
     ? deleteFileFavorite(row.id!)
     : createFileFavorite(row.id!));
@@ -264,21 +264,21 @@ async function handleFavorite(row: OaFileNodeApi.FileNode) {
 }
 
 /** 移入回收站 */
-async function handleRecycle(row: OaFileNodeApi.FileNode) {
+async function handleRecycle(row: OaFileNodeRespVO) {
   await recycleFileNode(row.id!);
   message.success('已移入回收站');
   await handleSuccess();
 }
 
 /** 恢复节点 */
-async function handleRestore(row: OaFileNodeApi.FileNode) {
+async function handleRestore(row: OaFileNodeRespVO) {
   await restoreFileNode(row.id!);
   message.success('恢复成功');
   await handleSuccess();
 }
 
 /** 彻底删除业务记录 */
-async function handleDelete(row: OaFileNodeApi.FileNode) {
+async function handleDelete(row: OaFileNodeRespVO) {
   const hideLoading = message.loading({
     content: `正在删除 ${row.name} ...`,
     duration: 0,

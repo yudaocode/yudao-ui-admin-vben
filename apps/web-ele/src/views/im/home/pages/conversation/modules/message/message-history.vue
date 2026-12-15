@@ -375,7 +375,10 @@ async function loadEarlier() {
     }
   } catch (error) {
     console.warn('[IM MessageHistory] 历史消息加载失败', error);
-    ElMessage.warning('历史消息加载失败，请重试');
+    // 只提示本地落库等非接口错误
+    if (error instanceof Error && !('isAxiosError' in error)) {
+      ElMessage.warning('历史消息加载失败，请重试');
+    }
   } finally {
     loadingMore.value = false;
   }

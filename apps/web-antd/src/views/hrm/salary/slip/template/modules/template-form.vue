@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalarySlipTemplateApi } from '#/api/hrm/salary/slip/template';
+import type { HrmSalaryOptionRespVO } from '#/api/hrm/salary/config/option';
+import type {
+  HrmSalarySlipTemplateOptionVO,
+  HrmSalarySlipTemplateRespVO,
+} from '#/api/hrm/salary/slip/template';
 
 import { nextTick, ref } from 'vue';
 
@@ -30,10 +33,10 @@ const emit = defineEmits<{
 }>();
 
 const formType = ref<'create' | 'update'>('create');
-const salaryOptionList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
-const salaryOptionAllList = ref<HrmSalaryOptionApi.SalaryOption[]>([]);
+const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]);
+const salaryOptionAllList = ref<HrmSalaryOptionRespVO[]>([]);
 const selectedCodes = ref<number[]>([]);
-const templateOptions = ref<HrmSalarySlipTemplateApi.TemplateOption[]>([]);
+const templateOptions = ref<HrmSalarySlipTemplateOptionVO[]>([]);
 const optionSelectRef = ref<InstanceType<typeof SalaryOptionSelect>>();
 const optionEditorRef = ref<InstanceType<typeof TemplateOptionEditor>>();
 
@@ -86,7 +89,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      const payload: HrmSalarySlipTemplateApi.SalarySlipTemplate = {
+      const payload: HrmSalarySlipTemplateRespVO = {
         hideEmpty: Boolean(values.hideEmpty),
         name: values.name,
         options: optionEditorRef.value?.getNormalizedOptions() || [],
@@ -222,7 +225,7 @@ function ensureSalaryOptionCategory(categoryCode: number) {
   });
 }
 
-function handleOptionRemove(option: HrmSalarySlipTemplateApi.TemplateOption) {
+function handleOptionRemove(option: HrmSalarySlipTemplateOptionVO) {
   if (
     option.type === HrmSalarySlipTemplateOptionType.ITEM &&
     option.code !== undefined

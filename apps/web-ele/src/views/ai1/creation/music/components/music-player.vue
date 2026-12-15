@@ -4,11 +4,12 @@ import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import { ElButton, ElImage, ElMessage, ElSlider } from 'element-plus';
 
 import { playMusic } from '#/api/ai1/creation/music';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：底部播放器 */
 defineOptions({ name: 'AiMusicPlayer' });
@@ -210,7 +211,7 @@ onDeactivated(() => audioRef.value?.pause());
       <span
         class="w-11 text-right text-xs text-[var(--el-text-color-secondary)]"
       >
-        {{ formatMusicDuration(currentTime) }}
+        {{ formatSeconds(currentTime) }}
       </span>
       <ElSlider
         v-model="sliderValue"
@@ -222,7 +223,7 @@ onDeactivated(() => audioRef.value?.pause());
         @change="handleSeek"
       />
       <span class="w-11 text-xs text-[var(--el-text-color-secondary)]">
-        {{ formatMusicDuration(duration || current?.duration) }}
+        {{ formatSeconds(duration || current?.duration) }}
       </span>
     </div>
 

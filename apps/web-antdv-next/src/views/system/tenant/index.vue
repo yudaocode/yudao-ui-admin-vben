@@ -6,7 +6,7 @@ import type { TenantRespVO } from '#/api/system/tenant';
 import { ref } from 'vue';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'antdv-next';
 
@@ -86,7 +86,7 @@ function handleRowCheckboxChange({ records }: { records: TenantRespVO[] }) {
 /** 导出租户 */
 async function handleExport() {
   const data = await exportTenant(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '租户.xls', source: data });
+  download.excel(data, '租户.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

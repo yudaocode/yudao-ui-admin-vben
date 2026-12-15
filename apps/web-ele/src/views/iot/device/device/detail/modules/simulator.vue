@@ -175,169 +175,144 @@ function normalizePropertyValue(row: IotThingModelRespVO, value: any) {
 
 /** 属性上报 */
 async function handlePropertyPost() {
-  try {
-    const params: Record<string, any> = {};
-    propertyList.value.forEach((item) => {
-      const value = normalizePropertyValue(
-        item,
-        formData.value[item.identifier!],
-      );
-      if (value !== undefined) {
-        params[item.identifier!] = value;
-      }
-    });
-
-    if (Object.keys(params).length === 0) {
-      ElMessage.warning('请至少输入一个属性值');
-      return;
+  const params: Record<string, any> = {};
+  propertyList.value.forEach((item) => {
+    const value = normalizePropertyValue(
+      item,
+      formData.value[item.identifier!],
+    );
+    if (value !== undefined) {
+      params[item.identifier!] = value;
     }
+  });
 
-    await sendDeviceMessage({
-      deviceId: props.device.id!,
-      method: IotDeviceMessageMethodEnum.PROPERTY_POST.method,
-      params,
-    });
-
-    ElMessage.success('属性上报成功');
-    // 延迟刷新设备消息列表
-    deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
-  } catch (error) {
-    ElMessage.error('属性上报失败');
-    console.error(error);
+  if (Object.keys(params).length === 0) {
+    ElMessage.warning('请至少输入一个属性值');
+    return;
   }
+
+  await sendDeviceMessage({
+    deviceId: props.device.id!,
+    method: IotDeviceMessageMethodEnum.PROPERTY_POST.method,
+    params,
+  });
+
+  ElMessage.success('属性上报成功');
+  // 延迟刷新设备消息列表
+  deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
 }
 
 /** 事件上报 */
 async function handleEventPost(row: IotThingModelRespVO) {
-  try {
-    const valueStr = formData.value[row.identifier!];
-    let eventValue: any;
+  const valueStr = formData.value[row.identifier!];
+  let eventValue: any;
 
-    if (valueStr === undefined || valueStr === null || valueStr === '') {
-      ElMessage.warning('请输入事件参数');
-      return;
-    }
-    try {
-      eventValue = JSON.parse(valueStr);
-    } catch {
-      ElMessage.error('事件参数格式错误，请输入有效的JSON格式');
-      return;
-    }
-
-    // 事件上报参数：{ identifier, value, time }
-    await sendDeviceMessage({
-      deviceId: props.device.id!,
-      method: IotDeviceMessageMethodEnum.EVENT_POST.method,
-      params: {
-        identifier: row.identifier,
-        value: eventValue,
-        time: Date.now(),
-      },
-    });
-
-    ElMessage.success('事件上报成功');
-    // 延迟刷新设备消息列表
-    deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
-  } catch (error) {
-    ElMessage.error('事件上报失败');
-    console.error(error);
+  if (valueStr === undefined || valueStr === null || valueStr === '') {
+    ElMessage.warning('请输入事件参数');
+    return;
   }
+  try {
+    eventValue = JSON.parse(valueStr);
+  } catch {
+    ElMessage.error('事件参数格式错误，请输入有效的JSON格式');
+    return;
+  }
+
+  // 事件上报参数：{ identifier, value, time }
+  await sendDeviceMessage({
+    deviceId: props.device.id!,
+    method: IotDeviceMessageMethodEnum.EVENT_POST.method,
+    params: {
+      identifier: row.identifier,
+      value: eventValue,
+      time: Date.now(),
+    },
+  });
+
+  ElMessage.success('事件上报成功');
+  // 延迟刷新设备消息列表
+  deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
 }
 
 /** 状态变更 */
 async function handleDeviceState(state: number) {
-  try {
-    await sendDeviceMessage({
-      deviceId: props.device.id!,
-      method: IotDeviceMessageMethodEnum.STATE_UPDATE.method,
-      params: { state },
-    });
+  await sendDeviceMessage({
+    deviceId: props.device.id!,
+    method: IotDeviceMessageMethodEnum.STATE_UPDATE.method,
+    params: { state },
+  });
 
-    ElMessage.success('状态变更成功');
-    // 延迟刷新设备消息列表
-    deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
-  } catch (error) {
-    ElMessage.error('状态变更失败');
-    console.error(error);
-  }
+  ElMessage.success('状态变更成功');
+  // 延迟刷新设备消息列表
+  deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
 }
 
 /** 属性设置 */
 async function handlePropertySet() {
-  try {
-    const params: Record<string, any> = {};
-    propertyList.value.forEach((item) => {
-      const value = normalizePropertyValue(
-        item,
-        formData.value[item.identifier!],
-      );
-      if (value !== undefined) {
-        params[item.identifier!] = value;
-      }
-    });
-
-    if (Object.keys(params).length === 0) {
-      ElMessage.warning('请至少输入一个属性值');
-      return;
+  const params: Record<string, any> = {};
+  propertyList.value.forEach((item) => {
+    const value = normalizePropertyValue(
+      item,
+      formData.value[item.identifier!],
+    );
+    if (value !== undefined) {
+      params[item.identifier!] = value;
     }
+  });
 
-    await sendDeviceMessage({
-      deviceId: props.device.id!,
-      method: IotDeviceMessageMethodEnum.PROPERTY_SET.method,
-      params,
-    });
-
-    ElMessage.success('属性设置成功');
-    // 延迟刷新设备消息列表
-    deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
-  } catch (error) {
-    ElMessage.error('属性设置失败');
-    console.error(error);
+  if (Object.keys(params).length === 0) {
+    ElMessage.warning('请至少输入一个属性值');
+    return;
   }
+
+  await sendDeviceMessage({
+    deviceId: props.device.id!,
+    method: IotDeviceMessageMethodEnum.PROPERTY_SET.method,
+    params,
+  });
+
+  ElMessage.success('属性设置成功');
+  // 延迟刷新设备消息列表
+  deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
 }
 
 /** 服务调用 */
 async function handleServiceInvoke(row: IotThingModelRespVO) {
-  try {
-    const valueStr = formData.value[row.identifier!];
-    let inputParams: any = {};
+  const valueStr = formData.value[row.identifier!];
+  let inputParams: unknown;
 
-    if (valueStr === undefined || valueStr === null || valueStr === '') {
-      ElMessage.warning('请输入服务参数');
-      return;
-    }
-    try {
-      inputParams = JSON.parse(valueStr);
-    } catch {
-      ElMessage.error('服务参数格式错误，请输入有效的JSON格式');
-      return;
-    }
-    if (
-      typeof inputParams !== 'object' ||
-      inputParams === null ||
-      Array.isArray(inputParams)
-    ) {
-      ElMessage.error('服务参数必须是 JSON 对象');
-      return;
-    }
-
-    // 服务调用参数：{ identifier, inputParams }
-    await sendDeviceMessage({
-      deviceId: props.device.id!,
-      method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,
-      params: {
-        identifier: row.identifier,
-        inputParams,
-      },
-    });
-
-    ElMessage.success('服务调用成功');
-    // 延迟刷新设备消息列表
-    deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
-  } catch (error) {
-    ElMessage.error('服务调用失败');
-    console.error(error);
+  if (valueStr === undefined || valueStr === null || valueStr === '') {
+    ElMessage.warning('请输入服务参数');
+    return;
   }
+  try {
+    inputParams = JSON.parse(valueStr);
+  } catch {
+    ElMessage.error('服务参数格式错误，请输入有效的JSON格式');
+    return;
+  }
+  if (
+    typeof inputParams !== 'object' ||
+    inputParams === null ||
+    Array.isArray(inputParams)
+  ) {
+    ElMessage.error('服务参数必须是 JSON 对象');
+    return;
+  }
+
+  // 服务调用参数：{ identifier, inputParams }
+  await sendDeviceMessage({
+    deviceId: props.device.id!,
+    method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,
+    params: {
+      identifier: row.identifier,
+      inputParams,
+    },
+  });
+
+  ElMessage.success('服务调用成功');
+  // 延迟刷新设备消息列表
+  deviceMessageRef.value?.refresh(deviceMessageRefreshDelay);
 }
 
 // ========== 透传下发 ==========

@@ -99,7 +99,7 @@ export function useGridColumns(): VxeTableGridOptions<JobLogRespVO>['columns'] {
       title: '执行时间',
       minWidth: 280,
       formatter: ({ row }) => {
-        return `${formatDateTime(row.beginTime)} ~ ${formatDateTime(row.endTime)}`;
+        return `${formatDateTime(row.beginTime)} 至 ${formatDateTime(row.endTime)}`;
       },
     },
     {
@@ -156,7 +156,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '执行时间',
       render: (val, data) => {
         if (val && data?.endTime) {
-          return `${formatDateTime(val)} ~ ${formatDateTime(data.endTime)}`;
+          return `${formatDateTime(val)} 至 ${formatDateTime(data.endTime)}`;
         }
         return '';
       },

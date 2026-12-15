@@ -5,7 +5,7 @@ import type { MesDvMaintenRecordRespVO } from '#/api/mes/dv/mainten-record';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvMaintenRecordStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -66,7 +66,7 @@ async function handleDelete(row: MesDvMaintenRecordRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportMaintenRecord(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '保养记录.xls', source: data });
+  download.excel(data, '保养记录.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

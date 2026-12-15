@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryChangeTemplateApi } from '#/api/hrm/salary/config/change-template';
+import type { HrmSalaryChangeTemplateRespVO } from '#/api/hrm/salary/config/change-template';
 
 import { onMounted, ref } from 'vue';
 
@@ -24,7 +24,7 @@ const emit = defineEmits<{
 }>();
 
 const loading = ref(false);
-const templateList = ref<HrmSalaryChangeTemplateApi.SalaryChangeTemplate[]>([]);
+const templateList = ref<HrmSalaryChangeTemplateRespVO[]>([]);
 
 async function init() {
   loading.value = true;

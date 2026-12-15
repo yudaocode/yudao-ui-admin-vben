@@ -38,7 +38,7 @@ import {
   resolveAjPdfFonts,
   toPdfBlob,
 } from '@vben/plugins/ajreport/runtime';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import {
   Alert,
@@ -579,10 +579,7 @@ async function handleExport(mode: string) {
     if (unmounted) {
       return;
     }
-    downloadFileFromBlobPart({
-      fileName: exportFileName(),
-      source: new Blob([blob], { type: PDF_MIME_TYPE }),
-    });
+    download.file(blob, exportFileName(), PDF_MIME_TYPE);
   } catch (error: any) {
     // 管理端接口错误宿主已提示；匿名接口与本地错误在这里提示
     if (shouldNotify(error)) {

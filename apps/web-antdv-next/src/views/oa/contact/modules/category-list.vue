@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaContactCategoryApi } from '#/api/oa/contact/category';
+import type { OaContactCategoryRespVO } from '#/api/oa/contact/category';
 import type { ActionItem } from '#/components/table-action';
 
 import { ref } from 'vue';
@@ -25,7 +25,7 @@ const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
 });
 
 const loading = ref(false); // 列表加载中
-const list = ref<OaContactCategoryApi.ContactCategory[]>([]); // 分类列表
+const list = ref<OaContactCategoryRespVO[]>([]); // 分类列表
 
 const columns = [
   { title: '分类名称', dataIndex: 'name', ellipsis: true },
@@ -44,7 +44,7 @@ async function getList() {
 }
 
 /** 新增/修改分类 */
-function handleEdit(row?: OaContactCategoryApi.ContactCategory) {
+function handleEdit(row?: OaContactCategoryRespVO) {
   categoryFormModalApi.setData(row || null).open();
 }
 
@@ -55,7 +55,7 @@ async function handleSuccess() {
 }
 
 /** 删除分类 */
-async function handleDelete(row: OaContactCategoryApi.ContactCategory) {
+async function handleDelete(row: OaContactCategoryRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -72,9 +72,7 @@ async function handleDelete(row: OaContactCategoryApi.ContactCategory) {
 }
 
 /** 行操作 */
-function getRowActions(
-  row: OaContactCategoryApi.ContactCategory,
-): ActionItem[] {
+function getRowActions(row: OaContactCategoryRespVO): ActionItem[] {
   return [
     {
       label: $t('common.edit'),

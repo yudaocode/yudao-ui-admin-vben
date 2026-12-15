@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { formatHrmDateTime } from '#/views/hrm/utils';
 import ChangeRecordList from './change-record-list.vue';
 import QuitInfo from './quit-info.vue';
 
-defineProps<{ employee: HrmEmployeeApi.Employee; employeeId: number }>();
+defineProps<{ employee: HrmEmployeeRespVO; employeeId: number }>();
 const emit = defineEmits<{ editQuit: []; refresh: [] }>();
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>();
 const quitInfoRef = ref<InstanceType<typeof QuitInfo>>();

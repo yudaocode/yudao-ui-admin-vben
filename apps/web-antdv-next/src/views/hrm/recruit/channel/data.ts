@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmRecruitChannelApi } from '#/api/hrm/recruit/channel';
+import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
 
 import { markRaw } from 'vue';
 
@@ -41,9 +41,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
 export function useGridColumns(
   onStatusChange?: (
     newStatus: number,
-    row: HrmRecruitChannelApi.RecruitChannel,
+    row: HrmRecruitChannelRespVO,
   ) => PromiseLike<boolean | undefined>,
-): VxeTableGridOptions<HrmRecruitChannelApi.RecruitChannel>['columns'] {
+): VxeTableGridOptions<HrmRecruitChannelRespVO>['columns'] {
   const { hasAccessByCodes } = useAccess();
   return [
     { field: 'id', title: '渠道编号', width: 120 },

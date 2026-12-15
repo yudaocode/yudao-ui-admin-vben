@@ -5,7 +5,7 @@ import type { MesDvCheckRecordRespVO } from '#/api/mes/dv/check-record';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesDvCheckRecordStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'ant-design-vue';
 
@@ -66,7 +66,7 @@ async function handleDelete(row: MesDvCheckRecordRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportCheckRecord(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '点检记录.xls', source: data });
+  download.excel(data, '点检记录.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

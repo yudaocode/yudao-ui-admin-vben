@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitPostApi } from '#/api/hrm/recruit/post';
+import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 
 import { computed, ref } from 'vue';
 
@@ -27,7 +27,7 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<HrmRecruitPostApi.RecruitPost>();
+const formData = ref<HrmRecruitPostRespVO>();
 const getTitle = computed(() =>
   formData.value?.id ? '编辑招聘职位' : '新建招聘职位',
 );
@@ -75,8 +75,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data: HrmRecruitPostApi.RecruitPost = {
-      ...(values as HrmRecruitPostApi.RecruitPost),
+    const data: HrmRecruitPostRespVO = {
+      ...(values as HrmRecruitPostRespVO),
       postName: values.postName,
       minSalary: values.salaryNegotiable
         ? SALARY_NEGOTIABLE_VALUE
@@ -107,7 +107,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    const data = modalApi.getData() as HrmRecruitPostApi.RecruitPost;
+    const data = modalApi.getData() as HrmRecruitPostRespVO;
     if (!data?.id) {
       await formApi.setValues({
         postName: '',

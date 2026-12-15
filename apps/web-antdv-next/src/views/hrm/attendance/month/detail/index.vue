@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceStatisticsApi } from '#/api/hrm/attendance/statistics';
+import type { HrmAttendanceMonthDetailRespVO } from '#/api/hrm/attendance/statistics';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -43,7 +43,7 @@ defineOptions({ name: 'HrmAttendanceMonthDetail' });
 
 const route = useRoute();
 const loading = ref(false);
-const detail = ref<HrmAttendanceStatisticsApi.MonthDetail>();
+const detail = ref<HrmAttendanceMonthDetailRespVO>();
 const dailyStatusFilter =
   ref<(typeof dailyStatusOptions)[number]['value']>('all');
 const leaveTypeFilter = ref<string>();

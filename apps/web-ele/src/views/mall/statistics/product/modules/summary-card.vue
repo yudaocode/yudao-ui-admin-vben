@@ -12,7 +12,7 @@ import { confirm, SummaryCard } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import {
-  downloadFileFromBlobPart,
+  download,
   fenToYuan,
   formatDateWithPattern,
   formatRatioAsPercent,
@@ -106,7 +106,7 @@ async function handleExport() {
       times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
     });
     // 处理下载
-    downloadFileFromBlobPart({ fileName: '商品状况.xlsx', source: data });
+    download.excel(data, '商品状况.xlsx');
   } finally {
     exportLoading.value = false;
   }

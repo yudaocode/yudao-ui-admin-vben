@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
-import type { OaOfficialDocTemplateApi } from '#/api/oa/officialdoc/template';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
 
 import { computed, ref } from 'vue';
 
@@ -26,8 +26,8 @@ const emit = defineEmits(['success']);
 
 const userStore = useUserStore();
 
-const formData = ref<OaOfficialDocSendApi.OfficialDocSend>();
-const selectedTemplate = ref<OaOfficialDocTemplateApi.OfficialDocTemplate>(); // 当前套红模板，用于文号和预览
+const formData = ref<OaOfficialDocSendRespVO>();
+const selectedTemplate = ref<OaOfficialDocTemplateRespVO>(); // 当前套红模板，用于文号和预览
 
 const getTitle = computed(() => {
   return formData.value?.id
@@ -51,7 +51,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-const previewDocument = ref<Partial<OaOfficialDocSendApi.OfficialDocSend>>({}); // 预览的公文内容，随表单实时更新
+const previewDocument = ref<Partial<OaOfficialDocSendRespVO>>({}); // 预览的公文内容，随表单实时更新
 
 /** 切换套红模板：回填字号，并记录模板详情用于预览 */
 async function handleTemplateChange(templateId?: number) {
@@ -81,7 +81,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = {
       ...formData.value,
       ...(await formApi.getValues()),
-    } as OaOfficialDocSendApi.OfficialDocSend;
+    } as OaOfficialDocSendRespVO;
     try {
       await (formData.value?.id
         ? updateOfficialDocSend(data)

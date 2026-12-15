@@ -26,7 +26,7 @@ import {
   getImageModelCapability,
   IMAGE_MODEL_CAPABILITIES,
   isImagePlatform,
-} from '#/views/ai1/creation/image/constants';
+} from '#/views/ai1/utils';
 
 import DrawForm from './modules/draw-form.vue';
 import MidjourneyForm from './modules/midjourney-form.vue';

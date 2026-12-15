@@ -20,12 +20,12 @@ import {
   updateKnowledgeMy,
 } from '#/api/ai1/knowledge';
 import { $t } from '#/locales';
-
 import {
   getDefaultDedupConfig,
   getDefaultParseConfig,
   getDefaultSearchConfig,
-} from '../constants';
+} from '#/views/ai1/utils';
+
 import {
   useBasicFormSchema,
   useParseFormSchema,

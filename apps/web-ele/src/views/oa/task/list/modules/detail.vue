@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaTaskApi } from '#/api/oa/task';
+import type {
+  OaTaskLogRespVO,
+  OaTaskReceiverRespVO,
+  OaTaskRespVO,
+} from '#/api/oa/task';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -23,7 +27,7 @@ import FeedbackForm from './feedback-form.vue';
 
 const emit = defineEmits(['success']);
 
-const taskData = ref<OaTaskApi.Task>(); // 任务详情
+const taskData = ref<OaTaskRespVO>(); // 任务详情
 const detailMode = ref('published'); // 详情场景：published - 我发布的任务；received - 我的任务
 
 /** 是否禁止新增反馈：我的任务中已提交后不能再反馈 */
@@ -49,7 +53,7 @@ const [ReceiverGrid, receiverGridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaTaskApi.TaskReceiver>,
+  } as VxeTableGridOptions<OaTaskReceiverRespVO>,
 });
 
 const [LogGrid, logGridApi] = useVbenVxeGrid({
@@ -60,7 +64,7 @@ const [LogGrid, logGridApi] = useVbenVxeGrid({
     pagerConfig: { enabled: false },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { enabled: false },
-  } as VxeTableGridOptions<OaTaskApi.TaskLog>,
+  } as VxeTableGridOptions<OaTaskLogRespVO>,
 });
 
 const [FeedbackModal, feedbackModalApi] = useVbenModal({

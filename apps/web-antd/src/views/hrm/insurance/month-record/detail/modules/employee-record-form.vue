@@ -1,6 +1,10 @@
 <script lang="ts" setup>
-import type { HrmInsuranceMonthEmployeeRecordApi } from '#/api/hrm/insurance/month-record/employee';
-import type { HrmInsuranceSchemeApi } from '#/api/hrm/insurance/scheme';
+import type {
+  HrmInsuranceMonthEmployeeProjectRespVO,
+  HrmInsuranceMonthEmployeeProjectUpdateReqVO,
+  HrmInsuranceMonthEmployeeRecordRespVO,
+} from '#/api/hrm/insurance/month-record/employee';
+import type { HrmInsuranceSchemeRespVO } from '#/api/hrm/insurance/scheme';
 
 import { computed, ref } from 'vue';
 
@@ -22,12 +26,11 @@ defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' });
 
 const emit = defineEmits(['success']);
 
-const formData =
-  ref<HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord>({
-    socialSecurityProjectList: [],
-    providentFundProjectList: [],
-  });
-const projectList = ref<HrmInsuranceMonthEmployeeRecordApi.Project[]>([]);
+const formData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
+  socialSecurityProjectList: [],
+  providentFundProjectList: [],
+});
+const projectList = ref<HrmInsuranceMonthEmployeeProjectRespVO[]>([]);
 
 const isProportionScheme = computed(
   () => formData.value.schemeType === HrmInsuranceSchemeType.PROPORTION,
@@ -43,7 +46,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-function buildProjectUpdateList(): HrmInsuranceMonthEmployeeRecordApi.ProjectUpdateReq[] {
+function buildProjectUpdateList(): HrmInsuranceMonthEmployeeProjectUpdateReqVO[] {
   return projectList.value.map((project) => ({
     schemeProjectId: project.schemeProjectId!,
     ...(isProportionScheme.value
@@ -55,9 +58,7 @@ function buildProjectUpdateList(): HrmInsuranceMonthEmployeeRecordApi.ProjectUpd
   }));
 }
 
-async function handleSchemeChange(
-  scheme?: HrmInsuranceSchemeApi.InsuranceScheme,
-) {
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   formData.value.schemeId = scheme?.id;
   if (!scheme?.id) {
     projectList.value = [];
@@ -96,8 +97,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const row =
-      modalApi.getData() as HrmInsuranceMonthEmployeeRecordApi.InsuranceMonthEmployeeRecord;
+    const row = modalApi.getData() as HrmInsuranceMonthEmployeeRecordRespVO;
     if (!row?.id) {
       return;
     }

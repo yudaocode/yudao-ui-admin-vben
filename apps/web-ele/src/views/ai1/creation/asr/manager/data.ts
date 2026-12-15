@@ -7,19 +7,11 @@ import { h } from 'vue';
 
 import { AiAsrStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatMsDuration } from '@vben/utils';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
-
-/** 识别耗时：毫秒转秒 */
-export function formatAsrDuration(duration?: null | number) {
-  if (duration === undefined || duration === null) {
-    return '-';
-  }
-  return `${(duration / 1000).toFixed(1)} 秒`;
-}
 
 /** 识别状态的名字 */
 export function getAsrStatusLabel(status?: number) {
@@ -133,7 +125,7 @@ export function useGridColumns(): VxeTableGridOptions<AiAsrRespVO>['columns'] {
       title: '耗时',
       width: 100,
       align: 'center',
-      formatter: ({ cellValue }) => formatAsrDuration(cellValue),
+      formatter: ({ cellValue }) => formatMsDuration(cellValue),
     },
     {
       field: 'originalText',
@@ -188,7 +180,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'duration',
       label: '耗时',
-      render: (val) => formatAsrDuration(val),
+      render: (val) => formatMsDuration(val),
     },
     {
       field: 'createTime',

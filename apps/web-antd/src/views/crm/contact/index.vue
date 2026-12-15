@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message, Tabs } from 'ant-design-vue';
 
@@ -79,7 +79,7 @@ async function handleExport() {
     sceneType: Number(sceneType.value),
     ...formValues,
   });
-  downloadFileFromBlobPart({ fileName: '联系人.xls', source: data });
+  download.excel(data, '联系人.xls');
 }
 
 /** 切换场景类型 */

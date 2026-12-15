@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeSalaryCardApi } from '#/api/hrm/employee/salary-card';
+import type { HrmEmployeeSalaryCardRespVO } from '#/api/hrm/employee/salary-card';
 
 import { ref } from 'vue';
 
@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) return;
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
-      row?: HrmEmployeeSalaryCardApi.EmployeeSalaryCard;
+      row?: HrmEmployeeSalaryCardRespVO;
     };
     employeeId.value = currentEmployeeId;
     await formApi.reset();

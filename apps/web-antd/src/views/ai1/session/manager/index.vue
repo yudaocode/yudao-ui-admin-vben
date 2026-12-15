@@ -1,7 +1,7 @@
 <!-- 会话管理列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiSandboxApi } from '#/api/ai1/sandbox';
+import type { AiSandboxConfigRespVO } from '#/api/ai1/sandbox';
 import type { AiSessionRespVO } from '#/api/ai1/session';
 
 import { onMounted, ref, watch } from 'vue';
@@ -23,13 +23,12 @@ defineOptions({ name: 'AiSessionManager' });
 const route = useRoute();
 const { hasAccessByCodes } = useAccess();
 const sandboxQueryable = hasAccessByCodes(['ai1:sandbox:query']); // 沙箱配置筛选：有沙箱查询权限时展示
-const sandboxConfigList = ref<AiSandboxApi.SandboxConfig[]>([]); // 沙箱配置列表（含已停用），用于展示名称
+const sandboxConfigList = ref<AiSandboxConfigRespVO[]>([]); // 沙箱配置列表（含已停用），用于展示名称
 
 /** 沙箱配置名称：已删除或无权查看时显示编号 */
 function getSandboxConfigName(id: number) {
   return (
-    sandboxConfigList.value.find((item) => item.id === id)?.name ||
-    `配置#${id}`
+    sandboxConfigList.value.find((item) => item.id === id)?.name || `配置#${id}`
   );
 }
 

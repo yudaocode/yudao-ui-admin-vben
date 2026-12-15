@@ -11,13 +11,12 @@ import {
   DICT_TYPE,
 } from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, formatFileSize } from '@vben/utils';
 
 import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 import {
-  formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,
   getSpeechVoiceLabel,
@@ -147,7 +146,7 @@ export function useGridColumns(): VxeTableGridOptions<AiSpeechRespVO>['columns']
       field: 'audioSize',
       title: '音频大小',
       width: 100,
-      formatter: ({ cellValue }) => formatSpeechSize(cellValue),
+      formatter: ({ cellValue }) => formatFileSize(cellValue),
     },
     {
       field: 'errorMessage',
@@ -221,7 +220,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'audioSize',
       label: '音频大小',
-      render: (val) => formatSpeechSize(val),
+      render: (val) => formatFileSize(val),
     },
     {
       field: 'createTime',

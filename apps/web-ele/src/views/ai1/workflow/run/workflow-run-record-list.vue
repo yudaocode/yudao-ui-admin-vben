@@ -2,7 +2,7 @@
 import type { WorkflowRunRecordData } from './types';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { AiWorkflowRunApi } from '#/api/ai1/workflow/run';
+import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { isAiWorkflowRunning, isAiWorkflowWaiting } from '@vben/constants';
@@ -38,12 +38,12 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 /** 查看运行详情 */
-function handleDetail(row: AiWorkflowRunApi.Run) {
+function handleDetail(row: AiWorkflowRunRespVO) {
   detailModalApi.setData({ runId: row.id }).open();
 }
 
 /** 停止运行：确认后停止并刷新列表；停止失败（例如已经结束）时也刷新，展示最新状态 */
-async function handleStop(row: AiWorkflowRunApi.Run) {
+async function handleStop(row: AiWorkflowRunRespVO) {
   try {
     await confirm('确认停止本次运行？已发出的模型请求不会撤回。');
   } catch {
@@ -89,7 +89,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: {
       refresh: true,
     },
-  } as VxeTableGridOptions<AiWorkflowRunApi.Run>,
+  } as VxeTableGridOptions<AiWorkflowRunRespVO>,
 });
 </script>
 

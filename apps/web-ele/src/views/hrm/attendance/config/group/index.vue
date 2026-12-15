@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmAttendanceGroupApi } from '#/api/hrm/attendance/group';
+import type { HrmAttendanceGroupRespVO } from '#/api/hrm/attendance/group';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -32,11 +32,11 @@ function handleCreate() {
   formModalApi.setData({ type: 'create' }).open();
 }
 
-function handleEdit(row: HrmAttendanceGroupApi.AttendanceGroup) {
+function handleEdit(row: HrmAttendanceGroupRespVO) {
   formModalApi.setData({ type: 'update', id: row.id }).open();
 }
 
-async function handleDelete(row: HrmAttendanceGroupApi.AttendanceGroup) {
+async function handleDelete(row: HrmAttendanceGroupRespVO) {
   await confirm(`确认删除考勤组"${row.name}"吗？`);
   await deleteAttendanceGroup(row.id!);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -60,7 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     rowConfig: { keyField: 'id', isHover: true },
     toolbarConfig: { refresh: true, search: true },
-  } as VxeTableGridOptions<HrmAttendanceGroupApi.AttendanceGroup>,
+  } as VxeTableGridOptions<HrmAttendanceGroupRespVO>,
 });
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaSealApi } from '#/api/oa/seal';
+import type { OaSealRespVO } from '#/api/oa/seal';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
@@ -37,17 +37,17 @@ function handleCreate() {
 }
 
 /** 编辑印章 */
-function handleEdit(row: OaSealApi.Seal) {
+function handleEdit(row: OaSealRespVO) {
   formModalApi.setData(row).open();
 }
 
 /** 查看印章详情 */
-function handleDetail(row: OaSealApi.Seal) {
+function handleDetail(row: OaSealRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除印章 */
-async function handleDelete(row: OaSealApi.Seal) {
+async function handleDelete(row: OaSealRespVO) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -88,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<OaSealApi.Seal>,
+  } as VxeTableGridOptions<OaSealRespVO>,
 });
 </script>
 

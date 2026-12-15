@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaSupplyIssueApi } from '#/api/oa/supply/issue';
+import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
 
 import { computed, ref } from 'vue';
 
@@ -13,7 +13,7 @@ import { issueSupplyApplyItem } from '#/api/oa/supply/issue';
 import { useIssueFormSchema } from '../data';
 
 const emit = defineEmits(['success']);
-const formData = ref<OaSupplyIssueApi.SupplyApplyItem>();
+const formData = ref<OaSupplyIssueRespVO>();
 const getTitle = computed(() => `发放 - ${formData.value?.itemName || ''}`);
 
 const [Form, formApi] = useVbenForm({
@@ -36,8 +36,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     // 提交表单
-    const data =
-      (await formApi.getValues()) as OaSupplyIssueApi.SupplyApplyItem;
+    const data = (await formApi.getValues()) as OaSupplyIssueRespVO;
     try {
       await issueSupplyApplyItem({
         id: formData.value!.id,
@@ -58,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 设置当前发放明细，默认按申请数量发放
-    const data = modalApi.getData() as OaSupplyIssueApi.SupplyApplyItem;
+    const data = modalApi.getData() as OaSupplyIssueRespVO;
     formData.value = data;
     await formApi.setValues({
       ...data,

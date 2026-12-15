@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { ErpAuditStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -75,7 +75,7 @@ const checkedIds = ref<number[]>([]);
 /** 导出采购订单 */
 async function handleExport() {
   const data = await exportPurchaseOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '采购订单.xls', source: data });
+  download.excel(data, '采购订单.xls');
 }
 
 /** 审批或反审批采购订单 */

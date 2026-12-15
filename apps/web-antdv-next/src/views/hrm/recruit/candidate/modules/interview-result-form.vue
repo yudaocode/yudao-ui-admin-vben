@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmRecruitInterviewApi } from '#/api/hrm/recruit/interview';
+import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';
 
 import { computed, ref } from 'vue';
 
@@ -68,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 加载数据
     const data = modalApi.getData() as {
-      interview: HrmRecruitInterviewApi.RecruitInterview;
+      interview: HrmRecruitInterviewRespVO;
       result?: number;
     };
     if (!data?.interview?.id) {

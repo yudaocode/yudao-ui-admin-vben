@@ -11,7 +11,7 @@ import {
   MesProWorkOrderStatusEnum,
   MesProWorkOrderTypeEnum,
 } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Button, message } from 'antdv-next';
 
@@ -104,7 +104,7 @@ function handleBarcode(row: MesProWorkOrderRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportWorkOrder(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产工单.xls', source: data });
+  download.excel(data, '生产工单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

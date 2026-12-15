@@ -11,7 +11,7 @@ import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { ElButton, ElMessage } from 'element-plus';
 
@@ -180,14 +180,14 @@ async function handleExport() {
     await confirm('是否确认导出数据项？');
     exportLoading.value = true;
     const data = await exportVoucherStatistics(lastQuery.value);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '凭证汇总表',
         lastQuery.value.startMonth,
         lastQuery.value.endMonth,
       ),
-      source: data,
-    });
+    );
   } catch {
     //
   } finally {

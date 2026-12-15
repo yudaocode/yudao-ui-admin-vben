@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaLeaveApi } from '#/api/oa/leave';
+import type { OaLeaveApplyRespVO } from '#/api/oa/leave';
 
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -22,7 +22,7 @@ const props = defineProps<{ id?: number | string }>(); // 请假申请编号，B
 
 const route = useRoute();
 const detailLoading = ref(false); // 详情的加载中
-const detailData = ref<OaLeaveApi.LeaveApply>(); // 详情数据
+const detailData = ref<OaLeaveApplyRespVO>(); // 详情数据
 
 const [Descriptions] = useDescription({
   border: true,

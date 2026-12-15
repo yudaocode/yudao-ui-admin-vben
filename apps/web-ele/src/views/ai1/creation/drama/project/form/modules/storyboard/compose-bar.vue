@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 
 import { computed, nextTick, ref } from 'vue';
 
@@ -11,7 +9,7 @@ import {
   isAiDramaRunning,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatSeconds } from '@vben/utils';
 
 import {
   ElButton,
@@ -25,7 +23,6 @@ import {
 } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatDramaDuration } from '#/views/ai1/utils';
 
 import { DramaComposePanel } from '../../../components';
 
@@ -62,7 +59,7 @@ const summary = computed(() => {
   }
   return [
     project.value.composeDuration
-      ? formatDramaDuration(project.value.composeDuration)
+      ? formatSeconds(project.value.composeDuration)
       : '',
     project.value.composeAspectRatio,
     project.value.composeStoryboardCount

@@ -6,7 +6,7 @@ import { ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { refreshDicts } from '@vben/hooks';
-import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
+import { download, isEmpty } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
@@ -92,7 +92,7 @@ function handleRowCheckboxChange({ records }: { records: DictTypeRespVO[] }) {
 /** 导出字典类型 */
 async function handleExport() {
   const data = await exportDictType(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '字典类型.xls', source: data });
+  download.excel(data, '字典类型.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

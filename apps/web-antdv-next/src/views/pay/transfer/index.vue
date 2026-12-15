@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { PayTransferRespVO } from '#/api/pay/transfer';
 
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { Tag } from 'antdv-next';
 
@@ -38,7 +38,7 @@ async function handleExport() {
     return;
   }
   const data = await exportTransfer(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '转账单.xls', source: data });
+  download.excel(data, '转账单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

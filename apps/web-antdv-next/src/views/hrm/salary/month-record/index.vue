@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryOptionApi } from '#/api/hrm/salary/config/option';
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
-import type { HrmSalaryMonthEmployeeRecordApi } from '#/api/hrm/salary/month-record/employee';
+import type { HrmSalaryOptionValueVO } from '#/api/hrm/salary/config/option';
+import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryMonthEmployeeRecordRespVO } from '#/api/hrm/salary/month-record/employee';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -56,9 +56,9 @@ const employeeChangeTabs = [
 
 const pageLoading = ref(false);
 const createLoading = ref(false);
-const record = ref<HrmSalaryMonthRecordApi.SalaryMonthRecord>({});
+const record = ref<HrmSalaryMonthRecordRespVO>({});
 const employeeChangeCount = ref<Record<number, number>>({});
-const summaryList = ref<HrmSalaryOptionApi.OptionValue[]>([]);
+const summaryList = ref<HrmSalaryOptionValueVO[]>([]);
 const employeeChangeType = ref<number>(HrmSalaryEmployeeChangeType.ALL);
 const readinessAlertRef = ref<InstanceType<typeof PayrollReadinessAlert>>();
 
@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordApi.SalaryMonthEmployeeRecord>,
+  } as VxeTableGridOptions<HrmSalaryMonthEmployeeRecordRespVO>,
 });
 
 watch(summaryMap, () => {

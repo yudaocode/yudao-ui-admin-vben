@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeConfigApi } from '#/api/hrm/employee/config';
-import type { HrmPortalEmployeeApi } from '#/api/hrm/portal/employee';
+import type { HrmEmployeeFieldConfigRespVO } from '#/api/hrm/employee/config';
+import type { HrmPortalEmployeeRespVO } from '#/api/hrm/portal/employee';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -34,8 +34,8 @@ import {
 defineOptions({ name: 'HrmPortalEmployeeBaseInfo' });
 
 const props = defineProps<{
-  employee: HrmPortalEmployeeApi.PortalEmployee;
-  fieldConfigList: HrmEmployeeConfigApi.FieldConfig[];
+  employee: HrmPortalEmployeeRespVO;
+  fieldConfigList: HrmEmployeeFieldConfigRespVO[];
 }>();
 
 const emit = defineEmits<{

@@ -8,12 +8,12 @@ import {
   isAiMusicRunning,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate } from '@vben/utils';
+import { formatDate, formatSeconds } from '@vben/utils';
 
 import { Button, Empty, Progress, Spin, Tag } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：作品列表（我的作品、音乐广场共用） */
 defineOptions({ name: 'AiMusicList' });
@@ -77,7 +77,7 @@ function getModeTag(
 function getDescription(item: AiMusicRespVO) {
   let text: string;
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
-    text = `续写自 #${item.refMusicId}，${formatMusicDuration(item.extendSeconds)} 起`;
+    text = `续写自 #${item.refMusicId}，${formatSeconds(item.extendSeconds)} 起`;
   } else if (
     item.generateMode === AiMusicGenerateModeEnum.CONCAT &&
     item.refMusicId
@@ -213,7 +213,7 @@ function handleCoverClick(item: AiMusicRespVO) {
               {{ item.errorMessage || '生成失败' }}
             </div>
             <div v-else class="flex items-center text-gray-500">
-              {{ formatMusicDuration(item.duration) }}
+              {{ formatSeconds(item.duration) }}
               <span class="ml-2 inline-flex items-center">
                 <IconifyIcon icon="lucide:headphones" class="mr-0.5" />
                 {{ item.playCount || 0 }}

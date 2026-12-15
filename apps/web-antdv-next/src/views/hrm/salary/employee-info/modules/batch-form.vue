@@ -3,7 +3,7 @@ import type { Rule } from 'antdv-next';
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmSalaryEmployeeInfoApi } from '#/api/hrm/salary/employee-info';
+import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '#/api/hrm/salary/employee-info';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { reactive, ref, watch } from 'vue';
@@ -58,7 +58,7 @@ const formRef = ref();
 const formLoading = ref(false);
 const minEffectDate = ref<string>();
 const deptTree = ref<DeptSimpleRespVO[]>([]);
-const formData = ref<HrmSalaryEmployeeInfoApi.UpdateListReq>(
+const formData = ref<HrmSalaryEmployeeInfoUpdateListReqVO>(
   createDefaultFormData(),
 );
 const formRules = reactive<Record<string, Rule[]>>({
@@ -98,7 +98,7 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
-function createDefaultFormData(): HrmSalaryEmployeeInfoApi.UpdateListReq {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
     deptIds: [],

@@ -19,6 +19,13 @@ export namespace SystemDictDataApi {
 }
 
 // 查询字典数据（精简)列表
+/** 字典数据分页列表 Request VO */
+export interface DictDataPageReqVO extends PageParam {
+  label?: string; // 字典标签
+  dictType?: string; // 字典类型
+  status?: number; // 展示状态，参见 CommonStatusEnum 枚举
+}
+
 export function getSimpleDictDataList() {
   return requestClient.get<SystemDictDataApi.DictData[]>(
     '/system/dict-data/simple-list',
@@ -26,7 +33,7 @@ export function getSimpleDictDataList() {
 }
 
 // 查询字典数据列表
-export function getDictDataPage(params: PageParam) {
+export function getDictDataPage(params: DictDataPageReqVO) {
   return requestClient.get<PageResult<SystemDictDataApi.DictData>>(
     '/system/dict-data/page',
     { params },

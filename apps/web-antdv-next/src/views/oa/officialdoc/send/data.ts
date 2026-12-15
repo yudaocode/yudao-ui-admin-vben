@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { OaOfficialDocSendApi } from '#/api/oa/officialdoc/send';
+import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h, markRaw } from 'vue';
@@ -238,7 +238,7 @@ export function useGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 表格列配置 */
-export function useGridColumns(): VxeTableGridOptions<OaOfficialDocSendApi.OfficialDocSend>['columns'] {
+export function useGridColumns(): VxeTableGridOptions<OaOfficialDocSendRespVO>['columns'] {
   return [
     {
       field: 'no',

@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type {
+  HrmEmployeeConvertToFullTimeReqVO,
+  HrmEmployeeRespVO,
+} from '#/api/hrm/employee';
 
 import { ref } from 'vue';
 
@@ -41,7 +44,7 @@ const [Modal, modalApi] = useVbenModal({
       await convertEmployeeToFullTime({
         ...values,
         newLeaderEmployeeId: leaderEmployeeId.value,
-      } as HrmEmployeeApi.ConvertToFullTimeReq);
+      } as HrmEmployeeConvertToFullTimeReqVO);
       ElMessage.success('转为全职办理成功');
       await modalApi.close();
       emit('success');
@@ -51,7 +54,7 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
-    const employee = modalApi.getData() as HrmEmployeeApi.Employee;
+    const employee = modalApi.getData() as HrmEmployeeRespVO;
     if (!employee) return;
     disabledLeaderIds.value = employee.id ? [employee.id] : [];
     leaderEmployeeId.value = employee.leaderEmployeeId;

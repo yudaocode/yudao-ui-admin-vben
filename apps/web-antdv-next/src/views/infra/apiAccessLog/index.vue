@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ApiAccessLogRespVO } from '#/api/infra/api-access-log';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -29,7 +29,7 @@ function handleDetail(row: ApiAccessLogRespVO) {
 /** 导出 API 访问日志 */
 async function handleExport() {
   const data = await exportApiAccessLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: 'API 访问日志.xls', source: data });
+  download.excel(data, 'API 访问日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

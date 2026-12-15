@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmEmployeeContactApi } from '#/api/hrm/employee/contact';
+import type { HrmEmployeeContactRespVO } from '#/api/hrm/employee/contact';
 
 import { ref } from 'vue';
 
@@ -57,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) return;
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
-      row?: HrmEmployeeContactApi.EmployeeContact;
+      row?: HrmEmployeeContactRespVO;
     };
     employeeId.value = currentEmployeeId;
     editingId.value = row?.id;

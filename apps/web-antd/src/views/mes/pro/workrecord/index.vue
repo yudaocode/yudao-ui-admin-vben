@@ -4,7 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MesProWorkRecordLogRespVO } from '#/api/mes/pro/workrecord';
 
 import { DocAlert, Page } from '@vben/common-ui';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -25,7 +25,7 @@ function handleRefresh() {
 async function handleExport() {
   // 发起导出
   const data = await exportWorkRecordLog(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '工作记录.xls', source: data });
+  download.excel(data, '工作记录.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

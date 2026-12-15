@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaFilePermissionApi } from '#/api/oa/file/permission';
+import type { OaFilePermissionRespVO } from '#/api/oa/file/permission';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 
 import { computed, ref } from 'vue';
@@ -25,7 +25,7 @@ defineOptions({ name: 'OaFilePermissionForm' });
 
 const emit = defineEmits(['success']);
 
-const formData = ref<OaFilePermissionApi.FilePermission>();
+const formData = ref<OaFilePermissionRespVO>();
 const subjectType = ref<number>(OA_FILE_SUBJECT_TYPE.USER); // 当前共享类型
 const deptTree = ref<DeptSimpleRespVO[]>([]);
 
@@ -76,8 +76,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 提交请求
     modalApi.lock();
-    const data =
-      (await formApi.getValues()) as OaFilePermissionApi.FilePermission;
+    const data = (await formApi.getValues()) as OaFilePermissionRespVO;
     try {
       await saveFilePermission(data);
       // 3. 关闭并提示
@@ -97,7 +96,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       formType: string;
       nodeId: number;
-      row?: OaFilePermissionApi.FilePermission;
+      row?: OaFilePermissionRespVO;
     };
     formData.value = data.row ? { ...data.row } : undefined;
     subjectType.value = data.row?.subjectType ?? OA_FILE_SUBJECT_TYPE.USER;

@@ -18,6 +18,7 @@ import {
   MusicPresetTags,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { formatSeconds } from '@vben/utils';
 
 import {
   ElAvatar,
@@ -46,7 +47,7 @@ import {
 } from '#/api/ai1/creation/music';
 import { getSimpleModelList } from '#/api/ai1/model';
 import { useUpload } from '#/components/upload/use-upload';
-import { formatMusicDuration, getMusicTitle } from '#/views/ai1/utils';
+import { getMusicTitle } from '#/views/ai1/utils';
 
 /** AI 音乐：创作面板（灵感、自定义、续写、上传） */
 defineOptions({ name: 'AiMusicCreatePanel' });
@@ -350,7 +351,7 @@ onMounted(loadModelList);
             </div>
             <div class="text-xs text-[var(--el-text-color-secondary)]">
               {{ extendSource.model }} · 时长
-              {{ formatMusicDuration(extendSource.duration) }}
+              {{ formatSeconds(extendSource.duration) }}
             </div>
           </div>
         </div>

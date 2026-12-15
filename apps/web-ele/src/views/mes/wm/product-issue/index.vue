@@ -5,7 +5,7 @@ import type { MesWmProductIssueRespVO } from '#/api/mes/wm/product-issue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesWmProductIssueStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -91,7 +91,7 @@ async function handleCancel(row: MesWmProductIssueRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportProductIssue(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '领料出库单.xls', source: data });
+  download.excel(data, '领料出库单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

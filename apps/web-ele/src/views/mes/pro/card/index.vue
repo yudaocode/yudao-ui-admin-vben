@@ -5,7 +5,7 @@ import type { MesProCardRespVO } from '#/api/mes/pro/card';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { MesProCardStatusEnum } from '@vben/constants';
-import { downloadFileFromBlobPart } from '@vben/utils';
+import { download } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage } from 'element-plus';
 
@@ -80,7 +80,7 @@ async function handleCancel(row: MesProCardRespVO) {
 async function handleExport() {
   // 发起导出
   const data = await exportCard(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '生产流转卡.xls', source: data });
+  download.excel(data, '生产流转卡.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

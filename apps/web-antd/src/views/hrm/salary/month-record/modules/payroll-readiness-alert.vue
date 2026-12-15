@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { HrmSalaryMonthRecordApi } from '#/api/hrm/salary/month-record';
+import type { HrmSalaryPayrollReadinessRespVO } from '#/api/hrm/salary/month-record';
 
 import { ref, watch } from 'vue';
 
@@ -17,7 +17,7 @@ const props = defineProps<{
   monthRecordId?: number;
 }>();
 
-const readiness = ref<HrmSalaryMonthRecordApi.PayrollReadiness>();
+const readiness = ref<HrmSalaryPayrollReadinessRespVO>();
 
 const [NoSalaryGroupModal, noSalaryGroupModalApi] = useVbenModal({
   destroyOnClose: true,

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { OaFileNodeApi } from '#/api/oa/file/node';
+import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 
 import { ref } from 'vue';
 
@@ -42,7 +42,7 @@ const [Modal, modalApi] = useVbenModal({
       fileUrl.value = '';
       return;
     }
-    const row = modalApi.getData() as OaFileNodeApi.FileNode;
+    const row = modalApi.getData() as OaFileNodeRespVO;
     fileId.value = row.id;
     fileName.value = row.name;
     fileType.value = row.extension || '';

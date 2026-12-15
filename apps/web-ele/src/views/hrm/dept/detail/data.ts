@@ -1,6 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { HrmEmployeeApi } from '#/api/hrm/employee';
+import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
@@ -93,7 +93,7 @@ export function useEmployeeGridFormSchema(): VbenFormSchema[] {
 }
 
 /** 员工列表列 */
-export function useEmployeeGridColumns(): VxeTableGridOptions<HrmEmployeeApi.Employee>['columns'] {
+export function useEmployeeGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
   return [
     {
       field: 'name',

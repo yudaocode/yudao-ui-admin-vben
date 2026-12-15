@@ -10,7 +10,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
 import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@vben/constants';
-import { downloadFileFromBlobPart, formatDate } from '@vben/utils';
+import { download, formatDate } from '@vben/utils';
 
 import { Card } from 'antdv-next';
 
@@ -89,14 +89,14 @@ async function handleExport() {
   exportLoading.value = true;
   try {
     const data = await exportLedgerQuantityGeneral(queryParams);
-    downloadFileFromBlobPart({
-      fileName: buildPeriodFilename(
+    download.excel(
+      data,
+      buildPeriodFilename(
         '数量金额总账',
         queryParams.startMonth,
         queryParams.endMonth,
       ),
-      source: data,
-    });
+    );
   } finally {
     exportLoading.value = false;
   }
