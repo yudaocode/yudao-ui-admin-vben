@@ -29,9 +29,9 @@ interface FmsReportCheckResult
 const router = useRouter();
 
 const reportName = computed(() => {
-  if (props.reportType === FMS_REPORT_TYPE.INCOME_STATEMENT) return '利润表';
-  if (props.reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT)
-    return '现金流量表';
+  const { reportType } = props;
+  if (reportType === FMS_REPORT_TYPE.INCOME_STATEMENT) return '利润表';
+  if (reportType === FMS_REPORT_TYPE.CASH_FLOW_STATEMENT) return '现金流量表';
   return '资产负债表';
 });
 const passed = computed(() => {

@@ -118,7 +118,7 @@ async function handleSame(item: AiVideoRespVO) {
  * 地址上残留的 ?sameId= 只转为交接编号并清除，由清除后可见的工作台实例带入
  */
 async function applyPendingSame() {
-  const querySameId = Number(route.query.sameId);
+  const querySameId = parseId(route.query.sameId);
   if (querySameId) {
     setPendingSameId(querySameId);
     const query = { ...route.query };

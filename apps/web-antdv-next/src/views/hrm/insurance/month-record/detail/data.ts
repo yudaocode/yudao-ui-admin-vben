@@ -287,8 +287,9 @@ export function buildProjectFooterMethod() {
         column.field !== 'personalAmount' &&
         column.field !== 'corporateAmount' &&
         column.field !== 'totalAmount'
-      )
+      ) {
         return '';
+      }
       let total = 0;
       for (const project of data) {
         total +=

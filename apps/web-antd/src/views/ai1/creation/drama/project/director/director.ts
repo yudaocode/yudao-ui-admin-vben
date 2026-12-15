@@ -205,8 +205,12 @@ const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [
   lerp(a[2], b[2], t),
 ];
 export const easeValue = (t: number, ease?: DirectorEase) => {
-  if (ease === 'hold') return 0;
-  if (ease === 'smooth') return t * t * (3 - 2 * t);
+  if (ease === 'hold') {
+    return 0;
+  }
+  if (ease === 'smooth') {
+    return t * t * (3 - 2 * t);
+  }
   return t;
 };
 export function interpolatePose(

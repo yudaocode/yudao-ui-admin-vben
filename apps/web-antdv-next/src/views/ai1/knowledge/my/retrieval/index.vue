@@ -21,7 +21,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel, getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { formatMsDuration } from '@vben/utils';
+import { formatMsDuration, parseId } from '@vben/utils';
 
 import {
   Alert,
@@ -316,12 +316,12 @@ async function loadKnowledge() {
 /** 初始化 */
 onMounted(async () => {
   // 如果知识库 ID 不存在，显示错误提示并关闭页面
-  if (!route.query.knowledgeId) {
+  knowledgeId.value = parseId(route.query.knowledgeId);
+  if (!knowledgeId.value) {
     message.error('知识库 ID 不存在，无法进行召回测试');
     router.back();
     return;
   }
-  knowledgeId.value = Number(route.query.knowledgeId);
   rerankModelList.value = await getSimpleModelList(AiModelTypeEnum.RERANK);
   await loadKnowledge();
 });

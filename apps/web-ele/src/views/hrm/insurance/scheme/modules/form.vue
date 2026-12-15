@@ -329,8 +329,9 @@ function getProjectSummaries(param: {
     if (index === 0) return '总计';
     if (
       !['corporateAmount', 'personalAmount'].includes(String(column.property))
-    )
+    ) {
       return '';
+    }
     const type =
       column.property === 'corporateAmount' ? 'corporate' : 'personal';
     return formatHrmMoney(

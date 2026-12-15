@@ -178,7 +178,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }, formValues) => {
-          if (viewMode.value !== 'list') return { list: [], total: 0 };
+          if (viewMode.value !== 'list') {
+            return {
+              list: [],
+              total: 0,
+            };
+          }
           applyFilters(formValues);
           queryParams.pageNo = page.currentPage;
           queryParams.pageSize = page.pageSize;

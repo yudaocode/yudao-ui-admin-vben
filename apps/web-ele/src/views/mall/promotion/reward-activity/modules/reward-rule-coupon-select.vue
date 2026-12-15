@@ -66,6 +66,7 @@ async function initGiveCouponList() {
   const tempLateIds = Object.keys(rewardRule.value.giveCouponTemplateCounts)
     .map((id) => parseId(id))
     .filter((id): id is number => id !== undefined);
+  if (tempLateIds.length === 0) return;
   const data = await getCouponTemplateList(tempLateIds);
   if (!data) {
     return;

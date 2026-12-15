@@ -8,6 +8,7 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { confirm, Page } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import { Card, message, Tag } from 'ant-design-vue';
 
@@ -22,7 +23,7 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const skillId = Number(route.params.skillId) || undefined;
+const skillId = parseId(route.params.skillId);
 const readonly = route.query.readonly === 'true'; // 是否只读：由入口页面决定，最终以后端校验为准
 const fromManager = route.query.from === 'manager'; // 是否由控制台【Skills 管理】进入：默认预览，返回管理页
 const skill = ref<AiSkillRespVO>();

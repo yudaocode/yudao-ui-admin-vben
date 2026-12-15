@@ -15,8 +15,9 @@ import { Page } from '@vben/common-ui';
 import { KnowledgeChunkStrategyEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
-import { ElCard } from 'element-plus';
+import { ElCard, ElMessage } from 'element-plus';
 
 import { getKnowledge } from '#/api/ai1/knowledge';
 import { getKnowledgeDocument } from '#/api/ai1/knowledge/document';
@@ -69,13 +70,18 @@ provide('parent', getCurrentInstance()); // 提供 parent 给子组件使用
 /** 初始化数据 */
 async function initData() {
   // 【新增场景】从路由参数中获取知识库 ID
-  if (route.query.knowledgeId) {
-    formData.value.knowledgeId = Number(route.query.knowledgeId);
-  }
+  formData.value.knowledgeId = parseId(route.query.knowledgeId);
   // 【修改场景】从路由参数中获取文档 ID，只改分段规则
-  const documentId = route.query.id;
+  const documentId = parseId(route.query.id);
+  if (
+    route.query.id === undefined ? !formData.value.knowledgeId : !documentId
+  ) {
+    ElMessage.error('参数错误，知识库或文档编号无效');
+    await handleBack();
+    return;
+  }
   if (documentId) {
-    const document = await getKnowledgeDocument(Number(documentId));
+    const document = await getKnowledgeDocument(documentId);
     Object.assign(formData.value, {
       id: document.id,
       knowledgeId: document.knowledgeId,

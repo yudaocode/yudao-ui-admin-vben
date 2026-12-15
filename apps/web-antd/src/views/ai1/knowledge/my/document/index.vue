@@ -13,6 +13,7 @@ import {
   KnowledgeDocumentProcessStatusEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import { Button, message, Tooltip } from 'ant-design-vue';
 
@@ -258,12 +259,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
 /** 初始化 */
 onMounted(() => {
   // 如果知识库 ID 不存在，显示错误提示并关闭页面
-  if (!route.query.knowledgeId) {
+  knowledgeId.value = parseId(route.query.knowledgeId);
+  if (!knowledgeId.value) {
     message.error('知识库 ID 不存在，无法查看文档列表');
     router.push({ name: 'AiKnowledgeConfig' });
     return;
   }
-  knowledgeId.value = Number(route.query.knowledgeId);
   gridApi.query();
 });
 

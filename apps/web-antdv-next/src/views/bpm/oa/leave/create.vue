@@ -33,7 +33,7 @@ type LeaveCreateData = BpmOALeaveRespVO & {
 
 const { closeCurrentTab } = useTabs();
 const { query } = useRoute();
-const isUpdate = query.type === 'update' && !!query.id;
+const isUpdate = query.type === 'update';
 
 const formLoading = ref(false);
 const originalData = ref<Record<string, unknown>>({});
@@ -126,7 +126,7 @@ async function onSubmit() {
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function onUpdate() {
   const id = parseId(query.id);
-  if (!id) return;
+  if (!id) return handleInvalidId();
   const values = await formApi.getValues();
   const data: BpmOALeaveUpdateReqVO = { id };
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
@@ -242,15 +242,24 @@ async function getDetail(id: number) {
   }
 }
 
+/** 关闭当前页，返回请假列表 */
+async function handleInvalidId() {
+  message.warning('参数错误，请假不能为空！');
+  await closeCurrentTab();
+  await router.push({
+    name: 'BpmOALeave',
+  });
+}
+
 /** 初始化 */
 onMounted(async () => {
+  const id = parseId(query.id);
   if (isUpdate) {
-    const id = parseId(query.id);
-    if (id) {
-      await getDetail(id);
-    }
+    if (!id) return handleInvalidId();
+    await getDetail(id);
     return;
   }
+  if (query.id !== undefined && !id) return handleInvalidId();
 
   const processDefinitionDetail: any = await getProcessDefinition(
     undefined,
@@ -264,9 +273,8 @@ onMounted(async () => {
   startUserSelectTasks.value = processDefinitionDetail.startUserSelectTasks;
 
   // 如果是重新发起，则加载请假数据
-  const leaveId = parseId(query.id);
-  if (leaveId) {
-    await getDetail(leaveId);
+  if (id) {
+    await getDetail(id);
   }
 
   await getApprovalDetail();

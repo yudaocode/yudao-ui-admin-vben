@@ -103,11 +103,9 @@ async function loadFormConfig(id: number) {
 /** 初始化设计器 */
 async function initializeDesigner() {
   const id = currentFormId.value;
-  if (props.type === 'copy' && !id) {
-    message.error('复制 ID 不能为空');
-    return;
-  }
-  if (!id) return;
+  // 新增
+  if (props.type === 'create' && id === undefined) return;
+  // 编辑、复制
   const formId = parseId(id);
   if (!formId) {
     message.error('表单编号无效');
@@ -119,9 +117,10 @@ async function initializeDesigner() {
 
 /** 保存表单 */
 function handleSave() {
-  const id = currentFormId.value;
-  if (props.type === 'copy' && !id) return;
-  if (id && !parseId(id)) return;
+  if (props.type !== 'create' && !flowFormConfig.value?.id) {
+    message.error('表单未加载，无法保存');
+    return;
+  }
   formModalApi
     .setData({
       designer: designerRef.value,

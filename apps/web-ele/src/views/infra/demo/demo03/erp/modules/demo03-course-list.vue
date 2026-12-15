@@ -90,7 +90,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async ({ page }) => {
-          if (!props.studentId) return { list: [], total: 0 };
+          if (!props.studentId) {
+            return {
+              list: [],
+              total: 0,
+            };
+          }
           return await getDemo03CoursePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,

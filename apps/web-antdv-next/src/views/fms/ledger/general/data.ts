@@ -53,7 +53,12 @@ export function buildSpanMethod(getData: () => FmsLedgerGeneralRespVO[]) {
     columnIndex: number;
     rowIndex: number;
   }) => {
-    if (columnIndex > 1) return { rowspan: 1, colspan: 1 };
+    if (columnIndex > 1) {
+      return {
+        rowspan: 1,
+        colspan: 1,
+      };
+    }
     const data = getData();
     const subjectId = data[rowIndex]?.subjectId;
     if (rowIndex > 0 && data[rowIndex - 1]?.subjectId === subjectId) {

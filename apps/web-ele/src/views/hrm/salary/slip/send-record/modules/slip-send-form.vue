@@ -174,7 +174,12 @@ const [EmployeeGrid, employeeGridApi] = useVbenVxeGrid({
           { page },
           { employeeQuery }: { employeeQuery?: EmployeeQueryParams },
         ) => {
-          if (!monthRecordId.value) return { list: [], total: 0 };
+          if (!monthRecordId.value) {
+            return {
+              list: [],
+              total: 0,
+            };
+          }
           const queryParams = employeeQuery ?? employeeQueryParams;
           employeeQueryApplied.value = undefined;
           const data = await getSalarySlipSendEmployeePage({

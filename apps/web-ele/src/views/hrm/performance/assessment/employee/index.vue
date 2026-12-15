@@ -87,7 +87,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           { page }: { page: { currentPage: number; pageSize: number } },
           formValues: Record<string, unknown>,
         ) => {
-          if (!employeeId.value) return { list: [], total: 0 };
+          if (!employeeId.value) {
+            return {
+              list: [],
+              total: 0,
+            };
+          }
           const data = await getPerformanceAssessmentArchivePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,

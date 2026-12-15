@@ -8,6 +8,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, KnowledgeChunkSourceEnum } from '@vben/constants';
+import { parseId } from '@vben/utils';
 
 import { message, Tag } from 'antdv-next';
 
@@ -129,15 +130,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
 /** 初始化 */
 onMounted(async () => {
   // 如果文档 ID 不存在，显示错误提示并返回
-  if (!route.query.documentId) {
+  documentId.value = parseId(route.query.documentId);
+  if (!documentId.value) {
     message.error('文档 ID 不存在，无法查看分段列表');
     await router.push({ name: 'AiKnowledgeDocument' });
     return;
   }
   // 读取路由参数：chunkId 来自召回测试等页面，用于定位到该分段
-  documentId.value = Number(route.query.documentId);
-  if (route.query.chunkId) {
-    await gridApi.formApi.setFieldValue('id', Number(route.query.chunkId));
+  const chunkId = parseId(route.query.chunkId);
+  if (chunkId) {
+    await gridApi.formApi.setFieldValue('id', chunkId);
   }
   // 加载所属文档：用于展示文档名称、返回文档列表
   try {
