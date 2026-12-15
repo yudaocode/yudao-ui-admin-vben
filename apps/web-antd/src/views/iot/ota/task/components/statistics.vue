@@ -11,11 +11,6 @@ const props = defineProps<{
   statistics: Record<string, number>;
 }>();
 
-/** 取字典标签（同步） */
-function dictLabel(value: number) {
-  return getDictLabel(DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS, value);
-}
-
 const items = computed(() => [
   {
     label: '升级设备总数',
@@ -27,37 +22,55 @@ const items = computed(() => [
     ),
   },
   {
-    label: dictLabel(IoTOtaTaskRecordStatusEnum.PENDING.value),
+    label: getDictLabel(
+      DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS,
+      IoTOtaTaskRecordStatusEnum.PENDING.value,
+    ),
     span: 3,
     color: 'text-gray-400',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.PENDING.value] || 0,
   },
   {
-    label: dictLabel(IoTOtaTaskRecordStatusEnum.PUSHED.value),
+    label: getDictLabel(
+      DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS,
+      IoTOtaTaskRecordStatusEnum.PUSHED.value,
+    ),
     span: 3,
     color: 'text-blue-400',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.PUSHED.value] || 0,
   },
   {
-    label: dictLabel(IoTOtaTaskRecordStatusEnum.UPGRADING.value),
+    label: getDictLabel(
+      DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS,
+      IoTOtaTaskRecordStatusEnum.UPGRADING.value,
+    ),
     span: 3,
     color: 'text-yellow-500',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.UPGRADING.value] || 0,
   },
   {
-    label: dictLabel(IoTOtaTaskRecordStatusEnum.SUCCESS.value),
+    label: getDictLabel(
+      DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS,
+      IoTOtaTaskRecordStatusEnum.SUCCESS.value,
+    ),
     span: 3,
     color: 'text-green-500',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.SUCCESS.value] || 0,
   },
   {
-    label: dictLabel(IoTOtaTaskRecordStatusEnum.FAILURE.value),
+    label: getDictLabel(
+      DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS,
+      IoTOtaTaskRecordStatusEnum.FAILURE.value,
+    ),
     span: 3,
     color: 'text-red-500',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.FAILURE.value] || 0,
   },
   {
-    label: dictLabel(IoTOtaTaskRecordStatusEnum.CANCELED.value),
+    label: getDictLabel(
+      DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS,
+      IoTOtaTaskRecordStatusEnum.CANCELED.value,
+    ),
     span: 3,
     color: 'text-gray-400',
     value: props.statistics[IoTOtaTaskRecordStatusEnum.CANCELED.value] || 0,
