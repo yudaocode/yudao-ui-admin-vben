@@ -22,6 +22,7 @@ import {
   formatSeconds,
   getClientConversationId,
   getFileIconInfo,
+  getImageUrl,
   getSenderDisplayName,
   parseMessage,
 } from '#/views/im/utils';
@@ -126,7 +127,7 @@ const thumbnailUrl = computed<string | undefined>(() => {
   }
   const { type } = props.quote;
   if (type === ImContentType.IMAGE) {
-    return parsedPayload.value?.thumbnailUrl || parsedPayload.value?.url;
+    return getImageUrl(parsedPayload.value);
   }
   if (type === ImContentType.VIDEO || type === ImContentType.MATERIAL) {
     return parsedPayload.value?.coverUrl;

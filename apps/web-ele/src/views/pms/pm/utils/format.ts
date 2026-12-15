@@ -6,6 +6,7 @@ import {
   PmsWorkItemStatusType,
   PmsWorkItemType,
 } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
@@ -18,16 +19,6 @@ export function getWorkItemTypeCode(type: number) {
       [PmsWorkItemType.DEFECT]: 'defect',
     }[type] || 'task'
   );
-}
-
-/** 获得工作项优先级标签类型 */
-export function getPriorityTagType(priority?: number) {
-  return {
-    [PmsWorkItemPriority.NONE]: 'info',
-    [PmsWorkItemPriority.LOW]: 'info',
-    [PmsWorkItemPriority.MEDIUM]: 'warning',
-    [PmsWorkItemPriority.HIGH]: 'danger',
-  }[priority ?? -1] as 'danger' | 'info' | 'warning';
 }
 
 /** 获得工作项优先级颜色 */
@@ -70,15 +61,7 @@ export function formatPmsDate(
   date?: Date | number | string,
   format = 'YYYY-MM-DD',
 ) {
-  return date ? dayjs(date).format(format) : '';
-}
-
-/** 移除 HTML 标签并合并空白字符 */
-export function stripHtmlTags(content: string) {
-  return content
-    .replaceAll(/<[^>]+>/g, ' ')
-    .replaceAll(/\s+/g, ' ')
-    .trim();
+  return formatDateWithPattern(date, format);
 }
 
 /** 格式化项目工作项数量 */

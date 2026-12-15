@@ -41,7 +41,7 @@ export function useShareFormSchema(): VbenFormSchema[] {
         allowClear: true,
         placeholder: '4 ~ 10 位字母或数字，区分大小写；不填则随机生成',
       },
-      // 自定义分享码，同后端 AjShareCreateReqVO.password
+      // 自定义分享码
       rules: z
         .string()
         .regex(/^[0-9a-z]{4,10}$/i, '4 ~ 10 位字母或数字')

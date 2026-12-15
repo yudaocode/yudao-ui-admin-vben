@@ -22,7 +22,7 @@ defineOptions({ name: 'HrmEmployeePositionChangeForm' });
 
 const emit = defineEmits(['success']);
 
-/** 岗位异动模式：调岗 / 晋升 / 降级（对齐源 EmployeePositionChangeForm） */
+/** 岗位异动模式：调岗 / 晋升 / 降级 */
 export type PositionChangeMode = 'demote' | 'promote' | 'transfer';
 
 /** 弹窗打开时传入的数据 */
@@ -77,7 +77,6 @@ const [Modal, modalApi] = useVbenModal({
         ...values,
         newLeaderEmployeeId: leaderEmployeeId.value,
       } as HrmEmployeeApi.TransferReq);
-      // 与源项目一致：`${title}成功`
       message.success(`${config.title}成功`);
       await modalApi.close();
       emit('success');
@@ -102,7 +101,7 @@ const [Modal, modalApi] = useVbenModal({
       schema: usePositionChangeFormSchema(config.schemaType),
     });
     await formApi.reset();
-    // 默认值对齐源：部门/岗位/职级/地点/上级沿用当前值；降级默认违规违纪
+    // 默认值：部门/岗位/职级/地点/上级沿用当前值；降级默认违规违纪
     await formApi.setValues({
       employeeId: employee.id,
       employeeName: employee.name,

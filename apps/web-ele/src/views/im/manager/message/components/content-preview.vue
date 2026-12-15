@@ -18,6 +18,7 @@ import {
   buildFacePreviewText,
   formatSeconds,
   getFileIconInfo,
+  getImageUrl,
   isFriendChatTip,
   isGroupNotification,
   isRtcCallTip,
@@ -145,7 +146,7 @@ function openVideo() {
   <ElImage
     v-else-if="type === ImContentType.IMAGE && payload"
     :height="60"
-    :src="payload.thumbnailUrl || payload.url"
+    :src="getImageUrl(payload)"
     :width="60"
   />
 

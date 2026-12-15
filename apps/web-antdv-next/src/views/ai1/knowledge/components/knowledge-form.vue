@@ -77,7 +77,7 @@ const forms: { api: typeof basicFormApi; tab: TabKey }[] = [
   { tab: 'parse', api: parseFormApi },
 ];
 
-/** 默认表单数据，与后端缺省值一致 */
+/** 默认表单数据 */
 function createDefaultFormData(): Partial<AiKnowledgeRespVO> {
   return {
     name: '',

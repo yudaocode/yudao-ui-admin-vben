@@ -119,7 +119,7 @@ function handleModelChange() {
     promptExpansionMode: cap.fields.includes('promptExpansionMode')
       ? 'balanced'
       : undefined,
-    // 万相 2.6：优化提示词默认开启（与服务端默认一致），镜头类型才生效
+    // 万相 2.6：优化提示词默认开启，镜头类型才生效
     promptExtend: cap.fields.includes('shotType') ? true : undefined,
   };
   cap = capability.value; // 可选分辨率与时长、生成音频有关，按重置后的值再计算

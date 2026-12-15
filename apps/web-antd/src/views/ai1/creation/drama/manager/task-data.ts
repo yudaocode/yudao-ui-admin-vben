@@ -9,11 +9,6 @@ import { getSimpleModelList } from '#/api/ai1/model';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 镜头视频：唯一支持同步的任务类型 */
-export const STORYBOARD_TASK_TYPE = 4;
-/** 成片合成：重新提交不保留原合成的参数 */
-export const COMPOSE_TASK_TYPE = 5;
-
 /** 列表的搜索表单 */
 export function useTaskGridFormSchema(): VbenFormSchema[] {
   return [

@@ -7,6 +7,7 @@ const RUN_BORDER_CLASSES: Record<string, string> = {
   success: 'border-success',
   danger: 'border-destructive',
   warning: 'border-warning',
+  info: 'border-muted-foreground',
 };
 
 /** 节点运行状态对应的边框类名；没有运行状态或字典无颜色时为空 */

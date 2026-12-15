@@ -56,6 +56,9 @@ export function formatHomeRecentTime(time?: Date | number | string) {
     return '';
   }
   const date = dayjs(time);
+  if (!date.isValid()) {
+    return '';
+  }
   const now = dayjs();
   const minutes = now.diff(date, 'minute');
   if (minutes < 1) {

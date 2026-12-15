@@ -12,7 +12,11 @@ import type { DescriptionItemSchema } from '#/components/description';
 import { computed, h, onMounted, ref } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
-import { DICT_TYPE, ModbusFunctionCodeOptions } from '@vben/constants';
+import {
+  DICT_TYPE,
+  ModbusFunctionCodeOptions,
+  ProtocolTypeEnum,
+} from '@vben/constants';
 
 import { message } from 'ant-design-vue';
 
@@ -22,7 +26,6 @@ import {
   deleteDeviceModbusPoint,
   getDeviceModbusPointPage,
 } from '#/api/iot/device/modbus/point';
-import { ProtocolTypeEnum } from '#/api/iot/product/product';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
 

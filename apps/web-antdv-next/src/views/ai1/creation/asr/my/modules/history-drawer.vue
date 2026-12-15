@@ -29,23 +29,15 @@ const list = ref<AiAsrRespVO[]>([]);
 const total = ref(0);
 const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 
-let listSeq = 0; // 列表请求序号：只采用最后一次请求的响应
-
 /** 查询列表 */
 async function getList() {
-  const seq = ++listSeq;
   loading.value = true;
   try {
     const data = await getAsrMyPage(queryParams);
-    if (seq !== listSeq) {
-      return;
-    }
     list.value = data.list;
     total.value = data.total;
   } finally {
-    if (seq === listSeq) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

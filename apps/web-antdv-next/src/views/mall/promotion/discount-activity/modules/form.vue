@@ -210,7 +210,7 @@ function handleSkuDiscountPercentChange(row: SkuExtension) {
   }
   // 设置优惠类型：折扣
   row.productConfig.discountType = PromotionDiscountTypeEnum.PERCENT.type;
-  // 计算优惠金额：与后端一致，先按基点算出应付金额并舍入到分，再与原价相减
+  // 计算优惠金额：先按基点算出应付金额并舍入到分，再与原价相减
   const price = typeof row.price === 'number' ? row.price : Number(row.price);
   const basisPoints = percentToBasisPoints(row.productConfig.discountPercent!);
   const payPrice = Math.round((price * basisPoints) / 10_000);

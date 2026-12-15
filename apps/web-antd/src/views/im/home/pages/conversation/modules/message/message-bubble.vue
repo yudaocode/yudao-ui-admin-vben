@@ -24,6 +24,7 @@ import { useVoicePlayer } from '#/views/im/home/composables/use-voice-player';
 import {
   formatSeconds,
   getFileIconInfo,
+  getImageUrl,
   MESSAGE_MERGE_PREVIEW_LINES,
   parseMessage,
   parseTextSegments,
@@ -206,7 +207,7 @@ onBeforeUnmount(() => {
   <div v-else-if="isImage && imagePayload" class="relative inline-block">
     <Image
       class="max-w-[220px] rounded cursor-zoom-in"
-      :src="imagePayload.thumbnailUrl || imagePayload.url"
+      :src="getImageUrl(imagePayload)"
       :preview="isUploading ? false : { src: imagePayload.url }"
     />
     <div

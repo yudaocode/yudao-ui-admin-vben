@@ -14,7 +14,7 @@ import { getSimpleUserList } from '#/api/system/user';
 import { NumberRangeInput } from '#/components/number-range-input';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 表单字段的查询方式，与后端 formFieldsParams 的 op 一致 */
+/** 表单字段的查询方式（formFieldsParams 的 op） */
 export type FormFieldQueryOp = 'dateRange' | 'like' | 'numberRange';
 
 export interface FormField {

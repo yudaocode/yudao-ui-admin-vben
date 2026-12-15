@@ -26,6 +26,10 @@ describe('isHttpUrl', () => {
   it("should return false when given 'example.com'", () => {
     expect(isHttpUrl('example.com')).toBe(false);
   });
+
+  it("should return false when given a malformed URL like 'http://'", () => {
+    expect(isHttpUrl('http://')).toBe(false);
+  });
 });
 
 describe('isUndefined', () => {

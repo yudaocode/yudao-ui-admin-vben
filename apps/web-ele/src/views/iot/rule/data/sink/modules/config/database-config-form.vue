@@ -1,13 +1,12 @@
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
+import { IotDataSinkTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { isEmpty } from '@vben/utils';
 
 import { useClipboard, useVModel } from '@vueuse/core';
 import { ElButton, ElFormItem, ElInput, ElMessage } from 'element-plus';
-
-import { IotDataSinkTypeEnum } from '#/api/iot/rule/data/sink';
 
 const props = defineProps<{ modelValue: any }>();
 

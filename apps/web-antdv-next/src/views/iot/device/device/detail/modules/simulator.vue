@@ -363,7 +363,7 @@ async function handleEventPost(row: IotThingModelRespVO) {
       return;
     }
 
-    // 与后端 IotDeviceEventPostReqDTO 对齐 ：{ identifier, value, time }
+    // 事件上报参数：{ identifier, value, time }
     await sendDeviceMessage({
       deviceId: props.device.id!,
       method: IotDeviceMessageMethodEnum.EVENT_POST.method,
@@ -460,7 +460,7 @@ async function handleServiceInvoke(row: IotThingModelRespVO) {
       return;
     }
 
-    // 与后端 IotDeviceServiceInvokeReqDTO 对齐 ：{ identifier, inputParams }
+    // 服务调用参数：{ identifier, inputParams }
     await sendDeviceMessage({
       deviceId: props.device.id!,
       method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,

@@ -178,7 +178,7 @@ function buildImagineReqVO(): AiMidjourneyImagineReqVO {
   };
 }
 
-const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO())); // 提交预览：与后端拼接的 finalPrompt 一致
+const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqVO())); // 提交预览：最终提交的 finalPrompt
 
 /** 随机热词 */
 function handleRandomHotWord() {

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 /**
  * 招聘职位「薪资范围」组合字段：
- * 最低薪资 + 最高薪资 + 单位 + 面议，在视觉上合并成一个表单项（对齐源 vue3）。
+ * 最低薪资 + 最高薪资 + 单位 + 面议，在视觉上合并成一个表单项。
  */
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
@@ -55,7 +55,7 @@ async function handleNegotiableChange(checked: boolean | number | string) {
   if (!next) {
     return;
   }
-  // 对齐源表单：勾选面议后清空最低/最高薪资
+  // 勾选面议后清空最低/最高薪资
   emit('update:modelValue', undefined);
   await props.formApi?.setFieldValue('maxSalary', undefined);
 }

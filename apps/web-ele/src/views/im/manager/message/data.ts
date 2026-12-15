@@ -112,7 +112,7 @@ export function usePrivateGridColumns(
             width: 110,
             cellRender: {
               name: 'CellDict',
-              // 回执状态（私聊 / 群聊共用 im_message_receipt_status），与源端「回执」列对齐
+              // 回执状态（私聊 / 群聊共用 im_message_receipt_status）
               props: { type: DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS },
             },
           },

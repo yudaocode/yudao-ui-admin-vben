@@ -678,7 +678,7 @@ async function handleSave() {
     // 保存期间换了模板：结果属于旧模板，不再更新页面
     if (signal.aborted) return;
     version.value = savedVersion;
-    // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表，与服务端保存的写法一致）
+    // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表）
     template.value = { ...current, setCode: savingSetCode || undefined };
     droppedKeys.value = [];
     // 保存期间没有新修改，才清除未保存标记

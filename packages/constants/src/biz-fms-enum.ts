@@ -1,4 +1,4 @@
-/** 科目类型（对齐后端 FMS 科目类别） */
+/** 科目类型 */
 export const FMS_SUBJECT_TYPE = {
   ASSET: 1,
   LIABILITY: 2,

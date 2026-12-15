@@ -10,6 +10,7 @@ import {
   DICT_TYPE,
   ModbusFrameFormatEnum,
   ModbusModeEnum,
+  ProtocolTypeEnum,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
@@ -17,7 +18,6 @@ import { message } from 'antdv-next';
 
 import { useVbenForm, z } from '#/adapter/form';
 import { saveDeviceModbusConfig } from '#/api/iot/device/modbus/config';
-import { ProtocolTypeEnum } from '#/api/iot/product/product';
 import { $t } from '#/locales';
 
 const emit = defineEmits<{ success: [] }>();

@@ -3,7 +3,7 @@ import type { Component } from 'vue';
 import { defineComponent, h } from 'vue';
 
 /**
- * 创建 form-create 使用的组件：把表单 JSON 中的属性转换为组件的属性，保持与 Vue3 相同的运行行为
+ * 创建 form-create 使用的组件：把表单 JSON 中的属性转换为组件的属性
  *
  * @param name 组件名称，即表单 JSON 中的组件类型
  * @param component 实际渲染的组件

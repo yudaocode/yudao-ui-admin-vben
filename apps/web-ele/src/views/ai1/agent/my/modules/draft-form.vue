@@ -19,7 +19,7 @@ const emit = defineEmits<{ success: [draft: AiAgentDraftRespVO] }>(); // 交出�
 let controller: AbortController | undefined; // 进行中请求的取消控制器
 let lastModelId: number | undefined; // 生成模型：重新打开时保留上次的选择（弹窗不随关闭销毁）
 
-/** 默认选中第一个对话模型（与服务端默认对话模型一致） */
+/** 默认选中第一个对话模型 */
 async function handleModelsLoaded(list: AiModelRespVO[]) {
   const values = await formApi.getValues();
   if (!values.modelId && list.length > 0) {

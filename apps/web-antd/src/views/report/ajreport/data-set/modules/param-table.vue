@@ -124,7 +124,7 @@ async function verifyRule(row: ParamRow | undefined, script?: string) {
     setCode: props.setCode,
     validationScript: script,
   });
-  // 同后端取数：只有 false、null 算不通过；空串等其他返回值是替换后的参数值，算通过
+  // 只有 false、null 算不通过；空串等其他返回值是替换后的参数值，算通过
   if (result === false || result === null || result === undefined) {
     message.warning('当前示例值校验不通过');
   } else {

@@ -11,13 +11,17 @@ const modules = import.meta.glob('../views/**/*.{vue,tsx}');
  * @param componentPath 例:/bpm/oa/leave/detail
  */
 export function registerComponent(componentPath: string) {
-  for (const item in modules) {
-    if (item.includes(componentPath)) {
-      // 使用异步组件的方式来动态加载组件
-      return defineAsyncComponent(modules[item] as any);
-    }
-  }
-  return undefined;
+  // 先精确匹配完整路径，避免 /oa/leave/index 误命中 /bpm/oa/leave/index
+  const normalizedPath = componentPath.replace(/^\/+/, '');
+  const key =
+    [
+      `../views/${normalizedPath}`,
+      `../views/${normalizedPath}.vue`,
+      `../views/${normalizedPath}.tsx`,
+    ].find((item) => item in modules) ??
+    Object.keys(modules).find((item) => item.includes(componentPath));
+  // 使用异步组件的方式来动态加载组件
+  return key ? defineAsyncComponent(modules[key] as any) : undefined;
 }
 
 export const getRawRoute = (

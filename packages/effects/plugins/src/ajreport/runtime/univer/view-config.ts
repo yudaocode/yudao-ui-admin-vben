@@ -14,7 +14,7 @@ export interface AjExcelParamConfig {
 
 /**
  * Excel 专属的查看设置：设计器保存在工作簿快照 custom 的 ajViewConfig 键，随 content 往返，
- * 管理端预览、匿名分享、导出都读同一份（同后端 AjUniverSnapshotUtil#KEY_CUSTOM_VIEW_CONFIG）；没有该键时与旧报表行为一致
+ * 管理端预览、匿名分享、导出都读同一份；没有该键时与旧报表行为一致
  */
 export interface AjExcelViewConfig {
   params?: Record<string, Record<string, AjExcelParamConfig>>; // { 数据集编码: { 参数名: 设置 } }
@@ -34,10 +34,10 @@ export interface AjExcelPaginationConfig {
   pageSize?: number; // 每页行数（不含表头），默认见 AJ_EXCEL_PAGE_SIZES[0]
 }
 
-/** 查看设置在快照 custom 里的键，同后端 AjUniverSnapshotUtil#KEY_CUSTOM_VIEW_CONFIG */
+/** 查看设置在快照 custom 里的键 */
 export const VIEW_CONFIG_KEY = 'ajViewConfig';
 
-/** 绘图资源的名称，同后端 AjUniverSnapshotUtil#RESOURCE_DRAWING */
+/** 绘图资源的名称 */
 export const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN';
 
 /** 解析报表内容（Univer 工作簿快照的 JSON 字符串）；为空、不是对象时返回 null */

@@ -7,6 +7,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import {
   ElAvatar,
@@ -21,7 +22,7 @@ import {
 
 import { getManagerGroupMemberList } from '#/api/im/manager/group';
 import { DictTag } from '#/components/dict-tag';
-import { formatDateTimeText, formatUserLabel } from '#/views/im/utils';
+import { formatUserLabel } from '#/views/im/utils';
 
 const visible = ref(false);
 const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
@@ -91,7 +92,7 @@ defineExpose({ open });
         {{ detailData.notice || '-' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="创建时间" :span="2">
-        {{ formatDateTimeText(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </ElDescriptionsItem>
     </ElDescriptions>
 
@@ -140,12 +141,12 @@ defineExpose({ open });
       </ElTableColumn>
       <ElTableColumn label="入群时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.joinTime) }}
+          {{ formatDateTime(row.joinTime) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="退群时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.quitTime) }}
+          {{ formatDateTime(row.quitTime) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="禁言状态" width="180">
@@ -155,7 +156,7 @@ defineExpose({ open });
           >
             <ElTag type="danger">禁言中</ElTag>
             <div class="mt-1 text-xs text-gray-400">
-              {{ formatDateTimeText(row.muteEndTime) }}
+              {{ formatDateTime(row.muteEndTime) }}
             </div>
           </template>
           <span v-else>-</span>

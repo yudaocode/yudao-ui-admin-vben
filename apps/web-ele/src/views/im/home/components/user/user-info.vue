@@ -11,6 +11,7 @@ import { confirm } from '@vben/common-ui';
 import { DICT_TYPE, ImFriendAddSource } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon as Icon } from '@vben/icons';
+import { formatDateWithPattern } from '@vben/utils';
 
 import {
   ElButton,
@@ -23,7 +24,6 @@ import {
 } from 'element-plus';
 
 import { getSimpleUser } from '#/api/system/user';
-import { formatDate } from '#/views/im/utils';
 
 import {
   getGenderColor,
@@ -444,7 +444,7 @@ async function handleDeleteFriend() {
             添加时间
           </span>
           <span class="flex-1 min-w-0 truncate text-[var(--ant-color-text)]">
-            {{ formatDate(new Date(friendInfo.addTime), 'YYYY-MM-DD') }}
+            {{ formatDateWithPattern(friendInfo.addTime, 'YYYY-MM-DD') }}
           </span>
         </div>
       </template>

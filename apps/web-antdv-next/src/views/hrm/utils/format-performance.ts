@@ -3,9 +3,10 @@ import type { HrmPerformancePlanApi } from '#/api/hrm/performance/plan';
 import {
   HrmPerformanceAppealTimeoutAction,
   HrmPerformanceCycleTypeOptions,
+  HrmPerformanceQuotaSettingType,
   HrmPerformanceRaterType,
 } from '@vben/constants';
-import { formatDateTime } from '@vben/utils';
+import { formatDate } from '@vben/utils';
 
 /** 格式化绩效评分人层级 */
 export function formatHrmPerformanceRaterLevel(
@@ -53,8 +54,8 @@ export function formatHrmPerformanceCycleType(type?: number): string {
 
 /** 格式化绩效指标制定方式 */
 export function formatHrmPerformanceQuotaSettingType(type?: number): string {
-  if (type === 1) return '系统制定';
-  return type === 2 ? '员工制定' : '';
+  if (type === HrmPerformanceQuotaSettingType.SYSTEM) return '系统制定';
+  return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : '';
 }
 
 /** 格式化绩效申诉超期处理方式 */
@@ -87,7 +88,7 @@ export function formatHrmPerformanceDateRange(
   endDate?: Date | number | string,
 ): string {
   if (!startDate && !endDate) return '';
-  const start = startDate ? formatDateTime(startDate).slice(0, 10) : '';
-  const end = endDate ? formatDateTime(endDate).slice(0, 10) : '';
+  const start = startDate ? formatDate(startDate) : '';
+  const end = endDate ? formatDate(endDate) : '';
   return `${start} 至 ${end}`;
 }

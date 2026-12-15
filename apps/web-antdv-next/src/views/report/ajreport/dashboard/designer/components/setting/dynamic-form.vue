@@ -229,7 +229,7 @@ const commitText = (name: string) => {
   changed(normalizeText(formData.value[name], name), name);
 };
 
-/** 点清除图标（事件类型为 click）时立即提交空值，与源 clearable 行为一致 */
+/** 点清除图标（事件类型为 click）时立即提交空值 */
 const handleTextChange = (event: Event, name: string) => {
   if (event.type === 'click') {
     commitText(name);

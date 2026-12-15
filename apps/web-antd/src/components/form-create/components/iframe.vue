@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 
-import { isUrl } from '#/utils';
+import { isUrl } from '@vben/utils';
 
 defineOptions({ name: 'IframeComponent' });
 

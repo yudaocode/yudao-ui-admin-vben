@@ -2,12 +2,11 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { IotDataSinkTypeEnum } from '@vben/constants';
 import { isEmpty } from '@vben/utils';
 
 import { useVModel } from '@vueuse/core';
 import { ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus';
-
-import { IotDataSinkTypeEnum } from '#/api/iot/rule/data/sink';
 
 import KeyValueEditor from './key-value-editor.vue';
 

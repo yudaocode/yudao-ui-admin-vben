@@ -1,3 +1,5 @@
+import { getLastWeekRange } from '@vben/utils';
+
 import dayjs from 'dayjs';
 
 import { $t } from '#/locales';
@@ -9,7 +11,10 @@ export function getRangePickerDefaultProps() {
     format: 'YYYY-MM-DD HH:mm:ss',
     // 绑定值的格式。 不指定则绑定值为 Date 对象
     valueFormat: 'YYYY-MM-DD HH:mm:ss',
-    defaultTime: [new Date('1 00:00:00'), new Date('1 23:59:59')],
+    defaultTime: [
+      new Date(2000, 0, 1, 0, 0, 0),
+      new Date(2000, 0, 1, 23, 59, 59),
+    ],
     // 输入框提示文字
     startPlaceholder: $t('utils.rangePicker.beginTime'),
     endPlaceholder: $t('utils.rangePicker.endTime'),
@@ -56,12 +61,7 @@ export function getRangePickerDefaultProps() {
       },
       {
         text: $t('utils.rangePicker.lastWeek'),
-        value: () => {
-          return [
-            dayjs().subtract(1, 'week').startOf('day'),
-            dayjs().endOf('day'),
-          ];
-        },
+        value: () => getLastWeekRange(),
       },
       {
         text: $t('utils.rangePicker.thisMonth'),

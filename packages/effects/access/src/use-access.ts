@@ -3,9 +3,9 @@ import { computed } from 'vue';
 import { preferences, updatePreferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 
-/** 全部操作权限，对齐 Vue3 v-hasPermi 的 *:*:*，只认后端实际下发的权限码 */
+/** 全部操作权限 *:*:*，只认后端实际下发的权限码 */
 const ALL_PERMISSION = '*:*:*';
-/** 超级管理员角色，对齐 Vue3 v-hasRole / checkRole，只认后端实际下发的角色标识 */
+/** 超级管理员角色，只认后端实际下发的角色标识 */
 const SUPER_ADMIN = 'super_admin';
 
 /**

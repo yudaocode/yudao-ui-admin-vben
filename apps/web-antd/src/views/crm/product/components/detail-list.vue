@@ -22,7 +22,7 @@ const props = defineProps<{
 
 const discountPercent = ref(0);
 const totalProductPrice = ref(0);
-const totalPrice = ref<number>(); // 实际金额，取接口值，与服务端舍入一致
+const totalPrice = ref<number>(); // 实际金额，取接口返回的舍入结果
 
 const [Grid] = useVbenVxeGrid({
   gridOptions: {
@@ -69,7 +69,9 @@ const [Grid] = useVbenVxeGrid({
         {{ `整单折扣：${formatPercent(discountPercent)}%` }}
       </span>
       <span class="font-bold text-red-500">
-        {{ `实际金额：${totalPrice == null ? '' : `${formatYuan(totalPrice)}元`}` }}
+        {{
+          `实际金额：${totalPrice == null ? '' : `${formatYuan(totalPrice)}元`}`
+        }}
       </span>
     </div>
   </div>

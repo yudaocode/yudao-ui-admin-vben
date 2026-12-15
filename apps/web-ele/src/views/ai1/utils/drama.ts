@@ -2,9 +2,7 @@
  * AI 短剧：画幅、转场等选项，候选图、工作台步骤、任务状态用的工具方法
  */
 import type { AiDramaVisualAssetRespVO } from '#/api/ai1/creation/drama/asset';
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 
 import {
   AiDramaProjectStatusEnum,
@@ -14,9 +12,16 @@ import {
 } from '@vben/constants';
 
 /** 画幅 */
-export const DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '1:1', '3:4', '4:3'];
+export const DRAMA_ASPECT_RATIOS = [
+  '9:16',
+  '16:9',
+  '4:3',
+  '3:4',
+  '1:1',
+  '21:9',
+];
 
-/** 转场：与后端 AiDramaTransitionTypeEnum 一致 */
+/** 转场 */
 export const DRAMA_TRANSITION_NONE = 0;
 export const DRAMA_TRANSITIONS = [
   { label: '无', value: DRAMA_TRANSITION_NONE },

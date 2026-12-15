@@ -19,11 +19,11 @@ export type ParamRow = AjDataSetParam & { nameLocked?: boolean };
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
 export type TransformRow = AjDataSetTransform & { key: number };
 
-/** 经 HTTP 请求执行的数据源类型，与后端 AjDataSourceTypeEnum 的 Family.HTTP 一致 */
+/** 经 HTTP 请求执行的数据源类型 */
 const AJ_HTTP_DATA_SOURCE_TYPES = new Set(['elasticsearch_sql', 'http']);
-/** MongoDB 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.MONGODB 一致 */
+/** MongoDB 数据源类型 */
 const AJ_MONGODB_DATA_SOURCE_TYPES = new Set(['mongodb']);
-/** Redis 数据源类型，与后端 AjDataSourceTypeEnum 的 Family.REDIS 一致 */
+/** Redis 数据源类型 */
 const AJ_REDIS_DATA_SOURCE_TYPES = new Set(['redis']);
 
 /** 数据源类型转执行方式；数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库 */
@@ -123,7 +123,7 @@ export const AJ_PARAM_KIND_USAGE: Record<SqlParamHintKind, string> = {
   login: `取数时由服务端按当前登录用户写入；匿名分享时为 NULL，单独写 \${名}、'\${名}'、in (\${名}) 时比较不成立；与其他文字混写在引号里时为文本 null`,
 };
 
-/** 登录用户变量：SQL 数据集取数时由服务端写入当前管理后台登录用户，同后端 AjDataSetServiceImpl 的 LOGIN_* 常量 */
+/** 登录用户变量：SQL 数据集取数时由服务端写入当前管理后台登录用户 */
 export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
   {
     name: 'loginUserId',
@@ -249,7 +249,7 @@ export const AJ_MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
   </choose>
 </where>`;
 
-/** 结果缓存说明，同后端 AjDataSetServiceImpl#buildResultCacheKey */
+/** 结果缓存说明 */
 export const AJ_CACHE_TIME_TIP =
   '0 为不缓存。只对关系型数据库数据源、不含 JS/Groovy 脚本的数据集，在后台登录用户取数时生效；' +
   '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存';

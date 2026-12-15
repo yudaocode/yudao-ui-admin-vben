@@ -7,6 +7,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import {
   ElDescriptions,
@@ -19,7 +20,6 @@ import {
 import { getManagerRtcCallParticipantList } from '#/api/im/manager/rtc';
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatDateTimeText,
   formatGroupLabel,
   formatUserLabel,
   resolveCallDuration,
@@ -91,13 +91,13 @@ defineExpose({ open });
         <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发起时间">
-        {{ formatDateTimeText(detailData.startTime) }}
+        {{ formatDateTime(detailData.startTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="接通时间">
-        {{ formatDateTimeText(detailData.acceptTime) }}
+        {{ formatDateTime(detailData.acceptTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="结束时间">
-        {{ formatDateTimeText(detailData.endTime) }}
+        {{ formatDateTime(detailData.endTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="通话时长">{{ duration }}</ElDescriptionsItem>
     </ElDescriptions>
@@ -132,17 +132,17 @@ defineExpose({ open });
       </ElTableColumn>
       <ElTableColumn label="被邀请时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.inviteTime) }}
+          {{ formatDateTime(row.inviteTime) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="接听时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.acceptTime) }}
+          {{ formatDateTime(row.acceptTime) }}
         </template>
       </ElTableColumn>
       <ElTableColumn label="离开时间" width="180">
         <template #default="{ row }">
-          {{ formatDateTimeText(row.leaveTime) }}
+          {{ formatDateTime(row.leaveTime) }}
         </template>
       </ElTableColumn>
     </ElTable>

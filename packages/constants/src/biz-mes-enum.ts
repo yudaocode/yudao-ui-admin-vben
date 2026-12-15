@@ -211,7 +211,7 @@ export const MesWmStockTakingParamTypeEnum = {
   QUALITY_STATUS: 900,
 } as const;
 
-/** MES 生产工单状态枚举（独立于通用单据状态，对齐后端 MesProWorkOrderStatusEnum） */
+/** MES 生产工单状态枚举（独立于通用单据状态） */
 export const MesProWorkOrderStatusEnum = {
   PREPARE: 0, // 草稿
   CONFIRMED: 1, // 已确认
@@ -248,7 +248,7 @@ export const MesProFeedbackStatusEnum = {
   CANCELED: MesOrderStatusConstants.CANCELLED,
 } as const;
 
-/** MES 流转卡状态枚举（复用工单状态值，对齐后端 MesProWorkOrderStatusEnum） */
+/** MES 流转卡状态枚举（复用工单状态值） */
 export const MesProCardStatusEnum = {
   PREPARE: 0, // 草稿
   CONFIRMED: 1, // 已确认
@@ -303,7 +303,7 @@ export const MesWmOutsourceIssueStatusEnum = {
   APPROVING: MesOrderStatusConstants.APPROVING,
   APPROVED: MesOrderStatusConstants.APPROVED,
   FINISHED: MesOrderStatusConstants.FINISHED,
-  CANCELLED: MesOrderStatusConstants.CANCELLED,
+  CANCELED: MesOrderStatusConstants.CANCELLED,
 } as const;
 
 /** MES 外协入库单状态枚举 */

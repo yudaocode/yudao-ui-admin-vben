@@ -5,7 +5,11 @@ import type { DescriptionItemSchema } from '#/components/description';
 
 import { h } from 'vue';
 
-import { DICT_TYPE } from '@vben/constants';
+import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
+  DICT_TYPE,
+} from '@vben/constants';
 import { getStringDictOptions } from '@vben/hooks';
 import { formatDateTime } from '@vben/utils';
 
@@ -13,8 +17,6 @@ import { getSimpleUserList } from '#/api/system/user';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
   formatSpeechSize,
   formatSpeechSpeed,
   getSpeechFormatLabel,

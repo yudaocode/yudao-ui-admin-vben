@@ -4,17 +4,14 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { AiSpeechStatusEnum, AiSpeechStatusLabels } from '@vben/constants';
 
 import { ElLoading, ElMessage, ElTag } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSpeech, getSpeechPage } from '#/api/ai1/creation/speech';
 import { $t } from '#/locales';
-import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
-  isSpeechRunning,
-} from '#/views/ai1/utils';
+import { isSpeechRunning } from '#/views/ai1/utils';
 
 import {
   getSpeechStatusTagType,

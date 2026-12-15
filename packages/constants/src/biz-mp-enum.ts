@@ -55,7 +55,7 @@ export enum MessageType {
   WXCARD = 'wxcard', // 卡券消息
 }
 
-/** 素材类型枚举（与后端 MpMaterialDO.type 一致，为字符串） */
+/** 素材类型枚举（取值为字符串） */
 export enum MaterialType {
   IMAGE = 'image', // 图片
   VOICE = 'voice', // 语音
@@ -63,7 +63,7 @@ export enum MaterialType {
   THUMB = 'thumb', // 缩略图
 }
 
-/** 菜单类型枚举（与后端 MpMenuDO.type 的 WxConsts.MenuButtonType 一致） */
+/** 菜单类型枚举（取值来自 WxConsts.MenuButtonType） */
 export enum MenuType {
   ARTICLE_VIEW_LIMITED = 'article_view_limited', // 跳转图文消息
   CLICK = 'click', // 点击推事件

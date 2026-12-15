@@ -23,7 +23,7 @@ import WidgetSelect from '../components/widgets/form/widget-select.vue';
 import TableExportDialog from '../components/widgets/texts/table-export-dialog.vue';
 import TablePagination from '../components/widgets/texts/table-pagination.vue';
 
-/** 大屏运行时的提示（同 Vue3 源 useMessage：ElMessage、ElMessageBox、ElNotification） */
+/** 大屏运行时的提示：ElMessage、ElMessageBox、ElNotification */
 export const dashboardMessage: AjDashboardHostMessage = {
   info: (content) => ElMessage.info(content),
   error: (content) => ElMessage.error(content),

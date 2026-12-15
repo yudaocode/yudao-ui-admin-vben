@@ -124,7 +124,7 @@ export function formatHrmDateTime(
 
 /** 格式化 HRM 日期 */
 export function formatHrmDate(value?: Date | null | number | string): string {
-  return formatHrmDateTime(value);
+  return formatDate(value ?? undefined);
 }
 
 /** 格式化 HRM 日期范围 */

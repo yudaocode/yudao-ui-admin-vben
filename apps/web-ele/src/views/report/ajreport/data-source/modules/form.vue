@@ -43,7 +43,7 @@ const isUpdate = ref(false); // 打开时即确定，避免修改时详情返回
 const typeList = ref<AjDataSourceTypeRespVO[]>([]); // 各类型的连接项定义：只按 type 取 fields
 const currentType = ref<string>();
 const testLoading = ref(false); // 测试连接中
-const testPassed = ref(false); // 当前连接配置是否已测试通过：同源，测试成功后方可保存
+const testPassed = ref(false); // 当前连接配置是否已测试通过：测试成功后方可保存
 
 /** 指定类型的连接项定义 */
 function getTypeFields(type?: string) {
@@ -85,7 +85,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-/** 用户切换类型：连接项、第三方鉴权重置为新类型的默认值（同源） */
+/** 用户切换类型：连接项、第三方鉴权重置为新类型的默认值 */
 async function handleTypeChange(type: string) {
   await formApi.setValues(
     getConnectionDefaultValues(type, getTypeFields(type)),
@@ -220,7 +220,7 @@ const [Modal, modalApi] = useVbenModal({
         formData.value = await getDataSource(data.id);
         await formApi.setValues(buildFormValues(formData.value));
       } else {
-        // 新增时，默认选中字典的第一个类型（同源），并设置它的连接项、第三方鉴权默认值
+        // 新增时，默认选中字典的第一个类型，并设置它的连接项、第三方鉴权默认值
         const type = getStringDictOptions(
           DICT_TYPE.REPORT_AJ_DATA_SOURCE_TYPE,
         )[0]?.value;

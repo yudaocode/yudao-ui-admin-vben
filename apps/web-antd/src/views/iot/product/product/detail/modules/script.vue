@@ -81,15 +81,11 @@ watch(
   { immediate: true },
 );
 
-let hashToken = 0; // 已保存内容的 hash 短码
+/** 已保存内容变化时，重新计算 hash 短码 */
 watch(
   savedContent,
   async (content) => {
-    const token = ++hashToken;
-    const hash = await sha256ShortHash(content);
-    if (token === hashToken) {
-      shortHash.value = hash;
-    }
+    shortHash.value = await sha256ShortHash(content);
   },
   { immediate: true },
 );

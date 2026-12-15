@@ -9,12 +9,16 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 import { inject, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmNodeTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElInput, ElTabPane, ElTabs, ElText, ElTooltip } from 'element-plus';
 
-import { FieldPermissionType, START_USER_BUTTON_SETTING } from '../../consts';
+import { START_USER_BUTTON_SETTING } from '../../consts';
 import {
   useFormFieldsPermission,
   useNodeName,
@@ -47,7 +51,7 @@ const {
   fieldsPermissionConfig,
   getNodeConfigFormFields,
   getFieldsPermission,
-} = useFormFieldsPermission(FieldPermissionType.WRITE);
+} = useFormFieldsPermission(BpmFieldPermissionType.WRITE);
 
 function getUserNicknames(userIds: number[]): string {
   if (!userIds || userIds.length === 0) {

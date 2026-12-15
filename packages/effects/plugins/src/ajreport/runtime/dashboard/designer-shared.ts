@@ -2,7 +2,7 @@
  * 大屏设计器界面共用的业务逻辑（@vben/plugins/ajreport/dashboard/designer-shared）。
  *
  * 设计器的左侧栏、顶部按钮区、右侧配置面板和各配置项编辑器按宿主的组件库写在宿主应用里（见 host/ui.ts 的
- * AjDashboardDesignerUi），目录、职责同 Vue3 源的 designer/components；它们用到的取数接口、权限、提示、
+ * AjDashboardDesignerUi）；它们用到的取数接口、权限、提示、
  * 联动与字段映射、表格列与条件、快捷键清单、撤销历史等业务逻辑从这里取，与运行时用的是同一份，不在宿主里另写。
  * 这里只转出业务逻辑和不依赖组件库的小部件（Icon、JSON 编辑器），不包装组件库的控件。
  */

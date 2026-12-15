@@ -448,7 +448,7 @@ export const MJ_BLEND_DIMENSIONS = [
 export const MJ_IMAGE_MAX_MB = 10; // MJ 输入图片的单张上限
 export const MJ_IMAGE_ACCEPT = ['png', 'jpg', 'jpeg', 'webp']; // MJ 输入图片的文件后缀
 
-/** MJ 提示词预览：与后端 AiImageServiceImpl#buildMidjourneyPrompt 拼接规则一致 */
+/** 拼接 MJ 提示词预览 */
 export function buildMidjourneyPrompt(req: {
   aspectRatio: string;
   characterWeight?: number;

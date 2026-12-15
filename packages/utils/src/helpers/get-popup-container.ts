@@ -27,7 +27,8 @@ export function getVxePopupContainer(
 ): HTMLElement {
   let selector = 'div.vxe-table--body-wrapper.body--wrapper';
   if (id) {
-    selector = `div#${id} ${selector}`;
+    // 转义 id，避免数字开头或含特殊字符时选择器非法、querySelector 抛错
+    selector = `div#${CSS.escape(id)} ${selector}`;
   }
   // 挂载到vxe-table的滚动区域
   const vxeTableContainerNode = document.querySelector(selector);

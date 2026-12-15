@@ -5,6 +5,7 @@ import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import { onMounted, ref } from 'vue';
 
+import { TimeRangeTypeEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 import { fenToYuan } from '@vben/utils';
 
@@ -13,10 +14,7 @@ import { ElCard, ElRadio, ElRadioGroup } from 'element-plus';
 
 import { getOrderCountTrendComparison } from '#/api/mall/statistics/trade';
 
-import {
-  getTradeTrendChartOptions,
-  TimeRangeTypeEnum,
-} from './trade-trend-chart-options';
+import { getTradeTrendChartOptions } from './trade-trend-chart-options';
 
 /** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' });

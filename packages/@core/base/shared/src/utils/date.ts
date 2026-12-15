@@ -114,7 +114,7 @@ export function dateColumnFormatter(
   _column: any,
   cellValue: any,
 ): string {
-  return cellValue ? formatDate(cellValue) || '' : '';
+  return formatDate(cellValue);
 }
 
 /**

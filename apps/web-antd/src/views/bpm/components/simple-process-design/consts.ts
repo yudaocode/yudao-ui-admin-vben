@@ -1,4 +1,9 @@
-import { BpmNodeTypeEnum, BpmTaskStatusEnum } from '@vben/constants';
+import {
+  BpmCandidateStrategyEnum,
+  BpmNodeTypeEnum,
+  BpmTaskOperationButtonTypeEnum,
+  BpmTaskStatusEnum,
+} from '@vben/constants';
 
 interface DictDataType {
   label: string;
@@ -43,18 +48,6 @@ export enum ApproveMethodType {
   SEQUENTIAL_APPROVE = 4,
 }
 
-export enum NodeId {
-  /**
-   * 发起人节点 Id
-   */
-  END_EVENT_NODE_ID = 'EndEvent',
-
-  /**
-   * 发起人节点 Id
-   */
-  START_USER_NODE_ID = 'StartUserNode',
-}
-
 // 条件配置类型 （ 用于条件节点配置 ）
 export enum ConditionType {
   /**
@@ -66,38 +59,6 @@ export enum ConditionType {
    * 条件规则
    */
   RULE = 2,
-}
-
-// 操作按钮类型枚举 (用于审批节点)
-export enum OperationButtonType {
-  /**
-   * 通过
-   */
-  APPROVE = 1,
-  /**
-   * 拒绝
-   */
-  REJECT = 2,
-  /**
-   * 转办
-   */
-  TRANSFER = 3,
-  /**
-   * 委派
-   */
-  DELEGATE = 4,
-  /**
-   * 加签
-   */
-  ADD_SIGN = 5,
-  /**
-   * 退回
-   */
-  RETURN = 6,
-  /**
-   * 抄送
-   */
-  COPY = 7,
 }
 
 // 审批拒绝类型枚举
@@ -198,24 +159,6 @@ export enum TimeUnitType {
 }
 
 /**
- * 表单权限的枚举
- */
-export enum FieldPermissionType {
-  /**
-   * 隐藏
-   */
-  NONE = '3',
-  /**
-   * 只读
-   */
-  READ = '1',
-  /**
-   * 编辑
-   */
-  WRITE = '2',
-}
-
-/**
  * 延迟类型
  */
 export enum DelayTypeEnum {
@@ -290,70 +233,6 @@ export enum ChildProcessMultiInstanceSourceTypeEnum {
    * 多选表单
    */
   MULTIPLE_FORM = 3,
-}
-
-// 候选人策略枚举 （ 用于审批节点。抄送节点 )
-export enum CandidateStrategy {
-  /**
-   * 指定角色
-   */
-  ROLE = 10,
-  /**
-   * 部门成员
-   */
-  DEPT_MEMBER = 20,
-  /**
-   * 部门的负责人
-   */
-  DEPT_LEADER = 21,
-  /**
-   * 指定岗位
-   */
-  POST = 22,
-  /**
-   * 连续多级部门的负责人
-   */
-  MULTI_LEVEL_DEPT_LEADER = 23,
-  /**
-   * 指定用户
-   */
-  USER = 30,
-  /**
-   * 审批人自选
-   */
-  APPROVE_USER_SELECT = 34,
-  /**
-   * 发起人自选
-   */
-  START_USER_SELECT = 35,
-  /**
-   * 发起人自己
-   */
-  START_USER = 36,
-  /**
-   * 发起人部门负责人
-   */
-  START_USER_DEPT_LEADER = 37,
-  /**
-   * 发起人连续多级部门的负责人
-   */
-  START_USER_MULTI_LEVEL_DEPT_LEADER = 38,
-  /**
-   * 指定用户组
-   */
-  USER_GROUP = 40,
-  /**
-   * 表单内用户字段
-   */
-  FORM_USER = 50,
-  /**
-   * 表单内部门负责人
-   */
-  FORM_DEPT_LEADER = 51,
-  /**
-   * 流程表达式
-   */
-  EXPRESSION = 60,
 }
 
 export enum BpmHttpRequestParamTypeEnum {
@@ -486,7 +365,7 @@ export type RouterSetting = {
 export type ButtonSetting = {
   displayName: string;
   enable: boolean;
-  id: OperationButtonType;
+  id: BpmTaskOperationButtonTypeEnum;
 };
 
 /**
@@ -674,33 +553,33 @@ NODE_DEFAULT_NAME.set(BpmNodeTypeEnum.CHILD_PROCESS_NODE, '子流程');
 
 // 候选人策略。暂时不从字典中取。 后续可能调整。控制显示顺序
 export const CANDIDATE_STRATEGY: DictDataType[] = [
-  { label: '指定成员', value: CandidateStrategy.USER },
-  { label: '指定角色', value: CandidateStrategy.ROLE },
-  { label: '指定岗位', value: CandidateStrategy.POST },
-  { label: '部门成员', value: CandidateStrategy.DEPT_MEMBER },
-  { label: '部门负责人', value: CandidateStrategy.DEPT_LEADER },
+  { label: '指定成员', value: BpmCandidateStrategyEnum.USER },
+  { label: '指定角色', value: BpmCandidateStrategyEnum.ROLE },
+  { label: '指定岗位', value: BpmCandidateStrategyEnum.POST },
+  { label: '部门成员', value: BpmCandidateStrategyEnum.DEPT_MEMBER },
+  { label: '部门负责人', value: BpmCandidateStrategyEnum.DEPT_LEADER },
   {
     label: '连续多级部门负责人',
-    value: CandidateStrategy.MULTI_LEVEL_DEPT_LEADER,
+    value: BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER,
   },
-  { label: '发起人自选', value: CandidateStrategy.START_USER_SELECT },
-  { label: '审批人自选', value: CandidateStrategy.APPROVE_USER_SELECT },
-  { label: '发起人本人', value: CandidateStrategy.START_USER },
+  { label: '发起人自选', value: BpmCandidateStrategyEnum.START_USER_SELECT },
+  { label: '审批人自选', value: BpmCandidateStrategyEnum.APPROVE_USER_SELECT },
+  { label: '发起人本人', value: BpmCandidateStrategyEnum.START_USER },
   {
     label: '发起人部门负责人',
-    value: CandidateStrategy.START_USER_DEPT_LEADER,
+    value: BpmCandidateStrategyEnum.START_USER_DEPT_LEADER,
   },
   {
     label: '发起人连续部门负责人',
-    value: CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER,
+    value: BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER,
   },
-  { label: '用户组', value: CandidateStrategy.USER_GROUP },
-  { label: '表单内用户字段', value: CandidateStrategy.FORM_USER },
+  { label: '用户组', value: BpmCandidateStrategyEnum.USER_GROUP },
+  { label: '表单内用户字段', value: BpmCandidateStrategyEnum.FORM_USER },
   {
     label: '表单内部门负责人',
-    value: CandidateStrategy.FORM_DEPT_LEADER,
+    value: BpmCandidateStrategyEnum.FORM_DEPT_LEADER,
   },
-  { label: '流程表达式', value: CandidateStrategy.EXPRESSION },
+  { label: '流程表达式', value: BpmCandidateStrategyEnum.EXPRESSION },
 ];
 // 审批节点 的审批类型
 export const APPROVE_TYPE: DictDataType[] = [
@@ -808,42 +687,114 @@ export const COMPARISON_OPERATORS: DictDataType[] = [
 ];
 // 审批操作按钮名称
 export const OPERATION_BUTTON_NAME = new Map<number, string>();
-OPERATION_BUTTON_NAME.set(OperationButtonType.APPROVE, '通过');
-OPERATION_BUTTON_NAME.set(OperationButtonType.REJECT, '拒绝');
-OPERATION_BUTTON_NAME.set(OperationButtonType.TRANSFER, '转办');
-OPERATION_BUTTON_NAME.set(OperationButtonType.DELEGATE, '委派');
-OPERATION_BUTTON_NAME.set(OperationButtonType.ADD_SIGN, '加签');
-OPERATION_BUTTON_NAME.set(OperationButtonType.RETURN, '退回');
-OPERATION_BUTTON_NAME.set(OperationButtonType.COPY, '抄送');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.APPROVE, '通过');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.REJECT, '拒绝');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.TRANSFER, '转办');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.DELEGATE, '委派');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.ADD_SIGN, '加签');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.RETURN, '退回');
+OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.COPY, '抄送');
 
 // 默认的按钮权限设置
 export const DEFAULT_BUTTON_SETTING: ButtonSetting[] = [
-  { id: OperationButtonType.APPROVE, displayName: '通过', enable: true },
-  { id: OperationButtonType.REJECT, displayName: '拒绝', enable: true },
-  { id: OperationButtonType.TRANSFER, displayName: '转办', enable: true },
-  { id: OperationButtonType.DELEGATE, displayName: '委派', enable: true },
-  { id: OperationButtonType.ADD_SIGN, displayName: '加签', enable: true },
-  { id: OperationButtonType.RETURN, displayName: '退回', enable: true },
+  {
+    id: BpmTaskOperationButtonTypeEnum.APPROVE,
+    displayName: '通过',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.REJECT,
+    displayName: '拒绝',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.TRANSFER,
+    displayName: '转办',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.DELEGATE,
+    displayName: '委派',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.ADD_SIGN,
+    displayName: '加签',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.RETURN,
+    displayName: '退回',
+    enable: true,
+  },
 ];
 
 // 办理人默认的按钮权限设置
 export const TRANSACTOR_DEFAULT_BUTTON_SETTING: ButtonSetting[] = [
-  { id: OperationButtonType.APPROVE, displayName: '办理', enable: true },
-  { id: OperationButtonType.REJECT, displayName: '拒绝', enable: false },
-  { id: OperationButtonType.TRANSFER, displayName: '转办', enable: false },
-  { id: OperationButtonType.DELEGATE, displayName: '委派', enable: false },
-  { id: OperationButtonType.ADD_SIGN, displayName: '加签', enable: false },
-  { id: OperationButtonType.RETURN, displayName: '退回', enable: false },
+  {
+    id: BpmTaskOperationButtonTypeEnum.APPROVE,
+    displayName: '办理',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.REJECT,
+    displayName: '拒绝',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.TRANSFER,
+    displayName: '转办',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.DELEGATE,
+    displayName: '委派',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.ADD_SIGN,
+    displayName: '加签',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.RETURN,
+    displayName: '退回',
+    enable: false,
+  },
 ];
 
 // 发起人的按钮权限。暂时定死，不可以编辑
 export const START_USER_BUTTON_SETTING: ButtonSetting[] = [
-  { id: OperationButtonType.APPROVE, displayName: '提交', enable: true },
-  { id: OperationButtonType.REJECT, displayName: '拒绝', enable: false },
-  { id: OperationButtonType.TRANSFER, displayName: '转办', enable: false },
-  { id: OperationButtonType.DELEGATE, displayName: '委派', enable: false },
-  { id: OperationButtonType.ADD_SIGN, displayName: '加签', enable: false },
-  { id: OperationButtonType.RETURN, displayName: '退回', enable: false },
+  {
+    id: BpmTaskOperationButtonTypeEnum.APPROVE,
+    displayName: '提交',
+    enable: true,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.REJECT,
+    displayName: '拒绝',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.TRANSFER,
+    displayName: '转办',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.DELEGATE,
+    displayName: '委派',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.ADD_SIGN,
+    displayName: '加签',
+    enable: false,
+  },
+  {
+    id: BpmTaskOperationButtonTypeEnum.RETURN,
+    displayName: '退回',
+    enable: false,
+  },
 ];
 
 export const MULTI_LEVEL_DEPT: DictDataType[] = [

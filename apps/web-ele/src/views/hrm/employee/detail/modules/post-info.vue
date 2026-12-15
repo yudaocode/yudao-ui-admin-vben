@@ -24,7 +24,7 @@ defineExpose({
 });
 </script>
 <template>
-  <!-- 对齐源 ContentWrap：首块无标题，块间距 15px -->
+  <!-- 首块无标题，块间距 15px -->
   <ElCard :style="{ marginBottom: '15px' }">
     <ElDescriptions border :column="3" size="small">
       <ElDescriptionsItem label="工号">

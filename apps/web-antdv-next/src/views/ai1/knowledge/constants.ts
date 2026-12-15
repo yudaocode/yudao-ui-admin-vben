@@ -1,4 +1,4 @@
-/** AI 知识库相关的枚举、预设与工具，取值与后端保持一致；选项文案走字典 ai1_knowledge_* */
+/** AI 知识库相关的枚举、预设与工具；选项文案走字典 ai1_knowledge_* */
 
 import {
   KnowledgeDedupActionEnum,
@@ -85,7 +85,7 @@ export function formatDuration(ms?: number) {
   return `${(ms / 1000).toFixed(1)} s`;
 }
 
-/** 默认的知识库配置，与后端缺省值一致 */
+/** 默认的知识库配置 */
 export function getDefaultSearchConfig() {
   return {
     topK: 5,

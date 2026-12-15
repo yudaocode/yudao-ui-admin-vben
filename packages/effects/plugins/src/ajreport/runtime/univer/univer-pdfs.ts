@@ -12,7 +12,7 @@ import type { UniverIoCapabilities } from './univer-runtime';
  *    pdf 入口的 view 模式（只读，带 pdf.css）显示它，浏览器下载、打印也用这同一份字节；
  * 3. pdf-workbench 的样式只在设计器页面上，离开时释放（同 docs-workbench）；
  * 4. 字段树：宿主按 { code, name, fields: [字段名] } 传给 mountPdf 的 datasets、handle.setDatasets（入口写到 metadata.datasets，不进撤销栈），
- *    组件把「数据集编码.字段」（单值）或数据集编码（明细表）写到元素的 bindingField，同后端 AjPdfSnapshotFiller；保存前去掉（不写进模板），见 stripHostMetadata。
+ *    组件把「数据集编码.字段」（单值）或数据集编码（明细表）写到元素的 bindingField；保存前去掉（不写进模板），见 stripHostMetadata。
  */
 import {
   attachUniverEntryStyle,
@@ -628,7 +628,7 @@ export const buildAjPdfHostOptions = (
 });
 
 /**
- * 浏览器严格解析 PDF 的选项（io.decodePdf 的第三个参数）：拒绝旋转、裁剪、页面框原点不是 (0, 0) 的页面（同服务端导入 AjPdfImporter），
+ * 浏览器严格解析 PDF 的选项（io.decodePdf 的第三个参数）：拒绝旋转、裁剪、页面框原点不是 (0, 0) 的页面，
  * 表单域固化进底图（固化失败报 PDF_FORM_FLATTEN）
  */
 export const AJ_PDF_DECODE_OPTIONS = {
@@ -817,7 +817,7 @@ export const parsePdfSnapshot = (
   return snapshot;
 };
 
-/** 报表内容（content 列 mediumtext）的上限：JSON 的 UTF-8 字节数，同后端保存、导入的校验 */
+/** 报表内容（content 列 mediumtext）的上限：JSON 的 UTF-8 字节数 */
 export const AJ_PDF_CONTENT_MAX_BYTES = 16_777_215;
 
 /** 快照的 JSON 超过 content 列上限时报错（浏览器导入替换当前内容前检查；服务端导入由后端校验） */
@@ -830,7 +830,7 @@ export const assertContentSize = (snapshot: AjPdfSnapshot) => {
   }
 };
 
-/** 短随机编号，形如 pdf-xxxxxxxx（同后端导入） */
+/** 短随机编号，形如 pdf-xxxxxxxx */
 const randomId = (prefix: string) => {
   const bytes = crypto.getRandomValues(new Uint8Array(4));
   return `${prefix}-${Array.from(bytes, (byte) =>

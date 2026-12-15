@@ -137,7 +137,7 @@ watch(accountSetId, () => init());
 watch(
   () => fmsStore.isAccountSetWritable,
   (writable) => {
-    // 只读账套隐藏选择列，对齐源项目
+    // 只读账套隐藏选择列
     gridApi.grid?.reloadColumn(useGridColumns(writable) || []);
   },
 );
@@ -631,9 +631,7 @@ onMounted(() => {
           class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:border-border [&>div]:min-h-[28px] [&>div]:overflow-hidden [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div]:border-0 [&>div]:border-b [&>div]:border-dashed [&>div]:leading-[28px] [&>div:last-child]:border-b-0"
         >
           <div v-for="entry in row.entries" :key="entry.id">
-            {{
-              formatFmsEntryAmount(entry.debitAmount)
-            }}
+            {{ formatFmsEntryAmount(entry.debitAmount) }}
           </div>
         </div>
       </template>
@@ -642,9 +640,7 @@ onMounted(() => {
           class="[font-family:Arial,sans-serif] [font-variant-numeric:tabular-nums] [&>div]:border-border [&>div]:min-h-[28px] [&>div]:overflow-hidden [&>div]:text-ellipsis [&>div]:whitespace-nowrap [&>div]:border-0 [&>div]:border-b [&>div]:border-dashed [&>div]:leading-[28px] [&>div:last-child]:border-b-0"
         >
           <div v-for="entry in row.entries" :key="entry.id">
-            {{
-              formatFmsEntryAmount(entry.creditAmount)
-            }}
+            {{ formatFmsEntryAmount(entry.creditAmount) }}
           </div>
         </div>
       </template>

@@ -8,6 +8,7 @@ import { ref } from 'vue';
 import { confirm } from '@vben/common-ui';
 import {
   AiDramaStatusEnum,
+  AiDramaTaskTypeEnum,
   DICT_TYPE,
   isAiDramaRunning,
 } from '@vben/constants';
@@ -24,12 +25,7 @@ import {
 import { getSimpleModelList } from '#/api/ai1/model';
 import { DictTag } from '#/components/dict-tag';
 
-import {
-  COMPOSE_TASK_TYPE,
-  STORYBOARD_TASK_TYPE,
-  useTaskGridColumns,
-  useTaskGridFormSchema,
-} from '../task-data';
+import { useTaskGridColumns, useTaskGridFormSchema } from '../task-data';
 
 /** AI 短剧制作管理：生成任务（出图、镜头视频、成片合成） */
 defineOptions({ name: 'AiDramaTaskList' });
@@ -75,7 +71,7 @@ async function handleAction(action: TaskAction, row: AiDramaTaskRespVO) {
   const { text, api } = ACTIONS[action];
   // 成片合成没有保存原来的镜头选择、画幅、旁白、水印：明确告知按什么重新合成
   const tip =
-    action === 'resubmit' && row.type === COMPOSE_TASK_TYPE
+    action === 'resubmit' && row.type === AiDramaTaskTypeEnum.COMPOSE
       ? '将使用全部已完成的镜头、项目画幅与转场重新合成，不含旁白和水印，可能与原合成不同。'
       : '';
   try {
@@ -169,7 +165,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               auth: ['ai1:drama:task'],
               ifShow:
-                row.type === STORYBOARD_TASK_TYPE && isSyncable(row.status),
+                row.type === AiDramaTaskTypeEnum.STORYBOARD &&
+                isSyncable(row.status),
               onClick: handleAction.bind(null, 'sync', row),
             },
             {

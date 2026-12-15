@@ -124,7 +124,7 @@ export function formatHrmDateTime(
 
 /** 格式化 HRM 日期 */
 export function formatHrmDate(value?: Date | null | number | string): string {
-  return formatHrmDateTime(value);
+  return formatDate(value ?? undefined);
 }
 
 /** 格式化 HRM 日期范围 */
@@ -157,8 +157,8 @@ export function formatHrmYearMonth(
 }
 
 /** 格式化 HRM 月份 */
-export function formatHrmMonth(value?: null | number): string {
-  if (value === undefined || value === null) {
+export function formatHrmMonth(value?: Date | null | number | string): string {
+  if (value === undefined || value === null || value === '') {
     return '';
   }
   const text = formatDateTime(value);

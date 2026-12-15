@@ -208,7 +208,7 @@ const components = [
   ApiSelect,
   ImagesUpload,
   DictSelect,
-  Tinymce, // 字段只读权限、表单禁用传 disabled，设计器的「是否只读」传 readonly，与 Vue3 一致
+  Tinymce, // 字段只读权限、表单禁用传 disabled，设计器的「是否只读」传 readonly
   FcImageUpload,
   FcFileUpload,
   IframeComponent,

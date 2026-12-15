@@ -18,6 +18,7 @@ import {
   IM_AT_ALL_USER_ID,
   ImConversationType,
   ImFriendAddSource,
+  SystemUserSexEnum,
 } from '@vben/constants';
 import { useUserStore } from '@vben/stores';
 
@@ -27,12 +28,6 @@ import { useGroupStore } from '../home/store/group-store';
 import { useImUiStore } from '../home/store/ui-store';
 import { getCurrentUserId } from './auth';
 import { IM_AT_ALL_NICKNAME } from './constants';
-
-const SystemUserSexEnum = {
-  FEMALE: 2,
-  MALE: 1,
-  UNKNOWN: 0,
-} as const;
 
 // 候选缺失场景的稳定空数组；让 textMentions computed 在非 TEXT / 非群聊 / 无 @ 时返回同一引用，
 // MessageBubble 的 textSegments 才不会跟着无谓重算
@@ -389,7 +384,9 @@ export function getAvatarBgColor(name?: string): string {
   }
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
-    hash += name.codePointAt(i) ?? 0;
+    // 按 UTF-16 码元累加，保证同一名字在三端的底色相同
+    // oxlint-disable-next-line unicorn/prefer-code-point
+    hash += name.charCodeAt(i);
   }
   return AVATAR_BG_COLORS[hash % AVATAR_BG_COLORS.length] || '#909399';
 }

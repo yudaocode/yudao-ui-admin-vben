@@ -1,3 +1,5 @@
+import { getLastWeekRange } from '@vben/utils';
+
 import dayjs from 'dayjs';
 
 import { $t } from '#/locales';
@@ -51,10 +53,7 @@ export function getRangePickerDefaultProps() {
       },
       {
         label: $t('utils.rangePicker.lastWeek'),
-        value: [
-          dayjs().subtract(1, 'week').startOf('day'),
-          dayjs().endOf('day'),
-        ],
+        value: getLastWeekRange(),
       },
     ],
     showTime: {

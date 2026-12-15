@@ -1,18 +1,4 @@
-import { ProtocolTypeEnum } from '#/api/iot/product/product';
-
-/** 透传消息方法 */
-export const IotRawMessageMethodEnum = {
-  RAW_POST: {
-    method: 'thing.raw.post',
-    name: '透传上报',
-    upstream: true,
-  },
-  RAW_PUSH: {
-    method: 'thing.raw.push',
-    name: '透传下发',
-    upstream: false,
-  },
-} as const;
+import { ProtocolTypeEnum } from '@vben/constants';
 
 /** 透传载荷最大字节数 */
 export const RAW_PAYLOAD_MAX_BYTES = 4096;
@@ -26,6 +12,17 @@ export const MODBUS_PDU_MAX_BYTES = 253;
  */
 export const MODBUS_WRITE_FUNCTION_CODES = new Set([5, 6, 15, 16]);
 
+/** 支持透传下发的协议（HTTP、CoAP、OPC UA Client 及未加载的协议不支持） */
+const RAW_PUSH_PROTOCOL_TYPES = new Set<string>([
+  ProtocolTypeEnum.EMQX,
+  ProtocolTypeEnum.MODBUS_TCP_CLIENT,
+  ProtocolTypeEnum.MODBUS_TCP_SERVER,
+  ProtocolTypeEnum.MQTT,
+  ProtocolTypeEnum.TCP,
+  ProtocolTypeEnum.UDP,
+  ProtocolTypeEnum.WEBSOCKET,
+]);
+
 /** 判断是否为 Modbus 协议 */
 export function isModbusProtocol(protocolType?: string) {
   return (
@@ -34,12 +31,9 @@ export function isModbusProtocol(protocolType?: string) {
   );
 }
 
-/** 判断协议是否支持透传下发（HTTP、CoAP 不支持） */
+/** 判断协议是否支持透传下发（HTTP、CoAP、OPC UA Client 及未加载的协议不支持） */
 export function isRawPushSupported(protocolType?: string) {
-  return (
-    protocolType !== ProtocolTypeEnum.HTTP &&
-    protocolType !== ProtocolTypeEnum.COAP
-  );
+  return !!protocolType && RAW_PUSH_PROTOCOL_TYPES.has(protocolType);
 }
 
 /**

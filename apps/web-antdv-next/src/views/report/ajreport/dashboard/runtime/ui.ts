@@ -24,7 +24,7 @@ import WidgetSelect from '../components/widgets/form/widget-select.vue';
 import TableExportDialog from '../components/widgets/texts/table-export-dialog.vue';
 import TablePagination from '../components/widgets/texts/table-pagination.vue';
 
-/** 大屏运行时的提示（同 Vue3 源 useMessage 的用法：消息、取数失败的通知、确认框） */
+/** 大屏运行时的提示：消息、取数失败的通知、确认框 */
 export const dashboardMessage: AjDashboardHostMessage = {
   info: (content) => void message.info(content),
   error: (content) => void message.error(content),

@@ -26,7 +26,7 @@ export const DEVICE_SELECTOR_OPTIONS = {
  * 设备状态汇总；label / value 给业务用，tagType 给 UI 层做颜色映射（不同框架可能各取所需）
  */
 export const IoTDeviceStatusEnum = {
-  // 在线状态：value 与后端场景联动的设备状态条件值一致（"1" 在线、"2" 离线）
+  // 在线状态：value 为场景联动的设备状态条件值（"1" 在线、"2" 离线）
   ONLINE: {
     label: '在线',
     value: '1',
@@ -85,8 +85,28 @@ export const CodecTypeEnum = {
   ALINK: 'Alink', // 阿里云 Alink 协议
 } as const;
 
+/** IoT 协议类型枚举 */
+export enum ProtocolTypeEnum {
+  COAP = 'coap',
+  EMQX = 'emqx',
+  HTTP = 'http',
+  MODBUS_TCP_CLIENT = 'modbus_tcp_client',
+  MODBUS_TCP_SERVER = 'modbus_tcp_server',
+  MQTT = 'mqtt',
+  OPC_UA_CLIENT = 'opc_ua_client',
+  TCP = 'tcp',
+  UDP = 'udp',
+  WEBSOCKET = 'websocket',
+}
+
+/** IoT 序列化类型枚举 */
+export enum SerializeTypeEnum {
+  BINARY = 'binary',
+  JSON = 'json',
+}
+
 // ========== IOT - 告警模块 ==========
-/** IoT 告警接收方式枚举，与后端 IotAlertReceiveTypeEnum 保持一致 */
+/** IoT 告警接收方式枚举 */
 export const IotAlertReceiveTypeEnum = {
   SMS: 1, // 短信
   MAIL: 2, // 邮箱
@@ -737,6 +757,20 @@ export const getByteOrderOptions = (rawDataType: string) => {
   }
   return ModbusByteOrder16Options;
 };
+
+// ========== IOT - 数据流转 ==========
+/** 数据流转目的类型 */
+export const IotDataSinkTypeEnum = {
+  HTTP: 1,
+  TCP: 2,
+  WEBSOCKET: 3,
+  MQTT: 10,
+  DATABASE: 20,
+  REDIS_STREAM: 21,
+  ROCKETMQ: 30,
+  RABBITMQ: 31,
+  KAFKA: 32,
+} as const;
 
 // ========== IOT - Redis 数据目的 ==========
 /** Redis 数据结构 */

@@ -38,7 +38,7 @@ export namespace AuthApi {
 
   /** 扫码登录轮询结果 */
   export interface QrcodePollResult {
-    status: AuthQrcodeStatusEnum;
+    status: number; // 扫码状态，参见 AuthQrcodeStatusEnum 枚举
     login?: LoginResult;
   }
 
@@ -183,12 +183,6 @@ export async function socialLogin(data: AuthApi.SocialLoginParams) {
     '/system/auth/social-login',
     data,
   );
-}
-
-/** 扫码登录状态，与后端 int 枚举一致 */
-export enum AuthQrcodeStatusEnum {
-  WAITING = 0,
-  CONFIRMED = 1,
 }
 
 /** 生成扫码登录二维码 */

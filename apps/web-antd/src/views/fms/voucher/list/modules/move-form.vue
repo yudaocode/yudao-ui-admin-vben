@@ -65,7 +65,7 @@ async function submitForm() {
   const { valid } = await formApi.validate();
   if (!valid) return;
   const values = await formApi.getValues();
-  // 移动到的凭证号必须小于原凭证号，校验逻辑对齐源项目
+  // 移动到的凭证号必须小于原凭证号
   if (values.targetNumber >= values.sourceNumber) {
     message.warning('移动到的凭证号必须小于原凭证号');
     return;

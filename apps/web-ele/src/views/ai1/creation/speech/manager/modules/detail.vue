@@ -25,13 +25,9 @@ const [Descriptions] = useDescription({
   schema: useDetailSchema(),
 });
 
-let loadSeq = 0; // 加载序号：关闭或重新打开后，过期的响应不再回填
-
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      loadSeq++;
-      modalApi.unlock(); // 关闭时解锁：过期的请求不再解锁，避免解掉新请求的锁
       stopPlay();
       detailData.value = undefined;
       return;
@@ -41,13 +37,9 @@ const [Modal, modalApi] = useVbenModal({
     if (!data || !data.id) {
       return;
     }
-    const seq = ++loadSeq;
     modalApi.lock();
     try {
       const speech = await getSpeech(data.id);
-      if (seq !== loadSeq) {
-        return;
-      }
       // 打开期间被删除时，后端返回空
       if (!speech) {
         ElMessage.warning('语音不存在或已删除');
@@ -57,13 +49,9 @@ const [Modal, modalApi] = useVbenModal({
       detailData.value = speech;
     } catch {
       // 失败提示由请求拦截器负责，不留空弹窗
-      if (seq === loadSeq) {
-        await modalApi.close();
-      }
+      await modalApi.close();
     } finally {
-      if (seq === loadSeq) {
-        modalApi.unlock();
-      }
+      modalApi.unlock();
     }
   },
 });

@@ -5,7 +5,7 @@
  * 报表类型、分享有效期的下拉与展示走宿主字典（DICT_TYPE.REPORT_AJ_REPORT_TYPE 等），这里只保留页面分支判断用到的取值。
  */
 
-/** 报表类型取值，与后端 AjReportTypeEnum 一致 */
+/** 报表类型取值 */
 export const AJ_REPORT_TYPE = {
   DASHBOARD: 'screen',
   EXCEL: 'excel',
@@ -21,7 +21,7 @@ export const AJ_DOCUMENT_TYPES: string[] = [
   AJ_REPORT_TYPE.PDF,
 ];
 
-/** 可见范围，与后端一致：0 全部；1 指定用户、角色（创建人始终可见） */
+/** 可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const;
 
 /** 编码类字段允许的字符：英文字母、数字、下划线（大屏、数据报表） */
@@ -31,7 +31,7 @@ export const AJ_CODE_PATTERN = /^\w+$/;
 export const AJ_PRINT_CODE_PATTERN = /^[\w.-]+$/;
 
 /**
- * 大屏 ZIP 导出方式（接口参数 showDataSet），与后端 AjDashboardExportTypeEnum 一致：
+ * 大屏 ZIP 导出方式（接口参数 showDataSet）：
  * 2 是完整包，附带数据集定义 dataset.json，需要数据集查询权限
  */
 export const AJ_DASHBOARD_EXPORT_TYPE = {
@@ -42,7 +42,7 @@ export const AJ_DASHBOARD_EXPORT_TYPE = {
 
 /** 大屏查看器适配方式的查询参数名：只覆盖本次查看、不保存 */
 export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit';
-/** 大屏查看器的适配方式，与后端 AjDashboardFitModeEnum 一致 */
+/** 大屏查看器的适配方式 */
 export const AJ_DASHBOARD_FIT_MODE = {
   CONTAIN: 1,
   WIDTH: 2,
@@ -108,7 +108,7 @@ export function toAjDashboardFitQuery(mode: unknown): string | undefined {
   return AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query;
 }
 
-/** Excel 报表导出类型，同后端 AjExcelExportTypeEnum */
+/** Excel 报表导出类型 */
 export const AJ_EXCEL_EXPORT_TYPE = {
   EXCEL: 'excel',
   PDF: 'pdf',
@@ -218,7 +218,7 @@ export function getReportPermission(
 export type AjReportPage = 'designer' | 'viewer';
 
 /**
- * 预览、设计页面的路由路径（与 Vue3 源的静态路由一致）。
+ * 预览、设计页面的路由路径。
  * 打印模板的预览、设计器路由用 id 作查询参数，其余用 reportCode
  */
 export function getReportPagePath(
@@ -235,7 +235,7 @@ export function getReportPagePath(
   return `/report/aj/dashboard/${page}`;
 }
 
-/** 预览、设计页面的路由名（与 Vue3 源一致）：宿主用 router.hasRoute 判断该页面是否已迁移，未迁移的入口不显示 */
+/** 预览、设计页面的路由名：宿主用 router.hasRoute 判断该页面是否已迁移，未迁移的入口不显示 */
 export function getReportPageRouteName(
   reportType: string | undefined,
   page: AjReportPage,

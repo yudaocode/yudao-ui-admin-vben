@@ -139,7 +139,7 @@ const handlePreset = (hex: string) => {
   if (picked) changeColor(formatRgba(picked));
 };
 
-/** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值，与源 clearable 行为一致 */
+/** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值 */
 const handleInputChange = (event: Event) => {
   if (event.type === 'click' && !colorValue.value) {
     changeColor('');

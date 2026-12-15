@@ -3,11 +3,10 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { h } from 'vue';
 
-import { generateWmsCode } from '@vben/constants';
-
 import { Button } from 'antdv-next';
 
 import { z } from '#/adapter/form';
+import { generateWmsCode } from '#/views/wms/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 /**
  * 招聘职位「年龄要求」组合字段：
- * 最小年龄 + 最大年龄 + 不限，在视觉上合并成一个表单项（对齐源 vue3）。
+ * 最小年龄 + 最大年龄 + 不限，在视觉上合并成一个表单项。
  */
 import { ElCheckbox, ElInputNumber } from 'element-plus';
 
@@ -46,7 +46,7 @@ async function handleUnlimitedChange(checked: boolean | number | string) {
   if (!next) {
     return;
   }
-  // 对齐源表单：勾选不限后清空最小/最大年龄
+  // 勾选不限后清空最小/最大年龄
   emit('update:modelValue', undefined);
   await props.formApi?.setFieldValue('maxAge', undefined);
 }

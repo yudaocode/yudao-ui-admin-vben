@@ -156,7 +156,7 @@ export function useAjExcelChart(
 
   /**
    * 各图表的 chartData 按数据区域当前的单元格内容刷新（保存前调用），图表随之重画；
-   * 显式系列（导入的跨工作表图表，见运行时 xlsx-native.ts 的 seriesRefs）按引用从当前工作簿取，引用失效时提示并清空数据点（保留系列名），不保存旧的数据，同后端预览
+   * 显式系列（导入的跨工作表图表，见运行时 xlsx-native.ts 的 seriesRefs）按引用从当前工作簿取，引用失效时提示并清空数据点（保留系列名），不保存旧的数据
    */
   function syncChartData() {
     const frame = getFrame();

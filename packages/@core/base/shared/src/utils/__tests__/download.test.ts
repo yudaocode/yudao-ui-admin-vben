@@ -117,7 +117,10 @@ describe('downloadFileFromImageUrl', () => {
   /**
    * 用假的 Image 与 canvas 打通 url -> data url 链路，toDataURL 固定返回给定内容
    */
-  function stubImagePipeline(dataUrl = 'data:image/png;base64,AAAA') {
+  function stubImagePipeline(
+    dataUrl = 'data:image/png;base64,AAAA',
+    event: 'error' | 'load' = 'load',
+  ) {
     class FakeImage {
       crossOrigin = '';
       height = 10;
@@ -129,7 +132,7 @@ describe('downloadFileFromImageUrl', () => {
 
       set src(value: string) {
         this.source = value;
-        setTimeout(() => this.listeners.load?.(), 0);
+        setTimeout(() => this.listeners[event]?.(), 0);
       }
 
       private listeners: Record<string, () => void> = {};
@@ -200,5 +203,14 @@ describe('downloadFileFromImageUrl', () => {
     });
 
     expect(clicked).toEqual(['downloaded_file.png']);
+  });
+
+  it('rejects when the image fails to load', async () => {
+    stubImagePipeline(undefined, 'error');
+
+    await expect(
+      downloadFileFromImageUrl({ source: 'https://cdn.example.com/404.png' }),
+    ).rejects.toThrow('Failed to load image');
+    expect(clicked).toEqual([]);
   });
 });

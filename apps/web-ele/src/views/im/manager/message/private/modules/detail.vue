@@ -4,12 +4,12 @@ import type { ImPrivateMessageManagerRespVO } from '#/api/im/manager/message/pri
 import { ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import { ElDescriptions, ElDescriptionsItem, ElDialog } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatDateTimeText,
   formatJsonText,
   formatUserLabel,
   MESSAGE_PRIVATE_READ_ENABLED,
@@ -56,14 +56,14 @@ defineExpose({ open });
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem v-if="MESSAGE_PRIVATE_READ_ENABLED" label="回执">
-        <!-- 回执状态（私聊 / 群聊共用 im_message_receipt_status），与源端私聊详情「回执」对齐 -->
+        <!-- 回执状态（私聊 / 群聊共用 im_message_receipt_status） -->
         <DictTag
           :type="DICT_TYPE.IM_MESSAGE_RECEIPT_STATUS"
           :value="detailData.receiptStatus"
         />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发送时间" :span="2">
-        {{ formatDateTimeText(detailData.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="消息内容" :span="2">
         <MessageContentPreview

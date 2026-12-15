@@ -9,7 +9,12 @@ import type { CopyTaskFormType } from '../../helpers';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmNodeTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -28,12 +33,7 @@ import {
   TreeSelect,
 } from 'ant-design-vue';
 
-import {
-  CANDIDATE_STRATEGY,
-  CandidateStrategy,
-  FieldPermissionType,
-  MULTI_LEVEL_DEPT,
-} from '../../consts';
+import { CANDIDATE_STRATEGY, MULTI_LEVEL_DEPT } from '../../consts';
 import {
   useFormFieldsPermission,
   useNodeForm,
@@ -55,7 +55,7 @@ const deptLevelLabel = computed(() => {
   let label = '部门负责人来源';
   label =
     configForm.value.candidateStrategy ===
-    CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+    BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
       ? `${label}(指定部门向上)`
       : `${label}(发起人部门向上)`;
   return label;
@@ -91,7 +91,7 @@ const {
   formFieldOptions,
   getNodeConfigFormFields,
   getFieldsPermission,
-} = useFormFieldsPermission(FieldPermissionType.READ);
+} = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
 // 表单内用户字段选项, 必须是必填和用户选择器
 const userFieldOnFormOptions = computed(() => {
@@ -145,7 +145,7 @@ const configForm = tempConfigForm as Ref<CopyTaskFormType>;
 // 抄送人策略，去掉发起人自选 和 发起人自己
 const copyUserStrategies = computed(() => {
   return CANDIDATE_STRATEGY.filter(
-    (item) => item.value !== CandidateStrategy.START_USER,
+    (item) => item.value !== BpmCandidateStrategyEnum.START_USER,
   );
 });
 
@@ -247,7 +247,9 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             </FormItem>
 
             <FormItem
-              v-if="configForm.candidateStrategy === CandidateStrategy.ROLE"
+              v-if="
+                configForm.candidateStrategy === BpmCandidateStrategyEnum.ROLE
+              "
               label="指定角色"
               name="roleIds"
             >
@@ -269,11 +271,11 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             <FormItem
               v-if="
                 configForm.candidateStrategy ===
-                  CandidateStrategy.DEPT_MEMBER ||
+                  BpmCandidateStrategyEnum.DEPT_MEMBER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+                  BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
               "
               label="指定部门"
               name="deptIds"
@@ -294,7 +296,9 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
               />
             </FormItem>
             <FormItem
-              v-if="configForm.candidateStrategy === CandidateStrategy.POST"
+              v-if="
+                configForm.candidateStrategy === BpmCandidateStrategyEnum.POST
+              "
               label="指定岗位"
               name="postIds"
             >
@@ -314,7 +318,9 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
               </Select>
             </FormItem>
             <FormItem
-              v-if="configForm.candidateStrategy === CandidateStrategy.USER"
+              v-if="
+                configForm.candidateStrategy === BpmCandidateStrategyEnum.USER
+              "
               label="指定用户"
               name="userIds"
             >
@@ -335,7 +341,8 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             </FormItem>
             <FormItem
               v-if="
-                configForm.candidateStrategy === CandidateStrategy.USER_GROUP
+                configForm.candidateStrategy ===
+                BpmCandidateStrategyEnum.USER_GROUP
               "
               label="指定用户组"
               name="userGroups"
@@ -357,7 +364,8 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             </FormItem>
             <FormItem
               v-if="
-                configForm.candidateStrategy === CandidateStrategy.FORM_USER
+                configForm.candidateStrategy ===
+                BpmCandidateStrategyEnum.FORM_USER
               "
               label="表单内用户字段"
               name="formUser"
@@ -377,7 +385,7 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             <FormItem
               v-if="
                 configForm.candidateStrategy ===
-                CandidateStrategy.FORM_DEPT_LEADER
+                BpmCandidateStrategyEnum.FORM_DEPT_LEADER
               "
               label="表单内部门字段"
               name="formDept"
@@ -397,13 +405,13 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             <FormItem
               v-if="
                 configForm.candidateStrategy ===
-                  CandidateStrategy.MULTI_LEVEL_DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.START_USER_DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.FORM_DEPT_LEADER
+                  BpmCandidateStrategyEnum.FORM_DEPT_LEADER
               "
               :label="deptLevelLabel!"
               name="deptLevel"
@@ -421,7 +429,8 @@ defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
             </FormItem>
             <FormItem
               v-if="
-                configForm.candidateStrategy === CandidateStrategy.EXPRESSION
+                configForm.candidateStrategy ===
+                BpmCandidateStrategyEnum.EXPRESSION
               "
               label="流程表达式"
               name="expression"

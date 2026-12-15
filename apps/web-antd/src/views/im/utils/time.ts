@@ -125,14 +125,6 @@ export function formatSeconds(seconds?: number): string {
   return `${minute.toString().padStart(2, '0')}:${second.toString().padStart(2, '0')}`;
 }
 
-/** 格式化日期 */
-export function formatDate(
-  date?: Date | number | string,
-  format = 'YYYY-MM-DD HH:mm:ss',
-) {
-  return dayjs(date).format(format);
-}
-
 /** 接通到结束的通话时长；任一时间缺失返回空串 */
 export function resolveCallDuration(
   acceptTime: Date | string | undefined,

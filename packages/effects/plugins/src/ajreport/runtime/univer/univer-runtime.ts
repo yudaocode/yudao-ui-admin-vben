@@ -119,7 +119,7 @@ export interface UniverMountOptions {
   placeholderSyntax?: 'dollar' | 'hash';
   /** 没设 expand 的普通占位符默认的扩展方向与角标：'v' 纵向；默认 'none' */
   implicitExpand?: 'none' | 'v';
-  /** 图表的浮动组件键，与存量快照、后端 AjUniverSnapshotUtil 一致 */
+  /** 图表的浮动组件键，与存量快照一致 */
   chartComponentKey?: string;
   /** 挂载前处理快照（在副本上改，返回要挂载的快照） */
   prepareSnapshot?: (

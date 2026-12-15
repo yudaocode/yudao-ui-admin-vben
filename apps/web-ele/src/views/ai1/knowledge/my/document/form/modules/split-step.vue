@@ -107,7 +107,7 @@ const ruleRules: FormRules = {
   ],
   chunkOverlapTokens: [
     {
-      // 与后端一致：0 ≤ 分段重叠 < Token 上限
+      // 0 ≤ 分段重叠 < Token 上限
       validator: (_rule: any, value: any, callback: any) => {
         if (
           value !== null &&
@@ -148,7 +148,7 @@ const parseSummary = computed(() => {
     parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`);
   }
   return parts.join(' · ');
-}); // 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致
+}); // 解析设置只读摘要：未配置的字段按默认值展示
 const parseEngineTip = computed(() =>
   (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) ===
   KnowledgeParseEngineEnum.DOCLING

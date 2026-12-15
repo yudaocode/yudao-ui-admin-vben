@@ -4,7 +4,11 @@ import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import { ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { DICT_TYPE } from '@vben/constants';
+import {
+  AiSpeechStatusEnum,
+  AiSpeechStatusLabels,
+  DICT_TYPE,
+} from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { formatDateTime } from '@vben/utils';
@@ -20,8 +24,6 @@ import {
 
 import { getSpeechMy } from '#/api/ai1/creation/speech';
 import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
   canPlaySpeech,
   downloadSpeech,
   formatSpeechSize,
@@ -53,7 +55,6 @@ function getStatusTagColor(status?: number) {
   return status === AiSpeechStatusEnum.FAIL ? 'error' : 'processing';
 }
 
-let loadSeq = 0; // 加载序号：关闭、重新打开时自增，丢弃过期的响应
 let targetId: number | undefined; // 当前打开的语音编号：首次加载过程中，列表轮询的结果也能应用
 
 /** 应用最新结果：成功、失败的终态不被旧的生成中结果覆盖 */
@@ -72,9 +73,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   footer: false,
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      loadSeq++;
       targetId = undefined;
-      drawerApi.unlock(); // 关闭时解锁：过期的请求不再解锁，避免解掉新请求的锁
       detail.value = undefined;
       return;
     }
@@ -84,23 +83,14 @@ const [Drawer, drawerApi] = useVbenDrawer({
       return;
     }
     targetId = data.id;
-    const seq = ++loadSeq;
     drawerApi.lock();
     try {
       const res = await getSpeechMy(data.id);
-      // 已关闭或已重新打开：不回填
-      if (seq !== loadSeq) {
-        return;
-      }
       applyDetail(res);
     } catch {
-      if (seq === loadSeq) {
-        await drawerApi.close();
-      }
+      await drawerApi.close();
     } finally {
-      if (seq === loadSeq) {
-        drawerApi.unlock();
-      }
+      drawerApi.unlock();
     }
   },
 });

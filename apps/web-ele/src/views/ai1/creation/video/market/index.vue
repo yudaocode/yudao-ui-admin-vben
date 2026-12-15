@@ -44,23 +44,16 @@ const queryParams = reactive({
   type: undefined as number | undefined,
   prompt: undefined as string | undefined,
 });
-let requestId = 0; // 请求序号：只采用最后一次请求的结果
 
 /** 刷新列表 */
 async function handleRefresh() {
-  const currentRequestId = ++requestId;
   loading.value = true;
   try {
     const data = await getVideoMarketPage(queryParams);
-    if (currentRequestId !== requestId) {
-      return;
-    }
     list.value = data.list;
     total.value = data.total;
   } finally {
-    if (currentRequestId === requestId) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

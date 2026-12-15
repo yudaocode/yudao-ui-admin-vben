@@ -1,13 +1,5 @@
 import dayjs from 'dayjs';
 
-/** 时间范围类型枚举 */
-export enum TimeRangeTypeEnum {
-  DAY30 = 1,
-  WEEK = 7,
-  MONTH = 30,
-  YEAR = 365,
-}
-
 /** 会员统计图表配置 */
 export function getMemberStatisticsChartOptions(list: any[]): any {
   return {

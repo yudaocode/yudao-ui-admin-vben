@@ -22,7 +22,6 @@ const slides = computed<Slide[]>(() => ppt.value?.slides || []); // 分镜列表
 const title = computed(() =>
   ppt.value ? `查看大纲 · ${ppt.value.title}` : '查看大纲',
 );
-let requestId = 0; // 请求序号：只采用最后一次打开的结果，避免先打开的详情迟到后覆盖
 
 const [Modal, modalApi] = useVbenModal({
   showConfirmButton: false,
@@ -37,19 +36,14 @@ const [Modal, modalApi] = useVbenModal({
     if (!data?.id) {
       return;
     }
-    const currentRequestId = ++requestId;
     loading.value = true;
     try {
       const result = data.readonly
         ? await getPpt(data.id)
         : await getPptMy(data.id);
-      if (currentRequestId === requestId) {
-        ppt.value = result;
-      }
+      ppt.value = result;
     } finally {
-      if (currentRequestId === requestId) {
-        loading.value = false;
-      }
+      loading.value = false;
     }
   },
 });

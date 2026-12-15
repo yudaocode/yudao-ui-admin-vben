@@ -909,7 +909,7 @@ onMounted(async () => {
 
 <style scoped>
 /*
- * 状态 Tabs 独占一行（对齐源 vue3），右侧按钮在下一行右对齐。
+ * 状态 Tabs 独占一行，右侧按钮在下一行右对齐。
  * 避免与 toolbar-tools 抢宽度导致折行 / 切换页签时抖动。
  */
 .candidate-grid :deep(.vxe-toolbar) {

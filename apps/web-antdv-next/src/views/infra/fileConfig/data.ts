@@ -2,7 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { FileConfigRespVO } from '#/api/infra/file-config';
 
-import { DICT_TYPE } from '@vben/constants';
+import { DICT_TYPE, InfraFileStorageEnum } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { getRangePickerDefaultProps } from '#/utils';
@@ -61,7 +61,8 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['storage'],
         show: (formValues) =>
-          formValues.storage >= 10 && formValues.storage <= 12,
+          formValues.storage >= InfraFileStorageEnum.LOCAL &&
+          formValues.storage <= InfraFileStorageEnum.SFTP,
       },
     },
     {
@@ -75,7 +76,8 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['storage'],
         show: (formValues) =>
-          formValues.storage >= 11 && formValues.storage <= 12,
+          formValues.storage >= InfraFileStorageEnum.FTP &&
+          formValues.storage <= InfraFileStorageEnum.SFTP,
       },
     },
     {
@@ -91,7 +93,8 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['storage'],
         show: (formValues) =>
-          formValues.storage >= 11 && formValues.storage <= 12,
+          formValues.storage >= InfraFileStorageEnum.FTP &&
+          formValues.storage <= InfraFileStorageEnum.SFTP,
       },
     },
     {
@@ -105,7 +108,8 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['storage'],
         show: (formValues) =>
-          formValues.storage >= 11 && formValues.storage <= 12,
+          formValues.storage >= InfraFileStorageEnum.FTP &&
+          formValues.storage <= InfraFileStorageEnum.SFTP,
       },
     },
     {
@@ -119,7 +123,8 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['storage'],
         show: (formValues) =>
-          formValues.storage >= 11 && formValues.storage <= 12,
+          formValues.storage >= InfraFileStorageEnum.FTP &&
+          formValues.storage <= InfraFileStorageEnum.SFTP,
       },
     },
     {
@@ -137,7 +142,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 11,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.FTP,
       },
     },
     // S3
@@ -151,7 +156,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
     },
     {
@@ -164,7 +169,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
     },
     {
@@ -177,7 +182,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
     },
     {
@@ -190,7 +195,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
     },
     {
@@ -208,7 +213,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
       defaultValue: false,
     },
@@ -227,7 +232,7 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
       defaultValue: false,
     },
@@ -240,7 +245,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['storage'],
-        show: (formValues) => formValues.storage === 20,
+        show: (formValues) => formValues.storage === InfraFileStorageEnum.S3,
       },
     },
     // 通用
@@ -254,7 +259,7 @@ export function useFormSchema(): VbenFormSchema[] {
       dependencies: {
         triggerFields: ['storage', 'config.endpoint'],
         rules: (values) =>
-          values.storage !== 20 ||
+          values.storage !== InfraFileStorageEnum.S3 ||
           values.config?.endpoint?.includes('qiniucs.com')
             ? 'required'
             : null,

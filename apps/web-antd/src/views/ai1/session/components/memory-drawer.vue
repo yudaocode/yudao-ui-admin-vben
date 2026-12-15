@@ -13,7 +13,7 @@ import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '#/api/ai1/memory';
 /** AI 会话：我的长期记忆 */
 defineOptions({ name: 'AiSessionMemoryDrawer' });
 
-const MEMORY_MAX_LENGTH = 2000; // 记忆正文长度上限，与后端 @Size 一致
+const MEMORY_MAX_LENGTH = 2000; // 记忆正文长度上限
 
 const agentId = ref<number>();
 const loading = ref(false);

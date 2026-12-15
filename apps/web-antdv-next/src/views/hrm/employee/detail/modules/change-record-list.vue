@@ -17,7 +17,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits(['success']);
 
-/** 异动记录「新增」仅办理调岗，与源 EmployeeChangeRecordList 一致 */
+/** 异动记录「新增」仅办理调岗 */
 const [PositionChangeModal, positionChangeModalApi] = useVbenModal({
   connectedComponent: PositionChangeForm,
   destroyOnClose: true,

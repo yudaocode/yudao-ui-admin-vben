@@ -149,7 +149,7 @@ export function useGridColumns(
         attrs: { beforeChange: onFrozenChange },
         props: {
           activeValue: true,
-          // 冻结开关受更新权限控制，无权限时禁用，保持与源项目 v-hasPermi 一致
+          // 冻结开关受更新权限控制，无权限时禁用
           disabled: !hasAccessByCodes(['mes:wm-material-stock:update']),
           inactiveValue: false,
         },

@@ -5,7 +5,11 @@ import type { IotDataSinkSaveReqVO } from '#/api/iot/rule/data/sink';
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import {
+  CommonStatusEnum,
+  DICT_TYPE,
+  IotDataSinkTypeEnum,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import {
@@ -22,7 +26,6 @@ import {
 import {
   createDataSink,
   getDataSink,
-  IotDataSinkTypeEnum,
   updateDataSink,
 } from '#/api/iot/rule/data/sink';
 import { $t } from '#/locales';

@@ -84,25 +84,18 @@ const hasRunning = computed(() =>
   list.value.some((item) => isSpeechRunning(item)),
 ); // 是否有生成中的语音
 
-let listSeq = 0; // 列表请求序号：只采用最后一次请求的结果，避免旧响应覆盖新数据
 let pollGen = 0; // 轮询代号：刷新列表、停止、重新开始轮询时自增，作废进行中的轮询
 
 /** 查询列表 */
 async function getList() {
   pollGen++;
-  const seq = ++listSeq;
   loading.value = true;
   try {
     const data = await getSpeechMyPage(queryParams);
-    if (seq !== listSeq) {
-      return;
-    }
     list.value = data.list;
     total.value = data.total;
   } finally {
-    if (seq === listSeq) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

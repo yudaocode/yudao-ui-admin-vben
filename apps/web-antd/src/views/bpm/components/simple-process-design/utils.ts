@@ -1,3 +1,5 @@
+import { BpmFieldPermissionType } from '@vben/constants';
+
 import {
   collectFieldRules,
   isSubForm,
@@ -5,12 +7,7 @@ import {
   TABLE_FORM_TYPE,
 } from '#/components/form-create';
 
-import {
-  APPROVE_TYPE,
-  ApproveType,
-  FieldPermissionType,
-  TimeUnitType,
-} from './consts';
+import { APPROVE_TYPE, ApproveType, TimeUnitType } from './consts';
 
 /** 获取条件节点默认的名称 */
 export function getDefaultConditionNodeName(
@@ -82,14 +79,14 @@ export function getSubFieldPermission(
   subFormPermission?: string,
   permission?: string,
 ) {
-  if (subFormPermission === FieldPermissionType.NONE) {
-    return FieldPermissionType.NONE;
+  if (subFormPermission === BpmFieldPermissionType.NONE) {
+    return BpmFieldPermissionType.NONE;
   }
   if (
-    subFormPermission === FieldPermissionType.READ &&
-    permission === FieldPermissionType.WRITE
+    subFormPermission === BpmFieldPermissionType.READ &&
+    permission === BpmFieldPermissionType.WRITE
   ) {
-    return FieldPermissionType.READ;
+    return BpmFieldPermissionType.READ;
   }
   return permission ?? subFormPermission;
 }
@@ -139,7 +136,7 @@ function applySubFormPermission(
   // 子表单隐藏时，由表单字段权限隐藏整个子表单；
   // 没有子字段时（如表格表单未配置列），无需处理
   if (
-    subFormPermission === FieldPermissionType.NONE ||
+    subFormPermission === BpmFieldPermissionType.NONE ||
     subFields.length === 0
   ) {
     return;
@@ -150,15 +147,15 @@ function applySubFormPermission(
       subFormPermission,
       fieldsPermission[getSubFieldPermissionField(rule.field, field)],
     );
-    if (permission === FieldPermissionType.READ) {
+    if (permission === BpmFieldPermissionType.READ) {
       item.props = { ...item.props, disabled: true };
-    } else if (permission === FieldPermissionType.NONE) {
+    } else if (permission === BpmFieldPermissionType.NONE) {
       item.hidden = true;
       hiddenCount++;
     }
     if (
-      permission === FieldPermissionType.READ ||
-      permission === FieldPermissionType.NONE
+      permission === BpmFieldPermissionType.READ ||
+      permission === BpmFieldPermissionType.NONE
     ) {
       item.$required = false;
       item.validate = [];

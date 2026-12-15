@@ -9,13 +9,13 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
-import { DeviceTypeEnum } from '@vben/constants';
+import { DeviceTypeEnum, ProtocolTypeEnum } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { message, Tabs } from 'ant-design-vue';
 
 import { getDevice } from '#/api/iot/device/device';
-import { getProduct, ProtocolTypeEnum } from '#/api/iot/product/product';
+import { getProduct } from '#/api/iot/product/product';
 import { getThingModelList } from '#/api/iot/thing-model';
 
 import DeviceDetailConfig from './modules/config.vue';

@@ -5,7 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { AuthenticationQrCodeLogin, VbenButton } from '@vben/common-ui';
-import { LOGIN_PATH } from '@vben/constants';
+import { AuthQrcodeStatusEnum, LOGIN_PATH } from '@vben/constants';
 import { isTenantEnable } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import { resetAllStores, useAccessStore } from '@vben/stores';
@@ -13,11 +13,7 @@ import { isPositiveId } from '@vben/utils';
 
 import { useQRCode } from '@vueuse/integrations/useQRCode';
 
-import {
-  AuthQrcodeStatusEnum,
-  createQrcode,
-  pollQrcode,
-} from '#/api/core/auth';
+import { createQrcode, pollQrcode } from '#/api/core/auth';
 
 defineOptions({ name: 'QrCodeLogin' });
 

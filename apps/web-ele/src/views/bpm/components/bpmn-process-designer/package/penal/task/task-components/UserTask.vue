@@ -18,6 +18,10 @@ import {
 } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import {
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+} from '@vben/constants';
 import { SelectOutlined } from '@vben/icons';
 import { handleTree } from '@vben/utils';
 
@@ -38,8 +42,6 @@ import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
 import {
   CANDIDATE_STRATEGY,
-  CandidateStrategy,
-  FieldPermissionType,
   MULTI_LEVEL_DEPT,
 } from '#/views/bpm/components/simple-process-design/consts';
 import { useFormFieldsPermission } from '#/views/bpm/components/simple-process-design/helpers';
@@ -73,7 +75,9 @@ const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 // @ts-expect-error: tree ref instance type is provided by the UI library at runtime
 const treeRef = ref<any>();
 
-const { formFieldOptions } = useFormFieldsPermission(FieldPermissionType.READ);
+const { formFieldOptions } = useFormFieldsPermission(
+  BpmFieldPermissionType.READ,
+);
 
 const defaultProps = {
   children: 'children',
@@ -92,11 +96,12 @@ const deptLevelLabel = computed(() => {
   let label = '部门负责人来源';
   if (
     userTaskForm.value.candidateStrategy ===
-    CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+    BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
   ) {
     label = `${label}(指定部门向上)`;
   } else if (
-    userTaskForm.value.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER
+    userTaskForm.value.candidateStrategy ===
+    BpmCandidateStrategyEnum.FORM_DEPT_LEADER
   ) {
     label = `${label}(表单内部门向上)`;
   } else {
@@ -124,21 +129,21 @@ const resetTaskForm = () => {
   )?.value;
   if (candidateParamStr && candidateParamStr.length > 0) {
     const candidateStrategy = userTaskForm.value.candidateStrategy as
-      | CandidateStrategy
+      | BpmCandidateStrategyEnum
       | undefined;
     switch (candidateStrategy) {
-      case CandidateStrategy.EXPRESSION: {
+      case BpmCandidateStrategyEnum.EXPRESSION: {
         // 特殊：流程表达式，只有一个 input 输入框
         // @ts-expect-error: expression strategy stores a scalar in an array-shaped field
         userTaskForm.value.candidateParam = [candidateParamStr];
         break;
       }
-      case CandidateStrategy.FORM_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.FORM_DEPT_LEADER: {
         userTaskForm.value.candidateParam = candidateParamStr.split('|')[0];
         deptLevel.value = +candidateParamStr.split('|')[1];
         break;
       }
-      case CandidateStrategy.MULTI_LEVEL_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER: {
         // 特殊：多级不部门负责人，需要通过'|'分割
         userTaskForm.value.candidateParam = candidateParamStr
           .split('|')[0]
@@ -154,8 +159,8 @@ const resetTaskForm = () => {
         deptLevel.value = +candidateParamStr.split('|')[1];
         break;
       }
-      case CandidateStrategy.START_USER_DEPT_LEADER:
-      case CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER: {
+      case BpmCandidateStrategyEnum.START_USER_DEPT_LEADER:
+      case BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER: {
         // @ts-expect-error: dynamic candidate param shape varies by strategy
         userTaskForm.value.candidateParam = +candidateParamStr;
         deptLevel.value = +candidateParamStr;
@@ -222,10 +227,10 @@ const changeCandidateStrategy = () => {
   userTaskForm.value.candidateParam = [];
   deptLevel.value = 1;
   // 注释 by 芋艿：这个交互很多用户反馈费解，https://t.zsxq.com/xNmas 所以暂时屏蔽
-  // if (userTaskForm.value.candidateStrategy === CandidateStrategy.FORM_USER) {
+  // if (userTaskForm.value.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER) {
   //   // 特殊处理表单内用户字段，当只有发起人选项时应选中发起人
   //   if (!userFieldOnFormOptions.value || userFieldOnFormOptions.value.length <= 1) {
-  //     userTaskForm.value.candidateStrategy = CandidateStrategy.START_USER
+  //     userTaskForm.value.candidateStrategy = BpmCandidateStrategyEnum.START_USER
   //   }
   // }
   updateElementTask();
@@ -240,17 +245,18 @@ const updateElementTask = () => {
   // 特殊处理多级部门情况
   if (
     userTaskForm.value.candidateStrategy ===
-      CandidateStrategy.MULTI_LEVEL_DEPT_LEADER ||
-    userTaskForm.value.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER
+      BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
+    userTaskForm.value.candidateStrategy ===
+      BpmCandidateStrategyEnum.FORM_DEPT_LEADER
   ) {
     candidateParam += `|${deptLevel.value}`;
   }
   // 特殊处理发起人部门负责人、发起人连续部门负责人
   if (
     userTaskForm.value.candidateStrategy ===
-      CandidateStrategy.START_USER_DEPT_LEADER ||
+      BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
     userTaskForm.value.candidateStrategy ===
-      CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER
+      BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
   ) {
     candidateParam = `${deptLevel.value}`;
   }
@@ -302,9 +308,7 @@ const [ProcessExpressionSelectModalComp, ProcessExpressionSelectModalApi] =
 const openProcessExpressionDialog = async () => {
   ProcessExpressionSelectModalApi.open();
 };
-const selectProcessExpression = (
-  expression: BpmProcessExpressionRespVO,
-) => {
+const selectProcessExpression = (expression: BpmProcessExpressionRespVO) => {
   // @ts-expect-error: modal helper exposes runtime methods outside static typing
   userTaskForm.value.candidateParam = [expression.expression];
   updateElementTask();
@@ -314,7 +318,7 @@ const handleFormUserChange = (e: any) => {
   if (e === 'PROCESS_START_USER_ID') {
     userTaskForm.value.candidateParam = [];
     // @ts-expect-error: modal helper exposes runtime methods outside static typing
-    userTaskForm.value.candidateStrategy = CandidateStrategy.START_USER;
+    userTaskForm.value.candidateStrategy = BpmCandidateStrategyEnum.START_USER;
   }
   updateElementTask();
 };
@@ -367,7 +371,7 @@ onBeforeUnmount(() => {
       </ElSelect>
     </ElFormItem>
     <ElFormItem
-      v-if="userTaskForm.candidateStrategy === CandidateStrategy.ROLE"
+      v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.ROLE"
       label="指定角色"
       prop="candidateParam"
     >
@@ -388,10 +392,12 @@ onBeforeUnmount(() => {
     </ElFormItem>
     <ElFormItem
       v-if="
-        userTaskForm.candidateStrategy === CandidateStrategy.DEPT_MEMBER ||
-        userTaskForm.candidateStrategy === CandidateStrategy.DEPT_LEADER ||
         userTaskForm.candidateStrategy ===
-          CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+          BpmCandidateStrategyEnum.DEPT_MEMBER ||
+        userTaskForm.candidateStrategy ===
+          BpmCandidateStrategyEnum.DEPT_LEADER ||
+        userTaskForm.candidateStrategy ===
+          BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
       "
       label="指定部门"
       prop="candidateParam"
@@ -409,7 +415,7 @@ onBeforeUnmount(() => {
       />
     </ElFormItem>
     <ElFormItem
-      v-if="userTaskForm.candidateStrategy === CandidateStrategy.POST"
+      v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.POST"
       label="指定岗位"
       prop="candidateParam"
     >
@@ -429,7 +435,7 @@ onBeforeUnmount(() => {
       </ElSelect>
     </ElFormItem>
     <ElFormItem
-      v-if="userTaskForm.candidateStrategy === CandidateStrategy.USER"
+      v-if="userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.USER"
       label="指定用户"
       prop="candidateParam"
     >
@@ -449,7 +455,9 @@ onBeforeUnmount(() => {
       </ElSelect>
     </ElFormItem>
     <ElFormItem
-      v-if="userTaskForm.candidateStrategy === CandidateStrategy.USER_GROUP"
+      v-if="
+        userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.USER_GROUP
+      "
       label="指定用户组"
       prop="candidateParam"
     >
@@ -469,7 +477,9 @@ onBeforeUnmount(() => {
       </ElSelect>
     </ElFormItem>
     <ElFormItem
-      v-if="userTaskForm.candidateStrategy === CandidateStrategy.FORM_USER"
+      v-if="
+        userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.FORM_USER
+      "
       label="表单内用户字段"
       prop="formUser"
     >
@@ -490,7 +500,8 @@ onBeforeUnmount(() => {
     </ElFormItem>
     <ElFormItem
       v-if="
-        userTaskForm.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER
+        userTaskForm.candidateStrategy ===
+        BpmCandidateStrategyEnum.FORM_DEPT_LEADER
       "
       label="表单内部门字段"
       prop="formDept"
@@ -513,12 +524,13 @@ onBeforeUnmount(() => {
     <ElFormItem
       v-if="
         userTaskForm.candidateStrategy ===
-          CandidateStrategy.MULTI_LEVEL_DEPT_LEADER ||
+          BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
         userTaskForm.candidateStrategy ===
-          CandidateStrategy.START_USER_DEPT_LEADER ||
+          BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
         userTaskForm.candidateStrategy ===
-          CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER ||
-        userTaskForm.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER
+          BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
+        userTaskForm.candidateStrategy ===
+          BpmCandidateStrategyEnum.FORM_DEPT_LEADER
       "
       :label="deptLevelLabel!"
       prop="deptLevel"
@@ -533,7 +545,9 @@ onBeforeUnmount(() => {
       </ElSelect>
     </ElFormItem>
     <ElFormItem
-      v-if="userTaskForm.candidateStrategy === CandidateStrategy.EXPRESSION"
+      v-if="
+        userTaskForm.candidateStrategy === BpmCandidateStrategyEnum.EXPRESSION
+      "
       label="流程表达式"
       prop="candidateParam"
     >

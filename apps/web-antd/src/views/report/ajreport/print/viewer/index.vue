@@ -110,7 +110,7 @@ let unmounted = false; // 页面已离开：之后返回的请求不再更新页
 // 当前模板的请求（模板、数据集、取数、PDF）：换模板或离开页面时作废，之前的请求返回后丢弃（不中止底层请求）
 let loadAbort = new AbortController();
 
-// 后台预览：模板查询或设计权限任一即可（与后端 AjPrintController 一致）；匿名分享凭令牌
+// 后台预览：模板查询或设计权限任一即可；匿名分享凭令牌
 const hasViewPermission = computed(
   () =>
     !!props.shareToken ||

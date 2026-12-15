@@ -78,9 +78,13 @@ function isHttpUrl(url?: string): boolean {
   if (!url) {
     return false;
   }
-  // 使用正则表达式测试URL是否以http:// 或 https:// 开头
-  const httpRegex = /^https?:\/\/.*$/;
-  return httpRegex.test(url);
+  // 用 URL 解析代替前缀正则：格式非法的地址（如 http://）返回 false，调用方再 new URL 不会抛错
+  try {
+    const { protocol } = new URL(url);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /**

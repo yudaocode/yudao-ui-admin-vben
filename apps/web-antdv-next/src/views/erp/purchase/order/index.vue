@@ -6,6 +6,7 @@ import type { ErpPurchaseOrderRespVO } from '#/api/erp/purchase/order';
 import { ref } from 'vue';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { ErpAuditStatusEnum } from '@vben/constants';
 import { downloadFileFromBlobPart, isEmpty } from '@vben/utils';
 
 import { message } from 'antdv-next';
@@ -81,12 +82,14 @@ async function handleExport() {
 /** 审批或反审批采购订单 */
 async function handleUpdateStatus(row: ErpPurchaseOrderRespVO, status: number) {
   const hideLoading = message.loading({
-    content: `${status === 20 ? '审批' : '反审批'}中...`,
+    content: `${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}中...`,
     duration: 0,
   });
   try {
     await updatePurchaseOrderStatus(row.id, status);
-    message.success(`${status === 20 ? '审批' : '反审批'}成功`);
+    message.success(
+      `${status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'}成功`,
+    );
     handleRefresh();
   } finally {
     hideLoading();
@@ -185,20 +188,23 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['erp:purchase-order:update'],
-              ifShow: () => row.status !== 20,
+              ifShow: () => row.status !== ErpAuditStatusEnum.AUDITED,
               onClick: () => handleForm(row.id),
             },
             {
-              label: row.status === 10 ? '审批' : '反审批',
+              label:
+                row.status === ErpAuditStatusEnum.UNAUDITED ? '审批' : '反审批',
               type: 'link',
               icon: ACTION_ICON.AUDIT,
               auth: ['erp:purchase-order:update-status'],
               popConfirm: {
-                title: `确认${row.status === 10 ? '审批' : '反审批'}${row.no}吗？`,
+                title: `确认${row.status === ErpAuditStatusEnum.UNAUDITED ? '审批' : '反审批'}${row.no}吗？`,
                 confirm: handleUpdateStatus.bind(
                   null,
                   row,
-                  row.status === 10 ? 20 : 10,
+                  row.status === ErpAuditStatusEnum.UNAUDITED
+                    ? ErpAuditStatusEnum.AUDITED
+                    : ErpAuditStatusEnum.UNAUDITED,
                 ),
               },
             },

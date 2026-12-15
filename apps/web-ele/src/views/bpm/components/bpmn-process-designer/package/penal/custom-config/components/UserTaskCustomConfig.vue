@@ -14,7 +14,7 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, nextTick, onMounted, ref, toRaw, watch } from 'vue';
 
-import { BpmModelFormType } from '@vben/constants';
+import { BpmFieldPermissionType, BpmModelFormType } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -38,7 +38,6 @@ import {
   ASSIGN_START_USER_HANDLER_TYPES,
   AssignEmptyHandlerType,
   DEFAULT_BUTTON_SETTING,
-  FieldPermissionType,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
   RejectHandlerType,
@@ -131,7 +130,7 @@ const {
   fieldsPermissionConfig,
   getNodeConfigFormFields,
   getFieldsPermission,
-} = useFormFieldsPermission(FieldPermissionType.READ);
+} = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
 const approveType = ref({ value: ApproveType.USER });
 

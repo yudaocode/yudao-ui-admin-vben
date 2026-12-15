@@ -4,6 +4,7 @@ import utc from 'dayjs/plugin/utc.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  dateColumnFormatter,
   formatDate,
   formatDateTime,
   formatDuration,
@@ -60,6 +61,13 @@ describe('dateUtils', () => {
     it('should format a dayjs object', () => {
       const formatted = formatDate(dayjs(sampleISO));
       expect(formatted).toMatch(/2024-10-30/);
+    });
+
+    it('dateColumnFormatter keeps timestamp 0 and blanks empty values', () => {
+      expect(dateColumnFormatter(null, null, 0)).toBe(formatDate(0));
+      expect(dateColumnFormatter(null, null, 0)).not.toBe('');
+      expect(dateColumnFormatter(null, null, null)).toBe('');
+      expect(dateColumnFormatter(null, null, '')).toBe('');
     });
 
     it('should return emptyText if date is invalid', () => {

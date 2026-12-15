@@ -1,12 +1,6 @@
-import dayjs from 'dayjs';
+import { TimeRangeTypeEnum } from '@vben/constants';
 
-/** 时间范围类型枚举 */
-export enum TimeRangeTypeEnum {
-  DAY30 = 1,
-  WEEK = 7,
-  MONTH = 30,
-  YEAR = 365,
-}
+import dayjs from 'dayjs';
 
 /** 交易量趋势图表配置 */
 export function getTradeTrendChartOptions(

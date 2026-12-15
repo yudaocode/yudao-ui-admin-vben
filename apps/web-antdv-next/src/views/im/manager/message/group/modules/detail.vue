@@ -4,12 +4,12 @@ import type { ImGroupMessageManagerRespVO } from '#/api/im/manager/message/group
 import { ref } from 'vue';
 
 import { DICT_TYPE, IM_AT_ALL_USER_ID } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import { Descriptions, DescriptionsItem, Modal } from 'antdv-next';
 
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatDateTimeText,
   formatGroupLabel,
   formatJsonText,
   formatUserLabel,
@@ -86,7 +86,7 @@ defineExpose({ open });
         <span v-else>-</span>
       </DescriptionsItem>
       <DescriptionsItem label="发送时间" :span="2">
-        {{ formatDateTimeText(detailData.sendTime) }}
+        {{ formatDateTime(detailData.sendTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="消息内容" :span="2">
         <MessageContentPreview

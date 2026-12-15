@@ -4,7 +4,7 @@ import type { WmsItemCategoryRespVO } from '#/api/wms/md/item/category';
 
 import { h } from 'vue';
 
-import { CommonStatusEnum, DICT_TYPE, generateWmsCode } from '@vben/constants';
+import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { handleTree } from '@vben/utils';
 
@@ -12,6 +12,7 @@ import { Button } from 'ant-design-vue';
 
 import { z } from '#/adapter/form';
 import { getSimpleItemCategoryList } from '#/api/wms/md/item/category';
+import { generateWmsCode } from '#/views/wms/utils';
 
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {

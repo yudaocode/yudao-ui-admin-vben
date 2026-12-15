@@ -610,7 +610,7 @@ onMounted(initForm);
         </div>
       </div>
 
-      <!-- 对齐源项目 el-steps align-center / 工资条发送 label-placement="vertical" -->
+      <!-- 步骤条居中，标题在图标下方 -->
       <div class="mb-8 flex justify-center">
         <Steps
           :current="currentStep"
@@ -660,7 +660,7 @@ onMounted(initForm);
   overflow: visible;
 }
 
-/* flex:1 后 Ant Steps 默认图标偏移失效，手动居中对齐源项目 align-center */
+/* flex:1 后 Ant Steps 默认图标偏移失效，手动居中 */
 .plan-form-steps :deep(.ant-steps-item-container) {
   display: flex;
   flex-direction: column;

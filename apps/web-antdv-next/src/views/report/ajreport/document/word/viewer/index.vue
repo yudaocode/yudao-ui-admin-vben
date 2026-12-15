@@ -105,7 +105,7 @@ const currentReportCode = computed(
 const canExport = computed(
   () => !!props.shareToken || !!currentReportCode.value,
 );
-// 后台查看：查询或设计权限任一即可（与后端 get-design、preview 的权限一致）
+// 后台查看：查询或设计权限任一即可
 const hasViewPermission = computed(
   () =>
     !!props.shareToken ||

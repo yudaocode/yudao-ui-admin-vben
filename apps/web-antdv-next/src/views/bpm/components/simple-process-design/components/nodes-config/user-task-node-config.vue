@@ -16,6 +16,8 @@ import {
 
 import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import {
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
   BpmModelFormType,
   BpmNodeTypeEnum,
   ProcessVariableEnum,
@@ -55,9 +57,7 @@ import {
   ASSIGN_START_USER_HANDLER_TYPES,
   AssignEmptyHandlerType,
   CANDIDATE_STRATEGY,
-  CandidateStrategy,
   DEFAULT_BUTTON_SETTING,
-  FieldPermissionType,
   MULTI_LEVEL_DEPT,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
@@ -99,11 +99,12 @@ const deptLevelLabel = computed(() => {
   let label = '部门负责人来源';
   if (
     configForm.value.candidateStrategy ===
-    CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+    BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
   ) {
     label = `${label}(指定部门向上)`;
   } else if (
-    configForm.value.candidateStrategy === CandidateStrategy.FORM_DEPT_LEADER
+    configForm.value.candidateStrategy ===
+    BpmCandidateStrategyEnum.FORM_DEPT_LEADER
   ) {
     label = `${label}(表单内部门向上)`;
   } else {
@@ -153,7 +154,7 @@ const {
   formFieldOptions,
   getNodeConfigFormFields,
   getFieldsPermission,
-} = useFormFieldsPermission(FieldPermissionType.READ);
+} = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
 // 表单内用户字段选项, 必须是必填和用户选择器
 const userFieldOnFormOptions = computed(() => {
@@ -653,7 +654,7 @@ function useTimeoutHandler() {
     return configForm.value.maxRemindCount;
   });
 
-  // 自动跳转可选的目标节点。与后端的校验一致：其它人工审批的审批节点，并且当前节点、目标节点都不能位于并行分支、包容分支内
+  // 自动跳转可选的目标节点：其它人工审批的审批节点，并且当前节点、目标节点都不能位于并行分支、包容分支内
   // 原因是：并行分支、包容分支内可能有多个任务同时进行，跳转后其它分支的任务会挂起，或者在聚合时重复执行后续节点
   // 目标节点的审批人不能是自选：跨分支跳转时，没有经过选择审批人的环节
   const timeoutJumpNodeList = ref<SimpleFlowNode[]>([]);
@@ -672,8 +673,9 @@ function useTimeoutHandler() {
           !concurrent &&
           node.type === BpmNodeTypeEnum.USER_TASK_NODE &&
           node.approveType === ApproveType.USER &&
-          node.candidateStrategy !== CandidateStrategy.APPROVE_USER_SELECT &&
-          node.candidateStrategy !== CandidateStrategy.START_USER_SELECT
+          node.candidateStrategy !==
+            BpmCandidateStrategyEnum.APPROVE_USER_SELECT &&
+          node.candidateStrategy !== BpmCandidateStrategyEnum.START_USER_SELECT
         ) {
           jumpNodes.push(node);
         }
@@ -827,7 +829,9 @@ onMounted(() => {
               </RadioGroup>
             </FormItem>
             <FormItem
-              v-if="configForm.candidateStrategy === CandidateStrategy.ROLE"
+              v-if="
+                configForm.candidateStrategy === BpmCandidateStrategyEnum.ROLE
+              "
               label="指定角色"
               name="roleIds"
             >
@@ -842,11 +846,11 @@ onMounted(() => {
             <FormItem
               v-if="
                 configForm.candidateStrategy ===
-                  CandidateStrategy.DEPT_MEMBER ||
+                  BpmCandidateStrategyEnum.DEPT_MEMBER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.MULTI_LEVEL_DEPT_LEADER
+                  BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER
               "
               label="指定部门"
               name="deptIds"
@@ -867,7 +871,9 @@ onMounted(() => {
               />
             </FormItem>
             <FormItem
-              v-if="configForm.candidateStrategy === CandidateStrategy.POST"
+              v-if="
+                configForm.candidateStrategy === BpmCandidateStrategyEnum.POST
+              "
               label="指定岗位"
               name="postIds"
             >
@@ -880,7 +886,9 @@ onMounted(() => {
               />
             </FormItem>
             <FormItem
-              v-if="configForm.candidateStrategy === CandidateStrategy.USER"
+              v-if="
+                configForm.candidateStrategy === BpmCandidateStrategyEnum.USER
+              "
               label="指定用户"
               name="userIds"
             >
@@ -894,7 +902,8 @@ onMounted(() => {
             </FormItem>
             <FormItem
               v-if="
-                configForm.candidateStrategy === CandidateStrategy.USER_GROUP
+                configForm.candidateStrategy ===
+                BpmCandidateStrategyEnum.USER_GROUP
               "
               label="指定用户组"
               name="userGroups"
@@ -909,7 +918,8 @@ onMounted(() => {
             </FormItem>
             <FormItem
               v-if="
-                configForm.candidateStrategy === CandidateStrategy.FORM_USER
+                configForm.candidateStrategy ===
+                BpmCandidateStrategyEnum.FORM_USER
               "
               label="表单内用户字段"
               name="formUser"
@@ -924,7 +934,7 @@ onMounted(() => {
             <FormItem
               v-if="
                 configForm.candidateStrategy ===
-                CandidateStrategy.FORM_DEPT_LEADER
+                BpmCandidateStrategyEnum.FORM_DEPT_LEADER
               "
               label="表单内部门字段"
               name="formDept"
@@ -939,13 +949,13 @@ onMounted(() => {
             <FormItem
               v-if="
                 configForm.candidateStrategy ===
-                  CandidateStrategy.MULTI_LEVEL_DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.MULTI_LEVEL_DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.START_USER_DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.START_USER_DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.START_USER_MULTI_LEVEL_DEPT_LEADER ||
+                  BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER ||
                 configForm.candidateStrategy ===
-                  CandidateStrategy.FORM_DEPT_LEADER
+                  BpmCandidateStrategyEnum.FORM_DEPT_LEADER
               "
               :label="deptLevelLabel!"
               name="deptLevel"
@@ -958,7 +968,8 @@ onMounted(() => {
             </FormItem>
             <FormItem
               v-if="
-                configForm.candidateStrategy === CandidateStrategy.EXPRESSION
+                configForm.candidateStrategy ===
+                BpmCandidateStrategyEnum.EXPRESSION
               "
               label="流程表达式"
               name="expression"

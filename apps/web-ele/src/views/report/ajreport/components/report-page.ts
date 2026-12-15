@@ -8,7 +8,7 @@ import {
 } from '@vben/plugins/ajreport';
 
 /**
- * 预览、设计页面的入口（新窗口打开，与 Vue3 源一致）。
+ * 预览、设计页面的入口（新窗口打开）。
  * 只在该页面的路由已注册（已迁移）时显示入口，不发布打不开的按钮
  */
 export function useReportPage() {

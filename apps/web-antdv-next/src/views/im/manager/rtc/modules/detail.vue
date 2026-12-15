@@ -7,13 +7,13 @@ import type {
 import { computed, ref } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import { Descriptions, DescriptionsItem, Drawer, Table } from 'antdv-next';
 
 import { getManagerRtcCallParticipantList } from '#/api/im/manager/rtc';
 import { DictTag } from '#/components/dict-tag';
 import {
-  formatDateTimeText,
   formatGroupLabel,
   formatUserLabel,
   resolveCallDuration,
@@ -100,13 +100,13 @@ defineExpose({ open });
         <span v-else>-</span>
       </DescriptionsItem>
       <DescriptionsItem label="发起时间">
-        {{ formatDateTimeText(detailData.startTime) }}
+        {{ formatDateTime(detailData.startTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="接通时间">
-        {{ formatDateTimeText(detailData.acceptTime) }}
+        {{ formatDateTime(detailData.acceptTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="结束时间">
-        {{ formatDateTimeText(detailData.endTime) }}
+        {{ formatDateTime(detailData.endTime) }}
       </DescriptionsItem>
       <DescriptionsItem label="通话时长">{{ duration }}</DescriptionsItem>
     </Descriptions>
@@ -141,7 +141,7 @@ defineExpose({ open });
             )
           "
         >
-          {{ formatDateTimeText(text) }}
+          {{ formatDateTime(text) }}
         </template>
         <template v-else>
           {{ text || '-' }}

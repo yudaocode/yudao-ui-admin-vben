@@ -8,13 +8,13 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { DeviceTypeEnum } from '@vben/constants';
+import { DeviceTypeEnum, ProtocolTypeEnum } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
 import { message, Tabs } from 'antdv-next';
 
 import { getDevice } from '#/api/iot/device/device';
-import { getProduct, ProtocolTypeEnum } from '#/api/iot/product/product';
+import { getProduct } from '#/api/iot/product/product';
 import { getThingModelList } from '#/api/iot/thing-model';
 
 import DeviceDetailConfig from './modules/config.vue';

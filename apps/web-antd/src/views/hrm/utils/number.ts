@@ -27,8 +27,5 @@ export function formatHrmDays(value?: null | number): string {
 
 /** 格式化带千分位的 HRM 金额 */
 export function formatHrmMoneyWithThousands(value?: null | number): string {
-  return (value || 0).toLocaleString('zh-CN', {
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 2,
-  });
+  return formatYuan(value || 0, 2, true);
 }

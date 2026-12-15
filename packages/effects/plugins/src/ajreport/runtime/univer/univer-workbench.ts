@@ -103,10 +103,10 @@ export interface UniverWorkbenchRuntime {
   ) => Promise<UniverWorkbenchHandle>;
 }
 
-/** 快照格式版本标记，同后端 AjUniverSnapshotUtil */
+/** 快照格式版本标记 */
 const AJ_FORMAT_KEY = 'ajFormat';
 const AJ_FORMAT = { type: 'univer', version: 1 };
-/** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键，同后端 AjUniverSnapshotUtil */
+/** 绘图资源的名称；浮动 DOM 的绘图类型；图表的组件键 */
 const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN';
 const DRAWING_TYPE_DOM = 8;
 export const AJ_CHART_COMPONENT_KEY = 'AjExcelChart';
@@ -136,7 +136,7 @@ export const AJ_SHEETS_CONTRACT_OPTIONS = {
   cellMetaLayout: 'flat',
   // 固定 #{数据集.字段}
   placeholderSyntax: 'hash',
-  // 没设 expand 的占位符按纵向扩展（角标同），同后端 AjExcelSheetExpander：只有 'h' 横向
+  // 没设 expand 的占位符按纵向扩展（角标同）：只有 'h' 横向
   implicitExpand: 'v',
   chartComponentKey: AJ_CHART_COMPONENT_KEY,
   prepareSnapshot: ajPrepareSnapshot,

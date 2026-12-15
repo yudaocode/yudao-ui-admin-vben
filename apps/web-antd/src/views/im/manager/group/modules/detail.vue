@@ -7,6 +7,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
+import { formatDateTime } from '@vben/utils';
 
 import {
   Avatar,
@@ -20,7 +21,7 @@ import {
 
 import { getManagerGroupMemberList } from '#/api/im/manager/group';
 import { DictTag } from '#/components/dict-tag';
-import { formatDateTimeText, formatUserLabel } from '#/views/im/utils';
+import { formatUserLabel } from '#/views/im/utils';
 
 const visible = ref(false);
 const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
@@ -100,7 +101,7 @@ defineExpose({ open });
         {{ detailData.notice || '-' }}
       </DescriptionsItem>
       <DescriptionsItem label="创建时间" :span="2">
-        {{ formatDateTimeText(detailData.createTime) }}
+        {{ formatDateTime(detailData.createTime) }}
       </DescriptionsItem>
     </Descriptions>
 
@@ -139,10 +140,10 @@ defineExpose({ open });
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="record.status" />
         </template>
         <template v-else-if="column.dataIndex === 'joinTime'">
-          {{ formatDateTimeText(record.joinTime) }}
+          {{ formatDateTime(record.joinTime) }}
         </template>
         <template v-else-if="column.dataIndex === 'quitTime'">
-          {{ formatDateTimeText(record.quitTime) }}
+          {{ formatDateTime(record.quitTime) }}
         </template>
         <template v-else-if="column.dataIndex === 'muteEndTime'">
           <template
@@ -152,7 +153,7 @@ defineExpose({ open });
           >
             <Tag color="error">禁言中</Tag>
             <div class="mt-1 text-xs text-gray-400">
-              {{ formatDateTimeText(record.muteEndTime) }}
+              {{ formatDateTime(record.muteEndTime) }}
             </div>
           </template>
           <span v-else>-</span>

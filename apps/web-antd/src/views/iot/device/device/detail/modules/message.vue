@@ -28,7 +28,7 @@ import {
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getDeviceMessagePage } from '#/api/iot/device/device';
-import { base64ToHex, IotRawMessageMethodEnum } from '#/views/iot/utils';
+import { base64ToHex } from '#/views/iot/utils';
 
 const props = defineProps<{
   deviceId: number;
@@ -47,10 +47,7 @@ let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定�
 const { copy } = useClipboard({ legacy: true });
 
 const methodOptions = computed(() => {
-  return [
-    ...Object.values(IotDeviceMessageMethodEnum),
-    ...Object.values(IotRawMessageMethodEnum),
-  ].map((item) => ({
+  return Object.values(IotDeviceMessageMethodEnum).map((item) => ({
     label: item.name,
     value: item.method,
   }));

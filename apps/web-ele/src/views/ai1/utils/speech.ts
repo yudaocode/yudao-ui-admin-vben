@@ -5,10 +5,12 @@
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import type { AiModelRespVO } from '#/api/ai1/model';
 
+import { AiSpeechStatusEnum } from '@vben/constants';
+
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk';
 
-/** 语音合成平台的能力：上限、格式、语速与后端各语音模型的校验一致，提交时后端会再校验 */
+/** 语音合成平台的能力：上限、格式、语速，提交时后端会再校验 */
 export interface SpeechPlatformConfig {
   async: boolean; // 是否为长文本任务（腾讯云）：后台提交后等待结果，可能需要数分钟
   maxTextLength: number; // 朗读文本的上限
@@ -106,28 +108,14 @@ export type SpeechModel = Pick<
 /** 构建语音模型：只保留支持语音合成的平台 */
 export const buildSpeechModels = (models: AiModelRespVO[]): SpeechModel[] =>
   models
-    .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform!])
+    .filter((model) => !!SPEECH_PLATFORM_CONFIGS[model.platform])
     .map((model) => ({
       id: model.id,
       name: model.name,
       model: model.model,
       platform: model.platform,
-      ...SPEECH_PLATFORM_CONFIGS[model.platform!]!,
+      ...SPEECH_PLATFORM_CONFIGS[model.platform]!,
     }));
-
-/** AI 语音的状态 */
-export const AiSpeechStatusEnum = {
-  IN_PROGRESS: 10, // 生成中
-  SUCCESS: 20, // 已完成
-  FAIL: 30, // 已失败
-};
-
-/** AI 语音的状态名字 */
-export const AiSpeechStatusLabels: Record<number, string> = {
-  [AiSpeechStatusEnum.IN_PROGRESS]: '生成中',
-  [AiSpeechStatusEnum.SUCCESS]: '已完成',
-  [AiSpeechStatusEnum.FAIL]: '已失败',
-};
 
 /** 是否生成中 */
 export const isSpeechRunning = (speech?: Partial<AiSpeechRespVO>) =>
@@ -156,7 +144,7 @@ export const getSpeechTextLength = (
   return textUnit === SPEECH_TEXT_UNIT_GBK ? gbkBytes : count;
 };
 
-/** 音频格式的文件扩展名：ogg_opus 为 opus，与后端一致 */
+/** 音频格式的文件扩展名：ogg_opus 为 opus */
 export const getSpeechFileExtension = (format?: string) =>
   format === 'ogg_opus' ? 'opus' : format || 'mp3';
 

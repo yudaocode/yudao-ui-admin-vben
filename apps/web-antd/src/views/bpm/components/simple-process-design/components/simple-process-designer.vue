@@ -12,7 +12,11 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 import { inject, onMounted, provide, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmModelFormType,
+  BpmNodeIdEnum,
+  BpmNodeTypeEnum,
+} from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import { Button } from 'ant-design-vue';
@@ -24,7 +28,7 @@ import { getSimplePostList } from '#/api/system/post';
 import { getSimpleRoleList } from '#/api/system/role';
 import { getSimpleUserList } from '#/api/system/user';
 
-import { NODE_DEFAULT_TEXT, NodeId } from '../consts';
+import { NODE_DEFAULT_TEXT } from '../consts';
 import SimpleProcessModel from './simple-process-model.vue';
 
 defineOptions({
@@ -123,11 +127,11 @@ function updateModel() {
     processNodeTree.value = {
       name: '发起人',
       type: BpmNodeTypeEnum.START_USER_NODE,
-      id: NodeId.START_USER_NODE_ID,
+      id: BpmNodeIdEnum.START_USER_NODE_ID,
       // 默认为空，需要进行配置
       showText: '',
       childNode: {
-        id: NodeId.END_EVENT_NODE_ID,
+        id: BpmNodeIdEnum.END_EVENT_NODE_ID,
         name: '结束',
         type: BpmNodeTypeEnum.END_EVENT_NODE,
       },

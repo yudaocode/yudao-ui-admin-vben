@@ -138,7 +138,7 @@ watch(accountSetId, () => init());
 watch(
   () => fmsStore.isAccountSetWritable,
   (writable) => {
-    // 只读账套隐藏选择列，对齐源项目
+    // 只读账套隐藏选择列
     gridApi.grid?.reloadColumn(useGridColumns(writable) || []);
   },
 );

@@ -410,7 +410,7 @@ function showImportWarnings(via: string, warnings: { message: string }[]) {
 }
 
 /**
- * 导入 PDF：两种方式都得到同形的干净快照（只有底图、页数与页尺寸，替换整个模板，同后端导入），载入工作台并列出提示；
+ * 导入 PDF：两种方式都得到同形的干净快照（只有底图、页数与页尺寸，替换整个模板），载入工作台并列出提示；
  * 用户点保存才写库。已加入的数据集保持不变，导入后左栏字段树照常可用。失败时明确提示、导入前的模板不变，不换另一种方式
  */
 async function uploadPdf(evt: Event) {

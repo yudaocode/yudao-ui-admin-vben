@@ -91,26 +91,6 @@ export interface IotProductScriptDebugRespVO {
   error?: IotProductScriptDebugError; // 失败信息
 }
 
-/** IoT 协议类型枚举 */
-export enum ProtocolTypeEnum {
-  COAP = 'coap',
-  EMQX = 'emqx',
-  HTTP = 'http',
-  MODBUS_TCP_CLIENT = 'modbus_tcp_client',
-  MODBUS_TCP_SERVER = 'modbus_tcp_server',
-  MQTT = 'mqtt',
-  OPC_UA_CLIENT = 'opc_ua_client',
-  TCP = 'tcp',
-  UDP = 'udp',
-  WEBSOCKET = 'websocket',
-}
-
-/** IoT 序列化类型枚举 */
-export enum SerializeTypeEnum {
-  BINARY = 'binary',
-  JSON = 'json',
-}
-
 /** 查询产品分页 */
 export function getProductPage(params: IotProductPageReqVO) {
   return requestClient.get<PageResult<IotProductRespVO>>('/iot/product/page', {

@@ -250,38 +250,3 @@ export function getFileIcon(filename: null | string | undefined): string {
   }
   return 'lucide:file';
 }
-
-/**
- * 获取文件类型样式类（Tailwind CSS 渐变色）
- *
- * @param filename 文件名
- * @returns Tailwind CSS 渐变类名
- */
-export function getFileTypeClass(filename: null | string | undefined): string {
-  if (!filename) {
-    return 'from-gray-500 to-gray-700';
-  }
-  const ext = filename.split('.').pop()?.toLowerCase() || '';
-  if (isImageFile(ext)) {
-    return 'from-yellow-400 to-orange-500';
-  }
-  if (['pdf'].includes(ext)) {
-    return 'from-red-500 to-red-700';
-  }
-  if (['doc', 'docx'].includes(ext)) {
-    return 'from-blue-600 to-blue-800';
-  }
-  if (['xls', 'xlsx'].includes(ext)) {
-    return 'from-green-600 to-green-800';
-  }
-  if (['ppt', 'pptx'].includes(ext)) {
-    return 'from-orange-600 to-orange-800';
-  }
-  if (['aac', 'm4a', 'mp3', 'wav'].includes(ext)) {
-    return 'from-purple-500 to-purple-700';
-  }
-  if (['avi', 'mov', 'mp4', 'wmv'].includes(ext)) {
-    return 'from-red-500 to-red-700';
-  }
-  return 'from-gray-500 to-gray-700';
-}

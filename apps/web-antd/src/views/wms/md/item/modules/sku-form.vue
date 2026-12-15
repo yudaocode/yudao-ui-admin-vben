@@ -4,13 +4,12 @@ import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
 
-import { generateWmsCode } from '@vben/constants';
-
 import { Button, Input, InputNumber, message } from 'ant-design-vue';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   DIMENSION_PRECISION,
+  generateWmsCode,
   PRICE_PRECISION,
   WEIGHT_PRECISION,
 } from '#/views/wms/utils';

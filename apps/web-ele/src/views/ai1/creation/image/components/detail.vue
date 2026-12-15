@@ -35,7 +35,6 @@ defineOptions({ name: 'AiImageDetail' });
 const loading = ref(false);
 const scope = ref('mine'); // 详情的来源：mine - 我的作品；public - 图片市场；admin - 作品管理
 const detail = ref<AiImageRespVO>();
-let requestId = 0; // 请求序号：只采用最后一次打开的结果
 
 const title = computed(() =>
   scope.value === 'public' ? '作品详情' : `作品详情 #${detail.value?.id ?? ''}`,
@@ -137,7 +136,6 @@ async function loadDetail(id?: number) {
   if (!id) {
     return;
   }
-  const currentRequestId = ++requestId;
   detail.value = undefined;
   loading.value = true;
   try {
@@ -149,13 +147,9 @@ async function loadDetail(id?: number) {
     } else {
       result = await getImageMy(id);
     }
-    if (currentRequestId === requestId) {
-      detail.value = result ?? undefined;
-    }
+    detail.value = result ?? undefined;
   } finally {
-    if (currentRequestId === requestId) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

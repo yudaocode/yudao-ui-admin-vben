@@ -203,7 +203,7 @@ function toHttpText(value: unknown, defaultValue = ''): string {
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
-/** 请求方式同后端执行时的口径：去空格、转大写；为空时用 GET */
+/** 请求方式：去空格、转大写；为空时用 GET */
 function normalizeHttpMethod(value: unknown): string {
   return toHttpText(value).trim().toUpperCase() || 'GET';
 }

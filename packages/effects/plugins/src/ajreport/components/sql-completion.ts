@@ -1,7 +1,7 @@
 /**
  * SQL 关键字补全，移植自 AJ 源 report-ui/src/views/resultset/components/util/sql-completion.js；
  * 另加数据集参数补全（源没有）：输入 $ 或 ${ 时提示当前表单的参数和登录用户变量，插入后端支持的 ${参数名}。
- * 与 Vue3 的 src/views/report/ajreport/utils/sql-completion.ts 相同，三个 Vben 应用共用。
+ * 三个 Vben 应用共用。
  *
  * 这里不直接 import 'monaco-editor'，而是由调用方把 monaco 命名空间传进来，只依赖下面几个最小结构类型。接入 Monaco 编辑器时：
  *   const disposable = registerSqlCompletion(monaco)                      // 编辑器挂载时

@@ -1,4 +1,4 @@
-import { ProtocolTypeEnum } from '#/api/iot/product/product';
+import { ProtocolTypeEnum } from '@vben/constants';
 
 /** 透传载荷最大字节数 */
 export const RAW_PAYLOAD_MAX_BYTES = 4096;

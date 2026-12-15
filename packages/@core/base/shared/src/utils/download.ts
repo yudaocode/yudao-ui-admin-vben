@@ -64,7 +64,7 @@ export function downloadImageByCanvas({
   url: string;
 }) {
   const image = new Image();
-  // image.setAttribute('crossOrigin', 'anonymous')
+  image.setAttribute('crossOrigin', 'anonymous'); // 跨域图片按 CORS 加载，否则画布被污染、无法导出
   image.src = url;
   image.addEventListener('load', () => {
     const canvas = document.createElement('canvas');
@@ -190,9 +190,18 @@ export function urlToBase64(url: string, mineType?: string): Promise<string> {
       canvas.height = img.height;
       canvas.width = img.width;
       ctx.drawImage(img, 0, 0);
-      const dataURL = canvas.toDataURL(mineType || 'image/png');
+      try {
+        resolve(canvas.toDataURL(mineType || 'image/png'));
+      } catch (error) {
+        // 跨域图片未开 CORS 时画布被污染，toDataURL 会抛错
+        reject(error);
+      } finally {
+        canvas = null;
+      }
+    });
+    img.addEventListener('error', () => {
       canvas = null;
-      resolve(dataURL);
+      reject(new Error(`Failed to load image: ${url}`));
     });
     img.src = url;
   });

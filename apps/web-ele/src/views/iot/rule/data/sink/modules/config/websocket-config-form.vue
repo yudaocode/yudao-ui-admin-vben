@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { onMounted } from 'vue';
 
+import { IotDataSinkTypeEnum } from '@vben/constants';
 import { isEmpty } from '@vben/utils';
 
 import { useVModel } from '@vueuse/core';
@@ -12,8 +13,6 @@ import {
   ElSelect,
   ElSwitch,
 } from 'element-plus';
-
-import { IotDataSinkTypeEnum } from '#/api/iot/rule/data/sink';
 
 const props = defineProps<{ modelValue: any }>();
 const emit = defineEmits<{ 'update:modelValue': [value: any] }>();

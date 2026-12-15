@@ -7,7 +7,7 @@
  * 其中柱形、条形、折线（含平滑）、饼、圆环图读写成原生图表。
  * 1. 浏览器导出（toEncodableSnapshot）：只用查看器这一版预览快照（后台、匿名分享各自按同一权限展开、重算好的），不重新取数、不带模板：
  *    1.1 公式：预览的公式格值是服务端 POI 重算的结果，展开后改写过引用的公式在 custom.ajFormula（后端 AjUniverSnapshotWriter），
- *        写回 f，值留作缓存，同服务端导出的 xlsx；
+ *        写回 f，值留作缓存；
  *    1.2 图表：AjExcelChart 浮动图表带重算后的 chartData 与区域划分（后端 AjExcelChartUtil#refreshCharts），按服务端导出 xlsx 的口径
  *        （AjExcelChartUtil#writeChart：不转置时每个内容列一个系列，系列名取标题行、分类取标题列）转成通用图表描述，引用工作表里同一块单元格；
  *        显式系列（seriesRefs，见 1.3）逐个写成 series，引用后端展开时改写过的区域。平滑、图例显隐与五个位置按 LEGEND_POSITIONS 写出，
@@ -48,15 +48,15 @@ export interface NativeSheetChart {
   [key: string]: any;
 }
 
-/** 绘图资源的名称、浮动 DOM 的绘图类型、AJ 图表的组件键，同 univerWorkbench.ts 与后端 AjUniverSnapshotUtil */
+/** 绘图资源的名称、浮动 DOM 的绘图类型、AJ 图表的组件键 */
 const RESOURCE_DRAWING = 'SHEET_DRAWING_PLUGIN';
 const DRAWING_TYPE_DOM = 8;
 const AJ_CHART_COMPONENT_KEY = 'AjExcelChart';
-/** 预览公式的键，同后端 AjUniverSnapshotUtil#KEY_PREVIEW_FORMULA */
+/** 预览公式的键 */
 const PREVIEW_FORMULA_KEY = 'ajFormula';
 /** 布尔值的单元格类型，同 Univer 的 CellValueType.BOOLEAN */
 const CELL_TYPE_BOOLEAN = 3;
-/** 绘图项缓存位置里的行号栏宽、列标栏高（像素），同后端 AjUniverSnapshotWriter#headerSize 的缺省值；Univer 载入时按锚点重新摆放 */
+/** 绘图项缓存位置里的行号栏宽、列标栏高（像素）；Univer 载入时按锚点重新摆放 */
 const ROW_HEADER_WIDTH = 46;
 const COLUMN_HEADER_HEIGHT = 20;
 /** 通用编解码换算像素位置时的缺省列宽、行高，同 yudao-univer 的 xlsx-chart-ooxml */
@@ -193,7 +193,7 @@ const columnIndex = (letters: string) =>
     .split('')
     .reduce((sum, char) => sum * 26 + char.charCodeAt(0) - 64, 0) - 1;
 
-/** xlsx 的最大行数、列数（1,048,576 行、16,384 列 XFD），同后端 SpreadsheetVersion.EXCEL2007 */
+/** xlsx 的最大行数、列数（1,048,576 行、16,384 列 XFD） */
 const MAX_ROWS = 1_048_576;
 const MAX_COLUMNS = 16_384;
 
@@ -256,7 +256,7 @@ const formatSheetRef = ({ sheetName, range }: SheetRange, area = false) => {
   return `'${sheetName.replace(/'/g, "''")}'!${cell(range.row[0], range.column[0])}${single && !area ? '' : `:${cell(range.row[1], range.column[1])}`}`;
 };
 
-/** 按名称找工作表（不区分大小写，同 Excel 与后端的引用解析）；同名时取第一个 */
+/** 按名称找工作表（不区分大小写，同 Excel 的引用解析）；同名时取第一个 */
 const findSheet = (
   snapshot: Record<string, any>,
   name: string,
@@ -276,7 +276,7 @@ const isLine = (range: CellRange) =>
 
 /**
  * 按引用读一行或一列单元格的文字（同 cellText），按行（一列时）或列（一行时）的顺序；
- * 截到工作表的行数、列数（rowCount、columnCount），同后端 AjExcelChartUtil 按工作表的有效范围截取
+ * 截到工作表的行数、列数（rowCount、columnCount）
  *
  * @return 各格的值；引用解析不了、工作表不存在、不是一行或一列时返回原因
  */
@@ -316,7 +316,7 @@ const isSeriesRefs = (refs: any): refs is AjChartSeriesRefs =>
  * 按显式系列的引用从快照的单元格合成 chartData（文件注释的 1.3）：第 0 行为 [空, 各系列名]，之后每行为 [分类, 各系列的值]，
  * 行数取分类与各系列中最长的，短的补空，末尾分类、各值都为空的行去掉（中间的空位保留：引用超出工作表行列数的部分都是空的，
  * 前端按 rowCount、后端按有效范围截取后结果相同）；系列名取 nameRef 的单元格，没有时用字面的 name，都没有时为「系列N」（同 Excel）。
- * 设计器保存前、浏览器导入与导出共用，同后端 AjExcelChartUtil 预览时按改写后的引用重取的口径
+ * 设计器保存前、浏览器导入与导出共用
  *
  * @return chartData；引用解析不了、工作表不存在时返回原因
  */
@@ -363,8 +363,7 @@ export const readSeriesChartData = (
 };
 
 /**
- * 显式系列的引用失效时清空 chartData：第 0 行的系列名保留，其余各格为空（行列数不变），不再显示、保存旧的数据；
- * 同后端 AjExcelChartUtil 预览时引用失效的处理
+ * 显式系列的引用失效时清空 chartData：第 0 行的系列名保留，其余各格为空（行列数不变），不再显示、保存旧的数据
  */
 export const blankChartData = (chartData: any[][]): any[][] =>
   chartData.map((line, i) =>
@@ -604,7 +603,7 @@ const toNativeChart = (
       title?.show && String(title.text ?? '').trim() ? String(title.text) : '',
     chartType,
     ...toNativeLooks(options, style, type),
-    // AJ 的图表数据含隐藏行，同预览；锚点同服务端导出，随单元格移动、缩放
+    // AJ 的图表数据含隐藏行，同预览；锚点随单元格移动、缩放
     plotVisibleOnly: false,
     anchorType: 'twoCell' as const,
   };

@@ -148,8 +148,8 @@ function trimFractionZeros(text: string, minDigits: number) {
 }
 
 /** 格式化汇率 */
-export function formatExchangeRate(value?: number) {
-  return (value || 0).toLocaleString('zh-CN', {
+export function formatExchangeRate(value?: null | number | string) {
+  return Number(value || 0).toLocaleString('zh-CN', {
     useGrouping: false,
     minimumFractionDigits: 2,
     maximumFractionDigits: 6,
@@ -157,6 +157,9 @@ export function formatExchangeRate(value?: number) {
 }
 
 /** 格式化科目余额 */
-export function formatSubjectBalance(value?: number, direction?: string) {
-  return `${direction ? `${direction} ` : ''}${(value || 0).toFixed(2)}`;
+export function formatSubjectBalance(
+  value?: null | number | string,
+  direction?: string,
+) {
+  return `${direction ? `${direction} ` : ''}${Number(value || 0).toFixed(2)}`;
 }

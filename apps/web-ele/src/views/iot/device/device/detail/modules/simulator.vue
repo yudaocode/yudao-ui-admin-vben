@@ -38,7 +38,6 @@ import { DataDefinition } from '#/views/iot/thing-model/components';
 import {
   bytesToBase64,
   hexToBytes,
-  IotRawMessageMethodEnum,
   isModbusProtocol,
   isRawPushSupported,
   MODBUS_PDU_MAX_BYTES,
@@ -225,7 +224,7 @@ async function handleEventPost(row: IotThingModelRespVO) {
       return;
     }
 
-    // 与后端 IotDeviceEventPostReqDTO 对齐 ：{ identifier, value, time }
+    // 事件上报参数：{ identifier, value, time }
     await sendDeviceMessage({
       deviceId: props.device.id!,
       method: IotDeviceMessageMethodEnum.EVENT_POST.method,
@@ -322,7 +321,7 @@ async function handleServiceInvoke(row: IotThingModelRespVO) {
       return;
     }
 
-    // 与后端 IotDeviceServiceInvokeReqDTO 对齐 ：{ identifier, inputParams }
+    // 服务调用参数：{ identifier, inputParams }
     await sendDeviceMessage({
       deviceId: props.device.id!,
       method: IotDeviceMessageMethodEnum.SERVICE_INVOKE.method,
@@ -353,7 +352,7 @@ const canRawSend = computed(
 const isModbus = computed(() => isModbusProtocol(props.product.protocolType)); // 是否为 Modbus 产品：载荷为 Modbus PDU
 const rawPushSupported = computed(() =>
   isRawPushSupported(props.product.protocolType),
-); // 产品协议是否支持透传下发（HTTP、CoAP 不支持）
+); // 产品协议是否支持透传下发（HTTP、CoAP、OPC UA Client 及未加载的协议不支持）
 const rawPayloadHint = computed(() =>
   isModbus.value
     ? `载荷 HEX：Modbus PDU（功能码 + 数据，不含从站地址、CRC、MBAP），${MODBUS_PDU_MIN_BYTES}~${MODBUS_PDU_MAX_BYTES} 字节`
@@ -414,7 +413,7 @@ async function handleRawPush() {
   try {
     await sendDeviceMessage({
       deviceId: props.device.id!,
-      method: IotRawMessageMethodEnum.RAW_PUSH.method,
+      method: IotDeviceMessageMethodEnum.RAW_PUSH.method,
       params: { payload: bytesToBase64(bytes) },
     });
     ElMessage.success('透传下发成功');
@@ -786,7 +785,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                     class="!mb-4"
                     :closable="false"
                     show-icon
-                    title="HTTP / CoAP 产品不支持透传下发"
+                    title="HTTP / CoAP / OPC UA 产品及未加载的协议不支持透传下发"
                     type="warning"
                   />
                   <div class="mb-2 text-sm text-gray-600">

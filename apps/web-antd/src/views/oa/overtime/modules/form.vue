@@ -48,7 +48,7 @@ const [Form, formApi] = useVbenForm({
       formApi.setFieldValue('days', undefined);
       return;
     }
-    // 按整数毫秒保留一位小数，与后端 HALF_UP 一致（0.15 天为 0.2 天）
+    // 按整数毫秒保留一位小数，HALF_UP 舍入（0.15 天为 0.2 天）
     const duration = Number(values.endTime) - Number(values.startTime);
     formApi.setFieldValue('days', Math.round(duration / 8_640_000) / 10);
   },

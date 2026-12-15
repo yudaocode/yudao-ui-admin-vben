@@ -114,12 +114,12 @@ export function updateElementExtensions(element: any, extensionList: any[]) {
 // 创建一个id
 export function uuid(
   length = 8,
-  charsString = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
 ) {
   let result = '';
 
   for (let i = length; i > 0; --i) {
-    result += charsString[Math.floor(Math.random() * charsString.length)];
+    result += chars[Math.floor(Math.random() * chars.length)];
   }
   return result;
 }

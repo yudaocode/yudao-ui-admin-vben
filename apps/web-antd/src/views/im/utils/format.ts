@@ -1,5 +1,3 @@
-import { formatDateTime } from '@vben/utils';
-
 /** 展示用户名称 */
 export function formatUserLabel(
   nickname: string | undefined,
@@ -20,11 +18,6 @@ export function formatGroupLabel(
     return '';
   }
   return name ? `${name} (${groupId})` : String(groupId);
-}
-
-/** 展示日期时间 */
-export function formatDateTimeText(value?: Date | number | string) {
-  return value ? formatDateTime(value) : '';
 }
 
 /** 格式化 JSON */

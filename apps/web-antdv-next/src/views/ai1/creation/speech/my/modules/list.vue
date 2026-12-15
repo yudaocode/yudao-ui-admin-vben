@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 
+import { AiSpeechStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDate } from '@vben/utils';
 
 import { Button, Empty, Spin, Tag } from 'antdv-next';
 
 import {
-  AiSpeechStatusEnum,
   canPlaySpeech,
   downloadSpeech,
   formatSpeechSize,

@@ -5,6 +5,7 @@ import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import { onMounted, ref } from 'vue';
 
+import { TimeRangeTypeEnum } from '@vben/constants';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import dayjs from 'dayjs';
@@ -12,10 +13,7 @@ import { ElCard, ElRadio, ElRadioGroup } from 'element-plus';
 
 import { getMemberRegisterCountList } from '#/api/mall/statistics/member';
 
-import {
-  getMemberStatisticsChartOptions,
-  TimeRangeTypeEnum,
-} from './member-statistics-chart-options';
+import { getMemberStatisticsChartOptions } from './member-statistics-chart-options';
 
 /** 会员用户统计卡片 */
 defineOptions({ name: 'MemberStatisticsCard' });
