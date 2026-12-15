@@ -48,9 +48,9 @@ const { filtered, buckets } = useFriendBuckets(
         :size="14"
       />
       <span class="flex-1">好友</span>
-      <span class="text-sm text-[var(--ant-color-text-secondary)]">{{
-        filtered.length
-      }}</span>
+      <span class="text-sm text-[var(--ant-color-text-secondary)]">
+        {{ filtered.length }}
+      </span>
     </div>
     <div v-show="expanded">
       <template v-for="bucket in buckets" :key="bucket.letter">

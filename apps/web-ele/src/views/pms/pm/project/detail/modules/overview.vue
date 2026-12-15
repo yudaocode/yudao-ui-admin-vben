@@ -264,9 +264,7 @@ onMounted(() => {
               :type="getIterationStatusTagType(iteration.status)"
               size="small"
             >
-              {{
-                getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
-              }}
+              {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
             </ElTag>
           </div>
           <div

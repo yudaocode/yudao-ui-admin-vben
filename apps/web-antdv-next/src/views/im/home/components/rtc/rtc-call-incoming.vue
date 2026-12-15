@@ -58,9 +58,9 @@ const callMembers = useGroupCallMembers(
     <div class="flex flex-col flex-1 gap-1 self-start min-w-0">
       <!-- 名 + 文案：群单行内联，私聊上下两行 -->
       <div v-if="isGroup" class="text-sm truncate">
-        <span class="font-medium">{{
-          payload?.inviterNickname || '对方'
-        }}</span>
+        <span class="font-medium">
+          {{ payload?.inviterNickname || '对方' }}
+        </span>
         <span class="ml-1 text-white/60">{{ tipText }}</span>
       </div>
       <template v-else>

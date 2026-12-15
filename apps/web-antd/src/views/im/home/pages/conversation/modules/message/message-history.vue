@@ -706,9 +706,9 @@ function locateMessage(messageId: number) {
                   {{ senderDisplayNameOf(message) }}
                 </span>
                 <span class="im-message-history__meta relative flex-shrink-0">
-                  <span class="block text-right">{{
-                    formatHistoryTime(message.sendTime)
-                  }}</span>
+                  <span class="block text-right">
+                    {{ formatHistoryTime(message.sendTime) }}
+                  </span>
                   <!-- 定位到聊天位置：absolute 浮在时间下方，行 hover 才显示，
                        不参与右侧栏 flex 排版（避免隐藏时占位让"我"和内容之间留空）；
                        仅有真实 id 的消息才支持（本地占位消息不行） -->

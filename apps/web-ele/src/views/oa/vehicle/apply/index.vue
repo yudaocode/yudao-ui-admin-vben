@@ -209,9 +209,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               : 'info'
           "
         >
-          {{
-            getDictLabel(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, row.returnStatus)
-          }}
+          {{ getDictLabel(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, row.returnStatus) }}
         </ElTag>
       </template>
       <template #actions="{ row }">

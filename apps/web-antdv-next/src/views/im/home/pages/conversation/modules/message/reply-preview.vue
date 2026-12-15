@@ -180,9 +180,9 @@ function onClick() {
     <span v-if="isRecalled" class="italic">原消息已撤回</span>
 
     <!-- 文本 -->
-    <span v-else-if="isText" class="min-w-0 line-clamp-2 break-words">{{
-      textPreview
-    }}</span>
+    <span v-else-if="isText" class="min-w-0 line-clamp-2 break-words">
+      {{ textPreview }}
+    </span>
 
     <!-- 文件：icon + 文件名 + 大小 -->
     <template v-else-if="isFile">

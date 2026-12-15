@@ -139,9 +139,9 @@ const handleSaveClick = () => {
         </template>
         <template v-else-if="column.key === 'url'">
           <Tooltip placement="top" :title="record.url">
-            <span class="inline-block max-w-[150px] truncate">{{
-              record.url
-            }}</span>
+            <span class="inline-block max-w-[150px] truncate">
+              {{ record.url }}
+            </span>
           </Tooltip>
         </template>
         <template v-else-if="column.key === 'action'">

@@ -639,9 +639,9 @@ const [Modal, modalApi] = useVbenModal({
                 :precision="2"
                 class="!flex-1"
               />
-              <span>{{
-                deductUnitText(formData.deductRule!.earlyMethod)
-              }}</span>
+              <span>
+                {{ deductUnitText(formData.deductRule!.earlyMethod) }}
+              </span>
             </div>
           </ElFormItem>
         </ElCol>

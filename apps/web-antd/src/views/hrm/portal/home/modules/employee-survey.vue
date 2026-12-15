@@ -41,9 +41,9 @@ function goSalarySlip() {
           <div class="text-xl font-bold">Hi，{{ employee.name }}</div>
           <div class="text-muted-foreground mt-3">
             这是你在{{ employee.deptName || '部门' }}的第
-            <b class="text-foreground font-bold">{{
-              employee.entryDay || 0
-            }}</b>
+            <b class="text-foreground font-bold">
+              {{ employee.entryDay || 0 }}
+            </b>
             天
           </div>
           <div class="text-muted-foreground mt-5 leading-8">

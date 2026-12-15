@@ -1044,9 +1044,7 @@ defineExpose({ loadTodoTask });
                   type="primary"
                   @click="handleAudit(false, rejectFormRef)"
                 >
-                  {{
-                    getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT)
-                  }}
+                  {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
                 </Button>
                 <Button
                   class="ml-2"
@@ -1161,9 +1159,7 @@ defineExpose({ loadTodoTask });
                     type="primary"
                     @click="handleCopy"
                   >
-                    {{
-                      getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY)
-                    }}
+                    {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
                   </Button>
                   <Button @click="closePopover('copy', copyFormRef)">
                     取消

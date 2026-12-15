@@ -193,9 +193,9 @@ onActivated(async () => {
             class="min-h-20 px-4 py-3"
             :class="index < summaryItems.length - 1 ? 'border-r' : ''"
           >
-            <span class="mb-1 block text-xs text-gray-500">{{
-              item.label
-            }}</span>
+            <span class="mb-1 block text-xs text-gray-500">
+              {{ item.label }}
+            </span>
             <strong class="text-2xl font-medium">{{ item.value }}</strong>
             <small class="ml-1 text-gray-500">{{ item.unit }}</small>
           </div>

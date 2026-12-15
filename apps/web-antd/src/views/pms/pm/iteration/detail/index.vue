@@ -333,9 +333,7 @@ onMounted(async () => {
                 v-if="iteration"
                 :color="getIterationStatusTagType(iteration.status)"
               >
-                {{
-                  getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
-                }}
+                {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
               </Tag>
             </div>
             <div class="mt-1 text-[13px] text-muted-foreground">
@@ -502,9 +500,9 @@ onMounted(async () => {
                       :key="activity.id"
                     >
                       <div>
-                        <strong>{{
-                          activity.operatorUserName || '系统'
-                        }}</strong>
+                        <strong>
+                          {{ activity.operatorUserName || '系统' }}
+                        </strong>
                         {{ activity.content }}
                       </div>
                       <div class="mt-1 text-xs text-muted-foreground">

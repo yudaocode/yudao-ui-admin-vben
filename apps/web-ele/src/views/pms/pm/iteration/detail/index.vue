@@ -337,9 +337,7 @@ onMounted(async () => {
                 v-if="iteration"
                 :type="getIterationStatusTagType(iteration.status)"
               >
-                {{
-                  getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
-                }}
+                {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
               </ElTag>
             </div>
             <div class="mt-1 text-[13px] text-[var(--el-text-color-secondary)]">
@@ -512,9 +510,9 @@ onMounted(async () => {
                       :timestamp="formatDateTime(activity.createTime)"
                     >
                       <div>
-                        <strong>{{
-                          activity.operatorUserName || '系统'
-                        }}</strong>
+                        <strong>
+                          {{ activity.operatorUserName || '系统' }}
+                        </strong>
                         {{ activity.content }}
                       </div>
                       <div

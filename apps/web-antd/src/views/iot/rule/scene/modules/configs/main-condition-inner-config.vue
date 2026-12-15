@@ -319,9 +319,7 @@ function handlePropertyChange(propertyInfo: any) {
                   IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.value
                 "
               >
-                {{
-                  IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.name
-                }}
+                {{ IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.name }}
               </Select.Option>
             </Select>
           </Form.Item>

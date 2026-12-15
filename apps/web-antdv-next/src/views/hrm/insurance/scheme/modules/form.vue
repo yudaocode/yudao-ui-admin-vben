@@ -564,9 +564,9 @@ const [Modal, modalApi] = useVbenModal({
                   :precision="2"
                   class="w-full"
                 />
-                <span v-else>{{
-                  formatHrmMoney(calculateAmount(record, 'corporate'))
-                }}</span>
+                <span v-else>
+                  {{ formatHrmMoney(calculateAmount(record, 'corporate')) }}
+                </span>
               </template>
               <template v-else-if="column.key === 'personalAmount'">
                 <InputNumber
@@ -577,9 +577,9 @@ const [Modal, modalApi] = useVbenModal({
                   :precision="2"
                   class="w-full"
                 />
-                <span v-else>{{
-                  formatHrmMoney(calculateAmount(record, 'personal'))
-                }}</span>
+                <span v-else>
+                  {{ formatHrmMoney(calculateAmount(record, 'personal')) }}
+                </span>
               </template>
               <template v-else-if="column.key === 'actions'">
                 <Button danger type="link" @click="removeProject(record)">

@@ -51,9 +51,9 @@ const columns = [
         bordered
       >
         <template #bodyCell="{ column, record }">
-          <span v-if="column.key === 'keys'" class="font-mono">{{
-            record.keys
-          }}</span>
+          <span v-if="column.key === 'keys'" class="font-mono">
+            {{ record.keys }}
+          </span>
         </template>
       </Table>
     </Modal>

@@ -649,9 +649,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{
-            formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting)
-          }}
+          {{ formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #yearCreditAmount="{ row }">
@@ -665,9 +663,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
 
       <template #yearOpeningQuantity="{ row }">
         <span>
-          {{
-            formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting)
-          }}
+          {{ formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #yearOpeningAmount="{ row }">
@@ -682,9 +678,7 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
           @change="handleProfitLossAmountChange"
         />
         <span v-else>
-          {{
-            formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting)
-          }}
+          {{ formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting) }}
         </span>
       </template>
       <template #profitLossAmount="{ row }">

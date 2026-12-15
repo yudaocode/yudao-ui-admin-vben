@@ -424,9 +424,7 @@ async function handleDeleteFriend() {
             来源
           </span>
           <span class="flex-1 min-w-0 truncate text-[var(--ant-color-text)]">
-            {{
-              getDictLabel(DICT_TYPE.IM_FRIEND_ADD_SOURCE, friendInfo.addSource)
-            }}
+            {{ getDictLabel(DICT_TYPE.IM_FRIEND_ADD_SOURCE, friendInfo.addSource) }}
           </span>
         </div>
         <div

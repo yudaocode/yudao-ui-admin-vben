@@ -813,9 +813,7 @@ onMounted(() => {
                   <span
                     class="flex items-center gap-1 text-xs text-[var(--el-text-color-secondary)]"
                   >
-                    <IconifyIcon :size="15" icon="ep:list" />#{{
-                      element.serialNumber
-                    }}
+                    <IconifyIcon :size="15" icon="ep:list" />#{{ element.serialNumber }}
                   </span>
                   <div class="flex min-w-0 items-center gap-2">
                     <span

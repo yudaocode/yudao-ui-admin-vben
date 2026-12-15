@@ -367,9 +367,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 target="_blank"
                 type="primary"
               >
-                <IconifyIcon class="mr-1.5" icon="ep:paperclip" />{{
-                  getFileNameFromUrl(fileUrl)
-                }}
+                <IconifyIcon class="mr-1.5" icon="ep:paperclip" />{{ getFileNameFromUrl(fileUrl) }}
               </ElLink>
             </div>
           </section>

@@ -324,9 +324,9 @@ function handleColorChange() {
       class="p-3"
     >
       <div class="mb-2 flex items-center justify-between">
-        <span class="text-sm font-semibold">{{
-          directorKinds[object.kind]
-        }}</span>
+        <span class="text-sm font-semibold">
+          {{ directorKinds[object.kind] }}
+        </span>
         <div>
           <ElButton link type="primary" size="small" @click="emit('duplicate')">
             复制

@@ -101,9 +101,9 @@ onMounted(() => {
         :fullscreen="false"
       >
         <template #headerRender>
-          <strong>{{
-            formatDateWithPattern(selectedDate, 'YYYY 年 MM 月')
-          }}</strong>
+          <strong>
+            {{ formatDateWithPattern(selectedDate, 'YYYY 年 MM 月') }}
+          </strong>
         </template>
         <template #dateFullCellRender="{ current: date }">
           <div class="relative flex h-full items-center justify-center">

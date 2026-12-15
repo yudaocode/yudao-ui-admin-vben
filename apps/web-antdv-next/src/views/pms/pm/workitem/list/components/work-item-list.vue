@@ -797,9 +797,7 @@ onMounted(() => {
                     <span
                       class="flex items-center gap-1 text-xs text-muted-foreground"
                     >
-                      <IconifyIcon icon="lucide:list" :size="15" />#{{
-                        element.serialNumber
-                      }}
+                      <IconifyIcon icon="lucide:list" :size="15" />#{{ element.serialNumber }}
                     </span>
                     <div class="flex min-w-0 items-center gap-2">
                       <span

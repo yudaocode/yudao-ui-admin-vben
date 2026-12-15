@@ -217,9 +217,9 @@ watch(calendarDate, async (date, oldDate) => {
             }"
             @click.stop="selectDate(date)"
           >
-            <span class="leading-[18px]">{{
-              formatDateWithPattern(date, 'DD')
-            }}</span>
+            <span class="leading-[18px]">
+              {{ formatDateWithPattern(date, 'DD') }}
+            </span>
             <span
               class="max-w-full truncate text-[10px] leading-[14px]"
               :class="

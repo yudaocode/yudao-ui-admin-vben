@@ -128,9 +128,9 @@ const handleSaveClick = () => {
       <ElTableColumn prop="url" label="地址" show-overflow-tooltip>
         <template #default="scope">
           <ElTooltip :content="scope.row.url" placement="top">
-            <span class="inline-block max-w-[150px] truncate">{{
-              scope.row.url
-            }}</span>
+            <span class="inline-block max-w-[150px] truncate">
+              {{ scope.row.url }}
+            </span>
           </ElTooltip>
         </template>
       </ElTableColumn>

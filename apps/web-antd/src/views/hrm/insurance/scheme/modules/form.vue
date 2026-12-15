@@ -543,9 +543,9 @@ const [Modal, modalApi] = useVbenModal({
                   :precision="2"
                   class="w-full"
                 />
-                <span v-else>{{
-                  formatHrmMoney(calculateAmount(record, 'corporate'))
-                }}</span>
+                <span v-else>
+                  {{ formatHrmMoney(calculateAmount(record, 'corporate')) }}
+                </span>
               </template>
             </Table.Column>
             <Table.Column key="personalAmount" title="个人金额" width="140">
@@ -558,9 +558,9 @@ const [Modal, modalApi] = useVbenModal({
                   :precision="2"
                   class="w-full"
                 />
-                <span v-else>{{
-                  formatHrmMoney(calculateAmount(record, 'personal'))
-                }}</span>
+                <span v-else>
+                  {{ formatHrmMoney(calculateAmount(record, 'personal')) }}
+                </span>
               </template>
             </Table.Column>
             <Table.Column key="actions" align="center" title="操作" width="80">

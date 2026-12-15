@@ -212,9 +212,7 @@ watch(
       <div class="col-span-2">
         <Card class="h-full" size="small">
           <template #title>
-            {{
-              selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员'
-            }}
+            {{ selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员' }}
           </template>
           <div v-if="!selectedTeamId">
             <div class="py-8 text-center text-gray-400">

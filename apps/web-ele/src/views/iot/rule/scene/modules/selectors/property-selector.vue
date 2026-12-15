@@ -404,9 +404,7 @@ watch(
               <span
                 class="text-[12px] flex-1 text-[var(--el-text-color-primary)]"
               >
-                {{
-                  getThingModelServiceCallTypeLabel(selectedProperty.callType)
-                }}
+                {{ getThingModelServiceCallTypeLabel(selectedProperty.callType) }}
               </span>
             </div>
           </div>

@@ -323,9 +323,7 @@ function getFileIcon(name: string) {
               class="!flex !h-9 w-full !items-center !justify-start !gap-0 !px-3 [&>span]:!ml-0"
               @click="handleScope(item.value)"
             >
-              <IconifyIcon :icon="item.icon" class="mr-2 size-4 shrink-0" />{{
-                item.label
-              }}
+              <IconifyIcon :icon="item.icon" class="mr-2 size-4 shrink-0" />{{ item.label }}
             </Button>
           </div>
           <Divider class="!my-3" />

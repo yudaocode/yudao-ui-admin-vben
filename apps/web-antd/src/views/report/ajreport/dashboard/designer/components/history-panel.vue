@@ -63,9 +63,9 @@ const formatTime = (time: number) => {
         <span class="w-[20px] shrink-0 text-right text-[#6c7a8a]">
           {{ item.index + 1 }}
         </span>
-        <span class="min-w-0 flex-1 truncate" :title="item.label">{{
-          item.label
-        }}</span>
+        <span class="min-w-0 flex-1 truncate" :title="item.label">
+          {{ item.label }}
+        </span>
         <span class="shrink-0 text-[#6c7a8a]">{{ formatTime(item.time) }}</span>
       </button>
     </div>

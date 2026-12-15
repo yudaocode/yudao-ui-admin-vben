@@ -579,9 +579,9 @@ onMounted(initForm);
             icon="lucide:arrow-left"
             @click="close"
           />
-          <span :title="pageTitle" class="truncate text-base font-semibold">{{
-            pageTitle
-          }}</span>
+          <span :title="pageTitle" class="truncate text-base font-semibold">
+            {{ pageTitle }}
+          </span>
         </div>
         <div class="flex gap-2">
           <Button @click="close">返回</Button>

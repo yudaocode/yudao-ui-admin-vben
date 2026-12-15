@@ -298,9 +298,7 @@ const closeDialog = () => {
             >
               <template #bodyCell="{ column, record, index }">
                 <template v-if="column.key === 'index'">
-                  {{
-                    (queryParams.pageNo - 1) * queryParams.pageSize + index + 1
-                  }}
+                  {{ (queryParams.pageNo - 1) * queryParams.pageSize + index + 1 }}
                 </template>
                 <template v-else-if="column.key === 'url'">
                   <Image

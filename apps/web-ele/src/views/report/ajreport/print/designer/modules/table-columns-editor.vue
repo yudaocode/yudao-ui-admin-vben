@@ -195,9 +195,9 @@ const removeRow = (rowIndex: number) => {
           <template #title>
             <span class="truncate">
               {{ columnIndex + 1 }}. {{ column.title || '（无标题）' }}
-              <span class="text-muted-foreground">{{
-                column.field || ''
-              }}</span>
+              <span class="text-muted-foreground">
+                {{ column.field || '' }}
+              </span>
             </span>
           </template>
           <ElForm label-position="top" size="small" @submit.prevent>

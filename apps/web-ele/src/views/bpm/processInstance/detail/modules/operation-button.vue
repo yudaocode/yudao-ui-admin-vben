@@ -976,9 +976,7 @@ defineExpose({ loadTodoTask });
                   type="primary"
                   @click="handleAudit(true, approveFormRef)"
                 >
-                  {{
-                    getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE)
-                  }}
+                  {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.APPROVE) }}
                 </ElButton>
                 <ElButton @click="closePopover('approve', approveFormRef)">
                   取消
@@ -1004,9 +1002,9 @@ defineExpose({ loadTodoTask });
         <template #reference>
           <ElButton plain danger type="primary" @click="openPopover('reject')">
             <IconifyIcon icon="lucide:x" />
-            <span class="ml-1">{{
-              getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT)
-            }}</span>
+            <span class="ml-1">
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
+            </span>
           </ElButton>
         </template>
         <!-- 审批表单 -->
@@ -1044,9 +1042,7 @@ defineExpose({ loadTodoTask });
                 type="primary"
                 @click="handleAudit(false, rejectFormRef)"
               >
-                {{
-                  getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT)
-                }}
+                {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
               </ElButton>
               <ElButton
                 class="ml-2"
@@ -1125,9 +1121,9 @@ defineExpose({ loadTodoTask });
         <template #reference>
           <ElButton plain @click="openPopover('copy')">
             <IconifyIcon icon="lucide:copy" />
-            <span class="ml-1">{{
-              getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY)
-            }}</span>
+            <span class="ml-1">
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
+            </span>
           </ElButton>
         </template>
         <div class="flex flex-1 flex-col px-5 pt-5" v-loading="formLoading">
@@ -1172,9 +1168,7 @@ defineExpose({ loadTodoTask });
                   type="primary"
                   @click="handleCopy"
                 >
-                  {{
-                    getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY)
-                  }}
+                  {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
                 </ElButton>
                 <ElButton @click="closePopover('copy', copyFormRef)">
                   取消
@@ -1200,9 +1194,9 @@ defineExpose({ loadTodoTask });
         <template #reference>
           <ElButton plain @click="openPopover('transfer')">
             <IconifyIcon icon="icon-park-outline:share-two" />
-            <span class="ml-1">{{
-              getButtonDisplayName(BpmTaskOperationButtonTypeEnum.TRANSFER)
-            }}</span>
+            <span class="ml-1">
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.TRANSFER) }}
+            </span>
           </ElButton>
         </template>
         <div class="flex flex-1 flex-col px-5 pt-5" v-loading="formLoading">
@@ -1278,9 +1272,7 @@ defineExpose({ loadTodoTask });
           <ElButton plain @click="openPopover('delegate')">
             <IconifyIcon :size="14" icon="icon-park-outline:user-positioning" />
             <span class="ml-1">
-              {{
-                getButtonDisplayName(BpmTaskOperationButtonTypeEnum.DELEGATE)
-              }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.DELEGATE) }}
             </span>
           </ElButton>
         </template>
@@ -1356,9 +1348,7 @@ defineExpose({ loadTodoTask });
           <ElButton plain @click="openPopover('addSign')">
             <IconifyIcon :size="14" icon="icon-park-outline:plus" />
             <span class="ml-1">
-              {{
-                getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN)
-              }}
+              {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.ADD_SIGN) }}
             </span>
           </ElButton>
         </template>
@@ -1559,9 +1549,7 @@ defineExpose({ loadTodoTask });
                   type="primary"
                   @click="handleReturn()"
                 >
-                  {{
-                    getButtonDisplayName(BpmTaskOperationButtonTypeEnum.RETURN)
-                  }}
+                  {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.RETURN) }}
                 </ElButton>
                 <ElButton @click="closePopover('return', returnFormRef)">
                   取消

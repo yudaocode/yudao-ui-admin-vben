@@ -322,9 +322,7 @@ onMounted(() => {
                 @click.stop="openDay(date.format('YYYY-MM-DD'))"
               >
                 还有
-                {{
-                  getCalendarDaySchedules(date.format('YYYY-MM-DD')).length - 3
-                }}
+                {{ getCalendarDaySchedules(date.format('YYYY-MM-DD')).length - 3 }}
                 项
               </Button>
             </div>

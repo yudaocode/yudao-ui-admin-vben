@@ -310,9 +310,9 @@ async function handleUsePreviousLastFrame() {
           <IconifyIcon icon="lucide:arrow-right" />
         </ElButton>
       </ElButtonGroup>
-      <span class="truncate text-sm">{{
-        storyboard.title || '未命名镜头'
-      }}</span>
+      <span class="truncate text-sm">
+        {{ storyboard.title || '未命名镜头' }}
+      </span>
       <ElTag v-if="dirty" type="warning">未保存</ElTag>
       <div class="flex-1"></div>
       <ElButton type="danger" link :disabled="running" @click="handleDelete">

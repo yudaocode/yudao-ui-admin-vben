@@ -212,9 +212,7 @@ watch(
       <div class="col-span-2">
         <ElCard class="h-full" shadow="never">
           <template #header>
-            {{
-              selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员'
-            }}
+            {{ selectedTeamName ? `「${selectedTeamName}」班组成员` : '班组成员' }}
           </template>
           <div v-if="!selectedTeamId">
             <ElEmpty description="请点击左侧班组查看成员" :image-size="60" />

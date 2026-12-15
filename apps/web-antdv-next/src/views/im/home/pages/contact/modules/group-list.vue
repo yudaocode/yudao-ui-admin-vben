@@ -49,9 +49,9 @@ const filtered = computed(() => {
         :size="14"
       />
       <span class="flex-1">群聊</span>
-      <span class="text-sm text-[var(--ant-color-text-secondary)]">{{
-        filtered.length
-      }}</span>
+      <span class="text-sm text-[var(--ant-color-text-secondary)]">
+        {{ filtered.length }}
+      </span>
     </div>
     <div v-show="expanded">
       <GroupItem

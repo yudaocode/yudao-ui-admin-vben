@@ -86,9 +86,9 @@ async function handleLoadMore() {
         :max="99"
         class="mr-2"
       />
-      <span class="text-sm text-[var(--ant-color-text-secondary)]">{{
-        requests.length
-      }}</span>
+      <span class="text-sm text-[var(--ant-color-text-secondary)]">
+        {{ requests.length }}
+      </span>
     </div>
     <div v-show="expanded">
       <div

@@ -108,9 +108,7 @@ const purposeLabel = computed(
         muted
       ></video>
       <span v-else>
-        {{
-          node.data.business ? '已保存为镜头' : '填写画面，连接角色、场景、道具'
-        }}
+        {{ node.data.business ? '已保存为镜头' : '填写画面，连接角色、场景、道具' }}
       </span>
     </div>
     <div v-else-if="node.kind === 'previs'" :class="MEDIA_CLASS">

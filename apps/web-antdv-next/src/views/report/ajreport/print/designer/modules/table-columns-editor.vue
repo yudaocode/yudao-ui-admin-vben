@@ -193,9 +193,9 @@ const removeRow = (rowIndex: number) => {
           <template #header>
             <span class="truncate">
               {{ columnIndex + 1 }}. {{ column.title || '（无标题）' }}
-              <span class="text-muted-foreground">{{
-                column.field || ''
-              }}</span>
+              <span class="text-muted-foreground">
+                {{ column.field || '' }}
+              </span>
             </span>
           </template>
           <Form layout="vertical" size="small" @submit.prevent>

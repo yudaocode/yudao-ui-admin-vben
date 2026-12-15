@@ -99,9 +99,9 @@ onMounted(() => {
     </div>
     <ElCalendar v-model="selectedDate" class="home-calendar">
       <template #header>
-        <strong>{{
-          formatDateWithPattern(selectedDate, 'YYYY 年 MM 月')
-        }}</strong>
+        <strong>
+          {{ formatDateWithPattern(selectedDate, 'YYYY 年 MM 月') }}
+        </strong>
       </template>
       <template #date-cell="{ data }">
         <div class="relative flex h-full items-center justify-center">

@@ -228,9 +228,9 @@ onMounted(async () => {
           :disabled="item.disabled"
         >
           <span>{{ item.label }}</span>
-          <span class="text-muted-foreground ml-2 text-xs">{{
-            item.hint
-          }}</span>
+          <span class="text-muted-foreground ml-2 text-xs">
+            {{ item.hint }}
+          </span>
         </ElOption>
       </ElSelect>
     </ElFormItem>

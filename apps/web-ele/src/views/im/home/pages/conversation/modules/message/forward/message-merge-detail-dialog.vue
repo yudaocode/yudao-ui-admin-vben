@@ -71,9 +71,9 @@ function handleClose() {
           class="cursor-pointer text-[var(--ant-color-text-secondary)] hover:text-[var(--ant-color-text)]"
           @click="handleBack"
         />
-        <span class="text-base font-medium truncate">{{
-          currentPayload?.title || '聊天记录'
-        }}</span>
+        <span class="text-base font-medium truncate">
+          {{ currentPayload?.title || '聊天记录' }}
+        </span>
       </div>
     </template>
 

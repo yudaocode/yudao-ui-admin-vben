@@ -66,12 +66,12 @@ const formatTime = (time: number) => {
         >
           {{ item.index + 1 }}
         </span>
-        <span class="min-w-0 flex-1 truncate" :title="item.label">{{
-          item.label
-        }}</span>
-        <span class="shrink-0 text-[var(--el-text-color-placeholder)]">{{
-          formatTime(item.time)
-        }}</span>
+        <span class="min-w-0 flex-1 truncate" :title="item.label">
+          {{ item.label }}
+        </span>
+        <span class="shrink-0 text-[var(--el-text-color-placeholder)]">
+          {{ formatTime(item.time) }}
+        </span>
       </button>
     </ElScrollbar>
   </div>
