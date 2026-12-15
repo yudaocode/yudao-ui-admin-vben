@@ -103,7 +103,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           class="mr-1"
           effect="plain"
         >
-          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-' }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) }}
         </ElTag>
       </template>
       <template #statusCount="{ row }">

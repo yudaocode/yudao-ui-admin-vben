@@ -25,7 +25,7 @@ const configurationList = computed(() =>
       (projectType) => projectType === props.projectType,
     ),
   ).map((option) => {
-    const name = getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, option.type) || '-';
+    const name = getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, option.type);
     return {
       ...option,
       name,

@@ -14,12 +14,12 @@ export type ReportRow = PmsProjectWorkLogReportItemRespVO & {
   rowKey: string;
 };
 
-/** 汇总分组内工作项的每日工时 */
+/** 汇总分组内工作项的每日工时：子项均未填该日期时留白 */
 function getGroupDailyHours(items: ReportRow[] | undefined, date: string) {
-  return (items || []).reduce(
-    (sum, item) => sum + (item.dailyHours[date] || 0),
-    0,
-  );
+  const hours = (items || [])
+    .map((item) => item.dailyHours[date])
+    .filter((hour) => hour != null);
+  return hours.length > 0 ? hours.reduce((sum, hour) => sum + hour, 0) : '';
 }
 
 /** 列表的搜索表单 */
@@ -73,7 +73,7 @@ export function useGridColumns(
       width: 90,
       align: 'center',
       fixed: 'left',
-      formatter: ({ row }: { row: ReportRow }) => row.totalHours || '-',
+      formatter: ({ row }: { row: ReportRow }) => row.totalHours,
     },
     ...dates.map((date) => ({
       field: `dailyHours.${date}`,
@@ -82,8 +82,8 @@ export function useGridColumns(
       align: 'center' as const,
       formatter: ({ row }: { row: ReportRow }) =>
         row.group
-          ? getGroupDailyHours(row.children, date) || '-'
-          : row.dailyHours[date] || '-',
+          ? getGroupDailyHours(row.children, date)
+          : (row.dailyHours[date] ?? ''),
     })),
   ];
 }

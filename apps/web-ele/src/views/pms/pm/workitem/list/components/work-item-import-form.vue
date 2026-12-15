@@ -25,8 +25,8 @@ const emit = defineEmits<{ success: [] }>();
 
 const projectId = ref(0);
 const workItemType = ref<number>(PmsWorkItemType.TASK);
-const workItemTypeName = computed(
-  () => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItemType.value) || '-',
+const workItemTypeName = computed(() =>
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItemType.value),
 );
 
 const [Form, formApi] = useVbenForm({

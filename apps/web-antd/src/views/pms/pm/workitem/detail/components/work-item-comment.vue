@@ -87,7 +87,7 @@ function startReply(
 ) {
   replyMainId.value = mainComment.id;
   replyUserId.value = targetComment.userId;
-  replyUserName.value = targetComment.userName || '-';
+  replyUserName.value = targetComment.userName ?? '';
   replyContent.value = '';
 }
 
@@ -210,7 +210,7 @@ watch(
         </Avatar>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2.5">
-            <span class="font-medium">{{ comment.userName || '-' }}</span>
+            <span class="font-medium">{{ comment.userName }}</span>
             <span class="text-xs text-muted-foreground">
               {{ formatDateTime(comment.createTime) }}
             </span>
@@ -285,7 +285,7 @@ watch(
             </Avatar>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2.5">
-                <span class="font-medium">{{ reply.userName || '-' }}</span>
+                <span class="font-medium">{{ reply.userName }}</span>
                 <span class="text-xs text-muted-foreground">
                   {{ formatDateTime(reply.createTime) }}
                 </span>

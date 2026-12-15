@@ -506,7 +506,7 @@ defineExpose({ refresh: getPlanningData });
                       getDictLabel(
                         DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
                         element.priority,
-                      ) || '-'
+                      )
                     }}
                   </span>
                   <Tag :color="getWorkItemStatusTagType(element.status)">
@@ -641,22 +641,16 @@ defineExpose({ refresh: getPlanningData });
               </div>
               <div class="flex shrink-0 items-center gap-3">
                 <span class="text-xs text-muted-foreground">
-                  {{
-                    iteration.startTime
-                      ? formatPmsDate(iteration.startTime)
-                      : '--'
-                  }}
+                  {{ formatPmsDate(iteration.startTime) }}
                   至
-                  {{
-                    iteration.endTime ? formatPmsDate(iteration.endTime) : '--'
-                  }}
+                  {{ formatPmsDate(iteration.endTime) }}
                 </span>
                 <Tag :color="getIterationStatusTagType(iteration.status)">
                   {{
                     getDictLabel(
                       DICT_TYPE.PMS_ITERATION_STATUS,
                       iteration.status,
-                    ) || '-'
+                    )
                   }}
                 </Tag>
               </div>
@@ -694,7 +688,7 @@ defineExpose({ refresh: getPlanningData });
                         getDictLabel(
                           DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
                           element.priority,
-                        ) || '-'
+                        )
                       }}
                     </span>
                     <Tag :color="getWorkItemStatusTagType(element.status)">

@@ -243,9 +243,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal
-    :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-'}状态设置`"
-  >
+  <Modal :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type)}状态设置`">
     <Alert
       :message="
         activeTab === 'status'

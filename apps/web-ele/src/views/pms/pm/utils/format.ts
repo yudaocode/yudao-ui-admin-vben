@@ -65,12 +65,12 @@ export function formatDateWithWeekday(date: string) {
   return `${dayjs(date).format('MM-DD')}/周${'日一二三四五六'[dayjs(date).day()]}`;
 }
 
-/** 格式化 PMS 日期，空值统一显示为短横线 */
+/** 格式化 PMS 日期 */
 export function formatPmsDate(
   date?: Date | number | string,
   format = 'YYYY-MM-DD',
 ) {
-  return date ? dayjs(date).format(format) : '-';
+  return date ? dayjs(date).format(format) : '';
 }
 
 /** 移除 HTML 标签并合并空白字符 */
@@ -99,5 +99,5 @@ export function formatProjectCompletionRate(project: PmsProjectRespVO) {
 
 /** 格式化工时 */
 export function formatWorkHours(hours?: number) {
-  return hours === undefined ? '--' : `${hours} 小时`;
+  return hours == null ? '' : `${hours} 小时`;
 }

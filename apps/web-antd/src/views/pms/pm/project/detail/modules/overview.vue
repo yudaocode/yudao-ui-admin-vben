@@ -196,11 +196,11 @@ onMounted(() => {
         <div class="min-h-[178px] rounded bg-accent p-4">
           <div class="flex items-center gap-3">
             <Avatar :size="40">
-              {{ latestAnnouncement.creatorUserName?.slice(0, 1) || '-' }}
+              {{ latestAnnouncement.creatorUserName?.slice(0, 1) }}
             </Avatar>
             <div>
               <div class="font-semibold">
-                {{ latestAnnouncement.creatorUserName || '-' }}
+                {{ latestAnnouncement.creatorUserName }}
               </div>
               <div class="mt-1 text-xs text-muted-foreground">
                 发布于 {{ formatDateTime(latestAnnouncement.createTime) }}
@@ -242,10 +242,7 @@ onMounted(() => {
             <span class="truncate font-medium">{{ iteration.name }}</span>
             <Tag :color="getIterationStatusTagType(iteration.status)">
               {{
-                getDictLabel(
-                  DICT_TYPE.PMS_ITERATION_STATUS,
-                  iteration.status,
-                ) || '-'
+                getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
               }}
             </Tag>
           </div>
@@ -253,11 +250,9 @@ onMounted(() => {
             class="mt-1.5 flex items-center gap-2.5 text-xs text-muted-foreground"
           >
             <span>
-              {{
-                iteration.startTime ? formatPmsDate(iteration.startTime) : '--'
-              }}
+              {{ formatPmsDate(iteration.startTime) }}
               至
-              {{ iteration.endTime ? formatPmsDate(iteration.endTime) : '--' }}
+              {{ formatPmsDate(iteration.endTime) }}
             </span>
             <span v-if="iteration.progress !== undefined">
               完成 {{ iteration.progress }}%
@@ -338,7 +333,7 @@ onMounted(() => {
           <div class="truncate">{{ item.name }}</div>
           <div class="mt-1 text-xs text-muted-foreground">
             #{{ item.serialNumber }} ·
-            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) || '-' }}
+            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
           </div>
         </div>
         <Progress

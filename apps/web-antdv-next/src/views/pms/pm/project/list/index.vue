@@ -426,7 +426,7 @@ watch(
               <div class="mt-1 truncate text-xs text-muted-foreground">
                 {{
                   project.description ||
-                  `${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type) || '-'} · 暂无项目描述`
+                  `${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type)} · 暂无项目描述`
                 }}
               </div>
               <Progress
@@ -567,7 +567,7 @@ watch(
               {{ row.name }}
             </div>
             <Tag>
-              {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, row.type) || '-' }}
+              {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, row.type) }}
             </Tag>
           </div>
         </div>
@@ -590,10 +590,9 @@ watch(
         <Tag v-if="row.endTime">
           {{ formatPmsDate(row.endTime, 'M月D日') }}截止
         </Tag>
-        <span v-else>-</span>
       </template>
       <template #adminNames="{ row }">
-        {{ row.adminNames.join('、') || '-' }}
+        {{ row.adminNames.join('、') }}
       </template>
       <template #favoriteStatus="{ row }">
         <Switch :checked="row.favoriteStatus" @change="handleCollect(row)" />

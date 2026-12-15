@@ -371,14 +371,10 @@ function handleTabChange() {
           type="link"
           @click="startQuickEdit(row, 'priority')"
         >
-          {{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) || '-'
-          }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) }}
         </Button>
         <span v-else>
-          {{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) || '-'
-          }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) }}
         </span>
       </template>
       <template #statusId="{ row }">
@@ -430,7 +426,7 @@ function handleTabChange() {
         >
           {{ row.assigneeUserName || '未分配' }}
         </Button>
-        <span v-else>{{ row.assigneeUserName || '-' }}</span>
+        <span v-else>{{ row.assigneeUserName }}</span>
       </template>
       <template #endTime="{ row }">
         <DatePicker
@@ -453,7 +449,7 @@ function handleTabChange() {
         >
           {{ formatDateTime(row.endTime) || '未设置' }}
         </Button>
-        <span v-else>{{ formatDateTime(row.endTime) || '-' }}</span>
+        <span v-else>{{ formatDateTime(row.endTime) }}</span>
       </template>
       <template #iterationName="{ row }">
         <Button

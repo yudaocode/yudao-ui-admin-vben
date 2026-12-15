@@ -115,7 +115,7 @@ async function handleDelete() {
             getDictLabel(
               DICT_TYPE.PMS_KNOWLEDGE_DOCUMENT_STATUS,
               document.status,
-            ) || '-'
+            )
           }}
         </Tag>
       </div>

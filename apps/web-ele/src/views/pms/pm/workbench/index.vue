@@ -374,14 +374,10 @@ function handleTabChange() {
           link
           @click="startQuickEdit(row, 'priority')"
         >
-          {{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) || '-'
-          }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) }}
         </ElButton>
         <span v-else>
-          {{
-            getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) || '-'
-          }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, row.priority) }}
         </span>
       </template>
       <template #statusId="{ row }">
@@ -434,7 +430,7 @@ function handleTabChange() {
         >
           {{ row.assigneeUserName || '未分配' }}
         </ElButton>
-        <span v-else>{{ row.assigneeUserName || '-' }}</span>
+        <span v-else>{{ row.assigneeUserName }}</span>
       </template>
       <template #endTime="{ row }">
         <ElDatePicker
@@ -456,7 +452,7 @@ function handleTabChange() {
         >
           {{ formatDateTime(row.endTime) || '未设置' }}
         </ElButton>
-        <span v-else>{{ formatDateTime(row.endTime) || '-' }}</span>
+        <span v-else>{{ formatDateTime(row.endTime) }}</span>
       </template>
       <template #iterationName="{ row }">
         <ElButton

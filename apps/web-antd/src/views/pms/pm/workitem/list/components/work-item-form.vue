@@ -44,8 +44,8 @@ const formType = ref<WorkItemFormType>('create');
 const projectId = ref(0);
 const projectType = ref<number>(PmsProjectType.GENERAL);
 const type = ref<number>(PmsWorkItemType.TASK);
-const workItemTypeName = computed(
-  () => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value) || '-',
+const workItemTypeName = computed(() =>
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value),
 ); // 工作项业务名称
 const title = computed(
   () =>

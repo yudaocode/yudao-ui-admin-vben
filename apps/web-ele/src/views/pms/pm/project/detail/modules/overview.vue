@@ -205,11 +205,11 @@ onMounted(() => {
         <div class="min-h-[178px] rounded bg-[var(--el-fill-color-light)] p-4">
           <div class="flex items-center gap-3">
             <ElAvatar :size="40">
-              {{ latestAnnouncement.creatorUserName?.slice(0, 1) || '-' }}
+              {{ latestAnnouncement.creatorUserName?.slice(0, 1) }}
             </ElAvatar>
             <div>
               <div class="font-semibold">
-                {{ latestAnnouncement.creatorUserName || '-' }}
+                {{ latestAnnouncement.creatorUserName }}
               </div>
               <div class="mt-1 text-xs text-[var(--el-text-color-secondary)]">
                 发布于 {{ formatDateTime(latestAnnouncement.createTime) }}
@@ -265,10 +265,7 @@ onMounted(() => {
               size="small"
             >
               {{
-                getDictLabel(
-                  DICT_TYPE.PMS_ITERATION_STATUS,
-                  iteration.status,
-                ) || '-'
+                getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
               }}
             </ElTag>
           </div>
@@ -276,17 +273,9 @@ onMounted(() => {
             class="mt-1.5 flex items-center gap-2.5 text-xs text-[var(--el-text-color-secondary)]"
           >
             <span>
-              {{
-                iteration.startTime
-                  ? formatPmsDate(iteration.startTime, 'YYYY-MM-DD')
-                  : '--'
-              }}
+              {{ formatPmsDate(iteration.startTime, 'YYYY-MM-DD') }}
               至
-              {{
-                iteration.endTime
-                  ? formatPmsDate(iteration.endTime, 'YYYY-MM-DD')
-                  : '--'
-              }}
+              {{ formatPmsDate(iteration.endTime, 'YYYY-MM-DD') }}
             </span>
             <span v-if="iteration.progress !== undefined">
               完成 {{ iteration.progress }}%
@@ -378,7 +367,7 @@ onMounted(() => {
           <div class="truncate">{{ item.name }}</div>
           <div class="mt-1 text-xs text-[var(--el-text-color-secondary)]">
             #{{ item.serialNumber }} ·
-            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) || '-' }}
+            {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
           </div>
         </div>
         <ElProgress

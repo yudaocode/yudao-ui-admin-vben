@@ -89,7 +89,7 @@ async function handleRecycle() {
         {{ project.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="项目类型">
-        {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type) || '-' }}
+        {{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="项目周期">
         {{ project.startTime ? formatPmsDate(project.startTime) : '未设置' }}

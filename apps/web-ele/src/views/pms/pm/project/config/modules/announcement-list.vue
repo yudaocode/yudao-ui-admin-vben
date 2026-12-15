@@ -117,7 +117,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             </ElDropdownMenu>
           </template>
         </ElDropdown>
-        <span v-else>--</span>
       </template>
       <template #action="{ row }">
         <TableAction

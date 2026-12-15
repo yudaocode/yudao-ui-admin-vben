@@ -180,9 +180,7 @@ function countByType(type: number) {
           </Button>
         </template>
         <template #fileSize="{ row }">
-          {{
-            row.fileSize == null ? '-' : formatKnowledgeFileSize(row.fileSize)
-          }}
+          {{ formatKnowledgeFileSize(row.fileSize) }}
         </template>
         <template #actions="{ row }">
           <TableAction

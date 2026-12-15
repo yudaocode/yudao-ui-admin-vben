@@ -336,10 +336,7 @@ onMounted(async () => {
                 :type="getIterationStatusTagType(iteration.status)"
               >
                 {{
-                  getDictLabel(
-                    DICT_TYPE.PMS_ITERATION_STATUS,
-                    iteration.status,
-                  ) || '-'
+                  getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
                 }}
               </ElTag>
             </div>
@@ -432,25 +429,17 @@ onMounted(async () => {
                         getDictLabel(
                           DICT_TYPE.PMS_ITERATION_STATUS,
                           iteration?.status,
-                        ) || '-'
+                        )
                       }}
                     </ElDescriptionsItem>
                     <ElDescriptionsItem label="负责人">
                       {{ iteration?.ownerUserName || '未设置' }}
                     </ElDescriptionsItem>
                     <ElDescriptionsItem label="开始时间">
-                      {{
-                        iteration?.startTime
-                          ? formatPmsDate(iteration.startTime, 'YYYY-MM-DD')
-                          : '--'
-                      }}
+                      {{ formatPmsDate(iteration?.startTime, 'YYYY-MM-DD') }}
                     </ElDescriptionsItem>
                     <ElDescriptionsItem label="结束时间">
-                      {{
-                        iteration?.endTime
-                          ? formatPmsDate(iteration.endTime, 'YYYY-MM-DD')
-                          : '--'
-                      }}
+                      {{ formatPmsDate(iteration?.endTime, 'YYYY-MM-DD') }}
                     </ElDescriptionsItem>
                     <ElDescriptionsItem label="迭代目标" :span="2">
                       {{ iteration?.target || '未设置' }}

@@ -42,7 +42,10 @@ import {
 } from '#/api/pms/pm/workitem';
 import { IterationSelect } from '#/views/pms/pm/iteration/components';
 import { ProjectMemberSelect } from '#/views/pms/pm/project/components';
-import { getWorkItemStatusTagType } from '#/views/pms/pm/utils';
+import {
+  formatWorkHours,
+  getWorkItemStatusTagType,
+} from '#/views/pms/pm/utils';
 
 import { WorkItemSelect } from '../../components';
 import WorkItemForm from '../../list/components/work-item-form.vue';
@@ -64,10 +67,8 @@ const workItem = ref<PmsWorkItemRespVO>();
 const activeTab = ref('comment'); // 当前协作信息页签
 const expandedPanels = ref(['basic']); // 展开的属性面板
 const workItemActivityRef = ref<InstanceType<typeof WorkItemActivity>>();
-const workItemTypeName = computed(
-  () =>
-    getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItem.value?.type || 0) ||
-    '-',
+const workItemTypeName = computed(() =>
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, workItem.value?.type || 0),
 );
 const canUpdate = computed(
   () => editable.value && hasAccessByCodes(['pms:pm:work-item:update']),
@@ -481,7 +482,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                       getDictLabel(
                         DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
                         workItem?.priority,
-                      ) || '-'
+                      )
                     }}
                   </Button>
                   <strong
@@ -492,7 +493,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                       getDictLabel(
                         DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
                         workItem?.priority,
-                      ) || '-'
+                      )
                     }}
                   </strong>
                 </div>
@@ -575,7 +576,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                       getDictLabel(
                         DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE,
                         workItem.defectType,
-                      ) || '-'
+                      )
                     }}
                   </strong>
                 </div>
@@ -629,21 +630,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
                     type="link"
                     @click="startInlineEditing('estimatedHours')"
                   >
-                    {{
-                      workItem?.estimatedHours == null
-                        ? '-'
-                        : `${workItem.estimatedHours} 小时`
-                    }}
+                    {{ formatWorkHours(workItem?.estimatedHours) || '未设置' }}
                   </Button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-medium text-foreground"
                   >
-                    {{
-                      workItem?.estimatedHours == null
-                        ? '-'
-                        : `${workItem.estimatedHours} 小时`
-                    }}
+                    {{ formatWorkHours(workItem?.estimatedHours) }}
                   </strong>
                 </div>
                 <div
@@ -675,13 +668,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
                     type="link"
                     @click="startInlineEditing('startTime')"
                   >
-                    {{ formatDateTime(workItem?.startTime) || '-' }}
+                    {{ formatDateTime(workItem?.startTime) || '未设置' }}
                   </Button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-medium text-foreground"
                   >
-                    {{ formatDateTime(workItem?.startTime) || '-' }}
+                    {{ formatDateTime(workItem?.startTime) }}
                   </strong>
                 </div>
                 <div
@@ -711,13 +704,13 @@ const [Drawer, drawerApi] = useVbenDrawer({
                     type="link"
                     @click="startInlineEditing('endTime')"
                   >
-                    {{ formatDateTime(workItem?.endTime) || '-' }}
+                    {{ formatDateTime(workItem?.endTime) || '未设置' }}
                   </Button>
                   <strong
                     v-else
                     class="min-w-0 truncate font-medium text-foreground"
                   >
-                    {{ formatDateTime(workItem?.endTime) || '-' }}
+                    {{ formatDateTime(workItem?.endTime) }}
                   </strong>
                 </div>
                 <div
@@ -725,7 +718,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 >
                   <span class="text-muted-foreground">创建时间</span>
                   <strong class="min-w-0 truncate font-medium text-foreground">
-                    {{ formatDateTime(workItem?.createTime) || '-' }}
+                    {{ formatDateTime(workItem?.createTime) }}
                   </strong>
                 </div>
               </div>

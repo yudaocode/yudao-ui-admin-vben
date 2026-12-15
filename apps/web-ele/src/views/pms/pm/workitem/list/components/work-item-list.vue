@@ -117,8 +117,8 @@ const queryParams = reactive({
   rootOnly: true,
   lifecycleStatus: PmsWorkItemLifecycleStatus.ACTIVE as number,
 });
-const workItemTypeName = computed(
-  () => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, props.type) || '-',
+const workItemTypeName = computed(() =>
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, props.type),
 ); // 工作项业务名称
 const pageWorkItems = ref<PmsWorkItemRespVO[]>([]); // 当前页工作项
 const searchableWorkItems = ref<PmsWorkItemRespVO[]>([]); // 全量可搜索工作项
@@ -829,7 +829,7 @@ onMounted(() => {
                         getDictLabel(
                           DICT_TYPE.PMS_WORK_ITEM_PRIORITY,
                           element.priority,
-                        ) || '-'
+                        )
                       }}
                     </span>
                     <ElTag

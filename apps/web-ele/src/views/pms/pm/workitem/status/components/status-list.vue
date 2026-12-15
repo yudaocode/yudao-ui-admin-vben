@@ -249,7 +249,7 @@ const [Modal, modalApi] = useVbenModal({
 
 <template>
   <Modal
-    :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-'}状态设置`"
+    :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type)}状态设置`"
     v-loading="loading"
   >
     <ElAlert

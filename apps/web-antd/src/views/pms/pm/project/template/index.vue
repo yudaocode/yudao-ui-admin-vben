@@ -98,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       </template>
       <template #itemTypes="{ row }">
         <Tag v-for="type in row.itemTypes" :key="type" class="mr-1">
-          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-' }}
+          {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) }}
         </Tag>
       </template>
       <template #statusCount="{ row }">

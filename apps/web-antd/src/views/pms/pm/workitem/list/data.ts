@@ -268,8 +268,7 @@ export function useWorkItemGridColumns(
   type: number,
   projectType: number,
 ): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
-  const workItemTypeName =
-    getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) || '-';
+  const workItemTypeName = getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type);
   return [
     {
       field: 'serialNumber',
