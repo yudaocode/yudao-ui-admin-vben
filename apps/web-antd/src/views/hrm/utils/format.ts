@@ -28,12 +28,10 @@ import dayjs from 'dayjs';
 export function formatSalaryGroupScope(
   salaryGroup: HrmSalaryGroupApi.SalaryGroup,
 ): string {
-  return (
-    [
-      ...(salaryGroup.deptNames || []),
-      ...(salaryGroup.employeeNames || []),
-    ].join('、') || '-'
-  );
+  return [
+    ...(salaryGroup.deptNames || []),
+    ...(salaryGroup.employeeNames || []),
+  ].join('、');
 }
 
 /** 格式化考勤星期 */
@@ -44,7 +42,7 @@ export function formatHrmAttendanceWeeks(weeks?: number[]): string {
         (week) => HRM_WEEK_OPTIONS.find((item) => item.value === week)?.label,
       )
       .filter(Boolean)
-      .join('、') || '-'
+      .join('、') || ''
   );
 }
 
@@ -109,11 +107,9 @@ export function formatHrmInsuranceProjectName(
     project.type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||
     project.type === HrmInsuranceProjectType.CUSTOM_PROVIDENT_FUND
   ) {
-    return project.name || '-';
+    return project.name || '';
   }
-  return (
-    getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type) || '-'
-  );
+  return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type) || '';
 }
 
 /** 格式化 HRM 日期时间 */
@@ -121,7 +117,7 @@ export function formatHrmDateTime(
   value?: Date | null | number | string,
 ): string {
   if (value === undefined || value === null || value === '') {
-    return '-';
+    return '';
   }
   return formatDateTime(value);
 }
@@ -137,10 +133,10 @@ export function formatHrmDateRange(
   endTime?: Date | null | number | string,
 ): string {
   if (!startTime && !endTime) {
-    return '-';
+    return '';
   }
-  const start = startTime ? formatDate(startTime, 'YYYY-MM-DD') : '-';
-  const end = endTime ? formatDate(endTime, 'YYYY-MM-DD') : '-';
+  const start = startTime ? formatDate(startTime, 'YYYY-MM-DD') : '';
+  const end = endTime ? formatDate(endTime, 'YYYY-MM-DD') : '';
   return `${start} ~ ${end}`;
 }
 
@@ -155,7 +151,7 @@ export function formatHrmYearMonth(
     month === undefined ||
     month === null
   ) {
-    return '-';
+    return '';
   }
   return `${year}-${String(month).padStart(2, '0')}`;
 }
@@ -163,7 +159,7 @@ export function formatHrmYearMonth(
 /** 格式化 HRM 月份 */
 export function formatHrmMonth(value?: Date | null | number | string): string {
   if (value === undefined || value === null || value === '') {
-    return '-';
+    return '';
   }
   const text = formatDateTime(value);
   return text.length >= 7 ? text.slice(0, 7) : text;
@@ -172,7 +168,7 @@ export function formatHrmMonth(value?: Date | null | number | string): string {
 /** 格式化 HRM 是否 */
 export function formatHrmYesNo(value?: boolean | null): string {
   if (value === undefined || value === null) {
-    return '-';
+    return '';
   }
   return value ? '是' : '否';
 }
@@ -180,7 +176,7 @@ export function formatHrmYesNo(value?: boolean | null): string {
 /** 格式化员工证件类型 */
 export function formatHrmEmployeeIdType(value?: null | number): string {
   return (
-    HrmEmployeeIdTypeOptions.find((item) => item.value === value)?.label || '-'
+    HrmEmployeeIdTypeOptions.find((item) => item.value === value)?.label || ''
   );
 }
 
@@ -188,15 +184,14 @@ export function formatHrmEmployeeIdType(value?: null | number): string {
 export function formatHrmEmployeeChangeType(value?: null | number): string {
   return (
     HrmEmployeeChangeTypeOptions.find((item) => item.value === value)?.label ||
-    '-'
+    ''
   );
 }
 
 /** 格式化员工离职类型 */
 export function formatHrmEmployeeQuitType(value?: null | number): string {
   return (
-    HrmEmployeeQuitTypeOptions.find((item) => item.value === value)?.label ||
-    '-'
+    HrmEmployeeQuitTypeOptions.find((item) => item.value === value)?.label || ''
   );
 }
 
@@ -204,7 +199,7 @@ export function formatHrmEmployeeQuitType(value?: null | number): string {
 export function formatHrmEmployeeQuitReason(value?: null | number): string {
   return (
     HrmEmployeeQuitReasonOptions.find((item) => item.value === value)?.label ||
-    '-'
+    ''
   );
 }
 
@@ -212,7 +207,7 @@ export function formatHrmEmployeeQuitReason(value?: null | number): string {
 export function formatHrmEmployeeContractType(value?: null | number): string {
   return (
     HrmEmployeeContractTypeOptions.find((item) => item.value === value)
-      ?.label || '-'
+      ?.label || ''
   );
 }
 
@@ -220,7 +215,7 @@ export function formatHrmEmployeeContractType(value?: null | number): string {
 export function formatHrmEmployeeContractStatus(value?: null | number): string {
   return (
     HrmEmployeeContractStatusOptions.find((item) => item.value === value)
-      ?.label || '-'
+      ?.label || ''
   );
 }
 
@@ -228,7 +223,7 @@ export function formatHrmEmployeeContractStatus(value?: null | number): string {
 export function formatHrmEmployeeTeachingMethod(value?: null | number): string {
   return (
     HrmEmployeeTeachingMethodOptions.find((item) => item.value === value)
-      ?.label || '-'
+      ?.label || ''
   );
 }
 
@@ -266,7 +261,7 @@ export function formatRecruitPostSalary(
     .filter((salary) => salary !== undefined && salary !== null)
     .join('-');
   if (!salaryRange) {
-    return '-';
+    return '';
   }
   const salaryUnit =
     post.salaryUnit !== undefined && post.salaryUnit !== null
@@ -296,7 +291,7 @@ export function formatRecruitPostAge(
   if (hasMaxAge) {
     return `${post.maxAge} 岁以下`;
   }
-  return '-';
+  return '';
 }
 
 /** 格式化招聘职位进度百分比 */
@@ -304,7 +299,7 @@ export function formatRecruitPostSchedule(
   post: HrmRecruitPostApi.RecruitPost,
 ): string {
   return post.recruitSchedule === undefined || post.recruitSchedule === null
-    ? '-'
+    ? ''
     : `${post.recruitSchedule}%`;
 }
 

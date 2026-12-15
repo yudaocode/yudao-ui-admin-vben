@@ -8,13 +8,13 @@ export function formatHrmMoney(value?: null | number): string {
 /** 格式化 HRM 比例 */
 export function formatHrmRate(value?: null | number): string {
   return value === undefined || value === null
-    ? '-'
+    ? ''
     : `${formatPercent(value)}%`;
 }
 
 /** 格式化 HRM 绩效分数 */
 export function formatHrmScore(value?: null | number): string {
-  return value === undefined || value === null ? '-' : formatDecimal(value);
+  return value === undefined || value === null ? '' : formatDecimal(value);
 }
 
 /** 格式化 HRM 天数 */
