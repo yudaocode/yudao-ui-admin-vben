@@ -27,13 +27,13 @@ import { useFormSchema } from '../data';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}合同`);
-const formData = ref<CrmContractRespVO>();
+const formData = ref<Partial<CrmContractRespVO>>();
 const productFormRef = ref<InstanceType<typeof ProductEditTable>>();
 
 /** 更新产品明细，并重新计算产品总金额和折扣后金额 */
 async function handleUpdateProducts(products: any) {
   if (!formData.value) {
-    formData.value = {} as CrmContractRespVO;
+    formData.value = {};
   }
   formData.value.products = products;
   const totalProductPrice =

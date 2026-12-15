@@ -104,7 +104,9 @@ async function handleTransform(): Promise<boolean | undefined> {
 
 /** 初始化 */
 onMounted(() => {
-  clueId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  clueId.value = id;
   getClueDetail();
 });
 </script>

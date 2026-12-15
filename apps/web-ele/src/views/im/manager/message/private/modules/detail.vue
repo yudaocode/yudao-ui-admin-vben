@@ -18,9 +18,7 @@ import {
 import { MessageContentPreview } from '../../components';
 
 const visible = ref(false);
-const detailData = ref<ImPrivateMessageManagerRespVO>(
-  {} as ImPrivateMessageManagerRespVO,
-);
+const detailData = ref<Partial<ImPrivateMessageManagerRespVO>>({});
 
 /** 打开详情 */
 function open(row: ImPrivateMessageManagerRespVO) {

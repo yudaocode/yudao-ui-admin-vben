@@ -47,6 +47,7 @@ async function getStatistics() {
 
 /** 初始化 */
 onMounted(() => {
+  if (!firmwareId.value) return;
   getDetail();
   getStatistics();
 });

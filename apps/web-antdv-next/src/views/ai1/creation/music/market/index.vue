@@ -7,6 +7,7 @@ import { useRoute } from 'vue-router';
 
 import { Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import { Button, Card, Form, FormItem, Input, Pagination } from 'antdv-next';
 
@@ -77,7 +78,7 @@ function handleDetail(item: AiMusicRespVO) {
 /** 初始化：加载公开作品；复制的分享链接 ?id= 打开对应作品详情（私有或不存在时由后端提示，不打开） */
 onMounted(() => {
   handleRefresh();
-  const id = Number(route.query.id);
+  const id = parseId(route.query.id);
   if (id) {
     detailApi.setData({ id }).open();
   }

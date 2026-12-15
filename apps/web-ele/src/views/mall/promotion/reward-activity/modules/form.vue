@@ -115,7 +115,7 @@ const [Modal, modalApi] = useVbenModal({
         delete data.startAndEndTime;
       }
       // 深拷贝 rules 避免修改原始数据
-      const rules = cloneDeep(data.rules) as unknown as RewardActivityRuleVO[];
+      const rules: RewardActivityRuleVO[] = cloneDeep(data.rules);
       rules.forEach((item: any) => {
         item.discountPrice = yuanToFen(item.discountPrice || 0);
         if (data.conditionType === PromotionConditionTypeEnum.PRICE.type) {

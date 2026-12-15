@@ -125,8 +125,10 @@ async function onSubmit() {
 
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function onUpdate() {
+  const id = parseId(query.id);
+  if (!id) return;
   const values = await formApi.getValues();
-  const data: BpmOALeaveUpdateReqVO = { id: Number(query.id) };
+  const data: BpmOALeaveUpdateReqVO = { id };
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
     if (values[field] !== originalData.value[field]) {
       data[field] = values[field];
@@ -243,7 +245,10 @@ async function getDetail(id: number) {
 /** 初始化 */
 onMounted(async () => {
   if (isUpdate) {
-    await getDetail(Number(query.id));
+    const id = parseId(query.id);
+    if (id) {
+      await getDetail(id);
+    }
     return;
   }
 
@@ -259,8 +264,9 @@ onMounted(async () => {
   startUserSelectTasks.value = processDefinitionDetail.startUserSelectTasks;
 
   // 如果是重新发起，则加载请假数据
-  if (query.id) {
-    await getDetail(parseId(query.id) as number);
+  const leaveId = parseId(query.id);
+  if (leaveId) {
+    await getDetail(leaveId);
   }
 
   await getApprovalDetail();

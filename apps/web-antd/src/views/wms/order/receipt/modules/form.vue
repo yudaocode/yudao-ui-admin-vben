@@ -5,6 +5,7 @@ import type { FormType } from '../data';
 import type { VxeTableInstance } from '#/adapter/vxe-table';
 import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 import type {
+  WmsReceiptOrderDetailSaveReqVO,
   WmsReceiptOrderRespVO,
   WmsReceiptOrderSaveReqVO,
 } from '#/api/wms/order/receipt';
@@ -40,7 +41,7 @@ import {
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsReceiptOrderDetailRespVO {
+interface DetailRow extends Partial<WmsReceiptOrderDetailRespVO> {
   seq: number;
 }
 
@@ -88,7 +89,9 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 标准化明细行，补齐本地序号和金额 */
-function normalizeDetail(detail: WmsReceiptOrderDetailRespVO): DetailRow {
+function normalizeDetail(
+  detail: Partial<WmsReceiptOrderDetailRespVO>,
+): DetailRow {
   detailSeq += 1;
   return {
     ...detail,
@@ -112,7 +115,7 @@ function buildDetail(sku: WmsItemSkuRespVO): DetailRow {
     skuName: sku.name,
     totalPrice: undefined,
     unit: sku.unit,
-  } as unknown as WmsReceiptOrderDetailRespVO);
+  });
 }
 
 /** 设置入库明细 */
@@ -224,7 +227,7 @@ function validateDetails(required = false) {
 function buildSubmitDetails() {
   return details.value.map((row) => {
     const { seq: _seq, ...detail } = row;
-    return detail;
+    return detail as WmsReceiptOrderDetailSaveReqVO; // 提交前已校验规格和数量
   });
 }
 

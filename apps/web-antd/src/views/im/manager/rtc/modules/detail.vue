@@ -20,7 +20,7 @@ import {
 } from '#/views/im/utils';
 
 const visible = ref(false);
-const detailData = ref<ImRtcCallManagerRespVO>({} as ImRtcCallManagerRespVO);
+const detailData = ref<Partial<ImRtcCallManagerRespVO>>({});
 const loading = ref(false);
 const participants = ref<ImRtcParticipantManagerRespVO[]>([]);
 

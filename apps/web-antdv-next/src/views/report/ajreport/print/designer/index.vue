@@ -37,6 +37,7 @@ import {
   PRINT_DATA_SET_ROWS_FIELD,
   PrintDesigner,
 } from '@vben/plugins/ajreport/runtime';
+import { parseId } from '@vben/utils';
 
 import {
   Alert,
@@ -528,7 +529,7 @@ async function loadTemplate() {
     errorMessage.value = '没有打印模板设计权限，不能打开设计器';
     return;
   }
-  const id = Number(route.query.id);
+  const id = parseId(route.query.id);
   if (!id) {
     errorMessage.value = '缺少模板编号';
     return;

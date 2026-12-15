@@ -46,9 +46,7 @@ const isClient = computed(
 const isServer = computed(
   () => props.product.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER,
 ); // 是否为 Server 模式
-const modbusConfig = ref<IotDeviceModbusConfigRespVO>(
-  {} as IotDeviceModbusConfigRespVO,
-); // 连接配置
+const modbusConfig = ref<Partial<IotDeviceModbusConfigRespVO>>({}); // 连接配置
 
 /** 连接配置 Description Schema */
 function useConfigDescriptionSchema(): DescriptionItemSchema[] {

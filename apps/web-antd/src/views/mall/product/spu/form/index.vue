@@ -11,7 +11,7 @@ import { useRoute } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
-import { fenToYuan, yuanToFen } from '@vben/utils';
+import { fenToYuan, parseId, yuanToFen } from '@vben/utils';
 
 import { Button, Card, message } from 'ant-design-vue';
 
@@ -350,10 +350,9 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  spuId.value = params.id as unknown as number;
-  if (!spuId.value) {
-    return;
-  }
+  if (params.id === undefined) return;
+  spuId.value = parseId(params.id);
+  if (!spuId.value) return closeCurrentTab();
   await getDetail();
 });
 </script>

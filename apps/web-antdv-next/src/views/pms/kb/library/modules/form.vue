@@ -115,7 +115,7 @@ function handleMemberSuccess() {
 /** 获得默认表单数据 */
 function getDefaultFormData(): PmsKnowledgeLibrarySaveReqVO {
   return {
-    id: undefined as unknown as number,
+    id: undefined,
     name: '',
     description: '',
     openStatus: false,

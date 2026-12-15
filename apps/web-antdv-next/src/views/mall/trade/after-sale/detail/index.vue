@@ -44,11 +44,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const afterSaleId = ref(0);
-const detailData = ref<AfterSaleDetailRespVO>({
-  order: {},
-  orderItem: {},
-  logs: [],
-} as unknown as AfterSaleDetailRespVO);
+const detailData = ref<Partial<AfterSaleDetailRespVO>>({ logs: [] });
 
 const [OrderDescriptions] = useDescription({
   title: '订单信息',
@@ -210,7 +206,9 @@ function handleBack() {
 
 /** 初始化 */
 onMounted(() => {
-  afterSaleId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  afterSaleId.value = id;
   getDetail();
 });
 </script>

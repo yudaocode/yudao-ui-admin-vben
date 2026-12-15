@@ -76,7 +76,9 @@ function handleEdit() {
 
 /** 初始化 */
 onMounted(() => {
-  receivablePlanId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  receivablePlanId.value = id;
   getReceivablePlanDetail();
 });
 </script>

@@ -40,6 +40,7 @@ async function getRecord() {
 }
 
 onMounted(() => {
+  if (!recordId) return;
   getRecord();
 });
 </script>

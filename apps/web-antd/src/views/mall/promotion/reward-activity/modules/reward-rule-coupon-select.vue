@@ -5,6 +5,7 @@ import type { RewardActivityRuleVO } from '#/api/mall/promotion/reward/reward-ac
 import { nextTick, onMounted, ref, watch } from 'vue';
 
 import { CouponTemplateTakeTypeEnum, DICT_TYPE } from '@vben/constants';
+import { parseId } from '@vben/utils';
 
 import { useVModel } from '@vueuse/core';
 import { Button, InputNumber } from 'ant-design-vue';
@@ -62,9 +63,9 @@ async function initGiveCouponList() {
   ) {
     return;
   }
-  const tempLateIds = Object.keys(
-    rewardRule.value.giveCouponTemplateCounts,
-  ) as unknown as number[];
+  const tempLateIds = Object.keys(rewardRule.value.giveCouponTemplateCounts)
+    .map((id) => parseId(id))
+    .filter((id): id is number => id !== undefined);
   const data = await getCouponTemplateList(tempLateIds);
   if (!data) {
     return;

@@ -5,6 +5,7 @@ import type { FormType } from '../data';
 import type { VxeTableInstance } from '#/adapter/vxe-table';
 import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 import type {
+  WmsMovementOrderDetailSaveReqVO,
   WmsMovementOrderRespVO,
   WmsMovementOrderSaveReqVO,
 } from '#/api/wms/order/movement';
@@ -42,7 +43,7 @@ import {
 
 import { getDetailFooter, useFormSchema } from '../data';
 
-interface DetailRow extends WmsMovementOrderDetailRespVO {
+interface DetailRow extends Partial<WmsMovementOrderDetailRespVO> {
   availableQuantity?: number;
   seq: number;
 }
@@ -94,7 +95,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 标准化明细行，补齐本地序号和金额 */
-function normalizeDetail(detail: WmsMovementOrderDetailRespVO): DetailRow {
+function normalizeDetail(detail: Omit<DetailRow, 'seq'>): DetailRow {
   detailSeq += 1;
   return {
     ...detail,
@@ -123,7 +124,7 @@ function buildDetail(inventory: InventorySelectRow): DetailRow {
     targetWarehouseName: formData.value.targetWarehouseName,
     totalPrice: undefined,
     unit: inventory.unit,
-  } as unknown as WmsMovementOrderDetailRespVO);
+  });
 }
 
 /** 设置移库明细 */
@@ -278,7 +279,7 @@ async function validateDetails(required = false) {
 function buildSubmitDetails() {
   return details.value.map((row) => {
     const { seq: _seq, ...detail } = row;
-    return detail;
+    return detail as WmsMovementOrderDetailSaveReqVO; // 提交前已校验规格和数量
   });
 }
 

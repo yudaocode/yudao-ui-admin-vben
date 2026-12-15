@@ -36,6 +36,7 @@ import {
   AjPrintPreview as PrintPreview,
   summarizePrintSample,
 } from '@vben/plugins/ajreport/runtime';
+import { parseId } from '@vben/utils';
 
 import {
   Alert,
@@ -206,7 +207,7 @@ async function loadTemplate() {
   loadAbort.abort();
   loadAbort = new AbortController();
   const signal = loadAbort.signal;
-  const id = Number(route.query.id);
+  const id = parseId(route.query.id);
   if (!id) {
     loadError.value = '缺少模板编号';
     return;

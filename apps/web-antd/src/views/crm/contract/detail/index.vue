@@ -96,7 +96,9 @@ function handleTransfer() {
 
 /** 初始化 */
 onMounted(() => {
-  contractId.value = parseId(props.id || route.params.id) as number;
+  const id = parseId(props.id || route.params.id);
+  if (!id) return;
+  contractId.value = id;
   getContractDetail();
 });
 </script>

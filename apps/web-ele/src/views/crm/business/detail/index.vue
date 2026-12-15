@@ -106,7 +106,9 @@ async function handleUpdateStatus() {
 
 /** 初始化 */
 onMounted(() => {
-  businessId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  businessId.value = id;
   getBusinessDetail();
 });
 </script>

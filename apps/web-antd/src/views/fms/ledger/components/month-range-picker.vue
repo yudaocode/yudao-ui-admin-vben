@@ -36,7 +36,7 @@ function disabledDate(date: Dayjs) {
 
 /** 期间变化，已配置 valueFormat，运行时实际为 YYYY-MM 字符串数组 */
 function handleChange(value: [Dayjs, Dayjs] | [string, string]) {
-  const range = value as unknown as string[];
+  const range = value as string[];
   monthRange.value = range || [];
   emit('change', range || undefined);
 }

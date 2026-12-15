@@ -20,9 +20,7 @@ import {
 import { MessageContentPreview } from '../../components';
 
 const visible = ref(false);
-const detailData = ref<ImGroupMessageManagerRespVO>(
-  {} as ImGroupMessageManagerRespVO,
-);
+const detailData = ref<Partial<ImGroupMessageManagerRespVO>>({});
 
 /** 打开详情 */
 function open(row: ImGroupMessageManagerRespVO) {

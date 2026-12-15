@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { WmsItemSkuSaveReqVO } from '#/api/wms/md/item';
 import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 
 import { nextTick, ref } from 'vue';
@@ -14,7 +15,7 @@ import {
   WEIGHT_PRECISION,
 } from '#/views/wms/utils';
 
-interface SkuRow extends WmsItemSkuRespVO {
+interface SkuRow extends Partial<WmsItemSkuRespVO> {
   seq: number;
 }
 
@@ -42,7 +43,7 @@ function buildEmptySku(): SkuRow {
     netWeight: undefined,
     costPrice: undefined,
     sellingPrice: undefined,
-  } as unknown as SkuRow;
+  };
 }
 
 /** 转换为本地规格行 */
@@ -54,9 +55,9 @@ function toSkuRow(sku: WmsItemSkuRespVO): SkuRow {
 }
 
 /** 去掉本地行序号 */
-function toSku(row: SkuRow): WmsItemSkuRespVO {
+function toSku(row: SkuRow): WmsItemSkuSaveReqVO {
   const { seq: _seq, ...sku } = row;
-  return sku;
+  return sku as WmsItemSkuSaveReqVO; // 提交前已由 validate 校验规格名称
 }
 
 /** 重新加载规格表格 */

@@ -7,6 +7,7 @@ import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
 import type { WmsWarehouseRespVO } from '#/api/wms/md/warehouse';
 import type {
+  WmsCheckOrderDetailSaveReqVO,
   WmsCheckOrderRespVO,
   WmsCheckOrderSaveReqVO,
 } from '#/api/wms/order/check';
@@ -57,7 +58,7 @@ interface CheckInventoryRow extends WmsInventoryRespVO {
   price?: number;
 }
 
-interface DetailRow extends WmsCheckOrderDetailRespVO {
+interface DetailRow extends Partial<WmsCheckOrderDetailRespVO> {
   availableQuantity?: number;
   actualPrice?: number;
   differencePrice?: number;
@@ -199,9 +200,7 @@ function refreshDetailCalculatedFields(detail: DetailRow) {
 }
 
 /** 标准化明细行，补齐本地序号和计算字段 */
-function normalizeDetail(
-  detail: WmsCheckOrderDetailRespVO & { actualPrice?: number },
-): DetailRow {
+function normalizeDetail(detail: Omit<DetailRow, 'seq'>): DetailRow {
   detailSeq += 1;
   const row: DetailRow = {
     ...detail,
@@ -231,7 +230,7 @@ function buildDetail(inventory: CheckInventoryRow): DetailRow {
     unit: inventory.unit,
     warehouseId: inventory.warehouseId,
     warehouseName: inventory.warehouseName,
-  } as unknown as WmsCheckOrderDetailRespVO);
+  });
 }
 
 /** 构建零库存盘库明细，用于盘点仓库内暂无库存的商品 */
@@ -253,7 +252,7 @@ function buildZeroInventoryDetail(sku: WmsItemSkuRespVO): DetailRow {
     unit: sku.unit,
     warehouseId: formData.value.warehouseId,
     warehouseName: formData.value.warehouseName,
-  } as unknown as WmsCheckOrderDetailRespVO);
+  });
 }
 
 /** 设置盘库明细 */
@@ -430,7 +429,7 @@ function buildSubmitDetails() {
       seq: _seq,
       ...detail
     } = row;
-    return detail;
+    return detail as WmsCheckOrderDetailSaveReqVO; // 明细由库存或规格生成，实盘数量已校验
   });
 }
 

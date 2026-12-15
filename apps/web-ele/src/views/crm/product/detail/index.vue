@@ -74,7 +74,9 @@ function handleEdit() {
 
 /** 初始化 */
 onMounted(() => {
-  productId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  productId.value = id;
   getProductDetail();
 });
 </script>

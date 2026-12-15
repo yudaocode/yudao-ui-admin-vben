@@ -63,9 +63,7 @@ const tabs = useTabs();
 
 const loading = ref(false);
 const orderId = ref(0);
-const detailData = ref<TradeOrderDetailRespVO>({
-  logs: [],
-} as unknown as TradeOrderDetailRespVO);
+const detailData = ref<Partial<TradeOrderDetailRespVO>>({ logs: [] });
 const deliveryExpressList = ref<DeliveryExpressSimpleRespVO[]>([]);
 const expressTrackList = ref<any[]>([]);
 const pickUpStore = ref<DeliveryPickUpStoreRespVO | undefined>();
@@ -245,7 +243,9 @@ function handleBack() {
 
 /** 初始化 */
 onMounted(async () => {
-  orderId.value = props.id || (parseId(route.params.id) as number);
+  const id = props.id || parseId(route.params.id);
+  if (!id) return;
+  orderId.value = id;
   await getDetail();
 });
 </script>

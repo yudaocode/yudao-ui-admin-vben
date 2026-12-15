@@ -72,7 +72,7 @@ async function handleSubmit(): Promise<boolean> {
     const id = await createIqc(data);
     formData.value = {
       ...data,
-      id: id as unknown as number,
+      id,
       status: MesQcStatusEnum.DRAFT,
     } as MesQcIqcRespVO;
     await formApi.setFieldValue('id', formData.value.id);

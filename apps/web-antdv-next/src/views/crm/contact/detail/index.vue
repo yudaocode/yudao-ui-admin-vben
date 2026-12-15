@@ -92,7 +92,9 @@ function handleTransfer() {
 
 /** 初始化 */
 onMounted(() => {
-  contactId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  contactId.value = id;
   getContactDetail();
 });
 </script>

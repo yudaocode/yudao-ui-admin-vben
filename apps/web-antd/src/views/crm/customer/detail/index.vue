@@ -174,7 +174,9 @@ async function handleUpdateDealStatus(): Promise<boolean | undefined> {
 
 /** 初始化 */
 onMounted(() => {
-  customerId.value = parseId(route.params.id) as number;
+  const id = parseId(route.params.id);
+  if (!id) return;
+  customerId.value = id;
   getCustomerDetail();
 });
 </script>

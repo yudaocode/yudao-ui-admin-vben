@@ -27,14 +27,14 @@ import { useFormSchema } from '../data';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}商机`);
-const formData = ref<CrmBusinessRespVO>();
+const formData = ref<Partial<CrmBusinessRespVO>>();
 const customerLocked = ref(false); // 带客户编号新增时，锁定客户选择
 const productFormRef = ref<InstanceType<typeof ProductEditTable>>();
 
 /** 更新产品明细，并重新计算产品总金额和折扣后金额 */
 async function handleUpdateProducts(products: any) {
   if (!formData.value) {
-    formData.value = {} as CrmBusinessRespVO;
+    formData.value = {};
   }
   formData.value.products = products;
   const totalProductPrice =

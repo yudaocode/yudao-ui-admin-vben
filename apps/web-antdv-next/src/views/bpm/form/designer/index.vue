@@ -107,13 +107,21 @@ async function initializeDesigner() {
     message.error('复制 ID 不能为空');
     return;
   }
-  if (id) {
-    await loadFormConfig(parseId(id) as number);
+  if (!id) return;
+  const formId = parseId(id);
+  if (!formId) {
+    message.error('表单编号无效');
+    tabs.closeCurrentTab();
+    return;
   }
+  await loadFormConfig(formId);
 }
 
 /** 保存表单 */
 function handleSave() {
+  const id = currentFormId.value;
+  if (props.type === 'copy' && !id) return;
+  if (id && !parseId(id)) return;
   formModalApi
     .setData({
       designer: designerRef.value,

@@ -23,6 +23,7 @@ import {
 } from '@vben/constants';
 import { getDictLabel } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import {
   Button,
@@ -307,10 +308,10 @@ async function handleProjectCommand(
     return;
   }
   if (command.startsWith('group:')) {
-    await handleMoveGroup(
-      project.id,
-      command.slice('group:'.length) as unknown as number,
-    );
+    const groupId = parseId(command.slice('group:'.length));
+    if (groupId) {
+      await handleMoveGroup(project.id, groupId);
+    }
     return;
   }
   try {

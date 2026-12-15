@@ -24,7 +24,7 @@ import { DictTag } from '#/components/dict-tag';
 import { formatUserLabel } from '#/views/im/utils';
 
 const visible = ref(false);
-const detailData = ref<ImGroupManagerRespVO>({} as ImGroupManagerRespVO);
+const detailData = ref<Partial<ImGroupManagerRespVO>>({});
 const loading = ref(false);
 const activeOnly = ref(true);
 const memberList = ref<ImGroupMemberManagerRespVO[]>([]);

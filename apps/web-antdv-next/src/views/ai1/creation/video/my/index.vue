@@ -17,6 +17,7 @@ import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, isAiVideoRunning } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import { Button, Card, message, Pagination, Select } from 'antdv-next';
 
@@ -177,7 +178,7 @@ function stopPolling() {
 onMounted(() => {
   getMyList();
   startPolling();
-  const id = Number(route.query.id);
+  const id = parseId(route.query.id);
   if (id) {
     detailApi.setData({ id }).open();
   }

@@ -145,7 +145,7 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
-      formData.value = {} as ErpFinancePaymentRespVO;
+      formData.value = {};
       return;
     }
     const data = modalApi.getData()!;

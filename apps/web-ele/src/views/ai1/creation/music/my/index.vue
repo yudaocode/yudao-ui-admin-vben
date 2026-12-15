@@ -22,6 +22,7 @@ import {
 } from '@vben/common-ui';
 import { isAiMusicRunning } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { parseId } from '@vben/utils';
 
 import { ElButton, ElMessage, ElPagination } from 'element-plus';
 
@@ -189,7 +190,7 @@ function stopPolling() {
 onMounted(() => {
   getMyList();
   startPolling();
-  const id = Number(route.query.id);
+  const id = parseId(route.query.id);
   if (id) {
     detailDrawerApi.setData({ id }).open();
   }

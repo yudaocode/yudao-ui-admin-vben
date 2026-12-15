@@ -47,7 +47,7 @@ const templateItems = ref([
 const formData = ref<DiyTemplatePropertyRespVO>();
 const currentFormData = ref<DiyPagePropertyRespVO | DiyTemplatePropertyRespVO>({
   property: '',
-} as unknown as DiyPagePropertyRespVO); // 当前编辑的属性
+} as DiyTemplatePropertyRespVO); // 当前编辑的属性，详情加载前用空属性占位，避免编辑器首帧取值报错
 const currentFormDataMap = ref<
   Map<string, DiyPagePropertyRespVO | DiyTemplatePropertyRespVO>
 >(new Map()); // templateItem 对应的缓存
