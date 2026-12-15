@@ -203,7 +203,7 @@ onDeactivated(() => audioRef.value?.pause());
         @update:model-value="handleSeek"
       />
       <span class="w-11 text-xs text-[var(--el-text-color-secondary)]">
-        {{ duration ? formatMusicDuration(duration) : '-' }}
+        {{ duration ? formatMusicDuration(duration) : '' }}
       </span>
     </div>
 

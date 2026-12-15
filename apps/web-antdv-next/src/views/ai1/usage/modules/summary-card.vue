@@ -68,7 +68,7 @@ const cards = computed<
       label: '成功率',
       value: s?.requestCount
         ? formatUsageRate((s.successCount / s.requestCount) * 100)
-        : '-',
+        : '',
       tip: `成功 ${formatUsageCount(s?.successCount)} ÷ 请求 ${formatUsageCount(s?.requestCount)}`,
       description: '成功 ÷ 请求数（含失败、取消）',
     },
@@ -80,7 +80,10 @@ const cards = computed<
     },
     {
       label: '用量未知',
-      value: s ? `${formatUsageCount(s.unknownUsageCount)} 条` : '-',
+      value:
+        s?.unknownUsageCount === undefined || s.unknownUsageCount === null
+          ? ''
+          : `${formatUsageCount(s.unknownUsageCount)} 条`,
       tip: '输入或输出 Token 缺失',
       description: '输入或输出 Token 缺失的请求，无完整总量；未知不等于 0',
     },

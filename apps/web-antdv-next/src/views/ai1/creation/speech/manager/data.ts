@@ -204,7 +204,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'voice',
       label: '音色',
       render: (_val, data) =>
-        data?.platform ? getSpeechVoiceLabel(data as AiSpeechRespVO) : '-',
+        data?.platform ? getSpeechVoiceLabel(data as AiSpeechRespVO) : '',
     },
     {
       field: 'format',
