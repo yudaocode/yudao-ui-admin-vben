@@ -22,7 +22,7 @@ import {
   getGroupDisplayName,
   isGroupQuit,
   StorageKeys,
-} from '../../../utils';
+} from '../../../utils'; // TODO @AI：是不是尽量不要 ../ 这种噢；
 import { ResizableAside } from '../../components';
 import { UserInfo } from '../../components/user';
 import { useConversationStore } from '../../store/conversation-store';
