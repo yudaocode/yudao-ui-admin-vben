@@ -250,7 +250,11 @@ async function handleNodeClick(node: KnowledgeTreeNode) {
     node.kind === 'folder'
       ? { folderId: String(node.entityId) }
       : { documentId: String(node.entityId) };
-  await router.replace({ path: `/pms/kb/library/${libraryId.value}`, query });
+  await router.replace({
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: libraryId.value },
+    query,
+  });
 }
 
 /** 处理目录树节点快捷操作 */
@@ -352,7 +356,10 @@ async function handleHome() {
   activeView.value = 'home';
   selectedFolder.value = undefined;
   selectedDocument.value = undefined;
-  await router.replace({ path: `/pms/kb/library/${libraryId.value}` });
+  await router.replace({
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: libraryId.value },
+  });
   if (favoriteTabActive.value) {
     await getFavoriteItems();
   }

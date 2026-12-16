@@ -35,18 +35,23 @@ function handleTypeChange() {
 /** 打开内容详情 */
 function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.type === PmsKnowledgeObjectType.LIBRARY) {
-    router.push(`/pms/kb/library/${item.libraryId}`);
+    router.push({
+      name: 'PmsKnowledgeLibraryDetail',
+      params: { libraryId: item.libraryId },
+    });
     return;
   }
   if (item.documentId) {
     router.push({
-      path: `/pms/kb/library/${item.libraryId}`,
+      name: 'PmsKnowledgeLibraryDetail',
+      params: { libraryId: item.libraryId },
       query: { documentId: String(item.documentId) },
     });
     return;
   }
   router.push({
-    path: `/pms/kb/library/${item.libraryId}`,
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: item.libraryId },
     query: { folderId: String(item.folderId) },
   });
 }

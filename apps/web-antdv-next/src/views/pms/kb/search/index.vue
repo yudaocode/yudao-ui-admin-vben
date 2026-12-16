@@ -72,7 +72,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
 /** 查看文档详情 */
 function handleDetail(document: PmsKnowledgeDocumentRespVO) {
   router.push({
-    path: `/pms/kb/library/${document.libraryId}`,
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: document.libraryId },
     query: { documentId: String(document.id) },
   });
 }

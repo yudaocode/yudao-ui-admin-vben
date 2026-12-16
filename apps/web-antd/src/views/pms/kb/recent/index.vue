@@ -66,13 +66,15 @@ async function handleTabChange() {
 function openItem(item: PmsKnowledgeInteractionItemRespVO) {
   if (item.documentId) {
     router.push({
-      path: `/pms/kb/library/${item.libraryId}`,
+      name: 'PmsKnowledgeLibraryDetail',
+      params: { libraryId: item.libraryId },
       query: { documentId: String(item.documentId) },
     });
     return;
   }
   router.push({
-    path: `/pms/kb/library/${item.libraryId}`,
+    name: 'PmsKnowledgeLibraryDetail',
+    params: { libraryId: item.libraryId },
     query: { folderId: String(item.folderId) },
   });
 }
