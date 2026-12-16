@@ -25,7 +25,6 @@ export interface MenuGridItemProperty {
   };
 }
 
-/** 宫格导航项目默认属性 */
 export const EMPTY_MENU_GRID_ITEM_PROPERTY = {
   title: '标题',
   titleColor: '#333',
@@ -36,7 +35,7 @@ export const EMPTY_MENU_GRID_ITEM_PROPERTY = {
     textColor: '#fff',
     bgColor: '#FF6000',
   },
-} as MenuGridItemProperty;
+} as MenuGridItemProperty; // 宫格导航项目默认属性
 
 /** 定义组件 */
 export const component = {

@@ -22,9 +22,8 @@
 /** 通用资源包的包名（清单的 name）：只接受这个制品，版本与部署地址不限 */
 export const UNIVER_RUNTIME_PACKAGE = '@yudaocode/univer-runtime-bundle';
 
-/** 未配置资源地址时的提示 */
 export const UNIVER_BASE_URL_MISSING =
-  '未配置报表组件（Univer）的资源地址：请部署方把资源包放到静态服务器或 CDN，设置 VITE_AJREPORT_UNIVER_BASE_URL 后重新构建前端';
+  '未配置报表组件（Univer）的资源地址：请部署方把资源包放到静态服务器或 CDN，设置 VITE_AJREPORT_UNIVER_BASE_URL 后重新构建前端'; // 未配置资源地址时的提示
 
 /** 资源包的入口：sheets、docs、pdf 给 Excel、Word 的经典设计器与 Excel、Word、PDF 的只读查看；*-workbench 给设计器工作台 */
 export type UniverEntryName =
@@ -35,7 +34,6 @@ export type UniverEntryName =
   | 'sheets'
   | 'sheets-workbench';
 
-/** 前端按这些接口版本调用各入口；清单里入口的 api 不一致时拒绝加载，提示更换资源包 */
 export const UNIVER_RUNTIME_API: Record<UniverEntryName, number> = {
   sheets: 3,
   docs: 1,
@@ -43,7 +41,7 @@ export const UNIVER_RUNTIME_API: Record<UniverEntryName, number> = {
   'docs-workbench': 1,
   pdf: 1,
   'pdf-workbench': 1,
-};
+}; // 前端按这些接口版本调用各入口；清单里入口的 api 不一致时拒绝加载，提示更换资源包
 
 /** 入口的显示名，用于提示 */
 const ENTRY_LABELS: Record<UniverEntryName, string> = {
@@ -121,15 +119,13 @@ export interface UniverMountOptions {
   implicitExpand?: 'none' | 'v';
   /** 图表的浮动组件键，与存量快照一致 */
   chartComponentKey?: string;
-  /** 挂载前处理快照（在副本上改，返回要挂载的快照） */
   prepareSnapshot?: (
     snapshot: Record<string, any>,
     context: { mode: 'edit' | 'view' },
-  ) => Record<string, any>;
-  /** 保存时处理快照（在副本上改，返回要保存的快照） */
+  ) => Record<string, any>; // 挂载前处理快照（在副本上改，返回要挂载的快照）
   transformSavedSnapshot?: (
     snapshot: Record<string, any>,
-  ) => Record<string, any>;
+  ) => Record<string, any>; // 保存时处理快照（在副本上改，返回要保存的快照）
 }
 
 /** mountWorkbook 返回的句柄 */

@@ -29,8 +29,7 @@ export class AjShareAccessApiError extends Error {
   }
 }
 
-/** 没有收到应答（网络错误、超时）时的错误码 */
-export const NETWORK_ERROR_CODE = 'NETWORK_ERROR';
+export const NETWORK_ERROR_CODE = 'NETWORK_ERROR'; // 没有收到应答（网络错误、超时）时的错误码
 
 const INVALID_MESSAGE = '分享链接已失效或访问出错';
 

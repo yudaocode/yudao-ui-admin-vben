@@ -79,7 +79,6 @@ export enum MenuType {
   VIEW_LIMITED = 'view_limited', // 跳转图文消息URL
 }
 
-/** 允许选择的请求消息类型 */
 export const RequestMessageTypes = new Set([
   'image',
   'link',
@@ -88,4 +87,4 @@ export const RequestMessageTypes = new Set([
   'text',
   'video',
   'voice',
-]);
+]); // 允许选择的请求消息类型

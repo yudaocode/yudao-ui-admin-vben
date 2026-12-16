@@ -279,10 +279,7 @@ export const BpmAutoApproveType = {
   APPROVE_SEQUENT: 2, // 仅针对连续审批的节点自动通过
 };
 
-/**
- * 审批操作按钮名称
- */
-export const OPERATION_BUTTON_NAME = new Map<number, string>();
+export const OPERATION_BUTTON_NAME = new Map<number, string>(); // 审批操作按钮名称
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.APPROVE, '通过');
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.REJECT, '拒绝');
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.TRANSFER, '转办');
@@ -309,13 +306,11 @@ export enum ProcessVariableEnum {
   START_USER_ID = 'PROCESS_START_USER_ID',
 }
 
-/** 执行监听器事件选项 */
 export const BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS = [
   { label: '开始', value: 'start' },
   { label: '结束', value: 'end' },
-];
+]; // 执行监听器事件选项
 
-/** 任务监听器事件选项 */
 export const BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS = [
   { label: '创建', value: 'create' },
   { label: '指派', value: 'assignment' },
@@ -323,4 +318,4 @@ export const BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS = [
   { label: '删除', value: 'delete' },
   { label: '更新', value: 'update' },
   { label: '超时', value: 'timeout' },
-];
+]; // 任务监听器事件选项

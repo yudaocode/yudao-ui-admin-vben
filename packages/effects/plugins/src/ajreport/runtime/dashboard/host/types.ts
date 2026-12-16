@@ -72,8 +72,7 @@ export type AjDashboardShareApi = Pick<
 
 /** 管理端接口：查看器只用前三个，其余是设计器用的 */
 export interface AjDashboardHostApi {
-  /** GET /report/aj/dashboard/get-design */
-  getDashboardDesign: (reportCode: string) => Promise<AjDashboardDesignRespVO>;
+  getDashboardDesign: (reportCode: string) => Promise<AjDashboardDesignRespVO>; // GET /report/aj/dashboard/get-design
   /**
    * POST /report/aj/dashboard/get-data：请求体带 reportCode（运行时已放入）。
    * 宿主请求封装失败时通常已提示；需要由运行时按大屏合并提示时，见 AjDashboardHost.isSilentDataError
@@ -81,49 +80,36 @@ export interface AjDashboardHostApi {
   getDashboardData: (
     data: AjDashboardGetDataReqVO,
   ) => Promise<AjDashboardDataRespVO>;
-  /** POST /report/aj/dashboard/get-data-page：contextData 带 pageNo、pageSize */
   getDashboardDataPage: (
     data: AjDashboardGetDataReqVO,
-  ) => Promise<AjDashboardDataPageRespVO>;
+  ) => Promise<AjDashboardDataPageRespVO>; // POST /report/aj/dashboard/get-data-page：contextData 带 pageNo、pageSize
 
   // ---------- 设计器 ----------
-  /** PUT /report/aj/dashboard/design：返回新版本号 */
-  designDashboard?: (data: AjDashboardDesignReqVO) => Promise<number>;
-  /** GET /report/aj/dashboard/export：返回 ZIP 文件 */
+  designDashboard?: (data: AjDashboardDesignReqVO) => Promise<number>; // PUT /report/aj/dashboard/design：返回新版本号
   exportDashboard?: (params: {
     reportCode: string;
     showDataSet: number;
-  }) => Promise<Blob>;
-  /** POST /report/aj/dashboard/import（表单 reportCode、file） */
-  importDashboard?: (reportCode: string, file: Blob | File) => Promise<unknown>;
-  /** GET /report/aj/data-set/simple-list */
-  getSimpleDataSetList?: () => Promise<AjDashboardDataSetSimpleVO[]>;
-  /** GET /report/aj/data-set/get-by-code */
-  getDataSetByCode?: (setCode: string) => Promise<AjDashboardDataSetByCodeVO>;
-  /** GET /infra/file/page（type=image） */
+  }) => Promise<Blob>; // GET /report/aj/dashboard/export：返回 ZIP 文件
+  importDashboard?: (reportCode: string, file: Blob | File) => Promise<unknown>; // POST /report/aj/dashboard/import（表单 reportCode、file）
+  getSimpleDataSetList?: () => Promise<AjDashboardDataSetSimpleVO[]>; // GET /report/aj/data-set/simple-list
+  getDataSetByCode?: (setCode: string) => Promise<AjDashboardDataSetByCodeVO>; // GET /report/aj/data-set/get-by-code
   getFilePage?: (params: {
     pageNo: number;
     pageSize: number;
     type?: string;
-  }) => Promise<{ list: AjDashboardFileVO[]; total: number }>;
-  /**
-   * 上传文件到宿主文件服务，返回可访问的地址。
-   * waitForFileRecord：前端直连上传时等文件登记完成再返回（上传后马上刷新文件列表要用）
-   */
+  }) => Promise<{ list: AjDashboardFileVO[]; total: number }>; // GET /infra/file/page（type=image）
   uploadFile?: (
     file: File,
     options?: { waitForFileRecord?: boolean },
-  ) => Promise<string>;
+  ) => Promise<string>; // 上传文件到宿主文件服务，返回可访问的地址。 waitForFileRecord：前端直连上传时等文件登记完成再返回（上传后马上刷新文件列表要用）
 }
 
 /** 提示：宿主按自己的组件库实现（源为 Element Plus 的 ElMessage、ElMessageBox、ElNotification） */
 export interface AjDashboardHostMessage {
-  /** 确认框：确定时 resolve，取消时 reject */
-  confirm: (content: string, title: string) => Promise<unknown>;
+  confirm: (content: string, title: string) => Promise<unknown>; // 确认框：确定时 resolve，取消时 reject
   error: (content: string) => void;
   info: (content: string) => void;
-  /** 管理端组件取数失败的合并提示（源为 ElNotification.error） */
-  notifyError: (content: string) => void;
+  notifyError: (content: string) => void; // 管理端组件取数失败的合并提示（源为 ElNotification.error）
   success: (content: string) => void;
   warning: (content: string) => void;
 }
@@ -137,8 +123,7 @@ export interface AjDashboardHostModules {
   datav?: () => Promise<Record<string, any>>;
   /** FLV 直播（mpegts.js@1.8.2）：返回模块（含 default 或 createPlayer） */
   mpegts?: () => Promise<any>;
-  /** HLS 播放（video.js）：返回模块，样式由宿主一并加载 */
-  videojs?: () => Promise<any>;
+  videojs?: () => Promise<any>; // HLS 播放（video.js）：返回模块，样式由宿主一并加载
   /** 词云系列（echarts-wordcloud@^2.1.0）：加载即注册到 echarts */
   wordCloud?: () => Promise<unknown>;
 }
@@ -150,17 +135,13 @@ export interface AjDashboardHost {
    * 只有设计器页面需要，查看器、匿名分享不传，避免把设计器界面带进查看器的加载块
    */
   designerUi?: AjDashboardDesignerUi;
-  /**
-   * 当前登录身份（访问令牌、租户、访问租户）：相同身份的同样取数才合并在途请求（源 getDataAccessScope 的管理端分支）
-   */
-  getAccessScope?: () => unknown[];
+  getAccessScope?: () => unknown[]; // 当前登录身份（访问令牌、租户、访问租户）：相同身份的同样取数才合并在途请求（源 getDataAccessScope 的管理端分支）
   /**
    * 当前页面的路由 query（响应式读取，如 () => route.query）：
    * URL 参数并入组件取数、reportCode 兜底、ajDashboardFit 适配方式
    */
   getRouteQuery: () => Record<string, unknown>;
-  /** 是否有任一权限码（同源 checkPermi） */
-  hasPermission: (codes: string[]) => boolean;
+  hasPermission: (codes: string[]) => boolean; // 是否有任一权限码（同源 checkPermi）
   /**
    * 取数错误是否由运行时提示：宿主以静默方式发出、交给调用方提示的错误返回 true（源 SilentRequestError）。
    * 不提供时认为宿主请求封装已提示，运行时不再提示

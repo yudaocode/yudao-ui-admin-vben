@@ -27,20 +27,16 @@ import { useAjDashboardHost } from '../../../host/context';
 
 /** 一个查看器（或设计器）实例的取数入口 */
 export interface DashboardDataAccess {
-  /** 当前取数的访问身份：只有身份相同的取数才能共用同一个在途请求（见 widgetData.ts） */
-  getDataAccessScope: () => unknown[];
-  /** 获得大屏设计 */
-  getDashboard: (reportCode: string) => Promise<AjDashboardDesignRespVO>;
-  /** 获得组件数据 */
+  getDataAccessScope: () => unknown[]; // 当前取数的访问身份：只有身份相同的取数才能共用同一个在途请求（见 widgetData.ts）
+  getDashboard: (reportCode: string) => Promise<AjDashboardDesignRespVO>; // 获得大屏设计
   getDashboardData: (
     data: AjDashboardGetDataReqVO,
     reportCode?: string,
-  ) => Promise<AjDashboardDataRespVO>;
-  /** 获得表格的一页数据 */
+  ) => Promise<AjDashboardDataRespVO>; // 获得组件数据
   getDashboardDataPage: (
     data: AjDashboardGetDataReqVO,
     reportCode?: string,
-  ) => Promise<AjDashboardDataPageRespVO>;
+  ) => Promise<AjDashboardDataPageRespVO>; // 获得表格的一页数据
 }
 
 export const DASHBOARD_DATA_ACCESS_KEY: InjectionKey<DashboardDataAccess> =

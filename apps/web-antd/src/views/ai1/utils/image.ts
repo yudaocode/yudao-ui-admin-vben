@@ -8,7 +8,6 @@
  */
 import { AiImageModeEnum, AiImagePlatformEnum } from '@vben/constants';
 
-/** AI 绘图输入图片角色的名称 */
 export const AiImageInputRoleLabels: Record<string, string> = {
   reference: '参考图',
   blend: '融图',
@@ -17,7 +16,7 @@ export const AiImageInputRoleLabels: Record<string, string> = {
   cref: '角色参考',
   sref: '风格参考',
   mask: '蒙版',
-};
+}; // AI 绘图输入图片角色的名称
 
 // ========== 通用模型、Seedream ==========
 
@@ -97,7 +96,6 @@ const SEEDREAM_BASE: Omit<
   ],
 };
 
-/** 已登记模型的能力：键 = `${platform}:${model}`，只做精确匹配 */
 export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
   'OPENAI:gpt-image-1': {
     client: 'OPENAI_IMAGE',
@@ -177,9 +175,8 @@ export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
     promptMax: 800,
     reference: { max: 10, maxMb: 5, accept: IMAGE_ACCEPT },
   },
-};
+}; // 已登记模型的能力：键 = `${platform}:${model}`，只做精确匹配
 
-/** 未登记的模型标识：按平台保守能力（仅文生图、无参考图）；ByteDance 没有默认客户端，不可选 */
 export const PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = {
   [AiImagePlatformEnum.OPENAI]: {
     client: 'OPENAI_IMAGE',
@@ -214,11 +211,10 @@ export const PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = {
     reference: { max: 0 },
   },
   [AiImagePlatformEnum.BYTEDANCE]: null,
-};
+}; // 未登记的模型标识：按平台保守能力（仅文生图、无参考图）；ByteDance 没有默认客户端，不可选
 
-/** 未登记的豆包模型的不可用说明 */
 export const DOU_BAO_UNREGISTERED =
-  '未登记的豆包图片模型：只有登记的 Seedream 版本可用';
+  '未登记的豆包图片模型：只有登记的 Seedream 版本可用'; // 未登记的豆包模型的不可用说明
 
 /** 查询模型能力；null 表示不可选 */
 export function getImageModelCapability(
@@ -376,8 +372,7 @@ export const MJ_VERSIONS: MjVersion[] = [
   },
 ];
 
-/** 应用默认版本（与 GeekAI 基线一致）；官方默认 V8.2，改默认需真实中转验收 */
-export const MJ_DEFAULT_VERSION = 'v7';
+export const MJ_DEFAULT_VERSION = 'v7'; // 应用默认版本（与 GeekAI 基线一致）；官方默认 V8.2，改默认需真实中转验收
 
 /** 按标识查询 Midjourney 版本，找不到时取默认版本 */
 export function getMjVersion(key?: string): MjVersion {
@@ -406,7 +401,6 @@ export const MJ_ADAPTER = {
   modalProtocol: 'ACTION_THEN_MODAL',
 };
 
-/** MJ 子模式 */
 export const MJ_MODES = [
   { mode: AiImageModeEnum.MIDJOURNEY_IMAGINE, name: '文生图', images: [0, 0] },
   { mode: AiImageModeEnum.MIDJOURNEY_IMAGE, name: '图生图', images: [1, 5] },
@@ -417,7 +411,7 @@ export const MJ_MODES = [
     name: '一致性',
     images: [0, 0],
   },
-];
+]; // MJ 子模式
 
 export const MJ_RATIOS = [
   '1:1',

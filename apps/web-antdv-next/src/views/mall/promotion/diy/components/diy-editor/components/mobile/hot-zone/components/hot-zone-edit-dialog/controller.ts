@@ -19,7 +19,6 @@ export interface ControlDot {
   style: CSSProperties;
 }
 
-/** 热区的 8 个控制点 */
 export const CONTROL_DOT_LIST = [
   {
     position: '左上角',
@@ -94,7 +93,7 @@ export const CONTROL_DOT_LIST = [
       transform: 'translateX(-50%)',
     },
   },
-] as ControlDot[];
+] as ControlDot[]; // 热区的 8 个控制点
 
 // region 热区的缩放
 export const HOT_ZONE_SCALE_RATE = 2; // 热区的缩放比例

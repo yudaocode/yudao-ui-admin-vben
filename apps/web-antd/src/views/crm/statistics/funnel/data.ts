@@ -13,7 +13,6 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-/** 销售漏斗统计的页签 */
 export const funnelTabs = [
   {
     tab: '销售漏斗分析',
@@ -27,7 +26,7 @@ export const funnelTabs = [
     tab: '商机转化率分析',
     key: 'businessInversionRateSummary',
   },
-];
+]; // 销售漏斗统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

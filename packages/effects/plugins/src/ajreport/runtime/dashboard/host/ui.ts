@@ -135,8 +135,7 @@ export interface AjDashboardNotifyOptions {
   /** 停留时间（毫秒），0 表示不自动关闭 */
   duration: number;
   message: string;
-  /** 用户关闭或到时自动关闭后调用 */
-  onClose: () => void;
+  onClose: () => void; // 用户关闭或到时自动关闭后调用
   position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
   title: string;
   type: 'error' | 'info' | 'success' | 'warning';
@@ -161,10 +160,8 @@ export interface AjDashboardUi {
    * 属性：url（为空时关闭）；事件：update:url（关闭时为 ''）
    */
   ClickActionDialog: Component;
-  /** 图片组件的点击预览；返回关闭方法（组件卸载、再次预览时调用） */
-  previewImage: (options: AjDashboardImagePreviewOptions) => () => void;
-  /** 通知组件弹出一条通知 */
-  notify: (options: AjDashboardNotifyOptions) => AjDashboardNotifyHandle;
+  previewImage: (options: AjDashboardImagePreviewOptions) => () => void; // 图片组件的点击预览；返回关闭方法（组件卸载、再次预览时调用）
+  notify: (options: AjDashboardNotifyOptions) => AjDashboardNotifyHandle; // 通知组件弹出一条通知
   /** 整页状态提示，属性见 AjDashboardResultProps */
   Result: Component;
   widgets: AjDashboardWidgetViews;

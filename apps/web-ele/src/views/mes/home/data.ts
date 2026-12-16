@@ -2,7 +2,6 @@ import type { MesHomeSummaryRespVO } from '#/api/mes/home';
 
 import { MesProWorkOrderStatusEnum } from '@vben/constants';
 
-/** 首页汇总统计默认值 */
 export const defaultSummary: MesHomeSummaryRespVO = {
   andonActiveCount: 0,
   machineryMaintenance: 0,
@@ -17,12 +16,11 @@ export const defaultSummary: MesHomeSummaryRespVO = {
   workOrderFinishedCount: 0,
   workOrderPrepareCount: 0,
   yesterdayOutput: 0,
-};
+}; // 首页汇总统计默认值
 
-/** 工单状态对应的颜色映射 */
 export const WORK_ORDER_STATUS_COLOR_MAP: Record<number, string> = {
   [MesProWorkOrderStatusEnum.PREPARE]: '#909399', // 草稿
   [MesProWorkOrderStatusEnum.CONFIRMED]: '#409EFF', // 已确认
   [MesProWorkOrderStatusEnum.FINISHED]: '#67C23A', // 已完成
   [MesProWorkOrderStatusEnum.CANCELED]: '#F56C6C', // 已取消
-};
+}; // 工单状态对应的颜色映射

@@ -6,8 +6,7 @@ import {
   fmsEntryAmountColumnFormatter,
 } from '#/views/fms/utils';
 
-/** 汇总行样式类名（期初、本期合计、本年累计等非明细行） */
-export const LEDGER_SUMMARY_ROW_CLASS = 'fms-ledger-summary-row';
+export const LEDGER_SUMMARY_ROW_CLASS = 'fms-ledger-summary-row'; // 汇总行样式类名（期初、本期合计、本年累计等非明细行）
 
 /** 获得汇总行样式类名 */
 export function getLedgerRowClassName({ row }: { row: FmsLedgerDetailRespVO }) {

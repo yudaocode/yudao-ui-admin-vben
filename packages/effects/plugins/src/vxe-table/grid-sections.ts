@@ -11,23 +11,13 @@ import { cn } from '@vben/utils';
  */
 export type SegmentedMode = 'card' | 'default' | 'zone';
 
-/**
- * 通栏扩展量变量:由组件按 VxeGrid 根节点实际内边距写入,
- * 分别测量左右内边距,分隔条以对应的负 margin 消费
- */
-export const GRID_SEPARATOR_BLEED_LEFT_VAR = '--vben-grid-separator-bleed-left';
+export const GRID_SEPARATOR_BLEED_LEFT_VAR = '--vben-grid-separator-bleed-left'; // 通栏扩展量变量:由组件按 VxeGrid 根节点实际内边距写入, 分别测量左右内边距,分隔条以对应的负 margin 消费
 export const GRID_SEPARATOR_BLEED_RIGHT_VAR =
   '--vben-grid-separator-bleed-right';
 
-/**
- * 双卡间距变量,消费方为表单壳层内的分隔区
- */
-export const GRID_SECTION_GAP_VAR = '--vben-grid-section-gap';
+export const GRID_SECTION_GAP_VAR = '--vben-grid-section-gap'; // 双卡间距变量,消费方为表单壳层内的分隔区
 
-/**
- * 下段(body wrapper)表面变量,消费方见 style.css
- */
-export const GRID_BODY_BACKGROUND_VAR = '--vben-grid-body-background';
+export const GRID_BODY_BACKGROUND_VAR = '--vben-grid-body-background'; // 下段(body wrapper)表面变量,消费方见 style.css
 export const GRID_BODY_RADIUS_VAR = '--vben-grid-body-radius';
 export const GRID_FULLSCREEN_BACKGROUND_VAR = '--vben-grid-fullscreen-bg';
 

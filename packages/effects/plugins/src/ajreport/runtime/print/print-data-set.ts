@@ -8,8 +8,7 @@ import type { PrintSampleData } from './print-sample';
  */
 import { collectPrintSampleFields } from './print-sample';
 
-/** 单份时数据集全部行所在的字段：表格绑定它，表格列绑定行内字段 */
-export const PRINT_DATA_SET_ROWS_FIELD = '_rows';
+export const PRINT_DATA_SET_ROWS_FIELD = '_rows'; // 单份时数据集全部行所在的字段：表格绑定它，表格列绑定行内字段
 
 /** 数据集数据的打印方式 */
 export type PrintDataSetMode = 'batch' | 'single';

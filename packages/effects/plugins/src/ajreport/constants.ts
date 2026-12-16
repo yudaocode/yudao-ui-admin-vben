@@ -14,21 +14,18 @@ export const AJ_REPORT_TYPE = {
   PRINT: 'print',
 } as const;
 
-/** 数据报表（文档域）可新建的类型：Excel、Word、PDF */
 export const AJ_DOCUMENT_TYPES: string[] = [
   AJ_REPORT_TYPE.EXCEL,
   AJ_REPORT_TYPE.WORD,
   AJ_REPORT_TYPE.PDF,
-];
+]; // 数据报表（文档域）可新建的类型：Excel、Word、PDF
 
 /** 可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const;
 
-/** 编码类字段允许的字符：英文字母、数字、下划线（大屏、数据报表） */
-export const AJ_CODE_PATTERN = /^\w+$/;
+export const AJ_CODE_PATTERN = /^\w+$/; // 编码类字段允许的字符：英文字母、数字、下划线（大屏、数据报表）
 
-/** 打印模板编码允许的字符：字母、数字、下划线、点、短横线 */
-export const AJ_PRINT_CODE_PATTERN = /^[\w.-]+$/;
+export const AJ_PRINT_CODE_PATTERN = /^[\w.-]+$/; // 打印模板编码允许的字符：字母、数字、下划线、点、短横线
 
 /**
  * 大屏 ZIP 导出方式（接口参数 showDataSet）：
@@ -40,8 +37,7 @@ export const AJ_DASHBOARD_EXPORT_TYPE = {
   WITH_DATA_SET: 2,
 } as const;
 
-/** 大屏查看器适配方式的查询参数名：只覆盖本次查看、不保存 */
-export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit';
+export const AJ_DASHBOARD_FIT_QUERY = 'ajDashboardFit'; // 大屏查看器适配方式的查询参数名：只覆盖本次查看、不保存
 /** 大屏查看器的适配方式 */
 export const AJ_DASHBOARD_FIT_MODE = {
   CONTAIN: 1,
@@ -52,7 +48,6 @@ export const AJ_DASHBOARD_FIT_MODE = {
 } as const;
 export type AjDashboardFitMode =
   (typeof AJ_DASHBOARD_FIT_MODE)[keyof typeof AJ_DASHBOARD_FIT_MODE];
-/** 适配方式的选项；query 是查询参数 ajDashboardFit 的取值 */
 export const AJ_DASHBOARD_FIT_OPTIONS: {
   code: AjDashboardFitMode;
   name: string;
@@ -89,7 +84,7 @@ export const AJ_DASHBOARD_FIT_OPTIONS: {
     name: '宽度自适应',
     tip: '组件宽度随窗口伸缩，高度和字号不变，高度超出时上下滚动',
   },
-];
+]; // 适配方式的选项；query 是查询参数 ajDashboardFit 的取值
 /** 是否合法的适配方式；不合法（含空值）时调用方按等比居中处理 */
 export function isAjDashboardFitMode(
   value: unknown,
@@ -115,11 +110,9 @@ export const AJ_EXCEL_EXPORT_TYPE = {
   WORD: 'word',
 } as const;
 
-/** 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回 */
-export const AJ_SHARE_LINK_INVALID_CODE = '1003002191';
+export const AJ_SHARE_LINK_INVALID_CODE = '1003002191'; // 分享链接已失效的错误码（后端 AJ_SHARE_LINK_INVALID）：令牌失效、分享撤销、过期统一返回
 
-/** 续期遇到临时错误时最多重试的次数 */
-export const AJ_SHARE_TOKEN_MAX_RETRY = 3;
+export const AJ_SHARE_TOKEN_MAX_RETRY = 3; // 续期遇到临时错误时最多重试的次数
 
 /**
  * 分享访问令牌的续期延迟（毫秒）：按实际剩余时间提前续期，剩余再短也在到期前发出。
@@ -161,7 +154,6 @@ export function resolveShareUrl(
   return url ? window.location.origin + resolveHref(url) : '';
 }
 
-/** 权限码 */
 export const AJ_PERMISSION = {
   // 文档域：Excel、Word、PDF 共用一组权限
   DOCUMENT: {
@@ -198,7 +190,7 @@ export const AJ_PERMISSION = {
     delay: 'report:aj:share:delay',
     delete: 'report:aj:share:delete',
   },
-} as const;
+} as const; // 权限码
 
 /** 按报表类型取查看、设计、分享的权限码（Excel、Word、PDF 归文档域，大屏归大屏域，打印模板归打印域） */
 export function getReportPermission(
@@ -260,8 +252,7 @@ export function getReportPageRouteName(
   }
 }
 
-/** 匿名分享页的路由名：凭分享自身的访问令牌打开，与后台登录无关 */
-export const AJ_SHARE_LINK_ROUTE_NAME = 'ReportAjShareLink';
+export const AJ_SHARE_LINK_ROUTE_NAME = 'ReportAjShareLink'; // 匿名分享页的路由名：凭分享自身的访问令牌打开，与后台登录无关
 
 /** Excel 查询参数的输入类型 */
 export const AJ_EXCEL_PARAM_TYPE = {
@@ -272,8 +263,7 @@ export const AJ_EXCEL_PARAM_TYPE = {
   SELECT: 'select',
 } as const;
 
-/** Excel 查看设置：展示分页的每页行数选项，第一个为默认 */
-export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500];
+export const AJ_EXCEL_PAGE_SIZES = [50, 20, 100, 200, 500]; // Excel 查看设置：展示分页的每页行数选项，第一个为默认
 
 /** Excel 查看设置：导出、打印的 A4 纸张方向 */
 export const AJ_EXCEL_PAGE_ORIENTATION = {

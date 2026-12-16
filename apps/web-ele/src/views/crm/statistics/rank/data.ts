@@ -9,7 +9,6 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-/** 排行榜统计的页签 */
 export const rankTabs = [
   {
     tab: '合同金额排行',
@@ -43,7 +42,7 @@ export const rankTabs = [
     tab: '跟进客户数排行',
     key: 'followCustomerCountRank',
   },
-];
+]; // 排行榜统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

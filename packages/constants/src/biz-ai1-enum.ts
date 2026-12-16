@@ -39,14 +39,12 @@ export const AiModelInputModalityEnum = {
   VIDEO: 'video', // 视频
 };
 
-/** AI 模型输入模态的选项：text 必选，不允许取消 */
 export const AI_MODEL_INPUT_MODALITY_OPTIONS = [
   { label: '文本', value: AiModelInputModalityEnum.TEXT, disabled: true },
   { label: '图片', value: AiModelInputModalityEnum.IMAGE },
   { label: '视频', value: AiModelInputModalityEnum.VIDEO },
-];
+]; // AI 模型输入模态的选项：text 必选，不允许取消
 
-/** AI 思考档位的展示名，未列出的档位直接展示档位值 */
 export const AI_REASONING_LEVEL_LABELS: Record<string, string> = {
   off: '关闭',
   on: '开启',
@@ -56,7 +54,7 @@ export const AI_REASONING_LEVEL_LABELS: Record<string, string> = {
   high: '高',
   xhigh: '很高',
   max: '最高',
-};
+}; // AI 思考档位的展示名，未列出的档位直接展示档位值
 
 /** AI 思考配置预设 */
 export interface AiReasoningPreset {
@@ -277,32 +275,28 @@ export const AiVideoModeEnum = {
   REFERENCE: 'reference', // 参考生视频
 };
 
-/** AI 视频生成方式的选项：创作面板使用的短名称 */
 export const AI_VIDEO_MODE_OPTIONS = [
   { label: '文生', value: AiVideoModeEnum.TEXT },
   { label: '图生', value: AiVideoModeEnum.IMAGE },
   { label: '首尾帧', value: AiVideoModeEnum.FIRST_LAST },
   { label: '参考', value: AiVideoModeEnum.REFERENCE },
-];
+]; // AI 视频生成方式的选项：创作面板使用的短名称
 
-/** AI 视频生成模式（quality）的选项：可灵旧版接口 */
 export const AI_VIDEO_QUALITY_OPTIONS = [
   { label: '标准', value: 'std' },
   { label: '高品质', value: 'pro' },
-];
+]; // AI 视频生成模式（quality）的选项：可灵旧版接口
 
-/** AI 视频提示词扩写（promptExpansionMode）的选项：MiniMax H3 */
 export const AI_VIDEO_PROMPT_EXPANSION_MODE_OPTIONS = [
   { label: '关闭', value: 'disabled' },
   { label: '均衡', value: 'balanced' },
   { label: '质量', value: 'quality' },
-];
+]; // AI 视频提示词扩写（promptExpansionMode）的选项：MiniMax H3
 
-/** AI 视频镜头类型（shotType）的选项：通义万相 */
 export const AI_VIDEO_SHOT_TYPE_OPTIONS = [
   { label: '单镜头', value: 'single' },
   { label: '多镜头', value: 'multi' },
-];
+]; // AI 视频镜头类型（shotType）的选项：通义万相
 
 /**
  * AI 短剧生成状态的枚举：角色形象、场景、视觉资产、镜头视频、成片共用；为空表示未生成
@@ -431,19 +425,13 @@ export enum AiPptExportFormatEnum {
   PPTX = 'pptx',
 }
 
-/**
- * AI PPT 支持的绘图平台
- */
 export const AiPptImagePlatforms: string[] = [
   AiPlatformEnum.OPENAI,
   AiPlatformEnum.SILICONFLOW,
   AiPlatformEnum.ALIBABA,
-];
+]; // AI PPT 支持的绘图平台
 
-/**
- * AI PPT 材料支持的格式
- */
-export const AiPptFileTypes = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown'];
+export const AiPptFileTypes = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown']; // AI PPT 材料支持的格式
 
 /**
  * AI 文字识别状态的枚举
@@ -470,12 +458,11 @@ export const AiSpeechStatusEnum = {
   FAIL: 30, // 已失败
 };
 
-/** AI 语音的状态名字 */
 export const AiSpeechStatusLabels: Record<number, string> = {
   [AiSpeechStatusEnum.IN_PROGRESS]: '生成中',
   [AiSpeechStatusEnum.SUCCESS]: '已完成',
   [AiSpeechStatusEnum.FAIL]: '已失败',
-};
+}; // AI 语音的状态名字
 
 /**
  * AI 写作类型（写作场景）的枚举，对应字典 ai1_write_type
@@ -510,7 +497,6 @@ export const AI_WRITE_TRANSLATE_DOMAINS = [
   '文学',
 ]; // 翻译领域
 
-/** 各场景“原文”输入框的标题：没有配置的场景不显示原文 */
 export const AI_WRITE_ORIGINAL_LABELS: Partial<
   Record<AiWriteTypeEnum, string>
 > = {
@@ -518,9 +504,8 @@ export const AI_WRITE_ORIGINAL_LABELS: Partial<
   [AiWriteTypeEnum.WEEKLY_REPORT]: '本周完成事项（每行一条）',
   [AiWriteTypeEnum.REWRITE]: '原文',
   [AiWriteTypeEnum.TRANSLATE]: '原文',
-};
+}; // 各场景“原文”输入框的标题：没有配置的场景不显示原文
 
-/** 各场景“要求”输入框的标题 */
 export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = {
   [AiWriteTypeEnum.WRITING]: '写作主题',
   [AiWriteTypeEnum.REPLY]: '回复要点',
@@ -529,7 +514,7 @@ export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = {
   [AiWriteTypeEnum.XIAOHONGSHU]: '主题 / 产品',
   [AiWriteTypeEnum.REWRITE]: '补充要求',
   [AiWriteTypeEnum.TRANSLATE]: '术语 / 补充说明',
-};
+}; // 各场景“要求”输入框的标题
 
 // ========== 【图片 UI】相关的枚举 ==========
 
@@ -553,7 +538,6 @@ export const ImageHotEnglishWords = [
 
 // ========== 【音乐 UI】相关的枚举 ==========
 
-/** 预置音乐风格：中文显示，英文写入 */
 export const MusicPresetTags = [
   { label: '女声', value: 'female vocals' },
   { label: '男声', value: 'male vocals' },
@@ -571,7 +555,7 @@ export const MusicPresetTags = [
   { label: '小提琴', value: 'violin' },
   { label: '贝斯', value: 'bass' },
   { label: '嘻哈', value: 'hip hop' },
-];
+]; // 预置音乐风格：中文显示，英文写入
 
 // ========== 【写作 UI】相关的枚举 ==========
 
@@ -598,7 +582,6 @@ export interface AiWriteExample {
   sceneParams?: AiWriteExampleSceneParams; // 场景参数
 }
 
-/** 写作场景点击示例时的数据，按写作场景区分 */
 export const AI_WRITE_EXAMPLES: Record<AiWriteTypeEnum, AiWriteExample> = {
   [AiWriteTypeEnum.WRITING]: {
     prompt: 'vue',
@@ -641,11 +624,10 @@ export const AI_WRITE_EXAMPLES: Record<AiWriteTypeEnum, AiWriteExample> = {
       preserveFormat: true,
     },
   },
-};
+}; // 写作场景点击示例时的数据，按写作场景区分
 
 // ========== 【思维导图 UI】相关的枚举 ==========
 
-/** 思维导图已有内容生成示例 */
 export const MindMapContentExample = `# Java 技术栈
 
 ## 核心技术
@@ -705,7 +687,7 @@ export const MindMapContentExample = `# Java 技术栈
 ## 开发工具
 ### IntelliJ IDEA
 ### Eclipse
-### Visual Studio Code`;
+### Visual Studio Code`; // 思维导图已有内容生成示例
 
 /**
  * AI MCP 传输方式的枚举
@@ -715,11 +697,10 @@ export const AiMcpTransportEnum = {
   STDIO: 'stdio', // 本地进程（stdio）
 } as const;
 
-/** AI MCP 传输方式的选项 */
 export const AI_MCP_TRANSPORT_OPTIONS = [
   { label: '远程（Streamable HTTP）', value: AiMcpTransportEnum.HTTP },
   { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO },
-];
+]; // AI MCP 传输方式的选项
 
 /**
  * AI 会话消息生成状态的枚举
@@ -787,10 +768,7 @@ export const AiSessionMessagePartTypeEnum = {
   NOTICE: 'notice', // 后台子 Agent 的结束通知
 } as const;
 
-/**
- * AI 子 Agent 的工具名
- */
-export const AI_SUB_AGENT_TOOL_NAME = 'call_agent';
+export const AI_SUB_AGENT_TOOL_NAME = 'call_agent'; // AI 子 Agent 的工具名
 
 /**
  * AI 会话流上下文压缩事件状态的枚举
@@ -903,8 +881,7 @@ export const KnowledgeImportResultEnum = {
   CONFLICT: 4,
 };
 
-/** AI 首页使用概览支持的统计天数，含今天 */
-export const AI_HOME_USAGE_DAYS = [7, 14, 30] as const;
+export const AI_HOME_USAGE_DAYS = [7, 14, 30] as const; // AI 首页使用概览支持的统计天数，含今天
 
 /**
  * AI 用量明细维度的枚举
@@ -968,7 +945,6 @@ export const AiWorkflowNodeTypeEnum = {
   END: 'end', // 结束
 };
 
-/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
 export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.START]: '开始',
   [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
@@ -989,7 +965,7 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
   [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
   [AiWorkflowNodeTypeEnum.END]: '结束',
-};
+}; // AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典
 
 /**
  * AI 工作流运行状态的枚举，对应字典 ai1_workflow_run_status

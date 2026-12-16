@@ -13,8 +13,7 @@ export interface JsonViewerProps {
   theme?: string;
   /** 是否展开 */
   expanded?: boolean;
-  /** 时间格式化函数 */
-  timeformat?: (time: Date | number | string) => string;
+  timeformat?: (time: Date | number | string) => string; // 时间格式化函数
   /** 预览模式 */
   previewMode?: boolean;
   /** 显示数组索引 */

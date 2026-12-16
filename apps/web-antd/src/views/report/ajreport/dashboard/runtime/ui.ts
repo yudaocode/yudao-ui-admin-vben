@@ -59,8 +59,7 @@ type NotificationApi = ReturnType<typeof notification.useNotification>[0];
 interface DashboardNotificationHolder {
   active: number; // 尚未关闭的通知数（含等待 holder 就绪的），为 0 时才收尾
   ready: Promise<NotificationApi>; // holder 挂载完成（holderRef 已建立）后再下一帧可用的通知 API；未就绪时库的 open 会直接丢弃
-  /** 卸载 holder 并移出缓存，可重复调用 */
-  teardown: () => void;
+  teardown: () => void; // 卸载 holder 并移出缓存，可重复调用
 }
 
 const notificationHolders = new Map<HTMLElement, DashboardNotificationHolder>();

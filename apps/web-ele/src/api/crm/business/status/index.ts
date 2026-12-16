@@ -43,7 +43,6 @@ export interface BusinessStatusType {
   key?: string;
 }
 
-/** 默认商机状态 */
 export const DEFAULT_STATUSES = [
   {
     endStatus: 1,
@@ -63,7 +62,7 @@ export const DEFAULT_STATUSES = [
     name: '无效',
     percent: 0,
   },
-] satisfies BusinessStatusType[];
+] satisfies BusinessStatusType[]; // 默认商机状态
 
 /** 查询商机状态分页 */
 export function getBusinessStatusPage(params: PageParam) {

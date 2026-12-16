@@ -11,7 +11,6 @@ import {
   isAiDramaRunning,
 } from '@vben/constants';
 
-/** 画幅 */
 export const DRAMA_ASPECT_RATIOS = [
   '9:16',
   '16:9',
@@ -19,10 +18,9 @@ export const DRAMA_ASPECT_RATIOS = [
   '3:4',
   '1:1',
   '21:9',
-];
+]; // 画幅
 
-/** 转场 */
-export const DRAMA_TRANSITION_NONE = 0;
+export const DRAMA_TRANSITION_NONE = 0; // 转场
 export const DRAMA_TRANSITIONS = [
   { label: '无', value: DRAMA_TRANSITION_NONE },
   { label: '溶解', value: 1 },
@@ -30,12 +28,11 @@ export const DRAMA_TRANSITIONS = [
   { label: '滑动', value: 3 },
 ];
 
-/** 公开广场的时长筛选 */
 export const DRAMA_DURATION_TYPES = [
   { label: '30 秒内', value: 1 },
   { label: '30-60 秒', value: 2 },
   { label: '1 分钟以上', value: 3 },
-];
+]; // 公开广场的时长筛选
 
 /** 获得选用的候选图；未选用时为空 */
 export function getSelectedImageUrl(

@@ -76,7 +76,6 @@ import { widgetVideo } from './configure/texts/widget-video';
 import { widgetVideoMonitor } from './configure/texts/widget-video-monitor';
 import { widgetWordCloud } from './configure/wordcloud-charts/widget-word-cloud';
 
-/** 全部组件定义，顺序即工具栏分组与组内的顺序 */
 export const widgetDefinitions: WidgetTool[] = [
   // type=html类型的组件
   widgetText,
@@ -145,7 +144,7 @@ export const widgetDefinitions: WidgetTool[] = [
   widgetParallel,
   widgetThemeRiver,
   widgetPolarBar,
-];
+]; // 全部组件定义，顺序即工具栏分组与组内的顺序
 
 /**
  * 每个组件都追加「入场动画」分组（见 core/widgets/entrance.ts）：放进配置末尾的折叠分组里，没有折叠分组的组件新建一个。

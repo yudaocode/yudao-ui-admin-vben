@@ -1,9 +1,7 @@
 import { ProtocolTypeEnum } from '@vben/constants';
 
-/** 透传载荷最大字节数 */
-export const RAW_PAYLOAD_MAX_BYTES = 4096;
-/** Modbus PDU 最小、最大字节数 */
-export const MODBUS_PDU_MIN_BYTES = 5;
+export const RAW_PAYLOAD_MAX_BYTES = 4096; // 透传载荷最大字节数
+export const MODBUS_PDU_MIN_BYTES = 5; // Modbus PDU 最小、最大字节数
 export const MODBUS_PDU_MAX_BYTES = 253;
 /**
  * Modbus 写操作功能码：0x05 写单个线圈、0x06 写单个寄存器、0x0F 写多个线圈、0x10 写多个寄存器

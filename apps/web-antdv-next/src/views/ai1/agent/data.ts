@@ -17,16 +17,14 @@ import { ModelProviderSelect, ModelSelect } from '#/views/ai1/model/components';
 
 import PresetQuestions from './my/modules/preset-questions.vue';
 
-/** 预设问题最多条数 */
-export const PRESET_QUESTION_MAX_COUNT = 5;
+export const PRESET_QUESTION_MAX_COUNT = 5; // 预设问题最多条数
 
-/** 表单分节标题的字段，提交时剔除 */
 export const AGENT_FORM_DIVIDER_FIELDS = [
   'basicDivider',
   'modelDivider',
   'promptDivider',
   'abilityDivider',
-];
+]; // 表单分节标题的字段，提交时剔除
 
 /** 分节标题 */
 function divider(fieldName: string, title: string): VbenFormSchema {

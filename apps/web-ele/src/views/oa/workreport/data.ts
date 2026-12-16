@@ -8,12 +8,11 @@ import { handleTree } from '@vben/utils';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 汇报类型页签 */
 export const workReportTypeTabs = [
   { key: OA_WORK_REPORT_TYPE.DAILY, label: '工作日报' },
   { key: OA_WORK_REPORT_TYPE.WEEKLY, label: '工作周报' },
   { key: OA_WORK_REPORT_TYPE.MONTHLY, label: '工作月报' },
-];
+]; // 汇报类型页签
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

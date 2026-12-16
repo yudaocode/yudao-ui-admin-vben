@@ -24,12 +24,9 @@ export type AjShareSessionState = 'invalid' | 'loading' | 'password' | 'ready';
 export interface AjShareSessionOptions {
   /** 匿名分享接口 */
   api: AjShareAccessApi;
-  /** 分享编码，取自路由 */
-  shareCode: () => string;
-  /** 提示错误（组件库各自实现） */
-  notifyError: (message: string) => void;
-  /** 提示警告（组件库各自实现） */
-  notifyWarning: (message: string) => void;
+  shareCode: () => string; // 分享编码，取自路由
+  notifyError: (message: string) => void; // 提示错误（组件库各自实现）
+  notifyWarning: (message: string) => void; // 提示警告（组件库各自实现）
 }
 
 /** 会话已被中断（离开页面或换了分享编码）：之后返回的请求结果一律丢弃 */

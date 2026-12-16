@@ -6,7 +6,6 @@ import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
 
-/** 计费方式列标题映射 */
 export const CHARGE_MODE_TITLE_MAP: Record<
   number,
   {
@@ -17,14 +16,13 @@ export const CHARGE_MODE_TITLE_MAP: Record<
   1: { startCountTitle: '首件', extraCountTitle: '续件' },
   2: { startCountTitle: '首件重量(kg)', extraCountTitle: '续件重量(kg)' },
   3: { startCountTitle: '首件体积(m³)', extraCountTitle: '续件体积(m³)' },
-};
+}; // 计费方式列标题映射
 
-/** 包邮方式列标题映射 */
 export const FREE_MODE_TITLE_MAP: Record<number, { freeCountTitle: string }> = {
   1: { freeCountTitle: '包邮件数' },
   2: { freeCountTitle: '包邮重量(kg)' },
   3: { freeCountTitle: '包邮体积(m³)' },
-};
+}; // 包邮方式列标题映射
 
 /** 运费设置表格列 */
 export function useChargesColumns(

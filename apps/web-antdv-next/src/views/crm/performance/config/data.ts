@@ -7,19 +7,16 @@ import { handleTree } from '@vben/utils';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
-/** 目标类型的选项 */
 export const bizTypeOptions = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },
   { label: '回款目标', value: BizTypeEnum.CRM_RECEIVABLE },
-];
+]; // 目标类型的选项
 
-/** 对象类型的选项 */
 export const objectTypeOptions = [
   { label: '部门', value: PerformanceConfigObjectTypeEnum.DEPT },
   { label: '员工', value: PerformanceConfigObjectTypeEnum.USER },
-];
+]; // 对象类型的选项
 
-/** 各月目标的字段 */
 export const monthFields = [
   { label: '一月', prop: 'januaryTargetPrice' },
   { label: '二月', prop: 'februaryTargetPrice' },
@@ -33,7 +30,7 @@ export const monthFields = [
   { label: '十月', prop: 'octoberTargetPrice' },
   { label: '十一月', prop: 'novemberTargetPrice' },
   { label: '十二月', prop: 'decemberTargetPrice' },
-] as const;
+] as const; // 各月目标的字段
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

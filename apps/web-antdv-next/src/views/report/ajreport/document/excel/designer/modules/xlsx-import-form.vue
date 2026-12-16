@@ -27,8 +27,7 @@ import { importDocument } from '#/api/report/ajreport/document';
 defineOptions({ name: 'ReportAjExcelXlsxImportForm' });
 
 const props = defineProps<{
-  /** 替换工作簿：设计器按快照重建表格，返回是否替换成功；完成前 loading 保持 true */
-  apply: (snapshot: Record<string, any>) => Promise<boolean>;
+  apply: (snapshot: Record<string, any>) => Promise<boolean>; // 替换工作簿：设计器按快照重建表格，返回是否替换成功；完成前 loading 保持 true
   disabled?: boolean; // 设计器忙（正在保存、表格未就绪）：不能导入
   entry: 'sheets' | 'sheets-workbench'; // 设计器所用的资源包入口：经典设计器 sheets，工作台 sheets-workbench（浏览器处理用它自带的编解码）
 }>();

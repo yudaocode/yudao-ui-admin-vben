@@ -3,11 +3,10 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 
-/** 库存统计维度，对应分页查询的 type */
 export const INVENTORY_DIMENSION = {
   ITEM: 'item',
   WAREHOUSE: 'warehouse',
-} as const;
+} as const; // 库存统计维度，对应分页查询的 type
 
 export type InventoryDimension =
   (typeof INVENTORY_DIMENSION)[keyof typeof INVENTORY_DIMENSION];

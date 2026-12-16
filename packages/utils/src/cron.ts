@@ -22,7 +22,6 @@ export interface CronFieldConfig {
   names?: Record<string, number>;
 }
 
-/** CRON 字段配置常量 */
 export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
   [CronFieldType.SECOND]: {
     key: CronFieldType.SECOND,
@@ -89,7 +88,7 @@ export const CRON_FIELD_CONFIGS: Record<CronFieldType, CronFieldConfig> = {
     min: 1970,
     max: 2099,
   },
-};
+}; // CRON 字段配置常量
 
 /** 解析后的 CRON 字段 */
 export interface ParsedCronField {

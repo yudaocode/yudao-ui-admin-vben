@@ -11,10 +11,8 @@ import { AJ_CODE_PATTERN } from '@vben/plugins/ajreport';
 
 import { z } from '#/adapter/form';
 
-/** HTTP 数据源的类型值：只有它支持第三方鉴权 */
-export const AJ_HTTP_DATA_SOURCE_TYPE = 'http';
+export const AJ_HTTP_DATA_SOURCE_TYPE = 'http'; // HTTP 数据源的类型值：只有它支持第三方鉴权
 
-/** 第三方鉴权的表单字段：开启时提交为 config.auth，关闭时不提交 */
 export const AUTH_FIELDS = [
   'apiUrl',
   'method',
@@ -23,7 +21,7 @@ export const AUTH_FIELDS = [
   'tokenPath',
   'tokenHeader',
   'tokenPrefix',
-] as const;
+] as const; // 第三方鉴权的表单字段：开启时提交为 config.auth，关闭时不提交
 
 /**
  * 连接项在表单中的字段名

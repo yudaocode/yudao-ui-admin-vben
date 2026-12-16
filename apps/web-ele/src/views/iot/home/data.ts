@@ -3,7 +3,6 @@ import type { IotStatisticsSummaryRespVO } from '#/api/iot/statistics';
 /** 统计数据 */
 export type StatsData = IotStatisticsSummaryRespVO;
 
-/** 默认统计数据；用 -1 作为「未加载」哨兵，避免与「真 0 设备」混淆 */
 export const defaultStatsData: StatsData = {
   productCategoryCount: -1,
   productCount: -1,
@@ -17,4 +16,4 @@ export const defaultStatsData: StatsData = {
   deviceOfflineCount: -1,
   deviceInactiveCount: -1,
   productCategoryDeviceCounts: {},
-};
+}; // 默认统计数据；用 -1 作为「未加载」哨兵，避免与「真 0 设备」混淆

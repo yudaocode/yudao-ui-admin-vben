@@ -20,12 +20,11 @@ export type AjBoundDataSet<T extends AjDataSetLike = AjDataSetLike> = T & {
 /** 导入、导出的处理方式 */
 export const AJ_IO_MODE = { SERVER: 'server', BROWSER: 'browser' } as const;
 
-/** 数据集管理弹窗的表格列（dataIndex 同时作为各组件库表格的列键） */
 export const AJ_DATA_SET_COLUMNS = [
   { title: '数据集名称', dataIndex: 'name', width: 140 },
   { title: '数据集描述', dataIndex: 'description', width: 180 },
   { title: '数据集编码', dataIndex: 'code', ellipsis: true },
-];
+]; // 数据集管理弹窗的表格列（dataIndex 同时作为各组件库表格的列键）
 
 /** 字段占位符：#{数据集编码.字段} */
 export function ajFieldToken(setCode: string, field: string) {

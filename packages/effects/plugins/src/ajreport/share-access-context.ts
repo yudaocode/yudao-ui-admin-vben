@@ -14,11 +14,7 @@ import { AJ_SHARE_LINK_INVALID_CODE } from './constants';
 export interface AjShareAccessContext {
   /** 当前的分享访问令牌（只读）；为空表示尚未取得或已失效 */
   readonly token: Readonly<Ref<string>>;
-  /**
-   * 以当前令牌调用匿名接口：被服务端拒绝（令牌失效、分享撤销或过期）时通知分享页，再原样抛出。
-   * 只在拒绝的是仍在使用的令牌时通知：续期前发出、续期后才返回的旧请求不再触发
-   */
-  call: <T>(fn: (token: string) => Promise<T>) => Promise<T>;
+  call: <T>(fn: (token: string) => Promise<T>) => Promise<T>; // 以当前令牌调用匿名接口：被服务端拒绝（令牌失效、分享撤销或过期）时通知分享页，再原样抛出。 只在拒绝的是仍在使用的令牌时通知：续期前发出、续期后才返回的旧请求不再触发
 }
 
 /** 匿名分享请求被服务端拒绝时的回调，参数为原请求错误 */

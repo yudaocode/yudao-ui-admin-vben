@@ -18,13 +18,12 @@ export interface MenuListItemProperty {
   url: string; // 链接
 }
 
-/** 空的列表导航项目属性 */
 export const EMPTY_MENU_LIST_ITEM_PROPERTY = {
   title: '标题',
   titleColor: '#333',
   subtitle: '副标题',
   subtitleColor: '#bbb',
-};
+}; // 空的列表导航项目属性
 
 /** 定义组件 */
 export const component = {

@@ -8,7 +8,6 @@ import { getSimpleUserList } from '#/api/system/user';
 
 const userStore = useUserStore();
 
-/** 员工业绩统计的页签 */
 export const performanceTabs = [
   {
     tab: '员工合同数量统计',
@@ -26,7 +25,7 @@ export const performanceTabs = [
     tab: '合同汇总表',
     key: 'ContractSummary',
   },
-];
+]; // 员工业绩统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

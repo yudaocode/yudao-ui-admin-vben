@@ -394,14 +394,13 @@ export function getEmployeeStatusTabItems() {
   ];
 }
 
-/** 异动类型映射 */
 export const EMPLOYEE_CHANGE_TYPE_MAP = {
   regular: HrmEmployeeChangeType.REGULAR,
   transfer: HrmEmployeeChangeType.TRANSFER,
   promotion: HrmEmployeeChangeType.PROMOTION,
   demotion: HrmEmployeeChangeType.DEMOTION,
   'full-time': HrmEmployeeChangeType.FULL_TIME,
-} as const;
+} as const; // 异动类型映射
 
 /** 设置参保方案表单 */
 export function useInsuranceSchemeFormSchema(): VbenFormSchema[] {

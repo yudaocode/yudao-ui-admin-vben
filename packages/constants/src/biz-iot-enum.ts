@@ -121,12 +121,11 @@ export const IoTThingModelTypeEnum = {
   EVENT: 3, // 事件
 };
 
-/** 物模型组标签常量 */
 export const THING_MODEL_GROUP_LABELS = {
   PROPERTY: '设备属性',
   EVENT: '设备事件',
   SERVICE: '设备服务',
-};
+}; // 物模型组标签常量
 
 /** IoT 产品物模型服务调用方式枚举 */
 export const IoTThingModelServiceCallTypeEnum = {
@@ -399,7 +398,6 @@ export const IotRuleSceneTriggerTypeEnum = {
   TIMER: 100, // 定时触发
 };
 
-/** 触发器类型选项配置 */
 export const triggerTypeOptions = [
   {
     value: IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE,
@@ -421,7 +419,7 @@ export const triggerTypeOptions = [
     value: IotRuleSceneTriggerTypeEnum.TIMER,
     label: '定时触发',
   },
-];
+]; // 触发器类型选项配置
 
 /** 判断是否为设备触发器类型 */
 export function isDeviceTrigger(type: number): boolean {
@@ -448,7 +446,6 @@ export const IotRuleSceneActionTypeEnum = {
   ALERT_RECOVER: 101, // 告警恢复
 };
 
-/** 执行器类型选项配置 */
 export const actionTypeOptions = [
   {
     value: IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET,
@@ -460,7 +457,7 @@ export const actionTypeOptions = [
   },
   { value: IotRuleSceneActionTypeEnum.ALERT_TRIGGER, label: '触发告警' },
   { value: IotRuleSceneActionTypeEnum.ALERT_RECOVER, label: '恢复告警' },
-];
+]; // 执行器类型选项配置
 
 /** 兼容旧调用：保留函数形态 */
 export const getActionTypeOptions = () => actionTypeOptions;
@@ -494,7 +491,6 @@ export const IotRuleSceneTriggerConditionTypeEnum = {
   CURRENT_TIME: 3, // 当前时间
 };
 
-/** 条件类型选项配置 */
 export const conditionTypeOptions = [
   {
     value: IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS,
@@ -508,7 +504,7 @@ export const conditionTypeOptions = [
     value: IotRuleSceneTriggerConditionTypeEnum.CURRENT_TIME,
     label: '当前时间',
   },
-];
+]; // 条件类型选项配置
 
 /** 兼容旧调用：保留函数形态 */
 export const getConditionTypeOptions = () => conditionTypeOptions;
@@ -653,7 +649,6 @@ export const ModbusFunctionCodeEnum = {
   READ_INPUT_REGISTERS: 4, // 读输入寄存器
 } as const;
 
-/** Modbus 功能码选项 */
 export const ModbusFunctionCodeOptions = [
   { value: 1, label: '01 - 读线圈 (Coils)', description: '可读写布尔值' },
   {
@@ -671,7 +666,7 @@ export const ModbusFunctionCodeOptions = [
     label: '04 - 读输入寄存器 (Input Registers)',
     description: '只读 16 位数据',
   },
-];
+]; // Modbus 功能码选项
 
 /** Modbus 原始数据类型枚举 */
 export const ModbusRawDataTypeEnum = {
@@ -685,7 +680,6 @@ export const ModbusRawDataTypeEnum = {
   STRING: 'STRING',
 } as const;
 
-/** Modbus 原始数据类型选项 */
 export const ModbusRawDataTypeOptions = [
   {
     value: 'INT16',
@@ -730,21 +724,19 @@ export const ModbusRawDataTypeOptions = [
     registerCount: 1,
   },
   { value: 'STRING', label: 'STRING', description: '字符串', registerCount: 0 },
-];
+]; // Modbus 原始数据类型选项
 
-/** Modbus 字节序选项 - 16 位 */
 export const ModbusByteOrder16Options = [
   { value: 'AB', label: 'AB', description: '大端序' },
   { value: 'BA', label: 'BA', description: '小端序' },
-];
+]; // Modbus 字节序选项 - 16 位
 
-/** Modbus 字节序选项 - 32 位 */
 export const ModbusByteOrder32Options = [
   { value: 'ABCD', label: 'ABCD', description: '大端序' },
   { value: 'CDAB', label: 'CDAB', description: '大端字交换' },
   { value: 'DCBA', label: 'DCBA', description: '小端序' },
   { value: 'BADC', label: 'BADC', description: '小端字交换' },
-];
+]; // Modbus 字节序选项 - 32 位
 
 /** 根据数据类型获取字节序选项 */
 export const getByteOrderOptions = (rawDataType: string) => {
@@ -783,7 +775,6 @@ export const IotRedisDataStructureEnum = {
   STRING: 6,
 } as const;
 
-/** Redis 数据结构选项 */
 export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [
   { label: 'Stream', value: IotRedisDataStructureEnum.STREAM },
   { label: 'Hash', value: IotRedisDataStructureEnum.HASH },
@@ -791,4 +782,4 @@ export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [
   { label: 'Set', value: IotRedisDataStructureEnum.SET },
   { label: 'ZSet', value: IotRedisDataStructureEnum.ZSET },
   { label: 'String', value: IotRedisDataStructureEnum.STRING },
-];
+]; // Redis 数据结构选项

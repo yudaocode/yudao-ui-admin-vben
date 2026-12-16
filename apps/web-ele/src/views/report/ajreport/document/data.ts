@@ -12,12 +12,11 @@ import { z } from '#/adapter/form';
 
 import { useViewScopeFormSchema } from '../components/view-scope';
 
-/** 各类型在卡片上的图标 */
 export const DOCUMENT_TYPE_ICONS: Record<string, string> = {
   [AJ_REPORT_TYPE.EXCEL]: 'lucide:file-spreadsheet',
   [AJ_REPORT_TYPE.WORD]: 'lucide:file-text',
   [AJ_REPORT_TYPE.PDF]: 'lucide:file-type',
-};
+}; // 各类型在卡片上的图标
 
 /** 类型选项：只列 Excel、Word、PDF（字典里还有大屏、打印模板） */
 function getDocumentTypeOptions() {

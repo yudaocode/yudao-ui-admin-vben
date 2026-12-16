@@ -18,7 +18,6 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-/** 客户统计的页签 */
 export const customerTabs = [
   {
     tab: '客户总量分析',
@@ -52,7 +51,7 @@ export const customerTabs = [
     tab: '产品客户成交周期分析',
     key: 'dealCycleByProduct',
   },
-];
+]; // 客户统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

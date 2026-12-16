@@ -44,19 +44,17 @@ export function getDataSourceFamily(
     : AJ_DATA_SOURCE_FAMILY.JDBC;
 }
 
-/** MongoDB 数据集的查询配置示例 */
 export const AJ_MONGODB_QUERY_EXAMPLE = `{
   "collection": "orders",
   "filter": { "status": "\${status}" },
   "projection": { "_id": 0 },
   "sort": { "createTime": -1 },
   "limit": 100
-}`;
-/** Redis 数据集的查询配置示例 */
+}`; // MongoDB 数据集的查询配置示例
 export const AJ_REDIS_QUERY_EXAMPLE = `{
   "dataType": "hash",
   "key": "report:sales:\${month}"
-}`;
+}`; // Redis 数据集的查询配置示例
 
 // TODO @AI：是不是没必要重复声明噢？
 /**
@@ -65,14 +63,13 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
  */
 export const AJ_EDITOR_MODE = AJ_MONACO_MODE;
 
-/** 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑） */
 export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<
   string,
   { mode: string; title: string }
 > = {
   [AJ_TRANSFORM_TYPE.JS]: { mode: AJ_EDITOR_MODE.JAVASCRIPT, title: 'JS 脚本' },
   [AJ_TRANSFORM_TYPE.GROOVY]: { mode: AJ_EDITOR_MODE.JAVA, title: 'Java 脚本' },
-};
+}; // 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑）
 
 /**
  * 参数数据类型：允许手工输入其他类型
@@ -84,16 +81,14 @@ export const AJ_PARAM_TYPE_OPTIONS = [
   { label: 'sql（脚本返回 SQL 片段）', value: 'sql' },
 ];
 
-/** HTTP 数据集的请求方法（后端按 HttpMethod 接受其他方法，例如导入的定义） */
 export const AJ_HTTP_METHOD_OPTIONS = [
   { label: 'GET', value: 'GET' },
   { label: 'POST', value: 'POST' },
   { label: 'PUT', value: 'PUT' },
   { label: 'DELETE', value: 'DELETE' },
-];
+]; // HTTP 数据集的请求方法（后端按 HttpMethod 接受其他方法，例如导入的定义）
 
-/** 结果样例超长时，单个文本值截短到的长度 */
-export const AJ_SAMPLE_RESULT_MAX_TEXT = 200;
+export const AJ_SAMPLE_RESULT_MAX_TEXT = 200; // 结果样例超长时，单个文本值截短到的长度
 
 /**
  * 参数提示的种类，对应后端 AjSqlTemplate 的规则：
@@ -110,21 +105,18 @@ export interface SqlParamHint {
   usage?: string; // 写法说明；为空时按 kind 给出默认说明
 }
 
-/** 参数提示种类的简称 */
 export const AJ_PARAM_KIND_DETAIL: Record<SqlParamHintKind, string> = {
   value: '值参数',
   fragment: 'SQL 片段 · 需脚本权限',
   login: '登录用户 · 服务端写入',
-};
+}; // 参数提示种类的简称
 
-/** 参数提示种类的默认写法说明 */
 export const AJ_PARAM_KIND_USAGE: Record<SqlParamHintKind, string> = {
   value: `按值绑定（?），不改变语句结构。字符串写 '\${名}'，数字、in 列表写 \${名}`,
   fragment: `参数类型为 sql 时，校验脚本返回的文本作为 SQL 片段拼入，只有脚本权限能配置；没有校验脚本时仍按值绑定。写在引号外：\${名}`,
   login: `取数时由服务端按当前登录用户写入；匿名分享时为 NULL，单独写 \${名}、'\${名}'、in (\${名}) 时比较不成立；与其他文字混写在引号里时为文本 null`,
-};
+}; // 参数提示种类的默认写法说明
 
-/** 登录用户变量：SQL 数据集取数时由服务端写入当前管理后台登录用户 */
 export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
   {
     name: 'loginUserId',
@@ -150,18 +142,16 @@ export const AJ_LOGIN_PARAM_HINTS: SqlParamHint[] = [
     description: '登录用户角色标识',
     usage: `已开启角色的标识列表，写 in (\${loginRoleCodes})；没有角色时为 in (NULL)`,
   },
-];
+]; // 登录用户变量：SQL 数据集取数时由服务端写入当前管理后台登录用户
 
-/** 数据源类型未知时的参数写法说明 */
 export const AJ_GENERIC_PARAM_USAGE: Record<'fragment' | 'value', string> = {
   value:
     '关系型数据库数据源按值绑定（?）；HTTP 类数据源（如 Elasticsearch SQL）按文本替换',
   fragment:
     '参数类型为 sql 时：关系型数据库数据源把校验脚本返回的文本作为 SQL 片段拼入，只有脚本权限能配置；HTTP 类数据源按文本替换',
-};
-/** HTTP 类数据源的参数写法说明 */
+}; // 数据源类型未知时的参数写法说明
 export const AJ_HTTP_PARAM_USAGE =
-  '按文本替换进语句，不绑定、不转义；参数类型为 sql 时同样替换为校验脚本的返回值';
+  '按文本替换进语句，不绑定、不转义；参数类型为 sql 时同样替换为校验脚本的返回值'; // HTTP 类数据源的参数写法说明
 
 /** 查询编辑器下方的说明：按所选数据源的执行方式 */
 export function getQueryEditorTip(family?: AjDataSourceFamily) {
@@ -201,13 +191,11 @@ export function getQueryEditorTip(family?: AjDataSourceFamily) {
   }
 }
 
-/** 关系型数据库数据源的动态 SQL 写法说明（后端 AjSqlTemplate） */
 export const AJ_DYNAMIC_SQL_TIP =
   '动态 SQL：第一行写 --#dynamic 开启；--#if 参数（--#if !参数 为没有值）、--#elseif、--#else、--#end ' +
   `按参数有没有值保留对应的 SQL，可嵌套；--#for 项 in 列表参数 join , 按列表每一项重复，循环里的 \${项} 同样按值绑定。` +
-  'null、空串、空列表算没有值，0、false 算有值';
+  'null、空串、空列表算没有值，0、false 算有值'; // 关系型数据库数据源的动态 SQL 写法说明（后端 AjSqlTemplate）
 
-/** 关系型数据库数据源的动态 SQL 示例（后端 AjSqlTemplate） */
 export const AJ_DYNAMIC_SQL_EXAMPLE = `--#dynamic
 select id, status, amount, create_time from t_order
 where 1 = 1
@@ -227,16 +215,14 @@ where 1 = 1
     \${item}
   --#end
   )
---#end`;
+--#end`; // 关系型数据库数据源的动态 SQL 示例（后端 AjSqlTemplate）
 
-/** 关系型数据库数据源的 MyBatis 动态标签说明（后端 AjSqlXmlTemplate，兼容 AJ-Report Pro 模板） */
 export const AJ_MYBATIS_SQL_TIP =
   'MyBatis 标签（兼容 AJ-Report Pro 模板）：含 <if>、<where>、<trim>、<choose>、<foreach>、<bind> 或 #{参数} 时按标签展开；' +
   'test 只支持参数、字面量、比较、and/or/not 与 size()、length()、isEmpty()、trim()，不能调用其他方法或类；' +
   '#{参数} 只写参数名或 参数名.属性，原样绑定；不支持 jdbcType、typeHandler 等参数映射选项，逗号后的写法不生效；' +
-  `\${参数} 仍按上面的规则绑定，值都不会拼进 SQL；小于号可直接写，也可写 &lt;`;
+  `\${参数} 仍按上面的规则绑定，值都不会拼进 SQL；小于号可直接写，也可写 &lt;`; // 关系型数据库数据源的 MyBatis 动态标签说明（后端 AjSqlXmlTemplate，兼容 AJ-Report Pro 模板）
 
-/** MyBatis 动态标签示例 */
 export const AJ_MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
 <where>
   <if test="status != null and status != ''">and status = #{status}</if>
@@ -248,27 +234,21 @@ export const AJ_MYBATIS_SQL_EXAMPLE = `select id, status, amount from t_order
     <when test="mine == 'yes'">and owner = #{loginUsername}</when>
     <otherwise>and amount > 0</otherwise>
   </choose>
-</where>`;
+</where>`; // MyBatis 动态标签示例
 
-/** 结果缓存说明 */
 export const AJ_CACHE_TIME_TIP =
   '0 为不缓存。只对关系型数据库数据源、不含 JS/Groovy 脚本的数据集，在后台登录用户取数时生效；' +
-  '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存';
+  '按租户、登录用户与角色、参数、分页分别缓存，修改数据集或数据源后失效。测试预览、匿名分享不走缓存'; // 结果缓存说明
 
-/** HTTP 请求头的输入提示 */
 export const AJ_HTTP_HEADER_PLACEHOLDER =
-  'JSON，如 {"Content-Type":"application/json"}';
-/** HTTP 请求头的默认值 */
+  'JSON，如 {"Content-Type":"application/json"}'; // HTTP 请求头的输入提示
 export const AJ_DEFAULT_HTTP_HEADER =
-  '{"Content-Type":"application/json;charset=UTF-8"}';
+  '{"Content-Type":"application/json;charset=UTF-8"}'; // HTTP 请求头的默认值
 
-/** JS 参数校验规则的初始模板 */
-export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//自定义脚本内容\n\t//可返回true/false单纯校验键入的data正确性\n\t//可返回文本，实时替换,比如当前时间等\n\t//return "2099-01-01 00:00:00";\n\treturn true;\n}`;
+export const AJ_VALIDATION_RULE_TEMPLATE = `function verification(data){\n\t//自定义脚本内容\n\t//可返回true/false单纯校验键入的data正确性\n\t//可返回文本，实时替换,比如当前时间等\n\t//return "2099-01-01 00:00:00";\n\treturn true;\n}`; // JS 参数校验规则的初始模板
 
-/** JS 数据转换脚本的初始模板 */
-export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}`;
+export const AJ_JS_TRANSFORM_TEMPLATE = `function dataTransform(data){\n\t//自定义脚本内容\n\treturn data;\n}`; // JS 数据转换脚本的初始模板
 
-/** Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，数据行为 Fastjson2 的 JSONObject */
 export const AJ_GROOVY_TRANSFORM_TEMPLATE = `package com;
 
 import com.alibaba.fastjson2.JSONObject;
@@ -283,4 +263,4 @@ public class DemoGroovyHandler implements AjGroovyHandler {
 
         return data;
     }
-}`;
+}`; // Groovy（java 脚本）数据转换脚本的初始模板：实现后端的 AjGroovyHandler，数据行为 Fastjson2 的 JSONObject

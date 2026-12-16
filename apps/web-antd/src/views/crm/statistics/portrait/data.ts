@@ -11,7 +11,6 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore();
 
-/** 客户画像统计的页签 */
 export const portraitTabs = [
   {
     tab: '城市分布分析',
@@ -29,7 +28,7 @@ export const portraitTabs = [
     tab: '客户行业分析',
     key: 'industry',
   },
-];
+]; // 客户画像统计的页签
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {

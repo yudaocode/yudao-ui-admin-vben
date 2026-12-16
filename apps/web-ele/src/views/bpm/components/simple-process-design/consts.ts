@@ -510,9 +510,6 @@ export interface SimpleFlowNode {
   childProcessSetting?: ChildProcessSetting;
 }
 
-/**
- * 条件组默认值
- */
 export const DEFAULT_CONDITION_GROUP_VALUE = {
   and: true,
   conditions: [
@@ -527,7 +524,7 @@ export const DEFAULT_CONDITION_GROUP_VALUE = {
       ],
     },
   ],
-};
+}; // 条件组默认值
 
 export const NODE_DEFAULT_TEXT = new Map<number, string>();
 NODE_DEFAULT_TEXT.set(BpmNodeTypeEnum.USER_TASK_NODE, '请配置审批人');
@@ -551,7 +548,6 @@ NODE_DEFAULT_NAME.set(BpmNodeTypeEnum.TRIGGER_NODE, '触发器');
 NODE_DEFAULT_NAME.set(BpmNodeTypeEnum.TRANSACTOR_NODE, '办理人');
 NODE_DEFAULT_NAME.set(BpmNodeTypeEnum.CHILD_PROCESS_NODE, '子流程');
 
-// 候选人策略。暂时不从字典中取。 后续可能调整。控制显示顺序
 export const CANDIDATE_STRATEGY: DictDataType[] = [
   { label: '指定成员', value: BpmCandidateStrategyEnum.USER },
   { label: '指定角色', value: BpmCandidateStrategyEnum.ROLE },
@@ -580,13 +576,12 @@ export const CANDIDATE_STRATEGY: DictDataType[] = [
     value: BpmCandidateStrategyEnum.FORM_DEPT_LEADER,
   },
   { label: '流程表达式', value: BpmCandidateStrategyEnum.EXPRESSION },
-];
-// 审批节点 的审批类型
+]; // 候选人策略。暂时不从字典中取。 后续可能调整。控制显示顺序
 export const APPROVE_TYPE: DictDataType[] = [
   { label: '人工审批', value: ApproveType.USER },
   { label: '自动通过', value: ApproveType.AUTO_APPROVE },
   { label: '自动拒绝', value: ApproveType.AUTO_REJECT },
-];
+]; // 审批节点 的审批类型
 
 export const APPROVE_METHODS: DictDataType[] = [
   {
@@ -612,23 +607,20 @@ export const CONDITION_CONFIG_TYPES: DictDataType[] = [
   { label: '条件表达式', value: ConditionType.EXPRESSION },
 ];
 
-// 时间单位类型
 export const TIME_UNIT_TYPES: DictDataType[] = [
   { label: '分钟', value: TimeUnitType.MINUTE },
   { label: '小时', value: TimeUnitType.HOUR },
   { label: '天', value: TimeUnitType.DAY },
-];
-// 超时处理执行动作类型
+]; // 时间单位类型
 export const TIMEOUT_HANDLER_TYPES: DictDataType[] = [
   { label: '自动提醒', value: 1 },
   { label: '自动同意', value: 2 },
   { label: '自动拒绝', value: 3 },
-];
-// 仿钉钉设计器的超时处理执行动作类型，比 BPMN 设计器多了【自动跳转】
+]; // 超时处理执行动作类型
 export const SIMPLE_TIMEOUT_HANDLER_TYPES: DictDataType[] = [
   ...TIMEOUT_HANDLER_TYPES,
   { label: '自动跳转', value: TimeoutHandlerType.AUTO_JUMP },
-];
+]; // 仿钉钉设计器的超时处理执行动作类型，比 BPMN 设计器多了【自动跳转】
 export const REJECT_HANDLER_TYPES: DictDataType[] = [
   { label: '终止流程', value: RejectHandlerType.FINISH_PROCESS },
   { label: '驳回到指定节点', value: RejectHandlerType.RETURN_USER_TASK },
@@ -650,7 +642,6 @@ export const ASSIGN_START_USER_HANDLER_TYPES: DictDataType[] = [
   { label: '转交给部门负责人审批', value: 3 },
 ];
 
-// 比较运算符
 export const COMPARISON_OPERATORS: DictDataType[] = [
   {
     value: '==',
@@ -684,9 +675,8 @@ export const COMPARISON_OPERATORS: DictDataType[] = [
     value: '!contain',
     label: '不包含',
   },
-];
-// 审批操作按钮名称
-export const OPERATION_BUTTON_NAME = new Map<number, string>();
+]; // 比较运算符
+export const OPERATION_BUTTON_NAME = new Map<number, string>(); // 审批操作按钮名称
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.APPROVE, '通过');
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.REJECT, '拒绝');
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.TRANSFER, '转办');
@@ -695,7 +685,6 @@ OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.ADD_SIGN, '加签');
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.RETURN, '退回');
 OPERATION_BUTTON_NAME.set(BpmTaskOperationButtonTypeEnum.COPY, '抄送');
 
-// 默认的按钮权限设置
 export const DEFAULT_BUTTON_SETTING: ButtonSetting[] = [
   {
     id: BpmTaskOperationButtonTypeEnum.APPROVE,
@@ -727,9 +716,8 @@ export const DEFAULT_BUTTON_SETTING: ButtonSetting[] = [
     displayName: '退回',
     enable: true,
   },
-];
+]; // 默认的按钮权限设置
 
-// 办理人默认的按钮权限设置
 export const TRANSACTOR_DEFAULT_BUTTON_SETTING: ButtonSetting[] = [
   {
     id: BpmTaskOperationButtonTypeEnum.APPROVE,
@@ -761,9 +749,8 @@ export const TRANSACTOR_DEFAULT_BUTTON_SETTING: ButtonSetting[] = [
     displayName: '退回',
     enable: false,
   },
-];
+]; // 办理人默认的按钮权限设置
 
-// 发起人的按钮权限。暂时定死，不可以编辑
 export const START_USER_BUTTON_SETTING: ButtonSetting[] = [
   {
     id: BpmTaskOperationButtonTypeEnum.APPROVE,
@@ -795,7 +782,7 @@ export const START_USER_BUTTON_SETTING: ButtonSetting[] = [
     displayName: '退回',
     enable: false,
   },
-];
+]; // 发起人的按钮权限。暂时定死，不可以编辑
 
 export const MULTI_LEVEL_DEPT: DictDataType[] = [
   { label: '第 1 级部门', value: 1 },

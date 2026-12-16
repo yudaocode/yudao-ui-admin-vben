@@ -32,26 +32,19 @@ export const AJ_TRANSFORM_TYPE = {
 /** 数据转换的执行阶段，对应后端 AjDataSetTransformStageEnum；空按后置 */
 export const AJ_TRANSFORM_STAGE = { BEFORE: 'before', AFTER: 'after' } as const;
 
-/** 属于脚本的转换类型 */
 export const AJ_SCRIPT_TRANSFORM_TYPES: string[] = [
   AJ_TRANSFORM_TYPE.JS,
   AJ_TRANSFORM_TYPE.GROOVY,
-];
+]; // 属于脚本的转换类型
 
-/** 数据集结果缓存时长上限（秒） */
-export const AJ_DATA_SET_CACHE_TIME_MAX = 86_400;
+export const AJ_DATA_SET_CACHE_TIME_MAX = 86_400; // 数据集结果缓存时长上限（秒）
 
-/** 分页参数名：数据集里带这两个参数时名称不可改 */
-export const AJ_PAGE_PARAM_NAMES = new Set(['pageNo', 'pageSize']);
+export const AJ_PAGE_PARAM_NAMES = new Set(['pageNo', 'pageSize']); // 分页参数名：数据集里带这两个参数时名称不可改
 
-/** 查询内容长度上限 */
-export const AJ_QUERY_MAX_LENGTH = 21_845;
+export const AJ_QUERY_MAX_LENGTH = 21_845; // 查询内容长度上限
 
-/** 结果样例长度上限 */
-export const AJ_SAMPLE_RESULT_MAX_LENGTH = 262_144;
+export const AJ_SAMPLE_RESULT_MAX_LENGTH = 262_144; // 结果样例长度上限
 
-/** 参数校验规则长度上限 */
-export const AJ_VALIDATION_SCRIPT_MAX_LENGTH = 2048;
+export const AJ_VALIDATION_SCRIPT_MAX_LENGTH = 2048; // 参数校验规则长度上限
 
-/** 数据转换内容长度上限 */
-export const AJ_TRANSFORM_SCRIPT_MAX_LENGTH = 10_800;
+export const AJ_TRANSFORM_SCRIPT_MAX_LENGTH = 10_800; // 数据转换内容长度上限

@@ -28,9 +28,6 @@ export function getFileNameFromUrl(url: null | string | undefined): string {
   }
 }
 
-/**
- * 默认图片类型
- */
 export const defaultImageAccepts = [
   'bmp',
   'gif',
@@ -39,7 +36,7 @@ export const defaultImageAccepts = [
   'png',
   'svg',
   'webp',
-];
+]; // 默认图片类型
 
 /**
  * 图片类 MIME 子类型到扩展名的别名映射；未列出的子类型按字面量与扩展名比较

@@ -3,12 +3,8 @@
  *
  * 节点执行（保存剧本、出图、生成视频等）调用各自的业务接口，并把业务编号记在节点的 business 中；画布只保存文档
  */
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
-import type {
-  AiDramaStoryboardRespVO,
-} from '#/api/ai1/creation/drama/storyboard';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
+import type { AiDramaStoryboardRespVO } from '#/api/ai1/creation/drama/storyboard';
 
 import {
   getDramaProps,
@@ -90,7 +86,6 @@ export const DRAMA_CANVAS_ICONS: Record<DramaCanvasKind, string> = {
   group: 'lucide:folder',
 };
 
-/** 可从工具条添加的节点：分组由「成组」产生 */
 export const DRAMA_CANVAS_ADD_KINDS: DramaCanvasKind[] = [
   'text',
   'script',
@@ -98,7 +93,7 @@ export const DRAMA_CANVAS_ADD_KINDS: DramaCanvasKind[] = [
   'video',
   'audio',
   'previs',
-];
+]; // 可从工具条添加的节点：分组由「成组」产生
 
 export const DRAMA_IMAGE_PURPOSES: {
   label: string;
@@ -350,9 +345,7 @@ export const DRAMA_RESOURCE_LABELS: Record<DramaResourceKind, string> = {
 };
 
 /** 构建资源关系图：角色形象、场景、道具、角色声音指向引用它们的镜头 */
-export const buildDramaResourceGraph = (
-  detail: AiDramaProjectDetailRespVO,
-) => {
+export const buildDramaResourceGraph = (detail: AiDramaProjectDetailRespVO) => {
   const resources: DramaResource[] = [];
   detail.characters.forEach((character) => {
     character.appearances.forEach((appearance) =>

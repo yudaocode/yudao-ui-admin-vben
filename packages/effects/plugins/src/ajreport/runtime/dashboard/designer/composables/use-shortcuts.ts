@@ -25,10 +25,8 @@ export const useShortcuts = (ctx: {
   enabled: boolean;
   /** 画布滚动区（.workbench-container） */
   container: Ref<HTMLElement | undefined>;
-  /** 快捷键动作 */
-  run: (action: ShortcutAction) => void;
-  /** 缩放画布一档：1 放大、-1 缩小 */
-  zoom: (direction: -1 | 1) => void;
+  run: (action: ShortcutAction) => void; // 快捷键动作
+  zoom: (direction: -1 | 1) => void; // 缩放画布一档：1 放大、-1 缩小
 }) => {
   const mac = isMacPlatform();
   const spaceHeld = ref(false); // 按住空格：画布区显示抓手，按下左键平移

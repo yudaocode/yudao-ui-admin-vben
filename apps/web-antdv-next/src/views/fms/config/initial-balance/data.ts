@@ -14,7 +14,6 @@ export type FmsInitialBalanceViewRow = FmsInitialBalanceRespVO & {
   rowKey: string;
 };
 
-/** 金额和数量字段，父级行由子级行汇总 */
 export const AMOUNT_FIELDS: (keyof FmsInitialBalanceAmountsSaveReqVO)[] = [
   'openingAmount',
   'openingQuantity',
@@ -26,16 +25,15 @@ export const AMOUNT_FIELDS: (keyof FmsInitialBalanceAmountsSaveReqVO)[] = [
   'yearOpeningQuantity',
   'profitLossAmount',
   'profitLossQuantity',
-];
+]; // 金额和数量字段，父级行由子级行汇总
 
-/** 汇总时不区分余额方向、直接累加的字段 */
 export const DIRECT_SUM_FIELDS: Set<keyof FmsInitialBalanceAmountsSaveReqVO> =
   new Set([
     'yearCreditAmount',
     'yearCreditQuantity',
     'yearDebitAmount',
     'yearDebitQuantity',
-  ]);
+  ]); // 汇总时不区分余额方向、直接累加的字段
 
 /** 列表字段 */
 export function useGridColumns(options: {

@@ -25,7 +25,6 @@ export interface MenuSwiperItemProperty {
   }; // 角标
 }
 
-/** 空菜单导航项目属性 */
 export const EMPTY_MENU_SWIPER_ITEM_PROPERTY = {
   title: '标题',
   titleColor: '#333',
@@ -34,7 +33,7 @@ export const EMPTY_MENU_SWIPER_ITEM_PROPERTY = {
     textColor: '#fff',
     bgColor: '#FF6000',
   },
-} as MenuSwiperItemProperty;
+} as MenuSwiperItemProperty; // 空菜单导航项目属性
 
 /** 定义组件 */
 export const component = {

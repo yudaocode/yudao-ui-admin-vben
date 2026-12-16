@@ -26,10 +26,7 @@ const props = withDefaults(
     addButtonText?: string;
     /** 子字段通用配置 */
     commonConfig?: FormCommonConfig;
-    /**
-     * 新增一行时生成的默认数据；缺省时按 schema 的 fieldName 生成空对象
-     */
-    createRow?: () => Record<string, any>;
+    createRow?: () => Record<string, any>; // 新增一行时生成的默认数据；缺省时按 schema 的 fieldName 生成空对象
     disabled?: boolean;
     /** 空数据文案 */
     emptyText?: string;

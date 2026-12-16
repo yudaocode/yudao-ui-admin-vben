@@ -27,10 +27,8 @@ export interface FormCodec<
   TFormValues extends FormValues = FormValues,
   TSubmitValues extends FormValues = TFormValues,
 > {
-  /** 将提交值转换为表单组件值。 */
-  decode: (values: Readonly<TSubmitValues>) => TFormValues;
-  /** 将表单组件值转换为提交值。 */
-  encode: (values: Readonly<TFormValues>) => TSubmitValues;
+  decode: (values: Readonly<TSubmitValues>) => TFormValues; // 将提交值转换为表单组件值。
+  encode: (values: Readonly<TFormValues>) => TSubmitValues; // 将表单组件值转换为提交值。
 }
 
 export type FormFieldName<TValues extends FormValues = FormValues> =
@@ -766,8 +764,7 @@ export interface VbenFormFieldArrayProps<
   addButtonText?: string;
   /** 子字段通用配置 */
   commonConfig?: FormCommonConfig<TValues>;
-  /** 新增一行时生成的默认数据；缺省时按列定义的 fieldName 生成空对象 */
-  createRow?: () => Record<string, any>;
+  createRow?: () => Record<string, any>; // 新增一行时生成的默认数据；缺省时按列定义的 fieldName 生成空对象
   disabled?: boolean;
   /** 空数据文案 */
   emptyText?: string;
@@ -952,10 +949,7 @@ export interface VbenFormProps<
    * @deprecated Use the form-level `codec` instead.
    */
   fieldMappingTime?: FieldMappingTime;
-  /**
-   * 表单收起展开状态变化回调
-   */
-  handleCollapsedChange?: (collapsed: boolean) => void;
+  handleCollapsedChange?: (collapsed: boolean) => void; // 表单收起展开状态变化回调
   /**
    * 表单重置回调
    */
@@ -964,14 +958,11 @@ export interface VbenFormProps<
    * 表单提交回调
    */
   handleSubmit?: HandleSubmitFn<TValues, TSubmitValues>;
-  /**
-   * 表单值变化回调
-   */
   handleValuesChange?: (
     values: Readonly<TValues>,
     fieldsChanged: string[],
     getFormattedValues: () => TSubmitValues,
-  ) => void;
+  ) => void; // 表单值变化回调
 
   /**
    * 重置按钮参数

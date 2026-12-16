@@ -10,10 +10,8 @@ import { z } from '#/adapter/form';
 
 /** 报表搜索表单的事件回调 */
 interface ReportFormEvents {
-  /** 切换计划类型 */
-  onTypeChange: () => void;
-  /** 选择统计日期 */
-  onPeriodDateChange: (date: unknown) => void;
+  onTypeChange: () => void; // 切换计划类型
+  onPeriodDateChange: (date: unknown) => void; // 选择统计日期
 }
 
 /** 列表的搜索表单 */
