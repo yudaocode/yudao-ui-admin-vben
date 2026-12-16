@@ -43,7 +43,7 @@ function setInputRef(el: unknown) {
 }
 
 const nodeSetting = ref();
-// 打开节点配置
+/** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
@@ -51,7 +51,7 @@ function openNodeConfig() {
   nodeSetting.value.showTriggerNodeConfig(currentNode.value);
 }
 
-// 删除节点。更新当前节点为孩子节点
+/** 删除节点。更新当前节点为孩子节点 */
 function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode);
 }

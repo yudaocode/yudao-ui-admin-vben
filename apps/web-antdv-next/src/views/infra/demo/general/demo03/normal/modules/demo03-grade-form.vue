@@ -39,7 +39,6 @@ async function validate(): Promise<boolean> {
   }
 }
 
-/** 暴露出表单校验方法、表单值获取方法和加载方法 */
 defineExpose({
   validate,
   getValues: () => formData.value,

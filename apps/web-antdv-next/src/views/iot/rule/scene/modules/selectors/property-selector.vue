@@ -196,7 +196,6 @@ function getPropertyRange(
   return undefined;
 }
 
-/** 监听产品变化 */
 watch(
   () => props.productId,
   () => {
@@ -205,7 +204,6 @@ watch(
   { immediate: true },
 );
 
-/** 监听触发类型变化 */
 watch(
   () => props.triggerType,
   () => {

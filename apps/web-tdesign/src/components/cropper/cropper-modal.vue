@@ -58,7 +58,7 @@ function modalLoading(loading: boolean) {
   modalApi.setState({ confirmLoading: loading, loading });
 }
 
-// Block upload
+/** 选择图片：只在本地读取，不上传 */
 function handleBeforeUpload(file: UploadFile) {
   if (
     file &&

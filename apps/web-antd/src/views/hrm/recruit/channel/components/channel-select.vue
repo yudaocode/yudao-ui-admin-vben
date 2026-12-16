@@ -107,6 +107,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(getChannelList);
 </script>
 

@@ -54,6 +54,7 @@ async function getReasonList() {
   }
 }
 
+/** 初始化 */
 onMounted(getReasonList);
 </script>
 

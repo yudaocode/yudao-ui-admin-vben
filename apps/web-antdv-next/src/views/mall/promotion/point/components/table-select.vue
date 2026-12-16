@@ -214,7 +214,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 对外暴露的方法 */
 defineExpose({
   open: (data?: PointActivityRespVO | PointActivityRespVO[]) => {
     modalApi.setData(data).open();

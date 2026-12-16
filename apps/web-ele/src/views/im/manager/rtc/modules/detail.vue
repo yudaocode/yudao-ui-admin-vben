@@ -46,6 +46,7 @@ async function open(row: ImRtcCallManagerRespVO) {
   }
 }
 
+/** 供父组件打开详情抽屉 */
 defineExpose({ open });
 </script>
 

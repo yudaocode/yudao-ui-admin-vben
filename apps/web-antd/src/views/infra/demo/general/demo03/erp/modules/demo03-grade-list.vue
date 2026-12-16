@@ -118,6 +118,7 @@ function resetQuery() {
   queryFormRef.value.resetFields();
   handleQuery();
 }
+
 /** 查询列表 */
 async function getList() {
   loading.value = true;
@@ -155,10 +156,12 @@ const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
+
 function setTableRef(el: any) {
   tableRef.value = el;
 }
 
+/** 初始化 */
 onMounted(getList);
 </script>
 

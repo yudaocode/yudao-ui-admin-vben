@@ -192,6 +192,8 @@ const [Modal, modalApi] = useVbenModal({
 function open(audio?: AiDramaAudioRespVO) {
   modalApi.setData(audio).open();
 }
+
+/** 供父组件打开表单弹窗 */
 defineExpose({ open });
 </script>
 

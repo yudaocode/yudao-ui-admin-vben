@@ -105,6 +105,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(getPostList);
 </script>
 

@@ -93,7 +93,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   },
 });
 
-// 保存配置
+/** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user';
   currentNode.value.name = nodeName.value!;
@@ -106,7 +106,7 @@ async function saveConfig() {
   return true;
 }
 
-// 显示发起人节点配置，由父组件传过来
+/** 显示发起人节点配置，由父组件传过来 */
 function showStartUserNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   // 表单字段权限
@@ -114,9 +114,6 @@ function showStartUserNodeConfig(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
-/**
- * 暴露方法给父组件
- */
 defineExpose({ showStartUserNodeConfig });
 </script>
 <template>

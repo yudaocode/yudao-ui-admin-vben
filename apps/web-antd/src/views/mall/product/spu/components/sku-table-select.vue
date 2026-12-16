@@ -76,7 +76,7 @@ async function openModal(data?: SpuData) {
   gridApi.grid?.reloadData(spu.skus || []);
 }
 
-/** 对外暴露的方法 */
+/** 供父组件打开选择器 */
 defineExpose({
   open: openModal,
 });

@@ -28,6 +28,7 @@ function open(row: ImGroupMessageManagerRespVO) {
   visible.value = true;
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open });
 </script>
 

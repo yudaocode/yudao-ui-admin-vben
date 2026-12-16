@@ -94,6 +94,7 @@ async function handleDelete(row: FmsVoucherTemplateRespVO) {
   }
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open });
 </script>
 

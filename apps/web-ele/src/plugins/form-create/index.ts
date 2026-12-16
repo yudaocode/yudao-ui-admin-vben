@@ -130,7 +130,7 @@ formCreate.use(install);
 
 const installedApps = new WeakSet<App>(); // 已安装 form-create 的应用
 
-// 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档
+/** 参考 http://www.form-create.com/v3/element-ui/auto-import.html 文档 */
 export const setupFormCreate = (app: App) => {
   if (installedApps.has(app)) {
     return;

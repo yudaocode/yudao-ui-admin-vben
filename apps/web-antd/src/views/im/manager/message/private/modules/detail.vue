@@ -26,6 +26,7 @@ function open(row: ImPrivateMessageManagerRespVO) {
   visible.value = true;
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open });
 </script>
 

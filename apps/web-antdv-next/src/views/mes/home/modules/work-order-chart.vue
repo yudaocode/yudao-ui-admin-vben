@@ -28,6 +28,7 @@ async function loadData() {
   await renderEcharts(getWorkOrderStatusChartOptions(chartData));
 }
 
+/** 初始化 */
 onMounted(loadData);
 </script>
 

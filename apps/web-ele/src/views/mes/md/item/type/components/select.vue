@@ -90,6 +90,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(getItemTypeTree);
 </script>
 

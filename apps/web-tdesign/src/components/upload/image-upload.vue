@@ -110,7 +110,7 @@ watch(
   },
 );
 
-// TDesign 已先从 files 中移除该文件，这里只同步绑定值
+/** TDesign 已先从 files 中移除该文件，这里只同步绑定值 */
 function handleRemove({ file }: { file?: UploadFile }) {
   const value = getValue();
   isInnerOperate.value = true;
@@ -120,7 +120,7 @@ function handleRemove({ file }: { file?: UploadFile }) {
   emit('delete', file);
 }
 
-// 处理文件数量超限
+/** 处理文件数量超限 */
 function handleValidate({ type }: { type: string }) {
   if (type === 'FILES_OVER_LENGTH_LIMIT') {
     message.error($t('ui.upload.maxNumber', [maxNumber.value]));
@@ -199,7 +199,7 @@ async function customRequest(info: UploadFile | UploadFile[]) {
   }
 }
 
-// 处理上传成功：TDesign 已把上传结果写回 files
+/** 处理上传成功：TDesign 已把上传结果写回 files */
 function handleUploadSuccess() {
   const value = getValue();
   isInnerOperate.value = true;
@@ -208,7 +208,7 @@ function handleUploadSuccess() {
   emit('change', value);
 }
 
-// 处理上传错误
+/** 处理上传错误 */
 function handleUploadError(error: any) {
   console.error('上传错误:', error);
 }

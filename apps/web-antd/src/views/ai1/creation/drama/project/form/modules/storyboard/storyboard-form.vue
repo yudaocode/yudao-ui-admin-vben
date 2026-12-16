@@ -64,6 +64,8 @@ async function open(
     fieldsRef.value.getState().formData.sceneNo = defaultSceneNo;
   }
 }
+
+/** 供父组件打开表单弹窗 */
 defineExpose({ open });
 </script>
 

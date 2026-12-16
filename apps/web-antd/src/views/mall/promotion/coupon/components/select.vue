@@ -75,7 +75,7 @@ function closeModal() {
   visible.value = false;
 }
 
-/** 对外暴露的方法 */
+/** 供父组件打开选择器 */
 defineExpose({
   open,
 });

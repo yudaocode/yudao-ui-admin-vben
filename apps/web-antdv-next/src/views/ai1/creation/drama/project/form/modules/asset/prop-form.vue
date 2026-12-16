@@ -139,6 +139,8 @@ const [Modal, modalApi] = useVbenModal({
 function open(asset?: AiDramaVisualAssetRespVO) {
   modalApi.setData(asset).open();
 }
+
+/** 供父组件打开表单弹窗 */
 defineExpose({ open });
 </script>
 

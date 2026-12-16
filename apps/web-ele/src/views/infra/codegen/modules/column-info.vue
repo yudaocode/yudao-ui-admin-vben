@@ -75,7 +75,6 @@ onMounted(async () => {
   dictTypeOptions.value = await getSimpleDictTypeList();
 });
 
-/** 提供获取表格数据的方法供父组件调用 */
 defineExpose({
   getData: (): CodegenColumnRespVO[] =>
     gridApi.grid.getData() as CodegenColumnRespVO[],

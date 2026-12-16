@@ -69,7 +69,6 @@ function openModal(conditionObj: FormTriggerSetting) {
   modalApi.setData(conditionObj).open();
 }
 
-// 暴露方法给父组件
 defineExpose({ openModal });
 </script>
 <template>

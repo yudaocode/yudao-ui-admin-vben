@@ -163,6 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+/** 初始化 */
 onMounted(getStatusCounts);
 </script>
 

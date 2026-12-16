@@ -46,6 +46,8 @@ function open() {
   setOpening();
   modalApi.open();
 }
+
+/** 供父组件打开表单弹窗 */
 defineExpose({ open });
 </script>
 

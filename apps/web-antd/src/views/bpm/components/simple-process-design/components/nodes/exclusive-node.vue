@@ -73,7 +73,7 @@ watch(
   { deep: true },
 );
 
-// 修改节点名称
+/** 修改节点名称 */
 function changeNodeName(index: number) {
   showInputs.value[index] = false;
   const conditionNode = currentNode.value.conditionNodes?.at(
@@ -87,7 +87,7 @@ function changeNodeName(index: number) {
     );
 }
 
-// 点击条件名称
+/** 点击条件名称 */
 function clickEvent(index: number) {
   showInputs.value[index] = true;
 }
@@ -100,7 +100,7 @@ function conditionNodeConfig(nodeId: string) {
   conditionNode.open();
 }
 
-// 新增条件
+/** 新增条件 */
 function addCondition() {
   const conditionNodes = currentNode.value.conditionNodes;
   if (conditionNodes) {
@@ -123,7 +123,7 @@ function addCondition() {
   }
 }
 
-// 删除条件
+/** 删除条件 */
 function deleteCondition(index: number) {
   const conditionNodes = currentNode.value.conditionNodes;
   if (conditionNodes) {
@@ -136,7 +136,7 @@ function deleteCondition(index: number) {
   }
 }
 
-// 移动节点
+/** 移动节点 */
 function moveNode(index: number, to: number) {
   // -1 ：向左  1： 向右
   if (
@@ -152,7 +152,7 @@ function moveNode(index: number, to: number) {
   }
 }
 
-// 递归从父节点中查询匹配的节点
+/** 递归从父节点中查询匹配的节点 */
 function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   node: SimpleFlowNode,

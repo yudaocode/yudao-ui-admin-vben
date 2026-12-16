@@ -67,7 +67,7 @@ const selectedValue = ref<number[] | undefined>();
 // 加载状态
 const loading = ref(false);
 
-// 加载地区树形数据
+/** 加载地区树形数据 */
 async function loadAreaTree(): Promise<void> {
   try {
     loading.value = true;
@@ -83,7 +83,7 @@ async function loadAreaTree(): Promise<void> {
   }
 }
 
-// 根据层级过滤树形数据
+/** 根据层级过滤树形数据 */
 function filterTreeByLevel(tree: AreaVO[], maxLevel: number): AreaVO[] {
   if (maxLevel <= 0) return [];
 
@@ -102,7 +102,7 @@ function filterTreeByLevel(tree: AreaVO[], maxLevel: number): AreaVO[] {
   });
 }
 
-// 处理选中值变化
+/** 处理选中值变化 */
 function handleChange(value: any): void {
   if (value === undefined || value === null) {
     emit('update:modelValue', undefined);
@@ -114,7 +114,7 @@ function handleChange(value: any): void {
   emit('update:value', value);
 }
 
-// 同步 modelValue 或 value 到内部选中值
+/** 同步 modelValue 或 value 到内部选中值 */
 function syncSelectedValue(): void {
   const newValue = props.modelValue || props.value;
 
@@ -133,7 +133,7 @@ watch(() => props.modelValue || props.value, syncSelectedValue, {
   immediate: true,
 });
 
-// 组件挂载时加载数据
+/** 初始化 */
 onMounted(loadAreaTree);
 </script>
 

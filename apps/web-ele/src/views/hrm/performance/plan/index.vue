@@ -222,6 +222,7 @@ function handleStatusChange(key: number | string) {
   gridApi.query();
 }
 
+/** 初始化 */
 onMounted(loadStatusCount);
 </script>
 

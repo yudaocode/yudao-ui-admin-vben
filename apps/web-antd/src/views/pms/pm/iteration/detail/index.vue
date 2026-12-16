@@ -299,6 +299,7 @@ onMounted(() => {
   renderStatusTrendChart(statusTrendChartOptions.value);
 });
 
+/** 初始化 */
 onMounted(async () => {
   const id = parseId(route.params.id);
   if (!id) return;

@@ -43,6 +43,7 @@ function handleChange(value: unknown) {
   emit('change');
 }
 
+/** 初始化 */
 onMounted(init);
 
 defineExpose({ init });

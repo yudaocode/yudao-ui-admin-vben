@@ -79,6 +79,7 @@ async function init() {
   await getData();
 }
 
+/** 初始化 */
 onMounted(init);
 </script>
 

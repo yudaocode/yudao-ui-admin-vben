@@ -291,7 +291,6 @@ function openAddModal() {
   addModalApi.open();
 }
 
-/** 监听 deviceId 变化 */
 watch(
   () => props.deviceId,
   (newVal) => {

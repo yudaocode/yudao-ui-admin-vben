@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
   stopAll();
 });
 
-// 供 widgetVideoMonitor 调用
+/** 供 widgetVideoMonitor 调用 */
 defineExpose({ setLayout, startPreview, stop });
 </script>
 

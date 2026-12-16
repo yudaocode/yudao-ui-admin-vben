@@ -299,6 +299,7 @@ async function handleDeleteAudio(id: number) {
   emit('refresh');
 }
 
+/** 初始化 */
 onMounted(async () => {
   chatModels.value = await getSimpleModelList(AiModelTypeEnum.CHAT);
   // Midjourney 不支持，不展示

@@ -31,6 +31,7 @@ async function loadSummary() {
   summary.value = await getHomeSummary();
 }
 
+/** 初始化 */
 onMounted(loadSummary);
 </script>
 

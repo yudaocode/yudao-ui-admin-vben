@@ -300,6 +300,7 @@ async function init() {
   }
 }
 
+/** 初始化 */
 onMounted(init);
 </script>
 

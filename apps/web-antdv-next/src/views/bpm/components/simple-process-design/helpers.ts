@@ -49,7 +49,7 @@ export function useWatchNode(props: {
   return node;
 }
 
-// 解析 formCreate 所有表单字段, 并返回
+/** 解析 formCreate 所有表单字段, 并返回 */
 function parseFormCreateFields(formFields?: string[]) {
   const result: Array<Record<string, any>> = [];
   if (formFields) {

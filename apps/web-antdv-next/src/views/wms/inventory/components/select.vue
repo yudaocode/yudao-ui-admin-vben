@@ -181,6 +181,7 @@ function handleCellDblclick({ row }: CellDblclickEvent) {
   confirmSelectedRows(mergeSelectedRows([...getSelectedRows(), row]));
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open: openModal });
 </script>
 
