@@ -145,9 +145,9 @@ function handleSame() {
             label="失败原因"
             :span="2"
           >
-            <span class="break-all text-red-500">{{
-              detail.errorMessage
-            }}</span>
+            <span class="break-all text-red-500">
+              {{ detail.errorMessage }}
+            </span>
           </DescriptionsItem>
           <DescriptionsItem label="创建时间">
             {{ formatDateTime(detail.createTime) }}

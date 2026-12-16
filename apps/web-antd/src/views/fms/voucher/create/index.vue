@@ -1571,9 +1571,7 @@ onBeforeUnmount(removePageShortcutListener);
                               "
                             >
                               <span class="icon-[ep--plus]"></span>
-                              新增{{
-                                auxiliaryTypeMap.get(auxiliaryTypeId)?.name
-                              }}
+                              新增{{ auxiliaryTypeMap.get(auxiliaryTypeId)?.name }}
                             </Button>
                           </template>
                         </Select>
@@ -1602,9 +1600,9 @@ onBeforeUnmount(removePageShortcutListener);
                           :precision="4"
                           @change="calculateEntryAmount(entry)"
                         />
-                        <span>{{
-                          getSubject(entry.subjectId)?.quantityUnit
-                        }}</span>
+                        <span>
+                          {{ getSubject(entry.subjectId)?.quantityUnit }}
+                        </span>
                       </div>
                       <div
                         class="my-[2px] flex items-center justify-center gap-[4px] whitespace-nowrap text-[12px] [&_.ant-input-number]:!w-64px"

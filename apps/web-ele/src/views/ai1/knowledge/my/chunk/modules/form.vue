@@ -108,9 +108,9 @@ const [Modal, modalApi] = useVbenModal({
       class="mx-4"
     >
       <ElFormItem label="所属文档">
-        <span>{{
-          formData.documentName || `文档#${formData.documentId ?? ''}`
-        }}</span>
+        <span>
+          {{ formData.documentName || `文档#${formData.documentId ?? ''}` }}
+        </span>
       </ElFormItem>
       <template v-if="formType !== 'create'">
         <ElFormItem label="来源">

@@ -45,9 +45,7 @@ defineExpose({ open });
         {{ formatUserLabel(detailData.senderNickname, detailData.senderId) }}
       </DescriptionsItem>
       <DescriptionsItem label="接收人">
-        {{
-          formatUserLabel(detailData.receiverNickname, detailData.receiverId)
-        }}
+        {{ formatUserLabel(detailData.receiverNickname, detailData.receiverId) }}
       </DescriptionsItem>
       <DescriptionsItem label="类型">
         <DictTag :type="DICT_TYPE.IM_CONTENT_TYPE" :value="detailData.type" />

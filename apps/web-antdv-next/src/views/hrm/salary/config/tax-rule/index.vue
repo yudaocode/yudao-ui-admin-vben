@@ -140,11 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <DictTag :type="DICT_TYPE.HRM_SALARY_TAX_TYPE" :value="row.type" />
       </template>
       <template #cycleType="{ row }">
-        {{
-          HrmSalaryTaxCycleTypeOptions.find(
-            (item) => item.value === row.cycleType,
-          )?.label || '-'
-        }}
+        {{ HrmSalaryTaxCycleTypeOptions.find((item) => item.value === row.cycleType)?.label }}
       </template>
       <template #taxEnabled="{ row }">
         <template v-if="row.taxEnabled == null"> - </template>

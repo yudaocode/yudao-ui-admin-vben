@@ -112,9 +112,7 @@ defineExpose({ print });
         <div>来源仓库：{{ printData.sourceWarehouseName }}</div>
         <div>目标仓库：{{ printData.targetWarehouseName }}</div>
         <div>
-          移库状态：{{
-            getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
-          }}
+          移库状态：{{ getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) }}
         </div>
         <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
         <div>总数量：{{ formatQuantity(printData.totalQuantity) }}</div>

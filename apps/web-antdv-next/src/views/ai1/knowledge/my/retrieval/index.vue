@@ -725,9 +725,7 @@ onMounted(async () => {
                   <Tag color="success" class="mt-1">直接命中</Tag>
                 </div>
                 <div v-if="img.figureNo || img.figureTitle" class="truncate">
-                  {{
-                    [img.figureNo, img.figureTitle].filter(Boolean).join(' ')
-                  }}
+                  {{ [img.figureNo, img.figureTitle].filter(Boolean).join(' ') }}
                 </div>
                 <div v-if="img.sectionTitle" class="truncate">
                   <a class="cursor-pointer text-primary" @click="goChunk(item)">

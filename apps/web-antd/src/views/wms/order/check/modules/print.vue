@@ -130,13 +130,9 @@ defineExpose({ print });
         <div>盘库单号：{{ printData.no }}</div>
         <div>仓库：{{ printData.warehouseName }}</div>
         <div>
-          盘库状态：{{
-            getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
-          }}
+          盘库状态：{{ getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) }}
         </div>
-        <div>
-          单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') || '-' }}
-        </div>
+        <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
         <div>
           盈亏数量：
           <span :class="getLossClass(printData.totalQuantity)">
@@ -263,9 +259,7 @@ defineExpose({ print });
             <td
               class="border border-solid border-[#dcdfe6] bg-[#f5f7fa] p-2 text-right"
             >
-              {{
-                formatSumQuantity(printRows, (detail) => detail.checkQuantity)
-              }}
+              {{ formatSumQuantity(printRows, (detail) => detail.checkQuantity) }}
             </td>
             <td
               class="border border-solid border-[#dcdfe6] bg-[#f5f7fa] p-2 text-right"

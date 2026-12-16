@@ -110,15 +110,11 @@ defineExpose({ print });
       <div class="mb-3 grid grid-cols-3 gap-x-6 gap-y-2 text-sm leading-[1.5]">
         <div>出库单号：{{ printData.no }}</div>
         <div>
-          出库类型：{{
-            getPrintDictLabel(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, printData.type)
-          }}
+          出库类型：{{ getPrintDictLabel(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, printData.type) }}
         </div>
         <div>仓库：{{ printData.warehouseName }}</div>
         <div>
-          出库状态：{{
-            getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
-          }}
+          出库状态：{{ getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) }}
         </div>
         <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
         <div>客户：{{ printData.merchantName }}</div>

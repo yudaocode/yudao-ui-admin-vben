@@ -1547,9 +1547,7 @@ onBeforeUnmount(removePageShortcutListener);
                             @click.stop="openAuxiliaryItemForm(auxiliaryTypeId)"
                           >
                             <span class="icon-[ep--plus]"></span>
-                            新增{{
-                              auxiliaryTypeMap.get(auxiliaryTypeId)?.name
-                            }}
+                            新增{{ auxiliaryTypeMap.get(auxiliaryTypeId)?.name }}
                           </ElButton>
                         </template>
                       </ElSelect>
@@ -1578,9 +1576,9 @@ onBeforeUnmount(removePageShortcutListener);
                         :precision="4"
                         @change="calculateEntryAmount(entry)"
                       />
-                      <span>{{
-                        getSubject(entry.subjectId)?.quantityUnit
-                      }}</span>
+                      <span>
+                        {{ getSubject(entry.subjectId)?.quantityUnit }}
+                      </span>
                     </div>
                     <div
                       class="my-[2px] flex items-center justify-center gap-[4px] whitespace-nowrap text-[12px] [&_.el-input-number]:!w-[64px]"

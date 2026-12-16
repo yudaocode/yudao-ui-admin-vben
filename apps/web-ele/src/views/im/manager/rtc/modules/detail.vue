@@ -57,9 +57,7 @@ defineExpose({ open });
         {{ detailData.room }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发起人">
-        {{
-          formatUserLabel(detailData.inviterNickname, detailData.inviterUserId)
-        }}
+        {{ formatUserLabel(detailData.inviterNickname, detailData.inviterUserId) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="会话类型">
         <DictTag
