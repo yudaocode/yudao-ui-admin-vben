@@ -89,17 +89,13 @@ defineOptions({ name: 'ImMessageItem' });
 
 const props = defineProps<{
   message: Message;
-  /** 列表中的上一条消息，用于判断是否要在当前消息上方渲染时间分隔条；不传按列表第一条处理 */
-  prevMessage?: Message;
+  prevMessage?: Message; // 列表中的上一条消息，用于判断是否要在当前消息上方渲染时间分隔条；不传按列表第一条处理
 }>();
 
 const emit = defineEmits<{
-  /** 引用块点击 → MessagePanel 滚定位 + 高亮 */
-  locate: [messageId: number];
-  /** 禁言：需要父组件打开时长选择弹窗 */
-  mute: [groupId: number, userId: number, displayName: string];
-  /** 数据变更后刷新群信息 */
-  reload: [];
+  locate: [messageId: number]; // 引用块点击 → MessagePanel 滚定位 + 高亮
+  mute: [groupId: number, userId: number, displayName: string]; // 禁言：需要父组件打开时长选择弹窗
+  reload: []; // 数据变更后刷新群信息
 }>();
 
 // ==================== Stores / Hooks ====================
@@ -119,7 +115,6 @@ const { copy: copyToClipboard } = useClipboard({ legacy: true });
 
 // ==================== 内容类型判断 ====================
 
-/** 是否在当前消息上方渲染时间分隔条：列表第一条 / 距上一条超过阈值；缺 sendTime 不渲染；频道素材每条都显示 */
 const shouldShowTimeTip = computed(() => {
   if (!props.message.sendTime) {
     return false;
@@ -134,10 +129,9 @@ const shouldShowTimeTip = computed(() => {
     props.message.sendTime - props.prevMessage.sendTime >
     MESSAGE_TIME_TIP_GAP_MS
   );
-});
+}); // 是否在当前消息上方渲染时间分隔条：列表第一条 / 距上一条超过阈值；缺 sendTime 不渲染；频道素材每条都显示
 
-/** 仅 MessageItem 自身仍要用到的 type 判定（其它分支已下沉到 MessageBubble） */
-const isVoice = computed(() => props.message.type === ImContentType.VOICE);
+const isVoice = computed(() => props.message.type === ImContentType.VOICE); // 仅 MessageItem 自身仍要用到的 type 判定（其它分支已下沉到 MessageBubble）
 const isMerge = computed(() => props.message.type === ImContentType.MERGE);
 /**
  * 频道素材在「频道会话」内仿微信公众号样式（居中 + 无头像）；
@@ -159,7 +153,6 @@ const isChannelConversation = computed(
 
 const isRecall = computed(() => props.message.type === ImContentType.RECALL); // 是否已撤回：pull / WS 两路都会调 recallMessage 把原消息更新为 type=RECALL，渲染只需识别 type
 
-/** 撤回提示 segments：依赖 activeConversation 实时算 sender 名 */
 const recallTipSegments = computed(() => {
   const conversation = conversationStore.activeConversation;
   return buildRecallTipSegments(
@@ -168,7 +161,7 @@ const recallTipSegments = computed(() => {
     conversation?.type ?? 0,
     conversation?.targetId ?? 0,
   );
-});
+}); // 撤回提示 segments：依赖 activeConversation 实时算 sender 名
 
 const isFriendChatTipMessage = computed(() =>
   isFriendChatTip(props.message.type),
@@ -192,7 +185,6 @@ const groupNotificationSegments = computed(() =>
   ),
 ); // 群广播事件 segments
 
-/** 私聊 RTC_CALL_END 走「准气泡」（左右分布 + 电话图标 + 文案）；非私聊场景为 null */
 const rtcCallEndPrivatePayload = computed(() => {
   if (props.message.type !== ImContentType.RTC_CALL_END) {
     return null;
@@ -201,16 +193,15 @@ const rtcCallEndPrivatePayload = computed(() => {
   return payload?.conversationType === ImConversationType.PRIVATE
     ? payload
     : null;
-});
+}); // 私聊 RTC_CALL_END 走「准气泡」（左右分布 + 电话图标 + 文案）；非私聊场景为 null
 
 const isRtcCallPrivateBubbleMessage = computed(
   () => rtcCallEndPrivatePayload.value !== null,
 ); // 是否私聊通话气泡
 
-/** 私聊通话气泡文案（按 operatorUserId 是否当前用户区分；对齐微信两端不同视角） */
 const rtcCallPrivateBubbleText = computed(() =>
   resolveRtcCallPrivateBubbleText(rtcCallEndPrivatePayload.value),
-);
+); // 私聊通话气泡文案（按 operatorUserId 是否当前用户区分；对齐微信两端不同视角）
 
 const isRtcCallTipMessage = computed(() => {
   if (!isRtcCallTip(props.message.type)) {
@@ -251,7 +242,6 @@ function handleMergeOpen(content: string) {
   openMergeDetail?.(content);
 }
 
-/** 文本气泡 @ mention 候选名字：仅群消息有效，按 atUserIds 反查群成员真实昵称；非 TEXT 不走 store 读，让 getMentionCandidates 直接返回稳定空数组 */
 const textMentions = computed<MentionCandidate[]>(() => {
   if (props.message.type !== ImContentType.TEXT) {
     return getMentionCandidates(undefined, null);
@@ -260,7 +250,7 @@ const textMentions = computed<MentionCandidate[]>(() => {
     props.message.atUserIds,
     conversationStore.activeConversation,
   );
-});
+}); // 文本气泡 @ mention 候选名字：仅群消息有效，按 atUserIds 反查群成员真实昵称；非 TEXT 不走 store 读，让 getMentionCandidates 直接返回稳定空数组
 
 /** 名片点击：用户名片弹 UserInfoCard，群名片弹 GroupInfoCard；其它 targetType（含改包脏数据）忽略 */
 function handleCardClick(card: CardMessage, e: MouseEvent) {
@@ -288,12 +278,11 @@ function handleCardClick(card: CardMessage, e: MouseEvent) {
   }
 }
 
-/** 媒体上传中：MessageBubble 自渲染遮罩 / 进度条；外层只用作 showSendingLoading 判定 */
 const isUploading = computed(
   () =>
     props.message.uploadProgress !== null &&
     props.message.uploadProgress !== undefined,
-);
+); // 媒体上传中：MessageBubble 自渲染遮罩 / 进度条；外层只用作 showSendingLoading 判定
 
 /**
  * 是否在气泡尾部显示「发送中」loading 转圈
@@ -318,7 +307,6 @@ const showSenderName = computed(() => {
   );
 }); // 群聊 + 对方消息 时，在气泡上方显示发送者昵称
 
-/** 发送者头像；私聊的 conversation.avatar 就是对方头像（openConversation 入参约定） */
 const senderAvatar = computed(() => {
   const conversation = conversationStore.activeConversation;
   if (!conversation || props.message.selfSend) {
@@ -332,7 +320,7 @@ const senderAvatar = computed(() => {
     );
   }
   return conversation.avatar || '';
-});
+}); // 发送者头像；私聊的 conversation.avatar 就是对方头像（openConversation 入参约定）
 
 const senderRealNickname = computed(() => {
   const conversation = conversationStore.activeConversation;
@@ -352,7 +340,6 @@ const senderDisplayName = computed(() => {
   );
 }); // 气泡上方发送人显示名（仅群聊对方消息显示）：好友备注 > 群备注 > 真实昵称
 
-/** 私聊「已读 / 未读」态（仅对自己发送的私聊消息展示；私聊已读全局关闭时不再展示） */
 const privateReadLabel = computed(() => {
   if (!MESSAGE_PRIVATE_READ_ENABLED) {
     return '';
@@ -372,9 +359,8 @@ const privateReadLabel = computed(() => {
     return '未读';
   }
   return '';
-});
+}); // 私聊「已读 / 未读」态（仅对自己发送的私聊消息展示；私聊已读全局关闭时不再展示）
 
-/** 是否需要显示群回执 popover：自己发的群消息且后端开启了回执（NO_RECEIPT 表示发送时未要求回执，不渲染；群已读全局关闭时统一不展示） */
 const showGroupReadStatus = computed(() => {
   if (!MESSAGE_GROUP_READ_ENABLED) {
     return false;
@@ -390,9 +376,8 @@ const showGroupReadStatus = computed(() => {
     return false;
   }
   return status !== ImMessageReceiptStatus.NO_RECEIPT;
-});
+}); // 是否需要显示群回执 popover：自己发的群消息且后端开启了回执（NO_RECEIPT 表示发送时未要求回执，不渲染；群已读全局关闭时统一不展示）
 
-/** 当前群成员（供 MessageReadStatus 计算未读名单；未加载完时兜底空数组不渲染） */
 const groupMembersForReadStatus = computed<GroupMemberLite[]>(() => {
   const conversation = conversationStore.activeConversation;
   if (!conversation || conversation.type !== ImConversationType.GROUP) {
@@ -409,7 +394,7 @@ const groupMembersForReadStatus = computed<GroupMemberLite[]>(() => {
       status: member.status,
     };
   });
-});
+}); // 当前群成员（供 MessageReadStatus 计算未读名单；未加载完时兜底空数组不渲染）
 
 const isAtMe = computed(() => {
   const myId = getCurrentUserId();
@@ -623,13 +608,12 @@ async function handleContextMenu(e: MouseEvent) {
   );
 }
 
-/** 是否可「添加到表情」：FACE / IMAGE 消息 + 已落库 + 未撤回（GIF / 静图都允许） */
 const canAddToFace = computed(() => {
   if (isRecall.value || !props.message.id) {
     return false;
   }
   return extractAddableFace(props.message) !== null;
-});
+}); // 是否可「添加到表情」：FACE / IMAGE 消息 + 已落库 + 未撤回（GIF / 静图都允许）
 
 /** 添加到个人表情：从 message 抽 url + 尺寸 + name 写入个人表情库 */
 async function handleAddToFace() {
@@ -656,7 +640,6 @@ const myGroupRole = computed(() => {
   return currentGroup.value?.members?.find((m) => m.userId === myId)?.role;
 }); // 当前用户在该群里的角色；私聊或非群成员 → undefined
 
-/** 是否可管理该消息发送人：我的角色高于目标角色（群主 > 管理员 > 普通成员）；目标角色未知时不展示 */
 const canManageSender = computed(() => {
   // 历史退群群：本地可能残留成员缓存，显式排除，避免右键仍出「禁言 / 移除」
   if (
@@ -675,15 +658,14 @@ const canManageSender = computed(() => {
   }
   // 角色数值：1=群主 2=管理员 3=普通成员；数值越小权限越高
   return myGroupRole.value < senderMember.role;
-});
+}); // 是否可管理该消息发送人：我的角色高于目标角色（群主 > 管理员 > 普通成员）；目标角色未知时不展示
 
-/** 是否允许转发 / 多选：普通消息 + 已落库 + 未撤回；本地占位 / 撤回 / 事件消息一律不可 */
 const canForward = computed(
   () =>
     isNormalMessage(props.message.type) &&
     !!props.message.id &&
     !isRecall.value,
-);
+); // 是否允许转发 / 多选：普通消息 + 已落库 + 未撤回；本地占位 / 撤回 / 事件消息一律不可
 
 const isInMultiSelect = computed(() => multiSelect.state.active); // 多选模式是否激活；切换会话由 index.vue 主动 exitMultiSelect
 
@@ -707,7 +689,6 @@ function handleMultiSelectClick(e: MouseEvent) {
   multiSelect.toggle(props.message);
 }
 
-/** 是否允许置顶（已置顶消息不再展示菜单项，由置顶面板的「移除」入口承接）：群聊 + 普通消息 + 已落库 + 未撤回 + 群主或管理员 + 未置顶 */
 const canPin = computed(
   () =>
     !!currentGroup.value &&
@@ -718,7 +699,7 @@ const canPin = computed(
     (myGroupRole.value === ImGroupMemberRole.OWNER ||
       myGroupRole.value === ImGroupMemberRole.ADMIN) &&
     !currentGroup.value.pinnedMessages?.some((m) => m.id === props.message.id),
-);
+); // 是否允许置顶（已置顶消息不再展示菜单项，由置顶面板的「移除」入口承接）：群聊 + 普通消息 + 已落库 + 未撤回 + 群主或管理员 + 未置顶
 
 /** 置顶消息：二次确认 → 调后端 pin-message；后端广播 GROUP_MESSAGE_PIN，本端 dispatcher 拉最新 pinnedMessages */
 async function handlePin() {

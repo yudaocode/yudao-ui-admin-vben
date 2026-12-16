@@ -9,15 +9,13 @@ defineOptions({ name: 'ImCardLineLabel' });
 
 const props = withDefaults(
   defineProps<{
-    /** 名片数据；只读 targetType / name 派生标签 + 显示，结构性类型兼容 CardMessage / 引用预览的 partial */
-    card: null | undefined | { name?: string; targetType?: number };
+    card: null | undefined | { name?: string; targetType?: number }; // 名片数据；只读 targetType / name 派生标签 + 显示，结构性类型兼容 CardMessage / 引用预览的 partial
     iconSize?: number;
   }>(),
   { iconSize: 14 },
 );
 
-/** 标签 + 图标按 targetType 二分；兜底「个人名片」避免 null 时 UI 空白 */
-const labelInfo = computed(() => getCardLabelInfo(props.card));
+const labelInfo = computed(() => getCardLabelInfo(props.card)); // 标签 + 图标按 targetType 二分；兜底「个人名片」避免 null 时 UI 空白
 </script>
 
 <template>

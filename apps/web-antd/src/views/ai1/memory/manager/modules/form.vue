@@ -53,7 +53,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const row = modalApi.getData() as AiAgentMemoryRespVO;
     if (!row?.id) {
       return;

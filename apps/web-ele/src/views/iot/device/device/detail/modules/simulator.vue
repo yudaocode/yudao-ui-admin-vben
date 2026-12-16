@@ -318,12 +318,11 @@ async function handleServiceInvoke(row: IotThingModelRespVO) {
 // ========== 透传下发 ==========
 const rawHex = ref(''); // 透传下发：载荷 HEX
 const rawSending = ref(false); // 透传下发中
-/** 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断） */
 const canRawSend = computed(
   () =>
     hasAccessByCodes(['iot:device:message-send']) &&
     hasAccessByCodes(['iot:device:message-raw-send']),
-);
+); // 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
 const isModbus = computed(() => isModbusProtocol(props.product.protocolType)); // 是否为 Modbus 产品：载荷为 Modbus PDU
 const rawPushSupported = computed(() =>
   isRawPushSupported(props.product.protocolType),

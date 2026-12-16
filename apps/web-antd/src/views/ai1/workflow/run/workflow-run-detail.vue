@@ -126,16 +126,14 @@ function getMediaUrl(outputs?: null | Record<string, any>) {
     : undefined;
 }
 
-/** nodeKey → 节点运行状态；循环体内的节点取最近一轮 */
 const statusMap = computed(() => {
   const result: Record<string, number> = {};
   run.value?.nodes?.forEach((node) => {
     result[node.nodeKey] = node.status;
   });
   return result;
-});
+}); // nodeKey → 节点运行状态；循环体内的节点取最近一轮
 
-/** 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后 */
 const nodeRows = computed<NodeRow[]>(() => {
   const graphNodes = new Map(graph.value.nodes.map((node) => [node.id, node]));
   const toRow = (nodeKey: string, summary?: AiWorkflowRunNode): NodeRow => {
@@ -156,14 +154,13 @@ const nodeRows = computed<NodeRow[]>(() => {
     .filter((node) => !executedKeys.has(node.id))
     .map((node) => toRow(node.id));
   return [...executed, ...pending];
-});
+}); // 表格行：已执行的节点按开始时间在前，未执行的节点按图中顺序在后
 
-/** 等待确认的行：同一时间只有一个 */
 const waitingRow = computed(() =>
   nodeRows.value.find(
     (row) => row.status === AiWorkflowNodeRunStatusEnum.WAITING,
   ),
-);
+); // 等待确认的行：同一时间只有一个
 
 /** 节点执行表格的列 */
 const columns = [
@@ -348,6 +345,7 @@ watch(
   { immediate: true },
 );
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   clearPoll();

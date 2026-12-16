@@ -31,9 +31,7 @@ const emit = defineEmits(['update:modelValue']);
 const categoryList = ref<any[]>([]); // 分类树
 
 const selectCategoryId = computed({
-  get: () => {
-    return props.modelValue;
-  },
+  get: () => props.modelValue,
   set: (val: number | number[]) => {
     emit('update:modelValue', val);
   },

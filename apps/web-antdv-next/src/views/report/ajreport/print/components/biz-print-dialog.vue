@@ -19,8 +19,7 @@ import { getPrintByCode } from '#/api/report/ajreport/print';
 defineOptions({ name: 'BizPrintDialog' });
 
 defineProps<{
-  /** 业务名称，用于弹窗标题 */
-  title: string;
+  title: string; // 业务名称，用于弹窗标题
 }>();
 
 const dialogVisible = ref(false);
@@ -37,8 +36,7 @@ const renderKey = ref(0); // 每次预览重建预览组件
 const previewRef = ref<InstanceType<typeof PrintPreview>>(); // 预览组件 Ref
 let previewController: AbortController | undefined; // 当前模板请求：再次预览、重开、关闭时中止
 
-/** 读取模板或生成 PDF 进行中：期间不再预览、打印 */
-const busy = computed(() => layoutLoading.value || pdfLoading.value);
+const busy = computed(() => layoutLoading.value || pdfLoading.value); // 读取模板或生成 PDF 进行中：期间不再预览、打印
 
 /** 清除当前预览：内容、页数、打印与下载状态 */
 function clearPreview() {
@@ -52,10 +50,9 @@ function clearPreview() {
   loadedCode.value = '';
 }
 
-/** 单条传对象，多条传数组（每条一份，页码续排） */
 const previewData = computed(() =>
   rows.value.length === 1 ? rows.value[0]! : rows.value,
-);
+); // 单条传对象，多条传数组（每条一份，页码续排）
 const emptyText = computed(() =>
   layoutLoading.value ? '正在读取打印模板…' : '打印模板未能预览',
 );

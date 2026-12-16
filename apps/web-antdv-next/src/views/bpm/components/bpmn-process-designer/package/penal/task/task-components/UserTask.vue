@@ -333,6 +333,7 @@ watch(
   { immediate: true },
 );
 
+/** 初始化 */
 onMounted(async () => {
   // 获得角色列表
   roleOptions.value = await getSimpleRoleList();
@@ -347,6 +348,7 @@ onMounted(async () => {
   userGroupOptions.value = await getSimpleUserGroupList();
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });

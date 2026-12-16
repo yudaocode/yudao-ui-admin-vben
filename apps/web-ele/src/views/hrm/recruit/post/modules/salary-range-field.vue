@@ -15,8 +15,7 @@ const props = defineProps<{
   formApi?: {
     setFieldValue: (field: string, value: unknown) => Promise<void> | void;
   };
-  /** 最低薪资（对应表单字段 minSalary） */
-  modelValue?: null | number;
+  modelValue?: null | number; // 最低薪资（对应表单字段 minSalary）
   /** 当前表单全部值，用于读取 maxSalary / salaryUnit / salaryNegotiable */
   values?: {
     maxSalary?: null | number;

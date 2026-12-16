@@ -124,7 +124,6 @@ function syncSelectedValue(): void {
     : [newValue as number];
 }
 
-// 监听 modelValue 变化
 watch(() => props.modelValue, syncSelectedValue, { immediate: true });
 
 // 组件挂载时加载数据

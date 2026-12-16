@@ -65,9 +65,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'discountPrice',
       title: '优惠力度',
       minWidth: 110,
-      formatter: ({ row }) => {
-        return discountFormat(row);
-      },
+      formatter: ({ row }) => discountFormat(row),
     },
     {
       field: 'takeType',

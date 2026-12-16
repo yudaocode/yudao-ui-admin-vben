@@ -15,7 +15,6 @@ const [Modal, modalApi] = useVbenModal({
       detailId.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     detailId.value = data?.id;
   },

@@ -64,6 +64,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<ImGroupMessageManagerRespVO>,
 });
 
+/** 初始化 */
 onMounted(async () => {
   await gridApi.formApi.setValues({
     groupId: route.query.groupId ? parseId(route.query.groupId) : undefined,

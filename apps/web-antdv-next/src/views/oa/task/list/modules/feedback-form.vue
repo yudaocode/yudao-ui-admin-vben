@@ -49,7 +49,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { mode: string; task: OaTaskRespVO };
     if (!data?.task) {
       return;

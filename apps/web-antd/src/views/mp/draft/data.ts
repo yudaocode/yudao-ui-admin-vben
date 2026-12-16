@@ -20,9 +20,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'updateTime',
       title: '修改时间',
-      formatter: ({ row }) => {
-        return formatDateTime(row.updateTime * 1000);
-      },
+      formatter: ({ row }) => formatDateTime(row.updateTime * 1000),
     },
     {
       title: '操作',

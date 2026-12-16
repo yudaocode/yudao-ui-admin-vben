@@ -73,6 +73,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleProcessList();
   syncSelectedItem(props.modelValue);

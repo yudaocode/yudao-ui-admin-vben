@@ -50,6 +50,7 @@ async function loadChannelList() {
   }
 }
 
+/** 初始化 */
 onMounted(loadChannelList);
 </script>
 

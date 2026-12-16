@@ -66,6 +66,7 @@ async function handleClockOut() {
   emit('change');
 }
 
+/** 初始化 */
 onMounted(loadMyWorkstation);
 </script>
 

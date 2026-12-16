@@ -22,12 +22,11 @@ const emit = defineEmits<{
   'update:modelValue': [value: string];
 }>();
 
-/** 用于 input[type=color] 的展示值，必须是合法 hex；非法时回退到 #000000 但不修改 modelValue */
 const swatchValue = computed(() =>
   /^#[0-9a-f]{6}$/i.test(props.modelValue ?? '')
     ? (props.modelValue as string)
     : '#000000',
-);
+); // 用于 input[type=color] 的展示值，必须是合法 hex；非法时回退到 #000000 但不修改 modelValue
 
 /** 颜色变化时同步 modelValue */
 function handleColorChange(event: Event) {

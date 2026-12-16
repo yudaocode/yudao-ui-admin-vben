@@ -79,7 +79,6 @@ function getCreationPath() {
   )[0];
 }
 
-/** 快捷入口：只保留当前用户可访问的 */
 const quickEntries = computed<QuickEntry[]>(() =>
   (
     [
@@ -123,7 +122,7 @@ const quickEntries = computed<QuickEntry[]>(() =>
       },
     ] as QuickEntry[]
   ).filter((entry) => entry.path && isAccessible(entry.path)),
-);
+); // 快捷入口：只保留当前用户可访问的
 
 const resourceCounts = reactive<Record<string, number | undefined>>({}); // 我的资源数量，取自个人分页的 total
 

@@ -74,7 +74,6 @@ const [Modal, modalApi] = useVbenModal({
       });
       return;
     }
-    // 加载数据
     modalApi.lock();
     try {
       formData.value = await getTask(data.id);

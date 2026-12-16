@@ -85,15 +85,13 @@ const parseColor = (value: string): null | Rgba => {
 
 const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
 
-/** 当前颜色：解析不了时按黑色、不透明显示 */
 const current = computed<Rgba>(
   () => parseColor(colorValue.value) ?? { r: 0, g: 0, b: 0, a: 1 },
-);
-/** 原生取色器只认六位 hex，取当前颜色的 RGB 部分 */
+); // 当前颜色：解析不了时按黑色、不透明显示
 const swatchHex = computed(
   () =>
     `#${toHex(current.value.r)}${toHex(current.value.g)}${toHex(current.value.b)}`,
-);
+); // 原生取色器只认六位 hex，取当前颜色的 RGB 部分
 /** 输出格式同源 ElColorPicker show-alpha：rgba(r, g, b, a) */
 const formatRgba = ({ r, g, b, a }: Rgba) =>
   `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(2))})`;

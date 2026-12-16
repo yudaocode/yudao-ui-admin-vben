@@ -60,7 +60,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
 
-    // 加载数据
     let data = modalApi.getData() as Demo03Course;
     if (!data) {
       return;

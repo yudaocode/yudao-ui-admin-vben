@@ -14,9 +14,7 @@ import { Card, Descriptions } from 'ant-design-vue';
 const props = {
   bordered: { default: true, type: Boolean },
   column: {
-    default: () => {
-      return { lg: 3, md: 3, sm: 2, xl: 3, xs: 1, xxl: 4 };
-    },
+    default: () => ({ lg: 3, md: 3, sm: 2, xl: 3, xs: 1, xxl: 4 }),
     type: [Number, Object],
   },
   data: { type: Object },

@@ -219,6 +219,7 @@ watch(
   { immediate: true },
 );
 
+/** 初始化 */
 onMounted(getDetail);
 </script>
 

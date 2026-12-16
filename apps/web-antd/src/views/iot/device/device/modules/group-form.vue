@@ -59,7 +59,6 @@ const [Modal, modalApi] = useVbenModal({
       deviceIds.value = [];
       return;
     }
-    // 加载数据
     const ids = modalApi.getData() as number[];
     if (ids) {
       deviceIds.value = ids;

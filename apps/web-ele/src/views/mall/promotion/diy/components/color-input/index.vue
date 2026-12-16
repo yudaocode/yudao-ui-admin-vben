@@ -18,9 +18,7 @@ const props = defineProps({
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
 const color = computed({
-  get: () => {
-    return props.modelValue;
-  },
+  get: () => props.modelValue,
   set: (val: string) => {
     emit('update:modelValue', val);
   },

@@ -97,6 +97,7 @@ const formOptions = computed(() => {
   }));
 });
 
+/** 初始化 */
 onMounted(async () => {
   formList.value = await getSimpleFormList();
   formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;

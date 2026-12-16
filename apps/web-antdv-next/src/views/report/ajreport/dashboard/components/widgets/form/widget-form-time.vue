@@ -39,17 +39,15 @@ const emit = defineEmits<{
   'update:modelValue': [value: '' | string[]];
 }>();
 
-/** 运行时用 '' 表示未选；antdv-next 的范围选择器未选时为 undefined */
 const pickerValue = computed(() =>
   Array.isArray(props.modelValue) && props.modelValue.length > 0
     ? (props.modelValue as [string, string])
     : undefined,
-);
+); // 运行时用 '' 表示未选；antdv-next 的范围选择器未选时为 undefined
 
-/** 月份范围用月份面板，日期时间范围带时间选择 */
 const picker = computed(() =>
   props.pickerType === 'monthrange' ? 'month' : 'date',
-);
+); // 月份范围用月份面板，日期时间范围带时间选择
 const showTime = computed(() => props.pickerType === 'datetimerange');
 
 /**
@@ -71,13 +69,12 @@ const handleOpenChange = (open: boolean) => {
   if (open) openTick.value++;
 };
 
-/** 可选范围：运行时按 Date 判断，antd 传入的是 dayjs */
 const pickerDisabledDate = computed(() => {
   const disabledDate = props.disabledDate;
   return disabledDate
     ? (current: Dayjs) => disabledDate(current.toDate())
     : undefined;
-});
+}); // 可选范围：运行时按 Date 判断，antd 传入的是 dayjs
 
 /** 选中、清空：先回写值，再通知运行时校验范围、联动；清空时值为 null */
 const handleChange = (value: unknown) => {

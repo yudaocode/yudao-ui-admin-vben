@@ -40,8 +40,7 @@ const emit = defineEmits<{
 /** 条件节点配置（data.config），直接修改画布节点数据 */
 const config = defineModel<Record<string, any>>('config', { required: true });
 
-/** 分支列表；配置缺失时按空列表展示 */
-const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || []);
+const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || []); // 分支列表；配置缺失时按空列表展示
 
 /** 最近聚焦的条件输入框，用于插入变量；非响应式，只在点击变量时读取 */
 let focused:

@@ -57,10 +57,8 @@ type NotificationApi = ReturnType<typeof useNotification>[0];
 
 /** 大屏自己的通知 holder：按挂载容器（body 或全屏元素）各建一个，不用全局静态通知，也不影响宿主的其他通知 */
 interface DashboardNotificationHolder {
-  /** 尚未关闭的通知数（含等待 holder 就绪的），为 0 时才收尾 */
-  active: number;
-  /** holder 挂载完成（holderRef 已建立）后再下一帧可用的通知 API；未就绪时库的 open 会直接丢弃 */
-  ready: Promise<NotificationApi>;
+  active: number; // 尚未关闭的通知数（含等待 holder 就绪的），为 0 时才收尾
+  ready: Promise<NotificationApi>; // holder 挂载完成（holderRef 已建立）后再下一帧可用的通知 API；未就绪时库的 open 会直接丢弃
   /** 卸载 holder 并移出缓存，可重复调用 */
   teardown: () => void;
 }

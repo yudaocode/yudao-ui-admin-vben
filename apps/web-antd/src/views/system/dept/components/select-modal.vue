@@ -71,7 +71,6 @@ const [Modal, modalApi] = useVbenModal<{ deptIds?: number[] }>({
       selectedDeptIds.value = [];
       return;
     }
-    // 加载数据
     const deptIds = modalApi.getData()?.deptIds ?? [];
     modalApi.lock();
     try {

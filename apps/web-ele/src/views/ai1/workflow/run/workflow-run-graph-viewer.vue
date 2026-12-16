@@ -41,14 +41,12 @@ const emit = defineEmits<{
 const flowId = `ai-workflow-run-graph-${Math.random().toString(36).slice(2, 10)}`;
 const { fitView } = useVueFlow(flowId);
 
-/** 用普通节点卡片渲染的类型；循环用容器卡片单独注册 */
 const cardNodeTypes = computed(() =>
   [...new Set(props.graph.nodes.map((node) => node.type))].filter(
     (type) => type !== AiWorkflowNodeTypeEnum.LOOP,
   ),
-);
+); // 用普通节点卡片渲染的类型；循环用容器卡片单独注册
 
-/** 节点：父节点在前；循环带容器宽高，体内节点带所在循环（position 相对循环） */
 const flowNodes = computed(() =>
   sortParentNodesFirst(props.graph.nodes).map((node) => ({
     id: node.id,
@@ -64,9 +62,8 @@ const flowNodes = computed(() =>
       : {}),
     ...(node.parentNode ? { parentNode: node.parentNode } : {}),
   })),
-);
+); // 节点：父节点在前；循环带容器宽高，体内节点带所在循环（position 相对循环）
 
-/** 连线：目标节点运行中时动画 */
 const flowEdges = computed(() =>
   normalizeEdgeIds(props.graph.edges).map((edge) => ({
     id: edge.id,
@@ -76,7 +73,7 @@ const flowEdges = computed(() =>
     animated:
       props.statusMap[edge.target] === AiWorkflowNodeRunStatusEnum.RUNNING,
   })),
-);
+); // 连线：目标节点运行中时动画
 </script>
 
 <template>

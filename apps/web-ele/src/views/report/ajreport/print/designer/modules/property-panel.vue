@@ -184,7 +184,6 @@ interface OptionItem {
 /** 选中元素是否支持该属性 */
 const has = (key: string) => !!props.selection?.optionNames.includes(key);
 
-/** 选中元素的属性分组：只列元素支持、且在允许清单里的属性；位置、字段等单独编辑的属性不重复列出 */
 const groups = computed(() => {
   if (!props.selection) return [];
   const available = props.selection.optionNames.filter(
@@ -206,7 +205,7 @@ const groups = computed(() => {
     result.push({ title: '其他', items: toItems(others) });
   }
   return result.filter((group) => group.items.length > 0);
-});
+}); // 选中元素的属性分组：只列元素支持、且在允许清单里的属性；位置、字段等单独编辑的属性不重复列出
 
 /** 修改元素属性 */
 const emitOption = (key: string, value: any) => emit('option', key, value);
@@ -275,7 +274,6 @@ const LAYOUT_TYPE_OPTIONS = [
   { label: '横向', value: 'row' },
 ];
 
-/** 当前宽高对应的常用纸张；不匹配时为空，显示「自定义」 */
 const paperPresetKey = computed(
   () =>
     PRINT_PAPER_PRESETS.find(
@@ -283,7 +281,7 @@ const paperPresetKey = computed(
         item.width === props.panelOptions.width &&
         item.height === props.panelOptions.height,
     )?.key,
-);
+); // 当前宽高对应的常用纸张；不匹配时为空，显示「自定义」
 
 /** 选择常用纸张：写回宽高 */
 const handlePaperPreset = (key: any) => {

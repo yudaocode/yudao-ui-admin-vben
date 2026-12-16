@@ -64,7 +64,6 @@ const isMarkdown = computed(() => props.file?.fileType === 'md');
 const isSkillMd = computed(
   () => props.file?.parentId === 0 && props.file?.name === 'SKILL.md',
 ); // 是否为根级 SKILL.md
-/** 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文 */
 const preview = computed<{ body: string; frontmatter: null | string }>(() => {
   const match = isSkillMd.value
     ? content.value.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
@@ -76,7 +75,7 @@ const preview = computed<{ body: string; frontmatter: null | string }>(() => {
     frontmatter: (match[1] ?? '').replaceAll('\r\n', '\n'),
     body: content.value.slice(match[0].length),
   };
-});
+}); // 预览内容：根级 SKILL.md 文首有完整的 --- 头信息时拆出单独展示（兼容 BOM、CRLF），其余作为 Markdown 正文
 const dirty = computed(() => !!props.file && props.file.id in props.drafts); // 当前文件是否有未保存的修改
 
 /** 预览中改名为非 Markdown 文件时，回到编辑模式，避免编辑区被隐藏 */
@@ -184,7 +183,11 @@ function handleKeydown(event: KeyboardEvent) {
     handleSave();
   }
 }
+
+/** 初始化 */
 onMounted(() => window.addEventListener('keydown', handleKeydown));
+
+/** 卸载 */
 onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 

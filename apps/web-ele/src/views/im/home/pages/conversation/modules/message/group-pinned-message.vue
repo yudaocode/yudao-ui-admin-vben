@@ -21,13 +21,11 @@ import { useGroupStore } from '../../../../store/group-store';
 defineOptions({ name: 'ImGroupPinnedMessage' });
 
 const props = defineProps<{
-  /** 当前群编号（自行从 groupStore 拿完整 Group，跟随响应式） */
-  groupId: number;
+  groupId: number; // 当前群编号（自行从 groupStore 拿完整 Group，跟随响应式）
 }>();
 
 const emit = defineEmits<{
-  /** 点击置顶消息 → 父级 MessagePanel 滚动定位到原消息位置 */
-  locate: [messageId: number];
+  locate: [messageId: number]; // 点击置顶消息 → 父级 MessagePanel 滚动定位到原消息位置
 }>();
 
 const groupStore = useGroupStore();
@@ -37,7 +35,7 @@ const group = computed(() => groupStore.getGroup(props.groupId)); // 当前群�
 const expanded = ref(false);
 const removingId = ref<null | number>(null);
 
-// 切群时重置展开 / 移除中状态：本地 ref 不跟随 groupId，否则上一群"展开"或"移除中"会带到新群
+/** 切群时重置展开 / 移除中状态：本地 ref 不跟随 groupId，否则上一群"展开"或"移除中"会带到新群 */
 watch(
   () => props.groupId,
   () => {

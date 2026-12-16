@@ -119,6 +119,7 @@ function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(AJ_REPORT_TYPE.PRINT, page, { id: row.id });
 }
 
+/** 初始化 */
 onMounted(() => {
   handleRefresh();
 });

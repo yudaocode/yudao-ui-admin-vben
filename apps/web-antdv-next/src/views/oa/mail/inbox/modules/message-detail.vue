@@ -30,7 +30,7 @@ const emit = defineEmits<{
 const downloadingPart = ref(''); // 下载中的附件部分
 const showExternalImages = ref(false); // 用户选择后加载邮件外部图片
 
-// 切换邮件时复位外部图片加载
+/** 切换邮件时复位外部图片加载 */
 watch(
   () => props.detail?.id,
   () => {

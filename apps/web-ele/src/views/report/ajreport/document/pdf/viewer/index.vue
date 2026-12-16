@@ -629,6 +629,7 @@ function handlePrint() {
   printFrame = frame;
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasViewPermission.value) {
     return;
@@ -636,7 +637,7 @@ onMounted(() => {
   void loadInitial();
 });
 
-// 离开页面：销毁只读查看、移除打印 iframe，释放这一版 PDF 的对象地址
+/** 离开页面：销毁只读查看、移除打印 iframe，释放这一版 PDF 的对象地址 */
 onBeforeUnmount(() => {
   unmounted = true;
   destroyView();

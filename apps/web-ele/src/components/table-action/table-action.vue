@@ -61,7 +61,6 @@ function isIfShow(action: ActionItem): boolean {
   return isIfShow;
 }
 
-/** 处理按钮 actions */
 const getActions = computed(() => {
   return (toRaw(props.actions) || [])
     .filter((action) => isIfShow(action))
@@ -76,7 +75,7 @@ const getActions = computed(() => {
         enable: !!popConfirm,
       };
     });
-});
+}); // 处理按钮 actions
 
 const getDropdownList = computed((): any[] => {
   return (toRaw(props.dropDownActions) || [])

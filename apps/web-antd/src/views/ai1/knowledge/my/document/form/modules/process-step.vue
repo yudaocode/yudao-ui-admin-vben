@@ -79,6 +79,7 @@ async function pollProcess() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   const ids = (props.modelValue.documentIds || []) as number[];
   if (ids.length === 0) {
@@ -92,6 +93,7 @@ onMounted(async () => {
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   clearTimeout(pollingTimer);
 });

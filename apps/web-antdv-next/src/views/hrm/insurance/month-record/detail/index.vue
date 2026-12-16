@@ -196,6 +196,7 @@ async function init() {
   await Promise.all([getMonthRecord(), gridApi.query()]);
 }
 
+/** 初始化 */
 onMounted(init);
 
 watch(editable, (value) => {

@@ -30,14 +30,13 @@ const emit = defineEmits(['success']);
 const taskData = ref<OaTaskRespVO>(); // 任务详情
 const detailMode = ref('published'); // 详情场景：published - 我发布的任务；received - 我的任务
 
-/** 是否禁止新增反馈：我的任务中已提交后不能再反馈 */
 const feedbackDisabled = computed(() => {
   return (
     detailMode.value !== 'published' &&
     (taskData.value?.receiverStatus ?? OA_TASK_STATUS.NEW) >=
       OA_TASK_STATUS.SUBMITTED
   );
-});
+}); // 是否禁止新增反馈：我的任务中已提交后不能再反馈
 
 const [Descriptions] = useDescription({
   border: true,
@@ -104,7 +103,6 @@ const [Modal, modalApi] = useVbenModal({
       taskData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number; mode: string };
     if (!data?.id) {
       return;

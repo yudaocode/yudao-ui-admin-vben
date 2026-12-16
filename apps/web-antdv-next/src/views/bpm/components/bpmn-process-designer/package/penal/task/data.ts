@@ -29,12 +29,8 @@ export const installedComponent = {
 
 export const getTaskCollapseItemName = (
   elementType: keyof typeof installedComponent,
-) => {
-  return installedComponent[elementType].name;
-};
+) => installedComponent[elementType].name;
 
 export const isTaskCollapseItemShow = (
   elementType: keyof typeof installedComponent,
-) => {
-  return installedComponent[elementType];
-};
+) => installedComponent[elementType];

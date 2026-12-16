@@ -309,6 +309,7 @@ async function handleDelete() {
   close();
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!isPositiveId(employeeId)) {
     message.warning('参数错误，员工不能为空！');

@@ -142,6 +142,7 @@ watch(currentDate, (newDate) => {
   }
 });
 
+/** 初始化 */
 onMounted(handleRefresh);
 </script>
 

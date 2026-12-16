@@ -67,9 +67,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'createUser.nickname',
       title: '抄送人',
       minWidth: 120,
-      formatter: ({ cellValue }) => {
-        return cellValue || '-';
-      },
+      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'reason',

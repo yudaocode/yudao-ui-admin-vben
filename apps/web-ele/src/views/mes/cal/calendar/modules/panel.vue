@@ -19,13 +19,12 @@ defineProps<{
 
 const currentDate = defineModel<Dayjs>('currentDate', { required: true });
 
-/** ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date */
 const calendarValue = computed({
   get: () => currentDate.value.toDate(),
   set: (val: Date) => {
     currentDate.value = dayjs(val);
   },
-});
+}); // ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date
 </script>
 
 <template>

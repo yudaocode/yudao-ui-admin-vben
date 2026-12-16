@@ -172,6 +172,7 @@ function updateModelValue() {
 
 defineExpose({ uploading }); // 提供 uploading 状态，上传中时不允许发送
 
+/** 卸载 */
 onUnmounted(() => {
   if (hideTimer) {
     clearTimeout(hideTimer);

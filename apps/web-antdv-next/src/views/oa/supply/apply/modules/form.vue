@@ -90,7 +90,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as null | OaSupplyApplyRespVO;
     if (!data || !data.id) {
       // 新增时，默认领用日期为当天

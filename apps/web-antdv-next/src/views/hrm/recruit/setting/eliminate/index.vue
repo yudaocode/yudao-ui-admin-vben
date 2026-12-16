@@ -84,6 +84,7 @@ async function handleSave() {
   }
 }
 
+/** 初始化 */
 onMounted(getReasonList);
 </script>
 

@@ -429,6 +429,7 @@ function findAllPredecessorsExcludingStart(elementId: string, modeler: any) {
 
 const userOptions = ref<UserSimpleRespVO[]>([]);
 
+/** 初始化 */
 onMounted(async () => {
   // 获得用户列表
   userOptions.value = await getSimpleUserList();

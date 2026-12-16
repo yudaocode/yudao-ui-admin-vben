@@ -58,8 +58,6 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-// ================= 商品选择相关 =================
-
 const spuSkuSelectRef = ref(); // 商品和属性选择 Ref
 const spuAndSkuListRef = ref(); // SPU 和 SKU 列表组件 Ref
 
@@ -141,8 +139,6 @@ async function getSpuDetails(
   spuList.value = [res];
   spuPropertyList.value = spuProperties;
 }
-
-// ================= end =================
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {

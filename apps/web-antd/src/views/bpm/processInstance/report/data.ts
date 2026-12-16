@@ -213,9 +213,7 @@ export function useGridColumns(
     field: `formVariables.${item.field}`,
     title: item.title,
     minWidth: 120,
-    formatter: ({ row }: any) => {
-      return row.formVariables?.[item.field] ?? '';
-    },
+    formatter: ({ row }: any) => row.formVariables?.[item.field] ?? '',
   }));
 
   return [

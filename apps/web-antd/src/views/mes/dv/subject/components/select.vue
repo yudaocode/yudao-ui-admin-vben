@@ -72,6 +72,7 @@ function handleChange(value: SelectValue) {
   );
 }
 
+/** 初始化 */
 onMounted(getList);
 </script>
 

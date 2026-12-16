@@ -185,7 +185,6 @@ function refresh(delay = 0) {
   }
 }
 
-/** 监听设备标识变化 */
 watch(
   () => props.deviceId,
   (newValue) => {

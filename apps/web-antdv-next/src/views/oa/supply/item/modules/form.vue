@@ -67,7 +67,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as OaSupplyItemRespVO;
     if (!data || !data.id) {
       // 新增时，默认带入列表筛选的类别

@@ -386,9 +386,7 @@ export function useGridColumns(
       field: 'discountPrice',
       title: '优惠力度',
       minWidth: 110,
-      formatter: ({ row }) => {
-        return discountFormat(row);
-      },
+      formatter: ({ row }) => discountFormat(row),
     },
     {
       field: 'takeType',
@@ -403,33 +401,25 @@ export function useGridColumns(
       field: 'validityType',
       title: '使用时间',
       minWidth: 180,
-      formatter: ({ row }) => {
-        return validityTypeFormat(row);
-      },
+      formatter: ({ row }) => validityTypeFormat(row),
     },
     {
       field: 'totalCount',
       title: '发放数量',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return totalCountFormat(row);
-      },
+      formatter: ({ row }) => totalCountFormat(row),
     },
     {
       field: 'remainedCount',
       title: '剩余数量',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return remainedCountFormat(row);
-      },
+      formatter: ({ row }) => remainedCountFormat(row),
     },
     {
       field: 'takeLimitCount',
       title: '领取上限',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return takeLimitCountFormat(row);
-      },
+      formatter: ({ row }) => takeLimitCountFormat(row),
     },
     {
       field: 'status',

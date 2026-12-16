@@ -739,6 +739,7 @@ watch(
   },
 );
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown);
   window.removeEventListener('beforeunload', handleBeforeUnload);

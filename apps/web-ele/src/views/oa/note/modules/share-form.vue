@@ -52,7 +52,6 @@ const [Modal, modalApi] = useVbenModal({
       noteId.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;

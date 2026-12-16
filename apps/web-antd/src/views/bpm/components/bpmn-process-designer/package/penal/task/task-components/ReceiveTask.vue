@@ -75,6 +75,7 @@ const updateTaskMessage = (messageId: string) => {
   }
 };
 
+/** 初始化 */
 onMounted(() => {
   bpmnMessageRefsMap.value = Object.create(null);
   bpmnRootElements.value =
@@ -90,6 +91,7 @@ onMounted(() => {
   messageMap.value['-1'] = '无';
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });

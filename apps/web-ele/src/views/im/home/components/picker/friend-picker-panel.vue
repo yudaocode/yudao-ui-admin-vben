@@ -16,18 +16,12 @@ defineOptions({ name: 'ImFriendPickerPanel' });
 
 const props = withDefaults(
   defineProps<{
-    /** 禁用 id：列表里展示置灰、不可勾选、不计入已选数（典型：邀请入群时已在群成员） */
-    disabledIds?: number[];
-    /** 全量好友列表 */
-    friends: FriendLite[];
-    /** 隐藏 id：不展示（hide > locked > disabled） */
-    hideIds?: number[];
-    /** 锁定 id：默认勾选、不可取消、计入已选数（典型：私聊侧 +建群锁定对方） */
-    lockedIds?: number[];
-    /** 已选数上限；不传或 <=0 时不限 */
-    maxSize?: number;
-    /** 已选好友 id（v-model）；按数组顺序即为点击顺序 */
-    selectedIds: number[];
+    disabledIds?: number[]; // 禁用 id：列表里展示置灰、不可勾选、不计入已选数（典型：邀请入群时已在群成员）
+    friends: FriendLite[]; // 全量好友列表
+    hideIds?: number[]; // 隐藏 id：不展示（hide > locked > disabled）
+    lockedIds?: number[]; // 锁定 id：默认勾选、不可取消、计入已选数（典型：私聊侧 +建群锁定对方）
+    maxSize?: number; // 已选数上限；不传或 <=0 时不限
+    selectedIds: number[]; // 已选好友 id（v-model）；按数组顺序即为点击顺序
   }>(),
   {
     lockedIds: () => [],

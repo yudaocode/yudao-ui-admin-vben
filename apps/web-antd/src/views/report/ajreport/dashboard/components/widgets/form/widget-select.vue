@@ -26,12 +26,11 @@ const emit = defineEmits<{
   'update:modelValue': [value: any];
 }>();
 
-/** 运行时用 '' 表示未选；antd 的下拉框只有 undefined 才显示占位文字 */
 const selectValue = computed(() =>
   props.modelValue === '' || props.modelValue === null
     ? undefined
     : props.modelValue,
-);
+); // 运行时用 '' 表示未选；antd 的下拉框只有 undefined 才显示占位文字
 
 /** 选中（含清空）：先回写值，再通知运行时联动 */
 const handleChange = (value: any) => {

@@ -239,6 +239,7 @@ function buildData() {
 
 defineExpose({ load, getState, buildData, dirty });
 
+/** 初始化 */
 onMounted(async () => {
   videoModels.value = await getSimpleModelList(AiModelTypeEnum.VIDEO);
 });

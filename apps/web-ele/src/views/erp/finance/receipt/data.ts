@@ -582,9 +582,7 @@ export function useSaleReturnGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unRefundPrice',
       title: '未退金额',
-      formatter: ({ row }) => {
-        return formatYuan(row.totalPrice - row.refundPrice || 0);
-      },
+      formatter: ({ row }) => formatYuan(row.totalPrice - row.refundPrice || 0),
       minWidth: 120,
     },
     {

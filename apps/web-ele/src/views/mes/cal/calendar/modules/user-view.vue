@@ -45,6 +45,7 @@ watchMonth(() => {
   }
 });
 
+/** 初始化 */
 onMounted(async () => {
   // 假期列表与人员列表并行加载，避免假期接口无权限或异常时阻断人员排班查询
   void loadHolidays();

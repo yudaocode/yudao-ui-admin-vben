@@ -35,7 +35,6 @@ interface SessionGroup {
   list: AiSessionRespVO[]; // 分组内的会话
 }
 
-/** 分组：置顶在最前，其余按创建时间的自然日划分，7 天与 30 天都含今天，每条会话只出现一次，更早的按年月倒序，空组隐藏 */
 const groups = computed<SessionGroup[]>(() => {
   const today = dayjs().startOf('day');
   const pinned: AiSessionRespVO[] = [];
@@ -83,7 +82,7 @@ const groups = computed<SessionGroup[]>(() => {
     })),
   ];
   return result.filter((group) => group.list.length > 0);
-});
+}); // 分组：置顶在最前，其余按创建时间的自然日划分，7 天与 30 天都含今天，每条会话只出现一次，更早的按年月倒序，空组隐藏
 
 // ==================== 标题编辑 ====================
 

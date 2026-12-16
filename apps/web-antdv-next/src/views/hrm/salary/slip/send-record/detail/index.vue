@@ -39,6 +39,7 @@ async function getRecord() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!recordId) return;
   getRecord();

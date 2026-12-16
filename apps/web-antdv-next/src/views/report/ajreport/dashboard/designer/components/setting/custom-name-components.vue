@@ -35,13 +35,12 @@ const columns = [
   { title: '操作', key: 'action', align: 'center' as const, width: 100 },
 ];
 
-/** 国家下拉选项 */
 const countryOptions = computed(() =>
   Object.values(nameMap).map((item) => ({
     label: item as string,
     value: item as string,
   })),
-);
+); // 国家下拉选项
 
 const country = ref('');
 const name = ref('');

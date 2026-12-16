@@ -49,7 +49,6 @@ defineOptions({ name: 'DiscountActivityForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-// ================= 表单相关 =================
 const title = computed(
   () => `${formData.value?.id ? '编辑' : '新增'}限时折扣活动`,
 );
@@ -68,7 +67,6 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-// ================= 商品选择相关 =================
 /** SKU 扩展类型 */
 interface SkuExtension extends ProductSkuRespVO {
   productConfig: DiscountActivityProductVO;
@@ -225,7 +223,6 @@ function resetForm() {
   formData.value = {};
 }
 
-// ================= 弹窗相关 =================
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单

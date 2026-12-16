@@ -30,7 +30,6 @@ const { updateNodeInternals } = useVueFlow();
 
 const conditionHandles = computed(() => getConditionHandles(props.config));
 
-/** 边框颜色：校验错误 > 选中 > 运行状态 > 默认 */
 const borderClass = computed(() => {
   if (props.invalid) {
     return 'border-destructive';
@@ -39,7 +38,7 @@ const borderClass = computed(() => {
     return 'border-primary';
   }
   return getRunBorderClass(props.runStatus) || 'border-border';
-});
+}); // 边框颜色：校验错误 > 选中 > 运行状态 > 默认
 
 /** 分支增删后，通知 Vue Flow 重新计算端口位置 */
 watch(

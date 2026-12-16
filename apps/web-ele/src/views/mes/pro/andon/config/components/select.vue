@@ -61,6 +61,7 @@ function handleChange(value: number | undefined) {
   emit('change', item);
 }
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = (await getAndonConfigList()) || [];
   filteredList.value = allList.value;

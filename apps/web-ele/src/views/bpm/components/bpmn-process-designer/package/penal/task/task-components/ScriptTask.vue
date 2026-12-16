@@ -50,6 +50,7 @@ const updateElementTask = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), taskAttr);
 };
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });

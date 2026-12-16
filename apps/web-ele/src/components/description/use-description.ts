@@ -20,9 +20,7 @@ export function useDescription(options?: Partial<DescriptionProps>) {
     name: 'UseDescription',
     inheritAttrs: false,
     setup(_props, { attrs, slots }) {
-      return () => {
-        return h(Description, { ...propsState, ...attrs }, slots);
-      };
+      return () => h(Description, { ...propsState, ...attrs }, slots);
     },
   };
 

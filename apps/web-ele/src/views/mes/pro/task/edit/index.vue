@@ -58,6 +58,7 @@ async function handleRefresh() {
   await loadGanttData();
 }
 
+/** 初始化 */
 onMounted(loadGanttData);
 </script>
 

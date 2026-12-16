@@ -47,7 +47,6 @@ function getCellStyle(cell: NavigationBarCellProperty) {
   } as StyleValue;
 }
 
-/** 获取搜索框属性配置 */
 const getSearchProp = computed(() => (cell: NavigationBarCellProperty) => {
   return {
     height: 30,
@@ -55,7 +54,7 @@ const getSearchProp = computed(() => (cell: NavigationBarCellProperty) => {
     placeholder: cell.placeholder,
     borderRadius: cell.borderRadius,
   } as SearchProperty;
-});
+}); // 获取搜索框属性配置
 </script>
 <template>
   <div

@@ -36,7 +36,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
       loadFailed.value = false;
       return;
     }
-    // 加载数据
     const data = drawerApi.getData() as { id: number };
     if (!data?.id) {
       return;

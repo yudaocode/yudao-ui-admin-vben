@@ -34,6 +34,7 @@ async function refreshData() {
 
 watch(() => props.list, refreshData, { deep: true });
 
+/** 初始化 */
 onMounted(refreshData);
 </script>
 

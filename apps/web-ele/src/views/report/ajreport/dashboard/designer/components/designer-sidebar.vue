@@ -51,7 +51,6 @@ const emit = defineEmits([
 const layerKeyword = ref(''); // 图层筛选：按图层名称（不区分大小写）
 const layerType = ref(''); // 图层筛选：按组件类型 code，空为全部
 
-/** 当前图层里出现过的组件类型，按首次出现的顺序；名称取工具栏里的组件名 */
 const layerTypeOptions = computed(() => {
   const tools = props.widgetTools.flatMap((group) => group.list);
   const codes = [...new Set(props.layerWidget.map((item) => item.code))];
@@ -59,9 +58,9 @@ const layerTypeOptions = computed(() => {
     code,
     label: tools.find((tool) => tool.code === code)?.label ?? code,
   }));
-});
+}); // 当前图层里出现过的组件类型，按首次出现的顺序；名称取工具栏里的组件名
 
-// 选中类型的图层都被删掉后，清空类型筛选
+/** 选中类型的图层都被删掉后，清空类型筛选 */
 watch(layerTypeOptions, (options) => {
   if (
     layerType.value &&
@@ -75,7 +74,6 @@ watch(layerTypeOptions, (options) => {
 const groupTagClass =
   'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px';
 
-/** 编组序号：按图层里首次出现的顺序编为 1、2、3……，只用于图层栏区分同组 */
 const groupNumbers = computed(() => {
   const numbers = new Map<string, number>();
   props.layerWidget.forEach((item) => {
@@ -84,9 +82,8 @@ const groupNumbers = computed(() => {
     }
   });
   return numbers;
-});
+}); // 编组序号：按图层里首次出现的顺序编为 1、2、3……，只用于图层栏区分同组
 
-/** 名称包含关键字、且类型匹配的图层，带在完整列表里的下标 */
 const filteredLayers = computed(() => {
   const keyword = layerKeyword.value.trim().toLowerCase();
   return props.layerWidget
@@ -98,7 +95,7 @@ const filteredLayers = computed(() => {
           .includes(keyword) &&
         (!layerType.value || item.code === layerType.value),
     );
-});
+}); // 名称包含关键字、且类型匹配的图层，带在完整列表里的下标
 
 /** SortableJS 排序事件里用到的字段 */
 interface LayerSortEvent {

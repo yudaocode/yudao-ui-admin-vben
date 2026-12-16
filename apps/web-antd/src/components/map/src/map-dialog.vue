@@ -224,10 +224,12 @@ function handleConfirm() {
   modalApi.close();
 }
 
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('message', handleFrameMessage);
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('message', handleFrameMessage);
 });

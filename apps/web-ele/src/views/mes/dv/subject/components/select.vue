@@ -70,6 +70,7 @@ function handleChange(value: number | string | undefined) {
   );
 }
 
+/** 初始化 */
 onMounted(getList);
 </script>
 

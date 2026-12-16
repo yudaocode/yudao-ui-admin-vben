@@ -70,14 +70,13 @@ const sceneMenuItems = [
   { key: String(OA_CONTACT_SCENE_TYPE.RECEIVED), label: '共享与我' },
 ];
 
-/** 联系人分类菜单 */
 const categoryMenuItems = computed(() => [
   { key: 'all', label: '全部联系人' },
   ...categoryList.value.map((item) => ({
     key: `category-${item.id}`,
     label: item.name,
   })),
-]);
+]); // 联系人分类菜单
 
 /** 刷新表格 */
 function handleRefresh() {

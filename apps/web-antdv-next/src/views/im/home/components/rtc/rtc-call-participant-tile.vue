@@ -9,14 +9,12 @@ export interface CallParticipantVM {
   isLocal: boolean;
   videoStream?: MediaStream | null;
   audioStream?: MediaStream | null;
-  /** 等待加入；UI 显示三点动画 */
-  pending?: boolean;
+  pending?: boolean; // 等待加入；UI 显示三点动画
 }
 
 const props = defineProps<{
   participant: CallParticipantVM;
-  /** 扬声器开关；为 false 时静音该格子的远端音频 */
-  speakerEnabled: boolean;
+  speakerEnabled: boolean; // 扬声器开关；为 false 时静音该格子的远端音频
 }>();
 
 const setVideoRef = useMediaStreamElement(() => props.participant.videoStream);

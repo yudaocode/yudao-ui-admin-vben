@@ -63,7 +63,6 @@ watch(
   },
 );
 
-/** 监听计费方式变化 */
 watch(
   () => props.chargeMode,
   () => {

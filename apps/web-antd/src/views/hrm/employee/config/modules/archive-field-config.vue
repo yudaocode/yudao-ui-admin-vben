@@ -59,6 +59,7 @@ async function submitForm() {
   await getList();
 }
 
+/** 初始化 */
 onMounted(getList);
 
 defineExpose({ submitForm });

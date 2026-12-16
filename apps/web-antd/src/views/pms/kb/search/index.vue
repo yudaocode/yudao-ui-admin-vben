@@ -94,7 +94,6 @@ function highlightSummary(summary: string) {
   );
 }
 
-/** 监听路由查询条件变化 */
 watch(
   () => route.query,
   async () => {

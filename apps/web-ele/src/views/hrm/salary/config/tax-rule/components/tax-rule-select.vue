@@ -57,6 +57,7 @@ function handleChange(value: number) {
   );
 }
 
+/** 初始化 */
 onMounted(loadOptions);
 </script>
 

@@ -35,7 +35,6 @@ const getTitle = computed(
   () => `${currentUser.value?.userName || ''}的汇报明细`,
 );
 
-/** 未填明细，逾期从统计范围内的周期起始日期计算 */
 const missingRows = computed(() =>
   (currentUser.value?.missingPeriodKeys || []).map((periodKey) => {
     const periodStartTime =
@@ -62,7 +61,7 @@ const missingRows = computed(() =>
       ),
     };
   }),
-);
+); // 未填明细，逾期从统计范围内的周期起始日期计算
 
 /** 员工统计信息 */
 const detailData = computed(() => ({

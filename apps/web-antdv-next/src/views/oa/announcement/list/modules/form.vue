@@ -67,7 +67,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as OaAnnouncementRespVO;
     if (!data || !data.id) {
       return;

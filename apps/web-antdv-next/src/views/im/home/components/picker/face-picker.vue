@@ -17,16 +17,14 @@ defineOptions({ name: 'ImFacePicker' });
 
 const props = withDefaults(
   defineProps<{
-    /** full：emoji + 个人表情 + 系统包（聊天主输入用）；emoji：仅 emoji（留言 / 评论场景） */
-    mode?: FacePickerMode;
+    mode?: FacePickerMode; // full：emoji + 个人表情 + 系统包（聊天主输入用）；emoji：仅 emoji（留言 / 评论场景）
     visible: boolean;
   }>(),
   { mode: 'full' },
 );
 
 const emit = defineEmits<{
-  /** 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道 */
-  selectEmoji: [emoji: string];
+  selectEmoji: [emoji: string]; // 选中 Unicode emoji（如 😀），调用方应插入到输入框走 TEXT 通道
   /** 选中表情贴图，调用方应走 FACE 消息发送 */
   selectFace: [
     face: { height: number; name?: string; url: string; width: number },
@@ -160,6 +158,7 @@ function handleDocumentClick(e: MouseEvent) {
   }
 }
 
+/** 卸载 */
 onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick);
 });

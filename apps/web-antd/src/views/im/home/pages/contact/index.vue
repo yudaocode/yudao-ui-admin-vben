@@ -149,6 +149,7 @@ const friendUser = computed<null | User>(() => {
   };
 });
 
+/** 初始化 */
 onMounted(async () => {
   await Promise.all([
     friendStore.fetchFriendList(),

@@ -294,6 +294,7 @@ watch(
 /** 账套写权限变化时，刷新多选列和操作列 */
 watch([showCheckbox, showActions], refreshColumns);
 
+/** 初始化 */
 onMounted(() => {
   gridMounted.value = true;
   refreshColumns();

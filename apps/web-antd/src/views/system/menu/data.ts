@@ -166,9 +166,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.MENU].includes(values.type);
-        },
+        show: (values) => [SystemMenuTypeEnum.MENU].includes(values.type),
       },
     },
     {
@@ -185,9 +183,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.MENU].includes(values.type);
-        },
+        show: (values) => [SystemMenuTypeEnum.MENU].includes(values.type),
       },
     },
     {
@@ -294,9 +290,7 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '选择缓存时，则会被 `keep-alive` 缓存，必须填写「组件名称」字段',
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.MENU].includes(values.type);
-        },
+        show: (values) => [SystemMenuTypeEnum.MENU].includes(values.type),
       },
     },
   ];

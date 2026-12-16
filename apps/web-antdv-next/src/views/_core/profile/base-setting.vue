@@ -85,7 +85,6 @@ async function handleSubmit(values: Recordable<any>) {
   }
 }
 
-/** 监听 profile 变化 */
 watch(
   () => props.profile,
   (newProfile) => {

@@ -202,7 +202,7 @@ function importLocalFile() {
   });
 }
 
-// 在组件初始化时记录初始位置
+/** 记录初始位置 */
 onMounted(() => {
   initialX.value = currentX.value;
   initialY.value = currentY.value;

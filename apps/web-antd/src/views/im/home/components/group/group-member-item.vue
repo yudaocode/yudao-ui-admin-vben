@@ -28,7 +28,6 @@ defineEmits<{
 
 const avatarSize = computed(() => Math.ceil(props.height * 0.75));
 
-/** 角色标签文案：普通成员不显示，其余取 im_group_member_role 字典 label */
 const roleLabel = computed(() => {
   if (
     props.member.role === null ||
@@ -38,7 +37,7 @@ const roleLabel = computed(() => {
     return '';
   }
   return getDictLabel(DICT_TYPE.IM_GROUP_MEMBER_ROLE, props.member.role);
-});
+}); // 角色标签文案：普通成员不显示，其余取 im_group_member_role 字典 label
 
 const roleLabelClass = computed(() => {
   if (props.member.role === ImGroupMemberRole.OWNER) {

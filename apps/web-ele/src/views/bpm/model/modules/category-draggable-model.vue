@@ -79,15 +79,9 @@ const { hasAccessByCodes } = useAccess();
 const hasPermiUpdate = computed(() => {
   return hasAccessByCodes(['bpm:model:update']);
 }); // 权限校验：通过 computed 解决列表的卡顿问题
-const hasPermiDelete = computed(() => {
-  return hasAccessByCodes(['bpm:model:delete']);
-});
-const hasPermiDeploy = computed(() => {
-  return hasAccessByCodes(['bpm:model:deploy']);
-});
-const hasPermiExport = computed(() => {
-  return hasAccessByCodes(['bpm:model:export']);
-});
+const hasPermiDelete = computed(() => hasAccessByCodes(['bpm:model:delete']));
+const hasPermiDeploy = computed(() => hasAccessByCodes(['bpm:model:deploy']));
+const hasPermiExport = computed(() => hasAccessByCodes(['bpm:model:export']));
 
 const hasPermiCreate = computed(() => hasAccessByCodes(['bpm:model:create']));
 const hasPermiPdQuery = computed(() =>

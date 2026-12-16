@@ -266,6 +266,7 @@ onMounted(() => {
   gridApi.query();
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   clearTimeout(pollingTimer);
 });

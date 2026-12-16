@@ -47,19 +47,17 @@ const expenseTypeOptions = getIntDictOptions(DICT_TYPE.OA_EXPENSE_TYPE); // 费�
 // 报销金额上限 9999999999999999.99，超出双精度安全整数，取运行时可精确表示的值
 const maxPrice = 10_000_000_000_000_000;
 
-/** 票据总数 */
 const totalInvoiceCount = computed(() =>
   tableData.value.reduce((total, item) => total + (item.invoiceCount || 0), 0),
-);
+); // 票据总数
 
-/** 报销总金额 */
 const totalPrice = computed(() => {
   const totalFen = tableData.value.reduce(
     (total, item) => total + yuanToFen(item.price ?? 0),
     0,
   );
   return formatFenToYuan(totalFen);
-});
+}); // 报销总金额
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

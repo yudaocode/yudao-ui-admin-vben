@@ -64,6 +64,7 @@ function handleSelected(rows: MesCalTeamRespVO[]) {
   emit('change', row);
 }
 
+/** 初始化 */
 onMounted(loadTeamList);
 </script>
 

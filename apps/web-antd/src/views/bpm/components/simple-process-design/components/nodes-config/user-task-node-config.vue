@@ -307,12 +307,11 @@ const {
 
 const userTaskListenerRef = ref();
 
-/** 节点类型名称 */
 const nodeTypeName = computed(() => {
   return currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE
     ? '办理'
     : '审批';
-});
+}); // 节点类型名称
 
 /** 校验节点配置 */
 async function validateConfig() {
@@ -736,7 +735,7 @@ function traverseNodeWithConcurrent(
   traverseNodeWithConcurrent(node.childNode, concurrent, callback);
 }
 
-// 在组件初始化时记录初始位置
+/** 初始化 */
 onMounted(() => {
   // 固定添加发起人ID字段
   formFieldOptions.unshift({

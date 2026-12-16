@@ -85,7 +85,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     formData.value = buildEmptyFormData();
     paramFormRef.value?.clearValidate?.();
-    // 加载数据
     const data = modalApi.getData() as any;
     if (isEmpty(data)) {
       return;

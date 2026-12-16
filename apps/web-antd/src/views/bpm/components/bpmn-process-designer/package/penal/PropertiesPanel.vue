@@ -108,7 +108,6 @@ const initBpmnInstances = () => {
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-// 监听 props.bpmnModeler 然后 initModels
 watch(
   () => props.bpmnModeler,
   async () => {
@@ -216,6 +215,7 @@ const initFormOnChanged = (element: any) => {
   }
 };
 
+/** 卸载 */
 onBeforeUnmount(() => {
   const w = window as any;
   w.bpmnInstances = null;
@@ -288,6 +288,7 @@ function syncFromBusinessObject() {
   }
 }
 
+/** 初始化 */
 onMounted(syncFromBusinessObject);
 
 watch(() => props.businessObject, syncFromBusinessObject, { deep: true });

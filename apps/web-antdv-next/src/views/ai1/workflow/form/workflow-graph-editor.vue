@@ -175,10 +175,9 @@ function buildInitialGraph() {
 const initialGraph = buildInitialGraph(); // 只在创建时读取一次，之后以 Vue Flow 内部状态为准
 
 const selectedId = ref<string>(); // 选中的节点编号，右侧面板编辑该节点
-/** 选中的节点；已删除时为空 */
 const selectedNode = computed(() =>
   selectedId.value ? findNode(selectedId.value) : undefined,
-);
+); // 选中的节点；已删除时为空
 
 /** 节点卡片摘要中需要模型名称的模型类型：对话（大模型、思维导图）、图片及多媒体节点 */
 const SUMMARY_MODEL_TYPES = [
@@ -218,6 +217,7 @@ async function loadSummaryNames() {
   );
 }
 
+/** 初始化 */
 onMounted(loadSummaryNames);
 
 /** 摘要需要名称的节点类型 */
@@ -288,7 +288,6 @@ const upstreamNodes = computed(() => {
   return nodes.value.filter((node) => visited.has(node.id));
 });
 
-/** 可引用变量；条件、并行分支内的节点能否在汇合后引用，由后端校验 */
 const references = computed(() => {
   const result: string[] = [];
   const selected = selectedNode.value;
@@ -327,7 +326,7 @@ const references = computed(() => {
     }
   });
   return result;
-});
+}); // 可引用变量；条件、并行分支内的节点能否在汇合后引用，由后端校验
 
 /**
  * 连线规则（只做明确非法的提前拦截）：不允许自连、重复连线；条件节点的每个出口只能连一条边。
@@ -383,7 +382,6 @@ function handleConnect({ source, target, sourceHandle }: Connection) {
   });
 }
 
-/** 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套） */
 const targetLoopId = computed(() => {
   const node = selectedNode.value;
   if (!node) {
@@ -392,7 +390,7 @@ const targetLoopId = computed(() => {
   return node.type === AiWorkflowNodeTypeEnum.LOOP
     ? node.id
     : node.parentNode || undefined;
-});
+}); // 添加节点的目标循环：选中循环或循环体内的节点时，新节点放进该循环（循环不能嵌套）
 
 /** 添加节点：放在现有节点下方，由用户连线；目标为循环时放进循环体，排在已有体内节点右侧 */
 function handleAddNode(type: string) {

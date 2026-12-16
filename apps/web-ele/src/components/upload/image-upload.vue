@@ -62,15 +62,11 @@ const limit = computed(() =>
   props.multiple ? getUploadLimit(props.maxNumber) : 1,
 ); // 单图固定 1 张；多图为 undefined 时不限数量
 
-/** 计算当前绑定的值，优先使用 modelValue */
 const currentValue = computed(() => {
   return props.modelValue === undefined ? props.value : props.modelValue;
-});
+}); // 计算当前绑定的值，优先使用 modelValue
 
-/** 判断是否使用 modelValue */
-const isUsingModelValue = computed(() => {
-  return props.modelValue !== undefined;
-});
+const isUsingModelValue = computed(() => props.modelValue !== undefined); // 判断是否使用 modelValue
 const previewOpen = ref<boolean>(false); // 是否展示预览
 const previewImage = ref<string>(''); // 预览图片
 const previewTitle = ref<string>(''); // 预览标题

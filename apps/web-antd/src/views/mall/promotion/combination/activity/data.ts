@@ -185,9 +185,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ cellValue }) => {
-        return `¥${formatFenToYuan(cellValue)}`;
-      },
+      formatter: ({ cellValue }) => `¥${formatFenToYuan(cellValue)}`,
     },
     {
       field: 'combinationPrice',

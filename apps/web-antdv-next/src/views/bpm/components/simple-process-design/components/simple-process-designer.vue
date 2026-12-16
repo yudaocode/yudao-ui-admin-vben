@@ -72,7 +72,6 @@ const loading = ref(false);
 const formFields = ref<string[]>([]);
 const formType = ref(props.modelFormType);
 
-// 监听 modelFormType 变化
 watch(
   () => props.modelFormType,
   (newVal) => {
@@ -80,7 +79,6 @@ watch(
   },
 );
 
-// 监听 modelFormId 变化
 watch(
   () => props.modelFormId,
   async (newVal) => {
@@ -191,6 +189,7 @@ function validateNode(
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   try {
     loading.value = true;

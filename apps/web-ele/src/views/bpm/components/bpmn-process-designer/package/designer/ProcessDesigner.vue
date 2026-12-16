@@ -508,6 +508,7 @@ onMounted(() => {
   createNewDiagram(props.value);
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   if (bpmnModeler) bpmnModeler.destroy();
   emit('destroy', bpmnModeler);

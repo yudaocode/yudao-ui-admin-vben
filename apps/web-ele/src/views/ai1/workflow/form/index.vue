@@ -184,6 +184,7 @@ async function handleStepClick(index: number) {
   }
 }
 
+/** 初始化 */
 onMounted(initData);
 </script>
 

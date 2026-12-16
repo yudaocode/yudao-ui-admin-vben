@@ -66,7 +66,6 @@ const [Modal, modalApi] = useVbenModal({
       interviewId.value = 0;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       interview: HrmRecruitInterviewRespVO;
       result?: number;

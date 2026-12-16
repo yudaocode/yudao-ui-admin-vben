@@ -74,6 +74,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleProcessList();
   filteredList.value = allList.value;

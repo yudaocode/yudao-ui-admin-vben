@@ -62,7 +62,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as HrmRecruitCandidateRespVO;
     if (!data?.id) {
       await formApi.setValues({ resumeUrls: [], sex: 1 });

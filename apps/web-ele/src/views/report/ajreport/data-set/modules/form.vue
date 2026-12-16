@@ -94,18 +94,16 @@ const transforms = ref<TransformRow[]>([]);
 const activeTab = ref('params');
 const testedConfig = ref<string>(); // 测试通过时实际发出的取数配置（JSON）；保存时须与当前配置一致
 
-/** 所选数据源的执行方式；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明 */
 const sourceFamily = computed<AjDataSourceFamily | undefined>(() =>
   getDataSourceFamily(
     dataSources.value.find((item) => item.code === currentSourceCode.value)
       ?.type,
   ),
-);
+); // 所选数据源的执行方式；未选择、或不在精简列表里（如已停用）时为 undefined，只给通用说明
 const isJdbc = computed(
   () => sourceFamily.value === AJ_DATA_SOURCE_FAMILY.JDBC,
 );
 
-/** MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑 */
 const queryExample = computed(() => {
   if (sourceFamily.value === AJ_DATA_SOURCE_FAMILY.MONGODB) {
     return AJ_MONGODB_QUERY_EXAMPLE;
@@ -114,7 +112,7 @@ const queryExample = computed(() => {
     return AJ_REDIS_QUERY_EXAMPLE;
   }
   return undefined;
-});
+}); // MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑
 const queryTip = computed(() => getQueryEditorTip(sourceFamily.value));
 
 /**
@@ -162,7 +160,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-// 查询内容的标题：MongoDB、Redis 是 JSON 查询配置
+/** 查询内容的标题：MongoDB、Redis 是 JSON 查询配置 */
 watch(queryExample, (example) => {
   formApi.updateSchema([
     { fieldName: 'query', label: example ? '查询配置' : '查询SQL' },

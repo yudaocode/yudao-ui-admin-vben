@@ -20,7 +20,6 @@ const props = defineProps<{
 
 const config = defineModel<Record<string, any>>('config', { required: true });
 
-/** 两种节点的差异：模型类型、文件说明、输出的记录编号字段 */
 const meta = computed(() =>
   props.type === AiWorkflowNodeTypeEnum.ASR
     ? {
@@ -41,10 +40,9 @@ const meta = computed(() =>
         recordName: '我的图片识别',
         idField: 'ocrId',
       },
-);
+); // 两种节点的差异：模型类型、文件说明、输出的记录编号字段
 const timeout = computed(() => WORKFLOW_MEDIA_TIMEOUTS[props.type]!);
-/** 记录编号的引用写法，例如 {{节点编号.ocrId}} */
-const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`);
+const idReference = computed(() => `{{ 节点编号.${meta.value.idField} }}`); // 记录编号的引用写法，例如 {{节点编号.ocrId}}
 
 /** 点击变量：追加到文件地址 */
 function handleInsert(reference: string) {

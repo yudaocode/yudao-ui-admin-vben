@@ -26,7 +26,6 @@ interface FileNode {
   children?: FileNode[];
 }
 
-/** 组件状态 */
 const loading = ref(false);
 const fileTree = ref<FileNode[]>([]);
 const previewFiles = ref<CodegenPreviewRespVO[]>([]);

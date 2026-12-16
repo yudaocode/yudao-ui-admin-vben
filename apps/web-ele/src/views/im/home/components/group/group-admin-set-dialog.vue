@@ -13,8 +13,7 @@ import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 defineOptions({ name: 'ImGroupAdminSetDialog' });
 
 const emit = defineEmits<{
-  /** 管理员变更成功；父侧通常用来 reload 群数据 */
-  reload: [];
+  reload: []; // 管理员变更成功；父侧通常用来 reload 群数据
 }>();
 
 const visible = ref(false);
@@ -29,13 +28,10 @@ const selectedIds = ref<number[]>([]);
 defineExpose({
   /** 打开设置管理员弹窗：reset → 灌参 → visible=true */
   open(opts: {
-    /** 当前管理员 userId 列表（默认勾选） */
-    currentAdminIds: number[];
+    currentAdminIds: number[]; // 当前管理员 userId 列表（默认勾选）
     groupId: number;
-    /** 隐藏 userId（群主） */
-    hideIds?: number[];
-    /** 已选数上限；不传走 GROUP_ADMIN_MAX_COUNT */
-    maxSize?: number;
+    hideIds?: number[]; // 隐藏 userId（群主）
+    maxSize?: number; // 已选数上限；不传走 GROUP_ADMIN_MAX_COUNT
     members: GroupMemberLite[];
   }) {
     groupId.value = opts.groupId;

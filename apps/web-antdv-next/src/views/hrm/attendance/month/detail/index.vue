@@ -94,6 +94,7 @@ async function getDetail() {
   }
 }
 
+/** 初始化 */
 onMounted(getDetail);
 
 watch([employeeId, year, month], getDetail);

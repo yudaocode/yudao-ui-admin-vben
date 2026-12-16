@@ -31,7 +31,6 @@ const props = withDefaults(defineProps<Props>(), {
   purchaseSummary: () => ({}),
 });
 
-/** 概览数据 */
 const overviewItems = computed<AnalysisOverviewItem[]>(() => [
   {
     icon: SvgCardIcon,
@@ -61,7 +60,7 @@ const overviewItems = computed<AnalysisOverviewItem[]>(() => [
     totalValue: props.purchaseSummary?.yearPrice || 0,
     value: props.saleSummary?.yearPrice || 0,
   },
-]);
+]); // 概览数据
 </script>
 
 <template>

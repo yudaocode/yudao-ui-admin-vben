@@ -86,7 +86,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { date?: string };
     const date = data?.date || dayjs().format('YYYY-MM-DD');
     await formApi.reset();

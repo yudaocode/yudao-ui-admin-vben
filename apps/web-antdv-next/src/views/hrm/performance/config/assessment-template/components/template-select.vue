@@ -48,6 +48,7 @@ watch(modelValue, async (id) => {
   if (id) await ensureSelectedOption(id);
 });
 
+/** 初始化 */
 onMounted(loadOptions);
 </script>
 

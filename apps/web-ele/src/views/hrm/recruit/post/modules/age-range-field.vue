@@ -12,8 +12,7 @@ const props = defineProps<{
   formApi?: {
     setFieldValue: (field: string, value: unknown) => Promise<void> | void;
   };
-  /** 最小年龄（对应表单字段 minAge） */
-  modelValue?: null | number;
+  modelValue?: null | number; // 最小年龄（对应表单字段 minAge）
   /** 当前表单全部值，用于读取 maxAge / ageUnlimited */
   values?: {
     ageUnlimited?: boolean;

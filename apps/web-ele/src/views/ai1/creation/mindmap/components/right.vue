@@ -85,6 +85,7 @@ const STATUS_TAGS: Record<
 };
 const statusTag = computed(() => STATUS_TAGS[props.status || '']);
 
+/** 初始化 */
 onMounted(() => {
   updateHeight();
   // 画布高度随容器变化
@@ -104,6 +105,7 @@ onMounted(() => {
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   resizeObserver = null;

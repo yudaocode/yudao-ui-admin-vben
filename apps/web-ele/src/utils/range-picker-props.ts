@@ -22,9 +22,7 @@ export function getRangePickerDefaultProps() {
     shortcuts: [
       {
         text: $t('utils.rangePicker.today'),
-        value: () => {
-          return [dayjs().startOf('day'), dayjs().endOf('day')];
-        },
+        value: () => [dayjs().startOf('day'), dayjs().endOf('day')],
       },
       {
         text: $t('utils.rangePicker.yesterday'),
@@ -55,9 +53,7 @@ export function getRangePickerDefaultProps() {
       },
       {
         text: $t('utils.rangePicker.thisWeek'),
-        value: () => {
-          return [dayjs().startOf('week'), dayjs().endOf('day')];
-        },
+        value: () => [dayjs().startOf('week'), dayjs().endOf('day')],
       },
       {
         text: $t('utils.rangePicker.lastWeek'),
@@ -65,9 +61,7 @@ export function getRangePickerDefaultProps() {
       },
       {
         text: $t('utils.rangePicker.thisMonth'),
-        value: () => {
-          return [dayjs().startOf('month'), dayjs().endOf('day')];
-        },
+        value: () => [dayjs().startOf('month'), dayjs().endOf('day')],
       },
     ],
   };

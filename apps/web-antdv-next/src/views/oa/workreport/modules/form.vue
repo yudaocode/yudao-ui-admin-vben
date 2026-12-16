@@ -60,7 +60,6 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['工作汇报']);
 });
 
-/** 已完成工作的表格列 */
 const workItemColumns = computed(() => {
   const columns: any[] = [
     { key: 'index', title: '序号', width: 60, align: 'center' },
@@ -71,9 +70,8 @@ const workItemColumns = computed(() => {
     columns.push({ key: 'action', title: '操作', width: 80, align: 'center' });
   }
   return columns;
-});
+}); // 已完成工作的表格列
 
-/** 工作计划的表格列 */
 const planItemColumns = computed(() => {
   const columns: any[] = [
     { key: 'index', title: '序号', width: 60, align: 'center' },
@@ -83,7 +81,7 @@ const planItemColumns = computed(() => {
     columns.push({ key: 'action', title: '操作', width: 80, align: 'center' });
   }
   return columns;
-});
+}); // 工作计划的表格列
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

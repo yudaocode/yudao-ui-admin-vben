@@ -97,6 +97,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesProWorkOrderRespVO>,
 });
 
+/** 初始化 */
 onMounted(loadGanttPreview);
 </script>
 

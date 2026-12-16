@@ -36,6 +36,7 @@ async function getQuitInfo() {
   }
 }
 
+/** 初始化 */
 onMounted(getQuitInfo);
 
 defineExpose({ getQuitInfo });

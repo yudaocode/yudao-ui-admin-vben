@@ -163,7 +163,6 @@ const [Modal, modalApi] = useVbenModal({
       activeKey.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as IotDeviceRespVO;
     if (!data || !data.id) {
       return;

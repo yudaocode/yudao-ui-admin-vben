@@ -30,13 +30,12 @@ const userStore = useUserStore(); // 当前用户信息
 const formData = ref<OaScheduleRespVO>(); // 日程详情
 const modalOpened = ref(false); // 弹窗是否打开，关闭后不继续标记已读
 
-/** 是否允许修改，仅创建人且有修改权限时展示 */
 const canEdit = computed(() => {
   return (
     formData.value?.creator === String(userStore.userInfo?.id) &&
     hasAccessByCodes(['oa:schedule:update'])
   );
-});
+}); // 是否允许修改，仅创建人且有修改权限时展示
 
 /** 参与人阅读情况表格列 */
 const participantColumns: TableColumnsType<OaScheduleParticipant> = [
@@ -70,7 +69,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;

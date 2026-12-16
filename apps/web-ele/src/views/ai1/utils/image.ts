@@ -42,25 +42,17 @@ export interface ImageAdvancedField {
 
 export interface ImageModelCapability {
   client: string; // 客户端标识，例如 OPENAI_IMAGE、ARK_SEEDREAM
-  /** 尺寸方式：fixed 固定尺寸；pixel 像素宽高（可选自定义）；tier 尺寸档位 */
-  sizeMode: 'fixed' | 'pixel' | 'tier';
-  /** 可选尺寸（fixed / pixel），格式 宽x高 */
-  sizes?: string[];
-  /** 自定义像素范围（pixel）；为空表示不开放自定义 */
-  custom?: { max: number; min: number; step: number };
-  /** 尺寸档位（tier） */
-  tiers?: string[];
-  /** 画质（OpenAI） */
-  qualities?: string[];
+  sizeMode: 'fixed' | 'pixel' | 'tier'; // 尺寸方式：fixed 固定尺寸；pixel 像素宽高（可选自定义）；tier 尺寸档位
+  sizes?: string[]; // 可选尺寸（fixed / pixel），格式 宽x高
+  custom?: { max: number; min: number; step: number }; // 自定义像素范围（pixel）；为空表示不开放自定义
+  tiers?: string[]; // 尺寸档位（tier）
+  qualities?: string[]; // 画质（OpenAI）
   promptMax: number;
   negativePrompt: boolean;
-  /** 参考图：max = 0 不显示；accept 为文件后缀 */
-  reference: { accept?: string[]; max: number; maxMb?: number };
+  reference: { accept?: string[]; max: number; maxMb?: number }; // 参考图：max = 0 不显示；accept 为文件后缀
   advanced?: ImageAdvancedField[];
-  /** 固定参数：只读展示（Seedream） */
-  fixed?: { name: string; note: string; value: string }[];
-  /** 写法建议（Seedream） */
-  guide?: string[];
+  fixed?: { name: string; note: string; value: string }[]; // 固定参数：只读展示（Seedream）
+  guide?: string[]; // 写法建议（Seedream）
   status?: { blocked?: string; legacy?: string };
 }
 

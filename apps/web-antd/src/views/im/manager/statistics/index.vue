@@ -27,6 +27,7 @@ async function loadOverview() {
   }
 }
 
+/** 初始化 */
 onMounted(loadOverview);
 </script>
 

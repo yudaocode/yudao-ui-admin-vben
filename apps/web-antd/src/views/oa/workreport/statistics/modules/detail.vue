@@ -35,7 +35,6 @@ const getTitle = computed(
   () => `${currentUser.value?.userName || ''}的汇报明细`,
 );
 
-/** 未填明细，逾期从统计范围内的周期起始日期计算 */
 const missingRows = computed(() =>
   (currentUser.value?.missingPeriodKeys || []).map((periodKey) => {
     const periodStartTime =
@@ -62,7 +61,7 @@ const missingRows = computed(() =>
       ),
     };
   }),
-);
+); // 未填明细，逾期从统计范围内的周期起始日期计算
 
 /** 员工统计信息 */
 const detailData = computed(() => ({
@@ -91,7 +90,6 @@ const submittedColumns: any[] = [
   },
 ];
 
-/** 未填明细的表格列 */
 const missingColumns = computed(() => {
   const columns: any[] = [{ key: 'index', title: '序号', width: 60 }];
   if (queryParams.value.type !== OA_WORK_REPORT_TYPE.DAILY) {
@@ -127,7 +125,7 @@ const missingColumns = computed(() => {
     width: 110,
   });
   return columns;
-});
+}); // 未填明细的表格列
 
 const [Descriptions] = useDescription({
   bordered: true,

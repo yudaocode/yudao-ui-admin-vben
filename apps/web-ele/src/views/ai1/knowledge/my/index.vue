@@ -145,6 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<AiKnowledgeRespVO>,
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   clearTimeout(indexPollingTimer);
 });

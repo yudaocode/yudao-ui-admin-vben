@@ -277,17 +277,20 @@ function cleanupStream() {
   mediaStream = null;
 }
 
+/** 初始化 */
 onMounted(() => {
   if (props.modelValue) {
     document.addEventListener('click', handleDocumentClick);
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   disposed = true;
   resetAll();
 });
 
+/** 卸载 */
 onUnmounted(() => {
   document.removeEventListener('click', handleDocumentClick);
 });

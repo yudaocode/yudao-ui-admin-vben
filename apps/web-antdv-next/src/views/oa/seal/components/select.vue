@@ -36,7 +36,6 @@ const list = ref<OaSealRespVO[]>([]); // 可申请的印章列表
 const loading = ref(false); // 列表的加载中
 const currentSeal = ref<OaSealRespVO>(); // 已选印章，用于搜索结果之外的回显
 
-/** 下拉印章，已选印章不在搜索结果中时补充回显 */
 const sealOptions = computed(() => {
   const seals = [...list.value];
   const selected = currentSeal.value;
@@ -48,15 +47,14 @@ const sealOptions = computed(() => {
     seals.unshift(selected);
   }
   return seals;
-});
+}); // 下拉印章，已选印章不在搜索结果中时补充回显
 
-/** 下拉选项 */
 const options = computed(() =>
   sealOptions.value.map((seal) => ({
     value: seal.id!,
     label: `${seal.no} / ${seal.name}`,
   })),
-);
+); // 下拉选项
 
 /** 选中变化 */
 function handleChange(value: unknown) {

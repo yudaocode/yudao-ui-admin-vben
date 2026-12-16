@@ -91,6 +91,7 @@ function invalidatePreview() {
   scorePreview.value = undefined;
 }
 
+/** 卸载 */
 onBeforeUnmount(() => {
   document.body.classList.remove('hrm-performance-review-open');
   invalidatePreview();

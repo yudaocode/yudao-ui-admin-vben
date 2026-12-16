@@ -33,12 +33,9 @@ defineOptions({ name: 'ImReplyPreview' });
 
 const props = withDefaults(
   defineProps<{
-    /** 气泡内为 true 支持点击跳转,输入条为 false */
-    clickable?: boolean;
-    /** 输入条为 true 显示 × 关闭按钮 */
-    closable?: boolean;
-    /** 自己发送的气泡为 true，把竖线镜像到右侧，与气泡同侧 */
-    mirrored?: boolean;
+    clickable?: boolean; // 气泡内为 true 支持点击跳转,输入条为 false
+    closable?: boolean; // 输入条为 true 显示 × 关闭按钮
+    mirrored?: boolean; // 自己发送的气泡为 true，把竖线镜像到右侧，与气泡同侧
     quote: QuoteMessage;
   }>(),
   {
@@ -58,7 +55,6 @@ const MAX_TEXT_PREVIEW_LEN = 60; // 文本摘要在引用块里展示的最大�
 const conversationStore = useConversationStore();
 const messageStore = useMessageStore();
 
-/** 在当前会话消息列表里查找原消息,仅用于实时判断是否已撤回;摘要 / 缩略图都从 quote.content 直接派生 */
 const liveMessage = computed(() => {
   const conversation = conversationStore.activeConversation;
   if (!conversation || !props.quote.messageId) {
@@ -69,12 +65,11 @@ const liveMessage = computed(() => {
       getClientConversationId(conversation.type, conversation.targetId),
     )
     .find((message) => message.id === props.quote.messageId);
-});
+}); // 在当前会话消息列表里查找原消息,仅用于实时判断是否已撤回;摘要 / 缩略图都从 quote.content 直接派生
 
-/** 命中本地缓存且 type === RECALL 才判定为已撤回;不在缓存的当快照仍有效 */
 const isRecalled = computed(
   () => liveMessage.value?.type === ImContentType.RECALL,
-);
+); // 命中本地缓存且 type === RECALL 才判定为已撤回;不在缓存的当快照仍有效
 
 const senderName = computed(() => {
   const conversation = conversationStore.activeConversation;
@@ -119,7 +114,6 @@ const textPreview = computed(() => {
 
 const fileIcon = computed(() => getFileIconInfo(parsedPayload.value?.name)); // 文件 icon：按扩展名挑色，跟主气泡渲染同源
 
-/** 缩略图 URL：图片 / 视频 / 表情贴图 / 频道素材封面从 quote.content 直接取，不依赖本地缓存 */
 const thumbnailUrl = computed<string | undefined>(() => {
   if (isRecalled.value) {
     return undefined;
@@ -135,7 +129,7 @@ const thumbnailUrl = computed<string | undefined>(() => {
     return parsedPayload.value?.url;
   }
   return undefined;
-});
+}); // 缩略图 URL：图片 / 视频 / 表情贴图 / 频道素材封面从 quote.content 直接取，不依赖本地缓存
 
 /** 仅 clickable 且未撤回时触发跳转 */
 function onClick() {

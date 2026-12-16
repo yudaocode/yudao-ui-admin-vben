@@ -18,6 +18,7 @@ watch(
   { deep: true },
 );
 
+/** 初始化 */
 onMounted(() => renderEcharts(props.options));
 </script>
 

@@ -74,9 +74,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'redeemedQuantity',
       title: '已兑换数量',
       minWidth: 100,
-      formatter: ({ row }) => {
-        return (row.totalStock || 0) - (row.stock || 0);
-      },
+      formatter: ({ row }) => (row.totalStock || 0) - (row.stock || 0),
     },
     {
       field: 'createTime',

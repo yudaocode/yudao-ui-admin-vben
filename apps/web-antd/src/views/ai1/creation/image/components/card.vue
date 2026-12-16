@@ -65,7 +65,6 @@ function handleReload() {
   imageKey.value++;
 }
 
-/** Midjourney 按钮：只在成功后展示；换脸结果没有 U / V；CustomZoom 本期隐藏 */
 const buttons = computed<AiImageMidjourneyButton[]>(() => {
   if (props.image.status !== AiImageStatusEnum.SUCCESS) {
     return [];
@@ -73,7 +72,7 @@ const buttons = computed<AiImageMidjourneyButton[]>(() => {
   return (props.image.midjourneyOptions?.buttons || []).filter(
     (button) => !isMjHiddenButton(button.customId),
   );
-});
+}); // Midjourney 按钮：只在成功后展示；换脸结果没有 U / V；CustomZoom 本期隐藏
 const gridButtons = computed(() =>
   props.image.mode === AiImageModeEnum.MIDJOURNEY_SWAP_FACE
     ? []

@@ -22,14 +22,13 @@ const emit = defineEmits<{
   'update:modelValue': [value: string];
 }>();
 
-/** 内部 v-model 适配 ElColorPicker，避免对外抛出 null */
 const color = computed({
   get: () => props.modelValue || '',
   set: (value: null | string | undefined) => {
     emit('update:modelValue', value ?? '');
     emit('change', value ?? '');
   },
-});
+}); // 内部 v-model 适配 ElColorPicker，避免对外抛出 null
 </script>
 
 <template>

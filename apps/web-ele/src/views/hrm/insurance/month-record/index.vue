@@ -111,6 +111,7 @@ function isLatestEditableRecord(row: HrmInsuranceMonthRecordRespVO) {
   );
 }
 
+/** 初始化 */
 onMounted(async () => {
   await loadLatestRecord();
   if (latestRecord.value?.year) {

@@ -325,6 +325,7 @@ const [HttpHeaderEditorModal, httpHeaderEditorApi] = useVbenModal({
   connectedComponent: HttpHeaderEditor,
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });

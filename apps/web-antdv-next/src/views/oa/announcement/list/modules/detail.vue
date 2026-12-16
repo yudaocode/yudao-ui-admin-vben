@@ -29,7 +29,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number; markAsRead?: boolean };
     if (!data?.id) {
       return;

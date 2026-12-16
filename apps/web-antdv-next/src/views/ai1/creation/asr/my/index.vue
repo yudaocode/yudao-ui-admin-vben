@@ -397,12 +397,14 @@ onMounted(() => {
 onActivated(() => {
   active = true;
 });
+
 /** 失活（缓存页离开）：放弃进行中的录音，暂停试听 */
 onDeactivated(() => {
   cancelRecord();
   audioRef.value?.pause();
   active = false;
 });
+
 /** 销毁：放弃进行中的录音，释放麦克风和预览地址 */
 onBeforeUnmount(() => {
   cancelRecord();

@@ -54,13 +54,12 @@ const selectedDate = ref(dayjs().format('YYYY-MM-DD'));
 const calendarItems = ref<HrmHomeCalendarItemRespVO[]>([]);
 const showAllEvents = ref(false);
 
-/** ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date */
 const calendarValue = computed({
   get: () => calendarDate.value.toDate(),
   set: (val: Date) => {
     calendarDate.value = dayjs(val);
   },
-});
+}); // ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date
 
 const [PersonalNoteFormModal, personalNoteFormModalApi] = useVbenModal({
   connectedComponent: PersonalNoteForm,

@@ -84,7 +84,6 @@ async function validateExtendSeconds(_rule: Rule, value?: null | number) {
   }
 }
 
-/** 表单规则：显式声明返回类型，避免各分支的对象字面量推断成带可选 undefined 属性的联合类型 */
 const formRules = computed((): Record<string, Rule[]> => {
   if (extendSource.value) {
     return {
@@ -107,7 +106,7 @@ const formRules = computed((): Record<string, Rule[]> => {
       : [{ required: true, message: '请输入歌词', trigger: 'blur' }],
     title: [{ required: true, message: '请输入歌曲名称', trigger: 'blur' }],
   };
-});
+}); // 表单规则：显式声明返回类型，避免各分支的对象字面量推断成带可选 undefined 属性的联合类型
 
 // ========== 模型 ==========
 

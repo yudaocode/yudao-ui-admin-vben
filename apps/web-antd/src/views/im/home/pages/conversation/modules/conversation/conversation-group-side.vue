@@ -91,18 +91,16 @@ function handleOpenInvite() {
 }
 
 const myId = computed(() => getCurrentUserId());
-/** 历史退群群：禁所有群操作入口（邀请 / 移出 / 改资料 / 禁言 / 审批 / 退出等），只保留展示；props.group 是 GroupLite 无 joinStatus，回 store 取全量 */
 const isQuitGroup = computed(() => {
   const id = props.group?.id;
   return !isUndefined(id) && isGroupQuit(groupStore.getGroup(id));
-});
+}); // 历史退群群：禁所有群操作入口（邀请 / 移出 / 改资料 / 禁言 / 审批 / 退出等），只保留展示；props.group 是 GroupLite 无 joinStatus，回 store 取全量
 const isOwner = computed(
   () => !isQuitGroup.value && props.group?.ownerId === myId.value,
 );
-/** 当前用户在群里的角色（来自 props.members 的 me 行）；用于判定是否可移出他人 */
 const myRole = computed(
   () => props.members.find((m) => m.userId === myId.value)?.role,
-);
+); // 当前用户在群里的角色（来自 props.members 的 me 行）；用于判定是否可移出他人
 const isOwnerOrAdmin = computed(
   () =>
     !isQuitGroup.value &&
@@ -110,7 +108,6 @@ const isOwnerOrAdmin = computed(
       myRole.value === ImGroupMemberRole.ADMIN),
 ); // 群主或管理员：在抽屉里有 "移出群成员" 入口；历史退群群一律视为无权限
 
-/** 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定） */
 const visibleMembers = computed(() => {
   return props.members
     .filter(
@@ -123,7 +120,7 @@ const visibleMembers = computed(() => {
       const roleB = b.role ?? ImGroupMemberRole.NORMAL;
       return roleA === roleB ? compareId(a.userId, b.userId) : roleA - roleB;
     });
-});
+}); // 排除已退群成员 + 关键字过滤；按角色排序：群主→管理员→普通成员（同角色按 userId 稳定）
 
 const moreMembersHidden = computed(
   () =>
@@ -137,7 +134,7 @@ const displayMembers = computed(() =>
     : visibleMembers.value,
 );
 
-// 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开）
+/** 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开） */
 watch(visible, (v) => {
   if (!v) {
     searchText.value = '';
@@ -156,7 +153,7 @@ const editNotice = ref('');
 const editRemark = ref('');
 const editGroupRemark = ref('');
 
-// popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值
+/** popover 弹出时把当前值灌进编辑态，避免上次未保存的脏值 */
 watch(namePopoverVisible, (v) => {
   if (v) editName.value = props.group?.name || '';
 });
@@ -173,7 +170,7 @@ watch(groupRemarkPopoverVisible, (v) => {
   if (v) editGroupRemark.value = props.group?.groupRemark || '';
 });
 
-// 抽屉关闭时清掉所有 popover，避免下次打开仍弹着
+/** 抽屉关闭时清掉所有 popover，避免下次打开仍弹着 */
 watch(visible, (v) => {
   if (!v) {
     namePopoverVisible.value = false;

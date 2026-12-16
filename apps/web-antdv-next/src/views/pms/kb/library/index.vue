@@ -55,13 +55,12 @@ const groupId = ref<number>();
 const moveTargetGroupList = computed(() =>
   groupList.value.filter((group) => group.type !== PmsKnowledgeGroupType.ALL),
 ); // 可移动到的分组
-/** antdv-next Tabs 的 activeKey 为字符串，查询参数保留原分组编号 */
 const activeGroupKey = computed({
   get: () => (groupId.value === undefined ? undefined : String(groupId.value)),
   set: (key?: string) => {
     groupId.value = key === undefined ? undefined : parseId(key);
   },
-});
+}); // antdv-next Tabs 的 activeKey 为字符串，查询参数保留原分组编号
 
 const [KnowledgeLibraryFormModal, knowledgeLibraryFormModalApi] = useVbenModal({
   destroyOnClose: true,

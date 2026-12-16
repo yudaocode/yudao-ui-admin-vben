@@ -196,6 +196,7 @@ watch(
   { deep: true },
 );
 
+/** 初始化 */
 onMounted(() => {
   initGantt();
   if (props.tasks?.length) {
@@ -203,6 +204,7 @@ onMounted(() => {
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   if (ganttInited.value) {
     gantt.clearAll();

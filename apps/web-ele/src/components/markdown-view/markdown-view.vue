@@ -60,12 +60,11 @@ const md = computed(
     }),
 );
 
-/** 渲染 markdown，经 DOMPurify 净化后输出，开启内嵌 HTML 时不保留脚本、事件和危险协议 */
 const renderedMarkdown = computed(() => {
   // 每次渲染重新收集复制原文，序号与本次输出的代码块一一对应
   copyTexts = [];
   return md.value.render(props.content);
-});
+}); // 渲染 markdown，经 DOMPurify 净化后输出，开启内嵌 HTML 时不保留脚本、事件和危险协议
 
 /** 初始化 */
 onMounted(async () => {

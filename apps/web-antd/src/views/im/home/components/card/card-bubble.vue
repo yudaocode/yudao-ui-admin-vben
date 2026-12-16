@@ -11,8 +11,7 @@ defineOptions({ name: 'ImCardBubble' });
 
 const props = withDefaults(
   defineProps<{
-    /** 名片数据；CardMessage（接收侧消息体）或 CardTarget（发送侧预览）共用结构 */
-    card: CardMessage | CardTarget;
+    card: CardMessage | CardTarget; // 名片数据；CardMessage（接收侧消息体）或 CardTarget（发送侧预览）共用结构
     /** 是否显示 cursor: pointer；调用方负责绑 @click 监听 */
     clickable?: boolean;
   }>(),

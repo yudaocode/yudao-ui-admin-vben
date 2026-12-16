@@ -121,6 +121,7 @@ async function createLoginQrcode() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   if (isTenantEnable() && !isPositiveId(accessStore.tenantId)) {
     void router.replace(loginPath.value);
@@ -128,6 +129,8 @@ onMounted(() => {
   }
   void createLoginQrcode();
 });
+
+/** 卸载 */
 onBeforeUnmount(() => stopPolling());
 </script>
 

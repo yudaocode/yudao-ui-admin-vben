@@ -94,13 +94,12 @@ const calendarTitle = computed(() =>
 ); // 当前视图标题
 const calendarList = ref<OaScheduleRespVO[]>([]); // 当前视图日程列表
 
-/** ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date */
 const calendarValue = computed({
   get: () => calendarDate.value.toDate(),
   set: (val: Date) => {
     calendarDate.value = dayjs(val);
   },
-});
+}); // ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date
 
 const calendarScheduleMap = computed(() => {
   const result = new Map<string, OaScheduleRespVO[]>();

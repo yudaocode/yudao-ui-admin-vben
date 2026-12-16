@@ -84,7 +84,6 @@ const [Modal, modalApi] = useVbenModal({
       roomName.value = '';
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as OaMeetingRoomBookingRespVO;
     if (!data || !data.id) {
       return;

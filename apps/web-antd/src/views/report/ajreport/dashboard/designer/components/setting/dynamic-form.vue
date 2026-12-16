@@ -123,7 +123,6 @@ const toInputNumber = (val: any) => {
   return Number.isNaN(num) ? undefined : num;
 };
 
-/** 当前配置项里的图片位（image-select）名称，按配置顺序；多于一个（如轮播图的图片1 ~ 图片6）时图片库可多选 */
 const imageSlotNames = computed(() =>
   (props.options || [])
     .filter(
@@ -131,7 +130,7 @@ const imageSlotNames = computed(() =>
         isShowForm(item, '[object Object]') && item.type === 'image-select',
     )
     .map((item) => item.name),
-);
+); // 当前配置项里的图片位（image-select）名称，按配置顺序；多于一个（如轮播图的图片1 ~ 图片6）时图片库可多选
 
 /** 图片库多选：从当前图片位起按选中顺序依次填入后面的图片位，超出图片位个数的不填并提示，填完一次性回传 */
 const fillImageSlots = (name: string, urls: string[]) => {

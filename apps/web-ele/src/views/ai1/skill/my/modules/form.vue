@@ -62,7 +62,6 @@ const [Modal, modalApi] = useVbenModal({
     if (!data || !data.id) {
       return;
     }
-    // 加载数据
     modalApi.lock();
     try {
       formData.value = await getSkill(data.id);

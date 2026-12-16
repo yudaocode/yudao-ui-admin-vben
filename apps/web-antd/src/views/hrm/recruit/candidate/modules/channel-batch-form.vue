@@ -54,7 +54,6 @@ const [Modal, modalApi] = useVbenModal({
       candidateIds.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { ids: number[] };
     if (!data) {
       return;

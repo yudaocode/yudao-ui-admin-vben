@@ -45,18 +45,19 @@ const allLoaded = computed(
   () => displayItems.value.length >= props.items.length,
 );
 
-/** 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示 */
 const showFooter = computed(
   () => allLoaded.value && props.items.length > props.pageSize,
-);
+); // 仅当超过一页时才显示「已到底部」，避免短列表也出现这条提示
 
 let wrapEl: HTMLElement | null = null;
 
+/** 初始化 */
 onMounted(() => {
   wrapEl = scrollbarRef.value;
   wrapEl?.addEventListener('scroll', onScroll);
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   wrapEl?.removeEventListener('scroll', onScroll);
 });

@@ -4,8 +4,6 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { getSimplePropertyList } from '#/api/mall/product/property';
 import { getRangePickerDefaultProps } from '#/utils';
 
-// ============================== 属性 ==============================
-
 /** 属性新增/修改的表单 */
 export function usePropertyFormSchema(): VbenFormSchema[] {
   return [
@@ -93,8 +91,6 @@ export function usePropertyGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
-
-// ============================== 属性值 ==============================
 
 /** 属性值新增/修改的表单 */
 export function useValueFormSchema(): VbenFormSchema[] {

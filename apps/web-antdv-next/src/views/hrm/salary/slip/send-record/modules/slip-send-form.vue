@@ -72,7 +72,6 @@ const [TemplateFormModal, templateFormModalApi] = useVbenModal({
 });
 
 const selectedEmployeeIds = computed(() => [...selectedEmployeeIdSet.value]);
-/** 筛选条件已搜索且查询成功时，才允许全部发放 */
 const canSendAll = computed(() => {
   const applied = employeeQueryApplied.value;
   const draft = employeeQueryDraft.value;
@@ -83,7 +82,7 @@ const canSendAll = computed(() => {
     applied.search === draft.search &&
     applied.sent === draft.sent
   );
-});
+}); // 筛选条件已搜索且查询成功时，才允许全部发放
 const selectedTemplate = computed(() =>
   templateList.value.find(
     (template) => template.id === selectedTemplateId.value,

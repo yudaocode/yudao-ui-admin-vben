@@ -36,23 +36,17 @@ import TipSegments from './tip-segments.vue';
 defineOptions({ name: 'ImMessageBubble' });
 
 const props = defineProps<{
-  /** 消息 content（JSON 字符串） */
-  content: string;
+  content: string; // 消息 content（JSON 字符串）
   /** TEXT 气泡的 @ mention 候选名字；不传则文本里的 @xxx 退化为普通文本 */
   mentions?: MentionCandidate[];
-  /** 是否自己发送，影响气泡配色（绿底 vs 灰底） */
-  selfSend?: boolean;
-  /** 内容类型，对齐 ImContentType */
-  type: number;
-  /** 媒体上传进度（0-100）；非 null 即视为上传中，渲染遮罩 / 进度条 */
-  uploadProgress?: null | number;
+  selfSend?: boolean; // 是否自己发送，影响气泡配色（绿底 vs 灰底）
+  type: number; // 内容类型，对齐 ImContentType
+  uploadProgress?: null | number; // 媒体上传进度（0-100）；非 null 即视为上传中，渲染遮罩 / 进度条
 }>();
 
 const emit = defineEmits<{
-  /** 名片点击：调用方决定弹卡片 / 跳群等行为 */
-  clickCard: [card: CardMessage, e: MouseEvent];
-  /** 合并消息气泡点击：调用方决定开 dialog 或栈内 push */
-  openMerge: [content: string];
+  clickCard: [card: CardMessage, e: MouseEvent]; // 名片点击：调用方决定弹卡片 / 跳群等行为
+  openMerge: [content: string]; // 合并消息气泡点击：调用方决定开 dialog 或栈内 push
 }>();
 
 const isText = computed(() => props.type === ImContentType.TEXT);
@@ -82,14 +76,13 @@ const textPayload = computed(() =>
   isText.value ? (parsedContent.value as null | TextMessage) : null,
 );
 
-/** 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接 */
 const textSegments = computed(() => {
   const content = textPayload.value?.content;
   if (!content) {
     return [];
   }
   return parseTextSegments(content, props.mentions || []);
-});
+}); // 文本气泡 segment 数组：mention 高亮 + URL 自动识别 + 普通文本三段拼接
 const imagePayload = computed(() =>
   isImage.value ? (parsedContent.value as ImageMessage | null) : null,
 );

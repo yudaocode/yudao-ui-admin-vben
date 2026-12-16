@@ -115,9 +115,7 @@ export function useAssignDataPermissionFormSchema(): VbenFormSchema[] {
       formItemClass: 'items-start',
       dependencies: {
         triggerFields: ['dataScope'],
-        show: (values) => {
-          return values.dataScope === SystemDataScopeEnum.DEPT_CUSTOM;
-        },
+        show: (values) => values.dataScope === SystemDataScopeEnum.DEPT_CUSTOM,
       },
     },
   ];

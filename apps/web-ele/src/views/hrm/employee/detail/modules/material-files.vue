@@ -66,6 +66,7 @@ async function saveFiles() {
   }
 }
 
+/** 初始化 */
 onMounted(getFileListData);
 </script>
 

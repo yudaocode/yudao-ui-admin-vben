@@ -40,14 +40,12 @@ interface SpuSelectProps {
   radio?: boolean; // 是否单选 sku
 }
 
-// ============ 数据状态 ============
 const categoryList = ref<ProductCategoryRespVO[]>([]);
 const categoryTreeList = ref<ProductCategoryRespVO[]>([]);
 const propertyList = ref<PropertyAndValues[]>([]); // 商品属性列表
 const spuData = ref<ProductSpuRespVO>(); // 当前展开的商品详情
 const isExpand = ref(false); // 控制 SKU 列表显示
 
-// ============ 商品选择相关 ============
 const selectedSpuId = ref<number>(0); // 选中的商品 spuId
 const selectedSkuIds = ref<number[]>([]); // 选中的商品 skuIds
 const skuListRef = ref<InstanceType<typeof SkuList>>(); // 商品属性选择 Ref

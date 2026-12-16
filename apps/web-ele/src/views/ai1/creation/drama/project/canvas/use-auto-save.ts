@@ -15,20 +15,16 @@ import { onBeforeUnmount, ref, watch } from 'vue';
 import { until, useStorage } from '@vueuse/core';
 
 export interface DramaAutoSaveOptions {
-  /** 是否有未保存的修改 */
-  dirty: Ref<boolean>;
-  /** 编辑停顿多久后保存，单位毫秒 */
-  delay?: number;
+  dirty: Ref<boolean>; // 是否有未保存的修改
+  delay?: number; // 编辑停顿多久后保存，单位毫秒
   /** 当前能否保存：加载、保存、导出中等不能时，等能保存时再排队 */
   ready: () => boolean;
-  /** 是否有保存进行中（包括手动保存） */
-  saving: Ref<boolean>;
+  saving: Ref<boolean>; // 是否有保存进行中（包括手动保存）
   /** 保存：成功返回 true；失败返回 false（错误提示由请求拦截器展示） */
   save: () => Promise<boolean>;
   /** 文档的序列化结果：变化即视为编辑 */
   snapshot: () => string;
-  /** 偏好的本地存储键 */
-  storageKey: string;
+  storageKey: string; // 偏好的本地存储键
 }
 
 export const useDramaAutoSave = (options: DramaAutoSaveOptions) => {

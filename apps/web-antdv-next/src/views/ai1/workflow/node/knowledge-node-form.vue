@@ -34,6 +34,7 @@ function handleRetrievalModeChange(value: any) {
   config.value.retrievalMode = value ?? undefined;
 }
 
+/** 初始化 */
 onMounted(async () => {
   knowledgeLoading.value = true;
   try {

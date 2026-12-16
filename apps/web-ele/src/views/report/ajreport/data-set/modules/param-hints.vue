@@ -16,7 +16,6 @@ const props = defineProps<{
 /** 参数名的字符：字母（含中文）、组合标记、数字、_ . - */
 const PARAM_NAME = /^[\p{L}\p{M}\p{N}_.-]+$/u;
 
-/** 去重：同名时登录用户变量优先（取数时服务端的值覆盖同名参数），其余保留第一个 */
 const list = computed(() => {
   const map = new Map<string, SqlParamHint>();
   for (const hint of props.hints) {
@@ -30,7 +29,7 @@ const list = computed(() => {
     }
   }
   return [...map.values()];
-});
+}); // 去重：同名时登录用户变量优先（取数时服务端的值覆盖同名参数），其余保留第一个
 
 const KIND_TYPE: Record<
   SqlParamHint['kind'],

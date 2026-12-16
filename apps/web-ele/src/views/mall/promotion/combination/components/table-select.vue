@@ -128,9 +128,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       field: 'products',
       title: '拼团价',
       minWidth: 100,
-      formatter: ({ cellValue }) => {
-        return formatCombinationPrice(cellValue);
-      },
+      formatter: ({ cellValue }) => formatCombinationPrice(cellValue),
     },
     {
       field: 'groupCount',

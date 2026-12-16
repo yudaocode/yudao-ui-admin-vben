@@ -76,7 +76,6 @@ const handleSelectKeydown = (event: KeyboardEvent) => {
   if (!hasMatch) commitSearch();
 };
 
-/** 颜色：原生取色框，只接受六位 hex，空值时仅回退展示 #000000，不改动外部值 */
 const colorValue = computed(() =>
   /^#[0-9a-f]{6}$/i.test(props.value || '') ? props.value : '#000000',
 );

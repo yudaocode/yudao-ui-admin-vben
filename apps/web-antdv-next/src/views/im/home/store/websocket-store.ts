@@ -1175,18 +1175,10 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
       if (this.socket) {
         // close() 异步触发 onclose / onerror，回调里会无条件 reconnect；
         // 主动关闭路径必须先全部解绑，否则 onclose 会引发自动重连，CONNECTING 期间的 in-flight message 也可能被老 onmessage 投递到 stale 上下文
-        this.socket.addEventListener('open', () => {
-          return null;
-        });
-        this.socket.addEventListener('message', () => {
-          return null;
-        });
-        this.socket.addEventListener('close', () => {
-          return null;
-        });
-        this.socket.addEventListener('error', () => {
-          return null;
-        });
+        this.socket.addEventListener('open', () => null);
+        this.socket.addEventListener('message', () => null);
+        this.socket.addEventListener('close', () => null);
+        this.socket.addEventListener('error', () => null);
         this.socket.close();
         this.socket = null;
       }

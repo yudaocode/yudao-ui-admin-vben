@@ -14,13 +14,12 @@ defineOptions({ name: 'WxLocation' });
 
 const props = defineProps<WxLocationProps>();
 
-/** 微信定位为 GCJ02，百度地图展示和外链使用 BD09 */
 const point = computed(() => {
   const coordinate = toMapCoordinate(props.locationY, props.locationX);
   return coordinate
     ? gcj02ToBd09(coordinate.longitude, coordinate.latitude)
     : undefined;
-});
+}); // 微信定位为 GCJ02，百度地图展示和外链使用 BD09
 
 const mapUrl = computed(() => {
   if (!point.value) {

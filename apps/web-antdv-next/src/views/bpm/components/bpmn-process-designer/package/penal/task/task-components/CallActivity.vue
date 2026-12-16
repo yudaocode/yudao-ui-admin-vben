@@ -218,7 +218,7 @@ const [OutVariableGrid, outVariableGridApi] = useVbenVxeGrid({
   gridOptions,
 });
 
-// 使用浅层监听，避免无限循环
+/** 使用浅层监听，避免无限循环 */
 watch(
   () => [...inVariableList.value],
   (val) => {
@@ -245,6 +245,7 @@ const handleChildProcessChange = (key: any) => {
   }
 };
 
+/** 初始化 */
 onMounted(async () => {
   try {
     // 获取流程模型列表

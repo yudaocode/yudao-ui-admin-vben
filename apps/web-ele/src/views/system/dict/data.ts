@@ -10,8 +10,6 @@ import { z } from '#/adapter/form';
 import { getSimpleDictTypeList } from '#/api/system/dict/type';
 import { getRangePickerDefaultProps } from '#/utils';
 
-// ============================== 字典类型 ==============================
-
 /** 类型新增/修改的表单 */
 export function useTypeFormSchema(): VbenFormSchema<DictTypeSaveReqVO>[] {
   return [
@@ -155,8 +153,6 @@ export function useTypeGridColumns(): VxeTableGridOptions['columns'] {
     },
   ];
 }
-
-// ============================== 字典数据 ==============================
 
 const colorOptions = [
   { value: '', label: '无' },

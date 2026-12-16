@@ -131,9 +131,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       title: '秒杀价',
       minWidth: 100,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return formatSeckillPrice(cellValue);
-      },
+      formatter: ({ cellValue }) => formatSeckillPrice(cellValue),
     },
     {
       field: 'status',

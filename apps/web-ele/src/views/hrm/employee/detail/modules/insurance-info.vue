@@ -37,6 +37,7 @@ function openForm() {
     .open();
 }
 
+/** 初始化 */
 onMounted(load);
 </script>
 

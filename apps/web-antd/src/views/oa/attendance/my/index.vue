@@ -25,7 +25,6 @@ defineOptions({ name: 'OaAttendanceMy' });
 const clockLoading = ref(false); // 打卡的加载中
 const todayAttendanceList = ref<OaAttendanceRespVO[]>([]); // 今日考勤记录
 
-/** 获得打卡按钮文案 */
 const clockButtonText = computed(() => {
   if (
     !todayAttendanceList.value.some(
@@ -39,7 +38,7 @@ const clockButtonText = computed(() => {
   )
     ? '更新下班打卡'
     : '下班打卡';
-});
+}); // 获得打卡按钮文案
 
 /** 查询今日考勤 */
 async function getTodayList() {

@@ -91,6 +91,7 @@ const tinyInit = {
   },
 };
 
+/** 卸载 */
 onBeforeUnmount(() => {
   if (editorRef.value) {
     editorRef.value.destroy?.();

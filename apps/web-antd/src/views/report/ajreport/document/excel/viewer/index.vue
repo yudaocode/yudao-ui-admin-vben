@@ -904,12 +904,14 @@ watch(viewIdentity, () => {
   }
 });
 
+/** 初始化 */
 onMounted(() => {
   if (hasViewPermission.value) {
     void loadInitial();
   }
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   viewAbort.abort();

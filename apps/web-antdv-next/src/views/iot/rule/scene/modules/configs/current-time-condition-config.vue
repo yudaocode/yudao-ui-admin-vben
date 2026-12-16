@@ -85,9 +85,7 @@ const needsTimeInput = computed(() => {
   return timeOnlyOperators.includes(condition.value.operator as any);
 });
 
-const needsDateInput = computed(() => {
-  return false;
-}); // 当前只支持时间维度的判断
+const needsDateInput = computed(() => false); // 当前只支持时间维度的判断
 
 const needsSecondTimeInput = computed(() => {
   return (

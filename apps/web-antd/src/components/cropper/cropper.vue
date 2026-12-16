@@ -222,8 +222,10 @@ function getRoundedCanvas(sourceCanvas: HTMLCanvasElement) {
   return canvas;
 }
 
+/** 初始化 */
 onMounted(init);
 
+/** 卸载 */
 onUnmounted(() => {
   cropper.value?.destroy();
   cropper.value = undefined;

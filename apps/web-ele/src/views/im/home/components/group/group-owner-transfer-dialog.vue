@@ -14,8 +14,7 @@ import GroupMemberPickerPanel from '../picker/group-member-picker-panel.vue';
 defineOptions({ name: 'ImGroupOwnerTransferDialog' });
 
 const emit = defineEmits<{
-  /** 转让成功；父侧通常用来 reload 群数据 */
-  reload: [];
+  reload: []; // 转让成功；父侧通常用来 reload 群数据
 }>();
 
 const visible = ref(false);
@@ -29,8 +28,7 @@ defineExpose({
   /** 打开转让群主弹窗：reset → 灌参 → visible=true */
   open(opts: {
     groupId: number;
-    /** 隐藏 userId：当前用户（不能转给自己） */
-    hideIds?: number[];
+    hideIds?: number[]; // 隐藏 userId：当前用户（不能转给自己）
     members: GroupMemberLite[];
   }) {
     groupId.value = opts.groupId;

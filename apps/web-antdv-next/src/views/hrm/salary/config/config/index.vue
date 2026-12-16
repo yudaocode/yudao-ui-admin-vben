@@ -89,6 +89,7 @@ async function submitForm() {
   }
 }
 
+/** 初始化 */
 onMounted(loadConfig);
 </script>
 

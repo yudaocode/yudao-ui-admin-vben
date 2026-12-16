@@ -27,8 +27,7 @@ const groupStore = useGroupStore();
 const popoverVisible = ref(false);
 const joining = ref(false);
 
-/** 当前群的活跃通话；rtcStore 维护，参与者加入 / 离开通知增删 joinedUserIds，通话结束移除 */
-const activeCall = computed(() => rtcStore.getGroupCall(props.groupId));
+const activeCall = computed(() => rtcStore.getGroupCall(props.groupId)); // 当前群的活跃通话；rtcStore 维护，参与者加入 / 离开通知增删 joinedUserIds，通话结束移除
 
 const pillText = computed(() => {
   const media = getDictLabel(
@@ -133,13 +132,12 @@ const serverSaysJoined = computed(() => {
 
 const joinDisabled = computed(() => isInThisCall.value || joining.value); // 加入按钮禁用：仅在本端实际持有 LiveKit 连接时禁用
 
-/** 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入 */
 const joinLabel = computed(() => {
   if (joining.value) return '加入中...';
   if (isInThisCall.value) return '已在通话中';
   if (serverSaysJoined.value) return '重新加入';
   return '加入';
-});
+}); // 加入按钮文案；本端连着 → 已在通话中；服务端还残留我但本端断了 → 重新加入；其它 → 加入
 
 /** 主动加入：调 invite 命中已有 call 拿 token；rtcStore 按 status 自动进 RUNNING */
 async function handleJoin() {

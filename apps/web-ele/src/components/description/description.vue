@@ -12,9 +12,7 @@ import { ElDescriptions, ElDescriptionsItem } from 'element-plus';
 const props = {
   border: { default: true, type: Boolean },
   column: {
-    default: () => {
-      return { lg: 3, md: 3, sm: 2, xl: 3, xs: 1, xxl: 4 };
-    },
+    default: () => ({ lg: 3, md: 3, sm: 2, xl: 3, xs: 1, xxl: 4 }),
     type: [Number, Object],
   },
   data: { type: Object },
@@ -126,9 +124,7 @@ export default defineComponent({
           return (
             <ElDescriptionsItem key={field} span={span}>
               {{
-                label: () => {
-                  return renderLabel(item);
-                },
+                label: () => renderLabel(item),
                 default: () => {
                   if (item.slot) {
                     return getSlot(slots, item.slot, data);

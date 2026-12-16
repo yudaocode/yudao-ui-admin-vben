@@ -91,9 +91,7 @@ export function useGridColumns(
       field: 'categoryId',
       title: '商品分类',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return treeToString(categoryList, row.categoryId);
-      },
+      formatter: ({ row }) => treeToString(categoryList, row.categoryId),
     },
     {
       field: 'status',

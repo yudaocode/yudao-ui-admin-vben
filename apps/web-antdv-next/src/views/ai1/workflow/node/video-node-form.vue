@@ -53,24 +53,21 @@ const modelLoading = ref(false);
 const isGenerate = computed(
   () => config.value.type === AiVideoTypeEnum.GENERATE,
 );
-/** 当前创作类型可用的模型 */
 const typeModels = computed(() =>
   allModels.value.filter((item) =>
     isVideoModelOfType(config.value.type, item.platform, item.model),
   ),
-);
-/** 模型下拉选项 */
+); // 当前创作类型可用的模型
 const modelOptions = computed(() =>
   typeModels.value.map((item) => ({
     value: item.id,
     label: item.name,
     platform: item.platform,
   })),
-);
+); // 模型下拉选项
 const selectedModel = computed(() =>
   allModels.value.find((item) => item.id === config.value.modelId),
 );
-/** 模型的表单能力：与生成方式、时长、生成音频有关 */
 const capability = computed(() =>
   getVideoModelCapability(
     selectedModel.value?.platform,
@@ -79,15 +76,13 @@ const capability = computed(() =>
     config.value.duration,
     config.value.options?.generateAudio,
   ),
-);
-/** 提示词是否必填：数字人口播、动作模仿以模型为准，未选模型时文生视频必填 */
+); // 模型的表单能力：与生成方式、时长、生成音频有关
 const promptRequired = computed(() =>
   selectedModel.value
     ? capability.value.promptRequired
     : isGenerate.value && config.value.mode === AiVideoModeEnum.TEXT,
-);
+); // 提示词是否必填：数字人口播、动作模仿以模型为准，未选模型时文生视频必填
 
-/** 当前类型、方式使用的输入文件角色；参考视频、参考音频按模型能力 */
 const inputRoles = computed(() =>
   getVideoInputRoles(config.value.type, config.value.mode).filter(
     (role) =>
@@ -95,13 +90,12 @@ const inputRoles = computed(() =>
       (role !== 'reference_audio' || capability.value.referenceAudio) &&
       (role !== 'reference_image' || capability.value.maxReferenceImages > 0),
   ),
-);
-/** 必须提供的输入文件：参考生视频的素材任选其一，不逐个必填 */
+); // 当前类型、方式使用的输入文件角色；参考视频、参考音频按模型能力
 const requiredRoles = computed(() =>
   config.value.mode === AiVideoModeEnum.REFERENCE && isGenerate.value
     ? []
     : inputRoles.value,
-);
+); // 必须提供的输入文件：参考生视频的素材任选其一，不逐个必填
 /** 每个角色的文件数上限：参考图按模型，其余各 1 个 */
 function getInputMax(role: string) {
   return role === 'reference_image' ? capability.value.maxReferenceImages : 1;
@@ -221,7 +215,7 @@ function handleModeChange() {
   pruneConfig();
 }
 
-// 海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p：时长、生成音频变化后，可选分辨率随之变化
+/** 海螺 10 秒只支持 768P，kling-2.6 生成音频只支持 1080p：时长、生成音频变化后，可选分辨率随之变化 */
 watch(
   () => [config.value.duration, config.value.options?.generateAudio],
   handleModeChange,
@@ -252,6 +246,7 @@ function handleInsert(reference: string) {
   config.value.prompt = (config.value.prompt || '') + reference;
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!config.value.options) {
     config.value.options = {};

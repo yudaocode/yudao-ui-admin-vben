@@ -60,23 +60,20 @@ function isIfShow(action: ActionItem): boolean {
   return isIfShow;
 }
 
-/** 处理按钮 actions */
 const getActions = computed(() => {
   const actions = props.actions || [];
   return actions.filter((action: ActionItem) => isIfShow(action));
-});
+}); // 处理按钮 actions
 
-/** 处理下拉菜单 actions */
 const getDropdownList = computed(() => {
   const dropDownActions = props.dropDownActions || [];
   return dropDownActions.filter((action: ActionItem) => isIfShow(action));
-});
+}); // 处理下拉菜单 actions
 
-/** Space 组件的 size */
 const spaceSize = computed(() => {
   const actions = unref(getActions);
   return actions?.some((item: ActionItem) => item.type === 'link') ? 0 : 8;
-});
+}); // Space 组件的 size
 
 /** 获取 PopConfirm 属性 */
 function getPopConfirmProps(popConfirm: PopConfirm) {

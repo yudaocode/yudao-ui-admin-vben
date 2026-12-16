@@ -53,11 +53,10 @@ const linkageForm = ref<{ widgetValue: string; paramsConfig: any[] }>({
 });
 const dialogVisible = ref(false); // 显示弹窗
 
-/** 当前选择联动的目标组件的下标 */
 const targetIndex = computed(() => {
   if (!linkageForm.value.widgetValue) return -1;
   return +linkageForm.value.widgetValue.split('-$-')[2]!;
-});
+}); // 当前选择联动的目标组件的下标
 
 /** 第 index 个组件的数据集参数；没有动态数据集或参数时为空 */
 const getWidgetParams = (index: number) => {
@@ -68,21 +67,16 @@ const getWidgetParams = (index: number) => {
   }
 };
 
-/** 当前选择联动的目标组件的数据集参数 */
-const currentTargetParams = computed(() => getWidgetParams(targetIndex.value));
+const currentTargetParams = computed(() => getWidgetParams(targetIndex.value)); // 当前选择联动的目标组件的数据集参数
 
-/** 目标参数下拉选项 */
 const targetParamOptions = computed(() =>
   currentTargetParams.value.map((key) => ({ label: key, value: key })),
-);
+); // 目标参数下拉选项
 
 const widgetIdList = computed(() => {
-  return props.formData.map((item) => {
-    return +item.widgetValue.split('-$-')[0];
-  });
+  return props.formData.map((item) => +item.widgetValue.split('-$-')[0]);
 });
 
-/** 被联动组件下拉选项：当前组件自己和已联动过的组件禁用 */
 const widgetOptions = computed(() =>
   props.layerWidget.map((item, index) => ({
     label: item.label,
@@ -90,7 +84,7 @@ const widgetOptions = computed(() =>
     disabled: props.widgetIndex === index || widgetIdList.value.includes(index),
     key: item.widgetId,
   })),
-);
+); // 被联动组件下拉选项：当前组件自己和已联动过的组件禁用
 
 /** 回传修改后的数组 */
 const emitFormData = (list: any[]) => {

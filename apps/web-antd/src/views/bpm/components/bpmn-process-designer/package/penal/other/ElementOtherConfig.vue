@@ -31,6 +31,7 @@ const updateDocumentation = () => {
   });
 };
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });

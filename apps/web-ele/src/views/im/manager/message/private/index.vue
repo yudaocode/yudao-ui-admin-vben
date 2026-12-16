@@ -61,6 +61,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<ImPrivateMessageManagerRespVO>,
 });
 
+/** 初始化 */
 onMounted(async () => {
   await gridApi.formApi.setValues({
     senderId: route.query.senderId ? parseId(route.query.senderId) : undefined,

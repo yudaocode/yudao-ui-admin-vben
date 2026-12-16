@@ -61,12 +61,11 @@ const upstreamTab = ref(IotDeviceMessageMethodEnum.PROPERTY_POST.method); // 上
 const downstreamTab = ref(IotDeviceMessageMethodEnum.PROPERTY_SET.method); // 下行子标签
 const deviceMessageRef = ref();
 const deviceMessageRefreshDelay = 2000; // 延迟 N 秒，保证模拟上行的消息被处理
-/** 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断） */
 const canRawSend = computed(
   () =>
     hasAccessByCodes(['iot:device:message-send']) &&
     hasAccessByCodes(['iot:device:message-raw-send']),
-);
+); // 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
 const simulatorTabItems = computed(() => [
   { key: 'upstream', label: '上行指令调试' },
   { key: 'downstream', label: '下行指令调试' },

@@ -50,6 +50,7 @@ async function handleDelete() {
   await load();
 }
 
+/** 初始化 */
 onMounted(load);
 </script>
 

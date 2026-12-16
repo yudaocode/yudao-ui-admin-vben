@@ -30,7 +30,6 @@ const getTitle = computed(() => {
 });
 
 const rangeTimes = ref<{ endTime?: Date; startTime?: Date }>({}); // 起止时间，用于计算天数
-/** 按起止时间差计算天数，不足一天向上取整（时间戳单位为毫秒） */
 const days = computed(() => {
   if (!rangeTimes.value.startTime || !rangeTimes.value.endTime) {
     return undefined;
@@ -41,7 +40,7 @@ const days = computed(() => {
     true,
   );
   return Math.ceil(value);
-});
+}); // 按起止时间差计算天数，不足一天向上取整（时间戳单位为毫秒）
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -88,7 +87,6 @@ const [Modal, modalApi] = useVbenModal({
       rangeTimes.value = {};
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as OaRegularApplyRespVO;
     if (!data || !data.id) {
       return;

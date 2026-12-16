@@ -54,15 +54,13 @@ const now = ref(Date.now()); // 当前时间，每 30 秒刷新，用于剩余�
 let timer: ReturnType<typeof setInterval> | undefined;
 let unmounted = false; // 已卸载：在途请求返回后不再更新、不再通知
 
-/** 表单字段：来自已加载的节点快照 */
 const fields = computed<WorkflowConfirmField[]>(
   () => inputs.value?.fields || [],
-);
+); // 表单字段：来自已加载的节点快照
 const expireTime = computed<number | undefined>(() => inputs.value?.expireTime);
 const expired = computed(
   () => !!expireTime.value && expireTime.value <= now.value,
 );
-/** 剩余时间：x 小时 y 分钟；已超时时提示 */
 const remainingText = computed(() => {
   if (!expireTime.value) {
     return '';
@@ -73,7 +71,7 @@ const remainingText = computed(() => {
   }
   const hours = Math.floor(minutes / 60);
   return `剩余 ${hours > 0 ? `${hours} 小时 ` : ''}${minutes % 60} 分钟`;
-});
+}); // 剩余时间：x 小时 y 分钟；已超时时提示
 
 /** 表单字段的初始值：是否为空、数字为 null、其它为空串 */
 function getInitialValue(type: string) {
@@ -157,9 +155,12 @@ watch(() => [props.runId, props.nodeKey, props.iterationIndex], load, {
   immediate: true,
 });
 
+/** 初始化 */
 onMounted(() => {
   timer = setInterval(() => (now.value = Date.now()), 30_000);
 });
+
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   if (timer) {

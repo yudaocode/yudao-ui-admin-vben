@@ -34,12 +34,11 @@ const emit = defineEmits<{
   'update:open': [value: boolean];
 }>();
 
-/** 窄屏（≤ 576px）由 fullscreen 切到全屏：antd 的弹窗没有全屏属性，按专属类铺满视口 */
 const wrapClassName = computed(() =>
   props.fullscreen
     ? 'aj-dashboard-table-export-dialog is-fullscreen'
     : 'aj-dashboard-table-export-dialog',
-);
+); // 窄屏（≤ 576px）由 fullscreen 切到全屏：antd 的弹窗没有全屏属性，按专属类铺满视口
 </script>
 
 <template>

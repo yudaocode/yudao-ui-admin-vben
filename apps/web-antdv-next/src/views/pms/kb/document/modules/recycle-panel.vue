@@ -34,13 +34,12 @@ const emit = defineEmits<{ success: [] }>();
 
 const list = ref<PmsKnowledgeRecycleRespVO[]>([]); // 回收站记录列表
 const activeType = ref<number>(PmsKnowledgeObjectType.DOCUMENT); // 当前对象类型
-/** antdv-next Tabs 的 activeKey 为字符串，内部比较仍使用数值类型 */
 const activeTypeKey = computed({
   get: () => String(activeType.value),
   set: (key: string) => {
     activeType.value = Number(key);
   },
-});
+}); // antdv-next Tabs 的 activeKey 为字符串，内部比较仍使用数值类型
 const filteredList = computed(() =>
   list.value.filter((record) => record.type === activeType.value),
 ); // 当前类型的回收站记录

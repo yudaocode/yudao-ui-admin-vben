@@ -75,6 +75,7 @@ function openForm() {
   formModalApi.setData({ id: postId }).open();
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!isPositiveId(postId)) {
     ElMessage.warning('参数错误，招聘职位不能为空！');

@@ -57,10 +57,9 @@ const sampleFields = ref<string[]>([]); // 样例字段：结果样例第一行�
 const chartProperties = ref<Record<string, any>>({});
 // 组件级字段显示名（原字段名 → 显示名），点「刷新」时随取数配置保存为 dynamicData.fieldMapping；用数组存，字段名为 constructor 等也不受原型影响
 const fieldAliases = ref<AjFieldMappingItem[]>([]);
-/** 图上会显示字段名的组件才提供字段显示名（见 FIELD_MAPPING_CHART_TYPES） */
 const showFieldMapping = computed(() =>
   FIELD_MAPPING_CHART_TYPES.has(props.chartType || ''),
-);
+); // 图上会显示字段名的组件才提供字段显示名（见 FIELD_MAPPING_CHART_TYPES）
 // 正在按当前组件的配置回显（等数据集列表、参数、字段返回）：期间面板还不属于当前组件，「刷新」和换数据集不可用
 const echoing = ref(false);
 // 面板上参数、字段、字段用途所属的数据集编码：同一组件换数据集后，新数据集的参数和字段回填前（或取失败时）与选中的不一致，
@@ -70,7 +69,6 @@ const loadedSetCode = ref('');
 // 回显时清除，回显不算修改
 const dirty = ref(false);
 
-/** 当前选中数据集的编码 */
 const setCode = computed(() => {
   let code = '';
   dataSet.value.forEach((el) => {
@@ -79,7 +77,7 @@ const setCode = computed(() => {
     }
   });
   return code;
-});
+}); // 当前选中数据集的编码
 
 const loadDataSet = async () => {
   try {
@@ -200,8 +198,7 @@ const getDictKey = () => {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey;
 };
 
-/** 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空 */
-const dictOptions = computed(() => dictData[getDictKey()] || []);
+const dictOptions = computed(() => dictData[getDictKey()] || []); // 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空
 
 /**
  * 数据集回显：选中组件（或该组件刷新后）按它保存的配置重建面板。
@@ -284,12 +281,14 @@ const applyPending = (): boolean => {
 
 const pendingDataAppliers = inject(PENDING_DATA_APPLIERS_KEY, undefined);
 
+/** 初始化 */
 onMounted(() => {
   pendingDataAppliers?.add(applyPending);
   loadDataSet();
   echoDataSet(props.formData);
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   pendingDataAppliers?.delete(applyPending);
 });

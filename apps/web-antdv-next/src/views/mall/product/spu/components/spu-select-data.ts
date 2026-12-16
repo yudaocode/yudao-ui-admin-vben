@@ -162,9 +162,7 @@ export function useSkuGridColumns(): VxeGridProps['columns'] {
       title: '销售价(元)',
       width: 120,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return formatFenToYuan(cellValue);
-      },
+      formatter: ({ cellValue }) => formatFenToYuan(cellValue),
     },
   ];
 }

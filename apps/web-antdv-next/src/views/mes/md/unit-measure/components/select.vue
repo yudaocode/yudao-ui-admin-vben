@@ -82,6 +82,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleUnitMeasureList();
   filteredList.value = allList.value;

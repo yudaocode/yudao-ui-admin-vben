@@ -468,6 +468,7 @@ function handleHideIfInput() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasDesignPermission) {
     return;

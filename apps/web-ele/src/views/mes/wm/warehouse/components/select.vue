@@ -71,6 +71,7 @@ watch(
   },
 );
 
+/** 初始化 */
 onMounted(async () => {
   allList.value = await getSimpleWarehouseList();
   filteredList.value = allList.value;

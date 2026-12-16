@@ -412,6 +412,7 @@ watch(isEditable, (editable) => {
   checkedEmployeeIds.value = [];
 });
 
+/** 初始化 */
 onMounted(async () => {
   if (!isPositiveId(planId)) {
     message.warning('参数错误，KPI 考核不能为空！');

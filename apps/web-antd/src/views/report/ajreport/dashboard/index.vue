@@ -125,6 +125,7 @@ function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(AJ_REPORT_TYPE.DASHBOARD, page, { reportCode: row.code });
 }
 
+/** 初始化 */
 onMounted(() => {
   handleRefresh();
 });

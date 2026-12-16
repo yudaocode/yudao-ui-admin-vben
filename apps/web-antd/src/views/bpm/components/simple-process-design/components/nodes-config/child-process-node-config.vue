@@ -172,10 +172,9 @@ const configForm = ref<ChildProcessFormType>({
 const childProcessOptions = ref<any[]>([]);
 // 主流程表单字段选项
 const formFieldOptions = useFormFields();
-/** 子流程发起人表单可选项 : 只有用户选择组件字段才能被选择 */
 const startUserFormFieldOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'UserSelect');
-});
+}); // 子流程发起人表单可选项 : 只有用户选择组件字段才能被选择
 // 数字表单字段选项
 const digitalFormFieldOptions = computed(() => {
   return formFieldOptions.filter((item) => item.type === 'inputNumber');
@@ -387,6 +386,7 @@ const handleMultiInstanceSourceTypeChange = () => {
   configForm.value.multiInstanceSource = '';
 };
 
+/** 初始化 */
 onMounted(async () => {
   try {
     childProcessOptions.value = await getModelList(undefined);

@@ -26,8 +26,7 @@ const emit = defineEmits<{
 
 const friendStore = useFriendStore();
 
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId());
+const currentUserId = computed(() => getCurrentUserId()); // 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id
 
 const iSentIt = computed(
   () => props.request.fromUserId === currentUserId.value,

@@ -172,9 +172,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => {
-        return formatDateTime(val);
-      },
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'fromMail',

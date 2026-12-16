@@ -86,20 +86,18 @@ const maxFileSize = 15; // 最大文件大小(MB)
 // 构建 accept 属性值，用于限制文件选择对话框中可见的文件类型
 const acceptedFileTypes = computed(() => getAcceptString(supportedFileTypes));
 
-/** 表单数据 */
 const modelData = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val),
-});
+}); // 表单数据
 
-/** 是否可以进入下一步：至少一个文件且没有上传中的文件 */
 const isAllUploaded = computed(() => {
   return (
     modelData.value.list &&
     modelData.value.list.length > 0 &&
     uploadingCount.value === 0
   );
-});
+}); // 是否可以进入下一步：至少一个文件且没有上传中的文件
 
 /** 上传前检查文件类型和大小 */
 function beforeUpload(file: File) {

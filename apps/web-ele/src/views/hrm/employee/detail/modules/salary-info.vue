@@ -19,6 +19,7 @@ const props = defineProps<{ employeeId: number }>();
 const loading = ref(false);
 const salaryInfo = ref<HrmSalaryEmployeeInfoRespVO>();
 
+/** 初始化 */
 onMounted(async () => {
   loading.value = true;
   try {

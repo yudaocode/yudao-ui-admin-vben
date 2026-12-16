@@ -50,7 +50,6 @@ const inputRefs = ref<HTMLInputElement[]>([]);
 // 节点名称输入框显示状态
 const showInputs = ref<boolean[]>([]);
 
-// 监听显示状态变化
 watch(
   showInputs,
   (newValues) => {

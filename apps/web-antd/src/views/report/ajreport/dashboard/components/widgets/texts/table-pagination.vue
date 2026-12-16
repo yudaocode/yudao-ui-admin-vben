@@ -14,10 +14,9 @@ const props = defineProps({
 });
 const emit = defineEmits<{ currentChange: [page: number] }>();
 
-/** 颜色写成变量，由下面的样式用到总数、页码、翻页按钮上；未配置时用组件库默认色 */
 const pagerStyle = computed(() =>
   props.color ? { '--aj-pager-color': props.color } : {},
-);
+); // 颜色写成变量，由下面的样式用到总数、页码、翻页按钮上；未配置时用组件库默认色
 const showTotal = (total: number) => `共 ${total} 条`;
 </script>
 

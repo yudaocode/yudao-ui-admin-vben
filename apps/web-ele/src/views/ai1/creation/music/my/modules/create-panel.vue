@@ -310,6 +310,7 @@ function handleUploadError() {
   uploading.value = false;
 }
 
+/** 初始化 */
 onMounted(loadModelList);
 </script>
 

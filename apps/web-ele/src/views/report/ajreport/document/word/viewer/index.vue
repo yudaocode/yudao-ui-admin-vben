@@ -508,6 +508,7 @@ function handleExportMenu(command: number | string) {
   void handleExport(String(command));
 }
 
+/** 初始化 */
 onMounted(() => {
   if (!hasViewPermission.value) {
     return;
@@ -521,6 +522,7 @@ onMounted(() => {
   void loadInitial();
 });
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   removePrintFrame();

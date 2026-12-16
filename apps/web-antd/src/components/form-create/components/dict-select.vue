@@ -28,7 +28,6 @@ const props = withDefaults(defineProps<DictSelectProps>(), {
 
 const attrs = useAttrs();
 
-/** 获得字典配置 */
 const getDictOption = computed(() => {
   switch (props.valueType) {
     case 'bool': {
@@ -44,7 +43,7 @@ const getDictOption = computed(() => {
       return [];
     }
   }
-});
+}); // 获得字典配置
 </script>
 
 <template>

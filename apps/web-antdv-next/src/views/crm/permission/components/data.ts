@@ -125,9 +125,7 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['ids'],
-        show: (values) => {
-          return values.ids === undefined;
-        },
+        show: (values) => values.ids === undefined,
       },
     },
     {

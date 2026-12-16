@@ -37,31 +37,27 @@ const modelLoading = ref(false);
 const currentModel = computed(() =>
   models.value.find((item) => item.id === config.value.modelId),
 );
-/** 模型下拉选项 */
 const modelOptions = computed(() =>
   models.value.map((item) => ({
     value: item.id,
     label: item.name,
     platform: item.platform,
   })),
-);
-/** 音色选项：推荐音色，也可输入其它音色 */
+); // 模型下拉选项
 const voiceOptions = computed(() =>
   (currentModel.value?.voices || []).map((item) => ({
     value: item.value,
     label: `${item.name}（${item.value}）`,
   })),
-);
-/** 格式选项 */
+); // 音色选项：推荐音色，也可输入其它音色
 const formatOptions = computed(() =>
   (currentModel.value?.formats || []).map((item) => ({ value: item })),
-);
-/** 模型不支持调节语速：不传语速 */
+); // 格式选项
 const speedFixed = computed(
   () =>
     !!currentModel.value &&
     currentModel.value.minSpeed === currentModel.value.maxSpeed,
-);
+); // 模型不支持调节语速：不传语速
 
 /** 切换模型：音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
 function handleModelChange() {
@@ -97,6 +93,7 @@ function filterVoice(input: string, option: any) {
     .includes(input.toLowerCase());
 }
 
+/** 初始化 */
 onMounted(async () => {
   modelLoading.value = true;
   try {

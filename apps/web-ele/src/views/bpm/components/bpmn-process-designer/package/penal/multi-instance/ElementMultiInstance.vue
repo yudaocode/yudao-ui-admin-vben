@@ -386,6 +386,7 @@ const updateLoopCharacteristics = (): void => {
   });
 };
 
+/** 卸载 */
 onBeforeUnmount(() => {
   multiLoopInstance.value = null;
   bpmnElement.value = null;

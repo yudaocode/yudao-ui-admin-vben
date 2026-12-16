@@ -47,17 +47,15 @@ const isNumber = computed(
   () => props.config?.type === AJ_EXCEL_PARAM_TYPE.NUMBER,
 );
 
-/** Element Plus 的尺寸：antd 的 middle 对应 default */
 const elSize = computed(() =>
   props.size === 'middle' ? 'default' : props.size,
-);
+); // Element Plus 的尺寸：antd 的 middle 对应 default
 
-/** 日期框的值：只接受字符串，null、undefined 显示为空 */
 const dateValue = computed(() =>
   typeof props.modelValue === 'string' && props.modelValue
     ? props.modelValue
     : undefined,
-);
+); // 日期框的值：只接受字符串，null、undefined 显示为空
 
 /** 日期框清空时统一为 null（同 Element Plus），保留参数键，仍绑定 SQL NULL */
 function handleDateChange(value: unknown) {

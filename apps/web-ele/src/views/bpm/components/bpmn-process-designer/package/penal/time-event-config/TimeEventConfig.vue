@@ -77,6 +77,7 @@ function syncFromBusinessObject(): void {
   }
 }
 
+/** 初始化 */
 onMounted(syncFromBusinessObject);
 
 // 切换类型
@@ -86,7 +87,7 @@ function setType(t: string) {
   updateNode();
 }
 
-// 输入校验
+/** 输入校验 */
 watch([type, condition], () => {
   valid.value = validate();
 });

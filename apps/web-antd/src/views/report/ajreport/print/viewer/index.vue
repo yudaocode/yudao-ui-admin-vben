@@ -436,6 +436,7 @@ watch(
   },
 );
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true;
   loadAbort.abort();

@@ -84,6 +84,7 @@ watch(filterText, () => {
   refreshGridData();
 });
 
+/** 初始化 */
 onMounted(loadList);
 
 defineExpose({ loadList, reset });

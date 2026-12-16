@@ -58,7 +58,6 @@ const [Modal, modalApi] = useVbenModal({
       sourceStatus.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as {
       ids: number[];
       status: HrmRecruitCandidateStatusValue;

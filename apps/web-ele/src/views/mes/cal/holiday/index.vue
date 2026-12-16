@@ -25,13 +25,12 @@ const holidaySet = ref(new Set<string>()); // 节假日日期集合
 const lastFetchedMonth = ref(''); // 上次加载月份
 const { hasAccessByCodes } = useAccess();
 
-/** ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date */
 const calendarValue = computed({
   get: () => currentDate.value.toDate(),
   set: (val: Date) => {
     currentDate.value = dayjs(val);
   },
-});
+}); // ElCalendar v-model 桥接：内部用 Dayjs，组件需要 Date
 
 const [HolidayFormModal, holidayFormModalApi] = useVbenModal({
   connectedComponent: HolidayForm,
@@ -133,6 +132,7 @@ watch(currentDate, (newDate) => {
   }
 });
 
+/** 初始化 */
 onMounted(handleRefresh);
 </script>
 

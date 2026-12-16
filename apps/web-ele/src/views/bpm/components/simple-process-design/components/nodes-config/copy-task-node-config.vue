@@ -194,7 +194,7 @@ function showCopyTaskNodeConfig(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
-// 在组件初始化时对表单字段进行处理
+/** 初始化 */
 onMounted(() => {
   // 可以在这里进行初始化操作
 });

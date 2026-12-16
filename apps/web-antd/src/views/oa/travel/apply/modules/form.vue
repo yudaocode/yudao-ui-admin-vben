@@ -61,7 +61,6 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['出差申请']);
 });
 
-/** 按经过的时长计算天数，以 24 小时为一天，向上取整 */
 const days = computed(() => {
   if (!formData.value.startTime || !formData.value.endTime) return undefined;
   return Math.ceil(
@@ -71,7 +70,7 @@ const days = computed(() => {
       true,
     ) / 24,
   );
-});
+}); // 按经过的时长计算天数，以 24 小时为一天，向上取整
 
 const [ItemGrid, itemGridApi] = useVbenVxeGrid({
   gridOptions: {

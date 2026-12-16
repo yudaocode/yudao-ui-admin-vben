@@ -189,6 +189,8 @@ onActivated(() => {
   applyPendingSame();
 });
 onDeactivated(stopPolling);
+
+/** 卸载 */
 onBeforeUnmount(stopPolling);
 </script>
 

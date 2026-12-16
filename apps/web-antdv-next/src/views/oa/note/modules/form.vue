@@ -58,7 +58,6 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as OaNoteRespVO;
     if (!data || !data.id) {
       // 新增时带入列表当前选中的目录

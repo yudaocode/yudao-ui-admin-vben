@@ -57,7 +57,6 @@ interface ModelItem {
 const modelItems = ref<ModelItem[]>([]);
 const modelLoading = ref(false);
 
-/** 模型下拉选项 */
 const modelOptions = computed(() =>
   modelItems.value.map((item) => ({
     value: item.model.id,
@@ -65,7 +64,7 @@ const modelOptions = computed(() =>
     hint: item.disabledReason || item.model.platform,
     disabled: !!item.disabledReason,
   })),
-);
+); // 模型下拉选项
 
 const selectedModel = computed(
   () =>
@@ -75,7 +74,6 @@ const selectedModel = computed(
 const isMidjourney = computed(
   () => selectedModel.value?.platform === AiImagePlatformEnum.MIDJOURNEY,
 );
-/** 通用模型、Seedream 的能力；MJ 或未选择时为空 */
 const capability = computed(() =>
   selectedModel.value && !isMidjourney.value
     ? getImageModelCapability(
@@ -83,11 +81,10 @@ const capability = computed(() =>
         selectedModel.value.model,
       )
     : null,
-);
+); // 通用模型、Seedream 的能力；MJ 或未选择时为空
 const mjVersion = computed(() =>
   isMidjourney.value ? getMjVersionByFlag(config.value.version) : undefined,
 );
-/** 参考图上限：MJ 只有图生图可用 */
 const referenceMax = computed(() => {
   if (isMidjourney.value) {
     return config.value.mode === AiImageModeEnum.MIDJOURNEY_IMAGE
@@ -95,9 +92,8 @@ const referenceMax = computed(() => {
       : 0;
   }
   return capability.value?.reference.max || 0;
-});
+}); // 参考图上限：MJ 只有图生图可用
 
-/** 尺寸：宽x高，与 width、height 双向同步 */
 const size = computed({
   get: () =>
     config.value.width && config.value.height
@@ -108,7 +104,7 @@ const size = computed({
       Object.assign(config.value, parseSize(value));
     }
   },
-});
+}); // 尺寸：宽x高，与 width、height 双向同步
 
 type FocusedField =
   | 'crefUrl'
@@ -187,6 +183,7 @@ function handleInsert(reference: string) {
   config.value[key] = (config.value[key] || '') + reference;
 }
 
+/** 初始化 */
 onMounted(async () => {
   modelLoading.value = true;
   try {

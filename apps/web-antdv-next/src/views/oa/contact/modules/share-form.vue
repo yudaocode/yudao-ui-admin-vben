@@ -15,10 +15,9 @@ const contactId = ref<number>(); // 共享联系人编号
 const shareUserIds = ref<number[]>([]); // 共享接收人编号列表
 const sharedUserIds = ref<number[]>([]); // 已共享的接收人编号列表
 
-/** 是否存在新增的共享接收人 */
 const hasNewReceiver = computed(() =>
   shareUserIds.value.some((id) => !sharedUserIds.value.includes(id)),
-);
+); // 是否存在新增的共享接收人
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
@@ -44,7 +43,6 @@ const [Modal, modalApi] = useVbenModal({
       sharedUserIds.value = [];
       return;
     }
-    // 加载数据
     const data = modalApi.getData() as { id: number };
     if (!data?.id) {
       return;

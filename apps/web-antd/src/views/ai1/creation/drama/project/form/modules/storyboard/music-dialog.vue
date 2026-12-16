@@ -153,6 +153,8 @@ watch(
     }
   },
 );
+
+/** 卸载 */
 onBeforeUnmount(stopPolling);
 
 /** 打开弹窗 */

@@ -85,6 +85,7 @@ function getEmployeeStatusOptions(employType?: number) {
   ];
 }
 
+/** 初始化 */
 onMounted(async () => {
   deptTree.value = handleTree(await getSimpleDeptList());
 });

@@ -14,24 +14,18 @@ import RtcCallParticipantTile from './rtc-call-participant-tile.vue';
 const props = defineProps<{
   cameraEnabled: boolean;
   hangingUp?: boolean;
-  /** 是否群通话；决定网格 / 单点布局 + 浮窗大小 */
-  isGroup: boolean;
+  isGroup: boolean; // 是否群通话；决定网格 / 单点布局 + 浮窗大小
   isVideo: boolean;
   localStream?: MediaStream | null;
   micEnabled: boolean;
-  /** 网格视图用：所有参与者（含自己） */
-  participants: CallParticipantVM[];
+  participants: CallParticipantVM[]; // 网格视图用：所有参与者（含自己）
   peerAvatar?: string;
-  /** 1v1 视图用 */
-  peerNickname?: string;
-  /** 是否处于网络重连中；显示顶部黄色提示条 */
-  reconnecting?: boolean;
+  peerNickname?: string; // 1v1 视图用
+  reconnecting?: boolean; // 是否处于网络重连中；显示顶部黄色提示条
   remoteAudioStream?: MediaStream | null;
   remoteVideoStream?: MediaStream | null;
-  /** 是否正在屏幕共享；按钮高亮 + 文案切换 */
-  screenShareEnabled?: boolean;
-  /** 扬声器开关；true 时正常播放远端音频，false 时所有远端 audio 元素静音 */
-  speakerEnabled: boolean;
+  screenShareEnabled?: boolean; // 是否正在屏幕共享；按钮高亮 + 文案切换
+  speakerEnabled: boolean; // 扬声器开关；true 时正常播放远端音频，false 时所有远端 audio 元素静音
   startedAt: number;
 }>();
 
@@ -44,13 +38,12 @@ defineEmits<{
   toggleSpeaker: [];
 }>();
 
-/** 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别 */
 const gridColsClass = computed(() => {
   const n = props.participants.length;
   if (n <= 1) return 'grid-cols-1';
   if (n <= 4) return 'grid-cols-2';
   return 'grid-cols-3';
-});
+}); // 网格列数；按人数自适应；返回 UnoCSS class 字面量让 JIT 扫描器静态识别
 
 const setLocalVideoRef = useMediaStreamElement(() => props.localStream);
 const setRemoteVideoRef = useMediaStreamElement(() => props.remoteVideoStream);
@@ -81,6 +74,7 @@ watch(
   { immediate: true },
 );
 
+/** 卸载 */
 onUnmounted(() => {
   if (tick) {
     clearInterval(tick);

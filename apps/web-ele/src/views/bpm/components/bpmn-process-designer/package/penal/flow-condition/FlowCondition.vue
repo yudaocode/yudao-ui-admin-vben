@@ -129,6 +129,7 @@ const updateFlowCondition = () => {
   });
 };
 
+/** 卸载 */
 onBeforeUnmount(() => {
   bpmnElement.value = null;
   bpmnElementSource.value = null;

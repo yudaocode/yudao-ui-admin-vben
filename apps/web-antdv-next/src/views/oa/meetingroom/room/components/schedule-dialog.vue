@@ -25,7 +25,6 @@ const list = ref<OaMeetingRoomBookingRespVO[]>([]); // 五天内的有效预定
 const dates = ref<number[]>([]); // 日期选项
 const selectedDate = ref(0); // 当前日期零点
 
-/** 当前日期的预定，包含跨日会议 */
 const dayBookings = computed(() => {
   const endTime = selectedDate.value + 24 * 60 * 60 * 1000;
   return list.value.filter(
@@ -33,9 +32,8 @@ const dayBookings = computed(() => {
       Number(booking.startTime) < endTime &&
       Number(booking.endTime) > selectedDate.value,
   );
-});
+}); // 当前日期的预定，包含跨日会议
 
-/** 生成半小时占用格，审批中的预定也占用时段 */
 const slots = computed(() => {
   return Array.from({ length: 48 }, (_, index) => {
     const startTime = selectedDate.value + index * 30 * 60 * 1000;
@@ -54,7 +52,7 @@ const slots = computed(() => {
     const title = `${formatDate(startTime, 'HH:mm')}-${formatDate(endTime, 'HH:mm')} - ${status}`;
     return { startTime, booking, expired, title };
   });
-});
+}); // 生成半小时占用格，审批中的预定也占用时段
 
 /** 打开预定信息 */
 async function openModal(roomId: number, roomName: string) {

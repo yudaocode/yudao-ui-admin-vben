@@ -237,9 +237,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'openingTime',
       title: '营业时间',
       minWidth: 160,
-      formatter: ({ row }) => {
-        return `${row.openingTime} ~ ${row.closingTime}`;
-      },
+      formatter: ({ row }) => `${row.openingTime} ~ ${row.closingTime}`,
     },
     {
       field: 'status',

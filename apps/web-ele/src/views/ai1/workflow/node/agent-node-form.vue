@@ -32,6 +32,7 @@ function handleInsert(reference: string) {
   config.value.prompt = (config.value.prompt || '') + reference;
 }
 
+/** 初始化 */
 onMounted(async () => {
   agentLoading.value = true;
   try {

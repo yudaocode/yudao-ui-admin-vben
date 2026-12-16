@@ -27,7 +27,6 @@ const props = withDefaults(defineProps<DictTagProps>(), {
   icon: undefined,
 });
 
-/** 字典值统一为字符串数组，与字典值比较 */
 const dictValues = computed<string[]>(() => {
   const value = props.value;
   if (Array.isArray(value)) {
@@ -40,7 +39,7 @@ const dictValues = computed<string[]>(() => {
     return [String(value)];
   }
   return [];
-});
+}); // 字典值统一为字符串数组，与字典值比较
 
 /** 获取标签类型 */
 function getTagType(colorType?: string): TagType {
@@ -85,7 +84,6 @@ function getTagProps(colorType?: string, cssClass?: string): TagProps {
   };
 }
 
-/** 获取字典标签，按字典选项顺序排列 */
 const dictTags = computed(() => {
   if (!props.type || dictValues.value.length === 0) {
     return [];
@@ -101,7 +99,7 @@ const dictTags = computed(() => {
         value: option.value,
       };
     });
-});
+}); // 获取字典标签，按字典选项顺序排列
 </script>
 
 <template>

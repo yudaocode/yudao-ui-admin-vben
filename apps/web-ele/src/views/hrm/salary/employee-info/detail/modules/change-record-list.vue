@@ -78,6 +78,7 @@ async function handleDelete(recordId?: number) {
   emit('change');
 }
 
+/** 初始化 */
 onMounted(getList);
 
 defineExpose({ getList });

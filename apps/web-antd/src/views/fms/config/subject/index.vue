@@ -244,6 +244,7 @@ async function applyCheckboxVisible(writable: boolean) {
   }
 }
 
+/** 初始化 */
 onMounted(() => applyCheckboxVisible(fmsStore.isAccountSetWritable));
 
 watch(() => fmsStore.isAccountSetWritable, applyCheckboxVisible);

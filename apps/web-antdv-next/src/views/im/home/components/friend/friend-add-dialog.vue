@@ -41,13 +41,11 @@ defineExpose({
 const friendStore = useFriendStore();
 const userStore = useUserStore();
 
-/** 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id */
-const currentUserId = computed(() => getCurrentUserId());
+const currentUserId = computed(() => getCurrentUserId()); // 当前登录用户编号；用 computed 包一层，切账号后随 wsCache 重取，避免顶层求值在 keep-alive 实例里持有旧 id
 
-/** 搜索结果过滤掉自己；用 v-if 而非 v-show，避免 DOM 占位 + 头像无效请求 */
 const visibleUsers = computed(() =>
   users.value.filter((user) => user.id !== currentUserId.value),
-);
+); // 搜索结果过滤掉自己；用 v-if 而非 v-show，避免 DOM 占位 + 头像无效请求
 const keyword = ref('');
 const users = ref<UserSimpleRespVO[]>([]); // 搜索结果
 const searched = ref(false);
@@ -62,8 +60,7 @@ const dialogTitle = computed(() =>
   step.value === 'apply' ? '申请添加朋友' : '添加好友',
 ); // 弹窗标题随步骤切换
 
-/** 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮） */
-const presetMode = computed(() => !!presetUser.value);
+const presetMode = computed(() => !!presetUser.value); // 是否预填模式（presetUser 不为空 → 跳过搜索，关闭即销毁，无「取消返回搜索」按钮）
 
 function resetAll() {
   loading.value = false;

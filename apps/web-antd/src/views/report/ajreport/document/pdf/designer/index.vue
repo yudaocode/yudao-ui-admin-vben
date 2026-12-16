@@ -602,6 +602,7 @@ async function save() {
   }
 }
 
+/** 初始化 */
 onMounted(async () => {
   if (!hasDesignPermission) {
     return;
@@ -616,7 +617,7 @@ onMounted(async () => {
   await design();
 });
 
-// 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁
+/** 离开页面：销毁工作台实例、移除挂载节点与工作台样式；还在进行的挂载完成后直接销毁 */
 onBeforeUnmount(() => {
   unmounted = true;
   mountAbort?.abort();

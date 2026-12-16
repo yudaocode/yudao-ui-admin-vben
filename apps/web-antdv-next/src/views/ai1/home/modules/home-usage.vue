@@ -53,7 +53,6 @@ const shareChartRef = ref<EchartsUIType>();
 const { renderEcharts: renderTrendChart } = useEcharts(trendChartRef);
 const { renderEcharts: renderShareChart } = useEcharts(shareChartRef);
 
-/** 用量分析路由：优先按路由名 AiUsage，未命名时兼容已注册的 /ai1/*usage 路径 */
 const usageRoute = computed(() => {
   if (router.hasRoute('AiUsage')) {
     return { name: 'AiUsage' };
@@ -64,7 +63,7 @@ const usageRoute = computed(() => {
       (item) => item.path.startsWith('/ai1/') && item.path.endsWith('/usage'),
     );
   return matched ? { path: matched.path } : { name: 'AiUsage' };
-});
+}); // 用量分析路由：优先按路由名 AiUsage，未命名时兼容已注册的 /ai1/*usage 路径
 
 const canOpenUsage = computed(() => hasAccessByCodes(['ai1:usage:query']));
 

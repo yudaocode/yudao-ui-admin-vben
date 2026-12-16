@@ -169,6 +169,7 @@ function handleOpenPage(row: AjReportRespVO, page: 'designer' | 'viewer') {
   openReportPage(row.type, page, { reportCode: row.code });
 }
 
+/** 初始化 */
 onMounted(() => {
   handleRefresh();
 });
