@@ -63,6 +63,7 @@ function getHttpHeaderError(value: null | string | undefined) {
 
 const isSql = (values: Record<string, any>) =>
   values.type === AJ_DATA_SET_TYPE.SQL;
+
 const isHttpFields = (values: Record<string, any>) =>
   values.type === AJ_DATA_SET_TYPE.HTTP && !values.httpRawMode;
 

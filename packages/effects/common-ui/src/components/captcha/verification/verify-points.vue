@@ -197,6 +197,7 @@ async function getPictrue() {
     text.value = res?.data?.repMsg;
   }
 }
+
 defineExpose({
   init,
   refresh,

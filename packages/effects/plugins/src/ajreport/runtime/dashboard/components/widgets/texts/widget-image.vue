@@ -32,6 +32,7 @@ const transStyle = computed(() =>
 );
 
 // ========== 图片地址：静态为「图片地址」配置；动态取数据集第一行映射字段的值 ==========
+
 const dynamicValue = ref<unknown>(); // 动态数据取回的地址（原值）
 const dynamicFailed = ref(false); // 动态地址加载失败
 const isDynamicData = computed(
@@ -76,6 +77,7 @@ const handleZoom = () => {
   closeViewer?.();
   closeViewer = host.ui.previewImage({ urlList: [imageUrl.value] });
 };
+
 onBeforeUnmount(() => closeViewer?.());
 
 /**

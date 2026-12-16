@@ -163,6 +163,7 @@ const degrees = (q: Quaternion): Vec3 => {
     Number(MathUtils.radToDeg(n).toFixed(3)),
   ) as Vec3;
 };
+
 const basis = (x: Vector3, y: Vector3) => {
   x.normalize();
   const z = x.clone().cross(y).normalize();
@@ -171,6 +172,7 @@ const basis = (x: Vector3, y: Vector3) => {
     new Matrix4().makeBasis(x, y, z),
   );
 };
+
 const fullBody = (image: PoseLandmark[]) =>
   [23, 24, 25, 26, 27, 28].every(
     (i) => image[i]![1] < 1.04 && image[i]![1] > 0,

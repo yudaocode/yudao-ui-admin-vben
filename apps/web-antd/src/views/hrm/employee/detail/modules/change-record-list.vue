@@ -48,6 +48,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     toolbarConfig: { refresh: true },
   } as VxeTableGridOptions<HrmEmployeeChangeRecordRespVO>,
 });
+
 defineExpose({ refresh: () => gridApi.query() });
 </script>
 

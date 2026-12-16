@@ -183,6 +183,7 @@ const cellStyle = (isToday: boolean, isSelected: boolean) => {
 const prevMonth = () => {
   currentMonth.value = dayjs(currentMonth.value).subtract(1, 'month');
 };
+
 const nextMonth = () => {
   currentMonth.value = dayjs(currentMonth.value).add(1, 'month');
 };

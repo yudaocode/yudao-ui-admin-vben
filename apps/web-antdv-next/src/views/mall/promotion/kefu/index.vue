@@ -25,6 +25,7 @@ const memberInfoRef = ref<InstanceType<typeof MemberInfo>>();
 const conversationListRef = ref<InstanceType<typeof ConversationList>>();
 
 // ======================= WebSocket start =======================
+
 const url = `${`${import.meta.env.VITE_BASE_URL}/infra/ws`.replace(
   'http',
   'ws',
@@ -77,6 +78,7 @@ watch(
     immediate: false, // 不立即执行
   },
 );
+
 // ======================= WebSocket end =======================
 
 /** 切换会话 */

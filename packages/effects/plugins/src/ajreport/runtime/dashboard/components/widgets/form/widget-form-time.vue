@@ -106,6 +106,7 @@ const RANGE_UNITS = ['year', 'month', 'day'] as const;
 type RangeUnit = (typeof RANGE_UNITS)[number];
 const toRangeUnit = (value: unknown): RangeUnit =>
   RANGE_UNITS.includes(value as RangeUnit) ? (value as RangeUnit) : 'month';
+
 /** 可选范围的数量：为空、不是数字或小于 0 时不限制 */
 const toRangeCount = (value: unknown): number | undefined => {
   if (value === '' || value === null || value === undefined) return undefined;

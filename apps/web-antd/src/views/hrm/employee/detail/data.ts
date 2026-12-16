@@ -155,6 +155,7 @@ export function useWorkGridColumns(): VxeTableGridOptions<HrmEmployeeWorkExperie
     actionColumn(),
   ];
 }
+
 /** 合同列表字段 */
 export function useContractGridColumns(): VxeTableGridOptions['columns'] {
   const dateColumn = (field: string, title: string) => ({
@@ -202,6 +203,7 @@ export function useContractGridColumns(): VxeTableGridOptions['columns'] {
     actionColumn(),
   ];
 }
+
 /** 员工异动记录字段 */
 export function useEmployeeChangeRecordGridColumns(): VxeTableGridOptions['columns'] {
   return [

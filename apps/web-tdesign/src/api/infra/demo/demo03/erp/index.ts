@@ -82,6 +82,7 @@ export function getDemo03CoursePage(params: PageParam & { studentId: number }) {
     { params },
   );
 }
+
 /** 新增学生课程 */
 export function createDemo03Course(data: Demo03StudentApi.Demo03Course) {
   return requestClient.post(
@@ -128,6 +129,7 @@ export function getDemo03GradePage(params: PageParam & { studentId: number }) {
     { params },
   );
 }
+
 /** 新增学生班级 */
 export function createDemo03Grade(data: Demo03StudentApi.Demo03Grade) {
   return requestClient.post(

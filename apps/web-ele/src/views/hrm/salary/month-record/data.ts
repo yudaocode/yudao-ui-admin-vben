@@ -144,6 +144,7 @@ export function buildFooterMethod(summaryMap: Record<number, number>) {
     ];
   };
 }
+
 /** 工资核算就绪员工字段 */
 export function usePayrollReadinessEmployeeGridColumns(): VxeTableGridOptions['columns'] {
   return [

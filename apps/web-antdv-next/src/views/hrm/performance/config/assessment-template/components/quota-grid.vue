@@ -57,6 +57,7 @@ function addQuota() {
     },
   ];
 }
+
 function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }

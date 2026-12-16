@@ -420,6 +420,7 @@ async function handleServiceInvoke(row: IotThingModelRespVO) {
 }
 
 // ========== 透传下发 ==========
+
 const rawHex = ref(''); // 透传下发：载荷 HEX
 const rawSending = ref(false); // 透传下发中
 const canRawSend = computed(

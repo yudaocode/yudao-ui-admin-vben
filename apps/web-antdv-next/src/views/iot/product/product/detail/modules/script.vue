@@ -145,6 +145,7 @@ function handleRestore() {
 }
 
 // ========== 调试 ==========
+
 const debugDirection = ref<'decode' | 'encode'>('decode');
 const debugInputHex = ref(''); // 上行解码：输入 HEX
 const debugInputJson = ref(

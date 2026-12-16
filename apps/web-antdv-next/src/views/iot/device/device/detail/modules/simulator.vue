@@ -454,6 +454,7 @@ async function handleServiceInvoke(row: IotThingModelRespVO) {
 }
 
 // ========== 透传下发 ==========
+
 const rawHex = ref(''); // 透传下发：载荷 HEX
 const rawSending = ref(false); // 透传下发中
 const isModbus = computed(() => isModbusProtocol(props.product.protocolType)); // 是否为 Modbus 产品：载荷为 Modbus PDU

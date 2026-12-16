@@ -30,6 +30,7 @@ function getFileUrls(type: number) {
     .map((file) => file.url)
     .filter((url): url is string => typeof url === 'string' && url.length > 0);
 }
+
 async function getFileListData() {
   loading.value = true;
   try {
@@ -38,12 +39,14 @@ async function getFileListData() {
     loading.value = false;
   }
 }
+
 function openFileDialog(option: { label: string; value: number }) {
   selectedType.value = option.value;
   dialogTitle.value = option.label;
   dialogFileUrls.value = [...getFileUrls(option.value)];
   dialogVisible.value = true;
 }
+
 async function saveFiles() {
   if (selectedType.value === undefined) return;
   saving.value = true;

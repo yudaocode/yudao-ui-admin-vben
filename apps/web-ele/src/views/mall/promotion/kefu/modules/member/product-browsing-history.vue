@@ -40,6 +40,7 @@ async function loadMore() {
   total.value = res.total;
   list.value = [...list.value, ...res.list];
 }
+
 defineExpose({ getHistoryList, loadMore });
 </script>
 

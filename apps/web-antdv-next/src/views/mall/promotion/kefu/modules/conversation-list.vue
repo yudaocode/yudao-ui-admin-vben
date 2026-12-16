@@ -80,6 +80,7 @@ const getConversationDisplayText = computed(
 );
 
 // ======================= 右键菜单 =======================
+
 const showRightMenu = ref(false);
 const rightMenuStyle = ref<any>({});
 const rightClickConversation = ref<KeFuConversationRespVO>(
@@ -98,6 +99,7 @@ function rightClick(mouseEvent: PointerEvent, item: KeFuConversationRespVO) {
       : `${mouseEvent.clientX - 210}px`,
   };
 }
+
 /** 关闭右键菜单 */
 function closeRightMenu() {
   showRightMenu.value = false;

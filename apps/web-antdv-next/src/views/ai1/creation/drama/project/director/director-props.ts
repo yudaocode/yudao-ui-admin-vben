@@ -18,6 +18,7 @@ function part(
   parent.add(item);
   return item;
 }
+
 export function createDirectorProp(object: DirectorObject): T.Group {
   const mat = new T.MeshStandardMaterial({
     color: object.color,
@@ -179,6 +180,7 @@ export function createDirectorProp(object: DirectorObject): T.Group {
   } else block(0, 0.5, 0, 1, 1, 1);
   return root;
 }
+
 /** Derive effects from timeline time, so seeking and MP4 export produce the same shot. */
 export function updateDirectorProp(
   root: T.Group,

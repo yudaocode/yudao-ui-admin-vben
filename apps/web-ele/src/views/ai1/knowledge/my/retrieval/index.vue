@@ -186,6 +186,7 @@ const compare = reactive<Record<CompareMode, CompareColumn>>({
 function compareList(mode: CompareMode) {
   return compare[mode].resp?.list || [];
 }
+
 function inBothCompareLists(chunkId: number) {
   return (
     compareList('VECTOR').some((item) => item.chunkId === chunkId) &&

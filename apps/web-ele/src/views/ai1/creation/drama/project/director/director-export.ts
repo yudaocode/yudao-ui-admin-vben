@@ -63,6 +63,7 @@ export async function exportDirectorVideo(
     renderer.forceContextLoss();
   }
 }
+
 export async function exportDirectorFrame(
   doc: DirectorDocument,
   frame: number,

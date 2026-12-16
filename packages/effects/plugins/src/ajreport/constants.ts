@@ -91,6 +91,7 @@ export function isAjDashboardFitMode(
 ): value is AjDashboardFitMode {
   return AJ_DASHBOARD_FIT_OPTIONS.some((option) => option.code === value);
 }
+
 /** 查询参数 ajDashboardFit 的取值转适配方式；不认识时返回 undefined */
 export function parseAjDashboardFitQuery(
   value: unknown,
@@ -98,6 +99,7 @@ export function parseAjDashboardFitQuery(
   return AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.query === value)
     ?.code;
 }
+
 /** 适配方式转查询参数 ajDashboardFit 的取值；不合法时返回 undefined */
 export function toAjDashboardFitQuery(mode: unknown): string | undefined {
   return AJ_DASHBOARD_FIT_OPTIONS.find((option) => option.code === mode)?.query;

@@ -35,6 +35,7 @@ watch(
   () => props.frame,
   (value) => (frameInput.value = value),
 );
+
 function handleFrameInput() {
   if (frameInput.value !== props.frame) {
     emit('seek', frameInput.value ?? 0);
@@ -42,6 +43,7 @@ function handleFrameInput() {
   // 无效值（清空）、超出范围时回到当前帧
   frameInput.value = props.frame;
 }
+
 function blurOnEnter(event: KeyboardEvent) {
   (event.target as HTMLInputElement).blur();
 }
@@ -89,6 +91,7 @@ function handleKeyDown(event: PointerEvent, id: string, from: number) {
     x: event.clientX,
   };
 }
+
 function handleKeyMove(event: PointerEvent) {
   if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
     return;
@@ -98,6 +101,7 @@ function handleKeyMove(event: PointerEvent) {
   );
   drag.value = { ...drag.value, to: Math.max(0, Math.min(end.value, to)) };
 }
+
 function handleKeyUp(event: PointerEvent) {
   const value = drag.value;
   if (!value) {

@@ -276,6 +276,7 @@ async function getPictrue() {
     tipWords.value = res?.data?.repMsg;
   }
 }
+
 defineExpose({
   init,
   refresh,

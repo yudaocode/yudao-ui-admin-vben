@@ -80,6 +80,7 @@ const header = ref<any[]>([]);
 const list = ref<any>([]); // 表体显示的行；分页时为当前页
 
 // ========== 分页（setup.pageEnabled） ==========
+
 const DEFAULT_PAGE_SIZE = 10;
 const pageNo = ref(1); // 已显示的页：动态数据分页时和 list、total 在取数成功后一起更新
 const total = ref(0); // 全部行数：静态数据为数组长度，动态数据为后端返回的 total
@@ -157,6 +158,7 @@ const rollOptions = computed(() => ({
 }));
 
 // ========== 树形行（setup.treeIdKey、setup.treeParentKey，见 tableTree.ts） ==========
+
 /** 树形配置：两个字段都填了才开启 */
 const treeConfig = computed(() => getTableTreeConfig(optionsSetUp.value));
 /** 是否按树形显示：动态数据分页时后端按明细行分页、子树会被切开，不按树形显示（见 treeHint） */
@@ -695,14 +697,17 @@ const bodyTable = (index: number) => ({
   'background-color':
     index % 2 ? optionsSetUp.value.eventColor : optionsSetUp.value.oldColor,
 });
+
 const tableRowHeight = () => ({
   height: optionsSetUp.value.rowHeight
     ? `${optionsSetUp.value.rowHeight}px`
     : options.rowHeight,
 });
+
 /** 文本单元格的悬浮提示：与单元格显示的文字相同（对象、数组按 JSON），空值不提示 */
 const toCellTitle = (value: unknown) =>
   value === null || value === undefined ? undefined : toDisplayString(value);
+
 const tableFiledWidth = (index: number) => {
   const styleJson: Record<string, any> = {};
   if (optionsSetUp.value.dynamicAddTable[index].width) {

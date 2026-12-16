@@ -182,6 +182,7 @@ function resetFormData() {
   };
   baseline = JSON.stringify(formData);
 }
+
 watch(
   () => [props.document, props.selected, props.frame, props.joint],
   resetFormData,

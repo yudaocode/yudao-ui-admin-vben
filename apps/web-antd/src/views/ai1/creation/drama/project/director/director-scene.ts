@@ -35,6 +35,7 @@ function mesh(
   parent.add(m);
   return m;
 }
+
 function puppet(color: string): Puppet {
   const joint = new T.MeshStandardMaterial({
     color: '#71839a',
@@ -109,6 +110,7 @@ function puppet(color: string): Puppet {
     feet: [leftSole, rightSole],
   };
 }
+
 function path(
   parent: T.Group,
   keys: { frame: number; position: [number, number, number] }[],
@@ -134,6 +136,7 @@ function path(
     m.userData = { objectId: id, keyFrame: k.frame };
   });
 }
+
 export function createDirectorWorld(doc: DirectorDocument): DirectorWorld {
   const scene = new T.Scene();
   scene.background = new T.Color('#eef2f7');
@@ -203,6 +206,7 @@ export function createDirectorWorld(doc: DirectorDocument): DirectorWorld {
   applyDirectorFrame(world, doc, 0);
   return world;
 }
+
 export function applyDirectorFrame(
   world: DirectorWorld,
   doc: DirectorDocument,
@@ -274,6 +278,7 @@ export function applyDirectorFrame(
   world.cameraMarker.position.copy(world.camera.position);
   world.cameraMarker.quaternion.copy(world.camera.quaternion);
 }
+
 export function disposeDirectorWorld(world: DirectorWorld) {
   const geometries = new Set<T.BufferGeometry>();
   const materials = new Set<T.Material>();
@@ -289,6 +294,7 @@ export function disposeDirectorWorld(world: DirectorWorld) {
   materials.forEach((m) => m.dispose());
   world.scene.clear();
 }
+
 export function directorRenderer() {
   const renderer = new T.WebGLRenderer({
     antialias: true,
