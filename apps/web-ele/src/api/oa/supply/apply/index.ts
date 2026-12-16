@@ -33,7 +33,10 @@ export interface OaSupplyApplySaveReqVO {
   reason?: string; // 申请事由
   fileUrls: string[]; // 附件地址列表
   remark?: string; // 备注
-  items?: OaSupplyIssueRespVO[]; // 领用明细
+  items?: {
+    itemId: number; // 办公用品编号
+    applyQuantity: number; // 领用数量
+  }[]; // 领用明细
 }
 
 /** 用品领用申请分页 Request VO */

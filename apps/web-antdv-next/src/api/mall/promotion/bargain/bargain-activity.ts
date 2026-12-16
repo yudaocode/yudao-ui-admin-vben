@@ -91,15 +91,6 @@ export interface BargainActivity {
   randomMaxPrice?: number; // 用户每次砍价的最大金额，单位：分
 }
 
-/** 砍价活动所需属性。选择的商品和属性的时候使用方便使用活动的通用封装 */
-export interface BargainProduct {
-  spuId: number; // 商品 SPU 编号
-  skuId: number; // 商品 SKU 编号
-  bargainFirstPrice: number; // 砍价起始价格，单位：分
-  bargainMinPrice: number; // 砍价底价
-  stock: number; // 活动库存
-}
-
 /** 查询砍价活动分页 */
 export function getBargainActivityPage(params: BargainActivityPageReqVO) {
   return requestClient.get<PageResult<BargainActivityPageItemRespVO>>(

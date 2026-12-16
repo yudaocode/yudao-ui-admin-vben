@@ -6,9 +6,9 @@ import { requestClient } from '#/api/request';
 export interface HrmPerformanceAssessmentTemplateQuota {
   name?: string; // 指标名称
   illustrate?: string; // 指标说明
-  standard?: string; // 标准值
+  standard?: string; // 评分标准
   weight?: number; // 指标权重
-  scoreType?: number; // 分数类型
+  scoreType?: number; // 评分类型，参见 HrmPerformanceQuotaScoreTypeEnum 枚举
   targetValue?: string; // 默认目标值
 }
 
@@ -37,6 +37,7 @@ export interface HrmPerformanceAssessmentTemplateRespVO extends HrmPerformanceAs
   illustrate?: string;
   dimensionCount?: number;
   quotaCount?: number;
+  status?: number; // 状态，参见 CommonStatusEnum 枚举
   creator?: string;
   creatorName?: string;
   createTime?: Date;

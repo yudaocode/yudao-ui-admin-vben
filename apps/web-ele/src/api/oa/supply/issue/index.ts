@@ -29,9 +29,16 @@ export interface OaSupplyIssueRespVO {
 
 /** 用品发放 Request VO */
 export interface OaSupplyIssueReqVO {
-  id?: number; // 编号
-  issuedQuantity?: number; // 实发数量
+  id: number; // 明细编号
+  issuedQuantity: number; // 实发数量
   issueRemark?: string; // 发放备注
+}
+
+/** 用品归还 Request VO */
+export interface OaSupplyReturnReqVO {
+  id: number; // 明细编号
+  quantity: number; // 本次归还数量
+  returnRemark?: string; // 归还备注
 }
 
 /** 领用发放分页 Request VO */
@@ -53,19 +60,11 @@ export function getSupplyApplyItemPage(params: OaSupplyIssuePageReqVO) {
 }
 
 /** 发放用品 */
-export function issueSupplyApplyItem(data: Partial<OaSupplyIssueReqVO>) {
+export function issueSupplyApplyItem(data: OaSupplyIssueReqVO) {
   return requestClient.put<boolean>('/oa/supply-issue/issue', data);
 }
 
 /** 确认归还用品 */
-export function returnSupplyApplyItem(
-  id: number,
-  quantity: number,
-  returnRemark?: string,
-) {
-  return requestClient.put<boolean>('/oa/supply-issue/return', {
-    id,
-    quantity,
-    returnRemark,
-  });
+export function returnSupplyApplyItem(data: OaSupplyReturnReqVO) {
+  return requestClient.put<boolean>('/oa/supply-issue/return', data);
 }

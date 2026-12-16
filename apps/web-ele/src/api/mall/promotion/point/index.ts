@@ -1,7 +1,5 @@
 import type { PageParam, PageResult } from '@vben/request';
 
-import type { ProductSpuRespVO } from '#/api/mall/product/spu';
-
 import { requestClient } from '#/api/request';
 
 /** 积分商城活动分页 Request VO */
@@ -91,14 +89,6 @@ export interface PointActivity {
   marketPrice: number; // 商品市场价，单位：分
   point: number; // 兑换积分
   price: number; // 兑换金额，单位：分
-}
-
-/** 扩展 SPU 配置（带积分信息） */
-export interface SpuExtensionWithPoint extends ProductSpuRespVO {
-  pointStock: number; // 积分商城活动库存
-  pointTotalStock: number; // 积分商城活动总库存
-  point: number; // 兑换积分
-  pointPrice: number; // 兑换金额，单位：分
 }
 
 /** 查询积分商城活动分页 */

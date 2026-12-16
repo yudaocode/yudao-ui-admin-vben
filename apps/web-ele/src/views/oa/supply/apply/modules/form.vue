@@ -69,10 +69,30 @@ const [Modal, modalApi] = useVbenModal({
       ElMessage.warning(error.message || '请检查领用明细');
       return;
     }
+    // 领用明细只提交用品编号和领用数量
+    const items: NonNullable<OaSupplyApplySaveReqVO['items']> = [];
+    for (const item of formData.value?.items ?? []) {
+      if (item.itemId === undefined || item.applyQuantity === undefined) {
+        ElMessage.warning('请检查领用明细');
+        return;
+      }
+      items.push({ itemId: item.itemId, applyQuantity: item.applyQuantity });
+    }
 
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyApplySaveReqVO;
+    const values =
+      await formApi.getValues<Omit<OaSupplyApplySaveReqVO, 'items'>>();
+    const data: OaSupplyApplySaveReqVO = {
+      id: formData.value?.id,
+      applyTime: values.applyTime,
+      useType: values.useType,
+      pickupMethod: values.pickupMethod,
+      reason: values.reason,
+      fileUrls: values.fileUrls,
+      remark: values.remark,
+      items,
+    };
     try {
       await (formData.value?.id
         ? updateSupplyApply(data)

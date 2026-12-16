@@ -80,8 +80,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 修改时，设置数据；密码不回显
-      formData.value = { ...(await getMailAccount(data.id)), password: '' };
+      // 修改时，设置数据
+      formData.value = await getMailAccount(data.id);
       // 设置到 values
       await formApi.setValues(formData.value);
     } finally {

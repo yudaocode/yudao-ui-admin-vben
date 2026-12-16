@@ -1,10 +1,8 @@
 <script lang="ts" setup>
 import type { PromotionPointProperty } from './config';
 
-import type {
-  PointActivityRespVO,
-  SpuExtensionWithPoint,
-} from '#/api/mall/promotion/point';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
+import type { PointActivityRespVO } from '#/api/mall/promotion/point';
 
 import { ref, watch } from 'vue';
 
@@ -14,6 +12,14 @@ import { Image } from 'antdv-next';
 
 import { getSpuList } from '#/api/mall/product/spu';
 import { getPointActivityListByIds } from '#/api/mall/promotion/point';
+
+/** 带积分商城活动信息的商品 SPU */
+interface SpuExtensionWithPoint extends ProductSpuRespVO {
+  pointStock: number; // 积分商城活动库存
+  pointTotalStock: number; // 积分商城活动总库存
+  point: number; // 兑换积分
+  pointPrice: number; // 兑换金额，单位：分
+}
 
 /** 积分商城卡片 */
 defineOptions({ name: 'PromotionPoint' });

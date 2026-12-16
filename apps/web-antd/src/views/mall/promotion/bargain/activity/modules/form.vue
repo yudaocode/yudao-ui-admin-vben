@@ -7,7 +7,6 @@ import type {
 import type {
   BargainActivityRespVO,
   BargainActivitySaveReqVO,
-  BargainProduct,
 } from '#/api/mall/promotion/bargain/bargain-activity';
 import type {
   RuleConfig,
@@ -37,6 +36,15 @@ import {
 import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';
+
+/** 砍价商品配置：按 SKU 编辑时金额为元，提交前转分并展开到砍价活动 */
+interface BargainProduct {
+  spuId: number; // 商品 SPU 编号
+  skuId: number; // 商品 SKU 编号
+  bargainFirstPrice: number; // 砍价起始价格
+  bargainMinPrice: number; // 砍价底价
+  stock: number; // 活动库存
+}
 
 defineOptions({ name: 'PromotionBargainActivityForm' });
 

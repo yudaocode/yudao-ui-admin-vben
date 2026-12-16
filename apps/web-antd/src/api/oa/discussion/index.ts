@@ -1,6 +1,9 @@
 import type { PageParam, PageResult } from '@vben/request';
 
-import type { OaVoteOptionRespVO } from '#/api/oa/discussion/vote';
+import type {
+  OaVoteOptionRespVO,
+  OaVoteOptionSaveReqVO,
+} from '#/api/oa/discussion/vote';
 
 import { requestClient } from '#/api/request';
 
@@ -35,7 +38,7 @@ export interface OaDiscussionSaveReqVO {
   voteMultiple?: boolean; // 投票是否允许多选
   voteStartTime?: Date; // 投票开始时间
   voteEndTime?: Date; // 投票结束时间
-  voteOptions?: OaVoteOptionRespVO[]; // 投票选项列表
+  voteOptions?: OaVoteOptionSaveReqVO[]; // 投票选项列表
 }
 
 /** OA 讨论分页 Request VO */

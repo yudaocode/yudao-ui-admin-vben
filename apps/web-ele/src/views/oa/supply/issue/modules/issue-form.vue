@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { OaSupplyIssueRespVO } from '#/api/oa/supply/issue';
+import type {
+  OaSupplyIssueReqVO,
+  OaSupplyIssueRespVO,
+} from '#/api/oa/supply/issue';
 
 import { computed, ref } from 'vue';
 
@@ -34,15 +37,16 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
+    const id = formData.value?.id;
+    const { issuedQuantity, issueRemark } =
+      await formApi.getValues<Partial<OaSupplyIssueReqVO>>();
+    if (id === undefined || issuedQuantity === undefined) {
+      return;
+    }
     modalApi.lock();
     // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyIssueRespVO;
     try {
-      await issueSupplyApplyItem({
-        id: formData.value!.id,
-        issuedQuantity: data.issuedQuantity,
-        issueRemark: data.issueRemark,
-      });
+      await issueSupplyApplyItem({ id, issuedQuantity, issueRemark });
       // 关闭并提示
       await modalApi.close();
       emit('success');

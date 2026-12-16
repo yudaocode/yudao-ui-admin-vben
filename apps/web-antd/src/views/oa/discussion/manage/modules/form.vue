@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-import type { OaDiscussionRespVO } from '#/api/oa/discussion';
-import type { OaVoteOptionRespVO } from '#/api/oa/discussion/vote';
+import type {
+  OaDiscussionRespVO,
+  OaDiscussionSaveReqVO,
+} from '#/api/oa/discussion';
+import type { OaVoteOptionSaveReqVO } from '#/api/oa/discussion/vote';
 
 import { computed, ref } from 'vue';
 
@@ -25,10 +28,10 @@ const emit = defineEmits(['success']);
 const formData = ref<OaDiscussionRespVO>();
 const isUpdate = computed(() => !!formData.value?.id); // 是否修改
 const getTitle = computed(() => (isUpdate.value ? '修改讨论' : '发布讨论'));
-const voteOptions = ref<OaVoteOptionRespVO[]>(createDefaultVoteOptions()); // 投票选项
+const voteOptions = ref<OaVoteOptionSaveReqVO[]>(createDefaultVoteOptions()); // 投票选项
 
 /** 创建默认投票选项 */
-function createDefaultVoteOptions(): OaVoteOptionRespVO[] {
+function createDefaultVoteOptions(): OaVoteOptionSaveReqVO[] {
   return [
     { title: '', color: '#409EFF', sort: 0 },
     { title: '', color: '#67C23A', sort: 1 },
@@ -68,7 +71,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-    const values = (await formApi.getValues()) as OaDiscussionRespVO;
+    const values = (await formApi.getValues()) as OaDiscussionSaveReqVO;
     // 校验并整理投票选项
     if (values.type === OA_DISCUSSION_TYPE.VOTE) {
       if (
@@ -82,11 +85,10 @@ const [Modal, modalApi] = useVbenModal({
         message.error('投票结束时间必须晚于开始时间');
         return;
       }
-      voteOptions.value.forEach((item, index) => (item.sort = index));
     }
     modalApi.lock();
     // 提交表单，非投票讨论不携带投票配置
-    const data: OaDiscussionRespVO = {
+    const data: OaDiscussionSaveReqVO = {
       ...values,
       id: formData.value?.id,
       voteMultiple:
@@ -102,7 +104,13 @@ const [Modal, modalApi] = useVbenModal({
           ? values.voteEndTime
           : undefined,
       voteOptions:
-        values.type === OA_DISCUSSION_TYPE.VOTE ? voteOptions.value : [],
+        values.type === OA_DISCUSSION_TYPE.VOTE
+          ? voteOptions.value.map((item, index) => ({
+              title: item.title,
+              color: item.color,
+              sort: index,
+            }))
+          : [],
     };
     try {
       await (isUpdate.value ? updateDiscussion(data) : createDiscussion(data));
