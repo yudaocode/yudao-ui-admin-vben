@@ -106,9 +106,7 @@ export function useGridColumns(
       title: '规则适用人群',
       formatter: ({ cellValue }) => {
         return cellValue
-          .map((user: any) => {
-            return user.nickname;
-          })
+          .map((user: any) => user.nickname)
           .join(',');
       },
     },
@@ -117,9 +115,7 @@ export function useGridColumns(
       title: '规则适用部门',
       formatter: ({ cellValue }) => {
         return cellValue
-          .map((dept: any) => {
-            return dept.name;
-          })
+          .map((dept: any) => dept.name)
           .join(',');
       },
     },

@@ -55,7 +55,7 @@ watch(
 );
 
 /** 提交整份列；字段清空即未绑定，去掉 field 键（后端不接受空字段） */
-const commit = () => {
+function commit() {
   const columns = JSON.parse(JSON.stringify(rows.value)) as any[][];
   columns.forEach((row) =>
     row.forEach((column) => {
@@ -63,31 +63,31 @@ const commit = () => {
     }),
   );
   emit('change', columns);
-};
+}
 
 /** 修改列属性：空值恢复默认，去掉该键 */
-const setColumnOption = (
+function setColumnOption(
   column: Record<string, any>,
   key: string,
   value: any,
-) => {
+) {
   if (value === undefined) Reflect.deleteProperty(column, key);
   else column[key] = value;
   commit();
-};
+}
 
 /** 修改标题 */
-const setTitle = (column: Record<string, any>, value: string) => {
+function setTitle(column: Record<string, any>, value: string) {
   column.title = value;
   commit();
-};
+}
 
 /** 修改宽度：清空时去掉该键 */
-const setWidth = (column: Record<string, any>, value: null | number) => {
+function setWidth(column: Record<string, any>, value: null | number) {
   if (value === null) delete column.width;
   else column.width = value;
   commit();
-};
+}
 
 // 字段下拉：选项之外的字段输入后按回车（allow-create）或失焦提交
 const searchText = ref('');
@@ -98,49 +98,51 @@ const matchOption = (input: string, option?: Record<string, any>) =>
 const filteredFieldOptions = computed(() =>
   props.fieldOptions.filter((item) => matchOption(searchText.value, item)),
 );
-const setField = (column: Record<string, any>, value: any) => {
+function setField(column: Record<string, any>, value: any) {
   searchText.value = '';
   column.field = value ?? '';
   commit();
-};
-const commitSearch = (column: Record<string, any>) => {
+}
+
+function commitSearch(column: Record<string, any>) {
   const text = searchText.value;
   searchText.value = '';
   if (text && text !== column.field) setField(column, text);
-};
+}
+
 /** 下拉收起（失焦）时提交未选择的输入文本 */
-const handleFieldVisibleChange = (
+function handleFieldVisibleChange(
   visible: boolean,
   column: Record<string, any>,
-) => {
+) {
   if (!visible) commitSearch(column);
-};
+}
 
 /** 在表头行末尾加一列 */
-const addColumn = (rowIndex: number) => {
+function addColumn(rowIndex: number) {
   const row = rows.value[rowIndex];
   if (!row) return;
   row.push({ title: `列 ${row.length + 1}`, width: 80 });
   commit();
-};
+}
 
 /** 删除列 */
-const removeColumn = (rowIndex: number, columnIndex: number) => {
+function removeColumn(rowIndex: number, columnIndex: number) {
   rows.value[rowIndex]?.splice(columnIndex, 1);
   commit();
-};
+}
 
 /** 左移 / 右移列 */
-const move = (rowIndex: number, columnIndex: number, delta: number) => {
+function move(rowIndex: number, columnIndex: number, delta: number) {
   const row = rows.value[rowIndex];
   if (!row) return;
   const [column] = row.splice(columnIndex, 1);
   row.splice(columnIndex + delta, 0, column);
   commit();
-};
+}
 
 /** 在最上方加一行表头：合并下方全部列，宽度取下方未合并列的宽度和 */
-const addRow = () => {
+function addRow() {
   const first = rows.value[0];
   const width = first?.reduce(
     (sum, column) => sum + (column.colspan > 1 ? 0 : column.width || 0),
@@ -150,13 +152,13 @@ const addRow = () => {
     { title: '表头', width: width || 200, colspan: first?.length || 1 },
   ]);
   commit();
-};
+}
 
 /** 删除表头行 */
-const removeRow = (rowIndex: number) => {
+function removeRow(rowIndex: number) {
   rows.value.splice(rowIndex, 1);
   commit();
-};
+}
 </script>
 
 <template>

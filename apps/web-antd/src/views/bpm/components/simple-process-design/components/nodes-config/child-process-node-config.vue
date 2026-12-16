@@ -194,7 +194,7 @@ const multiInstanceSourceNumber = computed({
 const childFormFieldOptions = ref<any[]>([]);
 
 /** 保存配置 */
-const saveConfig = async () => {
+async function saveConfig() {
   activeTabName.value = 'child';
   if (!formRef.value) return false;
   const valid = await formRef.value.validate().catch(() => false);
@@ -266,10 +266,10 @@ const saveConfig = async () => {
   currentNode.value.showText = `调用子流程：${childInfo.name}`;
   drawerApi.close();
   return true;
-};
+}
 
-// 显示子流程节点配置， 由父组件传过来
-const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
+/** 显示子流程节点配置， 由父组件传过来 */
+function showChildProcessNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   if (node.childProcessSetting) {
     // 1. 是否异步
@@ -331,26 +331,26 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
   }
   loadFormInfo();
   drawerApi.open();
-};
+}
 
-const addVariable = (arr?: IOParameter[]) => {
+function addVariable(arr?: IOParameter[]) {
   arr?.push({
     source: '',
     target: '',
   });
-};
+}
 
-const deleteVariable = (index: number, arr?: IOParameter[]) => {
+function deleteVariable(index: number, arr?: IOParameter[]) {
   arr?.splice(index, 1);
-};
+}
 
-const handleCalledElementChange = () => {
+function handleCalledElementChange() {
   configForm.value.inVariables = [];
   configForm.value.outVariables = [];
   loadFormInfo();
-};
+}
 
-const loadFormInfo = async () => {
+async function loadFormInfo() {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
   );
@@ -363,9 +363,9 @@ const loadFormInfo = async () => {
       parseFormFields(JSON.parse(fieldStr), childFormFieldOptions.value);
     });
   }
-};
+}
 
-const getIsoTimeDuration = () => {
+function getIsoTimeDuration() {
   let strTimeDuration = 'P';
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
     strTimeDuration += `T${configForm.value.timeDuration}M`;
@@ -377,11 +377,11 @@ const getIsoTimeDuration = () => {
     strTimeDuration += `${configForm.value.timeDuration}D`;
   }
   return strTimeDuration;
-};
+}
 
-const handleMultiInstanceSourceTypeChange = () => {
+function handleMultiInstanceSourceTypeChange() {
   configForm.value.multiInstanceSource = '';
-};
+}
 
 /** 初始化 */
 onMounted(async () => {

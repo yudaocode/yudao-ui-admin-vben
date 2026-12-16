@@ -74,7 +74,7 @@ declare global {
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
 // @ts-expect-error: retained for legacy multi-instance mode compatibility
-const getElementLoop = (businessObject: any): void => {
+function getElementLoop(businessObject: any): void {
   if (!businessObject.loopCharacteristics) {
     loopCharacteristics.value = 'Null';
     loopInstanceForm.value = {};
@@ -112,7 +112,7 @@ const getElementLoop = (businessObject: any): void => {
     loopInstanceForm.value.timeCycle =
       businessObject.loopCharacteristics.extensionElements.values[0].body;
   }
-};
+}
 
 const changeLoopCharacteristicsType = (type: any): void => {
   // this.loopInstanceForm = { ...this.defaultLoopInstanceForm }; // 切换类型取消原表单配置
@@ -149,7 +149,7 @@ const changeLoopCharacteristicsType = (type: any): void => {
 };
 
 // 循环基数
-const updateLoopCardinality = (cardinality: string): void => {
+function updateLoopCardinality(cardinality: string): void {
   let loopCardinality = null;
   if (cardinality && cardinality.length > 0) {
     loopCardinality = bpmnInstances().moddle.create('bpmn:FormalExpression', {
@@ -163,10 +163,10 @@ const updateLoopCardinality = (cardinality: string): void => {
       loopCardinality,
     },
   );
-};
+}
 
 // 完成条件
-const updateLoopCondition = (condition: string): void => {
+function updateLoopCondition(condition: string): void {
   let completionCondition = null;
   if (condition && condition.length > 0) {
     completionCondition = bpmnInstances().moddle.create(
@@ -183,10 +183,10 @@ const updateLoopCondition = (condition: string): void => {
       completionCondition,
     },
   );
-};
+}
 
 // 重试周期
-const updateLoopTimeCycle = (timeCycle: string): void => {
+function updateLoopTimeCycle(timeCycle: string): void {
   const extensionElements = bpmnInstances().moddle.create(
     'bpmn:ExtensionElements',
     {
@@ -204,10 +204,10 @@ const updateLoopTimeCycle = (timeCycle: string): void => {
       extensionElements,
     },
   );
-};
+}
 
 // 直接更新的基础信息
-const updateLoopBase = (): void => {
+function updateLoopBase(): void {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnElement.value),
     multiLoopInstance.value,
@@ -216,7 +216,7 @@ const updateLoopBase = (): void => {
       elementVariable: loopInstanceForm.value.elementVariable || null,
     },
   );
-};
+}
 
 // 各异步状态
 const updateLoopAsync = (key: any): void => {
@@ -242,7 +242,7 @@ const updateLoopAsync = (key: any): void => {
   );
 };
 
-const changeConfig = (config: string): void => {
+function changeConfig(config: string): void {
   switch (config) {
     case '会签': {
       changeLoopCharacteristicsType('ParallelMultiInstance');
@@ -265,7 +265,7 @@ const changeConfig = (config: string): void => {
     }
     // No default
   }
-};
+}
 
 /**
  * -----新版本多实例-----
@@ -273,7 +273,7 @@ const changeConfig = (config: string): void => {
 const approveMethod = ref<ApproveMethodType | undefined>();
 const approveRatio = ref<number>(100);
 const otherExtensions = ref<any[]>([]);
-const getElementLoopNew = (): void => {
+function getElementLoopNew(): void {
   if (props.type === 'UserTask' && bpmnElement.value) {
     const loopCharacteristics =
       bpmnElement.value.businessObject?.loopCharacteristics;
@@ -310,14 +310,17 @@ const getElementLoopNew = (): void => {
       }
     }
   }
-};
-const onApproveMethodChange = (): void => {
+}
+
+function onApproveMethodChange(): void {
   updateLoopCharacteristics();
-};
-const onApproveRatioChange = (): void => {
+}
+
+function onApproveRatioChange(): void {
   updateLoopCharacteristics();
-};
-const updateLoopCharacteristics = (): void => {
+}
+
+function updateLoopCharacteristics(): void {
   if (!bpmnElement.value) {
     return;
   }
@@ -384,13 +387,7 @@ const updateLoopCharacteristics = (): void => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  multiLoopInstance.value = null;
-  bpmnElement.value = null;
-});
+}
 
 watch(
   () => props.id,
@@ -405,6 +402,12 @@ watch(
   },
   { immediate: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  multiLoopInstance.value = null;
+  bpmnElement.value = null;
+});
 </script>
 
 <template>

@@ -24,6 +24,7 @@ interface UserInfoCardState {
  */
 export const useImUiStore = defineStore('imUiStore', () => {
   // ==================== 用户名片 UserInfoCard ====================
+
   // 用户名片悬浮卡
 
   const userInfoCard = reactive<UserInfoCardState>({
@@ -96,6 +97,7 @@ export const useImUiStore = defineStore('imUiStore', () => {
   }
 
   // ==================== 右键菜单 ContextMenu ====================
+
   // 右键菜单虽然是一个组件挂在主壳上，但其触发时机分散在各列表
   interface ContextMenuItem {
     key: string;
@@ -133,6 +135,7 @@ export const useImUiStore = defineStore('imUiStore', () => {
   }
 
   // ==================== 消息 Tab 跳转下一未读 ====================
+
   // 在 ImHomeConversation 页面再次点击工具栏「消息」时触发；
   // 通过递增 nonce 让 conversation/index.vue 的 watch 感知后执行滚动 + 高亮
 

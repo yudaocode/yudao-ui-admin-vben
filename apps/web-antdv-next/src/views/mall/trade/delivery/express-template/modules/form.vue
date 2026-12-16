@@ -55,26 +55,26 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 更新运费设置 */
-const handleUpdateCharges = async (
+async function handleUpdateCharges(
   charges: DeliveryExpressTemplateChargeSaveReqVO[],
-) => {
+) {
   formData.value = await formApi.getValues<DeliveryExpressTemplateSaveReqVO>();
   formData.value.charges = charges;
   await formApi.setValues({
     charges,
   });
-};
+}
 
 /** 更新包邮设置 */
-const handleUpdateFrees = async (
+async function handleUpdateFrees(
   frees: DeliveryExpressTemplateFreeSaveReqVO[],
-) => {
+) {
   formData.value = await formApi.getValues<DeliveryExpressTemplateSaveReqVO>();
   formData.value.frees = frees;
   await formApi.setValues({
     frees,
   });
-};
+}
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {

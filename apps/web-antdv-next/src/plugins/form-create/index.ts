@@ -97,6 +97,7 @@ const ImagesUpload = useFormCreateComponent(
 );
 
 // ======================= 设计器兼容 =======================
+
 // @form-create/antd-designer 基于 ant-design-vue 编写，这里补齐 antdv-next 中缺失或不兼容的组件
 /** 只透传函数插槽，过滤掉编译产物中的 `_`、`__` 等内部标记 */
 function pickFunctionSlots(slots: Slots) {
@@ -107,9 +108,7 @@ function pickFunctionSlots(slots: Slots) {
 /** antdv-next 没有 FormItemRest，设计器的配置面板仅用它包裹内容，直接透传即可 */
 const FormItemRest = defineComponent({
   name: 'AFormItemRest',
-  setup: (_props, { slots }) => {
-    return () => slots.default?.();
-  },
+  setup: (_props, { slots }) => () => slots.default?.(),
 });
 /**
  * antdv-next 的 FormItem 未暴露 clearValidate，设计器内置的 ant-design-vue 驱动选中字段时会调用；
@@ -217,7 +216,7 @@ const components = [
 
 const installedApps = new WeakSet<App>(); // 已安装 form-create 的应用
 
-// 参考 form-create antdv-next auto-import 文档
+/** 参考 form-create antdv-next auto-import 文档 */
 export function setupFormCreate(app: App) {
   if (installedApps.has(app)) {
     return;

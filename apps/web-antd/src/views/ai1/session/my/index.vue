@@ -155,8 +155,7 @@ function selectAgent(agentId: number) {
   localStorage.setItem(AGENT_ID_CACHE_KEY, String(agentId));
 }
 
-/** Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换 */
-const agentLocked = computed(() => !!activeSessionId.value || streaming.value);
+const agentLocked = computed(() => !!activeSessionId.value || streaming.value); // Agent 是否已固定：首条消息开始发送（含创建会话中）或已有会话时，不再允许切换
 
 /** 右上角选择器切换 Agent：只在新会话、未开始发送时生效，避免会话绑错 Agent */
 function handleAgentChange(agentId: any) {
@@ -1869,60 +1868,6 @@ function clearStopTimer() {
 
 let initialized = false;
 
-/** 初始化 */
-onMounted(async () => {
-  const initialSessionId = parseId(route.query.id);
-  const initialRawAgentId = route.query.agentId;
-  getSimpleModelList(AiModelTypeEnum.CHAT).then(
-    (list) => (chatModelList.value = list),
-  );
-  await Promise.all([getAgentList(), getSessionList()]);
-  if (initialSessionId) {
-    // URL 带会话编号时，回到该会话，并加载它的 Agent
-    if (sessionList.value.some((item) => item.id === initialSessionId)) {
-      await selectSession(initialSessionId);
-    } else if (isCurrentInstanceActive()) {
-      message.warning('指定的会话不存在或已被删除');
-    }
-  }
-  // 否则是新会话空白页：路由指定的 Agent，默认使用通用助手
-  if (!activeSessionId.value && !activeAgent.value) {
-    const agentId = resolveInitialAgentId(initialRawAgentId);
-    if (agentId) {
-      selectAgent(agentId);
-    }
-  }
-  initialized = true;
-  syncUrl();
-});
-
-/** 再次激活：首页明确打开时，重新定位到目标；否则恢复失活时断开的接收 */
-onActivated(() => {
-  pageActive = true;
-  const open = pendingOpen;
-  pendingOpen = false;
-  // 首次挂载由 onMounted 按 query 初始化，不重复处理
-  if (!initialized) {
-    return;
-  }
-  if (open) {
-    handleOpen();
-    return;
-  }
-  syncUrl();
-  // 失活时丢弃了加载结果或断开了接收，重新加载并续传
-  if (
-    activeSessionId.value &&
-    !streaming.value &&
-    !messageLoading.value &&
-    (messageList.value.length === 0 || hasInterruptedMessage())
-  ) {
-    getSessionMessageList();
-    return;
-  }
-  syncFollow();
-});
-
 // ==================== 首页明确打开 ====================
 
 const OPEN_QUERY_KEY = 'open'; // 一次性参数：首页「新建会话」「继续会话」「从 Agent 开始」时携带
@@ -2018,6 +1963,7 @@ function syncUrl() {
   }).href;
   window.history.replaceState(window.history.state, '', url);
 }
+
 watch([activeAgentId, activeSessionId], () => {
   if (initialized) {
     syncUrl();
@@ -2042,6 +1988,60 @@ watch(
     syncFollow();
   },
 );
+
+/** 初始化 */
+onMounted(async () => {
+  const initialSessionId = parseId(route.query.id);
+  const initialRawAgentId = route.query.agentId;
+  getSimpleModelList(AiModelTypeEnum.CHAT).then(
+    (list) => (chatModelList.value = list),
+  );
+  await Promise.all([getAgentList(), getSessionList()]);
+  if (initialSessionId) {
+    // URL 带会话编号时，回到该会话，并加载它的 Agent
+    if (sessionList.value.some((item) => item.id === initialSessionId)) {
+      await selectSession(initialSessionId);
+    } else if (isCurrentInstanceActive()) {
+      message.warning('指定的会话不存在或已被删除');
+    }
+  }
+  // 否则是新会话空白页：路由指定的 Agent，默认使用通用助手
+  if (!activeSessionId.value && !activeAgent.value) {
+    const agentId = resolveInitialAgentId(initialRawAgentId);
+    if (agentId) {
+      selectAgent(agentId);
+    }
+  }
+  initialized = true;
+  syncUrl();
+});
+
+/** 再次激活：首页明确打开时，重新定位到目标；否则恢复失活时断开的接收 */
+onActivated(() => {
+  pageActive = true;
+  const open = pendingOpen;
+  pendingOpen = false;
+  // 首次挂载由 onMounted 按 query 初始化，不重复处理
+  if (!initialized) {
+    return;
+  }
+  if (open) {
+    handleOpen();
+    return;
+  }
+  syncUrl();
+  // 失活时丢弃了加载结果或断开了接收，重新加载并续传
+  if (
+    activeSessionId.value &&
+    !streaming.value &&
+    !messageLoading.value &&
+    (messageList.value.length === 0 || hasInterruptedMessage())
+  ) {
+    getSessionMessageList();
+    return;
+  }
+  syncFollow();
+});
 
 /** 切换标签页：只断开接收，不终止生成 */
 onDeactivated(() => {

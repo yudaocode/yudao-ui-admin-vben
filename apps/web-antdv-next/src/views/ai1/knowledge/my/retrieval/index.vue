@@ -83,7 +83,6 @@ const fusionStrategyOptions = getIntDictOptions(
   DICT_TYPE.AI_KNOWLEDGE_FUSION_STRATEGY,
 );
 
-/** 库配置：只用于展示与 placeholder，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导，不套用默认值 */
 const libConfig = computed<AiKnowledgeSearchConfig>(() => {
   const config = knowledge.value?.searchConfig || {};
   return {
@@ -92,7 +91,7 @@ const libConfig = computed<AiKnowledgeSearchConfig>(() => {
     recallCandidateCount: config.recallCandidateCount,
     rerankCandidateCount: config.rerankCandidateCount,
   };
-});
+}); // 库配置：只用于展示与 placeholder，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导，不套用默认值
 const results = computed<SearchItem[]>(() => resp.value?.list || []);
 const modeLabel = computed(() =>
   getDictLabel(
@@ -186,6 +185,7 @@ const compare = reactive<Record<CompareMode, CompareColumn>>({
 function compareList(mode: CompareMode) {
   return compare[mode].resp?.list || [];
 }
+
 function inBothCompareLists(chunkId: number) {
   return (
     compareList('VECTOR').some((item) => item.chunkId === chunkId) &&

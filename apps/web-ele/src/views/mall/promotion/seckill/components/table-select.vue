@@ -48,13 +48,13 @@ function handleRadioChange() {
  * 格式化秒杀价格
  * @param products
  */
-const formatSeckillPrice = (products: SeckillProductRespVO[]) => {
+function formatSeckillPrice(products: SeckillProductRespVO[]) {
   if (!products || products.length === 0) return '-';
   const seckillPrice = Math.min(
     ...products.map((item) => item.seckillPrice || 0),
   );
   return `￥${formatFenToYuan(seckillPrice)}`;
-};
+}
 
 const formSchema = computed<VbenFormSchema[]>(() => [
   {

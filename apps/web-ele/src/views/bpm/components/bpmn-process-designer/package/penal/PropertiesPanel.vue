@@ -75,7 +75,7 @@ provide('prefix', props.prefix);
 provide('width', props.width);
 
 // 初始化 bpmnInstances
-const initBpmnInstances = () => {
+function initBpmnInstances() {
   if (!props.bpmnModeler) return false;
   try {
     const instances = {
@@ -102,7 +102,7 @@ const initBpmnInstances = () => {
     console.error('初始化 bpmnInstances 失败:', error);
     return false;
   }
-};
+}
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
@@ -134,7 +134,7 @@ watch(
   },
 );
 
-const getActiveElement = () => {
+function getActiveElement() {
   if (!isReady.value || !props.bpmnModeler) return;
 
   // 初始第一个选中元素 bpmn:Process
@@ -156,10 +156,10 @@ const getActiveElement = () => {
       initFormOnChanged(element);
     }
   });
-};
+}
 
 // 初始化数据
-const initFormOnChanged = (element: any) => {
+function initFormOnChanged(element: any) {
   if (!isReady.value || !bpmnInstances()) return;
 
   let activatedElement = element;
@@ -211,14 +211,7 @@ const initFormOnChanged = (element: any) => {
   } catch (error) {
     console.error('初始化表单数据失败:', error);
   }
-};
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  const w = window as any;
-  w.bpmnInstances = null;
-  isReady.value = false;
-});
+}
 
 watch(
   () => elementId.value,
@@ -226,6 +219,7 @@ watch(
     activeTab.value = 'base';
   },
 );
+
 //
 // function updateNode() {
 //   const moddle = window.bpmnInstances?.moddle;
@@ -286,10 +280,17 @@ function syncFromBusinessObject() {
   }
 }
 
+watch(() => props.businessObject, syncFromBusinessObject, { deep: true });
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  const w = window as any;
+  w.bpmnInstances = null;
+  isReady.value = false;
+});
+
 /** 初始化 */
 onMounted(syncFromBusinessObject);
-
-watch(() => props.businessObject, syncFromBusinessObject, { deep: true });
 </script>
 <template>
   <div

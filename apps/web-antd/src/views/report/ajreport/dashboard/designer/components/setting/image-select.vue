@@ -65,26 +65,26 @@ watch(
 );
 
 /** 回传选中的地址 */
-const emitValue = (url: string) => {
+function emitValue(url: string) {
   emit('update:value', url);
   emit('change', url);
-};
+}
 
-const openFileDialog = () => {
+function openFileDialog() {
   isShow.value = true;
   handleQueryPageList();
-};
+}
 
 /** 每页size改变时 */
-const handleSizeChange = (size: number) => {
+function handleSizeChange(size: number) {
   if (size === queryParams.pageSize) return;
   queryParams.pageNo = 1;
   queryParams.pageSize = size;
   handleQueryPageList();
-};
+}
 
 /** 页码、页大小改变：change 同时带页大小（页大小变化也只触发这一个事件，不再另听 showSizeChange），页大小变化时交给 handleSizeChange */
-const handleCurrentChange = (pageNo: number, size?: number) => {
+function handleCurrentChange(pageNo: number, size?: number) {
   if (size && size !== queryParams.pageSize) {
     handleSizeChange(size);
     return;
@@ -92,10 +92,10 @@ const handleCurrentChange = (pageNo: number, size?: number) => {
   if (pageNo === queryParams.pageNo) return;
   queryParams.pageNo = pageNo;
   handleQueryPageList();
-};
+}
 
 /** 列表查询：宿主文件服务的图片分页 */
-const handleQueryPageList = async () => {
+async function handleQueryPageList() {
   let data;
   try {
     data = await FileApi.getFilePage({
@@ -109,7 +109,7 @@ const handleQueryPageList = async () => {
   records.value = data.list;
   total.value = data.total;
   data.list.forEach((row: any) => rowCache.set(row.id, row));
-};
+}
 
 /** Upload 的 customRequest：上传走宿主文件服务，成功后刷新列表 */
 const handleUploadRequest: UploadProps['customRequest'] = async (options) => {
@@ -133,7 +133,6 @@ const handleUploadRequest: UploadProps['customRequest'] = async (options) => {
   }
 };
 
-/** 多图位才可勾选多张；翻页后保留已勾选的 */
 const rowSelection = computed(() =>
   props.multiple
     ? {
@@ -145,7 +144,7 @@ const rowSelection = computed(() =>
         },
       }
     : undefined,
-);
+); // 多图位才可勾选多张；翻页后保留已勾选的
 
 /** 当前行高亮的类名 */
 const rowClassName = (row: any) =>
@@ -162,13 +161,13 @@ const customRow = (row: any) => ({
 });
 
 /** 双击：只选这一张填入当前图片位（多图位时也不带上已勾选的） */
-const handleSelectionDblclick = (row: any) => {
+function handleSelectionDblclick(row: any) {
   currentRow.value = row;
   submitCurrentRow();
-};
+}
 
 /** 提交：多图位且勾选了图片时按勾选顺序整体回传，否则按当前行选一张 */
-const submitSelect = () => {
+function submitSelect() {
   if (props.multiple && checkedKeys.value.length > 0) {
     emit(
       'selectMultiple',
@@ -178,10 +177,10 @@ const submitSelect = () => {
     return;
   }
   submitCurrentRow();
-};
+}
 
 /** 选当前行这一张，填入当前图片位 */
-const submitCurrentRow = () => {
+function submitCurrentRow() {
   if (!currentRow.value) {
     message.warning('请选择图片');
     return;
@@ -189,42 +188,42 @@ const submitCurrentRow = () => {
   imgUrl.value = currentRow.value.url;
   emitValue(currentRow.value.url);
   closeDialog();
-};
+}
 
 /**
  * 输入过程中：去掉首尾空格（同原来的 v-model.trim），只更新表单值，不触发 change（组件在提交时才刷新）；
  * 点清除按钮时（事件类型为 click）按 ele 的 clear 行为立即提交
  */
-const inputUrl = (e: any) => {
+function inputUrl(e: any) {
   imgUrl.value = (e?.target?.value || '').trim();
   emit('update:value', imgUrl.value);
   if (e?.type === 'click') {
     focusValue = imgUrl.value;
     emit('change', imgUrl.value);
   }
-};
+}
 
-const handleFocus = () => {
+function handleFocus() {
   focusValue = imgUrl.value;
-};
+}
 
 /** 失焦、回车时提交（值有变化才提交） */
-const changeInput = () => {
+function changeInput() {
   imgUrl.value = imgUrl.value.trim();
   if (imgUrl.value === focusValue) return;
   focusValue = imgUrl.value;
   emitValue(imgUrl.value);
-};
+}
 
 /** 弹窗关闭之前需要执行的逻辑 */
-const closeDialog = () => {
+function closeDialog() {
   records.value = [];
   total.value = 0;
   isShow.value = false;
   currentRow.value = null;
   checkedKeys.value = [];
   rowCache.clear();
-};
+}
 </script>
 
 <template>

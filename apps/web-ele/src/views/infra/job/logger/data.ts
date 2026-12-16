@@ -107,9 +107,7 @@ export function useGridColumns(): VxeTableGridOptions<JobLogRespVO>['columns'] {
       field: 'duration',
       title: '执行时长',
       minWidth: 120,
-      formatter: ({ row }) => {
-        return `${row.duration} 毫秒`;
-      },
+      formatter: ({ row }) => `${row.duration} 毫秒`,
     },
     {
       field: 'status',
@@ -165,9 +163,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'duration',
       label: '执行时长',
-      render: (val) => {
-        return val ? `${val} 毫秒` : '';
-      },
+      render: (val) => val ? `${val} 毫秒` : '',
     },
     {
       field: 'status',

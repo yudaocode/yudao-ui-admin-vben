@@ -119,7 +119,7 @@ const [ErrorModal, errorModalApi] = useVbenModal<SimpleFlowNode[]>({
   fullscreenButton: false,
 });
 
-// 添加更新模型的方法
+/** 添加更新模型的方法 */
 function updateModel() {
   if (!processNodeTree.value) {
     processNodeTree.value = {
@@ -189,6 +189,19 @@ function validateNode(
   }
 }
 
+async function validate() {
+  const errorNodes: SimpleFlowNode[] = [];
+  validateNode(processNodeTree.value, errorNodes);
+  if (errorNodes.length === 0) {
+    return true;
+  } else {
+    // 设置错误节点数据并打开弹窗
+    errorModalApi.setData(errorNodes);
+    errorModalApi.open();
+    return false;
+  }
+}
+
 /** 初始化 */
 onMounted(async () => {
   try {
@@ -217,18 +230,6 @@ onMounted(async () => {
   }
 });
 
-const validate = async () => {
-  const errorNodes: SimpleFlowNode[] = [];
-  validateNode(processNodeTree.value, errorNodes);
-  if (errorNodes.length === 0) {
-    return true;
-  } else {
-    // 设置错误节点数据并打开弹窗
-    errorModalApi.setData(errorNodes);
-    errorModalApi.open();
-    return false;
-  }
-};
 defineExpose({ validate });
 </script>
 <template>

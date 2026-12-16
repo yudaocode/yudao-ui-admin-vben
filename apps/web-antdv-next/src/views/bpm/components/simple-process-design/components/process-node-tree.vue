@@ -42,15 +42,15 @@ const currentNode = useWatchNode(props);
 
 // 用于删除节点
 
-const handleModelValueUpdate = (updateValue: any) => {
+function handleModelValueUpdate(updateValue: any) {
   emits('update:flowNode', updateValue);
-};
+}
 
-const findParentNode = (nodeList: SimpleFlowNode[], nodeType: number) => {
+function findParentNode(nodeList: SimpleFlowNode[], nodeType: number) {
   emits('recursiveFindParentNode', nodeList, props.parentNode, nodeType);
-};
+}
 
-// 递归从父节点中查询匹配的节点
+/** 递归从父节点中查询匹配的节点 */
 function recursiveFindParentNode(
   nodeList: SimpleFlowNode[],
   findNode: SimpleFlowNode,

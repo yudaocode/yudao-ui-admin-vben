@@ -47,7 +47,6 @@ const background = computed(
   () => !props.notice && !!subAgent.value?.background,
 );
 
-/** 子会话的状态：通知、已补齐的状态优先；流式接收期间按工具状态推断 */
 const status = computed<number | undefined>(() => {
   if (props.notice) {
     return props.notice.status;
@@ -72,24 +71,22 @@ const status = computed<number | undefined>(() => {
       return undefined;
     }
   }
-});
+}); // 子会话的状态：通知、已补齐的状态优先；流式接收期间按工具状态推断
 
-/** 状态展示：按字典；没有状态时为结果未知 */
 const statusInfo = computed(
   () =>
     getSessionMessageStatusInfo(status.value) ?? {
       label: '结果未知',
       color: 'var(--el-color-warning)',
     },
-);
+); // 状态展示：按字典；没有状态时为结果未知
 
-/** 只有后台子 Agent 可以单独停止；同步子 Agent 随上层回复停止 */
 const stoppable = computed(
   () =>
     background.value &&
     !!subAgent.value?.messageId &&
     status.value === AiSessionMessageStatusEnum.GENERATING,
-);
+); // 只有后台子 Agent 可以单独停止；同步子 Agent 随上层回复停止
 
 const stopping = ref(false); // 是否正在停止
 

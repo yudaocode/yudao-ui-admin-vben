@@ -49,13 +49,13 @@ function handleRadioChange() {
  * 格式化拼团价格
  * @param products
  */
-const formatCombinationPrice = (products: CombinationProductRespVO[]) => {
+function formatCombinationPrice(products: CombinationProductRespVO[]) {
   if (!products || products.length === 0) return '-';
   const combinationPrice = Math.min(
     ...products.map((item) => item.combinationPrice || 0),
   );
   return `￥${formatFenToYuan(combinationPrice)}`;
-};
+}
 
 const formSchema = computed<VbenFormSchema[]>(() => [
   {

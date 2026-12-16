@@ -41,11 +41,12 @@ const emit = defineEmits<{
 
 const toText = (value: unknown) =>
   value === undefined || value === null ? '' : String(value);
-const toNumber = (value: unknown): null | number => {
+
+function toNumber(value: unknown): null | number {
   if (value === undefined || value === null || value === '') return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
-};
+}
 
 const draft = ref(toText(props.value));
 // 清空时 InputNumber 运行时回传 null，由 toNumber 统一归一
@@ -59,19 +60,19 @@ watch(
 );
 
 /** 文本：与当前值不同才提交 */
-const commitText = () => {
+function commitText() {
   if (draft.value !== toText(props.value)) emit('change', draft.value);
-};
+}
 
 /** 清空按钮：点击清除时立即提交空值；退格删空仍等失焦、回车 */
-const handleTextChange = (event: Event) => {
+function handleTextChange(event: Event) {
   if (event.type === 'click' && draft.value === '') emit('change', '');
-};
+}
 
 /** 数字：与当前值不同才提交 */
-const commitNumber = (value: null | number = toNumber(numberDraft.value)) => {
+function commitNumber(value: null | number = toNumber(numberDraft.value)) {
   if (value !== toNumber(props.value)) emit('change', value);
-};
+}
 
 const handleStep = (value: number | string) => commitNumber(toNumber(value));
 </script>

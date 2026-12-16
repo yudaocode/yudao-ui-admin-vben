@@ -170,9 +170,8 @@ watch(trendChartOptions, (options) => renderTrendChart(options));
 /** 初始化 */
 onMounted(() => renderTrendChart(trendChartOptions.value));
 
-onMounted(() => {
-  getOverview();
-});
+/** 初始化 */
+onMounted(getOverview);
 </script>
 
 <template>

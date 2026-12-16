@@ -86,7 +86,7 @@ async function handleRegister(values: any) {
 }
 
 /** 验证码通过，执行注册 */
-const handleVerifySuccess = async ({ captchaVerification }: any) => {
+async function handleVerifySuccess({ captchaVerification }: any) {
   try {
     await authStore.authLogin('register', {
       ...(await registerRef.value.getFormApi().getValues()),
@@ -95,10 +95,7 @@ const handleVerifySuccess = async ({ captchaVerification }: any) => {
   } catch (error) {
     console.error('Error in handleRegister:', error);
   }
-};
-
-/** 组件挂载时获取租户信息 */
-onMounted(fetchTenantList);
+}
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -203,6 +200,9 @@ const formSchema = computed((): VbenFormSchema[] => {
     },
   ];
 });
+
+/** 初始化 */
+onMounted(fetchTenantList);
 </script>
 
 <template>
