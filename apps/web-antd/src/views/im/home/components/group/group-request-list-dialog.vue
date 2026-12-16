@@ -73,22 +73,14 @@ watch(
   },
 );
 
-let fetchSeq = 0; // 单调递增请求序号；同群也会因为 WS 1503 推送触发额外 fetch，乱序返回时旧响应不能覆盖新数据
 async function fetchList(targetGroupId: number) {
-  const seq = ++fetchSeq;
   loading.value = true;
   try {
     const data = (await getGroupRequestListByGroupId(targetGroupId)) || [];
-    // 期间切群 / 关弹窗 / 又触发更新 fetch：丢响应
-    if (seq !== fetchSeq || !visible.value || groupId.value !== targetGroupId) {
-      return;
-    }
+    if (!visible.value) return;
     groupList.value = data;
   } finally {
-    // 旧请求 finally 命中时新请求仍在跑，跳过避免提前关 loading
-    if (seq === fetchSeq) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

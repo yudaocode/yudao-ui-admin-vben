@@ -52,25 +52,18 @@ const queryParams = reactive({ pageNo: 1, pageSize: 10 });
 const hasRunning = computed(() =>
   list.value.some((item) => item.status === AiImageStatusEnum.IN_PROGRESS),
 ); // 是否有生成中的任务
-let requestId = 0; // 请求序号：只采用最后一次请求的结果，避免轮询、翻页的旧响应覆盖
 
 /** 查询列表；silent 为 true 时不显示加载状态（轮询使用） */
 async function getList(silent = false) {
-  const currentRequestId = ++requestId;
   if (!silent) {
     loading.value = true;
   }
   try {
     const data = await getImagePageMy(queryParams);
-    if (currentRequestId !== requestId) {
-      return;
-    }
     list.value = data.list;
     total.value = data.total;
   } finally {
-    if (currentRequestId === requestId) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

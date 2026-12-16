@@ -138,7 +138,6 @@ const approveFormRef = ref<FormInstance>();
 const approveSignFormRef = ref();
 const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]);
 const nextAssigneesTimelineRef = ref();
-let nextApprovalRequestId = 0; // 请求序号：onChange 高频触发时，丢弃过期请求结果
 let pendingNextNodesTask: null | Promise<unknown> = null; // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
 const approveReasonForm: any = reactive({
   reason: '',
@@ -358,8 +357,6 @@ function closePopover(type: string, formRef: any | FormInstance) {
 
 /** 流程通过时，根据表单变量查询新的流程节点，判断下一个节点类型是否为自选审批人 */
 async function initNextAssigneesFormField() {
-  // 记录当前请求序号；如果在等待响应期间又有新请求发出，本次结果作废
-  const requestId = ++nextApprovalRequestId;
   // 获取修改的流程变量, 暂时只支持流程表单
   const variables = getUpdatedProcessInstanceVariables();
   const data = await getNextApprovalNodes({
@@ -367,11 +364,7 @@ async function initNextAssigneesFormField() {
     taskId: runningTask.value.id,
     processVariablesStr: JSON.stringify(variables),
   });
-  // 已有更新的请求发出，丢弃本次过期结果，避免把旧分支节点回写到当前列表
-  if (requestId !== nextApprovalRequestId) {
-    return;
-  }
-  // 在最新结果到达时再清空，避免请求期间出现节点信息抖动
+  // 在结果到达时再清空，避免请求期间出现节点信息抖动
   nextAssigneesActivityNode.value = [];
   if (data && data.length > 0) {
     const customApproveUsersData: Record<string, any[]> = {}; // 用于收集需要设置到 Timeline 组件的自定义审批人数据
@@ -773,8 +766,6 @@ function loadTodoTask(task: any) {
   approveForm.value = {};
   runningTask.value = task;
   approveFormFApi.value = {};
-  // 切换任务时重置请求序号与 pending 重算，避免旧任务飞行中的请求/Promise 串到新任务
-  nextApprovalRequestId += 1;
   pendingNextNodesTask = null;
   reasonRequire.value = task?.reasonRequire ?? false;
   nodeTypeName.value =
@@ -1042,7 +1033,9 @@ defineExpose({ loadTodoTask });
                   type="primary"
                   @click="handleAudit(false, rejectFormRef)"
                 >
-                  {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT) }}
+                  {{
+                    getButtonDisplayName(BpmTaskOperationButtonTypeEnum.REJECT)
+                  }}
                 </Button>
                 <Button
                   class="ml-2"
@@ -1164,7 +1157,9 @@ defineExpose({ loadTodoTask });
                     type="primary"
                     @click="handleCopy"
                   >
-                    {{ getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY) }}
+                    {{
+                      getButtonDisplayName(BpmTaskOperationButtonTypeEnum.COPY)
+                    }}
                   </Button>
                   <Button @click="closePopover('copy', copyFormRef)">
                     取消

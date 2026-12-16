@@ -70,7 +70,6 @@ const title = computed(() =>
   ppt.value ? `${ppt.value.title} · 预览` : '预览',
 );
 let pptId: number | undefined; // 当前打开的 PPT 编号
-let requestId = 0; // 请求序号：只采用最后一次请求的结果
 
 const [Modal, modalApi] = useVbenModal({
   footer: false,
@@ -100,18 +99,13 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 加载详情；silent 为 true 时不显示加载状态（轮询使用） */
 async function getDetail(silent = false) {
-  if (!pptId) {
-    return;
-  }
-  const currentRequestId = ++requestId;
+  if (!pptId) return;
   if (!silent) {
     loading.value = true;
   }
   try {
     const data = readonly.value ? await getPpt(pptId) : await getPptMy(pptId);
-    if (currentRequestId !== requestId || !pptId) {
-      return;
-    }
+    if (!pptId) return;
     const wasRunning = isRunning.value;
     ppt.value = data;
     if (currentIndex.value >= slides.value.length) {
@@ -122,9 +116,7 @@ async function getDetail(silent = false) {
       emit('refresh');
     }
   } finally {
-    if (currentRequestId === requestId) {
-      loading.value = false;
-    }
+    loading.value = false;
   }
 }
 

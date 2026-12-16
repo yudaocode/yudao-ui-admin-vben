@@ -65,25 +65,18 @@ const myQuery = reactive({
 const hasRunning = computed(() =>
   myList.value.some((item) => isAiVideoRunning(item.status)),
 );
-let myRequestId = 0; // 请求序号：只采用最后一次请求的结果，避免轮询的旧响应覆盖翻页、提交后的刷新
 
 /** 查询我的作品；silent 为 true 时不显示加载状态（轮询使用） */
 async function getMyList(silent = false) {
-  const requestId = ++myRequestId;
   if (!silent) {
     myLoading.value = true;
   }
   try {
     const data = await getVideoMyPage(myQuery);
-    if (requestId !== myRequestId) {
-      return;
-    }
     myList.value = data.list;
     myTotal.value = data.total;
   } finally {
-    if (requestId === myRequestId) {
-      myLoading.value = false;
-    }
+    myLoading.value = false;
   }
 }
 

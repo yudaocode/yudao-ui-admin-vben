@@ -1,10 +1,6 @@
 <script lang="ts" setup>
-import type {
-  AiDramaProjectDetailRespVO,
-} from '#/api/ai1/creation/drama/project';
-import type {
-  AiDramaStoryboardRespVO,
-} from '#/api/ai1/creation/drama/storyboard';
+import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
+import type { AiDramaStoryboardRespVO } from '#/api/ai1/creation/drama/storyboard';
 
 import { computed, ref } from 'vue';
 
@@ -40,19 +36,9 @@ const emit = defineEmits<{ success: [] }>();
 
 const visible = ref(false);
 const importing = ref(false);
+const planning = ref(false);
 const candidates = ref<AiDramaStoryboardRespVO[][]>([]); // 候选方案
 const candidateIndex = ref(0); // 当前方案
-const context = ref<{ projectId: number; scriptId?: number }>(); // 本次打开的项目、剧本：规划结果只写入同一项目、剧本的窗口，导入也以它为准
-function getContextKey() {
-  return context.value
-    ? `${context.value.projectId}:${context.value.scriptId}`
-    : '';
-}
-let planRequestId = 0; // 进行中的规划：所属的项目、剧本；其它剧本的窗口中不算规划中
-const planRequest = ref<{ id: number; key: string }>();
-const planning = computed(
-  () => !!planRequest.value && planRequest.value.key === getContextKey(),
-);
 
 const current = computed(() => candidates.value[candidateIndex.value] || []);
 const planWarnings = computed(() =>
@@ -126,20 +112,16 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 规划：多场剧本按场逐场规划（后端），只返回不保存；导入确认前原分镜保留 */
 async function handlePlan() {
-  const key = getContextKey();
-  if (!context.value || planning.value) {
-    return;
-  }
-  const id = ++planRequestId;
-  planRequest.value = { id, key };
-  const { projectId, scriptId } = context.value;
+  if (planning.value) return;
+  planning.value = true;
   try {
-    const list = await planDramaStoryboardList(projectId, props.chatModelId);
-    // 已关闭窗口、或已打开其它项目、剧本的窗口：丢弃，不保存
-    if (!visible.value || key !== getContextKey()) {
-      return;
-    }
-    // 规划期间剧本有了新版本：返回的分镜不属于发起时的剧本，丢弃
+    const list = await planDramaStoryboardList(
+      props.detail.project.id,
+      props.chatModelId,
+    );
+    if (!visible.value) return;
+    // 规划期间剧本有了新版本：返回的分镜不属于当前剧本，丢弃
+    const scriptId = props.detail.script?.id;
     if (list.some((item) => item.scriptId && item.scriptId !== scriptId)) {
       message.warning('剧本已有新版本，请关闭后重新规划分镜');
       return;
@@ -147,18 +129,19 @@ async function handlePlan() {
     candidates.value.push(list);
     candidateIndex.value = candidates.value.length - 1;
   } finally {
-    if (planRequest.value?.id === id) {
-      planRequest.value = undefined;
-    }
+    planning.value = false;
   }
 }
 
 /** 导入此方案：剧本已有新版本时，后端拒绝导入 */
 async function handleImport() {
-  // 以发起导入时的项目、剧本、方案为准：确认期间窗口变化（关闭、打开其它剧本、切换方案）时不导入
-  const key = getContextKey();
-  const { projectId, scriptId } = context.value!;
-  const storyboards = current.value;
+  const scriptId = props.detail.script?.id;
+  if (!scriptId || current.value.length === 0) return;
+  const data = {
+    projectId: props.detail.project.id,
+    scriptId,
+    storyboards: current.value,
+  };
   try {
     await confirm(
       `导入后替换当前剧本的全部 ${props.detail.storyboards.length} 个镜头（包括已生成的关键帧、视频），是否继续？`,
@@ -166,21 +149,9 @@ async function handleImport() {
   } catch {
     return;
   }
-  if (
-    !visible.value ||
-    key !== getContextKey() ||
-    storyboards !== current.value
-  ) {
-    message.warning('规划窗口已变化，请重新确认导入');
-    return;
-  }
   importing.value = true;
   try {
-    await importDramaStoryboardList({
-      projectId,
-      scriptId: scriptId!,
-      storyboards,
-    });
+    await importDramaStoryboardList(data);
     message.success('已导入分镜');
     await modalApi.close();
     emit('success');
@@ -192,16 +163,11 @@ async function handleImport() {
 /**
  * 打开：规划结果只保存在本次打开的窗口中
  *
- * @param options.autoPlan 是否立即开始规划（「从剧本生成分镜」）；同一项目、剧本上一次的规划仍在进行时，沿用它的结果；
- *        其它剧本（例如剧本已有新版本）的规划结果到达后丢弃
+ * @param options.autoPlan 是否立即开始规划（「从剧本生成分镜」）
  */
 function open(options?: { autoPlan?: boolean }) {
   candidates.value = [];
   candidateIndex.value = 0;
-  context.value = {
-    projectId: props.detail.project.id,
-    scriptId: props.detail.script?.id,
-  };
   visible.value = true;
   modalApi.open();
   if (options?.autoPlan) {
