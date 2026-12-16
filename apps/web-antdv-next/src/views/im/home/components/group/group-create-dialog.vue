@@ -26,16 +26,6 @@ const submitting = ref(false);
 const lockedIds = ref<number[]>([]);
 const selectedIds = ref<number[]>([]);
 
-defineExpose({
-  /** 打开发起群聊弹窗：reset → 灌参 → visible=true */
-  open(opts?: { lockedIds?: number[] }) {
-    lockedIds.value = opts?.lockedIds ? [...opts.lockedIds] : [];
-    selectedIds.value = [];
-    submitting.value = false;
-    visible.value = true;
-  },
-});
-
 const friends = computed<FriendLite[]>(
   () => friendStore.getActiveFriendLiteList,
 ); // 全量好友：直接复用 friendStore Lite 视图（带拼音字段供分桶用）
@@ -103,6 +93,16 @@ async function handleOk() {
     submitting.value = false;
   }
 }
+
+defineExpose({
+  /** 打开发起群聊弹窗：reset → 灌参 → visible=true */
+  open(opts?: { lockedIds?: number[] }) {
+    lockedIds.value = opts?.lockedIds ? [...opts.lockedIds] : [];
+    selectedIds.value = [];
+    submitting.value = false;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

@@ -187,10 +187,6 @@ function validate() {
   }
 }
 
-defineExpose({
-  validate,
-});
-
 /** 初始化 */
 onMounted(async () => {
   productOptions.value = await getProductSimpleList();
@@ -199,6 +195,10 @@ onMounted(async () => {
   if (tableData.value.length === 0) {
     handleAdd();
   }
+});
+
+defineExpose({
+  validate,
 });
 </script>
 

@@ -40,8 +40,6 @@ function open(pack: ImFacePackRespVO) {
   checkedIds.value = [];
 }
 
-defineExpose({ open });
-
 /** 抽屉打开后查询表情列表 */
 async function handleOpenChange(open: boolean) {
   if (!open) {
@@ -135,6 +133,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxChange: handleRowCheckboxChange,
   },
 });
+
+/** 供父组件打开抽屉 */
+defineExpose({ open });
 </script>
 
 <template>

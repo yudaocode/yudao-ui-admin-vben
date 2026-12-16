@@ -130,7 +130,6 @@ watch(
     ];
   },
 );
-defineExpose({ reset });
 
 /** 全选、取消全选镜头 */
 function handleCheckAll(checked: boolean) {
@@ -179,6 +178,8 @@ async function submitForm() {
     formLoading.value = false;
   }
 }
+
+defineExpose({ reset });
 </script>
 
 <template>

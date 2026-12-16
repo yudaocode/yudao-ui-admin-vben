@@ -540,9 +540,6 @@ async function handleMoveChanged() {
   await getTree();
 }
 
-/** 初始化 */
-onMounted(getPageData);
-
 watch(libraryId, () => {
   getPageData();
 });
@@ -550,6 +547,9 @@ watch(libraryId, () => {
 watch([() => route.query.folderId, () => route.query.documentId], () => {
   getRouteContent();
 });
+
+/** 初始化 */
+onMounted(getPageData);
 </script>
 
 <template>

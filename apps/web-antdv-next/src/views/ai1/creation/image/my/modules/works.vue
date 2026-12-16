@@ -136,8 +136,6 @@ function stopPolling() {
   }
 }
 
-defineExpose({ refreshMine });
-
 /** 初始化 */
 onMounted(() => {
   getList();
@@ -148,6 +146,8 @@ onDeactivated(stopPolling);
 
 /** 卸载 */
 onBeforeUnmount(stopPolling);
+
+defineExpose({ refreshMine });
 </script>
 
 <template>

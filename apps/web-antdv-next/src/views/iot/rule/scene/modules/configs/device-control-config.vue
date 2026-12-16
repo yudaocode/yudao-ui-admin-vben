@@ -281,9 +281,6 @@ async function initializeComponent() {
   }
 }
 
-/** 初始化 */
-onMounted(initializeComponent);
-
 /** 监听关键字段的变化，避免深度监听导致的性能问题 */
 watch(
   () => [action.value.productId, action.value.type, action.value.identifier],
@@ -313,6 +310,9 @@ watch(
     }
   },
 );
+
+/** 初始化 */
+onMounted(initializeComponent);
 </script>
 
 <template>

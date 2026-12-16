@@ -58,8 +58,6 @@ function open() {
   modalApi.open();
 }
 
-defineExpose({ open });
-
 const container = ref<HTMLDivElement>(); // 热区容器
 
 /** 增加热区 */
@@ -182,6 +180,9 @@ function handleAppLinkChange(appLink: AppLink) {
   activeHotZone.value.name = appLink.name;
   activeHotZone.value.url = appLink.path;
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

@@ -50,7 +50,6 @@ function open(id: number) {
   dialogVisible.value = true;
   resetImport();
 }
-defineExpose({ open });
 
 /** 文件改变时：拦截文件，等待手动提交导入 */
 function handleChange(uploadFile: UploadFile) {
@@ -121,6 +120,9 @@ function handleExceed(files: File[]) {
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

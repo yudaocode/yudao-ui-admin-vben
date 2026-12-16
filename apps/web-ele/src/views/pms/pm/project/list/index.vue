@@ -355,6 +355,16 @@ async function applySceneType() {
   await Promise.all([gridApi.formApi.submit(), getFavoriteList()]);
 }
 
+/** 监听路由页签变化并切换项目范围 */
+watch(
+  () => route.query.tabs,
+  async () => {
+    if (!initialized.value) return;
+    sceneType.value = getProjectSceneByRoute();
+    await applySceneType();
+  },
+);
+
 /** 初始化 */
 onMounted(async () => {
   // 修正无效的项目范围页签
@@ -376,16 +386,6 @@ onMounted(async () => {
   await applySceneType();
   initialized.value = true;
 });
-
-/** 监听路由页签变化并切换项目范围 */
-watch(
-  () => route.query.tabs,
-  async () => {
-    if (!initialized.value) return;
-    sceneType.value = getProjectSceneByRoute();
-    await applySceneType();
-  },
-);
 </script>
 
 <template>

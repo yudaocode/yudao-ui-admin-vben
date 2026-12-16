@@ -224,9 +224,6 @@ async function loadSummaryNames() {
   );
 }
 
-/** 初始化 */
-onMounted(loadSummaryNames);
-
 /** 摘要需要名称的节点类型 */
 const NAMED_SUMMARY_TYPES = new Set<string>([
   AiWorkflowNodeTypeEnum.AGENT,
@@ -572,6 +569,9 @@ onEdgesChange(() => {
     );
   }
 });
+
+/** 初始化 */
+onMounted(loadSummaryNames);
 
 defineExpose({ getData, markErrors, selectNode, setRunStatus });
 </script>

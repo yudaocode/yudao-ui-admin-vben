@@ -226,6 +226,9 @@ function useView() {
   }
 }
 
+watch(() => props.document, rebuild);
+watch(() => [props.selected, props.joint, props.tool, props.playing], attach);
+
 /** 初始化 */
 onMounted(() => {
   try {
@@ -347,9 +350,6 @@ onMounted(() => {
     failure.value = `三维视口未能启动：${error instanceof Error ? error.message : '请检查浏览器的 WebGL 支持'}`;
   }
 });
-
-watch(() => props.document, rebuild);
-watch(() => [props.selected, props.joint, props.tool, props.playing], attach);
 
 /** 卸载 */
 onBeforeUnmount(() => {

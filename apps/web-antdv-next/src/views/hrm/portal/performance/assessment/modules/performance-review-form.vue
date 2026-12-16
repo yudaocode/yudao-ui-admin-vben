@@ -91,12 +91,6 @@ function invalidatePreview() {
   scorePreview.value = undefined;
 }
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  document.body.classList.remove('hrm-performance-review-open');
-  invalidatePreview();
-});
-
 /** 判断指标是否已填写完整：手工指标需评分，录入阶段的完成率指标需合法实际值 */
 function isQuotaFilled(quota: PortalQuota) {
   if (isCompletionRateQuota(quota.scoreType)) {
@@ -295,6 +289,12 @@ async function submitReview() {
     submitting.value = false;
   }
 }
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  document.body.classList.remove('hrm-performance-review-open');
+  invalidatePreview();
+});
 </script>
 
 <template>

@@ -403,10 +403,6 @@ watch(
   },
 );
 
-onMounted(() => {
-  defaultValue.value = props.modelValue;
-});
-
 const RANGE_REGEXP = /^\d+-\d+$/; // 数字范围，如 1-5
 const LOOP_REGEXP = /^\d+\/\d+$/; // 起点和间隔，如 0/5
 
@@ -594,6 +590,10 @@ const shortcutsOptions = computed(() => {
       value: 'custom',
     },
   ];
+});
+
+onMounted(() => {
+  defaultValue.value = props.modelValue;
 });
 </script>
 

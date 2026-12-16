@@ -20,11 +20,6 @@ defineOptions({ name: 'PromotionCombinationRecord' });
 
 const summary = ref<CombinationRecordSummaryVO>();
 
-/** 初始化 */
-onMounted(async () => {
-  summary.value = await getCombinationRecordSummary();
-});
-
 const [UserListModal, userListModalApi] = useVbenModal({
   connectedComponent: CombinationUserList,
   destroyOnClose: true,
@@ -63,6 +58,11 @@ const [Grid] = useVbenVxeGrid({
       search: true,
     },
   } as VxeTableGridOptions,
+});
+
+/** 初始化 */
+onMounted(async () => {
+  summary.value = await getCombinationRecordSummary();
 });
 </script>
 

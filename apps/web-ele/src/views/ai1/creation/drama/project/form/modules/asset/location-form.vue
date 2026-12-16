@@ -161,7 +161,6 @@ const [Modal, modalApi] = useVbenModal({
 function open(location?: AiDramaLocationRespVO) {
   modalApi.setData(location).open();
 }
-defineExpose({ open });
 
 /** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
 async function handleDeleteCandidate(index: number) {
@@ -175,6 +174,9 @@ async function handleDeleteCandidate(index: number) {
   ElMessage.success('删除成功');
   emit('success');
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

@@ -130,7 +130,6 @@ async function open(
     loading.value = false;
   }
 }
-defineExpose({ open });
 
 /** 添加公式项 */
 function handleAdd() {
@@ -248,6 +247,9 @@ function getSummaries({ columns, data }: SummaryMethodProps) {
     return formatFmsAmount(total);
   });
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

@@ -62,9 +62,6 @@ watch(
   { deep: true },
 );
 
-/** 初始化 */
-onMounted(renderChart);
-
 /** 打开上月工资表详情 */
 function goSalaryRecord() {
   if (!canOpenSalary.value) {
@@ -75,6 +72,9 @@ function goSalaryRecord() {
     params: { id: props.survey?.monthRecordId },
   });
 }
+
+/** 初始化 */
+onMounted(renderChart);
 </script>
 
 <template>

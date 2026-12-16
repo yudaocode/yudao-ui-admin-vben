@@ -47,7 +47,21 @@ async function handleDelete(row: Demo03StudentApi.Demo03Course) {
   await gridApi.grid.remove(row);
 }
 
-/** 提供获取表格数据的方法供父组件调用 */
+/** 监听主表的关联字段的变化，加载对应的子表数据 */
+watch(
+  () => props.studentId,
+  async (val) => {
+    if (!val) {
+      return;
+    }
+    await nextTick();
+    await gridApi.grid.loadData(
+      await getDemo03CourseListByStudentId(props.studentId!),
+    );
+  },
+  { immediate: true },
+);
+
 defineExpose({
   getData: (): Demo03StudentApi.Demo03Course[] => {
     const data = gridApi.grid.getData() as Demo03StudentApi.Demo03Course[];
@@ -63,21 +77,6 @@ defineExpose({
     ];
   },
 });
-
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
-watch(
-  () => props.studentId,
-  async (val) => {
-    if (!val) {
-      return;
-    }
-    await nextTick();
-    await gridApi.grid.loadData(
-      await getDemo03CourseListByStudentId(props.studentId!),
-    );
-  },
-  { immediate: true },
-);
 </script>
 
 <template>

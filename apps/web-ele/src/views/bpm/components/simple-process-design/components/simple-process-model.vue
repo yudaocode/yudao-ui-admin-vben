@@ -165,10 +165,6 @@ async function getCurrentFlowData() {
   }
 }
 
-defineExpose({
-  getCurrentFlowData,
-});
-
 /** 导出 JSON */
 function exportJson() {
   download.json(
@@ -184,6 +180,7 @@ const importKey = ref(0);
 function importJson() {
   refFile.value.click();
 }
+
 function importLocalFile() {
   const file = refFile.value.files[0];
   // 清空 input 的 value，否则再次选择同一个文件时 change 事件不会触发
@@ -206,6 +203,10 @@ function importLocalFile() {
 onMounted(() => {
   initialX.value = currentX.value;
   initialY.value = currentY.value;
+});
+
+defineExpose({
+  getCurrentFlowData,
 });
 </script>
 <template>

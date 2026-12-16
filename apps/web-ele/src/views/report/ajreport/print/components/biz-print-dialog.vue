@@ -87,8 +87,6 @@ function open(data: Record<string, any> | Record<string, any>[], code: string) {
   void handlePreview();
 }
 
-defineExpose({ open });
-
 /** 预览模板 */
 async function handlePreview() {
   const code = templateCode.value;
@@ -188,6 +186,9 @@ function reset() {
   templateCode.value = '';
   clearPreview();
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

@@ -154,11 +154,11 @@ function close() {
   duration.value = 0;
 }
 
-defineExpose({ play, close });
-
 /** 卸载 */
 onBeforeUnmount(() => audioRef.value?.pause());
 onDeactivated(() => audioRef.value?.pause());
+
+defineExpose({ play, close });
 </script>
 
 <template>

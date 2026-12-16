@@ -73,7 +73,7 @@ const configForm = ref({
   dateTime: '',
 });
 
-// 获取显示文本
+/** 获取显示文本 */
 function getShowText(): string {
   let showText = '';
   if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
@@ -85,7 +85,7 @@ function getShowText(): string {
   return showText;
 }
 
-// 获取ISO时间格式
+/** 获取ISO时间格式 */
 function getIsoTimeDuration() {
   let strTimeDuration = 'P';
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
@@ -100,7 +100,7 @@ function getIsoTimeDuration() {
   return strTimeDuration;
 }
 
-// 保存配置
+/** 保存配置 */
 async function saveConfig() {
   if (!formRef.value) return false;
   const valid = await formRef.value.validate();
@@ -130,7 +130,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   onConfirm: saveConfig,
 });
 
-// 显示延迟器节点配置，由父组件调用
+/** 显示延迟器节点配置，由父组件调用 */
 function openDrawer(node: SimpleFlowNode) {
   nodeName.value = node.name;
   if (node.delaySetting) {
@@ -151,7 +151,7 @@ function openDrawer(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
-defineExpose({ openDrawer }); // 暴露方法给父组件
+defineExpose({ openDrawer });
 </script>
 <template>
   <Drawer class="w-1/3">

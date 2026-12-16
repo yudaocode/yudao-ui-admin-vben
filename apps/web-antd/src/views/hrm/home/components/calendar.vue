@@ -86,7 +86,6 @@ async function refreshCalendar() {
     loading.value = false;
   }
 }
-defineExpose({ refresh: refreshCalendar });
 
 /** 选择日期 */
 function selectDate(date: Dayjs) {
@@ -176,6 +175,8 @@ watch(calendarDate, async (date, oldDate) => {
     await refreshCalendar();
   }
 });
+
+defineExpose({ refresh: refreshCalendar });
 </script>
 
 <template>

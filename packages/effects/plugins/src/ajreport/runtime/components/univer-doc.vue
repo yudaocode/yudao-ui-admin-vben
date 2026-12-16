@@ -121,16 +121,26 @@ function requireHandle() {
 
 /** 当前文档的快照（设计器保存用，带明细行配置） */
 const getSnapshot = () => requireHandle().save();
+
 /** 在光标处插入文字（字段占位符） */
 const insertText = (text: string) => requireHandle().insertText(text);
+
 const getActiveRow = () => handle?.getActiveRow() ?? null;
+
 const setRowLoop = (
   tableId: string,
   rowIndex: number,
   config: AjWordRowLoop | null,
 ) => requireHandle().setRowLoop(tableId, rowIndex, config);
+
 const getRowLoops = () => handle?.getRowLoops() ?? {};
+
 const isReady = () => !!handle;
+
+onBeforeUnmount(() => {
+  destroyed = true;
+  void destroy();
+});
 
 defineExpose({
   create,
@@ -141,11 +151,6 @@ defineExpose({
   insertText,
   isReady,
   setRowLoop,
-});
-
-onBeforeUnmount(() => {
-  destroyed = true;
-  void destroy();
 });
 </script>
 

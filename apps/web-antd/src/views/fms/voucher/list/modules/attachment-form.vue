@@ -42,7 +42,6 @@ function open(currentAccountSetId: number, voucher: FmsVoucherRespVO) {
     hasAccessByCodes(['fms:voucher:update']);
   dialogVisible.value = true;
 }
-defineExpose({ open });
 
 /** 提交凭证附件 */
 async function submitForm() {
@@ -60,6 +59,9 @@ async function submitForm() {
     formLoading.value = false;
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

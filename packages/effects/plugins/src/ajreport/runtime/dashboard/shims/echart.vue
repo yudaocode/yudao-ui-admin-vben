@@ -480,14 +480,14 @@ onBeforeUnmount(() => {
   chartInstance.value = null;
 });
 
-// 当前实例（只读，取到的是 ECharts 原始实例）：供调用方绑定事件（如 click），实例就绪或更换时会变化
-defineExpose({ chart: computed(() => chartInstance.value) });
-
 onActivated(() => {
   if (echartRef) {
     echartRef.resize();
   }
 });
+
+/** 当前实例（只读，取到的是 ECharts 原始实例）：供调用方绑定事件（如 click），实例就绪或更换时会变化 */
+defineExpose({ chart: computed(() => chartInstance.value) });
 </script>
 
 <template>

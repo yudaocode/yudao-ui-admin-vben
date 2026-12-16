@@ -87,6 +87,9 @@ function handlePageChange(page: number, pageSize: number) {
   getList();
 }
 
+/** 初始化 */
+onMounted(getList);
+
 defineExpose({
   reload: getList,
   search: () => {
@@ -98,9 +101,6 @@ defineExpose({
     getList();
   },
 });
-
-/** 初始化 */
-onMounted(getList);
 </script>
 
 <template>

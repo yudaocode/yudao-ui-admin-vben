@@ -41,11 +41,6 @@ const compContent = computed({
 }); // 通过计算属性，双向绑定，更改生成的内容，考虑到用户想要更改生成文章的情况
 
 const contentRef = ref<HTMLDivElement>();
-defineExpose({
-  scrollToBottom() {
-    contentRef.value?.scrollTo(0, contentRef.value?.scrollHeight);
-  },
-});
 
 /** 点击复制的时候复制内容 */
 const showCopy = computed(() => props.content && !props.isWriting); // 是否展示复制按钮，在生成内容完成的时候展示
@@ -58,6 +53,12 @@ watch(copied, (val) => {
   if (val) {
     message.success('复制成功');
   }
+});
+
+defineExpose({
+  scrollToBottom() {
+    contentRef.value?.scrollTo(0, contentRef.value?.scrollHeight);
+  },
 });
 </script>
 <template>

@@ -191,23 +191,6 @@ async function handleTenantChange(tenant: SystemTenantApi.Tenant) {
   message.success(`切换当前租户为: ${tenant.name}`);
 }
 
-// ========== 初始化 ==========
-onMounted(() => {
-  // 首次加载未读数量
-  handleNotificationGetUnreadCount();
-  // 获取租户列表
-  handleGetTenantList();
-  // 轮询刷新未读数量
-  setInterval(
-    () => {
-      if (userStore.userInfo) {
-        handleNotificationGetUnreadCount();
-      }
-    },
-    1000 * 60 * 2,
-  );
-});
-
 watch(
   () => ({
     enable: preferences.app.watermark,
@@ -246,6 +229,24 @@ watch(
     immediate: true,
   },
 );
+
+// ========== 初始化 ==========
+
+onMounted(() => {
+  // 首次加载未读数量
+  handleNotificationGetUnreadCount();
+  // 获取租户列表
+  handleGetTenantList();
+  // 轮询刷新未读数量
+  setInterval(
+    () => {
+      if (userStore.userInfo) {
+        handleNotificationGetUnreadCount();
+      }
+    },
+    1000 * 60 * 2,
+  );
+});
 </script>
 
 <template>

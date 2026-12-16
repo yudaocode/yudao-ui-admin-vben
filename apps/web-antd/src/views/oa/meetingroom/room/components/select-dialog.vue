@@ -134,7 +134,8 @@ function handleConfirm() {
   open.value = false;
 }
 
-defineExpose({ open: openModal }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开选择器 */
+defineExpose({ open: openModal });
 </script>
 
 <template>

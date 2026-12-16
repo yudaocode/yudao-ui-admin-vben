@@ -66,7 +66,6 @@ async function open(row: AiDramaStoryboardRespVO) {
   modalApi.open();
   await loadVoice();
 }
-defineExpose({ open });
 
 /** 保存发言角色 */
 async function save(characterIds?: number[]) {
@@ -93,6 +92,9 @@ function handleAuto() {
   speakerIds.value = [];
   return save(undefined);
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

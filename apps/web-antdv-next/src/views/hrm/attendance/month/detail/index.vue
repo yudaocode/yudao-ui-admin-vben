@@ -94,9 +94,6 @@ async function getDetail() {
   }
 }
 
-/** 初始化 */
-onMounted(getDetail);
-
 watch([employeeId, year, month], getDetail);
 
 watch(
@@ -107,6 +104,9 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(getDetail);
 </script>
 
 <template>

@@ -315,7 +315,6 @@ async function confirmLeave() {
 }
 
 const unsaved = computed(() => dialogVisible.value && dirty.value); // 是否有未保存的修改：只算打开中的工程（关闭时已确认放弃的不算）
-defineExpose({ open, confirmLeave, dirty: unsaved });
 
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
 
@@ -628,6 +627,7 @@ watch(
   (value) => (durationInput.value = value),
   { immediate: true },
 );
+
 function handleDuration() {
   const value = durationInput.value;
   if (
@@ -643,6 +643,7 @@ function handleDuration() {
   replace(resizeDirector(doc.value, value));
   frame.value = Math.min(frame.value, end.value);
 }
+
 function blurOnEnter(event: KeyboardEvent) {
   (event.target as HTMLInputElement).blur();
 }
@@ -721,6 +722,7 @@ function stop() {
   playing.value = false;
   cancelAnimationFrame(playback);
 }
+
 function seek(value: number) {
   stop();
   frame.value = Math.max(
@@ -728,6 +730,7 @@ function seek(value: number) {
     Math.min(end.value, Math.round(Number.isFinite(value) ? value : 0)),
   );
 }
+
 function handlePlay() {
   if (busy.value) return;
   if (playing.value) {
@@ -843,6 +846,8 @@ watch(dialogVisible, (value) => {
     autoSave.cancel();
   }
 });
+
+/** 卸载 */
 onBeforeUnmount(() => {
   stop();
   controller?.abort();
@@ -850,6 +855,8 @@ onBeforeUnmount(() => {
     URL.revokeObjectURL(videoUrl.value);
   }
 });
+
+defineExpose({ open, confirmLeave, dirty: unsaved });
 </script>
 
 <template>

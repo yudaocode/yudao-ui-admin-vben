@@ -196,12 +196,12 @@ async function init() {
   await Promise.all([getMonthRecord(), gridApi.query()]);
 }
 
-/** 初始化 */
-onMounted(init);
-
 watch(editable, (value) => {
   gridApi.setGridOptions({ columns: useGridColumns(value) });
 });
+
+/** 初始化 */
+onMounted(init);
 </script>
 
 <template>

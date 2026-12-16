@@ -124,7 +124,6 @@ function useColumns(): VxeTableGridOptions<AiDramaProjectRespVO>['columns'] {
 function getList() {
   gridApi.query();
 }
-defineExpose({ getList });
 
 /** 删除项目 */
 async function handleDelete(row: AiDramaProjectRespVO) {
@@ -169,6 +168,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
   } as VxeTableGridOptions<AiDramaProjectRespVO>,
 });
+
+defineExpose({ getList });
 </script>
 
 <template>

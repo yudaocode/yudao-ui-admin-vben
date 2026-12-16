@@ -30,13 +30,15 @@ async function open(storyboardIds?: number[]) {
   }
   panelRef.value?.reset(storyboardIds);
 }
-defineExpose({ open });
 
 /** 已提交合成：关闭弹窗 */
 async function handleSuccess() {
   await modalApi.close();
   emit('success');
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

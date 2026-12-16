@@ -149,15 +149,6 @@ const friendUser = computed<null | User>(() => {
   };
 });
 
-/** 初始化 */
-onMounted(async () => {
-  await Promise.all([
-    friendStore.fetchFriendList(),
-    friendStore.fetchFriendRequestList(),
-    groupStore.fetchGroupList(),
-  ]);
-});
-
 /** 选中好友 → 切到好友详情 */
 function handleSelectFriend(friend: FriendLite) {
   selection.value = { type: 'friend', friend };
@@ -249,6 +240,15 @@ function onRemarkSaved(displayName: string) {
     selection.value.friend.displayName = displayName;
   }
 }
+
+/** 初始化 */
+onMounted(async () => {
+  await Promise.all([
+    friendStore.fetchFriendList(),
+    friendStore.fetchFriendRequestList(),
+    groupStore.fetchGroupList(),
+  ]);
+});
 </script>
 
 <template>

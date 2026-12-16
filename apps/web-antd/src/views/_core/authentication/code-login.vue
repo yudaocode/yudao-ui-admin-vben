@@ -67,9 +67,6 @@ async function fetchTenantList() {
   }
 }
 
-/** 组件挂载时获取租户信息 */
-onMounted(fetchTenantList);
-
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -178,6 +175,9 @@ async function handleLogin(values: Recordable<any>) {
     console.error('Error in handleLogin:', error);
   }
 }
+
+/** 初始化 */
+onMounted(fetchTenantList);
 </script>
 
 <template>

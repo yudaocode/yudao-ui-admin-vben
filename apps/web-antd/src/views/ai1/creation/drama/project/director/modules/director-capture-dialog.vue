@@ -77,7 +77,6 @@ function open() {
   progress.value = 0;
   modalApi.open();
 }
-defineExpose({ open });
 
 /** 选择本地视频：只在本机读取，不上传 */
 function handleBeforeUpload(file: File) {
@@ -124,10 +123,14 @@ async function handleApply() {
   await modalApi.close();
 }
 
+/** 卸载 */
 onBeforeUnmount(() => {
   controller?.abort();
   release();
 });
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

@@ -62,11 +62,6 @@ async function fetchTenantList() {
   }
 }
 
-/** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
-
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -203,6 +198,11 @@ async function handleSubmit(values: Recordable<any>) {
     loading.value = false;
   }
 }
+
+/** 组件挂载时获取租户信息 */
+onMounted(() => {
+  fetchTenantList();
+});
 </script>
 
 <template>

@@ -263,8 +263,6 @@ function cancelExtend() {
   nextTick(() => formRef.value?.clearValidate());
 }
 
-defineExpose({ setExtendSource });
-
 // ========== 上传 ==========
 
 const uploading = ref(false); // 上传音频：先上传到文件服务，再提交上传任务
@@ -312,6 +310,8 @@ function handleUploadError() {
 
 /** 初始化 */
 onMounted(loadModelList);
+
+defineExpose({ setExtendSource });
 </script>
 
 <template>

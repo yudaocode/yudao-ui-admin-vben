@@ -124,12 +124,6 @@ watch(trendChartOptions, renderTrend);
 
 watch([structureChartOptions, structureChartData], renderStructure);
 
-/** 初始化 */
-onMounted(() => {
-  renderTrend();
-  renderStructure();
-});
-
 /** 构建科目构成图数据 */
 function buildStructureChartData() {
   if (!props.metricDetail) {
@@ -176,6 +170,12 @@ function formatCurrentMonth() {
   const month = Number(props.home?.currentMonth?.slice(5, 7));
   return month ? `${month}月` : '';
 }
+
+/** 初始化 */
+onMounted(() => {
+  renderTrend();
+  renderStructure();
+});
 </script>
 
 <template>

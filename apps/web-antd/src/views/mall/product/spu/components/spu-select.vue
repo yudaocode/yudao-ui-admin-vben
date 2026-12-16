@@ -274,11 +274,6 @@ function handleConfirm() {
   closeModal();
 }
 
-/** 对外暴露的方法 */
-defineExpose({
-  open: openModal,
-});
-
 /** 初始化分类数据 */
 onMounted(async () => {
   categoryList.value = await getCategoryList({});
@@ -287,6 +282,11 @@ onMounted(async () => {
     'id',
     'parentId',
   ) as ProductCategoryRespVO[];
+});
+
+/** 供父组件打开选择器 */
+defineExpose({
+  open: openModal,
 });
 </script>
 

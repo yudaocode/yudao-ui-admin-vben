@@ -83,7 +83,8 @@ async function openModal(roomId: number, roomName: string) {
   }
 }
 
-defineExpose({ open: openModal }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开弹窗 */
+defineExpose({ open: openModal });
 </script>
 
 <template>

@@ -565,15 +565,19 @@ async function loadTemplate() {
 /** 属性面板的修改转交画布 */
 const handleOption = (key: string, value: any) =>
   designer?.setOption(key, value);
+
 const handleGeometry = (patch: {
   height?: number;
   left?: number;
   top?: number;
   width?: number;
 }) => designer?.setGeometry(patch);
+
 const handleColumns = (columns: any[][]) => designer?.setColumns(columns);
+
 const handlePanel = (patch: Record<string, any>) =>
   designer?.setPanelOptions(patch);
+
 const handleDelete = () => designer?.deleteSelected();
 
 /** 添加元素 */
@@ -596,7 +600,9 @@ function handleDragStart(
 
 /** 撤销、重做与缩放 */
 const handleUndo = () => designer?.undo();
+
 const handleRedo = () => designer?.redo();
+
 const handleZoom = (value: any) => designer?.zoom(Number(value));
 
 // ========== 导入导出、保存 ==========
@@ -712,6 +718,15 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
   event.returnValue = '';
 }
 
+/** 同一标签页改 query.id（含浏览器前进、后退）时组件复用、不重新挂载：回收旧画布、清掉旧模板后按新编号重新加载 */
+watch(
+  () => route.query.id,
+  () => {
+    resetTemplate();
+    void loadTemplate();
+  },
+);
+
 /** 初始化 */
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown);
@@ -729,15 +744,6 @@ onBeforeRouteUpdate(async (to, from) => {
     () => false,
   );
 });
-
-/** 同一标签页改 query.id（含浏览器前进、后退）时组件复用、不重新挂载：回收旧画布、清掉旧模板后按新编号重新加载 */
-watch(
-  () => route.query.id,
-  () => {
-    resetTemplate();
-    void loadTemplate();
-  },
-);
 
 /** 卸载 */
 onBeforeUnmount(() => {

@@ -174,30 +174,6 @@ watch(
   },
 );
 
-onMounted(() => {
-  if (!initOptions.value.inline) {
-    tinymceId.value = buildShortId('tiny-vue');
-  }
-  nextTick(() => {
-    setTimeout(() => {
-      initEditor();
-      setEditorMode();
-    }, 30);
-  });
-});
-
-onBeforeUnmount(() => {
-  destroy();
-});
-
-onDeactivated(() => {
-  destroy();
-});
-
-onActivated(() => {
-  setEditorMode();
-});
-
 function setEditorMode() {
   const editor = unref(editorRef);
   if (editor) {
@@ -298,6 +274,30 @@ function handleError(name: string) {
   const val = content?.replace(getUploadingImgName(name), '') ?? '';
   setValue(editor, val);
 }
+
+onMounted(() => {
+  if (!initOptions.value.inline) {
+    tinymceId.value = buildShortId('tiny-vue');
+  }
+  nextTick(() => {
+    setTimeout(() => {
+      initEditor();
+      setEditorMode();
+    }, 30);
+  });
+});
+
+onBeforeUnmount(() => {
+  destroy();
+});
+
+onDeactivated(() => {
+  destroy();
+});
+
+onActivated(() => {
+  setEditorMode();
+});
 </script>
 
 <template>

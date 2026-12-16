@@ -233,16 +233,6 @@ function handleConfirm() {
   modalApi.close();
 }
 
-/** 初始化 */
-onMounted(() => {
-  window.addEventListener('message', handleFrameMessage);
-});
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  window.removeEventListener('message', handleFrameMessage);
-});
-
 const [Modal, modalApi] = useVbenModal({
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
@@ -264,6 +254,17 @@ function open(longitude?: number, latitude?: number) {
   modalApi.open();
 }
 
+/** 初始化 */
+onMounted(() => {
+  window.addEventListener('message', handleFrameMessage);
+});
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  window.removeEventListener('message', handleFrameMessage);
+});
+
+/** 供父组件打开弹窗 */
 defineExpose({ open });
 </script>
 

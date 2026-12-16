@@ -36,9 +36,10 @@ async function getQuitInfo() {
   }
 }
 
-defineExpose({ getQuitInfo });
-
+/** 初始化 */
 onMounted(getQuitInfo);
+
+defineExpose({ getQuitInfo });
 </script>
 
 <template>

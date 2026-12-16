@@ -405,10 +405,6 @@ watch(
   },
 );
 
-onMounted(() => {
-  defaultValue.value = props.modelValue;
-});
-
 const GENERATOR_VALUE = null as unknown as string; // 生成器下拉固定为空值，始终显示占位；TDesign 的值类型声明不含 null，在此收口
 const RANGE_REGEXP = /^\d+-\d+$/; // 数字范围，如 1-5
 const LOOP_REGEXP = /^\d+\/\d+$/; // 起点和间隔，如 0/5
@@ -561,6 +557,10 @@ function submit() {
 function inputChange(value?: null | number | string) {
   emit('update:modelValue', String(value ?? ''));
 }
+
+onMounted(() => {
+  defaultValue.value = props.modelValue;
+});
 </script>
 
 <template>

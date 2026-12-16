@@ -90,7 +90,6 @@ async function open(row: AiDramaStoryboardRespVO) {
   modalApi.open();
   await getList();
 }
-defineExpose({ open });
 
 /** 刷新：同时通知工作台刷新镜头 */
 async function refresh() {
@@ -152,6 +151,9 @@ async function handleUse(
   await modalApi.close();
   emit('success');
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

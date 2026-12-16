@@ -164,16 +164,6 @@ function close() {
   push({ name: 'PmsProjectList' });
 }
 
-/** 初始化 */
-onMounted(() => {
-  if (!route.params.id || parseId(route.params.id) === undefined) {
-    message.warning('参数错误，项目不能为空！');
-    close();
-    return;
-  }
-  getProjectDetail();
-});
-
 /** 同步浏览器前进、后退触发的页签变化 */
 watch(
   () => route.query.tabs,
@@ -183,6 +173,16 @@ watch(
     }
   },
 );
+
+/** 初始化 */
+onMounted(() => {
+  if (!route.params.id || parseId(route.params.id) === undefined) {
+    message.warning('参数错误，项目不能为空！');
+    close();
+    return;
+  }
+  getProjectDetail();
+});
 </script>
 
 <template>

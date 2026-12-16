@@ -88,9 +88,10 @@ watch(filterText, (value) => {
   handleSearch(value);
 });
 
-defineExpose({ clearCurrent, loadTree, reset, setCurrent });
-
+/** 初始化 */
 onMounted(loadTree);
+
+defineExpose({ clearCurrent, loadTree, reset, setCurrent });
 </script>
 
 <template>

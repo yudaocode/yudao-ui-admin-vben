@@ -52,8 +52,6 @@ function reset(emitEvent = true) {
   }
 }
 
-defineExpose({ reset });
-
 /** 初始化 */
 onMounted(async () => {
   try {
@@ -65,6 +63,8 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+defineExpose({ reset });
 </script>
 
 <template>

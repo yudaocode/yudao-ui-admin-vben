@@ -143,6 +143,7 @@ function stopPolling() {
     timer = undefined;
   }
 }
+
 watch(
   () =>
     visible.value && list.value.some((item) => isAiMusicRunning(item.status)),
@@ -153,9 +154,6 @@ watch(
     }
   },
 );
-
-/** 卸载 */
-onBeforeUnmount(stopPolling);
 
 /** 打开弹窗 */
 async function open() {
@@ -173,6 +171,11 @@ async function open() {
   }
   await getList();
 }
+
+/** 卸载 */
+onBeforeUnmount(stopPolling);
+
+/** 供父组件打开弹窗 */
 defineExpose({ open });
 </script>
 

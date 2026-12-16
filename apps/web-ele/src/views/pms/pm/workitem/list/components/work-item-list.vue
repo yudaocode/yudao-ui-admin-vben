@@ -565,8 +565,6 @@ async function handleExport() {
   download.excel(data, `${workItemTypeName.value}.xlsx`);
 }
 
-defineExpose({ refresh: getWorkItemList });
-
 /** 初始化 */
 onMounted(() => {
   // 列表模式由 Grid 挂载时自动查询，看板模式需要主动查询
@@ -577,6 +575,8 @@ onMounted(() => {
     memberOptions.value = list;
   });
 });
+
+defineExpose({ refresh: getWorkItemList });
 </script>
 
 <template>

@@ -263,8 +263,6 @@ function cancelExtend() {
   nextTick(() => formRef.value?.clearValidate());
 }
 
-defineExpose({ setExtendSource });
-
 // ========== 上传 ==========
 
 const uploading = ref(false);
@@ -311,7 +309,10 @@ async function handleUpload(options: UploadRequestOption) {
   }
 }
 
+/** 初始化 */
 onMounted(loadModels);
+
+defineExpose({ setExtendSource });
 </script>
 
 <template>

@@ -23,15 +23,6 @@ const loading = ref(false);
 const groupList = ref<ImGroupRequestRespVO[]>([]);
 const actingId = ref<null | number>(null);
 
-defineExpose({
-  /** 打开进群申请弹窗：reset → 灌参 → visible=true；不传 groupId 走全局未处理列表 */
-  open(opts?: { groupId?: number }) {
-    groupId.value = opts?.groupId;
-    actingId.value = null;
-    visible.value = true;
-  },
-});
-
 const list = computed<ImGroupRequestRespVO[]>(() =>
   groupId.value ? groupList.value : groupRequestStore.unhandledList,
 ); // 数据源：单群模式用 fetch 回来的 groupList；全局模式直接读 store.unhandledList，处理后 store 自动 reactive 同步
@@ -153,6 +144,15 @@ function updateLocalResult(id: number, handleResult: number) {
     target.handleResult = handleResult;
   }
 }
+
+defineExpose({
+  /** 打开进群申请弹窗：reset → 灌参 → visible=true；不传 groupId 走全局未处理列表 */
+  open(opts?: { groupId?: number }) {
+    groupId.value = opts?.groupId;
+    actingId.value = null;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

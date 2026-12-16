@@ -133,9 +133,10 @@ async function getList() {
   }
 }
 
-defineExpose({ getList });
-
+/** 初始化 */
 onMounted(getList);
+
+defineExpose({ getList });
 </script>
 
 <template>

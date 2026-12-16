@@ -57,8 +57,6 @@ function getSkuConfigs(extendedAttribute: string) {
   return seckillProducts;
 }
 
-defineExpose({ getSkuConfigs }); // 暴露出给表单提交时使用
-
 /** 多选时可以删除 SPU */
 async function deleteSpu(spuId: number) {
   await confirm(`是否删除商品编号为${spuId}的数据？`);
@@ -98,6 +96,9 @@ watch(
     immediate: true,
   },
 );
+
+/** 供表单提交时使用 */
+defineExpose({ getSkuConfigs });
 </script>
 
 <template>

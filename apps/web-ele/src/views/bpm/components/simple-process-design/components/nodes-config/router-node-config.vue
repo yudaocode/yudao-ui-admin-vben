@@ -197,7 +197,7 @@ function getRouterNode(node: any) {
   }
 }
 
-defineExpose({ openDrawer }); // 暴露方法给父组件
+defineExpose({ openDrawer });
 </script>
 <template>
   <Drawer class="w-2/5">

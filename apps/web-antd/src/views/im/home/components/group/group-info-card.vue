@@ -38,12 +38,6 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-/** 初始化 */
-onMounted(() => window.addEventListener('keydown', handleKeydown));
-
-/** 卸载 */
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
-
 /** 进入群聊：取本地最新群信息（含 silent / 群备注），新建或激活会话 + 跳路由 */
 function handleChat(group: GroupLite) {
   const cached = groupStore.getGroup(group.id);
@@ -101,6 +95,12 @@ async function handleApply(group: GroupLite) {
     console.warn('[IM GroupInfoCard] 申请加群失败', error);
   }
 }
+
+/** 初始化 */
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+
+/** 卸载 */
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
 <template>

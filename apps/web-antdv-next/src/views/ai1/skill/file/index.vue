@@ -73,7 +73,6 @@ async function confirmDiscard() {
     return false;
   }
 }
-onBeforeRouteLeave(async () => await confirmDiscard());
 
 /** 刷新、关闭浏览器标签页时的原生提示：仅有未保存的修改时 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
@@ -82,14 +81,6 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
     event.returnValue = ''; // 兼容旧版浏览器（如 Chrome 119 以前）需设置 returnValue
   }
 }
-
-/** 初始化 */
-onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload));
-
-/** 卸载 */
-onBeforeUnmount(() =>
-  window.removeEventListener('beforeunload', handleBeforeUnload),
-);
 
 /** 关闭：返回入口页面，控制台进入时回【Skills 管理】，其它回独立的 Skills 配置 */
 async function close() {
@@ -105,6 +96,16 @@ async function handleBack() {
     await close();
   }
 }
+
+onBeforeRouteLeave(async () => await confirmDiscard());
+
+/** 初始化 */
+onMounted(() => window.addEventListener('beforeunload', handleBeforeUnload));
+
+/** 卸载 */
+onBeforeUnmount(() =>
+  window.removeEventListener('beforeunload', handleBeforeUnload),
+);
 
 /** 初始化 */
 onMounted(async () => {

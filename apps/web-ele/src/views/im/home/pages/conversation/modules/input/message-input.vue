@@ -79,6 +79,7 @@ const mentionRef =
   useTemplateRef<InstanceType<typeof MentionPicker>>('mentionRef');
 
 // ==================== 文本 / 发送 ====================
+
 const canSend = ref(false); // editor 是否有可发送内容；contenteditable 没 v-model，靠 input 事件主动同步
 
 /** 维护 canSend + data-empty（撑起 placeholder）；不写草稿，restoreDraftToEditor 复用避免回流 */
@@ -275,6 +276,7 @@ function handleSendMenuClick(
 }
 
 // ==================== 选区 / 插入 ====================
+
 /**
  * 上次落在 editor 内的 selection（焦点被表情面板等夺走时用来回到原插入点）
  *
@@ -333,19 +335,6 @@ function onDocMousedown(e: MouseEvent) {
   }
   closeMention();
 }
-
-/** 初始化 */
-onMounted(() => {
-  document.addEventListener('selectionchange', onSelectionChange);
-  document.addEventListener('mousedown', onDocMousedown);
-  restoreDraftToEditor();
-});
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  document.removeEventListener('selectionchange', onSelectionChange);
-  document.removeEventListener('mousedown', onDocMousedown);
-});
 
 /**
  * 切会话时还原对方的草稿到 editor
@@ -472,6 +461,7 @@ function consumeReply(): QuoteMessage | undefined {
 }
 
 // ==================== 表情 ====================
+
 const emojiVisible = ref(false);
 /** 切换表情面板；打开时互斥关掉语音面板 */
 function toggleEmoji() {
@@ -506,6 +496,7 @@ async function onSelectFace(face: {
 }
 
 // ==================== @ 成员选择（群聊） ====================
+
 const isGroup = computed(
   () => conversationStore.activeConversation?.type === ImConversationType.GROUP,
 );
@@ -805,12 +796,14 @@ async function onFilePicked(e: Event) {
 }
 
 // ==================== 语音 ====================
+
 const voiceVisible = ref(false);
 /** 打开语音录制面板；互斥关掉表情面板 */
 function openVoice() {
   voiceVisible.value = true;
   emojiVisible.value = false;
 }
+
 /** 发送录音消息 */
 async function onVoiceSend(payload: {
   blob: Blob;
@@ -839,6 +832,7 @@ async function onVoiceSend(payload: {
 }
 
 // ==================== 视频 ====================
+
 type VideoProbe = {
   cover?: Blob;
   duration?: number;
@@ -1086,6 +1080,19 @@ async function onVideoPicked(e: Event) {
     await uploadAndSendVideo(file);
   }
 }
+
+/** 初始化 */
+onMounted(() => {
+  document.addEventListener('selectionchange', onSelectionChange);
+  document.addEventListener('mousedown', onDocMousedown);
+  restoreDraftToEditor();
+});
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  document.removeEventListener('selectionchange', onSelectionChange);
+  document.removeEventListener('mousedown', onDocMousedown);
+});
 </script>
 
 <template>

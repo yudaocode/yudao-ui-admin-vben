@@ -148,6 +148,7 @@ watch(
   () => props.detail,
   (value) => (detail.value = value),
 );
+
 async function handleRefresh() {
   detail.value = await getDramaProjectDetailMy(projectId);
   emit('refresh');
@@ -769,7 +770,6 @@ function handleBeforeUnload(event: BeforeUnloadEvent) {
   event.preventDefault();
   event.returnValue = '';
 }
-defineExpose({ dirty, confirmLeave });
 
 /** 初始化 */
 onMounted(async () => {
@@ -786,9 +786,13 @@ onMounted(async () => {
   );
   voiceModels.value = await getSimpleModelList(AiModelTypeEnum.VOICE);
 });
+
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload);
 });
+
+defineExpose({ dirty, confirmLeave });
 </script>
 
 <template>

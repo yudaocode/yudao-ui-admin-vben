@@ -51,17 +51,6 @@ const showFooter = computed(
 
 let wrapEl: HTMLElement | null = null;
 
-/** 初始化 */
-onMounted(() => {
-  wrapEl = scrollbarRef.value;
-  wrapEl?.addEventListener('scroll', onScroll);
-});
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  wrapEl?.removeEventListener('scroll', onScroll);
-});
-
 /** 切换数据源（如切会话）时重置分页：避免新列表沿用旧 page，首屏出现空段 */
 watch(
   () => props.items,
@@ -81,6 +70,17 @@ function onScroll(e: Event) {
   }
   page.value++;
 }
+
+/** 初始化 */
+onMounted(() => {
+  wrapEl = scrollbarRef.value;
+  wrapEl?.addEventListener('scroll', onScroll);
+});
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  wrapEl?.removeEventListener('scroll', onScroll);
+});
 
 defineExpose({
   /** 手动滚到顶部 */

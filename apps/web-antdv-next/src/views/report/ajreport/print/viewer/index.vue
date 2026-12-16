@@ -416,14 +416,6 @@ async function handleDownloadPdf() {
   }
 }
 
-/** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
-onMounted(() => {
-  if (!hasViewPermission.value) {
-    return;
-  }
-  void (props.shareToken ? loadShare() : loadTemplate());
-});
-
 /** 同一标签页改 query.id（含浏览器前进、后退）时组件复用、不重新挂载：清掉旧模板后按新编号重新加载 */
 watch(
   () => route.query.id,
@@ -435,6 +427,14 @@ watch(
     void loadTemplate();
   },
 );
+
+/** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
+onMounted(() => {
+  if (!hasViewPermission.value) {
+    return;
+  }
+  void (props.shareToken ? loadShare() : loadTemplate());
+});
 
 /** 卸载 */
 onBeforeUnmount(() => {

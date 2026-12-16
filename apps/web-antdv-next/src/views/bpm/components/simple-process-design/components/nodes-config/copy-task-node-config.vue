@@ -147,7 +147,7 @@ const copyUserStrategies = computed(() => {
   );
 });
 
-// 改变抄送人设置策略
+/** 改变抄送人设置策略 */
 function changeCandidateStrategy() {
   configForm.value.userIds = [];
   configForm.value.deptIds = [];
@@ -159,7 +159,7 @@ function changeCandidateStrategy() {
   configForm.value.formDept = '';
 }
 
-// 保存配置
+/** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user';
   if (!formRef.value) return false;
@@ -176,7 +176,7 @@ async function saveConfig() {
   return true;
 }
 
-// 显示抄送节点配置， 由父组件传过来
+/** 显示抄送节点配置， 由父组件传过来 */
 function showCopyTaskNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   // 抄送人设置
@@ -193,7 +193,7 @@ onMounted(() => {
   // 可以在这里进行初始化操作
 });
 
-defineExpose({ showCopyTaskNodeConfig }); // 暴露方法给父组件
+defineExpose({ showCopyTaskNodeConfig });
 </script>
 <template>
   <Drawer class="w-2/5">

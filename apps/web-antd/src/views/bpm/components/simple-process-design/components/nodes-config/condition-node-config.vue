@@ -144,7 +144,7 @@ function clickIcon() {
   showInput.value = true;
 }
 
-// 修改节点名称
+/** 修改节点名称 */
 function changeNodeName() {
   showInput.value = false;
   currentNode.value.name =
@@ -155,7 +155,8 @@ function changeNodeName() {
     );
 }
 
-defineExpose({ open }); // 提供 open 方法，用于打开弹窗
+/** 供父组件打开抽屉 */
+defineExpose({ open });
 </script>
 <template>
   <Drawer class="w-2/5">

@@ -257,7 +257,7 @@ const {
 } = useNodeForm(currentNode.value.type);
 const configForm = tempConfigForm as Ref<UserTaskFormType>;
 
-// 改变审批人设置策略
+/** 改变审批人设置策略 */
 function changeCandidateStrategy() {
   configForm.value.userIds = [];
   configForm.value.deptIds = [];
@@ -523,8 +523,6 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
-defineExpose({ showUserTaskNodeConfig }); // 暴露方法给父组件
-
 /** 操作按钮设置 */
 function useButtonsSetting() {
   const buttonsSetting = ref<ButtonSetting[]>();
@@ -745,6 +743,8 @@ onMounted(() => {
     required: true,
   });
 });
+
+defineExpose({ showUserTaskNodeConfig });
 </script>
 <template>
   <Drawer class="w-2/5">

@@ -147,6 +147,7 @@ function getState(): StoryboardFieldsState {
     manualStartFrameUrl: manualStartFrameUrl.value,
   };
 }
+
 function snapshot() {
   return JSON.stringify(getState());
 }
@@ -237,12 +238,12 @@ function buildData() {
   };
 }
 
-defineExpose({ load, getState, buildData, dirty });
-
 /** 初始化 */
 onMounted(async () => {
   videoModels.value = await getSimpleModelList(AiModelTypeEnum.VIDEO);
 });
+
+defineExpose({ load, getState, buildData, dirty });
 </script>
 
 <template>

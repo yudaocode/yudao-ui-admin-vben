@@ -41,10 +41,10 @@ async function getLabelList() {
   }
 }
 
-defineExpose({ getLabelList });
-
 /** 初始化 */
 onMounted(getLabelList);
+
+defineExpose({ getLabelList });
 </script>
 
 <template>

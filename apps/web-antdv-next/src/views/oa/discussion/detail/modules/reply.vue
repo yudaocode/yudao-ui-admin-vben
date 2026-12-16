@@ -75,7 +75,6 @@ async function focusReply() {
   });
   replyInputRef.value?.focus();
 }
-defineExpose({ focusReply }); // 提供正文区回复入口
 
 /** 取消回复，收起输入框并清空内容 */
 function handleCancelReply() {
@@ -212,6 +211,9 @@ onMounted(() => {
   replyQueryParams.discussionId = detail.value.id;
   getReplyList();
 });
+
+/** 提供正文区回复入口 */
+defineExpose({ focusReply });
 </script>
 
 <template>

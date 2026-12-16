@@ -246,9 +246,6 @@ async function applyCheckboxVisible(writable: boolean) {
   }
 }
 
-/** 初始化 */
-onMounted(() => applyCheckboxVisible(fmsStore.isAccountSetWritable));
-
 watch(() => fmsStore.isAccountSetWritable, applyCheckboxVisible);
 
 watch(accountSetId, () => handleRefresh());
@@ -299,6 +296,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     checkboxChange: handleRowCheckboxChange,
   },
 });
+
+/** 初始化 */
+onMounted(() => applyCheckboxVisible(fmsStore.isAccountSetWritable));
 </script>
 
 <template>

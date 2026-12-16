@@ -215,10 +215,6 @@ function validate() {
   }
 }
 
-defineExpose({
-  validate,
-});
-
 /** 初始化 */
 onMounted(async () => {
   productOptions.value = await getProductSimpleList();
@@ -226,6 +222,10 @@ onMounted(async () => {
   if (await applyDefaultWarehouse(tableData.value)) {
     emit('update:items', [...tableData.value]);
   }
+});
+
+defineExpose({
+  validate,
 });
 </script>
 

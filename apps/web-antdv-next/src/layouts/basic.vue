@@ -201,29 +201,6 @@ async function handleTenantChange(tenant: Pick<TenantRespVO, 'id' | 'name'>) {
 
 let unreadCountTimer: ReturnType<typeof setInterval> | undefined; // 未读数量轮询定时器
 
-// ========== 初始化 ==========
-onMounted(() => {
-  // 首次加载未读数量
-  handleNotificationGetUnreadCount();
-  // 获取租户列表
-  handleGetTenantList();
-  // 轮询刷新未读数量
-  unreadCountTimer = setInterval(
-    () => {
-      if (userStore.userInfo) {
-        handleNotificationGetUnreadCount();
-      }
-    },
-    1000 * 60 * 2,
-  );
-});
-
-/** 卸载 */
-onUnmounted(() => {
-  clearInterval(unreadCountTimer);
-  unreadCountTimer = undefined;
-});
-
 const handleClick = (item: NotificationItem) => {
   // 如果通知项有链接，点击时跳转
   if (item.link) {
@@ -287,6 +264,30 @@ watch(
     immediate: true,
   },
 );
+
+// ========== 初始化 ==========
+
+onMounted(() => {
+  // 首次加载未读数量
+  handleNotificationGetUnreadCount();
+  // 获取租户列表
+  handleGetTenantList();
+  // 轮询刷新未读数量
+  unreadCountTimer = setInterval(
+    () => {
+      if (userStore.userInfo) {
+        handleNotificationGetUnreadCount();
+      }
+    },
+    1000 * 60 * 2,
+  );
+});
+
+/** 卸载 */
+onUnmounted(() => {
+  clearInterval(unreadCountTimer);
+  unreadCountTimer = undefined;
+});
 </script>
 
 <template>

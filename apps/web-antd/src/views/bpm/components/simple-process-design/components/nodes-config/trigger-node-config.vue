@@ -396,13 +396,12 @@ function showTriggerNodeConfig(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
-// 暴露方法给父组件
-defineExpose({ showTriggerNodeConfig });
-
 /** 初始化 */
 onMounted(() => {
   // 初始化可能需要的操作
 });
+
+defineExpose({ showTriggerNodeConfig });
 </script>
 <template>
   <Drawer class="w-2/5">

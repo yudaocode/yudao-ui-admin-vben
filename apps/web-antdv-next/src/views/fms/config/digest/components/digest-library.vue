@@ -105,7 +105,6 @@ function open(id: number) {
   accountSetId.value = id;
   modalApi.open();
 }
-defineExpose({ open });
 
 /** 编辑常用摘要 */
 async function editDigest(row: FmsDigestRespVO) {
@@ -157,6 +156,9 @@ function resetForm() {
   editingId.value = undefined;
   formApi.setValues({ id: undefined, content: '' });
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

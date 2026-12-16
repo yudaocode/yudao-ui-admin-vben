@@ -125,31 +125,6 @@ async function handleVerifySuccess({ captchaVerification }: any) {
   }
 }
 
-/** 组件挂载时获取租户信息 */
-onMounted(async () => {
-  // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
-  if (!socialType || !socialCode || !socialState) {
-    clearSocialCallback(router.options.history);
-    await router.replace({
-      path: LOGIN_PATH,
-      query: redirect ? { redirect } : {},
-    });
-    return;
-  }
-  // 用于登录后，基于 redirect 的重定向：回填到路由的 query，由路由守卫 decode 后跳转
-  // 注意：认证布局以 fullPath 作为组件 key，回填后会重建本组件，由新的组件继续登录
-  if (redirect && route.query.redirect !== redirect) {
-    await router.replace({ query: { ...route.query, redirect } });
-    return;
-  }
-  // 清理地址栏中的回调参数，避免 code 泄露或重复使用
-  clearSocialCallback(router.options.history);
-
-  await fetchTenantList();
-
-  await tryLogin();
-});
-
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -202,6 +177,31 @@ const formSchema = computed((): VbenFormSchema[] => {
         .default(import.meta.env.VITE_APP_DEFAULT_PASSWORD),
     },
   ];
+});
+
+/** 组件挂载时获取租户信息 */
+onMounted(async () => {
+  // 缺少回调参数（例如说，清理地址栏后刷新、直接访问），无法社交登录，退回登录页，并保留 redirect
+  if (!socialType || !socialCode || !socialState) {
+    clearSocialCallback(router.options.history);
+    await router.replace({
+      path: LOGIN_PATH,
+      query: redirect ? { redirect } : {},
+    });
+    return;
+  }
+  // 用于登录后，基于 redirect 的重定向：回填到路由的 query，由路由守卫 decode 后跳转
+  // 注意：认证布局以 fullPath 作为组件 key，回填后会重建本组件，由新的组件继续登录
+  if (redirect && route.query.redirect !== redirect) {
+    await router.replace({ query: { ...route.query, redirect } });
+    return;
+  }
+  // 清理地址栏中的回调参数，避免 code 泄露或重复使用
+  clearSocialCallback(router.options.history);
+
+  await fetchTenantList();
+
+  await tryLogin();
 });
 </script>
 

@@ -77,9 +77,6 @@ function syncFromBusinessObject(): void {
   }
 }
 
-/** 初始化 */
-onMounted(syncFromBusinessObject);
-
 // 切换类型
 function setType(t: string) {
   type.value = t;
@@ -116,6 +113,7 @@ const [DateModal, dateModalApi] = useVbenModal({
 function onDateChange(val: any) {
   dateValue.value = val || undefined;
 }
+
 function onDateConfirm(): void {
   if (dateValue.value) {
     condition.value = dateValue.value.toISOString();
@@ -134,6 +132,7 @@ const [DurationModal, durationModalApi] = useVbenModal({
 function onDurationChange(val: string) {
   condition.value = val;
 }
+
 function onDurationConfirm(): void {
   durationModalApi.close();
   updateNode();
@@ -149,6 +148,7 @@ const [CycleModal, cycleModalApi] = useVbenModal({
 function onCycleChange(val: string) {
   condition.value = val;
 }
+
 function onCycleConfirm(): void {
   cycleModalApi.close();
   updateNode();
@@ -243,6 +243,9 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(syncFromBusinessObject);
 </script>
 
 <template>

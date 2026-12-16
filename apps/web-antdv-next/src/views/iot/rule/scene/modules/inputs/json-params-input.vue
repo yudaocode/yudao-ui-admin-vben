@@ -367,14 +367,6 @@ watch(
   { immediate: true },
 );
 
-/** 初始化：挂载后再处理一次数据回显 */
-onMounted(async () => {
-  await nextTick();
-  if (localValue.value) {
-    handleDataDisplay(localValue.value);
-  }
-});
-
 /** 监听配置变化 */
 watch(
   () => props.config,
@@ -389,6 +381,14 @@ watch(
     }
   },
 );
+
+/** 初始化：挂载后再处理一次数据回显 */
+onMounted(async () => {
+  await nextTick();
+  if (localValue.value) {
+    handleDataDisplay(localValue.value);
+  }
+});
 </script>
 
 <template>

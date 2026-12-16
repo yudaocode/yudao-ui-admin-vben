@@ -306,8 +306,6 @@ async function applySame(video: AiVideoRespVO) {
   });
 }
 
-defineExpose({ applySame });
-
 /** 初始化：加载视频模型 */
 onMounted(async () => {
   try {
@@ -317,6 +315,8 @@ onMounted(async () => {
     resolveModelsLoaded();
   }
 });
+
+defineExpose({ applySame });
 </script>
 
 <template>

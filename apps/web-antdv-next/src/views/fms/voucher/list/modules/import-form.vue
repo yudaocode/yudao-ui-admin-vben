@@ -42,7 +42,6 @@ function open(id: number) {
   dialogVisible.value = true;
   resetImport();
 }
-defineExpose({ open });
 
 /** 上传前：拦截文件，等待手动提交导入 */
 function beforeUpload(uploadFile: File) {
@@ -109,6 +108,9 @@ function resetImport() {
   fileList.value = [];
   result.value = undefined;
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open });
 </script>
 
 <template>

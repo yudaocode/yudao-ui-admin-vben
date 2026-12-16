@@ -54,26 +54,6 @@ const leaveMessage = ref('');
 const sending = ref(false);
 const emojiVisible = ref(false); // emoji picker 显隐：右侧笑脸按钮切换
 
-defineExpose({
-  /** 打开转发弹窗：reset → 灌参 → visible=true */
-  open(opts: {
-    messages: Message[];
-    mode: ImForwardModeValue;
-    sourceConversation: Conversation;
-  }) {
-    state.mode = opts.mode;
-    state.messages = opts.messages;
-    state.sourceConversation = opts.sourceConversation;
-    view.value = 'conversation';
-    selectedKeys.value = [];
-    selectedFriendIds.value = [];
-    leaveMessage.value = '';
-    emojiVisible.value = false;
-    sending.value = false;
-    visible.value = true;
-  },
-});
-
 const headerTitle = computed(() => {
   if (view.value === 'contact') {
     return '选择好友';
@@ -311,6 +291,26 @@ async function handleCreateGroupAndSend() {
     sending.value = false;
   }
 }
+
+defineExpose({
+  /** 打开转发弹窗：reset → 灌参 → visible=true */
+  open(opts: {
+    messages: Message[];
+    mode: ImForwardModeValue;
+    sourceConversation: Conversation;
+  }) {
+    state.mode = opts.mode;
+    state.messages = opts.messages;
+    state.sourceConversation = opts.sourceConversation;
+    view.value = 'conversation';
+    selectedKeys.value = [];
+    selectedFriendIds.value = [];
+    leaveMessage.value = '';
+    emojiVisible.value = false;
+    sending.value = false;
+    visible.value = true;
+  },
+});
 </script>
 
 <template>

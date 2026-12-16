@@ -125,13 +125,6 @@ async function handleVerifySuccess({ captchaVerification }: any) {
   }
 }
 
-/** 组件挂载时获取租户信息 */
-onMounted(async () => {
-  await fetchTenantList();
-
-  await tryLogin();
-});
-
 const formSchema = computed((): VbenFormSchema[] => {
   return [
     {
@@ -181,6 +174,13 @@ const formSchema = computed((): VbenFormSchema[] => {
         .default(import.meta.env.VITE_APP_DEFAULT_PASSWORD),
     },
   ];
+});
+
+/** 组件挂载时获取租户信息 */
+onMounted(async () => {
+  await fetchTenantList();
+
+  await tryLogin();
 });
 </script>
 

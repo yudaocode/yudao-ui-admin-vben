@@ -45,18 +45,6 @@ const reply = ref<any>({
 const replySelectRef = ref<InstanceType<typeof WxReply> | null>(null); // WxReply组件ref，用于消息发送成功后清除内容
 const msgDivRef = ref<HTMLDivElement | null>(null); // 消息显示窗口ref，用于滚动到底部
 
-/** 完成加载 */
-onMounted(async () => {
-  const data = await getUser(props.userId);
-  user.nickname =
-    data.nickname && data.nickname.length > 0 ? data.nickname : user.nickname;
-  user.avatar = data.headImageUrl || user.avatar;
-  accountId.value = data.accountId;
-  reply.value.accountId = data.accountId;
-
-  refreshChange();
-});
-
 /** 发送消息 */
 async function sendMsg() {
   if (!unref(reply)) {
@@ -142,6 +130,18 @@ async function scrollToBottom() {
     msgDivRef.value.scrollTop = msgDivRef.value.scrollHeight;
   }
 }
+
+/** 完成加载 */
+onMounted(async () => {
+  const data = await getUser(props.userId);
+  user.nickname =
+    data.nickname && data.nickname.length > 0 ? data.nickname : user.nickname;
+  user.avatar = data.headImageUrl || user.avatar;
+  accountId.value = data.accountId;
+  reply.value.accountId = data.accountId;
+
+  refreshChange();
+});
 </script>
 
 <template>

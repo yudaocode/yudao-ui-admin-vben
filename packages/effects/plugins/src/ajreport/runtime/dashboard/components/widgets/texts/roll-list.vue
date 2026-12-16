@@ -189,11 +189,11 @@ const handleVisibility = () => {
 const pause = () => {
   manualPaused.value = true;
 };
+
 /** 父组件继续滚动；仍在悬停或后台时等它们结束 */
 const resume = () => {
   manualPaused.value = false;
 };
-defineExpose({ pause, resume });
 
 // 滚动到第 pos 个 li 的位置
 const moveTo = (pos: number) => {
@@ -330,6 +330,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleVisibility);
   stop();
 });
+
+defineExpose({ pause, resume });
 </script>
 
 <template>

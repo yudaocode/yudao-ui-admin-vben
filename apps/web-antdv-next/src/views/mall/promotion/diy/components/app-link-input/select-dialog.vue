@@ -50,8 +50,6 @@ const [DetailSelectModal, detailSelectModalApi] = useVbenModal({
   },
 });
 
-defineExpose({ open });
-
 /** 打开弹窗：新建的热区还没有链接，按空链接处理 */
 async function open(link = '') {
   // 进入页面时先重置 activeAppLink，保留当前链接：自定义链接不在列表里，直接确定时不能被清空
@@ -159,6 +157,9 @@ function handleProductCategorySelected(id: number) {
   detailSelectModalApi.close();
   detailSelectDialog.value.id = undefined;
 }
+
+/** 供父组件打开选择器 */
+defineExpose({ open });
 </script>
 <template>
   <Modal title="选择链接" class="w-[65%]">

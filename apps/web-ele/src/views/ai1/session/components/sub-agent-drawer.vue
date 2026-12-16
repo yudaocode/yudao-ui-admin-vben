@@ -72,7 +72,6 @@ function open(id: number, drawerTitle: string) {
   }
   getList();
 }
-defineExpose({ open });
 
 /** 根会话页面收到子 Agent 结束（例如下一层子 Agent）、会话更新：回读 */
 watch(
@@ -97,6 +96,9 @@ function handleClosed() {
 
 /** 卸载：抽屉未关闭时（例如切换页面）同样取消登记 */
 onBeforeUnmount(handleClosed);
+
+/** 供父组件打开抽屉 */
+defineExpose({ open });
 </script>
 
 <template>
