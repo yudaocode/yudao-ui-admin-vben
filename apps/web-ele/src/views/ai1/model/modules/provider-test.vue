@@ -68,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
             {{
               result.httpCode === 0
                 ? '0（网络异常，未收到响应）'
-                : (result.httpCode ?? '-')
+                : result.httpCode
             }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="是否连通">

@@ -58,17 +58,17 @@ const [Descriptions] = useDescription({
     {
       field: 'birthday',
       label: '生日',
-      render: (val) => formatDate(val)?.toString() || '-',
+      render: (val) => formatDate(val),
     },
     {
       field: 'createTime',
       label: '注册时间',
-      render: (val) => formatDate(val)?.toString() || '-',
+      render: (val) => formatDate(val),
     },
     {
       field: 'loginDate',
       label: '最后登录时间',
-      render: (val) => formatDate(val)?.toString() || '-',
+      render: (val) => formatDate(val),
     },
   ],
 });

@@ -312,17 +312,17 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'produceDate',
       label: '生产日期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'expireDate',
       label: '有效期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'receiptDate',
       label: '入库日期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'vendorName',

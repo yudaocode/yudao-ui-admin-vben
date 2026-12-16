@@ -88,7 +88,10 @@ const [Grid] = useVbenVxeGrid({
           {{ formatHrmYearMonth(detail.year, detail.month) }}
         </Descriptions.Item>
         <Descriptions.Item label="出勤天数">
-          {{ detail.actualWorkDay ?? '-' }} / {{ detail.needWorkDay ?? '-' }} 天
+          {{ detail.actualWorkDay }}
+          {{ detail.actualWorkDay != null && detail.needWorkDay != null ? '/' : '' }}
+          {{ detail.needWorkDay }}
+          {{ detail.actualWorkDay != null || detail.needWorkDay != null ? '天' : '' }}
         </Descriptions.Item>
         <Descriptions.Item label="应发工资">
           {{ formatHrmMoney(detail.expectedPaySalary) }}

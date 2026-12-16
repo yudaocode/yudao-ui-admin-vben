@@ -247,7 +247,9 @@ onMounted(getDetail);
             </Tag>
           </div>
           <div class="mt-1 text-gray-500">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }}
+            {{ detail.employeeName && detail.jobNumber ? '·' : '' }}
+            {{ detail.jobNumber }}
           </div>
         </div>
       </div>
@@ -330,7 +332,7 @@ onMounted(getDetail);
                 value: stage.status ?? 0,
               }),
             ]),
-            title: stage.name || '-',
+            title: stage.name ?? '',
           }))
         "
         class="mb-4"

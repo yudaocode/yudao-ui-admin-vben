@@ -3,7 +3,7 @@ import type { Demo03StudentInnerRespVO } from '#/api/infra/demo/demo03/inner';
 
 import { h, onMounted, reactive, ref } from 'vue';
 
-import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { Download, Plus, Trash2 } from '@vben/icons';
@@ -102,6 +102,7 @@ function handleEdit(row: Demo03StudentInnerRespVO) {
 
 /** 删除学生 */
 async function handleDelete(row: Demo03StudentInnerRespVO) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -116,6 +117,7 @@ async function handleDelete(row: Demo03StudentInnerRespVO) {
 
 /** 批量删除学生 */
 async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
   });

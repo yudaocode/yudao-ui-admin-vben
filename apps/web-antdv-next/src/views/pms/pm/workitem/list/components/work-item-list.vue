@@ -467,9 +467,7 @@ function handleToolbarCommand(command: string) {
   if (command === 'status-config') {
     handleStatusConfig();
   } else if (command === 'import') {
-    workItemImportFormModalApi
-      .setData({ projectId: props.projectId, type: props.type })
-      .open();
+    workItemImportFormModalApi.open();
   } else if (command === 'export') {
     handleExport();
   }
@@ -845,6 +843,10 @@ onMounted(() => {
     <!-- 状态设置弹窗 -->
     <WorkItemStatusListModal @success="getWorkItemList" />
     <!-- 工作项导入弹窗 -->
-    <WorkItemImportFormModal @success="getWorkItemList" />
+    <WorkItemImportFormModal
+      :project-id="projectId"
+      :work-item-type="type"
+      @success="getWorkItemList"
+    />
   </div>
 </template>

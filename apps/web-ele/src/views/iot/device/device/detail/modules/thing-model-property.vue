@@ -376,9 +376,7 @@ onBeforeUnmount(() => {
                 <div class="mb-2.5 last:mb-0">
                   <span class="mr-2.5 text-muted-foreground">更新时间</span>
                   <span class="text-sm text-foreground">
-                    {{
-                      item.updateTime ? formatDateTime(item.updateTime) : '-'
-                    }}
+                    {{ formatDateTime(item.updateTime) }}
                   </span>
                 </div>
               </div>
@@ -394,7 +392,7 @@ onBeforeUnmount(() => {
         {{ formatValueWithUnit(row) }}
       </template>
       <template #updateTime="{ row }">
-        {{ row.updateTime ? formatDateTime(row.updateTime) : '-' }}
+        {{ formatDateTime(row.updateTime) }}
       </template>
       <template #actions="{ row }">
         <ElButton

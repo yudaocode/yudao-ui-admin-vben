@@ -160,7 +160,7 @@ export function usePayrollReadinessEmployeeGridColumns(): VxeTableGridOptions['c
       title: '入职日期',
       width: 180,
       formatter: ({ cellValue }) =>
-        cellValue ? formatDateTime(cellValue as number | string) : '-',
+        formatDateTime(cellValue as number | string),
     },
   ];
 }

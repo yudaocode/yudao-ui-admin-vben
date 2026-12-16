@@ -248,7 +248,8 @@ defineExpose({ fill });
               : 'text-[var(--el-text-color-secondary)]'
           "
         >
-          {{ textLength }} / {{ currentModel?.maxTextLength ?? '-' }}
+          {{ textLength }}
+          {{ currentModel?.maxTextLength != null ? `/ ${currentModel?.maxTextLength}` : '' }}
           {{
             currentModel?.textUnit === SPEECH_TEXT_UNIT_GBK
               ? 'GBK 字节（估算）'

@@ -3,7 +3,7 @@ import type { NotificationItem } from '@vben/layouts';
 
 import type { TenantRespVO } from '#/api/system/tenant';
 
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { useAccess } from '@vben/access';
 import { AuthenticationLoginExpiredModal, useVbenModal } from '@vben/common-ui';
@@ -199,6 +199,8 @@ async function handleTenantChange(tenant: Pick<TenantRespVO, 'id' | 'name'>) {
   ElMessage.success(`切换当前租户为: ${tenant.name}`);
 }
 
+let unreadCountTimer: ReturnType<typeof setInterval> | undefined; // 未读数量轮询定时器
+
 // ========== 初始化 ==========
 onMounted(() => {
   // 首次加载未读数量
@@ -206,7 +208,7 @@ onMounted(() => {
   // 获取租户列表
   handleGetTenantList();
   // 轮询刷新未读数量
-  setInterval(
+  unreadCountTimer = setInterval(
     () => {
       if (userStore.userInfo) {
         handleNotificationGetUnreadCount();
@@ -214,6 +216,12 @@ onMounted(() => {
     },
     1000 * 60 * 2,
   );
+});
+
+/** 卸载 */
+onUnmounted(() => {
+  clearInterval(unreadCountTimer);
+  unreadCountTimer = undefined;
 });
 
 const handleClick = (item: NotificationItem) => {

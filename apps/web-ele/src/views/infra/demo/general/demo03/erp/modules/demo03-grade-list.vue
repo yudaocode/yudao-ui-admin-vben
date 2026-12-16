@@ -3,7 +3,7 @@ import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { h, nextTick, onMounted, reactive, ref, watch } from 'vue';
 
-import { ContentWrap, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, useVbenModal } from '@vben/common-ui';
 import { Plus, Trash2 } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
 import { cloneDeep, formatDateTime, isEmpty } from '@vben/utils';
@@ -54,6 +54,7 @@ function handleEdit(row: Demo03Grade) {
 
 /** 删除学生班级 */
 async function handleDelete(row: Demo03Grade) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
   });
@@ -68,6 +69,7 @@ async function handleDelete(row: Demo03Grade) {
 
 /** 批量删除学生班级 */
 async function handleDeleteBatch() {
+  await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
   });

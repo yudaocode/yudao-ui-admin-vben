@@ -12,12 +12,10 @@ import { getDemo03GradeByStudentId } from '#/api/infra/demo/demo03/normal';
 const formRef = ref();
 const formData = ref<Partial<Demo03Grade>>({
   id: undefined,
-  studentId: undefined,
   name: undefined,
   teacher: undefined,
 });
 const rules: Record<string, Rule[]> = {
-  studentId: [{ required: true, message: '学生编号不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
   teacher: [{ required: true, message: '班主任不能为空', trigger: 'blur' }],
 };
@@ -29,9 +27,22 @@ async function load(studentId: number) {
   }
 }
 
+/** 校验学生班级，字段校验失败时返回 false */
+async function validate(): Promise<boolean> {
+  try {
+    await formRef.value!.validate();
+    return true;
+  } catch (error) {
+    if (!(error as { errorFields?: unknown[] })?.errorFields) {
+      throw error;
+    }
+    return false;
+  }
+}
+
 /** 暴露出表单校验方法、表单值获取方法和加载方法 */
 defineExpose({
-  validate: async () => await formRef.value?.validate(),
+  validate,
   getValues: () => formData.value,
   load,
 });
@@ -46,9 +57,6 @@ defineExpose({
     :label-col="{ span: 5 }"
     :wrapper-col="{ span: 18 }"
   >
-    <Form.Item label="学生编号" name="studentId">
-      <Input v-model:value="formData.studentId" placeholder="请输入学生编号" />
-    </Form.Item>
     <Form.Item label="名字" name="name">
       <Input v-model:value="formData.name" placeholder="请输入名字" />
     </Form.Item>

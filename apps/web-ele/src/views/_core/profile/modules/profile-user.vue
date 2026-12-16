@@ -105,11 +105,7 @@ async function uploadAvatar({ file }: CropperUploadParams) {
               所属岗位
             </div>
           </template>
-          {{
-            profile.posts && profile.posts.length > 0
-              ? profile.posts.map((post) => post.name).join(',')
-              : '-'
-          }}
+          {{ profile.posts?.map((post) => post.name).join(',') }}
         </ElDescriptionsItem>
         <ElDescriptionsItem>
           <template #label>

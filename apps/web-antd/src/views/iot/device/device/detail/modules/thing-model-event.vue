@@ -246,9 +246,7 @@ defineExpose({
     <!-- 事件列表 -->
     <Grid>
       <template #reportTime="{ row }">
-        {{
-          row.request?.reportTime ? formatDateTime(row.request.reportTime) : '-'
-        }}
+        {{ formatDateTime(row.request?.reportTime) }}
       </template>
       <template #identifier="{ row }">
         <Tag color="blue" size="small">

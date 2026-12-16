@@ -262,7 +262,8 @@ defineExpose({ fill });
           class="mt-1 w-full text-right text-xs"
           :class="textOverflow ? 'text-red-500' : 'text-gray-500'"
         >
-          {{ textLength }} / {{ currentModel?.maxTextLength ?? '-' }}
+          {{ textLength }}
+          {{ currentModel?.maxTextLength != null ? `/ ${currentModel?.maxTextLength}` : '' }}
           {{
             currentModel?.textUnit === SPEECH_TEXT_UNIT_GBK
               ? 'GBK 字节（估算）'

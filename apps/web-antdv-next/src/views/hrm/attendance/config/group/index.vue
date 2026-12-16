@@ -94,7 +94,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
               shift.endTime
             }}
           </Tag>
-          <span v-if="!row.shifts?.length">-</span>
         </Space>
       </template>
       <template #scope="{ row }">

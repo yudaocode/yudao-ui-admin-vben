@@ -210,7 +210,7 @@ async function submitForm() {
             :value="item.id"
           >
             镜 {{ item.sceneNo }} {{ item.title || '未命名镜头' }}
-            <span class="text-muted-foreground text-xs">
+            <span v-if="item.duration" class="text-muted-foreground text-xs">
               （{{ item.duration }} 秒）
             </span>
           </Checkbox>

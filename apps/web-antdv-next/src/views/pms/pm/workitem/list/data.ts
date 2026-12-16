@@ -187,19 +187,6 @@ export function useWorkItemSearchFormSchema(options: any): VbenFormSchema[] {
   ];
 }
 
-/** 工作项导入的表单 */
-export function useWorkItemImportFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'file',
-      label: '工作项数据',
-      component: 'Upload',
-      rules: 'required',
-      help: '仅允许导入 xls、xlsx 格式文件',
-    },
-  ];
-}
-
 /** 全部事项列表的字段 */
 export function useGridColumns(): VxeTableGridOptions<PmsWorkItemRespVO>['columns'] {
   return [

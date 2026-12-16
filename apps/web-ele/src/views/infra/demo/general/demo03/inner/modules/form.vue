@@ -76,23 +76,29 @@ const resetForm = () => {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
-    if (!demo03CourseFormRef.value?.validate()) {
+    if (
+      !formRef.value ||
+      !demo03CourseFormRef.value ||
+      !demo03GradeFormRef.value
+    ) {
+      return;
+    }
+    // 校验表单
+    if (!(await formRef.value.validate(() => undefined))) return;
+    if (!demo03CourseFormRef.value.validate()) {
       subTabsName.value = 'demo03Course';
       return;
     }
-    try {
-      await demo03GradeFormRef.value?.validate();
-    } catch {
+    if (!(await demo03GradeFormRef.value.validate())) {
       subTabsName.value = 'demo03Grade';
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03StudentInnerSaveReqVO;
-    data.demo03Courses = demo03CourseFormRef.value?.getData();
-    data.demo03Grade = demo03GradeFormRef.value?.getValues();
     try {
+      // 提交表单
+      const data = formData.value as Demo03StudentInnerSaveReqVO;
+      data.demo03Courses = demo03CourseFormRef.value.getData();
+      data.demo03Grade = demo03GradeFormRef.value.getValues();
       await (formData.value?.id
         ? updateDemo03Student(data)
         : createDemo03Student(data));

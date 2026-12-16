@@ -305,9 +305,7 @@ export function useGridColumns(): VxeTableGridOptions<MesTmToolRespVO>['columns'
       width: 180,
       formatter: ({ row }) => {
         if (row.maintenType === MesMaintenTypeEnum.REGULAR) {
-          return row.nextMaintenDate
-            ? formatDateTime(row.nextMaintenDate)
-            : '-';
+          return formatDateTime(row.nextMaintenDate);
         }
         if (row.maintenType === MesMaintenTypeEnum.USAGE) {
           return row.nextMaintenPeriod === null ||

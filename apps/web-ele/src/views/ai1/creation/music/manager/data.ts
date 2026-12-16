@@ -272,7 +272,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'finishTime',
       label: '完成时间',
-      render: (val) => (val ? formatDateTime(val) : '-'),
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'errorMessage',

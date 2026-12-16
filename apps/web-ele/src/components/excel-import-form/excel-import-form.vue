@@ -9,6 +9,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 import { ref } from 'vue';
 
 import { alert, useVbenModal } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
 import { checkFileType, download } from '@vben/utils';
 
 import { ElButton, ElMessage, ElUpload } from 'element-plus';
@@ -20,7 +21,9 @@ defineOptions({ name: 'ExcelImportForm' });
 
 const props = withDefaults(
   defineProps<{
+    drag?: boolean; // 是否使用拖拽上传区，默认只显示「选择 Excel 文件」按钮
     fileLabel?: string; // 文件字段的标签
+    fileTip?: string; // 文件选择框下方的填写说明，不传时不显示
     formatResult?: (result: any) => string; // 导入结果的提示文案，不传或返回空串时只提示操作成功
     importApi: ExcelImportApi; // 导入请求，业务传入已有的 API 方法
     maxSize?: number; // 文件大小上限，单位 MB，不传时不限制
@@ -31,7 +34,9 @@ const props = withDefaults(
     updateSupportText?: string; // 「是否覆盖」开关的说明，不传时不显示开关
   }>(),
   {
+    drag: false,
     fileLabel: 'Excel 文件',
+    fileTip: '',
     formatResult: undefined,
     maxSize: undefined,
     schema: () => [],
@@ -42,6 +47,7 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{ success: [result: any] }>();
+const fileHint = `仅允许导入 xls、xlsx 格式文件${props.maxSize ? `，不超过 ${props.maxSize}MB` : ''}`; // 拖拽上传区的格式与大小提示
 
 const uploadRef = ref<UploadInstance>();
 
@@ -158,12 +164,21 @@ async function handleDownload() {
             :limit="1"
             accept=".xls,.xlsx"
             :auto-upload="false"
+            :drag="drag"
             :on-change="handleChange"
             :on-remove="handleRemove"
             :on-exceed="handleExceed"
           >
-            <ElButton type="primary"> 选择 Excel 文件 </ElButton>
+            <div v-if="drag" class="flex flex-col items-center py-4">
+              <IconifyIcon class="mb-2 text-3xl" icon="lucide:cloud-upload" />
+              <div>将文件拖到此处，或点击上传</div>
+              <div class="mt-1 text-sm text-muted-foreground">{{ fileHint }}</div>
+            </div>
+            <ElButton v-else type="primary"> 选择 Excel 文件 </ElButton>
           </ElUpload>
+          <div v-if="fileTip" class="mt-2 text-xs text-muted-foreground">
+            {{ fileTip }}
+          </div>
         </div>
       </template>
     </Form>

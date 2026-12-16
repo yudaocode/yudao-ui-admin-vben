@@ -3,7 +3,7 @@ import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@vben/constants';
 
 import { Form, FormItem, InputNumber, TextArea } from 'antdv-next';
 
-import ModelSelect from '#/views/ai1/model/components/model-select.vue';
+import { ModelSelect } from '#/views/ai1/model/components';
 import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai1/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';

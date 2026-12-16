@@ -263,7 +263,12 @@ onMounted(async () => {
       <span v-else>{{ formatYuan(row.productPrice) }}</span>
     </template>
     <template #remark="{ row }">
-      <ElInput v-if="!disabled" v-model="row.remark" class="w-full" />
+      <ElInput
+        v-if="!disabled"
+        v-model="row.remark"
+        class="w-full"
+        @change="handleRowChange(row)"
+      />
       <span v-else>{{ row.remark }}</span>
     </template>
     <template #actions="{ row }">

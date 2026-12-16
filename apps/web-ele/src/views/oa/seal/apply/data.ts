@@ -452,24 +452,24 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'expectedUseTime',
       label: '预计用印时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'actualUseTime',
       label: '实际用印时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'expectedReturnTime',
       label: '预计归还时间',
       show: (data) => data?.mode === OaSealUseMode.BORROW,
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'actualReturnTime',
       label: '实际归还时间',
       show: (data) => data?.mode === OaSealUseMode.BORROW,
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'remark',

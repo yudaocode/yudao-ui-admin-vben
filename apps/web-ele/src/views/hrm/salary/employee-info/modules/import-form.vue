@@ -1,35 +1,40 @@
 <script lang="ts" setup>
-import type { UploadFile } from 'element-plus';
+import type { HrmSalaryEmployeeInfoImportRespVO } from '#/api/hrm/salary/employee-info';
 
-import { ref } from 'vue';
-
-import { useVbenModal } from '@vben/common-ui';
-import { IconifyIcon } from '@vben/icons';
-import { download } from '@vben/utils';
-
-import { ElButton, ElMessage, ElMessageBox, ElUpload } from 'element-plus';
+import { computed } from 'vue';
 
 import {
   getChangeSalaryImportTemplate,
   getFixSalaryImportTemplate,
   importSalaryEmployeeInfo,
 } from '#/api/hrm/salary/employee-info';
+import { ExcelImportForm } from '#/components/excel-import-form';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoImportForm' });
 
-const emit = defineEmits(['success']);
+const props = defineProps<{
+  importType: 'change' | 'fix'; // 导入类型：fix 定薪，change 调薪
+}>();
+const emit = defineEmits<{ success: [] }>();
 
-const importType = ref<'change' | 'fix'>('fix');
-const formLoading = ref(false);
-const file = ref<File>();
-const fileList = ref<UploadFile[]>([]);
+const typeName = computed(() => (props.importType === 'fix' ? '定薪' : '调薪'));
 
-function buildImportResultText(data: {
-  failureJobNumbers: Record<string, string>;
-  successJobNumbers: string[];
-}) {
-  const successJobNumbers = data.successJobNumbers || [];
-  const failureEntries = Object.entries(data.failureJobNumbers || {});
+/** 按导入类型导入薪资档案 */
+function handleImport(file: File) {
+  return importSalaryEmployeeInfo(file, props.importType);
+}
+
+/** 按导入类型下载模板 */
+function handleDownloadTemplate() {
+  return props.importType === 'fix'
+    ? getFixSalaryImportTemplate()
+    : getChangeSalaryImportTemplate();
+}
+
+/** 拼接导入结果：成功、失败数量各占一行，成功工号和失败原因各最多展示 10 条，失败原因每条一行 */
+function formatResult(result: HrmSalaryEmployeeInfoImportRespVO) {
+  const { successJobNumbers, failureJobNumbers } = result;
+  const failureEntries = Object.entries(failureJobNumbers);
   let text = `导入成功数量：${successJobNumbers.length}；`;
   for (const jobNumber of successJobNumbers.slice(0, 10)) {
     text += `< ${jobNumber} >`;
@@ -37,104 +42,25 @@ function buildImportResultText(data: {
   if (successJobNumbers.length > 10) {
     text += `其余 ${successJobNumbers.length - 10} 条已省略。`;
   }
-  text += `导入失败数量：${failureEntries.length}；`;
+  text += `\n导入失败数量：${failureEntries.length}；`;
   for (const [jobNumber, reason] of failureEntries.slice(0, 10)) {
-    text += `< ${jobNumber}: ${reason} >`;
+    text += `\n< ${jobNumber}: ${reason} >`;
   }
   if (failureEntries.length > 10) {
-    text += `其余 ${failureEntries.length - 10} 条已省略。`;
+    text += `\n其余 ${failureEntries.length - 10} 条已省略。`;
   }
   return text;
-}
-
-const [ModalComp, modalApi] = useVbenModal({
-  async onConfirm() {
-    if (!file.value) {
-      ElMessage.error('请上传文件');
-      return;
-    }
-    modalApi.lock();
-    formLoading.value = true;
-    try {
-      const data = await importSalaryEmployeeInfo(file.value, importType.value);
-      await ElMessageBox.alert(buildImportResultText(data), '导入结果');
-      await modalApi.close();
-      emit('success');
-    } finally {
-      formLoading.value = false;
-      modalApi.unlock();
-    }
-  },
-  onOpenChange(isOpen) {
-    file.value = undefined;
-    fileList.value = [];
-    if (!isOpen) return;
-    importType.value = (modalApi.getData() as any)?.type || 'fix';
-    modalApi.setState({
-      title: `薪资档案${importType.value === 'fix' ? '定薪' : '调薪'}导入`,
-    });
-  },
-});
-
-function handleChange(uploadFile: UploadFile) {
-  file.value = undefined;
-  if (!uploadFile.raw) return;
-  const fileExtension = uploadFile.name
-    .slice(uploadFile.name.lastIndexOf('.') + 1)
-    .toLowerCase();
-  if (!['xls', 'xlsx'].includes(fileExtension)) {
-    ElMessage.error('仅允许导入 xls、xlsx 格式文件');
-    fileList.value = [];
-    return;
-  }
-  file.value = uploadFile.raw;
-}
-
-function handleExceed() {
-  ElMessage.warning('最多只能选择一个文件，请移除后重新选择');
-}
-
-async function handleDownloadTemplate() {
-  const data =
-    importType.value === 'fix'
-      ? await getFixSalaryImportTemplate()
-      : await getChangeSalaryImportTemplate();
-  download.excel(
-    data,
-    importType.value === 'fix'
-      ? '薪资档案定薪导入模板.xls'
-      : '薪资档案调薪导入模板.xls',
-  );
 }
 </script>
 
 <template>
-  <ModalComp class="w-[420px]">
-    <div class="mx-4">
-      <ElUpload
-        v-model:file-list="fileList"
-        :auto-upload="false"
-        :on-change="handleChange"
-        :on-exceed="handleExceed"
-        :disabled="formLoading"
-        :limit="1"
-        accept=".xlsx,.xls"
-        drag
-        @remove="file = undefined"
-      >
-        <div class="flex flex-col items-center py-4">
-          <IconifyIcon class="mb-2 text-3xl" icon="lucide:cloud-upload" />
-          <div>将文件拖到此处，或点击上传</div>
-          <div class="text-muted-foreground mt-1 text-sm">
-            仅允许导入 xls、xlsx 格式文件
-          </div>
-        </div>
-      </ElUpload>
-    </div>
-    <template #prepend-footer>
-      <div class="flex flex-auto items-center">
-        <ElButton @click="handleDownloadTemplate">下载模板</ElButton>
-      </div>
-    </template>
-  </ModalComp>
+  <ExcelImportForm
+    drag
+    :title="`薪资档案${typeName}导入`"
+    :import-api="handleImport"
+    :template-api="handleDownloadTemplate"
+    :template-file-name="`薪资档案${typeName}导入模板.xls`"
+    :format-result="formatResult"
+    @success="emit('success')"
+  />
 </template>

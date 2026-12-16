@@ -153,7 +153,7 @@ function handleSame() {
             {{ formatDateTime(detail.createTime) }}
           </DescriptionsItem>
           <DescriptionsItem label="完成时间">
-            {{ detail.finishTime ? formatDateTime(detail.finishTime) : '-' }}
+            {{ formatDateTime(detail.finishTime) }}
           </DescriptionsItem>
         </Descriptions>
       </template>

@@ -372,17 +372,17 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'purchaseTime',
       label: '购买时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'enableTime',
       label: '启用时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'disableTime',
       label: '停用时间',
-      render: (value) => (value ? formatDate(value) : '-'),
+      render: (value) => formatDate(value),
     },
     {
       field: 'remark',

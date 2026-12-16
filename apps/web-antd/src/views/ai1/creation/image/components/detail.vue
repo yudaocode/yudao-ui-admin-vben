@@ -257,7 +257,7 @@ const [Modal, modalApi] = useVbenModal({
               {{ formatDateTime(detail.createTime) }}
             </DescriptionsItem>
             <DescriptionsItem label="完成时间">
-              {{ detail.finishTime ? formatDateTime(detail.finishTime) : '-' }}
+              {{ formatDateTime(detail.finishTime) }}
             </DescriptionsItem>
             <template v-if="scope === 'admin'">
               <DescriptionsItem label="用户编号">

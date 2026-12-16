@@ -178,7 +178,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostRespVO>['col
       field: 'latestEntryTime',
       title: '最迟到岗时间',
       width: 120,
-      formatter: ({ cellValue }) => (cellValue ? formatDate(cellValue) : '-'),
+      formatter: ({ cellValue }) => formatDate(cellValue),
     },
     { field: 'ownerEmployeeName', title: '招聘负责人', minWidth: 120 },
     { field: 'postTypeName', title: '职位类型', minWidth: 120 },
@@ -541,7 +541,7 @@ export function useBasicInfoSchema(): DescriptionItemSchema[] {
     {
       field: 'latestEntryTime',
       label: '最迟到岗时间',
-      render: (val) => (val ? formatDate(val) : '-'),
+      render: (val) => formatDate(val),
     },
     {
       field: 'emergencyLevel',
@@ -580,7 +580,7 @@ export function useBasicInfoSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => (val ? formatDate(val) : '-'),
+      render: (val) => formatDate(val),
     },
   ];
 }

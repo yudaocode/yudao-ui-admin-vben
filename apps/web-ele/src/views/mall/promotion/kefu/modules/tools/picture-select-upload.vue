@@ -6,20 +6,27 @@ import { useUpload } from '#/components/upload/use-upload';
 import { $t } from '#/locales';
 import Picture from '#/views/mall/promotion/kefu/asserts/picture.svg';
 
+interface SelectedFile {
+  file: File;
+  uid: number;
+}
+
 const emits = defineEmits<{
   sendPicture: [url: string];
-}>(); // 选择并上传文件
+}>();
 
+/** 选择并上传文件 */
 async function selectAndUpload() {
-  const files: any = await getFiles();
+  const files = await getFiles();
+  if (!files.length) return;
   ElMessage.success($t('ui.upload.imgUploading'));
-  const url = await useUpload().httpRequest(files[0].file);
+  const url = await useUpload().httpRequest(files[0]!.file);
   ElMessage.success($t('ui.upload.uploadSuccess'));
   emits('sendPicture', url);
 }
 
-/** 唤起文件选择窗口，并获取选择的文件 */
-async function getFiles(options = {}) {
+/** 唤起文件选择窗口，取消选择时返回空列表 */
+function getFiles(options = {}): Promise<SelectedFile[]> {
   const { multiple, accept, limit, fileSize } = {
     multiple: true,
     accept: 'image/jpeg, image/png, image/gif', // 默认选择图片
@@ -35,44 +42,46 @@ async function getFiles(options = {}) {
   if (multiple) input.multiple = true;
   if (accept) input.accept = accept;
 
-  // 将文件选择元素添加到文档中
   document.body.append(input);
 
-  // 触发文件选择元素的点击事件
-  input.click();
+  return new Promise((resolve, reject) => {
+    // 取消选择不触发 change：移除元素并返回空列表
+    input.addEventListener(
+      'cancel',
+      () => {
+        input.remove();
+        resolve([]);
+      },
+      { once: true },
+    );
+    input.addEventListener(
+      'change',
+      () => {
+        const filesArray = [...(input.files ?? [])];
+        input.remove();
 
-  // 等待文件选择元素的 change 事件
-  // 移除不必要的 try/catch 包装，直接返回 Promise
-  return await new Promise((resolve, reject) => {
-    input.addEventListener('change', (event: any) => {
-      const filesArray = [...(event?.target?.files || [])];
+        if (filesArray.length > limit) {
+          reject(new Error(`超出上传数量限制，最多允许 ${limit} 个文件`));
+          return;
+        }
+        const overSizedFiles = filesArray.filter(
+          (file) => file.size / 1024 ** 2 > fileSize,
+        );
+        if (overSizedFiles.length > 0) {
+          reject(new Error(`文件大小超出限制，单个文件最大允许 ${fileSize}MB`));
+          return;
+        }
 
-      // 从文档中移除文件选择元素
-      input.remove();
-
-      // 判断是否超出上传数量限制
-      if (filesArray.length > limit) {
-        // 使用 Error 对象作为 reject 的原因
-        reject(new Error(`超出上传数量限制，最多允许 ${limit} 个文件`));
-        return;
-      }
-      // 判断是否超出上传文件大小限制
-      const overSizedFiles = filesArray.filter(
-        (file: File) => file.size / 1024 ** 2 > fileSize,
-      );
-      if (overSizedFiles.length > 0) {
-        // 使用 Error 对象作为 reject 的原因
-        reject(new Error(`文件大小超出限制，单个文件最大允许 ${fileSize}MB`));
-        return;
-      }
-
-      // 生成文件列表，并添加 uid
-      const fileList = filesArray.map((file, index) => ({
-        file,
-        uid: Date.now() + index,
-      }));
-      resolve(fileList);
-    });
+        resolve(
+          filesArray.map((file, index) => ({
+            file,
+            uid: Date.now() + index,
+          })),
+        );
+      },
+      { once: true },
+    );
+    input.click();
   });
 }
 </script>

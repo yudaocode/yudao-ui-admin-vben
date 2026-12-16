@@ -250,9 +250,7 @@ defineExpose({
     <!-- 事件列表 -->
     <Grid>
       <template #reportTime="{ row }">
-        {{
-          row.request?.reportTime ? formatDateTime(row.request.reportTime) : '-'
-        }}
+        {{ formatDateTime(row.request?.reportTime) }}
       </template>
       <template #identifier="{ row }">
         <ElTag type="primary" size="small">

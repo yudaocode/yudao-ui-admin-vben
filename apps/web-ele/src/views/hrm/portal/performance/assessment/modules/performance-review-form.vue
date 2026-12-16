@@ -360,14 +360,18 @@ async function submitReview() {
       >
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">本阶段试算</span>
-          <strong>{{ scorePreview.stageScore ?? '-' }} 分</strong>
+          <strong v-if="scorePreview.stageScore != null">
+            {{ scorePreview.stageScore }} 分
+          </strong>
           <ElTag v-if="scorePreview.stageResultLevel">
             {{ scorePreview.stageResultLevel }}
           </ElTag>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-muted-foreground text-sm">当前累计分</span>
-          <strong>{{ scorePreview.cumulativeScore ?? '-' }} 分</strong>
+          <strong v-if="scorePreview.cumulativeScore != null">
+            {{ scorePreview.cumulativeScore }} 分
+          </strong>
           <ElTag v-if="scorePreview.cumulativeResultLevel" type="success">
             {{ scorePreview.cumulativeResultLevel }}
           </ElTag>
@@ -377,7 +381,7 @@ async function submitReview() {
       <ElAlert
         class="mb-3"
         show-icon
-        :title="`单项评分范围为 0～${detail.upperLimitScore ?? '-'} 分，最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
+        :title="`单项评分${detail.upperLimitScore != null ? `范围为 0～${detail.upperLimitScore} 分，` : ''}最多保留两位小数；总分按评分、维度权重和指标权重计算。`"
         type="info"
       />
       <ElAlert

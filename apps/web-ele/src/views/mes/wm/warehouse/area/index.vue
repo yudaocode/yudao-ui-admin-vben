@@ -163,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       class="mb-3"
       :closable="false"
       show-icon
-      :title="`当前仓库/库区：${currentLocation.warehouseName || `#${currentLocation.warehouseId || '-'}`} / ${currentLocation.name || `#${currentLocation.id}`}`"
+      :title="`当前仓库/库区：${currentLocation.warehouseName || currentLocation.warehouseId ? `${currentLocation.warehouseName || `#${currentLocation.warehouseId}`} / ` : ''}${currentLocation.name || `#${currentLocation.id}`}`"
       type="info"
     />
 

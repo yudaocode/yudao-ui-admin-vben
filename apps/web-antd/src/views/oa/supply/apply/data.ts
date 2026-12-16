@@ -273,7 +273,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'applyTime',
       label: '领用日期',
-      render: (value) => (value ? formatDate(value, 'YYYY-MM-DD') : '-'),
+      render: (value) => formatDate(value, 'YYYY-MM-DD'),
     },
     {
       field: 'useType',

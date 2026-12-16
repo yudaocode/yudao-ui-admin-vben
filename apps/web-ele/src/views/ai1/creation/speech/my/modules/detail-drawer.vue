@@ -207,11 +207,7 @@ async function copyText() {
             {{ formatDate(detail.createTime, 'YYYY-MM-DD HH:mm:ss') }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="完成时间">
-            {{
-              detail.finishTime
-                ? formatDate(detail.finishTime, 'YYYY-MM-DD HH:mm:ss')
-                : '-'
-            }}
+            {{ formatDate(detail.finishTime, 'YYYY-MM-DD HH:mm:ss') }}
           </ElDescriptionsItem>
         </ElDescriptions>
 

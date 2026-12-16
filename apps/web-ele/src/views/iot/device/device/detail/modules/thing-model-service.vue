@@ -264,12 +264,10 @@ defineExpose({
     <!-- 服务调用列表 -->
     <Grid>
       <template #requestTime="{ row }">
-        {{
-          row.request?.reportTime ? formatDateTime(row.request.reportTime) : '-'
-        }}
+        {{ formatDateTime(row.request?.reportTime) }}
       </template>
       <template #responseTime="{ row }">
-        {{ row.reply?.reportTime ? formatDateTime(row.reply.reportTime) : '-' }}
+        {{ formatDateTime(row.reply?.reportTime) }}
       </template>
       <template #identifier="{ row }">
         <ElTag type="primary" size="small">

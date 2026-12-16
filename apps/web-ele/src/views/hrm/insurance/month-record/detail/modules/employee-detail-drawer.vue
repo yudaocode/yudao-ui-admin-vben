@@ -68,8 +68,10 @@ function handleEdit() {
             />
           </div>
           <div class="text-muted-foreground mt-1 text-sm">
-            {{ detail?.postName || '--' }} · {{ detail?.year || '--' }} 年
-            {{ detail?.month || '--' }} 月
+            {{ detail?.postName }}
+            {{ detail?.postName && (detail?.year || detail?.month) ? '·' : '' }}
+            {{ detail?.year ? `${detail?.year} 年` : '' }}
+            {{ detail?.month ? `${detail?.month} 月` : '' }}
           </div>
         </div>
         <ElButton

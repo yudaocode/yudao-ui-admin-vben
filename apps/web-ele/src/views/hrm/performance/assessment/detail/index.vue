@@ -246,7 +246,9 @@ onMounted(getDetail);
             </ElTag>
           </div>
           <div class="mt-1 text-gray-500">
-            {{ detail.employeeName || '-' }} · {{ detail.jobNumber || '-' }}
+            {{ detail.employeeName }}
+            {{ detail.employeeName && detail.jobNumber ? '·' : '' }}
+            {{ detail.jobNumber }}
           </div>
         </div>
       </div>
@@ -320,7 +322,7 @@ onMounted(getDetail);
         <ElStep
           v-for="stage in stageList"
           :key="stage.id"
-          :title="stage.name || '-'"
+          :title="stage.name ?? ''"
         >
           <template #description>
             <div class="mt-1">{{ stage.handlerName || '系统' }}</div>

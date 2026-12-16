@@ -4,7 +4,7 @@ import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { ContentWrap, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, ContentWrap, Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
 import { cloneDeep, download, formatDateTime, isEmpty } from '@vben/utils';
@@ -70,6 +70,7 @@ function handleForm(id?: number, parentId?: number) {
 
 /** 删除示例分类 */
 async function handleDelete(row: Demo02CategoryRespVO) {
+  await confirm($t('ui.actionMessage.deleteConfirm', [row.id]));
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
     duration: 0,

@@ -59,6 +59,7 @@ const [ImportModal, importModalApi] = useVbenModal({
   connectedComponent: ImportForm,
   destroyOnClose: true,
 });
+const importType = ref<'change' | 'fix'>('fix'); // 导入类型：fix 定薪，change 调薪
 
 async function getStatusCounts() {
   const formValues = await gridApi.formApi.getValues();
@@ -99,7 +100,8 @@ function openBatchForm() {
 }
 
 function openImportForm(type: 'change' | 'fix') {
-  importModalApi.setData({ type }).open();
+  importType.value = type;
+  importModalApi.open();
 }
 
 function handleRowCheckboxChange({
@@ -176,7 +178,7 @@ onMounted(() => {
     </template>
     <EmployeeInfoModal @success="handleRefresh" />
     <BatchModal @success="handleRefresh" />
-    <ImportModal @success="handleRefresh" />
+    <ImportModal :import-type="importType" @success="handleRefresh" />
 
     <Grid table-title="薪资档案">
       <template #toolbar-actions>

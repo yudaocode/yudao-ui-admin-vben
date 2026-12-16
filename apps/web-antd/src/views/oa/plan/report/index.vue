@@ -6,6 +6,7 @@ import type { OaPlanReportRespVO } from '#/api/oa/plan';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE, OA_PLAN_TYPE } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
@@ -120,10 +121,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
             pageSize: page.pageSize,
             userName: formValues?.userName,
             type,
-            // 查询时间覆盖整个自然周期，包含结束日的最后一秒
+            // 查询时间覆盖整个自然周期，从开始日 00:00:00.000 到结束日 23:59:59.999
             createTime: [
-              beginTime.startOf('day').format('YYYY-MM-DD HH:mm:ss'),
-              endTime.endOf('day').format('YYYY-MM-DD HH:mm:ss'),
+              formatDateWithPattern(
+                beginTime.startOf('day'),
+                'YYYY-MM-DD HH:mm:ss.SSS',
+              ),
+              formatDateWithPattern(
+                endTime.endOf('day'),
+                'YYYY-MM-DD HH:mm:ss.SSS',
+              ),
             ],
           });
         },

@@ -7,6 +7,7 @@ import type { ExcelImportApi, ExcelImportTemplateApi } from './types';
 import type { VbenFormSchema } from '#/adapter/form';
 
 import { alert, useVbenModal } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
 import { checkFileType, download } from '@vben/utils';
 
 import { Button, message, Upload } from 'ant-design-vue';
@@ -18,7 +19,9 @@ defineOptions({ name: 'ExcelImportForm' });
 
 const props = withDefaults(
   defineProps<{
+    drag?: boolean; // 是否使用拖拽上传区，默认只显示「选择 Excel 文件」按钮
     fileLabel?: string; // 文件字段的标签
+    fileTip?: string; // 文件选择框下方的填写说明，不传时不显示
     formatResult?: (result: any) => string; // 导入结果的提示文案，不传或返回空串时只提示操作成功
     importApi: ExcelImportApi; // 导入请求，业务传入已有的 API 方法
     maxSize?: number; // 文件大小上限，单位 MB，不传时不限制
@@ -29,7 +32,9 @@ const props = withDefaults(
     updateSupportText?: string; // 「是否覆盖」开关的说明，不传时不显示开关
   }>(),
   {
+    drag: false,
     fileLabel: 'Excel 文件',
+    fileTip: '',
     formatResult: undefined,
     maxSize: undefined,
     schema: () => [],
@@ -40,6 +45,7 @@ const props = withDefaults(
   },
 );
 const emit = defineEmits<{ success: [result: any] }>();
+const fileHint = `仅允许导入 xls、xlsx 格式文件${props.maxSize ? `，不超过 ${props.maxSize}MB` : ''}`; // 拖拽上传区的格式与大小提示
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -137,7 +143,21 @@ async function handleDownload() {
     <Form class="mx-4">
       <template #file>
         <div class="w-full">
+          <Upload.Dragger
+            v-if="drag"
+            :max-count="1"
+            accept=".xls,.xlsx"
+            :before-upload="beforeUpload"
+            @remove="handleRemove"
+          >
+            <p class="ant-upload-drag-icon flex justify-center">
+              <IconifyIcon class="text-3xl" icon="lucide:cloud-upload" />
+            </p>
+            <p class="ant-upload-text">将文件拖到此处，或点击上传</p>
+            <p class="ant-upload-hint">{{ fileHint }}</p>
+          </Upload.Dragger>
           <Upload
+            v-else
             :max-count="1"
             accept=".xls,.xlsx"
             :before-upload="beforeUpload"
@@ -145,6 +165,9 @@ async function handleDownload() {
           >
             <Button type="primary"> 选择 Excel 文件 </Button>
           </Upload>
+          <div v-if="fileTip" class="mt-2 text-xs text-muted-foreground">
+            {{ fileTip }}
+          </div>
         </div>
       </template>
     </Form>

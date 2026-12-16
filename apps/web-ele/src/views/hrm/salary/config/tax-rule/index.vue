@@ -143,8 +143,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         {{ HrmSalaryTaxCycleTypeOptions.find((item) => item.value === row.cycleType)?.label }}
       </template>
       <template #taxEnabled="{ row }">
-        <template v-if="row.taxEnabled == null"> - </template>
-        <ElTag v-else :color="row.taxEnabled ? 'success' : 'default'">
+        <ElTag
+          v-if="row.taxEnabled != null"
+          :color="row.taxEnabled ? 'success' : 'default'"
+        >
           {{ formatHrmYesNo(row.taxEnabled) }}
         </ElTag>
       </template>

@@ -75,10 +75,9 @@ const [Modal, modalApi] = useVbenModal({
               />
             </DescriptionsItem>
             <DescriptionsItem label="画幅 / 镜头">
-              {{ detail.aspectRatio || '-' }} /
-              {{
-                detail.storyboardCount ? `${detail.storyboardCount} 个` : '-'
-              }}
+              {{ detail.aspectRatio }}
+              {{ detail.aspectRatio && detail.storyboardCount != null ? '/' : '' }}
+              {{ detail.storyboardCount != null ? `${detail.storyboardCount} 个` : '' }}
             </DescriptionsItem>
             <DescriptionsItem label="剧情大纲" :span="2">
               <span class="whitespace-pre-wrap break-all">

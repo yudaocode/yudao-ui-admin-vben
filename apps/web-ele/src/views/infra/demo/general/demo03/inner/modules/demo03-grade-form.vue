@@ -12,12 +12,10 @@ import { getDemo03GradeByStudentId } from '#/api/infra/demo/demo03/inner';
 const formRef = ref();
 const formData = ref<Partial<Demo03Grade>>({
   id: undefined,
-  studentId: undefined,
   name: undefined,
   teacher: undefined,
 });
 const rules = reactive<FormRules>({
-  studentId: [{ required: true, message: '学生编号不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
   teacher: [{ required: true, message: '班主任不能为空', trigger: 'blur' }],
 });
@@ -29,9 +27,14 @@ async function load(studentId: number) {
   }
 }
 
+/** 校验学生班级，字段校验失败时返回 false */
+async function validate(): Promise<boolean> {
+  return await formRef.value!.validate(() => undefined);
+}
+
 /** 暴露出表单校验方法、表单值获取方法和加载方法 */
 defineExpose({
-  validate: async () => await formRef.value?.validate(),
+  validate,
   getValues: () => formData.value,
   load,
 });
@@ -46,9 +49,6 @@ defineExpose({
     label-width="120px"
     label-position="right"
   >
-    <ElFormItem label="学生编号" prop="studentId">
-      <ElInput v-model="formData.studentId" placeholder="请输入学生编号" />
-    </ElFormItem>
     <ElFormItem label="名字" prop="name">
       <ElInput v-model="formData.name" placeholder="请输入名字" />
     </ElFormItem>
