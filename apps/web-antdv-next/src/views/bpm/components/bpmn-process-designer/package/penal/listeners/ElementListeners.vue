@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import { inject, nextTick, ref, watch } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
@@ -42,7 +44,7 @@ const listenerTypeObject = ref(listenerType);
 const fieldTypeObject = ref(fieldType);
 const otherExtensionList = ref();
 const bpmnElementListeners = ref();
-const listenerFormRef = ref();
+const listenerFormRef = ref<FormInstance>();
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
 function resetListenersList() {
@@ -140,6 +142,7 @@ function removeListener(index: number) {
 
 // 保存监听器配置
 async function saveListenerConfig() {
+  if (!listenerFormRef.value) return;
   try {
     await listenerFormRef.value.validate();
   } catch {

@@ -50,13 +50,14 @@ const condition = ref<any>({
   },
 });
 
-const conditionRef = ref();
+const conditionRef = ref<InstanceType<typeof Condition>>();
 const fieldOptions = useFormFieldsAndStartUser(); // 流程表单字段和发起人字段
 
 /** 保存配置 */
 async function saveConfig() {
   if (!currentNode.value.conditionSetting?.defaultFlow) {
     // 校验表单
+    if (!conditionRef.value) return false;
     const valid = await conditionRef.value.validate();
     if (!valid) return false;
     const showText = getConditionShowText(

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TextAreaRef } from 'antdv-next';
+
 import { computed, ref } from 'vue';
 
 import { AiModelTypeEnum } from '@vben/constants';
@@ -37,7 +39,7 @@ const attachmentUrls = defineModel<string[]>('attachmentUrls', {
 const webSearch = defineModel<boolean>('webSearch', { required: true }); // 是否联网搜索
 const reasoningLevel = defineModel<string>('reasoningLevel'); // 本轮思考档位
 
-const inputRef = ref();
+const inputRef = ref<TextAreaRef>();
 const fileUploadRef = ref<InstanceType<typeof SessionFileUpload>>(); // 附件上传
 const canSend = computed(
   () => !props.disabled && !props.streaming && !!prompt.value.trim(),

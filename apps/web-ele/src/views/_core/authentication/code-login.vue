@@ -27,7 +27,7 @@ const tenantEnable = isTenantEnable();
 const loading = ref(false);
 const CODE_LENGTH = 4;
 
-const loginRef = ref();
+const loginRef = ref<InstanceType<typeof AuthenticationCodeLogin>>();
 
 /** 获取租户列表，并默认选中 */
 const tenantList = ref<TenantRespVO[]>([]); // 租户列表
@@ -61,7 +61,9 @@ async function fetchTenantList() {
 
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
-    loginRef.value.getFormApi().setFieldValue('tenantId', tenantId?.toString());
+    loginRef.value
+      ?.getFormApi()
+      .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
   }

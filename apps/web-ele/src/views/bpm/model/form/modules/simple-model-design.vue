@@ -17,7 +17,7 @@ defineProps<{
 
 const emit = defineEmits<{ success: [data: any] }>();
 
-const designerRef = ref();
+const designerRef = ref<InstanceType<typeof SimpleProcessDesigner>>();
 
 /** 保存成功回调 */
 function handleSuccess(data?: any) {
@@ -28,6 +28,7 @@ function handleSuccess(data?: any) {
 
 /** 设计器配置校验 */
 async function validateConfig() {
+  if (!designerRef.value) return false;
   return await designerRef.value.validate();
 }
 

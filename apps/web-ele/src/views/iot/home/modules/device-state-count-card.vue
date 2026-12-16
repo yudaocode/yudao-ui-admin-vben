@@ -20,7 +20,7 @@ const props = defineProps<{
 
 const deviceOnlineChartRef = ref<EchartsUIType>();
 const deviceOfflineChartRef = ref<EchartsUIType>();
-const deviceInactiveChartRef = ref();
+const deviceInactiveChartRef = ref<EchartsUIType>();
 
 const { renderEcharts: renderOnlineChart } = useEcharts(deviceOnlineChartRef);
 const { renderEcharts: renderOfflineChart } = useEcharts(deviceOfflineChartRef);

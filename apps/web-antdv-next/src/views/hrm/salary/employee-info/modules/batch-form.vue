@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 import type { Dayjs } from 'dayjs';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -54,7 +54,7 @@ defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const minEffectDate = ref<string>();
 const deptTree = ref<DeptSimpleRespVO[]>([]);
@@ -122,7 +122,8 @@ function disabledEffectDate(current: Dayjs) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    if (!formRef.value) return;
+    await formRef.value.validate();
     modalApi.lock();
     formLoading.value = true;
     try {

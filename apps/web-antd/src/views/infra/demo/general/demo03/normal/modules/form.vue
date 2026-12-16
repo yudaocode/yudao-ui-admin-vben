@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'ant-design-vue/es/form';
+import type { FormInstance, Rule } from 'ant-design-vue/es/form';
 import type { Dayjs } from 'dayjs';
 
 import type {
@@ -40,7 +40,7 @@ type Demo03StudentFormData = Omit<Demo03StudentNormalSaveReqVO, 'birthday'> & {
   birthday?: Dayjs | string;
 };
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03StudentFormData>>({
   id: undefined,
   name: undefined,

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import { reactive, ref } from 'vue';
 
@@ -16,7 +16,7 @@ defineOptions({ name: 'AiDramaMotionReferenceForm' });
 const props = defineProps<{ projectId: number }>();
 const emit = defineEmits<{ success: [] }>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const uploadKey = ref(0); // 上传组件的重建标记：每次打开清空已选文件
 const formData = reactive({ name: '', fileUrl: '' });
 const formRules: FormRules = {
@@ -26,6 +26,7 @@ const formRules: FormRules = {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
+    if (!formRef.value) return;
     await formRef.value.validate();
     modalApi.lock();
     try {

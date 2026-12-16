@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -63,7 +63,7 @@ const emit = defineEmits<{
   refresh: [];
 }>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const project = props.detail?.project;
 const formData = ref<{
   aestheticSkillId?: number;
@@ -144,6 +144,7 @@ let createdId: number | undefined; // 新建页已创建的项目编号：进入
 
 /** 保存：没有项目时新建，返回项目编号 */
 async function save(): Promise<number> {
+  if (!formRef.value) throw new Error('表单未就绪');
   await formRef.value.validate();
   if (!formData.value.name?.trim()) {
     message.warning('项目名称不能为空');
@@ -225,6 +226,7 @@ if (!project) {
 
 /** 新建：流式生成初版剧本，成功后才创建项目；项目名称选填 */
 async function handleCreate() {
+  if (!formRef.value) return;
   await formRef.value.validateFields(['idea']);
   startCreate({
     ...formData.value,

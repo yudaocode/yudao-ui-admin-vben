@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type {
   Demo03StudentInnerRespVO,
@@ -37,7 +37,7 @@ import Demo03GradeForm from './demo03-grade-form.vue';
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({
   id: undefined,
   name: undefined,

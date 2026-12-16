@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type {
   Demo03StudentInnerRespVO,
   Demo03StudentInnerSaveReqVO,
@@ -35,7 +37,7 @@ import Demo03GradeForm from './demo03-grade-form.vue';
 type Rule = any;
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({
   id: undefined,
   name: undefined,

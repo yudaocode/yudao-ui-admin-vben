@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'ant-design-vue';
+
 import type { Ref } from 'vue';
 
 import type { RouterSetting, SimpleFlowNode } from '../../consts';
@@ -48,11 +50,12 @@ function setInputRef(el: unknown) {
 const routerGroups = ref<RouterSetting[]>([]);
 const nodeOptions = ref<any[]>([]);
 const conditionRef = ref<any[]>([]);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 /** 校验节点配置 */
 async function validateConfig() {
   // 校验路由分支选择
+  if (!formRef.value) return false;
   const routeIdValid = await formRef.value.validate().catch(() => false);
   if (!routeIdValid) {
     message.warning('请配置路由目标节点');

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus';
+
 import type { Ref } from 'vue';
 
 import type { RouterSetting, SimpleFlowNode } from '../../consts';
@@ -46,11 +48,12 @@ const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
 const routerGroups = ref<RouterSetting[]>([]);
 const nodeOptions = ref<any[]>([]);
 const conditionRef = ref<any[]>([]);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 /** 校验节点配置 */
 async function validateConfig() {
   // 校验路由分支选择
+  if (!formRef.value) return false;
   const routeIdValid = await formRef.value.validate().catch(() => false);
   if (!routeIdValid) {
     ElMessage.warning('请配置路由目标节点');

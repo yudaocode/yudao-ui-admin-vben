@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { TreeSelectInstance } from 'element-plus';
+
 import type { BpmProcessExpressionRespVO } from '#/api/bpm/process-expression';
 import type { BpmUserGroupRespVO } from '#/api/bpm/user-group';
 import type { PostSimpleRespVO } from '#/api/system/post';
@@ -73,7 +75,7 @@ const postOptions = ref<PostSimpleRespVO[]>([]);
 const userOptions = ref<UserSimpleRespVO[]>([]);
 const userGroupOptions = ref<BpmUserGroupRespVO[]>([]); // 用户组列表
 // @ts-expect-error: tree ref instance type is provided by the UI library at runtime
-const treeRef = ref<any>();
+const treeRef = ref<TreeSelectInstance>();
 
 const { formFieldOptions } = useFormFieldsPermission(
   BpmFieldPermissionType.READ,

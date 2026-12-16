@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import { inject, nextTick, ref, watch } from 'vue';
 
 import { confirm, useVbenDrawer, useVbenModal } from '@vben/common-ui';
@@ -50,7 +52,7 @@ const editingListenerIndex = ref(-1);
 const editingListenerFieldIndex = ref<any>(-1);
 const bpmnElementListeners = ref<any[]>([]);
 const otherExtensionList = ref<any[]>([]);
-const listenerFormRef = ref<any>({});
+const listenerFormRef = ref<FormInstance>();
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
@@ -116,6 +118,7 @@ function removeListener(_: any, index: number) {
 }
 
 async function saveListenerConfig() {
+  if (!listenerFormRef.value) return;
   try {
     await listenerFormRef.value.validate();
   } catch {

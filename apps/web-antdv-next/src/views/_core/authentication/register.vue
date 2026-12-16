@@ -28,8 +28,8 @@ const authStore = useAuthStore();
 const tenantEnable = isTenantEnable();
 const captchaEnable = isCaptchaEnable();
 
-const registerRef = ref();
-const verifyRef = ref();
+const registerRef = ref<InstanceType<typeof AuthenticationRegister>>();
+const verifyRef = ref<InstanceType<typeof Verification>>();
 
 const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord' | 'pictureWord'
 
@@ -66,7 +66,7 @@ async function fetchTenantList() {
     // 设置选中的租户编号
     accessStore.setTenantId(tenantId);
     registerRef.value
-      .getFormApi()
+      ?.getFormApi()
       .setFieldValue('tenantId', tenantId?.toString());
   } catch (error) {
     console.error('获取租户列表失败:', error);
@@ -77,7 +77,7 @@ async function fetchTenantList() {
 async function handleRegister(values: any) {
   // 如果开启验证码，则先验证验证码
   if (captchaEnable) {
-    verifyRef.value.show();
+    verifyRef.value?.show();
     return;
   }
 
@@ -87,6 +87,7 @@ async function handleRegister(values: any) {
 
 /** 验证码通过，执行注册 */
 async function handleVerifySuccess({ captchaVerification }: any) {
+  if (!registerRef.value) return;
   try {
     await authStore.authLogin('register', {
       ...(await registerRef.value.getFormApi().getValues()),

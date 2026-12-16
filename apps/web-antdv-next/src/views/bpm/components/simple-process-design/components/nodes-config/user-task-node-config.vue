@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'antdv-next';
+
 import type { ComponentPublicInstance, Ref } from 'vue';
 
 import type { ButtonSetting, SimpleFlowNode } from '../../consts';
@@ -192,7 +194,7 @@ const {
 const approveType = ref(ApproveType.USER);
 
 // 审批人表单设置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 // 表单校验规则
 const formRules: Record<string, Rule[]> = reactive({
   candidateStrategy: [
@@ -297,7 +299,7 @@ function approveMethodChanged() {
   if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = 100;
   }
-  formRef.value.clearValidate('approveRatio');
+  formRef.value?.clearValidate(['approveRatio']);
 }
 // 审批拒绝 可退回的节点
 const returnTaskList = ref<SimpleFlowNode[]>([]);
@@ -317,7 +319,7 @@ const {
   cTimeoutJumpNodeId,
 } = useTimeoutHandler();
 
-const userTaskListenerRef = ref();
+const userTaskListenerRef = ref<InstanceType<typeof UserTaskListener>>();
 
 const nodeTypeName = computed(() => {
   return currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE

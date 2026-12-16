@@ -37,7 +37,7 @@ const activeTabName = ref('info');
 const formLoading = ref(false);
 const isDetail = ref(name === 'ProductSpuDetail'); // 是否查看详情
 const initializingForm = ref(false); // 详情回填时不触发 SKU 重置逻辑
-const skuListRef = ref(); // 商品属性列表 Ref
+const skuListRef = ref<InstanceType<typeof SkuList>>(); // 商品属性列表 Ref
 
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',
@@ -215,6 +215,7 @@ async function handleSubmit() {
   }
   try {
     // 校验 sku
+    if (!skuListRef.value) throw new Error('库存价格表单未加载');
     skuListRef.value.validateSku();
   } catch {
     activeTabName.value = 'sku';
@@ -303,7 +304,7 @@ function openPropertyAddForm() {
 
 /** 按属性生成 SKU 表格数据 */
 function generateSkus(propertyList: PropertyAndValues[]) {
-  skuListRef.value.generateTableData(propertyList);
+  skuListRef.value?.generateTableData(propertyList);
 }
 
 /** 切换分销类型 */

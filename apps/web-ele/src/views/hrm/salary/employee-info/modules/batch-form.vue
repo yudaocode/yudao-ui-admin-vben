@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '#/api/hrm/salary/employee-info';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
@@ -48,7 +50,7 @@ defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const minEffectDate = ref<string>();
 const deptTree = ref<DeptSimpleRespVO[]>([]);
@@ -122,7 +124,8 @@ function disabledEffectDate(date: Date) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    await formRef.value?.validate();
+    if (!formRef.value) return;
+    await formRef.value.validate();
     modalApi.lock();
     formLoading.value = true;
     try {

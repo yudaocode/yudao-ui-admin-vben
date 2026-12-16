@@ -25,7 +25,7 @@ const emit = defineEmits<{
   (e: 'success'): void;
 }>();
 
-const profileBaseSettingRef = ref();
+const profileBaseSettingRef = ref<InstanceType<typeof ProfileBaseSetting>>();
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [
@@ -72,7 +72,7 @@ const formSchema = computed((): VbenFormSchema[] => {
 
 async function handleSubmit(values: Recordable<any>) {
   try {
-    profileBaseSettingRef.value.getFormApi().setLoading(true);
+    profileBaseSettingRef.value?.getFormApi().setLoading(true);
     // 提交表单
     await updateUserProfile(values as UserProfileUpdateReqVO);
     // 关闭并提示
@@ -81,7 +81,7 @@ async function handleSubmit(values: Recordable<any>) {
   } catch (error) {
     console.error(error);
   } finally {
-    profileBaseSettingRef.value.getFormApi().setLoading(false);
+    profileBaseSettingRef.value?.getFormApi().setLoading(false);
   }
 }
 
@@ -89,7 +89,7 @@ watch(
   () => props.profile,
   (newProfile) => {
     if (newProfile) {
-      profileBaseSettingRef.value.getFormApi().setValues(newProfile);
+      profileBaseSettingRef.value?.getFormApi().setValues(newProfile);
     }
   },
   { immediate: true },

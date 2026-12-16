@@ -1,7 +1,7 @@
 <!-- 流程实例的审批操作按钮 -->
 <script lang="ts" setup>
 // TODO @jason：你感觉要拆分下，按照表单么？
-import type { FormInstance } from 'ant-design-vue';
+import type { FormInstance, FormItemInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
@@ -135,9 +135,10 @@ const nodeTypeName = ref('审批');
 const reasonRequire = ref();
 const approveFormRef = ref<FormInstance>();
 // @ts-expect-error: template ref is retained for future provider expansion
-const approveSignFormRef = ref();
+const approveSignFormRef = ref<FormItemInstance>();
 const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]);
-const nextAssigneesTimelineRef = ref();
+const nextAssigneesTimelineRef =
+  ref<InstanceType<typeof ProcessInstanceTimeline>>();
 let pendingNextNodesTask: null | Promise<unknown> = null; // 跟踪 onChange 触发的最新一轮重算，提交前需 await 等其完成
 const approveReasonForm: any = reactive({
   reason: '',

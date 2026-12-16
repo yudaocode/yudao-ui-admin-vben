@@ -30,9 +30,9 @@ const route = useRoute();
 const router = useRouter();
 const tabs = useTabs();
 
-const uploadDocumentRef = ref();
-const documentSegmentRef = ref();
-const processCompleteRef = ref();
+const uploadDocumentRef = ref<InstanceType<typeof UploadStep>>();
+const documentSegmentRef = ref<InstanceType<typeof SplitStep>>();
+const processCompleteRef = ref<InstanceType<typeof ProcessStep>>();
 const currentStep = ref(0); // 步骤控制
 const steps = [
   { title: '导入来源' },
@@ -140,9 +140,9 @@ onMounted(initData);
 /** 添加组件卸载前的清理代码 */
 onBeforeUnmount(() => {
   // 清理所有的引用
-  uploadDocumentRef.value = null;
-  documentSegmentRef.value = null;
-  processCompleteRef.value = null;
+  uploadDocumentRef.value = undefined;
+  documentSegmentRef.value = undefined;
+  processCompleteRef.value = undefined;
 });
 
 /** 暴露方法给子组件使用 */
