@@ -24,38 +24,38 @@ const activeNames = ref(['basicInfo', 'systemInfo']);
     <ElCollapseItem name="basicInfo" title="基本信息">
       <ElDescriptions :column="3" border size="small">
         <ElDescriptionsItem label="员工姓名">
-          {{ employee.name || '-' }}
+          {{ employee.name }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="手机号">
-          {{ employee.mobile || '-' }}
+          {{ employee.mobile }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="性别">
           <DictTag
             v-if="employee.sex != null"
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="employee.sex"
-          /><span v-else>-</span>
+          />
         </ElDescriptionsItem>
         <ElDescriptionsItem label="年龄">
-          {{ employee.age ?? '-' }}
+          {{ employee.age }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="国家或地区">
-          {{ employee.country || '-' }}
+          {{ employee.country }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="民族">
-          {{ employee.nation || '-' }}
+          {{ employee.nation }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="证件类型">
           {{ formatHrmEmployeeIdType(employee.idType) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="证件号码">
-          {{ employee.idNumber || '-' }}
+          {{ employee.idNumber }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="邮箱">
-          {{ employee.email || '-' }}
+          {{ employee.email }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="籍贯">
-          {{ employee.nativePlace || '-' }}
+          {{ employee.nativePlace }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="出生时间">
           {{ formatHrmDateTime(employee.birthday) }}
@@ -68,29 +68,29 @@ const activeNames = ref(['basicInfo', 'systemInfo']);
             "
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="employee.highestEducation"
-          /><span v-else>-</span>
+          />
         </ElDescriptionsItem>
         <ElDescriptionsItem label="户籍地址" :span="3">
-          {{ employee.address || '-' }}
+          {{ employee.address }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCollapseItem>
     <ElCollapseItem name="systemInfo" title="系统信息">
       <ElDescriptions :column="3" border size="small">
         <ElDescriptionsItem label="后台账号">
-          {{ employee.userNickname || '-' }}
+          {{ employee.userNickname }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="账号编号">
-          {{ employee.userId || '-' }}
+          {{ employee.userId }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="候选人编号">
-          {{ employee.candidateId || '-' }}
+          {{ employee.candidateId }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="创建时间">
           {{ formatHrmDateTime(employee.createTime) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="备注" :span="3">
-          {{ employee.remark || '-' }}
+          {{ employee.remark }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCollapseItem>

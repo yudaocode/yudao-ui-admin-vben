@@ -234,9 +234,9 @@ onMounted(getDetail);
         <Avatar :size="48">{{ detail.employeeName?.slice(0, 1) }}</Avatar>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="truncate text-xl font-semibold">{{
-              detail.name || '-'
-            }}</span>
+            <span class="truncate text-xl font-semibold">
+              {{ detail.name }}
+            </span>
             <Tag v-if="detail.status !== null && detail.status !== undefined">
               {{
                 getDictLabel(
@@ -255,13 +255,13 @@ onMounted(getDetail);
         <div>
           <div class="text-sm text-gray-500">绩效得分</div>
           <div class="mt-1 text-2xl font-semibold">
-            {{ detail.score ?? '-' }}
+            {{ detail.score }}
           </div>
         </div>
         <div>
           <div class="text-sm text-gray-500">考核结果</div>
           <div class="mt-1 text-lg font-semibold">
-            {{ detail.resultLevel || '-' }}
+            {{ detail.resultLevel }}
             <span
               v-if="
                 detail.coefficient !== null && detail.coefficient !== undefined
@@ -280,19 +280,19 @@ onMounted(getDetail);
         {{ formatHrmPerformanceCycleType(detail.cycleType) }}
       </DescriptionsItem>
       <DescriptionsItem label="周期范围">
-        {{ detail.cycle || '-' }}
+        {{ detail.cycle }}
       </DescriptionsItem>
       <DescriptionsItem label="部门">
-        {{ detail.deptName || '-' }}
+        {{ detail.deptName }}
       </DescriptionsItem>
       <DescriptionsItem label="职位">
-        {{ detail.postName || '-' }}
+        {{ detail.postName }}
       </DescriptionsItem>
       <DescriptionsItem label="聘用形式">
         {{
           detail.employeeType !== null && detail.employeeType !== undefined
             ? getDictLabel(DICT_TYPE.HRM_EMPLOYEE_TYPE, detail.employeeType)
-            : '-'
+            : ''
         }}
       </DescriptionsItem>
       <DescriptionsItem label="当前阶段">
@@ -302,11 +302,11 @@ onMounted(getDetail);
                 DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS,
                 detail.stageType,
               )
-            : '-'
+            : ''
         }}
       </DescriptionsItem>
       <DescriptionsItem label="当前处理人">
-        {{ detail.currentHandlerName || '-' }}
+        {{ detail.currentHandlerName }}
       </DescriptionsItem>
       <DescriptionsItem label="考核时间">
         {{ formatHrmPerformanceDateRange(detail.startTime, detail.endTime) }}
@@ -356,13 +356,13 @@ onMounted(getDetail);
           </div>
           <Descriptions bordered :column="3">
             <DescriptionsItem label="自评说明">
-              {{ detail.selfComment || '-' }}
+              {{ detail.selfComment }}
             </DescriptionsItem>
             <DescriptionsItem label="评分说明">
-              {{ detail.reviewerComment || '-' }}
+              {{ detail.reviewerComment }}
             </DescriptionsItem>
             <DescriptionsItem label="结果说明">
-              {{ detail.resultComment || '-' }}
+              {{ detail.resultComment }}
             </DescriptionsItem>
           </Descriptions>
         </template>

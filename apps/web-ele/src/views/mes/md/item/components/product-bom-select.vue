@@ -125,11 +125,11 @@ function handleSelected(row: MesMdProductBomRespVO) {
     <ElTooltip :disabled="!selectedBom" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedBom" class="leading-6">
-          <div>编码：{{ selectedBom.bomItemCode || '-' }}</div>
-          <div>名称：{{ selectedBom.bomItemName || '-' }}</div>
-          <div>规格：{{ selectedBom.bomItemSpecification || '-' }}</div>
-          <div>单位：{{ selectedBom.unitMeasureName || '-' }}</div>
-          <div>用量比例：{{ selectedBom.quantity ?? '-' }}</div>
+          <div>编码：{{ selectedBom.bomItemCode }}</div>
+          <div>名称：{{ selectedBom.bomItemName }}</div>
+          <div>规格：{{ selectedBom.bomItemSpecification }}</div>
+          <div>单位：{{ selectedBom.unitMeasureName }}</div>
+          <div>用量比例：{{ selectedBom.quantity }}</div>
         </div>
       </template>
       <ElInput

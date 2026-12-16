@@ -233,10 +233,10 @@ async function submitQuota() {
       <div class="mb-4 flex items-center justify-between gap-4">
         <div>
           <div class="text-xl font-semibold">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </div>
           <div class="text-muted-foreground mt-1 text-sm">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <DictTag

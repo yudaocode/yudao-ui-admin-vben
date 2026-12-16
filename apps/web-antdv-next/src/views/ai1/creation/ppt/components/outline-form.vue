@@ -102,7 +102,7 @@ const [Modal, modalApi] = useVbenModal({
                 <span v-if="slide.theme" class="text-gray-500">
                   {{ slide.theme }} ·
                 </span>
-                {{ slide.title || '-' }}
+                {{ slide.title }}
               </div>
               <ul
                 v-if="slide.points?.length"

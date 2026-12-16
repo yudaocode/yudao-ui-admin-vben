@@ -96,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           v-if="row.status === AiAsrStatusEnum.FAIL"
           class="text-[var(--el-color-danger)]"
         >
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
         <span v-else>{{ row.originalText }}</span>
       </template>

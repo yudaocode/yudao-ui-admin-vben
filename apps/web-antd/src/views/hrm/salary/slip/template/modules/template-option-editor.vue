@@ -258,7 +258,6 @@ defineExpose({ getNormalizedOptions, validate });
           class="w-full"
           placeholder="不分类"
         />
-        <span v-else>-</span>
       </template>
       <template #hidden="{ row }">
         <Switch

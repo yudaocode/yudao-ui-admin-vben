@@ -114,19 +114,19 @@ watch(
       <Card class="mb-4">
         <Descriptions v-if="detail" :column="4" bordered size="small">
           <DescriptionsItem label="员工">
-            {{ detail.summary.employeeName || '-' }}
+            {{ detail.summary.employeeName }}
           </DescriptionsItem>
           <DescriptionsItem label="工号">
-            {{ detail.summary.jobNumber || '-' }}
+            {{ detail.summary.jobNumber }}
           </DescriptionsItem>
           <DescriptionsItem label="部门">
-            {{ detail.summary.deptName || '-' }}
+            {{ detail.summary.deptName }}
           </DescriptionsItem>
           <DescriptionsItem label="岗位">
-            {{ detail.summary.postName || '-' }}
+            {{ detail.summary.postName }}
           </DescriptionsItem>
           <DescriptionsItem label="考勤组">
-            {{ detail.summary.attendanceGroupName || '-' }}
+            {{ detail.summary.attendanceGroupName }}
           </DescriptionsItem>
           <DescriptionsItem label="入职时间">
             {{ formatHrmDateTime(detail.summary.entryTime) }}
@@ -137,10 +137,9 @@ watch(
               :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
               :value="detail.summary.employeeStatus"
             />
-            <span v-else>-</span>
           </DescriptionsItem>
           <DescriptionsItem label="工作城市">
-            {{ detail.summary.workCity || '-' }}
+            {{ detail.summary.workCity }}
           </DescriptionsItem>
           <DescriptionsItem label="月份">{{ yearMonth }}</DescriptionsItem>
           <DescriptionsItem label="应出勤">
@@ -249,7 +248,7 @@ watch(
                       :value="clock.type"
                     />
                     <span class="flex-1 text-right">
-                      {{ formatDate(clock.clockTime, 'HH:mm') || '-' }}
+                      {{ formatDate(clock.clockTime, 'HH:mm') }}
                     </span>
                     <DictTag
                       :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"

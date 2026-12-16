@@ -435,10 +435,7 @@ onMounted(async () => {
           class="cursor-pointer text-primary"
           @click="openProductDetail(row.productId)"
         >
-          {{
-            products.find((product) => product.id === row.productId)?.name ||
-            '-'
-          }}
+          {{ products.find((product) => product.id === row.productId)?.name }}
         </a>
       </template>
       <template #groups="{ row }">
@@ -452,7 +449,6 @@ onMounted(async () => {
             {{ deviceGroups.find((group) => group.id === groupId)?.name }}
           </Tag>
         </template>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

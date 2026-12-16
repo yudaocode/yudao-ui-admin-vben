@@ -97,7 +97,6 @@ defineExpose({ open });
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
           :value="detailData.endReason"
         />
-        <span v-else>-</span>
       </DescriptionsItem>
       <DescriptionsItem label="发起时间">
         {{ formatDateTime(detailData.startTime) }}
@@ -144,7 +143,7 @@ defineExpose({ open });
           {{ formatDateTime(text) }}
         </template>
         <template v-else>
-          {{ text || '-' }}
+          {{ text }}
         </template>
       </template>
     </Table>

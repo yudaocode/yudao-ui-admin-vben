@@ -104,7 +104,7 @@ const groupOptions = computed(() =>
         <div
           class="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs"
         >
-          <span>{{ item.duration ? `${item.duration} 秒` : '-' }}</span>
+          <span>{{ item.duration ? `${item.duration} 秒` : '' }}</span>
           <div class="flex-1"></div>
           <DictTag
             v-if="item.videoStatus"

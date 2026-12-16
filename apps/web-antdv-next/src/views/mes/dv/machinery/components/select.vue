@@ -116,8 +116,8 @@ function handleSelected(rows: MesDvMachineryRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>设备编码：{{ selectedItem.code || '-' }}</div>
-          <div>设备名称：{{ selectedItem.name || '-' }}</div>
+          <div>设备编码：{{ selectedItem.code }}</div>
+          <div>设备名称：{{ selectedItem.name }}</div>
           <div v-if="selectedItem.brand">品牌：{{ selectedItem.brand }}</div>
           <div v-if="selectedItem.specification">
             规格型号：{{ selectedItem.specification }}

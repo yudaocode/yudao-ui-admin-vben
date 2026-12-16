@@ -208,7 +208,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           {{ row.contract.no }}
         </Button>
-        <span v-else>--</span>
       </template>
       <template #actions="{ row }">
         <TableAction

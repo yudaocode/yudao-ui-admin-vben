@@ -39,7 +39,7 @@ defineExpose({ open });
     <Descriptions bordered :column="2">
       <DescriptionsItem label="编号">{{ detailData.id }}</DescriptionsItem>
       <DescriptionsItem label="客户端编号">
-        {{ detailData.clientMessageId || '-' }}
+        {{ detailData.clientMessageId }}
       </DescriptionsItem>
       <DescriptionsItem label="发送人">
         {{ formatUserLabel(detailData.senderNickname, detailData.senderId) }}

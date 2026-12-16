@@ -108,36 +108,34 @@ defineExpose({ print });
         </div>
       </div>
       <div class="mb-3 grid grid-cols-3 gap-x-6 gap-y-2 text-sm leading-[1.5]">
-        <div>出库单号：{{ printData.no || '-' }}</div>
+        <div>出库单号：{{ printData.no }}</div>
         <div>
           出库类型：{{
             getPrintDictLabel(DICT_TYPE.WMS_SHIPMENT_ORDER_TYPE, printData.type)
           }}
         </div>
-        <div>仓库：{{ printData.warehouseName || '-' }}</div>
+        <div>仓库：{{ printData.warehouseName }}</div>
         <div>
           出库状态：{{
             getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
           }}
         </div>
-        <div>
-          单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') || '-' }}
-        </div>
-        <div>客户：{{ printData.merchantName || '-' }}</div>
-        <div>业务单号：{{ printData.bizOrderNo || '-' }}</div>
-        <div>总数量：{{ formatQuantity(printData.totalQuantity) || '-' }}</div>
+        <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
+        <div>客户：{{ printData.merchantName }}</div>
+        <div>业务单号：{{ printData.bizOrderNo }}</div>
+        <div>总数量：{{ formatQuantity(printData.totalQuantity) }}</div>
         <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
         <div class="col-span-3 grid grid-cols-2 gap-x-6">
           <div>
-            创建：{{ formatDateTime(printData.createTime) || '-' }} /
-            {{ printData.creatorName || printData.creator || '-' }}
+            创建：{{ formatDateTime(printData.createTime) }} /
+            {{ printData.creatorName || printData.creator }}
           </div>
           <div>
-            更新：{{ formatDateTime(printData.updateTime) || '-' }} /
-            {{ printData.updaterName || printData.updater || '-' }}
+            更新：{{ formatDateTime(printData.updateTime) }} /
+            {{ printData.updaterName || printData.updater }}
           </div>
         </div>
-        <div class="col-span-3">备注：{{ printData.remark || '-' }}</div>
+        <div class="col-span-3">备注：{{ printData.remark }}</div>
       </div>
       <table class="w-full border-collapse text-[13px] leading-[1.5]">
         <thead>
@@ -172,19 +170,19 @@ defineExpose({ print });
         <tbody>
           <tr v-for="detail in printRows" :key="detail.id || detail.skuId">
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs">
                 编号：{{ detail.itemCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs">
                 编号：{{ detail.skuCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatQuantity(detail.quantity) || '-' }}
+              {{ formatQuantity(detail.quantity) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               {{ formatYuan(detail.price) }}

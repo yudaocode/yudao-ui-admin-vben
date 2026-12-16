@@ -266,7 +266,6 @@ onMounted(() => loadStatusCount());
             {{ formatStageCountLabel(item.stageType, item.count) }}
           </Tag>
         </div>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction :actions="buildActions(row)" />

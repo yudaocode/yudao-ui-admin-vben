@@ -97,7 +97,7 @@ function handleAuthInfoDialogClose() {
           {{ device.deviceName }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="备注名称">
-          {{ device.nickname || '--' }}
+          {{ device.nickname }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="当前状态">
           <DictTag :type="DICT_TYPE.IOT_DEVICE_STATE" :value="device.state" />

@@ -117,9 +117,9 @@ function handleSelected(rows: MesWmPackageRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编号：{{ selectedItem.code || '-' }}</div>
-          <div>客户：{{ selectedItem.clientName || '-' }}</div>
-          <div>销售订单：{{ selectedItem.salesOrderCode || '-' }}</div>
+          <div>编号：{{ selectedItem.code }}</div>
+          <div>客户：{{ selectedItem.clientName }}</div>
+          <div>销售订单：{{ selectedItem.salesOrderCode }}</div>
         </div>
       </template>
       <Input

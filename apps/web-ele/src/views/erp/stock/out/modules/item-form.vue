@@ -262,7 +262,7 @@ onMounted(async () => {
     </template>
     <template #remark="{ row }">
       <ElInput v-if="!disabled" v-model="row.remark" class="w-full" />
-      <span v-else>{{ row.remark || '-' }}</span>
+      <span v-else>{{ row.remark }}</span>
     </template>
     <template #actions="{ row }">
       <TableAction

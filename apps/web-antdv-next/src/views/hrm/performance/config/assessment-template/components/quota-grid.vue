@@ -125,9 +125,7 @@ function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
         />
       </template>
       <template #targetValue="{ row }">
-        <span v-if="props.targetValueReadonly">{{
-          row.targetValue || '-'
-        }}</span>
+        <span v-if="props.targetValueReadonly">{{ row.targetValue }}</span>
         <Input
           v-else
           v-model:value="row.targetValue"

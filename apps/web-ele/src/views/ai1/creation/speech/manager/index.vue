@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <Grid table-title="语音生成管理列表">
       <template #status="{ row }">
         <ElTag :type="getSpeechStatusTagType(row.status)">
-          {{ AiSpeechStatusLabels[row.status] || '-' }}
+          {{ AiSpeechStatusLabels[row.status] }}
         </ElTag>
       </template>
       <template #errorMessage="{ row }">
@@ -99,9 +99,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
           v-if="row.status === AiSpeechStatusEnum.FAIL"
           class="text-[var(--el-color-danger)]"
         >
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

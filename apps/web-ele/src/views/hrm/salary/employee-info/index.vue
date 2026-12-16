@@ -222,7 +222,7 @@ onMounted(() => {
       </template>
       <template #employeeName="{ row }">
         <ElButton link type="primary" @click="openDetail(row.employeeId)">
-          {{ row.employeeName || '-' }}
+          {{ row.employeeName }}
         </ElButton>
       </template>
       <template #actions="{ row }">

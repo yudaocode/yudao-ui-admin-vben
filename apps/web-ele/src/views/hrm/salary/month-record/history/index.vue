@@ -76,7 +76,7 @@ const [Grid] = useVbenVxeGrid({
     <Grid table-title="历史工资表">
       <template #title="{ row }">
         <ElButton link type="primary" @click="openDetail(row)">
-          {{ row.title || '-' }}
+          {{ row.title }}
         </ElButton>
       </template>
       <template #actions="{ row }">

@@ -196,7 +196,7 @@ defineExpose({ open: openModal });
     <Grid table-title="库存列表">
       <template #itemInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div>{{ row.itemName || '-' }}</div>
+          <div>{{ row.itemName }}</div>
           <div v-if="row.itemCode" class="text-xs text-gray-500">
             商品编号：{{ row.itemCode }}
           </div>
@@ -204,7 +204,7 @@ defineExpose({ open: openModal });
       </template>
       <template #skuInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div>{{ row.skuName || '-' }}</div>
+          <div>{{ row.skuName }}</div>
           <div v-if="row.skuCode" class="text-xs text-gray-500">
             规格编号：{{ row.skuCode }}
           </div>

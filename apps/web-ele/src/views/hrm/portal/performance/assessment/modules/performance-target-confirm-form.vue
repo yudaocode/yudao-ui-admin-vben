@@ -90,20 +90,20 @@ async function submitConfirm(pass: number) {
     <div class="mb-4 flex items-start justify-between gap-4">
       <div>
         <div class="text-xl font-semibold">
-          {{ detail.employeeName || '-' }}
+          {{ detail.employeeName }}
         </div>
         <div class="text-muted-foreground mt-1 text-sm">
-          {{ detail.name || '-' }}
+          {{ detail.name }}
         </div>
       </div>
       <ElTag type="warning">待指标确认</ElTag>
     </div>
     <ElDescriptions border class="mb-4" :column="3" size="small">
       <ElDescriptionsItem label="工号">
-        {{ detail.jobNumber || '-' }}
+        {{ detail.jobNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="确认人">
-        {{ detail.targetConfirmationEmployeeName || '-' }}
+        {{ detail.targetConfirmationEmployeeName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="指标数">
         {{ detail.quotas?.length || 0 }}

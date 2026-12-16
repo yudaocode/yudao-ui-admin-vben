@@ -71,7 +71,6 @@ const [Modal, modalApi] = useVbenModal({
           fit="contain"
           class="max-h-[200px] max-w-full"
         />
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

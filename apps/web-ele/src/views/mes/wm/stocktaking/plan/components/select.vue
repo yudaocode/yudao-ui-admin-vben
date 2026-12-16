@@ -113,8 +113,8 @@ function handleSelected(rows: MesWmStockTakingPlanRespVO[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
           <div>是否盲盘：{{ selectedItem.blindFlag ? '是' : '否' }}</div>
           <div>是否冻结库存：{{ selectedItem.frozen ? '是' : '否' }}</div>
         </div>

@@ -55,7 +55,7 @@ async function copyToClipboard(text: string) {
         {{ product.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="所属分类">
-        {{ product.categoryName || '-' }}
+        {{ product.categoryName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="设备类型">
         <DictTag
@@ -110,7 +110,7 @@ async function copyToClipboard(text: string) {
         {{ product.registerEnabled ? '已开启' : '未开启' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem :span="3" label="产品描述">
-        {{ product.description || '-' }}
+        {{ product.description }}
       </ElDescriptionsItem>
     </ElDescriptions>
   </ElCard>

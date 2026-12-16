@@ -48,19 +48,19 @@ onMounted(() => {
     <Card title="岗位信息" :style="{ marginBottom: '15px' }">
       <Descriptions bordered :column="4" size="small">
         <DescriptionsItem label="工号">
-          {{ employee.jobNumber || '-' }}
+          {{ employee.jobNumber }}
         </DescriptionsItem>
         <DescriptionsItem label="部门">
-          {{ employee.deptName || '-' }}
+          {{ employee.deptName }}
         </DescriptionsItem>
         <DescriptionsItem label="岗位">
-          {{ employee.postName || '-' }}
+          {{ employee.postName }}
         </DescriptionsItem>
         <DescriptionsItem label="岗位职级">
-          {{ employee.postLevel || '-' }}
+          {{ employee.postLevel }}
         </DescriptionsItem>
         <DescriptionsItem label="直属上级">
-          {{ employee.leaderEmployeeName || '-' }}
+          {{ employee.leaderEmployeeName }}
         </DescriptionsItem>
         <DescriptionsItem label="入职状态">
           <DictTag
@@ -71,7 +71,6 @@ onMounted(() => {
             :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
             :value="employee.entryStatus"
           />
-          <span v-else>-</span>
         </DescriptionsItem>
         <DescriptionsItem label="员工状态">
           <DictTag
@@ -79,7 +78,6 @@ onMounted(() => {
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="employee.status"
           />
-          <span v-else>-</span>
         </DescriptionsItem>
         <DescriptionsItem label="聘用形式">
           <DictTag
@@ -87,7 +85,6 @@ onMounted(() => {
             :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
             :value="employee.type"
           />
-          <span v-else>-</span>
         </DescriptionsItem>
         <DescriptionsItem label="入职时间">
           {{ formatHrmDateTime(employee.entryTime) }}
@@ -96,19 +93,19 @@ onMounted(() => {
           {{ formatHrmDateTime(employee.regularTime) }}
         </DescriptionsItem>
         <DescriptionsItem label="试用期">
-          {{ employee.probation != null ? `${employee.probation} 个月` : '-' }}
+          {{ employee.probation != null ? `${employee.probation} 个月` : '' }}
         </DescriptionsItem>
         <DescriptionsItem label="司龄">
-          {{ employee.companyAge != null ? `${employee.companyAge} 年` : '-' }}
+          {{ employee.companyAge != null ? `${employee.companyAge} 年` : '' }}
         </DescriptionsItem>
         <DescriptionsItem label="工作城市">
-          {{ employee.workCity || '-' }}
+          {{ employee.workCity }}
         </DescriptionsItem>
         <DescriptionsItem label="工作地点">
-          {{ employee.workAddress || '-' }}
+          {{ employee.workAddress }}
         </DescriptionsItem>
         <DescriptionsItem label="详细地址" :span="2">
-          {{ employee.workDetailAddress || '-' }}
+          {{ employee.workDetailAddress }}
         </DescriptionsItem>
       </Descriptions>
     </Card>
@@ -131,7 +128,7 @@ onMounted(() => {
           {{ formatHrmEmployeeQuitReason(quitInfo.reason) }}
         </DescriptionsItem>
         <DescriptionsItem label="备注" :span="3">
-          {{ quitInfo.remark || '-' }}
+          {{ quitInfo.remark }}
         </DescriptionsItem>
       </Descriptions>
     </Card>

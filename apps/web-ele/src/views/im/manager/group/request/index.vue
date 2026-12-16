@@ -66,7 +66,6 @@ const [Grid] = useVbenVxeGrid({
         <template v-if="row.handleUserId">
           {{ formatUserLabel(row.handleNickname, row.handleUserId) }}
         </template>
-        <span v-else>-</span>
       </template>
     </Grid>
   </Page>

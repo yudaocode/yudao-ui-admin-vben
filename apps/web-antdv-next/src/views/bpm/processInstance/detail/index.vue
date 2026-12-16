@@ -333,7 +333,7 @@ onMounted(async () => {
     >
       <template #title>
         <div class="flex items-center gap-4">
-          <span class="text-gray-500">编号：{{ id || '-' }}</span>
+          <span class="text-gray-500">编号：{{ id }}</span>
           <IconifyIcon
             icon="lucide:printer"
             class="cursor-pointer hover:text-primary"

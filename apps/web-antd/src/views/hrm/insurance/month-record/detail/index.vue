@@ -301,7 +301,7 @@ watch(editable, (value) => {
           type="link"
           @click="employeeDetailDrawerApi.setData(row.id).open()"
         >
-          {{ row.employeeName || '-' }}
+          {{ row.employeeName }}
         </Button>
       </template>
     </Grid>

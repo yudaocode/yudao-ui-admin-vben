@@ -119,11 +119,11 @@ function handleSelected(rows: MesMdWorkstationRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
-          <div>所在车间：{{ selectedItem.workshopName || '-' }}</div>
-          <div>所属工序：{{ selectedItem.processName || '-' }}</div>
-          <div>地点：{{ selectedItem.address || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
+          <div>所在车间：{{ selectedItem.workshopName }}</div>
+          <div>所属工序：{{ selectedItem.processName }}</div>
+          <div>地点：{{ selectedItem.address }}</div>
         </div>
       </template>
       <Input

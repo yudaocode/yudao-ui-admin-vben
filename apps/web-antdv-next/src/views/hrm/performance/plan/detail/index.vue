@@ -551,7 +551,7 @@ onMounted(async () => {
                 class="text-primary cursor-pointer"
                 @click="openAssessmentDetail(row.id)"
               >
-                {{ row.employeeName || '-' }}
+                {{ row.employeeName }}
               </a>
             </template>
           </EmployeeGrid>

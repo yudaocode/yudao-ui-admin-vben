@@ -134,9 +134,7 @@ function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
         </ElSelect>
       </template>
       <template #targetValue="{ row }">
-        <span v-if="props.targetValueReadonly">{{
-          row.targetValue || '-'
-        }}</span>
+        <span v-if="props.targetValueReadonly">{{ row.targetValue }}</span>
         <ElInput
           v-else
           v-model="row.targetValue"

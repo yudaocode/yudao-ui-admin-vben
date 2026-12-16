@@ -85,7 +85,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {{ ability }}
           </Tag>
         </template>
-        <span v-else>-</span>
       </template>
       <template #creator="{ row }">
         <Tag :color="row.userId ? 'warning' : 'processing'">

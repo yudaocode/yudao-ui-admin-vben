@@ -78,7 +78,7 @@ const [Modal, modalApi] = useVbenModal({
           </Descriptions.Item>
           <Descriptions.Item label="测试过程" :span="2">
             <span class="whitespace-pre-wrap break-all">
-              {{ result.message || '-' }}
+              {{ result.message }}
             </span>
           </Descriptions.Item>
         </Descriptions>

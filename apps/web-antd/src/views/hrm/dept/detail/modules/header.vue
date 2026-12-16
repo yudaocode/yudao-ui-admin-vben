@@ -52,13 +52,11 @@ const [Descriptions] = useDescription({
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="break-all text-xl font-bold">{{
-            dept.name || '-'
-          }}</span>
+          <span class="break-all text-xl font-bold">{{ dept.name }}</span>
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="dept.status" />
         </div>
         <div class="text-muted-foreground mt-1.5 text-sm">
-          部门编号：{{ dept.id || '-' }}
+          部门编号：{{ dept.id }}
         </div>
       </div>
       <div>

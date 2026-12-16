@@ -86,16 +86,16 @@ onMounted(load);
     </template>
     <ElDescriptions border :column="3" size="small">
       <ElDescriptionsItem label="银行卡号">
-        {{ salaryCard?.bankCardNumber || '-' }}
+        {{ salaryCard?.bankCardNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="开户地区">
-        {{ salaryCard?.bankAreaName || '-' }}
+        {{ salaryCard?.bankAreaName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="银行名称">
-        {{ salaryCard?.bankName || '-' }}
+        {{ salaryCard?.bankName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="开户支行" :span="3">
-        {{ salaryCard?.bankBranchName || '-' }}
+        {{ salaryCard?.bankBranchName }}
       </ElDescriptionsItem>
     </ElDescriptions>
     <FormModal @success="load" />

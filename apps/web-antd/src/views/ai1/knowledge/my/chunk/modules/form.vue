@@ -120,7 +120,7 @@ const [Modal, modalApi] = useVbenModal({
             :value="formData.source"
           />
         </Form.Item>
-        <Form.Item label="Token 数">{{ formData.tokens ?? '-' }}</Form.Item>
+        <Form.Item label="Token 数">{{ formData.tokens }}</Form.Item>
         <Form.Item v-if="isView" label="召回次数">
           <span>{{ formData.retrievalCount ?? 0 }}</span>
         </Form.Item>

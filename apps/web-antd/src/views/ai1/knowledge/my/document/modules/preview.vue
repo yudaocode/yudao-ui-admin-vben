@@ -175,25 +175,25 @@ const [Modal, modalApi] = useVbenModal({
         >
           <Descriptions v-if="summary" :column="2" bordered size="small">
             <Descriptions.Item label="页数">
-              {{ summary.pageCount ?? '-' }}
+              {{ summary.pageCount }}
             </Descriptions.Item>
             <Descriptions.Item label="结构元素">
-              {{ summary.elementCount ?? '-' }}
+              {{ summary.elementCount }}
             </Descriptions.Item>
             <Descriptions.Item label="表格">
-              {{ summary.tableCount ?? '-' }}
+              {{ summary.tableCount }}
             </Descriptions.Item>
             <Descriptions.Item label="图片">
               {{ summary.imageCount ?? 0 }}
             </Descriptions.Item>
             <Descriptions.Item label="分段数">
-              {{ summary.chunkCount ?? '-' }}
+              {{ summary.chunkCount }}
             </Descriptions.Item>
             <Descriptions.Item label="字符数">
-              {{ summary.contentLength ?? '-' }}
+              {{ summary.contentLength }}
             </Descriptions.Item>
             <Descriptions.Item label="Token 数">
-              {{ summary.tokens ?? '-' }}
+              {{ summary.tokens }}
             </Descriptions.Item>
             <Descriptions.Item>
               <template #label>

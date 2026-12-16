@@ -93,7 +93,6 @@ onActivated(async () => {
         <Tag v-if="row.resultLevel" color="success">
           {{ row.resultLevel }}
         </Tag>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

@@ -126,16 +126,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :preview-src-list="[row.coverUrl]"
           preview-teleported
         />
-        <span v-else>-</span>
       </template>
       <template #errorMessage="{ row }">
         <span
           v-if="row.status === AiPptStatusEnum.FAIL"
           class="text-[var(--el-color-danger)]"
         >
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

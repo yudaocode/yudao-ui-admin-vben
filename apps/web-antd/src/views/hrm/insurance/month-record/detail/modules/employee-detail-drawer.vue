@@ -60,7 +60,7 @@ function handleEdit() {
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="truncate text-xl font-semibold">
-              {{ detail?.employeeName || '--' }}
+              {{ detail?.employeeName }}
             </span>
             <DictTag
               :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS"
@@ -90,19 +90,18 @@ function handleEdit() {
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="detail.sex"
           />
-          <span v-else>--</span>
         </div>
         <div>
           <span class="text-muted-foreground">年龄：</span>
-          <span>{{ detail?.age ?? '--' }}</span>
+          <span>{{ detail?.age }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">工号：</span>
-          <span>{{ detail?.jobNumber || '--' }}</span>
+          <span>{{ detail?.jobNumber }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">部门：</span>
-          <span>{{ detail?.deptName || '--' }}</span>
+          <span>{{ detail?.deptName }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">员工状态：</span>
@@ -111,7 +110,6 @@ function handleEdit() {
             :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
             :value="detail.employeeStatus"
           />
-          <span v-else>--</span>
         </div>
         <div>
           <span class="text-muted-foreground">入职日期：</span>
@@ -119,23 +117,23 @@ function handleEdit() {
         </div>
         <div>
           <span class="text-muted-foreground">参保城市：</span>
-          <span>{{ detail?.areaName || '--' }}</span>
+          <span>{{ detail?.areaName }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">身份证号：</span>
-          <span>{{ detail?.idNumber || '--' }}</span>
+          <span>{{ detail?.idNumber }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">个人社保号：</span>
-          <span>{{ detail?.socialSecurityNumber || '--' }}</span>
+          <span>{{ detail?.socialSecurityNumber }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">个人公积金号：</span>
-          <span>{{ detail?.accumulationFundNumber || '--' }}</span>
+          <span>{{ detail?.accumulationFundNumber }}</span>
         </div>
         <div>
           <span class="text-muted-foreground">参保方案：</span>
-          <span>{{ detail?.schemeName || '--' }}</span>
+          <span>{{ detail?.schemeName }}</span>
         </div>
       </div>
 

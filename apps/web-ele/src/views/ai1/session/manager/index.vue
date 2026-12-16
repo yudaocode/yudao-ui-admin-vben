@@ -130,7 +130,6 @@ onMounted(async () => {
             · 实例#{{ row.sandboxInstanceId }}
           </span>
         </template>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

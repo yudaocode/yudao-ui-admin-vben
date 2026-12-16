@@ -77,16 +77,16 @@ onMounted(load);
     </template>
     <Descriptions bordered :column="3" size="small">
       <Descriptions.Item label="银行卡号">
-        {{ salaryCard?.bankCardNumber || '-' }}
+        {{ salaryCard?.bankCardNumber }}
       </Descriptions.Item>
       <Descriptions.Item label="开户地区">
-        {{ salaryCard?.bankAreaName || '-' }}
+        {{ salaryCard?.bankAreaName }}
       </Descriptions.Item>
       <Descriptions.Item label="银行名称">
-        {{ salaryCard?.bankName || '-' }}
+        {{ salaryCard?.bankName }}
       </Descriptions.Item>
       <Descriptions.Item label="开户支行" :span="3">
-        {{ salaryCard?.bankBranchName || '-' }}
+        {{ salaryCard?.bankBranchName }}
       </Descriptions.Item>
     </Descriptions>
     <FormModal @success="load" />

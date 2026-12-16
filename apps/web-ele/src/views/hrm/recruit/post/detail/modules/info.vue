@@ -30,7 +30,7 @@ const [BasicDescriptions] = useDescription({
     </ElCollapseItem>
     <ElCollapseItem name="description" title="职位描述">
       <div class="min-h-8 whitespace-pre-wrap break-words">
-        {{ post.description || '-' }}
+        {{ post.description }}
       </div>
     </ElCollapseItem>
   </ElCollapse>

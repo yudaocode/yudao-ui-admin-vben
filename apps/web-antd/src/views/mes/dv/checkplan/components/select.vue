@@ -126,10 +126,10 @@ function handleSelected(rows: MesDvCheckPlanRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
           <div class="flex items-center">
-            频度：{{ selectedItem.cycleCount ?? '-' }}
+            频度：{{ selectedItem.cycleCount }}
             <DictTag
               class="ml-1"
               :type="DICT_TYPE.MES_DV_CYCLE_TYPE"

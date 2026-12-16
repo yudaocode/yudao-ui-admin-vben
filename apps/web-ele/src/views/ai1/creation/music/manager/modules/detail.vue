@@ -93,7 +93,6 @@ function stopPlay() {
           fit="cover"
           class="size-20 rounded"
         />
-        <span v-else>-</span>
       </template>
       <template #audioUrl="{ data }">
         <div
@@ -114,7 +113,6 @@ function stopPlay() {
             {{ formatSeconds(data.duration) }}
           </span>
         </div>
-        <span v-else>-</span>
       </template>
       <template #videoUrl="{ data }">
         <template v-if="data?.videoUrl">
@@ -131,7 +129,6 @@ function stopPlay() {
             下载视频
           </ElLink>
         </template>
-        <span v-else>-</span>
       </template>
     </Descriptions>
     <audio

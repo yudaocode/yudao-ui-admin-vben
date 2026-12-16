@@ -113,10 +113,10 @@ function handleSelected(rows: MesProCardRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>编号：{{ selectedItem.code || '-' }}</div>
-          <div>工单：{{ selectedItem.workOrderCode || '-' }}</div>
-          <div>批次：{{ selectedItem.batchCode || '-' }}</div>
-          <div>产品：{{ selectedItem.itemName || '-' }}</div>
+          <div>编号：{{ selectedItem.code }}</div>
+          <div>工单：{{ selectedItem.workOrderCode }}</div>
+          <div>批次：{{ selectedItem.batchCode }}</div>
+          <div>产品：{{ selectedItem.itemName }}</div>
         </div>
       </template>
       <Input

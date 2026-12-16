@@ -130,7 +130,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           row.receivers
             ?.map((receiver) => receiver.userName)
             .filter(Boolean)
-            .join('、') || '-'
+            .join('、')
         }}
       </template>
       <template #statusProgress="{ row }">

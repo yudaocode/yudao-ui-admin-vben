@@ -88,7 +88,6 @@ defineExpose({ open });
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
           :value="detailData.endReason"
         />
-        <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发起时间">
         {{ formatDateTime(detailData.startTime) }}
@@ -112,7 +111,7 @@ defineExpose({ open });
     >
       <ElTableColumn label="用户编号" prop="userId" width="120" />
       <ElTableColumn label="昵称" prop="userNickname">
-        <template #default="{ row }">{{ row.userNickname || '-' }}</template>
+        <template #default="{ row }">{{ row.userNickname }}</template>
       </ElTableColumn>
       <ElTableColumn label="参与角色" width="120">
         <template #default="{ row }">

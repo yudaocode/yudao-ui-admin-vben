@@ -458,7 +458,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                         />
                         <ElTableColumn label="数据类型" width="90">
                           <template #default="{ row }">
-                            {{ row.property?.dataType ?? '-' }}
+                            {{ row.property?.dataType }}
                           </template>
                         </ElTableColumn>
                         <ElTableColumn label="数据定义" min-width="150">
@@ -539,7 +539,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                         />
                         <ElTableColumn label="数据类型" width="90">
                           <template #default="{ row }">
-                            {{ row.event?.dataType ?? '-' }}
+                            {{ row.event?.dataType }}
                           </template>
                         </ElTableColumn>
                         <ElTableColumn label="数据定义" min-width="150">
@@ -633,7 +633,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                         />
                         <ElTableColumn label="数据类型" width="90">
                           <template #default="{ row }">
-                            {{ row.property?.dataType ?? '-' }}
+                            {{ row.property?.dataType }}
                           </template>
                         </ElTableColumn>
                         <ElTableColumn label="数据定义" min-width="150">

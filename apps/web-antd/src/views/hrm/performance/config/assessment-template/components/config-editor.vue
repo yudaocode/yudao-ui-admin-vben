@@ -185,7 +185,7 @@ defineExpose({ validate });
                   : 'text-red-500'
             "
           >
-            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '--' }}
+            {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '' }}
           </span>
         </span>
       </div>

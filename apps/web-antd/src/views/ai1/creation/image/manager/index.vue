@@ -68,7 +68,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <Grid table-title="图片生成管理列表">
       <template #parentId="{ row }">
         <span v-if="row.parentId">#{{ row.parentId }}</span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

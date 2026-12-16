@@ -85,7 +85,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {{ ability }}
           </ElTag>
         </template>
-        <span v-else>-</span>
       </template>
       <template #creator="{ row }">
         <ElTag :type="row.userId ? 'warning' : 'primary'">

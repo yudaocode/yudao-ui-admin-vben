@@ -181,7 +181,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_SALARY_OPTION_TYPE"
           :value="row.type"
         />
-        <span v-else>-</span>
       </template>
       <template #tax="{ row }">
         <DictTag
@@ -189,7 +188,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_SALARY_YES_NO"
           :value="row.taxEnabled ? 1 : 0"
         />
-        <span v-else>-</span>
       </template>
       <template #status="{ row }">
         <Switch
@@ -204,7 +202,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           v-model:checked="row.visible"
           @change="handleUpdateVisible(row)"
         />
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <Dropdown

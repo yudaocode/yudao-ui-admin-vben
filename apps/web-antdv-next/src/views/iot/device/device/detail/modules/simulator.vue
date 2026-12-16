@@ -588,7 +588,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                         >
                           <template #bodyCell="{ column, record }">
                             <template v-if="column.key === 'dataType'">
-                              {{ record.property?.dataType ?? '-' }}
+                              {{ record.property?.dataType }}
                             </template>
                             <template
                               v-else-if="column.key === 'dataDefinition'"
@@ -652,7 +652,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                       >
                         <template #bodyCell="{ column, record }">
                           <template v-if="column.key === 'dataType'">
-                            {{ record.event?.dataType ?? '-' }}
+                            {{ record.event?.dataType }}
                           </template>
                           <template v-else-if="column.key === 'dataDefinition'">
                             <DataDefinition :data="record" />
@@ -728,7 +728,7 @@ watch([activeTab, upstreamTab, downstreamTab], () => {
                         >
                           <template #bodyCell="{ column, record }">
                             <template v-if="column.key === 'dataType'">
-                              {{ record.property?.dataType ?? '-' }}
+                              {{ record.property?.dataType }}
                             </template>
                             <template
                               v-else-if="column.key === 'dataDefinition'"

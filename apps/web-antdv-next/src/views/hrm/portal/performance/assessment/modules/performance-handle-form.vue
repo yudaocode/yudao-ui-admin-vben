@@ -160,26 +160,26 @@ async function submitForm(pass: boolean) {
   <Modal :title="title" class="w-[900px]">
     <Descriptions bordered class="mb-4" :column="3" size="small">
       <DescriptionsItem label="考核名称">
-        {{ detail.name || '-' }}
+        {{ detail.name }}
       </DescriptionsItem>
       <DescriptionsItem label="被考核人">
-        {{ detail.employeeName || '-' }}
+        {{ detail.employeeName }}
       </DescriptionsItem>
       <DescriptionsItem label="工号">
-        {{ detail.jobNumber || '-' }}
+        {{ detail.jobNumber }}
       </DescriptionsItem>
       <DescriptionsItem label="当前节点">
-        {{ detail.currentStage?.name || '-' }}
+        {{ detail.currentStage?.name }}
       </DescriptionsItem>
       <DescriptionsItem label="绩效得分">
         {{ formatHrmScore(detail.score) }}
       </DescriptionsItem>
       <DescriptionsItem label="绩效等级">
-        {{ detail.resultLevel || '-' }}
+        {{ detail.resultLevel }}
       </DescriptionsItem>
       <template v-if="mode === 'appeal'">
         <DescriptionsItem label="申诉原因" :span="3">
-          {{ detail.appealReason || '-' }}
+          {{ detail.appealReason }}
         </DescriptionsItem>
         <DescriptionsItem label="申诉时间">
           {{ formatHrmDateTime(detail.appealSubmitTime) }}
@@ -198,7 +198,6 @@ async function submitForm(pass: boolean) {
               {{ getFileNameFromUrl(url) }}
             </Button>
           </div>
-          <span v-else>-</span>
         </DescriptionsItem>
       </template>
     </Descriptions>
@@ -209,7 +208,7 @@ async function submitForm(pass: boolean) {
     </Grid>
     <div v-if="mode === 'appeal'" class="mb-4 flex gap-4 px-4 text-sm">
       <span class="w-[110px] shrink-0 text-right">申诉评分节点</span>
-      <span>{{ appealReviewStageNames || '-' }}</span>
+      <span>{{ appealReviewStageNames }}</span>
     </div>
     <Form class="mx-4" />
     <template #footer>

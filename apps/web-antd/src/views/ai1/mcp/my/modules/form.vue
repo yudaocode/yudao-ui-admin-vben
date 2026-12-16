@@ -345,10 +345,10 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
             />
             <Descriptions :column="2" bordered size="small" class="mt-3">
               <Descriptions.Item label="服务名称">
-                {{ testResult.serverName || '-' }}
+                {{ testResult.serverName }}
               </Descriptions.Item>
               <Descriptions.Item label="服务版本">
-                {{ testResult.serverVersion || '-' }}
+                {{ testResult.serverVersion }}
               </Descriptions.Item>
               <Descriptions.Item label="耗时">
                 {{ formatMsDuration(testResult.elapsedMs) }}
@@ -358,7 +358,7 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
               </Descriptions.Item>
               <Descriptions.Item label="测试过程" :span="2">
                 <span class="whitespace-pre-wrap break-all">
-                  {{ testResult.message || '-' }}
+                  {{ testResult.message }}
                 </span>
               </Descriptions.Item>
             </Descriptions>

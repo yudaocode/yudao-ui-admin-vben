@@ -183,7 +183,7 @@ onMounted(() => {
                     {{ item.name }}
                   </div>
                   <div class="mt-1 flex justify-between text-xs text-gray-500">
-                    <span class="truncate">{{ item.userNickname || '-' }}</span>
+                    <span class="truncate">{{ item.userNickname }}</span>
                     <span v-if="item.aspectRatio">{{ item.aspectRatio }}</span>
                   </div>
                 </div>

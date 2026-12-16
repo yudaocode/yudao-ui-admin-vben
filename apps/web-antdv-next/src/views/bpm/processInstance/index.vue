@@ -152,7 +152,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             </span>
           </div>
         </div>
-        <div v-else>-</div>
       </template>
       <template #slot-status="{ row }">
         <template

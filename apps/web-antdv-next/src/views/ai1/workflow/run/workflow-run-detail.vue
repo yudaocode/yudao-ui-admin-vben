@@ -384,7 +384,7 @@ defineExpose({ refresh, run, statusMap, stop: handleStop });
           </Button>
         </DescriptionsItem>
         <DescriptionsItem label="工作流">
-          {{ run.workflowName || '-' }}
+          {{ run.workflowName }}
           <span class="text-muted-foreground">#{{ run.workflowId }}</span>
         </DescriptionsItem>
         <DescriptionsItem label="耗时">
@@ -394,7 +394,7 @@ defineExpose({ refresh, run, statusMap, stop: handleStop });
           {{ formatDateTime(run.startTime) }}
         </DescriptionsItem>
         <DescriptionsItem label="结束时间">
-          {{ run.endTime ? formatDateTime(run.endTime) : '-' }}
+          {{ run.endTime ? formatDateTime(run.endTime) : '' }}
         </DescriptionsItem>
         <DescriptionsItem
           v-if="run.errorMessage"

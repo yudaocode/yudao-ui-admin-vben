@@ -51,7 +51,6 @@ const [Modal, modalApi] = useVbenModal({
     <Descriptions :data="formData">
       <template #picUrl="{ data }">
         <Image v-if="data?.picUrl" :src="data.picUrl" class="h-25 w-25" />
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

@@ -613,7 +613,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
         >
           <VxeColumn title="商品信息" min-width="210">
             <template #default="{ row }">
-              <div>{{ row.itemName || '-' }}</div>
+              <div>{{ row.itemName }}</div>
               <div v-if="row.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ row.itemCode }}
               </div>
@@ -621,7 +621,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="210">
             <template #default="{ row }">
-              <div>{{ row.skuName || '-' }}</div>
+              <div>{{ row.skuName }}</div>
               <div v-if="row.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ row.skuCode }}
               </div>
@@ -634,7 +634,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
             width="120"
           >
             <template #default="{ row }">
-              {{ formatQuantity(row.quantity) || '-' }}
+              {{ formatQuantity(row.quantity) }}
             </template>
           </VxeColumn>
           <VxeColumn field="price" title="单价(元)" width="150">

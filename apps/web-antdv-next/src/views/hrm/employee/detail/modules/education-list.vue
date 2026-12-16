@@ -76,7 +76,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
           :value="row.education"
         />
-        <span v-else>-</span>
       </template>
       <template #firstDegree="{ row }">
         <DictTag

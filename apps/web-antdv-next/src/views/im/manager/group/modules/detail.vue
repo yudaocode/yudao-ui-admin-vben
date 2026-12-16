@@ -103,7 +103,7 @@ defineExpose({ open });
         <Tag v-else>未禁言</Tag>
       </DescriptionsItem>
       <DescriptionsItem label="群公告" :span="2">
-        {{ detailData.notice || '-' }}
+        {{ detailData.notice }}
       </DescriptionsItem>
       <DescriptionsItem label="创建时间" :span="2">
         {{ formatDateTime(detailData.createTime) }}
@@ -161,10 +161,9 @@ defineExpose({ open });
               {{ formatDateTime(record.muteEndTime) }}
             </div>
           </template>
-          <span v-else>-</span>
         </template>
         <template v-else>
-          {{ text || '-' }}
+          {{ text }}
         </template>
       </template>
     </Table>

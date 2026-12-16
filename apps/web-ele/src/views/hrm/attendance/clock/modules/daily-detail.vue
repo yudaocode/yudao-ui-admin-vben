@@ -73,10 +73,10 @@ const [Modal, modalApi] = useVbenModal({
       size="small"
     >
       <ElDescriptionsItem label="班次">
-        {{ detailData.shiftName || '-' }}
+        {{ detailData.shiftName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="考勤结果">
-        {{ detailData.attendanceResult || '-' }}
+        {{ detailData.attendanceResult }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="应打卡次数">
         {{ detailData.requiredClockCount || 0 }}

@@ -122,7 +122,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       </template>
       <template #topTag="{ row }">
         <ElTag v-if="row.top" type="danger">置顶</ElTag>
-        <span v-else>-</span>
       </template>
       <template #title="{ row }">
         <span class="cursor-pointer text-primary" @click="handleDetail(row)">

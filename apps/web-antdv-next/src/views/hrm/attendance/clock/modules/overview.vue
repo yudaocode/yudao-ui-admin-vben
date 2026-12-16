@@ -146,7 +146,6 @@ function openDailyDetail(
             </span>
           </span>
         </Button>
-        <span v-else class="text-muted-foreground">-</span>
       </template>
     </Grid>
   </div>

@@ -136,7 +136,7 @@ async function handleCopyText() {
     <template v-if="detail">
       <div class="flex flex-wrap items-center gap-2">
         <Tag :color="getStatusTagColor(detail.status)" class="!mr-0">
-          {{ AiSpeechStatusLabels[detail.status] || '-' }}
+          {{ AiSpeechStatusLabels[detail.status] }}
         </Tag>
         <Button
           type="primary"

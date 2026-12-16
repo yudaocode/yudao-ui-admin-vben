@@ -81,7 +81,6 @@ watch(
             :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
             :value="salaryEmployee.changeReason"
           />
-          <span v-else>-</span>
         </DescriptionsItem>
         <DescriptionsItem label="档案状态">
           <DictTag
@@ -92,10 +91,9 @@ watch(
             :type="DICT_TYPE.HRM_SALARY_CHANGE_TYPE"
             :value="salaryEmployee.changeType"
           />
-          <span v-else>-</span>
         </DescriptionsItem>
         <DescriptionsItem label="备注">
-          {{ salaryEmployee.remark || '-' }}
+          {{ salaryEmployee.remark }}
         </DescriptionsItem>
       </Descriptions>
     </Card>

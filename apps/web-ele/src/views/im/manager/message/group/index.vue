@@ -94,7 +94,6 @@ onMounted(async () => {
             </template>
           </span>
         </template>
-        <span v-else>-</span>
       </template>
       <template #content="{ row }">
         <MessageContentPreview

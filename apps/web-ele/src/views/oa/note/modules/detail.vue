@@ -70,7 +70,6 @@ const [Modal, modalApi] = useVbenModal({
             附件 {{ index + 1 }}
           </ElLink>
         </template>
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

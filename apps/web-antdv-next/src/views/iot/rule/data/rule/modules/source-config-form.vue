@@ -280,7 +280,6 @@ defineExpose({ validate, getData, setData });
           :options="getThingModelOptions(row)"
           class="w-full"
         />
-        <span v-else class="text-xs text-muted-foreground">-</span>
       </template>
       <template #actions="{ rowIndex }">
         <Button danger type="link" @click="handleRemove(rowIndex)">删除</Button>

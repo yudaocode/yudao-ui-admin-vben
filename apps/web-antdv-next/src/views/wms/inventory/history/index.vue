@@ -62,7 +62,7 @@ const [Grid] = useVbenVxeGrid({
     <Grid table-title="库存流水">
       <template #itemInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div class="text-sm">{{ row.itemName || '-' }}</div>
+          <div class="text-sm">{{ row.itemName }}</div>
           <div v-if="row.itemCode" class="break-all text-xs text-gray-500">
             商品编号：{{ row.itemCode }}
           </div>
@@ -70,17 +70,17 @@ const [Grid] = useVbenVxeGrid({
       </template>
       <template #skuInfo="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">
-          <div class="text-sm">{{ row.skuName || '-' }}</div>
+          <div class="text-sm">{{ row.skuName }}</div>
           <div v-if="row.skuCode" class="break-all text-xs text-gray-500">
             规格编号：{{ row.skuCode }}
           </div>
         </div>
       </template>
       <template #beforeQuantity="{ row }">
-        {{ formatQuantity(row.beforeQuantity) || '-' }}
+        {{ formatQuantity(row.beforeQuantity) }}
       </template>
       <template #afterQuantity="{ row }">
-        {{ formatQuantity(row.afterQuantity) || '-' }}
+        {{ formatQuantity(row.afterQuantity) }}
       </template>
       <template #quantityPrice="{ row }">
         <div class="flex flex-col gap-1 py-1 leading-5">

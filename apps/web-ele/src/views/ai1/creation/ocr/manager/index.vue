@@ -99,9 +99,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
           v-if="row.status === AiOcrStatusEnum.FAIL"
           class="text-[var(--el-color-danger)]"
         >
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

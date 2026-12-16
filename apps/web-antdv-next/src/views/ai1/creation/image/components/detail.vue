@@ -264,7 +264,7 @@ const [Modal, modalApi] = useVbenModal({
                 {{ detail.userId }}
               </DescriptionsItem>
               <DescriptionsItem label="供应商编号">
-                {{ detail.providerId ?? '-' }}
+                {{ detail.providerId }}
               </DescriptionsItem>
             </template>
             <DescriptionsItem
@@ -272,7 +272,7 @@ const [Modal, modalApi] = useVbenModal({
               label="上游任务号"
               :span="2"
             >
-              <span class="break-all">{{ detail.taskId || '-' }}</span>
+              <span class="break-all">{{ detail.taskId }}</span>
             </DescriptionsItem>
           </Descriptions>
 
@@ -281,7 +281,7 @@ const [Modal, modalApi] = useVbenModal({
           <Descriptions :column="1" size="small" bordered class="mt-1.5">
             <DescriptionsItem label="画面描述">
               <div class="whitespace-pre-wrap break-all">
-                {{ detail.prompt || '-' }}
+                {{ detail.prompt }}
               </div>
             </DescriptionsItem>
             <DescriptionsItem v-if="detail.negativePrompt" label="不希望出现">

@@ -105,7 +105,7 @@ const emit = defineEmits<{
               <span>
                 {{
                   square
-                    ? item.userNickname || '-'
+                    ? item.userNickname
                     : formatDate(item.createTime, 'YYYY-MM-DD HH:mm')
                 }}
               </span>

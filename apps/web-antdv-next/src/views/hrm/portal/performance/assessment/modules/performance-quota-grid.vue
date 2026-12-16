@@ -47,7 +47,7 @@ watch(
   <Grid class="w-full">
     <template #name="{ row }">
       <div v-if="row.preset" class="flex items-center justify-between gap-2">
-        <span>{{ row.name || '-' }}</span>
+        <span>{{ row.name }}</span>
         <Tag>预置</Tag>
       </div>
       <Input
@@ -59,7 +59,7 @@ watch(
       />
     </template>
     <template #description="{ row }">
-      <span v-if="row.preset">{{ row.description || '-' }}</span>
+      <span v-if="row.preset">{{ row.description }}</span>
       <Input
         v-else
         v-model:value="row.description"
@@ -69,7 +69,7 @@ watch(
       />
     </template>
     <template #standard="{ row }">
-      <span v-if="row.preset">{{ row.standard || '-' }}</span>
+      <span v-if="row.preset">{{ row.standard }}</span>
       <Input
         v-else
         v-model:value="row.standard"
@@ -113,7 +113,7 @@ watch(
       />
     </template>
     <template #targetValue="{ row }">
-      <span v-if="!props.allowEdit">{{ row.targetValue || '-' }}</span>
+      <span v-if="!props.allowEdit">{{ row.targetValue }}</span>
       <Input
         v-else
         v-model:value="row.targetValue"

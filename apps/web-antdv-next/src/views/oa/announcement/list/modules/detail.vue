@@ -73,7 +73,6 @@ const [Modal, modalApi] = useVbenModal({
         >
           打开链接
         </a>
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

@@ -62,7 +62,7 @@ const [Modal, modalApi] = useVbenModal({
           ></video>
           <Descriptions :column="2" bordered size="small" class="mt-3">
             <DescriptionsItem label="作者">
-              {{ detail.userNickname || '-' }}
+              {{ detail.userNickname }}
             </DescriptionsItem>
             <DescriptionsItem label="时长">
               {{ formatSeconds(detail.composeDuration) }}
@@ -73,7 +73,6 @@ const [Modal, modalApi] = useVbenModal({
                 :type="DICT_TYPE.AI_DRAMA_STYLE"
                 :value="detail.style"
               />
-              <span v-else>-</span>
             </DescriptionsItem>
             <DescriptionsItem label="画幅 / 镜头">
               {{ detail.aspectRatio || '-' }} /
@@ -83,7 +82,7 @@ const [Modal, modalApi] = useVbenModal({
             </DescriptionsItem>
             <DescriptionsItem label="剧情大纲" :span="2">
               <span class="whitespace-pre-wrap break-all">
-                {{ detail.outline || '-' }}
+                {{ detail.outline }}
               </span>
             </DescriptionsItem>
           </Descriptions>

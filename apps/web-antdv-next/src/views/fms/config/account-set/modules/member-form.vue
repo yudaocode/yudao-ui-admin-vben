@@ -188,10 +188,10 @@ const [AddModal, addModalApi] = useVbenModal({
           <Tag v-if="record.founder" color="success" class="ml-1">创建人</Tag>
         </template>
         <template v-else-if="column.key === 'deptName'">
-          {{ record.deptName || '-' }}
+          {{ record.deptName }}
         </template>
         <template v-else-if="column.key === 'mobile'">
-          {{ record.mobile || '-' }}
+          {{ record.mobile }}
         </template>
         <template v-else-if="column.key === 'status'">
           <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="record.status" />

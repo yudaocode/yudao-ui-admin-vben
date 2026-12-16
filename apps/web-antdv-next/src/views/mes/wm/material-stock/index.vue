@@ -163,7 +163,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             >
               {{ row.batchCode }}
             </Button>
-            <span v-else>-</span>
           </template>
           <template #areaName="{ row }">
             <Button
@@ -175,7 +174,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             >
               {{ row.areaName }}
             </Button>
-            <span v-else>-</span>
           </template>
         </Grid>
       </div>

@@ -102,19 +102,19 @@ function handleSame() {
             {{ VIDEO_MODE_LABELS[detail.mode] || detail.mode }}
           </DescriptionsItem>
           <DescriptionsItem v-if="scope !== 'admin'" label="作者">
-            {{ detail.userNickname || '-' }}
+            {{ detail.userNickname }}
           </DescriptionsItem>
           <template v-if="scope === 'admin'">
             <DescriptionsItem label="模型供应商">
-              {{ detail.providerName || detail.providerId || '-' }}
+              {{ detail.providerName || detail.providerId }}
             </DescriptionsItem>
             <DescriptionsItem label="服务商任务" :span="2">
-              <span class="break-all">{{ detail.taskId || '-' }}</span>
+              <span class="break-all">{{ detail.taskId }}</span>
             </DescriptionsItem>
           </template>
           <DescriptionsItem label="提示词" :span="2">
             <span class="whitespace-pre-wrap break-all">
-              {{ detail.prompt || '-' }}
+              {{ detail.prompt }}
             </span>
           </DescriptionsItem>
           <DescriptionsItem label="参数" :span="2">

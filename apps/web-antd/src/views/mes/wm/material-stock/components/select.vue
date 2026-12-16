@@ -127,12 +127,12 @@ function handleSelected(rows: MesWmMaterialStockRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>物料：{{ selectedItem.itemName || '-' }}</div>
-          <div>批次：{{ selectedItem.batchCode || '-' }}</div>
-          <div>数量：{{ selectedItem.quantity ?? '-' }}</div>
-          <div>仓库：{{ selectedItem.warehouseName || '-' }}</div>
-          <div>库区：{{ selectedItem.locationName || '-' }}</div>
-          <div>库位：{{ selectedItem.areaName || '-' }}</div>
+          <div>物料：{{ selectedItem.itemName }}</div>
+          <div>批次：{{ selectedItem.batchCode }}</div>
+          <div>数量：{{ selectedItem.quantity }}</div>
+          <div>仓库：{{ selectedItem.warehouseName }}</div>
+          <div>库区：{{ selectedItem.locationName }}</div>
+          <div>库位：{{ selectedItem.areaName }}</div>
         </div>
       </template>
       <Input

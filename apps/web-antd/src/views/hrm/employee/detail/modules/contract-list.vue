@@ -75,7 +75,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
           :value="row.expireRemind"
         />
-        <span v-else>-</span>
       </template>
       <template #files="{ row }">
         <div v-if="row.fileUrls?.length" class="flex flex-col items-start">
@@ -89,7 +88,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {{ getFileNameFromUrl(url) }}
           </Button>
         </div>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

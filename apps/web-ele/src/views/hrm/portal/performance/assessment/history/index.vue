@@ -94,7 +94,6 @@ onActivated(async () => {
         <ElTag v-if="row.resultLevel" type="success">
           {{ row.resultLevel }}
         </ElTag>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

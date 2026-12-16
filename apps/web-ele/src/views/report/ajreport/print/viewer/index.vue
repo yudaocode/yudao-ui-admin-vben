@@ -589,11 +589,11 @@ onBeforeUnmount(() => {
               {{ source === SOURCE.DATA_SET ? '查询结果' : '样例数据' }}
             </div>
             <div class="break-all text-[13px]">
-              {{ emptyResult ? '查询结果为空' : rowSummary || '-' }}
+              {{ emptyResult ? '查询结果为空' : rowSummary }}
             </div>
             <div class="text-muted-foreground mb-1 mt-3 text-xs">页数</div>
             <div class="break-all text-[13px]">
-              {{ state?.pageCount ?? '-' }}
+              {{ state?.pageCount }}
             </div>
             <div class="text-muted-foreground mt-4 text-xs leading-relaxed">
               {{

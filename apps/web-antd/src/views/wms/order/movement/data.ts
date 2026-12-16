@@ -224,7 +224,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'orderTime',
       label: '单据日期',
-      render: (val) => formatDate(val, 'YYYY-MM-DD') || '-',
+      render: (val) => formatDate(val, 'YYYY-MM-DD'),
     },
     {
       field: 'totalQuantity',
@@ -239,7 +239,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'createTime',
       label: '创建时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'creatorName',
@@ -249,7 +249,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'updateTime',
       label: '更新时间',
-      render: (val) => formatDateTime(val) || '-',
+      render: (val) => formatDateTime(val),
     },
     {
       field: 'updaterName',

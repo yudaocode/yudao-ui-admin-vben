@@ -72,7 +72,6 @@ watch(
             {{ getFileNameFromUrl(url) }}
           </Button>
         </div>
-        <span v-else>-</span>
       </template>
       <template #reason="{ data }">
         <span class="whitespace-pre-wrap break-words">{{ data?.reason }}</span>

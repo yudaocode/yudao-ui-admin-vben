@@ -157,7 +157,6 @@ async function handleExport() {
             >
               {{ row.batchCode }}
             </ElButton>
-            <span v-else>-</span>
           </template>
           <template #areaName="{ row }">
             <ElButton
@@ -170,7 +169,6 @@ async function handleExport() {
             >
               {{ row.areaName }}
             </ElButton>
-            <span v-else>-</span>
           </template>
         </Grid>
       </div>

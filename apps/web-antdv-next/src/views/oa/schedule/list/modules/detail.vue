@@ -119,7 +119,7 @@ const [Modal, modalApi] = useVbenModal({
             </Tag>
           </template>
           <template v-else-if="column.key === 'readTime'">
-            {{ formatDateTime(record.readTime) || '-' }}
+            {{ formatDateTime(record.readTime) }}
           </template>
         </template>
       </Table>

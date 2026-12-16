@@ -28,19 +28,19 @@ defineExpose({
   <Card :style="{ marginBottom: '15px' }">
     <Descriptions bordered :column="3" size="small">
       <Descriptions.Item label="工号">
-        {{ employee.jobNumber || '-' }}
+        {{ employee.jobNumber }}
       </Descriptions.Item>
       <Descriptions.Item label="所属部门">
-        {{ employee.deptName || '-' }}
+        {{ employee.deptName }}
       </Descriptions.Item>
       <Descriptions.Item label="岗位">
-        {{ employee.postName || '-' }}
+        {{ employee.postName }}
       </Descriptions.Item>
       <Descriptions.Item label="岗位职级">
-        {{ employee.postLevel || '-' }}
+        {{ employee.postLevel }}
       </Descriptions.Item>
       <Descriptions.Item label="直属上级">
-        {{ employee.leaderEmployeeName || '-' }}
+        {{ employee.leaderEmployeeName }}
       </Descriptions.Item>
       <Descriptions.Item label="入职状态">
         <DictTag
@@ -67,7 +67,7 @@ defineExpose({
         {{ formatHrmDateTime(employee.entryTime) }}
       </Descriptions.Item>
       <Descriptions.Item label="试用期">
-        {{ employee.probation != null ? `${employee.probation} 个月` : '-' }}
+        {{ employee.probation != null ? `${employee.probation} 个月` : '' }}
       </Descriptions.Item>
       <Descriptions.Item label="转正时间">
         {{ formatHrmDateTime(employee.regularTime) }}
@@ -76,22 +76,22 @@ defineExpose({
         {{ formatHrmDateTime(employee.leaveTime) }}
       </Descriptions.Item>
       <Descriptions.Item label="工作城市">
-        {{ employee.workCity || '-' }}
+        {{ employee.workCity }}
       </Descriptions.Item>
       <Descriptions.Item label="工作地点">
-        {{ employee.workAddress || '-' }}
+        {{ employee.workAddress }}
       </Descriptions.Item>
       <Descriptions.Item label="详细地址" :span="2">
-        {{ employee.workDetailAddress || '-' }}
+        {{ employee.workDetailAddress }}
       </Descriptions.Item>
       <Descriptions.Item label="招聘渠道">
-        {{ employee.channelName || '-' }}
+        {{ employee.channelName }}
       </Descriptions.Item>
       <Descriptions.Item label="司龄起算">
         {{ formatHrmDateTime(employee.companyAgeStartTime) }}
       </Descriptions.Item>
       <Descriptions.Item label="司龄">
-        {{ employee.companyAge != null ? `${employee.companyAge} 年` : '-' }}
+        {{ employee.companyAge != null ? `${employee.companyAge} 年` : '' }}
       </Descriptions.Item>
     </Descriptions>
   </Card>

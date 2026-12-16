@@ -58,7 +58,6 @@ const [Modal, modalApi] = useVbenModal({
           fit="contain"
           class="h-25 w-25"
         />
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

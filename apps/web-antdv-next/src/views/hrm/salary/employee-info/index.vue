@@ -221,7 +221,7 @@ onMounted(() => {
       </template>
       <template #employeeName="{ row }">
         <Button type="link" @click="openDetail(row.employeeId)">
-          {{ row.employeeName || '-' }}
+          {{ row.employeeName }}
         </Button>
       </template>
       <template #actions="{ row }">

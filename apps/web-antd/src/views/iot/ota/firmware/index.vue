@@ -126,7 +126,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           {{ getProductName(row.productId) }}
         </a>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <!-- 固件文件列 -->
       <template #fileUrl="{ row }">

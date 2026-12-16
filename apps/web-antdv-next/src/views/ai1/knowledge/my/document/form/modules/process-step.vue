@@ -140,14 +140,14 @@ onBeforeUnmount(() => {
           </span>
         </div>
         <div class="ml-2.5 text-[13px] text-gray-500">
-          分段 {{ doc.chunkCount ?? '-' }} · 图片 {{ doc.imageCount ?? 0 }} ·
+          分段 {{ doc.chunkCount }} · 图片 {{ doc.imageCount ?? 0 }} ·
           {{
             getDictLabel(
               DICT_TYPE.AI_KNOWLEDGE_CHUNK_STRATEGY,
               doc.chunkStrategy,
             )
           }}
-          · Token 上限 {{ doc.chunkMaxTokens ?? '-' }}
+          · Token 上限 {{ doc.chunkMaxTokens }}
         </div>
       </div>
     </div>

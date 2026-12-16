@@ -69,7 +69,7 @@ const [Modal, modalApi] = useVbenModal({
             <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="preview.status" />
           </Descriptions.Item>
           <Descriptions.Item label="描述" :span="2">
-            {{ preview.description || '-' }}
+            {{ preview.description }}
           </Descriptions.Item>
         </Descriptions>
         <Divider orientation="left">

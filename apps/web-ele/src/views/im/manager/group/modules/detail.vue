@@ -89,7 +89,7 @@ defineExpose({ open });
         <ElTag v-else>未禁言</ElTag>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群公告" :span="2">
-        {{ detailData.notice || '-' }}
+        {{ detailData.notice }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="创建时间" :span="2">
         {{ formatDateTime(detailData.createTime) }}
@@ -121,13 +121,13 @@ defineExpose({ open });
         </template>
       </ElTableColumn>
       <ElTableColumn label="昵称" prop="nickname">
-        <template #default="{ row }">{{ row.nickname || '-' }}</template>
+        <template #default="{ row }">{{ row.nickname }}</template>
       </ElTableColumn>
       <ElTableColumn label="组内显示名" prop="displayUserName">
-        <template #default="{ row }">{{ row.displayUserName || '-' }}</template>
+        <template #default="{ row }">{{ row.displayUserName }}</template>
       </ElTableColumn>
       <ElTableColumn label="群备注" prop="groupRemark">
-        <template #default="{ row }">{{ row.groupRemark || '-' }}</template>
+        <template #default="{ row }">{{ row.groupRemark }}</template>
       </ElTableColumn>
       <ElTableColumn label="免打扰" width="90">
         <template #default="{ row }">
@@ -159,7 +159,6 @@ defineExpose({ open });
               {{ formatDateTime(row.muteEndTime) }}
             </div>
           </template>
-          <span v-else>-</span>
         </template>
       </ElTableColumn>
     </ElTable>

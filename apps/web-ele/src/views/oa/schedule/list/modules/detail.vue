@@ -103,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
         </ElTableColumn>
         <ElTableColumn label="首次阅读时间" min-width="180">
           <template #default="scope">
-            {{ formatDateTime(scope.row.readTime) || '-' }}
+            {{ formatDateTime(scope.row.readTime) }}
           </template>
         </ElTableColumn>
       </ElTable>

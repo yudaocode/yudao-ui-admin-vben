@@ -115,7 +115,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             stringifyDeviceMessage(row.deviceMessage)
           }}</pre>
         </ElPopover>
-        <span v-else class="text-gray-400">-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

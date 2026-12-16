@@ -78,13 +78,13 @@ watch(
       {{ formatHrmDate(row.startTime) }} 至 {{ formatHrmDate(row.endTime) }}
     </template>
     <template #employee="{ row }">
-      {{ row.employeeName || '-' }}
-      <span class="text-muted-foreground ml-1 text-xs">{{
-        row.jobNumber || ''
-      }}</span>
+      {{ row.employeeName }}
+      <span class="text-muted-foreground ml-1 text-xs">
+        {{ row.jobNumber || '' }}
+      </span>
     </template>
     <template #currentStage="{ row }">
-      <template v-if="selfTask">{{ row.currentStage?.name || '-' }}</template>
+      <template v-if="selfTask">{{ row.currentStage?.name }}</template>
       <span v-else-if="activeTab === HrmPerformanceStageType.OTHER_SCORE">
         {{ row.currentReviewStage?.name || '待评分' }}
       </span>
@@ -105,7 +105,6 @@ watch(
     <template #score="{ row }">{{ formatHrmScore(row.score) }}</template>
     <template #resultLevel="{ row }">
       <Tag v-if="row.resultLevel" color="success">{{ row.resultLevel }}</Tag>
-      <span v-else>-</span>
     </template>
     <template #metric="{ row }">
       <span v-if="activeTab === HrmPerformanceStageType.TARGET_CONFIRM">

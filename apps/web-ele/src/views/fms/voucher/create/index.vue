@@ -1596,9 +1596,6 @@ onBeforeUnmount(removePageShortcutListener);
                       />
                     </div>
                   </template>
-                  <span v-else class="text-[var(--el-text-color-placeholder)]">
-                    -
-                  </span>
                 </td>
                 <td
                   class="entry-money relative !p-0"
@@ -1717,7 +1714,7 @@ onBeforeUnmount(removePageShortcutListener);
         >
           <span>制单人：{{ creatorUserName }}</span>
           <template v-if="formData.id">
-            <span>审核人：{{ detail?.reviewerUserName || '-' }}</span>
+            <span>审核人：{{ detail?.reviewerUserName }}</span>
             <ElTag :type="isApproved ? 'success' : 'warning'">
               {{ isApproved ? '已审核' : '待审核' }}
             </ElTag>

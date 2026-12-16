@@ -179,7 +179,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <span v-if="row.width || row.height">
           {{ row.width || '?' }} × {{ row.height || '?' }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

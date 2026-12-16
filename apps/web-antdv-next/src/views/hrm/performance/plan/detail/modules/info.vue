@@ -58,10 +58,10 @@ watch(
     <CollapsePanel key="basicInfo" header="考核设置">
       <Descriptions :column="3" bordered>
         <DescriptionsItem label="考核模板">
-          {{ plan.assessmentTemplateName || '-' }}
+          {{ plan.assessmentTemplateName }}
         </DescriptionsItem>
         <DescriptionsItem label="结果模板">
-          {{ plan.resultTemplateName || '-' }}
+          {{ plan.resultTemplateName }}
         </DescriptionsItem>
         <DescriptionsItem label="考核周期">
           {{ formatHrmPerformancePlanCycle(plan) }}
@@ -73,7 +73,7 @@ watch(
                 (level) =>
                   `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`,
               )
-              .join('；') || '-'
+              .join('；')
           }}
         </DescriptionsItem>
         <DescriptionsItem label="开始日期">
@@ -83,7 +83,7 @@ watch(
           {{ formatHrmDate(plan.endTime) }}
         </DescriptionsItem>
         <DescriptionsItem label="计薪月份">
-          {{ plan.paidForMonth || '-' }}
+          {{ plan.paidForMonth }}
         </DescriptionsItem>
         <DescriptionsItem v-if="plan.terminateTime" label="终止时间">
           {{ formatDateTime(plan.terminateTime) }}
@@ -107,7 +107,7 @@ watch(
           {{ formatHrmPerformanceAppealTimeout(plan) }}
         </DescriptionsItem>
         <DescriptionsItem :span="3" label="考核说明">
-          {{ plan.description || '-' }}
+          {{ plan.description }}
         </DescriptionsItem>
       </Descriptions>
     </CollapsePanel>

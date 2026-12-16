@@ -45,7 +45,6 @@ onMounted(refreshData);
         :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
         :value="row.status"
       />
-      <span v-else>-</span>
     </template>
   </Grid>
 </template>

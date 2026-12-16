@@ -362,7 +362,6 @@ function confirm() {
               placeholder="固定选项，每行一个：值=显示名"
             />
           </template>
-          <span v-else class="text-muted-foreground">-</span>
         </template>
         <template v-else-if="column.key === 'defaultValue'">
           <Input

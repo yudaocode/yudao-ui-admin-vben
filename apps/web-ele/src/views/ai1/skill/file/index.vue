@@ -126,7 +126,7 @@ onMounted(async () => {
           />
           <span class="text-base font-semibold">文件管理</span>
           <span class="text-sm text-muted-foreground">
-            技能：{{ skill?.name || '-' }}
+            技能：{{ skill?.name }}
           </span>
           <ElTag v-if="readonly" type="warning">只读</ElTag>
           <ElTag v-else type="info">

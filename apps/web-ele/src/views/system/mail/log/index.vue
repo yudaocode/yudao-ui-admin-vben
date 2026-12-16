@@ -67,7 +67,6 @@ const [Grid] = useVbenVxeGrid({
           <DictTag :type="DICT_TYPE.USER_TYPE" :value="row.userType" />
           <span>({{ row.userId }})</span>
         </div>
-        <div v-else>-</div>
       </template>
       <template #actions="{ row }">
         <TableAction

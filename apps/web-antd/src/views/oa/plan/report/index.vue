@@ -195,10 +195,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.OA_PLAN_STATUS"
           :value="row.status"
         />
-        <span v-else>-</span>
       </template>
       <template #commentText="{ row }">
-        <div class="whitespace-pre-line">{{ row.comment || '-' }}</div>
+        <div class="whitespace-pre-line">{{ row.comment }}</div>
       </template>
       <template #actions="{ row }">
         <TableAction

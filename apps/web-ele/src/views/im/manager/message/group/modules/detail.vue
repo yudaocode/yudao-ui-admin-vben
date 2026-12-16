@@ -36,7 +36,7 @@ defineExpose({ open });
     <ElDescriptions border :column="2">
       <ElDescriptionsItem label="编号">{{ detailData.id }}</ElDescriptionsItem>
       <ElDescriptionsItem label="客户端编号">
-        {{ detailData.clientMessageId || '-' }}
+        {{ detailData.clientMessageId }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="群">
         {{ formatGroupLabel(detailData.groupName, detailData.groupId) }}
@@ -76,7 +76,6 @@ defineExpose({ open });
             </template>
           </span>
         </template>
-        <span v-else>-</span>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="发送时间" :span="2">
         {{ formatDateTime(detailData.sendTime) }}

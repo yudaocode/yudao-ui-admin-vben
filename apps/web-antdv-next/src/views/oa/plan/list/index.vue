@@ -106,11 +106,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
       <template #comment="{ row }">
-        <div class="whitespace-pre-line">{{ row.comment || '-' }}</div>
+        <div class="whitespace-pre-line">{{ row.comment }}</div>
       </template>
       <template #fileUrls="{ row }">
         <span v-if="row.fileUrls?.length">{{ row.fileUrls.length }}</span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

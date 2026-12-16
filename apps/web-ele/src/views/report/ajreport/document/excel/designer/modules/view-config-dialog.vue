@@ -355,7 +355,6 @@ function confirm() {
               placeholder="固定选项，每行一个：值=显示名"
             />
           </template>
-          <span v-else class="text-muted-foreground">-</span>
         </template>
       </ElTableColumn>
       <ElTableColumn label="默认值" :width="140">

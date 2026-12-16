@@ -125,7 +125,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             {{ task.name }}
           </Button>
         </template>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

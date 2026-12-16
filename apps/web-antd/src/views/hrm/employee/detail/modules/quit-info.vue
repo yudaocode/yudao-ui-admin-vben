@@ -76,10 +76,9 @@ defineExpose({ getQuitInfo });
           :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
           :value="quitInfo.oldEmployeeStatus"
         />
-        <span v-else>-</span>
       </Descriptions.Item>
       <Descriptions.Item label="备注" :span="3">
-        {{ quitInfo.remark || '-' }}
+        {{ quitInfo.remark }}
       </Descriptions.Item>
     </Descriptions>
   </Card>

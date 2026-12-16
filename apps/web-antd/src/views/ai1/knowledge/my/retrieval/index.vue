@@ -340,8 +340,8 @@ onMounted(async () => {
           class="mb-3 rounded bg-gray-50 p-2.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300"
         >
           <div>
-            当前配置：{{ modeLabel }} · Top K {{ libConfig.topK ?? '-' }} · 阈值
-            {{ libConfig.similarityThreshold ?? '-' }} · 相邻
+            当前配置：{{ modeLabel }} · Top K {{ libConfig.topK }} · 阈值
+            {{ libConfig.similarityThreshold }} · 相邻
             {{ libConfig.neighborChunkCount ?? 0 }}
           </div>
           <div
@@ -357,7 +357,7 @@ onMounted(async () => {
                 libConfig.fusionStrategy,
               )
             }}
-            · 候选 {{ libConfig.recallCandidateCount ?? '-' }}
+            · 候选 {{ libConfig.recallCandidateCount }}
           </div>
         </div>
 

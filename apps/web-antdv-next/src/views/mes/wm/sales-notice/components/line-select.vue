@@ -132,10 +132,10 @@ function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
     <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
       <template #title>
         <div v-if="selectedItem" class="leading-6">
-          <div>物料编码：{{ selectedItem.itemCode || '-' }}</div>
-          <div>物料名称：{{ selectedItem.itemName || '-' }}</div>
-          <div>规格型号：{{ selectedItem.specification || '-' }}</div>
-          <div>发货数量：{{ selectedItem.quantity ?? '-' }}</div>
+          <div>物料编码：{{ selectedItem.itemCode }}</div>
+          <div>物料名称：{{ selectedItem.itemName }}</div>
+          <div>规格型号：{{ selectedItem.specification }}</div>
+          <div>发货数量：{{ selectedItem.quantity }}</div>
         </div>
       </template>
       <Input

@@ -209,7 +209,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </template>
           <template #itemInfo="{ row }">
             <div class="flex flex-col gap-1 py-1 leading-5">
-              <div class="text-sm">{{ row.itemName || '-' }}</div>
+              <div class="text-sm">{{ row.itemName }}</div>
               <div v-if="row.itemCode" class="text-xs text-gray-500">
                 {{ row.itemCode }}
               </div>
@@ -223,7 +223,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </template>
           <template #skuInfo="{ row }">
             <div class="flex flex-col gap-1 py-1 leading-5">
-              <div class="text-sm">{{ row.name || '-' }}</div>
+              <div class="text-sm">{{ row.name }}</div>
               <div v-if="row.code" class="text-xs text-gray-500">
                 编号：{{ row.code }}
               </div>
@@ -253,7 +253,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
             </div>
           </template>
           <template #dimensionInfo="{ row }">
-            {{ formatDimensionText(row.length, row.width, row.height) || '-' }}
+            {{ formatDimensionText(row.length, row.width, row.height) }}
           </template>
           <template #actions="{ row }">
             <TableAction

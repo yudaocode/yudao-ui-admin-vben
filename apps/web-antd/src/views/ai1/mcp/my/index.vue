@@ -134,7 +134,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
             <Tag>+{{ row.agentNames.length - 2 }}</Tag>
           </Tooltip>
         </template>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

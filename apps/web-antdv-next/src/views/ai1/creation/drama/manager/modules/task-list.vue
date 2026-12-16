@@ -140,13 +140,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           查看
         </a>
-        <span v-else>-</span>
       </template>
       <template #errorMessage="{ row }">
         <span v-if="row.status === AiDramaStatusEnum.FAIL" class="text-red-500">
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

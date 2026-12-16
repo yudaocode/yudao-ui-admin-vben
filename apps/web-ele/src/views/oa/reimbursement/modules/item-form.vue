@@ -135,7 +135,7 @@ async function handleDelete(index: number) {
           class="!w-full"
         />
         <span v-else>
-          {{ row.expenseTime ? formatDateTime(Number(row.expenseTime)) : '-' }}
+          {{ row.expenseTime ? formatDateTime(Number(row.expenseTime)) : '' }}
         </span>
       </template>
       <template #expenseType="{ row }">
@@ -164,7 +164,7 @@ async function handleDelete(index: number) {
           v-model="row.description"
           placeholder="请输入费用说明"
         />
-        <span v-else>{{ row.description || '-' }}</span>
+        <span v-else>{{ row.description }}</span>
       </template>
       <template #invoiceCount="{ row }">
         <ElInputNumber
@@ -176,7 +176,7 @@ async function handleDelete(index: number) {
           controls-position="right"
           class="!w-full"
         />
-        <span v-else>{{ row.invoiceCount ?? '-' }}</span>
+        <span v-else>{{ row.invoiceCount }}</span>
       </template>
       <template #price="{ row }">
         <ElInputNumber
@@ -188,7 +188,7 @@ async function handleDelete(index: number) {
           controls-position="right"
           class="!w-full"
         />
-        <span v-else>{{ row.price ?? '-' }}</span>
+        <span v-else>{{ row.price }}</span>
       </template>
       <template #actions="{ $rowIndex }">
         <TableAction

@@ -40,7 +40,7 @@ watch(() => props.id, loadLeave, { immediate: true });
       <div class="mb-3 text-base font-semibold">员工请假申请</div>
       <Descriptions v-if="leave" :column="2" bordered size="small">
         <Descriptions.Item label="员工姓名">
-          {{ leave.employeeName || '-' }}
+          {{ leave.employeeName }}
         </Descriptions.Item>
         <Descriptions.Item label="请假类型">
           <DictTag
@@ -49,10 +49,10 @@ watch(() => props.id, loadLeave, { immediate: true });
           />
         </Descriptions.Item>
         <Descriptions.Item label="开始时间">
-          {{ formatDate(leave.startTime) || '-' }}
+          {{ formatDate(leave.startTime) }}
         </Descriptions.Item>
         <Descriptions.Item label="结束时间">
-          {{ formatDate(leave.endTime) || '-' }}
+          {{ formatDate(leave.endTime) }}
         </Descriptions.Item>
         <Descriptions.Item label="请假天数">
           {{ leave.day }} 天
@@ -63,13 +63,12 @@ watch(() => props.id, loadLeave, { immediate: true });
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="leave.approvalStatus"
           />
-          <span v-else>-</span>
         </Descriptions.Item>
         <Descriptions.Item label="请假事由" :span="2">
-          {{ leave.reason || '-' }}
+          {{ leave.reason }}
         </Descriptions.Item>
         <Descriptions.Item label="备注" :span="2">
-          {{ leave.remark || '-' }}
+          {{ leave.remark }}
         </Descriptions.Item>
       </Descriptions>
     </div>

@@ -119,7 +119,6 @@ onBeforeUnmount(() => {
             下载
           </Button>
         </div>
-        <span v-else>-</span>
       </template>
     </Descriptions>
     <audio

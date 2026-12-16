@@ -76,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
   <Modal class="w-[1060px]">
     <Descriptions bordered class="mb-4" :column="2" size="small">
       <DescriptionsItem label="参保方案">
-        {{ record?.schemeName || '-' }}
+        {{ record?.schemeName }}
       </DescriptionsItem>
       <DescriptionsItem label="方案类型">
         <DictTag
@@ -84,7 +84,6 @@ const [Modal, modalApi] = useVbenModal({
           :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
           :value="record.schemeType"
         />
-        <span v-else>-</span>
       </DescriptionsItem>
       <DescriptionsItem label="个人缴纳">
         ¥ {{ formatHrmMoney(personalTotal) }}

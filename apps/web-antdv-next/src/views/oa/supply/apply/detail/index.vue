@@ -89,7 +89,6 @@ watch(
             :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
             :value="data.status"
           />
-          <span v-else>-</span>
         </template>
         <template #fileUrls="{ data }">
           <FileUpload

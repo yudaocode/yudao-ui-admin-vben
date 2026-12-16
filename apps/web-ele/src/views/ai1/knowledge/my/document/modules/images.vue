@@ -240,10 +240,10 @@ const [Modal, modalApi] = useVbenModal({
           </div>
           <ElDescriptions :column="2" border size="small" class="mt-3">
             <ElDescriptionsItem label="来源页" label-class-name="!w-[88px]">
-              {{ current.pageNo ?? '-' }}
+              {{ current.pageNo }}
             </ElDescriptionsItem>
             <ElDescriptionsItem label="页内顺序" label-class-name="!w-[88px]">
-              {{ current.sort ?? '-' }}
+              {{ current.sort }}
             </ElDescriptionsItem>
             <ElDescriptionsItem
               v-if="current.sectionTitle"

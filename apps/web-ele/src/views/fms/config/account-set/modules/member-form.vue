@@ -188,10 +188,10 @@ const [AddModal, addModalApi] = useVbenModal({
         </template>
       </ElTableColumn>
       <ElTableColumn label="部门" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.deptName || '-' }}</template>
+        <template #default="{ row }">{{ row.deptName }}</template>
       </ElTableColumn>
       <ElTableColumn label="手机号码" width="140">
-        <template #default="{ row }">{{ row.mobile || '-' }}</template>
+        <template #default="{ row }">{{ row.mobile }}</template>
       </ElTableColumn>
       <ElTableColumn label="状态" width="90" align="center">
         <template #default="{ row }">

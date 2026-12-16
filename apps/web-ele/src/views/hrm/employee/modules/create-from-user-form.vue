@@ -162,7 +162,7 @@ async function removeRow(index: number) {
     </div>
     <Grid class="w-full">
       <template #user="{ row }">
-        <div>{{ row.nickname || '-' }}</div>
+        <div>{{ row.nickname }}</div>
         <div class="text-muted-foreground text-xs">
           {{ row.username }}
         </div>

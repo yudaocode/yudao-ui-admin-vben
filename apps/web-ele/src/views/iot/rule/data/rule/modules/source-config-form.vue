@@ -276,7 +276,6 @@ defineExpose({ validate, getData, setData });
             :value="option.value"
           />
         </ElSelect>
-        <span v-else class="text-xs text-muted-foreground">-</span>
       </template>
       <template #actions="{ rowIndex }">
         <ElButton type="danger" link @click="handleRemove(rowIndex)">

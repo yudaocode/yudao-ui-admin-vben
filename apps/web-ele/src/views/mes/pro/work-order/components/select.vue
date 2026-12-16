@@ -117,10 +117,10 @@ function handleSelected(rows: MesProWorkOrderRespVO[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>编码：{{ selectedItem.code || '-' }}</div>
-          <div>名称：{{ selectedItem.name || '-' }}</div>
-          <div>产品：{{ selectedItem.productName || '-' }}</div>
-          <div>数量：{{ selectedItem.quantity ?? '-' }}</div>
+          <div>编码：{{ selectedItem.code }}</div>
+          <div>名称：{{ selectedItem.name }}</div>
+          <div>产品：{{ selectedItem.productName }}</div>
+          <div>数量：{{ selectedItem.quantity }}</div>
         </div>
       </template>
       <ElInput

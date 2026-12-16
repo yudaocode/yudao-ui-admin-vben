@@ -94,7 +94,6 @@ watch(
           :model-value="data.fileUrls"
           disabled
         />
-        <span v-else>-</span>
       </template>
       <template #formalFileUrl="{ data }">
         <FileUpload
@@ -102,7 +101,6 @@ watch(
           :model-value="data.formalFileUrl"
           disabled
         />
-        <span v-else>-</span>
       </template>
     </Descriptions>
     <OfficialDocPreview

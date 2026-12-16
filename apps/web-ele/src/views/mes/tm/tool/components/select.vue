@@ -116,8 +116,8 @@ function handleSelected(rows: MesTmToolRespVO[]) {
     <ElTooltip :disabled="!selectedItem" placement="top" :show-after="500">
       <template #content>
         <div v-if="selectedItem" class="leading-6">
-          <div>工具编码：{{ selectedItem.code || '-' }}</div>
-          <div>工具名称：{{ selectedItem.name || '-' }}</div>
+          <div>工具编码：{{ selectedItem.code }}</div>
+          <div>工具名称：{{ selectedItem.name }}</div>
           <div v-if="selectedItem.brand">品牌：{{ selectedItem.brand }}</div>
           <div v-if="selectedItem.specification">
             型号规格：{{ selectedItem.specification }}

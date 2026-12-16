@@ -198,7 +198,6 @@ onMounted(async () => {
             <ElTag type="info">+{{ row.agentNames.length - 2 }}</ElTag>
           </ElTooltip>
         </template>
-        <span v-else>-</span>
       </template>
       <template #reuse="{ row }">
         <ElTag :type="row.reuseEnabled ? 'warning' : 'info'">

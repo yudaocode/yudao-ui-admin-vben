@@ -115,7 +115,7 @@ onActivated(async () => {
     </template>
     <Grid table-title="社保管理">
       <template #schemeName="{ row }">
-        <div>{{ row.schemeName || '-' }}</div>
+        <div>{{ row.schemeName }}</div>
         <div v-if="row.schemeCity" class="text-muted-foreground mt-1 text-xs">
           {{ row.schemeCity }}
         </div>
@@ -126,7 +126,6 @@ onActivated(async () => {
           :type="DICT_TYPE.HRM_INSURANCE_SCHEME_TYPE"
           :value="row.schemeType"
         />
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

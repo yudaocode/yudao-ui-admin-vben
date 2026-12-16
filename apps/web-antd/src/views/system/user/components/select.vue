@@ -164,10 +164,10 @@ function handleSelected(rows: UserRespVO[]) {
             :key="selectedItem.id"
             class="leading-6"
           >
-            <div>用户名称：{{ selectedItem.username || '-' }}</div>
-            <div>用户昵称：{{ selectedItem.nickname || '-' }}</div>
-            <div>部门：{{ selectedItem.deptName || '-' }}</div>
-            <div>手机号码：{{ selectedItem.mobile || '-' }}</div>
+            <div>用户名称：{{ selectedItem.username }}</div>
+            <div>用户昵称：{{ selectedItem.nickname }}</div>
+            <div>部门：{{ selectedItem.deptName }}</div>
+            <div>手机号码：{{ selectedItem.mobile }}</div>
           </div>
         </div>
       </template>

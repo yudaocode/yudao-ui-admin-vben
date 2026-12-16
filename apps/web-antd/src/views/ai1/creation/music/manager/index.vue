@@ -165,7 +165,6 @@ onDeactivated(stopPlay);
                 查看歌词
               </Button>
             </Popover>
-            <span v-else class="text-xs text-gray-400">-</span>
           </div>
         </div>
       </template>
@@ -181,9 +180,8 @@ onDeactivated(stopPlay);
       </template>
       <template #errorMessage="{ row }">
         <span v-if="row.status === AiMusicStatusEnum.FAIL" class="text-red-500">
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

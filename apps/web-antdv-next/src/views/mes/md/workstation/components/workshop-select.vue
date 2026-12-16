@@ -89,14 +89,13 @@ onMounted(async () => {
   <Tooltip :mouse-enter-delay="0.5" :open="selectedItem ? undefined : false">
     <template #title>
       <div v-if="selectedItem" class="leading-6">
-        <div>编码：{{ selectedItem.code || '-' }}</div>
-        <div>名称：{{ selectedItem.name || '-' }}</div>
+        <div>编码：{{ selectedItem.code }}</div>
+        <div>名称：{{ selectedItem.name }}</div>
         <div>
-          面积：{{
-            selectedItem.area != null ? `${selectedItem.area} ㎡` : '-'
-          }}
+          面积：
+          {{ selectedItem.area != null ? `${selectedItem.area} ㎡` : '' }}
         </div>
-        <div>负责人：{{ selectedItem.chargeUserName || '-' }}</div>
+        <div>负责人：{{ selectedItem.chargeUserName }}</div>
       </div>
     </template>
     <Select

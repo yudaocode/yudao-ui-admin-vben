@@ -114,19 +114,19 @@ watch(
       <ElCard class="mb-4" shadow="never">
         <ElDescriptions v-if="detail" :column="4" border size="small">
           <ElDescriptionsItem label="员工">
-            {{ detail.summary.employeeName || '-' }}
+            {{ detail.summary.employeeName }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="工号">
-            {{ detail.summary.jobNumber || '-' }}
+            {{ detail.summary.jobNumber }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="部门">
-            {{ detail.summary.deptName || '-' }}
+            {{ detail.summary.deptName }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="岗位">
-            {{ detail.summary.postName || '-' }}
+            {{ detail.summary.postName }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="考勤组">
-            {{ detail.summary.attendanceGroupName || '-' }}
+            {{ detail.summary.attendanceGroupName }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="入职时间">
             {{ formatHrmDateTime(detail.summary.entryTime?.valueOf()) }}
@@ -137,10 +137,9 @@ watch(
               :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
               :value="detail.summary.employeeStatus"
             />
-            <span v-else>-</span>
           </ElDescriptionsItem>
           <ElDescriptionsItem label="工作城市">
-            {{ detail.summary.workCity || '-' }}
+            {{ detail.summary.workCity }}
           </ElDescriptionsItem>
           <ElDescriptionsItem label="月份">{{ yearMonth }}</ElDescriptionsItem>
           <ElDescriptionsItem label="应出勤">
@@ -250,7 +249,7 @@ watch(
                       :value="clock.type"
                     />
                     <span class="flex-1 text-right">
-                      {{ formatDate(clock.clockTime, 'HH:mm') || '-' }}
+                      {{ formatDate(clock.clockTime, 'HH:mm') }}
                     </span>
                     <DictTag
                       :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"

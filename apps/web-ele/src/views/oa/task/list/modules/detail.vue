@@ -136,7 +136,7 @@ const [Modal, modalApi] = useVbenModal({
             <div class="whitespace-pre-wrap">{{ data?.description }}</div>
           </template>
           <template #comment="{ data }">
-            <div class="whitespace-pre-wrap">{{ data?.comment || '-' }}</div>
+            <div class="whitespace-pre-wrap">{{ data?.comment }}</div>
           </template>
         </Descriptions>
         <!-- 总体进度 -->

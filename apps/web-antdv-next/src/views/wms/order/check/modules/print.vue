@@ -127,8 +127,8 @@ defineExpose({ print });
         </div>
       </div>
       <div class="mb-3 grid grid-cols-3 gap-x-6 gap-y-2 text-sm leading-[1.5]">
-        <div>盘库单号：{{ printData.no || '-' }}</div>
-        <div>仓库：{{ printData.warehouseName || '-' }}</div>
+        <div>盘库单号：{{ printData.no }}</div>
+        <div>仓库：{{ printData.warehouseName }}</div>
         <div>
           盘库状态：{{
             getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
@@ -140,7 +140,7 @@ defineExpose({ print });
         <div>
           盈亏数量：
           <span :class="getLossClass(printData.totalQuantity)">
-            {{ formatQuantity(printData.totalQuantity) || '-' }}
+            {{ formatQuantity(printData.totalQuantity) }}
           </span>
         </div>
         <div>总金额：{{ formatYuan(printData.totalPrice) }}</div>
@@ -153,15 +153,15 @@ defineExpose({ print });
         </div>
         <div class="col-span-3 grid grid-cols-2 gap-x-6">
           <div>
-            创建：{{ formatDateTime(printData.createTime) || '-' }} /
-            {{ printData.creatorName || printData.creator || '-' }}
+            创建：{{ formatDateTime(printData.createTime) }} /
+            {{ printData.creatorName || printData.creator }}
           </div>
           <div>
-            更新：{{ formatDateTime(printData.updateTime) || '-' }} /
-            {{ printData.updaterName || printData.updater || '-' }}
+            更新：{{ formatDateTime(printData.updateTime) }} /
+            {{ printData.updaterName || printData.updater }}
           </div>
         </div>
-        <div class="col-span-3">备注：{{ printData.remark || '-' }}</div>
+        <div class="col-span-3">备注：{{ printData.remark }}</div>
       </div>
       <table class="w-full border-collapse text-[13px] leading-[1.5]">
         <thead>
@@ -211,32 +211,32 @@ defineExpose({ print });
         <tbody>
           <tr v-for="detail in printRows" :key="detail.id || detail.skuId">
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs">
                 编号：{{ detail.itemCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs">
                 编号：{{ detail.skuCode }}
               </div>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatQuantity(detail.quantity) || '-' }}
+              {{ formatQuantity(detail.quantity) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               {{ formatYuan(detail.price) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
-              {{ formatQuantity(detail.checkQuantity) || '-' }}
+              {{ formatQuantity(detail.checkQuantity) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               {{ formatYuan(detail.actualPrice) }}
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">
               <span :class="getLossClass(detail.differenceQuantity)">
-                {{ formatQuantity(detail.differenceQuantity) || '-' }}
+                {{ formatQuantity(detail.differenceQuantity) }}
               </span>
             </td>
             <td class="border border-solid border-[#dcdfe6] p-2 text-right">

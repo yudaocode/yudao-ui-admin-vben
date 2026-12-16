@@ -111,7 +111,6 @@ const [Grid] = useVbenVxeGrid({
             {{ session.title || `会话#${session.id}` }}
           </div>
         </template>
-        <span v-else>-</span>
       </template>
       <template #workspacePath="{ row }">
         <span v-if="row.workspacePath">{{ row.workspacePath }}</span>

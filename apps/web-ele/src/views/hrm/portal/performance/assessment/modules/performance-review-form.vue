@@ -301,10 +301,10 @@ async function submitReview() {
       <div class="mb-4 flex items-start justify-between gap-4">
         <div>
           <div class="text-xl font-semibold">
-            {{ detail.employeeName || '-' }}
+            {{ detail.employeeName }}
           </div>
           <div class="text-muted-foreground mt-1 text-sm">
-            {{ detail.name || '-' }}
+            {{ detail.name }}
           </div>
         </div>
         <div class="flex items-center gap-2 whitespace-nowrap">
@@ -322,7 +322,7 @@ async function submitReview() {
           <div>
             <div>{{ stage.name }}</div>
             <div class="text-muted-foreground mt-1 text-sm">
-              {{ stage.handlerName || '-' }}
+              {{ stage.handlerName }}
             </div>
           </div>
           <span>{{ stage.weight || 0 }}%</span>
@@ -342,7 +342,7 @@ async function submitReview() {
             待评分
           </ElTag>
           <ElTag v-else>未开始</ElTag>
-          <span class="text-right">{{ stage.score ?? '-' }}</span>
+          <span class="text-right">{{ stage.score }}</span>
         </div>
       </div>
 
@@ -398,7 +398,7 @@ async function submitReview() {
           <span
             v-if="isCompletionRateQuota(row.scoreType) && !actualValueEditable"
           >
-            {{ row.actualValue || '-' }}
+            {{ row.actualValue }}
           </span>
           <ElInput
             v-else-if="isCompletionRateQuota(row.scoreType)"
@@ -419,7 +419,7 @@ async function submitReview() {
             v-if="isCompletionRateQuota(row.scoreType)"
             class="flex flex-col"
           >
-            <span>{{ quotaPreviewScoreMap.get(row.id) ?? '-' }}</span>
+            <span>{{ quotaPreviewScoreMap.get(row.id) }}</span>
             <span class="text-muted-foreground text-xs">完成率计算</span>
           </div>
           <ElInputNumber

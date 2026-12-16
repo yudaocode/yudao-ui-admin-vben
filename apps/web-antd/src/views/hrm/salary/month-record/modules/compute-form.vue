@@ -123,7 +123,7 @@ async function downloadTemplate(
           class="grid grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-y-4"
         >
           <span class="text-muted-foreground sm:text-right">工资表</span>
-          <span>{{ currentRecord?.title || '-' }}</span>
+          <span>{{ currentRecord?.title }}</span>
           <span class="text-muted-foreground sm:text-right">计薪人员</span>
           <span>{{ payrollEmployeeCount }} 人</span>
           <span class="text-muted-foreground sm:text-right">社保数据</span>

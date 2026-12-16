@@ -239,10 +239,10 @@ const [Modal, modalApi] = useVbenModal({
             </div>
             <Descriptions :column="2" bordered size="small" class="mt-3">
               <DescriptionsItem label="来源页">
-                {{ current.pageNo ?? '-' }}
+                {{ current.pageNo }}
               </DescriptionsItem>
               <DescriptionsItem label="页内顺序">
-                {{ current.sort ?? '-' }}
+                {{ current.sort }}
               </DescriptionsItem>
               <DescriptionsItem
                 v-if="current.sectionTitle"

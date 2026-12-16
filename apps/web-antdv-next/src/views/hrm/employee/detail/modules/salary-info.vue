@@ -60,7 +60,7 @@ onMounted(async () => {
         />
       </DescriptionsItem>
       <DescriptionsItem label="备注">
-        {{ salaryInfo.remark || '-' }}
+        {{ salaryInfo.remark }}
       </DescriptionsItem>
     </Descriptions>
     <Empty v-else description="暂无薪资档案" />

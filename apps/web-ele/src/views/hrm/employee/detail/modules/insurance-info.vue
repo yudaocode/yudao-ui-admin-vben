@@ -61,16 +61,16 @@ onMounted(load);
     </template>
     <ElDescriptions border :column="3" size="small">
       <ElDescriptionsItem label="社保编号">
-        {{ info?.socialSecurityNumber || '-' }}
+        {{ info?.socialSecurityNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="公积金编号">
-        {{ info?.accumulationFundNumber || '-' }}
+        {{ info?.accumulationFundNumber }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="社保起始月">
         {{ formatHrmMonth(info?.socialSecurityStartMonth) }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="参保方案">
-        {{ info?.schemeName || info?.schemeId || '-' }}
+        {{ info?.schemeName || info?.schemeId }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="本地首次缴纳社保">
         {{ formatHrmYesNo(info?.firstSocialSecurity) }}

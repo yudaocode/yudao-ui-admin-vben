@@ -66,7 +66,6 @@ const [Modal, modalApi] = useVbenModal({
           controls
           class="w-full"
         ></audio>
-        <span v-else>-</span>
       </template>
     </Descriptions>
   </Modal>

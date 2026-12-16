@@ -187,7 +187,6 @@ onMounted(async () => {
             <Tag>+{{ row.agentNames.length - 2 }}</Tag>
           </Tooltip>
         </template>
-        <span v-else>-</span>
       </template>
       <template #reuse="{ row }">
         <Tag :color="row.reuseEnabled ? 'warning' : 'default'">

@@ -113,7 +113,6 @@ onBeforeUnmount(() => {
           </ElButton>
           <ElLink type="primary" @click="downloadSpeech(data)">下载</ElLink>
         </div>
-        <span v-else>-</span>
       </template>
     </Descriptions>
     <audio

@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
         v-else
         class="bg-card mb-3 max-h-[200px] overflow-auto whitespace-pre-wrap break-all rounded px-2.5 py-2 text-[13px]"
       >
-        {{ inputs?.message || '-' }}
+        {{ inputs?.message }}
       </div>
       <ElForm
         v-if="fields.length > 0"

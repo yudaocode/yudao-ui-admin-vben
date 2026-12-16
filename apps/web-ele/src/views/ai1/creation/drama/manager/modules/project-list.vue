@@ -93,7 +93,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
           :type="DICT_TYPE.AI_DRAMA_STATUS"
           :value="row.composeStatus"
         />
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

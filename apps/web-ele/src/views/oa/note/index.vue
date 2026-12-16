@@ -341,7 +341,7 @@ onMounted(() => {
             </span>
           </template>
           <template #receiverUserNames="{ row }">
-            {{ row.receiverUserNames?.join('、') || '-' }}
+            {{ row.receiverUserNames?.join('、') }}
           </template>
           <template #actions="{ row }">
             <TableAction

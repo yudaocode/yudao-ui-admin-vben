@@ -46,7 +46,6 @@ const [Grid] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
           :value="row.changeReason"
         />
-        <span v-else>-</span>
       </template>
       <template #status="{ row }">
         <DictTag
@@ -54,7 +53,6 @@ const [Grid] = useVbenVxeGrid({
           :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS"
           :value="row.status"
         />
-        <span v-else>-</span>
       </template>
     </Grid>
   </ElCard>

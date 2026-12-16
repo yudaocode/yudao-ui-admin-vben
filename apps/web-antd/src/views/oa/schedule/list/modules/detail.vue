@@ -114,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
         </Table.Column>
         <Table.Column key="readTime" title="首次阅读时间" :min-width="180">
           <template #default="{ record }">
-            {{ formatDateTime(record.readTime) || '-' }}
+            {{ formatDateTime(record.readTime) }}
           </template>
         </Table.Column>
       </Table>

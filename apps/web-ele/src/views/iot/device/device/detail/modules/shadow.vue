@@ -262,7 +262,7 @@ function formatValue(value: any) {
 
 /** 格式化 epoch 秒 */
 function formatTime(epochSecond?: number) {
-  return epochSecond ? formatDateTime(epochSecond * 1000) : '-';
+  return epochSecond ? formatDateTime(epochSecond * 1000) : '';
 }
 
 /** 初始化 */
@@ -372,7 +372,7 @@ onMounted(() => {
         <ElTableColumn label="名称" prop="name" width="120" />
         <ElTableColumn label="数据类型" width="100">
           <template #default="{ row }">
-            {{ row.property?.dataType ?? '-' }}
+            {{ row.property?.dataType }}
           </template>
         </ElTableColumn>
         <ElTableColumn label="期望值" min-width="200">

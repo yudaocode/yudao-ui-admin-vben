@@ -285,7 +285,6 @@ defineExpose({
             `{"code":${row.reply.code},"msg":"${row.reply.msg}","data":${row.reply.data}\}`
           }}
         </span>
-        <span v-else>-</span>
       </template>
     </Grid>
   </Page>

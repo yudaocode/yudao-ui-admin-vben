@@ -286,7 +286,7 @@ function formatValue(value: any) {
 
 /** 格式化 epoch 秒 */
 function formatTime(epochSecond?: number) {
-  return epochSecond ? formatDateTime(epochSecond * 1000) : '-';
+  return epochSecond ? formatDateTime(epochSecond * 1000) : '';
 }
 
 /** 初始化 */
@@ -385,7 +385,7 @@ onMounted(() => {
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'dataType'">
-            {{ record.property?.dataType ?? '-' }}
+            {{ record.property?.dataType }}
           </template>
           <template v-else-if="column.key === 'value'">
             <!-- 布尔、枚举：按物模型定义选择取值 -->

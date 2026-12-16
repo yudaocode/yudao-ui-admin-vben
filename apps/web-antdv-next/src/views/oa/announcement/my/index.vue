@@ -132,7 +132,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <Grid table-title="公告列表">
       <template #topTag="{ row }">
         <Tag v-if="row.top" color="red">置顶</Tag>
-        <span v-else>-</span>
       </template>
       <template #title="{ row }">
         <span

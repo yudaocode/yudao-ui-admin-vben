@@ -34,9 +34,7 @@ const emit = defineEmits<{ back: [] }>();
         />
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="break-all text-xl font-bold">{{
-              plan.name || '-'
-            }}</span>
+            <span class="break-all text-xl font-bold">{{ plan.name }}</span>
             <DictTag
               v-if="plan.status !== undefined && plan.status !== null"
               :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
@@ -49,7 +47,7 @@ const emit = defineEmits<{ back: [] }>();
             />
           </div>
           <div class="text-muted-foreground mt-1.5 text-sm">
-            计划编号：{{ plan.id || '-' }}
+            计划编号：{{ plan.id }}
           </div>
         </div>
       </div>
@@ -66,7 +64,7 @@ const emit = defineEmits<{ back: [] }>();
           {{ formatHrmPerformanceDateRange(plan.startTime, plan.endTime) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="考核模板">
-          {{ plan.assessmentTemplateName || '-' }}
+          {{ plan.assessmentTemplateName }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="参评人数">
           {{ plan.employeeCount || 0 }}

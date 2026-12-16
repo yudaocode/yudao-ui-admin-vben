@@ -178,16 +178,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
         </Checkbox>
       </template>
       <template #warehouseName="{ row }">
-        {{ row.warehouseName || '-' }}
+        {{ row.warehouseName }}
       </template>
       <template #itemInfo="{ row }">
-        <div>{{ row.itemName || '-' }}</div>
+        <div>{{ row.itemName }}</div>
         <div v-if="row.itemCode" class="text-xs text-gray-500">
           商品编号：{{ row.itemCode }}
         </div>
       </template>
       <template #skuInfo="{ row }">
-        <div>{{ row.skuName || '-' }}</div>
+        <div>{{ row.skuName }}</div>
         <div v-if="row.skuCode" class="text-xs text-gray-500">
           规格编号：{{ row.skuCode }}
         </div>

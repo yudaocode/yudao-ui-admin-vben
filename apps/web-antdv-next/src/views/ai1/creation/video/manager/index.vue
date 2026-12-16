@@ -77,13 +77,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
           <IconifyIcon icon="lucide:circle-play" class="mr-1" />
           播放
         </a>
-        <span v-else>-</span>
       </template>
       <template #errorMessage="{ row }">
         <span v-if="row.status === AiVideoStatusEnum.FAIL" class="text-red-500">
-          {{ row.errorMessage || '-' }}
+          {{ row.errorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

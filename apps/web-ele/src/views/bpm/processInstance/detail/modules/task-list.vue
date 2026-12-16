@@ -183,7 +183,6 @@ defineExpose({
       <template #slot-reason="{ row }">
         <div class="flex flex-wrap items-center justify-center">
           <span v-if="row.reason">{{ row.reason }}</span>
-          <span v-else>-</span>
           <ElButton
             v-if="row.formId > 0"
             type="primary"

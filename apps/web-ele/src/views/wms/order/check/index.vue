@@ -227,7 +227,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         >
           <VxeColumn title="商品信息" min-width="220">
             <template #default="{ row: detail }">
-              <div>{{ detail.itemName || '-' }}</div>
+              <div>{{ detail.itemName }}</div>
               <div v-if="detail.itemCode" class="text-xs text-gray-500">
                 商品编号：{{ detail.itemCode }}
               </div>
@@ -235,7 +235,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           </VxeColumn>
           <VxeColumn title="规格信息" min-width="220">
             <template #default="{ row: detail }">
-              <div>{{ detail.skuName || '-' }}</div>
+              <div>{{ detail.skuName }}</div>
               <div v-if="detail.skuCode" class="text-xs text-gray-500">
                 规格编号：{{ detail.skuCode }}
               </div>
@@ -327,12 +327,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
       </template>
       <template #operateInfo="{ row }">
         <div>
-          创建：{{ formatDateTime(row.createTime) || '-' }} /
-          {{ row.creatorName || row.creator || '-' }}
+          创建：{{ formatDateTime(row.createTime) }} /
+          {{ row.creatorName || row.creator }}
         </div>
         <div>
-          更新：{{ formatDateTime(row.updateTime) || '-' }} /
-          {{ row.updaterName || row.updater || '-' }}
+          更新：{{ formatDateTime(row.updateTime) }} /
+          {{ row.updaterName || row.updater }}
         </div>
       </template>
       <template #actions="{ row }">

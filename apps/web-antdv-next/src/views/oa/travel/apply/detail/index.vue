@@ -134,7 +134,6 @@ watch(
           :max-number="5"
           disabled
         />
-        <span v-else>-</span>
       </DescriptionsItem>
     </Descriptions>
 

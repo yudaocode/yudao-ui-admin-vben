@@ -169,7 +169,7 @@ onMounted(() => {
       </template>
       <ElDescriptions border :column="4" size="small">
         <ElDescriptionsItem v-if="isVisible('name')" label="姓名">
-          {{ employee.name || '-' }}
+          {{ employee.name }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('sex')" label="性别">
           <DictTag
@@ -177,22 +177,21 @@ onMounted(() => {
             :type="DICT_TYPE.SYSTEM_USER_SEX"
             :value="employee.sex"
           />
-          <span v-else>-</span>
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('birthday')" label="出生时间">
           {{ formatHrmDateTime(employee.birthday) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('age')" label="年龄">
-          {{ employee.age ?? '-' }}
+          {{ employee.age }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('country')" label="国家或地区">
-          {{ employee.country || '-' }}
+          {{ employee.country }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('nation')" label="民族">
-          {{ employee.nation || '-' }}
+          {{ employee.nation }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('nativePlace')" label="籍贯">
-          {{ employee.nativePlace || '-' }}
+          {{ employee.nativePlace }}
         </ElDescriptionsItem>
         <ElDescriptionsItem
           v-if="isVisible('highestEducation')"
@@ -206,13 +205,12 @@ onMounted(() => {
             :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
             :value="employee.highestEducation"
           />
-          <span v-else>-</span>
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('idType')" label="证件类型">
           {{ formatHrmEmployeeIdType(employee.idType) }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('idNumber')" label="证件号码">
-          {{ employee.idNumber || '-' }}
+          {{ employee.idNumber }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>
@@ -227,17 +225,17 @@ onMounted(() => {
       </template>
       <ElDescriptions border :column="4" size="small">
         <ElDescriptionsItem v-if="isVisible('mobile')" label="手机号">
-          {{ employee.mobile || '-' }}
+          {{ employee.mobile }}
         </ElDescriptionsItem>
         <ElDescriptionsItem v-if="isVisible('email')" label="邮箱">
-          {{ employee.email || '-' }}
+          {{ employee.email }}
         </ElDescriptionsItem>
         <ElDescriptionsItem
           v-if="isVisible('address')"
           label="户籍地址"
           :span="4"
         >
-          {{ employee.address || '-' }}
+          {{ employee.address }}
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>

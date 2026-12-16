@@ -59,7 +59,7 @@ watch(
     <Descriptions :data="detailData">
       <template #reason="{ data }">
         <span class="whitespace-pre-wrap break-words">
-          {{ data?.reason || '-' }}
+          {{ data?.reason }}
         </span>
       </template>
       <template #fileUrls="{ data }">

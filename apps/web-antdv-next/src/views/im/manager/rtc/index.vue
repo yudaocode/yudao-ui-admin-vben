@@ -76,7 +76,6 @@ const [Grid] = useVbenVxeGrid({
           :type="DICT_TYPE.IM_RTC_CALL_END_REASON"
           :value="row.endReason"
         />
-        <span v-else>-</span>
       </template>
       <template #duration="{ row }">
         {{ resolveCallDuration(row.acceptTime, row.endTime) }}

@@ -120,7 +120,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       <Tabs.TabPane key="detail" tab="绩效详情">
         <Descriptions v-if="assessment" bordered :column="2" size="small">
           <Descriptions.Item label="考核名称" :span="2">
-            {{ assessment.name || '-' }}
+            {{ assessment.name }}
           </Descriptions.Item>
           <Descriptions.Item label="开始日期">
             {{ formatHrmDate(assessment.startTime) }}
@@ -138,16 +138,16 @@ const [Drawer, drawerApi] = useVbenDrawer({
             {{ formatHrmScore(assessment.score) }}
           </Descriptions.Item>
           <Descriptions.Item label="绩效等级">
-            {{ assessment.resultLevel || '-' }}
+            {{ assessment.resultLevel }}
           </Descriptions.Item>
           <Descriptions.Item label="绩效系数">
-            {{ assessment.coefficient ?? '-' }}
+            {{ assessment.coefficient }}
           </Descriptions.Item>
           <Descriptions.Item label="归档时间" :span="2">
             {{ formatHrmDateTime(assessment.archiveTime) }}
           </Descriptions.Item>
           <Descriptions.Item label="指标确认人">
-            {{ assessment.targetConfirmationEmployeeName || '-' }}
+            {{ assessment.targetConfirmationEmployeeName }}
           </Descriptions.Item>
           <Descriptions.Item label="指标确认结果">
             <Tag
@@ -162,22 +162,21 @@ const [Drawer, drawerApi] = useVbenDrawer({
             >
               已退回
             </Tag>
-            <span v-else>-</span>
           </Descriptions.Item>
           <Descriptions.Item label="自评说明" :span="2">
-            {{ assessment.selfComment || '-' }}
+            {{ assessment.selfComment }}
           </Descriptions.Item>
           <Descriptions.Item label="评分说明" :span="2">
-            {{ assessment.reviewerComment || '-' }}
+            {{ assessment.reviewerComment }}
           </Descriptions.Item>
           <Descriptions.Item label="结果说明" :span="2">
-            {{ assessment.resultComment || '-' }}
+            {{ assessment.resultComment }}
           </Descriptions.Item>
           <Descriptions.Item label="结果确认时间" :span="2">
             {{ formatHrmDateTime(assessment.resultConfirmationTime) }}
           </Descriptions.Item>
           <Descriptions.Item label="指标确认意见" :span="2">
-            {{ assessment.targetConfirmationComment || '-' }}
+            {{ assessment.targetConfirmationComment }}
           </Descriptions.Item>
           <Descriptions.Item label="申诉状态">
             <DictTag
@@ -192,7 +191,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
             {{ formatHrmDateTime(assessment.appealTime) }}
           </Descriptions.Item>
           <Descriptions.Item label="申诉原因" :span="2">
-            {{ assessment.appealReason || '-' }}
+            {{ assessment.appealReason }}
           </Descriptions.Item>
           <Descriptions.Item label="申诉附件" :span="2">
             <div
@@ -208,10 +207,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 {{ getFileNameFromUrl(url) }}
               </Button>
             </div>
-            <span v-else>-</span>
           </Descriptions.Item>
           <Descriptions.Item label="申诉审批意见" :span="2">
-            {{ assessment.appealComment || '-' }}
+            {{ assessment.appealComment }}
           </Descriptions.Item>
         </Descriptions>
 

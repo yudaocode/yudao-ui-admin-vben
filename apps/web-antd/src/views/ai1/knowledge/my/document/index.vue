@@ -320,7 +320,6 @@ onBeforeUnmount(() => {
         >
           查看图片（{{ row.imageCount }}）
         </Button>
-        <span v-else>-</span>
       </template>
       <template #processStatus="{ row }">
         <div class="flex items-center justify-center">
@@ -342,9 +341,8 @@ onBeforeUnmount(() => {
           v-if="row.processStatus === KnowledgeDocumentProcessStatusEnum.FAIL"
           class="text-red-500"
         >
-          {{ row.processErrorMessage || '-' }}
+          {{ row.processErrorMessage }}
         </span>
-        <span v-else>-</span>
       </template>
       <template #actions="{ row }">
         <TableAction

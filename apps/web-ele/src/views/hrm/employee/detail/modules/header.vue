@@ -29,9 +29,7 @@ const [Descriptions] = useDescription({
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="break-all text-xl font-bold">{{
-            employee.name || '-'
-          }}</span>
+          <span class="break-all text-xl font-bold">{{ employee.name }}</span>
           <DictTag
             v-if="
               employee.entryStatus !== null &&
@@ -47,7 +45,7 @@ const [Descriptions] = useDescription({
           />
         </div>
         <div class="text-muted-foreground mt-1.5 text-sm">
-          员工编号：{{ employee.id || '-' }}
+          员工编号：{{ employee.id }}
         </div>
       </div>
       <div><slot></slot></div>

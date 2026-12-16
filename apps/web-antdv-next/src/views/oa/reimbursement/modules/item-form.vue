@@ -140,7 +140,7 @@ function handleExpenseTimeChange(
           @update:value="(value) => handleExpenseTimeChange(row, value)"
         />
         <span v-else>
-          {{ row.expenseTime ? formatDateTime(Number(row.expenseTime)) : '-' }}
+          {{ row.expenseTime ? formatDateTime(Number(row.expenseTime)) : '' }}
         </span>
       </template>
       <template #expenseType="{ row }">
@@ -163,7 +163,7 @@ function handleExpenseTimeChange(
           v-model:value="row.description"
           placeholder="请输入费用说明"
         />
-        <span v-else>{{ row.description || '-' }}</span>
+        <span v-else>{{ row.description }}</span>
       </template>
       <template #invoiceCount="{ row }">
         <InputNumber
@@ -174,7 +174,7 @@ function handleExpenseTimeChange(
           :max="2_147_483_647"
           class="w-full"
         />
-        <span v-else>{{ row.invoiceCount ?? '-' }}</span>
+        <span v-else>{{ row.invoiceCount }}</span>
       </template>
       <template #price="{ row }">
         <InputNumber
@@ -185,7 +185,7 @@ function handleExpenseTimeChange(
           :max="maxPrice"
           class="w-full"
         />
-        <span v-else>{{ row.price ?? '-' }}</span>
+        <span v-else>{{ row.price }}</span>
       </template>
       <template #actions="{ $rowIndex }">
         <TableAction
