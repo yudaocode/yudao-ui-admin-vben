@@ -125,11 +125,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
             createTime: [
               formatDateWithPattern(
                 beginTime.startOf('day'),
-                'YYYY-MM-DD HH:mm:ss.SSS',
+                'YYYY-MM-DD HH:mm:ss',
               ),
               formatDateWithPattern(
                 endTime.endOf('day'),
-                'YYYY-MM-DD HH:mm:ss.SSS',
+                'YYYY-MM-DD HH:mm:ss',
               ),
             ],
           });
