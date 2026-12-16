@@ -69,12 +69,12 @@ export interface AiWorkflowRunPageReqVO extends PageParam {
 
 /** 画布调试，返回运行编号 */
 export function debugWorkflowRun(data: AiWorkflowRunDebugReqVO) {
-  return requestClient.post<number | string>('/ai1/workflow/run/debug', data);
+  return requestClient.post<number>('/ai1/workflow/run/debug', data);
 }
 
 /** 手动运行已保存的工作流，返回运行编号 */
 export function createWorkflowRun(data: AiWorkflowRunCreateReqVO) {
-  return requestClient.post<number | string>('/ai1/workflow/run/create', data);
+  return requestClient.post<number>('/ai1/workflow/run/create', data);
 }
 
 /** 停止运行 */
