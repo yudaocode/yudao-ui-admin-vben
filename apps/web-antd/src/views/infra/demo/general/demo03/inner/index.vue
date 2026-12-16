@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import type { Demo03StudentInnerRespVO } from '#/api/infra/demo/demo03/inner';
 
 import { onMounted, reactive, ref } from 'vue';
@@ -51,7 +53,7 @@ const queryParams = reactive({
   description: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref();
+const queryFormRef = ref<FormInstance>();
 const exportLoading = ref(false);
 
 /** 查询列表 */
@@ -78,7 +80,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 

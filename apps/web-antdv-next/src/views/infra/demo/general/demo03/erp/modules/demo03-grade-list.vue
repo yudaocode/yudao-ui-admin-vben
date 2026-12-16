@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { nextTick, onMounted, reactive, ref, watch } from 'vue';
@@ -98,7 +100,7 @@ function handleRowCheckboxChange({ records }: { records: Demo03Grade[] }) {
 const loading = ref(true);
 const list = ref<Demo03Grade[]>([]);
 const total = ref(0);
-const queryFormRef = ref();
+const queryFormRef = ref<FormInstance>();
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -116,7 +118,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 

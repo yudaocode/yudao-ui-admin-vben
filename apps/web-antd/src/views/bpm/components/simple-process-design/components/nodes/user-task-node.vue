@@ -42,7 +42,7 @@ const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   currentNode,
   BpmNodeTypeEnum.USER_TASK_NODE,
 );
-const nodeSetting = ref();
+const nodeSetting = ref<InstanceType<typeof UserTaskNodeConfig>>();
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: TaskListModal,
@@ -64,7 +64,7 @@ function nodeClick() {
     }
   } else {
     // 编辑模式，打开节点配置、把当前节点传递给配置组件
-    nodeSetting.value.showUserTaskNodeConfig(currentNode.value);
+    nodeSetting.value?.showUserTaskNodeConfig(currentNode.value);
   }
 }
 

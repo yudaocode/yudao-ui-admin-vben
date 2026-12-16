@@ -217,9 +217,10 @@ async function handleViewModeChange(mode: 'card' | 'list') {
   gridApi.query();
 }
 
-const historyRef = ref();
+const historyRef =
+  ref<InstanceType<typeof DeviceDetailsThingModelPropertyHistory>>();
 function openHistory(deviceId: number, identifier: string, dataType: string) {
-  historyRef.value.open(deviceId, identifier, dataType);
+  historyRef.value?.open(deviceId, identifier, dataType);
 }
 
 /** 格式化属性值和单位 */

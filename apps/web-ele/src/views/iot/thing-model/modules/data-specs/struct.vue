@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { Ref } from 'vue';
 
 import { onMounted, ref } from 'vue';
@@ -29,7 +31,7 @@ const props = withDefaults(
 const emits = defineEmits<{ 'update:modelValue': [value: any] }>();
 const dataSpecsList = useVModel(props, 'modelValue', emits) as Ref<any[]>;
 
-const structFormRef = ref();
+const structFormRef = ref<FormInstance>();
 const formData = ref<any>(buildEmptyFormData());
 
 /** 校验结构体属性对象非空 */

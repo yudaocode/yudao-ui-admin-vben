@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Demo03Grade } from '#/api/infra/demo/demo03/inner';
 
 import { ref } from 'vue';
@@ -8,7 +10,7 @@ import { Form, FormItem, Input } from 'antdv-next';
 import { getDemo03GradeByStudentId } from '#/api/infra/demo/demo03/inner';
 
 type Rule = any;
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03Grade>>({
   id: undefined,
   name: undefined,

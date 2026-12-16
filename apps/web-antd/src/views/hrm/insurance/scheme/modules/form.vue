@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type {
@@ -64,7 +65,7 @@ const SOCIAL_PROJECT_TYPES = [
 const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND];
 
 const formType = ref<'create' | 'update'>('create');
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],

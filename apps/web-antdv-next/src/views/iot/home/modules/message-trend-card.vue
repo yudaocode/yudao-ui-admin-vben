@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
 import type {
   IotStatisticsDeviceMessageReqVO,
   IotStatisticsDeviceMessageSummaryByDateRespVO,
@@ -22,7 +24,7 @@ import { getMessageTrendChartOptions } from '../chart-options';
 
 defineOptions({ name: 'MessageTrendCard' });
 
-const messageChartRef = ref();
+const messageChartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(messageChartRef);
 
 const loading = ref(false);

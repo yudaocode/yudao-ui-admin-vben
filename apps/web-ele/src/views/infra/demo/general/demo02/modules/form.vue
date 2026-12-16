@@ -1,6 +1,6 @@
 <!-- 示例分类新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { Demo02CategorySaveReqVO } from '#/api/infra/demo/demo02';
 
@@ -28,7 +28,7 @@ import { $t } from '#/locales';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}示例分类`);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo02CategorySaveReqVO>>({
   id: undefined,
   name: undefined,

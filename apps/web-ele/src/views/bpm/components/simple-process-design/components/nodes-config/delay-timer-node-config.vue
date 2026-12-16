@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { SimpleFlowNode } from '../../consts';
 
@@ -46,7 +46,7 @@ const currentNode = useWatchNode(props);
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.DELAY_TIMER_NODE);
 // 抄送人表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 // 表单校验规则
 const formRules: FormRules = reactive({

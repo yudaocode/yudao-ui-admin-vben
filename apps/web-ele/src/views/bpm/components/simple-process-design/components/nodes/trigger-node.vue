@@ -40,13 +40,13 @@ const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   BpmNodeTypeEnum.TRIGGER_NODE,
 );
 
-const nodeSetting = ref();
+const nodeSetting = ref<InstanceType<typeof TriggerNodeConfig>>();
 /** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeSetting.value.showTriggerNodeConfig(currentNode.value);
+  nodeSetting.value?.showTriggerNodeConfig(currentNode.value);
 }
 
 /** 删除节点。更新当前节点为孩子节点 */

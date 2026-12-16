@@ -1,5 +1,7 @@
 <!-- 数据目的新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { IotDataSinkSaveReqVO } from '#/api/iot/rule/data/sink';
 
 import { computed, ref } from 'vue';
@@ -42,7 +44,7 @@ import WebSocketConfigForm from './config/websocket-config-form.vue';
 
 const emit = defineEmits<{ success: [] }>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}数据目的`);
 const formData = ref<IotDataSinkSaveReqVO>(buildEmptyFormData());
 

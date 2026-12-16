@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'element-plus';
+
 import { computed, provide, ref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -252,7 +254,7 @@ watch(
   { immediate: true },
 );
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 /** 表单校验 */
 async function validate() {

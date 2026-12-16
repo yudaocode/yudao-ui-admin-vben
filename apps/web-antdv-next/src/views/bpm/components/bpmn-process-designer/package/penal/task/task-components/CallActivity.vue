@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import { inject, nextTick, onMounted, ref, toRaw, watch } from 'vue';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
@@ -45,7 +47,7 @@ const inVariableList = ref<any[]>([]);
 const outVariableList = ref<any[]>([]);
 const variableType = ref<string>(); // 参数类型
 const editingVariableIndex = ref<number>(-1); // 编辑参数下标
-const varialbeFormRef = ref();
+const varialbeFormRef = ref<FormInstance>();
 const varialbeFormData = ref<{
   source: string;
   target: string;

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -56,7 +56,7 @@ type UploadRequestOption = any;
 
 const MAX_UPLOAD_MB = 50; // 上传音频的大小上限
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({
   generateMode: AiMusicGenerateModeEnum.INSPIRATION,
   modelId: undefined as number | undefined,

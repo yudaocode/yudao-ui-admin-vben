@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ScrollbarInstance } from 'element-plus';
+
 import type { ProductListProperty } from './config';
 
 import type { ProductSpuRespVO } from '#/api/mall/product/spu';
@@ -33,7 +35,7 @@ watch(
 );
 
 const phoneWidth = ref(375); // 手机宽度
-const containerRef = ref();
+const containerRef = ref<ScrollbarInstance>();
 const columns = ref(2); // 商品的列数
 const scrollbarWidth = ref('100%'); // 滚动条宽度
 const imageSize = ref('0'); // 商品图大小

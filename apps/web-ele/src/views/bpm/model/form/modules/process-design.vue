@@ -11,7 +11,7 @@ import SimpleModelDesign from './simple-model-design.vue';
 const modelData = defineModel<any>();
 const processData = inject('processData') as Ref;
 
-const simpleDesign = ref();
+const simpleDesign = ref<InstanceType<typeof SimpleModelDesign>>();
 
 /** 表单校验 */
 async function validate() {

@@ -77,7 +77,7 @@ interface SpuExtension extends ProductSpuRespVO {
   skus?: SkuExtension[];
 }
 
-const spuSelectRef = ref(); // 商品选择组件 Ref
+const spuSelectRef = ref<InstanceType<typeof SpuSkuSelect>>(); // 商品选择组件 Ref
 const spuAndSkuListRef = ref(); // SKU 列表组件 Ref
 const spuList = ref<SpuExtension[]>([]); // 选择的 SPU 列表
 const spuPropertyList = ref<SpuProperty<SpuExtension>[]>([]); // SPU 属性列表

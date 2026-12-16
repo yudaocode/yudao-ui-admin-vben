@@ -1,5 +1,7 @@
 <!-- 物模型新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import type { Ref } from 'vue';
 
 import type { IotProductRespVO } from '#/api/iot/product/product';
@@ -43,7 +45,7 @@ interface ThingModelFormData extends Partial<IotThingModelSaveReqVO> {
 
 const product = inject<Ref<IotProductRespVO>>(IOT_PROVIDE_KEY.PRODUCT);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}物模型`);
 const formData = ref<ThingModelFormData>(buildEmptyFormData());
 

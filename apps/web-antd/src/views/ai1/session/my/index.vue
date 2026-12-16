@@ -255,10 +255,7 @@ async function selectSession(sessionId: number) {
 }
 
 /** 修改会话标题 */
-async function handleSessionRename(
-  session: AiSessionRespVO,
-  title: string,
-) {
+async function handleSessionRename(session: AiSessionRespVO, title: string) {
   await updateSessionMy({ id: session.id, title });
   session.title = title;
   message.success($t('ui.actionMessage.operationSuccess'));
@@ -303,7 +300,7 @@ async function handleSessionDelete(session: AiSessionRespVO) {
 const prompt = ref(''); // 输入框内容
 const attachmentUrls = ref<string[]>([]); // 本轮附件
 const webSearch = ref(false); // 是否联网搜索
-const messageInputRef = ref(); // 输入区
+const messageInputRef = ref<InstanceType<typeof SessionMessageInput>>(); // 输入区
 const draftModelId = ref<number>(); // 新会话（尚未创建）选择的模型
 const currentModelId = computed(() =>
   activeSessionId.value ? activeSession.value?.modelId : draftModelId.value,
@@ -405,7 +402,7 @@ async function handleModelChange(modelId?: number) {
 
 const messageList = ref<AiSessionMessageItem[]>([]);
 const messageLoading = ref(false);
-const messageListRef = ref();
+const messageListRef = ref<InstanceType<typeof SessionMessageList>>();
 const welcomeVisible = computed(
   () =>
     agentList.value.length > 0 &&
@@ -571,9 +568,9 @@ function applySubAgent(data: any) {
  * 回读到的消息保留本地已结束的子 Agent 卡片：子 Agent 结束后不会再回到生成中，
  * 发出较早、返回较晚的回读不能把已收到 subagent_done 的卡片退回生成中
  */
-function keepFinishedSubAgents<
-  T extends Pick<AiSessionMessageRespVO, 'parts'>,
->(messages: T[]): T[] {
+function keepFinishedSubAgents<T extends Pick<AiSessionMessageRespVO, 'parts'>>(
+  messages: T[],
+): T[] {
   // 1. 本地已结束的子 Agent 卡片，按子会话编号
   const finished = new Map(
     messageList.value
@@ -772,7 +769,9 @@ function adoptStream(
     streamController = undefined;
   }
   // 3. 找到或追加这条助手消息，清掉回读到的部分内容
-  let assistantMessage = messageList.value.find((item) => item.id === messageId);
+  let assistantMessage = messageList.value.find(
+    (item) => item.id === messageId,
+  );
   if (!assistantMessage) {
     messageList.value.push({
       id: messageId,
@@ -863,7 +862,10 @@ async function refreshSessionMessages() {
     const locals = new Map(messageList.value.map((item) => [item.id, item]));
     messageList.value = keepFinishedSubAgents(list).map((item) => {
       const local = locals.get(item.id);
-      if (item.status === AiSessionMessageStatusEnum.FAILED && local?.errorMessage) {
+      if (
+        item.status === AiSessionMessageStatusEnum.FAILED &&
+        local?.errorMessage
+      ) {
         return { ...item, errorMessage: local.errorMessage };
       }
       if (
@@ -1283,8 +1285,7 @@ async function resumeMessage(assistantMessage: AiSessionMessageItem) {
   // 失败不影响续传，由续传接口的任务丢失检查兜底
   const askMessage = messageList.value.find(
     (item) =>
-      getSessionMessageAsk(item)?.continuationMessageId ===
-      assistantMessage.id,
+      getSessionMessageAsk(item)?.continuationMessageId === assistantMessage.id,
   );
   const ask = askMessage ? getSessionMessageAsk(askMessage) : undefined;
   await runStream(assistantMessage, async (controller, handlers) => {
@@ -1566,7 +1567,9 @@ function createStreamHandlers(
           compacting.value = false;
           clearStopTimer();
           // 终态随 done 同步写上（含已请求停止的「已停止」）：同一批到达的下一条回复会立即接手连接，不能等回读
-          if (assistantMessage.status === AiSessionMessageStatusEnum.GENERATING) {
+          if (
+            assistantMessage.status === AiSessionMessageStatusEnum.GENERATING
+          ) {
             assistantMessage.status =
               event.data?.status ??
               (stopRequested.value
@@ -1677,7 +1680,8 @@ function mergeSummaryMessages(
   assistantMessage: AiSessionMessageItem,
   list?: AiSessionMessageRespVO[],
 ) {
-  const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1;
+  const start =
+    list?.findIndex((item) => item.id === assistantMessage.id) ?? -1;
   let index = messageList.value.indexOf(assistantMessage);
   if (
     !list ||
@@ -1687,7 +1691,11 @@ function mergeSummaryMessages(
   ) {
     return;
   }
-  for (let i = start + 1; i < list.length && isSessionSummaryMessage(list[i]!); i++) {
+  for (
+    let i = start + 1;
+    i < list.length && isSessionSummaryMessage(list[i]!);
+    i++
+  ) {
     const summary = list[i]!;
     const existIndex = messageList.value.findIndex(
       (item) => item.id === summary.id,
@@ -1740,7 +1748,8 @@ function mergeFollowingMessages(
   list?: AiSessionMessageRespVO[],
 ) {
   // 1. 助手消息不在回读的列表中、已切换会话、已不在本地列表中（例如已被回读替换）：不合并
-  const start = list?.findIndex((item) => item.id === assistantMessage.id) ?? -1;
+  const start =
+    list?.findIndex((item) => item.id === assistantMessage.id) ?? -1;
   if (
     !list ||
     start < 0 ||
@@ -1751,7 +1760,9 @@ function mergeFollowingMessages(
   }
   // 2. 接上排在它之后、本地还没有的消息（例如自动续轮的回复、摘要），已有的保持本地对象不动
   const ids = new Set(messageList.value.map((item) => item.id));
-  messageList.value.push(...list.slice(start + 1).filter((item) => !ids.has(item.id)));
+  messageList.value.push(
+    ...list.slice(start + 1).filter((item) => !ids.has(item.id)),
+  );
 }
 
 /** 停止接收：切换会话、离开页面时使用，服务端继续生成 */

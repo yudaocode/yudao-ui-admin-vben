@@ -42,7 +42,8 @@ const processDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]);
 const filteredProcessDefinitionList = ref<BpmProcessDefinitionRespVO[]>([]);
 
 const selectProcessDefinition = ref();
-const processDefinitionDetailRef = ref();
+const processDefinitionDetailRef =
+  ref<InstanceType<typeof ProcessDefinitionDetail>>();
 
 /** 加载流程分类和流程定义 */
 async function getList() {
@@ -115,10 +116,7 @@ const processDefinitionGroup = computed(() => {
   }
   // 按照 categoryList 的顺序重新组织数据
   const grouped = groupBy(filteredProcessDefinitionList.value, 'category');
-  const orderedGroup: Record<
-    string,
-    BpmProcessDefinitionRespVO[]
-  > = {};
+  const orderedGroup: Record<string, BpmProcessDefinitionRespVO[]> = {};
   categoryList.value.forEach((category: BpmCategoryRespVO) => {
     if (grouped[category.code]) {
       orderedGroup[category.code] = grouped[
@@ -160,8 +158,7 @@ watch(
     if (newCategories.length > 0) {
       // 如果当前活动分类不在可用分类中，切换到第一个可用分类
       const currentCategoryExists = newCategories.some(
-        (category: BpmCategoryRespVO) =>
-          category.code === activeCategory.value,
+        (category: BpmCategoryRespVO) => category.code === activeCategory.value,
       );
       if (!currentCategoryExists) {
         activeCategory.value = newCategories[0].code;

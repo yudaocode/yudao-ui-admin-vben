@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SelectValue } from 'antdv-next';
+import type { FormInstance, SelectValue } from 'antdv-next';
 
 import type { PropType } from 'vue';
 
@@ -56,7 +56,7 @@ const [DeptSelectModalComp, deptSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const modelData = defineModel<any>();
 
 const selectedStartUsers = ref<UserSimpleRespVO[]>([]);

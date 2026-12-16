@@ -38,13 +38,13 @@ const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   BpmNodeTypeEnum.ROUTER_BRANCH_NODE,
 );
 
-const nodeSetting = ref();
+const nodeSetting = ref<InstanceType<typeof RouterNodeConfig>>();
 /** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeSetting.value.openDrawer(currentNode.value);
+  nodeSetting.value?.openDrawer(currentNode.value);
 }
 
 /** 删除节点。更新当前节点为孩子节点 */

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'antdv-next';
+
 import type { IOParameter, SimpleFlowNode } from '../../consts';
 
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -72,7 +74,7 @@ function setInputRef(el: unknown) {
 // 激活的 Tab 标签页
 const activeTabName = ref('child');
 // 子流程表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 // 表单校验规则
 const formRules: Record<string, Rule[]> = reactive({
   async: [{ required: true, message: '是否异步不能为空', trigger: 'change' }],

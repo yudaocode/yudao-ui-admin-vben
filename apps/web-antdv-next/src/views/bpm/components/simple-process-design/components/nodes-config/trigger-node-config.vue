@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SelectValue } from 'antdv-next';
+import type { FormInstance, SelectValue } from 'antdv-next';
 
 import type { Ref } from 'vue';
 
@@ -83,7 +83,7 @@ const currentNode = useWatchNode(props);
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.TRIGGER_NODE);
 // 触发器表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 // 表单校验规则
 const formRules: Record<string, Rule[]> = reactive({

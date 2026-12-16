@@ -1,5 +1,7 @@
 <!-- 场景联动新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type {
   IotSceneRuleAction,
   IotSceneRuleRespVO,
@@ -33,7 +35,7 @@ defineOptions({ name: 'IoTRuleSceneForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const title = computed(() => `${formData.value.id ? '编辑' : '新增'}场景联动`);
 const formData = ref<IotSceneRuleSaveReqVO>(buildEmptyFormData());
 

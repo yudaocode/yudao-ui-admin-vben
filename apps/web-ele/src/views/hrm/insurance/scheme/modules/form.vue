@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { TableColumnCtx } from 'element-plus';
+import type { FormInstance, TableColumnCtx } from 'element-plus';
 
 import type {
   HrmInsuranceSchemeProjectSaveReqVO,
@@ -67,7 +67,7 @@ const SOCIAL_PROJECT_TYPES = [
 const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND];
 
 const formType = ref<'create' | 'update'>('create');
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],

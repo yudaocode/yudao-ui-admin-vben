@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 // oxlint-disable no-nested-ternary
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { FmsAuxiliaryTypeRespVO } from '#/api/fms/config/auxiliary/type';
 import type {
@@ -80,7 +80,7 @@ const title = computed(() => {
   return explicitParent.value ? '新增下级科目' : '新增科目';
 });
 const formData = ref<SubjectFormData>(createEmptyFormData());
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formRules = reactive<FormRules>({
   code: [{ required: true, message: '科目编码不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '科目名称不能为空', trigger: 'blur' }],

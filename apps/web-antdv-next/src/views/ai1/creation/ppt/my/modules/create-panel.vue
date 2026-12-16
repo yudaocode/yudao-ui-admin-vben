@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { AiPptGenerateReqVO } from '#/api/ai1/creation/ppt';
 import type { AiModelRespVO } from '#/api/ai1/model';
@@ -67,7 +67,7 @@ const FILE_MAX_SIZE_MB = 10; // 材料最大大小
 
 type Duration = keyof typeof DURATION_PAGE_COUNTS;
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({
   mode: AiPptModeEnum.DETAILED,
   language: AiPptLanguageEnum.ZH_CN,
@@ -175,7 +175,7 @@ async function uploadMaterial(raw: File) {
     }
     uploadFile.value.uploading = false;
     formData.fileUrl = url;
-    formRef.value?.clearValidate('fileUrl');
+    formRef.value?.clearValidate(['fileUrl']);
   } catch {
     if (uploadFile.value?.raw === raw) {
       uploadFile.value = undefined;

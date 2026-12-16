@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -51,7 +52,7 @@ defineOptions({ name: 'OaTravelReimbursementForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const formData = ref<OaTravelReimbursementRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({

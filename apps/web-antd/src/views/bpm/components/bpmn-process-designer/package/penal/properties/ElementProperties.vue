@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { inject, nextTick, ref, watch } from 'vue';
@@ -32,7 +34,7 @@ const editingPropertyIndex = ref(-1);
 const otherExtensionList = ref<any[]>([]);
 const bpmnElementProperties = ref<any[]>([]);
 const bpmnElementPropertyList = ref<any[]>([]);
-const attributeFormRef = ref<any>();
+const attributeFormRef = ref<FormInstance>();
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
 function resetAttributesList() {

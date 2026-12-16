@@ -30,7 +30,7 @@ import ProductCardView from './modules/card-view.vue';
 const router = useRouter();
 const categoryList = ref<IotProductCategoryRespVO[]>([]);
 const viewMode = ref<'card' | 'list'>('card');
-const cardViewRef = ref();
+const cardViewRef = ref<InstanceType<typeof ProductCardView>>();
 const queryParams = ref({
   name: '',
   productKey: '',

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ScrollbarInstance } from 'element-plus';
+
 import type { CouponCardProperty } from './config';
 
 import type { CouponTemplateRespVO } from '#/api/mall/promotion/coupon/coupon-template';
@@ -22,7 +24,7 @@ const props = defineProps<{ property: CouponCardProperty }>();
 
 const couponList = ref<CouponTemplateRespVO[]>([]);
 const phoneWidth = ref(375); // 手机宽度
-const containerRef = ref();
+const containerRef = ref<ScrollbarInstance>();
 const scrollbarWidth = ref('100%'); // 滚动条宽度
 const couponWidth = ref(375);
 

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { Dayjs } from 'dayjs';
 
@@ -58,7 +59,7 @@ defineOptions({ name: 'HrmSalaryEmployeeInfoForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const dialogTitle = ref('定薪/调薪');
 const employeeDisabled = ref(false);

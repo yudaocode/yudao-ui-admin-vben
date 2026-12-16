@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import { reactive, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
@@ -12,7 +14,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const file = ref<File>();
 const fileList = ref<any[]>([]);
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({ key: '', name: '' });
 
 const [Modal, modalApi] = useVbenModal({

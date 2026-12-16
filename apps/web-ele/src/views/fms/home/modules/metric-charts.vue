@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { EChartsOption } from '@vben/plugins/echarts';
+import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
 import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '#/api/fms/home';
 
@@ -102,9 +102,9 @@ const structureChartOptions = computed<EChartsOption>(() => ({
   ],
 }));
 
-const trendChartRef = ref();
+const trendChartRef = ref<EchartsUIType>();
 const { renderEcharts: renderTrendChart } = useEcharts(trendChartRef);
-const structureChartRef = ref();
+const structureChartRef = ref<EchartsUIType>();
 const { renderEcharts: renderStructureChart } = useEcharts(structureChartRef);
 
 /** 渲染趋势图 */

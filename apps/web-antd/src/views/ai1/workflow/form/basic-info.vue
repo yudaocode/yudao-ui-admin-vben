@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import { ref } from 'vue';
@@ -12,7 +13,7 @@ import { Form, Input, Select } from 'ant-design-vue';
 defineOptions({ name: 'AiWorkflowBasicInfo' });
 
 const modelData = defineModel<any>(); // 工作流表单
-const formRef = ref(); // 表单引用
+const formRef = ref<FormInstance>(); // 表单引用
 const rules: Record<string, Rule[]> = {
   code: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],

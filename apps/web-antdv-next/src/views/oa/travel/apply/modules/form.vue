@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -47,7 +47,7 @@ defineOptions({ name: 'OaTravelApplyForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false); // 表单加载及保存状态
 const formData = ref<OaTravelApplyRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({

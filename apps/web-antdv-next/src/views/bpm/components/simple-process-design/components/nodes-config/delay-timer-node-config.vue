@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'antdv-next';
+
 import type { SimpleFlowNode } from '../../consts';
 
 import { reactive, ref } from 'vue';
@@ -50,7 +52,7 @@ function setInputRef(el: unknown) {
 }
 
 // 抄送人表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 // 表单校验规则
 const formRules: Record<string, Rule[]> = reactive({

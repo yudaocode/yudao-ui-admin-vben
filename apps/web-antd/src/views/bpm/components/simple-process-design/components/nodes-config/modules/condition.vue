@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { Ref } from 'vue';
@@ -85,7 +86,7 @@ const formRules: Record<string, Rule[]> = reactive({
   ],
 });
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 /** 切换条件配置方式 */
 function changeConditionType() {

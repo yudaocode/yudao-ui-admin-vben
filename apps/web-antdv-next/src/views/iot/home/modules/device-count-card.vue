@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
 import type { IotStatisticsSummaryRespVO } from '#/api/iot/statistics';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
@@ -16,7 +18,7 @@ const props = defineProps<{
   statsData: IotStatisticsSummaryRespVO;
 }>();
 
-const deviceCountChartRef = ref();
+const deviceCountChartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(deviceCountChartRef);
 
 const hasData = computed(() => {

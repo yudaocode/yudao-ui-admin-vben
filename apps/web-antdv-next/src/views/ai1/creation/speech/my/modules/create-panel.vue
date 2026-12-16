@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { AiSpeechRespVO } from '#/api/ai1/creation/speech';
 import type { SpeechModel } from '#/views/ai1/utils';
@@ -45,7 +45,7 @@ const emit = defineEmits<{
   submitted: [id: number]; // 提交成功
 }>();
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const submitting = ref(false);
 const formData = reactive({
   modelId: undefined as number | undefined,
@@ -268,7 +268,11 @@ defineExpose({ fill });
           :class="textOverflow ? 'text-red-500' : 'text-gray-500'"
         >
           {{ textLength }}
-          {{ currentModel?.maxTextLength != null ? `/ ${currentModel?.maxTextLength}` : '' }}
+          {{
+            currentModel?.maxTextLength != null
+              ? `/ ${currentModel?.maxTextLength}`
+              : ''
+          }}
           {{
             currentModel?.textUnit === SPEECH_TEXT_UNIT_GBK
               ? 'GBK 字节（估算）'

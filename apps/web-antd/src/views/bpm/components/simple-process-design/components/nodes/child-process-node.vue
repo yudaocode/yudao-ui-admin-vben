@@ -38,14 +38,14 @@ const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
 );
 
 // 节点配置 Ref
-const nodeConfigRef = ref();
+const nodeConfigRef = ref<InstanceType<typeof ChildProcessNodeConfig>>();
 
 /** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeConfigRef.value.showChildProcessNodeConfig(currentNode.value);
+  nodeConfigRef.value?.showChildProcessNodeConfig(currentNode.value);
 }
 
 /** 删除节点。更新当前节点为孩子节点 */

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'antdv-next';
+
 import { computed, ref } from 'vue';
 
 import {
@@ -26,7 +28,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const listenerFormRef = ref();
+const listenerFormRef = ref<FormInstance>();
 
 const configForm = computed({
   get() {

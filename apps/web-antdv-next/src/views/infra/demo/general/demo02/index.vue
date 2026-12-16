@@ -1,5 +1,7 @@
 <!-- 示例分类树表页 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Demo02CategoryRespVO } from '#/api/infra/demo/demo02';
 
 import { onMounted, reactive, ref } from 'vue';
@@ -37,7 +39,7 @@ const queryParams = reactive({
   parentId: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref();
+const queryFormRef = ref<FormInstance>();
 const exportLoading = ref(false);
 
 /** 刷新列表 */
@@ -61,7 +63,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 

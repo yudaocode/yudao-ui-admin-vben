@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { Demo03Grade } from '#/api/infra/demo/demo03/normal';
@@ -9,7 +10,7 @@ import { Form, Input } from 'ant-design-vue';
 
 import { getDemo03GradeByStudentId } from '#/api/infra/demo/demo03/normal';
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03Grade>>({
   id: undefined,
   name: undefined,

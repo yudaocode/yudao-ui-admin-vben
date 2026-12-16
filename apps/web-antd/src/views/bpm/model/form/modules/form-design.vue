@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { BpmFormRespVO } from '#/api/bpm/form';
@@ -36,7 +37,7 @@ defineProps<{
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 const modelData = defineModel<any>();
 const formPreview = ref({

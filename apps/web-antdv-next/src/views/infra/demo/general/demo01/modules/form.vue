@@ -1,5 +1,7 @@
 <!-- 示例联系人新增和编辑表单 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Demo01ContactSaveReqVO } from '#/api/infra/demo/demo01';
 
 import { computed, ref } from 'vue';
@@ -26,7 +28,7 @@ const emit = defineEmits<{ success: [] }>();
 const title = computed(
   () => `${formData.value?.id ? '编辑' : '新增'}示例联系人`,
 );
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo01ContactSaveReqVO>>({
   id: undefined,
   name: undefined,

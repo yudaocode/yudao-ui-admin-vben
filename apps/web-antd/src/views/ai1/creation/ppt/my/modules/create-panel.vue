@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { AiPptGenerateReqVO } from '#/api/ai1/creation/ppt';
@@ -67,7 +68,7 @@ const FILE_MAX_SIZE_MB = 10; // 材料最大大小
 
 type Duration = keyof typeof DURATION_PAGE_COUNTS;
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({
   mode: AiPptModeEnum.DETAILED,
   language: AiPptLanguageEnum.ZH_CN,

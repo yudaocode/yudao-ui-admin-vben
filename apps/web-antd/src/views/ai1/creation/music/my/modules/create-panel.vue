@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { UploadRequestOption } from 'ant-design-vue/lib/vc-upload/interface';
 
@@ -55,7 +56,7 @@ const emit = defineEmits<{
 
 const MAX_UPLOAD_MB = 50; // 上传音频的大小上限
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({
   generateMode: AiMusicGenerateModeEnum.INSPIRATION,
   modelId: undefined as number | undefined,

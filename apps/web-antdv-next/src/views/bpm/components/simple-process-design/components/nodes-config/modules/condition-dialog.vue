@@ -26,7 +26,7 @@ const conditionData = ref<{
   conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
 });
 
-const conditionRef = ref(); // 条件表单 Ref
+const conditionRef = ref<InstanceType<typeof Condition>>(); // 条件表单 Ref
 
 const [Modal, modalApi] = useVbenModal<FormTriggerSetting>({
   title: '条件配置',

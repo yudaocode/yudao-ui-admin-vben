@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Demo03StudentErpRespVO } from '#/api/infra/demo/demo03/erp';
 
 import { onMounted, reactive, ref } from 'vue';
@@ -56,7 +58,7 @@ const queryParams = reactive({
   description: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref();
+const queryFormRef = ref<FormInstance>();
 const exportLoading = ref(false);
 
 /** 查询列表 */
@@ -83,7 +85,7 @@ function handleQuery() {
 
 /** 重置按钮操作 */
 function resetQuery() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 

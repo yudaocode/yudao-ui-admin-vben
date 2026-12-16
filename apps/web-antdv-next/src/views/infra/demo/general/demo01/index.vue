@@ -1,5 +1,7 @@
 <!-- 示例联系人列表页 -->
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Demo01ContactRespVO } from '#/api/infra/demo/demo01';
 
 import { onMounted, reactive, ref } from 'vue';
@@ -46,7 +48,7 @@ const queryParams = reactive({
   sex: undefined,
   createTime: undefined,
 });
-const queryFormRef = ref();
+const queryFormRef = ref<FormInstance>();
 const exportLoading = ref(false);
 
 /** 刷新列表 */
@@ -73,7 +75,7 @@ function handleQuery() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  queryFormRef.value.resetFields();
+  queryFormRef.value?.resetFields();
   handleQuery();
 }
 

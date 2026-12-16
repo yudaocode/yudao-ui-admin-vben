@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
@@ -54,7 +54,7 @@ defineOptions({ name: 'OaTravelReimbursementForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const formData = ref<OaTravelReimbursementRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({

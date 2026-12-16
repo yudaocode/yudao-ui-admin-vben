@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { Ref } from 'vue';
 
@@ -84,7 +84,7 @@ const formRules: FormRules = reactive({
   ],
 });
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 /** 切换条件配置方式 */
 function changeConditionType() {

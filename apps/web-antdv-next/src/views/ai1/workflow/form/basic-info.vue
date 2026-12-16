@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import { ref } from 'vue';
 
@@ -12,7 +12,7 @@ import { Form, FormItem, Input, Select, TextArea } from 'antdv-next';
 defineOptions({ name: 'AiWorkflowBasicInfo' });
 
 const modelData = defineModel<any>(); // 工作流表单
-const formRef = ref(); // 表单引用
+const formRef = ref<FormInstance>(); // 表单引用
 const rules: Record<string, Rule[]> = {
   code: [{ required: true, message: '流程标识不能为空', trigger: 'blur' }],
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],

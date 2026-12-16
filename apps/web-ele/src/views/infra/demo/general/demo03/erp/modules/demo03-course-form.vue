@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormRules } from 'element-plus';
+import type { FormInstance, FormRules } from 'element-plus';
 
 import type { Demo03Course } from '#/api/infra/demo/demo03/erp';
 
@@ -23,7 +23,7 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['学生课程']);
 });
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03Course>>({
   id: undefined,
   studentId: undefined,

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type { Ref } from 'vue';
 
 import { ref } from 'vue';
@@ -22,7 +24,7 @@ const props = defineProps<{
 const emits = defineEmits<{ 'update:modelValue': [value: any] }>();
 const thingModelParams = useVModel(props, 'modelValue', emits) as Ref<any[]>;
 
-const paramFormRef = ref();
+const paramFormRef = ref<FormInstance>();
 const formData = ref<any>(buildEmptyFormData());
 
 const [Modal, modalApi] = useVbenModal({

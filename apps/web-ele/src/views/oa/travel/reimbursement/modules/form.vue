@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaTravelApplyRespVO } from '#/api/oa/travel/apply';
 import type {
@@ -45,7 +47,7 @@ defineOptions({ name: 'OaTravelReimbursementForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false);
 const formData = ref<OaTravelReimbursementRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive({

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Rule } from 'antdv-next';
+import type { FormInstance, Rule } from 'antdv-next';
 
 import type { AiDramaProjectDetailRespVO } from '#/api/ai1/creation/drama/project';
 import type { AiMusicRespVO } from '#/api/ai1/creation/music';
@@ -48,7 +48,7 @@ const generating = ref(false);
 const list = ref<AiMusicRespVO[]>([]); // 我的 AI 音乐
 const models = ref<AiModelRespVO[]>([]); // 音乐模型
 const storyboardIds = ref<number[]>([]); // 选用时使用的镜头
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = reactive({
   modelId: undefined as number | undefined,
   prompt: '',
@@ -108,6 +108,7 @@ function draftPrompt() {
 
 /** 生成音乐 */
 async function handleGenerate() {
+  if (!formRef.value) return;
   await formRef.value.validate();
   generating.value = true;
   try {

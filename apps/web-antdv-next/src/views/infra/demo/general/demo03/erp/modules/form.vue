@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'antdv-next';
+
 import type {
   Demo03StudentErpRespVO,
   Demo03StudentErpSaveReqVO,
@@ -24,7 +26,7 @@ import { $t } from '#/locales';
 type Rule = any;
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03StudentErpSaveReqVO>>({
   id: undefined,
   name: undefined,

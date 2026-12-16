@@ -43,7 +43,7 @@ const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   BpmNodeTypeEnum.START_USER_NODE,
 );
 
-const nodeSetting = ref();
+const nodeSetting = ref<InstanceType<typeof StartUserNodeConfig>>();
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: TaskListModal,
@@ -64,7 +64,7 @@ function nodeClick() {
         .open();
     }
   } else {
-    nodeSetting.value.showStartUserNodeConfig(currentNode.value);
+    nodeSetting.value?.showStartUserNodeConfig(currentNode.value);
   }
 }
 </script>

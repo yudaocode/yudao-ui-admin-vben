@@ -38,7 +38,7 @@ const isStock = computed(() => props.formType === 'stock'); // 是否为上架�
 const detailMap = reactive<Record<number, MesWmProductReceiptDetailRespVO[]>>(
   {},
 ); // 已展开行的上架明细缓存
-const barcodeDetailRef = ref();
+const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
 const [LineFormModal, lineFormModalApi] = useVbenModal({
   connectedComponent: LineForm,

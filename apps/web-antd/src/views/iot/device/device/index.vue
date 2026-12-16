@@ -49,7 +49,7 @@ const router = useRouter();
 const products = ref<IotProductRespVO[]>([]);
 const deviceGroups = ref<IotDeviceGroupRespVO[]>([]);
 const viewMode = ref<'card' | 'list'>('card');
-const cardViewRef = ref();
+const cardViewRef = ref<InstanceType<typeof DeviceCardView>>();
 const checkedIds = ref<number[]>([]);
 
 const [DeviceFormModal, deviceFormModalApi] = useVbenModal({

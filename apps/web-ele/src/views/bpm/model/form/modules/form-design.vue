@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormItemRule } from 'element-plus';
+import type { FormInstance, FormItemRule } from 'element-plus';
 
 import type { BpmFormRespVO } from '#/api/bpm/form';
 
@@ -36,7 +36,7 @@ defineProps<{
 
 useFormCreate(); // 按需安装 form-create，需在渲染表单之前
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 
 const modelData = defineModel<any>();
 const formPreview = ref({

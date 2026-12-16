@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { SelectValue } from 'ant-design-vue/es/select';
 
@@ -54,7 +55,7 @@ const [DeptSelectModalComp, deptSelectModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const modelData = defineModel<any>();
 
 const selectedStartUsers = ref<UserSimpleRespVO[]>([]);

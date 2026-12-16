@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { FormInstance, UploadProps } from 'element-plus';
+import type { FormInstance, UploadInstance, UploadProps } from 'element-plus';
 
 import type { UploadData } from './upload';
 
@@ -58,7 +58,7 @@ const uploadData: UploadData = reactive({
 });
 
 const uploadFormRef = ref<FormInstance | null>(null);
-const uploadVideoRef = ref<any>(null);
+const uploadVideoRef = ref<null | UploadInstance>(null);
 
 /** 上传视频 */
 async function submitVideo() {

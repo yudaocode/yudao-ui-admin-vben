@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { Demo03Course } from '#/api/infra/demo/demo03/erp';
@@ -23,7 +24,7 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['学生课程']);
 });
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03Course>>({
   id: undefined,
   studentId: undefined,

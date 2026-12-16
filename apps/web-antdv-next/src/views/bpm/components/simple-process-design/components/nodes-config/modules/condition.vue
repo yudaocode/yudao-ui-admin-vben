@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { FormInstance } from 'antdv-next';
+
 import type { Ref } from 'vue';
 
 import { computed, inject, reactive, ref } from 'vue';
@@ -91,7 +93,7 @@ const formRules: Record<string, Rule[]> = reactive({
   ],
 });
 
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 /** 切换条件配置方式 */
 function changeConditionType() {

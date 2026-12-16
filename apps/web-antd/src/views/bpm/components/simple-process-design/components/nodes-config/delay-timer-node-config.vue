@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 
 import type { SimpleFlowNode } from '../../consts';
@@ -50,7 +51,7 @@ function setInputRef(el: unknown) {
   inputRef.value = el as HTMLInputElement | null;
 }
 // 抄送人表单配置
-const formRef = ref(); // 表单 Ref
+const formRef = ref<FormInstance>(); // 表单 Ref
 
 // 表单校验规则
 const formRules: Record<string, Rule[]> = reactive({

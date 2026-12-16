@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
 import type { HrmHrHomeStatisticsSalarySurvey } from '#/api/hrm/home';
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
@@ -25,7 +27,7 @@ const canQuerySalary = hasAccessByCodes(['hrm:salary:month-record:query']);
 const canOpenSalary = computed(
   () => canQuerySalary && !!props.survey?.monthRecordId,
 );
-const chartRef = ref();
+const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 const surveyItems = computed(() => [

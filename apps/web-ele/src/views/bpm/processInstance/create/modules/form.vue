@@ -93,7 +93,7 @@ const bpmnXML = ref('');
 const simpleJson = ref<string | undefined>(undefined);
 
 // @ts-expect-error unused
-const timelineRef = ref<any>();
+const timelineRef = ref<InstanceType<typeof ProcessInstanceTimeline>>();
 const activeTab = ref('form');
 const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
 const processInstanceStartLoading = ref(false);

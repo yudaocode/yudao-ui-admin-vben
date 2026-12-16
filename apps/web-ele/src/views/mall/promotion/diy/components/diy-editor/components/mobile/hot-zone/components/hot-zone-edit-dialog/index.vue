@@ -164,12 +164,12 @@ function setHeight(item: HotZoneItemProperty, height: number) {
 }
 
 const activeHotZone = ref<HotZoneItemProperty>();
-const appLinkDialogRef = ref();
+const appLinkDialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>();
 
 /** 显示 App 链接选择对话框 */
 function handleShowAppLinkDialog(hotZone: HotZoneItemProperty) {
   activeHotZone.value = hotZone;
-  appLinkDialogRef.value.open(hotZone.url);
+  appLinkDialogRef.value?.open(hotZone.url);
 }
 
 /** 处理 App 链接选择变更 */

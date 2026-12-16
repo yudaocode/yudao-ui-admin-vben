@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
   OaTravelApplyItem,
@@ -42,7 +44,7 @@ defineOptions({ name: 'OaTravelApplyForm' });
 
 const emit = defineEmits(['success']);
 
-const formRef = ref();
+const formRef = ref<FormInstance>();
 const formLoading = ref(false); // 表单加载及保存状态
 const formData = ref<OaTravelApplyRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive({

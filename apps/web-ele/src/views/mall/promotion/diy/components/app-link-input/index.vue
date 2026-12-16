@@ -20,7 +20,7 @@ const emit = defineEmits<{
   'update:modelValue': [link: string];
 }>();
 
-const dialogRef = ref(); // 选择对话框
+const dialogRef = ref<InstanceType<typeof AppLinkSelectDialog>>(); // 选择对话框
 
 const appLink = ref(''); // 当前的链接
 
