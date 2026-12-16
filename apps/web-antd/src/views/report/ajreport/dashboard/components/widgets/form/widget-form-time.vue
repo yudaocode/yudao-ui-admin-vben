@@ -65,9 +65,9 @@ const presets = computed(() => {
     };
   });
 });
-const handleOpenChange = (open: boolean) => {
+function handleOpenChange(open: boolean) {
   if (open) openTick.value++;
-};
+}
 
 const pickerDisabledDate = computed(() => {
   const disabledDate = props.disabledDate;
@@ -77,11 +77,11 @@ const pickerDisabledDate = computed(() => {
 }); // 可选范围：运行时按 Date 判断，antd 传入的是 dayjs
 
 /** 选中、清空：先回写值，再通知运行时校验范围、联动；清空时值为 null */
-const handleChange = (value: unknown) => {
+function handleChange(value: unknown) {
   const next = Array.isArray(value) ? (value as string[]) : null;
   emit('update:modelValue', next ?? '');
   emit('change', next);
-};
+}
 </script>
 
 <template>

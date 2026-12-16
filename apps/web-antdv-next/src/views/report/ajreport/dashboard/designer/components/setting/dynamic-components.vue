@@ -72,15 +72,15 @@ const setCode = computed(() => {
   return code;
 }); // 当前选中数据集的编码
 
-const loadDataSet = async () => {
+async function loadDataSet() {
   try {
     dataSet.value = await DataSetApi.getSimpleDataSetList();
   } catch {
     // 失败时宿主请求封装已提示，下拉框保持原样
   }
-};
+}
 
-const selectDataSet = async () => {
+async function selectDataSet() {
   // 宿主按 setCode 取数据集（get-by-code 只返回最少字段：参数、字段名集合）
   const owner = props.formData;
   const code = setCode.value;
@@ -110,18 +110,18 @@ const selectDataSet = async () => {
     sampleFields.value.includes(item.field),
   );
   loadedSetCode.value = code;
-};
+}
 
 /** 用户在下拉框里换了数据集 */
-const handleDataSetChange = (val: any) => {
+function handleDataSetChange(val: any) {
   // antd 的 Select 是受控展示，选中值在这里写回
   dataSetValue.value = val || '';
   dirty.value = true;
   selectDataSet();
-};
+}
 
 /** 点「刷新」：把数据集、参数和字段用途回传 */
-const saveDataBtn = () => {
+function saveDataBtn() {
   dirty.value = false;
   const contextData: Record<string, any> = {};
   for (let i = 0; i < userNameList.value.length; i++) {
@@ -147,19 +147,19 @@ const saveDataBtn = () => {
   }
   emit('update:formData', value);
   emit('change', value);
-};
+}
 
 /**
  * 字段用途下拉的显示值：只读 chartProperties 的自有键。字段名恰为 constructor 时不读到继承的函数；
  * 恰为 hasOwnProperty 时响应式代理返回的是 Vue 的方法，故读原始对象，用 in 让模板跟随该字段的增删改
  */
-const getProperty = (field: string) => {
+function getProperty(field: string) {
   const current = toRaw(chartProperties.value);
   return field in chartProperties.value &&
     Object.prototype.hasOwnProperty.call(current, field)
     ? current[field]
     : undefined;
-};
+}
 
 /**
  * 标量取数（chartType widget-text：文本、跑马灯、翻牌器、二维码、仪表盘）只显示一个字段：多个映射时取数按最后一个生效，
@@ -167,7 +167,7 @@ const getProperty = (field: string) => {
  */
 const isSingleField = computed(() => props.chartType === 'widget-text');
 
-const selectParams = (val: string, key: string) => {
+function selectParams(val: string, key: string) {
   dirty.value = true;
   if (!val) {
     Reflect.deleteProperty(chartProperties.value, key);
@@ -176,22 +176,22 @@ const selectParams = (val: string, key: string) => {
   } else {
     chartProperties.value[key] = val;
   }
-};
+}
 
 /** 字段显示名输入框的值 */
 const getAlias = (field: string) =>
   fieldAliases.value.find((item) => item.field === field)?.alias || '';
 
 /** 改字段显示名：清空时去掉这条映射（按原字段名显示） */
-const setAlias = (field: string, alias: string) => {
+function setAlias(field: string, alias: string) {
   dirty.value = true;
   const rest = fieldAliases.value.filter((item) => item.field !== field);
   fieldAliases.value = alias ? [...rest, { field, alias }] : rest;
-};
+}
 
-const getDictKey = () => {
+function getDictKey() {
   return props.dictKey == null ? 'CHART_PROPERTIES' : props.dictKey;
-};
+}
 
 const dictOptions = computed(() => dictData[getDictKey()] || []); // 字段用途下拉：配置里 dictKey 指定的那组图表属性，没配用 CHART_PROPERTIES；组名不存在时为空
 
@@ -209,7 +209,7 @@ const dictSelectOptions = computed(() =>
  * 此时点「刷新」会把上一个组件的数据集和字段映射写进当前组件、带进取数请求。
  * 等待返回后若已选中其他组件（props.formData 换了），本次回显属于原组件，不再写面板，由新组件的回显接管
  */
-const echoDataSet = async (val: any) => {
+async function echoDataSet(val: any) {
   const code = val?.setCode;
   dataSetValue.value = '';
   userNameList.value = [];
@@ -237,9 +237,9 @@ const echoDataSet = async (val: any) => {
   } finally {
     if (val === props.formData) echoing.value = false;
   }
-};
+}
 
-const echoDynamicData = (val: any) => {
+function echoDynamicData(val: any) {
   // 旧数据、刚选数据集未点「刷新」时，contextData、chartProperties 可能不存在
   // 复制原始对象：经响应式代理读字段，字段名恰为 hasOwnProperty 时拿到的是 Vue 的方法
   const properties = cloneDeep(toRaw(val.chartProperties)) || {};
@@ -259,7 +259,7 @@ const echoDynamicData = (val: any) => {
     }
   }
   // 字段用途的下拉直接读上面保存的 chartProperties（见 getProperty），不残留其他组件、其他数据集的选择
-};
+}
 
 watch(
   () => props.formData,
@@ -274,13 +274,13 @@ watch(
  * 有修改但「刷新」不可用时（回显中、新选数据集的参数和字段还没回填或取失败）不回传，返回 false，由保存提示并中止；
  * 没有修改、或已回传时返回 true。面板随组件重建（见设计器 dataPanelOwner），回传的修改只属于当前组件
  */
-const applyPending = (): boolean => {
+function applyPending(): boolean {
   if (!dirty.value) return true;
   if (echoing.value || !setCode.value || setCode.value !== loadedSetCode.value)
     return false;
   saveDataBtn();
   return true;
-};
+}
 
 const pendingDataAppliers = inject(PENDING_DATA_APPLIERS_KEY, undefined);
 

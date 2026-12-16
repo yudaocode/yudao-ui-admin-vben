@@ -44,13 +44,13 @@ const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 /** 计算环比百分比 */
-const calculateRelativeRate = (value?: number, reference?: number): string => {
+function calculateRelativeRate(value?: number, reference?: number): string {
   const refValue = Number(reference || 0);
   return formatRatioAsPercent(Number(value || 0) - refValue, refValue);
-};
+}
 
 /** 处理日期范围变化 */
-const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
+function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
   if (times?.length !== 2) {
     loadTradeTrendData();
     return;
@@ -67,7 +67,7 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
 
   // 查询数据
   loadTradeTrendData();
-};
+}
 
 /** 处理交易状况查询 */
 async function loadTradeTrendData() {

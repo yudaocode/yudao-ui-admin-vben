@@ -27,14 +27,15 @@ const witchTaskComponent = ref();
 const bpmnElement = ref();
 
 const bpmnInstances = () => (window as any).bpmnInstances;
-const changeTaskAsync = () => {
+
+function changeTaskAsync() {
   if (!taskConfigForm.value.asyncBefore && !taskConfigForm.value.asyncAfter) {
     taskConfigForm.value.exclusive = false;
   }
   bpmnInstances().modeling.updateProperties(bpmnInstances().bpmnElement, {
     ...taskConfigForm.value,
   });
-};
+}
 
 watch(
   () => props.id,

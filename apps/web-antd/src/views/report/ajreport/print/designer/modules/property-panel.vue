@@ -211,13 +211,13 @@ const groups = computed(() => {
 const emitOption = (key: string, value: any) => emit('option', key, value);
 
 /** 修改图片地址：不安全的地址提示并忽略 */
-const handleImageSrc = (value: string) => {
+function handleImageSrc(value: string) {
   if (!isSafeImageSrc(value)) {
     message.warning('图片地址只允许本站路径、http(s) 或栅格图片 data URL');
     return;
   }
   emitOption('src', value);
-};
+}
 
 // 字段下拉：选项之外的字段输入后按回车或失焦提交
 const searchText = ref('');
@@ -225,24 +225,27 @@ const matchOption = (input: string, option?: Record<string, any>) =>
   String(option?.label ?? '')
     .toLowerCase()
     .includes(input.toLowerCase());
-const handleFieldChange = (value: any) => {
+
+function handleFieldChange(value: any) {
   searchText.value = '';
   emitOption('field', value ?? '');
-};
-const commitSearch = () => {
+}
+
+function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
   if (text && text !== (props.selection?.options.field || '')) {
     emitOption('field', text);
   }
-};
-const handleFieldKeydown = (event: KeyboardEvent) => {
+}
+
+function handleFieldKeydown(event: KeyboardEvent) {
   if (event.key !== 'Enter' || !searchText.value) return;
   const hasMatch = props.fieldOptions.some((item) =>
     matchOption(searchText.value, item),
   );
   if (!hasMatch) commitSearch();
-};
+}
 
 // ========== 纸张与面板 ==========
 
@@ -284,39 +287,39 @@ const paperPresetKey = computed(
 ); // 当前宽高对应的常用纸张；不匹配时为空，显示「自定义」
 
 /** 选择常用纸张：写回宽高 */
-const handlePaperPreset = (key: any) => {
+function handlePaperPreset(key: any) {
   const preset = PRINT_PAPER_PRESETS.find((item) => item.key === key);
   if (preset) emit('panel', { width: preset.width, height: preset.height });
-};
+}
 
 /** 修改页码格式：只允许文字与页码占位符，清空时回到默认格式 */
-const handlePaperNumberFormat = (value: string) => {
+function handlePaperNumberFormat(value: string) {
   if (value && !isSafePaperNumberFormat(value)) {
     message.warning(`页码格式只允许文字与 \${paperNo}、\${paperCount} 占位符`);
     return;
   }
   emit('panel', { paperNumberFormat: value || undefined });
-};
+}
 
 const watermark = computed<Record<string, any>>(
   () => props.panelOptions.watermarkOptions || {},
 );
 /** 修改水印：去掉未设置的项；没有水印文字时整体移除水印 */
-const setWatermark = (patch: Record<string, any>) => {
+function setWatermark(patch: Record<string, any>) {
   const next = { ...watermark.value, ...patch };
   Object.keys(next).forEach(
     (key) => next[key] === undefined && Reflect.deleteProperty(next, key),
   );
   emit('panel', { watermarkOptions: next.content ? next : undefined });
-};
+}
 
 const layout = computed<Record<string, any>>(
   () => props.panelOptions.panelLayoutOptions || {},
 );
 /** 修改面板排列：与已有排列项合并 */
-const setLayout = (patch: Record<string, any>) => {
+function setLayout(patch: Record<string, any>) {
   emit('panel', { panelLayoutOptions: { ...layout.value, ...patch } });
-};
+}
 </script>
 
 <template>

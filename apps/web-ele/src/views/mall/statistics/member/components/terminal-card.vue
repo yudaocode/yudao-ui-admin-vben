@@ -21,7 +21,7 @@ const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 /** 按照终端，查询会员统计列表 */
-const loadMemberTerminalStatisticsList = async () => {
+async function loadMemberTerminalStatisticsList() {
   loading.value = true;
   try {
     const list = await getMemberTerminalStatisticsList();
@@ -40,7 +40,7 @@ const loadMemberTerminalStatisticsList = async () => {
   } finally {
     loading.value = false;
   }
-};
+}
 
 /** 初始化 */
 onMounted(loadMemberTerminalStatisticsList);

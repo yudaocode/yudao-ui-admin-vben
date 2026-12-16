@@ -26,10 +26,11 @@ const max = Revoke.MAX;
 const reversed = computed(() => props.items.toReversed());
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const formatTime = (time: number) => {
+
+function formatTime(time: number) {
   const date = new Date(time);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-};
+}
 </script>
 
 <template>

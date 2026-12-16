@@ -20,7 +20,7 @@ defineOptions({ name: 'ProductRankCard' });
 const searchTimes = ref<string[]>([]);
 
 /** 处理日期范围变化 */
-const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
+function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
   if (times?.length !== 2) {
     return;
   }
@@ -32,7 +32,7 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
   if (typeof gridApi.grid?.commitProxy === 'function') {
     gridApi.query();
   }
-};
+}
 
 const columns: VxeTableGridOptions['columns'] = [
   { field: 'spuId', title: '商品 ID', minWidth: 100 },

@@ -54,7 +54,7 @@ interface Rgba {
  * 不认识的值返回 null。规范化结果是 #rrggbb 或 rgba(r, g, b, a)
  */
 let parseContext: CanvasRenderingContext2D | null | undefined;
-const parseColor = (value: string): null | Rgba => {
+function parseColor(value: string): null | Rgba {
   const text = value?.trim();
   if (!text) return null;
   if (parseContext === undefined) {
@@ -81,7 +81,7 @@ const parseColor = (value: string): null | Rgba => {
     .split(',')
     .map((part) => Number(part.trim()));
   return { r, g, b, a };
-};
+}
 
 const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
 
@@ -112,37 +112,37 @@ watch(
 );
 
 /** 输入框回车或失焦、取色面板选定后回传 */
-const changeColor = (val?: null | string) => {
+function changeColor(val?: null | string) {
   colorValue.value = val || '';
   emit('update:value', colorValue.value);
   emit('change', colorValue.value);
-};
+}
 
 /** 改 RGB 时保留原透明度 */
-const handlePickRgb = (hex: string) => {
+function handlePickRgb(hex: string) {
   const picked = parseColor(hex);
   if (!picked) return;
   changeColor(formatRgba({ ...picked, a: current.value.a }));
-};
+}
 
 /** 调整透明度，RGB 不变 */
-const handleAlphaChange = (value: [number, number] | number) => {
+function handleAlphaChange(value: [number, number] | number) {
   const percent = Array.isArray(value) ? value[0] : value;
   changeColor(formatRgba({ ...current.value, a: percent / 100 }));
-};
+}
 
 /** 预设色（不透明） */
-const handlePreset = (hex: string) => {
+function handlePreset(hex: string) {
   const picked = parseColor(hex);
   if (picked) changeColor(formatRgba(picked));
-};
+}
 
 /** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值 */
-const handleInputChange = (event: Event) => {
+function handleInputChange(event: Event) {
   if (event.type === 'click' && !colorValue.value) {
     changeColor('');
   }
-};
+}
 </script>
 
 <template>

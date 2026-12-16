@@ -83,9 +83,9 @@ const handleImportRequest = (options: UploadRequestOptions) =>
   props.importRequest(options.file);
 
 /** 导入结束后清空已选文件（:limit="1"，不清空就选不了下一个） */
-const clearImportFiles = () => {
+function clearImportFiles() {
   uploadRef.value?.clearFiles();
-};
+}
 
 defineExpose({ clearImportFiles });
 </script>

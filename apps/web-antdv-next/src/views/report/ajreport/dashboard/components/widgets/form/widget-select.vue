@@ -33,10 +33,10 @@ const selectValue = computed(() =>
 ); // 运行时用 '' 表示未选；antd 的下拉框只有 undefined 才显示占位文字
 
 /** 选中（含清空）：先回写值，再通知运行时联动 */
-const handleChange = (value: any) => {
+function handleChange(value: any) {
   emit('update:modelValue', value);
   emit('change', value);
-};
+}
 
 /** 单选按钮组的 change 参数是事件，取其中的值 */
 const handleRadioChange = (event: any) => handleChange(event?.target?.value);

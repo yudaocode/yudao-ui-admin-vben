@@ -30,7 +30,8 @@ const formData = ref();
 const otherExtensions = ref();
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
-const resetFormList = () => {
+
+function resetFormList() {
   bpmnELement.value = bpmnInstances().bpmnElement;
   formKey.value = bpmnELement.value.businessObject.formKey;
   // if (formKey.value?.length > 0) {
@@ -59,13 +60,15 @@ const resetFormList = () => {
 
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions();
-};
-const updateElementFormKey = () => {
+}
+
+function updateElementFormKey() {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     formKey: formKey.value,
   });
-};
-const _updateElementBusinessKey = () => {
+}
+
+function _updateElementBusinessKey() {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnELement.value),
     formData.value,
@@ -73,9 +76,9 @@ const _updateElementBusinessKey = () => {
       businessKey: businessKey.value,
     },
   );
-};
+}
 
-const updateElementExtensions = () => {
+function updateElementExtensions() {
   // 更新回扩展元素
   const newElExtensionElements = bpmnInstances().moddle.create(
     `bpmn:ExtensionElements`,
@@ -87,7 +90,7 @@ const updateElementExtensions = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnELement.value), {
     extensionElements: newElExtensionElements,
   });
-};
+}
 
 const formList = ref<any[]>([]); // 流程表单的下拉框的数据
 const formOptions = computed(() => {
@@ -95,12 +98,6 @@ const formOptions = computed(() => {
     value: form.id,
     label: form.name,
   }));
-});
-
-/** 初始化 */
-onMounted(async () => {
-  formList.value = await getSimpleFormList();
-  formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
 });
 
 watch(
@@ -114,6 +111,12 @@ watch(
   },
   { immediate: true },
 );
+
+/** 初始化 */
+onMounted(async () => {
+  formList.value = await getSimpleFormList();
+  formKey.value = formKey.value ? parseId(formKey.value as string) : undefined;
+});
 </script>
 
 <template>

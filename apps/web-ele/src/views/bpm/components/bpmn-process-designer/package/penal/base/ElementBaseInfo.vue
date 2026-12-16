@@ -41,7 +41,8 @@ const bpmnInstances = () =>
       updateProperties: (element: any, properties: any) => void;
     };
   };
-const resetBaseInfo = () => {
+
+function resetBaseInfo() {
   // console.log(window, 'window');
   // console.log(bpmnElement.value, 'bpmnElement');
 
@@ -55,8 +56,9 @@ const resetBaseInfo = () => {
 
   // elementBaseInfo.value = JSON.parse(JSON.stringify(bpmnElement.value.businessObject))
   // console.log(elementBaseInfo.value, 'elementBaseInfo22222222222')
-};
-const handleKeyUpdate = (value: any) => {
+}
+
+function handleKeyUpdate(value: any) {
   // 校验 value 的值，只有 XML NCName 通过的情况下，才进行赋值。否则，会导致流程图报错，无法绘制的问题
   if (!value) {
     return;
@@ -75,9 +77,9 @@ const handleKeyUpdate = (value: any) => {
   setTimeout(() => {
     updateBaseInfo('id');
   }, 100);
-};
+}
 
-const handleNameUpdate = (value: any) => {
+function handleNameUpdate(value: any) {
   // console.log(elementBaseInfo, 'elementBaseInfo');
   if (!value) {
     return;
@@ -89,13 +91,14 @@ const handleNameUpdate = (value: any) => {
   setTimeout(() => {
     updateBaseInfo('name');
   }, 100);
-};
+}
+
 // const handleDescriptionUpdate=(value)=> {
 // TODO 芋艿：documentation 暂时无法修改，后续在看看
 // this.elementBaseInfo['documentation'] = value;
 // this.updateBaseInfo('documentation');
 // }
-const updateBaseInfo = (key: string) => {
+function updateBaseInfo(key: string) {
   // console.log(key, 'key');
   // 触发 elementBaseInfo 对应的字段
   const attrObj: Record<string, any> = Object.create(null);
@@ -131,7 +134,7 @@ const updateBaseInfo = (key: string) => {
       attrObj,
     );
   }
-};
+}
 
 watch(
   () => props.businessObject,

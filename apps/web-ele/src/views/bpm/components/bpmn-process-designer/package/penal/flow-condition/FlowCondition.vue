@@ -64,7 +64,7 @@ const resetFlowCondition = () => {
   }
 };
 
-const updateFlowType = (flowType: any) => {
+function updateFlowType(flowType: any) {
   // 正常条件类
   if (flowType === 'condition') {
     flowConditionRef.value = bpmnInstances().moddle.create(
@@ -97,7 +97,7 @@ const updateFlowType = (flowType: any) => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     conditionExpression: null,
   });
-};
+}
 
 const updateFlowCondition = () => {
   const { conditionType, scriptType, body, resource, language } =
@@ -129,13 +129,6 @@ const updateFlowCondition = () => {
   });
 };
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  bpmnElement.value = null;
-  bpmnElementSource.value = null;
-  bpmnElementSourceRef.value = null;
-});
-
 watch(
   () => props.businessObject,
   (_) => {
@@ -148,6 +141,13 @@ watch(
     immediate: true,
   },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null;
+  bpmnElementSource.value = null;
+  bpmnElementSourceRef.value = null;
+});
 </script>
 
 <template>

@@ -25,7 +25,7 @@ const bpmnElement = ref();
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetTaskForm = () => {
+function resetTaskForm() {
   for (const key in defaultTaskForm.value) {
     scriptTaskForm.value[key] =
       bpmnElement.value?.businessObject[
@@ -35,8 +35,9 @@ const resetTaskForm = () => {
   scriptTaskForm.value.scriptType = scriptTaskForm.value.script
     ? 'inline'
     : 'external';
-};
-const updateElementTask = () => {
+}
+
+function updateElementTask() {
   const taskAttr = Object.create(null);
   taskAttr.scriptFormat = scriptTaskForm.value.scriptFormat || null;
   taskAttr.resultVariable = scriptTaskForm.value.resultVariable || null;
@@ -48,12 +49,7 @@ const updateElementTask = () => {
     taskAttr.script = null;
   }
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), taskAttr);
-};
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  bpmnElement.value = null;
-});
+}
 
 watch(
   () => props.id,
@@ -65,6 +61,11 @@ watch(
   },
   { immediate: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null;
+});
 </script>
 
 <template>

@@ -20,14 +20,14 @@ async function load(studentId: number) {
 }
 
 /** 添加学生课程 */
-const handleAdd = async () => {
+async function handleAdd() {
   await tableRef.value?.insertAt({} as Demo03Course, -1);
-};
+}
 
 /** 移除学生课程 */
-const handleRemove = async (row: Demo03Course) => {
+async function handleRemove(row: Demo03Course) {
   await tableRef.value?.remove(row);
-};
+}
 
 /** 获取当前课程，新增课程不提交表格生成的临时编号 */
 function getData(): Demo03Course[] {

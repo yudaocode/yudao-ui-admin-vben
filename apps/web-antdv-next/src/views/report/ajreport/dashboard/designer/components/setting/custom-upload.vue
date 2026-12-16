@@ -23,13 +23,13 @@ const uploadImgUrl = ref(props.value);
 const fileInputRef = ref<HTMLInputElement>();
 
 /** 回传当前地址 */
-const emitValue = () => {
+function emitValue() {
   emit('update:value', uploadImgUrl.value);
   emit('change', uploadImgUrl.value);
-};
+}
 
 /** 选择文件后：只接受图片 */
-const getImages = (event: Event) => {
+function getImages(event: Event) {
   const file = (event.target as HTMLInputElement).files![0];
   if (!file) return;
   const type = file.type.split('/')[0];
@@ -38,10 +38,10 @@ const getImages = (event: Event) => {
   } else {
     message.warning('只能上传图片格式');
   }
-};
+}
 
 /** 上传走宿主文件服务，直接使用返回的完整地址 */
-const upload = async (file: File) => {
+async function upload(file: File) {
   let res;
   try {
     // 只用到 file、filename 两项，源 el-upload 的其余回调这里没有
@@ -55,24 +55,24 @@ const upload = async (file: File) => {
   }
   uploadImgUrl.value = res.data;
   emitValue();
-};
+}
 
 /** 手动输入或清空地址（失焦、回车、点清除时提交，输入中不 trim） */
-const changeInput = () => {
+function changeInput() {
   const val = (uploadImgUrl.value || '').trim();
   uploadImgUrl.value = val;
   if (!val && fileInputRef.value) {
     fileInputRef.value.value = '';
   }
   emitValue();
-};
+}
 
 /** 点清除图标（事件类型为 click）时立即提交空值 */
-const handleChange = (event: Event) => {
+function handleChange(event: Event) {
   if (event.type === 'click' && !uploadImgUrl.value) {
     changeInput();
   }
-};
+}
 </script>
 <template>
   <div>

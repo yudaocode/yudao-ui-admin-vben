@@ -45,7 +45,7 @@ const bpmnElementListeners = ref();
 const listenerFormRef = ref();
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetListenersList = () => {
+function resetListenersList() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) return;
 
@@ -64,9 +64,10 @@ const resetListenersList = () => {
   elementListenersList.value = bpmnElementListeners.value.map((listener: any) =>
     initListenerType(listener),
   );
-};
+}
+
 // 打开 监听器详情 侧边栏
-const openListenerForm = (listener: any, index: number) => {
+function openListenerForm(listener: any, index: number) {
   if (listener) {
     listenerForm.value = initListenerForm(listener);
     editingListenerIndex.value = index;
@@ -89,16 +90,17 @@ const openListenerForm = (listener: any, index: number) => {
       listenerFormRef.value.clearValidate();
     }
   });
-};
+}
 
 // 打开监听器字段编辑弹窗
-const openListenerFieldForm = (field: any, index: number) => {
+function openListenerFieldForm(field: any, index: number) {
   const data = field ? cloneDeep(field) : {};
   editingListenerFieldIndex.value = field ? index : -1;
   fieldModalApi.setData(data).open();
-};
+}
+
 // 保存监听器注入字段
-const saveListenerFiled = async (data: any) => {
+async function saveListenerFiled(data: any) {
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(data);
     listenerForm.value.fields.push(data);
@@ -106,9 +108,10 @@ const saveListenerFiled = async (data: any) => {
     fieldsListOfListener.value.splice(editingListenerFieldIndex.value, 1, data);
     listenerForm.value.fields.splice(editingListenerFieldIndex.value, 1, data);
   }
-};
+}
+
 // 移除监听器字段
-const removeListenerField = (index: number) => {
+function removeListenerField(index: number) {
   confirm({
     title: '提示',
     content: '确认移除该字段吗？',
@@ -116,9 +119,10 @@ const removeListenerField = (index: number) => {
     fieldsListOfListener.value.splice(index, 1);
     listenerForm.value.fields.splice(index, 1);
   });
-};
+}
+
 // 移除监听器
-const removeListener = (index: number) => {
+function removeListener(index: number) {
   confirm({
     title: '提示',
     content: '确认移除该监听器吗？',
@@ -132,9 +136,10 @@ const removeListener = (index: number) => {
       ...bpmnElementListeners.value,
     ]);
   });
-};
+}
+
 // 保存监听器配置
-const saveListenerConfig = async () => {
+async function saveListenerConfig() {
   try {
     await listenerFormRef.value.validate();
   } catch {
@@ -176,7 +181,7 @@ const saveListenerConfig = async () => {
   ]);
   listenerDrawerApi.close();
   listenerForm.value = {};
-};
+}
 
 // 配置主列表 Grid
 const [ListenerGrid, listenerGridApi] = useVbenVxeGrid({
@@ -267,10 +272,11 @@ const [ProcessListenerSelectModalComp, processListenerSelectModalApi] =
   });
 
 // 打开监听器弹窗
-const openProcessListenerDialog = async () => {
+async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'execution' }).open();
-};
-const selectProcessListener = (listener: any) => {
+}
+
+function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) return;
 
@@ -289,7 +295,7 @@ const selectProcessListener = (listener: any) => {
     ...otherExtensionList.value,
     ...bpmnElementListeners.value,
   ]);
-};
+}
 
 watch(
   elementListenersList,

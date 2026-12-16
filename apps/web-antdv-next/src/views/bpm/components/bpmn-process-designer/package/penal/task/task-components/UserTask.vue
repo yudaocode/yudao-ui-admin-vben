@@ -111,7 +111,7 @@ const deptLevelLabel = computed(() => {
 
 const otherExtensions = ref<any>();
 
-const resetTaskForm = () => {
+function resetTaskForm() {
   const businessObject = bpmnElement.value.businessObject;
   if (!businessObject) {
     return;
@@ -219,10 +219,10 @@ const resetTaskForm = () => {
   // } else {
   //   userTaskForm.value.candidateParam = [];
   // }
-};
+}
 
 /** 更新 candidateStrategy 字段时，需要清空 candidateParam，并触发 bpmn 图更新 */
-const changeCandidateStrategy = () => {
+function changeCandidateStrategy() {
   userTaskForm.value.candidateParam = [];
   deptLevel.value = 1;
   // 注释 by 芋艿：这个交互很多用户反馈费解，https://t.zsxq.com/xNmas 所以暂时屏蔽
@@ -233,10 +233,10 @@ const changeCandidateStrategy = () => {
   //   }
   // }
   updateElementTask();
-};
+}
 
 /** 选中某个 options 时候，更新 bpmn 图  */
-const updateElementTask = () => {
+function updateElementTask() {
   let candidateParam = Array.isArray(userTaskForm.value.candidateParam)
     ? userTaskForm.value.candidateParam.join(',')
     : userTaskForm.value.candidateParam;
@@ -281,9 +281,9 @@ const updateElementTask = () => {
   //   candidateStrategy: userTaskForm.value.candidateStrategy,
   //   candidateParam: userTaskForm.value.candidateParam.join(','),
   // });
-};
+}
 
-const updateSkipExpression = () => {
+function updateSkipExpression() {
   if (
     userTaskForm.value.skipExpression &&
     userTaskForm.value.skipExpression !== ''
@@ -296,7 +296,7 @@ const updateSkipExpression = () => {
       skipExpression: null,
     });
   }
-};
+}
 
 // 打开监听器弹窗
 const [ProcessExpressionSelectModalComp, ProcessExpressionSelectModalApi] =
@@ -304,23 +304,24 @@ const [ProcessExpressionSelectModalComp, ProcessExpressionSelectModalApi] =
     connectedComponent: ProcessExpressionSelectModal,
     destroyOnClose: true,
   });
-const openProcessExpressionDialog = async () => {
+async function openProcessExpressionDialog() {
   ProcessExpressionSelectModalApi.open();
-};
-const selectProcessExpression = (expression: BpmProcessExpressionRespVO) => {
+}
+
+function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
   // @ts-expect-error: modal helper exposes runtime methods outside static typing
   userTaskForm.value.candidateParam = [expression.expression];
   updateElementTask();
-};
+}
 
-const handleFormUserChange = (e: any) => {
+function handleFormUserChange(e: any) {
   if (e === 'PROCESS_START_USER_ID') {
     userTaskForm.value.candidateParam = [];
     // @ts-expect-error: modal helper exposes runtime methods outside static typing
     userTaskForm.value.candidateStrategy = BpmCandidateStrategyEnum.START_USER;
   }
   updateElementTask();
-};
+}
 
 watch(
   () => props.id,

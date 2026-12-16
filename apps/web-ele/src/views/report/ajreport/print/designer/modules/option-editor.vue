@@ -31,7 +31,7 @@ const selectValue = computed(() =>
 );
 
 /** 按取值类型转换：空串恢复默认 */
-const emitValue = (raw: any) => {
+function emitValue(raw: any) {
   if (raw === '' || raw === null || raw === undefined) {
     emit('change', undefined);
     return;
@@ -44,11 +44,11 @@ const emitValue = (raw: any) => {
   } else {
     emit('change', String(raw));
   }
-};
+}
 
 // 可输入新值的下拉：选项之外的值输入后按回车（allow-create）或失焦提交
 const searchText = ref('');
-const matchOption = (input: string, option?: Record<string, any>) => {
+function matchOption(input: string, option?: Record<string, any>) {
   const keyword = input.toLowerCase();
   return (
     String(option?.label ?? '')
@@ -58,23 +58,25 @@ const matchOption = (input: string, option?: Record<string, any>) => {
       .toLowerCase()
       .includes(keyword)
   );
-};
+}
 const filteredOptions = computed(() =>
   props.meta.options.filter((item) => matchOption(searchText.value, item)),
 );
-const handleSelectChange = (value: any) => {
+function handleSelectChange(value: any) {
   searchText.value = '';
   emitValue(value);
-};
-const commitSearch = () => {
+}
+
+function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
   if (text && text !== selectValue.value) emitValue(text);
-};
+}
+
 /** 下拉收起（失焦）时提交未选择的输入文本 */
-const handleVisibleChange = (visible: boolean) => {
+function handleVisibleChange(visible: boolean) {
   if (!visible) commitSearch();
-};
+}
 </script>
 
 <template>

@@ -33,7 +33,7 @@ const selectValue = computed(() =>
 );
 
 /** 按取值类型转换：空串恢复默认 */
-const emitValue = (raw: any) => {
+function emitValue(raw: any) {
   if (raw === '' || raw === null || raw === undefined) {
     emit('change', undefined);
     return;
@@ -46,11 +46,11 @@ const emitValue = (raw: any) => {
   } else {
     emit('change', String(raw));
   }
-};
+}
 
 // 可输入新值的下拉：选项之外的值输入后按回车或失焦提交
 const searchText = ref('');
-const matchOption = (input: string, option?: Record<string, any>) => {
+function matchOption(input: string, option?: Record<string, any>) {
   const keyword = input.toLowerCase();
   return (
     String(option?.label ?? '')
@@ -60,23 +60,26 @@ const matchOption = (input: string, option?: Record<string, any>) => {
       .toLowerCase()
       .includes(keyword)
   );
-};
-const handleSelectChange = (value: any) => {
+}
+
+function handleSelectChange(value: any) {
   searchText.value = '';
   emitValue(value);
-};
-const commitSearch = () => {
+}
+
+function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
   if (text && text !== selectValue.value) emitValue(text);
-};
-const handleSelectKeydown = (event: KeyboardEvent) => {
+}
+
+function handleSelectKeydown(event: KeyboardEvent) {
   if (event.key !== 'Enter' || !searchText.value) return;
   const hasMatch = props.meta.options.some((item) =>
     matchOption(searchText.value, item),
   );
   if (!hasMatch) commitSearch();
-};
+}
 </script>
 
 <template>

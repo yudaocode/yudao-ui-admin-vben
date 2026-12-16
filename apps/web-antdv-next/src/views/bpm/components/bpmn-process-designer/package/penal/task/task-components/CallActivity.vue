@@ -59,7 +59,7 @@ const bpmnElement = ref<any>();
 const otherExtensionList = ref<any[]>([]);
 const childProcessOptions = ref<{ key: string; name: string }[]>([]);
 
-const initCallActivity = () => {
+function initCallActivity() {
   bpmnElement.value = bpmnInstances().bpmnElement;
 
   // 初始化所有配置项
@@ -85,13 +85,13 @@ const initCallActivity = () => {
       }
     },
   );
-};
+}
 
-const updateCallActivityAttr = (attr: keyof FormData) => {
+function updateCallActivityAttr(attr: keyof FormData) {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     [attr]: formData.value[attr],
   });
-};
+}
 
 const [VariableModal, variableModalApi] = useVbenModal({
   title: '参数配置',
@@ -100,14 +100,14 @@ const [VariableModal, variableModalApi] = useVbenModal({
   },
 });
 
-const openVariableForm = (type: string, data: any, index: number) => {
+function openVariableForm(type: string, data: any, index: number) {
   editingVariableIndex.value = index;
   variableType.value = type;
   varialbeFormData.value = index === -1 ? {} : { ...data };
   variableModalApi.open();
-};
+}
 
-const removeVariable = async (type: string, index: number) => {
+async function removeVariable(type: string, index: number) {
   try {
     await confirm({
       title: '提示',
@@ -123,9 +123,9 @@ const removeVariable = async (type: string, index: number) => {
   } catch (error: any) {
     console.error(`[removeVariable error ]: ${error.message || error}`);
   }
-};
+}
 
-const saveVariable = async () => {
+async function saveVariable() {
   try {
     await varialbeFormRef.value?.validate();
   } catch {
@@ -164,9 +164,9 @@ const saveVariable = async () => {
     }
   }
   variableModalApi.close();
-};
+}
 
-const updateElementExtensions = () => {
+function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
       ...inVariableList.value,
@@ -177,7 +177,7 @@ const updateElementExtensions = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
+}
 
 watch(
   () => props.id,
@@ -234,7 +234,7 @@ watch(
 );
 
 /** 选择子流程, 更新 bpmn callActivity calledElement 和 processInstanceName 属性 */
-const handleChildProcessChange = (key: any) => {
+function handleChildProcessChange(key: any) {
   if (!key) return;
   const selected = childProcessOptions.value.find((item) => item.key === key);
   if (selected) {
@@ -243,7 +243,7 @@ const handleChildProcessChange = (key: any) => {
     updateCallActivityAttr('calledElement');
     updateCallActivityAttr('processInstanceName');
   }
-};
+}
 
 /** 初始化 */
 onMounted(async () => {

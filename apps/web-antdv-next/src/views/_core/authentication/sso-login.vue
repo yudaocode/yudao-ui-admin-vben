@@ -110,11 +110,11 @@ async function handleSubmit(approved: boolean) {
 }
 
 /** 调用授权 API 接口 */
-const doAuthorize = (
+function doAuthorize(
   autoApprove: boolean,
   checkedScopes: string[],
   uncheckedScopes: string[],
-) => {
+) {
   return authorize(
     queryParams.responseType,
     queryParams.clientId,
@@ -124,7 +124,7 @@ const doAuthorize = (
     checkedScopes,
     uncheckedScopes,
   );
-};
+}
 
 /** 格式化 scope 文本 */
 function formatScope(scope: string) {

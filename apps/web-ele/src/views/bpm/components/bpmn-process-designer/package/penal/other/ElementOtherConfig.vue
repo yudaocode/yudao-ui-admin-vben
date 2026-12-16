@@ -17,7 +17,7 @@ const bpmnElement = ref();
 
 const bpmnInstances = () => (window as any).bpmnInstances;
 
-const updateDocumentation = () => {
+function updateDocumentation() {
   (bpmnElement.value && bpmnElement.value.id === props.id) ||
     (bpmnElement.value = bpmnInstances().elementRegistry.get(props.id));
   const documentations = bpmnInstances().bpmnFactory.create(
@@ -29,12 +29,7 @@ const updateDocumentation = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     documentation: [documentations],
   });
-};
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  bpmnElement.value = null;
-});
+}
 
 watch(
   () => props.id,
@@ -54,6 +49,11 @@ watch(
   },
   { immediate: true },
 );
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  bpmnElement.value = null;
+});
 </script>
 
 <template>

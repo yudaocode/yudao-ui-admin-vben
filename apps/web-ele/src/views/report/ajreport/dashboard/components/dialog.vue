@@ -43,7 +43,7 @@ const attrs = useAttrs();
 // 转发给 ElDialog 的 attrs + props（class/style/事件/aria/append-to-body 等原样转发）。
 // 在渲染时调用而非 computed：attrs 起初为空时整体展开不会建立依赖，渲染时读取总能拿到最新 attrs。
 // align-center 由下方 alignCenter 单独传入，这里剔除原始值
-const getBindValue = () => {
+function getBindValue() {
   const delArr = new Set([
     'align-center',
     'alignCenter',
@@ -61,7 +61,7 @@ const getBindValue = () => {
     }
   }
   return obj;
-};
+}
 
 // 默认垂直居中：用 ElDialog 自带 align-center，不改全局遮罩样式，原生 el-dialog 不受影响。
 // 调用方传了 align-center（含 false）时原样透传；传了 top 时交回 ElDialog 默认；值为 undefined 视为未传。
@@ -84,9 +84,9 @@ watch(
   },
 );
 
-const toggleFull = () => {
+function toggleFull() {
   isFullscreen.value = !unref(isFullscreen);
-};
+}
 
 const dialogHeight = ref(
   isNumber(props.maxHeight) ? `${props.maxHeight}px` : props.maxHeight,

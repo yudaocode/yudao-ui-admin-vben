@@ -54,7 +54,7 @@ const listenerFormRef = ref<any>({});
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetListenersList = () => {
+function resetListenersList() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) return;
 
@@ -73,9 +73,9 @@ const resetListenersList = () => {
   elementListenersList.value = bpmnElementListeners.value.map((listener) =>
     initListenerType(listener),
   );
-};
+}
 
-const openListenerForm = (listener: any, index?: number) => {
+function openListenerForm(listener: any, index?: number) {
   if (listener) {
     listenerForm.value = initListenerForm(listener);
     editingListenerIndex.value = index || -1;
@@ -96,9 +96,9 @@ const openListenerForm = (listener: any, index?: number) => {
   nextTick(() => {
     if (listenerFormRef.value) listenerFormRef.value.clearValidate();
   });
-};
+}
 
-const removeListener = (_: any, index: number) => {
+function removeListener(_: any, index: number) {
   confirm({
     title: '提示',
     content: '确认移除该监听器吗？',
@@ -113,7 +113,7 @@ const removeListener = (_: any, index: number) => {
       ...bpmnElementListeners.value,
     ]);
   });
-};
+}
 
 async function saveListenerConfig() {
   try {
@@ -155,11 +155,11 @@ async function saveListenerConfig() {
   listenerForm.value = {};
 }
 
-const openListenerFieldForm = (field: any, index?: number) => {
+function openListenerFieldForm(field: any, index?: number) {
   const data = field ? cloneDeep(field) : {};
   editingListenerFieldIndex.value = field ? index : -1;
   fieldModalApi.setData(data).open();
-};
+}
 
 const [ListenerGrid, listenerGridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -209,7 +209,7 @@ async function saveListenerField(data: any) {
   }
 }
 
-const removeListenerField = (_: any, index: number) => {
+function removeListenerField(_: any, index: number) {
   confirm({
     title: '提示',
     content: '确认移除该字段吗？',
@@ -217,12 +217,13 @@ const removeListenerField = (_: any, index: number) => {
     fieldsListOfListener.value.splice(index, 1);
     listenerForm.value.fields.splice(index, 1);
   });
-};
+}
 
-const openProcessListenerDialog = async () => {
+async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'task' }).open();
-};
-const selectProcessListener = (listener: any) => {
+}
+
+function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) return;
 
@@ -241,7 +242,7 @@ const selectProcessListener = (listener: any) => {
     ...otherExtensionList.value,
     ...bpmnElementListeners.value,
   ]);
-};
+}
 
 const [ListenerDrawer, listenerDrawerApi] = useVbenDrawer({
   title: '任务监听器',

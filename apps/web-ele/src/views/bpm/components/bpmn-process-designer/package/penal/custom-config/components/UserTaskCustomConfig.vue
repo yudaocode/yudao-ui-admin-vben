@@ -144,7 +144,7 @@ const otherExtensions = ref<any>();
 const bpmnElement = ref<any>();
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetCustomConfigList = () => {
+function resetCustomConfigList() {
   bpmnElement.value = bpmnInstances().bpmnElement;
 
   // 获取可回退的列表
@@ -275,54 +275,54 @@ const resetCustomConfigList = () => {
 
   // 更新元素扩展属性，避免后续报错
   updateElementExtensions();
-};
+}
 
-const updateAssignStartUserHandlerType = () => {
+function updateAssignStartUserHandlerType() {
   assignStartUserHandlerTypeEl.value.value = assignStartUserHandlerType.value;
 
   updateElementExtensions();
-};
+}
 
-const updateRejectHandlerType = () => {
+function updateRejectHandlerType() {
   rejectHandlerTypeEl.value.value = rejectHandlerType.value;
 
   returnNodeId.value = returnTaskList.value[0]?.id;
   returnNodeIdEl.value.value = returnNodeId.value;
 
   updateElementExtensions();
-};
+}
 
-const updateReturnNodeId = () => {
+function updateReturnNodeId() {
   returnNodeIdEl.value.value = returnNodeId.value;
 
   updateElementExtensions();
-};
+}
 
-const updateAssignEmptyHandlerType = () => {
+function updateAssignEmptyHandlerType() {
   assignEmptyHandlerTypeEl.value.value = assignEmptyHandlerType.value;
 
   updateElementExtensions();
-};
+}
 
-const updateAssignEmptyUserIds = () => {
+function updateAssignEmptyUserIds() {
   assignEmptyUserIdsEl.value.value = assignEmptyUserIds.value.toString();
 
   updateElementExtensions();
-};
+}
 
 /** 设置字段权限的扩展元素：子表单的子字段，仅保存单独设置的权限 */
-const setFieldsPermissionEl = () => {
+function setFieldsPermissionEl() {
   fieldsPermissionEl.value = getFieldsPermission().map((item) =>
     bpmnInstances().moddle.create(`${prefix}:FieldsPermission`, item),
   );
-};
+}
 
-const updateFieldsPermission = () => {
+function updateFieldsPermission() {
   setFieldsPermissionEl();
   updateElementExtensions();
-};
+}
 
-const updateElementExtensions = () => {
+function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [
       ...otherExtensions.value,
@@ -341,7 +341,7 @@ const updateElementExtensions = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
+}
 
 watch(
   () => props.id,

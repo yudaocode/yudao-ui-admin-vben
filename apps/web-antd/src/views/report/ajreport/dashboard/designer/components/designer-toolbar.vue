@@ -93,9 +93,9 @@ const handleImportRequest: NonNullable<UploadProps['customRequest']> = async (
 };
 
 /** 导入结束后清空已选文件 */
-const clearImportFiles = () => {
+function clearImportFiles() {
   importFiles.value = [];
-};
+}
 
 /** Tooltip 没有 disabled：禁用时强制关闭，否则交给组件自己控制 */
 const tipOpen = (disabled: boolean) => (disabled ? false : undefined);

@@ -208,24 +208,24 @@ async function getDetail() {
 }
 
 /** 各种操作 */
-const handleRemark = () => {
+function handleRemark() {
   remarkFormModalApi.setData(detailData.value).open();
-};
+}
 
-const handleDelivery = () => {
+function handleDelivery() {
   deliveryFormModalApi.setData(detailData.value).open();
-};
+}
 
-const handleUpdateAddress = () => {
+function handleUpdateAddress() {
   addressFormModalApi.setData(detailData.value).open();
-};
+}
 
-const handleUpdatePrice = () => {
+function handleUpdatePrice() {
   priceFormModalApi.setData(detailData.value).open();
-};
+}
 
 /** 核销 */
-const handlePickUp = async () => {
+async function handlePickUp() {
   await confirm('确认核销订单吗？');
   const hideLoading = message.loading({
     content: '正在处理中...',
@@ -238,7 +238,7 @@ const handlePickUp = async () => {
   } finally {
     hideLoading();
   }
-};
+}
 
 /** 返回列表页 */
 function handleBack() {

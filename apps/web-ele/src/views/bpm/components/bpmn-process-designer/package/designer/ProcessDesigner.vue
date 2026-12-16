@@ -146,7 +146,7 @@ const refFile = ref();
 /**
  * 代码高亮
  */
-const highlightedCode = (code: string) => {
+function highlightedCode(code: string) {
   // 高亮
   if (previewType.value === 'json') {
     code = JSON.stringify(code, null, 2);
@@ -156,7 +156,7 @@ const highlightedCode = (code: string) => {
     ignoreIllegals: true,
   });
   return result.value || '&nbsp;';
-};
+}
 
 provide('configGlobal', props);
 let bpmnModeler: any = null;
@@ -293,7 +293,7 @@ const initBpmnModeler = () => {
   initModelListeners();
 };
 
-const initModelListeners = () => {
+function initModelListeners() {
   const EventBus = bpmnModeler.get('eventBus');
   // console.log(EventBus, 'EventBus');
   // 注册需要的监听事件, 将. 替换为 - , 避免解析异常
@@ -331,7 +331,8 @@ const initModelListeners = () => {
     const { scale } = viewbox;
     defaultZoom.value = Math.floor(scale * 100) / 100;
   });
-};
+}
+
 /* 创建新的流程图 */
 const createNewDiagram = async (xml: any) => {
   // console.log(xml, 'xml');
@@ -353,7 +354,7 @@ const createNewDiagram = async (xml: any) => {
 };
 
 // 下载流程图到本地
-const downloadProcess = async (type: string) => {
+async function downloadProcess(type: string) {
   try {
     // 按需要类型创建文件并下载
     if (type === 'xml' || type === 'bpmn') {
@@ -386,10 +387,10 @@ const downloadProcess = async (type: string) => {
       URL.revokeObjectURL(a.href); // 释放URL 对象
     }
   }
-};
+}
 
 // 根据所需类型进行转码并返回下载地址
-const setEncoded = (type: string, data: string) => {
+function setEncoded(type: string, data: string) {
   const filename = 'diagram';
   const encodedData = encodeURIComponent(data);
   return {
@@ -399,10 +400,10 @@ const setEncoded = (type: string, data: string) => {
     };charset=UTF-8,${encodedData}`,
     data,
   };
-};
+}
 
 // 加载本地文件
-const importLocalFile = async () => {
+async function importLocalFile() {
   const file = refFile.value.files[0];
   if (!file) {
     return;
@@ -410,18 +411,22 @@ const importLocalFile = async () => {
   const xmlStr = await file.text();
   createNewDiagram(xmlStr);
   emit('save', xmlStr);
-};
+}
+
 /* ------------------------------------------------ refs methods ------------------------------------------------------ */
-const downloadProcessAsXml = () => {
+function downloadProcessAsXml() {
   downloadProcess('xml');
-};
-const downloadProcessAsBpmn = () => {
+}
+
+function downloadProcessAsBpmn() {
   downloadProcess('bpmn');
-};
-const downloadProcessAsSvg = () => {
+}
+
+function downloadProcessAsSvg() {
   downloadProcess('svg');
-};
-const processSimulation = () => {
+}
+
+function processSimulation() {
   simulationStatus.value = !simulationStatus.value;
   // console.log(
   //   bpmnModeler.get('toggleMode', 'strict'),
@@ -429,14 +434,17 @@ const processSimulation = () => {
   // );
   // oxlint-disable-next-line no-unused-expressions
   props.simulation && bpmnModeler.get('toggleMode', 'strict').toggleMode();
-};
-const processRedo = () => {
+}
+
+function processRedo() {
   bpmnModeler.get('commandStack').redo();
-};
-const processUndo = () => {
+}
+
+function processUndo() {
   bpmnModeler.get('commandStack').undo();
-};
-const processZoomIn = (zoomStep = 0.1) => {
+}
+
+function processZoomIn(zoomStep = 0.1) {
   const newZoom = Math.floor(defaultZoom.value * 100 + zoomStep * 100) / 100;
   if (newZoom > 4) {
     throw new Error(
@@ -445,8 +453,9 @@ const processZoomIn = (zoomStep = 0.1) => {
   }
   defaultZoom.value = newZoom;
   bpmnModeler.get('canvas').zoom(defaultZoom.value);
-};
-const processZoomOut = (zoomStep = 0.1) => {
+}
+
+function processZoomOut(zoomStep = 0.1) {
   const newZoom = Math.floor(defaultZoom.value * 100 - zoomStep * 100) / 100;
   if (newZoom < 0.2) {
     throw new Error(
@@ -455,17 +464,20 @@ const processZoomOut = (zoomStep = 0.1) => {
   }
   defaultZoom.value = newZoom;
   bpmnModeler.get('canvas').zoom(defaultZoom.value);
-};
-const processReZoom = () => {
+}
+
+function processReZoom() {
   defaultZoom.value = 1;
   bpmnModeler.get('canvas').zoom('fit-viewport', 'auto');
-};
-const processRestart = () => {
+}
+
+function processRestart() {
   recoverable.value = false;
   revocable.value = false;
   createNewDiagram(null);
-};
-const elementsAlign = (align: string) => {
+}
+
+function elementsAlign(align: string) {
   const Align = bpmnModeler.get('alignElements');
   const Selection = bpmnModeler.get('selection');
   const SelectedElements = Selection.get();
@@ -482,9 +494,10 @@ const elementsAlign = (align: string) => {
   }).then(() => {
     Align.trigger(SelectedElements, align);
   });
-};
+}
+
 /* -----------------------------    方法结束     ---------------------------------*/
-const previewProcessXML = () => {
+function previewProcessXML() {
   // console.log(bpmnModeler.saveXML, 'bpmnModeler');
   bpmnModeler.saveXML({ format: true }).then(({ xml }: { xml: string }) => {
     // console.log(xml, 'xml111111')
@@ -492,15 +505,16 @@ const previewProcessXML = () => {
     previewType.value = 'xml';
     previewModelVisible.value = true;
   });
-};
-const previewProcessJson = () => {
+}
+
+function previewProcessJson() {
   bpmnModeler.saveXML({ format: true }).then(({ xml }: { xml: string }) => {
     const rootNodes = new XmlNode('root' as any, parseXmlString(xml));
     previewResult.value = rootNodes.parent?.toJSON() as unknown as string;
     previewType.value = 'json';
     previewModelVisible.value = true;
   });
-};
+}
 
 /* ------------------------------------------------ 芋道源码 methods ------------------------------------------------------ */
 onMounted(() => {

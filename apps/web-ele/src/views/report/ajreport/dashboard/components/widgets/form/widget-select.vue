@@ -25,10 +25,10 @@ const emit = defineEmits<{
 }>();
 
 /** 选中（含清空）：先回写值，再通知运行时联动 */
-const handleChange = (value: any) => {
+function handleChange(value: any) {
   emit('update:modelValue', value);
   emit('change', value);
-};
+}
 </script>
 
 <template>

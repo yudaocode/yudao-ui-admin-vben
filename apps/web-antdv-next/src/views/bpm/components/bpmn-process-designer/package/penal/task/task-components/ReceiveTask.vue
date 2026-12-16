@@ -22,21 +22,21 @@ const bpmnRootElements = ref<any>();
 
 const bpmnInstances = () => (window as any).bpmnInstances;
 
-const getBindMessage = () => {
+function getBindMessage() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   bindMessageId.value =
     bpmnElement.value.businessObject?.messageRef?.id || '-1';
-};
+}
 
 /** 生成消息 ID */
-const generateMessageId = (): string => {
+function generateMessageId(): string {
   const timestamp = Date.now();
   const random = Math.random().toString(36).slice(2, 6).toUpperCase();
   return `Message_${timestamp}_${random}`;
-};
+}
 
 /** 打开创建消息弹窗 */
-const openCreateModal = () => {
+function openCreateModal() {
   modalApi
     .setData({
       id: generateMessageId(),
@@ -45,9 +45,9 @@ const openCreateModal = () => {
       type: 'message',
     })
     .open();
-};
+}
 
-const handleConfirm = (formData: { id: string; name: string }) => {
+function handleConfirm(formData: { id: string; name: string }) {
   if (messageMap.value[formData.id]) {
     message.error('该消息已存在, 请修改id后重新保存');
     return;
@@ -58,12 +58,12 @@ const handleConfirm = (formData: { id: string; name: string }) => {
   if (bpmnMessageRefsMap.value) {
     bpmnMessageRefsMap.value[formData.id] = newMessage;
   }
-};
+}
 
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: SignalMessageModal,
 });
-const updateTaskMessage = (messageId: string) => {
+function updateTaskMessage(messageId: string) {
   if (messageId === '-1') {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       messageRef: null,
@@ -73,7 +73,17 @@ const updateTaskMessage = (messageId: string) => {
       messageRef: bpmnMessageRefsMap.value?.[messageId],
     });
   }
-};
+}
+
+watch(
+  () => props.id,
+  () => {
+    nextTick(() => {
+      getBindMessage();
+    });
+  },
+  { immediate: true },
+);
 
 /** 初始化 */
 onMounted(() => {
@@ -95,16 +105,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   bpmnElement.value = null;
 });
-
-watch(
-  () => props.id,
-  () => {
-    nextTick(() => {
-      getBindMessage();
-    });
-  },
-  { immediate: true },
-);
 </script>
 
 <template>

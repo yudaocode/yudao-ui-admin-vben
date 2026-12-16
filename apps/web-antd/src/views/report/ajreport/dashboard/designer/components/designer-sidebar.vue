@@ -113,7 +113,7 @@ interface LayerSortEvent {
  * 图层拖动排序结束：SortableJS 已经移动了 DOM，先把条目放回原位，列表顺序仍交给 v-for 渲染；
  * 再按原 vuedraggable 的顺序发事件：先 update:layerWidget（移动后的列表），再 layerSort（带 oldIndex、newIndex）
  */
-const handleLayerUpdate = (evt: LayerSortEvent) => {
+function handleLayerUpdate(evt: LayerSortEvent) {
   const { from, item, newIndex, oldIndex } = evt;
   if (oldIndex === undefined || newIndex === undefined) {
     return;
@@ -128,7 +128,7 @@ const handleLayerUpdate = (evt: LayerSortEvent) => {
   list.splice(newIndex, 0, ...list.splice(oldIndex, 1));
   emit('update:layerWidget', list);
   emit('layerSort', evt);
-};
+}
 
 // 不用 vuedraggable：它的 UMD 包在模块初始化时调用 Function('return this')，严格 CSP（无 unsafe-eval）下会被拦截并上报
 /** 图层排序列表的容器；筛选图层时不渲染，每次重新出现都重新绑定 SortableJS */

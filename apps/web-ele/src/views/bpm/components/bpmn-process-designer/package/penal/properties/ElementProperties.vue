@@ -33,7 +33,7 @@ const bpmnElementPropertyList = ref<any[]>([]);
 const attributeFormRef = ref<any>();
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetAttributesList = () => {
+function resetAttributesList() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) return;
 
@@ -54,9 +54,9 @@ const resetAttributesList = () => {
     (current: any) => current.values,
   );
   elementPropertyList.value = cloneDeep(bpmnElementPropertyList.value ?? []);
-};
+}
 
-const removeAttributes = (_attr: any, index: number) => {
+function removeAttributes(_attr: any, index: number) {
   confirm({
     title: '提示',
     content: '确认移除该属性吗？',
@@ -72,9 +72,9 @@ const removeAttributes = (_attr: any, index: number) => {
     updateElementExtensions(propertiesObject);
     resetAttributesList();
   });
-};
+}
 
-const saveAttribute = async () => {
+async function saveAttribute() {
   try {
     await attributeFormRef.value?.validate();
   } catch {
@@ -111,9 +111,9 @@ const saveAttribute = async () => {
   }
   fieldModalApi.close();
   resetAttributesList();
-};
+}
 
-const updateElementExtensions = (properties: any) => {
+function updateElementExtensions(properties: any) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) return;
 
@@ -124,7 +124,7 @@ const updateElementExtensions = (properties: any) => {
   instances.modeling.updateProperties(bpmnElement, {
     extensionElements: extensions,
   });
-};
+}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -156,14 +156,14 @@ const [FieldModal, fieldModalApi] = useVbenModal({
   onConfirm: saveAttribute,
 });
 
-const openAttributesForm = (attr: any, index: number) => {
+function openAttributesForm(attr: any, index: number) {
   editingPropertyIndex.value = index;
   propertyForm.value = index === -1 ? {} : cloneDeep(attr || {});
   fieldModalApi.open();
   nextTick(() => {
     if (attributeFormRef.value) attributeFormRef.value.clearValidate();
   });
-};
+}
 
 watch(
   elementPropertyList,

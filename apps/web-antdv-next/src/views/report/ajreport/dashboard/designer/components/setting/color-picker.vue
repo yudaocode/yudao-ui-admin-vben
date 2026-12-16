@@ -48,35 +48,36 @@ watch(
 );
 
 /** 输入框回车或失焦、取色器选定后回传 */
-const changeColor = (val?: null | string) => {
+function changeColor(val?: null | string) {
   colorValue.value = val || '';
   emit('update:value', colorValue.value);
   emit('change', colorValue.value);
-};
+}
 
 /**
  * 取色器选定（松开拖动）后回传，格式同源 ElColorPicker show-alpha 的输出 rgba(r, g, b, a)；
  * 取色器的初始值是配置里的颜色（含 rgba），只改色相时透明度沿用原值
  */
-const formatRgba = (color: Color) => {
+function formatRgba(color: Color) {
   const { r, g, b, a } = color.toRgb();
   return `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(2))})`;
-};
-const handlePickerComplete = (color: Color) => {
+}
+
+function handlePickerComplete(color: Color) {
   changeColor(formatRgba(color));
-};
+}
 
 /** 拖动过程中只更新本地显示（取色器是受控的，不更新会停在原色），松手后再回传 */
-const handlePickerChange = (color: Color) => {
+function handlePickerChange(color: Color) {
   colorValue.value = formatRgba(color);
-};
+}
 
 /** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值 */
-const handleInputChange = (event: Event) => {
+function handleInputChange(event: Event) {
   if (event.type === 'click' && !colorValue.value) {
     changeColor('');
   }
-};
+}
 </script>
 
 <template>

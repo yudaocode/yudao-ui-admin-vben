@@ -32,17 +32,17 @@ async function loadData(times: [Dayjs, Dayjs]) {
 }
 
 /** 时间范围改变 */
-const handleTimeRangeChange = (times: [Dayjs, Dayjs]) => {
+function handleTimeRangeChange(times: [Dayjs, Dayjs]) {
   loadData(times);
-};
+}
 
 /** 计算环比增长率 */
-const calculateRelativeRate = (value?: number, reference?: number) => {
+function calculateRelativeRate(value?: number, reference?: number) {
   if (!reference || reference === 0) {
     return 0;
   }
   return (((value || 0) - reference) / reference) * 100;
-};
+}
 </script>
 
 <template>

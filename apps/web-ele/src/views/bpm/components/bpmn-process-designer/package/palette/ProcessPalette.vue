@@ -5,7 +5,8 @@ defineOptions({ name: 'MyProcessPalette' });
 
 const bpmnInstances = () =>
   (window as typeof window & { bpmnInstances?: any }).bpmnInstances;
-const addTask = (event: MouseEvent, options: any = {}) => {
+
+function addTask(event: MouseEvent, options: any = {}) {
   const ElementFactory = bpmnInstances().elementFactory;
   const create = bpmnInstances().modeler.get('create');
 
@@ -17,7 +18,7 @@ const addTask = (event: MouseEvent, options: any = {}) => {
     shape.businessObject.di.isExpanded = options.isExpanded;
   }
   create.start(event, shape);
-};
+}
 </script>
 
 <template>

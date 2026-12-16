@@ -59,13 +59,13 @@ const targetIndex = computed(() => {
 }); // 当前选择联动的目标组件的下标
 
 /** 第 index 个组件的数据集参数；没有动态数据集或参数时为空 */
-const getWidgetParams = (index: number) => {
+function getWidgetParams(index: number) {
   try {
     return Object.keys(props.widgetParamsConfig[index].dynamicData.contextData);
   } catch {
     return [];
   }
-};
+}
 
 const currentTargetParams = computed(() => getWidgetParams(targetIndex.value)); // 当前选择联动的目标组件的数据集参数
 
@@ -87,13 +87,13 @@ const widgetOptions = computed(() =>
 ); // 被联动组件下拉选项：当前组件自己和已联动过的组件禁用
 
 /** 回传修改后的数组 */
-const emitFormData = (list: any[]) => {
+function emitFormData(list: any[]) {
   emit('update:formData', list);
   emit('change', list);
-};
+}
 
 /** 重置对象 */
-const initFormDynamicData = () => {
+function initFormDynamicData() {
   let paramsKey: string[];
   const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table'];
   // 监听回调抛错会中断整个表单的更新；删除组件后下标可能暂时越界，先判空
@@ -119,45 +119,45 @@ const initFormDynamicData = () => {
       };
     }),
   };
-};
+}
 
 /** 切换或清空被联动的组件：原来选的目标参数属于上一个组件，全部清掉重选 */
-const handleChange = (val: any) => {
+function handleChange(val: any) {
   // antd 清空后为 undefined，统一回 ''，保持与 ele 版数据一致
   linkageForm.value.widgetValue = val ?? '';
   linkageForm.value.paramsConfig.forEach((item) => {
     item.targetKey = '';
   });
-};
+}
 
 /** 弹出框关闭 */
-const handleClose = () => {
+function handleClose() {
   dialogVisible.value = false;
   initFormDynamicData();
-};
+}
 
 /** 新增按钮 */
-const handleAddClick = () => {
+function handleAddClick() {
   initFormDynamicData();
   isAddFlag.value = true;
   dialogVisible.value = true;
-};
+}
 
 /** 修改按钮 */
-const handleEditorClick = (index: number) => {
+function handleEditorClick(index: number) {
   isAddFlag.value = false;
   linkageForm.value = JSON.parse(JSON.stringify(props.formData[index]));
   dialogVisible.value = true;
   indexEditor.value = index;
-};
+}
 
 /** 删除 */
-const handleDeleteClick = (index: number) => {
+function handleDeleteClick(index: number) {
   emitFormData(props.formData.filter((_item, i) => i !== index));
-};
+}
 
 /** 确定 */
-const handleSaveClick = () => {
+function handleSaveClick() {
   // 被联动的组件必选：清空后为空串，保存会留下无效行（列表、查看器按它解析目标），这里拦住，原联动列表不变
   if (!linkageForm.value.widgetValue) {
     message.warning('请选择被联动的组件');
@@ -174,7 +174,7 @@ const handleSaveClick = () => {
   }
   dialogVisible.value = false;
   emitFormData(list);
-};
+}
 
 watch(
   () => props.widgetIndex,

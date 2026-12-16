@@ -55,7 +55,7 @@ const otherExtensions = ref<any[]>();
 const configExtensions = ref<any[]>([]);
 const eventDefinition = ref<any>();
 
-const resetElement = () => {
+function resetElement() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   eventDefinition.value = bpmnElement.value.businessObject.eventDefinitions[0];
 
@@ -103,9 +103,9 @@ const resetElement = () => {
         ex.$type !== `${prefix}:BoundaryEventType` &&
         ex.$type !== `${prefix}:TimeoutHandlerType`,
     ) ?? [];
-};
+}
 
-const timeoutHandlerChange = (checked: any) => {
+function timeoutHandlerChange(checked: any) {
   timeoutHandlerEnable.value = checked;
   if (checked) {
     // 启用自定义用户任务超时处理
@@ -140,15 +140,15 @@ const timeoutHandlerChange = (checked: any) => {
     delete eventDefinition.value.timeCycle;
   }
   updateElementExtensions();
-};
+}
 
-const onTimeoutHandlerTypeChanged = () => {
+function onTimeoutHandlerTypeChanged() {
   maxRemindCount.value = 1;
   updateElementExtensions();
   updateTimeModdle();
-};
+}
 
-const onTimeUnitChange = () => {
+function onTimeUnitChange() {
   // 分钟，默认是 60 分钟
   if (timeUnit.value === TimeUnitType.MINUTE) {
     timeDuration.value = 60;
@@ -163,9 +163,9 @@ const onTimeUnitChange = () => {
   }
   updateTimeModdle();
   updateElementExtensions();
-};
+}
 
-const updateTimeModdle = () => {
+function updateTimeModdle() {
   if (maxRemindCount.value > 1) {
     timeModdle.value.body = `R${maxRemindCount.value}/${isoTimeDuration()}`;
     if (!eventDefinition.value.timeCycle) {
@@ -179,9 +179,9 @@ const updateTimeModdle = () => {
       eventDefinition.value.timeDuration = timeModdle.value;
     }
   }
-};
+}
 
-const isoTimeDuration = () => {
+function isoTimeDuration() {
   let strTimeDuration = 'PT';
   if (timeUnit.value === TimeUnitType.MINUTE) {
     strTimeDuration += `${timeDuration.value}M`;
@@ -193,16 +193,16 @@ const isoTimeDuration = () => {
     strTimeDuration += `${timeDuration.value}D`;
   }
   return strTimeDuration;
-};
+}
 
-const updateElementExtensions = () => {
+function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [...(otherExtensions.value || []), ...configExtensions.value],
   });
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     extensionElements: extensions,
   });
-};
+}
 
 watch(
   () => props.id,

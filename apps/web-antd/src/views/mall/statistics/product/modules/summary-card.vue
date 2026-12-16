@@ -44,13 +44,13 @@ const chartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(chartRef);
 
 /** 计算环比百分比 */
-const calculateRelativeRate = (value?: number, reference?: number): string => {
+function calculateRelativeRate(value?: number, reference?: number): string {
   const refValue = Number(reference || 0);
   return formatRatioAsPercent(Number(value || 0) - refValue, refValue);
-};
+}
 
 /** 处理日期范围变化 */
-const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
+function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
   if (times?.length !== 2) {
     loadProductTrendData();
     return;
@@ -67,17 +67,17 @@ const handleDateRangeChange = (times?: [Dayjs, Dayjs]) => {
 
   // 查询数据
   loadProductTrendData();
-};
+}
 
 /** 处理商品状况查询 */
-const loadProductTrendData = async () => {
+async function loadProductTrendData() {
   trendLoading.value = true;
   try {
     await Promise.all([loadProductTrendSummary(), loadProductStatisticsList()]);
   } finally {
     trendLoading.value = false;
   }
-};
+}
 
 /** 查询商品状况数据统计 */
 async function loadProductTrendSummary() {
