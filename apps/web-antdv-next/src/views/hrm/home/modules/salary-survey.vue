@@ -63,9 +63,7 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  renderChart();
-});
+onMounted(renderChart);
 
 /** 打开上月工资表详情 */
 function goSalaryRecord() {

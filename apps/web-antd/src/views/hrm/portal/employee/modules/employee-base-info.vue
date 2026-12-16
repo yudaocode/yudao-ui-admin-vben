@@ -129,9 +129,7 @@ async function getList() {
 
 defineExpose({ getList });
 
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>

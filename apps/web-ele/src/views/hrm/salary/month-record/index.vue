@@ -299,9 +299,7 @@ async function init() {
   }
 }
 
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>

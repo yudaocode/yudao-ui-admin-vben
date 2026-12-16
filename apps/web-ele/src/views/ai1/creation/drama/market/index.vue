@@ -75,9 +75,7 @@ function handleDetail(item: AiDramaPublicRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleRefresh();
-});
+onMounted(handleRefresh);
 </script>
 
 <template>

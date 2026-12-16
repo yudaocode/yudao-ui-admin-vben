@@ -180,9 +180,7 @@ async function handleExport() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>

@@ -38,9 +38,7 @@ watch(
   { deep: true },
 );
 
-onMounted(() => {
-  refreshData();
-});
+onMounted(refreshData);
 </script>
 
 <template>

@@ -220,9 +220,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadTree();
-});
+onMounted(loadTree);
 </script>
 
 <template>

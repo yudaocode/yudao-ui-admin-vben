@@ -296,9 +296,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 初始化 */
-onMounted(() => {
-  getCategoryList();
-});
+onMounted(getCategoryList);
 </script>
 
 <template>

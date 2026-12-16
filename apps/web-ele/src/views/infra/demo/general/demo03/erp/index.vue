@@ -174,9 +174,7 @@ function setTableRef(el: any) {
   tableRef.value = el;
 }
 
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>

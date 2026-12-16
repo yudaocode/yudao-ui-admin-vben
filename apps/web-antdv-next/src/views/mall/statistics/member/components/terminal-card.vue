@@ -43,9 +43,7 @@ const loadMemberTerminalStatisticsList = async () => {
 };
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberTerminalStatisticsList();
-});
+onMounted(loadMemberTerminalStatisticsList);
 </script>
 
 <template>

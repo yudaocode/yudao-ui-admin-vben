@@ -29,9 +29,7 @@ async function getList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>

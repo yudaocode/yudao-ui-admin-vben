@@ -97,9 +97,7 @@ async function loadAgents() {
   }
 }
 
-onMounted(() => {
-  loadAgents();
-});
+onMounted(loadAgents);
 </script>
 
 <template>

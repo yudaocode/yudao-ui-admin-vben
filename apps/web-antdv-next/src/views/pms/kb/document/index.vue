@@ -541,9 +541,7 @@ async function handleMoveChanged() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getPageData();
-});
+onMounted(getPageData);
 
 watch(libraryId, () => {
   getPageData();

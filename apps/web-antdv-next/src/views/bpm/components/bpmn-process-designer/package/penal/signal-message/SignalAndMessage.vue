@@ -229,9 +229,7 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: SignalMessageModal,
 });
 
-onMounted(() => {
-  initDataList();
-});
+onMounted(initDataList);
 
 watch(
   messageList,

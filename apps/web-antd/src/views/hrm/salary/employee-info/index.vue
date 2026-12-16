@@ -163,9 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-onMounted(() => {
-  getStatusCounts();
-});
+onMounted(getStatusCounts);
 </script>
 
 <template>

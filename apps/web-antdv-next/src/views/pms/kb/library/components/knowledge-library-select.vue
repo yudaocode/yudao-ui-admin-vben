@@ -57,9 +57,7 @@ async function getLibraryList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getLibraryList();
-});
+onMounted(getLibraryList);
 </script>
 
 <template>

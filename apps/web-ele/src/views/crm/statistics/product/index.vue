@@ -501,9 +501,7 @@ function handleProductDetail(id?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData();
-});
+onMounted(loadData);
 </script>
 
 <template>

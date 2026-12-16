@@ -90,9 +90,7 @@ watch(filterText, (value) => {
 
 defineExpose({ clearCurrent, loadTree, reset, setCurrent });
 
-onMounted(() => {
-  loadTree();
-});
+onMounted(loadTree);
 </script>
 
 <template>

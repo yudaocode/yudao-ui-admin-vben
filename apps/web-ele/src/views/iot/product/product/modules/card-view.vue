@@ -98,9 +98,7 @@ function handlePageChange() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 
 defineExpose({
   reload: getList,

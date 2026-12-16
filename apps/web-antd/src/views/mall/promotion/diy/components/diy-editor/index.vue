@@ -310,9 +310,7 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  setDefaultSelectedComponent();
-});
+onMounted(setDefaultSelectedComponent);
 </script>
 <template>
   <Page auto-content-height>

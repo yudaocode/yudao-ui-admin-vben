@@ -61,9 +61,7 @@ async function getReasonList() {
   reasonList.value = (await getRecruitEliminateReasonList()) || [];
 }
 
-onMounted(() => {
-  getReasonList();
-});
+onMounted(getReasonList);
 </script>
 
 <template>

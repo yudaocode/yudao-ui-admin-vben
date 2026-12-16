@@ -134,9 +134,7 @@ watch(() => props.modelValue || props.value, syncSelectedValue, {
 });
 
 // 组件挂载时加载数据
-onMounted(async () => {
-  await loadAreaTree();
-});
+onMounted(loadAreaTree);
 </script>
 
 <template>

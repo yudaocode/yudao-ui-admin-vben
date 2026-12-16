@@ -105,9 +105,7 @@ watch(
   },
 );
 
-onMounted(() => {
-  getPostList();
-});
+onMounted(getPostList);
 </script>
 
 <template>

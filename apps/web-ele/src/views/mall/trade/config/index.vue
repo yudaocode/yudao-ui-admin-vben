@@ -74,9 +74,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 /** 初始化 */
-onMounted(() => {
-  getConfigInfo();
-});
+onMounted(getConfigInfo);
 </script>
 
 <template>

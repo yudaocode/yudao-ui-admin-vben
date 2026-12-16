@@ -433,9 +433,7 @@ async function handleCreateIteration() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getPlanningData();
-});
+onMounted(getPlanningData);
 
 defineExpose({ refresh: getPlanningData });
 </script>

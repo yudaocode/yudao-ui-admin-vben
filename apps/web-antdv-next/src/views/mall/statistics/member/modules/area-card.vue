@@ -75,9 +75,7 @@ function areaReplace(areaName: string): string {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberAreaStatisticsList();
-});
+onMounted(loadMemberAreaStatisticsList);
 </script>
 
 <template>

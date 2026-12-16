@@ -311,9 +311,7 @@ async function handleUpload(options: UploadRequestOption) {
   }
 }
 
-onMounted(() => {
-  loadModels();
-});
+onMounted(loadModels);
 </script>
 
 <template>

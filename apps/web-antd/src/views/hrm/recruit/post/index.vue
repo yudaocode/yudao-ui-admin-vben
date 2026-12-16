@@ -155,9 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 初始化 */
-onMounted(async () => {
-  await getStatusCounts();
-});
+onMounted(getStatusCounts);
 </script>
 
 <template>

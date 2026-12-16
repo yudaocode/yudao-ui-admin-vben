@@ -84,9 +84,7 @@ watch(
   },
 );
 
-onMounted(() => {
-  getMachineryTypeTree();
-});
+onMounted(getMachineryTypeTree);
 </script>
 
 <template>

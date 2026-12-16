@@ -53,9 +53,7 @@ function handleUpdate() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetailData();
-});
+onMounted(getDetailData);
 </script>
 
 <template>

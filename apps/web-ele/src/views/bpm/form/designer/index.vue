@@ -139,9 +139,7 @@ function handleBack() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initializeDesigner();
-});
+onMounted(initializeDesigner);
 </script>
 
 <template>

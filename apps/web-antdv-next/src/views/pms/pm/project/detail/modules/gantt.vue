@@ -327,9 +327,7 @@ function handleDetail(item: PmsWorkItemRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getGanttData();
-});
+onMounted(getGanttData);
 
 defineExpose({ refresh: getGanttData });
 </script>

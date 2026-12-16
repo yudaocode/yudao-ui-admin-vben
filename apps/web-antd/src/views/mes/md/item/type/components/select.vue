@@ -91,9 +91,7 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  getItemTypeTree();
-});
+onMounted(getItemTypeTree);
 </script>
 
 <template>

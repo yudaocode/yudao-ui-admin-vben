@@ -169,9 +169,7 @@ async function loadModels() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadModels();
-});
+onMounted(loadModels);
 </script>
 
 <template>

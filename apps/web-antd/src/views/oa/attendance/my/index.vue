@@ -101,9 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 初始化 */
-onMounted(() => {
-  getTodayList();
-});
+onMounted(getTodayList);
 </script>
 
 <template>

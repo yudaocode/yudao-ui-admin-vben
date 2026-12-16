@@ -92,9 +92,7 @@ function openProcessDetail(processInstanceId?: string) {
 defineExpose({ refresh: getList, openCreate });
 
 /** 初始化（等待表格挂载后再加载） */
-onMounted(() => {
-  getList();
-});
+onMounted(getList);
 </script>
 
 <template>

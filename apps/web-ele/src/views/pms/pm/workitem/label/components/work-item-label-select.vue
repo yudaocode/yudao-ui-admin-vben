@@ -44,7 +44,7 @@ async function getLabelList() {
 defineExpose({ getLabelList });
 
 /** 初始化 */
-onMounted(() => getLabelList());
+onMounted(getLabelList);
 </script>
 
 <template>

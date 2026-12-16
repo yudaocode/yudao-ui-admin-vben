@@ -31,9 +31,7 @@ async function getActivityList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getActivityList();
-});
+onMounted(getActivityList);
 
 defineExpose({ getActivityList });
 </script>

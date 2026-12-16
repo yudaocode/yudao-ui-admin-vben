@@ -145,9 +145,7 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  initData();
-});
+onMounted(initData);
 </script>
 
 <template>

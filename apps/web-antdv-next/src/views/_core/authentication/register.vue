@@ -98,9 +98,7 @@ const handleVerifySuccess = async ({ captchaVerification }: any) => {
 };
 
 /** 组件挂载时获取租户信息 */
-onMounted(() => {
-  fetchTenantList();
-});
+onMounted(fetchTenantList);
 
 const formSchema = computed((): VbenFormSchema[] => {
   return [

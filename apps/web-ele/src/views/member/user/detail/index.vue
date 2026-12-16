@@ -62,9 +62,7 @@ function handleEdit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getDetail();
-});
+onMounted(getDetail);
 </script>
 
 <template>

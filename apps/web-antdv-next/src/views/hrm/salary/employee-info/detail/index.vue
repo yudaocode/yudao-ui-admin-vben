@@ -79,9 +79,7 @@ async function init() {
   await getData();
 }
 
-onMounted(() => {
-  init();
-});
+onMounted(init);
 </script>
 
 <template>

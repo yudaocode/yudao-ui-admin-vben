@@ -54,9 +54,7 @@ async function getReasonList() {
   }
 }
 
-onMounted(() => {
-  getReasonList();
-});
+onMounted(getReasonList);
 </script>
 
 <template>

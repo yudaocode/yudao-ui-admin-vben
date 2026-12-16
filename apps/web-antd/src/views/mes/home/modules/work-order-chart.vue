@@ -28,9 +28,7 @@ async function loadData() {
   await renderEcharts(getWorkOrderStatusChartOptions(chartData));
 }
 
-onMounted(() => {
-  loadData();
-});
+onMounted(loadData);
 </script>
 
 <template>

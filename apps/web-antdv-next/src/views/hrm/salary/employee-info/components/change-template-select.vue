@@ -41,9 +41,7 @@ function handleChange(value: number) {
   emit('change');
 }
 
-onMounted(() => {
-  init();
-});
+onMounted(init);
 
 defineExpose({ init });
 </script>

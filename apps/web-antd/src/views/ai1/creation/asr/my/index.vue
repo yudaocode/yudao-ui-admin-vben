@@ -381,9 +381,7 @@ function handleDeleted(id: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getModelList();
-});
+onMounted(getModelList);
 
 /** 激活 */
 onActivated(() => {

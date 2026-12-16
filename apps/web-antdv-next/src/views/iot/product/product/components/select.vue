@@ -40,9 +40,7 @@ async function getProductList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getProductList();
-});
+onMounted(getProductList);
 </script>
 
 <template>

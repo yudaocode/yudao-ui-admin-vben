@@ -41,9 +41,7 @@ async function loadAlertConfigs() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadAlertConfigs();
-});
+onMounted(loadAlertConfigs);
 </script>
 
 <template>

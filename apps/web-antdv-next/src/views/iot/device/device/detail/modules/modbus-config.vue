@@ -290,9 +290,7 @@ function handlePointSuccess() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadModbusConfig();
-});
+onMounted(loadModbusConfig);
 </script>
 
 <template>

@@ -222,7 +222,7 @@ function handleStatusChange(key: number | string) {
   gridApi.query();
 }
 
-onMounted(() => loadStatusCount());
+onMounted(loadStatusCount);
 </script>
 
 <template>

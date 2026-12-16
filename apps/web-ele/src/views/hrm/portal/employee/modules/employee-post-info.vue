@@ -38,9 +38,7 @@ async function getQuitInfo() {
 
 defineExpose({ getQuitInfo });
 
-onMounted(() => {
-  getQuitInfo();
-});
+onMounted(getQuitInfo);
 </script>
 
 <template>

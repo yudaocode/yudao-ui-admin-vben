@@ -46,9 +46,7 @@ async function getCategoryTree() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getCategoryTree();
-});
+onMounted(getCategoryTree);
 </script>
 
 <template>

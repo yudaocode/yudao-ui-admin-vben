@@ -47,9 +47,7 @@ async function loadMemberSexStatisticsList() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadMemberSexStatisticsList();
-});
+onMounted(loadMemberSexStatisticsList);
 </script>
 
 <template>

@@ -31,9 +31,7 @@ async function loadSummary() {
   summary.value = await getHomeSummary();
 }
 
-onMounted(() => {
-  loadSummary();
-});
+onMounted(loadSummary);
 </script>
 
 <template>

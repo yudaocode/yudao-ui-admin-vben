@@ -164,9 +164,7 @@ gridApi.query = async (params?: Record<string, any>) => {
 };
 
 /** 初始化 */
-onMounted(() => {
-  loadCategories();
-});
+onMounted(loadCategories);
 </script>
 
 <template>

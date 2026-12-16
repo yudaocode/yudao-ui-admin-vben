@@ -107,9 +107,7 @@ watch(
   },
 );
 
-onMounted(() => {
-  getChannelList();
-});
+onMounted(getChannelList);
 </script>
 
 <template>

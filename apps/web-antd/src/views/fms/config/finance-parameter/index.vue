@@ -231,9 +231,7 @@ function resetFormData() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getParameterData();
-});
+onMounted(getParameterData);
 </script>
 
 <template>

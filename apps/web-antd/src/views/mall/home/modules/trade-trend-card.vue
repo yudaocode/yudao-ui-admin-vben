@@ -174,9 +174,7 @@ async function loadOrderCountTrendComparison(beginTime: Dayjs, endTime: Dayjs) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  handleTimeRangeTypeChange();
-});
+onMounted(handleTimeRangeTypeChange);
 </script>
 
 <template>

@@ -61,9 +61,7 @@ async function getConfigInfo() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getConfigInfo();
-});
+onMounted(getConfigInfo);
 </script>
 
 <template>

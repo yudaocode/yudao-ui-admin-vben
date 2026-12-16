@@ -51,9 +51,7 @@ watch(
 );
 
 /** 初始化 */
-onMounted(() => {
-  initChart();
-});
+onMounted(initChart);
 </script>
 
 <template>

@@ -219,9 +219,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadImageModels();
-});
+onMounted(loadImageModels);
 </script>
 
 <template>

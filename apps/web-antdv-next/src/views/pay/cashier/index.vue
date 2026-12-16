@@ -311,9 +311,7 @@ function goReturnUrl(payResult: string) {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getDetail();
-});
+onMounted(getDetail);
 
 /** 卸载 */
 onBeforeUnmount(() => {
