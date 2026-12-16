@@ -160,9 +160,7 @@ export function useUserGridColumns(): VxeTableGridOptions['columns'] {
       field: 'headId',
       title: '开团团长',
       minWidth: 100,
-      formatter: ({ cellValue }) => {
-        return cellValue === 0 ? '团长' : '团员';
-      },
+      formatter: ({ cellValue }) => cellValue === 0 ? '团长' : '团员',
     },
     {
       field: 'startTime',

@@ -146,9 +146,7 @@ export const useGroupStore = defineStore('imGroupStore', {
   getters: {
     getGroup:
       (state) =>
-      (id: number): Group | undefined => {
-        return state.groups.find((g) => g.id === id);
-      },
+      (id: number): Group | undefined => state.groups.find((g) => g.id === id),
   },
 
   actions: {

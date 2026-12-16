@@ -76,9 +76,7 @@ function useGridColumns(): VxeGridPropTypes.Columns {
     {
       field: 'level',
       title: '等级',
-      formatter: (row: any) => {
-        return row.level === 1 ? '一级' : '二级';
-      },
+      formatter: (row: any) => row.level === 1 ? '一级' : '二级',
     },
     {
       field: 'bindUserTime',
