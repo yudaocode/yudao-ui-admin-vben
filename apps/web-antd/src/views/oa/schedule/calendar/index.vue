@@ -192,9 +192,7 @@ function openDay(date: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getCalendarList();
-});
+onMounted(getCalendarList);
 </script>
 
 <template>
