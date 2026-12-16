@@ -241,17 +241,16 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 对外暴露的方法 */
-defineExpose({
-  open: (data?: SeckillActivityRespVO | SeckillActivityRespVO[]) => {
-    modalApi.setData(data).open();
-  },
-});
-
 /** 初始化分类数据 */
 onMounted(async () => {
   categoryList.value = await getCategoryList({});
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId');
+});
+
+defineExpose({
+  open: (data?: SeckillActivityRespVO | SeckillActivityRespVO[]) => {
+    modalApi.setData(data).open();
+  },
 });
 </script>
 

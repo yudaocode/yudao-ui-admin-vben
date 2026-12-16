@@ -333,9 +333,6 @@ const showChildProcessNodeConfig = (node: SimpleFlowNode) => {
   drawerApi.open();
 };
 
-/** 暴露方法给父组件 */
-defineExpose({ showChildProcessNodeConfig });
-
 const addVariable = (arr?: IOParameter[]) => {
   arr?.push({
     source: '',
@@ -394,6 +391,8 @@ onMounted(async () => {
     console.error('获取模型列表失败', error);
   }
 });
+
+defineExpose({ showChildProcessNodeConfig });
 </script>
 
 <template>
