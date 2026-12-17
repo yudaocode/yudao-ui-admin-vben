@@ -204,6 +204,9 @@ function validate() {
       if (!item.productId) {
         throw new Error(`第 ${i + 1} 行：产品不能为空`);
       }
+      if (!item.productUnitId) {
+        throw new Error(`第 ${i + 1} 行：产品单位不能为空`);
+      }
       if (!item.warehouseId) {
         throw new Error(`第 ${i + 1} 行：仓库不能为空`);
       }
