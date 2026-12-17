@@ -85,8 +85,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesCalPlanSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesCalPlanSaveReqVO;
       // 提交请求
       if (formType.value === 'create') {
         const id = await createPlan(data);

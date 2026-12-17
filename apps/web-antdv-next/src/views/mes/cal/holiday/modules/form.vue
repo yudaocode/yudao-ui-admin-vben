@@ -34,10 +34,10 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesCalHolidaySaveReqVO & {
-      dayDisplay?: string;
-    };
     try {
+      const data = (await formApi.getValues()) as MesCalHolidaySaveReqVO & {
+        dayDisplay?: string;
+      };
       // 提交请求
       await saveHoliday({
         day: data.day,
