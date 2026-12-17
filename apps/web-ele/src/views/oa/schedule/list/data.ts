@@ -227,7 +227,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'participantUserNames',
       title: '参与人',
       minWidth: 150,
-      formatter: ({ row }) => row.participantUserNames?.join('、') || '-',
+      formatter: ({ row }) => row.participantUserNames?.join('、') ?? '',
     },
     {
       field: 'creatorName',
@@ -306,7 +306,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'description',
       label: '日程描述',
       render: (value) =>
-        h('div', { class: 'whitespace-pre-wrap break-words' }, value || '-'),
+        h('div', { class: 'whitespace-pre-wrap break-words' }, value),
     },
   ];
 }

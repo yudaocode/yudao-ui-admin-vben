@@ -179,22 +179,22 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'merchantRefundId',
       label: '商户退款单号',
-      render: (val) => h(Tag, {}, () => val || '-'),
+      render: (val) => (val ? h(Tag, {}, () => val) : ''),
     },
     {
       field: 'channelRefundNo',
       label: '渠道退款单号',
-      render: (val) => h(Tag, { color: 'success' }, () => val || '-'),
+      render: (val) => (val ? h(Tag, { color: 'success' }, () => val) : ''),
     },
     {
       field: 'merchantOrderId',
       label: '商户支付单号',
-      render: (val) => h(Tag, {}, () => val || '-'),
+      render: (val) => (val ? h(Tag, {}, () => val) : ''),
     },
     {
       field: 'channelOrderNo',
       label: '渠道支付单号',
-      render: (val) => h(Tag, { color: 'success' }, () => val || '-'),
+      render: (val) => (val ? h(Tag, { color: 'success' }, () => val) : ''),
     },
     {
       field: 'appId',

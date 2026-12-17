@@ -118,13 +118,11 @@ export function useQuotaGridColumns(): VxeTableGridOptions['columns'] {
       field: 'targetValue',
       title: '目标值',
       minWidth: 110,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'actualValue',
       title: '实际值',
       minWidth: 110,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'finalScore',
@@ -269,7 +267,6 @@ export function useTargetConfirmGridColumns(): VxeTableGridOptions<PortalQuota>[
       field: 'targetValue',
       title: '目标值',
       minWidth: 110,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
   ];
 }

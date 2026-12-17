@@ -51,7 +51,9 @@ const displayLabel = computed(() => {
   if (!item) {
     return '';
   }
-  return `${item.warehouseName || '-'} / ${item.batchCode || '-'} / 数量:${item.quantity}`;
+  return [item.warehouseName, item.batchCode, `数量:${item.quantity}`]
+    .filter(Boolean)
+    .join(' / ');
 });
 
 const showClear = computed(

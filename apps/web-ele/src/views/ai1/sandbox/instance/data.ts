@@ -91,7 +91,7 @@ export function useGridColumns(): VxeTableGridOptions<AiSandboxInstanceRespVO>['
       field: 'agentName',
       title: 'Agent',
       minWidth: 120,
-      formatter: ({ row }) => row.agentName || row.agentId || '-',
+      formatter: ({ row }) => row.agentName || (row.agentId ?? ''),
     },
     {
       field: 'lastActiveTime',

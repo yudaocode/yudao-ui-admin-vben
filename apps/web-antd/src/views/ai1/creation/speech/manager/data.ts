@@ -180,15 +180,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'userNickname',
       label: '用户',
-      render: (val) => val || '-',
     },
     {
       field: 'status',
       label: '状态',
-      render: (val) =>
-        val === undefined || val === null
-          ? '-'
-          : AiSpeechStatusLabels[val] || '-',
+      render: (val) => AiSpeechStatusLabels[val],
     },
     {
       field: 'platform',
@@ -199,7 +195,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'model',
       label: '模型',
-      render: (val) => val || '-',
     },
     {
       field: 'voice',
@@ -237,7 +232,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '失败原因',
       span: 2,
       show: (data) => data?.status === AiSpeechStatusEnum.FAIL,
-      render: (val) => h('span', { class: 'text-red-500' }, val || '-'),
+      render: (val) => h('span', { class: 'text-red-500' }, val),
     },
     {
       field: 'inputText',

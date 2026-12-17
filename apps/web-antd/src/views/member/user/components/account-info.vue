@@ -26,7 +26,6 @@ const [Descriptions] = useDescription({
     {
       field: 'levelName',
       label: '等级',
-      render: (val) => val || '-',
     },
     {
       field: 'experience',

@@ -15,7 +15,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getItemReceipt } from '#/api/mes/wm/item-receipt';
 import { getItemReceiptLinePage } from '#/api/mes/wm/item-receipt/line';
 
-/** 后端入库单头无仓库/库区/库位名称，沿用原页面展示（为空时显示占位） */
+/** 后端入库单头无仓库/库区/库位名称，沿用原页面展示（为空时留白） */
 type ItemReceiptDetail = MesWmItemReceiptRespVO & {
   areaName?: string;
   locationName?: string;
@@ -25,16 +25,6 @@ type ItemReceiptDetail = MesWmItemReceiptRespVO & {
 const loading = ref(false);
 const receiptId = ref<number>(); // 当前采购入库单编号
 const receipt = ref<ItemReceiptDetail>(); // 当前采购入库单详情
-
-/** 格式化空值 */
-function formatEmpty(value: null | number | string | undefined) {
-  return value ?? '-';
-}
-
-/** 格式化日期 */
-function formatDate(value: Date | number | string | undefined) {
-  return value ? (formatDateTime(value) as string) : '-';
-}
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {
@@ -130,34 +120,34 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     <Spin :spinning="loading">
       <Descriptions bordered size="small" :column="3">
         <Descriptions.Item label="入库单编号">
-          {{ formatEmpty(receipt?.code) }}
+          {{ receipt?.code }}
         </Descriptions.Item>
         <Descriptions.Item label="入库单名称">
-          {{ formatEmpty(receipt?.name) }}
+          {{ receipt?.name }}
         </Descriptions.Item>
         <Descriptions.Item label="入库日期">
-          {{ formatDate(receipt?.receiptDate) }}
+          {{ formatDateTime(receipt?.receiptDate) }}
         </Descriptions.Item>
         <Descriptions.Item label="到货通知单">
-          {{ formatEmpty(receipt?.noticeCode) }}
+          {{ receipt?.noticeCode }}
         </Descriptions.Item>
         <Descriptions.Item label="供应商">
-          {{ formatEmpty(receipt?.vendorName) }}
+          {{ receipt?.vendorName }}
         </Descriptions.Item>
         <Descriptions.Item label="采购订单号">
-          {{ formatEmpty(receipt?.purchaseOrderCode) }}
+          {{ receipt?.purchaseOrderCode }}
         </Descriptions.Item>
         <Descriptions.Item label="仓库">
-          {{ formatEmpty(receipt?.warehouseName) }}
+          {{ receipt?.warehouseName }}
         </Descriptions.Item>
         <Descriptions.Item label="库区">
-          {{ formatEmpty(receipt?.locationName) }}
+          {{ receipt?.locationName }}
         </Descriptions.Item>
         <Descriptions.Item label="库位">
-          {{ formatEmpty(receipt?.areaName) }}
+          {{ receipt?.areaName }}
         </Descriptions.Item>
         <Descriptions.Item label="备注" :span="3">
-          {{ formatEmpty(receipt?.remark) }}
+          {{ receipt?.remark }}
         </Descriptions.Item>
       </Descriptions>
       <div class="mt-4">

@@ -208,7 +208,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       formatter: ({ cellValue }) => {
         return cellValue === 0
           ? '系统租户'
-          : tenantPackageList.find((pkg) => pkg.id === cellValue)?.name || '-';
+          : (tenantPackageList.find((pkg) => pkg.id === cellValue)?.name ?? '');
       },
     },
     {

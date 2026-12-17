@@ -106,7 +106,7 @@ export function useTaskGridColumns(
       field: 'projectName',
       title: '项目',
       minWidth: 150,
-      formatter: ({ row }) => `${row.projectName || '-'}（${row.projectId}）`,
+      formatter: ({ row }) => `${row.projectName ?? ''}（${row.projectId}）`,
     },
     {
       field: 'userNickname',

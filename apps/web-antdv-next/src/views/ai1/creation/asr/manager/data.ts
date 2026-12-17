@@ -113,7 +113,7 @@ export function useGridColumns(): VxeTableGridOptions<AiAsrRespVO>['columns'] {
       field: 'modelName',
       title: '模型',
       minWidth: 160,
-      formatter: ({ row }) => row.modelName || row.model || '-',
+      formatter: ({ row }) => row.modelName || (row.model ?? ''),
     },
     {
       field: 'duration',
@@ -153,7 +153,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'userNickname',
       label: '用户',
-      render: (val) => val || '-',
     },
     {
       field: 'status',
@@ -174,7 +173,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'modelName',
       label: '模型',
-      render: (_val, data) => data?.modelName || data?.model || '-',
+      render: (_val, data) => data?.modelName || data?.model,
     },
     {
       field: 'duration',
@@ -195,14 +194,13 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'fileName',
       label: '文件名',
       span: 2,
-      render: (val) => val || '-',
     },
     {
       field: 'errorMessage',
       label: '失败原因',
       span: 2,
       show: (data) => data?.status === AiAsrStatusEnum.FAIL,
-      render: (val) => h('span', { class: 'text-red-500' }, val || '-'),
+      render: (val) => h('span', { class: 'text-red-500' }, val),
     },
     {
       field: 'audioUrl',

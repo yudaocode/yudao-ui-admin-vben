@@ -120,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <!-- 所属产品列：点击跳产品详情 -->
       <template #productName="{ row }">
         <a
-          v-if="row.productId && getProductName(row.productId) !== '-'"
+          v-if="getProductName(row.productId)"
           class="cursor-pointer text-primary hover:underline"
           @click="handleOpenProductDetail(row.productId)"
         >

@@ -19,9 +19,9 @@ export async function loadProductList() {
 /** 根据产品 ID 取产品名称 */
 export function getProductName(productId?: number): string {
   if (!productId) {
-    return '-';
+    return '';
   }
-  return productList.find((product) => product.id === productId)?.name || '-';
+  return productList.find((product) => product.id === productId)?.name || '';
 }
 
 /** 固件详情的描述字段 */
@@ -31,7 +31,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'productName',
       label: '所属产品',
-      render: (val) => val || '-',
     },
     { field: 'version', label: '固件版本' },
     {

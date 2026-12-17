@@ -103,7 +103,7 @@ export function getWarehouseDistributionChartOptions(
           name?: string;
           value?: number;
         };
-        return `${item.name || '-'}<br/>库存：${formatQuantityText(item.value)}`;
+        return `${item.name ?? ''}<br/>库存：${formatQuantityText(item.value)}`;
       },
       trigger: 'axis',
     },

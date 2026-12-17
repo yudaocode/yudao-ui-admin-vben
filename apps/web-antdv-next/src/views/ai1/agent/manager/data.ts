@@ -86,7 +86,7 @@ export function useGridColumns(): VxeTableGridOptions<AiAgentRespVO>['columns'] 
       title: '模型',
       minWidth: 180,
       formatter: ({ row }) =>
-        `${row.providerName || '-'} / ${row.modelName || '-'}`,
+        [row.providerName, row.modelName].filter(Boolean).join(' / '),
     },
     {
       field: 'abilities',

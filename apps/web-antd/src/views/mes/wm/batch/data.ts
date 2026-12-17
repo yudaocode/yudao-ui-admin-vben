@@ -327,32 +327,26 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'vendorName',
       label: '供应商',
-      render: (value) => value || '-',
     },
     {
       field: 'clientName',
       label: '客户',
-      render: (value) => value || '-',
     },
     {
       field: 'workstationCode',
       label: '工作站',
-      render: (value) => value || '-',
     },
     {
       field: 'purchaseOrderCode',
       label: '采购订单编号',
-      render: (value) => value || '-',
     },
     {
       field: 'salesOrderCode',
       label: '销售订单编号',
-      render: (value) => value || '-',
     },
     {
       field: 'workOrderCode',
       label: '生产工单',
-      render: (value) => value || '-',
     },
     {
       field: 'qualityStatus',
@@ -366,7 +360,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'remark',
       label: '备注',
       span: 3,
-      render: (value) => value || '-',
     },
   ];
 }

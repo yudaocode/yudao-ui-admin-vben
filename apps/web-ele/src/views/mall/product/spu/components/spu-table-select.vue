@@ -114,7 +114,7 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       minWidth: 120,
       formatter: ({ cellValue }) => {
         const category = categoryList.value?.find((c) => c.id === cellValue);
-        return category?.name || '-';
+        return category?.name ?? '';
       },
     },
   );

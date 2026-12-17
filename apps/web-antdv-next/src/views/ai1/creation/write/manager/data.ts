@@ -120,7 +120,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '用户',
       field: 'userId',
       formatter: ({ cellValue }) => {
-        return userList.find((user) => user.id === cellValue)?.nickname || '-';
+        return userList.find((user) => user.id === cellValue)?.nickname ?? '';
       },
     },
     {

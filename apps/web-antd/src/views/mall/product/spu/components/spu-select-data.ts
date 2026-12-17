@@ -153,7 +153,7 @@ export function useSkuGridColumns(): VxeGridProps['columns'] {
         return (
           cellValue
             ?.map((p: ProductSkuSavePropertyReqVO) => p.valueName)
-            ?.join(' ') || '-'
+            ?.join(' ') ?? ''
         );
       },
     },

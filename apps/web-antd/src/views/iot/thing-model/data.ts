@@ -47,7 +47,7 @@ export function useGridColumns(): VxeTableGridOptions<IotThingModelRespVO>['colu
       title: '数据类型',
       minWidth: 100,
       formatter: ({ row }) =>
-        getDataTypeOptionsLabel(row.property?.dataType ?? '') || '-',
+        getDataTypeOptionsLabel(row.property?.dataType ?? '') ?? '',
     },
     {
       title: '数据定义',

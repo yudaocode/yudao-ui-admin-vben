@@ -306,12 +306,10 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'publisherUserName',
       label: '发布人',
-      render: (value) => value || '-',
     },
     {
       field: 'publisherDeptName',
       label: '发布部门',
-      render: (value) => value || '-',
     },
     {
       field: 'type',

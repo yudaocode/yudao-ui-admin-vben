@@ -64,7 +64,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '用户',
       minWidth: 180,
       formatter: ({ cellValue }) =>
-        userList.find((user) => user.id === cellValue)?.nickname || '-',
+        userList.find((user) => user.id === cellValue)?.nickname ?? '',
     },
     {
       field: 'prompt',

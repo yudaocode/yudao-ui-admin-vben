@@ -247,7 +247,7 @@ function parseFormula(formula?: string): FormulaRow[] {
 
 /** 获得取数规则名称 */
 function getRuleName(value: number) {
-  return ruleOptions.value.find((item) => item.value === value)?.label || '-';
+  return ruleOptions.value.find((item) => item.value === value)?.label;
 }
 
 /** 计算金额列合计：运算符为减号时按负数累计 */

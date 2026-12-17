@@ -257,7 +257,9 @@ export function useSalaryHistoryGridColumns(): VxeTableGridOptions['columns'] {
       title: '计薪周期',
       minWidth: 160,
       formatter: ({ row }) =>
-        `${row.actualWorkDay ?? '-'} / ${row.needWorkDay ?? '-'} 天`,
+        row.actualWorkDay == null || row.needWorkDay == null
+          ? ''
+          : `${row.actualWorkDay} / ${row.needWorkDay} 天`,
     },
     moneyColumn('expectedPaySalary', '应发工资'),
     moneyColumn('personalTax', '个人所得税'),

@@ -202,7 +202,7 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       title: '分类',
       minWidth: 100,
       formatter: ({ cellValue }) =>
-        categoryList.find((item) => item.id === cellValue)?.name || '-',
+        categoryList.find((item) => item.id === cellValue)?.name ?? '',
     },
     {
       field: 'browseCount',

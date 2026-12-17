@@ -23,8 +23,8 @@ const props = withDefaults(
 
 const infoData = computed(() => ({
   ...props.dept,
-  parentDeptName: props.parentDeptName || '-',
-  leaderUserName: props.leaderUserName || '-',
+  parentDeptName: props.parentDeptName,
+  leaderUserName: props.leaderUserName,
 }));
 
 const activeKeys = ref(['basicInfo']);

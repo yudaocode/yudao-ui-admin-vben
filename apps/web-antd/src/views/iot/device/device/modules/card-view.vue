@@ -62,7 +62,7 @@ const queryParams = ref<IotDevicePageReqVO>({
 /** 获取产品名称 */
 function getProductName(productId: number) {
   const product = props.products.find((p: any) => p.id === productId);
-  return product?.name || '-';
+  return product?.name;
 }
 
 /** 加载设备列表 */

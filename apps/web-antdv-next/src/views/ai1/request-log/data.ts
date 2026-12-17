@@ -255,12 +255,10 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'agentId',
       label: 'Agent 编号',
-      render: (val) => val ?? '-',
     },
     {
       field: 'sessionId',
       label: '会话编号',
-      render: (val) => val ?? '-',
     },
     {
       field: 'userId',

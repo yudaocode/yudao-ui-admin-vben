@@ -373,9 +373,9 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '分类',
       render: (_value, data) =>
         // 接收人查看共享联系人时，展示本人归入的分类
-        (data?.handleStatus === null || data?.handleStatus === undefined
+        data?.handleStatus === null || data?.handleStatus === undefined
           ? data?.categoryName
-          : data?.sharedCategoryName) || '-',
+          : data?.sharedCategoryName,
     },
     {
       field: 'ownerUserName',

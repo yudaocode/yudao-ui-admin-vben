@@ -217,7 +217,6 @@ export function useGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>['column
       field: 'channelName',
       title: '招聘渠道',
       minWidth: 120,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'sex',

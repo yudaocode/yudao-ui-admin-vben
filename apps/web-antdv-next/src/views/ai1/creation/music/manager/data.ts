@@ -191,7 +191,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'userNickname',
       label: '用户',
-      render: (val) => val || '-',
     },
     {
       field: 'status',
@@ -217,22 +216,18 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'model',
       label: '模型',
-      render: (val) => val || '-',
     },
     {
       field: 'providerName',
       label: '模型供应商',
-      render: (val) => val || '-',
     },
     {
       field: 'taskId',
       label: '任务编号',
-      render: (val) => val || '-',
     },
     {
       field: 'clipId',
       label: '歌曲编号(clip)',
-      render: (val) => val || '-',
     },
     {
       field: 'duration',
@@ -277,7 +272,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '失败原因',
       span: 2,
       show: (data) => data?.status === AiMusicStatusEnum.FAIL,
-      render: (val) => h('span', { class: 'text-red-500' }, val || '-'),
+      render: (val) => h('span', { class: 'text-red-500' }, val),
     },
     {
       field: 'coverUrl',

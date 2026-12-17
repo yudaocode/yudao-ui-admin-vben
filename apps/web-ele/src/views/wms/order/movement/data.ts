@@ -198,17 +198,14 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'no',
       label: '移库单号',
-      render: (val) => val || '-',
     },
     {
       field: 'sourceWarehouseName',
       label: '来源仓库',
-      render: (val) => val || '-',
     },
     {
       field: 'targetWarehouseName',
       label: '目标仓库',
-      render: (val) => val || '-',
     },
     {
       field: 'status',
@@ -229,7 +226,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalQuantity',
       label: '总数量',
-      render: (val) => formatQuantity(val) || '-',
+      render: (val) => formatQuantity(val),
     },
     {
       field: 'totalPrice',
@@ -244,7 +241,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'creatorName',
       label: '创建人',
-      render: (val, data) => val || data?.creator || '-',
+      render: (val, data) => val || data?.creator,
     },
     {
       field: 'updateTime',
@@ -254,12 +251,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'updaterName',
       label: '更新人',
-      render: (val, data) => val || data?.updater || '-',
+      render: (val, data) => val || data?.updater,
     },
     {
       field: 'remark',
       label: '备注',
-      render: (val) => val || '-',
       span: 2,
     },
   ];

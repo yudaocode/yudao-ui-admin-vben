@@ -426,7 +426,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'attendeeNames',
       label: '参会人',
-      render: (value) => (value || []).join('、') || '-',
+      render: (value) => (value || []).join('、'),
     },
     {
       field: 'reminderType',

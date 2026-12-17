@@ -225,7 +225,7 @@ function parseFormula(formula?: string): FormulaRow[] {
 
 /** 获得取数规则名称 */
 function getRuleName(value: number) {
-  return ruleOptions.value.find((item) => item.value === value)?.label || '-';
+  return ruleOptions.value.find((item) => item.value === value)?.label;
 }
 
 /** 表格合计行 */

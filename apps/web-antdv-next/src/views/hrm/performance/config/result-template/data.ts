@@ -33,7 +33,7 @@ export function useGridColumns(): VxeTableGridOptions<HrmPerformanceResultTempla
         (cellValue as HrmPerformanceResultTemplateLevel[] | undefined)
           ?.map((level) => level.name)
           .filter(Boolean)
-          .join('、') || '-',
+          .join('、') ?? '',
     },
     { field: 'creatorName', title: '创建人', width: 120, align: 'center' },
     {

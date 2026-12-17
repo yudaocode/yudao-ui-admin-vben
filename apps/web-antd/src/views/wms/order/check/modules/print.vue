@@ -71,12 +71,12 @@ function removePrintMode() {
   document.body.classList.remove('wms-check-order-printing');
 }
 
-/** 获取打印用字典文案，空值统一显示为横杠 */
+/** 获取打印用字典文案 */
 function getPrintDictLabel(dictType: string, value?: number) {
   if (value === undefined || value === null) {
-    return '-';
+    return '';
   }
-  return getDictLabel(dictType, value) || '-';
+  return getDictLabel(dictType, value);
 }
 
 /** 打印盘库单：加载数据后只展示打印区域，再调用浏览器打印 */

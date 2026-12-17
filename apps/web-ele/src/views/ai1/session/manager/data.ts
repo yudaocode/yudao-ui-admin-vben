@@ -196,7 +196,6 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'messageCount',
       label: '消息数',
-      render: (val) => val ?? '-',
     },
     {
       field: 'createTime',

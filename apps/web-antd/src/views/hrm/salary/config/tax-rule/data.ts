@@ -112,7 +112,7 @@ export function useGridColumns(): VxeGridProps['columns'] {
       minWidth: 360,
       formatter: ({ cellValue }) =>
         HrmSalaryTaxCycleTypeOptions.find((item) => item.value === cellValue)
-          ?.label || '-',
+          ?.label ?? '',
     },
     {
       field: 'taxEnabled',

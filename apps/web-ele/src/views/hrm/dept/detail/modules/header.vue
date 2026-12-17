@@ -32,8 +32,8 @@ const props = withDefaults(
 );
 
 const headerData = computed(() => ({
-  parentDeptName: props.parentDeptName || '-',
-  leaderUserName: props.leaderUserName || '-',
+  parentDeptName: props.parentDeptName,
+  leaderUserName: props.leaderUserName,
   activeCount: props.statistics.activeCount,
   fullTimeCount: props.statistics.fullTimeCount,
   nonFullTimeCount: props.statistics.nonFullTimeCount,

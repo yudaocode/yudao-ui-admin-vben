@@ -95,8 +95,8 @@ const [DeliveryInfoDescriptions] = useDescription({
   column: 3,
   schema: useDeliveryInfoSchema(
     (id) =>
-      deliveryExpressList.value.find((item) => item.id === id)?.name ?? '-',
-    () => pickUpStore.value?.name ?? '-',
+      deliveryExpressList.value.find((item) => item.id === id)?.name ?? '',
+    () => pickUpStore.value?.name ?? '',
   ),
 });
 

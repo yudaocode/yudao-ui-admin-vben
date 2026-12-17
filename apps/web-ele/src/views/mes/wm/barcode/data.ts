@@ -714,12 +714,10 @@ export function useBarcodeDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'bizCode',
       label: '业务编码',
-      render: (value) => value || '-',
     },
     {
       field: 'bizName',
       label: '业务名称',
-      render: (value) => value || '-',
     },
     {
       field: 'status',

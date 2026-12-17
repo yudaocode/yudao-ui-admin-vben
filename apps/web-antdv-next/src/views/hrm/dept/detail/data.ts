@@ -107,21 +107,18 @@ export function useEmployeeGridColumns(): VxeTableGridOptions<HrmEmployeeRespVO>
       title: '工号',
       minWidth: 120,
       align: 'center',
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'deptName',
       title: '部门',
       minWidth: 140,
       align: 'center',
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'postName',
       title: '岗位',
       minWidth: 140,
       align: 'center',
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'type',

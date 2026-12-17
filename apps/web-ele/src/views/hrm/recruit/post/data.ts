@@ -121,7 +121,6 @@ export function useGridColumns(): VxeTableGridOptions<HrmRecruitPostRespVO>['col
       field: 'areaName',
       title: '工作城市',
       minWidth: 160,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     { field: 'recruitNum', title: '招聘人数', width: 100 },
     {
