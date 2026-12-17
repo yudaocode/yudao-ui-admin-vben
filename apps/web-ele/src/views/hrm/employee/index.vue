@@ -366,7 +366,7 @@ async function handleExport() {
   }
 }
 
-async function handleBatchDelete() {
+async function handleDeleteBatch() {
   if (checkedIds.value.length === 0) return;
   try {
     await confirm(
@@ -407,7 +407,7 @@ async function handleBatchCommand(command: string) {
     return;
   }
   if (command === 'delete') {
-    await handleBatchDelete();
+    await handleDeleteBatch();
     return;
   }
   if (command === 'send-profile-fill-message') {

@@ -574,7 +574,7 @@ async function handleDelete(row: HrmRecruitCandidateRespVO) {
 }
 
 /** 批量删除 */
-async function handleBatchDelete() {
+async function handleDeleteBatch() {
   if (checkedIds.value.length === 0) {
     return;
   }
@@ -695,7 +695,7 @@ function getBatchDropDownActions() {
     actions.push({
       label: '批量删除',
       danger: true,
-      onClick: handleBatchDelete,
+      onClick: handleDeleteBatch,
     });
   }
   return actions;
