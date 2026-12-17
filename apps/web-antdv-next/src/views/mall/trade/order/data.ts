@@ -235,9 +235,15 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
           return `买家：${row.user?.nickname} / 收货人： ${row.receiverName} ${row.receiverMobile}${row.receiverAreaName}${row.receiverDetailAddress}`;
         }
         if (row.deliveryType === DeliveryTypeEnum.PICK_UP.type) {
-          return `门店名称：${pickUpStoreList.find((item) => item.id === row.pickUpStoreId)?.name} /
-                  门店手机：${pickUpStoreList.find((item) => item.id === row.pickUpStoreId)?.phone} /
-                  自提门店：${pickUpStoreList.find((item) => item.id === row.pickUpStoreId)?.detailAddress}
+          const pickUpStore = pickUpStoreList.find(
+            (item) => item.id === row.pickUpStoreId,
+          );
+          if (!pickUpStore) {
+            return '';
+          }
+          return `门店名称：${pickUpStore.name} /
+                  门店手机：${pickUpStore.phone} /
+                  自提门店：${pickUpStore.detailAddress}
                   `;
         }
         return '';
