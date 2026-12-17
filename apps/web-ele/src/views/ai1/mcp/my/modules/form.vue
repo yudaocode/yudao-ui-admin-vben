@@ -45,6 +45,7 @@ const testResult = ref<AiMcpConnectRespVO>(); // 本次打开后最近一次测�
 const tools = ref<AiMcpTool[]>([]); // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>(); // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
 const selectedTools = ref<string[]>([]); // 勾选的工具
+const confirmTools = ref<string[]>([]); // 调用前需要用户确认的工具
 
 /** 传输方式：没有 ai1:mcp:stdio 权限时不提供本地进程（服务端同样校验） */
 const transportOptions = AI_MCP_TRANSPORT_OPTIONS.filter(
@@ -250,6 +251,7 @@ function resetState() {
   tools.value = [];
   toolsConfig.value = undefined;
   selectedTools.value = [];
+  confirmTools.value = [];
   formValues.value = {};
 }
 
@@ -264,8 +266,12 @@ const [Modal, modalApi] = useVbenModal({
       ElMessage.warning('请先测试连接，并至少勾选一个允许 Agent 使用的工具');
       return;
     }
-    // 2. 允许的工具：连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
+    // 2.1 允许的工具：连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
     data.allowedTools = toolsExpired.value ? [] : selectedTools.value;
+    // 2.2 调用前确认的工具：只保留仍被允许的工具
+    data.confirmTools = confirmTools.value.filter((name) =>
+      data.allowedTools!.includes(name),
+    );
 
     // 3. 提交请求
     modalApi.lock();
@@ -299,11 +305,12 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues(values);
       formValues.value = await formApi.getValues();
       // 回显已保存的工具快照与允许的工具，对应当前（已保存的）连接配置
-      tools.value = mcp.snapshotTools ?? [];
+      tools.value = mcp.toolSchemas ?? [];
       toolsConfig.value = buildPreviewConfig(values);
       selectedTools.value = (mcp.allowedTools ?? []).filter((name) =>
         tools.value.some((tool) => tool.name === name),
       );
+      confirmTools.value = mcp.confirmTools ?? [];
     } catch (error) {
       await modalApi.close();
       throw error;
@@ -372,9 +379,7 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
       </div>
       <div class="mb-2 flex">
         <div class="w-[140px] flex-shrink-0 pr-2 text-right leading-8">
-          <span v-if="!formValues.id" class="mr-1 text-destructive">
-            *
-          </span>
+          <span v-if="!formValues.id" class="mr-1 text-destructive"> * </span>
           允许的工具
         </div>
         <div class="min-w-0 flex-1">
@@ -397,11 +402,13 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
           </div>
           <ToolTable
             v-model:selected="selectedTools"
+            v-model:confirmed="confirmTools"
             :tools="tools"
             :empty-text="toolsEmptyText"
             :max-height="340"
             :selection-disabled="toolsExpired"
             selectable
+            confirmable
           />
         </div>
       </div>

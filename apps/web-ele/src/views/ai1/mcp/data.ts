@@ -300,7 +300,7 @@ export function useGridColumns(
       title: '允许 / 已发现工具',
       width: 150,
       formatter: ({ row }) =>
-        `${row.allowedTools?.length ?? 0} / ${row.snapshotTools?.length ?? 0}`,
+        `${row.allowedTools?.length ?? 0} / ${row.toolSchemas?.length ?? 0}`,
     },
     ...(manager
       ? []

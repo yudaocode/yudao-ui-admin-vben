@@ -82,7 +82,7 @@ onMounted(handleRefresh);
     <div class="flex h-full flex-col gap-2 overflow-hidden">
       <!-- 搜索 -->
       <ElCard class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">
-        <ElForm inline :model="queryParams" class="-mb-[18px]">
+        <ElForm inline :model="queryParams" class="-mb-[18px]" @submit.prevent>
           <ElFormItem label="MCP 名称">
             <ElInput
               v-model="queryParams.name"
@@ -140,7 +140,7 @@ onMounted(handleRefresh);
                   </ElTag>
                   <span class="flex items-center gap-0.5">
                     <IconifyIcon icon="lucide:wrench" class="size-3" />
-                    {{ item.snapshotTools?.length ?? 0 }} 个 Tool
+                    {{ item.toolSchemas?.length ?? 0 }} 个 Tool
                   </span>
                 </template>
                 <template #actions>
@@ -171,7 +171,7 @@ onMounted(handleRefresh);
 
     <!-- Tool 详情弹窗 -->
     <DetailModal :title="detail?.name || 'MCP Tool'" class="w-[720px]">
-      <ToolTable :tools="detail?.snapshotTools" :max-height="420" />
+      <ToolTable :tools="detail?.toolSchemas" :max-height="420" />
     </DetailModal>
   </Page>
 </template>

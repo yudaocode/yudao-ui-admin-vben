@@ -74,10 +74,10 @@ const [Modal, modalApi] = useVbenModal({
         </Descriptions>
         <Divider orientation="left">
           工具列表（允许 {{ preview.allowedTools?.length ?? 0 }} / 已发现
-          {{ preview.snapshotTools?.length ?? 0 }}）
+          {{ preview.toolSchemas?.length ?? 0 }}）
         </Divider>
         <ToolTable
-          :tools="preview.snapshotTools"
+          :tools="preview.toolSchemas"
           :allowed-tools="preview.allowedTools"
           show-allowed
           :empty-text="emptyText"

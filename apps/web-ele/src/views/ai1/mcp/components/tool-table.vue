@@ -5,14 +5,24 @@ import type { AiMcpTool } from '#/api/ai1/mcp';
 
 import { nextTick, ref, watch } from 'vue';
 
-import { ElEmpty, ElTable, ElTableColumn, ElTag } from 'element-plus';
+import { IconifyIcon } from '@vben/icons';
 
-/** MCP 工具列表：只读展示接口返回的工具，市场、预览共用；selectable 时用于表单勾选允许的工具 */
+import {
+  ElCheckbox,
+  ElEmpty,
+  ElTable,
+  ElTableColumn,
+  ElTag,
+  ElTooltip,
+} from 'element-plus';
+
+/** MCP 工具列表：只读展示接口返回的工具，市场、预览共用；selectable 时用于表单勾选允许的工具，confirmable 时可勾选调用前确认 */
 defineOptions({ name: 'AiMcpToolTable' });
 
 const props = withDefaults(
   defineProps<{
     allowedTools?: string[]; // 允许使用的工具名
+    confirmable?: boolean; // 是否可勾选调用前确认
     emptyText?: string; // 无数据时的提示
     maxHeight?: number; // 最大高度
     selectable?: boolean; // 是否可勾选
@@ -22,6 +32,7 @@ const props = withDefaults(
   }>(),
   {
     allowedTools: () => [],
+    confirmable: false,
     emptyText: '暂无可用工具',
     maxHeight: 360,
     selectable: false,
@@ -32,6 +43,7 @@ const props = withDefaults(
 );
 
 const selectedTools = defineModel<string[]>('selected', { default: () => [] }); // 勾选的工具名
+const confirmTools = defineModel<string[]>('confirmed', { default: () => [] }); // 调用前需要用户确认的工具名
 
 const tableRef = ref<TableInstance>();
 let syncing = false; // 是否正在回显勾选：期间忽略 selection-change
@@ -42,6 +54,13 @@ function handleSelectionChange(rows: AiMcpTool[]) {
     return;
   }
   selectedTools.value = rows.map((tool) => tool.name);
+}
+
+/** 勾选调用前确认 */
+function handleConfirmChange(name: string, checked: boolean) {
+  confirmTools.value = checked
+    ? [...confirmTools.value, name]
+    : confirmTools.value.filter((item) => item !== name);
 }
 
 /** 按 selectedTools 回显表格的勾选：与表格当前勾选一致时跳过 */
@@ -113,6 +132,26 @@ watch(() => [props.tools, selectedTools.value], syncSelection, {
       min-width="220"
       align="center"
     />
+    <ElTableColumn v-if="confirmable" width="110" align="center">
+      <template #header>
+        <ElTooltip
+          content="勾选后，Agent 调用该工具前需要用户在对话中确认；只对已允许的工具生效"
+          placement="top"
+        >
+          <span class="inline-flex items-center gap-1">
+            调用前确认
+            <IconifyIcon icon="lucide:circle-help" class="size-3.5" />
+          </span>
+        </ElTooltip>
+      </template>
+      <template #default="{ row }">
+        <ElCheckbox
+          :model-value="confirmTools.includes(row.name)"
+          :disabled="selectionDisabled || !selectedTools.includes(row.name)"
+          @change="(value) => handleConfirmChange(row.name, !!value)"
+        />
+      </template>
+    </ElTableColumn>
     <ElTableColumn
       v-if="showAllowed"
       label="允许使用"
