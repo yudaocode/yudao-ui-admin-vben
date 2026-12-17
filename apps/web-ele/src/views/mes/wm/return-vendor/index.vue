@@ -188,7 +188,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '完成退货',
               type: 'primary',
               link: true,
-              auth: ['mes:wm-return-vendor:update-status'],
+              auth: ['mes:wm-return-vendor:finish'],
               ifShow: row.status === MesWmReturnVendorStatusEnum.APPROVED,
               onClick: handleFinish.bind(null, row),
             },
