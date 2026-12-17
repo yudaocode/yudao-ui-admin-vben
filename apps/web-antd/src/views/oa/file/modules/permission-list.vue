@@ -64,10 +64,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 打开新增、修改表单 */
-function openForm(formType: string, row?: OaFilePermissionRespVO) {
-  permissionFormModalApi
-    .setData({ formType, nodeId: nodeId.value, row })
-    .open();
+function openForm(row?: OaFilePermissionRespVO) {
+  permissionFormModalApi.setData({ nodeId: nodeId.value, row }).open();
 }
 
 /** 共享变更后刷新列表 */
@@ -116,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
   >
     <div>
       <!-- 列表操作 -->
-      <Button type="primary" class="mb-4" @click="openForm('create')">
+      <Button type="primary" class="mb-4" @click="openForm()">
         <IconifyIcon icon="ep:plus" /> 新增
       </Button>
       <!-- 共享权限列表 -->
@@ -128,7 +126,7 @@ const [Modal, modalApi] = useVbenModal({
                 label: '修改',
                 type: 'link',
                 icon: ACTION_ICON.EDIT,
-                onClick: () => openForm('update', row),
+                onClick: () => openForm(row),
               },
               {
                 label: '取消共享',

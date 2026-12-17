@@ -76,8 +76,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 提交请求
     modalApi.lock();
-    const data = (await formApi.getValues()) as OaFilePermissionRespVO;
     try {
+      const data = (await formApi.getValues()) as OaFilePermissionRespVO;
       await saveFilePermission(data);
       // 3. 关闭并提示
       await modalApi.close();
@@ -94,7 +94,6 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 初始化表单，修改时回显已有授权，仅调整权限、继承和到期时间
     const data = modalApi.getData() as {
-      formType: string;
       nodeId: number;
       row?: OaFilePermissionRespVO;
     };
