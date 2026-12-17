@@ -62,8 +62,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProProcessSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesProProcessSaveReqVO;
       // 提交请求
       await (formData.value?.id ? updateProcess(data) : createProcess(data));
       await modalApi.close();

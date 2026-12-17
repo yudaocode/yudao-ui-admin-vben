@@ -58,8 +58,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProRouteSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesProRouteSaveReqVO;
       if (formType.value === 'create') {
         // 新增成功后切到编辑模式，方便继续维护组成工序、关联产品
         const id = await createRoute(data);

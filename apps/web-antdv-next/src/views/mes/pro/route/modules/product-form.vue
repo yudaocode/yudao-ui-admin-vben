@@ -60,8 +60,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProRouteProductSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesProRouteProductSaveReqVO;
       if (formData.value?.id) {
         await updateRouteProduct(data);
         // 用最新表单值同步 formData，确保产品 BOM 子表绑定的 itemId 与表单一致

@@ -114,8 +114,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProAndonRecordCreateReqVO;
     try {
+      const data = (await formApi.getValues()) as MesProAndonRecordCreateReqVO;
       // 提交请求
       await createAndonRecord(data);
       await modalApi.close();

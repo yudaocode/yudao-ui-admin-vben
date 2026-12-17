@@ -187,8 +187,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProWorkOrderSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesProWorkOrderSaveReqVO;
       if (formData.value?.id) {
         await updateWorkOrder({ ...formData.value, ...data });
         formData.value = { ...formData.value, ...data };

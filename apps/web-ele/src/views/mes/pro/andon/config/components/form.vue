@@ -45,13 +45,12 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProAndonConfigSaveReqVO;
-    if (!data.handlerRoleId && !data.handlerUserId) {
-      ElMessage.warning('处置角色和处置人至少填一个');
-      modalApi.unlock();
-      return;
-    }
     try {
+      const data = (await formApi.getValues()) as MesProAndonConfigSaveReqVO;
+      if (!data.handlerRoleId && !data.handlerUserId) {
+        ElMessage.warning('处置角色和处置人至少填一个');
+        return;
+      }
       // 提交请求
       await (formData.value?.id
         ? updateAndonConfig(data)

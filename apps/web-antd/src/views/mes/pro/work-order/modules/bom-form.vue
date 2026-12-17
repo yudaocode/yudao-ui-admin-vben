@@ -47,9 +47,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesProWorkOrderBomSaveReqVO;
-    data.workOrderId = workOrderId.value as number;
     try {
+      const data = (await formApi.getValues()) as MesProWorkOrderBomSaveReqVO;
+      data.workOrderId = workOrderId.value as number;
       // 提交请求
       await (formData.value?.id
         ? updateWorkOrderBom({ ...data, id: formData.value.id })
