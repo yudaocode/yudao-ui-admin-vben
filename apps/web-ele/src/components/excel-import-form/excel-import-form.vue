@@ -68,7 +68,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     modalApi.lock();
     try {
-      // 提交请求：失败提示由请求层给出，弹窗保持打开便于重试
+      // 提交请求
       const { file, updateSupport, ...values } = await formApi.getValues();
       const result = await props.importApi(file, !!updateSupport, values);
       await modalApi.close();

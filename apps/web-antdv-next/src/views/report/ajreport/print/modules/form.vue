@@ -47,7 +47,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       const values = await formApi.getValues();
       if (formData.value?.id) {
-        // 只提交基本信息：版式内容不回传，带回版本号
+        // 提交请求：版式内容不回传
         await updatePrint({
           id: formData.value.id,
           code: formData.value.code,

@@ -37,7 +37,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     modalApi.lock();
     try {
-      // 提交请求，金额由元转为分
+      // 提交请求
       const data = (await formApi.getValues()) as PayDemoWithdrawCreateReqVO;
       await createDemoWithdraw({ ...data, price: yuanToFen(data.price) });
       await modalApi.close();

@@ -39,7 +39,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     modalApi.lock();
     try {
-      // 提交请求，渠道配置按 JSON 字符串保存
+      // 提交请求
       const data = (await formApi.getValues()) as PayChannelRespVO;
       data.config = JSON.stringify(data.config || {});
       await (data.id ? updateChannel(data) : createChannel(data));

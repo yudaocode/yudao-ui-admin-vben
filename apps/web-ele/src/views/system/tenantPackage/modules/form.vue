@@ -58,7 +58,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     if (!valid) return;
     modalApi.lock();
     try {
-      // 提交请求：菜单编号补上祖先节点
+      // 提交请求
       const data = await formApi.getValues();
       data.menuIds = getTreeValuesWithAncestors(
         menuTree.value,

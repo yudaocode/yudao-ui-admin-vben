@@ -41,7 +41,7 @@ const expandRowKeys = ref<string[]>([]); // 控制展开行需要设置 row-key 
  * @param extendedAttribute 在 sku 上扩展的属性，例：秒杀活动 sku 扩展属性 productConfig 请参考 seckillActivity.ts
  */
 function getSkuConfigs(extendedAttribute: string) {
-  // 验证 SKU 数据（如果有 ref 的话）
+  // 验证 SKU 数据
   if (skuListRef.value) {
     skuListRef.value.validateSku();
   }

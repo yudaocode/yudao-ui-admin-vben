@@ -45,7 +45,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     modalApi.lock();
     try {
-      // 提交请求，分组名称提交前去除首尾空格
+      // 提交请求
       const values = await formApi.getValues();
       const data: PmsProjectGroupSaveReqVO = {
         id: formData.value?.id,

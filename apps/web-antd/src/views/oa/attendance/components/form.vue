@@ -40,7 +40,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // 只允许修改考勤状态和备注，其他字段保持原值
+      // 提交请求
       const values = await formApi.getValues();
       await updateAttendance({
         ...formData.value,

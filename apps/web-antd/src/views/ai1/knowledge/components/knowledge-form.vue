@@ -102,7 +102,7 @@ async function setFormValues(data: Partial<AiKnowledgeRespVO>) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    // 校验表单：失败时切到所在页签
+    // 校验表单
     for (const { tab, api } of forms) {
       const { valid } = await api.validate();
       if (!valid) {

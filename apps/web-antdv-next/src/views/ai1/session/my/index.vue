@@ -1257,7 +1257,7 @@ async function handleAnswer(
   answeringMessageIds.set(sessionId, askMessage.id);
   let continuation: AiSessionMessageItem | undefined;
   try {
-    // 1. 提交回答：失败提示由请求拦截器给出
+    // 1. 提交回答
     let continuationMessageId: number;
     try {
       continuationMessageId = await answerSessionMessage(
