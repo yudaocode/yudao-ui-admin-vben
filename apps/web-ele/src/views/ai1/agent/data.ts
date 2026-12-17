@@ -1,30 +1,54 @@
 import type { VbenFormSchema } from '#/adapter/form';
+import type {
+  AiAgentCompactionConfig,
+  AiAgentSaveReqVO,
+} from '#/api/ai1/agent';
 import type { AiModelRespVO } from '#/api/ai1/model';
 
 import { markRaw } from 'vue';
 
-import { AiModelTypeEnum, DICT_TYPE } from '@vben/constants';
+import {
+  AiModelTypeEnum,
+  AiToolChoiceStrategyEnum,
+  DICT_TYPE,
+} from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
-import { isPositiveId } from '@vben/utils';
 
 import { z } from '#/adapter/form';
-import { getAgentAdminSimpleList, getSimpleAgentList } from '#/api/ai1/agent';
-import { getSimpleKnowledgeList } from '#/api/ai1/knowledge';
-import { getSimpleMcpList } from '#/api/ai1/mcp';
-import { getUsableSandboxConfigSimpleList } from '#/api/ai1/sandbox';
-import { getSimpleSkillList } from '#/api/ai1/skill';
-import { ModelProviderSelect, ModelSelect } from '#/views/ai1/model/components';
+import { getAgentAdminSimpleList } from '#/api/ai1/agent';
+import { getSimpleHookList } from '#/api/ai1/hook';
+import { getSimpleSensitiveWordConfigList } from '#/api/ai1/safety';
+import { ModelSelect } from '#/views/ai1/model/components';
 
-import PresetQuestions from './my/modules/preset-questions.vue';
+/** 高级设置的字段：打开时从编排台复制，确定时写回 */
+export type AgentAdvanced = Pick<
+  AiAgentSaveReqVO,
+  | 'askQuestionEnabled'
+  | 'compactionConfig'
+  | 'compactionEnabled'
+  | 'hookIds'
+  | 'maxIterations'
+  | 'sensitiveFilterEnabled'
+  | 'sensitiveWordConfigId'
+  | 'showToolProcess'
+  | 'taskEnabled'
+  | 'toolChoiceName'
+  | 'toolChoiceStrategy'
+>;
 
 export const PRESET_QUESTION_MAX_COUNT = 5; // 预设问题最多条数
 
-export const AGENT_FORM_DIVIDER_FIELDS = [
-  'basicDivider',
-  'modelDivider',
-  'promptDivider',
-  'abilityDivider',
-]; // 表单分节标题的字段，提交时剔除
+export const AGENT_COMPACTION_FIELDS: {
+  key: keyof AiAgentCompactionConfig;
+  label: string;
+  max: number;
+  step: number;
+}[] = [
+  { key: 'triggerTokens', label: '触发 Token 数', max: 2_000_000, step: 1000 },
+  { key: 'triggerMessages', label: '触发消息数', max: 10_000, step: 10 },
+  { key: 'keepTokens', label: '保留 Token 数', max: 2_000_000, step: 1000 },
+  { key: 'keepMessages', label: '保留消息数', max: 10_000, step: 10 },
+]; // 上下文压缩参数的输入项
 
 /** 分节标题 */
 function divider(fieldName: string, title: string): VbenFormSchema {
@@ -44,278 +68,137 @@ function divider(fieldName: string, title: string): VbenFormSchema {
   };
 }
 
-/** 编号：安全整数，或后端按十进制字符串序列化的大 ID；提交时原样保留 */
-const idSchema = z
-  .union([z.number(), z.string()])
-  .refine(isPositiveId, '编号无效');
-
-/** 能力：启用后才能选择关联资源 */
-function abilitySelect(
-  fieldName: string,
-  enabledField: string,
-  label: string,
-  api: () => Promise<any[]>,
-): VbenFormSchema {
-  return {
-    fieldName,
-    label: `关联${label}`,
-    component: 'ApiSelect',
-    componentProps: {
-      api,
-      labelField: 'name',
-      valueField: 'id',
-      multiple: true,
-      clearable: true,
-      filterable: true,
-      placeholder: `请选择${label}`,
-    },
-    dependencies: {
-      triggerFields: [enabledField],
-      disabled: (values) => !values[enabledField],
-    },
-    rules: z.array(z.number()).default([]),
-  };
-}
-
-/** 新增/修改【我的】Agent 的表单 */
-export function useFormSchema(): VbenFormSchema[] {
+/** 编排台高级设置的表单：运行控制、内置能力、Hook、敏感词 */
+export function useAdvancedFormSchema(): VbenFormSchema[] {
   return [
     {
-      component: 'Input',
-      fieldName: 'id',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    divider('basicDivider', '基本信息'),
-    {
-      fieldName: 'name',
-      label: 'Agent 名称',
-      component: 'Input',
-      rules: 'required',
-      componentProps: {
-        placeholder: '请输入 Agent 名称',
-        maxlength: 64,
-      },
-      formItemClass: 'col-span-2',
-    },
-    {
-      fieldName: 'avatar',
-      label: '头像',
-      component: 'ImageUpload',
-      formItemClass: 'col-span-2',
-    },
-    {
-      fieldName: 'category',
-      label: '分类',
-      component: 'Select',
-      componentProps: {
-        options: getIntDictOptions(DICT_TYPE.AI_AGENT_CATEGORY),
-        placeholder: '请选择分类',
-      },
-      rules: z.number({ message: '分类不能为空' }).default(0),
-    },
-    {
-      fieldName: 'sort',
-      label: '排序',
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: '请输入排序',
-      },
-      rules: z.number().default(0),
-    },
-    {
-      fieldName: 'description',
-      label: '描述',
-      component: 'Textarea',
-      componentProps: {
-        rows: 2,
-        maxlength: 500,
-        placeholder: '请输入 Agent 描述',
-      },
-      formItemClass: 'col-span-2',
-    },
-    divider('modelDivider', '模型'),
-    {
-      fieldName: 'providerId',
-      label: '模型供应商',
-      component: markRaw(ModelProviderSelect),
-      rules: 'selectRequired',
-    },
-    {
-      fieldName: 'modelId',
-      label: '对话模型',
-      component: markRaw(ModelSelect),
-      componentProps: {
-        type: AiModelTypeEnum.CHAT,
-        placeholder: '请选择对话模型',
-      },
-      dependencies: {
-        triggerFields: ['providerId'],
-        componentProps: (values) => ({
-          type: AiModelTypeEnum.CHAT,
-          providerId: values.providerId,
-          placeholder: '请选择对话模型',
-        }),
-      },
-      rules: 'selectRequired',
-    },
-    {
-      fieldName: 'temperature',
-      label: '温度参数',
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-        max: 2,
-        step: 0.1,
-        precision: 1,
-        controlsPosition: 'right',
-        placeholder: '默认',
-      },
-    },
-    {
-      fieldName: 'maxTokens',
-      label: '最大 Token',
+      fieldName: 'maxIterations',
+      label: '最大迭代轮数',
       component: 'InputNumber',
       componentProps: {
         min: 1,
-        step: 256,
+        max: 100,
         controlsPosition: 'right',
-        placeholder: '默认',
+        class: '!w-40',
       },
+      help: '一条回复里工具循环的轮数上限：一轮是模型的一次工具调用请求及其执行；超出后工具不再执行，由模型基于已有结果收尾',
+      rules: 'required',
     },
-    divider('promptDivider', '对话设定'),
     {
-      fieldName: 'systemPrompt',
-      label: '系统指令',
-      component: 'Textarea',
+      fieldName: 'showToolProcess',
+      label: '展示工具调用',
+      component: 'Switch',
+      help: '关闭后，对话里只展示工具的名称与状态，不展示入参与结果',
+    },
+    {
+      fieldName: 'toolChoiceStrategy',
+      label: '工具选择策略',
+      component: 'RadioGroup',
       componentProps: {
-        rows: 6,
-        maxlength: 10_000,
-        placeholder: '请输入 Agent 系统指令',
+        options: getIntDictOptions(DICT_TYPE.AI_TOOL_CHOICE_STRATEGY),
       },
-      formItemClass: 'col-span-2',
+      help: '作用于一条回复里的每次模型请求。「必须使用」「指定工具」在达到最大迭代轮数后改为不使用，由模型收尾；个别模型不支持时由模型供应商返回错误',
     },
     {
-      fieldName: 'welcomeMessage',
-      label: '欢迎语',
-      component: 'Textarea',
+      fieldName: 'toolChoiceName',
+      label: '指定工具',
+      component: 'Select',
       componentProps: {
-        rows: 2,
-        maxlength: 500,
-        showWordLimit: true,
-        placeholder: '新会话中展示的欢迎语',
+        options: [],
+        clearable: true,
+        filterable: true,
+        placeholder: '请选择工具',
+        noDataText: '请先在「能力配置」里开启并选择工具',
       },
-      formItemClass: 'col-span-2',
+      dependencies: {
+        triggerFields: ['toolChoiceStrategy'],
+        show: (values) =>
+          values.toolChoiceStrategy === AiToolChoiceStrategyEnum.SPECIFIC,
+        rules: (values) =>
+          values.toolChoiceStrategy === AiToolChoiceStrategyEnum.SPECIFIC
+            ? 'selectRequired'
+            : null,
+      },
+    },
+    divider('builtinDivider', '内置能力'),
+    {
+      fieldName: 'taskEnabled',
+      label: '任务',
+      component: 'Switch',
+      help: '复杂任务先拆成任务清单（todo_write），再逐项推进并同步进度',
     },
     {
-      fieldName: 'presetQuestions',
-      label: '预设问题',
-      component: markRaw(PresetQuestions),
+      fieldName: 'askQuestionEnabled',
+      label: '向用户提问',
+      component: 'Switch',
+      help: '信息不足时暂停并向用户提问（ask_question），用户回答后接着生成',
+    },
+    {
+      fieldName: 'compactionEnabled',
+      label: '上下文压缩',
+      component: 'Switch',
+      help: '对话过长时把较早的消息整理成摘要，保留最近的原文；关闭后不再生成新的摘要。下列参数留空沿用全局配置，0 表示自动：Token 数按模型的上下文窗口计算，消息数不限制',
+    },
+    ...AGENT_COMPACTION_FIELDS.map((item): VbenFormSchema => ({
+      fieldName: `compactionConfig.${item.key}`,
+      label: item.label,
+      component: 'InputNumber',
       componentProps: {
-        max: PRESET_QUESTION_MAX_COUNT,
+        min: 0,
+        max: item.max,
+        step: item.step,
+        controls: false,
+        class: '!w-full',
+        placeholder: '沿用全局配置',
       },
-      rules: z
-        .array(z.string().nullish())
-        .default([])
-        .superRefine((value, ctx) => {
-          const blankIndex = value.findIndex((item) => !item?.trim());
-          if (blankIndex !== -1) {
-            ctx.addIssue({
-              code: 'custom',
-              message: `第 ${blankIndex + 1} 条预设问题不能为空，请填写或删除`,
-            });
-          } else if (value.length > PRESET_QUESTION_MAX_COUNT) {
-            ctx.addIssue({
-              code: 'custom',
-              message: `预设问题最多 ${PRESET_QUESTION_MAX_COUNT} 条，请删除多余的问题`,
-            });
-          }
-        }),
-      formItemClass: 'col-span-2',
-    },
-    divider('abilityDivider', '能力'),
+      dependencies: {
+        triggerFields: ['compactionEnabled'],
+        show: (values) => !!values.compactionEnabled,
+      },
+      formItemClass: 'col-span-1',
+    })),
+    divider('hookDivider', 'Hook'),
     {
-      fieldName: 'skillEnabled',
-      label: 'SKILL',
-      component: 'Switch',
-      rules: z.boolean().default(false),
-    },
-    abilitySelect('skillIds', 'skillEnabled', 'SKILL', getSimpleSkillList),
-    {
-      fieldName: 'mcpEnabled',
-      label: 'MCP',
-      component: 'Switch',
-      rules: z.boolean().default(false),
-    },
-    abilitySelect('mcpIds', 'mcpEnabled', 'MCP', getSimpleMcpList),
-    {
-      fieldName: 'knowledgeEnabled',
-      label: '知识库',
-      component: 'Switch',
-      rules: z.boolean().default(false),
-    },
-    abilitySelect(
-      'knowledgeBaseIds',
-      'knowledgeEnabled',
-      '知识库',
-      getSimpleKnowledgeList,
-    ),
-    {
-      fieldName: 'subAgentEnabled',
-      label: '子 Agent',
-      component: 'Switch',
-      rules: z.boolean().default(false),
-    },
-    {
-      fieldName: 'subAgentIds',
-      label: '关联子 Agent',
+      fieldName: 'hookIds',
+      label: 'Hook',
       component: 'ApiSelect',
       componentProps: {
-        // 当前用户可用的 Agent（本人的，或已公开且启用的）；允许选择自身，运行时限制委派深度
-        api: getSimpleAgentList,
+        api: getSimpleHookList,
         labelField: 'name',
         valueField: 'id',
         multiple: true,
         clearable: true,
         filterable: true,
-        placeholder: '请选择可委派任务的 Agent',
+        placeholder: '无（不使用 Hook）',
       },
-      dependencies: {
-        triggerFields: ['subAgentEnabled'],
-        disabled: (values) => !values.subAgentEnabled,
-      },
-      rules: z.array(idSchema).default([]),
+      help: '在每条回复的模型执行前后、每次工具执行前后依次调用，选择顺序就是执行顺序',
+    },
+    divider('sensitiveDivider', '敏感词'),
+    {
+      fieldName: 'sensitiveFilterEnabled',
+      label: '敏感词过滤',
+      component: 'Switch',
     },
     {
-      fieldName: 'sandboxConfigId',
-      label: '沙箱',
+      fieldName: 'sensitiveWordConfigId',
+      label: '敏感词配置',
       component: 'ApiSelect',
       componentProps: {
-        // 当前用户可用的沙箱配置
-        api: getUsableSandboxConfigSimpleList,
+        api: getSimpleSensitiveWordConfigList,
         labelField: 'name',
         valueField: 'id',
         clearable: true,
         filterable: true,
-        placeholder: '无（不使用沙箱）',
+        placeholder: '请选择敏感词配置',
       },
-      formItemClass: 'col-span-2',
-    },
-    {
-      fieldName: 'webSearchEnabled',
-      label: '联网搜索',
-      component: 'Switch',
-      rules: z.boolean().default(false),
-    },
-    {
-      fieldName: 'memoryEnabled',
-      label: '长期记忆',
-      component: 'Switch',
-      rules: z.boolean().default(false),
+      dependencies: {
+        triggerFields: ['sensitiveFilterEnabled'],
+        disabled: (values) => !values.sensitiveFilterEnabled,
+        rules: (values) =>
+          values.sensitiveFilterEnabled
+            ? z.number({ message: '已开启敏感词过滤，请选择敏感词配置' })
+            : null,
+      },
     },
   ];
 }
@@ -351,7 +234,7 @@ export function useDraftFormSchema(
         onLoaded: onModelsLoaded,
       },
       description:
-        '只生成名称、描述、欢迎语、预设问题和系统指令；生成后在新增表单中检查，点击「确定」才会保存。',
+        '只生成名称、描述、欢迎语、预设问题和系统指令；生成后在编排台中检查，点击「保存」才会保存。',
     },
   ];
 }

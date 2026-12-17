@@ -11,7 +11,7 @@ import { generateAgentDraft } from '#/api/ai1/agent';
 
 import { useDraftFormSchema } from '../../data';
 
-/** AI Agent 智能创建：根据一段描述生成草稿，成功后交由「新增 Agent」表单检查、保存 */
+/** AI Agent 智能创建：根据一段描述生成草稿，成功后交由 Agent 编排台检查、保存 */
 defineOptions({ name: 'AiAgentDraftForm' });
 
 const emit = defineEmits<{ success: [draft: AiAgentDraftRespVO] }>(); // 交出生成的草稿

@@ -1,4 +1,4 @@
-<!-- 我的 Agent 列表页：新增、编辑、删除和开始对话，公开 Agent 在「Agent 市场」浏览 -->
+<!-- 我的 Agent 列表页：新增、编辑进入编排台，删除和开始对话，公开 Agent 在「Agent 市场」浏览 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiAgentDraftRespVO, AiAgentRespVO } from '#/api/ai1/agent';
@@ -6,7 +6,7 @@ import type { AiAgentDraftRespVO, AiAgentRespVO } from '#/api/ai1/agent';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
-import { CommonStatusEnum } from '@vben/constants';
+import { AiAgentModeEnum, CommonStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { ElAvatar, ElLoading, ElMessage } from 'element-plus';
@@ -17,16 +17,10 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import DraftForm from './modules/draft-form.vue';
-import Form from './modules/form.vue';
 
 defineOptions({ name: 'AiAgentConfig' });
 
 const router = useRouter();
-
-const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
-  destroyOnClose: true,
-});
 
 const [DraftFormModal, draftFormModalApi] = useVbenModal({
   connectedComponent: DraftForm,
@@ -37,19 +31,34 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增或编辑 Agent */
+/** 新增或编辑 Agent：进入编排台，新增为本地 ReAct */
 function handleForm(row?: AiAgentRespVO) {
-  formModalApi.setData(row ? { id: row.id } : null).open();
+  if (row) {
+    router.push({ name: 'AiAgentDesign', params: { id: row.id } });
+    return;
+  }
+  router.push({ name: 'AiAgentDesignCreate' });
 }
 
-/** 智能创建：生成草稿后再打开新增表单 */
+/** 新增远端 A2A：经路由 query 的 agentMode 进入编排台 */
+function handleCreateA2a() {
+  router.push({
+    name: 'AiAgentDesignCreate',
+    query: { agentMode: String(AiAgentModeEnum.A2A) },
+  });
+}
+
+/** 智能创建：生成草稿后带着草稿进入编排台 */
 function handleCreateDraft() {
   draftFormModalApi.open();
 }
 
-/** 草稿生成成功：打开新增表单回填，确认后再保存 */
+/** 草稿生成成功：带着草稿进入编排台，检查后再保存 */
 function handleDraftSuccess(draft: AiAgentDraftRespVO) {
-  formModalApi.setData({ draft }).open();
+  router.push({
+    name: 'AiAgentDesignCreate',
+    state: { draft: { ...draft } as Record<string, any> },
+  });
 }
 
 /** 删除 Agent：已有会话、消息和长期记忆会保留 */
@@ -116,7 +125,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
     </template>
 
-    <FormModal @success="handleRefresh" />
     <DraftFormModal @success="handleDraftSuccess" />
     <Grid table-title="Agent 列表">
       <template #toolbar-tools>
@@ -133,6 +141,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: 'lucide:wand-sparkles',
               onClick: handleCreateDraft,
+            },
+            {
+              label: '远端 A2A',
+              type: 'primary',
+              icon: 'lucide:network',
+              onClick: handleCreateA2a,
             },
             {
               label: 'Agent 市场',
