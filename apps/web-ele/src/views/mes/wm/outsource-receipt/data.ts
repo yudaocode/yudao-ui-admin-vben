@@ -114,6 +114,7 @@ export function useFormSchema(
       componentProps: {
         placeholder: '请选择供应商',
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'receiptDate',

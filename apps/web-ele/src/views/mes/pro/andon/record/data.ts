@@ -175,6 +175,7 @@ export function useFormSchema(
             placeholder: '请选择发起人',
             valueField: 'id',
           },
+          rules: 'selectRequired',
         }
       : {
           fieldName: 'userNickname',
