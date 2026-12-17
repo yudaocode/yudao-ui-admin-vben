@@ -127,7 +127,7 @@ const usageMetrics = computed(() => {
       unit: '个',
       tip:
         agents.length > 0
-          ? `最多：${formatHomeAgentName(agents[0]!.agentName)}`
+          ? `最多：${formatHomeAgentName(agents[0]!.agentId, agents[0]!.agentName)}`
           : '暂无使用记录',
     },
   ] as {
@@ -211,7 +211,7 @@ const agentShares = computed(() => {
   }
   const top = agents.slice(0, SHARE_TOP_SIZE).map((item) => ({
     key: String(item.agentId),
-    name: formatHomeAgentName(item.agentName),
+    name: formatHomeAgentName(item.agentId, item.agentName),
     messageCount: item.messageCount,
   }));
   const rest = agents.slice(SHARE_TOP_SIZE);
