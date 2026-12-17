@@ -1,4 +1,5 @@
 import { TimeRangeTypeEnum } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 
@@ -52,17 +53,17 @@ export function getTradeTrendChartOptions(
         formatter: (date: string) => {
           switch (timeRangeType) {
             case TimeRangeTypeEnum.DAY30: {
-              return dayjs(date).format('MM-DD');
+              return formatDateWithPattern(date, 'MM-DD');
             }
             case TimeRangeTypeEnum.MONTH: {
-              return dayjs(date).format('D');
+              return formatDateWithPattern(date, 'D');
             }
             case TimeRangeTypeEnum.WEEK: {
               const weekDay = dayjs(date).day();
               return weekDay === 0 ? '周日' : `周${weekDay}`;
             }
             case TimeRangeTypeEnum.YEAR: {
-              return `${dayjs(date).format('M')}月`;
+              return `${formatDateWithPattern(date, 'M')}月`;
             }
             default: {
               return date;
