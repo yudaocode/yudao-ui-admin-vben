@@ -40,7 +40,6 @@ function handleRefresh() {
 function handleForm(member?: PmsProjectMemberRespVO) {
   projectMemberFormModalApi
     .setData({
-      formType: member ? 'update' : 'create',
       projectId: props.project.id,
       projectName: props.project.name,
       memberList: memberList.value,

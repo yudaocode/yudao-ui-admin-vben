@@ -20,9 +20,8 @@ const emit = defineEmits<{ success: [] }>();
 
 const title = computed(
   () =>
-    `${projectName.value} - ${formType.value === 'create' ? '新增成员' : '修改成员'}`,
+    `${projectName.value} - ${currentMember.value ? '修改成员' : '新增成员'}`,
 );
-const formType = ref<'create' | 'update'>('create');
 const projectId = ref<number>();
 const projectName = ref('');
 const currentMember = ref<PmsProjectMemberRespVO>(); // 当前编辑成员
@@ -49,7 +48,6 @@ function resetForm() {
 }
 
 const [Modal, modalApi] = useVbenModal<{
-  formType: 'create' | 'update';
   member?: PmsProjectMemberRespVO;
   memberList: PmsProjectMemberRespVO[];
   projectId: number;
@@ -73,7 +71,7 @@ const [Modal, modalApi] = useVbenModal<{
         values.userIds.map((userId) => ({ userId, level: values.level })),
       );
       ElMessage.success(
-        formType.value === 'create' ? '成员添加成功' : '成员修改成功',
+        currentMember.value ? '成员修改成功' : '成员添加成功',
       );
       await modalApi.close();
       // 发送操作成功的事件
@@ -86,7 +84,6 @@ const [Modal, modalApi] = useVbenModal<{
     if (!isOpen) return;
     const data = modalApi.getData()!;
     resetForm();
-    formType.value = data.formType;
     projectId.value = data.projectId;
     projectName.value = data.projectName;
     currentMember.value = data.member;
