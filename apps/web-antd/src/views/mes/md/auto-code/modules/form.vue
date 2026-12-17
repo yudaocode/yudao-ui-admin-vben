@@ -55,8 +55,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = normalizeRuleData(await formApi.getValues());
     try {
+      const data = normalizeRuleData(await formApi.getValues());
       // 提交请求
       await (formData.value?.id
         ? updateAutoCodeRule(data)

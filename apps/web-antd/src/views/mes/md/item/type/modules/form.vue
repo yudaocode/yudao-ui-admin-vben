@@ -45,8 +45,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesMdItemTypeSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesMdItemTypeSaveReqVO;
       // 提交请求
       await (formData.value?.id ? updateItemType(data) : createItemType(data));
       await modalApi.close();

@@ -45,13 +45,13 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = await formApi.getValues();
-    // 主单位不需要主单位编号和换算比例
-    if (data.primaryFlag) {
-      data.primaryId = undefined;
-      data.changeRate = undefined;
-    }
     try {
+      const data = await formApi.getValues();
+      // 主单位不需要主单位编号和换算比例
+      if (data.primaryFlag) {
+        data.primaryId = undefined;
+        data.changeRate = undefined;
+      }
       // 提交请求
       await (formData.value?.id
         ? updateUnitMeasure(data)

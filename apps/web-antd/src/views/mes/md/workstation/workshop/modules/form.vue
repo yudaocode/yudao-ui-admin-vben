@@ -75,8 +75,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesMdWorkshopSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesMdWorkshopSaveReqVO;
       // 提交请求
       await (formData.value?.id ? updateWorkshop(data) : createWorkshop(data));
       await modalApi.close();
