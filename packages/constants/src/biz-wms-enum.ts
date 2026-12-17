@@ -15,6 +15,15 @@ export const OrderTypeEnum = {
 
 export type OrderType = (typeof OrderTypeEnum)[keyof typeof OrderTypeEnum];
 
+/** 库存统计维度枚举，即库存统计分页的 type */
+export const InventoryDimensionEnum = {
+  ITEM: 'item', // 按商品
+  WAREHOUSE: 'warehouse', // 按仓库
+} as const;
+
+export type InventoryDimension =
+  (typeof InventoryDimensionEnum)[keyof typeof InventoryDimensionEnum];
+
 export const OrderUpdateStatusList: number[] = [OrderStatusEnum.PREPARE]; // 可修改的单据状态
 
 export const OrderDeleteStatusList: number[] = [

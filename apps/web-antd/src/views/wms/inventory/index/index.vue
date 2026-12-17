@@ -1,6 +1,6 @@
 <!-- 库存统计列表页 -->
 <script lang="ts" setup>
-import type { InventoryDimension } from './data';
+import type { InventoryDimension } from '@vben/constants';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { WmsInventoryRespVO } from '#/api/wms/inventory';
@@ -8,6 +8,7 @@ import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 import { nextTick, ref } from 'vue';
 
 import { DocAlert, Page } from '@vben/common-ui';
+import { InventoryDimensionEnum } from '@vben/constants';
 
 import { Checkbox } from 'ant-design-vue';
 
@@ -15,7 +16,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getInventoryPage } from '#/api/wms/inventory';
 import { formatQuantity } from '#/views/wms/utils';
 
-import { INVENTORY_DIMENSION, useGridColumns, useGridFormSchema } from './data';
+import { useGridColumns, useGridFormSchema } from './data';
 
 interface InventoryRow extends WmsInventoryRespVO {
   skuWarehouseId?: string;
@@ -25,7 +26,9 @@ interface InventoryRow extends WmsInventoryRespVO {
 defineOptions({ name: 'WmsInventory' });
 
 const currentRows = ref<InventoryRow[]>([]);
-const currentDimension = ref<InventoryDimension>(INVENTORY_DIMENSION.WAREHOUSE);
+const currentDimension = ref<InventoryDimension>(
+  InventoryDimensionEnum.WAREHOUSE,
+);
 const filterZero = ref(false);
 
 /** 补充合并单元格需要的复合 key */
@@ -63,7 +66,7 @@ function getRowPropertyValue(row: InventoryRow | undefined, property: string) {
 
 /** 根据统计维度返回需要合并单元格的字段 */
 function getRowSpanProperties() {
-  if (currentDimension.value === INVENTORY_DIMENSION.ITEM) {
+  if (currentDimension.value === InventoryDimensionEnum.ITEM) {
     return ['itemId', 'skuId', 'skuWarehouseId'];
   }
   return ['warehouseId', 'warehouseItemId'];
@@ -125,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
           // 维度切换会通过 reload(formValues) 传入新 type，刷新场景用当前维度兜底。
           const nextDimension = (formValues.type ||
             currentDimension.value ||
-            INVENTORY_DIMENSION.WAREHOUSE) as InventoryDimension;
+            InventoryDimensionEnum.WAREHOUSE) as InventoryDimension;
           currentDimension.value = nextDimension;
           await gridApi.grid.reloadColumn(useGridColumns(nextDimension) || []);
 

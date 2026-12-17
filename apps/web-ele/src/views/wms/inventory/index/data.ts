@@ -1,19 +1,15 @@
+import type { InventoryDimension } from '@vben/constants';
+
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
+import { InventoryDimensionEnum } from '@vben/constants';
+
 import { getSimpleWarehouseList } from '#/api/wms/md/warehouse';
 
-export const INVENTORY_DIMENSION = {
-  ITEM: 'item',
-  WAREHOUSE: 'warehouse',
-} as const; // 库存统计维度，对应分页查询的 type
-
-export type InventoryDimension =
-  (typeof INVENTORY_DIMENSION)[keyof typeof INVENTORY_DIMENSION];
-
 const dimensionOptions = [
-  { label: '仓库', value: INVENTORY_DIMENSION.WAREHOUSE },
-  { label: '商品', value: INVENTORY_DIMENSION.ITEM },
+  { label: '仓库', value: InventoryDimensionEnum.WAREHOUSE },
+  { label: '商品', value: InventoryDimensionEnum.ITEM },
 ];
 
 interface DimensionChangeEvent {
@@ -31,12 +27,12 @@ function getDimensionChangeValue(
   value?: DimensionChangeEvent | InventoryDimension,
 ): InventoryDimension {
   if (
-    value === INVENTORY_DIMENSION.ITEM ||
-    value === INVENTORY_DIMENSION.WAREHOUSE
+    value === InventoryDimensionEnum.ITEM ||
+    value === InventoryDimensionEnum.WAREHOUSE
   ) {
     return value;
   }
-  return value?.target?.value ?? INVENTORY_DIMENSION.WAREHOUSE;
+  return value?.target?.value ?? InventoryDimensionEnum.WAREHOUSE;
 }
 
 /** 列表的搜索表单 */
@@ -48,7 +44,7 @@ export function useGridFormSchema(
       fieldName: 'type',
       label: '统计维度',
       component: 'RadioGroup',
-      defaultValue: INVENTORY_DIMENSION.WAREHOUSE,
+      defaultValue: InventoryDimensionEnum.WAREHOUSE,
       componentProps: {
         options: dimensionOptions,
         onChange: (value: DimensionChangeEvent | InventoryDimension) => {
@@ -166,9 +162,9 @@ const itemDimensionColumns: VxeTableGridOptions['columns'] = [
 
 /** 列表的字段 */
 export function useGridColumns(
-  dimension: InventoryDimension = INVENTORY_DIMENSION.WAREHOUSE,
+  dimension: InventoryDimension = InventoryDimensionEnum.WAREHOUSE,
 ): VxeTableGridOptions['columns'] {
-  return dimension === INVENTORY_DIMENSION.ITEM
+  return dimension === InventoryDimensionEnum.ITEM
     ? itemDimensionColumns
     : warehouseDimensionColumns;
 }

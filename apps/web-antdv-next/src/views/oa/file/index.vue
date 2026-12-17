@@ -12,6 +12,7 @@ import {
   OA_FILE_NODE_TYPE,
   OA_FILE_PARENT_ID_ROOT,
   OA_FILE_PERMISSION_LEVEL,
+  OA_FILE_SCOPE,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -35,7 +36,7 @@ import {
   recycleFileNode,
   restoreFileNode,
 } from '#/api/oa/file/node';
-import { OA_FILE_SCOPE, OA_FILE_SCOPE_OPTIONS } from '#/views/oa/utils';
+import { OA_FILE_SCOPE_OPTIONS } from '#/views/oa/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import NodeForm from './modules/node-form.vue';
