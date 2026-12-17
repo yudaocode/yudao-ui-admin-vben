@@ -63,8 +63,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmBarcodeSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmBarcodeSaveReqVO;
       // 提交请求
       await (formData.value?.id
         ? updateBarcode({ ...data, id: formData.value.id })

@@ -135,8 +135,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmReturnIssueSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmReturnIssueSaveReqVO;
       // 提交请求
       if (formData.value?.id) {
         await updateReturnIssue({ ...formData.value, ...data });

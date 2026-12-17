@@ -104,8 +104,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmSalesNoticeSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmSalesNoticeSaveReqVO;
       if (formData.value?.id) {
         await updateSalesNotice({ ...formData.value, ...data });
         formData.value = { ...formData.value, ...data };

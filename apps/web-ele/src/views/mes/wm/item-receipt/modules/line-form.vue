@@ -50,9 +50,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmItemReceiptLineSaveReqVO;
-    data.receiptId = receiptId.value as number;
     try {
+      const data = (await formApi.getValues()) as MesWmItemReceiptLineSaveReqVO;
+      data.receiptId = receiptId.value as number;
       // 提交请求
       await (formData.value?.id
         ? updateItemReceiptLine({ ...data, id: formData.value.id })

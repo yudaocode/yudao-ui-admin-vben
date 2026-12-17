@@ -49,9 +49,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmMiscIssueLineSaveReqVO;
-    data.issueId = issueId.value as number;
     try {
+      const data = (await formApi.getValues()) as MesWmMiscIssueLineSaveReqVO;
+      data.issueId = issueId.value as number;
       await (formData.value?.id
         ? updateMiscIssueLine({ ...data, id: formData.value.id })
         : createMiscIssueLine(data));

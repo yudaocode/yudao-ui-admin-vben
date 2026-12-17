@@ -78,8 +78,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmWarehouseAreaSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmWarehouseAreaSaveReqVO;
       // 提交请求
       await (formData.value?.id
         ? updateWarehouseArea(data)

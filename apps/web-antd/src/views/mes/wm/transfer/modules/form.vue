@@ -163,8 +163,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmTransferSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmTransferSaveReqVO;
       if (formData.value?.id) {
         await updateTransfer({ ...formData.value, ...data });
         formData.value = await getTransfer(formData.value.id);

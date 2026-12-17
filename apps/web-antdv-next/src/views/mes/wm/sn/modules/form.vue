@@ -33,8 +33,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmSnGenerateReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmSnGenerateReqVO;
       // 提交请求
       await generateSnCodes(data);
       await modalApi.close();

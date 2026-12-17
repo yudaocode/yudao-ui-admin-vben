@@ -49,13 +49,13 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as {
-      batchCode?: string; // 表单只读展示字段，后端 SaveReqVO 无此字段
-    } & MesWmOutsourceReceiptLineSaveReqVO;
-    data.receiptId = receiptId.value as number;
-    // 批次号由后端自动生成，不提交
-    delete data.batchCode;
     try {
+      const data = (await formApi.getValues()) as {
+        batchCode?: string; // 表单只读展示字段，后端 SaveReqVO 无此字段
+      } & MesWmOutsourceReceiptLineSaveReqVO;
+      data.receiptId = receiptId.value as number;
+      // 批次号由后端自动生成，不提交
+      delete data.batchCode;
       // 提交请求
       await (formData.value?.id
         ? updateOutsourceReceiptLine({ ...data, id: formData.value.id })

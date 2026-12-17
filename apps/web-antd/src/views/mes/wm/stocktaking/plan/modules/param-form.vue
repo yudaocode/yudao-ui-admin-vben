@@ -57,12 +57,12 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = {
-      ...values,
-      id: formId.value,
-      planId: planId.value,
-    } as MesWmStockTakingPlanParamRespVO;
     try {
+      const data = {
+        ...values,
+        id: formId.value,
+        planId: planId.value,
+      } as MesWmStockTakingPlanParamRespVO;
       // 提交请求
       await (formId.value
         ? updateStockTakingPlanParam(data)

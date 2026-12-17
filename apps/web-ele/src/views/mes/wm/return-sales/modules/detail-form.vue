@@ -48,10 +48,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmReturnSalesDetailSaveReqVO;
-    data.returnId = returnId.value as number;
-    data.lineId = lineId.value as number;
     try {
+      const data =
+        (await formApi.getValues()) as MesWmReturnSalesDetailSaveReqVO;
+      data.returnId = returnId.value as number;
+      data.lineId = lineId.value as number;
       await (formData.value?.id
         ? updateReturnSalesDetail({ ...data, id: formData.value.id })
         : createReturnSalesDetail(data));

@@ -49,9 +49,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmReturnVendorLineSaveReqVO;
-    data.returnId = returnId.value as number;
     try {
+      const data =
+        (await formApi.getValues()) as MesWmReturnVendorLineSaveReqVO;
+      data.returnId = returnId.value as number;
       await (formData.value?.id
         ? updateReturnVendorLine({ ...data, id: formData.value.id })
         : createReturnVendorLine(data));

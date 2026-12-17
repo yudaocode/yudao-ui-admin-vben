@@ -66,8 +66,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesWmStockTakingPlanSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesWmStockTakingPlanSaveReqVO;
       // 提交请求
       if (formData.value?.id) {
         await updateStockTakingPlan({ ...data, id: formData.value.id });
