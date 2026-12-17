@@ -45,8 +45,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as ImFacePackSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as ImFacePackSaveReqVO;
       await (formData.value?.id
         ? updateManagerFacePack(data)
         : createManagerFacePack(data));

@@ -45,8 +45,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as ImChannelMaterialSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as ImChannelMaterialSaveReqVO;
       await (formData.value?.id
         ? updateManagerChannelMaterial(data)
         : createManagerChannelMaterial(data));

@@ -45,8 +45,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as ImSensitiveWordSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as ImSensitiveWordSaveReqVO;
       await (formData.value?.id
         ? updateManagerSensitiveWord(data)
         : createManagerSensitiveWord(data));
