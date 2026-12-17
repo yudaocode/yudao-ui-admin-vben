@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import { formatDateWithPattern } from '@vben/utils';
 
 /** 格式化科目展示名称 */
 export function formatSubjectDisplay(
@@ -24,7 +24,7 @@ export function buildPeriodFilename(
 
 /** 格式化会计期间文案 */
 export function formatPeriodLabel(startMonth: string, endMonth: string) {
-  const startLabel = dayjs(`${startMonth}-01`).format('YYYY年第MM期');
-  const endLabel = dayjs(`${endMonth}-01`).format('YYYY年第MM期');
+  const startLabel = formatDateWithPattern(`${startMonth}-01`, 'YYYY年第MM期');
+  const endLabel = formatDateWithPattern(`${endMonth}-01`, 'YYYY年第MM期');
   return startLabel === endLabel ? startLabel : `${startLabel} 至 ${endLabel}`;
 }

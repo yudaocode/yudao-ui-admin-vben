@@ -10,7 +10,7 @@ import { useRouter } from 'vue-router';
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { FMS_VOUCHER_STATUS } from '@vben/constants';
-import { download } from '@vben/utils';
+import { download, formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import {
@@ -280,10 +280,12 @@ async function handlePrintList() {
     ElMessage.warning('暂无可打印的凭证');
     return;
   }
-  const startPeriod = dayjs(`${lastMonthRange.value[0]}-01`).format(
+  const startPeriod = formatDateWithPattern(
+    `${lastMonthRange.value[0]}-01`,
     'YYYY年第MM期',
   );
-  const endPeriod = dayjs(`${lastMonthRange.value[1]}-01`).format(
+  const endPeriod = formatDateWithPattern(
+    `${lastMonthRange.value[1]}-01`,
     'YYYY年第MM期',
   );
   printFormRef.value?.previewHtml(

@@ -1,6 +1,6 @@
 import type { FmsVoucherRespVO } from '#/api/fms/voucher';
 
-import dayjs from 'dayjs';
+import { formatDateWithPattern } from '@vben/utils';
 
 import {
   escapeHtml,
@@ -153,7 +153,7 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
       <div class="attachment-count">附单据&nbsp;&nbsp;${voucher.attachmentCount || ''}&nbsp;&nbsp;张</div>
       <div class="voucher-meta">
         <span>单位：${escapeHtml(companyName)}</span>
-        <span>日期：${dayjs(voucher.voucherTime).format('YYYY年MM月DD日')}</span>
+        <span>日期：${formatDateWithPattern(voucher.voucherTime, 'YYYY年MM月DD日')}</span>
         <span>凭证号：${escapeHtml(voucher.voucherWordName)}-${voucher.voucherNumber}（${page.currentPage}/${page.totalPages}）</span>
       </div>
       <table class="voucher-table">
@@ -170,7 +170,7 @@ function buildVoucherPageHtml(companyName: string, page: VoucherPrintPage) {
 function buildVoucherListRowHtml(voucher: FmsVoucherRespVO) {
   return `
     <tr>
-      <td>${dayjs(voucher.voucherTime).format('YYYY-MM-DD')}</td>
+      <td>${formatDateWithPattern(voucher.voucherTime, 'YYYY-MM-DD')}</td>
       <td>${escapeHtml(voucher.voucherWordName)}-${voucher.voucherNumber}</td>
       <td>${voucher.entries.map((entry) => `<div>${escapeHtml(entry.digest)}</div>`).join('')}</td>
       <td>${voucher.entries.map((entry) => `<div>${escapeHtml(formatSubject(entry))}</div>`).join('')}</td>
