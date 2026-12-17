@@ -7,6 +7,7 @@ import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
 import { DeviceTypeEnum, ProtocolTypeEnum } from '@vben/constants';
 import { parseId } from '@vben/utils';
@@ -22,12 +23,14 @@ import DeviceDetailsHeader from './modules/header.vue';
 import DeviceDetailsInfo from './modules/info.vue';
 import DeviceDetailsMessage from './modules/message.vue';
 import DeviceModbusConfig from './modules/modbus-config.vue';
+import DeviceDetailsShadow from './modules/shadow.vue';
 import DeviceDetailsSimulator from './modules/simulator.vue';
 import DeviceDetailsSubDevice from './modules/sub-device.vue';
 import DeviceDetailsThingModel from './modules/thing-model.vue';
 
 const route = useRoute();
 const router = useRouter();
+const { hasAccessByCodes } = useAccess();
 
 const id = parseId(route.params.id) as number;
 const loading = ref(true);
@@ -42,6 +45,9 @@ const deviceTabItems = computed(() => [
     ? [{ key: 'subDevice', label: '子设备管理' }]
     : []),
   { key: 'log', label: '设备消息' },
+  ...(hasAccessByCodes(['iot:device:shadow-query'])
+    ? [{ key: 'shadow', label: '设备影子' }]
+    : []),
   { key: 'simulator', label: '模拟设备' },
   { key: 'config', label: '设备配置' },
   ...([
@@ -136,6 +142,13 @@ onMounted(async () => {
         <DeviceDetailsMessage
           v-else-if="item.key === 'log' && activeTab === 'log' && detailData.id"
           :device-id="detailData.id"
+        />
+        <DeviceDetailsShadow
+          v-else-if="
+            item.key === 'shadow' && activeTab === 'shadow' && detailData.id
+          "
+          :device-id="detailData.id"
+          :thing-model-list="thingModelList"
         />
         <DeviceDetailsSimulator
           v-else-if="
