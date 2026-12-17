@@ -1,12 +1,9 @@
 <script lang="ts" setup>
-import type { PropertyAndValues } from './type';
+import type { PropertyAndValues, SkuRow } from './type';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ProductCategoryRespVO } from '#/api/mall/product/category';
-import type {
-  ProductSkuRespVO,
-  ProductSpuRespVO,
-} from '#/api/mall/product/spu';
+import type { ProductSpuRespVO } from '#/api/mall/product/spu';
 
 import { computed, nextTick, onMounted, ref } from 'vue';
 
@@ -50,39 +47,19 @@ const selectedSpuId = ref<number>(0); // 选中的商品 spuId
 const selectedSkuIds = ref<number[]>([]); // 选中的商品 skuIds
 const skuListRef = ref<InstanceType<typeof SkuList>>(); // 商品属性选择 Ref
 
-/** 处理 SKU 选择变化 */
-function selectSku(val: ProductSkuRespVO[]) {
-  const skuTable = skuListRef.value?.getSkuTableRef();
+/** 处理 SKU 选择变化：单选时 SkuList 只回传最后点击的一行 */
+async function selectSku(val: SkuRow[]) {
   if (selectedSpuId.value === 0) {
     ElMessage.warning('请先选择商品再选择相应的规格！！！');
-    skuTable?.clearSelection();
+    const skuTable = skuListRef.value?.getSkuTableRef();
+    await (props.radio
+      ? skuTable?.clearRadioRow()
+      : skuTable?.clearCheckboxRow());
     return;
   }
-  if (val.length === 0) {
-    selectedSkuIds.value = [];
-    return;
-  }
-  if (props.radio) {
-    // 只选择一个
-    const firstId = val[0]?.id;
-    if (firstId !== undefined) {
-      selectedSkuIds.value = [firstId];
-    }
-    // 如果大于1个
-    if (val.length > 1) {
-      // 清空选择
-      skuTable?.clearSelection();
-      // 变更为最后一次选择的
-      const lastItem = val.pop();
-      if (lastItem) {
-        skuTable?.toggleRowSelection(lastItem, true);
-      }
-    }
-  } else {
-    selectedSkuIds.value = val
-      .map((sku) => sku.id!)
-      .filter((id): id is number => id !== undefined);
-  }
+  selectedSkuIds.value = val
+    .map((sku) => sku.id)
+    .filter((id): id is number => id !== undefined);
 }
 
 /** 处理 SPU 选择变化 */
@@ -121,6 +98,10 @@ async function expandChange(
         }
       }
       return;
+    }
+    // 收起时 SKU 表随展开内容卸载，勾选一并清空
+    if (expandedRows?.length === 0) {
+      selectedSkuIds.value = [];
     }
     // 如果已展开 skuList 则选择此对应的 spu 不需要重新获取渲染 skuList
     if (isExpand.value && spuData.value?.id === row.id) {
@@ -307,6 +288,7 @@ defineExpose({
           ref="skuListRef"
           :is-component="true"
           :is-detail="true"
+          :is-radio="radio"
           :prop-form-data="spuData"
           :property-list="propertyList"
           @selection-change="selectSku"

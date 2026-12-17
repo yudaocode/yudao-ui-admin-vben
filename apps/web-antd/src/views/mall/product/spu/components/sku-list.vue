@@ -3,10 +3,8 @@ import type { Ref } from 'vue';
 
 import type { PropertyAndValues, RuleConfig, SkuListSpu, SkuRow } from './type';
 
-import type {
-  ProductSkuRespVO,
-  ProductSkuSavePropertyReqVO,
-} from '#/api/mall/product/spu';
+import type { VxeTableInstance } from '#/adapter/vxe-table';
+import type { ProductSkuSavePropertyReqVO } from '#/api/mall/product/spu';
 
 import { ref, watch } from 'vue';
 
@@ -31,6 +29,7 @@ const props = withDefaults(
     isBatch?: boolean; // 是否作为批量操作组件
     isComponent?: boolean; // 是否作为 sku 选择组件
     isDetail?: boolean; // 是否作为 sku 详情组件
+    isRadio?: boolean; // 是否单选 sku，仅 sku 选择组件使用
     propertyList?: PropertyAndValues[];
     propFormData?: SkuListSpu;
     ruleConfig?: RuleConfig[];
@@ -43,14 +42,15 @@ const props = withDefaults(
     isDetail: false,
     isComponent: false,
     isActivityComponent: false,
+    isRadio: false,
   },
 );
 
 const emit = defineEmits<{
-  (e: 'selectionChange', value: ProductSkuRespVO[]): void;
+  (e: 'selectionChange', value: SkuRow[]): void;
 }>();
 
-const { isBatch, isDetail, isComponent, isActivityComponent } = props;
+const { isBatch, isDetail, isComponent, isActivityComponent, isRadio } = props;
 
 const formData: Ref<SkuListSpu | undefined> = ref<SkuListSpu>();
 const tableHeaders = ref<{ label: string; prop: string }[]>([]);
@@ -133,14 +133,18 @@ function validateSku() {
 }
 
 /**
- * 选择时触发
+ * 多选时触发
  *
  * @param {object} param0 参数对象
  * @param {SkuRow[]} param0.records 传递过来的选中的 sku 是一个数组
  */
 function handleSelectionChange({ records }: { records: SkuRow[] }) {
-  // 选择模式下的 SKU 均为已保存数据，带有编号
-  emit('selectionChange', records as ProductSkuRespVO[]);
+  emit('selectionChange', records);
+}
+
+/** 单选时触发：VXE 单选列只保留最后点击的一行 */
+function handleRadioChange({ row }: { row: SkuRow }) {
+  emit('selectionChange', [row]);
 }
 
 /** 将传进来的值赋值给 skuList */
@@ -288,7 +292,7 @@ watch(
   },
 );
 
-const activitySkuListRef = ref();
+const activitySkuListRef = ref<VxeTableInstance>();
 
 /** 获取 SKU 表格引用 */
 function getSkuTableRef() {
@@ -471,11 +475,22 @@ defineExpose({
       :resizable-config="{
         dragMode: 'fixed',
       }"
-      :checkbox-config="isComponent ? { reserve: true } : undefined"
       @checkbox-change="handleSelectionChange"
       @checkbox-all="handleSelectionChange"
+      @radio-change="handleRadioChange"
     >
-      <VxeColumn v-if="isComponent" type="checkbox" width="45" fixed="left" />
+      <VxeColumn
+        v-if="isComponent && isRadio"
+        type="radio"
+        width="45"
+        fixed="left"
+      />
+      <VxeColumn
+        v-else-if="isComponent"
+        type="checkbox"
+        width="45"
+        fixed="left"
+      />
       <VxeColumn align="center" title="图片" max-width="140" fixed="left">
         <template #default="{ row }">
           <Image
