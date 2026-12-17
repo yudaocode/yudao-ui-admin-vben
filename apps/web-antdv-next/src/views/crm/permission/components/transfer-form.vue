@@ -64,9 +64,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmCustomerTransferReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmCustomerTransferReqVO;
       switch (bizType.value) {
         case BizTypeEnum.CRM_BUSINESS: {
           await transferBusiness(data);

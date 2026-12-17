@@ -30,9 +30,9 @@ const [Modal, modalApi] = useVbenModal<{ id: number; ownerUserId?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await distributeCustomer([data.id], data.ownerUserId);
       await modalApi.close();
       emit('success');

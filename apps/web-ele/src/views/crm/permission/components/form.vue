@@ -47,10 +47,10 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmPermissionSaveReqVO &
-      CrmPermissionUpdateReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmPermissionSaveReqVO &
+        CrmPermissionUpdateReqVO;
       await (formData.value?.ids
         ? updatePermission(data)
         : createPermission(data));

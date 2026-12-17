@@ -38,9 +38,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmClueSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmClueSaveReqVO;
       await (formData.value?.id ? updateClue(data) : createClue(data));
       await modalApi.close();
       emit('success');

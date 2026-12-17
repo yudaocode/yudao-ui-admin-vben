@@ -53,9 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmBusinessStatusSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmBusinessStatusSaveReqVO;
       // 去掉末尾三个默认结束状态，只提交自定义阶段
       if (formData.value?.statuses && formData.value.statuses.length > 0) {
         data.statuses = formData.value.statuses.slice(

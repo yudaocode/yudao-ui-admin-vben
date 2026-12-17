@@ -102,10 +102,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmContractSaveReqVO;
-    data.products = formData.value?.products;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmContractSaveReqVO;
+      data.products = formData.value?.products;
       await (formData.value?.id ? updateContract(data) : createContract(data));
       await modalApi.close();
       emit('success');

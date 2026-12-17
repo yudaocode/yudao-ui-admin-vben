@@ -83,9 +83,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmReceivableSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmReceivableSaveReqVO;
       await (formData.value?.id
         ? updateReceivable(data)
         : createReceivable(data));

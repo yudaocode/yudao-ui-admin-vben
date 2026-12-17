@@ -80,10 +80,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as CrmBusinessSaveReqVO;
-    data.products = formData.value?.products;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as CrmBusinessSaveReqVO;
+      data.products = formData.value?.products;
       await (formData.value?.id ? updateBusiness(data) : createBusiness(data));
       await modalApi.close();
       emit('success');
