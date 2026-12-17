@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
       </template>
     </Grid>
 
-    <!-- 表单弹窗：添加/修改 -->
+    <!-- 弹窗：属性历史 -->
     <DeviceDetailsThingModelPropertyHistory
       ref="historyRef"
       :device-id="props.deviceId"
