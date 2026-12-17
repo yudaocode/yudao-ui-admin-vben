@@ -14,6 +14,17 @@ import { getRangePickerDefaultProps } from '#/utils';
 /** 关联数据 */
 let categoryList: any[] = [];
 
+/** 刷新列表关联数据 */
+export async function refreshGridRelatedData() {
+  categoryList = handleTree(
+    await getCategoryList({}).catch(() => []),
+    'id',
+    'parentId',
+    'children',
+  );
+  return categoryList;
+}
+
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
@@ -33,15 +44,6 @@ export function useGridFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请选择商品分类',
         allowClear: true,
-        api: async () => {
-          categoryList = handleTree(
-            await getCategoryList({}),
-            'id',
-            'parentId',
-            'children',
-          );
-          return categoryList;
-        },
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',

@@ -22,7 +22,11 @@ import {
 } from '#/api/mall/product/spu';
 import { $t } from '#/locales';
 
-import { useGridColumns, useGridFormSchema } from './data';
+import {
+  refreshGridRelatedData,
+  useGridColumns,
+  useGridFormSchema,
+} from './data';
 
 const { push } = useRouter();
 const route = useRoute();
@@ -167,6 +171,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     keepSource: true,
     proxyConfig: {
+      autoLoad: false,
       ajax: {
         query: async ({ page }, formValues) => {
           const result = await getSpuPage({
@@ -199,15 +204,19 @@ function onChangeTab(key: any) {
 
 /** 初始化 */
 onMounted(async () => {
+  const categoryList = await refreshGridRelatedData();
+  gridApi.formApi.updateSchema([
+    { fieldName: 'categoryId', componentProps: { options: categoryList } },
+  ]);
   // 解析路由的 categoryId
   if (route.query.categoryId) {
     await gridApi.formApi.setValues({
       categoryId: parseId(route.query.categoryId),
     });
     await gridApi.formApi.submit();
+  } else {
+    gridApi.query();
   }
-  // 加载各页签的商品数量
-  await getTabCount(await gridApi.formApi.getValues());
 });
 </script>
 
