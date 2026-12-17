@@ -30,10 +30,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const { hasAccessByCodes } = useAccess();
 
-const formType = ref<'create' | 'update'>('create'); // 表单的类型：create - 新增；update - 修改
-const title = computed(
-  () => `${formType.value === 'update' ? '编辑' : '新增'} MCP`,
-);
+const title = computed(() => `${formValues.value.id ? '编辑' : '新增'} MCP`);
 const formValues = ref<Record<string, any>>({}); // 表单当前值，用于生成 MCP 配置预览
 
 const testing = ref(false); // 测试连接中
@@ -105,7 +102,7 @@ const toolsExpired = computed(
 
 const saveDisabled = computed(
   () =>
-    formType.value === 'create' &&
+    !formValues.value.id &&
     (!testResult.value?.connectable ||
       toolsConfig.value === undefined ||
       toolsExpired.value ||
@@ -119,9 +116,9 @@ const toolsEmptyText = computed(() => {
   ) {
     return '未发现可用工具';
   }
-  return formType.value === 'create'
-    ? '请先测试连接，成功后至少勾选一个工具'
-    : '暂无已发现的工具，请先测试连接';
+  return formValues.value.id
+    ? '暂无已发现的工具，请先测试连接'
+    : '请先测试连接，成功后至少勾选一个工具';
 }); // 工具列表为空时的提示
 
 const [Form, formApi] = useVbenForm({
@@ -191,7 +188,7 @@ async function buildSubmitData(
     }
   }
 
-  // 2. 组装请求：只提交表单字段，工具快照由后端按连接配置实时获取
+  // 2. 组装请求：工具快照由后端按连接配置实时获取
   const config = buildConfig(values);
   const headers = isStdio ? undefined : parseJsonObject(values.headers);
   return {
@@ -266,9 +263,7 @@ const [Modal, modalApi] = useVbenModal({
     // 3. 提交请求
     modalApi.lock();
     try {
-      await (formType.value === 'create'
-        ? createMcpMy(data)
-        : updateMcpMy(data));
+      await (data.id ? updateMcpMy(data) : createMcpMy(data));
       await modalApi.close();
       // 发送操作成功的事件
       emit('success');
@@ -284,8 +279,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     resetState();
     const data = modalApi.getData() as undefined | { id?: number };
-    formType.value = data?.id ? 'update' : 'create';
-    formValues.value = await formApi.getValues();
+    formValues.value = { ...(await formApi.getValues()), id: data?.id };
     modalApi.setState({ confirmDisabled: saveDisabled.value });
     if (!data?.id) {
       return;
@@ -303,6 +297,9 @@ const [Modal, modalApi] = useVbenModal({
       selectedTools.value = (mcp.allowedTools ?? []).filter((name) =>
         tools.value.some((tool) => tool.name === name),
       );
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -367,7 +364,7 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
       </div>
       <div class="mb-2 flex">
         <div class="w-[140px] flex-shrink-0 pr-2 text-right leading-8">
-          <span v-if="formType === 'create'" class="mr-1 text-destructive">
+          <span v-if="!formValues.id" class="mr-1 text-destructive">
             *
           </span>
           允许的工具
@@ -377,9 +374,9 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
             v-if="toolsExpired"
             type="warning"
             :message="
-              formType === 'create'
-                ? '连接配置已修改，请重新测试连接，并至少勾选一个工具'
-                : '连接配置已修改，请重新测试连接；直接保存将清空允许的工具'
+              formValues.id
+                ? '连接配置已修改，请重新测试连接；直接保存将清空允许的工具'
+                : '连接配置已修改，请重新测试连接，并至少勾选一个工具'
             "
             show-icon
             class="mb-3"
@@ -387,7 +384,7 @@ watch([saveDisabled, testing], ([disabled, isTesting]) => {
           <div class="text-xs leading-8 text-muted-foreground">
             勾选允许 Agent 使用的工具，已选
             {{ toolsExpired ? 0 : selectedTools.length }} / {{ tools.length
-            }}{{ formType === 'create' ? '；新增时至少勾选一个' : '' }}
+            }}{{ formValues.id ? '' : '；新增时至少勾选一个' }}
           </div>
           <ToolTable
             v-model:selected="selectedTools"
