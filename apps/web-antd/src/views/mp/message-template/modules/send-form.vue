@@ -38,39 +38,38 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 构建发送请求
-    const values = await formApi.getValues();
-    const sendData: MpMessageTemplateSendReqVO & {
-      miniProgramAppId?: string;
-      miniProgramPagePath?: string;
-    } = {
-      id: formData.value?.id || 0,
-      userId: values.userId,
-      data: values.data || undefined,
-      url: values.url || undefined,
-      miniProgramAppId: values.miniProgramAppId || undefined,
-      miniProgramPagePath: values.miniProgramPagePath || undefined,
-    };
-    // 如果填写了小程序信息，需要拼接成 miniprogram 字段
-    if (sendData.miniProgramAppId && sendData.miniProgramPagePath) {
-      sendData.miniprogram = JSON.stringify({
-        appid: sendData.miniProgramAppId,
-        pagepath: sendData.miniProgramPagePath,
-      });
-    }
-    // 如果填写了 data 字段
-    if (sendData.data && typeof sendData.data === 'string') {
-      try {
-        sendData.data = JSON.parse(sendData.data);
-      } catch {
-        message.error('模板数据格式不正确，请输入有效的 JSON 格式');
-        modalApi.unlock();
-        return;
-      }
-    }
-
-    // 提交表单
     try {
+      // 构建发送请求
+      const values = await formApi.getValues();
+      const sendData: MpMessageTemplateSendReqVO & {
+        miniProgramAppId?: string;
+        miniProgramPagePath?: string;
+      } = {
+        id: formData.value?.id || 0,
+        userId: values.userId,
+        data: values.data || undefined,
+        url: values.url || undefined,
+        miniProgramAppId: values.miniProgramAppId || undefined,
+        miniProgramPagePath: values.miniProgramPagePath || undefined,
+      };
+      // 如果填写了小程序信息，需要拼接成 miniprogram 字段
+      if (sendData.miniProgramAppId && sendData.miniProgramPagePath) {
+        sendData.miniprogram = JSON.stringify({
+          appid: sendData.miniProgramAppId,
+          pagepath: sendData.miniProgramPagePath,
+        });
+      }
+      // 如果填写了 data 字段
+      if (sendData.data && typeof sendData.data === 'string') {
+        try {
+          sendData.data = JSON.parse(sendData.data);
+        } catch {
+          message.error('模板数据格式不正确，请输入有效的 JSON 格式');
+          return;
+        }
+      }
+
+      // 提交表单
       await sendMessageTemplate(sendData);
       // 关闭并提示
       await modalApi.close();

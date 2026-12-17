@@ -44,9 +44,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       await (formData.value?.id
         ? updateAccount(values as MpAccountUpdateReqVO)
         : createAccount(values as MpAccountCreateReqVO));

@@ -38,9 +38,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交表单
-    const values = (await formApi.getValues()) as MpUserUpdateReqVO;
     try {
+      // 提交表单
+      const values = (await formApi.getValues()) as MpUserUpdateReqVO;
       await updateUser({ ...formData.value, ...values });
       // 关闭并提示
       await modalApi.close();
