@@ -5,6 +5,7 @@ import type { AiSandboxConfigRespVO } from '#/api/ai1/sandbox';
 import { useAccess } from '@vben/access';
 import {
   AiSandboxBackendTypeEnum,
+  AiSandboxSshAuthTypeEnum,
   CommonStatusEnum,
   DICT_TYPE,
 } from '@vben/constants';
@@ -19,8 +20,40 @@ function isDocker(values?: Record<string, any>) {
   return values?.backendType === AiSandboxBackendTypeEnum.DOCKER;
 }
 
+/** 是否为远程 Runner：经 SSH 在远程主机执行，需要主机、账号、认证与主机指纹 */
+function isRemote(values?: Record<string, any>) {
+  return values?.backendType === AiSandboxBackendTypeEnum.RUNNER_REMOTE;
+}
+
+/** 远程 Runner 是否使用口令认证 */
+function isPasswordAuth(values?: Record<string, any>) {
+  return values?.backendConfig?.authType === AiSandboxSshAuthTypeEnum.PASSWORD;
+}
+
 /** 绝对路径：Linux、macOS 以 / 开头；Runner 部署在 Windows 时为盘符或 UNC 路径 */
 const ABSOLUTE_PATH_REGEXP = /^(\/|[A-Z]:[/\\]|\\\\)/i;
+
+/** 远程主机：主机名或 IP */
+const HOST_REGEXP = /^\s*[\w.:-]+\s*$/;
+
+/** 主机指纹：OpenSSH 的 SHA256 指纹 */
+const HOST_KEY_FINGERPRINT_REGEXP = /^\s*SHA256:[A-Z0-9+/]{43}=?\s*$/i;
+
+/** 允许执行的命令名 */
+const SHELL_COMMAND_REGEXP = /^[\w.+-]{1,64}$/;
+
+/** 远程 Runner 的 SSH 认证方式 */
+const SANDBOX_SSH_AUTH_TYPE_OPTIONS = [
+  { label: '口令', value: AiSandboxSshAuthTypeEnum.PASSWORD },
+  { label: '私钥', value: AiSandboxSshAuthTypeEnum.PRIVATE_KEY },
+];
+
+/** 沙箱提供的工具：表单合成一个多选，取值为配置上对应的开关字段 */
+export const SANDBOX_TOOL_OPTIONS = [
+  { label: '命令执行', value: 'shellEnabled' },
+  { label: '文件读取', value: 'readEnabled' },
+  { label: '文件写入', value: 'writeEnabled' },
+];
 
 /** 用户编号：安全整数，或后端按十进制字符串序列化的大 ID；提交时原样保留 */
 const userIdSchema = z
@@ -43,7 +76,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '配置名称',
       component: 'Input',
       componentProps: {
-        placeholder: 'Agent 下拉直接显示，例如：Python 沙箱',
+        placeholder: '请输入配置名称，例如：Python 沙箱',
         maxlength: 64,
       },
       formItemClass: 'col-span-2',
@@ -56,12 +89,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         options: getIntDictOptions(DICT_TYPE.AI_SANDBOX_BACKEND_TYPE),
       },
-      help: ({ rootValues }) =>
-        `${
-          isDocker(rootValues)
-            ? '命令与文件读写都在容器内以非 root 用户执行。'
-            : 'Runner 在服务所在主机上直接执行（Linux、macOS 用 bash，Windows 用 cmd.exe），不做容器隔离；须由部署管理员开启 yudao.ai1.sandbox.runner-enabled，只授权给受信用户。'
-        }创建后不能修改执行后端。`,
+      help: '创建后不能修改。本机、远程 Runner 直接在主机上执行命令，不做容器隔离，只授权给受信用户',
       dependencies: {
         triggerFields: ['id'],
         // 创建后不能修改执行后端
@@ -71,12 +99,11 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: z.number().default(AiSandboxBackendTypeEnum.DOCKER),
     },
     {
-      fieldName: 'image',
+      fieldName: 'backendConfig.image',
       label: '容器镜像',
       component: 'Input',
       componentProps: {
-        placeholder:
-          '需提供 /bin/sh、sleep 与 realpath，建议带 digest 固定版本，例如：python:3.12-slim',
+        placeholder: '请输入容器镜像，例如：python:3.12-slim',
         maxlength: 255,
       },
       dependencies: {
@@ -87,6 +114,134 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
     },
     {
+      fieldName: 'backendConfig.host',
+      label: '远程主机',
+      component: 'Input',
+      componentProps: {
+        placeholder: 'Linux 主机的域名或 IP，例如：10.0.0.8',
+        maxlength: 255,
+      },
+      dependencies: {
+        triggerFields: ['backendType'],
+        show: isRemote,
+      },
+      rules: z
+        .string({ message: '远程主机不能为空' })
+        .refine((value) => value.trim().length > 0, {
+          message: '远程主机不能为空',
+        })
+        .refine((value) => HOST_REGEXP.test(value), {
+          message: '远程主机只能是主机名或 IP',
+        }),
+    },
+    {
+      fieldName: 'backendConfig.port',
+      label: '端口',
+      component: 'InputNumber',
+      componentProps: {
+        class: '!w-full',
+        min: 1,
+        max: 65_535,
+        precision: 0,
+      },
+      defaultValue: 22,
+      dependencies: {
+        triggerFields: ['backendType'],
+        show: isRemote,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'backendConfig.username',
+      label: '用户名',
+      component: 'Input',
+      componentProps: {
+        placeholder: 'SSH 登录用户，建议使用专用的非 root 用户',
+        maxlength: 64,
+      },
+      dependencies: {
+        triggerFields: ['backendType'],
+        show: isRemote,
+      },
+      formItemClass: 'col-span-2',
+      rules: z
+        .string({ message: 'SSH 用户名不能为空' })
+        .refine((value) => value.trim().length > 0, {
+          message: 'SSH 用户名不能为空',
+        }),
+    },
+    {
+      fieldName: 'backendConfig.authType',
+      label: '认证方式',
+      component: 'RadioGroup',
+      componentProps: {
+        options: SANDBOX_SSH_AUTH_TYPE_OPTIONS,
+      },
+      defaultValue: AiSandboxSshAuthTypeEnum.PASSWORD,
+      dependencies: {
+        triggerFields: ['backendType'],
+        show: isRemote,
+      },
+      formItemClass: 'col-span-2',
+      rules: 'required',
+    },
+    {
+      fieldName: 'backendConfig.password',
+      label: '口令',
+      component: 'InputPassword',
+      componentProps: {
+        autocomplete: 'new-password',
+        placeholder: '请输入 SSH 口令',
+        maxlength: 256,
+      },
+      dependencies: {
+        triggerFields: ['backendType', 'backendConfig.authType'],
+        show: (values) => isRemote(values) && isPasswordAuth(values),
+      },
+      formItemClass: 'col-span-2',
+      rules: 'required',
+    },
+    {
+      fieldName: 'backendConfig.privateKey',
+      label: '私钥',
+      component: 'Textarea',
+      componentProps: {
+        rows: 4,
+        autocomplete: 'off',
+        placeholder: '粘贴无口令保护的私钥，以 -----BEGIN 开头的完整内容',
+        maxlength: 16_384,
+      },
+      dependencies: {
+        triggerFields: ['backendType', 'backendConfig.authType'],
+        show: (values) => isRemote(values) && !isPasswordAuth(values),
+      },
+      formItemClass: 'col-span-2',
+      rules: 'required',
+    },
+    {
+      fieldName: 'backendConfig.hostKeyFingerprint',
+      label: '主机指纹',
+      component: 'Input',
+      componentProps: {
+        placeholder: '例如：SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s',
+        maxlength: 64,
+      },
+      help: '连接时校验远程主机的公钥，不一致即拒绝连接。可在远程主机执行 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub 获取 SHA256: 开头的指纹',
+      dependencies: {
+        triggerFields: ['backendType'],
+        show: isRemote,
+      },
+      formItemClass: 'col-span-2',
+      rules: z
+        .string({ message: '主机指纹不能为空' })
+        .refine((value) => value.trim().length > 0, {
+          message: '主机指纹不能为空',
+        })
+        .refine((value) => HOST_KEY_FINGERPRINT_REGEXP.test(value), {
+          message: '主机指纹应为 SHA256: 开头的 OpenSSH 指纹',
+        }),
+    },
+    {
       fieldName: 'workspaceRoot',
       label: '工作目录根',
       component: 'Input',
@@ -95,10 +250,6 @@ export function useFormSchema(): VbenFormSchema[] {
           '部署配置的工作目录基准下直属的目录，例如：/data/ai1-sandbox/dev',
         maxlength: 512,
       },
-      help: ({ rootValues }) =>
-        `须是服务配置 yudao.ai1.sandbox.workspace-base 下直属的真实目录（不能是符号链接、不能嵌套）；在其下建「租户/实例编号」等会话目录${
-          isDocker(rootValues) ? '，挂载到容器的 /workspace' : ''
-        }；修改只影响之后新建的实例`,
       formItemClass: 'col-span-2',
       rules: z
         .string({ message: '工作目录根不能为空' })
@@ -120,7 +271,6 @@ export function useFormSchema(): VbenFormSchema[] {
         precision: 0,
       },
       defaultValue: 1200,
-      help: '执行结束后闲置超过该时间回收容器，会话与文件保留',
       dependencies: {
         triggerFields: ['backendType'],
         show: isDocker,
@@ -133,7 +283,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '复用容器',
       component: 'Switch',
       componentProps: { class: 'w-auto' }, // 表单统一 w-full，开关保持原宽
-      help: '开启后，同一用户在同一 Agent 下的新会话复用已有容器，各用 /workspace/会话编号 子目录；同一容器内的会话之间不隔离，命令可以访问彼此的目录与进程。修改只影响之后首次使用沙箱的会话，已关联的会话沿用原容器',
+      help: '同一用户在同一 Agent 下的会话共用容器，会话之间不隔离，命令可以访问彼此的目录与进程',
       dependencies: {
         triggerFields: ['backendType'],
         show: isDocker,
@@ -204,6 +354,49 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: z.boolean().default(false),
     },
     {
+      fieldName: 'tools',
+      label: '提供的工具',
+      component: 'CheckboxGroup',
+      componentProps: {
+        options: SANDBOX_TOOL_OPTIONS,
+      },
+      defaultValue: SANDBOX_TOOL_OPTIONS.map((option) => option.value),
+      formItemClass: 'col-span-2',
+      rules: z.array(z.string()).default([]),
+    },
+    {
+      fieldName: 'allowedShellCommands',
+      label: '允许的命令',
+      component: 'Select',
+      componentProps: {
+        mode: 'tags',
+        allowClear: true,
+        open: false,
+        placeholder: '输入命令名后回车；为空表示不限制',
+      },
+      help: '这只是对模型的约束，不是安全边界：加入 bash、sh、env、xargs 这类可以再执行其它命令的程序，等于不限制',
+      dependencies: {
+        triggerFields: ['tools'],
+        show: (values) => values.tools?.includes('shellEnabled'),
+      },
+      formItemClass: 'col-span-2',
+      rules: z
+        .array(z.string())
+        .max(50, '允许的命令最多 50 个')
+        .default([])
+        .superRefine((commands, ctx) => {
+          const invalid = commands.find(
+            (command) => !SHELL_COMMAND_REGEXP.test(command),
+          );
+          if (invalid !== undefined) {
+            ctx.addIssue({
+              code: 'custom',
+              message: `「${invalid}」不是命令名：只能由字母、数字、点、下划线、加号、减号组成`,
+            });
+          }
+        }),
+    },
+    {
       fieldName: 'userIds',
       label: '可用用户',
       component: 'ApiSelect',
@@ -217,7 +410,6 @@ export function useFormSchema(): VbenFormSchema[] {
         optionFilterProp: 'label',
         placeholder: '请选择本租户的用户；为空表示不授权任何用户',
       },
-      help: '同时限制 Agent 编辑人能否绑定、会话的实际用户能否使用；公开或转用的 Agent 不授予沙箱权限',
       dependencies: {
         triggerFields: ['status'],
         // 开启前至少授权一个用户
@@ -313,9 +505,15 @@ export function useGridColumns(
       },
     },
     {
-      field: 'image',
-      title: '镜像',
+      field: 'backendConfig.image',
+      title: '容器镜像',
+      minWidth: 160,
+    },
+    {
+      field: 'backendConfig.host',
+      title: '远程主机',
       minWidth: 180,
+      slots: { default: 'remoteHost' },
     },
     {
       field: 'userIds',

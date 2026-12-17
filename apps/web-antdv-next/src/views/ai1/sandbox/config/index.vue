@@ -22,7 +22,7 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** AI 沙箱配置：管理员登记执行后端，Agent 选择后在会话内执行命令、读写文件 */
+/** AI 沙箱配置：管理员登记执行后端（Docker、本机 Runner、远程 Runner），Agent 选择后在会话内执行命令、读写文件 */
 defineOptions({ name: 'AiSandboxConfigList' });
 
 const emit = defineEmits<{
@@ -160,6 +160,13 @@ onMounted(async () => {
             },
           ]"
         />
+      </template>
+      <template #remoteHost="{ row }">
+        <template v-if="row.backendConfig?.host">
+          {{ row.backendConfig.username }}@{{ row.backendConfig.host }}:{{
+            row.backendConfig.port
+          }}
+        </template>
       </template>
       <template #users="{ row }">
         <template v-if="row.userIds?.length">
