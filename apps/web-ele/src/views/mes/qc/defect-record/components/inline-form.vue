@@ -1,7 +1,5 @@
 <!-- 缺陷记录新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from './data';
-
 import type {
   MesQcDefectRecordRespVO,
   MesQcDefectRecordSaveReqVO,
@@ -24,7 +22,6 @@ import { $t } from '#/locales';
 import { useDefectRecordInlineFormSchema } from './data';
 
 interface CtxData {
-  formType: FormType;
   id?: number;
   lineId: number;
   qcId: number;
@@ -35,9 +32,8 @@ defineOptions({ name: 'DefectRecordInlineForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<FormType>('create');
 const title = computed(
-  () => `${formType.value === 'update' ? '编辑' : '新增'}缺陷记录`,
+  () => `${formData.value?.id ? '编辑' : '新增'}缺陷记录`,
 );
 const formData = ref<MesQcDefectRecordRespVO>();
 
@@ -62,16 +58,16 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const values = (await formApi.getValues()) as MesQcDefectRecordSaveReqVO;
-    const payload: MesQcDefectRecordSaveReqVO = {
-      ...values,
-      lineId: formData.value.lineId,
-      qcId: formData.value.qcId,
-      qcType: formData.value.qcType,
-    };
     try {
+      const values = (await formApi.getValues()) as MesQcDefectRecordSaveReqVO;
+      const payload: MesQcDefectRecordSaveReqVO = {
+        ...values,
+        lineId: formData.value.lineId,
+        qcId: formData.value.qcId,
+        qcType: formData.value.qcType,
+      };
       // 提交请求
-      if (formType.value === 'update') {
+      if (formData.value.id) {
         await updateDefectRecord({ ...payload, id: formData.value.id });
         ElMessage.success($t('ui.actionMessage.operationSuccess'));
       } else {
@@ -91,7 +87,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as CtxData;
-    formType.value = data.formType;
     if (!data.id) {
       // 新增：保留来自父级的上下文，并默认数量为 1
       formData.value = {
@@ -102,10 +97,14 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues({ quantity: 1 });
       return;
     }
+    formData.value = { id: data.id } as MesQcDefectRecordRespVO;
     modalApi.lock();
     try {
       formData.value = await getDefectRecord(data.id);
       await formApi.setValues(formData.value);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

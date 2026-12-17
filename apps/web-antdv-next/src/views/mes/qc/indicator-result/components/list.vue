@@ -37,7 +37,6 @@ function handleRefresh() {
 function handleCreate() {
   formModalApi
     .setData({
-      formType: 'create',
       qcId: props.qcId,
       qcType: props.qcType,
     })
@@ -48,7 +47,6 @@ function handleCreate() {
 function handleEdit(row: MesQcIndicatorResultRespVO) {
   formModalApi
     .setData({
-      formType: 'update',
       id: row.id,
       qcId: props.qcId,
       qcType: props.qcType,

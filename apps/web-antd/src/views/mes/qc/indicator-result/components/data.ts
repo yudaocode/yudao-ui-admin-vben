@@ -10,9 +10,6 @@ import { Button } from 'ant-design-vue';
 
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
 
-/** 表单类型 */
-export type FormType = 'create' | 'update';
-
 /** 新增/修改检测结果的表单 */
 export function useQcIndicatorResultFormSchema(
   formApi?: VbenFormApi,

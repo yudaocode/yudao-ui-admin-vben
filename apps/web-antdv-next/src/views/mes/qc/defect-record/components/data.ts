@@ -5,9 +5,6 @@ import type { MesQcDefectRecordRespVO } from '#/api/mes/qc/defect-record';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-/** 表单类型 */
-export type FormType = 'create' | 'update';
-
 /** 新增/修改缺陷记录的表单 */
 export function useDefectRecordInlineFormSchema(): VbenFormSchema[] {
   return [

@@ -54,7 +54,6 @@ function handleCreate() {
   }
   formModalApi
     .setData({
-      formType: 'create',
       lineId: ctxData.value.lineId,
       qcId: ctxData.value.qcId,
       qcType: ctxData.value.qcType,
@@ -69,7 +68,6 @@ function handleEdit(row: MesQcDefectRecordRespVO) {
   }
   formModalApi
     .setData({
-      formType: 'update',
       id: row.id,
       lineId: ctxData.value.lineId,
       qcId: ctxData.value.qcId,

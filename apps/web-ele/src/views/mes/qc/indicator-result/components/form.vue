@@ -1,7 +1,5 @@
 <!-- 检验结果新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from './data';
-
 import type {
   IndicatorResultDetail,
   MesQcIndicatorResultSaveReqVO,
@@ -35,7 +33,6 @@ import { $t } from '#/locales';
 import { useQcIndicatorResultFormSchema } from './data';
 
 interface CtxData {
-  formType: FormType;
   id?: number;
   qcId: number;
   qcType: number;
@@ -45,9 +42,8 @@ defineOptions({ name: 'QcIndicatorResultForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<FormType>('create');
 const title = computed(
-  () => `${formType.value === 'update' ? '编辑' : '新增'}检验结果`,
+  () => `${ctxData.value?.id ? '编辑' : '新增'}检验结果`,
 );
 const items = ref<IndicatorResultDetail[]>([]);
 const ctxData = ref<CtxData>();
@@ -83,35 +79,35 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const head = (await formApi.getValues()) as MesQcIndicatorResultSaveReqVO;
-    const submitItems = items.value.map((item) => {
-      const submit: IndicatorResultDetail = {
-        id: item.id,
-        indicatorId: item.indicatorId,
-        remark: item.remark,
-      };
-      if (
-        item.valueType === MesQcResultValueType.FLOAT ||
-        item.valueType === MesQcResultValueType.INTEGER
-      ) {
-        submit.value =
-          item.valueNumber === undefined || item.valueNumber === null
-            ? undefined
-            : String(item.valueNumber);
-      } else {
-        submit.value = item.value;
-      }
-      return submit;
-    });
-    const payload: MesQcIndicatorResultSaveReqVO = {
-      ...head,
-      items: submitItems,
-      qcId: ctxData.value.qcId,
-      qcType: ctxData.value.qcType,
-    };
     try {
+      const head = (await formApi.getValues()) as MesQcIndicatorResultSaveReqVO;
+      const submitItems = items.value.map((item) => {
+        const submit: IndicatorResultDetail = {
+          id: item.id,
+          indicatorId: item.indicatorId,
+          remark: item.remark,
+        };
+        if (
+          item.valueType === MesQcResultValueType.FLOAT ||
+          item.valueType === MesQcResultValueType.INTEGER
+        ) {
+          submit.value =
+            item.valueNumber === undefined || item.valueNumber === null
+              ? undefined
+              : String(item.valueNumber);
+        } else {
+          submit.value = item.value;
+        }
+        return submit;
+      });
+      const payload: MesQcIndicatorResultSaveReqVO = {
+        ...head,
+        items: submitItems,
+        qcId: ctxData.value.qcId,
+        qcType: ctxData.value.qcType,
+      };
       // 提交请求
-      if (formType.value === 'update') {
+      if (payload.id) {
         await updateIndicatorResult(payload);
         ElMessage.success($t('ui.actionMessage.operationSuccess'));
       } else {
@@ -134,7 +130,6 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useQcIndicatorResultFormSchema(formApi) });
     const data = modalApi.getData() as CtxData;
     ctxData.value = data;
-    formType.value = data.formType;
     modalApi.lock();
     try {
       const detail = await getIndicatorResultDetail(
@@ -159,6 +154,9 @@ const [Modal, modalApi] = useVbenModal({
         remark: detail.remark,
         sn: detail.sn,
       });
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
