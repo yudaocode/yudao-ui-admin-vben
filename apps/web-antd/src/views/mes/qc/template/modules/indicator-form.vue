@@ -47,9 +47,10 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesQcTemplateIndicatorSaveReqVO;
-    data.templateId = templateId.value as number;
     try {
+      const data =
+        (await formApi.getValues()) as MesQcTemplateIndicatorSaveReqVO;
+      data.templateId = templateId.value as number;
       // 提交请求
       await (formData.value?.id
         ? updateTemplateIndicator(data)
