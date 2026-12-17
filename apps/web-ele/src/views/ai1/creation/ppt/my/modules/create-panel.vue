@@ -84,6 +84,7 @@ const formRules = computed<FormRules>(() => ({
   imageModelId: [
     { required: true, message: '请选择绘图模型', trigger: 'change' },
   ],
+  pageCount: [{ required: true, message: 'PPT 页数不能为空', trigger: 'blur' }],
   content:
     formData.source === AiPptSourceEnum.PASTE
       ? [
