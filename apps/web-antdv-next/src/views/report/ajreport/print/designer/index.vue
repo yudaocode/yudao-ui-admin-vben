@@ -37,7 +37,7 @@ import {
   PRINT_DATA_SET_ROWS_FIELD,
   PrintDesigner,
 } from '@vben/plugins/ajreport/runtime';
-import { parseId } from '@vben/utils';
+import { openWindow, parseId } from '@vben/utils';
 
 import {
   Alert,
@@ -713,7 +713,7 @@ function openPreview() {
     path: getReportPagePath(AJ_REPORT_TYPE.PRINT, 'viewer'),
     query: { id: template.value.id },
   });
-  window.open(target.href, '_blank');
+  openWindow(target.href);
 }
 
 /** 快捷键 Ctrl / Cmd + S 保存 */

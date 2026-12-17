@@ -44,6 +44,7 @@ import {
   setViewConfig,
   AjUniverSheetWorkbench as UniverSheetWorkbench,
 } from '@vben/plugins/ajreport/runtime';
+import { openWindow } from '@vben/utils';
 
 import {
   ElButton,
@@ -386,7 +387,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.EXCEL, 'viewer'),
     query: { reportCode },
   });
-  window.open(routeUrl.href, '_blank');
+  openWindow(routeUrl.href);
 }
 
 /** 可加入数据集表格的勾选变化 */

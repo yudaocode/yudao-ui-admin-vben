@@ -41,6 +41,7 @@ import {
   stripHostMetadata,
   UNIVER_PDF_WORKBENCH_ENTRY,
 } from '@vben/plugins/ajreport/runtime';
+import { openWindow } from '@vben/utils';
 
 import {
   ElAlert,
@@ -200,7 +201,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.PDF, 'viewer'),
     query: { reportCode },
   });
-  window.open(routeUrl.href, '_blank');
+  openWindow(routeUrl.href);
 }
 
 // ========== 工作台挂载 ==========

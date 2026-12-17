@@ -166,7 +166,7 @@ function handleNotificationOpen(open: boolean) {
 /** 打开 IM 聊天 */
 function handleOpenImHome() {
   const { href } = router.resolve({ name: 'ImHome' });
-  window.open(href, '_blank');
+  openWindow(href);
 }
 
 const tenants = ref<Pick<TenantRespVO, 'id' | 'name'>[]>([]);
@@ -215,7 +215,7 @@ function navigateTo(
 ) {
   if (link.startsWith('http://') || link.startsWith('https://')) {
     // 外部链接，在新标签页打开
-    window.open(link, '_blank');
+    openWindow(link);
   } else {
     // 内部路由链接，支持 query 参数和 state
     router.push({

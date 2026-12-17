@@ -30,6 +30,7 @@ import {
   parseDocSnapshot,
   AjUniverDoc as UniverDoc,
 } from '@vben/plugins/ajreport/runtime';
+import { openWindow } from '@vben/utils';
 
 import {
   Button,
@@ -182,7 +183,7 @@ function preview() {
     path: getReportPagePath(AJ_REPORT_TYPE.WORD, 'viewer'),
     query: { reportCode },
   });
-  window.open(routeUrl.href, '_blank');
+  openWindow(routeUrl.href);
 }
 
 /** 加载已保存的设计：创建文档，再加入已引用且仍开启的数据集 */

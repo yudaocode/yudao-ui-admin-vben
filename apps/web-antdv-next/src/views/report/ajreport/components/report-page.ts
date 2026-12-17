@@ -6,6 +6,7 @@ import {
   getReportPagePath,
   getReportPageRouteName,
 } from '@vben/plugins/ajreport';
+import { openWindow } from '@vben/utils';
 
 /**
  * 预览、设计页面的入口（新窗口打开）。
@@ -29,7 +30,7 @@ export function useReportPage() {
       path: getReportPagePath(reportType, page),
       query,
     });
-    window.open(route.href, '_blank');
+    openWindow(route.href);
   }
 
   return { hasReportPage, openReportPage };
