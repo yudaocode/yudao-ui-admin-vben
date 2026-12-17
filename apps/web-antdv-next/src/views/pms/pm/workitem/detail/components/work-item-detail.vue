@@ -129,9 +129,7 @@ const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
 /** 编辑工作项 */
 function handleEdit() {
   if (workItem.value?.id) {
-    workItemFormModalApi
-      .setData({ formType: 'update', id: workItem.value.id })
-      .open();
+    workItemFormModalApi.setData({ id: workItem.value.id }).open();
   }
 }
 

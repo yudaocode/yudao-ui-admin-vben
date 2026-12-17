@@ -382,14 +382,6 @@ export function useWorkItemFormSchema(
     },
     {
       component: 'Input',
-      dependencies: {
-        show: () => false,
-        triggerFields: [''],
-      },
-      fieldName: 'formType',
-    },
-    {
-      component: 'Input',
       componentProps: {
         maxlength: 100,
         placeholder: `请输入${workItemTypeName}标题`,
@@ -547,6 +539,7 @@ export function useWorkItemFormSchema(
       fieldName: 'progress',
       formItemClass: 'col-span-1',
       label: '完成进度',
+      rules: 'required',
     },
     {
       component: markRaw(ProjectMemberSelect),
@@ -596,8 +589,8 @@ export function useWorkItemFormSchema(
       component: 'Input',
       defaultValue: [],
       dependencies: {
-        if: (values) => values.formType === 'create',
-        triggerFields: ['formType'],
+        if: (values) => !values.id,
+        triggerFields: ['id'],
       },
       fieldName: 'childWorkItemNames',
       formItemClass: 'col-span-2',
@@ -610,8 +603,8 @@ export function useWorkItemFormSchema(
         placeholder: '请输入实际投入工时',
       },
       dependencies: {
-        if: (values) => values.formType === 'create',
-        triggerFields: ['formType'],
+        if: (values) => !values.id,
+        triggerFields: ['id'],
       },
       fieldName: 'actualHours',
       formItemClass: 'col-span-1',
@@ -624,8 +617,8 @@ export function useWorkItemFormSchema(
         placeholder: '请输入剩余工时',
       },
       dependencies: {
-        if: (values) => values.formType === 'create',
-        triggerFields: ['formType'],
+        if: (values) => !values.id,
+        triggerFields: ['id'],
       },
       fieldName: 'remainingHours',
       formItemClass: 'col-span-1',

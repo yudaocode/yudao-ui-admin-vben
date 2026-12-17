@@ -372,7 +372,6 @@ const [WorkItemImportFormModal, workItemImportFormModalApi] = useVbenModal({
 function handleCreate() {
   workItemFormModalApi
     .setData({
-      formType: 'create',
       createContext: {
         projectId: props.projectId,
         projectType: props.projectType,
@@ -396,7 +395,7 @@ async function handleDataChanged() {
 
 /** 编辑工作项 */
 function handleEdit(workItem: PmsWorkItemRespVO) {
-  workItemFormModalApi.setData({ formType: 'update', id: workItem.id }).open();
+  workItemFormModalApi.setData({ id: workItem.id }).open();
 }
 
 /** 查看工作项详情 */
@@ -811,7 +810,9 @@ defineExpose({ refresh: getWorkItemList });
                   <span
                     class="flex items-center gap-1 text-xs text-[var(--el-text-color-secondary)]"
                   >
-                    <IconifyIcon :size="15" icon="ep:list" />#{{ element.serialNumber }}
+                    <IconifyIcon :size="15" icon="ep:list" />#{{
+                      element.serialNumber
+                    }}
                   </span>
                   <div class="flex min-w-0 items-center gap-2">
                     <span

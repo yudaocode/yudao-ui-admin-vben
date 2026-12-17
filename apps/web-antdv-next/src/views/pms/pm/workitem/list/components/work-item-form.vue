@@ -31,8 +31,6 @@ defineOptions({ name: 'PmsWorkItemForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-type WorkItemFormType = 'create' | 'update';
-
 interface WorkItemCreateContext {
   iterationId?: number;
   projectId: number;
@@ -40,7 +38,6 @@ interface WorkItemCreateContext {
   type: number;
 }
 
-const formType = ref<WorkItemFormType>('create');
 const projectId = ref(0);
 const projectType = ref<number>(PmsProjectType.GENERAL);
 const type = ref<number>(PmsWorkItemType.TASK);
@@ -48,8 +45,7 @@ const workItemTypeName = computed(() =>
   getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value),
 ); // 工作项业务名称
 const title = computed(
-  () =>
-    `${formType.value === 'create' ? '新建' : '编辑'}${workItemTypeName.value}`,
+  () => `${formData.value.id ? '编辑' : '新建'}${workItemTypeName.value}`,
 );
 const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData());
 const labelSelectRef = ref<InstanceType<typeof WorkItemLabelSelect>>();
@@ -154,23 +150,20 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     modalApi.lock();
     try {
-      // 合并表单值，修改时保留工作项详情中的其他字段；隐藏的辅助字段不参与提交
-      const {
-        formType: _formType,
-        projectType: _projectType,
-        ...values
-      } = await formApi.getValues();
+      // 提交请求：隐藏的辅助字段不参与提交
+      const { projectType: _projectType, ...values } =
+        await formApi.getValues();
       const data = {
         ...formData.value,
         ...values,
       } as PmsWorkItemSaveReqVO;
       // 提交请求
-      if (formType.value === 'create') {
-        await createWorkItem(data);
-        message.success('创建成功');
-      } else {
+      if (data.id) {
         await updateWorkItem(data);
         message.success('更新成功');
+      } else {
+        await createWorkItem(data);
+        message.success('创建成功');
       }
       await modalApi.close();
       emit('success');
@@ -184,13 +177,12 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as {
       createContext?: WorkItemCreateContext;
-      formType: WorkItemFormType;
       id?: number;
     };
-    formType.value = data.formType;
     modalApi.lock();
     try {
-      if (data.formType === 'update' && data.id) {
+      if (data.id) {
+        formData.value = { ...getDefaultFormData(), id: data.id };
         // 修改场景通过工作项详情确定项目和事项类型
         const workItem = await getWorkItem(data.id);
         projectId.value = workItem.projectId;
@@ -205,7 +197,6 @@ const [Modal, modalApi] = useVbenModal({
         await formApi.reset();
         await formApi.setValues({
           ...formData.value,
-          formType: formType.value,
           projectType: projectType.value,
         });
         updateTypeSchema();
@@ -224,11 +215,13 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.reset();
       await formApi.setValues({
         ...getDefaultFormData(),
-        formType: formType.value,
         iterationId: data.createContext.iterationId,
         projectType: projectType.value,
       });
       updateTypeSchema();
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

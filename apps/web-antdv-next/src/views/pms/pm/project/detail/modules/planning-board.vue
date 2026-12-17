@@ -185,9 +185,7 @@ function toggleIteration(iteration: PlanningIteration) {
 /** 处理工作项更多操作 */
 function handleWorkItemCommand(command: string, workItem: PmsWorkItemRespVO) {
   if (command === 'edit') {
-    workItemFormModalApi
-      .setData({ formType: 'update', id: workItem.id })
-      .open();
+    workItemFormModalApi.setData({ id: workItem.id }).open();
   } else if (command === 'recycle') {
     handleRecycleWorkItem(workItem);
   }
@@ -212,7 +210,6 @@ function handleIterationCommand(command: string, iteration: PlanningIteration) {
   } else if (command === 'edit') {
     iterationFormModalApi
       .setData({
-        formType: 'update',
         id: iteration.id,
         projectId: props.projectId,
       })

@@ -134,7 +134,6 @@ const [WorkItemDetailDrawer, workItemDetailDrawerApi] = useVbenDrawer({
 function handleCreate(type: number) {
   workItemFormModalApi
     .setData({
-      formType: 'create',
       createContext: {
         projectId: props.projectId,
         projectType: props.projectType,

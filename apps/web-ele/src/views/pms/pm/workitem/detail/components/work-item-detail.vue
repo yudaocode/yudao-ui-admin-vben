@@ -133,9 +133,7 @@ const [WorkItemFormModal, workItemFormModalApi] = useVbenModal({
 /** 编辑工作项 */
 function handleEdit() {
   if (workItem.value?.id) {
-    workItemFormModalApi
-      .setData({ formType: 'update', id: workItem.value.id })
-      .open();
+    workItemFormModalApi.setData({ id: workItem.value.id }).open();
   }
 }
 
@@ -367,7 +365,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
                 target="_blank"
                 type="primary"
               >
-                <IconifyIcon class="mr-1.5" icon="ep:paperclip" />{{ getFileNameFromUrl(fileUrl) }}
+                <IconifyIcon class="mr-1.5" icon="ep:paperclip" />{{
+                  getFileNameFromUrl(fileUrl)
+                }}
               </ElLink>
             </div>
           </section>
