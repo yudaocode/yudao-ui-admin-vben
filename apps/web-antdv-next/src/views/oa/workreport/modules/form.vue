@@ -34,6 +34,7 @@ import {
 import { $t } from '#/locales';
 import {
   formatWorkReportWeek,
+  getWorkReportSaveTime,
   getWorkReportWeekOptions,
   getWorkReportWeekStart,
 } from '#/views/oa/utils';
@@ -117,15 +118,10 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      // TODO @AI：是不是有什么方法，可以提供下噢。方便点；
-      // 统一日期边界为自然日起止，结束时间舍去毫秒避免后端保存进位到次日，提交由列表单独操作
+      // 统一日期边界，提交由列表单独操作
       const data = {
         ...values,
-        startTime: dayjs(Number(values.startTime)).startOf('day').valueOf(),
-        endTime: dayjs(Number(values.endTime))
-          .endOf('day')
-          .millisecond(0)
-          .valueOf(),
+        ...getWorkReportSaveTime(values.startTime, values.endTime),
         workItems: items,
         planItems: plans,
       };
