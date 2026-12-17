@@ -303,8 +303,8 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formRef.value?.validate();
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       await updateSalaryEmployeeInfo(formData.value);
       message.success($t('ui.actionMessage.updateSuccess'));
       await modalApi.close();

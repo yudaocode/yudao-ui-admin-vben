@@ -37,8 +37,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       const formData = new FormData();
       formData.append('id', String(currentRecord.value.id));
       formData.append('syncInsuranceData', String(syncInsuranceData.value));

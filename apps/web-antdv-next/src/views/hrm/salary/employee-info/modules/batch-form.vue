@@ -125,8 +125,8 @@ const [Modal, modalApi] = useVbenModal({
     if (!formRef.value) return;
     await formRef.value.validate();
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       const data = await updateSalaryEmployeeInfoList(formData.value);
       const successCount = data.successEmployeeIds.length;
       const failureCount = Object.keys(data.failureEmployeeReasons).length;

@@ -70,19 +70,19 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as any;
     if (!data) return;
     modalApi.lock();
-    // 设置表单设计器组件
-    designerComponent.value = data.designer;
-    formData.value = data.formConfig;
-    editorAction.value = data.action;
-    // 如果是复制，表单名称后缀添加 _copy ，id 置空
-    if (editorAction.value === 'copy' && formData.value) {
-      formData.value = {
-        ...formData.value,
-        name: `${formData.value.name}_copy`,
-        id: undefined,
-      };
-    }
     try {
+      // 设置表单设计器组件
+      designerComponent.value = data.designer;
+      formData.value = data.formConfig;
+      editorAction.value = data.action;
+      // 如果是复制，表单名称后缀添加 _copy ，id 置空
+      if (editorAction.value === 'copy' && formData.value) {
+        formData.value = {
+          ...formData.value,
+          name: `${formData.value.name}_copy`,
+          id: undefined,
+        };
+      }
       if (formData.value) {
         await formApi.setValues(formData.value);
       }

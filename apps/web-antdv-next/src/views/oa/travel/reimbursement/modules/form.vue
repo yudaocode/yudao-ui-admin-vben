@@ -192,8 +192,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 保存单据，审批由列表发起
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       if (formData.value.id) {
         await updateTravelReimbursement(formData.value);
       } else {
@@ -220,8 +220,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    formLoading.value = true;
     try {
+      formLoading.value = true;
       formData.value = await getTravelReimbursement(data.id);
       formData.value.items ||= [];
       formData.value.fileUrls ||= [];
