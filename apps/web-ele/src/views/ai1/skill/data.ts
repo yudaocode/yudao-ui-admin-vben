@@ -87,6 +87,70 @@ export function useFormSchema(isUpdate = false): VbenFormSchema[] {
   ];
 }
 
+/** 从 Git 导入技能的表单 */
+export function useImportGitFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      fieldName: 'url',
+      label: '仓库地址',
+      component: 'Input',
+      componentProps: {
+        placeholder: 'https://github.com/yudaocode/ai-skills.git',
+        maxlength: 500,
+        clearable: true,
+      },
+      rules: z
+        .string({ message: '仓库地址不能为空' })
+        .trim()
+        .min(1, '仓库地址不能为空')
+        .regex(/^https?:\/\/\S+$/i, '只支持 http / https 地址'),
+    },
+    {
+      fieldName: 'branch',
+      label: '分支',
+      component: 'Input',
+      componentProps: {
+        placeholder: '留空取仓库的默认分支',
+        maxlength: 200,
+        clearable: true,
+      },
+    },
+    {
+      fieldName: 'directory',
+      label: '子目录',
+      component: 'Input',
+      componentProps: {
+        placeholder: 'skills/sql-daily-report',
+        maxlength: 500,
+        clearable: true,
+      },
+      description: '留空表示仓库根目录；该目录下需包含 SKILL.md',
+    },
+    {
+      fieldName: 'token',
+      label: '访问令牌',
+      component: 'Input',
+      componentProps: {
+        placeholder: '公开仓库不用填写',
+        maxlength: 500,
+        type: 'password',
+        showPassword: true,
+        autocomplete: 'new-password',
+      },
+      description: '私有仓库填写 Personal Access Token，仅本次拉取使用，不落库',
+    },
+    {
+      fieldName: 'overwrite',
+      label: '',
+      component: 'Checkbox',
+      renderComponentContent: () => ({
+        default: () => '覆盖我已有的同名技能（不勾选则新建一个）',
+      }),
+      rules: z.boolean().default(true),
+    },
+  ];
+}
+
 /** 列表的搜索表单：控制台额外支持按公开状态筛选 */
 export function useGridFormSchema(manager = false): VbenFormSchema[] {
   const schema: VbenFormSchema[] = [

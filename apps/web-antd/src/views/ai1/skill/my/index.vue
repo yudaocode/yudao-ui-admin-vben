@@ -1,9 +1,8 @@
-<!-- 我的技能列表页：新增、ZIP 导入和维护，公开技能在「Skills 市场」浏览 -->
+<!-- 我的技能列表页：新增、导入（ZIP、Git）和维护，公开技能在「Skills 市场」浏览 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSkillRespVO } from '#/api/ai1/skill';
 
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -11,11 +10,12 @@ import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { message, Tag, Tooltip } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { deleteSkillMy, getSkillMyPage, importSkillMy } from '#/api/ai1/skill';
+import { deleteSkillMy, getSkillMyPage } from '#/api/ai1/skill';
 import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from '../data';
 import Form from './modules/form.vue';
+import ImportForm from './modules/import-form.vue';
 
 defineOptions({ name: 'AiSkillConfig' });
 
@@ -24,6 +24,10 @@ const router = useRouter();
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: Form,
   destroyOnClose: true,
+});
+
+const [ImportFormModal, importModalApi] = useVbenModal({
+  connectedComponent: ImportForm,
 });
 
 /** 刷新列表 */
@@ -61,32 +65,9 @@ function getDeleteConfirmTitle(row: AiSkillRespVO) {
   return `${agentTip}删除技能将同时删除其全部文件，是否确认删除？`;
 }
 
-/** ZIP 导入：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-const importInputRef = ref<HTMLInputElement>();
-const importing = ref(false);
-function triggerImport() {
-  importInputRef.value?.click();
-}
-
-async function handleImportChange(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = ''; // 允许重复选择同一个文件
-  if (!file) {
-    return;
-  }
-  if (!file.name.toLowerCase().endsWith('.zip')) {
-    message.warning('请选择 .zip 文件');
-    return;
-  }
-  importing.value = true;
-  try {
-    await importSkillMy(file);
-    message.success('导入成功');
-    handleRefresh();
-  } finally {
-    importing.value = false;
-  }
+/** 导入：上传 ZIP 或从 Git 拉取，一次导入一个技能；导入后默认私有 */
+function handleImport() {
+  importModalApi.open();
 }
 
 /** 打开文件管理：能否修改以后端校验为准 */
@@ -140,13 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
     </template>
     <FormModal @success="handleRefresh" />
-    <input
-      ref="importInputRef"
-      type="file"
-      accept=".zip,application/zip"
-      class="hidden"
-      @change="handleImportChange"
-    />
+    <ImportFormModal @success="handleRefresh" />
     <Grid table-title="技能列表">
       <template #toolbar-tools>
         <TableAction
@@ -165,12 +140,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
               onClick: handleMarket,
             },
             {
-              label: 'ZIP 导入',
+              label: '导入',
               type: 'primary',
               icon: ACTION_ICON.UPLOAD,
               auth: ['ai1:skill:create'],
-              loading: importing,
-              onClick: triggerImport,
+              onClick: handleImport,
             },
           ]"
         />

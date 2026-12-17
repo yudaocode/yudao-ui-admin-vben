@@ -90,6 +90,35 @@ export interface AiSkillFileContentReqVO {
   content: string; // 文件内容
 }
 
+/** AI 技能 ZIP 导入的解析结果 */
+export interface AiSkillImportZipPreviewRespVO {
+  name: string; // 技能名称，取自 SKILL.md 头信息
+  description: string; // 技能简介，取自 SKILL.md 头信息的 description
+  version: string; // 版本，取自 SKILL.md 头信息的 version；没有写时为默认版本
+  fileCount: number; // 文件数量
+  directoryCount: number; // 目录数量
+  content: string; // SKILL.md 的内容
+  exists: boolean; // 我是否已有同名技能
+}
+
+/** AI 技能从 Git 导入 Request VO */
+export interface AiSkillImportGitReqVO {
+  url: string; // 仓库地址，只支持 http / https
+  branch?: string; // 分支；为空时取仓库的默认分支
+  directory?: string; // 子目录；为空表示仓库根目录
+  token?: string; // 访问令牌；只用于本次拉取，不保存
+  overwrite?: boolean; // 我已有同名技能时是否覆盖
+}
+
+/** AI 技能从 Git 导入 Response VO */
+export interface AiSkillImportGitRespVO {
+  id: number; // 技能编号
+  name: string; // 技能名称
+  fileCount: number; // 导入的文件数量
+  skippedCount: number; // 没有导入的文件数量
+  skippedPaths?: string[]; // 没有导入的文件路径，最多 50 条
+}
+
 /** 查询技能分页（控制台） */
 export function getSkillPage(params: AiSkillPageReqVO) {
   return requestClient.get<PageResult<AiSkillRespVO>>('/ai1/skill/page', {
@@ -127,9 +156,29 @@ export function createSkillMy(data: AiSkillSaveReqVO) {
   return requestClient.post<number>('/ai1/skill/create-my', data);
 }
 
-/** ZIP 导入【我的】技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md */
-export function importSkillMy(file: File) {
-  return requestClient.upload<number>('/ai1/skill/import-my', { file });
+/** ZIP 导入【我的】技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md；overwrite 为 true 时覆盖我已有的同名技能 */
+export function importSkillZipMy(file: File, overwrite?: boolean) {
+  return requestClient.upload<number>('/ai1/skill/import-zip-my', {
+    file,
+    overwrite: String(!!overwrite),
+  });
+}
+
+/** 解析【我的】技能 ZIP 包：导入前确认用，不落库 */
+export function previewSkillZipImportMy(file: File) {
+  return requestClient.upload<AiSkillImportZipPreviewRespVO>(
+    '/ai1/skill/import-zip-preview-my',
+    { file },
+  );
+}
+
+/** 从 Git 导入【我的】技能：一次性拉取，仓库较大时耗时较长 */
+export function importSkillGitMy(data: AiSkillImportGitReqVO) {
+  return requestClient.post<AiSkillImportGitRespVO>(
+    '/ai1/skill/import-git-my',
+    data,
+    { timeout: 150_000 },
+  );
 }
 
 /** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */
