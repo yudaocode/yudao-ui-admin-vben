@@ -62,7 +62,7 @@ onMounted(loadProfile);
             tab="社交绑定"
             v-bind="{ forceRender: true }"
           >
-            <UserSocial @update:active-name="activeName = $event" />
+            <UserSocial v-model:active-name="activeName" />
           </TabPane>
           <!-- TODO @芋艿：在线设备 -->
         </Tabs>

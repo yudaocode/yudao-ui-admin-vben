@@ -25,13 +25,13 @@ const props = defineProps({
 
 // 定义事件，更新父组件
 const emits = defineEmits<{
-  findParnetNode: [nodeList: SimpleFlowNode[], nodeType: number];
+  findParentNode: [nodeList: SimpleFlowNode[], nodeType: number];
   recursiveFindParentNode: [
     nodeList: SimpleFlowNode[],
     currentNode: SimpleFlowNode,
     nodeType: number,
   ];
-  'update:modelValue': [node: SimpleFlowNode | undefined];
+  'update:flowNode': [node: SimpleFlowNode | undefined];
 }>();
 
 const currentNode = ref<SimpleFlowNode>(props.flowNode);
@@ -106,7 +106,7 @@ function deleteCondition(index: number) {
     if (conditionNodes.length === 1) {
       const childNode = currentNode.value.childNode;
       // 更新此节点为后续孩子节点
-      emits('update:modelValue', childNode);
+      emits('update:flowNode', childNode);
     }
   }
 }
@@ -124,7 +124,7 @@ function recursiveFindParentNode(
     nodeList.push(node);
   }
   // 条件节点 (NodeType.CONDITION_NODE) 比较特殊。需要调用其父节点并行节点（NodeType.PARALLEL_NODE) 继续查找
-  emits('findParnetNode', nodeList, nodeType);
+  emits('findParentNode', nodeList, nodeType);
 }
 </script>
 <template>

@@ -28,6 +28,10 @@ import { $t } from '#/locales';
 /** 已绑定的社交用户，接口只返回精简字段 */
 type BindSocialUser = Awaited<ReturnType<typeof getBindSocialUserList>>[number];
 
+defineProps<{
+  activeName: string; // 当前标签页，绑定成功后切到社交绑定页
+}>();
+
 const emit = defineEmits<{
   (e: 'update:activeName', v: string): void;
 }>();

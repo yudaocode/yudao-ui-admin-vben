@@ -277,8 +277,7 @@ defineExpose({ openDrawer });
         </template>
         <Condition
           :ref="(el) => (conditionRef[index] = el)"
-          :model-value="routerGroups[index]"
-          @update:model-value="(val) => (routerGroups[index] = val)"
+          v-model="routerGroups[index]"
         />
       </ElCard>
     </ElForm>

@@ -99,7 +99,7 @@ function recursiveFindParentNode(
       currentNode && currentNode.type === BpmNodeTypeEnum.CONDITION_BRANCH_NODE
     "
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find-parent-node="findParentNode"
   />
   <!-- 并行节点 -->
@@ -108,7 +108,7 @@ function recursiveFindParentNode(
       currentNode && currentNode.type === BpmNodeTypeEnum.PARALLEL_BRANCH_NODE
     "
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find-parent-node="findParentNode"
   />
   <!-- 包容分支节点 -->
@@ -117,7 +117,7 @@ function recursiveFindParentNode(
       currentNode && currentNode.type === BpmNodeTypeEnum.INCLUSIVE_BRANCH_NODE
     "
     :flow-node="currentNode"
-    @update:model-value="handleModelValueUpdate"
+    @update:flow-node="handleModelValueUpdate"
     @find-parent-node="findParentNode"
   />
   <!-- 延迟器节点 -->

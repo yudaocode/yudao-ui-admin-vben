@@ -222,7 +222,7 @@ defineExpose({
           </div>
           <!-- 第三步：提交导入 -->
           <div v-if="currentStep === 2" class="mx-auto w-[760px] max-w-full">
-            <ProcessStep v-model="formData" ref="processCompleteRef" />
+            <ProcessStep :model-value="formData" ref="processCompleteRef" />
           </div>
         </div>
       </Card>

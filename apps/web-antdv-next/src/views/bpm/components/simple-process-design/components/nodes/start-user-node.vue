@@ -27,11 +27,6 @@ const props = defineProps({
   },
 });
 
-// 定义事件，更新父组件
-defineEmits<{
-  'update:modelValue': [node: SimpleFlowNode | undefined];
-}>();
-
 const readonly = inject<boolean>('readonly'); // 是否只读
 const tasks = inject<Ref<any[]>>('tasks', ref([]));
 // 监控节点变化

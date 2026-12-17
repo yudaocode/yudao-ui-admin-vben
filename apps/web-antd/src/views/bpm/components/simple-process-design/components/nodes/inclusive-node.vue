@@ -38,7 +38,7 @@ const emits = defineEmits<{
     currentNode: SimpleFlowNode,
     nodeType: number,
   ];
-  'update:modelValue': [node: SimpleFlowNode | undefined];
+  'update:flowNode': [node: SimpleFlowNode | undefined];
 }>();
 
 const { proxy } = getCurrentInstance() as any;
@@ -133,7 +133,7 @@ function deleteCondition(index: number) {
     if (conditionNodes.length === 1) {
       const childNode = currentNode.value.childNode;
       // 更新此节点为后续孩子节点
-      emits('update:modelValue', childNode);
+      emits('update:flowNode', childNode);
     }
   }
 }

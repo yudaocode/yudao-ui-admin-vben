@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserRespVO } from '#/api/system/user';
 
 import { nextTick, ref } from 'vue';
@@ -12,6 +13,7 @@ import {
   HrmEmployeeType,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { handleTree } from '@vben/utils';
 
 import {
   DatePicker,
@@ -19,11 +21,12 @@ import {
   InputNumber,
   message,
   Select,
+  TreeSelect,
 } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
-import { DeptTreeSelect } from '#/views/system/dept/components';
+import { getSimpleDeptList } from '#/api/system/dept';
 import { UserSelect } from '#/views/system/user/components';
 
 import { EmployeeSelect } from '../components';
@@ -36,6 +39,7 @@ const emit = defineEmits(['success']);
 const loading = ref(false);
 const selectedUserIds = ref<number[]>([]);
 const boundUserIds = ref<number[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 const employees = ref<any[]>([]);
 const employeeTypeOptions = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_TYPE).map(
   ({ label, value }) => ({ label, value: Number(value) }),
@@ -95,7 +99,12 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({ title: '从后台用户批量建档' });
     loading.value = true;
     try {
-      boundUserIds.value = await getBoundUserIdList();
+      const [userIds, deptList] = await Promise.all([
+        getBoundUserIdList(),
+        getSimpleDeptList(),
+      ]);
+      boundUserIds.value = userIds;
+      deptTree.value = handleTree(deptList);
     } finally {
       loading.value = false;
     }
@@ -175,7 +184,15 @@ async function removeRow(index: number) {
         <Input v-model:value="row.mobile" placeholder="请输入手机号" />
       </template>
       <template #deptId="{ row }">
-        <DeptTreeSelect v-model="row.deptId" class="w-full" />
+        <TreeSelect
+          v-model:value="row.deptId"
+          :field-names="{ label: 'name', value: 'id', children: 'children' }"
+          :tree-data="deptTree"
+          allow-clear
+          class="w-full"
+          placeholder="请选择部门"
+          tree-default-expand-all
+        />
       </template>
       <template #jobNumber="{ row }">
         <Input v-model:value="row.jobNumber" placeholder="请输入工号" />

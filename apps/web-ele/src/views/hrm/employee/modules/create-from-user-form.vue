@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserRespVO } from '#/api/system/user';
 
 import { nextTick, ref } from 'vue';
@@ -12,6 +13,7 @@ import {
   HrmEmployeeType,
 } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
+import { handleTree } from '@vben/utils';
 
 import {
   ElDatePicker,
@@ -20,11 +22,12 @@ import {
   ElMessage,
   ElOption,
   ElSelect,
+  ElTreeSelect,
 } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { createEmployeeList, getBoundUserIdList } from '#/api/hrm/employee';
-import { DeptTreeSelect } from '#/views/system/dept/components';
+import { getSimpleDeptList } from '#/api/system/dept';
 import { UserSelect } from '#/views/system/user/components';
 
 import { EmployeeSelect } from '../components';
@@ -37,6 +40,7 @@ const emit = defineEmits(['success']);
 const loading = ref(false);
 const selectedUserIds = ref<number[]>([]);
 const boundUserIds = ref<number[]>([]);
+const deptTree = ref<DeptSimpleRespVO[]>([]);
 const employees = ref<any[]>([]);
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -89,7 +93,12 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({ title: '从后台用户批量建档' });
     loading.value = true;
     try {
-      boundUserIds.value = await getBoundUserIdList();
+      const [userIds, deptList] = await Promise.all([
+        getBoundUserIdList(),
+        getSimpleDeptList(),
+      ]);
+      boundUserIds.value = userIds;
+      deptTree.value = handleTree(deptList);
     } finally {
       loading.value = false;
     }
@@ -171,7 +180,17 @@ async function removeRow(index: number) {
         <ElInput v-model="row.mobile" placeholder="请输入手机号" />
       </template>
       <template #deptId="{ row }">
-        <DeptTreeSelect v-model="row.deptId" class="w-full" />
+        <ElTreeSelect
+          v-model="row.deptId"
+          :data="deptTree"
+          :props="{ label: 'name', children: 'children' }"
+          check-strictly
+          class="!w-full"
+          clearable
+          default-expand-all
+          node-key="id"
+          placeholder="请选择部门"
+        />
       </template>
       <template #jobNumber="{ row }">
         <ElInput v-model="row.jobNumber" placeholder="请输入工号" />

@@ -57,7 +57,7 @@ onMounted(loadProfile);
             <ResetPwd />
           </ElTabPane>
           <ElTabPane name="userSocial" label="社交绑定" force-render>
-            <UserSocial @update:active-name="activeName = $event" />
+            <UserSocial v-model:active-name="activeName" />
           </ElTabPane>
           <!-- TODO @芋艿：在线设备 -->
         </ElTabs>
