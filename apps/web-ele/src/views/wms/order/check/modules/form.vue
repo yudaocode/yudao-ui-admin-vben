@@ -1,7 +1,5 @@
 <!-- 盘库单新增和编辑表单 -->
 <script lang="ts" setup>
-import type { FormType } from '../data';
-
 import type { VxeTableInstance } from '#/adapter/vxe-table';
 import type { WmsInventoryRespVO } from '#/api/wms/inventory';
 import type { WmsItemSkuRespVO } from '#/api/wms/md/item/sku';
@@ -71,10 +69,9 @@ defineOptions({ name: 'WmsCheckOrderForm' });
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(
-  () => `${formType.value === 'update' ? '编辑' : '新增'}盘库单`,
+  () => `${formData.value.id ? '编辑' : '新增'}盘库单`,
 );
 const formData = ref<Partial<WmsCheckOrderRespVO>>({});
-const formType = ref<FormType>('create');
 const originalSubmitData = ref<WmsCheckOrderSaveReqVO>();
 const details = ref<DetailRow[]>([]);
 const detailTableRef = ref<VxeTableInstance>();
@@ -522,7 +519,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     // 提交请求
     try {
       const data = await buildSubmitData();
-      await (formType.value === 'update'
+      await (formData.value.id
         ? updateCheckOrder(data)
         : createCheckOrder(data));
       await modalApi.close();
@@ -543,8 +540,8 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    formType.value = data?.id ? 'update' : 'create';
     if (data?.id) {
+      formData.value = { id: data.id };
       modalApi.lock();
       try {
         const order = await getCheckOrder(data.id);
@@ -556,6 +553,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
         await nextTick();
         syncActualPriceField();
         originalSubmitData.value = await buildSubmitData();
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
