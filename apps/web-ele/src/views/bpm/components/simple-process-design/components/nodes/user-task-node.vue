@@ -19,12 +19,9 @@ import NodeHandler from './node-handler.vue';
 
 defineOptions({ name: 'UserTaskNode' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const emits = defineEmits<{
   findParentNode: [nodeList: SimpleFlowNode[], nodeType: BpmNodeTypeEnum];

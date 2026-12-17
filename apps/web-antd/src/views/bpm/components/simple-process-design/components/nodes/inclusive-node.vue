@@ -23,12 +23,9 @@ defineOptions({
   name: 'InclusiveNode',
 });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 // 定义事件，更新父组件
 const emits = defineEmits<{

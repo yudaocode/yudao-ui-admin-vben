@@ -33,7 +33,9 @@ const props = defineProps({
   },
 });
 
-const emits = defineEmits(['update:childNode']);
+const emits = defineEmits<{
+  'update:childNode': [node: SimpleFlowNode];
+}>();
 const popoverShow = ref(false);
 const readonly = inject<boolean>('readonly'); // 是否只读
 
