@@ -45,8 +45,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesDvMachineryTypeSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesDvMachineryTypeSaveReqVO;
       // 提交请求
       await (formData.value?.id
         ? updateMachineryType(data)

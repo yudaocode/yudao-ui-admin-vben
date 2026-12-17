@@ -90,8 +90,8 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    const data = (await formApi.getValues()) as MesDvMaintenRecordSaveReqVO;
     try {
+      const data = (await formApi.getValues()) as MesDvMaintenRecordSaveReqVO;
       // 提交请求
       if (formType.value === 'create') {
         const id = await createMaintenRecord(data);
