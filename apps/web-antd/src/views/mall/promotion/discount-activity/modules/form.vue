@@ -11,6 +11,7 @@ import type {
 import type {
   PropertyAndValues,
   RuleConfig,
+  SpuAndSkuListExpose,
   SpuProperty,
 } from '#/views/mall/product/spu/components';
 
@@ -78,7 +79,7 @@ interface SpuExtension extends ProductSpuRespVO {
 }
 
 const spuSelectRef = ref<InstanceType<typeof SpuSkuSelect>>(); // 商品选择组件 Ref
-const spuAndSkuListRef = ref(); // SKU 列表组件 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<DiscountActivityProductVO>>(); // SKU 列表组件 Ref
 const spuList = ref<SpuExtension[]>([]); // 选择的 SPU 列表
 const spuPropertyList = ref<SpuProperty<SpuExtension>[]>([]); // SPU 属性列表
 const spuIdList = ref<number[]>([]); // 已选择的 SPU ID 列表
@@ -239,7 +240,7 @@ const [Modal, modalApi] = useVbenModal({
       // 获取折扣商品配置
       const products = cloneDeep(
         spuAndSkuListRef.value?.getSkuConfigs('productConfig') || [],
-      ) as DiscountActivityProductVO[];
+      );
       // 折扣百分数转基点、金额元转分
       products.forEach((item) => {
         item.discountPercent = percentToBasisPoints(item.discountPercent);

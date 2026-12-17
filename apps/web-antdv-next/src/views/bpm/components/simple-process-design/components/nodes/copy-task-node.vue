@@ -37,14 +37,13 @@ const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   BpmNodeTypeEnum.COPY_TASK_NODE,
 );
 
-const nodeSetting = ref();
+const nodeSetting = ref<InstanceType<typeof CopyTaskNodeConfig>>();
 /** 打开节点配置 */
 function openNodeConfig() {
   if (readonly) {
     return;
   }
-  nodeSetting.value.showCopyTaskNodeConfig(currentNode.value);
-  nodeSetting.value.openDrawer();
+  nodeSetting.value?.showCopyTaskNodeConfig(currentNode.value);
 }
 
 /** 删除节点。更新当前节点为孩子节点 */

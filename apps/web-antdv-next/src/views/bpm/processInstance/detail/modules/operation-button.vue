@@ -133,8 +133,6 @@ const nodeTypeName = ref('审批');
 
 const reasonRequire = ref();
 const approveFormRef = ref<FormInstance>();
-// @ts-expect-error: template ref is retained for future provider expansion
-const approveSignFormRef = ref();
 const nextAssigneesActivityNode = ref<BpmApprovalDetailActivityNode[]>([]);
 const nextAssigneesTimelineRef =
   ref<InstanceType<typeof ProcessInstanceTimeline>>();
@@ -932,7 +930,6 @@ defineExpose({ loadTodoTask });
                 v-if="runningTask.signEnable"
                 label="签名"
                 name="signPicUrl"
-                ref="approveSignFormRef"
               >
                 <div class="flex items-center gap-2">
                   <Button @click="openSignatureModal" type="primary">

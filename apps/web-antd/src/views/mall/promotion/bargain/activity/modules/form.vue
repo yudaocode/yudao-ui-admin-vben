@@ -10,6 +10,7 @@ import type {
 } from '#/api/mall/promotion/bargain/bargain-activity';
 import type {
   RuleConfig,
+  SpuAndSkuListExpose,
   SpuProperty,
 } from '#/views/mall/product/spu/components';
 
@@ -66,7 +67,7 @@ const [Form, formApi] = useVbenForm({
 });
 
 const spuSkuSelectRef = ref<InstanceType<typeof SpuSkuSelect>>(); // 商品和属性选择 Ref
-const spuAndSkuListRef = ref(); // SPU 和 SKU 列表组件 Ref
+const spuAndSkuListRef = ref<SpuAndSkuListExpose<BargainProduct>>(); // SPU 和 SKU 列表组件 Ref
 
 const ruleConfig: RuleConfig[] = [
   {

@@ -30,7 +30,7 @@ const emit = defineEmits<{
 const deptTree = ref<any[]>([]);
 const selectedDeptIds = ref<number[]>([]);
 const deptData = ref<DeptSimpleRespVO[]>([]);
-const treeRef = ref();
+const treeRef = ref<InstanceType<typeof ElTree>>();
 const treeCheckStrictly = computed(
   () => props.checkStrictly || !props.multiple,
 ); // 单选强制父子不联动
@@ -58,10 +58,13 @@ const [Modal, modalApi] = useVbenModal<{ deptIds?: number[] }>({
       // 等树渲染后再设置已选择的部门；单选只取第一个
       if (deptIds.length > 0) {
         await nextTick();
+        if (!treeRef.value) return;
         treeRef.value.setCheckedKeys(
           props.multiple ? deptIds : deptIds.slice(0, 1),
         );
-        selectedDeptIds.value = treeRef.value.getCheckedKeys();
+        selectedDeptIds.value = treeRef.value
+          .getCheckedKeys()
+          .filter((key): key is number => typeof key === 'number'); // node-key 为数字编号
       }
     } finally {
       modalApi.unlock();
@@ -80,7 +83,7 @@ function handleCheck(
     return;
   }
   selectedDeptIds.value = checkedKeys.includes(dept.id) ? [dept.id] : [];
-  treeRef.value.setCheckedKeys(selectedDeptIds.value);
+  treeRef.value?.setCheckedKeys(selectedDeptIds.value);
 }
 
 /** 未勾选部门时禁用确认 */
