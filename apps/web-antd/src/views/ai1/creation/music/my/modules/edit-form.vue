@@ -36,9 +36,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       await updateMyMusic({
         id: values.id,
         title: (values.title || '').trim(),

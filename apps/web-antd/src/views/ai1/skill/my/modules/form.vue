@@ -39,9 +39,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as AiSkillSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as AiSkillSaveReqVO;
       await (formData.value?.id ? updateSkillMy(data) : createSkillMy(data));
       await modalApi.close();
       // 发送操作成功的事件

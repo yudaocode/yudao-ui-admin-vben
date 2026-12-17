@@ -34,12 +34,12 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求：只提交正文，归属与归档进度由服务端维护
-    const data = (await formApi.getValues()) as Pick<
-      AiAgentMemoryRespVO,
-      'content' | 'id'
-    >;
     try {
+      // 提交请求：归属与归档进度由服务端维护
+      const data = (await formApi.getValues()) as Pick<
+        AiAgentMemoryRespVO,
+        'content' | 'id'
+      >;
       await updateMemory({ id: data.id, content: data.content });
       await modalApi.close();
       // 发送操作成功的事件

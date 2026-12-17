@@ -82,13 +82,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const data = {
-      ...formData.value,
-      ...values,
-    } as AiSandboxConfigRespVO;
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const data = {
+        ...formData.value,
+        ...values,
+      } as AiSandboxConfigRespVO;
       await (formData.value?.id
         ? updateSandboxConfig(data)
         : createSandboxConfig(data));

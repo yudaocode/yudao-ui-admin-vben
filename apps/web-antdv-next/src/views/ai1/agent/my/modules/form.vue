@@ -65,14 +65,14 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const values = await formApi.getValues();
-    const data = { ...formData.value, ...values } as Record<string, any>;
-    AGENT_FORM_DIVIDER_FIELDS.forEach((field) =>
-      Reflect.deleteProperty(data, field),
-    );
-    data.sandboxConfigId = data.sandboxConfigId || undefined; // 清空时按「无」提交
     try {
+      // 提交请求
+      const values = await formApi.getValues();
+      const data = { ...formData.value, ...values } as Record<string, any>;
+      AGENT_FORM_DIVIDER_FIELDS.forEach((field) =>
+        Reflect.deleteProperty(data, field),
+      );
+      data.sandboxConfigId = data.sandboxConfigId || undefined; // 清空时按「无」提交
       await (formData.value?.id
         ? updateAgentMy(data as AiAgentSaveReqVO)
         : createAgentMy(data as AiAgentSaveReqVO));
