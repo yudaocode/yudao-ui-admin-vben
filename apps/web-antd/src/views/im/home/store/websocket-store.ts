@@ -256,7 +256,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
       ) {
         return;
       }
-      // 旧 socket 已 CLOSING / CLOSED：解绑回调 + 清引用再 new，避免老 handler 仍持有 store 引用阻碍 GC
+      // 旧 socket 已 CLOSING / CLOSED：先断开并清空引用，再新建连接
       if (existingSocket) {
         this.disconnect();
       }
@@ -1173,16 +1173,11 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
     /** 主动断开（切换用户 / 退出登录时用）：关 socket + 停心跳 + 取消待重连 */
     disconnect() {
       if (this.socket) {
-        // close() 异步触发 onclose / onerror，回调里会无条件 reconnect；
-        // 主动关闭路径必须先全部解绑，否则 onclose 会引发自动重连，CONNECTING 期间的 in-flight message 也可能被老 onmessage 投递到 stale 上下文
-        this.socket.addEventListener('open', () => null);
-        this.socket.addEventListener('message', () => null);
-        this.socket.addEventListener('close', () => null);
-        this.socket.addEventListener('error', () => null);
+        // 清空 this.socket 后，旧 socket 的回调经 isActive 判断直接返回：close 不触发重连，残留消息不再投递
         this.socket.close();
         this.socket = null;
       }
-      // onclose 已被解绑，不会再帮我们设 isConnected=false，这里手动复位
+      // 旧 socket 的 close 回调不再复位状态，这里手动复位
       this.isConnected = false;
       this.stopHeartbeat();
       if (this.reconnectTimer) {

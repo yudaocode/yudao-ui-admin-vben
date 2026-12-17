@@ -49,7 +49,6 @@ import {
   defineAsyncComponent,
   defineComponent,
   h,
-  nextTick,
   onMounted,
   onUnmounted,
   ref,
@@ -604,12 +603,11 @@ function withPreviewUpload() {
         document.querySelector(`[id="${styleId}"]`)?.remove();
       }
 
+      let initTimer: ReturnType<typeof setTimeout> | undefined;
+      let isUnmounted = false;
+
       async function initSortable(retryCount = 0) {
         if (!draggable.value) return;
-
-        injectDragStyle();
-        await nextTick();
-        await new Promise((resolve) => setTimeout(resolve, 100));
 
         const container = document.querySelector(
           `[data-upload-id="${uploadId}"] .ant-upload-list`,
@@ -617,11 +615,12 @@ function withPreviewUpload() {
 
         if (!container) {
           if (retryCount < 5) {
-            setTimeout(() => initSortable(retryCount + 1), 200);
+            initTimer = setTimeout(() => initSortable(retryCount + 1), 300);
           }
           return;
         }
 
+        injectDragStyle();
         const { initializeSortable } = useSortable(container, {
           animation: 300,
           delay: 400,
@@ -650,7 +649,13 @@ function withPreviewUpload() {
           },
         });
 
-        sortableInstance.value = await initializeSortable();
+        const instance = await initializeSortable();
+        // 加载 sortablejs 期间组件已卸载时，直接销毁新实例
+        if (isUnmounted) {
+          instance?.destroy();
+          return;
+        }
+        sortableInstance.value = instance;
       }
 
       // 监听表单值变化
@@ -661,8 +666,13 @@ function withPreviewUpload() {
         },
       );
 
-      onMounted(initSortable);
+      onMounted(() => {
+        // 等待上传列表渲染后初始化，未渲染时每 300ms 重试，最多 5 次
+        initTimer = setTimeout(() => initSortable(), 100);
+      });
       onUnmounted(() => {
+        isUnmounted = true;
+        clearTimeout(initTimer);
         sortableInstance.value?.destroy();
         removeDragStyle();
       });
