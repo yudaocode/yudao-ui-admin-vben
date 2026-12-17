@@ -126,6 +126,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
       },
+      rules: 'required',
     },
     {
       fieldName: 'totalPrice',
@@ -150,6 +151,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         precision: 2,
         formatter: (value) => formatYuan(value),
       },
+      rules: 'required',
+      defaultValue: 0,
     },
     {
       fieldName: 'receiptPrice',
