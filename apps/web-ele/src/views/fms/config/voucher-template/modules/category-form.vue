@@ -51,13 +51,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsVoucherTemplateCategorySaveReqVO = {
-      id: values.id,
-      accountSetId: formData.value!.accountSetId,
-      name: values.name,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsVoucherTemplateCategorySaveReqVO = {
+        id: values.id,
+        accountSetId: formData.value!.accountSetId,
+        name: values.name,
+      };
       await (formData.value?.row?.id
         ? updateVoucherTemplateCategory(data)
         : createVoucherTemplateCategory(data));

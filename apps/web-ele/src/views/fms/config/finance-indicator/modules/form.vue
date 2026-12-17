@@ -45,18 +45,18 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsFinanceIndicatorSaveReqVO = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      name: values.name,
-      code: values.code,
-      type: values.type,
-      formula: values.formula,
-      sort: values.sort,
-      status: values.status,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsFinanceIndicatorSaveReqVO = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        name: values.name,
+        code: values.code,
+        type: values.type,
+        formula: values.formula,
+        sort: values.sort,
+        status: values.status,
+      };
       await (formData.value?.id
         ? updateFinanceIndicator(data)
         : createFinanceIndicator(data));

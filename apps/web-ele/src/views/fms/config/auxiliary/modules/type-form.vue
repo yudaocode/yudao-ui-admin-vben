@@ -52,11 +52,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAuxiliaryTypeSaveReqVO = formData.value?.id
-      ? { ...formData.value, name: values.name }
-      : { accountSetId, name: values.name };
     try {
+      const values = await formApi.getValues();
+      const data: FmsAuxiliaryTypeSaveReqVO = formData.value?.id
+        ? { ...formData.value, name: values.name }
+        : { accountSetId, name: values.name };
       await (formData.value?.id
         ? updateAuxiliaryType(data)
         : createAuxiliaryType(data));

@@ -45,34 +45,34 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAccountSetSaveReqVO = {
-      id: formData.value?.id,
-      companyCode: values.companyCode,
-      companyName: values.companyName,
-      companyProfile: values.companyProfile,
-      industry: values.industry,
-      location: values.location,
-      legalRepresentative: values.legalRepresentative,
-      legalRepresentativeIdNumber: values.legalRepresentativeIdNumber,
-      businessLicenseNumber: values.businessLicenseNumber,
-      organizationCode: values.organizationCode,
-      remark: values.remark,
-      contactName: values.contactName,
-      officeTelephone: values.officeTelephone,
-      mobile: values.mobile,
-      faxNumber: values.faxNumber,
-      qqNumber: values.qqNumber,
-      email: values.email,
-      otherContact: values.otherContact,
-      address: values.address,
-    };
-    const successMessage = $t(
-      formData.value?.id
-        ? 'ui.actionMessage.updateSuccess'
-        : 'ui.actionMessage.createSuccess',
-    );
     try {
+      const values = await formApi.getValues();
+      const data: FmsAccountSetSaveReqVO = {
+        id: formData.value?.id,
+        companyCode: values.companyCode,
+        companyName: values.companyName,
+        companyProfile: values.companyProfile,
+        industry: values.industry,
+        location: values.location,
+        legalRepresentative: values.legalRepresentative,
+        legalRepresentativeIdNumber: values.legalRepresentativeIdNumber,
+        businessLicenseNumber: values.businessLicenseNumber,
+        organizationCode: values.organizationCode,
+        remark: values.remark,
+        contactName: values.contactName,
+        officeTelephone: values.officeTelephone,
+        mobile: values.mobile,
+        faxNumber: values.faxNumber,
+        qqNumber: values.qqNumber,
+        email: values.email,
+        otherContact: values.otherContact,
+        address: values.address,
+      };
+      const successMessage = $t(
+        formData.value?.id
+          ? 'ui.actionMessage.updateSuccess'
+          : 'ui.actionMessage.createSuccess',
+      );
       await (formData.value?.id
         ? updateAccountSet(data)
         : createAccountSet(data));

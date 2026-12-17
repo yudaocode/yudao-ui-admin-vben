@@ -43,15 +43,15 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsVoucherWordSaveReqVO = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      name: values.name,
-      printTitle: values.printTitle,
-      defaultStatus: values.defaultStatus,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsVoucherWordSaveReqVO = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        name: values.name,
+        printTitle: values.printTitle,
+        defaultStatus: values.defaultStatus,
+      };
       await (formData.value?.id
         ? updateVoucherWord(data)
         : createVoucherWord(data));

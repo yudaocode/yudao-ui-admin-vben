@@ -46,17 +46,17 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAccountSetInitializeReqVO = {
-      accountSetId: accountSet.value.id,
-      currencyCode: values.currencyCode,
-      startTime: Number(values.startTime),
-      standard: values.standard,
-      level: values.level,
-      subjectCodeRule: values.subjectCodeRule,
-      ledgerBalanceMode: values.ledgerBalanceMode,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsAccountSetInitializeReqVO = {
+        accountSetId: accountSet.value.id,
+        currencyCode: values.currencyCode,
+        startTime: Number(values.startTime),
+        standard: values.standard,
+        level: values.level,
+        subjectCodeRule: values.subjectCodeRule,
+        ledgerBalanceMode: values.ledgerBalanceMode,
+      };
       await initializeAccountSet(data);
       message.success('账套初始化成功');
       await modalApi.close();

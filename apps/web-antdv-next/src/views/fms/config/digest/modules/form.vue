@@ -40,13 +40,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsDigestSaveReqVO = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      content: values.content,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsDigestSaveReqVO = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        content: values.content,
+      };
       await (formData.value?.id ? updateDigest(data) : createDigest(data));
       await modalApi.close();
       emit('success');

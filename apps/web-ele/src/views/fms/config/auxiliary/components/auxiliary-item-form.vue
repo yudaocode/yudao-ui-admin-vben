@@ -62,18 +62,18 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: FmsAuxiliaryItemSaveReqVO = {
-      ...formData.value,
-      accountSetId,
-      auxiliaryTypeId: auxiliaryType.value.id,
-      code: values.code,
-      name: values.name,
-      remark: values.remark,
-      specification: values.specification,
-      unit: values.unit,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: FmsAuxiliaryItemSaveReqVO = {
+        ...formData.value,
+        accountSetId,
+        auxiliaryTypeId: auxiliaryType.value.id,
+        code: values.code,
+        name: values.name,
+        remark: values.remark,
+        specification: values.specification,
+        unit: values.unit,
+      };
       await (formData.value?.id
         ? updateAuxiliaryItem(data)
         : createAuxiliaryItem(data));

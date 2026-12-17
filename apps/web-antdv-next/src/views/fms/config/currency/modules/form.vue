@@ -45,16 +45,16 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: CurrencySavePayload = {
-      id: values.id,
-      accountSetId: values.accountSetId,
-      code: values.code.toUpperCase(),
-      name: values.name,
-      exchangeRate: values.exchangeRate,
-      standard: values.standard,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: CurrencySavePayload = {
+        id: values.id,
+        accountSetId: values.accountSetId,
+        code: values.code.toUpperCase(),
+        name: values.name,
+        exchangeRate: values.exchangeRate,
+        standard: values.standard,
+      };
       await (formData.value?.id ? updateCurrency(data) : createCurrency(data));
       await modalApi.close();
       emit('success');
