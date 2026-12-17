@@ -319,6 +319,11 @@ async function handleDeleteCandidate(
 
 /** 撤销上次的候选图变更：恢复为上一版候选图 */
 async function handleUndoImage(id: number) {
+  try {
+    await confirm('撤销后恢复为上一版候选图，是否继续？');
+  } catch {
+    return;
+  }
   await undoDramaAppearanceImage(id);
   ElMessage.success('已撤销');
   emit('refresh');
