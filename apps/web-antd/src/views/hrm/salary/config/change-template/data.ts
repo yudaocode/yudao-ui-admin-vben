@@ -32,6 +32,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'options',
       label: '调薪项',
       component: markRaw(ChangeOptionSelect),
+      rules: 'required',
     },
   ];
 }
