@@ -25,7 +25,7 @@ import {
 } from 'ant-design-vue';
 
 import { getSimpleModelList } from '#/api/ai1/model';
-import ParamsForm from '#/views/ai1/creation/video/my/modules/params-form.vue';
+import { VideoParamsForm } from '#/views/ai1/creation/video/components';
 import {
   getVideoInputRoles,
   getVideoModelCapability,
@@ -362,7 +362,7 @@ onMounted(async () => {
     </FormItem>
 
     <!-- 分辨率、比例、时长与其它生成参数：与视频创作页同一个表单 -->
-    <ParamsForm
+    <VideoParamsForm
       v-if="selectedModel"
       v-model:resolution="config.resolution"
       v-model:ratio="config.ratio"

@@ -32,8 +32,8 @@ import {
   isVideoModelOfType,
 } from '#/views/ai1/utils';
 
+import { VideoParamsForm } from '../../components';
 import ModelSelect from './model-select.vue';
-import ParamsForm from './params-form.vue';
 
 /** AI 视频：左侧创作面板（视频生成、数字人口播、动作模仿） */
 defineOptions({ name: 'AiVideoCreatePanel' });
@@ -460,7 +460,7 @@ defineExpose({ applySame });
       </ElFormItem>
 
       <!-- 参数 -->
-      <ParamsForm
+      <VideoParamsForm
         v-model:resolution="formData.resolution"
         v-model:ratio="formData.ratio"
         v-model:duration="formData.duration"
