@@ -120,13 +120,15 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择采购订单 */
-function handleUpdateOrder(order: ErpPurchaseOrderRespVO) {
+async function handleUpdateOrder(order: ErpPurchaseOrderRespVO) {
+  // 订单未设置结算账户时，保留当前选择
+  const { accountId } = await formApi.getValues();
   formData.value = {
     ...formData.value,
     orderId: order.id,
     orderNo: order.no!,
     supplierId: order.supplierId!,
-    accountId: order.accountId!,
+    accountId: order.accountId ?? accountId,
     remark: order.remark!,
     discountPercent: order.discountPercent!,
     fileUrl: order.fileUrl!,

@@ -100,7 +100,7 @@ async function applyDefaultWarehouse(items: PurchaseInItemRow[]) {
   return changed;
 }
 
-/** 监听外部传入的列数据 */
+/** 明细行变化时补默认仓库、计算金额并刷新表格，补了仓库则回写父组件 */
 watch(
   () => props.items,
   async (items) => {
@@ -212,6 +212,10 @@ function validate() {
       }
       if (!item.count || item.count <= 0) {
         throw new Error(`第 ${i + 1} 行：产品数量不能为空`);
+      }
+      // 单价允许为 0，只拦截未填
+      if (item.productPrice === null || item.productPrice === undefined) {
+        throw new Error(`第 ${i + 1} 行：产品单价不能为空`);
       }
     }
   }
