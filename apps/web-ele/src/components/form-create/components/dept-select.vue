@@ -1,5 +1,7 @@
 <!-- 部门选择器 - 树形结构显示 -->
 <script lang="ts" setup>
+import type { TreeOptionProps } from 'element-plus';
+
 import { inject, onMounted, ref, watch } from 'vue';
 
 import { useUserStore } from '@vben/stores';
@@ -52,13 +54,7 @@ interface Props {
   formCreateInject?: any;
 }
 
-// TODO @AI：可以使用 element plus 自带的对象么？
-// Element Plus TreeSelect 的 props 配置
-const treeProps = {
-  label: 'name',
-  value: 'id',
-  children: 'children',
-};
+const treeProps: TreeOptionProps = { label: 'name' }; // 节点值由 node-key 指定为 id，children 用默认字段
 
 const deptTree = ref<any[]>([]); // 部门树形数据
 const deptList = ref<DeptVO[]>([]); // 原始部门列表（用于 returnType='name' 时查找名称）
