@@ -6,7 +6,7 @@ import type {
   Group,
   GroupLite,
   User,
-} from '../../types';
+} from '#/views/im/home/types';
 
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -17,17 +17,18 @@ import { IconifyIcon as Icon } from '@vben/icons';
 
 import { Input, message } from 'ant-design-vue';
 
+import { ResizableAside } from '#/views/im/home/components';
+import { UserInfo } from '#/views/im/home/components/user';
+import { useConversationStore } from '#/views/im/home/store/conversation-store';
+import { useFriendStore } from '#/views/im/home/store/friend-store';
+import { useGroupStore } from '#/views/im/home/store/group-store';
 import {
   getFriendDisplayName,
   getGroupDisplayName,
   isGroupQuit,
   StorageKeys,
-} from '../../../utils'; // TODO @AI：是不是尽量不要 ../ 这种噢；
-import { ResizableAside } from '../../components';
-import { UserInfo } from '../../components/user';
-import { useConversationStore } from '../../store/conversation-store';
-import { useFriendStore } from '../../store/friend-store';
-import { useGroupStore } from '../../store/group-store';
+} from '#/views/im/utils';
+
 import FriendList from './modules/friend-list.vue';
 import FriendRequestDetail from './modules/friend-request-detail.vue';
 import FriendRequestList from './modules/friend-request-list.vue';
