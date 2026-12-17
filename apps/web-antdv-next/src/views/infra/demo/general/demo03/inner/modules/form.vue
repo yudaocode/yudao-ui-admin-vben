@@ -183,10 +183,10 @@ const [Modal, modalApi] = useVbenModal({
     </Form>
     <!-- 子表的表单 -->
     <Tabs v-model:active-key="subTabsName">
-      <TabPane key="demo03Course" tab="学生课程" force-render>
+      <TabPane key="demo03Course" tab="学生课程" :force-render.camel="true">
         <Demo03CourseForm ref="demo03CourseFormRef" />
       </TabPane>
-      <TabPane key="demo03Grade" tab="学生班级" force-render>
+      <TabPane key="demo03Grade" tab="学生班级" :force-render.camel="true">
         <Demo03GradeForm ref="demo03GradeFormRef" />
       </TabPane>
     </Tabs>
