@@ -6,7 +6,7 @@ import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatSeconds } from '@vben/utils';
+import { formatSeconds, openSafeUrl } from '@vben/utils';
 
 import { Descriptions, DescriptionsItem, Image, Spin } from 'ant-design-vue';
 
@@ -22,7 +22,7 @@ const detail = ref<AiDramaPublicRespVO>(); // 公开项目详情
 /** 下载成片 */
 function handleDownload() {
   if (detail.value?.composeFileUrl) {
-    window.open(detail.value.composeFileUrl, '_blank');
+    openSafeUrl(detail.value.composeFileUrl);
   }
 }
 

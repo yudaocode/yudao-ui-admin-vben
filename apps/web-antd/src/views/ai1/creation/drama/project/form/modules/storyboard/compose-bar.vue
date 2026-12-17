@@ -9,7 +9,7 @@ import {
   isAiDramaRunning,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { formatDate, formatSeconds } from '@vben/utils';
+import { formatDate, formatSeconds, openSafeUrl } from '@vben/utils';
 
 import {
   Button,
@@ -84,7 +84,7 @@ async function toggle() {
 
 /** 下载成片 */
 function handleDownload() {
-  window.open(project.value.composeFileUrl, '_blank');
+  openSafeUrl(project.value.composeFileUrl);
 }
 </script>
 

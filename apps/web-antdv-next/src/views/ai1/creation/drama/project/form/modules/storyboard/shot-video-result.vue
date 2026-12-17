@@ -11,6 +11,7 @@ import {
   isAiDramaRunning,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
+import { openSafeUrl } from '@vben/utils';
 
 import { Alert, Button, Dropdown, Modal } from 'antdv-next';
 
@@ -38,7 +39,7 @@ function handleZoom() {
 
 /** 下载镜头视频 */
 function handleDownload() {
-  window.open(props.storyboard.videoUrl, '_blank');
+  openSafeUrl(props.storyboard.videoUrl);
 }
 
 /** 更多中的操作 */

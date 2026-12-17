@@ -2,7 +2,7 @@
 import type { AiSessionMessageRespVO } from '#/api/ai1/session/message';
 
 import { IconifyIcon } from '@vben/icons';
-import { getFileIcon } from '@vben/utils';
+import { getFileIcon, openSafeUrl } from '@vben/utils';
 
 /** AI 会话用户消息的附件：文件名标签，有访问地址时可点击打开 */
 defineOptions({ name: 'AiSessionMessageFiles' });
@@ -13,9 +13,7 @@ defineProps<{
 
 /** 点击文件 */
 function handleFileClick(url?: string) {
-  if (url) {
-    window.open(url, '_blank');
-  }
+  openSafeUrl(url);
 }
 </script>
 

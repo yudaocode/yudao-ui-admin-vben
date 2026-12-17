@@ -22,7 +22,7 @@ import {
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
-import { isEmpty } from '@vben/utils';
+import { isEmpty, openSafeUrl } from '@vben/utils';
 
 import FormCreate from '@form-create/antdv-next';
 import { until, useDebounceFn } from '@vueuse/core';
@@ -855,7 +855,7 @@ function handleFilePreview(file: any) {
     imagePreviewUrl.value = url;
     imagePreviewOpen.value = true;
   } else {
-    window.open(url, '_blank');
+    openSafeUrl(url);
   }
 }
 

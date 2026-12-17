@@ -5,7 +5,7 @@ import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { AiVideoStatusEnum, DICT_TYPE } from '@vben/constants';
-import { formatDateTime } from '@vben/utils';
+import { formatDateTime, openSafeUrl } from '@vben/utils';
 
 import {
   ElButton,
@@ -65,7 +65,7 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 下载 */
 function handleDownload() {
-  window.open(detail.value!.videoUrl, '_blank');
+  openSafeUrl(detail.value!.videoUrl);
 }
 
 /** 做同款：带回左侧表单 */

@@ -13,7 +13,7 @@ import {
   KnowledgeDocumentProcessStatusEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
-import { parseId } from '@vben/utils';
+import { openSafeUrl, parseId } from '@vben/utils';
 
 import { ElButton, ElLoading, ElMessage, ElTooltip } from 'element-plus';
 
@@ -115,7 +115,7 @@ function handlePreview(row: AiKnowledgeDocumentRespVO) {
 
 /** 下载文档 */
 function handleDownload(row: AiKnowledgeDocumentRespVO) {
-  window.open(row.url, '_blank');
+  openSafeUrl(row.url);
 }
 
 /** 查看图片 */

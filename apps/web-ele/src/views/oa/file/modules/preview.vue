@@ -4,6 +4,7 @@ import type { OaFileNodeRespVO } from '#/api/oa/file/node';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { openSafeUrl } from '@vben/utils';
 
 import { ElMessage } from 'element-plus';
 
@@ -28,7 +29,7 @@ async function handleDownload() {
     ElMessage.warning('当前文件不可下载');
     return;
   }
-  window.open(data.url, '_blank', 'noopener,noreferrer');
+  openSafeUrl(data.url);
 }
 
 const [Modal, modalApi] = useVbenModal({
