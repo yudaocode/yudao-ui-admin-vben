@@ -489,7 +489,11 @@ onBeforeUnmount(() => {
               />
             </template>
             <template v-else-if="column.key === 'durationInMillis'">
-              {{ formatDuration(record.durationInMillis) }}
+              {{
+                record.durationInMillis == null
+                  ? ''
+                  : formatDuration(record.durationInMillis)
+              }}
             </template>
           </template>
         </Table>

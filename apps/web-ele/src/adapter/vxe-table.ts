@@ -359,9 +359,8 @@ setupVbenVxeTable({
 
     vxeUI.formats.add('formatDuration', {
       tableCellFormatMethod({ cellValue }) {
-        // 无耗时显示 -；真实的 0 毫秒仍显示 0 秒
         return cellValue === null || cellValue === undefined
-          ? '-'
+          ? ''
           : formatDuration(cellValue);
       },
     });

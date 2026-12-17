@@ -461,7 +461,11 @@ onBeforeUnmount(() => {
             width="100"
           >
             <template #default="{ row }">
-              {{ formatDuration(row.durationInMillis) }}
+              {{
+                row.durationInMillis == null
+                  ? ''
+                  : formatDuration(row.durationInMillis)
+              }}
             </template>
           </ElTableColumn>
         </ElTable>

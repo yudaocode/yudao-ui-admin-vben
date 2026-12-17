@@ -451,7 +451,11 @@ onBeforeUnmount(() => {
             width="100"
           >
             <template #default="{ record }">
-              {{ formatDuration(record.durationInMillis) }}
+              {{
+                record.durationInMillis == null
+                  ? ''
+                  : formatDuration(record.durationInMillis)
+              }}
             </template>
           </Table.Column>
         </Table>
