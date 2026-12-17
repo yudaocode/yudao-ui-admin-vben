@@ -149,12 +149,12 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
     // 校验表单
     const { valid } = await formApi.validate();
     if (!valid) return;
-    const itemFormInstance = Array.isArray(itemFormRef.value)
-      ? itemFormRef.value[0]
-      : itemFormRef.value;
+    if (!itemFormRef.value) return;
     try {
-      itemFormInstance.validate();
-    } catch (error: any) {
+      itemFormRef.value.validate();
+    } catch (error) {
+      // 只拦截明细校验抛出的提示，其它程序异常继续抛出
+      if (!(error instanceof Error) || error.name !== 'Error') throw error;
       ElMessage.error(error.message || '子表单验证失败');
       return;
     }
