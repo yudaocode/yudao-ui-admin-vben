@@ -12,13 +12,14 @@ import {
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
+/** 关联数据 */
 let userList: UserSimpleRespVO[] = [];
-/** 加载用户精简列表，用于展示用户名称 */
-async function getUserData() {
-  userList = await getSimpleUserList();
-}
 
-void getUserData();
+/** 刷新列表关联数据 */
+export async function refreshGridRelatedData() {
+  userList = await getSimpleUserList().catch(() => []);
+  return userList;
+}
 
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
@@ -28,7 +29,6 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '用户编号',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择用户编号',

@@ -3,6 +3,8 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiImageRespVO } from '#/api/ai1/creation/image';
 
+import { onMounted } from 'vue';
+
 import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { AiImageStatusEnum } from '@vben/constants';
 
@@ -12,7 +14,11 @@ import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getImagePage, updateImage } from '#/api/ai1/creation/image';
 import { $t } from '#/locales';
 
-import { useGridColumns, useGridFormSchema } from './data';
+import {
+  refreshGridRelatedData,
+  useGridColumns,
+  useGridFormSchema,
+} from './data';
 
 defineOptions({ name: 'AiImageManager' });
 
@@ -38,6 +44,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     keepSource: true,
     proxyConfig: {
+      autoLoad: false,
       ajax: {
         query: async ({ page }, formValues) => {
           return await getImagePage({
@@ -57,6 +64,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
       search: true,
     },
   } as VxeTableGridOptions<AiImageRespVO>,
+});
+
+/** 初始化 */
+onMounted(async () => {
+  const userList = await refreshGridRelatedData();
+  gridApi.formApi.updateSchema([
+    { fieldName: 'userId', componentProps: { options: userList } },
+  ]);
+  gridApi.query();
 });
 </script>
 
