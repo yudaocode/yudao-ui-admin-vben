@@ -34,14 +34,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建公告 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑公告 */
-function handleEdit(row: OaAnnouncementRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑公告 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看公告详情 */
@@ -116,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:announcement:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -137,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:announcement:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

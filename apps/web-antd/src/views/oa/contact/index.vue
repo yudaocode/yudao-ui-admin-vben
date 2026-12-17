@@ -141,14 +141,9 @@ function isContactOwner(contact: OaContactRespVO) {
   return contact.ownerUserId === currentUserId;
 }
 
-/** 新增联系人 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改联系人 */
-function handleEdit(row: OaContactRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑联系人 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看联系人详情 */
@@ -208,7 +203,7 @@ function getRowActions(row: OaContactRespVO): ActionItem[] {
           type: 'link',
           icon: ACTION_ICON.EDIT,
           auth: ['oa:contact:update'],
-          onClick: handleEdit.bind(null, row),
+          onClick: () => handleForm(row.id),
         },
         {
           label: $t('common.delete'),
@@ -369,7 +364,7 @@ onMounted(getCategoryList);
                   icon: ACTION_ICON.ADD,
                   auth: ['oa:contact:create'],
                   ifShow: activeScene === OA_CONTACT_SCENE_TYPE.MINE,
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
               ]"
             />

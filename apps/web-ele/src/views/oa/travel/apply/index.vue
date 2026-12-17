@@ -39,14 +39,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增出差申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改出差申请 */
-function handleEdit(row: OaTravelApplyRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑出差申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看出差申请详情 */
@@ -165,7 +160,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:travel-apply:save'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -195,7 +190,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:travel-apply:save'],
               ifShow: isEditable(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

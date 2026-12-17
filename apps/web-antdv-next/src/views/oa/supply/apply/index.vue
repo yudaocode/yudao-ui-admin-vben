@@ -39,14 +39,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建领用申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑领用申请 */
-function handleEdit(row: OaSupplyApplyRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑领用申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看领用申请详情 */
@@ -158,7 +153,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:supply-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -191,7 +186,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                 BpmProcessInstanceStatus.REJECT,
                 BpmProcessInstanceStatus.CANCEL,
               ].includes(row.status!),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

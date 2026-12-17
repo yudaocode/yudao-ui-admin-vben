@@ -37,14 +37,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建加班申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改加班申请 */
-function handleEdit(row: OaOvertimeApplyRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑加班申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看加班申请详情 */
@@ -127,7 +122,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:overtime-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -168,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:overtime-apply:create'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '审批进度',

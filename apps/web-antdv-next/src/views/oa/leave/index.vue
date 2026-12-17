@@ -37,14 +37,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建请假申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑请假申请 */
-function handleEdit(row: OaLeaveApplyRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑请假申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看请假申请详情 */
@@ -121,7 +116,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:leave-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -160,7 +155,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:leave-apply:create'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '审批进度',

@@ -49,14 +49,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建公文收文 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑公文收文 */
-function handleEdit(row: OaOfficialDocReceiveRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑公文收文 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看公文收文详情 */
@@ -215,7 +210,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:officialdoc-receive:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -282,7 +277,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:officialdoc-receive:update'],
               ifShow: isEditableRow(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '撤销',

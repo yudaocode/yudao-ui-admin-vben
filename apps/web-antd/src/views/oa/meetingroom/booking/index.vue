@@ -48,14 +48,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建会议室预定 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑会议室预定 */
-function handleEdit(row: OaMeetingRoomBookingRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑会议室预定 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看会议室预定详情 */
@@ -169,7 +164,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:meeting-room-booking:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -205,7 +200,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:meeting-room-booking:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

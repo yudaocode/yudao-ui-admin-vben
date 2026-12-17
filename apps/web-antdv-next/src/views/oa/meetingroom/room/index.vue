@@ -35,14 +35,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建会议室 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑会议室 */
-function handleEdit(row: OaMeetingRoomRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑会议室 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看会议室预定信息 */
@@ -116,7 +111,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:meeting-room:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -144,7 +139,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:meeting-room:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
