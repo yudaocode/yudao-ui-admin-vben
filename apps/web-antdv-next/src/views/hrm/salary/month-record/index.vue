@@ -38,7 +38,7 @@ import {
 } from '#/api/hrm/salary/month-record/employee';
 import { formatHrmDateRange } from '#/views/hrm/utils';
 
-import SlipSendForm from '../slip/send-record/modules/slip-send-form.vue';
+import { SalarySlipSendForm } from '../slip/components';
 import { buildFooterMethod, buildGridColumns, useGridFormSchema } from './data';
 import BatchEmployeeRecordForm from './modules/batch-employee-record-form.vue';
 import ComputeForm from './modules/compute-form.vue';
@@ -71,7 +71,7 @@ const [ComputeModal, computeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 const [SlipSendModal, slipSendModalApi] = useVbenModal({
-  connectedComponent: SlipSendForm,
+  connectedComponent: SalarySlipSendForm,
   destroyOnClose: true,
 });
 

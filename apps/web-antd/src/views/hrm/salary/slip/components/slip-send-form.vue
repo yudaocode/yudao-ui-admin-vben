@@ -35,9 +35,9 @@ import {
 } from '#/api/hrm/salary/slip/template';
 import { getSimpleDeptList } from '#/api/system/dept';
 
-import TemplateForm from '../../template/modules/template-form.vue';
-import TemplateOptionEditor from '../../template/modules/template-option-editor.vue';
-import { useSendEmployeeGridColumns } from '../data';
+import { useSendEmployeeGridColumns } from '../send-record/data';
+import TemplateForm from './template-form.vue';
+import TemplateOptionEditor from './template-option-editor.vue';
 
 type EmployeeQueryParams = Pick<
   HrmSalarySlipSendReqVO,

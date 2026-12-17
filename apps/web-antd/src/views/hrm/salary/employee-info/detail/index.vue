@@ -14,7 +14,7 @@ import { Button, message, Spin, Tabs } from 'ant-design-vue';
 
 import { getEmployee } from '#/api/hrm/employee';
 import { getSalaryEmployeeInfo } from '#/api/hrm/salary/employee-info';
-import Header from '#/views/hrm/employee/detail/modules/header.vue';
+import { EmployeeDetailHeader } from '#/views/hrm/employee/components';
 
 import Form from '../modules/form.vue';
 import ChangeRecordList from './modules/change-record-list.vue';
@@ -92,7 +92,7 @@ onMounted(init);
       <span class="text-lg font-medium">薪资档案详情</span>
     </div>
 
-    <Header :employee="employee" :loading="loading">
+    <EmployeeDetailHeader :employee="employee" :loading="loading">
       <Button
         v-access:code="['hrm:salary:employee-info:update']"
         :disabled="!employee.id"
@@ -101,7 +101,7 @@ onMounted(init);
       >
         {{ salaryEmployee.id ? '调薪' : '定薪' }}
       </Button>
-    </Header>
+    </EmployeeDetailHeader>
 
     <Spin :spinning="loading">
       <Tabs v-model:active-key="activeTab" class="mt-4">

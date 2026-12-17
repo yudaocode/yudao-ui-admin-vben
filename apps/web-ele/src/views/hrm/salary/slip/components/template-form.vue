@@ -23,7 +23,7 @@ import {
   updateSalarySlipTemplate,
 } from '#/api/hrm/salary/slip/template';
 
-import { SalaryOptionSelect } from '../../components';
+import SalaryOptionSelect from './salary-option-select.vue';
 import TemplateOptionEditor from './template-option-editor.vue';
 
 defineOptions({ name: 'HrmSalarySlipTemplateForm' });

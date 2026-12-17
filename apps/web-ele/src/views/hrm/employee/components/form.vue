@@ -27,12 +27,12 @@ import { convertRecruitCandidateToEmployee } from '#/api/hrm/recruit/candidate';
 import { $t } from '#/locales';
 import { UserSelect } from '#/views/system/user/components';
 
-import { EmployeeSelect } from '../components';
 import {
   createDefaultEmployeeFormData,
   useEmployeeEntryFormSchema,
   useEmployeePersonalFormSchema,
 } from '../data';
+import EmployeeSelect from './employee-select.vue';
 
 defineOptions({ name: 'HrmEmployeeForm' });
 

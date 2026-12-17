@@ -33,13 +33,13 @@ import {
 } from '#/api/hrm/employee';
 import { $t } from '#/locales';
 
+import { EmployeeForm } from './components';
 import {
   getEmployeeStatusTabItems,
   useGridColumns,
   useGridFormSchema,
 } from './data';
 import CreateFromUserForm from './modules/create-from-user-form.vue';
-import Form from './modules/form.vue';
 import FullTimeForm from './modules/full-time-form.vue';
 import ImportForm from './modules/import-form.vue';
 import InsuranceSchemeForm from './modules/insurance-scheme-form.vue';
@@ -99,7 +99,7 @@ const hasBatchPermission = computed(
 );
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: EmployeeForm,
   destroyOnClose: true,
 });
 const [CreateFromUserModal, createFromUserModalApi] = useVbenModal({

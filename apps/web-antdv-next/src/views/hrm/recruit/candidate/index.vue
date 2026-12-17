@@ -44,7 +44,7 @@ import {
 import { getRecruitInterview } from '#/api/hrm/recruit/interview';
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
-import EmployeeForm from '#/views/hrm/employee/modules/form.vue';
+import { EmployeeForm } from '#/views/hrm/employee/components';
 import { executeBatch } from '#/views/hrm/utils';
 
 import { useGridColumns, useGridFormSchema } from './data';

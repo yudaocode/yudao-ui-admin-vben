@@ -10,7 +10,7 @@ import { ElCard } from 'element-plus';
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
 
-import { useHeaderSchema } from '../../data';
+import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{ employee: HrmEmployeeRespVO; loading?: boolean }>(),

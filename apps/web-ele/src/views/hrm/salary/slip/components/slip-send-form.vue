@@ -13,14 +13,15 @@ import { HrmSalaryOptionCategoryCode } from '@vben/constants';
 import { handleTree } from '@vben/utils';
 
 import {
-  Button,
-  Empty,
-  message,
-  Select,
-  Spin,
-  Steps,
-  Switch,
-} from 'antdv-next';
+  ElButton,
+  ElEmpty,
+  ElMessage,
+  ElOption,
+  ElSelect,
+  ElStep,
+  ElSteps,
+  ElSwitch,
+} from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
@@ -35,9 +36,9 @@ import {
 } from '#/api/hrm/salary/slip/template';
 import { getSimpleDeptList } from '#/api/system/dept';
 
-import TemplateForm from '../../template/modules/template-form.vue';
-import TemplateOptionEditor from '../../template/modules/template-option-editor.vue';
-import { useSendEmployeeGridColumns } from '../data';
+import { useSendEmployeeGridColumns } from '../send-record/data';
+import TemplateForm from './template-form.vue';
+import TemplateOptionEditor from './template-option-editor.vue';
 
 type EmployeeQueryParams = Pick<
   HrmSalarySlipSendReqVO,
@@ -100,7 +101,7 @@ const [SearchForm, searchFormApi] = useVbenForm({
       label: '员工筛选',
       component: 'Input',
       componentProps: {
-        allowClear: true,
+        clearable: true,
         class: 'w-[220px] max-w-full',
         placeholder: '请输入员工姓名',
       },
@@ -110,12 +111,15 @@ const [SearchForm, searchFormApi] = useVbenForm({
       label: '部门',
       component: 'ApiTreeSelect',
       componentProps: {
-        allowClear: true,
         api: async () => handleTree(await getSimpleDeptList()),
+        checkStrictly: true,
         class: 'w-[220px] max-w-full',
-        fieldNames: { label: 'name', value: 'id', children: 'children' },
+        clearable: true,
+        defaultExpandAll: true,
+        labelField: 'name',
+        valueField: 'id',
+        childrenField: 'children',
         placeholder: '请选择部门',
-        treeDefaultExpandAll: true,
       },
     },
     {
@@ -124,7 +128,7 @@ const [SearchForm, searchFormApi] = useVbenForm({
       component: 'Select',
       defaultValue: false,
       componentProps: {
-        allowClear: true,
+        clearable: true,
         class: 'w-[150px] max-w-full',
         options: [
           { label: '未发送', value: false },
@@ -266,12 +270,12 @@ function handleTemplateChange(id?: number) {
 
 async function handleNextStep() {
   if (!sendTemplate.value) {
-    message.warning('请先选择或新增工资条模板');
+    ElMessage.warning('请先选择或新增工资条模板');
     return;
   }
   const validateMessage = templateEditorRef.value?.validate();
   if (validateMessage) {
-    message.warning(validateMessage);
+    ElMessage.warning(validateMessage);
     return;
   }
   currentStep.value = 1;
@@ -306,7 +310,7 @@ async function submitForm(all: boolean) {
     (all && !canSendAll.value) ||
     (!all && selectedEmployeeIds.value.length === 0)
   ) {
-    message.warning('请选择发放员工');
+    ElMessage.warning('请选择发放员工');
     return;
   }
   sendLoading.value = true;
@@ -321,7 +325,7 @@ async function submitForm(all: boolean) {
       search: allQuery?.search,
       sent: allQuery?.sent,
     });
-    message.success('发放成功');
+    ElMessage.success('发放成功');
     await modalApi.close();
     emit('success');
   } finally {
@@ -337,22 +341,22 @@ async function handleSaveAsTemplate() {
   if (!sendTemplate.value) {
     return;
   }
-  let result: string | undefined;
+  let value: string | undefined;
   try {
-    result = await prompt({
+    value = await prompt<string>({
       content: '请输入新模板名称',
       title: '另存为模板',
     });
   } catch {
     return;
   }
-  const name = result?.trim();
+  const name = value?.trim();
   if (!name) {
-    message.warning('模板名称不能为空');
+    ElMessage.warning('模板名称不能为空');
     return;
   }
   if (name.length > 64) {
-    message.warning('模板名称不能超过 64 个字符');
+    ElMessage.warning('模板名称不能超过 64 个字符');
     return;
   }
   const id = await createSalarySlipTemplate({
@@ -360,7 +364,7 @@ async function handleSaveAsTemplate() {
     name,
     options: templateEditorRef.value?.getNormalizedOptions() || [],
   });
-  message.success('创建成功');
+  ElMessage.success('创建成功');
   await loadTemplates(id);
 }
 
@@ -374,143 +378,142 @@ async function handleDeleteTemplate(id?: number) {
     return;
   }
   await deleteSalarySlipTemplate(id);
-  message.success('删除成功');
+  ElMessage.success('删除成功');
   await loadTemplates();
 }
 </script>
 
 <template>
   <Modal class="w-[1180px]">
-    <Steps
-      :current="currentStep"
+    <ElSteps
+      :active="currentStep"
+      align-center
       class="mx-auto mb-6 max-w-[680px]"
-      title-placement="vertical"
-      :items="[{ title: '设置工资条模板' }, { title: '选择发放员工' }]"
-    />
+    >
+      <ElStep title="设置工资条模板" />
+      <ElStep title="选择发放员工" />
+    </ElSteps>
 
-    <Spin :spinning="templateLoading">
-      <div v-show="currentStep === 0">
+    <div v-show="currentStep === 0" v-loading="templateLoading">
+      <div
+        class="mb-4 grid grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[100px_minmax(0,1fr)] sm:gap-y-4"
+      >
+        <span class="text-muted-foreground sm:text-right">工资条模板</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <ElSelect
+            v-model="selectedTemplateId"
+            clearable
+            class="min-w-[min(240px,100%)] flex-1"
+            filterable
+            placeholder="请选择工资条模板"
+            @change="handleTemplateChange"
+          >
+            <ElOption
+              v-for="template in templateList"
+              :key="template.id"
+              :label="template.name"
+              :value="template.id!"
+            />
+          </ElSelect>
+          <ElButton
+            v-access:code="['hrm:salary:slip:update']"
+            type="primary"
+            @click="templateFormModalApi.setData({ type: 'create' }).open()"
+          >
+            新增模板
+          </ElButton>
+          <ElButton
+            v-access:code="['hrm:salary:slip:update']"
+            :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
+            @click="
+              templateFormModalApi
+                .setData({ type: 'update', id: selectedTemplateId })
+                .open()
+            "
+          >
+            编辑模板
+          </ElButton>
+          <ElButton
+            v-access:code="['hrm:salary:slip:delete']"
+            :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
+            type="danger"
+            @click="handleDeleteTemplate(selectedTemplateId)"
+          >
+            删除模板
+          </ElButton>
+        </div>
+      </div>
+      <ElEmpty
+        v-if="!sendTemplate"
+        description="暂无工资条模板，请先新增模板"
+      />
+      <template v-else>
         <div
-          class="mb-4 grid grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[100px_minmax(0,1fr)] sm:gap-y-4"
+          class="mb-4 grid grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[100px_minmax(0,1fr)]"
         >
-          <span class="text-muted-foreground sm:text-right">工资条模板</span>
-          <div class="flex flex-wrap items-center gap-3">
-            <Select
-              v-model:value="selectedTemplateId"
-              :options="
-                templateList.map((template) => ({
-                  label: template.name,
-                  value: template.id,
-                }))
-              "
-              allow-clear
-              class="min-w-[min(240px,100%)] flex-1"
-              placeholder="请选择工资条模板"
-              show-search
-              @change="handleTemplateChange"
-            />
-            <Button
-              v-access:code="['hrm:salary:slip:update']"
-              type="primary"
-              @click="templateFormModalApi.setData({ type: 'create' }).open()"
-            >
-              新增模板
-            </Button>
-            <Button
-              v-access:code="['hrm:salary:slip:update']"
-              :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
-              @click="
-                templateFormModalApi
-                  .setData({ type: 'update', id: selectedTemplateId })
-                  .open()
-              "
-            >
-              编辑模板
-            </Button>
-            <Button
-              v-access:code="['hrm:salary:slip:delete']"
-              :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
-              danger
-              @click="handleDeleteTemplate(selectedTemplateId)"
-            >
-              删除模板
-            </Button>
-          </div>
+          <span class="text-muted-foreground sm:text-right">隐藏空项</span>
+          <ElSwitch
+            v-model="sendTemplate.hideEmpty"
+            active-text="隐藏金额为空的工资项"
+            class="justify-self-start"
+            inactive-text="保留全部工资项"
+          />
         </div>
-        <Empty
-          v-if="!sendTemplate"
-          description="暂无工资条模板，请先新增模板"
-        />
-        <template v-else>
-          <div
-            class="mb-4 grid grid-cols-1 items-center gap-x-3 gap-y-2 sm:grid-cols-[100px_minmax(0,1fr)]"
-          >
-            <span class="text-muted-foreground sm:text-right">隐藏空项</span>
-            <Switch
-              v-model:checked="sendTemplate.hideEmpty"
-              checked-children="隐藏金额为空的工资项"
-              class="justify-self-start"
-              un-checked-children="保留全部工资项"
-            />
-          </div>
-          <div class="mb-2 text-sm font-medium">模板明细</div>
-          <TemplateOptionEditor
-            ref="templateEditorRef"
-            v-model="sendTemplate.options"
-            :max-height="320"
-          >
-            <template #actions>
-              <Button
-                v-access:code="['hrm:salary:slip:update']"
-                @click="handleSaveAsTemplate"
-              >
-                另存为模板
-              </Button>
-            </template>
-          </TemplateOptionEditor>
-        </template>
-      </div>
-    </Spin>
+        <div class="mb-2 text-sm font-medium">模板明细</div>
+        <TemplateOptionEditor
+          ref="templateEditorRef"
+          v-model="sendTemplate.options"
+          :max-height="320"
+        >
+          <template #actions>
+            <ElButton
+              v-access:code="['hrm:salary:slip:update']"
+              @click="handleSaveAsTemplate"
+            >
+              另存为模板
+            </ElButton>
+          </template>
+        </TemplateOptionEditor>
+      </template>
+    </div>
 
-    <Spin :spinning="sendLoading">
-      <div v-show="currentStep === 1">
-        <SearchForm class="mb-4" />
-        <div class="mb-4 flex gap-2">
-          <Button @click="handleQuery">搜索</Button>
-          <Button @click="resetQuery">重置</Button>
-        </div>
-        <EmployeeGrid class="w-full" />
+    <div v-show="currentStep === 1" v-loading="sendLoading">
+      <SearchForm class="mb-4" />
+      <div class="mb-4 flex gap-2">
+        <ElButton @click="handleQuery">搜索</ElButton>
+        <ElButton @click="resetQuery">重置</ElButton>
       </div>
-    </Spin>
+      <EmployeeGrid class="w-full" />
+    </div>
 
     <div
       class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t pt-4"
     >
       <template v-if="currentStep === 0">
-        <Button type="primary" @click="handleNextStep">下一步</Button>
+        <ElButton type="primary" @click="handleNextStep">下一步</ElButton>
       </template>
       <template v-else>
         <span class="mr-3 text-muted-foreground">
           已选 {{ selectedEmployeeIds.length }} 人
         </span>
-        <Button @click="currentStep = 0">上一步</Button>
-        <Button
+        <ElButton @click="currentStep = 0">上一步</ElButton>
+        <ElButton
           :loading="sendLoading"
           type="primary"
           @click="submitForm(false)"
         >
           发放已选员工
-        </Button>
-        <Button
+        </ElButton>
+        <ElButton
           :disabled="!canSendAll"
           :loading="sendLoading"
           type="primary"
           @click="submitForm(true)"
         >
           全部发放
-        </Button>
+        </ElButton>
       </template>
-      <Button @click="modalApi.close()">取消</Button>
+      <ElButton @click="modalApi.close()">取消</ElButton>
     </div>
 
     <TemplateFormModal @success="handleTemplateSuccess" />

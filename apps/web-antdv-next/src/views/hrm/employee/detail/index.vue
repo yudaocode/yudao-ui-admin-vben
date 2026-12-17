@@ -36,14 +36,13 @@ import { getOperateLogPage } from '#/api/hrm/operate-log';
 import { OperateLog } from '#/components/operate-log';
 import { ACTION_ICON, TableAction } from '#/components/table-action';
 
-import Form from '../modules/form.vue';
+import { EmployeeDetailHeader, EmployeeForm } from '../components';
 import FullTimeForm from '../modules/full-time-form.vue';
 import PositionChangeForm from '../modules/position-change-form.vue';
 import QuitForm from '../modules/quit-form.vue';
 import RegularForm from '../modules/regular-form.vue';
 import BasicInfo from './modules/basic-info.vue';
 import ContractList from './modules/contract-list.vue';
-import Header from './modules/header.vue';
 import MaterialFiles from './modules/material-files.vue';
 import PostInfo from './modules/post-info.vue';
 import SalarySocialSecurity from './modules/salary-social-security.vue';
@@ -110,7 +109,7 @@ const changeActionOptions = computed(() => {
 });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: EmployeeForm,
   destroyOnClose: true,
 });
 const [RegularModal, regularModalApi] = useVbenModal({
@@ -328,7 +327,7 @@ onMounted(() => {
     <FullTimeModal @success="handleEmployeeChangeSuccess" />
     <QuitModal @success="handleEmployeeQuitSuccess" />
 
-    <Header :employee="employee" :loading="loading">
+    <EmployeeDetailHeader :employee="employee" :loading="loading">
       <div class="flex flex-wrap gap-2">
         <TableAction
           :actions="[
@@ -396,7 +395,7 @@ onMounted(() => {
           </template>
         </Dropdown>
       </div>
-    </Header>
+    </EmployeeDetailHeader>
 
     <Tabs v-model:active-key="activeTab">
       <TabPane key="post" tab="岗位信息">

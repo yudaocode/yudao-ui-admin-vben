@@ -14,7 +14,7 @@ import {
   HrmSalarySlipTemplateOptionType,
 } from '@vben/constants';
 
-import { message } from 'antdv-next';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -23,7 +23,7 @@ import {
   updateSalarySlipTemplate,
 } from '#/api/hrm/salary/slip/template';
 
-import { SalaryOptionSelect } from '../../components';
+import SalaryOptionSelect from './salary-option-select.vue';
 import TemplateOptionEditor from './template-option-editor.vue';
 
 defineOptions({ name: 'HrmSalarySlipTemplateForm' });

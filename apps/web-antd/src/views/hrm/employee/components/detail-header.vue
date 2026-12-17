@@ -5,12 +5,12 @@ import { computed } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 
-import { Card } from 'antdv-next';
+import { Card } from 'ant-design-vue';
 
 import { useDescription } from '#/components/description';
 import { DictTag } from '#/components/dict-tag';
 
-import { useHeaderSchema } from '../../data';
+import { useHeaderSchema } from '../data';
 
 const props = withDefaults(
   defineProps<{ employee: HrmEmployeeRespVO; loading?: boolean }>(),

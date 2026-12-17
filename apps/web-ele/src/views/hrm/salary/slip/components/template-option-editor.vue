@@ -14,7 +14,7 @@ import { ElInput, ElSelect, ElSwitch, ElTag } from 'element-plus';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 
-import { useTemplateOptionGridColumns } from '../data';
+import { useTemplateOptionGridColumns } from '../template/data';
 
 defineOptions({ name: 'HrmSalarySlipTemplateOptionEditor' });
 
