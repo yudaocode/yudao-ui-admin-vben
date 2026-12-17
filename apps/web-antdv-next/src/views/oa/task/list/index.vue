@@ -12,8 +12,8 @@ import { deleteTask, getPublishedTaskPage } from '#/api/oa/task';
 import { $t } from '#/locales';
 import { getTaskStatusProgress } from '#/views/oa/utils';
 
+import { OaTaskDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaTaskList' });
@@ -24,7 +24,7 @@ const [FormModal, formModalApi] = useVbenModal({
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaTaskDetail,
   destroyOnClose: true,
 });
 

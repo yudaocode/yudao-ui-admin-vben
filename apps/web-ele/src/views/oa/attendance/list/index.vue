@@ -10,13 +10,13 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteAttendance, getAttendancePage } from '#/api/oa/attendance';
 import { $t } from '#/locales';
 
+import { OaAttendanceForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaAttendanceList' });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaAttendanceForm,
   destroyOnClose: true,
 });
 

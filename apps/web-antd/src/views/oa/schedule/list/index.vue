@@ -13,21 +13,20 @@ import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { deleteSchedule, getSchedulePage } from '#/api/oa/schedule';
 import { $t } from '#/locales';
 
+import { OaScheduleDetail, OaScheduleForm } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
-import Detail from './modules/detail.vue';
-import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaScheduleList' });
 
 const userStore = useUserStore(); // 当前用户信息
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaScheduleForm,
   destroyOnClose: true,
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaScheduleDetail,
   destroyOnClose: true,
 });
 

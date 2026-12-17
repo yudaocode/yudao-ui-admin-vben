@@ -12,7 +12,7 @@ import { ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus';
 
 import { getReceivedAnnouncementPage } from '#/api/oa/announcement';
 import { DictTag } from '#/components/dict-tag';
-import OaAnnouncementDetail from '#/views/oa/announcement/list/modules/detail.vue';
+import { OaAnnouncementDetail } from '#/views/oa/announcement/components';
 
 import OaHomePanel from './panel.vue';
 

@@ -23,7 +23,7 @@ import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 import { router } from '#/router';
 
-import ReturnForm from '../return/modules/form.vue';
+import { OaVehicleReturnForm } from '../return/components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
 import Form from './modules/form.vue';
@@ -41,7 +41,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
 });
 
 const [ReturnFormModal, returnFormModalApi] = useVbenModal({
-  connectedComponent: ReturnForm,
+  connectedComponent: OaVehicleReturnForm,
   destroyOnClose: true,
 });
 
@@ -209,7 +209,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
               : 'info'
           "
         >
-          {{ getDictLabel(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, row.returnStatus) }}
+          {{
+            getDictLabel(DICT_TYPE.OA_VEHICLE_RETURN_STATUS, row.returnStatus)
+          }}
         </ElTag>
       </template>
       <template #actions="{ row }">

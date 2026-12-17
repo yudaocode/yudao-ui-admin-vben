@@ -12,13 +12,13 @@ import { deleteReceivedTask, getReceivedTaskPage } from '#/api/oa/task';
 import { $t } from '#/locales';
 import { getTaskStatusProgress } from '#/views/oa/utils';
 
-import Detail from '../list/modules/detail.vue';
+import { OaTaskDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaTaskMy' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaTaskDetail,
   destroyOnClose: true,
 });
 

@@ -12,7 +12,7 @@ import { ElButton } from 'element-plus';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getAttendanceWeekReport } from '#/api/oa/attendance';
 
-import Form from '../../list/modules/form.vue';
+import { OaAttendanceForm } from '../../components';
 import {
   getClockText,
   getWeekDayIndex,
@@ -26,7 +26,7 @@ defineOptions({ name: 'OaAttendanceWeekReport' });
 const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaAttendanceForm,
   destroyOnClose: true,
 });
 

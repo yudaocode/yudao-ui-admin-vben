@@ -18,14 +18,14 @@ import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 import { router } from '#/router';
 
+import { OaVehicleReturnForm } from './components';
 import { useGridColumns, useGridFormSchema } from './data';
 import Detail from './modules/detail.vue';
-import Form from './modules/form.vue';
 
 defineOptions({ name: 'OaVehicleReturn' });
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaVehicleReturnForm,
   destroyOnClose: true,
 });
 

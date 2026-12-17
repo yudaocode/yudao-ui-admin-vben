@@ -16,13 +16,13 @@ import {
 } from '#/api/oa/announcement';
 import { $t } from '#/locales';
 
-import Detail from '../list/modules/detail.vue';
+import { OaAnnouncementDetail } from '../components';
 import { useGridColumns, useGridFormSchema } from './data';
 
 defineOptions({ name: 'OaAnnouncementMy' });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaAnnouncementDetail,
   destroyOnClose: true,
 });
 

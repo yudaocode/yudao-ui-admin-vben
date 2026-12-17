@@ -29,8 +29,10 @@ import {
 import dayjs from 'dayjs';
 
 import { getSchedulePage } from '#/api/oa/schedule';
-import Detail from '#/views/oa/schedule/list/modules/detail.vue';
-import Form from '#/views/oa/schedule/list/modules/form.vue';
+import {
+  OaScheduleDetail,
+  OaScheduleForm,
+} from '#/views/oa/schedule/components';
 import { getOaPriorityStyle, OA_WEEKDAY_NAMES } from '#/views/oa/utils';
 
 defineOptions({ name: 'OaScheduleCalendar' });
@@ -38,12 +40,12 @@ defineOptions({ name: 'OaScheduleCalendar' });
 const { hasAccessByCodes } = useAccess();
 
 const [FormModal, formModalApi] = useVbenModal({
-  connectedComponent: Form,
+  connectedComponent: OaScheduleForm,
   destroyOnClose: true,
 });
 
 const [DetailModal, detailModalApi] = useVbenModal({
-  connectedComponent: Detail,
+  connectedComponent: OaScheduleDetail,
   destroyOnClose: true,
 });
 
@@ -320,7 +322,9 @@ onMounted(getCalendarList);
                 @click.stop="openDay(date.format('YYYY-MM-DD'))"
               >
                 还有
-                {{ getCalendarDaySchedules(date.format('YYYY-MM-DD')).length - 3 }}
+                {{
+                  getCalendarDaySchedules(date.format('YYYY-MM-DD')).length - 3
+                }}
                 项
               </Button>
             </div>
