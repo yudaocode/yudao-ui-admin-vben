@@ -78,8 +78,8 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 2. 提交请求
     modalApi.lock();
-    const values = await formApi.getValues();
     try {
+      const values = await formApi.getValues();
       if (formType.value === 'create') {
         await createFileNode({
           name: values.name,

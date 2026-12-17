@@ -45,9 +45,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaOfficialDocTemplateRespVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaOfficialDocTemplateRespVO;
       await (formData.value?.id
         ? updateOfficialDocTemplate(data)
         : createOfficialDocTemplate(data));

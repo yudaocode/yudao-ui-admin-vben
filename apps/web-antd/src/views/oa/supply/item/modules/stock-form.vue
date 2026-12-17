@@ -35,11 +35,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyItemRespVO & {
-      quantity: number;
-    };
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaSupplyItemRespVO & {
+        quantity: number;
+      };
       await stockInSupplyItem(formData.value!.id!, data.quantity);
       // 关闭并提示
       await modalApi.close();

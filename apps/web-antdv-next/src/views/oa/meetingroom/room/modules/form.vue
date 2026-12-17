@@ -57,9 +57,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaMeetingRoomSaveReqVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaMeetingRoomSaveReqVO;
       await (formData.value?.id
         ? updateMeetingRoom(data)
         : createMeetingRoom(data));

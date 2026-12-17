@@ -48,9 +48,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaSupplyItemSaveReqVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaSupplyItemSaveReqVO;
       await (formData.value?.id
         ? updateSupplyItem(data)
         : createSupplyItem(data));

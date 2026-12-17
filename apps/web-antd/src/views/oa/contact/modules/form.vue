@@ -42,9 +42,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaContactSaveReqVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaContactSaveReqVO;
       await (formData.value?.id ? updateContact(data) : createContact(data));
       // 关闭并提示
       await modalApi.close();

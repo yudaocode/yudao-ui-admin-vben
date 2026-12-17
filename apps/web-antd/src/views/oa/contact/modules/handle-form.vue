@@ -39,9 +39,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交共享处理请求
-    const { categoryId } = await formApi.getValues();
     try {
+      // 提交共享处理请求
+      const { categoryId } = await formApi.getValues();
       await handleContactShare(formData.value.id, categoryId);
       // 关闭并提示
       await modalApi.close();

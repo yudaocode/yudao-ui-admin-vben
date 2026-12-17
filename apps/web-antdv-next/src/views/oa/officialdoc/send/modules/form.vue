@@ -77,12 +77,12 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = {
-      ...formData.value,
-      ...(await formApi.getValues()),
-    } as OaOfficialDocSendRespVO;
     try {
+      // 提交表单
+      const data = {
+        ...formData.value,
+        ...(await formApi.getValues()),
+      } as OaOfficialDocSendRespVO;
       await (formData.value?.id
         ? updateOfficialDocSend(data)
         : createOfficialDocSend(data));

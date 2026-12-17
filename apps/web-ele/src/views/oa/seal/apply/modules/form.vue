@@ -52,9 +52,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 保存草稿，提交审批由列表单独操作
-    const data = (await formApi.getValues()) as OaSealApplySaveReqVO;
     try {
+      // 保存草稿，提交审批由列表单独操作
+      const data = (await formApi.getValues()) as OaSealApplySaveReqVO;
       await (formData.value?.id
         ? updateSealApply(data)
         : createSealApply(data));

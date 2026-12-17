@@ -53,9 +53,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaVehicleReturnRespVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaVehicleReturnRespVO;
       await (formData.value?.id
         ? updateVehicleReturn(data)
         : createVehicleReturn(data));

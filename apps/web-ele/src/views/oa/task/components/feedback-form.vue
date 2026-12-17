@@ -33,9 +33,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单，失败时保留输入内容
-    const data = (await formApi.getValues()) as OaTaskFeedbackReqVO;
     try {
+      // 提交表单，失败时保留输入内容
+      const data = (await formApi.getValues()) as OaTaskFeedbackReqVO;
       await feedbackTask(data);
       // 关闭并提示
       await modalApi.close();

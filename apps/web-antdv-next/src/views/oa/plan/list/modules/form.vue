@@ -101,9 +101,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 编辑加载数据期间不触发计划周期初始化，避免覆盖已保存的起止时间
-    syncingPeriod = true;
     try {
+      // 编辑加载数据期间不触发计划周期初始化，避免覆盖已保存的起止时间
+      syncingPeriod = true;
       formData.value = await getPlan(data.id);
       formData.value.fileUrls ??= [];
       // 设置到 values

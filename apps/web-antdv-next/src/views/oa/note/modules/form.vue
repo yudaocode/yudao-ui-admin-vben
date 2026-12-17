@@ -41,9 +41,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaNoteSaveReqVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaNoteSaveReqVO;
       await (formData.value?.id ? updateNote(data) : createNote(data));
       // 关闭并提示
       await modalApi.close();

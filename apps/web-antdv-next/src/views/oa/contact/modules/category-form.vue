@@ -44,9 +44,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaContactCategoryRespVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaContactCategoryRespVO;
       await (formData.value?.id
         ? updateContactCategory(data)
         : createContactCategory(data));

@@ -48,9 +48,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaMailProviderSaveReqVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaMailProviderSaveReqVO;
       await (formData.value?.id
         ? updateMailProvider(data)
         : createMailProvider(data));

@@ -49,9 +49,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaResignApplySaveReqVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaResignApplySaveReqVO;
       await (formData.value?.id
         ? updateResignApply(data)
         : createResignApply(data));

@@ -46,9 +46,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as OaReimbursementRespVO;
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as OaReimbursementRespVO;
       await (formData.value?.id
         ? updateReimbursement(data)
         : createReimbursement(data));

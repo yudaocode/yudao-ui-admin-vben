@@ -35,9 +35,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 仅提交接收人，避免覆盖笔记正文和其他字段
-    const data = (await formApi.getValues()) as OaNoteRespVO;
     try {
+      // 仅提交接收人，避免覆盖笔记正文和其他字段
+      const data = (await formApi.getValues()) as OaNoteRespVO;
       await updateNoteShare(noteId.value, data.receiverUserIds || []);
       // 关闭并提示
       await modalApi.close();

@@ -51,14 +51,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单，issueTimeText 仅用于展示关联发文日期，不参与提交
-    const { issueTimeText: _issueTimeText, ...values } =
-      await formApi.getValues();
-    const data = {
-      ...formData.value,
-      ...values,
-    } as OaOfficialDocReceiveRespVO;
     try {
+      // 提交表单，issueTimeText 仅用于展示关联发文日期，不参与提交
+      const { issueTimeText: _issueTimeText, ...values } =
+        await formApi.getValues();
+      const data = {
+        ...formData.value,
+        ...values,
+      } as OaOfficialDocReceiveRespVO;
       await (formData.value?.id
         ? updateOfficialDocReceive(data)
         : createOfficialDocReceive(data));

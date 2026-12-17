@@ -87,32 +87,32 @@ const [Modal, modalApi] = useVbenModal({
       }
     }
     modalApi.lock();
-    // 提交表单，非投票讨论不携带投票配置
-    const data: OaDiscussionSaveReqVO = {
-      ...values,
-      id: formData.value?.id,
-      voteMultiple:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? values.voteMultiple
-          : undefined,
-      voteStartTime:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? values.voteStartTime
-          : undefined,
-      voteEndTime:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? values.voteEndTime
-          : undefined,
-      voteOptions:
-        values.type === OA_DISCUSSION_TYPE.VOTE
-          ? voteOptions.value.map((item, index) => ({
-              title: item.title,
-              color: item.color,
-              sort: index,
-            }))
-          : [],
-    };
     try {
+      // 提交表单
+      const data: OaDiscussionSaveReqVO = {
+        ...values,
+        id: formData.value?.id,
+        voteMultiple:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? values.voteMultiple
+            : undefined,
+        voteStartTime:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? values.voteStartTime
+            : undefined,
+        voteEndTime:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? values.voteEndTime
+            : undefined,
+        voteOptions:
+          values.type === OA_DISCUSSION_TYPE.VOTE
+            ? voteOptions.value.map((item, index) => ({
+                title: item.title,
+                color: item.color,
+                sort: index,
+              }))
+            : [],
+      };
       await (isUpdate.value ? updateDiscussion(data) : createDiscussion(data));
       // 关闭并提示
       await modalApi.close();
