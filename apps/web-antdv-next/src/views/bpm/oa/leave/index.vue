@@ -25,12 +25,7 @@ function handleRefresh() {
 
 /** 发起请假 */
 function handleCreate() {
-  router.push({
-    name: 'OALeaveCreate',
-    query: {
-      formType: 'create',
-    },
-  });
+  router.push({ name: 'OALeaveCreate' });
 }
 
 /** 重新发起请假 */
