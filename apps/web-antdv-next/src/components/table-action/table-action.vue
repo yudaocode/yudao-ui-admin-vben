@@ -1,7 +1,5 @@
 <!-- add by 星语：参考 vben2 的方式，增加 TableAction 组件 -->
 <script setup lang="ts">
-import type { PropType } from 'vue';
-
 import type { ActionItem, PopConfirm } from './typing';
 
 import { computed, unref } from 'vue';
@@ -22,24 +20,18 @@ import {
   Tooltip,
 } from 'antdv-next';
 
-const props = defineProps({
-  actions: {
-    type: Array as PropType<ActionItem[]>,
-    default() {
-      return [];
-    },
+const props = withDefaults(
+  defineProps<{
+    actions?: ActionItem[];
+    divider?: boolean;
+    dropDownActions?: ActionItem[];
+  }>(),
+  {
+    actions: () => [],
+    divider: true,
+    dropDownActions: () => [],
   },
-  dropDownActions: {
-    type: Array as PropType<ActionItem[]>,
-    default() {
-      return [];
-    },
-  },
-  divider: {
-    type: Boolean,
-    default: true,
-  },
-});
+);
 
 const { hasAccessByCodes } = useAccess();
 
