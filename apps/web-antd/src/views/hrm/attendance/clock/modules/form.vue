@@ -28,7 +28,6 @@ defineOptions({ name: 'HrmAttendanceClockForm' });
 
 const emit = defineEmits(['success']);
 
-const formType = ref<'create' | 'update'>('create');
 const initializingForm = ref(false);
 const shiftLoading = ref(false);
 const shiftInfo = ref<HrmAttendanceClockShiftRespVO>();
@@ -41,10 +40,6 @@ const showShiftWarning = computed(
     !!formAttendanceTime.value &&
     !shiftInfo.value &&
     !shiftLoading.value,
-);
-
-const modalTitle = computed(() =>
-  formType.value === 'update' ? $t('common.edit') : $t('common.create'),
 );
 
 const shiftTimeTip = computed(() => {
@@ -133,12 +128,12 @@ const [Modal, modalApi] = useVbenModal({
         clockTime: clockTime.getTime(),
         remark: values.remark,
       };
-      if (formType.value === 'create') {
-        await createAttendanceClock(payload);
-        message.success($t('ui.actionMessage.createSuccess'));
-      } else {
+      if (payload.id) {
         await updateAttendanceClock(payload);
         message.success($t('ui.actionMessage.operationSuccess'));
+      } else {
+        await createAttendanceClock(payload);
+        message.success($t('ui.actionMessage.createSuccess'));
       }
       await modalApi.close();
       emit('success');
@@ -152,16 +147,15 @@ const [Modal, modalApi] = useVbenModal({
       shiftLoading.value = false;
       return;
     }
-    const data = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = data?.type ?? 'create';
+    const data = modalApi.getData() as { id?: number };
+    modalApi.setState({
+      title: data?.id ? $t('common.edit') : $t('common.create'),
+    });
     initializingForm.value = true;
     shiftInfo.value = undefined;
     try {
       await formApi.reset();
-      if (data?.type === 'update' && data.id) {
+      if (data?.id) {
         modalApi.lock();
         try {
           const detail = await getAttendanceClock(data.id);
@@ -171,15 +165,16 @@ const [Modal, modalApi] = useVbenModal({
               ? String(dayjs(detail.attendanceTime).startOf('day').valueOf())
               : undefined,
             clockTime: detail.clockTime ? String(detail.clockTime) : undefined,
-            formType: 'update',
           });
           await loadShift(false);
+        } catch (error) {
+          await modalApi.close();
+          throw error;
         } finally {
           modalApi.unlock();
         }
       } else {
         await formApi.setValues({
-          formType: 'create',
           type: HrmAttendanceClockType.ON_DUTY,
           attendanceTime: String(dayjs().startOf('day').valueOf()),
         });
@@ -251,7 +246,7 @@ async function loadShift(applyDefaultTime = false) {
 </script>
 
 <template>
-  <Modal :title="modalTitle" class="w-[680px]">
+  <Modal class="w-[680px]">
     <Form class="mx-4" />
     <Alert
       v-if="shiftInfo"

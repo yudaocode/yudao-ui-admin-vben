@@ -287,21 +287,13 @@ export function useClockFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      fieldName: 'formType',
-      component: 'Input',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
-    },
-    {
       fieldName: 'employeeId',
       label: '员工',
       component: markRaw(EmployeeSelect),
       rules: 'required',
       dependencies: {
-        triggerFields: ['formType'],
-        disabled: (values) => values.formType === 'update',
+        triggerFields: ['id'],
+        disabled: (values) => !!values.id,
       },
     },
     {

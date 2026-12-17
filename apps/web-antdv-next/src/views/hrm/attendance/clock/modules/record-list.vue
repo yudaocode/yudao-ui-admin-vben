@@ -49,11 +49,11 @@ function handleRefresh() {
 }
 
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalApi.setData({}).open();
 }
 
 function handleEdit(row: HrmAttendanceClockRespVO) {
-  formModalApi.setData({ id: row.id, type: 'update' }).open();
+  formModalApi.setData({ id: row.id }).open();
 }
 
 async function handleDelete(id?: number) {
