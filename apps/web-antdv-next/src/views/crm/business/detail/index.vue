@@ -184,7 +184,7 @@ onMounted(() => {
         <TabPane tab="操作日志" key="6" :force-render="true">
           <OperateLog :loading="loading" :log-list="logList" />
         </TabPane>
-        <TabPane tab="团队成员" key="7" :force-render="true">
+        <TabPane tab="团队成员" key="7" :force-render.camel="true">
           <PermissionList
             ref="permissionListRef"
             :biz-id="businessId"

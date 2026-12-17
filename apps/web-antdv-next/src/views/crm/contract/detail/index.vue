@@ -165,7 +165,7 @@ onMounted(() => {
             :customer-id="detailData.customerId"
           />
         </TabPane>
-        <TabPane tab="团队成员" key="5" :force-render="true">
+        <TabPane tab="团队成员" key="5" :force-render.camel="true">
           <PermissionList
             ref="permissionListRef"
             :biz-id="contractId"
