@@ -58,14 +58,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 表单校验已保证功能名称、标识符；产品信息来自当前产品详情
-    const data = {
-      ...cloneDeep(formData.value),
-      productId: product!.value.id,
-      productKey: product!.value.productKey,
-    } as IotThingModelSaveReqVO;
-    fillExtraAttributes(data);
     try {
+      const data = {
+        ...cloneDeep(formData.value),
+        productId: product!.value.id,
+        productKey: product!.value.productKey,
+      } as IotThingModelSaveReqVO;
+      fillExtraAttributes(data);
       // 提交请求
       await (data.id ? updateThingModel(data) : createThingModel(data));
       // 关闭并提示

@@ -39,9 +39,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交请求
-    const data = await formApi.getValues();
     try {
+      // 提交请求
+      const data = await formApi.getValues();
       await updateDeviceGroup({
         ids: deviceIds.value,
         groupIds: data.groupIds as number[],

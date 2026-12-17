@@ -45,9 +45,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as IotAlertConfigSaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotAlertConfigSaveReqVO;
       await (formData.value?.id
         ? updateAlertConfig(data)
         : createAlertConfig(data));

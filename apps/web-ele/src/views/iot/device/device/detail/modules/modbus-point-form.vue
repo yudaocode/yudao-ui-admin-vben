@@ -295,9 +295,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as IotDeviceModbusPointRespVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotDeviceModbusPointRespVO;
       data.deviceId = deviceId.value;
       // 位索引隐藏时（例如改了功能码、数据类型）不提交，后端会清空
       if (!isBitIndexVisible(data)) {

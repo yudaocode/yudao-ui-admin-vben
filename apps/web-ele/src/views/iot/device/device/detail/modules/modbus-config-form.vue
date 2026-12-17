@@ -188,9 +188,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as IotDeviceModbusConfigRespVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotDeviceModbusConfigRespVO;
       data.deviceId = deviceId.value;
       await saveDeviceModbusConfig(data);
       // 关闭并提示

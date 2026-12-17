@@ -45,10 +45,10 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求：编辑态只提交 id / name / description，其它字段固定不变
-    const values =
-      (await formApi.getValues()) as IotOtaFirmwareCreateReqVO;
     try {
+      // 提交请求
+      const values =
+        (await formApi.getValues()) as IotOtaFirmwareCreateReqVO;
       await (formData.value?.id
         ? updateOtaFirmware({
             id: formData.value.id,

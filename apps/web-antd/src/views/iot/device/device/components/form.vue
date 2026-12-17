@@ -140,14 +140,14 @@ const [Modal, modalApi] = useVbenModal({
       }
     }
     modalApi.lock();
-    // 合并两个表单的值（字段不冲突，可直接合并）
-    const basicValues = await formApi.getValues();
-    const advancedValues = await getAdvancedFormValues();
-    const data = {
-      ...basicValues,
-      ...advancedValues,
-    } as IotDeviceRespVO;
     try {
+      // 合并两个表单的值（字段不冲突，可直接合并）
+      const basicValues = await formApi.getValues();
+      const advancedValues = await getAdvancedFormValues();
+      const data = {
+        ...basicValues,
+        ...advancedValues,
+      } as IotDeviceRespVO;
       await (formData.value?.id ? updateDevice(data) : createDevice(data));
       // 关闭并提示
       await modalApi.close();

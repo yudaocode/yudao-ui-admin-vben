@@ -45,9 +45,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as IotProductCategorySaveReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotProductCategorySaveReqVO;
       await (formData.value?.id
         ? updateProductCategory(data)
         : createProductCategory(data));

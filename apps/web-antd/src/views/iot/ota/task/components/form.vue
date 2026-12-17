@@ -33,9 +33,9 @@ const [Modal, modalApi] = useVbenModal({
     const { valid } = await formApi.validate();
     if (!valid) return;
     modalApi.lock();
-    // 提交请求
-    const data = (await formApi.getValues()) as IotOtaTaskCreateReqVO;
     try {
+      // 提交请求
+      const data = (await formApi.getValues()) as IotOtaTaskCreateReqVO;
       await createOtaTask(data);
       // 关闭并提示
       await modalApi.close();
