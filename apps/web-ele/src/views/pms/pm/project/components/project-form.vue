@@ -17,10 +17,7 @@ defineOptions({ name: 'PmsProjectForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(
-  () => `${formType.value === 'create' ? '新增' : '编辑'}项目`,
-);
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}项目`);
 const formData = ref<PmsProjectSaveReqVO>(getDefaultFormData());
 
 /** 项目类型说明 */
@@ -60,10 +57,7 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-2',
 });
 
-const [Modal, modalApi] = useVbenModal<{
-  formType: 'create' | 'update';
-  id?: number;
-}>({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   class: 'w-[760px]',
   async onConfirm() {
     // 校验表单
@@ -71,17 +65,17 @@ const [Modal, modalApi] = useVbenModal<{
     if (!valid) return;
     modalApi.lock();
     try {
-      // 提交请求，合并表单值，修改时保留项目详情中的其他字段
+      // 提交请求
       const data = {
         ...formData.value,
         ...(await formApi.getValues()),
       };
-      if (formType.value === 'create') {
-        await createProject(data);
-        ElMessage.success('创建成功');
-      } else {
+      if (data.id) {
         await updateProject(data);
         ElMessage.success('更新成功');
+      } else {
+        await createProject(data);
+        ElMessage.success('创建成功');
       }
       await modalApi.close();
       // 发送操作成功的事件
@@ -93,15 +87,17 @@ const [Modal, modalApi] = useVbenModal<{
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
     const data = modalApi.getData()!;
-    formType.value = data.formType;
     // 重置表单为默认值
-    formData.value = getDefaultFormData();
+    formData.value = { ...getDefaultFormData(), id: data.id };
     await formApi.reset();
     if (data.id) {
       modalApi.lock();
       try {
         formData.value = await getProject(data.id);
         await formApi.setValues(formData.value);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }

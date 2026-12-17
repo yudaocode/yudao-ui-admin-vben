@@ -34,9 +34,9 @@ function handleRefresh() {
 }
 
 /** 新增或编辑公告 */
-function handleForm(formType: 'create' | 'update', id?: number) {
+function handleForm(id?: number) {
   projectAnnouncementFormModalApi
-    .setData({ formType, projectId: props.projectId, id })
+    .setData({ projectId: props.projectId, id })
     .open();
 }
 
@@ -82,7 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         v-if="editable"
         v-access:code="['pms:pm:project:update']"
         type="primary"
-        @click="handleForm('create')"
+        @click="handleForm()"
       >
         发布公告
       </Button>
@@ -114,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '编辑',
               type: 'link',
               auth: ['pms:pm:project:update'],
-              onClick: () => handleForm('update', row.id),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',

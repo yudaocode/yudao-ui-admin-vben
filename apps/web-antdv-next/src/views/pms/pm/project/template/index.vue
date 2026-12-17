@@ -31,8 +31,8 @@ function handleRefresh() {
 }
 
 /** 新增或编辑项目模板 */
-function handleForm(formType: 'create' | 'update', id?: number) {
-  projectTemplateFormModalApi.setData({ formType, id }).open();
+function handleForm(id?: number) {
+  projectTemplateFormModalApi.setData({ id }).open();
 }
 
 /** 删除项目模板 */
@@ -91,7 +91,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:pm:project-template:create'],
-              onClick: () => handleForm('create'),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -115,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['pms:pm:project-template:update'],
-              onClick: () => handleForm('update', row.id),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',

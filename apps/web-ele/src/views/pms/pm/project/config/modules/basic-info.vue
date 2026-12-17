@@ -38,9 +38,7 @@ const [ProjectFormModal, projectFormModalApi] = useVbenModal({
 
 /** 编辑项目 */
 function handleForm() {
-  projectFormModalApi
-    .setData({ formType: 'update', id: props.project.id })
-    .open();
+  projectFormModalApi.setData({ id: props.project.id }).open();
 }
 
 /** 归档项目 */

@@ -53,10 +53,7 @@ const emit = defineEmits<{ success: [] }>();
 
 type ProjectTemplateTab = 'basic' | 'board' | 'itemType' | 'status';
 
-const title = computed(
-  () => `${formType.value === 'create' ? '新增' : '编辑'}项目模板`,
-);
-const formType = ref<'create' | 'update'>('create');
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}项目模板`);
 const activeTab = ref<ProjectTemplateTab>('basic');
 const previousProjectType = ref<number>(PmsProjectType.GENERAL); // 切换前的项目类型
 const formData = ref<PmsProjectTemplateSaveReqVO>(getDefaultFormData());
@@ -601,10 +598,7 @@ function createBoard(
   return { code, name, workItemType, sort, statusCodes };
 }
 
-const [Modal, modalApi] = useVbenModal<{
-  formType: 'create' | 'update';
-  id?: number;
-}>({
+const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   class: 'w-[1100px]',
   onClosed() {
     destroySortables();
@@ -623,12 +617,12 @@ const [Modal, modalApi] = useVbenModal<{
     try {
       // 提交请求
       const data = buildSubmitData();
-      if (formType.value === 'create') {
-        await createProjectTemplate(data);
-        ElMessage.success('创建成功');
-      } else {
+      if (data.id) {
         await updateProjectTemplate(data);
         ElMessage.success('更新成功');
+      } else {
+        await createProjectTemplate(data);
+        ElMessage.success('创建成功');
       }
       await modalApi.close();
       // 发送操作成功的事件
@@ -640,15 +634,18 @@ const [Modal, modalApi] = useVbenModal<{
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
     const data = modalApi.getData()!;
-    formType.value = data.formType;
     activeTab.value = 'basic';
     await resetForm();
     if (data.id) {
+      formData.value.id = data.id;
       modalApi.lock();
       try {
         formData.value = await getProjectTemplate(data.id);
         previousProjectType.value = formData.value.projectType;
         await basicFormApi.setValues(formData.value);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }

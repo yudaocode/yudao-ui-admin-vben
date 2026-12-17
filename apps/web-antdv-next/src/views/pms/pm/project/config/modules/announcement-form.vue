@@ -2,8 +2,6 @@
 <script lang="ts" setup>
 import type { PmsProjectAnnouncementSaveReqVO } from '#/api/pms/pm/project/announcement';
 
-import { computed, ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'antdv-next';
@@ -21,11 +19,6 @@ defineOptions({ name: 'PmsProjectAnnouncementForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(
-  () => `${formType.value === 'create' ? '发布' : '编辑'}公告`,
-);
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
-
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -40,7 +33,6 @@ const [Form, formApi] = useVbenForm({
 });
 
 const [Modal, modalApi] = useVbenModal<{
-  formType: 'create' | 'update';
   id?: number;
   projectId: number;
 }>({
@@ -54,12 +46,12 @@ const [Modal, modalApi] = useVbenModal<{
       // 提交请求
       const data =
         (await formApi.getValues()) as PmsProjectAnnouncementSaveReqVO;
-      if (formType.value === 'create') {
-        await createProjectAnnouncement(data);
-        message.success('创建成功');
-      } else {
+      if (data.id) {
         await updateProjectAnnouncement(data);
         message.success('更新成功');
+      } else {
+        await createProjectAnnouncement(data);
+        message.success('创建成功');
       }
       await modalApi.close();
       // 发送操作成功的事件
@@ -71,7 +63,7 @@ const [Modal, modalApi] = useVbenModal<{
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
     const data = modalApi.getData()!;
-    formType.value = data.formType;
+    modalApi.setState({ title: `${data.id ? '编辑' : '发布'}公告` });
     // 重置表单并回填项目编号
     await formApi.setValues({
       id: undefined,
@@ -89,6 +81,9 @@ const [Modal, modalApi] = useVbenModal<{
           content: announcement.content,
           fileUrls: announcement.fileUrls ?? [],
         });
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -98,7 +93,7 @@ const [Modal, modalApi] = useVbenModal<{
 </script>
 
 <template>
-  <Modal :title="title">
+  <Modal>
     <Form class="mx-4" />
   </Modal>
 </template>

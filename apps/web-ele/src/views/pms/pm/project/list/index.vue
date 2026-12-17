@@ -246,8 +246,8 @@ function handleSceneChange(key: number | string) {
 }
 
 /** 新增或编辑项目 */
-function handleForm(formType: 'create' | 'update', id?: number) {
-  projectFormModalApi.setData({ formType, id }).open();
+function handleForm(id?: number) {
+  projectFormModalApi.setData({ id }).open();
 }
 
 /** 打开项目设置 */
@@ -544,7 +544,7 @@ onMounted(async () => {
         <ElButton
           v-access:code="['pms:pm:project:create']"
           type="primary"
-          @click="handleForm('create')"
+          @click="handleForm()"
         >
           新建项目
         </ElButton>
