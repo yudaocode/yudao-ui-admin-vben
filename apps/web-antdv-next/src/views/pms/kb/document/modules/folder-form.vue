@@ -2,8 +2,6 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeFolderSaveReqVO } from '#/api/pms/kb/content/folder';
 
-import { computed, ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'antdv-next';
@@ -20,11 +18,6 @@ import { useFolderFormSchema } from '../data';
 defineOptions({ name: 'PmsKnowledgeFolderForm' });
 
 const emit = defineEmits<{ success: [] }>();
-
-const title = computed(
-  () => `${formType.value === 'create' ? '新建' : '编辑'}文件夹`,
-);
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -49,12 +42,12 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as PmsKnowledgeFolderSaveReqVO;
-      if (formType.value === 'create') {
-        await createKnowledgeFolder(data);
-        message.success('创建成功');
-      } else {
+      if (data.id) {
         await updateKnowledgeFolder(data);
         message.success('更新成功');
+      } else {
+        await createKnowledgeFolder(data);
+        message.success('创建成功');
       }
       await modalApi.close();
       // 发送操作成功的事件
@@ -68,12 +61,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as {
-      formType: 'create' | 'update';
       id?: number;
       libraryId: number;
       parentId: number;
     };
-    formType.value = data.formType;
+    modalApi.setState({ title: `${data.id ? '编辑' : '新建'}文件夹` });
     // 重置表单并回填知识库与上级文件夹
     await formApi.setValues({
       id: undefined,
@@ -92,6 +84,9 @@ const [Modal, modalApi] = useVbenModal({
           parentId: folder.parentId,
           title: folder.title,
         });
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -101,7 +96,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="title">
+  <Modal>
     <Form class="mx-4" />
   </Modal>
 </template>

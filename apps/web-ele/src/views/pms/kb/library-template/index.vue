@@ -32,8 +32,8 @@ function handleRefresh() {
 }
 
 /** 新增或编辑知识库模板 */
-function handleForm(formType: 'create' | 'update', id?: number) {
-  knowledgeLibraryTemplateFormModalApi.setData({ formType, id }).open();
+function handleForm(id?: number) {
+  knowledgeLibraryTemplateFormModalApi.setData({ id }).open();
 }
 
 /** 删除知识库模板 */
@@ -93,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:kb:library-template:create'],
-              onClick: () => handleForm('create'),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -107,7 +107,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['pms:kb:library-template:update'],
-              onClick: () => handleForm('update', row.id),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '删除',

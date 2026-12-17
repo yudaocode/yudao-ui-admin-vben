@@ -112,8 +112,8 @@ function handleGroupChange(key: number | string) {
 }
 
 /** 新增或编辑知识库 */
-function handleForm(formType: 'create' | 'update', id?: number) {
-  knowledgeLibraryFormModalApi.setData({ formType, id }).open();
+function handleForm(id?: number) {
+  knowledgeLibraryFormModalApi.setData({ id }).open();
 }
 
 /** 查看知识库详情 */
@@ -231,7 +231,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['pms:kb:library:create'],
-              onClick: () => handleForm('create'),
+              onClick: () => handleForm(),
             },
             {
               label: '新建分组',
@@ -309,7 +309,7 @@ onMounted(async () => {
             class="!m-0"
             link
             type="primary"
-            @click="handleForm('update', row.id)"
+            @click="handleForm(row.id)"
           >
             编辑
           </ElButton>

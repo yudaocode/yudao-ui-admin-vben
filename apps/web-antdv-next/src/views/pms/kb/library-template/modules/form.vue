@@ -7,7 +7,7 @@ import type {
   PmsKnowledgeLibraryTemplateSaveReqVO,
 } from '#/api/pms/kb/library/template';
 
-import { computed, markRaw, ref } from 'vue';
+import { markRaw, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
@@ -31,10 +31,6 @@ const emit = defineEmits<{ success: [] }>();
 
 type TemplateDocument = PmsKnowledgeLibraryTemplateDocumentSaveReqVO;
 
-const title = computed(
-  () => `${formType.value === 'create' ? '新增' : '编辑'}知识库模板`,
-);
-const formType = ref<'create' | 'update'>('create');
 const documents = ref<TemplateDocument[]>([]);
 const editingDocumentIndex = ref(-1);
 
@@ -215,12 +211,12 @@ const [Modal, modalApi] = useVbenModal({
         ...values,
         documents: documents.value,
       } as PmsKnowledgeLibraryTemplateSaveReqVO;
-      if (formType.value === 'create') {
-        await createKnowledgeLibraryTemplate(data);
-        message.success('新增成功');
-      } else {
+      if (data.id) {
         await updateKnowledgeLibraryTemplate(data);
         message.success('修改成功');
+      } else {
+        await createKnowledgeLibraryTemplate(data);
+        message.success('新增成功');
       }
       await modalApi.close();
       // 发送操作成功的事件
@@ -233,20 +229,20 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       return;
     }
-    const data = modalApi.getData() as {
-      formType: 'create' | 'update';
-      id?: number;
-    };
-    formType.value = data.formType;
+    const data = modalApi.getData() as { id?: number };
+    modalApi.setState({ title: `${data.id ? '编辑' : '新增'}知识库模板` });
     documents.value = [];
     await formApi.resetForm();
-    if (data.formType === 'update' && data.id) {
+    if (data.id) {
       modalApi.lock();
       try {
         const template = await getKnowledgeLibraryTemplate(data.id);
         const { documents: templateDocuments, ...formValues } = template;
         documents.value = templateDocuments;
         await formApi.setValues(formValues);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -275,7 +271,7 @@ const [DocumentModal, documentModalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="title">
+  <Modal>
     <Form class="mx-4" />
     <div class="mx-4 mt-2">
       <div class="mb-2 flex items-center justify-between">

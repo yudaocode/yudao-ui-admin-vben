@@ -275,7 +275,6 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     } else if (command === 'create-folder') {
       knowledgeFolderFormModalApi
         .setData({
-          formType: 'create',
           libraryId: libraryId.value,
           parentId: node.entityId,
         })
@@ -296,7 +295,6 @@ async function handleNodeAction(node: KnowledgeTreeNode, command: string) {
     if (command === 'rename') {
       knowledgeFolderFormModalApi
         .setData({
-          formType: 'update',
           libraryId: libraryId.value,
           parentId: folder.parentId,
           id: folder.id,
@@ -375,7 +373,7 @@ function handleRecycle() {
 /** 处理目录新建命令 */
 function handleCreateCommand(command: 'document' | 'folder' | 'upload') {
   if (command === 'folder') {
-    handleFolderForm('create');
+    handleFolderForm();
     return;
   }
   if (command === 'upload') {
@@ -386,16 +384,14 @@ function handleCreateCommand(command: 'document' | 'folder' | 'upload') {
 }
 
 /** 新增或编辑文件夹 */
-function handleFolderForm(formType: 'create' | 'update') {
+function handleFolderForm(id?: number) {
   knowledgeFolderFormModalApi
     .setData({
-      formType,
       libraryId: libraryId.value,
-      parentId:
-        formType === 'create'
-          ? selectedFolder.value?.id || PmsKnowledgeRootId
-          : PmsKnowledgeRootId,
-      id: formType === 'update' ? selectedFolder.value?.id : undefined,
+      parentId: id
+        ? PmsKnowledgeRootId
+        : selectedFolder.value?.id || PmsKnowledgeRootId,
+      id,
     })
     .open();
 }
@@ -633,7 +629,7 @@ onMounted(getPageData);
               .setData({ id: selectedFolder.permissionId })
               .open()
           "
-          @update="handleFolderForm('update')"
+          @update="handleFolderForm(selectedFolder.id)"
         />
         <KnowledgeLibraryHome
           v-else
