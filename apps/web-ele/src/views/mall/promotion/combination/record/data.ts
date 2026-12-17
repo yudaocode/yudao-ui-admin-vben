@@ -4,6 +4,8 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
+import { getRangePickerDefaultProps } from '#/utils';
+
 /** 列表的搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
@@ -22,13 +24,10 @@ export function useGridFormSchema(): VbenFormSchema[] {
     {
       fieldName: 'createTime',
       label: '创建时间',
-      component: 'DatePicker',
+      component: 'RangePicker',
       componentProps: {
-        type: 'daterange',
-        startPlaceholder: '开始时间',
-        endPlaceholder: '结束时间',
+        ...getRangePickerDefaultProps(),
         clearable: true,
-        valueFormat: 'YYYY-MM-DD HH:mm:ss',
       },
     },
   ];
@@ -64,7 +63,6 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'headNickname',
       title: '开团团长',
       minWidth: 100,
-      formatter: ({ cellValue }) => cellValue || '-',
     },
     {
       field: 'picUrl',

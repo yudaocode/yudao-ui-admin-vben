@@ -58,8 +58,8 @@ export function getRangePickerDefaultProps() {
     ],
     showTime: {
       defaultValue: [
-        dayjs('00:00:00', 'HH:mm:ss'),
-        dayjs('23:59:59', 'HH:mm:ss'),
+        dayjs().startOf('day'),
+        dayjs().endOf('day').millisecond(0),
       ],
       format: 'HH:mm:ss',
     },
