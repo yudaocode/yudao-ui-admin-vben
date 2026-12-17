@@ -42,12 +42,12 @@ const props = withDefaults(defineProps<ImageUploadProps>(), {
   multiple: false,
   showDescription: true,
 });
-const emit = defineEmits([
-  'change',
-  'update:value',
-  'update:modelValue',
-  'delete',
-]);
+const emit = defineEmits<{
+  change: [value: string | string[]];
+  delete: [file: UploadFile];
+  'update:modelValue': [value: string | string[]];
+  'update:value': [value: string | string[]];
+}>();
 const isInnerOperate = ref<boolean>(false);
 const imageAccept = computed(() =>
   props.accept.length > 0 ? props.accept : defaultImageAccepts,

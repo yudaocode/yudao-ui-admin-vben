@@ -42,15 +42,15 @@ const props = withDefaults(defineProps<FileUploadProps>(), {
   showDescription: false,
   showDownloadIcon: true,
 });
-const emit = defineEmits([
-  'change',
-  'update:value',
-  'update:modelValue',
-  'delete',
-  'returnText',
-  'preview',
-  'update:fileSize',
-]);
+const emit = defineEmits<{
+  change: [value: string | string[]];
+  delete: [file: UploadFile];
+  preview: [file: UploadFile];
+  returnText: [content: string];
+  'update:fileSize': [size: number];
+  'update:modelValue': [value: string | string[]];
+  'update:value': [value: string | string[]];
+}>();
 const isInnerOperate = ref<boolean>(false);
 const acceptString = computed(() => getAcceptString(props.accept));
 const limit = computed(() => getUploadLimit(props.maxNumber)); // undefined 表示不限数量

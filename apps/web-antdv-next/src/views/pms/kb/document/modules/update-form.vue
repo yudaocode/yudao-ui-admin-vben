@@ -72,14 +72,15 @@ function handleFileSizeChange(value?: number) {
 /** 文件替换后更新文档内容，并同步扩展名元数据 */
 function handleFileChange(
   updateContent: (value: string) => void,
-  value: string,
+  value: string | string[],
 ) {
-  updateContent(value);
-  if (!value) {
+  const url = Array.isArray(value) ? (value[0] ?? '') : value; // 单文件上传只取唯一地址，清空时为空串
+  updateContent(url);
+  if (!url) {
     return;
   }
   const fileName = decodeURIComponent(
-    value.split('?')[0]!.split('/').pop() || '',
+    url.split('?')[0]!.split('/').pop() || '',
   );
   formApi.setFieldValue(
     'fileType',
