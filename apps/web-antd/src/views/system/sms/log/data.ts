@@ -167,7 +167,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
         channelList.find((channel) => channel.id === cellValue)?.signature ??
         channelList.find((channel) => channel.code === row.channelCode)
           ?.signature ??
-        '-',
+        '',
     },
     {
       field: 'templateId',
