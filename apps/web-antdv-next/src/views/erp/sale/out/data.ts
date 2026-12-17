@@ -210,6 +210,7 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
           value: 'id',
         },
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'totalPrice',
