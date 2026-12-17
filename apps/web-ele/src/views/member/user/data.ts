@@ -63,6 +63,7 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         placeholder: '请输入用户昵称',
       },
+      rules: 'required',
     },
     {
       fieldName: 'avatar',
