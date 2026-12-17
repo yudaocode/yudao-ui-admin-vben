@@ -279,6 +279,7 @@ onMounted(async () => {
             auth: ['trade:order:update'],
             type: 'primary',
             onClick: handleRemark,
+            disabled: detailData.id === undefined,
           },
           {
             label: '发货',
