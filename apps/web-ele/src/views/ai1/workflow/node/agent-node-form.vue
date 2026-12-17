@@ -14,6 +14,7 @@ import {
 import { getSimpleAgentList } from '#/api/ai1/agent';
 
 import NodeReferenceTags from './node-reference-tags.vue';
+import StructuredOutputField from './structured-output-field.vue';
 
 /** AI 工作流：Agent 节点配置 */
 defineOptions({ name: 'AiWorkflowAgentNodeForm' });
@@ -77,6 +78,7 @@ onMounted(async () => {
         placeholder="默认 120"
       />
     </ElFormItem>
+    <StructuredOutputField v-model:config="config" />
     <div class="text-muted-foreground mb-2 text-xs leading-[18px]">
       使用 Agent
       的系统指令、模型与知识库、MCP、技能工具，单次回答，不创建会话、不重试；

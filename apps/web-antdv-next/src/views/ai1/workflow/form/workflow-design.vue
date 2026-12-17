@@ -1,7 +1,12 @@
+<!-- AI 工作流：画布设计。画布编辑、完整校验、按当前画布调试与运行记录；校验、调试、运行记录的入口在设计页顶栏 -->
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
-import type { WorkflowRunDrawerData } from '../run/types';
+import type {
+  WorkflowNodeDebugData,
+  WorkflowRunDrawerData,
+  WorkflowRunRecordData,
+} from '../run/types';
 
 import type { AiWorkflowGraphError } from '#/api/ai1/workflow';
 import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
@@ -18,12 +23,22 @@ import { Alert, Button, message } from 'antdv-next';
 import { validateWorkflow as validateWorkflowApi } from '#/api/ai1/workflow';
 import { validateWorkflowGraph } from '#/views/ai1/workflow/utils';
 
+import WorkflowNodeDebugDialog from '../run/workflow-node-debug-dialog.vue';
 import WorkflowRunDrawer from '../run/workflow-run-drawer.vue';
 import WorkflowRunRecordList from '../run/workflow-run-record-list.vue';
 import WorkflowGraphEditor from './workflow-graph-editor.vue';
 
-/** AI 工作流：设计步骤。画布编辑、运行前完整校验、按当前画布调试与运行记录 */
 defineOptions({ name: 'AiWorkflowDesign' });
+
+defineProps<{
+  fullscreen?: boolean; // 设计页是否全屏
+}>();
+
+const emit = defineEmits<{
+  change: []; // 画布有变化（已防抖）
+  ready: []; // 画布加载完成
+  toggleFullscreen: []; // 切换全屏
+}>();
 
 /** 工作流表单（由 form/index.vue 通过 v-model 传入），用于取编号与名称 */
 const formData = defineModel<Record<string, any>>();
@@ -31,7 +46,7 @@ const formData = defineModel<Record<string, any>>();
 const { hasAccessByCodes } = useAccess();
 
 const graphEditorRef = ref<InstanceType<typeof WorkflowGraphEditor>>(); // 画布编辑器
-const workflowData = inject<Ref<any>>('workflowData')!; // 工作流图，由 form/index.vue 提供，保存时提交
+const workflowData = inject<Ref<any>>('workflowData')!; // 工作流图，由 form/index.vue 提供，画布加载时使用
 const graphErrors = ref<AiWorkflowGraphError[]>([]); // 最近一次运行前校验的错误
 
 const [RunDrawer, runDrawerApi] = useVbenDrawer({
@@ -39,6 +54,10 @@ const [RunDrawer, runDrawerApi] = useVbenDrawer({
 });
 const [RecordModal, recordModalApi] = useVbenModal({
   connectedComponent: WorkflowRunRecordList,
+  destroyOnClose: true,
+});
+const [NodeDebugModal, nodeDebugModalApi] = useVbenModal({
+  connectedComponent: WorkflowNodeDebugDialog,
   destroyOnClose: true,
 });
 
@@ -53,18 +72,18 @@ function getEditorData() {
 
 /**
  * 运行前完整校验：先做前端基础校验；有设计权限时再调用后端 validate 拿完整错误列表。
- * 只有查询、测试权限的只读角色没有 validate 权限，跳过后端校验，由 /run/debug 执行前再校验一次
+ * /run/debug 执行前后端仍会再校验一次
  */
 async function validateBeforeRun(graph: WorkflowGraph) {
-  let errors: AiWorkflowGraphError[];
+  // 有校验权限时以后端的完整校验为准（错误带节点、连线、字段，可以定位）；前端基础校验的错误后端没有报出时追加在后面
+  let errors: AiWorkflowGraphError[] = [];
   const errorMessage = validateWorkflowGraph(graph);
-  if (errorMessage) {
-    errors = [{ message: errorMessage }];
-  } else if (hasAccessByCodes(['ai1:workflow:create', 'ai1:workflow:update'])) {
+  if (hasAccessByCodes(['ai1:workflow:create', 'ai1:workflow:update'])) {
     const result = await validateWorkflowApi({ graph: JSON.stringify(graph) });
     errors = result.valid ? [] : result.errors || [];
-  } else {
-    errors = [];
+  }
+  if (errorMessage && !errors.some((item) => item.message === errorMessage)) {
+    errors = [...errors, { message: errorMessage }];
   }
   graphErrors.value = errors;
   graphEditorRef.value?.markErrors(errors);
@@ -74,12 +93,30 @@ async function validateBeforeRun(graph: WorkflowGraph) {
   return errors.length === 0;
 }
 
+/** 校验当前画布：通过时提示，未通过时列出全部错误并在画布上标红 */
+async function validateGraph() {
+  if (await validateBeforeRun(getEditorData())) {
+    message.success('校验通过');
+  }
+}
+
+/** 运行记录：查看当前工作流的历史运行 */
+function openRecords() {
+  if (!workflowId.value) {
+    return;
+  }
+  recordModalApi
+    .setData({
+      workflowId: workflowId.value,
+      workflowName: formData.value?.name,
+    } satisfies WorkflowRunRecordData)
+    .open();
+}
+
 /** 调试：运行当前画布（可未保存修改）；运行记录需关联已保存的工作流 */
 function openDebug() {
   if (!workflowId.value) {
-    message.warning(
-      '新建的工作流需先保存；保存后在列表中「修改」进入调试，或直接「运行」',
-    );
+    message.warning('新建的工作流需先保存，保存后才能调试');
     return;
   }
   runDrawerApi
@@ -95,13 +132,22 @@ function openDebug() {
     .open();
 }
 
-/** 打开运行记录 */
-function openRecords() {
-  recordModalApi
+/** 单节点试跑：按当前画布（可未保存修改）只执行一个节点；与调试一样需工作流已保存、有调试权限 */
+function openNodeDebug(nodeId: string) {
+  if (!hasAccessByCodes(['ai1:workflow:test'])) {
+    message.warning('没有调试权限，无法试跑节点');
+    return;
+  }
+  if (!workflowId.value) {
+    message.warning('新建的工作流需先保存，保存后才能试跑节点');
+    return;
+  }
+  nodeDebugModalApi
     .setData({
       workflowId: workflowId.value,
-      workflowName: formData.value?.name,
-    })
+      graph: getEditorData(),
+      nodeId,
+    } satisfies WorkflowNodeDebugData)
     .open();
 }
 
@@ -128,55 +174,34 @@ function formatErrorLocation(item: AiWorkflowGraphError) {
   return parts.join(' · ') || '整个工作流';
 }
 
-/** 表单校验：同步画布数据并做基础校验；拓扑、引用等完整校验由后端负责 */
-async function validate() {
-  if (!workflowData.value) {
-    throw new Error('请设计流程');
-  }
-  workflowData.value = getEditorData();
-  const errorMessage = validateWorkflowGraph(workflowData.value);
-  if (errorMessage) {
-    throw new Error(errorMessage);
-  }
-  return true;
-}
-
-defineExpose({ validate });
+/** 供设计页顶栏调用：校验、调试、运行记录、读取画布 */
+defineExpose({ validateGraph, openDebug, openRecords, getData: getEditorData });
 </script>
 
 <template>
-  <div class="relative h-[700px] w-full">
-    <WorkflowGraphEditor ref="graphEditorRef" :graph="workflowData" />
-    <div class="absolute right-8 top-8 z-10 flex items-center gap-2.5">
-      <Button
-        v-if="hasAccessByCodes(['ai1:workflow:query'])"
-        :disabled="!workflowId"
-        @click="openRecords"
-      >
-        <IconifyIcon icon="lucide:list" class="mr-1 inline-block" />
-        运行记录
-      </Button>
-      <Button
-        v-if="hasAccessByCodes(['ai1:workflow:test'])"
-        type="primary"
-        @click="openDebug"
-      >
-        <IconifyIcon icon="lucide:play" class="mr-1 inline-block" />
-        调试
-      </Button>
-    </div>
+  <div class="relative h-full w-full">
+    <WorkflowGraphEditor
+      ref="graphEditorRef"
+      :graph="workflowData"
+      :fullscreen="fullscreen"
+      @ready="emit('ready')"
+      @change="emit('change')"
+      @toggle-fullscreen="emit('toggleFullscreen')"
+      @debug-node="openNodeDebug"
+    />
 
     <!-- 校验未通过：列出全部错误，点击定位到节点；画布中对应节点、连线已标红 -->
     <div
       v-if="graphErrors.length > 0"
-      class="bg-card absolute bottom-4 left-4 z-10 max-h-60 w-[420px] overflow-y-auto rounded-md p-3 shadow-md"
+      class="bg-card border-border absolute bottom-14 left-3 z-10 max-h-60 w-[420px] overflow-y-auto rounded-lg border p-3 shadow-md"
+      data-testid="workflow-graph-errors"
     >
       <div class="mb-2 flex items-center justify-between">
         <span class="text-destructive">
           校验未通过，共 {{ graphErrors.length }} 处问题
         </span>
         <Button type="text" size="small" @click="clearErrors">
-          <IconifyIcon icon="lucide:x" />
+          <IconifyIcon icon="ep:close" />
         </Button>
       </div>
       <Alert
@@ -195,5 +220,7 @@ defineExpose({ validate });
     <RunDrawer />
     <!-- 运行记录：查看当前工作流的历史运行 -->
     <RecordModal />
+    <!-- 单节点试跑：按当前画布只执行一个节点 -->
+    <NodeDebugModal />
   </div>
 </template>

@@ -4,10 +4,12 @@ import type { WorkflowRunRecordData } from './types';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiWorkflowRunRespVO } from '#/api/ai1/workflow/run';
 
+import { nextTick } from 'vue';
+
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { isAiWorkflowRunning, isAiWorkflowWaiting } from '@vben/constants';
 
-import { message } from 'antdv-next';
+import { message, Tag } from 'antdv-next';
 
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getWorkflowRunPage, stopWorkflowRun } from '#/api/ai1/workflow/run';
@@ -34,6 +36,10 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({
       title: data.workflowName ? `运行记录：${data.workflowName}` : '运行记录',
     });
+    // 查看全部运行时展示工作流列
+    if (!data.workflowId) {
+      nextTick(() => gridApi.grid?.showColumn('workflowName'));
+    }
   },
 });
 
@@ -53,7 +59,6 @@ async function handleStop(row: AiWorkflowRunRespVO) {
     await stopWorkflowRun(row.id);
     message.success('已停止');
   } catch {
-    // 错误已由请求拦截器提示（例如该运行已结束），这里不再抛出
   } finally {
     await gridApi.query();
   }
@@ -94,16 +99,22 @@ const [Grid, gridApi] = useVbenVxeGrid({
 </script>
 
 <template>
-  <Modal class="w-[960px]">
+  <Modal class="w-[1080px]">
     <DetailModal @finished="gridApi.query()" />
     <Grid>
+      <template #version="{ row }">
+        <Tag v-if="row.version" color="success">
+正式运行 v{{ row.version }}
+</Tag>
+        <Tag v-else>草稿调试</Tag>
+      </template>
       <template #actions="{ row }">
         <TableAction
           :actions="[
             {
               label: '详情',
               type: 'link',
-              auth: ['ai1:workflow:query'],
+              auth: ['ai1:workflow:query', 'ai1:workflow:manage'],
               onClick: handleDetail.bind(null, row),
             },
             {

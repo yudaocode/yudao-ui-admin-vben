@@ -22,6 +22,19 @@ export function useGridFormSchema(): VbenFormSchema[] {
       },
     },
     {
+      fieldName: 'debug',
+      label: '运行类型',
+      component: 'Select',
+      componentProps: {
+        options: [
+          { label: '正式运行', value: false },
+          { label: '草稿调试', value: true },
+        ],
+        placeholder: '全部',
+        allowClear: true,
+      },
+    },
+    {
       fieldName: 'startTime',
       label: '开始时间',
       component: 'RangePicker',
@@ -40,6 +53,20 @@ export function useGridColumns(): VxeTableGridOptions<AiWorkflowRunRespVO>['colu
       field: 'id',
       title: '运行编号',
       minWidth: 130,
+    },
+    {
+      field: 'workflowName',
+      title: '工作流',
+      minWidth: 140,
+      visible: false,
+      formatter: ({ row }) => row.workflowName || `#${row.workflowId}`,
+    },
+    {
+      field: 'version',
+      title: '运行类型',
+      width: 130,
+      align: 'center',
+      slots: { default: 'version' },
     },
     {
       field: 'status',

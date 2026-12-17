@@ -8,6 +8,7 @@ import { Form, Input, InputNumber } from 'ant-design-vue';
 import { ModelSelect } from '#/views/ai1/model/components';
 
 import NodeReferenceTags from './node-reference-tags.vue';
+import StructuredOutputField from './structured-output-field.vue';
 
 /** AI 工作流：大模型节点配置 */
 defineOptions({ name: 'AiWorkflowLlmNodeForm' });
@@ -97,6 +98,7 @@ function handleInsert(reference: string) {
         />
       </Form.Item>
     </div>
+    <StructuredOutputField v-model:config="config" />
     <div class="text-muted-foreground text-xs">
       输出：<code v-pre>{{ 节点编号.text }}</code>（模型回复）、<code v-pre>{{ 节点编号.usage.totalTokens }}</code>
     </div>

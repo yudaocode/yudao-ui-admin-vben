@@ -7,6 +7,7 @@ export interface AiWorkflowRunRespVO {
   id: number; // 运行编号
   workflowId: number; // 工作流编号
   workflowName?: null | string; // 当前工作流名称；已删除时为空
+  version?: null | number; // 版本号：正式运行使用的工作流版本；为空表示草稿调试
   status: number; // 运行状态，见 AiWorkflowRunStatusEnum
   userId?: null | number; // 触发用户编号
   inputs?: null | Record<string, any>; // 调用参数；分页不返回
@@ -46,7 +47,24 @@ export interface AiWorkflowRunDebugReqVO {
   inputs: Record<string, any>; // 开始节点参数
 }
 
-/** 手动运行：运行已保存的工作流定义 */
+/** 单节点试跑：按当前画布只执行一个节点，上游输出手填；不落运行记录 */
+export interface AiWorkflowNodeDebugReqVO {
+  workflowId: number | string; // 工作流编号，工作流需已保存
+  graph: string; // 当前画布的图 JSON
+  nodeKey: string; // 试跑的节点编号
+  state: Record<string, any>; // 手填的上游输出：key 为节点编号，value 为该节点的输出
+}
+
+/** 单节点试跑结果 */
+export interface AiWorkflowNodeDebugRespVO {
+  status: number; // 节点状态，见 AiWorkflowNodeRunStatusEnum：成功或失败
+  inputs?: null | Record<string, any>; // 解析引用后的输入
+  outputs?: null | Record<string, any>; // 输出，仅成功时有值
+  errorMessage?: null | string; // 失败原因
+  duration: number; // 耗时，单位：毫秒
+}
+
+/** 正式运行：运行工作流的线上版本 */
 export interface AiWorkflowRunCreateReqVO {
   workflowId: number | string; // 工作流编号
   inputs: Record<string, any>; // 开始节点参数
@@ -64,6 +82,7 @@ export interface AiWorkflowRunConfirmReqVO {
 export interface AiWorkflowRunPageReqVO extends PageParam {
   workflowId?: number; // 工作流编号
   status?: number; // 状态，参见 AiWorkflowRunStatusEnum 枚举
+  debug?: boolean; // 是否草稿调试：true 只查草稿调试，false 只查正式运行
   startTime?: string[]; // 开始时间
 }
 
@@ -72,7 +91,15 @@ export function debugWorkflowRun(data: AiWorkflowRunDebugReqVO) {
   return requestClient.post<number>('/ai1/workflow/run/debug', data);
 }
 
-/** 手动运行已保存的工作流，返回运行编号 */
+/** 单节点试跑，同步返回这个节点的输入输出 */
+export function debugWorkflowNode(data: AiWorkflowNodeDebugReqVO) {
+  return requestClient.post<AiWorkflowNodeDebugRespVO>(
+    '/ai1/workflow/run/debug-node',
+    data,
+  );
+}
+
+/** 正式运行工作流的线上版本，返回运行编号 */
 export function createWorkflowRun(data: AiWorkflowRunCreateReqVO) {
   return requestClient.post<number>('/ai1/workflow/run/create', data);
 }

@@ -1,0 +1,109 @@
+<!-- AI 工作流：渠道消息节点配置。往消息渠道（飞书、钉钉、企业微信、邮件等）推送一条消息 -->
+<script lang="ts" setup>
+import type { AiChannelRespVO } from '#/api/ai1/channel';
+
+import { onMounted, ref } from 'vue';
+
+import { AiWorkflowNodeTypeEnum, DICT_TYPE } from '@vben/constants';
+import { getDictLabel } from '@vben/hooks';
+
+import {
+  Form,
+  FormItem,
+  Input,
+  InputNumber,
+  Select,
+  TextArea,
+} from 'antdv-next';
+
+import { getSimpleChannelList } from '#/api/ai1/channel';
+import { WORKFLOW_TOOL_TIMEOUTS } from '#/views/ai1/workflow/utils';
+
+import NodeReferenceTags from './node-reference-tags.vue';
+
+defineOptions({ name: 'AiWorkflowChannelNodeForm' });
+
+defineProps<{
+  references: string[]; // 可引用变量
+}>();
+
+const config = defineModel<Record<string, any>>('config', { required: true });
+
+const timeout = WORKFLOW_TOOL_TIMEOUTS[AiWorkflowNodeTypeEnum.CHANNEL]!;
+const channels = ref<AiChannelRespVO[]>([]);
+const loading = ref(false);
+const focusedField = ref<'content' | 'title'>('content');
+
+/** 点击变量：追加到最近聚焦的标题或内容 */
+function handleInsert(reference: string) {
+  const field = focusedField.value;
+  config.value[field] = (config.value[field] || '') + reference;
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true;
+  try {
+    channels.value = await getSimpleChannelList();
+  } finally {
+    loading.value = false;
+  }
+});
+</script>
+
+<template>
+  <Form layout="vertical">
+    <FormItem label="消息渠道" required>
+      <Select
+        v-model:value="config.channelId"
+        class="w-full"
+        placeholder="请选择消息渠道"
+        show-search
+        option-filter-prop="label"
+        :loading="loading"
+        :options="
+          channels.map((item) => ({
+            label: `${item.name}（${getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, item.type)}）`,
+            value: item.id,
+          }))
+        "
+        data-testid="workflow-channel-select"
+      />
+      <div class="text-muted-foreground mt-1 text-xs leading-[18px]">
+        列出你自己的、已启用的消息渠道；运行时按发起用户校验，其他人运行这个工作流时不能使用你的渠道
+      </div>
+    </FormItem>
+    <FormItem label="标题">
+      <Input
+        v-model:value="config.title"
+        placeholder="可选，例如：{{start.title}}"
+        :maxlength="200"
+        @focus="focusedField = 'title'"
+      />
+    </FormItem>
+    <FormItem label="消息内容" required>
+      <TextArea
+        v-model:value="config.content"
+        :rows="6"
+        placeholder="例如：{{llm_1.text}}"
+        @focus="focusedField = 'content'"
+      />
+    </FormItem>
+    <FormItem label="超时（秒）">
+      <InputNumber
+        v-model:value="config.timeoutSeconds"
+        class="!w-full"
+        :min="1"
+        :max="timeout.max"
+        :precision="0"
+        :placeholder="`默认 ${timeout.default}`"
+      />
+    </FormItem>
+    <div class="text-muted-foreground text-xs leading-[18px]">
+      推送失败时节点失败，不重试；输出：<code v-pre>{{
+        节点编号.success
+      }}</code>
+    </div>
+    <NodeReferenceTags :references="references" @insert="handleInsert" />
+  </Form>
+</template>

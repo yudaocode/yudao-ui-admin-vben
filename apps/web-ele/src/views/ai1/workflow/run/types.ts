@@ -17,11 +17,18 @@ export interface WorkflowRunDrawerData {
 
 /** 运行记录弹窗的打开参数 */
 export interface WorkflowRunRecordData {
-  workflowId: number | string; // 工作流编号
+  workflowId?: number | string; // 工作流编号；为空时查看全部（工作流管理）
   workflowName?: string; // 工作流名称，展示在标题中
 }
 
 /** 运行详情弹窗的打开参数 */
 export interface WorkflowRunDetailData {
   runId: number | string; // 运行编号
+}
+
+/** 单节点试跑弹窗的打开参数 */
+export interface WorkflowNodeDebugData {
+  workflowId: number | string; // 工作流编号，工作流需已保存
+  graph: WorkflowGraph; // 当前画布图，可未保存修改
+  nodeId: string; // 试跑的节点编号
 }
