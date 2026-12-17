@@ -74,14 +74,9 @@ function handleStatusTabChange(key: number | string) {
   getStatusCounts();
 }
 
-/** 新增 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 */
-function handleEdit(row: HrmRecruitPostRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑招聘职位 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 详情 */
@@ -193,7 +188,7 @@ onMounted(getStatusCounts);
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:recruit:post:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -211,7 +206,7 @@ onMounted(getStatusCounts);
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:recruit:post:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: isRecruiting(row) ? '停止招聘' : '重新招聘',
