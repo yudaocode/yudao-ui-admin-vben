@@ -73,9 +73,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formRef.value?.validate();
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03StudentErpSaveReqVO;
     try {
+      // 提交表单
+      const data = formData.value as Demo03StudentErpSaveReqVO;
       await (formData.value?.id
         ? updateDemo03Student(data)
         : createDemo03Student(data));

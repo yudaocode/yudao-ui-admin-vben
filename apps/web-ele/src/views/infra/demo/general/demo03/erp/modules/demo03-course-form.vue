@@ -41,9 +41,9 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value?.validate();
 
     modalApi.lock();
-    // 提交表单
-    const data = formData.value as Demo03Course;
     try {
+      // 提交表单
+      const data = formData.value as Demo03Course;
       await (formData.value?.id
         ? updateDemo03Course(data)
         : createDemo03Course(data));
