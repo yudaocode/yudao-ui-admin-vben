@@ -1,13 +1,12 @@
 <!-- 表单构建页 -->
 <script setup lang="ts">
 // oxlint-disable no-useless-escape
-import { onMounted, ref, unref } from 'vue';
+import { onMounted, ref, shallowRef, unref } from 'vue';
 
 import { Page, useVbenModal } from '@vben/common-ui';
 import { isString } from '@vben/utils';
 
 import FcDesigner from '@form-create/antd-designer';
-import formCreate from '@form-create/antdv-next';
 import { useClipboard } from '@vueuse/core';
 import { Button, message } from 'antdv-next';
 import hljs from 'highlight.js';
@@ -19,13 +18,20 @@ import { useFcDesigner } from '#/plugins/form-create/designer';
 
 import 'highlight.js/styles/github.css';
 
+/** 表单设计器实例：设计器基于 ant-design-vue，规则和配置类型从实例方法推导 */
+type DesignerInstance = InstanceType<typeof FcDesigner>;
+/** 设计器的表单配置 */
+type DesignerOption = ReturnType<DesignerInstance['getOption']>;
+/** 设计器的渲染规则 */
+type DesignerRule = ReturnType<DesignerInstance['getRule']>;
+
 defineOptions({ name: 'InfraBuild' });
 
 useFcDesigner(); // 按需安装表单设计器，需在渲染设计器之前
 
 const [Modal, modalApi] = useVbenModal();
 
-const designer = ref(); // 表单设计器
+const designer = ref<DesignerInstance>(); // 表单设计器
 
 const designerConfig = ref({
   switchType: [], // 是否可以切换组件类型,或者可以相互切换的字段
@@ -59,7 +65,7 @@ const designerConfig = ref({
 const dialogVisible = ref(false);
 const dialogTitle = ref('');
 const formType = ref(-1); // 表单的类型：0 - 生成 JSON；1 - 生成 Options；2 - 生成组件
-const formData = ref('');
+const formData = shallowRef<DesignerOption | DesignerRule | string>('');
 useFormCreateDesigner(designer); // 表单设计器增强
 
 /** 打开弹窗 */
@@ -71,6 +77,7 @@ function openModel(title: string) {
 
 /** 生成 JSON */
 function showJson() {
+  if (!designer.value) return;
   openModel('生成 JSON');
   formType.value = 0;
   formData.value = designer.value.getRule();
@@ -78,6 +85,7 @@ function showJson() {
 
 /** 生成 Options */
 function showOption() {
+  if (!designer.value) return;
   openModel('生成 Options');
   formType.value = 1;
   formData.value = designer.value.getOption();
@@ -85,15 +93,17 @@ function showOption() {
 
 /** 生成组件 */
 function showTemplate() {
+  if (!designer.value) return;
   openModel('生成组件');
   formType.value = 2;
-  formData.value = makeTemplate();
+  formData.value = makeTemplate(
+    designer.value.getJson(),
+    designer.value.getOption(),
+  );
 }
 
-/** 拼接组件模板代码 */
-function makeTemplate() {
-  const rule = designer.value.getRule();
-  const opt = designer.value.getOption();
+/** 拼接组件模板代码：ruleJson 用设计器自带的 getJson 序列化规则 */
+function makeTemplate(ruleJson: string, opt: DesignerOption) {
   return `<template>
     <form-create
       v-model:api="fApi"
@@ -107,7 +117,7 @@ function makeTemplate() {
     const rule = ref('')
     const option = ref('')
     const init = () => {
-      rule.value = formCreate.parseJson('${formCreate.toJson(rule).replaceAll('\\', String.raw`\\`)}')
+      rule.value = formCreate.parseJson('${ruleJson.replaceAll('\\', String.raw`\\`)}')
       option.value = formCreate.parseJson('${JSON.stringify(opt, null, 2)}')
     }
     const onSubmit = (formData) => {
@@ -118,7 +128,7 @@ function makeTemplate() {
 }
 
 /** 复制代码 */
-async function copy(text: string) {
+async function copy(text: DesignerOption | DesignerRule | string) {
   const textToCopy = JSON.stringify(text, null, 2);
   const { copy, copied, isSupported } = useClipboard({ source: textToCopy });
   if (isSupported) {
@@ -132,7 +142,7 @@ async function copy(text: string) {
 }
 
 /** 代码高亮 */
-function highlightedCode(code: string) {
+function highlightedCode(code: DesignerOption | DesignerRule | string) {
   // 处理语言和代码
   let language = 'json';
   if (formType.value === 2) {

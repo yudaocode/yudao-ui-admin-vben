@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { Api } from '@form-create/element-ui';
+
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BpmTaskRespVO } from '#/api/bpm/task';
 
@@ -97,9 +99,7 @@ function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
-// TODO @jason：是不是要 const formRef = ref<formCreate>();
-
-const formRef = ref();
+const formRef = ref<{ fapi: Api }>(); // 表单预览：FormCreate 组件实例上的表单 API
 const taskForm = ref<TaskForm>({
   rule: [],
   option: {},

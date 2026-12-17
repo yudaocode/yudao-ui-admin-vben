@@ -43,9 +43,6 @@ const xmlString = inject('processData') as Ref;
 const modelData = inject('modelData') as Ref;
 
 const modeler = shallowRef();
-// TODO @AI：和对应的 antd 文件，略微有点不一样；
-// @ts-expect-error unused
-const processDesigner = ref();
 const controlForm = ref({
   simulation: true,
   labelEditing: false,
@@ -107,7 +104,6 @@ onBeforeUnmount(() => {
       :value="xmlString"
       v-bind="controlForm"
       keyboard
-      ref="processDesigner"
       @init-finished="initModeler"
       :additional-model="controlForm.additionalModel"
       :model="model"

@@ -50,7 +50,7 @@ const replyList = ref<OaDiscussionReplyRespVO[]>([]); // 回复列表
 const replyTotal = ref(0); // 主回复总数，用于楼层分页
 const replyContent = ref(''); // 回复内容
 const replyVisible = ref(false); // 主回复输入框是否显示
-const replyInputRef = ref(); // 主回复输入框
+const replyInputRef = ref<{ $el: HTMLElement; focus: () => void }>(); // 主回复输入框：ant-design-vue 的 Textarea 类型未声明暴露的 focus
 const replyRootId = ref<number>(); // 被回复对象所属楼层
 const expandedReplies = reactive<Record<number, boolean>>({}); // 楼层评论展开状态，默认收起
 const replyTarget = ref<OaDiscussionReplyRespVO>(); // 被回复对象

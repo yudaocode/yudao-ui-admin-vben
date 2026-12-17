@@ -37,7 +37,7 @@ const attachmentUrls = defineModel<string[]>('attachmentUrls', {
 const webSearch = defineModel<boolean>('webSearch', { required: true }); // 是否联网搜索
 const reasoningLevel = defineModel<string>('reasoningLevel'); // 本轮思考档位
 
-const inputRef = ref();
+const inputRef = ref<{ focus: () => void }>(); // 消息输入框：ant-design-vue 的 TextArea 类型未声明暴露的 focus
 const fileUploadRef = ref<InstanceType<typeof SessionFileUpload>>(); // 附件上传
 const canSend = computed(
   () => !props.disabled && !props.streaming && !!prompt.value.trim(),
