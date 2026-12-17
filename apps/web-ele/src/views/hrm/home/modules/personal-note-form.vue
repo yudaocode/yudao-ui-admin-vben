@@ -66,10 +66,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values =
-      (await formApi.getValues()) as HrmEmployeePersonalNoteCreateReqVO;
     try {
+      // 提交表单
+      const values =
+        (await formApi.getValues()) as HrmEmployeePersonalNoteCreateReqVO;
       await createEmployeePersonalNote({
         content: values.content,
         reminderTime: Number(values.reminderTime),

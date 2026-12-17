@@ -43,14 +43,14 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: HrmRecruitChannelRespVO = {
-      id: values.id,
-      name: values.name,
-      sort: values.sort,
-      remark: values.remark,
-    };
     try {
+      const values = await formApi.getValues();
+      const data: HrmRecruitChannelRespVO = {
+        id: values.id,
+        name: values.name,
+        sort: values.sort,
+        remark: values.remark,
+      };
       await (formData.value?.id
         ? updateRecruitChannel(data)
         : createRecruitChannel(data));

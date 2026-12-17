@@ -48,21 +48,21 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const payload: HrmRecruitInterviewRespVO = {
-      id: interviewId.value,
-      candidateId: candidateIds.value[0],
-      type: values.type,
-      interviewTime: values.interviewTime
-        ? Number(values.interviewTime)
-        : undefined,
-      interviewEmployeeId: values.interviewEmployeeId,
-      otherInterviewEmployeeIds: values.otherInterviewEmployeeIds ?? [],
-      address: values.address,
-      remark: values.remark,
-    };
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const payload: HrmRecruitInterviewRespVO = {
+        id: interviewId.value,
+        candidateId: candidateIds.value[0],
+        type: values.type,
+        interviewTime: values.interviewTime
+          ? Number(values.interviewTime)
+          : undefined,
+        interviewEmployeeId: values.interviewEmployeeId,
+        otherInterviewEmployeeIds: values.otherInterviewEmployeeIds ?? [],
+        address: values.address,
+        remark: values.remark,
+      };
       if (formType.value === 'update') {
         await updateRecruitInterview(payload);
         message.success($t('ui.actionMessage.operationSuccess'));

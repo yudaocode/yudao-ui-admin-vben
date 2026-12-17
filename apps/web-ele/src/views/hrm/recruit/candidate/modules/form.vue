@@ -42,10 +42,10 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const data = (await formApi.getValues()) as HrmRecruitCandidateRespVO;
-    data.resumeUrls ??= [];
     try {
+      // 提交表单
+      const data = (await formApi.getValues()) as HrmRecruitCandidateRespVO;
+      data.resumeUrls ??= [];
       await (formData.value?.id
         ? updateRecruitCandidate(data)
         : createRecruitCandidate(data));

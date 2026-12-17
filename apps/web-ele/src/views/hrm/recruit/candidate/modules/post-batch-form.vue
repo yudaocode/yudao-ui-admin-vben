@@ -31,9 +31,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const hasSuccess = await executeBatch(
         candidateIds.value.map((id) =>
           updateRecruitCandidatePost({ id, postId: values.postId }),

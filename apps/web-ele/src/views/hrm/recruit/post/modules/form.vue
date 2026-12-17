@@ -75,23 +75,23 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data: HrmRecruitPostRespVO = {
-      ...(values as HrmRecruitPostRespVO),
-      postName: values.postName,
-      minSalary: values.salaryNegotiable
-        ? SALARY_NEGOTIABLE_VALUE
-        : values.minSalary,
-      maxSalary: values.salaryNegotiable
-        ? SALARY_NEGOTIABLE_VALUE
-        : values.maxSalary,
-      salaryUnit: values.salaryNegotiable
-        ? SALARY_NEGOTIABLE_UNIT_VALUE
-        : values.salaryUnit,
-      minAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.minAge,
-      maxAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.maxAge,
-      interviewEmployeeIds: values.interviewEmployeeIds ?? [],
-    };
     try {
+      const data: HrmRecruitPostRespVO = {
+        ...(values as HrmRecruitPostRespVO),
+        postName: values.postName,
+        minSalary: values.salaryNegotiable
+          ? SALARY_NEGOTIABLE_VALUE
+          : values.minSalary,
+        maxSalary: values.salaryNegotiable
+          ? SALARY_NEGOTIABLE_VALUE
+          : values.maxSalary,
+        salaryUnit: values.salaryNegotiable
+          ? SALARY_NEGOTIABLE_UNIT_VALUE
+          : values.salaryUnit,
+        minAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.minAge,
+        maxAge: values.ageUnlimited ? AGE_UNLIMITED_VALUE : values.maxAge,
+        interviewEmployeeIds: values.interviewEmployeeIds ?? [],
+      };
       await (formData.value?.id
         ? updateRecruitPost(data)
         : createRecruitPost(data));

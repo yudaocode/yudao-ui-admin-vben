@@ -43,9 +43,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
     try {
+      // 提交表单
+      const values = await formApi.getValues();
       const ids = await getCleanRecruitCandidateIdList(
         values.statuses,
         values.days,

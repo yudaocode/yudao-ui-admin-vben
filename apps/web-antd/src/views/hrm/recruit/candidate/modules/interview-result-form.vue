@@ -39,13 +39,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const result = cancelMode.value
-      ? HrmRecruitInterviewResult.CANCELED
-      : values.result;
-    const canceled = result === HrmRecruitInterviewResult.CANCELED;
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const result = cancelMode.value
+        ? HrmRecruitInterviewResult.CANCELED
+        : values.result;
+      const canceled = result === HrmRecruitInterviewResult.CANCELED;
       await updateRecruitInterviewResult({
         id: interviewId.value,
         result,
