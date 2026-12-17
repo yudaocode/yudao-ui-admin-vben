@@ -10,13 +10,10 @@ import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 
 /** 姓名拼音首字母选项 */
-const ALPHABET_OPTIONS = [
-  { label: '全部', value: '' },
-  ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
-    label: value,
-    value,
-  })),
-];
+const ALPHABET_OPTIONS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
+  label: value,
+  value,
+}));
 
 /** 联系人性别选项 */
 const SEX_OPTIONS = [
