@@ -55,6 +55,7 @@ export function useFormSchema(): VbenFormSchema[] {
         multiple: true,
         maxNumber: 5,
       },
+      rules: 'selectRequired',
     },
     {
       fieldName: 'status',

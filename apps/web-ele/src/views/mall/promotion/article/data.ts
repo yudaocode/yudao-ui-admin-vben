@@ -98,6 +98,7 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '商品关联',
       component: 'Input',
       formItemClass: 'col-span-2',
+      rules: 'selectRequired',
     },
     {
       fieldName: 'sort',

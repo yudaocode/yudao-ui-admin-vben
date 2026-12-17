@@ -97,6 +97,7 @@ export function useFormSchema(): VbenFormSchema[] {
         step: 0.01,
         placeholder: '用户每次砍价的最小金额',
       },
+      rules: 'required',
     },
     {
       fieldName: 'randomMaxPrice',
@@ -109,6 +110,7 @@ export function useFormSchema(): VbenFormSchema[] {
         step: 0.01,
         placeholder: '用户每次砍价的最大金额',
       },
+      rules: 'required',
     },
     {
       fieldName: 'spuId',
