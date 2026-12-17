@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { FormInstance } from 'element-plus';
-
 import type { Demo03Grade } from '#/api/infra/demo/demo03/erp';
 
 import { h, nextTick, onMounted, reactive, ref, watch } from 'vue';
@@ -8,18 +6,9 @@ import { h, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { confirm, ContentWrap, useVbenModal } from '@vben/common-ui';
 import { Plus, Trash2 } from '@vben/icons';
 import { useTableToolbar, VbenVxeTableToolbar } from '@vben/plugins/vxe-table';
-import { cloneDeep, formatDateTime, isEmpty } from '@vben/utils';
+import { formatDateTime, isEmpty } from '@vben/utils';
 
-import {
-  ElButton,
-  ElDatePicker,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElLoading,
-  ElMessage,
-  ElPagination,
-} from 'element-plus';
+import { ElButton, ElLoading, ElMessage, ElPagination } from 'element-plus';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 import {
@@ -93,27 +82,10 @@ function handleRowCheckboxChange({ records }: { records: Demo03Grade[] }) {
 const loading = ref(true);
 const list = ref<Demo03Grade[]>([]);
 const total = ref(0);
-const queryFormRef = ref<FormInstance>();
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
-  studentId: undefined,
-  name: undefined,
-  teacher: undefined,
-  createTime: undefined,
 });
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.pageNo = 1;
-  getList();
-}
-
-/** 重置按钮操作 */
-function resetQuery() {
-  queryFormRef.value?.resetFields();
-  handleQuery();
-}
 
 /** 查询列表 */
 async function getList() {
@@ -125,12 +97,10 @@ async function getList() {
       total.value = 0;
       return;
     }
-    const params = cloneDeep(queryParams) as any;
-    if (params.createTime && Array.isArray(params.createTime)) {
-      params.createTime = (params.createTime as string[]).join(',');
-    }
-    params.studentId = props.studentId;
-    const data = await getDemo03GradePage(params);
+    const data = await getDemo03GradePage({
+      ...queryParams,
+      studentId: props.studentId,
+    });
     list.value = data.list;
     total.value = data.total;
   } finally {
@@ -143,12 +113,13 @@ watch(
   () => props.studentId,
   async () => {
     checkedIds.value = [];
+    queryParams.pageNo = 1;
     await nextTick();
     await getList();
   },
 );
 
-const { hiddenSearchBar, tableToolbarRef, tableRef } = useTableToolbar();
+const { tableToolbarRef, tableRef } = useTableToolbar();
 function setTableToolbarRef(el: any) {
   tableToolbarRef.value = el;
 }
@@ -164,64 +135,10 @@ onMounted(getList);
 <template>
   <FormModal @success="getList" />
   <div class="h-[600px]">
-    <ContentWrap v-if="!hiddenSearchBar">
-      <!-- 搜索工作栏 -->
-      <ElForm :model="queryParams" ref="queryFormRef" inline>
-        <ElFormItem label="学生编号">
-          <ElInput
-            v-model="queryParams.studentId"
-            placeholder="请输入学生编号"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="名字">
-          <ElInput
-            v-model="queryParams.name"
-            placeholder="请输入名字"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="班主任">
-          <ElInput
-            v-model="queryParams.teacher"
-            placeholder="请输入班主任"
-            clearable
-            @keyup.enter="handleQuery"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem label="创建时间">
-          <ElDatePicker
-            v-model="queryParams.createTime"
-            type="daterange"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            :default-time="[new Date('1 00:00:00'), new Date('1 23:59:59')]"
-            range-separator="至"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-            class="!w-[240px]"
-          />
-        </ElFormItem>
-        <ElFormItem>
-          <ElButton class="ml-2" @click="resetQuery"> 重置 </ElButton>
-          <ElButton class="ml-2" @click="handleQuery" type="primary">
-            搜索
-          </ElButton>
-        </ElFormItem>
-      </ElForm>
-    </ContentWrap>
-
     <!-- 列表 -->
     <ContentWrap title="学生">
       <template #extra>
-        <VbenVxeTableToolbar
-          :ref="setTableToolbarRef"
-          v-model:hidden-search="hiddenSearchBar"
-        >
+        <VbenVxeTableToolbar :ref="setTableToolbarRef" :search="false">
           <ElButton
             class="ml-2"
             :icon="h(Plus)"
