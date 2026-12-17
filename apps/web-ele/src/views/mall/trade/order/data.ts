@@ -290,6 +290,7 @@ export function useRemarkFormSchema(): VbenFormSchema[] {
         type: 'textarea',
         rows: 3,
       },
+      rules: 'required',
     },
   ];
 }
