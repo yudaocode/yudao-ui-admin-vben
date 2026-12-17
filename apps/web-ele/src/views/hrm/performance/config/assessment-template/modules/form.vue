@@ -25,7 +25,6 @@ const emit = defineEmits(['success']);
 
 const configData = ref<HrmPerformanceAssessmentTemplateRespVO>(createDefault());
 const configEditorRef = ref<InstanceType<typeof ConfigEditor>>();
-const formType = ref<'create' | 'update'>('create');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 112 },
@@ -40,15 +39,15 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     if (!configEditorRef.value?.validate()) return;
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: HrmPerformanceAssessmentTemplateRespVO = {
-      ...configData.value,
-      ...values,
-    };
     try {
-      await (formType.value === 'create'
-        ? createPerformanceAssessmentTemplate(data)
-        : updatePerformanceAssessmentTemplate(data));
+      const values = await formApi.getValues();
+      const data: HrmPerformanceAssessmentTemplateRespVO = {
+        ...configData.value,
+        ...values,
+      };
+      await (data.id
+        ? updatePerformanceAssessmentTemplate(data)
+        : createPerformanceAssessmentTemplate(data));
       await modalApi.close();
       emit('success');
       ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -58,16 +57,16 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
-    const payload = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = payload?.type || 'create';
+    const payload = modalApi.getData() as { id?: number };
     if (payload?.id) {
+      configData.value = { ...createDefault(), id: payload.id };
       modalApi.lock();
       try {
         configData.value = await getPerformanceAssessmentTemplate(payload.id);
         await formApi.setValues(configData.value);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -93,9 +92,9 @@ function createDefault(): HrmPerformanceAssessmentTemplateRespVO {
 <template>
   <Modal
     :title="
-      formType === 'create'
-        ? $t('ui.actionTitle.create', ['考核指标模板'])
-        : $t('ui.actionTitle.edit', ['考核指标模板'])
+      configData.id
+        ? $t('ui.actionTitle.edit', ['考核指标模板'])
+        : $t('ui.actionTitle.create', ['考核指标模板'])
     "
     class="w-[1120px]"
   >

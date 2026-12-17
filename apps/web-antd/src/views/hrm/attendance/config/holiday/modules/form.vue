@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
@@ -18,7 +16,6 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'HrmAttendanceHolidayForm' });
 
 const emit = defineEmits(['success']);
-const formType = ref<'create' | 'update'>('create');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 88 },
@@ -34,9 +31,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      await (formType.value === 'create'
-        ? createAttendanceHoliday(values as any)
-        : updateAttendanceHoliday(values as any));
+      await (values.id
+        ? updateAttendanceHoliday(values as any)
+        : createAttendanceHoliday(values as any));
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');
@@ -46,16 +43,18 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen) {
     if (!isOpen) return;
-    const { id, type = 'create' } = modalApi.getData() as {
-      id?: number;
-      type?: 'create' | 'update';
-    };
-    formType.value = type;
+    const { id } = modalApi.getData() as { id?: number };
     modalApi.setState({
-      title: type === 'create' ? '新增节假日' : '编辑节假日',
+      title: id ? '编辑节假日' : '新增节假日',
     });
     await formApi.reset();
-    if (id) await formApi.setValues(await getAttendanceHoliday(id));
+    if (!id) return;
+    try {
+      await formApi.setValues(await getAttendanceHoliday(id));
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    }
   },
 });
 </script>

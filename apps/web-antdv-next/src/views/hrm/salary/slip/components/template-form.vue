@@ -32,7 +32,6 @@ const emit = defineEmits<{
   success: [id: number];
 }>();
 
-const formType = ref<'create' | 'update'>('create');
 const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]);
 const salaryOptionAllList = ref<HrmSalaryOptionRespVO[]>([]);
 const selectedCodes = ref<number[]>([]);
@@ -94,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
         name: values.name,
         options: optionEditorRef.value?.getNormalizedOptions() || [],
       };
-      if (formType.value === 'update') {
+      if (values.id) {
         await updateSalarySlipTemplate({
           ...payload,
           id: values.id,
@@ -116,14 +115,12 @@ const [Modal, modalApi] = useVbenModal({
     if (!isOpen) {
       selectedCodes.value = [];
       templateOptions.value = [];
-      formType.value = 'create';
       return;
     }
-    const { id, type = 'create' } = modalApi.getData() as any;
+    const { id } = modalApi.getData() as any;
     modalApi.setState({
-      title: type === 'create' ? '新增工资条模板' : '编辑工资条模板',
+      title: id ? '编辑工资条模板' : '新增工资条模板',
     });
-    formType.value = type;
     modalApi.lock();
     try {
       await formApi.reset();
@@ -159,6 +156,9 @@ const [Modal, modalApi] = useVbenModal({
           name: data.name,
         });
       }
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

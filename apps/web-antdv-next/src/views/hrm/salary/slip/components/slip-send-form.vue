@@ -412,7 +412,7 @@ async function handleDeleteTemplate(id?: number) {
             <Button
               v-access:code="['hrm:salary:slip:update']"
               type="primary"
-              @click="templateFormModalApi.setData({ type: 'create' }).open()"
+              @click="templateFormModalApi.setData({}).open()"
             >
               新增模板
             </Button>
@@ -421,7 +421,7 @@ async function handleDeleteTemplate(id?: number) {
               :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
               @click="
                 templateFormModalApi
-                  .setData({ type: 'update', id: selectedTemplateId })
+                  .setData({ id: selectedTemplateId })
                   .open()
               "
             >

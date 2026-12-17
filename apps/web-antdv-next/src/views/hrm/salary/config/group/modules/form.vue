@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'antdv-next';
@@ -18,7 +16,6 @@ import { useFormSchema } from '../data';
 defineOptions({ name: 'HrmSalaryGroupForm' });
 
 const emit = defineEmits(['success']);
-const formType = ref<'create' | 'update'>('create');
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 104 },
@@ -35,9 +32,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       const values = await formApi.getValues();
-      await (formType.value === 'create'
-        ? createSalaryGroup(values as any)
-        : updateSalaryGroup(values as any));
+      await (values.id
+        ? updateSalaryGroup(values as any)
+        : createSalaryGroup(values as any));
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');
@@ -47,23 +44,24 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen) {
     if (!isOpen) return;
-    const { id, type = 'create' } = modalApi.getData() as {
-      id?: number;
-      type?: 'create' | 'update';
-    };
-    formType.value = type;
+    const { id } = modalApi.getData() as { id?: number };
     modalApi.setState({
       title: $t(
-        type === 'create' ? 'ui.actionTitle.create' : 'ui.actionTitle.edit',
+        id ? 'ui.actionTitle.edit' : 'ui.actionTitle.create',
         ['薪资组'],
       ),
     });
     await formApi.reset();
-    await formApi.setValues(
-      id
-        ? await getSalaryGroup(id)
-        : { deptIds: [], employeeIds: [], name: '', taxRuleId: undefined },
-    );
+    try {
+      await formApi.setValues(
+        id
+          ? await getSalaryGroup(id)
+          : { deptIds: [], employeeIds: [], name: '', taxRuleId: undefined },
+      );
+    } catch (error) {
+      await modalApi.close();
+      throw error;
+    }
   },
 });
 </script>

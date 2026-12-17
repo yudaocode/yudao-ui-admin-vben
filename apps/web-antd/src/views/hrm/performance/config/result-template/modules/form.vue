@@ -24,7 +24,6 @@ const emit = defineEmits(['success']);
 
 const levels = ref<HrmPerformanceResultTemplateLevel[]>([]);
 const levelFormRef = ref<InstanceType<typeof LevelForm>>();
-const formType = ref<'create' | 'update'>('create');
 
 const [FormComp, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 112 },
@@ -39,16 +38,16 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     if (!levelFormRef.value?.validate()) return;
     modalApi.lock();
-    const values = await formApi.getValues();
-    const data: HrmPerformanceResultTemplateRespVO = {
-      ...values,
-      name: values.name as string,
-      levels: levels.value,
-    };
     try {
-      await (formType.value === 'create'
-        ? createPerformanceResultTemplate(data)
-        : updatePerformanceResultTemplate(data));
+      const values = await formApi.getValues();
+      const data: HrmPerformanceResultTemplateRespVO = {
+        ...values,
+        name: values.name as string,
+        levels: levels.value,
+      };
+      await (data.id
+        ? updatePerformanceResultTemplate(data)
+        : createPerformanceResultTemplate(data));
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -58,17 +57,22 @@ const [Modal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
-    const payload = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = payload?.type || 'create';
+    const payload = modalApi.getData() as { id?: number };
+    modalApi.setState({
+      title: $t(
+        payload?.id ? 'ui.actionTitle.edit' : 'ui.actionTitle.create',
+        ['考核结果设置'],
+      ),
+    });
     if (payload?.id) {
       modalApi.lock();
       try {
         const detail = await getPerformanceResultTemplate(payload.id);
         levels.value = detail.levels || [];
         await formApi.setValues(detail);
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       } finally {
         modalApi.unlock();
       }
@@ -86,14 +90,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal
-    :title="
-      formType === 'create'
-        ? $t('ui.actionTitle.create', ['考核结果设置'])
-        : $t('ui.actionTitle.edit', ['考核结果设置'])
-    "
-    class="w-[920px]"
-  >
+  <Modal class="w-[920px]">
     <FormComp class="mx-4" />
     <Form.Item class="mx-4" label="结果等级" required>
       <LevelForm ref="levelFormRef" v-model="levels" />

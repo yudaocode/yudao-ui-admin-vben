@@ -63,7 +63,6 @@ const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i;
 
 const deductionFormRef = ref<FormInstance>();
 
-const formType = ref<'create' | 'update'>('create');
 const formData = ref<HrmAttendanceGroupRespVO>(createDefault());
 
 const [BaseForm, baseFormApi] = useVbenForm({
@@ -104,9 +103,9 @@ const [WifiModal, wifiModalApi] = useVbenModal({
 });
 
 const dialogTitle = computed(() =>
-  formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['考勤组'])
-    : $t('ui.actionTitle.edit', ['考勤组']),
+  formData.value.id
+    ? $t('ui.actionTitle.edit', ['考勤组'])
+    : $t('ui.actionTitle.create', ['考勤组']),
 );
 
 const lateEarlyDeductMethodOptions = getIntDictOptions(
@@ -355,9 +354,9 @@ const [Modal, modalApi] = useVbenModal({
         points: formData.value.openPointCard ? formData.value.points : [],
         wifis: formData.value.openWifiCard ? formData.value.wifis : [],
       };
-      await (formType.value === 'create'
-        ? createAttendanceGroup(payload)
-        : updateAttendanceGroup(payload));
+      await (payload.id
+        ? updateAttendanceGroup(payload)
+        : createAttendanceGroup(payload));
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
       emit('success');
@@ -371,14 +370,19 @@ const [Modal, modalApi] = useVbenModal({
       await baseFormApi.resetForm();
       return;
     }
-    const data = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = data?.type || 'create';
-    formData.value = data?.id
-      ? { ...createDefault(), ...(await getAttendanceGroup(data.id)) }
-      : createDefault();
+    const data = modalApi.getData() as { id?: number };
+    formData.value = { ...createDefault(), id: data?.id };
+    if (data?.id) {
+      try {
+        formData.value = {
+          ...createDefault(),
+          ...(await getAttendanceGroup(data.id)),
+        };
+      } catch (error) {
+        await modalApi.close();
+        throw error;
+      }
+    }
     await baseFormApi.setValues({
       deptIds: formData.value.deptIds,
       employeeIds: formData.value.employeeIds,
