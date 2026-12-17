@@ -37,6 +37,10 @@ export const AI_SESSION_UPDATE_KEY: InjectionKey<{
   viewers: Ref<number>;
 }> = Symbol('AiSessionUpdate');
 
+/** 会话页向工具分块注入「是否展示工具调用的入参与结果」（Agent 的 showToolProcess）；没有注入时按展示 */
+export const AI_SHOW_TOOL_PROCESS_KEY: InjectionKey<Readonly<Ref<boolean>>> =
+  Symbol('aiShowToolProcess');
+
 /** 是否为用户消息 */
 export function isSessionUserMessage(
   message: Pick<AiSessionMessageRespVO, 'role'>,

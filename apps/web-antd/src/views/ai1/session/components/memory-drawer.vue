@@ -13,8 +13,6 @@ import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '#/api/ai1/memory';
 /** AI 会话：我的长期记忆 */
 defineOptions({ name: 'AiSessionMemoryDrawer' });
 
-const MEMORY_MAX_LENGTH = 2000; // 记忆正文长度上限
-
 const agentId = ref<number>();
 const loading = ref(false);
 const memory = ref<AiAgentMemoryRespVO>(); // 长期记忆
@@ -44,12 +42,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
   async onConfirm() {
     if (!content.value.trim()) {
       message.warning('记忆正文不能为空；如需删除，请使用“清空”');
-      return;
-    }
-    if (content.value.trim().length > MEMORY_MAX_LENGTH) {
-      message.warning(
-        `记忆正文不能超过 ${MEMORY_MAX_LENGTH} 个字符，请精简后再保存`,
-      );
       return;
     }
     drawerApi.setState({ confirmLoading: true });
@@ -90,8 +82,6 @@ const [Drawer, drawerApi] = useVbenDrawer({
         <Input.TextArea
           v-model:value="content"
           :rows="18"
-          :maxlength="MEMORY_MAX_LENGTH"
-          show-count
           class="!resize-none"
           placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
         />

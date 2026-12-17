@@ -2,6 +2,7 @@
 import type {
   SessionMessageAsk,
   SessionMessageAskAnswer,
+  SessionMessagePart,
 } from '#/api/ai1/session/message';
 import type { AiSessionMessageItem } from '#/views/ai1/utils';
 
@@ -39,10 +40,12 @@ defineOptions({ name: 'AiSessionMessageList' });
 
 const props = defineProps<{
   answeringMessageId?: number; // 当前会话正在提交回答的助手消息编号：提交期间不可重新生成、编辑
+  confirmingTool?: { messageId: number; partId: string }; // 正在提交确认的工具调用
   list: AiSessionMessageItem[]; // 消息列表
   sourceMessage?: AiSessionMessageItem; // 来源栏正在查看的消息
   sourceType?: string; // 来源栏正在查看的来源类型，参见 AiSessionSourceTypeEnum
   streaming?: boolean; // 是否正在接收，接收中不显示重新生成、编辑
+  toolConfirmable?: boolean; // 待确认的工具调用是否可以在这里允许、拒绝：只有【我的】会话可以
 }>();
 
 const emit = defineEmits<{
@@ -51,6 +54,11 @@ const emit = defineEmits<{
     ask: SessionMessageAsk,
     answers: SessionMessageAskAnswer[],
   ]; // 回答提问
+  confirmTool: [
+    message: AiSessionMessageItem,
+    part: SessionMessagePart,
+    approved: boolean,
+  ]; // 允许、拒绝待确认的工具调用
   editResend: [message: AiSessionMessageItem]; // 编辑后重发
   regenerate: [message: AiSessionMessageItem]; // 重新生成
   toggleSource: [message: AiSessionMessageItem, type: string]; // 打开、收起来源栏
@@ -236,7 +244,16 @@ defineExpose({ scrollToBottom });
               :answerable="canAnswer(item)"
               :ask-expired="isAskExpired(item)"
               :submitting="answeringMessageId === item.id"
+              :tool-confirmable="toolConfirmable"
+              :confirming-part-id="
+                confirmingTool?.messageId === item.id
+                  ? confirmingTool.partId
+                  : undefined
+              "
               @answer="(ask, answers) => emit('answer', item, ask, answers)"
+              @confirm-tool="
+                (part, approved) => emit('confirmTool', item, part, approved)
+              "
             />
             <!-- 等待首个片段 -->
             <div

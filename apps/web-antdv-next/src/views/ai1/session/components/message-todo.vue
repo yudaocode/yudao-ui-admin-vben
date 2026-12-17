@@ -6,11 +6,11 @@ import { computed } from 'vue';
 import { AiSessionMessageTodoStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-/** AI 会话消息的计划进度：展示本条回复里最新一份 todo_write 清单 */
+/** AI 会话消息的任务进度：展示本条回复里最新一份 todo_write 清单 */
 defineOptions({ name: 'AiSessionMessageTodo' });
 
 const props = defineProps<{
-  todos: SessionMessageTodo[]; // 计划清单
+  todos: SessionMessageTodo[]; // 任务清单
 }>();
 
 const completedCount = computed(
@@ -52,10 +52,12 @@ function getTextClass(status: string) {
 </script>
 
 <template>
-  <div class="my-1.5 rounded-lg border border-border bg-accent/40 px-3.5 py-2.5">
+  <div
+    class="my-1.5 rounded-lg border border-border bg-accent/40 px-3.5 py-2.5"
+  >
     <div class="mb-1.5 flex items-center text-[13px] text-muted-foreground">
       <IconifyIcon icon="lucide:list-checks" class="mr-1 size-3.5" />
-      计划
+      任务
       <span class="ml-1.5">{{ completedCount }}/{{ todos.length }}</span>
     </div>
     <ul class="m-0 list-none p-0">

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue';
 import { AiModelTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-import { Button, Input, Select, Tooltip } from 'ant-design-vue';
+import { Button, Input, Select, Tag, Tooltip } from 'ant-design-vue';
 
 import { ModelSelect } from '#/views/ai1/model/components';
 import { getReasoningLevelLabel } from '#/views/ai1/utils';
@@ -19,6 +19,7 @@ const props = defineProps<{
   disabled?: boolean; // 是否禁用：没有可用的 Agent
   modelId?: number; // 会话模型，为空时使用 Agent 的默认模型
   reasoningLevels: string[]; // 生效模型可选的思考档位，为空时不展示
+  remote?: boolean; // 是否为远端 A2A 的 Agent：不展示会话模型与附件（附件不会转发给远端）
   stopRequested?: boolean; // 是否已点击停止，等待服务端终态
   streaming?: boolean; // 是否正在接收：接收中展示停止按钮，不可发送
   webSearchEnabled?: boolean; // Agent 是否开启联网搜索
@@ -89,8 +90,11 @@ defineExpose({
     />
     <div class="mt-1.5 flex items-center gap-2">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <!-- 远端 A2A 的 Agent：由对方运行，没有本地模型可选 -->
+        <Tag v-if="remote" color="success">远端 A2A 智能体</Tag>
         <!-- 会话模型：为空时使用 Agent 的默认模型 -->
         <ModelSelect
+          v-else
           :model-value="modelId"
           :type="AiModelTypeEnum.CHAT"
           allow-clear
@@ -142,6 +146,7 @@ defineExpose({
       <!-- 右侧：附件、发送 / 停止 -->
       <div class="flex flex-shrink-0 items-center gap-1 self-end">
         <SessionFileUpload
+          v-if="!remote"
           ref="fileUploadRef"
           v-model="attachmentUrls"
           :limit="5"

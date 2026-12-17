@@ -9,6 +9,7 @@ import type {
   AiSessionMessageRespVO,
   SessionMessageAsk,
   SessionMessageAskAnswer,
+  SessionMessagePart,
   SessionStreamHandlers,
 } from '#/api/ai1/session/message';
 import type { AiSessionMessageItem } from '#/views/ai1/utils';
@@ -31,6 +32,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import {
+  AiAgentModeEnum,
   AiModelTypeEnum,
   AiSessionCompactionStatusEnum,
   AiSessionMessagePartTypeEnum,
@@ -38,12 +40,13 @@ import {
   AiSessionMessageStatusEnum,
   AiSessionSourceTypeEnum,
   AiSessionStreamEventEnum,
+  AiToolCallStatusEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { getTabKey } from '@vben/stores';
 import { getFileNameFromUrl, parseId } from '@vben/utils';
 
-import { useFullscreen } from '@vueuse/core';
+import { useDebounceFn, useFullscreen } from '@vueuse/core';
 import {
   Avatar,
   Button,
@@ -66,6 +69,7 @@ import {
 } from '#/api/ai1/session';
 import {
   answerSessionMessage,
+  confirmSessionMessageTool,
   getSessionMessageMyList,
   resumeSessionMessageStream,
   sendSessionMessageStream,
@@ -74,6 +78,7 @@ import {
 import { $t } from '#/locales';
 import {
   AI_SESSION_UPDATE_KEY,
+  AI_SHOW_TOOL_PROCESS_KEY,
   cachedSessionViewKeys,
   getReasoningLevels,
   getSessionMessageAsk,
@@ -87,6 +92,7 @@ import {
   SessionMemoryDrawer,
   SessionMessageInput,
   SessionMessageSources,
+  SessionWorkspace,
 } from '../components';
 import SessionMessageList from './modules/message-list.vue';
 import SessionList from './modules/session-list.vue';
@@ -133,6 +139,14 @@ const agentLoading = ref(false);
 const activeAgentId = ref<number>(); // 当前选中的 Agent 编号
 const activeAgent = computed(() =>
   agentList.value.find((item) => item.id === activeAgentId.value),
+);
+const activeAgentRemote = computed(
+  () => activeAgent.value?.agentMode === AiAgentModeEnum.A2A,
+); // 当前 Agent 是否为远端 A2A：由对方运行，本地的会话模型、思考档位、联网搜索、附件都不生效
+// 是否展示工具调用的入参与结果：按当前 Agent 的设置，提供给工具分块；Agent 不在列表里时按展示
+provide(
+  AI_SHOW_TOOL_PROCESS_KEY,
+  computed(() => activeAgent.value?.showToolProcess !== false),
 );
 
 /** 加载 Agent 精简列表 */
@@ -520,6 +534,7 @@ function handleSourceToggle(item: AiSessionMessageItem, type: string) {
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : undefined;
+  workspaceVisible.value = false;
   sourceTarget.value = item;
   sourceType.value = type;
 }
@@ -530,6 +545,30 @@ function closeSource() {
   sourceTrigger?.focus({ preventScroll: true });
   sourceTrigger = undefined;
 }
+
+const workspaceVisible = ref(false); // 是否展示工作空间
+const workspaceRef = ref<InstanceType<typeof SessionWorkspace>>(); // 工作空间
+const workspaceEnabled = computed(
+  () =>
+    !!(
+      activeAgent.value?.sandboxConfigId ||
+      activeSession.value?.sandboxInstanceId
+    ),
+); // 是否提供工作空间：Agent 开启了代码沙箱，或会话已有沙箱实例
+
+/** 打开、收起工作空间；打开时收起来源栏 */
+function toggleWorkspace() {
+  workspaceVisible.value = !workspaceVisible.value;
+  if (workspaceVisible.value) {
+    closeSource();
+  }
+}
+
+/** 刷新工作空间：工具执行结束、一轮回复结束后调用，合并短时间内的多次 */
+const refreshWorkspace = useDebounceFn(
+  () => workspaceRef.value?.refresh(),
+  800,
+);
 
 /** 滚动到底部 */
 async function scrollToBottom(force = false) {
@@ -946,6 +985,12 @@ function findLatestGeneratingMessage() {
 // ==================== 发送与流式接收 ====================
 
 const streaming = ref(false); // 是否正在接收流
+/** 一轮回复结束：刷新工作空间 */
+watch(streaming, (value, oldValue) => {
+  if (oldValue && !value) {
+    refreshWorkspace();
+  }
+});
 const stopRequested = ref(false); // 是否已点击停止，等待服务端终态
 const compacting = ref(false); // 是否正在整理上下文：此时点停止，要等整理结束后才生效
 let stopSubmitted = false; // 停止请求是否已提交
@@ -1237,17 +1282,68 @@ function buildAnswerData(
   return { messageId: askMessage.id, toolCallId: ask.toolCallId, answers };
 }
 
-/**
- * 回答（或跳过）提问：普通请求登记回答 → 回读消息列表，以服务端保存的回答为准 → 复用续传接口接收续接消息的流式结果
- *
- * 1. 提交失败时提问保持待回答，卡片保留已填的回答，可直接重试；已保存但投递失败时，重试会重新投递同一条续接消息
- * 2. 重复提交（上次响应丢失、另一个页面已回答或跳过）时服务端不改写，所以不用本次填写的内容展示
- * 3. 提交期间切换了会话：不提示、不改动当前会话，切回时以服务端为准加载
- */
-async function handleAnswer(
+const confirmingTool = ref<{ messageId: number; partId: string }>(); // 正在提交确认的工具调用
+
+/** 允许、拒绝待确认的工具调用：与回答提问一样登记决定并取得续接消息，允许时续接先执行工具，再接收之后的回复 */
+async function handleToolConfirm(
+  toolMessage: AiSessionMessageItem,
+  part: SessionMessagePart,
+  approved: boolean,
+) {
+  if (confirmingTool.value) {
+    return;
+  }
+  confirmingTool.value = { messageId: toolMessage.id, partId: part.id };
+  try {
+    await submitAndContinue(
+      toolMessage,
+      () =>
+        confirmSessionMessageTool({
+          messageId: toolMessage.id,
+          partId: part.id,
+          approved,
+        }),
+      (continuationMessageId) => {
+        if (part.toolCall?.ask) {
+          part.toolCall.ask.continuationMessageId = continuationMessageId;
+        }
+      },
+    );
+  } finally {
+    confirmingTool.value = undefined;
+  }
+}
+
+/** 回答（或跳过）提问 */
+function handleAnswer(
   askMessage: AiSessionMessageItem,
   ask: SessionMessageAsk,
   answers: SessionMessageAskAnswer[],
+) {
+  return submitAndContinue(
+    askMessage,
+    () => answerSessionMessage(buildAnswerData(askMessage, ask, answers)),
+    (continuationMessageId) => {
+      ask.continuationMessageId = continuationMessageId;
+    },
+  );
+}
+
+/**
+ * 提交回答、工具确认并续接：普通请求登记 → 回读消息列表，以服务端保存的为准 → 复用续传接口接收续接消息的流式结果
+ *
+ * 1. 提交失败时保持待回答、待确认，可直接重试；已保存但投递失败时，重试会重新投递同一条续接消息
+ * 2. 重复提交（上次响应丢失、另一个页面已处理）时服务端不改写，所以不用本次填写的内容展示
+ * 3. 提交期间切换了会话：不提示、不改动当前会话，切回时以服务端为准加载
+ *
+ * @param askMessage 提问、待确认工具所在的助手消息
+ * @param submit 提交，返回续接消息编号
+ * @param onListFail 回读失败时记下续接消息编号
+ */
+async function submitAndContinue(
+  askMessage: AiSessionMessageItem,
+  submit: () => Promise<number>,
+  onListFail: (continuationMessageId: number) => void,
 ) {
   if (streaming.value || answering.value || !activeSessionId.value) {
     return;
@@ -1257,17 +1353,15 @@ async function handleAnswer(
   answeringMessageIds.set(sessionId, askMessage.id);
   let continuation: AiSessionMessageItem | undefined;
   try {
-    // 1. 提交回答
+    // 1. 提交
     let continuationMessageId: number;
     try {
-      continuationMessageId = await answerSessionMessage(
-        buildAnswerData(askMessage, ask, answers),
-      );
+      continuationMessageId = await submit();
     } catch {
       return;
     }
 
-    // 2. 回读消息列表：提问以服务端保存的回答展示，续接消息以服务端状态为准
+    // 2. 回读消息列表：提问、确认以服务端保存的展示，续接消息以服务端状态为准
     const list = await getSessionMessageMyList(sessionId).catch(
       () => undefined,
     );
@@ -1278,8 +1372,8 @@ async function handleAnswer(
     if (list) {
       messageList.value = keepFinishedSubAgents(list);
     } else {
-      // 回读失败：只记下续接消息，不用本次填写的内容（重复提交时服务端保留的是先前的回答），回答内容等会话回读时同步
-      ask.continuationMessageId = continuationMessageId;
+      // 回读失败：只记下续接消息，不用本次填写的内容（重复提交时服务端保留的是先前的），等会话回读时同步
+      onListFail(continuationMessageId);
     }
     continuation = messageList.value.find(
       (item) => item.id === continuationMessageId,
@@ -1326,15 +1420,30 @@ async function resumeMessage(assistantMessage: AiSessionMessageItem) {
   assistantMessage.webSearchPages = undefined;
   assistantMessage.interrupted = false;
   assistantMessage.compacting = false;
-  // 回答提问的续接消息：续传前再次提交同一回答（服务端不改写），还没开始执行（投递失败、提交后中断）时重新投递同一条；
+  // 回答提问、确认工具的续接消息：续传前再次提交同一回答、决定（服务端不改写），还没开始执行（投递失败、提交后中断）时重新投递同一条；
   // 失败不影响续传，由续传接口的任务丢失检查兜底
   const askMessage = messageList.value.find(
     (item) =>
       getSessionMessageAsk(item)?.continuationMessageId === assistantMessage.id,
   );
-  const ask = askMessage ? getSessionMessageAsk(askMessage) : undefined;
+  const askPart = askMessage?.parts?.find((part) => part.toolCall?.ask);
+  const ask = askPart?.toolCall?.ask;
   await runStream(assistantMessage, async (controller, handlers) => {
-    if (askMessage && ask?.answers?.length) {
+    if (
+      askMessage &&
+      askPart &&
+      ask?.confirm &&
+      typeof ask.approved === 'boolean'
+    ) {
+      await confirmSessionMessageTool({
+        messageId: askMessage.id,
+        partId: askPart.id,
+        approved: ask.approved,
+      }).catch(() => {});
+      if (controller.signal.aborted) {
+        return;
+      }
+    } else if (askMessage && ask?.answers?.length) {
       await answerSessionMessage(
         buildAnswerData(askMessage, ask, ask.answers),
       ).catch(() => {});
@@ -1657,6 +1766,13 @@ function createStreamHandlers(
             assistantMessage.parts.push(part);
           } else {
             assistantMessage.parts[index] = part;
+          }
+          // 工具执行结束：可能写了文件，刷新工作空间
+          if (
+            part.toolCall &&
+            part.toolCall.status !== AiToolCallStatusEnum.RUNNING
+          ) {
+            refreshWorkspace();
           }
           scrollToBottom();
           break;
@@ -2257,6 +2373,23 @@ onBeforeUnmount(() => {
               {{ activeSession?.agentName || activeAgent?.name }}
             </span>
           </div>
+          <!-- 工作空间：Agent 开启了代码沙箱、或会话已有沙箱实例时提供 -->
+          <Tooltip
+            v-if="workspaceEnabled"
+            :title="workspaceVisible ? '收起工作空间' : '工作空间'"
+            placement="bottom"
+          >
+            <Button
+              type="text"
+              class="flex flex-shrink-0 items-center !px-2"
+              :class="{ '!text-primary': workspaceVisible }"
+              :aria-pressed="workspaceVisible"
+              @click="toggleWorkspace"
+            >
+              <IconifyIcon icon="lucide:folder-open" class="mr-1 size-4" />
+              工作空间
+            </Button>
+          </Tooltip>
           <!-- 右上角菜单：我的记忆、置顶、删除 -->
           <Dropdown
             :trigger="['click']"
@@ -2307,10 +2440,13 @@ onBeforeUnmount(() => {
             :source-message="sourceMessage"
             :source-type="sourceType"
             :answering-message-id="answering ? answeringMessageId : undefined"
+            tool-confirmable
+            :confirming-tool="confirmingTool"
             @toggle-source="handleSourceToggle"
             @regenerate="handleRegenerate"
             @edit-resend="handleEditResend"
             @answer="handleAnswer"
+            @confirm-tool="handleToolConfirm"
           />
           <!-- 情况四：新会话，纵向展示 Agent 头像、名称、欢迎语、预设问题 -->
           <div
@@ -2372,8 +2508,11 @@ onBeforeUnmount(() => {
               :streaming="streaming"
               :stop-requested="stopRequested"
               :compacting="compacting"
-              :web-search-enabled="activeAgent?.webSearchEnabled"
-              :reasoning-levels="reasoningLevels"
+              :web-search-enabled="
+                !activeAgentRemote && activeAgent?.webSearchEnabled
+              "
+              :reasoning-levels="activeAgentRemote ? [] : reasoningLevels"
+              :remote="activeAgentRemote"
               :model-id="currentModelId"
               @update:model-id="handleModelChange"
               @update:web-search="
@@ -2401,6 +2540,14 @@ onBeforeUnmount(() => {
         v-model:type="sourceType"
         :message="sourceMessage"
         @close="closeSource"
+      />
+
+      <!-- 工作空间：会话在沙箱里的工作目录，与来源栏不同时展示 -->
+      <SessionWorkspace
+        v-if="workspaceVisible && workspaceEnabled"
+        ref="workspaceRef"
+        :session-id="activeSessionId"
+        @close="workspaceVisible = false"
       />
     </div>
 

@@ -9,8 +9,6 @@ import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
 import { useAgentFilterSchema } from '#/views/ai1/agent/data';
 
-export const MEMORY_CONTENT_MAX_LENGTH = 2000; // 记忆内容的最大长度
-
 /** 修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
@@ -28,17 +26,9 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Textarea',
       componentProps: {
         rows: 20,
-        maxlength: MEMORY_CONTENT_MAX_LENGTH,
-        showCount: true,
         placeholder: '请输入记忆内容',
       },
-      rules: z
-        .string()
-        .min(1, '记忆内容不能为空')
-        .max(
-          MEMORY_CONTENT_MAX_LENGTH,
-          `记忆内容不能超过 ${MEMORY_CONTENT_MAX_LENGTH} 个字符`,
-        ),
+      rules: z.string().min(1, '记忆内容不能为空'),
     },
   ];
 }

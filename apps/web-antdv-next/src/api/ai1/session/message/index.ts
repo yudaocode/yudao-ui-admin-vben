@@ -19,8 +19,9 @@ export interface SessionMessageToolCall {
   error?: string; // 错误信息
   startTime?: number; // 开始时间
   endTime?: number; // 结束时间
-  ask?: SessionMessageAsk; // 提问，仅 ask_question 有
-  todos?: SessionMessageTodo[]; // 计划清单快照，仅 todo_write 有
+  confirmStatus?: number; // 确认状态，只有调用前需要用户确认的工具才有，参见 AiToolConfirmStatusEnum 枚举
+  ask?: SessionMessageAsk; // 提问，仅 ask_question 有；调用前需要用户确认的工具也有（confirm 为 true，没有题目）
+  todos?: SessionMessageTodo[]; // 任务清单快照，仅 todo_write 有
   subAgent?: SessionMessageSubAgent; // 子会话，仅 call_agent 有
 }
 
@@ -72,13 +73,15 @@ export interface SessionMessageAskAnswer {
 export interface SessionMessageAsk {
   toolCallId: string; // 工具调用编号，回答时回传
   toolName?: string; // 工具名
-  questions: SessionMessageAskQuestion[]; // 问题
+  questions?: SessionMessageAskQuestion[]; // 问题；工具调用确认没有
   answers?: SessionMessageAskAnswer[]; // 回答：为空时待回答，非空时已回答
-  answerTime?: number; // 回答时间
+  answerTime?: number; // 回答、确认时间
   continuationMessageId?: number; // 续接的助手消息编号
+  confirm?: boolean; // 是否为工具调用前的用户确认
+  approved?: boolean; // 用户的决定：为空时待确认，true 已允许，false 已拒绝
 }
 
-/** todo_write 的计划事项 */
+/** todo_write 的任务项 */
 export interface SessionMessageTodo {
   content: string; // 事项
   activeForm?: string; // 进行中的描述
@@ -157,6 +160,13 @@ export interface AiSessionMessageAnswerReqVO {
   messageId: number; // 提问所在的助手消息编号
   toolCallId: string; // 提问的工具调用编号
   answers: SessionMessageAskAnswer[]; // 回答，与问题一一对应；跳过的题传 skipped 为 true
+}
+
+/** AI 会话消息确认工具调用 Request VO */
+export interface AiSessionMessageConfirmToolReqVO {
+  messageId: number; // 待确认工具所在的助手消息编号
+  partId: string; // 工具调用所在的消息片段编号
+  approved: boolean; // 是否允许调用
 }
 
 /** AI 会话消息 SSE 事件 */
@@ -297,6 +307,13 @@ export async function sendSessionMessageStream(
  */
 export function answerSessionMessage(data: AiSessionMessageAnswerReqVO) {
   return requestClient.post<number>('/ai1/session/message/answer', data);
+}
+
+/** 确认工具调用：允许或拒绝助手消息里待确认的工具，返回续接占位的助手消息编号，按它续传接收流式结果 */
+export function confirmSessionMessageTool(
+  data: AiSessionMessageConfirmToolReqVO,
+) {
+  return requestClient.post<number>('/ai1/session/message/confirm-tool', data);
 }
 
 /** 断线续传（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复 */

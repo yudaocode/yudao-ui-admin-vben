@@ -4,3 +4,4 @@ export { default as SessionMessageInput } from './message-input.vue';
 export { default as SessionMessageParts } from './message-parts.vue';
 export { default as SessionMessageSources } from './message-sources.vue';
 export { default as SessionMessageSummary } from './message-summary.vue';
+export { default as SessionWorkspace } from './workspace.vue';
