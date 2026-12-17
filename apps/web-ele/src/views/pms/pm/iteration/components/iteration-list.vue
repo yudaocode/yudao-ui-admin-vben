@@ -47,7 +47,6 @@ function handleRefresh() {
 function handleForm(id?: number) {
   iterationFormModalApi
     .setData({
-      formType: id ? 'update' : 'create',
       id,
       projectId: props.projectId,
     })

@@ -21,10 +21,7 @@ defineOptions({ name: 'PmsIterationForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const formType = ref<'create' | 'update'>('create'); // 表单类型：create - 新增；update - 编辑
-const title = computed(
-  () => `${formType.value === 'create' ? '新建' : '编辑'}迭代`,
-);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新建'}迭代`);
 const formData = ref<PmsIterationSaveReqVO>();
 
 const [Form, formApi] = useVbenForm({
@@ -54,12 +51,12 @@ const [Modal, modalApi] = useVbenModal({
         ...formData.value,
         ...values,
       } as PmsIterationSaveReqVO;
-      if (formType.value === 'create') {
-        await createIteration(data);
-        message.success('创建成功');
-      } else {
+      if (data.id) {
         await updateIteration(data);
         message.success('更新成功');
+      } else {
+        await createIteration(data);
+        message.success('创建成功');
       }
       await modalApi.close();
       emit('success');
@@ -72,13 +69,12 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as {
-      formType: 'create' | 'update';
       id?: number;
       projectId: number;
     };
-    formType.value = data.formType;
     // 重置表单，新增时只携带项目编号
     formData.value = {
+      id: data.id,
       name: '',
       projectId: data.projectId,
     };
@@ -102,6 +98,9 @@ const [Modal, modalApi] = useVbenModal({
           },
         },
       ]);
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }

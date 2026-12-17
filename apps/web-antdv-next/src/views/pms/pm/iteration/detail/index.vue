@@ -234,7 +234,6 @@ function handleIterationCommand(command: 'delete' | 'edit') {
   if (command === 'edit') {
     iterationFormModalApi
       .setData({
-        formType: 'update',
         id: iteration.value.id,
         projectId: iteration.value.projectId,
       })
@@ -336,7 +335,9 @@ onMounted(async () => {
                 v-if="iteration"
                 :color="getIterationStatusTagType(iteration.status)"
               >
-                {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
+                {{
+                  getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
+                }}
               </Tag>
             </div>
             <div class="mt-1 text-[13px] text-muted-foreground">
