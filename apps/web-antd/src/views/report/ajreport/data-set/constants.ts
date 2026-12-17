@@ -56,18 +56,12 @@ export const AJ_REDIS_QUERY_EXAMPLE = `{
   "key": "report:sales:\${month}"
 }`; // Redis 数据集的查询配置示例
 
-/**
- * 代码编辑器（AjMonacoEditor）的模式：Monaco 语言 id，同 @vben/plugins/ajreport/components 的 AJ_MONACO_MODE；
- * MongoDB、Redis 的查询配置可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），用 JAVASCRIPT 只做语法高亮、不校验
- */
-export const AJ_EDITOR_MODE = AJ_MONACO_MODE;
-
 export const AJ_SCRIPT_TRANSFORM_EDITOR: Record<
   string,
   { mode: string; title: string }
 > = {
-  [AJ_TRANSFORM_TYPE.JS]: { mode: AJ_EDITOR_MODE.JAVASCRIPT, title: 'JS 脚本' },
-  [AJ_TRANSFORM_TYPE.GROOVY]: { mode: AJ_EDITOR_MODE.JAVA, title: 'Java 脚本' },
+  [AJ_TRANSFORM_TYPE.JS]: { mode: AJ_MONACO_MODE.JAVASCRIPT, title: 'JS 脚本' },
+  [AJ_TRANSFORM_TYPE.GROOVY]: { mode: AJ_MONACO_MODE.JAVA, title: 'Java 脚本' },
 }; // 脚本转换的编辑器模式、弹窗标题（Groovy 按 Java 编辑）
 
 /**

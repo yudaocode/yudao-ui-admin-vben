@@ -23,6 +23,7 @@ import {
   AJ_TRANSFORM_SCRIPT_MAX_LENGTH,
   AJ_VALIDATION_SCRIPT_MAX_LENGTH,
 } from '@vben/constants';
+import { AJ_MONACO_MODE } from '@vben/plugins/ajreport/components';
 
 import {
   Button,
@@ -48,7 +49,6 @@ import {
   AJ_DEFAULT_HTTP_HEADER,
   AJ_DYNAMIC_SQL_EXAMPLE,
   AJ_DYNAMIC_SQL_TIP,
-  AJ_EDITOR_MODE,
   AJ_GENERIC_PARAM_USAGE,
   AJ_HTTP_PARAM_USAGE,
   AJ_LOGIN_PARAM_HINTS,
@@ -113,7 +113,7 @@ const queryExample = computed(() => {
     return AJ_REDIS_QUERY_EXAMPLE;
   }
   return undefined;
-}); // MongoDB、Redis 数据源的查询配置示例；其余为 undefined，按 SQL 编辑
+}); // MongoDB、Redis 数据源的查询配置示例，可能是 AJ 的宽松写法（单引号、键不带引号、${参数}），编辑器用 JavaScript 模式只做高亮、不校验；其余为 undefined，按 SQL 编辑
 const queryTip = computed(() => getQueryEditorTip(sourceFamily.value));
 
 /**
@@ -593,7 +593,7 @@ const [Modal, modalApi] = useVbenModal({
           <ScriptEditor
             :model-value="slotProps.modelValue"
             :mode="
-              queryExample ? AJ_EDITOR_MODE.JAVASCRIPT : AJ_EDITOR_MODE.SQL
+              queryExample ? AJ_MONACO_MODE.JAVASCRIPT : AJ_MONACO_MODE.SQL
             "
             :param-hints="sqlParamHints"
             height="220px"
@@ -661,7 +661,7 @@ const [Modal, modalApi] = useVbenModal({
         <Spin :spinning="testing">
           <ScriptEditor
             v-model="testResultText"
-            :mode="AJ_EDITOR_MODE.JSON"
+            :mode="AJ_MONACO_MODE.JSON"
             height="360px"
             @validate="
               testResultError = $event.valid ? '' : ($event.message ?? '')

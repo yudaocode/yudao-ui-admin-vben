@@ -10,12 +10,11 @@ import type { SqlParamHint } from '../constants';
 import { onBeforeUnmount, watch } from 'vue';
 
 import {
+  AJ_MONACO_MODE,
   AjMonacoEditor,
   bindSqlParamHints,
   registerSqlCompletion,
 } from '@vben/plugins/ajreport/components';
-
-import { AJ_EDITOR_MODE } from '../constants';
 
 const props = withDefaults(
   defineProps<{
@@ -26,7 +25,7 @@ const props = withDefaults(
   }>(),
   {
     height: '240px',
-    mode: AJ_EDITOR_MODE.SQL,
+    mode: AJ_MONACO_MODE.SQL,
     paramHints: () => [],
     readonly: false,
   },
@@ -45,7 +44,7 @@ function syncSqlCompletion() {
   if (!monacoApi) {
     return;
   }
-  if (props.mode === AJ_EDITOR_MODE.SQL) {
+  if (props.mode === AJ_MONACO_MODE.SQL) {
     if (!sqlCompletion) {
       sqlCompletion = registerSqlCompletion(monacoApi);
     }
