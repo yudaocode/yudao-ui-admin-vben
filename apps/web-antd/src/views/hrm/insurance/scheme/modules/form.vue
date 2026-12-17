@@ -64,7 +64,6 @@ const SOCIAL_PROJECT_TYPES = [
 ];
 const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND];
 
-const formType = ref<'create' | 'update'>('create');
 const formRef = ref<FormInstance>();
 const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
@@ -105,9 +104,9 @@ const [BaseForm, baseFormApi] = useVbenForm({
 });
 
 const dialogTitle = computed(() =>
-  formType.value === 'create'
-    ? $t('ui.actionTitle.create', ['参保方案'])
-    : $t('ui.actionTitle.edit', ['参保方案']),
+  formData.value.id
+    ? $t('ui.actionTitle.edit', ['参保方案'])
+    : $t('ui.actionTitle.create', ['参保方案']),
 );
 
 const formRules = reactive<Record<string, Rule[]>>({
@@ -359,11 +358,11 @@ const [Modal, modalApi] = useVbenModal({
     await formRef.value?.validate();
     modalApi.lock();
     try {
-      if (formType.value === 'create') {
-        await createInsuranceScheme(formData.value);
-      } else {
+      if (formData.value.id) {
         await confirm('编辑参保方案后，不会变更现有参保信息，确定提交吗？');
         await updateInsuranceScheme(formData.value);
+      } else {
+        await createInsuranceScheme(formData.value);
       }
       message.success($t('ui.actionMessage.operationSuccess'));
       await modalApi.close();
@@ -379,18 +378,18 @@ const [Modal, modalApi] = useVbenModal({
       await baseFormApi.resetForm();
       return;
     }
-    const data = modalApi.getData() as {
-      id?: number;
-      type: 'create' | 'update';
-    };
-    formType.value = data?.type || 'create';
+    const data = modalApi.getData() as { id?: number };
+    formData.value = { ...createDefaultFormData(), id: data?.id };
     if (data?.id) {
-      formData.value = await getInsuranceScheme(data.id);
-      if (formData.value.areaId) {
-        await getInsuranceTypeList(formData.value.areaId);
+      try {
+        formData.value = await getInsuranceScheme(data.id);
+        if (formData.value.areaId) {
+          await getInsuranceTypeList(formData.value.areaId);
+        }
+      } catch (error) {
+        await modalApi.close();
+        throw error;
       }
-    } else {
-      formData.value = createDefaultFormData();
     }
     await baseFormApi.setState({
       schema: useInsuranceBaseFormSchema(insuranceTypeList.value),

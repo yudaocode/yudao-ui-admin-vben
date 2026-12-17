@@ -28,11 +28,11 @@ function handleRefresh() {
 }
 
 function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
+  formModalApi.setData({}).open();
 }
 
 function handleEdit(row: HrmInsuranceSchemeRespVO) {
-  formModalApi.setData({ type: 'update', id: row.id }).open();
+  formModalApi.setData({ id: row.id }).open();
 }
 
 async function handleDelete(row: HrmInsuranceSchemeRespVO) {
