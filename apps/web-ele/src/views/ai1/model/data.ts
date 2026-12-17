@@ -146,6 +146,42 @@ export function useModelFormSchema(): VbenFormSchema[] {
       rules: 'required',
     },
     {
+      fieldName: 'topP',
+      label: 'Top-P',
+      component: 'InputNumber',
+      help: '核采样参数，取值 0 ~ 1；选填，为空时使用厂商默认值',
+      componentProps: {
+        controlsPosition: 'right',
+        class: '!w-full',
+        min: 0,
+        max: 1,
+        step: 0.1,
+        precision: 2,
+        placeholder: '为空时使用厂商默认值',
+      },
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+    },
+    {
+      fieldName: 'topK',
+      label: 'Top-K',
+      component: 'InputNumber',
+      help: '候选词采样个数；选填，为空时使用厂商默认值。OpenAI 协议的平台没有该参数，不发送',
+      componentProps: {
+        controlsPosition: 'right',
+        class: '!w-full',
+        min: 1,
+        precision: 0,
+        placeholder: '为空时使用厂商默认值',
+      },
+      dependencies: {
+        triggerFields: ['type'],
+        show: isChatModel,
+      },
+    },
+    {
       fieldName: 'contextTokens',
       label: '上下文窗口',
       component: 'InputNumber',
@@ -351,18 +387,6 @@ export function useImportGridColumns(): VxeTableGridOptions['columns'] {
       slots: { default: 'maxOutputTokens' },
     },
     {
-      field: 'contextTokens',
-      title: '上下文窗口',
-      width: 150,
-      slots: { default: 'contextTokens' },
-    },
-    {
-      field: 'maxOutputTokens',
-      title: '输出 Token 上限',
-      width: 150,
-      slots: { default: 'maxOutputTokens' },
-    },
-    {
       field: 'imported',
       title: '状态',
       width: 110,
@@ -431,20 +455,15 @@ export function useProviderFormSchema(): VbenFormSchema[] {
       component: 'Input',
       fieldName: 'apiKey',
       label: 'API 密钥',
-      help: ({ rootValues }) =>
-        `${rootValues?.id ? '留空则保持原密钥不变；' : ''}可填写明文密钥，或 \${OPENAI_API_KEY} 这样的环境变量；\${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置`,
-      // 新增必填；修改时留空表示不修改
-      dependencies: {
-        triggerFields: ['id'],
-        rules: (values) => (values.id ? null : 'required'),
-        componentProps: (values) => ({
-          placeholder: values.id ? '留空则保持原密钥不变' : '请输入 API 密钥',
-          maxlength: 200,
-          type: 'password',
-          showPassword: true,
-          autocomplete: 'new-password',
-        }),
+      help: `可填写明文密钥，或 \${OPENAI_API_KEY} 这样的环境变量；\${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置`,
+      componentProps: {
+        placeholder: '请输入 API 密钥',
+        maxlength: 200,
+        type: 'password',
+        showPassword: true,
+        autocomplete: 'new-password',
       },
+      rules: 'required',
     },
     {
       // 请求 Header：通过 provider-form.vue 的 #headerList 插槽渲染，提交时转换为 headers

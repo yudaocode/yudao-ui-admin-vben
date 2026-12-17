@@ -33,8 +33,6 @@ const title = computed(
 );
 const formData = ref<AiModelProviderRespVO>();
 
-const ENV_PLACEHOLDER = /^\$\{[A-Z_][\w.-]*\}$/i; // 仅完整的 ${ENV} 占位符回填；脱敏值和带默认值的占位符均不回填
-
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
@@ -82,10 +80,6 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = { ...rest, headers } as AiModelProviderSaveReqVO;
-    // 留空表示不修改密钥，不传该字段
-    if (!data.apiKey) {
-      delete data.apiKey;
-    }
     modalApi.lock();
     try {
       await (formData.value?.id
@@ -111,11 +105,10 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.lock();
     try {
       formData.value = await getModelProvider(data.id);
-      const { apiKey, headers } = formData.value;
+      const { headers } = formData.value;
       // 设置到 values
       await formApi.setValues({
         ...formData.value,
-        apiKey: apiKey && ENV_PLACEHOLDER.test(apiKey) ? apiKey : undefined,
         headerList: Object.entries(headers || {}).map(([key, value]) => ({
           key,
           value,
