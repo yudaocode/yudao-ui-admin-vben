@@ -66,7 +66,6 @@ function handleForm(row?: FmsSubjectRespVO) {
     : undefined;
   formModalApi
     .setData({
-      type: row ? 'update' : 'create',
       subjectType: subjectType.value,
       row,
       parent,
@@ -81,9 +80,7 @@ function handleAppend(row: FmsSubjectRespVO) {
     ...row,
     children: subjectList.value.filter((item) => item.parentId === row.id),
   };
-  formModalApi
-    .setData({ type: 'create', subjectType: subjectType.value, parent })
-    .open();
+  formModalApi.setData({ subjectType: subjectType.value, parent }).open();
 }
 
 /** 删除科目 */

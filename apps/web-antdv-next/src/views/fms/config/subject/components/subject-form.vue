@@ -70,10 +70,9 @@ interface SubjectFormData extends Omit<
 
 const fmsStore = useFmsStore();
 
-const formType = ref(''); // 表单的类型：create - 新增；update - 修改
 const explicitParent = ref(false); // 是否由“新增下级”入口明确指定上级
 const title = computed(() => {
-  if (formType.value === 'update') return '编辑科目';
+  if (formData.value.id) return '编辑科目';
   return explicitParent.value ? '新增下级科目' : '新增科目';
 });
 const formData = ref<SubjectFormData>(createEmptyFormData());
@@ -118,11 +117,11 @@ const categoryOptions = computed(() =>
     })),
 ); // 当前科目类型的类别选项
 const codeDisabled = computed(
-  () => formType.value === 'update' && subjectUsage.value.childCount > 0,
+  () => !!formData.value.id && subjectUsage.value.childCount > 0,
 ); // 存在下级科目时不允许修改编码
 const parentSubjectUsed = computed(
   () =>
-    formType.value === 'create' &&
+    !formData.value.id &&
     Boolean(parentSubject.value) &&
     subjectUsage.value.used,
 ); // 新增下级时，上级科目是否已有业务数据
@@ -137,7 +136,7 @@ const auxiliaryTypeDisabled = computed(
 ); // 是否禁用辅助核算类别选择
 const auxiliaryMigrationRequired = computed(
   () =>
-    formType.value === 'update' &&
+    !!formData.value.id &&
     subjectUsage.value.voucherEntryCount > 0 &&
     originalAuxiliaryTypeIds.value.length === 0 &&
     formData.value.auxiliaryTypeIds.length > 0,
@@ -222,7 +221,7 @@ function suggestChildCode(parent: FmsSubjectRespVO) {
 
 /** 根据完整科目编码识别上级科目 */
 async function handleCodeBlur() {
-  if (formType.value !== 'create' || explicitParent.value) return;
+  if (formData.value.id || explicitParent.value) return;
   const code = formData.value.code?.trim();
   const parent = findParentByCode(code);
   if (!parent) {
@@ -294,7 +293,23 @@ async function submitForm() {
     if (!formData.value.quantityAccounting) {
       formData.value.quantityUnit = undefined;
     }
-    if (formType.value === 'create') {
+    if (formData.value.id) {
+      if (auxiliaryMigrationRequired.value) {
+        try {
+          await confirm(
+            `继续后会把该科目的 ${subjectUsage.value.voucherEntryCount} 条凭证分录迁移到所选辅助核算项目，且无法撤销。是否继续？`,
+            '迁移历史辅助核算数据',
+          );
+        } catch {
+          return;
+        }
+      } else {
+        formData.value.auxiliaryMappings = undefined;
+      }
+      // 提交请求
+      await updateSubject(formData.value as FmsSubjectSaveReqVO);
+      message.success('更新成功');
+    } else {
       const duplicateSubject = subjectCandidates.value.find(
         (subject) =>
           subject.parentId === formData.value.parentId &&
@@ -321,25 +336,9 @@ async function submitForm() {
         }
         formData.value.migrateParentData = true;
       }
-      // 表单已校验（含迁移项目必填），可作为保存请求提交
+      // 提交请求
       await createSubject(formData.value as FmsSubjectSaveReqVO);
       message.success('新增成功');
-    } else {
-      if (auxiliaryMigrationRequired.value) {
-        try {
-          await confirm(
-            `继续后会把该科目的 ${subjectUsage.value.voucherEntryCount} 条凭证分录迁移到所选辅助核算项目，且无法撤销。是否继续？`,
-            '迁移历史辅助核算数据',
-          );
-        } catch {
-          return;
-        }
-      } else {
-        formData.value.auxiliaryMappings = undefined;
-      }
-      // 表单已校验（含迁移项目必填），可作为保存请求提交
-      await updateSubject(formData.value as FmsSubjectSaveReqVO);
-      message.success('更新成功');
     }
     await modalApi.close();
     // 发送操作成功的事件
@@ -362,16 +361,15 @@ const [Modal, modalApi] = useVbenModal({
       parent?: FmsSubjectRespVO;
       row?: FmsSubjectRespVO;
       subjectType: number;
-      type: string;
     };
     const accountSetId = fmsStore.getAccountSetId;
     if (!data || !accountSetId) return;
-    formType.value = data.type;
     resetForm(accountSetId, data.subjectType, data.parent);
     modalApi.lock();
     try {
       // 修改时，设置科目数据
-      if (data.type === 'update' && data.row?.id) {
+      if (data.row?.id) {
+        formData.value.id = data.row.id;
         const [financeParameter, subject, usage] = await Promise.all([
           getFinanceParameter(accountSetId),
           getSubject(accountSetId, data.row.id),
@@ -411,6 +409,9 @@ const [Modal, modalApi] = useVbenModal({
         formData.value.cash = parent.cash;
         if (parentUsage) subjectUsage.value = parentUsage;
       }
+    } catch (error) {
+      await modalApi.close();
+      throw error;
     } finally {
       modalApi.unlock();
     }
@@ -421,7 +422,7 @@ const [Modal, modalApi] = useVbenModal({
 <template>
   <Modal :title="title" class="w-[560px]">
     <Alert
-      v-if="formType === 'create' && parentSubjectUsed"
+      v-if="!formData.id && parentSubjectUsed"
       :closable="false"
       :title="
         subjectUsage.childCount > 0
@@ -432,10 +433,7 @@ const [Modal, modalApi] = useVbenModal({
       type="warning"
     />
     <Alert
-      v-if="
-        formType === 'update' &&
-        (subjectUsage.used || subjectUsage.childCount > 0)
-      "
+      v-if="formData.id && (subjectUsage.used || subjectUsage.childCount > 0)"
       :closable="false"
       :title="
         subjectUsage.used

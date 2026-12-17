@@ -568,7 +568,7 @@ async function loadEntryAuxiliaryBalance(entry: VoucherEntryForm) {
 
 /** 打开新增科目表单 */
 function openSubjectForm(subjectType: number) {
-  subjectFormModalApi.setData({ type: 'create', subjectType }).open();
+  subjectFormModalApi.setData({ subjectType }).open();
 }
 
 /** 刷新会计科目选项 */
@@ -1581,7 +1581,9 @@ onBeforeUnmount(removePageShortcutListener);
                               "
                             >
                               <span class="icon-[ep--plus]"></span>
-                              新增{{ auxiliaryTypeMap.get(auxiliaryTypeId)?.name }}
+                              新增{{
+                                auxiliaryTypeMap.get(auxiliaryTypeId)?.name
+                              }}
                             </Button>
                           </template>
                         </Select>
