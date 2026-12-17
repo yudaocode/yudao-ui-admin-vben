@@ -1757,12 +1757,14 @@ export function useInsuranceInfoFormSchema(): VbenFormSchema[] {
       label: '本地首次缴纳社保',
       component: 'Switch',
       componentProps: { activeValue: true, inactiveValue: false },
+      rules: z.boolean().default(false),
     },
     {
       fieldName: 'firstAccumulationFund',
       label: '本地首次缴纳公积金',
       component: 'Switch',
       componentProps: { activeValue: true, inactiveValue: false },
+      rules: z.boolean().default(false),
     },
   ];
 }
