@@ -4,12 +4,12 @@ import type { SimpleFlowNode } from '../../consts';
 import { nextTick, ref, watch } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
+import { BpmSimpleModeConditionTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
 import { Input } from 'ant-design-vue';
 
-import { ConditionType } from '../../consts';
 import { getConditionShowText, useFormFieldsAndStartUser } from '../../helpers';
 import { getDefaultConditionNodeName } from '../../utils';
 import Condition from './modules/condition.vue';
@@ -31,7 +31,7 @@ const props = defineProps({
 
 const currentNode = ref<SimpleFlowNode>(props.conditionNode);
 const condition = ref<any>({
-  conditionType: ConditionType.RULE, // 设置默认值
+  conditionType: BpmSimpleModeConditionTypeEnum.RULE, // 设置默认值
   conditionExpression: '',
   conditionGroups: {
     and: true,
@@ -75,11 +75,11 @@ async function saveConfig() {
       ...currentNode.value.conditionSetting,
       conditionType: condition.value?.conditionType,
       conditionExpression:
-        condition.value?.conditionType === ConditionType.EXPRESSION
+        condition.value?.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION
           ? condition.value?.conditionExpression
           : undefined,
       conditionGroups:
-        condition.value?.conditionType === ConditionType.RULE
+        condition.value?.conditionType === BpmSimpleModeConditionTypeEnum.RULE
           ? condition.value?.conditionGroups
           : undefined,
     });
@@ -98,7 +98,7 @@ function open() {
   condition.value = currentNode.value.conditionSetting
     ? cloneDeep(currentNode.value.conditionSetting)
     : {
-        conditionType: ConditionType.RULE,
+        conditionType: BpmSimpleModeConditionTypeEnum.RULE,
         conditionExpression: '',
         conditionGroups: {
           and: true,

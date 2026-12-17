@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { inject, nextTick, onBeforeUnmount, ref, toRaw, watch } from 'vue';
 
+import { BpmUserTaskApproveMethodEnum } from '@vben/constants';
+
 import {
   Button,
   Checkbox,
@@ -15,7 +17,6 @@ import {
 
 import {
   APPROVE_METHODS,
-  ApproveMethodType,
 } from '#/views/bpm/components/simple-process-design/consts';
 
 defineOptions({ name: 'ElementMultiInstance' });
@@ -271,7 +272,7 @@ function changeConfig(config: string): void {
 /**
  * -----新版本多实例-----
  */
-const approveMethod = ref<ApproveMethodType | undefined>();
+const approveMethod = ref<BpmUserTaskApproveMethodEnum | undefined>();
 const approveRatio = ref<number>(100);
 const otherExtensions = ref<any[]>([]);
 function getElementLoopNew(): void {
@@ -291,13 +292,13 @@ function getElementLoopNew(): void {
       ) ?? [];
 
     if (!approveMethod.value) {
-      approveMethod.value = ApproveMethodType.SEQUENTIAL_APPROVE;
+      approveMethod.value = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
       updateLoopCharacteristics();
     }
 
     // 如果是按比例会签，从现有 completionCondition 中解析比例，反推到 approveRatio
     if (
-      approveMethod.value === ApproveMethodType.APPROVE_BY_RATIO &&
+      approveMethod.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
       loopCharacteristics?.completionCondition?.body
     ) {
       const body = loopCharacteristics.completionCondition.body as string;
@@ -326,12 +327,12 @@ function updateLoopCharacteristics(): void {
     return;
   }
   // 根据ApproveMethod生成multiInstanceLoopCharacteristics节点
-  if (approveMethod.value === ApproveMethodType.RANDOM_SELECT_ONE_APPROVE) {
+  if (approveMethod.value === BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE) {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       loopCharacteristics: null,
     });
   } else {
-    if (approveMethod.value === ApproveMethodType.APPROVE_BY_RATIO) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
 
@@ -344,7 +345,7 @@ function updateLoopCharacteristics(): void {
           }}`,
         });
     }
-    if (approveMethod.value === ApproveMethodType.ANY_APPROVE) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.ANY_APPROVE) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
 
@@ -355,7 +356,7 @@ function updateLoopCharacteristics(): void {
           body: `\${ nrOfCompletedInstances > 0 }`,
         });
     }
-    if (approveMethod.value === ApproveMethodType.SEQUENTIAL_APPROVE) {
+    if (approveMethod.value === BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
 
@@ -428,8 +429,8 @@ onBeforeUnmount(() => {
           </Radio>
           <InputNumber
             v-if="
-              item.value === ApproveMethodType.APPROVE_BY_RATIO &&
-              approveMethod === ApproveMethodType.APPROVE_BY_RATIO
+              item.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
+              approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
             "
             v-model:value="approveRatio"
             :min="10"

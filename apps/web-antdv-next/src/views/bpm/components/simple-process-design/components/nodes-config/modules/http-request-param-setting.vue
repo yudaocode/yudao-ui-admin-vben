@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import type { HttpRequestParam } from '../../../consts';
 
+import { BpmHttpRequestParamTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Col, FormItem, Input, Row, Select } from 'antdv-next';
 
-import {
-  BPM_HTTP_REQUEST_PARAM_TYPES,
-  BpmHttpRequestParamTypeEnum,
-} from '../../../consts';
+import { BPM_HTTP_REQUEST_PARAM_TYPES } from '../../../consts';
 import { useFormFieldsAndStartUser } from '../../../helpers';
 
 defineOptions({ name: 'HttpRequestParamSetting' });

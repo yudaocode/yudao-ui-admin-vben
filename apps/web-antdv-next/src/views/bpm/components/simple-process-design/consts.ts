@@ -1,145 +1,25 @@
 import {
   BpmCandidateStrategyEnum,
+  BpmChildProcessMultiInstanceSourceTypeEnum,
+  BpmChildProcessStartUserEmptyTypeEnum,
+  BpmChildProcessStartUserTypeEnum,
+  BpmDelayTimerTypeEnum,
   BpmNodeTypeEnum,
+  BpmReturnApproveModeEnum,
+  BpmSimpleModeConditionTypeEnum,
   BpmTaskOperationButtonTypeEnum,
   BpmTaskStatusEnum,
+  BpmTriggerTypeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+  BpmUserTaskTimeoutHandlerTypeEnum,
 } from '@vben/constants';
 
 interface DictDataType {
   label: string;
   value: number | string;
-}
-
-// 用户任务的审批类型。 【参考飞书】
-export enum ApproveType {
-  /**
-   * 人工审批
-   */
-  USER = 1,
-  /**
-   * 自动通过
-   */
-  AUTO_APPROVE = 2,
-  /**
-   * 自动拒绝
-   */
-  AUTO_REJECT = 3,
-}
-
-// 多人审批方式类型枚举 （ 用于审批节点 ）
-export enum ApproveMethodType {
-  /**
-   * 随机挑选一人审批
-   */
-  RANDOM_SELECT_ONE_APPROVE = 1,
-
-  /**
-   * 多人会签(按通过比例)
-   */
-  APPROVE_BY_RATIO = 2,
-
-  /**
-   * 多人或签(通过只需一人，拒绝只需一人)
-   */
-  ANY_APPROVE = 3,
-  /**
-   * 多人依次审批
-   */
-  SEQUENTIAL_APPROVE = 4,
-}
-
-// 条件配置类型 （ 用于条件节点配置 ）
-export enum ConditionType {
-  /**
-   * 条件表达式
-   */
-  EXPRESSION = 1,
-
-  /**
-   * 条件规则
-   */
-  RULE = 2,
-}
-
-// 审批拒绝类型枚举
-export enum RejectHandlerType {
-  /**
-   * 结束流程
-   */
-  FINISH_PROCESS = 1,
-  /**
-   * 驳回到指定节点
-   */
-  RETURN_USER_TASK = 2,
-}
-
-// 退回后的审批方式
-export enum ReturnApproveMode {
-  /**
-   * 重新依次审批：从退回的目标节点开始，重新依次审批（默认，与旧流程一致）
-   */
-  RESTART = 1,
-  /**
-   * 从当前节点审批：退回的目标节点审批人修改表单并重新提交后，回到当前节点审批
-   * 仅当前节点只有一位审批人时生效，否则仍重新依次审批
-   */
-  RESUME_SOURCE = 2,
-}
-
-// 用户任务超时处理类型枚举
-export enum TimeoutHandlerType {
-  /**
-   * 自动提醒
-   */
-  REMINDER = 1,
-  /**
-   * 自动同意
-   */
-  APPROVE = 2,
-  /**
-   * 自动拒绝
-   */
-  REJECT = 3,
-  /**
-   * 自动跳转：跳转到指定的审批节点，仅仿钉钉设计器支持
-   */
-  AUTO_JUMP = 4,
-}
-
-// 用户任务的审批人为空时，处理类型枚举
-export enum AssignEmptyHandlerType {
-  /**
-   * 自动通过
-   */
-  APPROVE = 1,
-  /**
-   * 自动拒绝
-   */
-  REJECT = 2,
-  /**
-   * 指定人员审批
-   */
-  ASSIGN_USER = 3,
-  /**
-   * 转交给流程管理员
-   */
-  ASSIGN_ADMIN = 4,
-}
-
-// 用户任务的审批人与发起人相同时，处理类型枚举
-export enum AssignStartUserHandlerType {
-  /**
-   * 由发起人对自己审批
-   */
-  START_USER_AUDIT = 1,
-  /**
-   * 自动跳过【参考飞书】：1）如果当前节点还有其他审批人，则交由其他审批人进行审批；2）如果当前节点没有其他审批人，则该节点自动通过
-   */
-  SKIP = 2,
-  /**
-   * 转交给部门负责人审批
-   */
-  ASSIGN_DEPT_LEADER = 3,
 }
 
 // 时间单位枚举
@@ -156,94 +36,6 @@ export enum TimeUnitType {
    * 天
    */
   DAY = 3,
-}
-
-/**
- * 延迟类型
- */
-export enum DelayTypeEnum {
-  /**
-   * 固定时长
-   */
-  FIXED_TIME_DURATION = 1,
-  /**
-   * 固定日期时间
-   */
-  FIXED_DATE_TIME = 2,
-}
-
-/**
- * 触发器类型枚举
- */
-export enum TriggerTypeEnum {
-  /**
-   * 发送 HTTP 请求触发器
-   */
-  HTTP_REQUEST = 1,
-  /**
-   * 接收 HTTP 回调请求触发器
-   */
-  HTTP_CALLBACK = 2,
-  /**
-   * 表单数据更新触发器
-   */
-  FORM_UPDATE = 10,
-  /**
-   * 表单数据删除触发器
-   */
-  FORM_DELETE = 11,
-}
-
-export enum ChildProcessStartUserTypeEnum {
-  /**
-   * 同主流程发起人
-   */
-  MAIN_PROCESS_START_USER = 1,
-  /**
-   * 表单
-   */
-  FROM_FORM = 2,
-}
-
-export enum ChildProcessStartUserEmptyTypeEnum {
-  /**
-   * 同主流程发起人
-   */
-  MAIN_PROCESS_START_USER = 1,
-  /**
-   * 子流程管理员
-   */
-  CHILD_PROCESS_ADMIN = 2,
-  /**
-   * 主流程管理员
-   */
-  MAIN_PROCESS_ADMIN = 3,
-}
-
-export enum ChildProcessMultiInstanceSourceTypeEnum {
-  /**
-   * 固定数量
-   */
-  FIXED_QUANTITY = 1,
-  /**
-   * 数字表单
-   */
-  NUMBER_FORM = 2,
-  /**
-   * 多选表单
-   */
-  MULTIPLE_FORM = 3,
-}
-
-export enum BpmHttpRequestParamTypeEnum {
-  /**
-   * 固定值
-   */
-  FIXED_VALUE = 1,
-  /**
-   * 表单
-   */
-  FROM_FORM = 2,
 }
 
 // 这里定义 HTTP 请求参数类型
@@ -298,7 +90,7 @@ export type ConditionSetting = {
   // 条件组
   conditionGroups?: ConditionGroup;
   // 条件类型
-  conditionType?: ConditionType;
+  conditionType?: BpmSimpleModeConditionTypeEnum;
   // 是否默认的条件
   defaultFlow?: boolean;
 };
@@ -310,7 +102,7 @@ export type RejectHandler = {
   // 退回节点 Id
   returnNodeId?: string;
   // 审批拒绝类型
-  type: RejectHandlerType;
+  type: BpmUserTaskRejectHandlerTypeEnum;
 };
 
 /**
@@ -334,7 +126,7 @@ export type TimeoutHandler = {
  */
 export type AssignEmptyHandler = {
   // 审批人为空的处理类型
-  type: AssignEmptyHandlerType;
+  type: BpmUserTaskAssignEmptyHandlerTypeEnum;
   // 指定用户的编号数组
   userIds?: number[];
 };
@@ -355,7 +147,7 @@ export type DelaySetting = {
 export type RouterSetting = {
   conditionExpression: string;
   conditionGroups: ConditionGroup;
-  conditionType: ConditionType;
+  conditionType: BpmSimpleModeConditionTypeEnum;
   nodeId: string | undefined;
 };
 
@@ -391,7 +183,7 @@ export type FormTriggerSetting = {
   // 条件组
   conditionGroups?: ConditionGroup;
   // 条件类型
-  conditionType?: ConditionType;
+  conditionType?: BpmSimpleModeConditionTypeEnum;
   // 删除表单字段配置
   deleteFields?: string[];
   // 更新表单字段配置
@@ -404,7 +196,7 @@ export type FormTriggerSetting = {
 export type TriggerSetting = {
   formSettings?: FormTriggerSetting[];
   httpRequestSetting?: HttpRequestTriggerSetting;
-  type: TriggerTypeEnum;
+  type: BpmTriggerTypeEnum;
 };
 
 export type IOParameter = {
@@ -413,15 +205,15 @@ export type IOParameter = {
 };
 
 export type StartUserSetting = {
-  emptyType?: ChildProcessStartUserEmptyTypeEnum;
+  emptyType?: BpmChildProcessStartUserEmptyTypeEnum;
   formField?: string;
-  type: ChildProcessStartUserTypeEnum;
+  type: BpmChildProcessStartUserTypeEnum;
 };
 
 export type TimeoutSetting = {
   enable: boolean;
   timeExpression?: string;
-  type?: DelayTypeEnum;
+  type?: BpmDelayTimerTypeEnum;
 };
 
 export type MultiInstanceSetting = {
@@ -429,7 +221,7 @@ export type MultiInstanceSetting = {
   enable: boolean;
   sequential?: boolean;
   source?: string;
-  sourceType?: ChildProcessMultiInstanceSourceTypeEnum;
+  sourceType?: BpmChildProcessMultiInstanceSourceTypeEnum;
 };
 
 /**
@@ -460,13 +252,13 @@ export interface SimpleFlowNode {
   // 条件节点
   conditionNodes?: SimpleFlowNode[];
   // 审批类型
-  approveType?: ApproveType;
+  approveType?: BpmUserTaskApproveTypeEnum;
   // 候选人策略
   candidateStrategy?: number;
   // 候选人参数
   candidateParam?: string;
   // 多人审批方式
-  approveMethod?: ApproveMethodType;
+  approveMethod?: BpmUserTaskApproveMethodEnum;
   // 通过比例
   approveRatio?: number;
   // 审批按钮设置
@@ -478,7 +270,7 @@ export interface SimpleFlowNode {
   // 审批任务拒绝处理
   rejectHandler?: RejectHandler;
   // 退回后的审批方式
-  returnApproveMode?: ReturnApproveMode;
+  returnApproveMode?: BpmReturnApproveModeEnum;
   // 审批人为空的处理
   assignEmptyHandler?: AssignEmptyHandler;
   // 审批节点的审批人与发起人相同时，对应的处理类型
@@ -578,33 +370,33 @@ export const CANDIDATE_STRATEGY: DictDataType[] = [
   { label: '流程表达式', value: BpmCandidateStrategyEnum.EXPRESSION },
 ]; // 候选人策略。暂时不从字典中取。 后续可能调整。控制显示顺序
 export const APPROVE_TYPE: DictDataType[] = [
-  { label: '人工审批', value: ApproveType.USER },
-  { label: '自动通过', value: ApproveType.AUTO_APPROVE },
-  { label: '自动拒绝', value: ApproveType.AUTO_REJECT },
+  { label: '人工审批', value: BpmUserTaskApproveTypeEnum.USER },
+  { label: '自动通过', value: BpmUserTaskApproveTypeEnum.AUTO_APPROVE },
+  { label: '自动拒绝', value: BpmUserTaskApproveTypeEnum.AUTO_REJECT },
 ]; // 审批节点 的审批类型
 
 export const APPROVE_METHODS: DictDataType[] = [
   {
     label: '按顺序依次审批',
-    value: ApproveMethodType.SEQUENTIAL_APPROVE,
+    value: BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE,
   },
   {
     label: '会签（可同时审批，至少 % 人必须审批通过）',
-    value: ApproveMethodType.APPROVE_BY_RATIO,
+    value: BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO,
   },
   {
     label: '或签(可同时审批，有一人通过即可)',
-    value: ApproveMethodType.ANY_APPROVE,
+    value: BpmUserTaskApproveMethodEnum.ANY_APPROVE,
   },
   {
     label: '随机挑选一人审批',
-    value: ApproveMethodType.RANDOM_SELECT_ONE_APPROVE,
+    value: BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE,
   },
 ];
 
 export const CONDITION_CONFIG_TYPES: DictDataType[] = [
-  { label: '条件规则', value: ConditionType.RULE },
-  { label: '条件表达式', value: ConditionType.EXPRESSION },
+  { label: '条件规则', value: BpmSimpleModeConditionTypeEnum.RULE },
+  { label: '条件表达式', value: BpmSimpleModeConditionTypeEnum.EXPRESSION },
 ];
 
 export const TIME_UNIT_TYPES: DictDataType[] = [
@@ -619,16 +411,16 @@ export const TIMEOUT_HANDLER_TYPES: DictDataType[] = [
 ]; // 超时处理执行动作类型
 export const SIMPLE_TIMEOUT_HANDLER_TYPES: DictDataType[] = [
   ...TIMEOUT_HANDLER_TYPES,
-  { label: '自动跳转', value: TimeoutHandlerType.AUTO_JUMP },
+  { label: '自动跳转', value: BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP },
 ]; // 仿钉钉设计器的超时处理执行动作类型，比 BPMN 设计器多了【自动跳转】
 export const REJECT_HANDLER_TYPES: DictDataType[] = [
-  { label: '终止流程', value: RejectHandlerType.FINISH_PROCESS },
-  { label: '驳回到指定节点', value: RejectHandlerType.RETURN_USER_TASK },
-  // { label: '结束任务', value: RejectHandlerType.FINISH_TASK }
+  { label: '终止流程', value: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS },
+  { label: '驳回到指定节点', value: BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK },
+  // { label: '结束任务', value: BpmUserTaskRejectHandlerTypeEnum.FINISH_TASK }
 ];
 export const RETURN_APPROVE_MODES: DictDataType[] = [
-  { label: '重新依次审批', value: ReturnApproveMode.RESTART },
-  { label: '从当前节点审批', value: ReturnApproveMode.RESUME_SOURCE },
+  { label: '重新依次审批', value: BpmReturnApproveModeEnum.RESTART },
+  { label: '从当前节点审批', value: BpmReturnApproveModeEnum.RESUME_SOURCE },
 ];
 export const ASSIGN_EMPTY_HANDLER_TYPES: DictDataType[] = [
   { label: '自动通过', value: 1 },
@@ -803,8 +595,8 @@ export const MULTI_LEVEL_DEPT: DictDataType[] = [
 ];
 
 export const DELAY_TYPE = [
-  { label: '固定时长', value: DelayTypeEnum.FIXED_TIME_DURATION },
-  { label: '固定日期', value: DelayTypeEnum.FIXED_DATE_TIME },
+  { label: '固定时长', value: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION },
+  { label: '固定日期', value: BpmDelayTimerTypeEnum.FIXED_DATE_TIME },
 ];
 
 export const BPM_HTTP_REQUEST_PARAM_TYPES = [
@@ -819,46 +611,46 @@ export const BPM_HTTP_REQUEST_PARAM_TYPES = [
 ];
 
 export const TRIGGER_TYPES: DictDataType[] = [
-  { label: '发送 HTTP 请求', value: TriggerTypeEnum.HTTP_REQUEST },
-  { label: '接收 HTTP 回调', value: TriggerTypeEnum.HTTP_CALLBACK },
-  { label: '修改表单数据', value: TriggerTypeEnum.FORM_UPDATE },
-  { label: '删除表单数据', value: TriggerTypeEnum.FORM_DELETE },
+  { label: '发送 HTTP 请求', value: BpmTriggerTypeEnum.HTTP_REQUEST },
+  { label: '接收 HTTP 回调', value: BpmTriggerTypeEnum.HTTP_CALLBACK },
+  { label: '修改表单数据', value: BpmTriggerTypeEnum.FORM_UPDATE },
+  { label: '删除表单数据', value: BpmTriggerTypeEnum.FORM_DELETE },
 ];
 
 export const CHILD_PROCESS_START_USER_TYPE = [
   {
     label: '同主流程发起人',
-    value: ChildProcessStartUserTypeEnum.MAIN_PROCESS_START_USER,
+    value: BpmChildProcessStartUserTypeEnum.MAIN_PROCESS_START_USER,
   },
-  { label: '从表单中获取', value: ChildProcessStartUserTypeEnum.FROM_FORM },
+  { label: '从表单中获取', value: BpmChildProcessStartUserTypeEnum.FROM_FORM },
 ];
 
 export const CHILD_PROCESS_START_USER_EMPTY_TYPE = [
   {
     label: '同主流程发起人',
-    value: ChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER,
+    value: BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_START_USER,
   },
   {
     label: '子流程管理员',
-    value: ChildProcessStartUserEmptyTypeEnum.CHILD_PROCESS_ADMIN,
+    value: BpmChildProcessStartUserEmptyTypeEnum.CHILD_PROCESS_ADMIN,
   },
   {
     label: '主流程管理员',
-    value: ChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_ADMIN,
+    value: BpmChildProcessStartUserEmptyTypeEnum.MAIN_PROCESS_ADMIN,
   },
 ];
 
 export const CHILD_PROCESS_MULTI_INSTANCE_SOURCE_TYPE = [
   {
     label: '固定数量',
-    value: ChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY,
+    value: BpmChildProcessMultiInstanceSourceTypeEnum.FIXED_QUANTITY,
   },
   {
     label: '数字表单',
-    value: ChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM,
+    value: BpmChildProcessMultiInstanceSourceTypeEnum.NUMBER_FORM,
   },
   {
     label: '多选表单',
-    value: ChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM,
+    value: BpmChildProcessMultiInstanceSourceTypeEnum.MULTIPLE_FORM,
   },
 ];

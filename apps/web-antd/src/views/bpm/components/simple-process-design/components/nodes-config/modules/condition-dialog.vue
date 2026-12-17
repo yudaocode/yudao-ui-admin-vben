@@ -4,11 +4,12 @@ import type { ConditionGroup, FormTriggerSetting } from '../../../consts';
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
+import { BpmSimpleModeConditionTypeEnum } from '@vben/constants';
 import { cloneDeep } from '@vben/utils';
 
 import { message } from 'ant-design-vue';
 
-import { ConditionType, DEFAULT_CONDITION_GROUP_VALUE } from '../../../consts';
+import { DEFAULT_CONDITION_GROUP_VALUE } from '../../../consts';
 import Condition from './condition.vue';
 
 defineOptions({ name: 'ConditionDialog' });
@@ -20,9 +21,9 @@ const emit = defineEmits<{
 const conditionData = ref<{
   conditionExpression?: string;
   conditionGroups?: ConditionGroup;
-  conditionType: ConditionType;
+  conditionType: BpmSimpleModeConditionTypeEnum;
 }>({
-  conditionType: ConditionType.RULE,
+  conditionType: BpmSimpleModeConditionTypeEnum.RULE,
   conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
 });
 
@@ -37,7 +38,7 @@ const [Modal, modalApi] = useVbenModal<FormTriggerSetting>({
       // 获取传递的数据
       const conditionObj = modalApi.getData();
       conditionData.value = {
-        conditionType: conditionObj?.conditionType ?? ConditionType.RULE,
+        conditionType: conditionObj?.conditionType ?? BpmSimpleModeConditionTypeEnum.RULE,
         conditionExpression: conditionObj?.conditionExpression,
         conditionGroups: cloneDeep(
           conditionObj?.conditionGroups ?? DEFAULT_CONDITION_GROUP_VALUE,

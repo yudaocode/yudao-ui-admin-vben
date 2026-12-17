@@ -14,7 +14,13 @@ import type { UserSimpleRespVO } from '#/api/system/user';
 
 import { inject, nextTick, onMounted, ref, toRaw, watch } from 'vue';
 
-import { BpmFieldPermissionType, BpmModelFormType } from '@vben/constants';
+import {
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -33,14 +39,11 @@ import { getSimpleUserList } from '#/api/system/user';
 import { FieldsPermissionSetting } from '#/views/bpm/components/simple-process-design';
 import {
   APPROVE_TYPE,
-  ApproveType,
   ASSIGN_EMPTY_HANDLER_TYPES,
   ASSIGN_START_USER_HANDLER_TYPES,
-  AssignEmptyHandlerType,
   DEFAULT_BUTTON_SETTING,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
-  RejectHandlerType,
 } from '#/views/bpm/components/simple-process-design/consts';
 import { useFormFieldsPermission } from '#/views/bpm/components/simple-process-design/helpers';
 
@@ -143,7 +146,7 @@ const {
   getFieldsPermission,
 } = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
-const approveType = ref({ value: ApproveType.USER });
+const approveType = ref({ value: BpmUserTaskApproveTypeEnum.USER });
 
 const signEnable = ref({ value: false }); // 是否需要签名
 
@@ -174,7 +177,7 @@ function resetCustomConfigList() {
       (ex: any) => ex.$type === `${prefix}:ApproveType`,
     ) ||
     bpmnInstances().moddle.create(`${prefix}:ApproveType`, {
-      value: ApproveType.USER,
+      value: BpmUserTaskApproveTypeEnum.USER,
     });
 
   // 审批人与提交人为同一人时
@@ -468,7 +471,7 @@ onMounted(async () => {
       </RadioGroup>
     </Form.Item>
     <Form.Item
-      v-if="rejectHandlerType === RejectHandlerType.RETURN_USER_TASK"
+      v-if="rejectHandlerType === BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK"
       name="returnNodeId"
       label="驳回节点"
     >
@@ -505,7 +508,7 @@ onMounted(async () => {
       </RadioGroup>
     </Form.Item>
     <Form.Item
-      v-if="assignEmptyHandlerType === AssignEmptyHandlerType.ASSIGN_USER"
+      v-if="assignEmptyHandlerType === BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER"
       label="指定用户"
       name="assignEmptyHandlerUserIds"
     >

@@ -8,7 +8,10 @@ import type { RouterSetting, SimpleFlowNode } from '../../consts';
 import { inject, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmNodeTypeEnum,
+  BpmSimpleModeConditionTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -23,7 +26,6 @@ import {
   Select,
 } from 'antdv-next';
 
-import { ConditionType } from '../../consts';
 import { useNodeName, useWatchNode } from '../../helpers';
 import Condition from './modules/condition.vue';
 
@@ -126,13 +128,13 @@ function getShowText() {
       return '';
     }
     if (
-      route.conditionType === ConditionType.EXPRESSION &&
+      route.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION &&
       !route.conditionExpression
     ) {
       message.warning('请完善路由配置项！');
       return '';
     }
-    if (route.conditionType === ConditionType.RULE) {
+    if (route.conditionType === BpmSimpleModeConditionTypeEnum.RULE) {
       for (const condition of route.conditionGroups.conditions) {
         for (const rule of condition.rules) {
           if (!rule.leftSide || !rule.rightSide) {
@@ -150,7 +152,7 @@ function getShowText() {
 function addRouterGroup() {
   routerGroups.value.push({
     nodeId: undefined,
-    conditionType: ConditionType.RULE,
+    conditionType: BpmSimpleModeConditionTypeEnum.RULE,
     conditionExpression: '',
     conditionGroups: {
       and: true,

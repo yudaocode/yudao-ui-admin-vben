@@ -18,22 +18,19 @@ import {
   BpmCandidateStrategyEnum,
   BpmFieldPermissionType,
   BpmNodeTypeEnum,
+  BpmReturnApproveModeEnum,
+  BpmSimpleModeConditionTypeEnum,
   BpmTaskStatusEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskAssignStartUserHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
   ProcessVariableEnum,
 } from '@vben/constants';
 
 import { parseFormFields } from '#/components/form-create';
 
-import {
-  ApproveMethodType,
-  AssignEmptyHandlerType,
-  AssignStartUserHandlerType,
-  COMPARISON_OPERATORS,
-  ConditionType,
-  NODE_DEFAULT_NAME,
-  RejectHandlerType,
-  ReturnApproveMode,
-} from './consts';
+import { COMPARISON_OPERATORS, NODE_DEFAULT_NAME } from './consts';
 import { getSubFieldPermissionField } from './utils';
 
 export function useWatchNode(props: {
@@ -147,11 +144,11 @@ export function useFormFieldsAndStartUser() {
 }
 
 export type UserTaskFormType = {
-  approveMethod: ApproveMethodType;
+  approveMethod: BpmUserTaskApproveMethodEnum;
   approveRatio?: number;
-  assignEmptyHandlerType?: AssignEmptyHandlerType;
+  assignEmptyHandlerType?: BpmUserTaskAssignEmptyHandlerTypeEnum;
   assignEmptyHandlerUserIds?: number[];
-  assignStartUserHandlerType?: AssignStartUserHandlerType;
+  assignStartUserHandlerType?: BpmUserTaskAssignStartUserHandlerTypeEnum;
   buttonsSetting: any[];
   candidateStrategy: BpmCandidateStrategyEnum;
   deptIds?: number[]; // 部门
@@ -162,8 +159,8 @@ export type UserTaskFormType = {
   maxRemindCount?: number;
   postIds?: number[]; // 岗位
   reasonRequire: boolean;
-  rejectHandlerType?: RejectHandlerType;
-  returnApproveMode?: ReturnApproveMode;
+  rejectHandlerType?: BpmUserTaskRejectHandlerTypeEnum;
+  returnApproveMode?: BpmReturnApproveModeEnum;
   returnNodeId?: string;
   roleIds?: number[]; // 角色
   signEnable: boolean;
@@ -229,11 +226,11 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
   ) {
     configForm.value = {
       candidateStrategy: BpmCandidateStrategyEnum.USER,
-      approveMethod: ApproveMethodType.SEQUENTIAL_APPROVE,
+      approveMethod: BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE,
       approveRatio: 100,
-      rejectHandlerType: RejectHandlerType.FINISH_PROCESS,
-      returnApproveMode: ReturnApproveMode.RESTART,
-      assignStartUserHandlerType: AssignStartUserHandlerType.START_USER_AUDIT,
+      rejectHandlerType: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS,
+      returnApproveMode: BpmReturnApproveModeEnum.RESTART,
+      assignStartUserHandlerType: BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
       returnNodeId: '',
       timeoutHandlerEnable: false,
       timeoutHandlerType: 1,
@@ -686,16 +683,16 @@ export function useTaskStatusClass(
 
 /** 条件组件文字展示 */
 export function getConditionShowText(
-  conditionType: ConditionType | undefined,
+  conditionType: BpmSimpleModeConditionTypeEnum | undefined,
   conditionExpression: string | undefined,
   conditionGroups: ConditionGroup | undefined,
   fieldOptions: Array<Record<string, any>>,
 ) {
   let showText: string | undefined;
-  if (conditionType === ConditionType.EXPRESSION && conditionExpression) {
+  if (conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION && conditionExpression) {
     showText = `表达式：${conditionExpression}`;
   }
-  if (conditionType === ConditionType.RULE) {
+  if (conditionType === BpmSimpleModeConditionTypeEnum.RULE) {
     // 条件组是否为与关系
     const groupAnd = conditionGroups?.and;
     let warningMessage: string | undefined;

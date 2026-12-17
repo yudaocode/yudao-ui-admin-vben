@@ -1,4 +1,7 @@
-import { BpmFieldPermissionType } from '@vben/constants';
+import {
+  BpmFieldPermissionType,
+  BpmUserTaskApproveTypeEnum,
+} from '@vben/constants';
 
 import {
   collectFieldRules,
@@ -7,7 +10,7 @@ import {
   TABLE_FORM_TYPE,
 } from '#/components/form-create';
 
-import { APPROVE_TYPE, ApproveType, TimeUnitType } from './consts';
+import { APPROVE_TYPE, TimeUnitType } from './consts';
 
 /** 获取条件节点默认的名称 */
 export function getDefaultConditionNodeName(
@@ -46,7 +49,7 @@ export function convertTimeUnit(strTimeUnit: string) {
 }
 
 /** 根据审批类型获取对应的文本描述 */
-export function getApproveTypeText(approveType: ApproveType): string {
+export function getApproveTypeText(approveType: BpmUserTaskApproveTypeEnum): string {
   let approveTypeText = '';
   APPROVE_TYPE.forEach((item) => {
     if (item.value === approveType) {

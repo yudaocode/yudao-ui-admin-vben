@@ -3,21 +3,20 @@ import type { SimpleFlowNode } from '../../consts';
 
 import { inject, ref } from 'vue';
 
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmNodeTypeEnum,
+  BpmSimpleModeConditionTypeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskAssignStartUserHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep, buildShortId as generateUUID } from '@vben/utils';
 
 import { ElMessage, ElPopover } from 'element-plus';
 
-import {
-  ApproveMethodType,
-  AssignEmptyHandlerType,
-  AssignStartUserHandlerType,
-  ConditionType,
-  DEFAULT_CONDITION_GROUP_VALUE,
-  NODE_DEFAULT_NAME,
-  RejectHandlerType,
-} from '../../consts';
+import { DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_NAME } from '../../consts';
 
 defineOptions({
   name: 'NodeHandler',
@@ -62,18 +61,18 @@ function addNode(type: number) {
       name: NODE_DEFAULT_NAME.get(type) as string,
       showText: '',
       type,
-      approveMethod: ApproveMethodType.SEQUENTIAL_APPROVE,
+      approveMethod: BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE,
       // 超时处理
       rejectHandler: {
-        type: RejectHandlerType.FINISH_PROCESS,
+        type: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS,
       },
       timeoutHandler: {
         enable: false,
       },
       assignEmptyHandler: {
-        type: AssignEmptyHandlerType.APPROVE,
+        type: BpmUserTaskAssignEmptyHandlerTypeEnum.APPROVE,
       },
-      assignStartUserHandlerType: AssignStartUserHandlerType.START_USER_AUDIT,
+      assignStartUserHandlerType: BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
       childNode: props.childNode,
       taskCreateListener: {
         enable: false,
@@ -112,7 +111,7 @@ function addNode(type: number) {
           childNode: undefined,
           conditionSetting: {
             defaultFlow: false,
-            conditionType: ConditionType.RULE,
+            conditionType: BpmSimpleModeConditionTypeEnum.RULE,
             conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
           },
         },
@@ -170,7 +169,7 @@ function addNode(type: number) {
           childNode: undefined,
           conditionSetting: {
             defaultFlow: false,
-            conditionType: ConditionType.RULE,
+            conditionType: BpmSimpleModeConditionTypeEnum.RULE,
             conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
           },
         },

@@ -19,7 +19,11 @@ import {
 } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmModelFormType, BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmModelFormType,
+  BpmNodeTypeEnum,
+  BpmTriggerTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
@@ -37,11 +41,7 @@ import {
   Tag,
 } from 'antdv-next';
 
-import {
-  DEFAULT_CONDITION_GROUP_VALUE,
-  TRIGGER_TYPES,
-  TriggerTypeEnum,
-} from '../../consts';
+import { DEFAULT_CONDITION_GROUP_VALUE, TRIGGER_TYPES } from '../../consts';
 import {
   getConditionShowText,
   useFormFields,
@@ -95,7 +95,7 @@ const formRules: Record<string, Rule[]> = reactive({
 
 // 触发器配置表单数据
 const configForm = ref<TriggerSetting>({
-  type: TriggerTypeEnum.HTTP_REQUEST,
+  type: BpmTriggerTypeEnum.HTTP_REQUEST,
   httpRequestSetting: {
     url: '',
     header: [],
@@ -116,8 +116,8 @@ const triggerTypeOptions = computed(() =>
   formType?.value === BpmModelFormType.CUSTOM
     ? TRIGGER_TYPES.filter(
         (item) =>
-          item.value !== TriggerTypeEnum.FORM_DELETE &&
-          item.value !== TriggerTypeEnum.FORM_UPDATE,
+          item.value !== BpmTriggerTypeEnum.FORM_DELETE &&
+          item.value !== BpmTriggerTypeEnum.FORM_UPDATE,
       )
     : TRIGGER_TYPES,
 ); // 业务表单不支持修改、删除流程表单数据
@@ -137,9 +137,9 @@ let originalSetting: TriggerSetting | undefined;
 
 /** 触发器类型改变了 */
 function changeTriggerType() {
-  if (configForm.value.type === TriggerTypeEnum.HTTP_REQUEST) {
+  if (configForm.value.type === BpmTriggerTypeEnum.HTTP_REQUEST) {
     configForm.value.httpRequestSetting =
-      originalSetting?.type === TriggerTypeEnum.HTTP_REQUEST &&
+      originalSetting?.type === BpmTriggerTypeEnum.HTTP_REQUEST &&
       originalSetting.httpRequestSetting
         ? originalSetting.httpRequestSetting
         : {
@@ -152,9 +152,9 @@ function changeTriggerType() {
     return;
   }
 
-  if (configForm.value.type === TriggerTypeEnum.HTTP_CALLBACK) {
+  if (configForm.value.type === BpmTriggerTypeEnum.HTTP_CALLBACK) {
     configForm.value.httpRequestSetting =
-      originalSetting?.type === TriggerTypeEnum.HTTP_CALLBACK &&
+      originalSetting?.type === BpmTriggerTypeEnum.HTTP_CALLBACK &&
       originalSetting.httpRequestSetting
         ? originalSetting.httpRequestSetting
         : {
@@ -167,9 +167,9 @@ function changeTriggerType() {
     return;
   }
 
-  if (configForm.value.type === TriggerTypeEnum.FORM_UPDATE) {
+  if (configForm.value.type === BpmTriggerTypeEnum.FORM_UPDATE) {
     configForm.value.formSettings =
-      originalSetting?.type === TriggerTypeEnum.FORM_UPDATE &&
+      originalSetting?.type === BpmTriggerTypeEnum.FORM_UPDATE &&
       originalSetting.formSettings
         ? originalSetting.formSettings
         : [
@@ -183,9 +183,9 @@ function changeTriggerType() {
     return;
   }
 
-  if (configForm.value.type === TriggerTypeEnum.FORM_DELETE) {
+  if (configForm.value.type === BpmTriggerTypeEnum.FORM_DELETE) {
     configForm.value.formSettings =
-      originalSetting?.type === TriggerTypeEnum.FORM_DELETE &&
+      originalSetting?.type === BpmTriggerTypeEnum.FORM_DELETE &&
       originalSetting.formSettings
         ? originalSetting.formSettings
         : [
@@ -298,7 +298,7 @@ async function saveConfig() {
   currentNode.value.name = nodeName.value!;
   currentNode.value.showText = showText;
   switch (configForm.value.type) {
-    case TriggerTypeEnum.FORM_DELETE: {
+    case BpmTriggerTypeEnum.FORM_DELETE: {
       configForm.value.httpRequestSetting = undefined;
       // 清理修改字段相关的数据
       configForm.value.formSettings?.forEach((setting) => {
@@ -307,7 +307,7 @@ async function saveConfig() {
 
       break;
     }
-    case TriggerTypeEnum.FORM_UPDATE: {
+    case BpmTriggerTypeEnum.FORM_UPDATE: {
       configForm.value.httpRequestSetting = undefined;
       // 清理删除字段相关的数据
       configForm.value.formSettings?.forEach((setting) => {
@@ -316,7 +316,7 @@ async function saveConfig() {
 
       break;
     }
-    case TriggerTypeEnum.HTTP_REQUEST: {
+    case BpmTriggerTypeEnum.HTTP_REQUEST: {
       configForm.value.formSettings = undefined;
 
       break;
@@ -332,7 +332,7 @@ async function saveConfig() {
 function getShowText(): string {
   let showText = '';
   switch (configForm.value.type) {
-    case TriggerTypeEnum.FORM_DELETE: {
+    case BpmTriggerTypeEnum.FORM_DELETE: {
       for (const [index, setting] of configForm.value.formSettings!.entries()) {
         if (!setting.deleteFields || setting.deleteFields.length === 0) {
           message.warning(`请选择表单设置${index + 1}要删除的字段`);
@@ -343,7 +343,7 @@ function getShowText(): string {
 
       break;
     }
-    case TriggerTypeEnum.FORM_UPDATE: {
+    case BpmTriggerTypeEnum.FORM_UPDATE: {
       for (const [index, setting] of configForm.value.formSettings!.entries()) {
         if (
           !setting.updateFormFields ||
@@ -357,8 +357,8 @@ function getShowText(): string {
 
       break;
     }
-    case TriggerTypeEnum.HTTP_CALLBACK:
-    case TriggerTypeEnum.HTTP_REQUEST: {
+    case BpmTriggerTypeEnum.HTTP_CALLBACK:
+    case BpmTriggerTypeEnum.HTTP_REQUEST: {
       showText = `${configForm.value.httpRequestSetting?.url}`;
 
       break;
@@ -441,20 +441,20 @@ defineExpose({ showTriggerNodeConfig });
         <div
           v-if="
             [
-              TriggerTypeEnum.HTTP_REQUEST,
-              TriggerTypeEnum.HTTP_CALLBACK,
+              BpmTriggerTypeEnum.HTTP_REQUEST,
+              BpmTriggerTypeEnum.HTTP_CALLBACK,
             ].includes(configForm.type) && configForm.httpRequestSetting
           "
         >
           <HttpRequestSetting
             v-model:setting="configForm.httpRequestSetting"
-            :response-enable="configForm.type === TriggerTypeEnum.HTTP_REQUEST"
+            :response-enable="configForm.type === BpmTriggerTypeEnum.HTTP_REQUEST"
             form-item-prefix="httpRequestSetting"
           />
         </div>
 
         <!-- 表单数据修改触发器 -->
-        <div v-if="configForm.type === TriggerTypeEnum.FORM_UPDATE">
+        <div v-if="configForm.type === BpmTriggerTypeEnum.FORM_UPDATE">
           <div
             v-for="(formSetting, index) in configForm.formSettings"
             :key="index"
@@ -597,7 +597,7 @@ defineExpose({ showTriggerNodeConfig });
         </div>
 
         <!-- 表单数据删除触发器 -->
-        <div v-if="configForm.type === TriggerTypeEnum.FORM_DELETE">
+        <div v-if="configForm.type === BpmTriggerTypeEnum.FORM_DELETE">
           <div
             v-for="(formSetting, index) in configForm.formSettings"
             :key="index"

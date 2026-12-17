@@ -6,7 +6,7 @@ import type { SimpleFlowNode } from '../../consts';
 import { reactive, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
-import { BpmNodeTypeEnum } from '@vben/constants';
+import { BpmDelayTimerTypeEnum, BpmNodeTypeEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -21,12 +21,7 @@ import {
   ElSelect,
 } from 'element-plus';
 
-import {
-  DELAY_TYPE,
-  DelayTypeEnum,
-  TIME_UNIT_TYPES,
-  TimeUnitType,
-} from '../../consts';
+import { DELAY_TYPE, TIME_UNIT_TYPES, TimeUnitType } from '../../consts';
 import { useNodeName, useWatchNode } from '../../helpers';
 import { convertTimeUnit } from '../../utils';
 
@@ -63,7 +58,7 @@ const formRules: FormRules = reactive({
 
 // 配置表单数据
 const configForm = ref({
-  delayType: DelayTypeEnum.FIXED_TIME_DURATION,
+  delayType: BpmDelayTimerTypeEnum.FIXED_TIME_DURATION,
   timeDuration: 1,
   timeUnit: TimeUnitType.HOUR,
   dateTime: '',
@@ -72,10 +67,10 @@ const configForm = ref({
 /** 获取显示文本 */
 function getShowText(): string {
   let showText = '';
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
     showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES?.find((item) => item.value === configForm.value.timeUnit)?.label}`;
   }
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     showText = `延迟至${configForm.value.dateTime.replace('T', ' ')}`;
   }
   return showText;
@@ -105,13 +100,13 @@ async function saveConfig() {
   if (!showText) return false;
   currentNode.value.name = nodeName.value!;
   currentNode.value.showText = showText;
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: getIsoTimeDuration(),
     };
   }
-  if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: configForm.value.dateTime,
@@ -132,7 +127,7 @@ function openDrawer(node: SimpleFlowNode) {
   if (node.delaySetting) {
     configForm.value.delayType = node.delaySetting.delayType;
     // 固定时长
-    if (configForm.value.delayType === DelayTypeEnum.FIXED_TIME_DURATION) {
+    if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
       const strTimeDuration = node.delaySetting.delayTime;
       const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
       const parseTimeUnit = strTimeDuration.slice(-1);
@@ -140,7 +135,7 @@ function openDrawer(node: SimpleFlowNode) {
       configForm.value.timeUnit = convertTimeUnit(parseTimeUnit);
     }
     // 固定日期时间
-    if (configForm.value.delayType === DelayTypeEnum.FIXED_DATE_TIME) {
+    if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
       configForm.value.dateTime = node.delaySetting.delayTime;
     }
   }
@@ -193,7 +188,7 @@ defineExpose({ openDrawer });
           </ElRadioGroup>
         </ElFormItem>
         <ElFormItem
-          v-if="configForm.delayType === DelayTypeEnum.FIXED_TIME_DURATION"
+          v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION"
         >
           <div class="flex items-center gap-2">
             <ElInputNumber
@@ -216,7 +211,7 @@ defineExpose({ openDrawer });
           </div>
         </ElFormItem>
         <ElFormItem
-          v-if="configForm.delayType === DelayTypeEnum.FIXED_DATE_TIME"
+          v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
           prop="dateTime"
         >
           <div class="flex items-center gap-2">

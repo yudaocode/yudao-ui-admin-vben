@@ -6,7 +6,11 @@ import type { Ref } from 'vue';
 
 import { computed, inject, reactive, ref } from 'vue';
 
-import { BpmModelFormType, ProcessVariableEnum } from '@vben/constants';
+import {
+  BpmModelFormType,
+  BpmSimpleModeConditionTypeEnum,
+  ProcessVariableEnum,
+} from '@vben/constants';
 import { IconifyIcon, Plus, Trash2 } from '@vben/icons';
 import { cloneDeep } from '@vben/utils';
 
@@ -30,7 +34,6 @@ import {
 import {
   COMPARISON_OPERATORS,
   CONDITION_CONFIG_TYPES,
-  ConditionType,
   DEFAULT_CONDITION_GROUP_VALUE,
 } from '../../../consts';
 import { useFormFieldsAndStartUser } from '../../../helpers';
@@ -91,7 +94,7 @@ const formRef = ref<FormInstance>(); // 表单 Ref
 /** 切换条件配置方式 */
 function changeConditionType() {
   if (
-    condition.value.conditionType === ConditionType.RULE &&
+    condition.value.conditionType === BpmSimpleModeConditionTypeEnum.RULE &&
     !condition.value.conditionGroups
   ) {
     condition.value.conditionGroups = cloneDeep(DEFAULT_CONDITION_GROUP_VALUE);
@@ -160,7 +163,7 @@ defineExpose({ validate });
     </FormItem>
     <FormItem
       v-if="
-        condition.conditionType === ConditionType.RULE &&
+        condition.conditionType === BpmSimpleModeConditionTypeEnum.RULE &&
         condition.conditionGroups
       "
     >
@@ -331,7 +334,7 @@ defineExpose({ validate });
       </div>
     </FormItem>
     <FormItem
-      v-if="condition.conditionType === ConditionType.EXPRESSION"
+      v-if="condition.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION"
       label="条件表达式"
       name="conditionExpression"
     >

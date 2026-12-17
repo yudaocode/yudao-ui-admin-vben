@@ -3,17 +3,16 @@ import type { SimpleFlowNode } from '../../consts';
 
 import { getCurrentInstance, inject, nextTick, ref, watch } from 'vue';
 
-import { BpmNodeTypeEnum } from '@vben/constants';
+import {
+  BpmNodeTypeEnum,
+  BpmSimpleModeConditionTypeEnum,
+} from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { cloneDeep, buildShortId as generateUUID } from '@vben/utils';
 
 import { Button, Input } from 'ant-design-vue';
 
-import {
-  ConditionType,
-  DEFAULT_CONDITION_GROUP_VALUE,
-  NODE_DEFAULT_TEXT,
-} from '../../consts';
+import { DEFAULT_CONDITION_GROUP_VALUE, NODE_DEFAULT_TEXT } from '../../consts';
 import { useTaskStatusClass } from '../../helpers';
 import { getDefaultConditionNodeName } from '../../utils';
 import ConditionNodeConfig from '../nodes-config/condition-node-config.vue';
@@ -115,7 +114,7 @@ function addCondition() {
       conditionNodes: [],
       conditionSetting: {
         defaultFlow: false,
-        conditionType: ConditionType.RULE,
+        conditionType: BpmSimpleModeConditionTypeEnum.RULE,
         conditionGroups: cloneDeep(DEFAULT_CONDITION_GROUP_VALUE),
       },
     };

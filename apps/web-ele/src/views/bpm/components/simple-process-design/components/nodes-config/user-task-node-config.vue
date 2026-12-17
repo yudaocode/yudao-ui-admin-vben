@@ -14,6 +14,12 @@ import {
   BpmFieldPermissionType,
   BpmModelFormType,
   BpmNodeTypeEnum,
+  BpmReturnApproveModeEnum,
+  BpmUserTaskApproveMethodEnum,
+  BpmUserTaskApproveTypeEnum,
+  BpmUserTaskAssignEmptyHandlerTypeEnum,
+  BpmUserTaskRejectHandlerTypeEnum,
+  BpmUserTaskTimeoutHandlerTypeEnum,
   ProcessVariableEnum,
 } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
@@ -44,23 +50,17 @@ import { ProcessExpressionSelectModal } from '#/views/bpm/processExpression/comp
 import {
   APPROVE_METHODS,
   APPROVE_TYPE,
-  ApproveMethodType,
-  ApproveType,
   ASSIGN_EMPTY_HANDLER_TYPES,
   ASSIGN_START_USER_HANDLER_TYPES,
-  AssignEmptyHandlerType,
   CANDIDATE_STRATEGY,
   DEFAULT_BUTTON_SETTING,
   MULTI_LEVEL_DEPT,
   OPERATION_BUTTON_NAME,
   REJECT_HANDLER_TYPES,
-  RejectHandlerType,
   RETURN_APPROVE_MODES,
-  ReturnApproveMode,
   SIMPLE_TIMEOUT_HANDLER_TYPES,
   TIME_UNIT_TYPES,
   TIMEOUT_HANDLER_TYPES,
-  TimeoutHandlerType,
   TimeUnitType,
   TRANSACTOR_DEFAULT_BUTTON_SETTING,
 } from '../../consts';
@@ -171,7 +171,7 @@ const {
   setInputRef,
 } = useButtonsSetting();
 
-const approveType = ref(ApproveType.USER);
+const approveType = ref(BpmUserTaskApproveTypeEnum.USER);
 
 // 审批人表单设置
 const formRef = ref<FormInstance>(); // 表单 Ref
@@ -213,7 +213,7 @@ const formRules: FormRules = reactive({
       validator: (() => {
         if (
           configForm.value.timeoutHandlerType ===
-            TimeoutHandlerType.AUTO_JUMP &&
+            BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP &&
           !timeoutJumpSupported.value
         ) {
           return Promise.reject(
@@ -262,7 +262,7 @@ function changeCandidateStrategy() {
   configForm.value.formUser = '';
   configForm.value.formDept = '';
   configForm.value.expression = '';
-  configForm.value.approveMethod = ApproveMethodType.SEQUENTIAL_APPROVE;
+  configForm.value.approveMethod = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
 }
 
 function openExpressionSelect() {
@@ -275,8 +275,8 @@ function handleExpressionSelected(row: any) {
 
 /** 审批方式改变 */
 function approveMethodChanged() {
-  configForm.value.rejectHandlerType = RejectHandlerType.FINISH_PROCESS;
-  if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
+  configForm.value.rejectHandlerType = BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS;
+  if (configForm.value.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = 100;
   }
   formRef.value?.clearValidate('approveRatio');
@@ -337,12 +337,12 @@ async function validateConfig() {
 /** 保存配置 */
 async function saveConfig() {
   // 如果不是人工审批，不执行校验，直接返回
-  if (approveType.value !== ApproveType.USER) {
+  if (approveType.value !== BpmUserTaskApproveTypeEnum.USER) {
     currentNode.value.name = nodeName.value!;
     currentNode.value.approveType = approveType.value;
     // 自动跳转仅对人工审批生效，切换为自动通过/拒绝时清除；原有的提醒/同意/拒绝配置保持不变
     if (
-      currentNode.value.timeoutHandler?.type === TimeoutHandlerType.AUTO_JUMP
+      currentNode.value.timeoutHandler?.type === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
     ) {
       currentNode.value.timeoutHandler = { enable: false };
     }
@@ -364,7 +364,7 @@ async function saveConfig() {
   currentNode.value.candidateParam = handleCandidateParam();
   // 设置审批方式
   currentNode.value.approveMethod = configForm.value.approveMethod;
-  if (configForm.value.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
+  if (configForm.value.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
     currentNode.value.approveRatio = configForm.value.approveRatio;
   }
   // 设置拒绝处理
@@ -373,7 +373,7 @@ async function saveConfig() {
     returnNodeId: configForm.value.returnNodeId,
   };
   currentNode.value.returnApproveMode =
-    configForm.value.returnApproveMode ?? ReturnApproveMode.RESTART;
+    configForm.value.returnApproveMode ?? BpmReturnApproveModeEnum.RESTART;
   // 设置超时处理
   currentNode.value.timeoutHandler = {
     enable: configForm.value.timeoutHandlerEnable!,
@@ -387,7 +387,7 @@ async function saveConfig() {
     type: configForm.value.assignEmptyHandlerType!,
     userIds:
       configForm.value.assignEmptyHandlerType ===
-      AssignEmptyHandlerType.ASSIGN_USER
+      BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
         ? configForm.value.assignEmptyHandlerUserIds
         : undefined,
   };
@@ -435,7 +435,7 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   // 1 审批类型
   approveType.value =
-    node?.approveType === undefined ? ApproveType.USER : node.approveType;
+    node?.approveType === undefined ? BpmUserTaskApproveTypeEnum.USER : node.approveType;
   // 1.1 设置审批超时处理：先于非人工审批的提前返回，从节点回填，避免取消的草稿在切换为人工审批后复活
   configForm.value.timeoutHandlerEnable = node.timeoutHandler?.enable;
   if (node.timeoutHandler?.enable && node.timeoutHandler?.timeDuration) {
@@ -450,7 +450,7 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   configForm.value.timeoutJumpNodeId = node.timeoutHandler?.jumpNodeId;
   loadTimeoutJumpNodes();
   // 如果审批类型不是人工审批返回
-  if (approveType.value !== ApproveType.USER) {
+  if (approveType.value !== BpmUserTaskApproveTypeEnum.USER) {
     drawerApi.open();
     return;
   }
@@ -461,13 +461,13 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   parseCandidateParam(node.candidateStrategy!, node?.candidateParam);
   // 2.2 设置审批方式
   configForm.value.approveMethod = node.approveMethod!;
-  if (node.approveMethod === ApproveMethodType.APPROVE_BY_RATIO) {
+  if (node.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
     configForm.value.approveRatio = node.approveRatio!;
   }
   // 2.3 设置审批拒绝处理
   configForm.value.rejectHandlerType = node.rejectHandler?.type;
   configForm.value.returnApproveMode =
-    node.returnApproveMode ?? ReturnApproveMode.RESTART;
+    node.returnApproveMode ?? BpmReturnApproveModeEnum.RESTART;
   configForm.value.returnNodeId = node.rejectHandler?.returnNodeId;
   const matchNodeList: SimpleFlowNode[] = [];
   emits('findReturnTaskNodes', matchNodeList);
@@ -584,7 +584,7 @@ function useTimeoutHandler() {
 
   // 超时处理动作改变
   const timeoutHandlerTypeChanged = () => {
-    if (configForm.value.timeoutHandlerType === TimeoutHandlerType.REMINDER) {
+    if (configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
       configForm.value.maxRemindCount = 1; // 超时提醒次数，默认为1
     }
   };
@@ -627,7 +627,7 @@ function useTimeoutHandler() {
     if (!configForm.value.timeoutHandlerEnable) {
       return undefined;
     }
-    if (configForm.value.timeoutHandlerType !== TimeoutHandlerType.REMINDER) {
+    if (configForm.value.timeoutHandlerType !== BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
       return undefined;
     }
     return configForm.value.maxRemindCount;
@@ -651,7 +651,7 @@ function useTimeoutHandler() {
         } else if (
           !concurrent &&
           node.type === BpmNodeTypeEnum.USER_TASK_NODE &&
-          node.approveType === ApproveType.USER &&
+          node.approveType === BpmUserTaskApproveTypeEnum.USER &&
           node.candidateStrategy !==
             BpmCandidateStrategyEnum.APPROVE_USER_SELECT &&
           node.candidateStrategy !== BpmCandidateStrategyEnum.START_USER_SELECT
@@ -673,7 +673,7 @@ function useTimeoutHandler() {
   const timeoutHandlerTypes = computed(() => {
     if (
       timeoutJumpSupported.value ||
-      configForm.value.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP
+      configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
     ) {
       return SIMPLE_TIMEOUT_HANDLER_TYPES;
     }
@@ -681,7 +681,7 @@ function useTimeoutHandler() {
   });
   // 超时自动跳转的目标节点
   const cTimeoutJumpNodeId = computed(() => {
-    if (cTimeoutType.value !== TimeoutHandlerType.AUTO_JUMP) {
+    if (cTimeoutType.value !== BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP) {
       return undefined;
     }
     return configForm.value.timeoutJumpNodeId;
@@ -775,7 +775,7 @@ defineExpose({ showUserTaskNodeConfig });
         </ElRadioButton>
       </ElRadioGroup>
     </div>
-    <ElTabs v-model="activeTabName" v-if="approveType === ApproveType.USER">
+    <ElTabs v-model="activeTabName" v-if="approveType === BpmUserTaskApproveTypeEnum.USER">
       <ElTabPane :label="`${nodeTypeName}人`" name="user">
         <div>
           <ElForm
@@ -996,9 +996,9 @@ defineExpose({ showUserTaskNodeConfig });
                       </ElRadio>
                       <ElInputNumber
                         v-if="
-                          item.value === ApproveMethodType.APPROVE_BY_RATIO &&
+                          item.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
                           configForm.approveMethod ===
-                            ApproveMethodType.APPROVE_BY_RATIO
+                            BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
                         "
                         v-model="configForm.approveRatio"
                         :min="10"
@@ -1036,7 +1036,7 @@ defineExpose({ showUserTaskNodeConfig });
               <ElFormItem
                 v-if="
                   configForm.rejectHandlerType ===
-                  RejectHandlerType.RETURN_USER_TASK
+                  BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK
                 "
                 label="驳回节点"
                 name="returnNodeId"
@@ -1116,7 +1116,7 @@ defineExpose({ showUserTaskNodeConfig });
               <ElFormItem
                 v-if="
                   configForm.timeoutHandlerEnable &&
-                  configForm.timeoutHandlerType === TimeoutHandlerType.AUTO_JUMP
+                  configForm.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
                 "
                 label="跳转节点"
                 prop="timeoutJumpNodeId"
@@ -1212,7 +1212,7 @@ defineExpose({ showUserTaskNodeConfig });
             <ElFormItem
               v-if="
                 configForm.assignEmptyHandlerType ===
-                AssignEmptyHandlerType.ASSIGN_USER
+                BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
               "
               label="指定用户"
               name="assignEmptyHandlerUserIds"
