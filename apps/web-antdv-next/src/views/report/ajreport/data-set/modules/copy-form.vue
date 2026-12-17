@@ -39,8 +39,8 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    const data = (await formApi.getValues()) as AjDataSetCopyReqVO;
     try {
+      const data = (await formApi.getValues()) as AjDataSetCopyReqVO;
       await copyDataSet(data);
       // 关闭并提示
       await modalApi.close();

@@ -177,19 +177,19 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
-    const values = await formApi.getValues();
-    const data: AjDataSourceSaveReqVO = {
-      id: values.id,
-      version: values.version,
-      code: values.code,
-      name: values.name,
-      description: values.description,
-      type: values.type,
-      status: values.status,
-      config: buildConfig(values),
-    };
     try {
+      // 提交表单
+      const values = await formApi.getValues();
+      const data: AjDataSourceSaveReqVO = {
+        id: values.id,
+        version: values.version,
+        code: values.code,
+        name: values.name,
+        description: values.description,
+        type: values.type,
+        status: values.status,
+        config: buildConfig(values),
+      };
       await (isUpdate.value ? updateDataSource(data) : createDataSource(data));
       // 关闭并提示
       await modalApi.close();
