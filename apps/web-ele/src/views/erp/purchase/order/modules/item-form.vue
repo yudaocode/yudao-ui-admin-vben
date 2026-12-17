@@ -80,7 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的列数据 */
+/** 明细行变化时计算各行金额并刷新表格 */
 watch(
   () => props.items,
   async (items) => {

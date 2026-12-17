@@ -100,7 +100,7 @@ async function applyDefaultWarehouse(items: PurchaseReturnItemRow[]) {
   return changed;
 }
 
-/** 监听外部传入的列数据 */
+/** 明细行变化时补默认仓库、计算金额并刷新表格，补了仓库则回写父组件 */
 watch(
   () => props.items,
   async (items) => {
