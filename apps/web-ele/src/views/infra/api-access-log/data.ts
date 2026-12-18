@@ -126,9 +126,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'resultCode',
       title: '操作结果',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return row.resultCode === 0 ? '成功' : `失败(${row.resultMsg})`;
-      },
+      formatter: ({ row }) =>
+        row.resultCode === 0 ? '成功' : `失败(${row.resultMsg})`,
     },
     {
       field: 'operateModule',

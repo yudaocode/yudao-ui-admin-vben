@@ -1,3 +1,4 @@
+<!-- 学生列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { Demo03StudentErpRespVO } from '#/api/infra/demo/demo03/erp';

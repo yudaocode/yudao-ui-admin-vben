@@ -58,8 +58,7 @@ const rules: Record<string, Rule[]> = {
   description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
 };
 
-/** 子表的表单 */
-const subTabsName = ref('demo03Course');
+const subTabsName = ref('demo03Course'); // 子表的表单
 const demo03CourseFormRef = ref<InstanceType<typeof Demo03CourseForm>>();
 const demo03GradeFormRef = ref<InstanceType<typeof Demo03GradeForm>>();
 

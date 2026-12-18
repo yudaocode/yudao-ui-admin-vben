@@ -99,9 +99,8 @@ export function useGridColumns(): VxeTableGridOptions<JobLogRespVO>['columns'] {
       field: 'beginTime',
       title: '执行时间',
       minWidth: 280,
-      formatter: ({ row }) => {
-        return `${formatDateTime(row.beginTime)} 至 ${formatDateTime(row.endTime)}`;
-      },
+      formatter: ({ row }) =>
+        `${formatDateTime(row.beginTime)} 至 ${formatDateTime(row.endTime)}`,
     },
     {
       field: 'duration',

@@ -112,7 +112,6 @@ function renderMemoryChart() {
   });
 }
 
-/** 监听数据变化，重新渲染图表 */
 watch(
   () => props.redisData,
   (newVal) => {

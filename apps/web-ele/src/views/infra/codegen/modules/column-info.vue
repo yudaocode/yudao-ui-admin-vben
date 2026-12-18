@@ -55,7 +55,6 @@ const filteredDictTypeOptions = computed(() => {
   );
 }); // 过滤后的字典类型选项：支持 type 或 name，忽略大小写
 
-/** 监听外部传入的列数据 */
 watch(
   () => props.columns,
   async (columns) => {

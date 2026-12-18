@@ -46,7 +46,6 @@ function filterDictTypeOption(input: string, option: any) {
   );
 }
 
-/** 监听外部传入的列数据 */
 watch(
   () => props.columns,
   async (columns) => {

@@ -41,8 +41,7 @@ import Demo03CourseList from './modules/demo03-course-list.vue';
 import Demo03GradeList from './modules/demo03-grade-list.vue';
 import Demo03StudentForm from './modules/form.vue';
 
-/** 子表的列表 */
-const subTabsName = ref('demo03Course');
+const subTabsName = ref('demo03Course'); // 子表的列表
 
 const loading = ref(true);
 const list = ref<Demo03StudentInnerRespVO[]>([]);
