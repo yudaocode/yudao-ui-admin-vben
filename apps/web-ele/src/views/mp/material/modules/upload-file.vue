@@ -29,9 +29,8 @@ const uploadData: UploadData = reactive({
   type: props.type,
 });
 
-/** 上传前检查 */
 const onBeforeUpload =
-  props.type === UploadType.Image ? beforeImageUpload : beforeVoiceUpload;
+  props.type === UploadType.Image ? beforeImageUpload : beforeVoiceUpload; // 上传前检查
 
 /** 自定义上传 */
 const customRequest: UploadProps['httpRequest'] = async function (options) {

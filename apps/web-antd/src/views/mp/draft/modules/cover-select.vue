@@ -56,8 +56,9 @@ function onMaterialSelected(item: any) {
 }
 
 /** 上传前校验 */
-const onBeforeUpload = (file: UploadFile) =>
-  useBeforeUpload(UploadType.Image, 2)(file as any);
+function onBeforeUpload(file: UploadFile) {
+  return useBeforeUpload(UploadType.Image, 2)(file as any);
+}
 
 /** 自定义上传：上传永久素材 */
 const customRequest: UploadProps['customRequest'] = (options) => {
