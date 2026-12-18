@@ -104,6 +104,7 @@ export interface CrmStatisticsCustomerDealCycleByProductRespVO {
   customerDealCount: number; // 成交客户数
 }
 
+/** 按页签加载客户统计的表格数据 */
 export function getDatas(activeTabName: any, params: any) {
   switch (activeTabName) {
     case 'conversionStat': {
@@ -136,6 +137,7 @@ export function getDatas(activeTabName: any, params: any) {
   }
 }
 
+/** 按页签加载客户统计的图表数据 */
 export function getChartDatas(activeTabName: any, params: any) {
   switch (activeTabName) {
     case 'conversionStat': {

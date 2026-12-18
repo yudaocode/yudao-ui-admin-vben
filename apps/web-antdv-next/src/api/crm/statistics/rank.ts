@@ -15,6 +15,7 @@ export interface CrmStatisticsRankRespVO {
   count: number; // 数量
 }
 
+/** 按页签加载排行榜数据 */
 export function getDatas(activeTabName: any, params: any) {
   switch (activeTabName) {
     case 'contactCountRank': {

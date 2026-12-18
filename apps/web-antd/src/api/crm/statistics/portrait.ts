@@ -37,6 +37,7 @@ export interface CrmStatisticCustomerSourceRespVO {
   dealCount: number; // 成交个数
 }
 
+/** 按页签加载客户画像的统计数据 */
 export function getDatas(activeTabName: any, params: any) {
   switch (activeTabName) {
     case 'area': {

@@ -52,6 +52,7 @@ export interface CrmStatisticsBusinessInversionRateSummaryByDateRespVO {
   businessWinCount: number; // 赢单商机数
 }
 
+/** 按页签加载销售漏斗的表格数据 */
 export function getDatas(activeTabName: any, params: any) {
   switch (activeTabName) {
     case 'businessInversionRateSummary': {
@@ -69,6 +70,7 @@ export function getDatas(activeTabName: any, params: any) {
   }
 }
 
+/** 按页签加载销售漏斗的图表数据 */
 export function getChartDatas(activeTabName: any, params: any) {
   switch (activeTabName) {
     case 'businessInversionRateSummary': {
