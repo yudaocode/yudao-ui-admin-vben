@@ -29,7 +29,9 @@ const productId = ref<number>(0); // 当前产品物料编号，供 BOM 选择�
 
 /** MdProductBomSelect change 回调：把 BOM 物料编码/名称/规格/单位/默认用量回填到 form */
 async function handleBomChange(bom?: any) {
-  if (!bom) return;
+  if (!bom) {
+    return;
+  }
   await formApi.setValues({
     itemCode: bom.bomItemCode,
     itemName: bom.bomItemName,
@@ -54,7 +56,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data =
@@ -82,7 +86,9 @@ const [Modal, modalApi] = useVbenModal({
       productId: number;
       routeId: number;
     };
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     productId.value = data.productId;
     if (!data.id) {
       // 新增时，给 routeId/processId/productId 兜底默认值

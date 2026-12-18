@@ -31,9 +31,15 @@ import LineList from './line-list.vue';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看生产退料单';
-  if (formType.value === 'stock') return '入库上架';
-  if (formType.value === 'finish') return '执行退料';
+  if (formType.value === 'detail') {
+    return '查看生产退料单';
+  }
+  if (formType.value === 'stock') {
+    return '入库上架';
+  }
+  if (formType.value === 'finish') {
+    return '执行退料';
+  }
   return formType.value === 'update' ? '编辑生产退料单' : '新增生产退料单';
 });
 const formType = ref<FormType>('create');
@@ -67,7 +73,9 @@ const [Form, formApi] = useVbenForm({
 /** 提交退料单：表单有修改时先保存，再调用提交接口 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) return;
+  if (!valid || !formData.value?.id) {
+    return;
+  }
   modalApi.lock();
   try {
     const current = JSON.stringify(await formApi.getValues());
@@ -87,7 +95,9 @@ async function handleSubmit() {
 
 /** 入库上架 */
 async function handleStock() {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   modalApi.lock();
   try {
     await stockReturnIssue(formData.value.id);
@@ -101,7 +111,9 @@ async function handleStock() {
 
 /** 执行退料 */
 async function handleFinish() {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   modalApi.lock();
   try {
     await finishReturnIssue(formData.value.id);
@@ -121,7 +133,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmReturnIssueSaveReqVO;

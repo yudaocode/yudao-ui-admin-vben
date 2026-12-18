@@ -40,7 +40,9 @@ function handleAdd() {
 
 /** 库存选择确认回调：将选中的库存记录批量创建为盘点行 */
 async function handleStockSelected(rows: MesWmMaterialStockRespVO[]) {
-  if (rows.length === 0) return;
+  if (rows.length === 0) {
+    return;
+  }
   for (const stock of rows) {
     await createStockTakingTaskLine({
       areaId: stock.areaId,

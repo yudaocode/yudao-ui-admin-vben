@@ -32,7 +32,9 @@ const emit = defineEmits<{ success: [] }>();
 const userStore = useUserStore();
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看保养记录';
+  if (formType.value === 'detail') {
+    return '查看保养记录';
+  }
   return formType.value === 'update' ? '修改保养记录' : '新增保养记录';
 });
 const formData = ref<MesDvMaintenRecordRespVO>();
@@ -60,7 +62,9 @@ const [Form, formApi] = useVbenForm({
 /** 提交保养记录 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) return;
+  if (!valid || !formData.value?.id) {
+    return;
+  }
 
   modalApi.lock();
   try {
@@ -86,7 +90,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesDvMaintenRecordSaveReqVO;

@@ -286,7 +286,9 @@ export function useFormSchema(
       // 任务变更：自动填充关联字段、产品信息、checkFlag
       componentProps: {
         onChange: async (task?: MesProTaskRespVO) => {
-          if (!task) return;
+          if (!task) {
+            return;
+          }
           await formApi?.setValues({
             itemCode: task.itemCode,
             itemId: task.itemId,

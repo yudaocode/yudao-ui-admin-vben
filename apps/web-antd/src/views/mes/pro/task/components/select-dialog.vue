@@ -34,7 +34,9 @@ const externalWorkOrderId = ref<number>(); // 外部传入的默认工单过滤
 const externalWorkstationId = ref<number>(); // 外部传入的默认工位过滤
 
 const statusTip = computed(() => {
-  if (!props.statuses?.length) return '';
+  if (!props.statuses?.length) {
+    return '';
+  }
   const labels = props.statuses
     .map((value) => getDictLabel(DICT_TYPE.MES_PRO_TASK_STATUS, value))
     .filter(Boolean)
@@ -88,7 +90,9 @@ async function handleCellDblclick({ row }: { row: MesProTaskRespVO }) {
 
 /** 回显预选任务 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) return;
+  if (preSelectedIds.value.length === 0) {
+    return;
+  }
   const rows = gridApi.grid.getData() as MesProTaskRespVO[];
   for (const row of rows) {
     if (

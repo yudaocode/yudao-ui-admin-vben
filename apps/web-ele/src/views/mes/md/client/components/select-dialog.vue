@@ -78,7 +78,9 @@ async function handleCellDblclick({ row }: { row: MesMdClientRespVO }) {
 
 /** 回显预选客户 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) return;
+  if (preSelectedIds.value.length === 0) {
+    return;
+  }
   const rows = getTableRows();
   for (const row of rows) {
     if (

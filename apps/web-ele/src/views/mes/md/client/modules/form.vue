@@ -27,7 +27,9 @@ const formType = ref<FormType>('create');
 const subTabsName = ref('productSalesLine'); // 当前子表页签
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看客户';
+  if (formType.value === 'detail') {
+    return '查看客户';
+  }
   return formType.value === 'update' ? '编辑客户' : '新增客户';
 });
 const formData = ref<Partial<MesMdClientRespVO>>();
@@ -54,7 +56,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesMdClientSaveReqVO;
@@ -79,7 +83,9 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getClient(data.id);

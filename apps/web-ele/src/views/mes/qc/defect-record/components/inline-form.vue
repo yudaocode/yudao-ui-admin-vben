@@ -32,9 +32,7 @@ defineOptions({ name: 'DefectRecordInlineForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(
-  () => `${formData.value?.id ? '编辑' : '新增'}缺陷记录`,
-);
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}缺陷记录`);
 const formData = ref<MesQcDefectRecordRespVO>();
 
 const [Form, formApi] = useVbenForm({
@@ -53,10 +51,14 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!formData.value) return;
+    if (!formData.value) {
+      return;
+    }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = (await formApi.getValues()) as MesQcDefectRecordSaveReqVO;

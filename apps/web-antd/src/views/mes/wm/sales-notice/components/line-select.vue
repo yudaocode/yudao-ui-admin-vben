@@ -43,7 +43,9 @@ const selectedItem = ref<MesWmSalesNoticeLineRespVO>();
 
 const displayLabel = computed(() => {
   const item = selectedItem.value;
-  if (!item) return '';
+  if (!item) {
+    return '';
+  }
   return `${item.itemCode ?? ''} - ${item.itemName ?? ''}`;
 });
 
@@ -62,7 +64,9 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined;
     return;
   }
-  if (selectedItem.value?.id === id) return;
+  if (selectedItem.value?.id === id) {
+    return;
+  }
   selectedItem.value = await getSalesNoticeLine(id);
 }
 
@@ -87,7 +91,9 @@ function clearSelected() {
 
 /** 打开行选择弹窗 */
 function handleClick(event: MouseEvent) {
-  if (props.disabled || !props.noticeId) return;
+  if (props.disabled || !props.noticeId) {
+    return;
+  }
   const target = event.target as HTMLElement;
   if (showClear.value && target.closest('.ant-input-suffix')) {
     event.stopPropagation();
@@ -105,7 +111,9 @@ function handleClick(event: MouseEvent) {
 /** 弹窗选中回调 */
 function handleSelected(rows: MesWmSalesNoticeLineRespVO[]) {
   const item = rows[0];
-  if (!item) return;
+  if (!item) {
+    return;
+  }
   selectedItem.value = item;
   emit('update:modelValue', item.id);
   emit('change', item);

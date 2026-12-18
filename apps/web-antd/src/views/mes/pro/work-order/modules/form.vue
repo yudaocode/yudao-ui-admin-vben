@@ -47,23 +47,23 @@ const canConfirm = computed(
     formType.value === 'update' &&
     formData.value?.status === MesProWorkOrderStatusEnum.PREPARE,
 ); // 编辑态草稿可确认
-const getTitle = computed(() => {
+const title = computed(() => {
   const isChild = !!formData.value?.parentId;
   switch (formType.value) {
     case 'confirm': {
       return '确认工单';
     }
     case 'detail': {
-      return $t('ui.actionTitle.view', ['工单']);
+      return '查看工单';
     }
     case 'finish': {
       return '完成工单';
     }
     case 'update': {
-      return isChild ? '编辑子工单' : $t('ui.actionTitle.edit', ['工单']);
+      return isChild ? '编辑子工单' : '编辑工单';
     }
     default: {
-      return isChild ? '新增子工单' : $t('ui.actionTitle.create', ['工单']);
+      return isChild ? '新增子工单' : '新增工单';
     }
   }
 });
@@ -179,7 +179,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProWorkOrderSaveReqVO;
@@ -248,7 +250,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- BOM / 物料需求 Tab：非新建态展示 -->
     <template v-if="formData?.id">

@@ -63,7 +63,9 @@ async function handleRefresh() {
 /** 点击日期：打开假期设置弹窗 */
 function handleDayClick(data: { date: Date; day: string; type: string }) {
   // 非当前月日期，不处理（避免切换月份）
-  if (data.type !== 'current-month') return;
+  if (data.type !== 'current-month') {
+    return;
+  }
   if (!hasAccessByCodes(['mes:cal-holiday:create'])) {
     ElMessage.warning('没有假期设置权限');
     return;

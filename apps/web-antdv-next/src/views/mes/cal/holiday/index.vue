@@ -58,7 +58,9 @@ async function handleRefresh() {
 function handleDayClick(date: unknown) {
   const current = dayjs(date as Dayjs);
   // 非当前月日期，不处理（避免切换月份）
-  if (!current.isSame(currentDate.value, 'month')) return;
+  if (!current.isSame(currentDate.value, 'month')) {
+    return;
+  }
   if (!hasAccessByCodes(['mes:cal-holiday:create'])) {
     message.warning('没有假期设置权限');
     return;

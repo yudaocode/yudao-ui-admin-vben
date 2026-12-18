@@ -164,7 +164,9 @@ function handleAdd() {
 
 /** 添加选中的 BOM 物料 */
 async function handleItemSelected(rows: MesMdItemRespVO[]) {
-  if (rows.length === 0) return;
+  if (rows.length === 0) {
+    return;
+  }
   for (const item of rows) {
     await createProductBom({
       bomItemId: item.id,
@@ -191,7 +193,9 @@ async function handleForm(row: MesMdProductBomRespVO) {
 async function submitForm() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesMdProductBomSaveReqVO;

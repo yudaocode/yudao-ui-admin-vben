@@ -40,7 +40,9 @@ import {
 
 /** 业务对象选中后回填业务编码、业务名称、条码内容 */
 async function syncBizDetail(formApi: undefined | VbenFormApi, item: any) {
-  if (!formApi) return;
+  if (!formApi) {
+    return;
+  }
   const values = await formApi.getValues();
   const bizType = values.bizType as number | undefined;
   if (!item) {

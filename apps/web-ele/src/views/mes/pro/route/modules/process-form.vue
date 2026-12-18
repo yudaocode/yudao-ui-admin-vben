@@ -56,7 +56,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProRouteProcessSaveReqVO;
@@ -90,7 +92,9 @@ const [Modal, modalApi] = useVbenModal({
       maxSort?: number;
       routeId: number;
     };
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     if (!data.id) {
       // 新增时，默认序号 = maxSort + 1，并给一个默认甘特图颜色
       await formApi.setValues({

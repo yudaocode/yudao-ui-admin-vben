@@ -27,7 +27,9 @@ const userOptions = ref<UserSimpleRespVO[]>([]);
 
 /** 查询当前月份的排班日历，按选中人员过滤 */
 function doFetch() {
-  if (!userId.value) return;
+  if (!userId.value) {
+    return;
+  }
   fetchCalendar({ queryType: 'USER', userId: userId.value });
 }
 

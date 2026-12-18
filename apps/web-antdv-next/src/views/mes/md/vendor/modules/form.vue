@@ -31,7 +31,9 @@ const vendorTabItems = [
 ];
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看供应商';
+  if (formType.value === 'detail') {
+    return '查看供应商';
+  }
   return formType.value === 'update' ? '编辑供应商' : '新增供应商';
 });
 const formData = ref<Partial<MesMdVendorRespVO>>();
@@ -58,7 +60,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesMdVendorSaveReqVO;
@@ -83,7 +87,9 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getVendor(data.id);

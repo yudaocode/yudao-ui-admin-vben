@@ -165,7 +165,9 @@ async function handleForm() {
 async function submitForm() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     const data =

@@ -30,7 +30,9 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create'); // 弹窗形态：新增/编辑/详情
 const subTabsName = ref('indicator'); // 当前激活的子表 tab
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看质检方案';
+  if (formType.value === 'detail') {
+    return '查看质检方案';
+  }
   return `${formType.value === 'update' ? '编辑' : '新增'}质检方案`;
 });
 const formData = ref<MesQcTemplateRespVO>();
@@ -57,7 +59,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesQcTemplateSaveReqVO;
@@ -82,7 +86,9 @@ const [Modal, modalApi] = useVbenModal({
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getTemplate(data.id);

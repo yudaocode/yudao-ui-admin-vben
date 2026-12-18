@@ -45,7 +45,7 @@ const canSubmit = computed(
 );
 const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['供应商退货单']);
+    return '查看供应商退货单';
   }
   if (formType.value === 'stock') {
     return '执行拣货';
@@ -53,9 +53,7 @@ const title = computed(() => {
   if (formType.value === 'finish') {
     return '完成退货';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['供应商退货单'])
-    : $t('ui.actionTitle.create', ['供应商退货单']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}供应商退货单`;
 });
 
 const [Form, formApi] = useVbenForm({

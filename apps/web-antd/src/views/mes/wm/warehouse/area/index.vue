@@ -49,7 +49,9 @@ const currentLocation = ref<{
 
 /** 异步加载库区/仓库名称（不阻塞列表查询） */
 async function loadLocationName() {
-  if (!currentLocation.value.id) return;
+  if (!currentLocation.value.id) {
+    return;
+  }
   try {
     const location = await getWarehouseLocation(currentLocation.value.id);
     currentLocation.value.name = location.name || '';

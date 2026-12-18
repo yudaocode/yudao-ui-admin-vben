@@ -51,7 +51,9 @@ function handleChange(value: SelectValue) {
 
 /** 打开班组选择弹窗 */
 function openDialog() {
-  if (props.disabled) return;
+  if (props.disabled) {
+    return;
+  }
   dialogRef.value?.open(props.modelValue ? [props.modelValue] : [], {
     multiple: false,
   });

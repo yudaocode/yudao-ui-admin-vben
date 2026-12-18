@@ -60,7 +60,9 @@ async function resolveBomById(bomItemId: number | undefined) {
     selectedBom.value = undefined;
     return;
   }
-  if (selectedBom.value?.bomItemId === bomItemId) return;
+  if (selectedBom.value?.bomItemId === bomItemId) {
+    return;
+  }
   const list = await getProductBomListByItemId(props.itemId);
   selectedBom.value = list.find((item) => item.bomItemId === bomItemId);
 }

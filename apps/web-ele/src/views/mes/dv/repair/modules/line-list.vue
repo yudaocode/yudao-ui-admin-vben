@@ -168,7 +168,9 @@ async function handleForm(
 /** 提交维修明细表单 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesDvRepairLineSaveReqVO;
@@ -206,7 +208,7 @@ watch(
           {
             label: '添加维修项目',
             type: 'primary',
-            onClick: handleForm.bind(null, 'create'),
+            onClick: () => handleForm('create'),
           },
         ]"
       />

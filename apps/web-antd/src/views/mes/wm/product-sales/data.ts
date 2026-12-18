@@ -127,7 +127,9 @@ export function useFormSchema(
         disabled: isHeaderReadonly(formType),
         // 选择发货通知单后，自动回填销售订单号、客户、收货人信息
         onChange: async (notice?: MesWmSalesNoticeRespVO) => {
-          if (!notice) return;
+          if (!notice) {
+            return;
+          }
           await formApi?.setValues({
             clientId: notice.clientId,
             contactAddress: notice.recipientAddress,

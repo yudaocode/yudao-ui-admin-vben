@@ -53,13 +53,17 @@ function handleTypeNodeClick(row: undefined | { id?: number }) {
 
 /** 打开库位详情弹窗 */
 function handleOpenAreaDetail(row: MesWmMaterialStockRespVO) {
-  if (!row.areaId) return;
+  if (!row.areaId) {
+    return;
+  }
   areaModalApi.setData({ formType: 'detail', id: row.areaId }).open();
 }
 
 /** 打开批次详情弹窗 */
 function handleOpenBatchDetail(row: MesWmMaterialStockRespVO) {
-  if (!row.batchId) return;
+  if (!row.batchId) {
+    return;
+  }
   batchDetailRef.value?.open(row.batchId);
 }
 

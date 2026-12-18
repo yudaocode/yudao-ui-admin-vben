@@ -44,7 +44,9 @@ const displayShifts = computed(() => {
   return teamShifts.value
     .map((item) => {
       const bgClass = colorMap[item.sort ?? -1];
-      if (!bgClass) return null;
+      if (!bgClass) {
+        return null;
+      }
       return {
         bgClass,
         key: `${item.teamId}-${item.shiftId}`,

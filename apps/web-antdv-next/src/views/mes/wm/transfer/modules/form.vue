@@ -50,7 +50,7 @@ const title = computed(() => {
       return '到货确认';
     }
     case 'detail': {
-      return $t('ui.actionTitle.view', ['转移单']);
+      return '查看转移单';
     }
     case 'finish': {
       return '执行转移';
@@ -59,10 +59,10 @@ const title = computed(() => {
       return '执行上架';
     }
     case 'update': {
-      return $t('ui.actionTitle.edit', ['转移单']);
+      return '编辑转移单';
     }
     default: {
-      return $t('ui.actionTitle.create', ['转移单']);
+      return '新增转移单';
     }
   }
 });

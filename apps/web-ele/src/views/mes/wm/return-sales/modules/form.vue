@@ -9,6 +9,7 @@ import type {
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 import { MesWmReturnSalesStatusEnum } from '@vben/constants';
 
@@ -29,6 +30,7 @@ import { useFormSchema } from '../data';
 import LineList from './line-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
+const { hasAccessByCodes } = useAccess();
 const formType = ref<FormType>('create');
 const formData = ref<Partial<MesWmReturnSalesRespVO>>();
 const originalSnapshot = ref(''); // 表单原始数据快照，用于提交时跳过未变更的保存请求
@@ -40,11 +42,12 @@ const isFinish = computed(() => formType.value === 'finish'); // 是否为执行
 const canSubmit = computed(
   () =>
     formType.value === 'update' &&
-    formData.value?.status === MesWmReturnSalesStatusEnum.PREPARE,
+    formData.value?.status === MesWmReturnSalesStatusEnum.PREPARE &&
+    hasAccessByCodes(['mes:wm-return-sales:submit']),
 );
 const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['销售退货单']);
+    return '查看销售退货单';
   }
   if (formType.value === 'stock') {
     return '执行上架';
@@ -52,9 +55,7 @@ const title = computed(() => {
   if (formType.value === 'finish') {
     return '执行退货';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['销售退货单'])
-    : $t('ui.actionTitle.create', ['销售退货单']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}销售退货单`;
 });
 
 const [Form, formApi] = useVbenForm({

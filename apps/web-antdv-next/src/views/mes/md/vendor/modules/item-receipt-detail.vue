@@ -94,7 +94,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     receiptId.value = data.id;
     loading.value = true;
     modalApi.lock();

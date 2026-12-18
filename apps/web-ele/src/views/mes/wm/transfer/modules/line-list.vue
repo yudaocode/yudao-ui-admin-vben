@@ -103,7 +103,9 @@ async function handleExpandChange(
   row: MesWmTransferLineRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) return;
+  if (!expanded) {
+    return;
+  }
   await loadLineDetails(row.id!);
 }
 
@@ -123,7 +125,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async () => {
-          if (!props.transferId) return [];
+          if (!props.transferId) {
+            return [];
+          }
           return await getTransferLineList(props.transferId);
         },
       },

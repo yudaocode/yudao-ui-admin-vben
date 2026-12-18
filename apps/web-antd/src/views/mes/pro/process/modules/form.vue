@@ -29,13 +29,11 @@ const formType = ref<FormType>('create');
 const formData = ref<MesProProcessRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.detail', ['生产工序']);
+    return '详情生产工序';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['生产工序'])
-    : $t('ui.actionTitle.create', ['生产工序']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}生产工序`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -60,7 +58,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProProcessSaveReqVO;
@@ -101,7 +101,7 @@ const processId = computed(() => formData.value?.id); // 用于工序内容子�
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 编辑/详情模式下展示工序操作步骤子表，新增模式下隐藏 -->
     <template v-if="processId">

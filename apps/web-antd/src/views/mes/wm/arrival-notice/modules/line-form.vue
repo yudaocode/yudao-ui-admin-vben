@@ -47,7 +47,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data =
@@ -72,7 +74,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as { id?: number; noticeId: number };
     noticeId.value = data.noticeId;
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getArrivalNoticeLine(data.id);

@@ -22,7 +22,9 @@ const [Grid] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async () => {
-          if (!props.workOrderId) return [];
+          if (!props.workOrderId) {
+            return [];
+          }
           return await getWorkOrderBomItemListByWorkOrderId(props.workOrderId);
         },
       },

@@ -45,7 +45,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmMiscIssueLineSaveReqVO;
@@ -72,7 +74,9 @@ const [Modal, modalApi] = useVbenModal({
       issueId: number;
     };
     issueId.value = data.issueId;
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getMiscIssueLine(data.id);

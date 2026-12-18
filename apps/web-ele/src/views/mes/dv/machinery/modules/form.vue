@@ -33,7 +33,9 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 const subTabsName = ref('check'); // 当前资源页签
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看设备';
+  if (formType.value === 'detail') {
+    return '查看设备';
+  }
   return formType.value === 'update' ? '编辑设备' : '新增设备';
 });
 const formData = ref<MesDvMachineryRespVO>();
@@ -56,7 +58,9 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看设备条码 */
 function handleBarcode() {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.MACHINERY,
@@ -73,7 +77,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesDvMachinerySaveReqVO;
@@ -98,7 +104,9 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getMachinery(data.id);

@@ -71,7 +71,9 @@ async function handleExport() {
 
 /** 查看工作站条码 */
 function handleBarcode(row: MesMdWorkstationRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   barcodeDetailRef.value?.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.WORKSTATION,

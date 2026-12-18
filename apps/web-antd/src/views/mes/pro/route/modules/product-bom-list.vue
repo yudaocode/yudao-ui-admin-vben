@@ -64,7 +64,9 @@ async function loadProcessList() {
 
 /** 刷新列表 */
 async function handleRefresh() {
-  if (!activeProcessId.value) return;
+  if (!activeProcessId.value) {
+    return;
+  }
   gridApi.setLoading(true);
   try {
     list.value = await getRouteProductBomList({

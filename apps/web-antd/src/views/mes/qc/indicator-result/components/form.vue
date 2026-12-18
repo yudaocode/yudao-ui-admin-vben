@@ -41,9 +41,7 @@ defineOptions({ name: 'QcIndicatorResultForm' });
 
 const emit = defineEmits<{ success: [] }>();
 
-const title = computed(
-  () => `${ctxData.value?.id ? '编辑' : '新增'}检验结果`,
-);
+const title = computed(() => `${ctxData.value?.id ? '编辑' : '新增'}检验结果`);
 const items = ref<IndicatorResultDetail[]>([]);
 const ctxData = ref<CtxData>();
 
@@ -73,10 +71,14 @@ function getValueOptions(dictType?: string) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!ctxData.value) return;
+    if (!ctxData.value) {
+      return;
+    }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const head = (await formApi.getValues()) as MesQcIndicatorResultSaveReqVO;

@@ -44,7 +44,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values =
       (await formApi.getValues()) as MesWmStockTakingPlanParamSaveReqVO;
     // 质量状态校验 valueCode，其余类型校验 valueId
@@ -84,7 +86,9 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as { id?: number; planId: number };
     planId.value = data.planId;
     formId.value = data.id;
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       const param = await getStockTakingPlanParam(data.id);

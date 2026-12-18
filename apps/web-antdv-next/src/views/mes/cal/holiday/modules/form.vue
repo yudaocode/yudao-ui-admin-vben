@@ -32,7 +32,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesCalHolidaySaveReqVO & {
@@ -53,9 +55,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { day: string };
-    if (!data?.day) return;
+    if (!data?.day) {
+      return;
+    }
     const timestamp = dayjs(`${data.day} 00:00:00`).valueOf();
     await formApi.setValues({
       day: timestamp,

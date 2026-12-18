@@ -85,7 +85,9 @@ function handlePicking(row: MesWmReturnIssueLineRespVO) {
 
 /** 查看物料条码 */
 function handleBarcode(row: MesWmReturnIssueLineRespVO) {
-  if (!row.itemId) return;
+  if (!row.itemId) {
+    return;
+  }
   barcodeDetailRef.value?.openByBusiness(
     row.itemId,
     BarcodeBizTypeEnum.ITEM,
@@ -116,7 +118,9 @@ async function handleExpandChange(
   row: MesWmReturnIssueLineRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) return;
+  if (!expanded) {
+    return;
+  }
   await loadLineDetails(row.id);
 }
 

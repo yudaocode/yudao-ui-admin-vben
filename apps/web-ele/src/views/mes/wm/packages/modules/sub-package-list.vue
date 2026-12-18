@@ -37,7 +37,9 @@ function handleAddChild() {
 /** 选中回调：将选中的装箱单添加为子箱 */
 async function handleSelected(rows: MesWmPackageRespVO[]) {
   const child = rows[0];
-  if (!child?.id) return;
+  if (!child?.id) {
+    return;
+  }
   await addChildPackage(props.packageId, child.id);
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

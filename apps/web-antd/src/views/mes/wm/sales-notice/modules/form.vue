@@ -41,14 +41,12 @@ const canSubmit = computed(
 );
 const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['发货通知单']);
+    return '查看发货通知单';
   }
   if (formType.value === 'finish') {
     return '执行出库';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['发货通知单'])
-    : $t('ui.actionTitle.create', ['发货通知单']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}发货通知单`;
 });
 
 const [Form, formApi] = useVbenForm({

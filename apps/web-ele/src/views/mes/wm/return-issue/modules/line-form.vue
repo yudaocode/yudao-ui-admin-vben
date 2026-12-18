@@ -47,7 +47,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmReturnIssueLineSaveReqVO;
@@ -72,7 +74,9 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useLineFormSchema(formApi) });
     const data = modalApi.getData() as { id?: number; issueId: number };
     issueId.value = data.issueId;
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getReturnIssueLine(data.id);

@@ -40,16 +40,14 @@ const canSubmit = computed(
     formType.value === 'update' &&
     formData.value?.status === MesProCardStatusEnum.PREPARE,
 ); // 编辑态草稿可提交
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['流转卡']);
+    return '查看流转卡';
   }
   if (formType.value === 'finish') {
     return '完成流转卡';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['流转卡'])
-    : $t('ui.actionTitle.create', ['流转卡']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}流转卡`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -127,7 +125,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProCardSaveReqVO;
@@ -178,7 +178,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <!-- 工序记录子表：非新建态展示 -->
     <template v-if="formData?.id">

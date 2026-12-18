@@ -32,9 +32,15 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看维修工单';
-  if (formType.value === 'confirm') return '完成维修';
-  if (formType.value === 'finish') return '验收维修';
+  if (formType.value === 'detail') {
+    return '查看维修工单';
+  }
+  if (formType.value === 'confirm') {
+    return '完成维修';
+  }
+  if (formType.value === 'finish') {
+    return '验收维修';
+  }
   return formType.value === 'update' ? '修改维修工单' : '新增维修工单';
 });
 const formData = ref<MesDvRepairRespVO>();
@@ -68,7 +74,9 @@ const [Form, formApi] = useVbenForm({
 /** 提交维修工单 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) return;
+  if (!valid || !formData.value?.id) {
+    return;
+  }
   await doSubmit();
 }
 
@@ -91,7 +99,9 @@ async function doSubmit() {
 /** 完成维修 */
 async function handleConfirm() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) return;
+  if (!valid || !formData.value?.id) {
+    return;
+  }
   const values = (await formApi.getValues()) as MesDvRepairSaveReqVO;
   await doConfirm(values);
 }
@@ -115,7 +125,9 @@ async function doConfirm(values: MesDvRepairSaveReqVO) {
 
 /** 验收维修 */
 async function handleFinish(result: number) {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   await doFinish(result);
 }
 
@@ -145,7 +157,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesDvRepairSaveReqVO;
@@ -183,7 +197,9 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({
       showConfirmButton: ['create', 'update'].includes(formType.value),
     });
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getRepair(data.id);

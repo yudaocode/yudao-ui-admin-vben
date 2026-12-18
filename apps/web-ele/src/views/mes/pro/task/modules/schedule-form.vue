@@ -5,6 +5,7 @@ import type { MesProWorkOrderRespVO } from '#/api/mes/pro/work-order';
 
 import { computed, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { useVbenModal } from '@vben/common-ui';
 
 import {
@@ -24,6 +25,7 @@ import { useScheduleFormSchema } from '../data';
 import TaskList from './task-list.vue';
 
 const emit = defineEmits<{ success: [] }>();
+const { hasAccessByCodes } = useAccess();
 const formType = ref<'detail' | 'schedule'>('schedule');
 const workOrder = ref<MesProWorkOrderRespVO>(); // 当前工单详情
 const routeProcessList = ref<MesProRouteProcessRespVO[]>([]); // 工艺路线工序列表
@@ -149,7 +151,10 @@ const [Modal, modalApi] = useVbenModal({
     <template #prepend-footer>
       <div class="flex flex-auto items-center gap-2">
         <ElPopconfirm
-          v-if="formType === 'schedule'"
+          v-if="
+            formType === 'schedule' &&
+            hasAccessByCodes(['mes:pro-work-order:update'])
+          "
           title="确认要完成该工单吗？完成后工单下所有任务将标记为已完成。"
           width="320"
           @confirm="handleFinish"

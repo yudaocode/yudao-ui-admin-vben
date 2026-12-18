@@ -32,9 +32,15 @@ import LineList from './line-list.vue';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看领料出库单';
-  if (formType.value === 'stock') return '执行拣货';
-  if (formType.value === 'finish') return '完成领料出库';
+  if (formType.value === 'detail') {
+    return '查看领料出库单';
+  }
+  if (formType.value === 'stock') {
+    return '执行拣货';
+  }
+  if (formType.value === 'finish') {
+    return '完成领料出库';
+  }
   return formType.value === 'update' ? '编辑领料出库单' : '新增领料出库单';
 });
 const formType = ref<FormType>('create');
@@ -68,7 +74,9 @@ const [Form, formApi] = useVbenForm({
 /** 提交领料单：表单有修改时先保存，再调用提交接口 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) return;
+  if (!valid || !formData.value?.id) {
+    return;
+  }
   modalApi.lock();
   try {
     const current = JSON.stringify(await formApi.getValues());
@@ -88,7 +96,9 @@ async function handleSubmit() {
 
 /** 执行拣货：领料数量与拣货数量不一致时二次确认 */
 async function handleStock() {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   const quantityMatch = await checkProductIssueQuantity(formData.value.id);
   if (!quantityMatch) {
     try {
@@ -110,7 +120,9 @@ async function handleStock() {
 
 /** 完成领料出库 */
 async function handleFinish() {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   modalApi.lock();
   try {
     await finishProductIssue(formData.value.id);
@@ -130,7 +142,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmProductIssueSaveReqVO;

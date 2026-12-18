@@ -32,13 +32,11 @@ const formData = ref<MesProAndonRecordRespVO>();
 const userStore = useUserStore();
 
 const isUpdate = computed(() => formType.value === 'update'); // 是否处置模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['安灯呼叫']);
+    return '查看安灯呼叫';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['安灯呼叫'])
-    : $t('ui.actionTitle.create', ['安灯呼叫']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}安灯呼叫`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -112,7 +110,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProAndonRecordCreateReqVO;
@@ -166,7 +166,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
     <template #prepend-footer>
       <div

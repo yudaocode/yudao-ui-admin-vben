@@ -66,7 +66,9 @@ async function handleCellDblclick({ row }: { row: MesProCardRespVO }) {
 
 /** 回显预选流转卡 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) return;
+  if (preSelectedIds.value.length === 0) {
+    return;
+  }
   const rows = gridApi.grid.getData() as MesProCardRespVO[];
   for (const row of rows) {
     if (

@@ -29,7 +29,9 @@ import LineList from './line-list.vue';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看到货通知单';
+  if (formType.value === 'detail') {
+    return '查看到货通知单';
+  }
   return formType.value === 'update' ? '编辑到货通知单' : '新增到货通知单';
 });
 const formType = ref<FormType>('create');
@@ -61,7 +63,9 @@ const [Form, formApi] = useVbenForm({
 /** 提交通知单：表单有修改时先保存，再调用提交接口 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) return;
+  if (!valid || !formData.value?.id) {
+    return;
+  }
   modalApi.lock();
   try {
     const current = JSON.stringify(await formApi.getValues());
@@ -87,7 +91,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmArrivalNoticeSaveReqVO;

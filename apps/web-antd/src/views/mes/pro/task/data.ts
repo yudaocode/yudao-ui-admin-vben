@@ -479,7 +479,9 @@ export function useTaskFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
 
 /** 计算结束时间：开始时间 + 生产时长 × 8 小时 */
 async function recalcEndTime(formApi?: VbenFormApi) {
-  if (!formApi) return;
+  if (!formApi) {
+    return;
+  }
   const values = await formApi.getValues();
   if (values.startTime && values.duration) {
     const start = Number(values.startTime);

@@ -44,7 +44,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmTransferLineSaveReqVO;
@@ -68,7 +70,9 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useLineFormSchema(formApi) });
     const data = modalApi.getData() as { id?: number; transferId: number };
     transferId.value = data.transferId;
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getTransferLine(data.id);

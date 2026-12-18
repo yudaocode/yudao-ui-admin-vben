@@ -45,7 +45,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProCardProcessSaveReqVO;
@@ -69,7 +71,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as { cardId: number; id?: number };
     cardId.value = data.cardId;
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getCardProcess(data.id);

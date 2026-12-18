@@ -28,7 +28,9 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看盘点方案';
+  if (formType.value === 'detail') {
+    return '查看盘点方案';
+  }
   return formType.value === 'update' ? '编辑盘点方案' : '新增盘点方案';
 });
 
@@ -62,7 +64,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmStockTakingPlanSaveReqVO;
@@ -97,7 +101,9 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getStockTakingPlan(data.id);

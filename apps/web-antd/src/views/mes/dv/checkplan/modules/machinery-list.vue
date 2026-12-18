@@ -127,7 +127,9 @@ async function handleForm() {
 /** 提交点检设备表单 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     await createCheckPlanMachinery(

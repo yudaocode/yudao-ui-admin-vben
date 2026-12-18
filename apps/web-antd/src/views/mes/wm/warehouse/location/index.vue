@@ -44,7 +44,9 @@ const currentWarehouse = ref<{ id: number; name: string }>(
 
 /** 异步加载仓库名称（不阻塞列表查询） */
 async function loadWarehouseName() {
-  if (!currentWarehouse.value.id) return;
+  if (!currentWarehouse.value.id) {
+    return;
+  }
   try {
     const warehouse = await getWarehouse(currentWarehouse.value.id);
     currentWarehouse.value.name = warehouse.name || '';

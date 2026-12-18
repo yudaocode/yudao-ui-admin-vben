@@ -105,7 +105,9 @@ async function handleExpandChange(
   row: MesWmOutsourceReceiptLineRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) return;
+  if (!expanded) {
+    return;
+  }
   await loadLineDetails(row.id);
 }
 

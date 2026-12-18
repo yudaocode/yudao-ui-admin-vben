@@ -62,9 +62,9 @@ const feedbackTabItems = [
   { key: 'itemConsume', label: 'BOM 物资消耗' },
   { key: 'productProduce', label: '产品产出' },
 ];
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.view', ['生产报工']);
+    return '查看生产报工';
   }
   if (formType.value === 'approve') {
     return '审批生产报工';
@@ -72,9 +72,7 @@ const getTitle = computed(() => {
   if (formType.value === 'submit') {
     return '提交生产报工';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['生产报工'])
-    : $t('ui.actionTitle.create', ['生产报工']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}生产报工`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -285,7 +283,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-3/5">
+  <Modal :title="title" class="w-3/5">
     <Form class="mx-4" />
     <Tabs
       v-if="showSubTabs"

@@ -49,7 +49,9 @@ function handleCellDblclick({ row }: { row: MesCalTeamRespVO }) {
 
 /** 回显预选班组 */
 function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) return;
+  if (preSelectedIds.value.length === 0) {
+    return;
+  }
   const rows = gridApi.grid.getData() as MesCalTeamRespVO[];
   for (const row of rows) {
     if (row.id && preSelectedIds.value.includes(row.id)) {

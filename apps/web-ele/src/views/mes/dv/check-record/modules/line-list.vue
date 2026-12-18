@@ -178,7 +178,9 @@ async function handleForm(
 /** 提交点检明细表单 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     const data = (await formApi.getValues()) as MesDvCheckRecordLineSaveReqVO;
@@ -216,7 +218,7 @@ watch(
           {
             label: '添加明细',
             type: 'primary',
-            onClick: handleForm.bind(null, 'create'),
+            onClick: () => handleForm('create'),
           },
         ]"
       />

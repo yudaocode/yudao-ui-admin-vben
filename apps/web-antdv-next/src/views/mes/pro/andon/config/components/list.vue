@@ -68,7 +68,9 @@ async function handleDelete(row: MesProAndonConfigRespVO) {
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     await handleRefresh();
   },
 });

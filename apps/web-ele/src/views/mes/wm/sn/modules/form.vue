@@ -8,7 +8,6 @@ import { ElMessage } from 'element-plus';
 
 import { useVbenForm } from '#/adapter/form';
 import { generateSnCodes } from '#/api/mes/wm/sn';
-import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
@@ -31,7 +30,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmSnGenerateReqVO;
@@ -56,7 +57,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="$t('ui.actionTitle.create', ['SN 码'])" class="w-1/2">
+  <Modal title="新增SN 码" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

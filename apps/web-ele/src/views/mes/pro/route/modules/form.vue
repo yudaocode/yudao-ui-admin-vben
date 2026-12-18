@@ -27,13 +27,11 @@ const subTab = ref('process'); // 当前激活的子表 Tab
 const formData = ref<MesProRouteRespVO>();
 
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
-    return $t('ui.actionTitle.detail', ['工艺路线']);
+    return '详情工艺路线';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['工艺路线'])
-    : $t('ui.actionTitle.create', ['工艺路线']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}工艺路线`;
 });
 
 const [Form, formApi] = useVbenForm({
@@ -56,7 +54,9 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesProRouteSaveReqVO;
@@ -103,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-4/5">
+  <Modal :title="title" class="w-4/5">
     <Form class="mx-4" />
     <!-- 编辑/详情模式下展示子表 Tab，新增模式下隐藏 -->
     <ElTabs

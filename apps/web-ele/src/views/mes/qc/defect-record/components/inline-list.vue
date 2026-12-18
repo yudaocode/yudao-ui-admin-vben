@@ -51,7 +51,9 @@ const [FormModal, formModalApi] = useVbenModal({
 
 /** 新增或编辑缺陷 */
 function handleForm(id?: number) {
-  if (!ctxData.value) return;
+  if (!ctxData.value) {
+    return;
+  }
   formModalApi
     .setData({
       id,

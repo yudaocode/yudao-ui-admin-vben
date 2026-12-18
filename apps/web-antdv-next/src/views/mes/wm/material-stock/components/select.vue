@@ -48,7 +48,9 @@ const selectedItem = ref<MesWmMaterialStockRespVO>();
 
 const displayLabel = computed(() => {
   const item = selectedItem.value;
-  if (!item) return '';
+  if (!item) {
+    return '';
+  }
   return [item.warehouseName, item.batchCode, `数量:${item.quantity}`]
     .filter(Boolean)
     .join(' / ');
@@ -69,7 +71,9 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined;
     return;
   }
-  if (selectedItem.value?.id === id) return;
+  if (selectedItem.value?.id === id) {
+    return;
+  }
   selectedItem.value = await getMaterialStock(id);
 }
 
@@ -84,7 +88,9 @@ function clearSelected() {
 
 /** 打开库存选择弹窗 */
 function handleClick(event: MouseEvent) {
-  if (props.disabled) return;
+  if (props.disabled) {
+    return;
+  }
   const target = event.target as HTMLElement;
   if (showClear.value && target.closest('.ant-input-suffix')) {
     event.stopPropagation();
@@ -102,7 +108,9 @@ function handleClick(event: MouseEvent) {
 /** 弹窗选中回调 */
 function handleSelected(rows: MesWmMaterialStockRespVO[]) {
   const item = rows[0];
-  if (!item) return;
+  if (!item) {
+    return;
+  }
   selectedItem.value = item;
   emit('update:modelValue', item.id);
   emit('change', item);

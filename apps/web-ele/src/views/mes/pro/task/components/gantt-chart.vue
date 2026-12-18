@@ -45,7 +45,9 @@ function addTodayMarker() {
 
 /** 初始化甘特图配置 */
 function initGantt() {
-  if (!ganttContainer.value) return;
+  if (!ganttContainer.value) {
+    return;
+  }
   gantt.i18n.setLocale('cn');
 
   gantt.config.readonly = props.readonly;
@@ -139,7 +141,9 @@ function initGantt() {
     gantt.attachEvent('onAfterTaskUpdate', (id: number | string) => {
       const task = gantt.getTask(id);
       // 只回写 task 节点，避免把工单(project)节点当成任务保存
-      if (task.type !== gantt.config.types.task || !task.originalId) return;
+      if (task.type !== gantt.config.types.task || !task.originalId) {
+        return;
+      }
       emit('taskUpdate', {
         duration: task.duration,
         endTime: task.end_date,
@@ -160,7 +164,9 @@ function initGantt() {
 
 /** 加载数据到甘特图 */
 function loadData(tasks: any[]) {
-  if (!ganttInited.value) return;
+  if (!ganttInited.value) {
+    return;
+  }
   gantt.clearAll();
   // 后端 type 使用整数业务类型，需映射为 gantt 类型字符串
   const typeMap: Record<number, string> = {

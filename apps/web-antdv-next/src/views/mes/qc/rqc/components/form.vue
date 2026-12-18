@@ -29,7 +29,9 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') return '查看退货检验单';
+  if (formType.value === 'detail') {
+    return '查看退货检验单';
+  }
   return `${formType.value === 'update' ? '编辑' : '新增'}退货检验单`;
 });
 const formData = ref<MesQcRqcRespVO>();
@@ -62,14 +64,18 @@ const [Form, formApi] = useVbenForm({
 
 /** 子表变更后刷新主表头数据（缺陷统计等） */
 async function handleRefresh() {
-  if (!formData.value?.id) return;
+  if (!formData.value?.id) {
+    return;
+  }
   formData.value = await getRqc(formData.value.id);
 }
 
 /** 提交表单 */
 async function handleSubmit(): Promise<boolean> {
   const { valid } = await formApi.validate();
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
   const data = (await formApi.getValues()) as MesQcRqcSaveReqVO;
   if (formData.value?.id) {
     await updateRqc({ ...data, id: formData.value.id });
@@ -92,9 +98,13 @@ async function handleSubmit(): Promise<boolean> {
 /** 完成检验单：表单有修改时先保存，再调用完成接口 */
 async function handleFinish() {
   const id = formData.value?.id;
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   try {
     await confirm('是否完成退货检验单编制？【完成后将不能更改】');
   } catch {
@@ -128,7 +138,9 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 提交请求
       const ok = await handleSubmit();
-      if (!ok) return;
+      if (!ok) {
+        return;
+      }
       message.success($t('ui.actionMessage.operationSuccess'));
       // 发送操作成功的事件
       emit('success');

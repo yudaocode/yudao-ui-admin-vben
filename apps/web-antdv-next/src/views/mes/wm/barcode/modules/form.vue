@@ -40,7 +40,9 @@ const [Form, formApi] = useVbenForm({
 
 /** 加载级联选择器的数据（编辑时回填上级仓库/库区） */
 async function loadCascadeData(data: MesWmBarcodeRespVO) {
-  if (!data.bizType || !data.bizId) return;
+  if (!data.bizType || !data.bizId) {
+    return;
+  }
   if (data.bizType === BarcodeBizTypeEnum.LOCATION) {
     const location = await getWarehouseLocation(data.bizId);
     if (location?.warehouseId) {
@@ -59,7 +61,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmBarcodeSaveReqVO;
@@ -83,7 +87,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     formApi.setState({ schema: useFormSchema(formApi) });
     await formApi.setValues({ status: CommonStatusEnum.ENABLE });
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getBarcode(data.id);

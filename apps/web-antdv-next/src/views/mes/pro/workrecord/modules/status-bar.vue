@@ -88,7 +88,7 @@ onMounted(loadMyWorkstation);
       </template>
       <Tag v-else>当前未上工</Tag>
     </div>
-    <div>
+    <div v-access:code="['mes:pro-workrecord:clock']">
       <Button v-if="!isClockIn" type="primary" @click="handleOpenClockIn">
         <IconifyIcon class="mr-1 inline-block size-4" icon="lucide:play" />
         上工

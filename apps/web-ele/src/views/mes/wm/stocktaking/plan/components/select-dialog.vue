@@ -71,7 +71,9 @@ async function handleCellDblclick({
 
 /** 回显预选盘点方案 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) return;
+  if (preSelectedIds.value.length === 0) {
+    return;
+  }
   const rows = gridApi.grid.getData() as MesWmStockTakingPlanRespVO[];
   for (const row of rows) {
     if (
