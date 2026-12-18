@@ -45,10 +45,13 @@ import { useItemGridColumns } from '../data';
 
 defineOptions({ name: 'OaTravelReimbursementForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formRef = ref<FormInstance>();
 const formLoading = ref(false);
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}差旅报销`);
 const formData = ref<OaTravelReimbursementRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
@@ -66,14 +69,10 @@ const formRules = reactive({
   ],
 });
 
-const getTitle = computed(() => {
-  return formData.value.id
-    ? $t('ui.actionTitle.edit', ['差旅报销'])
-    : $t('ui.actionTitle.create', ['差旅报销']);
-});
-
 const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined;
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return undefined;
+  }
   return Math.ceil(
     dayjs(Number(formData.value.endTime)).diff(
       dayjs(Number(formData.value.startTime)),
@@ -124,7 +123,9 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
       // 费用表合计，与单据头部使用同一金额
       return [
         columns.map((column, index) => {
-          if (index === 0) return '合计';
+          if (index === 0) {
+            return '合计';
+          }
           return column.field === 'price' ? totalPrice.value : '';
         }),
       ];
@@ -226,7 +227,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1200px]">
+  <Modal :title="title" class="w-[1200px]">
     <ElForm
       ref="formRef"
       :model="formData"

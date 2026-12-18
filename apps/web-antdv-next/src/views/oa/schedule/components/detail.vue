@@ -22,7 +22,9 @@ import { useDetailSchema } from '../list/data';
 
 defineOptions({ name: 'OaScheduleDetail' });
 
-const emit = defineEmits(['edit']); // 修改日程事件
+const emit = defineEmits<{
+  edit: [id: number];
+}>(); // 修改日程事件
 
 const { hasAccessByCodes } = useAccess();
 const userStore = useUserStore(); // 当前用户信息

@@ -46,7 +46,9 @@ const [ItemGrid, itemGridApi] = useVbenVxeGrid({
 async function getInfo() {
   detail.value = { items: [], fileUrls: [] };
   await reloadItems();
-  if (!props.id) return;
+  if (!props.id) {
+    return;
+  }
   loading.value = true;
   try {
     detail.value = await getTravelApply(props.id as number);

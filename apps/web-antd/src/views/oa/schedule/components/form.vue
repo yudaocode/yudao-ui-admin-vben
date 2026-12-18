@@ -15,13 +15,11 @@ import { useFormSchema } from '../list/data';
 
 defineOptions({ name: 'OaScheduleForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}日程`);
 const formData = ref<OaScheduleRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['日程'])
-    : $t('ui.actionTitle.create', ['日程']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -82,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="title" class="w-1/2">
     <Form class="mx-4" />
   </Modal>
 </template>

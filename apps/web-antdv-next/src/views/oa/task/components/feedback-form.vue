@@ -12,7 +12,9 @@ import { feedbackTask } from '#/api/oa/task';
 
 import { useFeedbackFormSchema } from '../list/data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

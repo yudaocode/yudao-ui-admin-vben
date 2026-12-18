@@ -14,7 +14,9 @@ type UploadRequestOption = any;
 defineOptions({ name: 'OaFileUpload' });
 
 const props = defineProps<{ parentId: number }>(); // 上传目标目录
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const uploadLoading = ref(false); // 文件上传中
 

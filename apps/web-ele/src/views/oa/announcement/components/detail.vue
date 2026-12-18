@@ -15,7 +15,9 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../list/data';
 
-const emit = defineEmits(['read']);
+const emit = defineEmits<{
+  read: [id: number];
+}>();
 
 const formData = ref<OaAnnouncementRespVO>(); // 公告详情
 

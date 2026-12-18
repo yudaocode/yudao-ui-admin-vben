@@ -43,10 +43,13 @@ import { useItemGridColumns } from '../data';
 
 defineOptions({ name: 'OaTravelApplyForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formRef = ref<FormInstance>();
 const formLoading = ref(false); // 表单加载及保存状态
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}出差申请`);
 const formData = ref<OaTravelApplyRespVO>(createDefaultFormData()); // 单据
 const formRules = reactive<Record<string, Rule[]>>({
   reason: [{ required: true, message: '出差事由不能为空', trigger: 'blur' }],
@@ -56,14 +59,10 @@ const formRules = reactive<Record<string, Rule[]>>({
   endTime: [{ required: true, message: '结束日期不能为空', trigger: 'change' }],
 });
 
-const getTitle = computed(() => {
-  return formData.value.id
-    ? $t('ui.actionTitle.edit', ['出差申请'])
-    : $t('ui.actionTitle.create', ['出差申请']);
-});
-
 const days = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return undefined;
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return undefined;
+  }
   return Math.ceil(
     dayjs(Number(formData.value.endTime)).diff(
       dayjs(Number(formData.value.startTime)),
@@ -171,7 +170,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1200px]">
+  <Modal :title="title" class="w-[1200px]">
     <Form
       ref="formRef"
       :model="formData"

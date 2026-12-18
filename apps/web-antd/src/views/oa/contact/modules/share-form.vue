@@ -9,7 +9,9 @@ import { getContact, shareContact } from '#/api/oa/contact';
 import { $t } from '#/locales';
 import { UserSelect } from '#/views/system/user/components';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const contactId = ref<number>(); // 共享联系人编号
 const shareUserIds = ref<number[]>([]); // 共享接收人编号列表

@@ -78,7 +78,9 @@ function syncScene(scene: number) {
 
 /** 切换笔记场景 */
 function handleSceneChange(scene: number) {
-  if (scene === activeScene.value) return;
+  if (scene === activeScene.value) {
+    return;
+  }
   syncScene(scene);
   handleRefresh();
 }
@@ -178,7 +180,9 @@ function handleManageCategory() {
 
 /** 修改收藏状态 */
 async function handleFavorite(row: OaNoteRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   await updateNoteFavorite(row.id, !row.favorite);
   handleRefresh();
 }

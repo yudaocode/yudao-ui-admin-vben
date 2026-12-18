@@ -22,13 +22,11 @@ import { $t } from '#/locales';
 import { SealSelect } from '../../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}用印申请`);
 const formData = ref<OaSealApplyRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['用印申请'])
-    : $t('ui.actionTitle.create', ['用印申请']);
-});
 
 const selectedSeal = ref<OaSealRespVO>(); // 已选印章，用于回显
 
@@ -95,7 +93,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[900px]">
+  <Modal :title="title" class="w-[900px]">
     <Form class="mx-4">
       <template #sealId="slotProps">
         <SealSelect

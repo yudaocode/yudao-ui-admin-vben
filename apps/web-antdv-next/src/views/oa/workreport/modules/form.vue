@@ -41,7 +41,9 @@ import {
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formType = ref('create'); // 表单类型：create - 新增；update - 修改；detail - 详情
 const reportType = ref<number>(OA_WORK_REPORT_TYPE.DAILY); // 当前汇报类型
@@ -52,13 +54,11 @@ const workItems = ref<OaWorkReportWorkItem[]>([]); // 已完成工作项
 const planItems = ref<OaWorkReportPlanItem[]>([]); // 工作计划项
 
 const readonly = computed(() => formType.value === 'detail'); // 是否只读
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formType.value === 'detail') {
     return '工作汇报详情';
   }
-  return formType.value === 'update'
-    ? $t('ui.actionTitle.edit', ['工作汇报'])
-    : $t('ui.actionTitle.create', ['工作汇报']);
+  return `${formType.value === 'update' ? '编辑' : '新增'}工作汇报`;
 });
 
 const workItemColumns = computed(() => {
@@ -257,7 +257,7 @@ function removePlanItem(index: number) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1080px]" :show-confirm-button="!readonly">
+  <Modal :title="title" class="w-[1080px]" :show-confirm-button="!readonly">
     <div class="max-h-[70vh] overflow-y-auto px-4">
       <!-- 汇报周期 -->
       <div

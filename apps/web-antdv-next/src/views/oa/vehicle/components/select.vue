@@ -47,7 +47,9 @@ const selectedItem = computed(() => {
 
 /** 打开选择弹窗 */
 function openSelect() {
-  if (props.disabled) return;
+  if (props.disabled) {
+    return;
+  }
   selectDialogRef.value?.open(selectedItem.value);
 }
 

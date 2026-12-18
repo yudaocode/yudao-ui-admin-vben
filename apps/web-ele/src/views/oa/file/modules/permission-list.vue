@@ -85,7 +85,9 @@ async function handleDelete(id: number) {
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { id: number };
     nodeId.value = data.id;
     modalApi.lock();

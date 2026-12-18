@@ -14,7 +14,9 @@ import { $t } from '#/locales';
 
 import { useHandleFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const formData = ref<OaContactRespVO>(); // 处理的共享联系人
 const getTitle = computed(() =>
   formData.value?.handleStatus ? '移动联系人分类' : '处理共享联系人',

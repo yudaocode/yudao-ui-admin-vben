@@ -29,7 +29,10 @@ import { MailAddressSelect } from '#/views/oa/mail/account/components';
 defineOptions({ name: 'OaMailMessageForm' });
 
 const props = defineProps<{ data: OaMailMessageRespVO }>();
-const emit = defineEmits(['success', 'close']);
+const emit = defineEmits<{
+  success: [];
+  close: [];
+}>();
 const formLoading = ref(false);
 const fileList = ref<UploadUserFile[]>([]); // 本次新增附件
 const formData = ref<OaMailMessageRespVO>({ ...props.data });
@@ -103,8 +106,9 @@ async function handleSaveDraft() {
 
 /** 删除草稿 */
 async function handleDelete() {
-  if (!formData.value.draftId) return;
-  // 删除的二次确认
+  if (!formData.value.draftId) {
+    return;
+  }
   await confirm('确认将这封草稿移至已删除？');
   formLoading.value = true;
   try {

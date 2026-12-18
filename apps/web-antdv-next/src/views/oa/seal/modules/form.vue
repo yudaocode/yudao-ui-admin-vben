@@ -13,13 +13,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}印章`);
 const formData = ref<OaSealRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['印章'])
-    : $t('ui.actionTitle.create', ['印章']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -75,7 +73,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[800px]">
+  <Modal :title="title" class="w-[800px]">
     <Form class="mx-4" />
   </Modal>
 </template>

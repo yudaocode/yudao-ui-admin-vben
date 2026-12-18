@@ -14,13 +14,13 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}外部联系人`,
+);
 const formData = ref<OaContactRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['外部联系人'])
-    : $t('ui.actionTitle.create', ['外部联系人']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -90,7 +90,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

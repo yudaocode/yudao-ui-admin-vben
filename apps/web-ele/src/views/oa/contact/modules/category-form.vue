@@ -17,13 +17,13 @@ import { $t } from '#/locales';
 
 import { useCategoryFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}联系人分类`,
+);
 const formData = ref<OaContactCategoryRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['联系人分类'])
-    : $t('ui.actionTitle.create', ['联系人分类']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -80,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[480px]">
+  <Modal :title="title" class="w-[480px]">
     <Form class="mx-4" />
   </Modal>
 </template>

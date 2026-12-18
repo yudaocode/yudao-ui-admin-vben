@@ -12,7 +12,9 @@ import { stockInSupplyItem } from '#/api/oa/supply/item';
 
 import { useStockFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const formData = ref<OaSupplyItemRespVO>();
 const getTitle = computed(() => `入库 - ${formData.value?.name || ''}`);
 

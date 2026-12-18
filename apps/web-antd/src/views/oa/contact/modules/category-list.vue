@@ -97,7 +97,9 @@ function getRowActions(row: OaContactCategoryRespVO): ActionItem[] {
 
 const [Modal] = useVbenModal({
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     getList();
   },
 });

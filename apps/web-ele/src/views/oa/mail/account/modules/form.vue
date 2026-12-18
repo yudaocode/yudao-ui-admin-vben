@@ -20,13 +20,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}邮箱账号`);
 const formData = ref<OaMailAccountRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['邮箱账号'])
-    : $t('ui.actionTitle.create', ['邮箱账号']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -92,7 +90,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/3">
+  <Modal :title="title" class="w-1/3">
     <Form class="mx-4">
       <!-- 邮箱地址：失焦后补充默认登录名 -->
       <template #mail="slotProps">

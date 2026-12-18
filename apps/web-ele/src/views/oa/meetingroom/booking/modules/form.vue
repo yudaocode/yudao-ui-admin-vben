@@ -20,15 +20,15 @@ import { $t } from '#/locales';
 import { RoomSelectDialog } from '../../room/components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(
+  () => `${formData.value?.id ? '编辑' : '新增'}会议室预定`,
+);
 const formData = ref<OaMeetingRoomBookingRespVO>();
 const roomName = ref(''); // 当前选择的会议室名称
 const roomSelectDialogRef = ref<InstanceType<typeof RoomSelectDialog>>(); // 会议室选择弹窗
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['会议室预定'])
-    : $t('ui.actionTitle.create', ['会议室预定']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -102,7 +102,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #roomId="slotProps">
         <ElInput

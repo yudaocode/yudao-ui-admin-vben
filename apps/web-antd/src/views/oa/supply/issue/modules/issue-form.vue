@@ -15,7 +15,9 @@ import { issueSupplyApplyItem } from '#/api/oa/supply/issue';
 
 import { useIssueFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const formData = ref<OaSupplyIssueRespVO>();
 const getTitle = computed(() => `发放 - ${formData.value?.itemName || ''}`);
 

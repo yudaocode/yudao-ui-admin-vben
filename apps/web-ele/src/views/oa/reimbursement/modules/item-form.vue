@@ -85,7 +85,9 @@ watch(
   () => props.modelValue,
   async (items) => {
     const next = items ?? [];
-    if (isEqual(next, tableData.value)) return;
+    if (isEqual(next, tableData.value)) {
+      return;
+    }
     tableData.value = cloneDeep(next);
     await reloadData();
   },

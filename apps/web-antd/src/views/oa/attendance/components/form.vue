@@ -17,7 +17,9 @@ import { useFormSchema } from '../list/data';
 
 defineOptions({ name: 'OaAttendanceForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const formData = ref<OaAttendanceRespVO>();
 
 const [Form, formApi] = useVbenForm({
@@ -59,7 +61,7 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    modalApi.setState({ title: $t('ui.actionTitle.edit', ['考勤记录']) });
+    modalApi.setState({ title: '编辑考勤记录' });
     await formApi.reset();
     const { id } = modalApi.getData() as { id?: number };
     if (!id) {

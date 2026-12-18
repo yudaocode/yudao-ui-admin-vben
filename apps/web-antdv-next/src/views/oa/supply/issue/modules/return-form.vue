@@ -15,7 +15,9 @@ import { returnSupplyApplyItem } from '#/api/oa/supply/issue';
 
 import { useReturnFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const formData = ref<OaSupplyIssueRespVO>();
 const getTitle = computed(() => `归还确认 - ${formData.value?.itemName || ''}`);
 

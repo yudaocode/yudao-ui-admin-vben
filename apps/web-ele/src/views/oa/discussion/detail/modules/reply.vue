@@ -39,7 +39,9 @@ import { $t } from '#/locales';
 defineOptions({ name: 'OaDiscussionReply' });
 
 const props = defineProps<{ detail: OaDiscussionRespVO }>();
-const emit = defineEmits(['success']); // 回复操作成功
+const emit = defineEmits<{
+  success: [];
+}>(); // 回复操作成功
 const detail = toRef(props, 'detail'); // 讨论详情
 
 const userStore = useUserStore(); // 用户信息 Store
@@ -190,7 +192,6 @@ async function submitReply(target?: OaDiscussionReplyRespVO) {
 /** 删除回复及其子回复 */
 async function handleDeleteReply(id: number) {
   try {
-    // 删除的二次确认
     await confirm($t('ui.actionMessage.deleteConfirm', [id]));
     await deleteDiscussionReply(id);
     ElMessage.success($t('ui.actionMessage.deleteSuccess', [id]));

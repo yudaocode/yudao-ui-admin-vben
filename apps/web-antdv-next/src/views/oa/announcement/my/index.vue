@@ -64,7 +64,9 @@ function handleRead(id: number) {
 
 /** 转发公告给直属下属 */
 async function handleForward(row: OaAnnouncementRespVO) {
-  if (!row.id || row.forwarded || forwardingIds.value.includes(row.id)) return;
+  if (!row.id || row.forwarded || forwardingIds.value.includes(row.id)) {
+    return;
+  }
   forwardingIds.value.push(row.id);
   try {
     // 转发的二次确认

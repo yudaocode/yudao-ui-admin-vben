@@ -13,7 +13,9 @@ import { $t } from '#/locales';
 
 import { useShareFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const noteId = ref<number>(); // 笔记编号
 
 const [Form, formApi] = useVbenForm({

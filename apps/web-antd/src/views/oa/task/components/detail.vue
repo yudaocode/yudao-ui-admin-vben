@@ -25,7 +25,9 @@ import {
 } from '../list/data';
 import FeedbackForm from './feedback-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const taskData = ref<OaTaskRespVO>(); // 任务详情
 const detailMode = ref('published'); // 详情场景：published - 我发布的任务；received - 我的任务

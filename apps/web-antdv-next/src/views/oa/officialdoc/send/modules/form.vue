@@ -22,18 +22,15 @@ import { $t } from '#/locales';
 import { OfficialDocPreview } from '../../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const userStore = useUserStore();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}公文发文`);
 const formData = ref<OaOfficialDocSendRespVO>();
 const selectedTemplate = ref<OaOfficialDocTemplateRespVO>(); // 当前套红模板，用于文号和预览
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['公文发文'])
-    : $t('ui.actionTitle.create', ['公文发文']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -134,7 +131,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[90%]">
+  <Modal :title="title" class="w-[90%]">
     <div class="mx-4 grid grid-cols-1 gap-[20px] xl:grid-cols-2">
       <Form />
       <!-- 随表单内容实时更新套红预览 -->

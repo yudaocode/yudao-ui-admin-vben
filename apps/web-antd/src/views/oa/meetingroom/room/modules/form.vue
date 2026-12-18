@@ -21,13 +21,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}会议室`);
 const formData = ref<OaMeetingRoomRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['会议室'])
-    : $t('ui.actionTitle.create', ['会议室']);
-});
 
 /** 选择负责人，回显联系方式 */
 function handleManagerChange(user: undefined | UserRespVO | UserRespVO[]) {
@@ -93,7 +91,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4" />
   </Modal>
 </template>

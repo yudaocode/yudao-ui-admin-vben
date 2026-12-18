@@ -22,11 +22,13 @@ import {
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
+const title = computed(() => (formData.value?.id ? '修改讨论' : '发布讨论'));
 const formData = ref<OaDiscussionRespVO>();
 const isUpdate = computed(() => !!formData.value?.id); // 是否修改
-const getTitle = computed(() => (isUpdate.value ? '修改讨论' : '发布讨论'));
 const voteOptions = ref<OaVoteOptionSaveReqVO[]>(createDefaultVoteOptions()); // 投票选项
 
 /** 创建默认投票选项 */
@@ -148,7 +150,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #voteOptions>
         <div class="w-full">

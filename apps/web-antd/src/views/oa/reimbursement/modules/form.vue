@@ -18,13 +18,11 @@ import { $t } from '#/locales';
 import { useFormSchema } from '../data';
 import ItemForm from './item-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}费用报销`);
 const formData = ref<OaReimbursementRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['费用报销'])
-    : $t('ui.actionTitle.create', ['费用报销']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -82,7 +80,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1100px]">
+  <Modal :title="title" class="w-[1100px]">
     <Form class="mx-4">
       <template #items="slotProps">
         <ItemForm

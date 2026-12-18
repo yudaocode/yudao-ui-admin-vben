@@ -54,7 +54,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(
   () => props.items,
   async (items) => {
-    if (!items) return;
+    if (!items) {
+      return;
+    }
     tableData.value = [...items];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
     await gridApi.grid.reloadData(tableData.value);
@@ -106,7 +108,9 @@ function handleQuantityChange(row: OaSupplyIssueRespVO) {
 
 /** 表单校验 */
 function validate() {
-  if (tableData.value.length === 0) throw new Error('请添加领用明细');
+  if (tableData.value.length === 0) {
+    throw new Error('请添加领用明细');
+  }
   if (
     tableData.value.some(
       (item) => !item.applyQuantity || item.applyQuantity < 1,

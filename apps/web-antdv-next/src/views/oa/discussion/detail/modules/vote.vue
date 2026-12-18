@@ -25,7 +25,9 @@ import { getDiscussionVoteModeName } from '#/views/oa/utils';
 defineOptions({ name: 'OaDiscussionVote' });
 
 const props = defineProps<{ detail: OaDiscussionRespVO }>();
-const emit = defineEmits(['success']); // 投票成功
+const emit = defineEmits<{
+  success: [];
+}>(); // 投票成功
 const detail = toRef(props, 'detail'); // 讨论详情
 
 const selectedOptionIds = ref<number[]>([]); // 多选选项

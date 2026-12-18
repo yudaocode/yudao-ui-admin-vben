@@ -18,13 +18,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}请假申请`);
 const formData = ref<OaLeaveApplyRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['请假申请'])
-    : $t('ui.actionTitle.create', ['请假申请']);
-});
 
 const rangeTimes = ref<{ endTime?: Date; startTime?: Date }>({}); // 起止时间，用于计算天数
 const days = computed(() => {
@@ -105,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[800px]">
+  <Modal :title="title" class="w-[800px]">
     <Form class="mx-4">
       <template #days>
         <ElInput :model-value="days" disabled class="w-full">

@@ -22,13 +22,11 @@ import { $t } from '#/locales';
 import { OaVehicleSelect } from '../../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}用车申请`);
 const formData = ref<OaVehicleApplyRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['用车申请'])
-    : $t('ui.actionTitle.create', ['用车申请']);
-});
 
 const selectedVehicle = computed(() => {
   if (formData.value?.vehicleId === undefined) {
@@ -108,7 +106,7 @@ function handleVehicleSelected(vehicle?: OaVehicleRespVO) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #vehicleId="slotProps">
         <OaVehicleSelect

@@ -23,7 +23,9 @@ import { useNodeFormSchema } from '../data';
 
 defineOptions({ name: 'OaFileNodeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 interface DirectoryNode extends OaFileNodeRespVO {
   children?: DirectoryNode[];

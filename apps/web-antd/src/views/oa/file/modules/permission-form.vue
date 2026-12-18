@@ -23,17 +23,14 @@ import { usePermissionFormSchema } from '../data';
 
 defineOptions({ name: 'OaFilePermissionForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}共享`);
 const formData = ref<OaFilePermissionRespVO>();
 const subjectType = ref<number>(OA_FILE_SUBJECT_TYPE.USER); // 当前共享类型
 const deptTree = ref<DeptSimpleRespVO[]>([]);
-
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['共享'])
-    : $t('ui.actionTitle.create', ['共享']);
-});
 
 /** 加载部门树 */
 async function loadDeptTree() {
@@ -120,7 +117,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[700px]">
+  <Modal :title="title" class="w-[700px]">
     <Form class="mx-4">
       <template #subjectId="slotProps">
         <UserSelect

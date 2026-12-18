@@ -20,7 +20,9 @@ const fileUrl = ref(''); // 后端授权的临时文件地址
 
 /** 下载当前文件 */
 async function handleDownload() {
-  if (!fileUrl.value) return;
+  if (!fileUrl.value) {
+    return;
+  }
   // 下载时重新查询详情，避免沿用已过期的临时地址或已撤销的共享权限
   const data = await getFileNode(fileId.value!);
   if (!data.url) {

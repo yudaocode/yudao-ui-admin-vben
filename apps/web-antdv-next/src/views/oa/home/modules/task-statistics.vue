@@ -66,7 +66,9 @@ function getStatusPercentage(count: number) {
 
 /** 渲染任务完成排行图 */
 async function renderRankingChart() {
-  if (taskRankings.value.length === 0) return;
+  if (taskRankings.value.length === 0) {
+    return;
+  }
   await nextTick();
   await renderEcharts(rankingOptions.value);
 }
@@ -75,7 +77,9 @@ watch(rankingOptions, renderRankingChart);
 
 /** 查询当前区块数据 */
 async function getList() {
-  if (loading.value) return;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   loadError.value = false;
   try {

@@ -25,13 +25,11 @@ import { $t } from '#/locales';
 import { OaVehicleApplySelect } from '../../apply/components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}还车申请`);
 const formData = ref<OaVehicleReturnRespVO>();
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['还车申请'])
-    : $t('ui.actionTitle.create', ['还车申请']);
-});
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -105,7 +103,7 @@ async function handleApplyChange(apply?: OaVehicleApplyRespVO) {
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-2/3">
+  <Modal :title="title" class="w-2/3">
     <Form class="mx-4">
       <template #applyId="slotProps">
         <OaVehicleApplySelect

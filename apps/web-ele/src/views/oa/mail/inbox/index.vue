@@ -76,7 +76,9 @@ async function getList(keepDetail = false) {
     detailError.value = '';
   }
   listError.value = '';
-  if (!queryParams.accountId) return;
+  if (!queryParams.accountId) {
+    return;
+  }
   loading.value = true;
   try {
     const data = await getMailMessagePage({
@@ -126,7 +128,9 @@ async function handleAccountChange() {
 
 /** 手动全量同步索引，不受当前列表页码影响，不创建后台 Job */
 async function handleSync() {
-  if (!queryParams.accountId) return;
+  if (!queryParams.accountId) {
+    return;
+  }
   syncing.value = true;
   try {
     const count = await syncMailMessageList(queryParams.accountId);
@@ -181,7 +185,9 @@ async function handleDetail(row: OaMailMessageRespVO) {
 
 /** 打开写信、回复、转发或草稿 */
 async function openForm(mode: string) {
-  if (!queryParams.accountId) return;
+  if (!queryParams.accountId) {
+    return;
+  }
   if (mode === OA_MAIL_COMPOSE_MODE.NEW) {
     composeData.value = {
       accountId: queryParams.accountId,
@@ -204,14 +210,18 @@ async function openForm(mode: string) {
 
 /** 修改已读或未读状态 */
 async function handleRead() {
-  if (!detail.value) return;
+  if (!detail.value) {
+    return;
+  }
   const current = detail.value;
   operating.value = true;
   try {
     await updateMailMessageRead(current.id!, !current.readStatus);
     current.readStatus = !current.readStatus;
     const row = list.value.find((mail) => mail.id === current.id);
-    if (row) row.readStatus = current.readStatus;
+    if (row) {
+      row.readStatus = current.readStatus;
+    }
     ElMessage.success('修改成功');
     folders.value = await getMailFolderList(current.accountId);
     if (
@@ -227,7 +237,9 @@ async function handleRead() {
 
 /** 删除当前邮件，彻底删除需要明确确认 */
 async function handleDelete() {
-  if (!detail.value) return;
+  if (!detail.value) {
+    return;
+  }
   const id = detail.value.id!;
   await confirm(
     queryParams.folderKey === OA_MAIL_FOLDER_KEY.TRASH
@@ -246,7 +258,9 @@ async function handleDelete() {
 
 /** 将垃圾箱中的邮件恢复到收件箱 */
 async function handleRestore() {
-  if (!detail.value) return;
+  if (!detail.value) {
+    return;
+  }
   operating.value = true;
   try {
     await restoreMailMessage(detail.value.id!);

@@ -25,7 +25,9 @@ import { getDiscussionVoteModeName } from '#/views/oa/utils';
 defineOptions({ name: 'OaDiscussionVote' });
 
 const props = defineProps<{ detail: OaDiscussionRespVO }>();
-const emit = defineEmits(['success']); // 投票成功
+const emit = defineEmits<{
+  success: [];
+}>(); // 投票成功
 const detail = toRef(props, 'detail'); // 讨论详情
 
 const selectedOptionIds = ref<number[]>([]); // 多选选项
@@ -50,11 +52,15 @@ const voteStatus = computed<string>(() => {
   return now > endTime ? 'ended' : 'ongoing';
 }); // 投票状态
 const voteStatusText = computed(() => {
-  if (voteStatus.value === 'notStarted') return '未开始';
+  if (voteStatus.value === 'notStarted') {
+    return '未开始';
+  }
   return voteStatus.value === 'ended' ? '已结束' : '进行中';
 }); // 投票状态文本
 const voteStatusTagType = computed(() => {
-  if (voteStatus.value === 'ongoing') return 'success' as const;
+  if (voteStatus.value === 'ongoing') {
+    return 'success' as const;
+  }
   return voteStatus.value === 'ended'
     ? ('info' as const)
     : ('warning' as const);
