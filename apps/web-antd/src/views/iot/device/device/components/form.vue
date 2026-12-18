@@ -195,7 +195,7 @@ watch(
   { immediate: false },
 );
 
-/** 初始化产品列表 */
+/** 初始化 */
 onMounted(async () => {
   products.value = await getSimpleProductList();
 });

@@ -131,7 +131,7 @@ async function scrollToBottom() {
   }
 }
 
-/** 完成加载 */
+/** 初始化 */
 onMounted(async () => {
   const data = await getUser(props.userId);
   user.nickname =

@@ -27,7 +27,6 @@ const emit = defineEmits<{
   change: [colorValue: string];
 }>();
 
-/** 取色面板的预设色（同源 predefine），带透明度选择（同源 show-alpha） */
 const presets = [
   {
     label: '预设颜色',
@@ -41,7 +40,7 @@ const presets = [
       '#c71585',
     ],
   },
-];
+]; // 取色面板的预设色，面板带透明度选择
 
 const colorValue = ref(props.value || '');
 

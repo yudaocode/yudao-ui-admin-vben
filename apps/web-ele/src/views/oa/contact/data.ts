@@ -9,11 +9,10 @@ import { DICT_TYPE, OA_CONTACT_SCENE_TYPE } from '@vben/constants';
 import { z } from '#/adapter/form';
 import { DictTag } from '#/components/dict-tag';
 
-/** 姓名拼音首字母选项 */
 const ALPHABET_OPTIONS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
   label: value,
   value,
-}));
+})); // 姓名拼音首字母选项
 
 const SEX_OPTIONS = [
   { label: '男', value: 1 },

@@ -42,8 +42,8 @@ const compContent = computed({
 
 const contentRef = ref<HTMLDivElement>();
 
-/** 点击复制的时候复制内容 */
 const showCopy = computed(() => props.content && !props.isWriting); // 是否展示复制按钮，在生成内容完成的时候展示
+/** 点击复制的时候复制内容 */
 function copyContent() {
   copy(props.content);
 }
