@@ -126,7 +126,6 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   }
 }
 
-/** 初始化并监听账套切换 */
 watch(accountSetId, handleRefresh, { immediate: true });
 </script>
 

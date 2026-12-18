@@ -73,7 +73,6 @@ async function getCurrencyList() {
   }
 }
 
-/** 初始化并监听账套切换 */
 watch(accountSetId, getCurrencyList, { immediate: true });
 </script>
 

@@ -79,7 +79,6 @@ async function getAuxiliaryItemList() {
   }
 }
 
-/** 初始化并监听账套和类别切换 */
 watch([accountSetId, () => props.auxiliaryTypeId], getAuxiliaryItemList, {
   immediate: true,
 });

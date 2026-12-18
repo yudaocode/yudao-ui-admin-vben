@@ -72,11 +72,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'basicDivider',
       label: '',
       component: 'Divider',
-      renderComponentContent: () => {
-        return {
-          default: () => ['基本信息'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['基本信息'] }),
       formItemClass: 'md:col-span-2',
     },
     {
@@ -188,11 +184,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'contactDivider',
       label: '',
       component: 'Divider',
-      renderComponentContent: () => {
-        return {
-          default: () => ['联系方式'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['联系方式'] }),
       formItemClass: 'md:col-span-2',
     },
     {

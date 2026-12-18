@@ -97,7 +97,6 @@ const [Form, formApi] = useVbenForm({
 
 watch(accountSetId, () => getParameterData());
 
-/** 只读账套禁用整个表单 */
 watch(
   () => fmsStore.isAccountSetWritable,
   (writable) => {

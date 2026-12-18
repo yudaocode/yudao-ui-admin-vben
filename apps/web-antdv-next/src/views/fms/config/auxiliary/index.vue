@@ -289,7 +289,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 初始化并监听账套切换 */
 watch(
   accountSetId,
   async () => {
