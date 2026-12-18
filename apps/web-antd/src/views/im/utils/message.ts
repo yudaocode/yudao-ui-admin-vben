@@ -148,9 +148,7 @@ export function parseTextSegments(
   text: string,
   mentions: MentionCandidate[] = [],
 ): TipSegment[] {
-  if (!text) {
-    return [];
-  }
+  if (!text) return [];
   // 「@张三丰」不能被「@张三」截胡，候选按 name 长度倒序
   const sortedMentions =
     mentions.length > 1
@@ -286,9 +284,7 @@ export type CardTarget = Omit<CardMessage, 'quote'>;
 export function toUserCardTarget(
   user: null | undefined | User,
 ): CardTarget | null {
-  if (!user?.id) {
-    return null;
-  }
+  if (!user?.id) return null;
   return {
     targetType: ImConversationType.PRIVATE,
     targetId: user.id,
@@ -301,9 +297,7 @@ export function toUserCardTarget(
 export function toGroupCardTarget(
   group: GroupLite | null | undefined,
 ): CardTarget | null {
-  if (!group?.id) {
-    return null;
-  }
+  if (!group?.id) return null;
   return {
     targetType: ImConversationType.GROUP,
     targetId: group.id,
@@ -395,9 +389,7 @@ function buildSenderSnapshotMap(
   }
 
   for (const senderId of senderIds) {
-    if (result.has(senderId)) {
-      continue;
-    }
+    if (result.has(senderId)) continue;
     if (senderId === selfUserId) {
       result.set(senderId, {
         nickname: userStore.userInfo?.nickname || String(senderId),
@@ -479,9 +471,7 @@ export function extractAddableFace(
 ): AddableFacePayload | null {
   if (message.type === ImContentType.FACE) {
     const face = parseMessage<FaceMessage>(message.content);
-    if (!face?.url) {
-      return null;
-    }
+    if (!face?.url) return null;
     return {
       url: face.url,
       width: face.width || 200,
@@ -491,9 +481,7 @@ export function extractAddableFace(
   }
   if (message.type === ImContentType.IMAGE) {
     const image = parseMessage<ImageMessage>(message.content);
-    if (!image?.url) {
-      return null;
-    }
+    if (!image?.url) return null;
     return {
       url: image.url,
       width: image.width || 200,
@@ -536,13 +524,9 @@ const MEDIA_BLOB_URL_FIELDS = ['url', 'coverUrl', 'thumbnailUrl'] as const;
  * 仅对当前 document 内创建的 blob URL 有效；IndexedDB 恢复出来的旧 blob URL 已随旧 document 失效，调它无害但无意义
  */
 export const revokeBlobUrlsInContent = (content: string): void => {
-  if (!content || !content.includes(BLOB_URL_PREFIX)) {
-    return;
-  }
+  if (!content || !content.includes(BLOB_URL_PREFIX)) return;
   const payload = parseMessage<Record<string, unknown>>(content);
-  if (!payload) {
-    return;
-  }
+  if (!payload) return;
   for (const field of MEDIA_BLOB_URL_FIELDS) {
     const value = payload[field];
     if (typeof value === 'string' && value.startsWith(BLOB_URL_PREFIX)) {
@@ -558,9 +542,7 @@ export const withQuotePayload = <T extends Quotable>(
   payload: T,
   quote?: QuoteMessage,
 ): T => {
-  if (!quote) {
-    return payload;
-  }
+  if (!quote) return payload;
   return { ...payload, quote };
 };
 
@@ -570,13 +552,9 @@ export const withQuotePayload = <T extends Quotable>(
  * 客户端乐观渲染构造 quote 时调用,避免"回复一条带引用的消息"造成 quote 嵌套滚雪球
  */
 export const removeQuotePayload = (content: string): string => {
-  if (!content || !content.includes('"quote"')) {
-    return content;
-  }
+  if (!content || !content.includes('"quote"')) return content;
   const parsed = parseMessage<Record<string, unknown>>(content);
-  if (!parsed || !('quote' in parsed)) {
-    return content;
-  }
+  if (!parsed || !('quote' in parsed)) return content;
   delete parsed.quote;
   return JSON.stringify(parsed);
 };
@@ -594,9 +572,7 @@ export const buildQuoteFromMessage = (message: Message): QuoteMessage => {
 /** 从已序列化 message.content 中解出 quote;非 JSON / 无 quote 返回 null */
 export const getQuoteFromMessage = (content: string): null | QuoteMessage => {
   // 长会话每条消息渲染都走 quote computed,非引用消息字符串预扫直接返回,免一次 JSON.parse
-  if (!content || !content.includes('"quote"')) {
-    return null;
-  }
+  if (!content || !content.includes('"quote"')) return null;
   const parsed = parseMessage<Quotable>(content);
   return parsed?.quote ?? null;
 };
@@ -629,9 +605,7 @@ let __lastPlayAudioTipAt = 0;
 let __tipAudio: HTMLAudioElement | null = null;
 export const playAudioTip = () => {
   const now = Date.now();
-  if (now - __lastPlayAudioTipAt < 1000) {
-    return;
-  }
+  if (now - __lastPlayAudioTipAt < 1000) return;
   __lastPlayAudioTipAt = now;
   try {
     if (!__tipAudio) {
@@ -766,9 +740,7 @@ export function resolveGroupNotificationSegments(
       ? [tipMention(entrantId, resolveName(entrantId)), tipText(' 加入了群聊')]
       : [];
   }
-  if (!payload.operatorUserId) {
-    return [];
-  }
+  if (!payload.operatorUserId) return [];
   const operatorSegment = tipMention(
     payload.operatorUserId,
     operatorNameOverride ?? resolveName(payload.operatorUserId),
@@ -979,9 +951,7 @@ export function resolveRtcCallTipSegments(message: {
   type?: number;
 }): TipSegment[] {
   const payload = parseRtcCallPayload(message.content);
-  if (!payload) {
-    return [];
-  }
+  if (!payload) return [];
   const callType = resolveRtcCallTypeLabel(payload);
   if (message.type === ImContentType.RTC_CALL_START) {
     return payload.inviterUserId
@@ -1053,9 +1023,7 @@ export function resolveRtcCallLastContent(
 export function resolveRtcCallPrivateBubbleText(
   payload: null | RtcCallEndPayload,
 ): string {
-  if (!payload) {
-    return '通话已结束';
-  }
+  if (!payload) return '通话已结束';
   const duration = payload.durationSeconds ?? 0;
   const hasDuration = duration > 0;
   const isOperator = payload.operatorUserId === getCurrentUserId();

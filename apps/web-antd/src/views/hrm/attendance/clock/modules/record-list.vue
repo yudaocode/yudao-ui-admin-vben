@@ -54,9 +54,7 @@ function handleForm(id?: number) {
 }
 
 async function handleDelete(id?: number) {
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   await deleteAttendanceClock(id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();

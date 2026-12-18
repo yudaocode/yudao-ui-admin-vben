@@ -98,9 +98,7 @@ const processInstanceStartLoading = ref(false);
 
 /** 提交表单 */
 async function submitForm() {
-  if (!fApi.value || !props.selectProcessDefinition) {
-    return;
-  }
+  if (!fApi.value || !props.selectProcessDefinition) return;
   // 校验表单
   await fApi.value.validate();
   // 校验指定审批人
@@ -281,9 +279,7 @@ function collectFormFields(
   fields = new Set<string>(),
 ): Set<string> {
   for (const rule of rules) {
-    if (!rule || typeof rule !== 'object') {
-      continue;
-    }
+    if (!rule || typeof rule !== 'object') continue;
     if (typeof rule.field === 'string') {
       fields.add(rule.field);
     }

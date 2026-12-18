@@ -21,9 +21,7 @@ const [Modal, modalApi] = useVbenModal({
   footer: false,
   onOpenChange(isOpen: boolean) {
     visible.value = isOpen;
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = (modalApi.getData() as WorkflowRunDetailData);
     runId.value = data.runId;
     modalApi.setState({ title: `运行详情 #${data.runId}` });

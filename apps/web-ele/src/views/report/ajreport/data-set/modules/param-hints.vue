@@ -20,9 +20,7 @@ const list = computed(() => {
   const map = new Map<string, SqlParamHint>();
   for (const hint of props.hints) {
     const name = hint.name?.trim();
-    if (!name || !PARAM_NAME.test(name)) {
-      continue;
-    }
+    if (!name || !PARAM_NAME.test(name)) continue;
     const exists = map.get(name);
     if (!exists || (hint.kind === 'login' && exists.kind !== 'login')) {
       map.set(name, { ...hint, name });

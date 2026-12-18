@@ -134,12 +134,8 @@ function handleTypeChange(item: TransformRow) {
 /** 排序：没有脚本权限时不和脚本转换互换位置（会改变脚本链）；两个 dict 互换不影响脚本，允许 */
 function canMove(index: number, offset: number) {
   const target = index + offset;
-  if (target < 0 || target >= transforms.value.length) {
-    return false;
-  }
-  if (hasScript.value) {
-    return true;
-  }
+  if (target < 0 || target >= transforms.value.length) return false;
+  if (hasScript.value) return true;
   return (
     !isScriptTransform(transforms.value[index]) &&
     !isScriptTransform(transforms.value[target])
@@ -276,9 +272,7 @@ const [DictModal, dictModalApi] = useVbenModal({
     const names = new Set<string>();
     for (const field of dictRows.value) {
       const name = field.name.trim();
-      if (!name) {
-        continue;
-      }
+      if (!name) continue;
       if (names.has(name)) {
         message.error(`字段名重复：${name}`);
         return;
@@ -286,9 +280,7 @@ const [DictModal, dictModalApi] = useVbenModal({
       names.add(name);
       const mapping: Record<string, string> = Object.create(null);
       for (const item of field.children) {
-        if (item.name === '' && item.value === '') {
-          continue;
-        }
+        if (item.name === '' && item.value === '') continue;
         mapping[item.name] = item.value;
       }
       result[name] = mapping;

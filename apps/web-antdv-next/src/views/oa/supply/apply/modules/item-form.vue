@@ -106,9 +106,7 @@ function handleQuantityChange(row: OaSupplyIssueRespVO) {
 
 /** 表单校验 */
 function validate() {
-  if (tableData.value.length === 0) {
-    throw new Error('请添加领用明细');
-  }
+  if (tableData.value.length === 0) throw new Error('请添加领用明细');
   if (
     tableData.value.some(
       (item) => !item.applyQuantity || item.applyQuantity < 1,

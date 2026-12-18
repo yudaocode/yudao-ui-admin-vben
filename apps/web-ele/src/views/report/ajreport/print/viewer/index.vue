@@ -293,9 +293,7 @@ async function withShareToken<T>(
       throw error;
     }
     const token = await props.refreshToken(usedToken);
-    if (unmounted) {
-      throw error;
-    }
+    if (unmounted) throw error;
     return await request(token);
   }
 }

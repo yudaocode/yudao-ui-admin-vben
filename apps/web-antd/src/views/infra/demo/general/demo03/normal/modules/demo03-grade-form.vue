@@ -34,9 +34,7 @@ async function validate(): Promise<boolean> {
     await formRef.value!.validate();
     return true;
   } catch (error) {
-    if (!(error as { errorFields?: unknown[] })?.errorFields) {
-      throw error;
-    }
+    if (!(error as { errorFields?: unknown[] })?.errorFields) throw error;
     return false;
   }
 }

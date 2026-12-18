@@ -111,9 +111,7 @@ function handleQuery() {
 }
 
 const processDefinitionGroup = computed(() => {
-  if (!processDefinitionList.value?.length) {
-    return {};
-  }
+  if (!processDefinitionList.value?.length) return {};
   // 按照 categoryList 的顺序重新组织数据
   const grouped = groupBy(filteredProcessDefinitionList.value, 'category');
   const orderedGroup: Record<string, BpmProcessDefinitionRespVO[]> = {};

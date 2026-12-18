@@ -55,9 +55,7 @@ const selectedId = ref<number>();
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase();
-  if (!value) {
-    return list.value;
-  }
+  if (!value) return list.value;
   return list.value.filter((item) =>
     [
       item.name,
@@ -90,9 +88,7 @@ function emitChange() {
 
 /** 点击切换供应商 */
 function handleSelect(id: number) {
-  if (id === selectedId.value) {
-    return;
-  }
+  if (id === selectedId.value) return;
   selectedId.value = id;
   emitChange();
 }

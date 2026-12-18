@@ -76,9 +76,7 @@ const isInspiration = computed(
 
 /** 续写起点：不能超过原曲时长。只在字段下提示，不弹全局消息 */
 async function validateExtendSeconds(_rule: Rule, value?: null | number) {
-  if (value === undefined || value === null) {
-    throw new Error('请输入续写起点');
-  }
+  if (value === undefined || value === null) throw new Error('请输入续写起点');
   const duration = extendSource.value?.duration;
   if (duration !== undefined && duration !== null && value > duration) {
     throw new Error('续写起点不能超过原曲时长');

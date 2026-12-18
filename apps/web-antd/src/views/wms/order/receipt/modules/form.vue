@@ -147,15 +147,11 @@ async function handleAdd() {
 
 /** 选择商品 SKU */
 function handleSelectSku(skus: WmsItemSkuRespVO[]) {
-  if (skus.length === 0) {
-    return;
-  }
+  if (skus.length === 0) return;
   const selectedSkuIds = new Set(getSelectedSkuIds());
   let changed = false;
   for (const sku of skus) {
-    if (!sku.id || selectedSkuIds.has(sku.id)) {
-      continue;
-    }
+    if (!sku.id || selectedSkuIds.has(sku.id)) continue;
     details.value.push(buildDetail(sku));
     selectedSkuIds.add(sku.id);
     changed = true;
@@ -247,9 +243,7 @@ async function buildSubmitData(): Promise<WmsReceiptOrderSaveReqVO> {
 /** 完成入库 */
 async function handleComplete() {
   const { valid } = await formApi.validate();
-  if (!valid || !validateDetails(true) || !formData.value?.id) {
-    return;
-  }
+  if (!valid || !validateDetails(true) || !formData.value?.id) return;
   try {
     await confirm('确认完成入库？完成后将更新库存。');
   } catch {
@@ -272,9 +266,7 @@ async function handleComplete() {
 
 /** 作废入库单 */
 async function handleCancel() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   try {
     await confirm('确认作废该入库单？作废后不可恢复。');
   } catch {
@@ -295,9 +287,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
-      return;
-    }
+    if (!valid || !validateDetails(false) || !isPrepareOrder.value) return;
     modalApi.lock();
     // 提交请求
     try {

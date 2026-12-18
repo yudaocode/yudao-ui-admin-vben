@@ -159,9 +159,7 @@ async function initCreateForm(warehouse: {
 /** 确认前置选择仓库，进入主表单 */
 async function handleWarehouseConfirm() {
   const { valid } = await warehouseFormApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   const values = (await warehouseFormApi.getValues()) as {
     warehouseId?: number;
   };
@@ -303,18 +301,14 @@ function handleAddSkuInventory() {
 
 /** 选择商品 SKU */
 async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
-  if (skus.length === 0) {
-    return;
-  }
+  if (skus.length === 0) return;
   modalApi.lock();
   try {
     const warehouseInventoryMap = await getWarehouseInventoryMap();
     const selectedSkuIds = new Set(getSelectedSkuIds());
     let changed = false;
     for (const sku of skus) {
-      if (!sku.id || selectedSkuIds.has(sku.id)) {
-        continue;
-      }
+      if (!sku.id || selectedSkuIds.has(sku.id)) continue;
       const inventory = warehouseInventoryMap.get(sku.id);
       details.value.push(
         inventory
@@ -460,9 +454,7 @@ async function buildSubmitData(): Promise<WmsCheckOrderSaveReqVO> {
 /** 完成盘库 */
 async function handleComplete() {
   const { valid } = await formApi.validate();
-  if (!valid || !validateDetails(true) || !formData.value?.id) {
-    return;
-  }
+  if (!valid || !validateDetails(true) || !formData.value?.id) return;
   try {
     await confirm('确认完成盘库？完成后将更新库存。');
   } catch {
@@ -485,9 +477,7 @@ async function handleComplete() {
 
 /** 作废盘库单 */
 async function handleCancel() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   try {
     await confirm('确认作废该盘库单？作废后不可恢复。');
   } catch {
@@ -512,9 +502,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
-      return;
-    }
+    if (!valid || !validateDetails(false) || !isPrepareOrder.value) return;
     modalApi.lock();
     // 提交请求
     try {

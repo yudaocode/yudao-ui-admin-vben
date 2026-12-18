@@ -54,9 +54,7 @@ const keyword = ref('');
 const currentRequest = computed<FriendRequest>(() => {
   const req =
     selection.value?.type === 'request' ? selection.value.request : null;
-  if (!req) {
-    return {} as FriendRequest;
-  }
+  if (!req) return {} as FriendRequest;
   return friendStore.getFriendRequest(req.id) || req;
 }); // 选中申请详情：详情用 store 里的最新副本（同意 / 拒绝后状态会变）
 

@@ -80,9 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async () => {
-          if (!props.deviceId) {
-            return [];
-          }
+          if (!props.deviceId) return [];
           return await getSubDeviceList(props.deviceId);
         },
       },

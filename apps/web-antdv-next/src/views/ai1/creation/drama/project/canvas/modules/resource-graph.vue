@@ -88,9 +88,7 @@ async function saveReference(
 ) {
   const resource = findResource(sourceId);
   const storyboard = findResource(targetId)?.storyboard;
-  if (!resource || !storyboard) {
-    return;
-  }
+  if (!resource || !storyboard) return;
   if (isAiDramaRunning(storyboard.videoStatus)) {
     message.warning('镜头视频生成中，不能修改引用');
     return;
@@ -108,9 +106,7 @@ function handleConnect(connection: Connection) {
 
 async function handleUnbind(edgeId: string) {
   const link = graph.value.links.find((item) => item.id === edgeId);
-  if (!link) {
-    return;
-  }
+  if (!link) return;
   try {
     await confirm(
       `确认断开「${findResource(link.source)?.title}」与「${findResource(link.target)?.title}」的引用？`,

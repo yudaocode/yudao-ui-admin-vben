@@ -148,14 +148,10 @@ async function handleAdd() {
 
 /** 选择库存 */
 function handleSelectInventory(inventories: InventorySelectRow[]) {
-  if (inventories.length === 0) {
-    return;
-  }
+  if (inventories.length === 0) return;
   let changed = false;
   for (const inventory of inventories) {
-    if (!inventory.skuId || isInventorySelected(inventory)) {
-      continue;
-    }
+    if (!inventory.skuId || isInventorySelected(inventory)) continue;
     details.value.push(buildDetail(inventory));
     changed = true;
   }
@@ -196,9 +192,7 @@ function handleRemove(row: DetailRow) {
 
 /** 仓库变化时清空出库明细 */
 function handleWarehouseChange(warehouse?: WmsWarehouseRespVO) {
-  if (initializing.value) {
-    return;
-  }
+  if (initializing.value) return;
   formData.value.warehouseId = warehouse?.id;
   formData.value.warehouseName = warehouse?.name;
   currentWarehouseId.value = warehouse?.id;
@@ -285,9 +279,7 @@ async function buildSubmitData(): Promise<WmsShipmentOrderSaveReqVO> {
 /** 完成出库 */
 async function handleComplete() {
   const { valid } = await formApi.validate();
-  if (!valid || !validateDetails(true) || !formData.value?.id) {
-    return;
-  }
+  if (!valid || !validateDetails(true) || !formData.value?.id) return;
   try {
     await confirm('确认完成出库？完成后将更新库存。');
   } catch {
@@ -310,9 +302,7 @@ async function handleComplete() {
 
 /** 作废出库单 */
 async function handleCancel() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   try {
     await confirm('确认作废该出库单？作废后不可恢复。');
   } catch {
@@ -333,9 +323,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid || !validateDetails(false) || !isPrepareOrder.value) {
-      return;
-    }
+    if (!valid || !validateDetails(false) || !isPrepareOrder.value) return;
     modalApi.lock();
     // 提交请求
     try {

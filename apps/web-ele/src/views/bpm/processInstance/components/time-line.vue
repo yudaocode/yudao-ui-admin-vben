@@ -174,9 +174,7 @@ function handleSelectUser(activityId: string, selectedList: any[]) {
 
 /** 选择用户完成 */
 function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
-  if (!selectedActivityNodeId.value) {
-    return;
-  }
+  if (!selectedActivityNodeId.value) return;
   customApproveUsers.value[selectedActivityNodeId.value] = userList || [];
 
   emit('selectUserConfirm', selectedActivityNodeId.value, userList);
@@ -184,9 +182,7 @@ function handleUserSelectConfirm(userList: UserSimpleRespVO[]) {
 
 /** 跳转子流程 */
 function handleChildProcess(activity: any) {
-  if (!activity.processInstanceId) {
-    return;
-  }
+  if (!activity.processInstanceId) return;
   push({
     name: 'BpmProcessInstanceDetail',
     query: {

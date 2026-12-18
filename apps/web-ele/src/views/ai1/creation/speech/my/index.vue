@@ -143,18 +143,14 @@ let polling = false; // 上一轮未结束时不再发起，避免慢响应时�
 
 /** 轮询：逐条查询生成中的语音 */
 async function poll() {
-  if (polling || loading.value || !hasRunning.value) {
-    return;
-  }
+  if (polling || loading.value || !hasRunning.value) return;
   polling = true;
   const gen = pollGen;
   try {
     for (const running of list.value.filter((item) => isSpeechRunning(item))) {
       const speech = await getSpeechMy(running.id).catch(() => undefined);
       // 期间刷新了列表、停止了轮询：不再写入
-      if (gen !== pollGen) {
-        break;
-      }
+      if (gen !== pollGen) break;
       // 已翻页、刷新的，列表中找不到，不再更新
       const index = list.value.findIndex((item) => item.id === running.id);
       if (speech && index !== -1) {

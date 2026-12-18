@@ -109,9 +109,7 @@ async function handleDelete() {
   const res = await deletePermissionList(
     checkedRows.value.map((item) => item.id),
   );
-  if (!res) {
-    throw new Error('移出失败');
-  }
+  if (!res) throw new Error('移出失败');
   // 提示并返回成功
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   handleRefresh();

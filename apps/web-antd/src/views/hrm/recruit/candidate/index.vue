@@ -215,9 +215,7 @@ function handleForm(id?: number) {
 
 /** 详情 */
 function handleDetail(id?: number) {
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   push({ name: 'HrmRecruitCandidateDetail', params: { id } });
 }
 
@@ -241,9 +239,7 @@ function openReinterview(candidateId: number) {
 
 /** 批量面试 */
 function openBatchInterview() {
-  if (checkedIds.value.length === 0) {
-    return;
-  }
+  if (checkedIds.value.length === 0) return;
   interviewModalApi
     .setData({ type: 'batch', candidateIdOrIds: checkedIds.value })
     .open();
@@ -261,9 +257,7 @@ async function openInterviewResult(candidate: HrmRecruitCandidateRespVO) {
 
 /** 更改面试安排 */
 async function openInterviewChange(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.id || !candidate.interviewId) {
-    return;
-  }
+  if (!candidate.id || !candidate.interviewId) return;
   const interview = await getRecruitInterview(candidate.interviewId);
   interviewModalApi
     .setData({
@@ -276,9 +270,7 @@ async function openInterviewChange(candidate: HrmRecruitCandidateRespVO) {
 
 /** 取消面试 */
 async function openInterviewCancel(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.interviewId) {
-    return;
-  }
+  if (!candidate.interviewId) return;
   const interview = await getRecruitInterview(candidate.interviewId);
   interviewResultModalApi
     .setData({ interview, result: HrmRecruitInterviewResult.CANCELED })
@@ -287,9 +279,7 @@ async function openInterviewCancel(candidate: HrmRecruitCandidateRespVO) {
 
 /** 批量流转 */
 function openBatchStatusForm() {
-  if (!activeStatusValue.value) {
-    return;
-  }
+  if (!activeStatusValue.value) return;
   statusBatchModalApi
     .setData({ ids: checkedIds.value, status: activeStatusValue.value })
     .open();
@@ -307,9 +297,7 @@ function openBatchChannelForm() {
 
 /** 淘汰 */
 function openEliminateForm(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.id) {
-    return;
-  }
+  if (!candidate.id) return;
   eliminateModalApi.setData({ ids: candidate.id, name: candidate.name }).open();
 }
 
@@ -320,9 +308,7 @@ function openBatchEliminateForm() {
 
 /** 转员工 */
 function openEntryForm(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.id) {
-    return;
-  }
+  if (!candidate.id) return;
   const entryTime = candidate.entryTime
     ? Number(candidate.entryTime)
     : Date.now();
@@ -495,9 +481,7 @@ async function handleMoreCommand(
 
 /** 删除 */
 async function handleDelete(row: HrmRecruitCandidateRespVO) {
-  if (!row.id) {
-    return;
-  }
+  if (!row.id) return;
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.name]),
     duration: 0,
@@ -513,17 +497,13 @@ async function handleDelete(row: HrmRecruitCandidateRespVO) {
 
 /** 批量删除 */
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) {
-    return;
-  }
+  if (checkedIds.value.length === 0) return;
   try {
     await confirm(`确认删除选中的 ${checkedIds.value.length} 位候选人吗？`);
     const hasSuccess = await executeBatch(
       checkedIds.value.map((id) => deleteRecruitCandidate(id)),
     );
-    if (!hasSuccess) {
-      return;
-    }
+    if (!hasSuccess) return;
     await handleBatchSuccess();
   } catch {
     // 取消确认

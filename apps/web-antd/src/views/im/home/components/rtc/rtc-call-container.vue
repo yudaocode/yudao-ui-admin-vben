@@ -73,9 +73,7 @@ function getCurrentRtcRoom(): string {
 function captureRtcOwner(
   room = getCurrentRtcRoom(),
 ): RtcActionOwner | undefined {
-  if (!room) {
-    return;
-  }
+  if (!room) return;
   return {
     userId: getCurrentUserId(),
     room,
@@ -131,9 +129,7 @@ function runRtcAction(
   execute: () => Promise<void>,
 ): Promise<void> {
   const current = action.value;
-  if (current && isSameRtcOwner(current.owner, owner)) {
-    return current.task;
-  }
+  if (current && isSameRtcOwner(current.owner, owner)) return current.task;
   const task = execute().finally(() => {
     if (action.value?.task === task) {
       action.value = undefined;
@@ -225,9 +221,7 @@ const localStream = computed<MediaStream | null>(() => {
   void lk.screenShareEnabled.value;
   void lk.cameraEnabled.value;
   const lp = lk.localParticipant.value;
-  if (!lp) {
-    return null;
-  }
+  if (!lp) return null;
   return (
     lk.pickStream(lp, Track.Source.ScreenShare) ||
     lk.pickStream(lp, Track.Source.Camera)
@@ -235,40 +229,28 @@ const localStream = computed<MediaStream | null>(() => {
 }); // 本端视频流；优先 ScreenShare（屏共时也铺底），无则 Camera；显式订阅 screenShareEnabled / cameraEnabled 触发重算
 
 const remoteVideoStream = computed<MediaStream | null>(() => {
-  if (isGroup.value) {
-    return null;
-  }
+  if (isGroup.value) return null;
   for (const rp of lk.remoteParticipants.value) {
     const screen = lk.pickStream(rp, Track.Source.ScreenShare);
-    if (screen) {
-      return screen;
-    }
+    if (screen) return screen;
     const camera = lk.pickStream(rp, Track.Source.Camera);
-    if (camera) {
-      return camera;
-    }
+    if (camera) return camera;
   }
   return null;
 }); // 远端视频流（仅 1v1 用）；优先 ScreenShare，无则取 Camera
 
 const remoteAudioStream = computed<MediaStream | null>(() => {
-  if (isGroup.value) {
-    return null;
-  }
+  if (isGroup.value) return null;
   for (const rp of lk.remoteParticipants.value) {
     const stream = lk.pickStream(rp, Track.Source.Microphone);
-    if (stream) {
-      return stream;
-    }
+    if (stream) return stream;
   }
   return null;
 }); // 远端音频流（仅 1v1 用）
 
 const participants = computed<CallParticipantVM[]>(() => {
   const call = rtcStore.call;
-  if (!call) {
-    return [];
-  }
+  if (!call) return [];
   const conversationType = call.conversationType;
   const targetId = call.groupId ?? 0;
   const myId = getCurrentUserId();
@@ -286,9 +268,7 @@ const participants = computed<CallParticipantVM[]>(() => {
   const joined = new Set<number>();
   for (const rp of lk.remoteParticipants.value) {
     const userId = parseId(rp.identity);
-    if (userId === undefined) {
-      continue;
-    }
+    if (userId === undefined) continue;
     joined.add(userId);
     result.push({
       userId,
@@ -352,9 +332,7 @@ async function connectLiveKit(room: string, livekitUrl: string, token: string) {
       audio: true,
       video: initialCamera.value,
     });
-    if (!connectedRoom) {
-      return;
-    }
+    if (!connectedRoom) return;
     if (!isRtcOwnerActive(owner)) {
       await lk.disconnectCaptured(connectedRoom);
       return;
@@ -394,9 +372,7 @@ watch(
       const token = call.token;
       const livekitUrl = call.livekitUrl;
       const owner = captureRtcOwner(call.room);
-      if (!owner) {
-        return;
-      }
+      if (!owner) return;
       try {
         await connectLiveKit(call.room, livekitUrl, token);
       } catch (error) {
@@ -439,9 +415,7 @@ watch(
     ) {
       const call = rtcStore.call;
       const owner = captureRtcOwner(call.room);
-      if (!owner) {
-        return;
-      }
+      if (!owner) return;
       try {
         await connectLiveKit(call.room, call.livekitUrl, token as string);
       } catch (error) {
@@ -468,9 +442,7 @@ watch(
 /** 主叫取消邀请 */
 async function handleCancel(capturedOwner?: RtcActionOwner) {
   const owner = capturedOwner || captureRtcOwner();
-  if (!owner) {
-    return;
-  }
+  if (!owner) return;
   await runRtcAction(cancellingAction, owner, async () => {
     try {
       await cancelCall(owner.room);
@@ -483,9 +455,7 @@ async function handleCancel(capturedOwner?: RtcActionOwner) {
 /** 被叫拒绝来电 */
 async function handleReject() {
   const owner = captureRtcOwner();
-  if (!owner) {
-    return;
-  }
+  if (!owner) return;
   const payload = rtcStore.incomingPayload;
   await runRtcAction(rejectingAction, owner, async () => {
     try {
@@ -512,9 +482,7 @@ async function handleAccept() {
   const payload = rtcStore.incomingPayload;
   if (!payload) return;
   const owner = captureRtcOwner(payload.room);
-  if (!owner) {
-    return;
-  }
+  if (!owner) return;
   await runRtcAction(acceptingAction, owner, async () => {
     const data = await acceptCall(payload.room);
     if (
@@ -534,9 +502,7 @@ async function handleAccept() {
 /** 通话中挂断 */
 async function handleHangup() {
   const owner = captureRtcOwner();
-  if (!owner) {
-    return;
-  }
+  if (!owner) return;
   const call = rtcStore.call;
   await runRtcAction(hangingUpAction, owner, async () => {
     try {
@@ -560,15 +526,11 @@ async function handleHangup() {
 
 /** LiveKit Room 异常断开；多见于网络中断 */
 function handlePeerDisconnected(owner: RtcActionOwner) {
-  if (!isRtcOwnerActive(owner)) {
-    return;
-  }
+  if (!isRtcOwnerActive(owner)) return;
   // 给 RTC_CALL_END WebSocket 推送一个小窗口；私聊超时 / 主动挂断等场景下，后端 endSession 会先推 RTC_CALL_END，
   // 让前端按业务语义（"对方未接听" / "已取消" 等）reset，避免错把业务断开 toast 成「通话已断开」
   setTimeout(() => {
-    if (!isRtcOwnerActive(owner)) {
-      return;
-    }
+    if (!isRtcOwnerActive(owner)) return;
     // 上报离开房间
     leaveCall(owner.room).catch(() => undefined);
     // 清理本地通话状态
@@ -596,9 +558,7 @@ watch(
 /** 本地仍有 pending 才调；INVITING / RUNNING 取 call、INCOMING 取 incomingPayload；接口静默错误 fire-and-forget */
 function triggerNoAnswerCallCheck() {
   const source = rtcStore.call ?? rtcStore.incomingPayload;
-  if (!source?.room || !source.inviteeIds?.length) {
-    return;
-  }
+  if (!source?.room || !source.inviteeIds?.length) return;
   noAnswerCallCheck(source.room).catch(() => undefined);
 }
 
@@ -637,9 +597,7 @@ async function handleScreenShare() {
 /** 打开「添加成员」弹窗；占位群通话 + 接通中状态才允许 */
 function openAddMember() {
   const call = rtcStore.call;
-  if (!call?.groupId) {
-    return;
-  }
+  if (!call?.groupId) return;
   memberPickerRef.value?.open({
     groupId: call.groupId,
     mode: 'add',
@@ -650,17 +608,11 @@ function openAddMember() {
 /** picker 选完成员；走 invite 追加邀请接口，后端推 RTC_INVITE 给新成员 */
 async function handleAddMemberSuccess(userIds: number[]) {
   const call = rtcStore.call;
-  if (!call?.room || userIds.length === 0) {
-    return;
-  }
+  if (!call?.room || userIds.length === 0) return;
   const owner = captureRtcOwner(call.room);
-  if (!owner) {
-    return;
-  }
+  if (!owner) return;
   await inviteCall({ room: call.room, inviteeIds: userIds });
-  if (!isRtcOwnerActive(owner)) {
-    return;
-  }
+  if (!isRtcOwnerActive(owner)) return;
   // 同步本地 inviteeIds，让新成员立即作为 pending 占位出现在网格里
   rtcStore.appendInvitees(userIds);
   message.success('已发送邀请');

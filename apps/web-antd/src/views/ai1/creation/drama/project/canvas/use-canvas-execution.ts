@@ -372,9 +372,7 @@ export const useCanvasExecution = (options: {
   /** 保存节点到项目：先保存输入的剧本、图片节点 */
   const syncNode = async (id: string): Promise<void> => {
     const node = getNode(id);
-    if (['group', 'previs', 'text'].includes(node.kind)) {
-      return;
-    }
+    if (['group', 'previs', 'text'].includes(node.kind)) return;
     if (!node.data.title.trim()) {
       return fail('请填写节点名称');
     }
@@ -388,9 +386,7 @@ export const useCanvasExecution = (options: {
     if (node.kind === 'script') {
       await syncScript(node, text);
     } else if (node.kind === 'image') {
-      if (node.data.purpose === 'frame') {
-        return;
-      }
+      if (node.data.purpose === 'frame') return;
       const prompt = node.data.prompt || text;
       if (!prompt.trim()) {
         return fail('请填写图片描述，或连接文本节点');
@@ -423,9 +419,7 @@ export const useCanvasExecution = (options: {
   const validateCurrentScriptNode = async (
     node: DramaCanvasNode,
   ): Promise<void> => {
-    if (node.kind !== 'script' || node.data.business?.type !== 'script') {
-      return;
-    }
+    if (node.kind !== 'script' || node.data.business?.type !== 'script') return;
     await options.refresh();
     if (node.data.business.id !== detail.value.script?.id) {
       return fail(
@@ -543,9 +537,7 @@ export const useCanvasExecution = (options: {
 
   /** 执行：同一时间只执行一个；结束后刷新项目详情 */
   const run = async (action: () => Promise<void>) => {
-    if (busy.value) {
-      return false;
-    }
+    if (busy.value) return false;
     busy.value = true;
     try {
       await action();

@@ -146,9 +146,7 @@ function getEventType(identifier: string | undefined) {
 function parseParams(params: string) {
   try {
     const parsed = JSON.parse(params);
-    if (parsed.params) {
-      return parsed.params;
-    }
+    if (parsed.params) return parsed.params;
     return parsed;
   } catch {
     return {};

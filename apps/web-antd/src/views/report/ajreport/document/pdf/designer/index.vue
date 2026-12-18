@@ -425,9 +425,7 @@ async function uploadPdf(evt: Event) {
     if (mode === IO_MODE.BROWSER) {
       // 浏览器处理：由资源包严格解析（坏文件、加密、非 PDF 直接报错），不用组件原生的原位换底图导入
       const decodePdf = runtime?.io.decodePdf;
-      if (!decodePdf) {
-        throw new Error('工作台尚未加载完成，请稍后再导入');
-      }
+      if (!decodePdf) throw new Error('工作台尚未加载完成，请稍后再导入');
       const decoded = await decodePdf(
         new Uint8Array(await file.arrayBuffer()),
         file.name,

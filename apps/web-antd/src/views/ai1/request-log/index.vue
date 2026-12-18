@@ -56,9 +56,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               }),
               statisticsRef.value?.getStatistics(params),
             ]);
-            if (pageResult.status === 'fulfilled') {
-              return pageResult.value;
-            }
+            if (pageResult.status === 'fulfilled') return pageResult.value;
             throw pageResult.reason;
           } finally {
             gridApi.formApi?.setState({

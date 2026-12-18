@@ -47,9 +47,7 @@ const emit = defineEmits<{
 
 const activeTab = ref<'all' | 'favorite'>('all');
 const displayNodes = computed<KnowledgeTreeNode[]>(() => {
-  if (activeTab.value === 'all') {
-    return props.treeData;
-  }
+  if (activeTab.value === 'all') return props.treeData;
   return props.favoriteItems
     .filter(
       (item) =>

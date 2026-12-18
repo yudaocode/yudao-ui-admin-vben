@@ -69,17 +69,13 @@ function getTitle(item: AiKnowledgeDocumentImageRespVO) {
 
 /** 新窗口查看原图 */
 function handleOpenOrigin() {
-  if (!current.value) {
-    return;
-  }
+  if (!current.value) return;
   openWindow(current.value.url, { target: '_blank' });
 }
 
 /** 跳转到关联分段 */
 async function handleChunk() {
-  if (!current.value?.chunkId || !knowledgeDocument.value) {
-    return;
-  }
+  if (!current.value?.chunkId || !knowledgeDocument.value) return;
   const query = {
     documentId: knowledgeDocument.value.id,
     chunkId: current.value.chunkId,
@@ -90,25 +86,19 @@ async function handleChunk() {
 
 /** 下载原图 */
 function handleDownloadImage() {
-  if (!current.value) {
-    return;
-  }
+  if (!current.value) return;
   downloadFileFromUrl({ source: current.value.url });
 }
 
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const row = modalApi.getData() as AiKnowledgeDocumentRespVO;
     knowledgeDocument.value = row;
     images.value = [];
     current.value = undefined;
-    if (!row?.id) {
-      return;
-    }
+    if (!row?.id) return;
     loading.value = true;
     try {
       images.value = await getKnowledgeDocumentImageList(row.id);

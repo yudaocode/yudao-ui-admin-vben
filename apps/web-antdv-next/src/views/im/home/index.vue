@@ -75,9 +75,7 @@ function pickFirstVisibleConversation(
     localStorage.getItem(
       StorageKeys.localStorage.conversationPinnedExpanded,
     ) === 'true';
-  if (pinnedExpanded) {
-    return sorted[0];
-  }
+  if (pinnedExpanded) return sorted[0];
   return (
     sorted.find((c) => !c.top || (!c.silent && (c.unreadCount || 0) > 0)) ??
     sorted[0]

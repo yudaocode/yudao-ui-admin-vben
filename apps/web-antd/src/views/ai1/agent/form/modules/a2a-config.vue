@@ -84,9 +84,7 @@ function createEntryRules(
     {
       validator: async (_rule: Rule, value?: Record<string, string>) => {
         const error = editorRef.value?.validate();
-        if (error) {
-          throw new Error(error);
-        }
+        if (error) throw new Error(error);
         if (Object.values(value ?? {}).some((item) => !item?.trim())) {
           throw new Error(valueMessage);
         }

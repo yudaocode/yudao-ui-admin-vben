@@ -51,9 +51,7 @@ function isDeviceIdMissing(value: unknown): boolean {
  * @returns 是否为空
  */
 export function isActionParamsEmpty(params?: unknown): boolean {
-  if (isBlankValue(params)) {
-    return true;
-  }
+  if (isBlankValue(params)) return true;
 
   if (typeof params === 'string') {
     if (!params.trim()) return true;

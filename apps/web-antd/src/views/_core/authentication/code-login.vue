@@ -124,9 +124,7 @@ const formSchema = computed((): VbenFormSchema[] => {
           loading.value = true;
           try {
             const formApi = loginRef.value?.getFormApi();
-            if (!formApi) {
-              throw new Error('表单未准备好');
-            }
+            if (!formApi) throw new Error('表单未准备好');
             if (tenantEnable) {
               await formApi.validateField('tenantId');
               const { tenantId } = await formApi.getValues();
@@ -141,9 +139,7 @@ const formSchema = computed((): VbenFormSchema[] => {
             // 验证手机号
             await formApi.validateField('mobile');
             const isMobileValid = await formApi.isFieldValid('mobile');
-            if (!isMobileValid) {
-              throw new Error('请输入有效的手机号码');
-            }
+            if (!isMobileValid) throw new Error('请输入有效的手机号码');
 
             // 发送验证码
             const { mobile } = await formApi.getValues();

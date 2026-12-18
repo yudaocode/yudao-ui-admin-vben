@@ -78,9 +78,7 @@ function findAreaPath(
   if (areaId === undefined || areaId === null) return undefined;
 
   for (const area of tree) {
-    if (area.id === undefined) {
-      continue;
-    }
+    if (area.id === undefined) continue;
     if (area.id === areaId) {
       return [area.id];
     }

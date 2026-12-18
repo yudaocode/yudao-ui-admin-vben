@@ -55,12 +55,8 @@ const originType = computed(() => {
     doc.value?.name?.split('.').pop() ||
     ''
   ).toLowerCase();
-  if (ext === 'pdf') {
-    return 'pdf';
-  }
-  if (['gif', 'jpeg', 'jpg', 'png', 'webp'].includes(ext)) {
-    return 'image';
-  }
+  if (ext === 'pdf') return 'pdf';
+  if (['gif', 'jpeg', 'jpg', 'png', 'webp'].includes(ext)) return 'image';
   return 'text';
 });
 
@@ -68,9 +64,7 @@ const title = computed(() => `文档预览 · ${doc.value?.name || ''}`);
 
 /** 按页签加载对应内容 */
 async function loadTab(type: PreviewType) {
-  if (!docId.value) {
-    return;
-  }
+  if (!docId.value) return;
   const cache: Ref<
     AiKnowledgeDocumentPreviewRespVO | undefined
   > = {
@@ -78,9 +72,7 @@ async function loadTab(type: PreviewType) {
     [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,
     [AiKnowledgeDocumentPreviewTypeEnum.SUMMARY]: summaryResp,
   }[type];
-  if (cache.value) {
-    return;
-  }
+  if (cache.value) return;
   loading.value = true;
   try {
     cache.value = await previewKnowledgeDocument(docId.value, type);
@@ -92,18 +84,14 @@ async function loadTab(type: PreviewType) {
 
 /** 下载原文 */
 function handleDownload() {
-  if (!doc.value?.url) {
-    return;
-  }
+  if (!doc.value?.url) return;
   downloadFileFromUrl({ source: doc.value.url, fileName: doc.value.name });
 }
 
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as undefined | { id: number };
     docId.value = data?.id;
     activeTab.value = AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL;

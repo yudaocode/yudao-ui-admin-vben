@@ -234,9 +234,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'nextTimes',
       label: '后续执行时间',
       render: (val) => {
-        if (!val || val.length === 0) {
-          return '无后续执行时间';
-        }
+        if (!val || val.length === 0) return '无后续执行时间';
         return h(ElTimeline, {}, () =>
           val?.map((time: Date) =>
             h(ElTimelineItem, {}, () => formatDateTime(time)),

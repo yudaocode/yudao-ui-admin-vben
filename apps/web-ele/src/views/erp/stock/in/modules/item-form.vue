@@ -165,9 +165,7 @@ function initRow(row: StockInItemRow) {
 
 /** 校验其它入库项 */
 function validate() {
-  if (tableData.value.length === 0) {
-    throw new Error('入库项列表不能为空');
-  }
+  if (tableData.value.length === 0) throw new Error('入库项列表不能为空');
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
     if (item) {

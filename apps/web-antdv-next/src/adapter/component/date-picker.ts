@@ -39,9 +39,7 @@ function normalizeTimestampPickerValue(value: any, valueFormat: unknown): any {
       ? dayjs(value).format(valueFormat)
       : dayjs(value);
   }
-  if (!isTimestampValueFormat(valueFormat)) {
-    return value;
-  }
+  if (!isTimestampValueFormat(valueFormat)) return value;
   return typeof value === 'number' ? String(value) : value;
 }
 

@@ -67,9 +67,7 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>
       return;
     }
     const data = modalApi.getData();
-    if (!data || !data.bizType || !data.bizId) {
-      return;
-    }
+    if (!data || !data.bizType || !data.bizId) return;
     modalApi.lock();
     try {
       formData.value = {

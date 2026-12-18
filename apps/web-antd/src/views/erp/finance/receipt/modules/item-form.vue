@@ -192,9 +192,7 @@ function handleRowChange(row: any) {
 /** 校验收款项 */
 function validate() {
   // 检查是否有明细
-  if (tableData.value.length === 0) {
-    throw new Error('请添加收款明细');
-  }
+  if (tableData.value.length === 0) throw new Error('请添加收款明细');
   // 检查每行的收款金额
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];

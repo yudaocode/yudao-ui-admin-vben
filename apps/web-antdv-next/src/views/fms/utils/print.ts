@@ -31,9 +31,7 @@ export function buildFmsTablePrintHtml(options: FmsTablePrintOptions) {
     options.tableElement,
     '.vxe-table--main-wrapper .vxe-table--footer-wrapper tfoot',
   );
-  if (!header || !body) {
-    throw new Error('未找到可打印的表格内容');
-  }
+  if (!header || !body) throw new Error('未找到可打印的表格内容');
   const printDate = formatDate(new Date(), 'YYYY-MM-DD');
   const footerLabels = [
     ...(options.footerLabels || []),

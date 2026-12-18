@@ -131,14 +131,10 @@ async function handleCellDblclick({ row }: { row: ImGroupManagerRespVO }) {
 
 /** 回显预选群 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as ImGroupManagerRespVO[];
   for (const row of rows) {
-    if (!preSelectedIds.value.includes(row.id)) {
-      continue;
-    }
+    if (!preSelectedIds.value.includes(row.id)) continue;
     if (multiple.value) {
       await gridApi.grid.setCheckboxRow(row, true);
     } else {

@@ -82,9 +82,7 @@ function getRows() {
 
 /** 校验商品规格 */
 function validate() {
-  if (tableData.value.length === 0) {
-    throw new Error('至少包含一个商品规格');
-  }
+  if (tableData.value.length === 0) throw new Error('至少包含一个商品规格');
   for (let index = 0; index < tableData.value.length; index += 1) {
     const row = tableData.value[index];
     if (!row?.name) {

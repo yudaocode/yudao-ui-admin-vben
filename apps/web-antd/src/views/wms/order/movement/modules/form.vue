@@ -151,14 +151,10 @@ async function handleAdd() {
 
 /** 选择库存 */
 function handleSelectInventory(inventories: InventorySelectRow[]) {
-  if (inventories.length === 0) {
-    return;
-  }
+  if (inventories.length === 0) return;
   let changed = false;
   for (const inventory of inventories) {
-    if (!inventory.skuId || isInventorySelected(inventory)) {
-      continue;
-    }
+    if (!inventory.skuId || isInventorySelected(inventory)) continue;
     details.value.push(buildDetail(inventory));
     changed = true;
   }
@@ -299,9 +295,7 @@ async function buildSubmitData(): Promise<WmsMovementOrderSaveReqVO> {
 /** 完成移库 */
 async function handleComplete() {
   const { valid } = await formApi.validate();
-  if (!valid || !(await validateDetails(true)) || !formData.value?.id) {
-    return;
-  }
+  if (!valid || !(await validateDetails(true)) || !formData.value?.id) return;
   try {
     await confirm('确认完成移库？完成后将更新库存。');
   } catch {
@@ -324,9 +318,7 @@ async function handleComplete() {
 
 /** 作废移库单 */
 async function handleCancel() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   try {
     await confirm('确认作废该移库单？作废后不可恢复。');
   } catch {

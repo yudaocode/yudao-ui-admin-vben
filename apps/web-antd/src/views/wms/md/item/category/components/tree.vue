@@ -50,9 +50,7 @@ function handleSearch(value: string) {
   const matchingIds = new Set<number>();
   const itemMap = new Map(categoryList.value.map((item) => [item.id, item]));
   for (const item of categoryList.value) {
-    if (!item.name?.includes(value)) {
-      continue;
-    }
+    if (!item.name?.includes(value)) continue;
     let current: undefined | WmsItemCategoryRespVO = item;
     while (current && !matchingIds.has(current.id!)) {
       matchingIds.add(current.id!);

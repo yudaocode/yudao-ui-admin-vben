@@ -115,9 +115,7 @@ const focused = ref<FocusedField>('prompt'); // 最近编辑的输入框
  * 未选择模型（模型列表未加载、弱网或能力为空）时不裁剪，避免清掉已配置的参数
  */
 function pruneConfig() {
-  if (!selectedModel.value) {
-    return;
-  }
+  if (!selectedModel.value) return;
   const fields = capability.value.fields;
   const options = config.value.options || {};
   Object.keys(options).forEach((key) => {
@@ -170,9 +168,7 @@ function handleTypeChange() {
 
 /** 切换模型：生成方式、参数重置为模型的默认值，与视频创作页一致 */
 function handleModelChange() {
-  if (!selectedModel.value) {
-    return;
-  }
+  if (!selectedModel.value) return;
   if (isGenerate.value && !capability.value.modes.includes(config.value.mode)) {
     config.value.mode = capability.value.modes[0];
   }
@@ -199,9 +195,7 @@ function handleModelChange() {
 
 /** 切换生成方式、时长、生成音频：分辨率、比例、时长不再可选的，重置为默认值；未选择模型时不处理 */
 function handleModeChange() {
-  if (!selectedModel.value) {
-    return;
-  }
+  if (!selectedModel.value) return;
   const cap = capability.value;
   if (!cap.resolutions.includes(config.value.resolution)) {
     setOptional(config.value, 'resolution', cap.resolutions[0]);

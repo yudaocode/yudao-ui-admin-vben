@@ -163,9 +163,7 @@ function initRow(row: StockOutItemRow) {
 
 /** 校验其它出库项 */
 function validate() {
-  if (tableData.value.length === 0) {
-    throw new Error('出库项列表不能为空');
-  }
+  if (tableData.value.length === 0) throw new Error('出库项列表不能为空');
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];
     if (item) {

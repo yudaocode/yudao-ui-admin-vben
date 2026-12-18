@@ -42,9 +42,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as { accountSetId: number };
-    if (!data?.accountSetId) {
-      return;
-    }
+    if (!data?.accountSetId) return;
     modalApi.lock();
     try {
       result.value = await getTrialBalance(data.accountSetId);

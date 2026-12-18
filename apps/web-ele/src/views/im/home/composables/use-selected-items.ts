@@ -30,16 +30,12 @@ export function useSelectedItems<T>(
   const selectedCount = computed(() => {
     const merged = new Set<number>();
     for (const id of selectedIds()) {
-      if (hideSet.value.has(id) || disabledSet.value.has(id)) {
-        continue;
-      }
+      if (hideSet.value.has(id) || disabledSet.value.has(id)) continue;
       merged.add(id);
     }
     // locked 仅被 hide 过滤；契约里 locked 胜过 disabled，确保锁定项始终计入
     for (const id of lockedIds()) {
-      if (hideSet.value.has(id)) {
-        continue;
-      }
+      if (hideSet.value.has(id)) continue;
       merged.add(id);
     }
     return merged.size;
@@ -50,9 +46,7 @@ export function useSelectedItems<T>(
     const result: T[] = [];
     // locked 在前；仅被 hide 过滤
     for (const id of lockedIds()) {
-      if (seen.has(id) || hideSet.value.has(id)) {
-        continue;
-      }
+      if (seen.has(id) || hideSet.value.has(id)) continue;
       const item = byId.value.get(id);
       if (item) {
         seen.add(id);

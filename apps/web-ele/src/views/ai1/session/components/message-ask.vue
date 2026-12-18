@@ -97,9 +97,7 @@ function isSelected(index: number, label: string) {
 /** 选择选项：单选时替换，再次点击取消；多选时切换 */
 function toggleOption(index: number, label: string, multiSelect: boolean) {
   const draft = drafts.value[index];
-  if (!draft) {
-    return;
-  }
+  if (!draft) return;
   draft.skipped = false;
   if (draft.options.includes(label)) {
     draft.options = draft.options.filter((item) => item !== label);
@@ -110,9 +108,7 @@ function toggleOption(index: number, label: string, multiSelect: boolean) {
 
 /** 提交回答：仍有未处理的题目时，翻到第一道 */
 function handleSubmit() {
-  if (!editable.value) {
-    return;
-  }
+  if (!editable.value) return;
   const unhandled = drafts.value.findIndex((_, index) => !isHandled(index));
   if (unhandled !== -1) {
     current.value = unhandled;
@@ -133,9 +129,7 @@ function handleSubmit() {
 
 /** 跳过当前题：只标记、清空本题草稿，不提交；不是最后一题时翻到下一题 */
 function handleSkip() {
-  if (!editable.value) {
-    return;
-  }
+  if (!editable.value) return;
   drafts.value[current.value] = { options: [], text: '', skipped: true };
   if (!isLast.value) {
     current.value++;

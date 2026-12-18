@@ -164,9 +164,7 @@ async function buildMaskFile(): Promise<File> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/png'),
   );
-  if (!blob) {
-    throw new Error('蒙版生成失败');
-  }
+  if (!blob) throw new Error('蒙版生成失败');
   return new File([blob], `mask-${image.value?.id}-${Date.now()}.png`, {
     type: 'image/png',
   });

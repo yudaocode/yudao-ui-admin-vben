@@ -54,17 +54,13 @@ function removePrintMode() {
 
 /** 获取打印用字典文案 */
 function getPrintDictLabel(dictType: string, value?: number) {
-  if (value === undefined || value === null) {
-    return '';
-  }
+  if (value === undefined || value === null) return '';
   return getDictLabel(dictType, value);
 }
 
 /** 打印入库单：加载数据后只展示打印区域，再调用浏览器打印 */
 async function print(id: number) {
-  if (printing.value) {
-    return;
-  }
+  if (printing.value) return;
   printing.value = true;
   try {
     printData.value = {};
