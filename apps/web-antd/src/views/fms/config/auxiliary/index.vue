@@ -136,7 +136,9 @@ function handleTypeForm(row?: FmsAuxiliaryTypeRespVO) {
 
 /** 删除辅助核算类别 */
 async function handleDeleteType(row: FmsAuxiliaryTypeRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await deleteAuxiliaryType(accountSetId.value, row.id!);
     message.success($t('ui.actionMessage.deleteSuccess'));
@@ -146,7 +148,9 @@ async function handleDeleteType(row: FmsAuxiliaryTypeRespVO) {
 
 /** 新增或编辑辅助核算项目 */
 function handleItemForm(row?: FmsAuxiliaryItemRespVO) {
-  if (!currentAuxiliaryType.value) return;
+  if (!currentAuxiliaryType.value) {
+    return;
+  }
   itemFormModalApi
     .setData({ auxiliaryType: currentAuxiliaryType.value, row })
     .open();
@@ -182,7 +186,9 @@ async function handleDelete(row: FmsAuxiliaryItemRespVO) {
 
 /** 批量删除辅助核算项目 */
 async function handleDeleteBatch() {
-  if (!accountSetId.value || checkedIds.value.length === 0) return;
+  if (!accountSetId.value || checkedIds.value.length === 0) {
+    return;
+  }
   try {
     await confirm(
       `确认删除选中的 ${checkedIds.value.length} 个辅助核算项目吗？`,
@@ -196,7 +202,9 @@ async function handleDeleteBatch() {
 
 /** 导入辅助核算项目 */
 function handleImport() {
-  if (!accountSetId.value || !currentAuxiliaryType.value) return;
+  if (!accountSetId.value || !currentAuxiliaryType.value) {
+    return;
+  }
   importFormModalApi
     .setData({
       accountSetId: accountSetId.value,
@@ -207,7 +215,9 @@ function handleImport() {
 
 /** 导出辅助核算项目 */
 async function handleExport() {
-  if (!accountSetId.value || !currentAuxiliaryType.value?.id) return;
+  if (!accountSetId.value || !currentAuxiliaryType.value?.id) {
+    return;
+  }
   try {
     await confirm('是否确认导出辅助核算项目数据？');
   } catch {

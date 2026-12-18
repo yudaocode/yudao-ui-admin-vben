@@ -97,7 +97,9 @@ async function submitImport() {
 
 /** 下载导入错误文件 */
 function downloadErrorFile() {
-  if (!result.value?.errorFileUrl) return;
+  if (!result.value?.errorFileUrl) {
+    return;
+  }
   downloadFileFromUrl({
     fileName: '凭证导入错误数据.xlsx',
     source: result.value.errorFileUrl,
@@ -115,7 +117,9 @@ function resetImport() {
 /** 处理上传文件数量超限 */
 function handleExceed(files: File[]) {
   const file = files[0] as undefined | UploadRawFile;
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   uploadRef.value?.clearFiles();
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);

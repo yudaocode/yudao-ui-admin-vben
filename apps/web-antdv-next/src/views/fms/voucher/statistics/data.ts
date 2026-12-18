@@ -118,7 +118,9 @@ export function buildFooterMethod(getMinLevel: () => number | undefined) {
     );
     return [
       columns.map((column, index) => {
-        if (index === 0) return '总计';
+        if (index === 0) {
+          return '总计';
+        }
         if (column.field !== 'debitAmount' && column.field !== 'creditAmount') {
           return '';
         }

@@ -209,7 +209,9 @@ function openVoucher(row: FmsLedgerAuxiliaryDetailRespVO) {
 
 /** 导出核算项目明细账 */
 async function handleExport() {
-  if (!queryParams.auxiliaryItemId) return;
+  if (!queryParams.auxiliaryItemId) {
+    return;
+  }
   exportLoading.value = true;
   try {
     const data = await exportLedgerAuxiliaryDetail(queryParams);

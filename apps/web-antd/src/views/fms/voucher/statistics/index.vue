@@ -175,7 +175,9 @@ async function handleExport() {
     message.warning('请先查询凭证');
     return;
   }
-  if (exportLoading.value) return;
+  if (exportLoading.value) {
+    return;
+  }
   try {
     await confirm('是否确认导出数据项？');
   } catch {

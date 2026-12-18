@@ -54,9 +54,13 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const accountSetId = fmsStore.getAccountSetId;
-    if (!accountSetId || !auxiliaryType.value?.id) return;
+    if (!accountSetId || !auxiliaryType.value?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();

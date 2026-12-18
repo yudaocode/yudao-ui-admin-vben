@@ -111,7 +111,9 @@ watch(() => props.month, getSchemeList);
 
 /** 初始化方案数据 */
 async function init() {
-  if (!props.accountSetId) return;
+  if (!props.accountSetId) {
+    return;
+  }
   const [words, subjectList] = await Promise.all([
     getSimpleVoucherWordList(props.accountSetId),
     getSimpleSubjectList({ accountSetId: props.accountSetId }),
@@ -126,7 +128,9 @@ async function init() {
 
 /** 加载结账方案列表 */
 async function getSchemeList() {
-  if (!props.accountSetId) return;
+  if (!props.accountSetId) {
+    return;
+  }
   loading.value = true;
   try {
     closingSchemes.value = await getClosingSchemeList({
@@ -182,7 +186,9 @@ async function generateProfitLoss() {
 
 /** 生成指定结账方案凭证 */
 async function generateScheme(scheme: FmsClosingSchemeRespVO) {
-  if (!props.currentPeriod) return;
+  if (!props.currentPeriod) {
+    return;
+  }
   try {
     await confirm(`确认生成 ${monthLabel.value} 的“${scheme.name}”凭证吗？`);
   } catch {
@@ -205,7 +211,9 @@ async function generateScheme(scheme: FmsClosingSchemeRespVO) {
 
 /** 批量生成选中的结账方案凭证 */
 async function generateSelectedSchemes() {
-  if (!props.currentPeriod) return;
+  if (!props.currentPeriod) {
+    return;
+  }
   const ids =
     selectedSchemeIds.value.length > 0
       ? selectedSchemeIds.value

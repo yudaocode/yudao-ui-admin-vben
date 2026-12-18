@@ -132,7 +132,9 @@ async function open(
   type: FormulaType,
 ) {
   const accountSetId = fmsStore.getAccountSetId;
-  if (!accountSetId) return;
+  if (!accountSetId) {
+    return;
+  }
   dialogVisible.value = true;
   loading.value = true;
   formulaType.value = type;
@@ -186,7 +188,9 @@ function handleRemove(index: number) {
 /** 提交保存 */
 async function submitForm() {
   const accountSetId = fmsStore.getAccountSetId;
-  if (!accountSetId || !currentItem.value) return;
+  if (!accountSetId || !currentItem.value) {
+    return;
+  }
   if (formulaList.value.some((item) => !item.subjectId)) {
     message.warning('公式中存在已失效科目，请删除后保存');
     return;
@@ -234,10 +238,14 @@ function flattenSubjects(tree: FmsSubjectRespVO[]) {
 
 /** 解析报表项目的公式 JSON，无法解析时返回空列表 */
 function parseFormula(formula?: string): FormulaRow[] {
-  if (!formula) return [];
+  if (!formula) {
+    return [];
+  }
   try {
     const values: unknown = JSON.parse(formula);
-    if (!Array.isArray(values)) return [];
+    if (!Array.isArray(values)) {
+      return [];
+    }
     return values.filter(
       (item): item is FormulaRow =>
         typeof item === 'object' && item !== null && 'subjectNumber' in item,

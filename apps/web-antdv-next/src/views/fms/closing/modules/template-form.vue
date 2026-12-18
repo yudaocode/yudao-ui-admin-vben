@@ -88,7 +88,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !modalData.value) return;
+    if (!valid || !modalData.value) {
+      return;
+    }
     const ruleError = validateSubjectRules();
     if (ruleError) {
       message.warning(ruleError);
@@ -140,7 +142,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as TemplateFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     subjectRules.value = [];
     await formApi.setState({ schema: useTemplateFormSchema(data.subjects) });

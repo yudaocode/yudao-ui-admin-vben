@@ -143,7 +143,9 @@ function handleSubjectClick(subject: FmsSubjectRespVO) {
 
 /** 按编码或名称过滤科目 */
 function filterSubject(value: string, data: TreeNodeData) {
-  if (!value) return true;
+  if (!value) {
+    return true;
+  }
   const subject = data as FmsSubjectRespVO;
   return `${subject.code} ${subject.name}`
     .toLowerCase()

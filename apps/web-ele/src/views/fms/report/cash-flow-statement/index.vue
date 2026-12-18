@@ -152,7 +152,9 @@ async function saveStatementAdjustment() {
       currentAmount: Number(currentAmount || 0),
       yearAmount: Number(yearAmount || 0),
     }));
-  if (!accountSetId.value || items.length === 0) return;
+  if (!accountSetId.value || items.length === 0) {
+    return;
+  }
   submitting.value = true;
   try {
     await updateCashFlowStatement({ ...queryParams, items });
@@ -174,7 +176,9 @@ function clearStatementAdjustment() {
 
 /** 查询辅助数据列表 */
 async function getAdjustmentList() {
-  if (!accountSetId.value || !queryParams.endMonth) return;
+  if (!accountSetId.value || !queryParams.endMonth) {
+    return;
+  }
   setLoading(true);
   try {
     queryParams.accountSetId = accountSetId.value;
@@ -194,7 +198,9 @@ async function saveAdjustment(next = false) {
       currentAmount: Number(item.currentAmount || 0),
       yearAmount: Number(item.yearAmount || 0),
     }));
-  if (!accountSetId.value || items.length === 0) return;
+  if (!accountSetId.value || items.length === 0) {
+    return;
+  }
   submitting.value = true;
   try {
     await updateCashFlowAdjustment({
@@ -227,7 +233,9 @@ function recalculateAdjustmentLineItems() {
     adjustmentList.value.map((item) => [item.rowNo, item]),
   );
   adjustmentList.value.forEach((item) => {
-    if (!item.formula?.includes('L')) return;
+    if (!item.formula?.includes('L')) {
+      return;
+    }
     item.currentAmount = calculateAdjustmentLineAmount(
       item.formula,
       lineMap,
@@ -254,8 +262,9 @@ function calculateAdjustmentLineAmount(
   } catch {
     return 0;
   }
-  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string')
+  if (!Array.isArray(expressions) || typeof expressions[0] !== 'string') {
     return 0;
+  }
   let amount = 0;
   for (const match of expressions[0].matchAll(/([+-]?)(L\d+)/g)) {
     const rowAmount = Number(

@@ -63,7 +63,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !modalData.value) return;
+    if (!valid || !modalData.value) {
+      return;
+    }
     const values = await formApi.getValues();
     const data: FmsProfitLossSettingsSaveReqVO = {
       accountSetId: modalData.value.accountSetId,
@@ -92,7 +94,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as ProfitLossSettingsFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     await formApi.setState({
       schema: useProfitLossSettingsFormSchema(

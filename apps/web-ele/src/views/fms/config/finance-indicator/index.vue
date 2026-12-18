@@ -37,7 +37,9 @@ function handleRefresh() {
 
 /** 新增或编辑财务指标 */
 function handleForm(row?: FmsFinanceIndicatorRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   formModalApi
     .setData({ accountSetId: accountSetId.value, id: row?.id })
     .open();
@@ -45,7 +47,9 @@ function handleForm(row?: FmsFinanceIndicatorRespVO) {
 
 /** 删除财务指标 */
 async function handleDelete(row: FmsFinanceIndicatorRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`是否确认删除财务指标“${row.name}”？`);
   } catch {
@@ -75,7 +79,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async () => {
           // 未选择账套时不发起查询
-          if (!accountSetId.value) return [];
+          if (!accountSetId.value) {
+            return [];
+          }
           return await getFinanceIndicatorList(accountSetId.value);
         },
       },

@@ -34,7 +34,9 @@ watch(
 /** 更新左右滚动按钮的可用状态 */
 function updateScrollState() {
   const scroller = cardScrollerRef.value;
-  if (!scroller) return;
+  if (!scroller) {
+    return;
+  }
   canScrollLeft.value = scroller.scrollLeft > 1;
   canScrollRight.value =
     scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 1;

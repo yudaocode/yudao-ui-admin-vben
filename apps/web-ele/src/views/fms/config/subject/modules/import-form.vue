@@ -61,7 +61,9 @@ function handleRemove() {
 /** 文件数超出提示 */
 function handleExceed(files: File[]) {
   const file = files[0] as undefined | UploadRawFile;
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   uploadRef.value?.clearFiles();
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);
@@ -113,7 +115,9 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     accountSetId.value = (
       modalApi.getData() as {
         accountSetId: number;

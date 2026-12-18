@@ -93,7 +93,9 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     await nextTick();
     resetForm();
     gridApi.query();
@@ -114,9 +116,13 @@ async function editDigest(row: FmsDigestRespVO) {
 
 /** 保存常用摘要 */
 async function submitForm() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   formLoading.value = true;
   try {
     const values = await formApi.getValues();
@@ -136,7 +142,9 @@ async function submitForm() {
 
 /** 删除常用摘要 */
 async function handleDelete(row: FmsDigestRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
     await deleteDigest(accountSetId.value, row.id!);

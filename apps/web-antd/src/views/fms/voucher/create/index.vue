@@ -268,7 +268,9 @@ watch(
 /** 初始化录凭证页面 */
 async function init() {
   const currentAccountSetId = accountSetId.value;
-  if (!currentAccountSetId) return;
+  if (!currentAccountSetId) {
+    return;
+  }
   auxiliaryBalances.clear();
   loading.value = true;
   try {
@@ -308,7 +310,9 @@ async function init() {
 /** 加载凭证详情 */
 async function loadDetail(id: number) {
   const currentAccountSetId = accountSetId.value;
-  if (!currentAccountSetId) return;
+  if (!currentAccountSetId) {
+    return;
+  }
   const data = await getVoucher(currentAccountSetId, id);
   detail.value = data;
   Object.assign(formData, {
@@ -351,7 +355,9 @@ async function initializeCopiedVoucher(id: number) {
 /** 重置凭证表单 */
 async function resetForm(updateRoute = true) {
   const currentAccountSetId = accountSetId.value;
-  if (!currentAccountSetId) return;
+  if (!currentAccountSetId) {
+    return;
+  }
   if (updateRoute && (route.query.id || route.query.copyFrom)) {
     await router.replace('/fms/voucher/create');
     return;
@@ -400,7 +406,9 @@ async function handleVoucherDateChange() {
 
 /** 处理凭证日期控件变更 */
 function handleVoucherTimeChange(value: Dayjs | string) {
-  if (!value || typeof value === 'string') return;
+  if (!value || typeof value === 'string') {
+    return;
+  }
   formData.voucherTime = value.startOf('day').valueOf();
   handleVoucherDateChange();
 }
@@ -408,7 +416,9 @@ function handleVoucherTimeChange(value: Dayjs | string) {
 /** 加载科目余额 */
 async function loadSubjectBalances(month: string) {
   const currentAccountSetId = accountSetId.value;
-  if (!currentAccountSetId || !month) return;
+  if (!currentAccountSetId || !month) {
+    return;
+  }
   subjectBalances.value = await getVoucherSubjectBalanceList(
     currentAccountSetId,
     month,
@@ -473,14 +483,18 @@ function handleRemove(index: number) {
 
 /** 打开常用摘要库 */
 function openDigestLibrary(index: number) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   digestEntryIndex.value = index;
   digestLibraryRef.value?.open(accountSetId.value);
 }
 
 /** 应用常用摘要 */
 function applyDigest(digest: string) {
-  if (digestEntryIndex.value === undefined) return;
+  if (digestEntryIndex.value === undefined) {
+    return;
+  }
   entries.value[digestEntryIndex.value]!.digest = digest;
   digestEntryIndex.value = undefined;
 }
@@ -509,10 +523,14 @@ async function handleSubjectChange(entry: VoucherEntryForm) {
 async function loadEntryAuxiliaryOptions(entry: VoucherEntryForm) {
   const subject = getSubject(entry.subjectId);
   const currentAccountSetId = accountSetId.value;
-  if (!subject?.auxiliaryTypeIds?.length || !currentAccountSetId) return;
+  if (!subject?.auxiliaryTypeIds?.length || !currentAccountSetId) {
+    return;
+  }
   await Promise.all(
     subject.auxiliaryTypeIds.map(async (auxiliaryTypeId) => {
-      if (auxiliaryOptions[auxiliaryTypeId]) return;
+      if (auxiliaryOptions[auxiliaryTypeId]) {
+        return;
+      }
       const items = await getSimpleAuxiliaryItemList(
         currentAccountSetId,
         auxiliaryTypeId,
@@ -575,7 +593,9 @@ function openSubjectForm(subjectType: number) {
 /** 刷新会计科目选项 */
 async function refreshSubjectOptions() {
   const currentAccountSetId = accountSetId.value;
-  if (!currentAccountSetId) return;
+  if (!currentAccountSetId) {
+    return;
+  }
   subjects.value = handleTree(
     await getSimpleSubjectList({ accountSetId: currentAccountSetId }),
   );
@@ -584,7 +604,9 @@ async function refreshSubjectOptions() {
 /** 打开新增辅助核算项目表单 */
 function openAuxiliaryItemForm(auxiliaryTypeId: number) {
   const auxiliaryType = auxiliaryTypeMap.value.get(auxiliaryTypeId);
-  if (!auxiliaryType) return;
+  if (!auxiliaryType) {
+    return;
+  }
   creatingAuxiliaryTypeId.value = auxiliaryTypeId;
   itemFormModalApi.setData({ auxiliaryType }).open();
 }
@@ -593,7 +615,9 @@ function openAuxiliaryItemForm(auxiliaryTypeId: number) {
 async function refreshAuxiliaryItemOptions() {
   const currentAccountSetId = accountSetId.value;
   const auxiliaryTypeId = creatingAuxiliaryTypeId.value;
-  if (!currentAccountSetId || !auxiliaryTypeId) return;
+  if (!currentAccountSetId || !auxiliaryTypeId) {
+    return;
+  }
   auxiliaryOptions[auxiliaryTypeId] = await getSimpleAuxiliaryItemList(
     currentAccountSetId,
     auxiliaryTypeId,
@@ -679,7 +703,9 @@ function formatEntrySubject(entry: VoucherEntryForm) {
 
 /** 根据数量和单价计算分录金额 */
 function calculateEntryAmount(entry: VoucherEntryForm) {
-  if (!entry.quantity || !entry.unitPrice) return;
+  if (!entry.quantity || !entry.unitPrice) {
+    return;
+  }
   const amount = Math.floor(entry.quantity * entry.unitPrice * 100) / 100;
   if (
     getSubject(entry.subjectId)?.balanceDirection ===
@@ -716,17 +742,25 @@ function sumAmount(field: 'creditAmount' | 'debitAmount') {
 
 /** 将金额转换为金额位数格内容 */
 function getMoneyDigits(value?: number, showZero = false) {
-  if (!showZero && !value) return [];
+  if (!showZero && !value) {
+    return [];
+  }
   return [...String(Math.round(Math.abs(Number(value) || 0) * 100))];
 }
 
 /** 处理分录表格快捷键 */
 function handleEntryTableKeydown(event: KeyboardEvent) {
-  if (readOnly.value || loading.value || event.isComposing) return;
+  if (readOnly.value || loading.value || event.isComposing) {
+    return;
+  }
   const target = event.target as HTMLInputElement;
-  if (!(target instanceof HTMLInputElement)) return;
+  if (!(target instanceof HTMLInputElement)) {
+    return;
+  }
   const entryRow = target.closest<HTMLTableRowElement>('tr[data-entry-index]');
-  if (!entryRow) return;
+  if (!entryRow) {
+    return;
+  }
   const entryIndex = Number(entryRow.dataset.entryIndex);
   if (event.key === '=' && target.closest('[data-entry-money]')) {
     event.preventDefault();
@@ -772,7 +806,9 @@ function focusEntryInputByArrow(
   ];
   const rowIndex = rows.indexOf(entryRow);
   const targetRow = rows[rowIndex + (key === 'ArrowUp' ? -1 : 1)];
-  if (!targetRow) return;
+  if (!targetRow) {
+    return;
+  }
   const rowInputs = [
     ...entryRow.querySelectorAll<HTMLInputElement>('input:not([disabled])'),
   ];
@@ -795,7 +831,9 @@ function balanceEntry(entry: VoucherEntryForm, direction: 'credit' | 'debit') {
     (creditTotal.value - creditAmount).toFixed(2),
   );
   const difference = creditAmountWithoutEntry - debitAmountWithoutEntry;
-  if (!difference) return;
+  if (!difference) {
+    return;
+  }
   if (direction === 'credit') {
     entry.creditAmount = Number((-difference).toFixed(2));
     entry.debitAmount = undefined;
@@ -809,7 +847,9 @@ function balanceEntry(entry: VoucherEntryForm, direction: 'credit' | 'debit') {
 async function focusNextEntryInput(target: HTMLInputElement) {
   let entryInputs = getEntryInputs();
   const currentIndex = entryInputs.indexOf(target);
-  if (currentIndex === -1) return;
+  if (currentIndex === -1) {
+    return;
+  }
   if (currentIndex === entryInputs.length - 1) {
     handleAdd(entries.value.length);
     await nextTick();
@@ -974,13 +1014,17 @@ function handleMoreCommand(command: string) {
 
 /** 处理凭证模板操作 */
 function handleTemplateCommand(command: 'apply' | 'save') {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   if (command === 'apply') {
     templateSelectRef.value?.open(accountSetId.value);
     return;
   }
   const templateEntries = buildTemplateEntries();
-  if (!templateEntries) return;
+  if (!templateEntries) {
+    return;
+  }
   templateSaveFormRef.value?.open(accountSetId.value, templateEntries);
 }
 
@@ -1014,7 +1058,9 @@ async function applyTemplate(template: FmsVoucherTemplateRespVO) {
 async function submitForm(saveAndCreate: boolean) {
   // 校验并构建凭证保存参数
   const payload = buildPayload();
-  if (!payload) return;
+  if (!payload) {
+    return;
+  }
   loading.value = true;
   try {
     // 根据凭证编号创建或更新凭证
@@ -1041,7 +1087,9 @@ async function submitForm(saveAndCreate: boolean) {
 
 /** 审核或反审核凭证 */
 async function handleReview(status: number) {
-  if (!accountSetId.value || !formData.id) return;
+  if (!accountSetId.value || !formData.id) {
+    return;
+  }
   try {
     await confirm(
       status === FMS_VOUCHER_STATUS.APPROVED
@@ -1056,7 +1104,9 @@ async function handleReview(status: number) {
 
 /** 删除凭证 */
 async function handleDelete() {
-  if (!accountSetId.value || !formData.id) return;
+  if (!accountSetId.value || !formData.id) {
+    return;
+  }
   try {
     await confirm('确认删除该凭证吗？删除后会产生凭证断号');
     await deleteVoucherList(accountSetId.value, [formData.id]);
@@ -1067,7 +1117,9 @@ async function handleDelete() {
 
 /** 复制凭证 */
 async function copyVoucher() {
-  if (!detail.value) return;
+  if (!detail.value) {
+    return;
+  }
   await router.replace({
     path: '/fms/voucher/create',
     query: { copyFrom: detail.value.id },
@@ -1076,7 +1128,9 @@ async function copyVoucher() {
 
 /** 打印凭证 */
 function printVoucher() {
-  if (!accountSetId.value || !detail.value) return;
+  if (!accountSetId.value || !detail.value) {
+    return;
+  }
   printFormRef.value?.open(
     accountSetId.value,
     fmsStore.getAccountSet?.companyName || '',
@@ -1086,7 +1140,9 @@ function printVoucher() {
 
 /** 跳转到相邻凭证 */
 function navigateVoucher(voucherId?: number) {
-  if (!voucherId) return;
+  if (!voucherId) {
+    return;
+  }
   router.push({
     path: '/fms/voucher/create',
     query: { ...route.query, id: voucherId },
@@ -1108,11 +1164,15 @@ function handlePageShortcut(event: KeyboardEvent) {
   const key = event.key.toLowerCase();
   if ((event.ctrlKey || event.metaKey) && key === 's') {
     event.preventDefault();
-    if (!canSave.value) return;
+    if (!canSave.value) {
+      return;
+    }
     submitForm(false);
   } else if (event.key === 'F12') {
     event.preventDefault();
-    if (!canSaveAndCreate.value) return;
+    if (!canSaveAndCreate.value) {
+      return;
+    }
     submitForm(true);
   } else if (event.altKey && key === 'n') {
     event.preventDefault();
@@ -1142,7 +1202,9 @@ function flattenSubjects(tree: FmsSubjectRespVO[]): FmsSubjectRespVO[] {
   const walk = (nodes: FmsSubjectRespVO[]) => {
     for (const node of nodes) {
       result.push(node);
-      if (node.children?.length) walk(node.children);
+      if (node.children?.length) {
+        walk(node.children);
+      }
     }
   };
   walk(tree);

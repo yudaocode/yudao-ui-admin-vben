@@ -84,7 +84,9 @@ const [Form, formApi] = useVbenForm({
     // 科目级次变化时，同步调整编码长度级数
     const level = values.level;
     const rules = values.subjectCodeRules;
-    if (!level || !Array.isArray(rules) || rules.length === level) return;
+    if (!level || !Array.isArray(rules) || rules.length === level) {
+      return;
+    }
     const nextRules = rules.slice(0, level);
     while (nextRules.length < level) {
       nextRules.push(FMS_SUBJECT_CODE_LENGTH_MIN);
@@ -123,7 +125,9 @@ async function getParameterData() {
         getFinanceParameter(currentAccountSetId),
         getSimpleCurrencyList(currentAccountSetId),
       ]);
-    if (accountSetId.value !== currentAccountSetId) return;
+    if (accountSetId.value !== currentAccountSetId) {
+      return;
+    }
 
     // 更新基础参数展示数据
     accountSet.value = accountSetData;
@@ -194,9 +198,13 @@ function handleRuleChange(modelValue: unknown, index: number, value: unknown) {
 
 /** 提交表单 */
 async function submitForm() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
 
   submitLoading.value = true;
   try {

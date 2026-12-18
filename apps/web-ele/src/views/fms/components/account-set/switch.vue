@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { confirm, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { useTabbarStore } from '@vben/stores';
+import { useAccessStore, useTabbarStore } from '@vben/stores';
 
 import { ElMessage, ElOption, ElSelect, ElTag } from 'element-plus';
 
@@ -21,6 +21,7 @@ const FMS_ACCOUNT_SET_PATH = '/fms/config/account-set'; // 账套管理
 
 const route = useRoute();
 const router = useRouter();
+const accessStore = useAccessStore();
 const tabbarStore = useTabbarStore();
 const fmsStore = useFmsStore();
 
@@ -85,13 +86,18 @@ watch(
   { immediate: true },
 );
 
+/** 账套属于租户：切换访问租户后清空旧租户的账套 */
+watch(() => accessStore.visitTenantId, handleTenantChange);
+
 /**
  * 加载账套列表
  *
  * 依次选择缓存账套、默认账套、第一条已初始化账套；没有可用账套时展示开通引导。
  */
 async function loadAccountSetList(force = false) {
-  if (loading.value) return;
+  if (loading.value) {
+    return;
+  }
   loading.value = true;
   try {
     await fmsStore.loadAccountSetList(force);
@@ -136,6 +142,20 @@ async function showAccountSetGuide() {
   await guideModalApi.open();
 }
 
+/** 清空旧租户的账套和引导状态，仍在 FMS 页面时重新加载 */
+async function handleTenantChange(tenantId: null | number) {
+  // 登出时访问租户复位为空，账套已由 resetAllStores 清空
+  if (!tenantId) {
+    return;
+  }
+  fmsStore.resetAccountSetContext();
+  accountSetListLoaded.value = false;
+  accountSetGuideShown.value = false;
+  if (isFmsRoute.value) {
+    await loadAccountSetList();
+  }
+}
+
 /** 展开账套选择器时刷新账套列表 */
 async function handleVisibleChange(visible: boolean) {
   if (visible) {
@@ -147,7 +167,9 @@ async function handleVisibleChange(visible: boolean) {
 async function handleChange(value: unknown) {
   const id = value;
   const previousAccountSetId = accountSetId.value;
-  if (id === previousAccountSetId) return;
+  if (id === previousAccountSetId) {
+    return;
+  }
   const accountSet = accountSetList.value.find((item) => item.id === id);
   if (!accountSet?.initialized) {
     selectedAccountSetId.value = previousAccountSetId;

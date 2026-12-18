@@ -89,7 +89,9 @@ const [Modal, modalApi] = useVbenModal({
 /** 刷新结账模板列表 */
 async function handleRefresh() {
   const data = modalApi.getData() as TemplateSelectData;
-  if (!data?.accountSetId) return;
+  if (!data?.accountSetId) {
+    return;
+  }
   loading.value = true;
   try {
     templates.value = await getClosingTemplateList(data.accountSetId);
@@ -107,7 +109,9 @@ function selectTemplate(template: FmsClosingTemplateRespVO) {
 /** 处理新增操作 */
 function handleCreate(command: 'scheme' | 'template') {
   const data = modalApi.getData() as TemplateSelectData;
-  if (!data) return;
+  if (!data) {
+    return;
+  }
   if (command === 'template') {
     templateFormModalApi
       .setData({
@@ -126,7 +130,9 @@ function handleCreate(command: 'scheme' | 'template') {
 /** 编辑结账模板 */
 function handleEdit(template: FmsClosingTemplateRespVO) {
   const data = modalApi.getData() as TemplateSelectData;
-  if (!data) return;
+  if (!data) {
+    return;
+  }
   templateFormModalApi
     .setData({
       accountSetId: data.accountSetId,
@@ -139,7 +145,9 @@ function handleEdit(template: FmsClosingTemplateRespVO) {
 /** 删除结账模板 */
 async function handleDelete(template: FmsClosingTemplateRespVO) {
   const data = modalApi.getData() as TemplateSelectData;
-  if (!template.id || !data) return;
+  if (!template.id || !data) {
+    return;
+  }
   try {
     await confirm(`确认删除结账模板“${template.name}”吗？`);
     await deleteClosingTemplate(data.accountSetId, template.id);

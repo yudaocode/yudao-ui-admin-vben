@@ -115,7 +115,9 @@ async function renderTrend() {
 
 /** 渲染科目构成图 */
 async function renderStructure() {
-  if (structureChartData.value.length === 0) return;
+  if (structureChartData.value.length === 0) {
+    return;
+  }
   await nextTick();
   await renderStructureChart(structureChartOptions.value);
 }
@@ -161,7 +163,9 @@ function buildStructureChartData() {
 /** 格式化坐标轴金额 */
 function formatCompactAmount(amount: number) {
   const value = Number(amount || 0);
-  if (Math.abs(value) >= 10_000) return `${(value / 10_000).toFixed(1)}万`;
+  if (Math.abs(value) >= 10_000) {
+    return `${(value / 10_000).toFixed(1)}万`;
+  }
   return value.toFixed(0);
 }
 

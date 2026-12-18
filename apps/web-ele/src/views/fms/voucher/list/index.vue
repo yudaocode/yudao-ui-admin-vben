@@ -187,9 +187,13 @@ function buildQueryParams(
   page: { currentPage: number; pageSize: number },
   ids?: number[],
 ): FmsVoucherPageReqVO | undefined {
-  if (!accountSetId.value) return undefined;
+  if (!accountSetId.value) {
+    return undefined;
+  }
   const [startMonth, endMonth] = formValues?.monthRange || [];
-  if (!startMonth || !endMonth) return undefined;
+  if (!startMonth || !endMonth) {
+    return undefined;
+  }
   lastMonthRange.value = [startMonth, endMonth];
   const queryParams: FmsVoucherPageReqVO = {
     accountSetId: accountSetId.value,
@@ -218,7 +222,9 @@ function buildQueryParams(
 async function handleMoreCommand(
   command: 'export' | 'import' | 'move' | 'print' | 'printList' | 'tidy',
 ) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   switch (command) {
     case 'export': {
       await handleExport();
@@ -257,7 +263,9 @@ async function handleMoreCommand(
 
 /** 打印凭证 */
 async function handlePrintVoucher(row?: FmsVoucherRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   let vouchers = row ? [row] : selectedRows.value;
   if (vouchers.length === 0) {
     vouchers = await getAllVoucherList();
@@ -326,7 +334,9 @@ function openVoucher(row: FmsVoucherRespVO) {
 
 /** 打开凭证附件弹窗 */
 function openAttachmentDialog(row: FmsVoucherRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   attachmentFormRef.value?.open(accountSetId.value, row);
 }
 
@@ -342,7 +352,9 @@ function canEditVoucherAttachments(row: FmsVoucherRespVO) {
 
 /** 删除凭证 */
 async function handleDelete(row: FmsVoucherRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(
       `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`,
@@ -355,7 +367,9 @@ async function handleDelete(row: FmsVoucherRespVO) {
 
 /** 批量删除凭证 */
 async function handleDeleteBatch() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   const rows = selectedRows.value;
   if (rows.some((row) => row.status === FMS_VOUCHER_STATUS.APPROVED)) {
     ElMessage.warning('批量删除不能包含已审核凭证');
@@ -383,7 +397,9 @@ async function handleExport() {
     ElMessage.warning('请先查询凭证');
     return;
   }
-  if (exportLoading.value) return;
+  if (exportLoading.value) {
+    return;
+  }
   try {
     await confirm('是否确认导出凭证列表的数据项？');
   } catch {
@@ -404,7 +420,9 @@ async function handleExport() {
 
 /** 审核或反审核凭证 */
 async function handleReview(row: FmsVoucherRespVO, status: number) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(
       status === FMS_VOUCHER_STATUS.APPROVED
@@ -419,7 +437,9 @@ async function handleReview(row: FmsVoucherRespVO, status: number) {
 
 /** 批量审核或反审核凭证 */
 async function handleBatchReview(status: number) {
-  if (!accountSetId.value || selectedRows.value.length === 0) return;
+  if (!accountSetId.value || selectedRows.value.length === 0) {
+    return;
+  }
   const rows = selectedRows.value.filter((row) =>
     status === FMS_VOUCHER_STATUS.APPROVED
       ? row.status === FMS_VOUCHER_STATUS.PENDING_REVIEW

@@ -191,7 +191,9 @@ function filterSubjectTree(
   nodes: SubjectTreeNode[],
   keyword: string,
 ): SubjectTreeNode[] {
-  if (!keyword) return nodes;
+  if (!keyword) {
+    return nodes;
+  }
   const lowerKeyword = keyword.toLowerCase();
   const walk = (items: SubjectTreeNode[]): SubjectTreeNode[] =>
     items.flatMap((item) => {

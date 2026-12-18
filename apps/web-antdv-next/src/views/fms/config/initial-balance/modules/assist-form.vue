@@ -65,8 +65,12 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!subject.value) return;
+    if (!valid) {
+      return;
+    }
+    if (!subject.value) {
+      return;
+    }
     // 校验每个辅助核算类别至少选择一个项目
     for (const config of subject.value.auxiliaryConfigs) {
       if (!selectedItems.value[config.auxiliaryTypeId]?.length) {
@@ -89,7 +93,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as FmsInitialBalanceRespVO;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     subject.value = data;
     selectedItems.value = {};
     selectedIds.value = {};

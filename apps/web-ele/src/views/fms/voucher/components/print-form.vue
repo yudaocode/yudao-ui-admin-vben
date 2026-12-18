@@ -71,9 +71,13 @@ function open(
 /** 提交凭证打印 */
 async function submitForm() {
   // 校验打印设置
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
   const valid = await formRef.value.validate().catch(() => false);
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   // 保存当前账套的打印设置并调用系统打印
   savePrintSetting(accountSetId.value, formData.value);
   await printHtml(
@@ -87,7 +91,9 @@ async function printHtml(html: string) {
   // 将完整打印文档写入隐藏 iframe
   const printDocument = printIframeRef.value?.contentDocument;
   const printWindow = printIframeRef.value?.contentWindow;
-  if (!printDocument || !printWindow) return;
+  if (!printDocument || !printWindow) {
+    return;
+  }
   printDocument.open();
   printDocument.write(html);
   printDocument.close();

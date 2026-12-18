@@ -49,7 +49,9 @@ async function getHomeData(currentAccountSetId: number) {
   loading.value = true;
   try {
     const result = await getHome(currentAccountSetId);
-    if (accountSetId.value !== currentAccountSetId) return;
+    if (accountSetId.value !== currentAccountSetId) {
+      return;
+    }
     home.value = result;
     const firstMetric = result.metrics[0];
     if (firstMetric) {
@@ -65,7 +67,9 @@ async function getHomeData(currentAccountSetId: number) {
 /** 选择财务指标 */
 async function selectMetric(metric: FmsHomeMetricRespVO) {
   const currentAccountSetId = accountSetId.value;
-  if (!currentAccountSetId) return;
+  if (!currentAccountSetId) {
+    return;
+  }
   selectedMetricKey.value = metric.key;
   metricDetail.value = undefined;
   metricLoading.value = true;

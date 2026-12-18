@@ -40,7 +40,9 @@ function handleRefresh() {
 
 /** 新增或编辑凭证字 */
 function handleForm(row?: FmsVoucherWordRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   formModalApi
     .setData(row ? { ...row } : { accountSetId: accountSetId.value })
     .open();
@@ -48,7 +50,9 @@ function handleForm(row?: FmsVoucherWordRespVO) {
 
 /** 删除凭证字 */
 async function handleDelete(row: FmsVoucherWordRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   // 默认凭证字不允许删除
   if (row.defaultStatus) {
     ElMessage.error('默认凭证字不允许删除');

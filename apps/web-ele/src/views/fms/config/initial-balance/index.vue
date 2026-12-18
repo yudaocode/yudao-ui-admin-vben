@@ -161,19 +161,25 @@ async function changeSubjectType(value: unknown) {
 
 /** 导入初始余额 */
 function handleImport() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   importFormModalApi.setData({ accountSetId: accountSetId.value }).open();
 }
 
 /** 打开试算平衡 */
 function openTrialBalance() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   trialBalanceModalApi.setData({ accountSetId: accountSetId.value }).open();
 }
 
 /** 导出初始余额 */
 async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return;
+  if (!accountSetId.value || exportLoading.value) {
+    return;
+  }
   exportLoading.value = true;
   try {
     const data = await exportInitialBalance(accountSetId.value);
@@ -246,13 +252,17 @@ function canAddAssist(row: FmsInitialBalanceViewRow) {
 
 /** 获得行名称，辅助明细行拼接“科目名称_项目名称” */
 function getRowName(row: FmsInitialBalanceViewRow) {
-  if (!row.isAssist) return row.subjectName;
+  if (!row.isAssist) {
+    return row.subjectName;
+  }
   return `${row.subjectName}_${row.auxiliaries?.map((item) => item.name).join('_')}`;
 }
 
 /** 打开添加明细弹窗 */
 function openAssistForm(row: FmsInitialBalanceViewRow) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   assistSubject.value = row;
   assistFormModalApi.setData(row).open();
 }
@@ -260,7 +270,9 @@ function openAssistForm(row: FmsInitialBalanceViewRow) {
 /** 添加辅助核算明细 */
 function handleAdd(combinations: FmsAuxiliaryItemRespVO[][]) {
   const subject = assistSubject.value;
-  if (!subject) return;
+  if (!subject) {
+    return;
+  }
   // 插入到所属科目的最后一条辅助明细之后
   let insertIndex =
     tableData.value.findIndex((row) => row.rowKey === subject.rowKey) + 1;
@@ -351,7 +363,9 @@ function aggregateRows() {
   const subjectMap = new Map<number, FmsInitialBalanceViewRow>();
   // 1. 非末级科目和启用辅助核算的科目由明细汇总，先清零
   rows.forEach((row) => {
-    if (row.isAssist) return;
+    if (row.isAssist) {
+      return;
+    }
     subjectMap.set(row.subjectId, row);
     if (!row.isLeaf || row.auxiliaryAccounting) {
       AMOUNT_FIELDS.forEach((field) => (row[field] = 0));
@@ -363,7 +377,9 @@ function aggregateRows() {
     const parent = row.isAssist
       ? subjectMap.get(row.subjectId)
       : subjectMap.get(row.parentId!);
-    if (!parent) continue;
+    if (!parent) {
+      continue;
+    }
     AMOUNT_FIELDS.forEach((field) => {
       const amount = Number(row[field] || 0);
       parent[field] =
@@ -378,7 +394,9 @@ function aggregateRows() {
 
 /** 保存初始余额 */
 async function handleSave() {
-  if (!accountSetId.value || !editable.value) return;
+  if (!accountSetId.value || !editable.value) {
+    return;
+  }
   const assistRows = tableData.value.filter((row) => row.isAssist);
   const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
     .filter((row) => !row.isAssist && row.isLeaf)
@@ -445,7 +463,9 @@ function zeroAmounts(): FmsInitialBalanceAmountsSaveReqVO {
 
 /** 浏览器刷新或关闭前提示未保存修改 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!edited.value) return;
+  if (!edited.value) {
+    return;
+  }
   event.preventDefault();
   event.returnValue = '';
 }
@@ -462,7 +482,9 @@ onBeforeUnmount(() => {
 });
 
 onBeforeRouteLeave(async () => {
-  if (!edited.value) return true;
+  if (!edited.value) {
+    return true;
+  }
   try {
     await confirm('当前修改尚未保存，确定放弃修改并离开页面吗？');
     edited.value = false;
@@ -651,7 +673,9 @@ onBeforeRouteLeave(async () => {
           @change="handleAmountChange(row)"
         />
         <span v-else>
-          {{ formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.yearCreditQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #yearCreditAmount="{ row }">
@@ -665,7 +689,9 @@ onBeforeRouteLeave(async () => {
 
       <template #yearOpeningQuantity="{ row }">
         <span>
-          {{ formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.yearOpeningQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #yearOpeningAmount="{ row }">
@@ -680,7 +706,9 @@ onBeforeRouteLeave(async () => {
           @change="handleProfitLossAmountChange"
         />
         <span v-else>
-          {{ formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting) }}
+          {{
+            formatFmsQuantity(row.profitLossQuantity, row.quantityAccounting)
+          }}
         </span>
       </template>
       <template #profitLossAmount="{ row }">

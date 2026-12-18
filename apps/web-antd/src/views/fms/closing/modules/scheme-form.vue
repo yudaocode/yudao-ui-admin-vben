@@ -104,7 +104,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as SchemeFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     schemeId.value = undefined;
     subjectRules.value = [];
@@ -203,7 +205,9 @@ function validateSubjectRules() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !modalData.value) return;
+  if (!valid || !modalData.value) {
+    return;
+  }
   const ruleError = validateSubjectRules();
   if (ruleError) {
     message.warning(ruleError);
@@ -248,7 +252,9 @@ async function handleSubmit() {
 
 /** 删除结账方案 */
 async function handleDelete() {
-  if (!schemeId.value || !modalData.value) return;
+  if (!schemeId.value || !modalData.value) {
+    return;
+  }
   try {
     await confirm('确认删除该结账方案吗？');
   } catch {

@@ -91,7 +91,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !modalData.value) return;
+    if (!valid || !modalData.value) {
+      return;
+    }
     const ruleError = validateSubjectRules();
     if (ruleError) {
       message.warning(ruleError);
@@ -130,7 +132,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as SpecialClosingSettingsFormData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalData.value = data;
     subjectRules.value = data.scheme.subjects.map((item) => ({
       ...item,
@@ -147,7 +151,9 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 添加凭证分录规则 */
 function handleAdd(direction: number = FMS_DEBIT_CREDIT_DIRECTION.DEBIT) {
-  if (!modalData.value) return;
+  if (!modalData.value) {
+    return;
+  }
   subjectRules.value.push({
     subjectId: undefined,
     digest: modalData.value.scheme.name,

@@ -85,7 +85,9 @@ export function useGridColumns(options: {
     },
   ];
   // 账套从一月启用时只需录入期初余额，不展示累计发生额、年初余额和实际损益
-  if (options.isJanuary) return columns;
+  if (options.isJanuary) {
+    return columns;
+  }
   columns.push(
     {
       title: '本年累计借方',

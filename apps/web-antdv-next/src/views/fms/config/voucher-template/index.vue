@@ -88,7 +88,9 @@ function getCategoryTemplateCount(categoryId?: number) {
 
 /** 新增或编辑模板分类 */
 function handleCategoryForm(row?: FmsVoucherTemplateCategoryRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   categoryFormModalApi
     .setData({ accountSetId: accountSetId.value, row })
     .open();
@@ -96,7 +98,9 @@ function handleCategoryForm(row?: FmsVoucherTemplateCategoryRespVO) {
 
 /** 删除模板分类 */
 async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`确认删除凭证模板分类“${row.name}”吗？`);
     await deleteVoucherTemplateCategory(accountSetId.value, row.id!);
@@ -109,7 +113,9 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
 
 /** 删除凭证模板 */
 async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`确认删除凭证模板“${row.name}”吗？`);
     await deleteVoucherTemplate(accountSetId.value, row.id!);

@@ -75,7 +75,9 @@ const fmsStore = useFmsStore();
 
 const explicitParent = ref(false); // 是否由“新增下级”入口明确指定上级
 const title = computed(() => {
-  if (formData.value.id) return '编辑科目';
+  if (formData.value.id) {
+    return '编辑科目';
+  }
   return explicitParent.value ? '新增下级科目' : '新增科目';
 });
 const formData = ref<SubjectFormData>(createEmptyFormData());
@@ -227,7 +229,9 @@ function suggestChildCode(parent: FmsSubjectRespVO) {
 
 /** 根据完整科目编码识别上级科目 */
 async function handleCodeBlur() {
-  if (formData.value.id || explicitParent.value) return;
+  if (formData.value.id || explicitParent.value) {
+    return;
+  }
   const code = formData.value.code?.trim();
   const parent = findParentByCode(code);
   if (!parent) {
@@ -260,7 +264,9 @@ async function handleCodeBlur() {
 
 /** 按会计科目级次和编码前缀查找已存在的上级科目 */
 function findParentByCode(code?: string) {
-  if (!code || !/^\d+$/.test(code)) return undefined;
+  if (!code || !/^\d+$/.test(code)) {
+    return undefined;
+  }
   const codeRules = subjectCodeRule.value.split('-').map(Number);
   let parentLength = 0;
   for (const length of codeRules) {
@@ -269,7 +275,9 @@ function findParentByCode(code?: string) {
       parentLength = currentLength;
     }
   }
-  if (parentLength <= 0 || parentLength >= code.length) return undefined;
+  if (parentLength <= 0 || parentLength >= code.length) {
+    return undefined;
+  }
   const parentCode = code.slice(0, parentLength);
   return subjectCandidates.value.find((subject) => subject.code === parentCode);
 }
@@ -362,14 +370,18 @@ watch(parentDataMigrationBlocked, (blocked) => {
 const [Modal, modalApi] = useVbenModal({
   onConfirm: submitForm,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       parent?: FmsSubjectRespVO;
       row?: FmsSubjectRespVO;
       subjectType: number;
     };
     const accountSetId = fmsStore.getAccountSetId;
-    if (!data || !accountSetId) return;
+    if (!data || !accountSetId) {
+      return;
+    }
     resetForm(accountSetId, data.subjectType, data.parent);
     modalApi.lock();
     try {

@@ -85,7 +85,9 @@ function handleAppend(row: FmsSubjectRespVO) {
 
 /** 删除科目 */
 async function handleDelete(row: FmsSubjectRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`确认删除科目“${row.code} ${row.name}”吗？`);
     await deleteSubjectList(accountSetId.value, [row.id!]);
@@ -96,7 +98,9 @@ async function handleDelete(row: FmsSubjectRespVO) {
 
 /** 批量删除科目 */
 async function handleDeleteBatch() {
-  if (!accountSetId.value || checkedIds.value.length === 0) return;
+  if (!accountSetId.value || checkedIds.value.length === 0) {
+    return;
+  }
   try {
     await confirm(`确认删除选中的 ${checkedIds.value.length} 个科目吗？`);
   } catch {
@@ -114,13 +118,17 @@ async function handleDeleteBatch() {
 
 /** 导入科目 */
 function handleImport() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   importModalApi.setData({ accountSetId: accountSetId.value }).open();
 }
 
 /** 导出科目 */
 async function handleExport() {
-  if (!accountSetId.value || exportLoading.value) return;
+  if (!accountSetId.value || exportLoading.value) {
+    return;
+  }
   try {
     await confirm('是否确认导出科目数据？');
   } catch {
@@ -140,7 +148,9 @@ async function handleExport() {
 
 /** 修改科目状态 */
 async function handleStatusChange(checked: boolean, row: FmsSubjectRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   const status = checked
     ? FMS_SUBJECT_STATUS.ENABLED
     : FMS_SUBJECT_STATUS.DISABLED;
@@ -160,7 +170,9 @@ async function handleStatusChange(checked: boolean, row: FmsSubjectRespVO) {
 
 /** 批量修改科目状态 */
 async function handleBatchStatus(status: number) {
-  if (!accountSetId.value || checkedIds.value.length === 0) return;
+  if (!accountSetId.value || checkedIds.value.length === 0) {
+    return;
+  }
   const text = status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用';
   try {
     await confirm(`确认要${text}选中的 ${checkedIds.value.length} 个科目吗？`);
@@ -225,11 +237,15 @@ function handleRowCheckboxChange({ records }: { records: FmsSubjectRespVO[] }) {
 async function applyCheckboxVisible(writable: boolean) {
   await nextTick();
   const grid = gridApi.grid;
-  if (!grid?.getColumns) return;
+  if (!grid?.getColumns) {
+    return;
+  }
   const column = grid
     .getColumns()
     .find((item) => (item as { type?: string }).type === 'checkbox');
-  if (!column) return;
+  if (!column) {
+    return;
+  }
   if (writable) {
     await grid.showColumn(column);
   } else {

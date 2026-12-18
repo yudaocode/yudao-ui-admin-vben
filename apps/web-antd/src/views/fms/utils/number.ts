@@ -66,9 +66,13 @@ function formatIntegerAmount(value: number) {
 
 /** 格式化金额的中文大写 */
 export function formatUppercaseMoney(value: number) {
-  if (!Number.isFinite(value)) return '';
+  if (!Number.isFinite(value)) {
+    return '';
+  }
   const amountInCents = Math.round(Math.abs(value) * 100);
-  if (amountInCents === 0) return '零元整';
+  if (amountInCents === 0) {
+    return '零元整';
+  }
 
   const integerAmount = Math.floor(amountInCents / 100);
   const jiao = Math.floor((amountInCents % 100) / 10);
@@ -154,7 +158,9 @@ export const fmsUnitPriceColumnFormatter = ({
 /** 去掉超出最少位数的小数尾零 */
 function trimFractionZeros(text: string, minDigits: number) {
   const pointIndex = text.indexOf('.');
-  if (pointIndex === -1) return text;
+  if (pointIndex === -1) {
+    return text;
+  }
   let end = text.length;
   while (end > pointIndex + 1 + minDigits && text[end - 1] === '0') end--;
   return text.slice(0, end === pointIndex + 1 ? pointIndex : end);

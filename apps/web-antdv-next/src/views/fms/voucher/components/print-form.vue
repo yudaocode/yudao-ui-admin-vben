@@ -71,7 +71,9 @@ function open(
 /** 提交凭证打印 */
 async function submitForm() {
   // 校验打印设置
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
   try {
     await formRef.value.validate();
   } catch {
@@ -90,7 +92,9 @@ async function printHtml(html: string) {
   // 将完整打印文档写入隐藏 iframe
   const printDocument = printIframeRef.value?.contentDocument;
   const printWindow = printIframeRef.value?.contentWindow;
-  if (!printDocument || !printWindow) return;
+  if (!printDocument || !printWindow) {
+    return;
+  }
   printDocument.open();
   printDocument.write(html);
   printDocument.close();

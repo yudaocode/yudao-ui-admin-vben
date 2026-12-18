@@ -108,9 +108,13 @@ export const useFmsStore = defineStore('fms', {
     /** 加载当前账套的会计期间 */
     async loadCurrentMonth(): Promise<string | undefined> {
       const accountSetId = this.accountSet?.id;
-      if (!accountSetId) return undefined;
+      if (!accountSetId) {
+        return undefined;
+      }
       const currentMonth = await getCurrentMonth(accountSetId);
-      if (this.accountSet?.id !== accountSetId) return undefined;
+      if (this.accountSet?.id !== accountSetId) {
+        return undefined;
+      }
       this.currentMonth = currentMonth;
       return currentMonth;
     },
@@ -119,6 +123,12 @@ export const useFmsStore = defineStore('fms', {
       this.accountSet = undefined;
       this.currentMonth = undefined;
       localStorage.removeItem(FMS_ACCOUNT_SET_CACHE_KEY);
+    },
+    /** 清空当前账套和账套列表，下次进入 FMS 时重新加载 */
+    resetAccountSetContext() {
+      this.clearAccountSet();
+      this.accountSetList = [];
+      this.accountSetListLoaded = false;
     },
   },
 });

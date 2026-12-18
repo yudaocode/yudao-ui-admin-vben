@@ -144,7 +144,9 @@ async function handleReset() {
 
 /** 导出核算项目余额表 */
 async function handleExport() {
-  if (!queryParams.auxiliaryTypeId) return;
+  if (!queryParams.auxiliaryTypeId) {
+    return;
+  }
   exportLoading.value = true;
   try {
     const data = await exportLedgerAuxiliaryBalance(queryParams);

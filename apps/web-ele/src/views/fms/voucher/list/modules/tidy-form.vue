@@ -30,7 +30,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   onConfirm: submitForm,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       accountSetId: number;
       defaultMonth: string;
@@ -64,7 +66,9 @@ const [Modal, modalApi] = useVbenModal({
 /** 提交凭证整理 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   const data = modalApi.getData() as { accountSetId: number };
   const values = await formApi.getValues();
   modalApi.lock();

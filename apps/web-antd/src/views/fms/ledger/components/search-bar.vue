@@ -94,7 +94,9 @@ watch(
 
 /** 搜索 */
 function handleQuery() {
-  if (monthRange.value.length !== 2) return;
+  if (monthRange.value.length !== 2) {
+    return;
+  }
   emit('search', {
     startMonth: monthRange.value[0]!,
     endMonth: monthRange.value[1]!,

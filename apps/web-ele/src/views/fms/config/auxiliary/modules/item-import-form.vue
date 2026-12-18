@@ -60,7 +60,9 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       accountSetId: number;
       auxiliaryType: FmsAuxiliaryTypeRespVO;
@@ -73,7 +75,9 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 下载导入模板 */
 async function downloadTemplate() {
-  if (!auxiliaryType.value?.type) return;
+  if (!auxiliaryType.value?.type) {
+    return;
+  }
   templateLoading.value = true;
   try {
     const data = await getAuxiliaryItemImportTemplate(auxiliaryType.value.type);
@@ -119,7 +123,9 @@ function resetImport() {
 /** 文件数超出提示 */
 function handleExceed(files: File[]) {
   const file = files[0] as undefined | UploadRawFile;
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   uploadRef.value?.clearFiles();
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);

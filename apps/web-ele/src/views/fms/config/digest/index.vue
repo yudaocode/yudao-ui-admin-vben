@@ -37,7 +37,9 @@ function handleRefresh() {
 
 /** 新增或编辑常用摘要 */
 function handleForm(row?: FmsDigestRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   formModalApi
     .setData(row ? { ...row } : { accountSetId: accountSetId.value })
     .open();
@@ -45,7 +47,9 @@ function handleForm(row?: FmsDigestRespVO) {
 
 /** 删除常用摘要 */
 async function handleDelete(row: FmsDigestRespVO) {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   try {
     await confirm(`是否确认删除常用摘要“${row.content}”？`);
     await deleteDigest(accountSetId.value, row.id!);

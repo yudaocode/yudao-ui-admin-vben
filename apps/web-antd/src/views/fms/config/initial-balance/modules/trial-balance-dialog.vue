@@ -23,7 +23,9 @@ const rows = computed(() =>
           name: '期初余额（综合本位币）',
           debitAmount: formatFmsAmount(result.value.openingDebitAmount),
           creditAmount: formatFmsAmount(result.value.openingCreditAmount),
-          differenceAmount: formatFmsAmount(result.value.openingDifferenceAmount),
+          differenceAmount: formatFmsAmount(
+            result.value.openingDifferenceAmount,
+          ),
         },
         {
           name: '累计发生额（综合本位币）',
@@ -56,7 +58,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as { accountSetId: number };
-    if (!data?.accountSetId) return;
+    if (!data?.accountSetId) {
+      return;
+    }
     modalApi.lock();
     try {
       result.value = await getTrialBalance(data.accountSetId);

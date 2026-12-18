@@ -16,7 +16,9 @@ const [Modal, modalApi] = useVbenModal({
   fullscreen: true,
   fullscreenButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { html: string; title: string };
     title.value = data?.title ?? '';
     html.value = data?.html ?? '';

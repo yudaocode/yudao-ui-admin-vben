@@ -41,7 +41,9 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { accountSetId: number };
     accountSetId.value = data.accountSetId;
     resetImport();
@@ -61,7 +63,9 @@ function handleRemove() {
 /** 文件数超出提示 */
 function handleExceed(files: File[]) {
   const file = files[0] as undefined | UploadRawFile;
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   uploadRef.value?.clearFiles();
   file.uid = genFileId();
   uploadRef.value?.handleStart(file);
@@ -69,7 +73,9 @@ function handleExceed(files: File[]) {
 
 /** 下载导入模板 */
 async function downloadTemplate() {
-  if (!accountSetId.value) return;
+  if (!accountSetId.value) {
+    return;
+  }
   templateLoading.value = true;
   try {
     const data = await getInitialBalanceImportTemplate(accountSetId.value);

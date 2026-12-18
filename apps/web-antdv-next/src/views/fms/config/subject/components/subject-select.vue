@@ -77,7 +77,9 @@ function handleChange(value: unknown) {
 
 /** 获得会计科目列表 */
 async function getSubjectList() {
-  if (props.options) return;
+  if (props.options) {
+    return;
+  }
   if (!accountSetId.value) {
     subjectList.value = [];
     return;
