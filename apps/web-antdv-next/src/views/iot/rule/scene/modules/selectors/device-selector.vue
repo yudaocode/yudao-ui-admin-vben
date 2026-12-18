@@ -58,7 +58,6 @@ async function getDeviceList() {
   }
 }
 
-/** 监听产品变化 */
 watch(
   () => props.productId,
   async (newProductId, oldProductId) => {

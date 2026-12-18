@@ -1,3 +1,4 @@
+<!-- 产品下拉选择器组件 -->
 <script lang="ts" setup>
 import type { IotProductRespVO } from '#/api/iot/product/product';
 
@@ -7,7 +8,6 @@ import { Select } from 'antdv-next';
 
 import { getSimpleProductList } from '#/api/iot/product/product';
 
-/** 产品下拉选择器组件 */
 defineOptions({ name: 'ProductSelect' });
 
 const props = defineProps<{

@@ -1,3 +1,4 @@
+<!-- 设备控制配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleAction } from '#/api/iot/rule/scene';
 import type {
@@ -23,7 +24,6 @@ import JsonParamsInput from '../inputs/json-params-input.vue';
 import DeviceSelector from '../selectors/device-selector.vue';
 import ProductSelector from '../selectors/product-selector.vue';
 
-/** 设备控制配置组件 */
 defineOptions({ name: 'DeviceControlConfig' });
 
 const props = defineProps<{
@@ -287,7 +287,7 @@ async function initializeComponent() {
   }
 }
 
-/** 监听关键字段的变化，避免深度监听导致的性能问题 */
+/** 只监听关键字段，避免深度监听导致的性能问题 */
 watch(
   () => [action.value.productId, action.value.type, action.value.identifier],
   async ([newProductId, , newIdentifier], [oldProductId, , oldIdentifier]) => {

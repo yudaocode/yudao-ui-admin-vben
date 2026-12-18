@@ -77,11 +77,9 @@ export function useGridFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['productId'],
-        componentProps: (values) => {
-          return {
-            params: { productId: values.productId },
-          };
-        },
+        componentProps: (values) => ({
+          params: { productId: values.productId },
+        }),
         trigger: (values, formApi) => {
           if (values.deviceId !== undefined) {
             void formApi.setFieldValue('deviceId', undefined);

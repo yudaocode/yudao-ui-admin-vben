@@ -28,7 +28,6 @@ const config = ref<any>({}); // 设备配置对象，只存储 config 字段
 const configString = ref(''); // 编辑中的配置 JSON 文本
 const jsonError = ref(''); // 编辑中的配置 JSON 校验错误
 
-/** 监听 props.device 的变化，只更新 config 字段 */
 watchEffect(() => {
   try {
     config.value = props.device.config ? JSON.parse(props.device.config) : {};

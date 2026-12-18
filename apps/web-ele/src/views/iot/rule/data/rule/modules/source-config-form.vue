@@ -21,11 +21,9 @@ const productList = ref<any[]>([]);
 const deviceList = ref<any[]>([]);
 const thingModelCache = ref<Map<number, any[]>>(new Map()); // 物模型缓存，key 为 productId
 
-const upstreamMethods = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).filter(
-    (item) => item.upstream,
-  );
-}); // 上行消息方法列表
+const upstreamMethods = computed(() =>
+  Object.values(IotDeviceMessageMethodEnum).filter((item) => item.upstream),
+); // 上行消息方法列表
 
 /** 根据产品 ID 过滤设备 */
 function getFilteredDevices(productId: number) {

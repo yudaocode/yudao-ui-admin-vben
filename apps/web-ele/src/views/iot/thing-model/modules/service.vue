@@ -21,7 +21,6 @@ const props = defineProps<{ modelValue: any }>();
 const emits = defineEmits<{ 'update:modelValue': [value: any] }>();
 const service = useVModel(props, 'modelValue', emits) as Ref<any>;
 
-/** 默认选中，ASYNC 异步 */
 watch(
   () => service.value.callType,
   (val: string | undefined) =>

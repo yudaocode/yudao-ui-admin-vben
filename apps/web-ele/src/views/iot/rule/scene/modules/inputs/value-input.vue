@@ -1,3 +1,4 @@
+<!-- 值输入组件 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
@@ -18,7 +19,6 @@ import {
   ElTooltip,
 } from 'element-plus';
 
-/** 值输入组件 */
 defineOptions({ name: 'ValueInput' });
 
 const props = defineProps<Props>();
@@ -179,7 +179,7 @@ function syncInternalValue(value = '') {
   dateValue.value = '';
 }
 
-/** 监听操作符变化 */
+/** 切换操作符时清空已输入的值；首次触发只同步外部值 */
 watch(
   () => props.operator,
   (_operator, oldOperator) => {

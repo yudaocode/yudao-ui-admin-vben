@@ -21,7 +21,6 @@ const props = defineProps<{ modelValue: any }>();
 const emits = defineEmits<{ 'update:modelValue': [value: any] }>();
 const thingModelEvent = useVModel(props, 'modelValue', emits) as Ref<any>;
 
-/** 默认选中，INFO 信息 */
 watch(
   () => thingModelEvent.value.type,
   (val: string | undefined) =>

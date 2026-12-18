@@ -1,3 +1,4 @@
+<!-- 主条件内部配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleTrigger } from '#/api/iot/rule/scene';
 
@@ -21,7 +22,6 @@ import OperatorSelector from '../selectors/operator-selector.vue';
 import ProductSelector from '../selectors/product-selector.vue';
 import PropertySelector from '../selectors/property-selector.vue';
 
-/** 主条件内部配置组件 */
 defineOptions({ name: 'MainConditionInnerConfig' });
 
 const props = defineProps<{
@@ -49,13 +49,12 @@ const condition = useVModel(props, 'modelValue', emit);
 const propertyType = ref('');
 const propertyConfig = ref<any>(null);
 
-const isDevicePropertyTrigger = computed(() => {
-  return (
+const isDevicePropertyTrigger = computed(
+  () =>
     props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST ||
     props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST ||
-    props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
-  );
-});
+    props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE,
+);
 
 const isDeviceStatusTrigger = computed(
   () => props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE,
@@ -77,11 +76,11 @@ const isWideValueColumn = computed(() => {
   return wideColumnTriggerTypes.includes(props.triggerType);
 }); // 是否需要宽列布局（服务调用和事件上报不需要操作符列，所以值输入列更宽）
 
-const valueInputLabel = computed(() => {
-  return props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
+const valueInputLabel = computed(() =>
+  props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE
     ? '服务参数'
-    : '比较值';
-});
+    : '比较值',
+);
 
 const serviceConfig = computed(() => {
   if (

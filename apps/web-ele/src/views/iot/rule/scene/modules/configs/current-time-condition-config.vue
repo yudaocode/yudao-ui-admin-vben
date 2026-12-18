@@ -1,3 +1,4 @@
+<!-- 当前时间条件配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
@@ -18,7 +19,6 @@ import {
   ElTimePicker,
 } from 'element-plus';
 
-/** 当前时间条件配置组件 */
 defineOptions({ name: 'CurrentTimeConditionConfig' });
 
 const props = defineProps<{
@@ -86,12 +86,11 @@ const needsTimeInput = computed(() => {
 
 const needsDateInput = computed(() => false); // 当前仅支持时间
 
-const needsSecondTimeInput = computed(() => {
-  return (
+const needsSecondTimeInput = computed(
+  () =>
     condition.value.operator ===
-    IotRuleSceneTriggerTimeOperatorEnum.BETWEEN_TIME.value
-  );
-});
+    IotRuleSceneTriggerTimeOperatorEnum.BETWEEN_TIME.value,
+);
 
 const timeValue = computed(() => {
   if (!condition.value.param) {
@@ -146,7 +145,6 @@ function handleTimeValue2Change(value: string) {
   condition.value.param = currentParams.slice(0, 2).join(',');
 }
 
-/** 监听操作符变化，清理不相关的时间值 */
 watch(
   () => condition.value.operator,
   (newOperator) => {

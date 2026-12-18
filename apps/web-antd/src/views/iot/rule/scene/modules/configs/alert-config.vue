@@ -1,3 +1,4 @@
+<!-- 告警配置组件 -->
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
@@ -6,7 +7,6 @@ import { Form, Select } from 'ant-design-vue';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
 
-/** 告警配置组件 */
 defineOptions({ name: 'AlertConfig' });
 
 const props = defineProps<{

@@ -226,6 +226,8 @@ async function handleViewModeChange(mode: 'card' | 'list') {
 
 const historyRef =
   ref<InstanceType<typeof DeviceDetailsThingModelPropertyHistory>>();
+
+/** 打开属性历史数据弹窗 */
 function openHistory(deviceId: number, identifier: string, dataType: string) {
   historyRef.value?.open(deviceId, identifier, dataType);
 }
@@ -239,7 +241,6 @@ function formatValueWithUnit(item: IotDevicePropertyDetailRespVO) {
   return unitName ? `${item.value} ${unitName}` : item.value;
 }
 
-/** 监听自动刷新 */
 watch(autoRefresh, (newValue) => {
   if (newValue) {
     autoRefreshTimer = setInterval(() => {

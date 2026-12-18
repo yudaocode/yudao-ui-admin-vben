@@ -239,14 +239,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     height: 'auto',
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDeviceModbusPointPage({
+        query: async ({ page }, formValues) =>
+          getDeviceModbusPointPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             deviceId: props.device.id,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

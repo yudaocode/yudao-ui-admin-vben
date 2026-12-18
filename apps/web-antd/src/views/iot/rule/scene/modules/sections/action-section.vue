@@ -1,3 +1,4 @@
+<!-- 执行器配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleAction } from '#/api/iot/rule/scene';
 
@@ -15,7 +16,6 @@ import { Button, Card, Empty, Form, Select, Tag } from 'ant-design-vue';
 import AlertConfig from '../configs/alert-config.vue';
 import DeviceControlConfig from '../configs/device-control-config.vue';
 
-/** 执行器配置组件 */
 defineOptions({ name: 'ActionSection' });
 
 const props = defineProps<{

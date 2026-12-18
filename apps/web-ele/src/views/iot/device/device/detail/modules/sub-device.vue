@@ -115,6 +115,8 @@ function handleDetail(id: number) {
 }
 
 const checkedIds = ref<number[]>([]); // 勾选的子设备编号
+
+/** 记录勾选的子设备编号 */
 function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -184,6 +186,7 @@ function useAddGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 添加子设备弹窗的列表字段 */
 function useAddGridColumns(): VxeTableGridOptions<IotDeviceRespVO>['columns'] {
   return [
     { type: 'checkbox', width: 40 },
@@ -225,13 +228,12 @@ const [AddGrid, addGridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getUnboundSubDevicePage({
+        query: async ({ page }, formValues) =>
+          getUnboundSubDevicePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

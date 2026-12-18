@@ -47,12 +47,12 @@ let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定�
 
 const { copy } = useClipboard({ legacy: true });
 
-const methodOptions = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).map((item) => ({
+const methodOptions = computed(() =>
+  Object.values(IotDeviceMessageMethodEnum).map((item) => ({
     label: item.name,
     value: item.method,
-  }));
-}); // 消息方法选项
+  })),
+); // 消息方法选项
 
 /** 获取消息方法名称 */
 function getMethodLabel(method?: string) {
@@ -183,7 +183,6 @@ function refresh(delay = 0) {
   }
 }
 
-/** 监听自动刷新 */
 watch(autoRefresh, (newValue) => {
   if (newValue) {
     autoRefreshTimer = setInterval(() => {

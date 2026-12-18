@@ -202,9 +202,9 @@ const availableOperators = computed(() => {
   );
 });
 
-const selectedOperator = computed(() => {
-  return allOperators.find((op) => op.value === localValue.value);
-});
+const selectedOperator = computed(() =>
+  allOperators.find((op) => op.value === localValue.value),
+);
 
 /**
  * 处理选择变化事件
@@ -214,7 +214,6 @@ function handleChange(value: any) {
   emit('change', value);
 }
 
-/** 监听属性类型变化 */
 watch(
   () => props.propertyType,
   () => {

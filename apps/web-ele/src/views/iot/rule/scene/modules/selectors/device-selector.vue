@@ -1,3 +1,4 @@
+<!-- 设备选择器组件 -->
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 
@@ -8,7 +9,6 @@ import { ElOption, ElSelect } from 'element-plus';
 import { getDeviceListByProductId } from '#/api/iot/device/device';
 import { DictTag } from '#/components/dict-tag';
 
-/** 设备选择器组件 */
 defineOptions({ name: 'DeviceSelector' });
 
 const props = defineProps<{
@@ -55,7 +55,6 @@ async function getDeviceList() {
   }
 }
 
-/** 监听产品变化 */
 watch(
   () => props.productId,
   async (newProductId, oldProductId) => {

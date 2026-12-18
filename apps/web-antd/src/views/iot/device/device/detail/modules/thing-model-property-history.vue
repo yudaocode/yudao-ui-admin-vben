@@ -332,7 +332,6 @@ function formatComplexValue(value: any) {
   return String(value);
 }
 
-/** 监听视图模式变化，重新渲染图表 */
 watch(viewMode, async (newMode) => {
   if (newMode === 'chart' && canShowChart.value && list.value.length > 0) {
     await renderChartWhenReady();

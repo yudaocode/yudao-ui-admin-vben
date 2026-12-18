@@ -40,14 +40,13 @@ const authPasswordVisible = ref(false);
 const authInfo = ref<IotDeviceAuthInfoRespVO>({} as IotDeviceAuthInfoRespVO);
 const mapDialogRef = ref<InstanceType<typeof MapDialog>>();
 
-const hasLocation = computed(() => {
-  return (
+const hasLocation = computed(
+  () =>
     props.device.longitude !== null &&
     props.device.longitude !== undefined &&
     props.device.latitude !== null &&
-    props.device.latitude !== undefined
-  );
-}); // 是否有位置信息（合法经纬度 0 不应视为空）
+    props.device.latitude !== undefined,
+); // 是否有位置信息（合法经纬度 0 不应视为空）
 
 /** 打开地图弹窗 */
 function openMapDialog() {

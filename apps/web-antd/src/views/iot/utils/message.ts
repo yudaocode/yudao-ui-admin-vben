@@ -10,7 +10,6 @@ export const MODBUS_PDU_MAX_BYTES = 253;
  */
 export const MODBUS_WRITE_FUNCTION_CODES = new Set([5, 6, 15, 16]);
 
-/** 支持透传下发的协议（HTTP、CoAP、OPC UA Client 及未加载的协议不支持） */
 const RAW_PUSH_PROTOCOL_TYPES = new Set<string>([
   ProtocolTypeEnum.EMQX,
   ProtocolTypeEnum.MODBUS_TCP_CLIENT,
@@ -19,7 +18,7 @@ const RAW_PUSH_PROTOCOL_TYPES = new Set<string>([
   ProtocolTypeEnum.TCP,
   ProtocolTypeEnum.UDP,
   ProtocolTypeEnum.WEBSOCKET,
-]);
+]); // 支持透传下发的协议；HTTP、CoAP、OPC UA Client 及未加载的协议不支持
 
 /** 判断是否为 Modbus 协议 */
 export function isModbusProtocol(protocolType?: string) {

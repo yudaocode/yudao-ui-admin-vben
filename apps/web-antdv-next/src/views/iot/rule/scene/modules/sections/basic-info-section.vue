@@ -1,3 +1,4 @@
+<!-- 基础信息配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleSaveReqVO } from '#/api/iot/rule/scene';
 
@@ -19,7 +20,6 @@ import {
 
 import { DictTag } from '#/components/dict-tag';
 
-/** 基础信息配置组件 */
 defineOptions({ name: 'BasicInfoSection' });
 
 const props = defineProps<{

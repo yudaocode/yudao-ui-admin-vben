@@ -1,3 +1,4 @@
+<!-- 触发器配置组件 -->
 <script setup lang="ts">
 import type {
   IotSceneRuleTrigger,
@@ -22,7 +23,6 @@ import { CronTab } from '#/components/cron-tab';
 import DeviceTriggerConfig from '../configs/device-trigger-config.vue';
 import TimerConditionGroupConfig from '../configs/timer-condition-group-config.vue';
 
-/** 触发器配置组件 */
 defineOptions({ name: 'TriggerSection' });
 
 const props = defineProps<{

@@ -30,12 +30,12 @@ const queryParams = reactive({
 });
 let refreshTimer: ReturnType<typeof setTimeout> | undefined; // 延迟刷新定时器
 
-const serviceThingModels = computed(() => {
-  return props.thingModelList.filter(
+const serviceThingModels = computed(() =>
+  props.thingModelList.filter(
     (item: IotThingModelRespVO) =>
       String(item.type) === String(IoTThingModelTypeEnum.SERVICE),
-  );
-}); // 服务类型的物模型数据
+  ),
+); // 服务类型的物模型数据
 
 /** Grid 列定义 */
 function useGridColumns(): VxeTableGridOptions<Record<string, any>>['columns'] {

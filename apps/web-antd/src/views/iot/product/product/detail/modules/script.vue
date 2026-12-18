@@ -81,7 +81,6 @@ watch(
   { immediate: true },
 );
 
-/** 已保存内容变化时，重新计算 hash 短码 */
 watch(
   savedContent,
   async (content) => {

@@ -178,7 +178,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 监听 Collapse 展开，自动设置高级表单的值 */
 watch(
   activeKey,
   async (newKeys) => {

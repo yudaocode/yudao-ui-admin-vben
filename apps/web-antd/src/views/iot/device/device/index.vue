@@ -246,13 +246,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
           page,
         }: {
           page: { currentPage: number; pageSize: number };
-        }) => {
-          return await getDevicePage({
+        }) =>
+          getDevicePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...queryParams.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

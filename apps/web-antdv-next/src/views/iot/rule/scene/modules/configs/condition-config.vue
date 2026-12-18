@@ -1,3 +1,4 @@
+<!-- 单个条件配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
@@ -20,7 +21,6 @@ import ProductSelector from '../selectors/product-selector.vue';
 import PropertySelector from '../selectors/property-selector.vue';
 import CurrentTimeConditionConfig from './current-time-condition-config.vue';
 
-/** 单个条件配置组件 */
 defineOptions({ name: 'ConditionConfig' });
 
 const props = defineProps<{
@@ -58,14 +58,13 @@ const condition = useVModel(props, 'modelValue', emit);
 
 const propertyType = ref<string>('string');
 const propertyConfig = ref<any>(null);
-const isDeviceCondition = computed(() => {
-  return (
+const isDeviceCondition = computed(
+  () =>
     condition.value.type ===
       IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS ||
     condition.value.type ===
-      IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY
-  );
-});
+      IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY,
+);
 
 /**
  * 更新条件字段

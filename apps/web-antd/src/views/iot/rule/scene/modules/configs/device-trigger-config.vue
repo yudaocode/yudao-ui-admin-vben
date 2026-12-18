@@ -1,3 +1,4 @@
+<!-- 设备触发配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleTrigger } from '#/api/iot/rule/scene';
 
@@ -12,7 +13,6 @@ import { Button, Tag } from 'ant-design-vue';
 import MainConditionInnerConfig from './main-condition-inner-config.vue';
 import SubConditionGroupConfig from './sub-condition-group-config.vue';
 
-/** 设备触发配置组件 */
 defineOptions({ name: 'DeviceTriggerConfig' });
 
 const props = defineProps<{

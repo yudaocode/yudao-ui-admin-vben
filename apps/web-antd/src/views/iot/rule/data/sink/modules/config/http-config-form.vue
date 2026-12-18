@@ -33,12 +33,10 @@ function syncUrlFields(url?: string) {
   }
 }
 
-/** 协议前缀或路径变化时回写请求地址 */
 watch([urlPrefix, urlPath], () => {
   config.value.url = fullUrl.value;
 });
 
-/** 请求地址变化时同步协议前缀和路径 */
 watch(
   () => config.value?.url,
   (url) => syncUrlFields(url),

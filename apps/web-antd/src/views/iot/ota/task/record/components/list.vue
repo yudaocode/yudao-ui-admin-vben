@@ -83,7 +83,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<IotOtaTaskRecordRespVO>,
 });
 
-/** taskId 变化时重新查询 */
 watch(
   () => props.taskId,
   async (val) => {

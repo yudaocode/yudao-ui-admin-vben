@@ -73,14 +73,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getOtaTaskPage({
+        query: async ({ page }) =>
+          getOtaTaskPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             firmwareId: props.firmwareId,
             name: searchName.value || undefined,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

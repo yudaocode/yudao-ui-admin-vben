@@ -1,3 +1,4 @@
+<!-- 子条件组配置组件 -->
 <script setup lang="ts">
 import type { IotSceneRuleTriggerCondition } from '#/api/iot/rule/scene';
 
@@ -15,7 +16,6 @@ import { Button } from 'ant-design-vue';
 
 import ConditionConfig from './condition-config.vue';
 
-/** 子条件组配置组件 */
 defineOptions({ name: 'SubConditionGroupConfig' });
 
 const props = defineProps<{

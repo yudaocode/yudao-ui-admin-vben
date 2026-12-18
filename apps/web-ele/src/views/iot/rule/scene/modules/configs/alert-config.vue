@@ -1,3 +1,4 @@
+<!-- 告警配置组件 -->
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
@@ -6,7 +7,6 @@ import { ElFormItem, ElOption, ElSelect } from 'element-plus';
 
 import { getSimpleAlertConfigList } from '#/api/iot/alert/config';
 
-/** 告警配置组件 */
 defineOptions({ name: 'AlertConfig' });
 
 const props = defineProps<{
