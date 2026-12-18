@@ -73,7 +73,6 @@ const sendUserOptions = computed(() => [
   })),
 ]);
 
-/** 监听接收到的数据 */
 watchEffect(() => {
   if (!data.value) {
     return;

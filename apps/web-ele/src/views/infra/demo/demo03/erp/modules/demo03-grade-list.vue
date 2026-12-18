@@ -122,7 +122,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 随选中学生更新子表 */
 watch(
   () => props.studentId,
   () => {

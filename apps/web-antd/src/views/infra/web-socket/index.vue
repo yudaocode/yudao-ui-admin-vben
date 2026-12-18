@@ -64,7 +64,6 @@ const sendText = ref('');
 const sendUserId = ref('all'); // 接收人编号，all 表示发送给所有人
 const userList = ref<UserSimpleRespVO[]>([]);
 
-/** 监听接收到的数据 */
 watchEffect(() => {
   if (!data.value) {
     return;

@@ -187,11 +187,7 @@ export function useGenerationInfoTreeFormSchema(
       component: 'Divider',
       fieldName: 'treeDivider',
       label: '',
-      renderComponentContent: () => {
-        return {
-          default: () => ['树表信息'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['树表信息'] }),
       formItemClass: 'md:col-span-2',
     },
     {
@@ -239,11 +235,7 @@ export function useGenerationInfoSubTableFormSchema(
       component: 'Divider',
       fieldName: 'subDivider',
       label: '',
-      renderComponentContent: () => {
-        return {
-          default: () => ['主子表信息'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['主子表信息'] }),
       formItemClass: 'md:col-span-2',
     },
     {

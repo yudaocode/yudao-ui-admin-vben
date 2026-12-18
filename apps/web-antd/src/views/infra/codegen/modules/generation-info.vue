@@ -131,7 +131,6 @@ function setAllFormValues(values: Record<string, any>): void {
   }
 }
 
-/** 监听表格数据变化 */
 watch(
   () => props.table,
   async (val) => {

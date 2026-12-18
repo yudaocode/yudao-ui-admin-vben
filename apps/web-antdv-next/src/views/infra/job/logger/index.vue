@@ -47,14 +47,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getJobLogPage({
+        query: async ({ page }, formValues) =>
+          getJobLogPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             jobId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

@@ -179,12 +179,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'userType',
       label: '用户类型',
-      render: (val) => {
-        return h(DictTag, {
-          type: DICT_TYPE.USER_TYPE,
-          value: val,
-        });
-      },
+      render: (val) => h(DictTag, { type: DICT_TYPE.USER_TYPE, value: val }),
     },
     {
       field: 'userIp',
@@ -259,12 +254,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'operateType',
       label: '操作类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_OPERATE_TYPE,
           value: val,
-        });
-      },
+        }),
     },
   ];
 }

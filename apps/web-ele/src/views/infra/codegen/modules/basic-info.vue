@@ -18,7 +18,6 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-/** 动态更新表单值 */
 watch(
   () => props.table,
   (val: any) => {

@@ -197,12 +197,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'status',
       label: '任务状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_JOB_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'handlerName',

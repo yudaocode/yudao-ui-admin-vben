@@ -82,6 +82,8 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
+
+/** 记录勾选的课程编号 */
 function handleRowCheckboxChange({ records }: { records: Demo03Course[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
@@ -115,7 +117,6 @@ async function getList() {
   }
 }
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
 watch(
   () => props.studentId,
   async () => {

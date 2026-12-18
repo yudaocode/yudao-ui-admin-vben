@@ -1,3 +1,4 @@
+<!-- 学生列表页 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus';
 
@@ -127,6 +128,8 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
+
+/** 记录勾选的学生编号 */
 function handleRowCheckboxChange({
   records,
 }: {

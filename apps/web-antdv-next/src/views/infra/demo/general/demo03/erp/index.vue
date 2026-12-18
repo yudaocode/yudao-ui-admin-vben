@@ -1,3 +1,4 @@
+<!-- 学生列表页 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'antdv-next';
 
@@ -41,6 +42,8 @@ import Demo03StudentForm from './modules/form.vue';
 
 const subTabsName = ref('demo03Course'); // 子表的列表
 const selectDemo03Student = ref<Demo03StudentErpRespVO>();
+
+/** 选中学生，用于展示子表 */
 async function onCellClick({ row }: { row: Demo03StudentErpRespVO }) {
   selectDemo03Student.value = row;
 }
@@ -153,6 +156,8 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
+
+/** 记录勾选的学生编号 */
 function handleRowCheckboxChange({
   records,
 }: {
