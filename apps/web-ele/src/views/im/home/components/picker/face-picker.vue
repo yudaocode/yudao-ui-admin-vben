@@ -45,6 +45,8 @@ const FACE_TAB = {
   EMOJI: 'emoji',
   MINE: 'mine',
 } as const;
+
+/** 生成表情包标签页的键 */
 function packTabKey(packId: number) {
   return `pack:${packId}`;
 }

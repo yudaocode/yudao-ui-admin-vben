@@ -393,7 +393,6 @@ function onDialogOpen() {
   }
 }
 
-/** 抽屉关闭时复位 + 停语音 */
 watch(visible, (value) => {
   if (!value) {
     activeFilter.value = null;

@@ -13,7 +13,7 @@ import { formatFileSize, formatSeconds, openSafeUrl } from '@vben/utils';
 
 import { ElImage } from 'element-plus';
 
-import { CardLineLabel } from '#/views/im/home/components/card';
+import { CardLineLabel } from '#/views/im/components';
 import {
   buildFacePreviewText,
   formatCallDuration,

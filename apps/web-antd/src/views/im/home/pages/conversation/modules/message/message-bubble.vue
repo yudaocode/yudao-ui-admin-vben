@@ -170,6 +170,8 @@ const voicePlayer = useVoicePlayer(); // 语音点击：托管给 useVoicePlayer
  */
 const voiceKey = Symbol('im-message-bubble-voice');
 const voicePlaying = computed(() => voicePlayer.isPlaying(voiceKey));
+
+/** 播放语音消息 */
 function handleVoiceClick() {
   const url = voicePayload.value?.url;
   if (!url) {

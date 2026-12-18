@@ -68,13 +68,12 @@ export function isNormalMessage(type: number): boolean {
   return ImContentTypeNormals.has(type);
 }
 
-/** IM 媒体内容类型集合：发送依赖本地 File 上传，刷新后 _localFile 丢失即不可恢复 */
 const ImContentTypeMedia: ReadonlySet<number> = new Set([
   ImContentType.FILE,
   ImContentType.IMAGE,
   ImContentType.VIDEO,
   ImContentType.VOICE,
-]);
+]); // 媒体内容类型：发送依赖本地 File，刷新后 _localFile 丢失即不可恢复
 
 /** 判断是否「媒体消息」：图片 / 文件 / 语音 / 视频 */
 export function isMediaMessageType(type: number): boolean {

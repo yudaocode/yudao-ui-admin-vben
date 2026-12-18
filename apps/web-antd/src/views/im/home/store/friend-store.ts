@@ -123,11 +123,10 @@ export const useFriendStore = defineStore('imFriendStore', {
       return (friendUserId: number) => this.getFriendMap.get(friendUserId);
     },
     /** 当前生效的好友列表（过滤掉 DISABLE 软删记录） */
-    getActiveFriendList: (state): Friend[] => {
-      return state.friends.filter(
+    getActiveFriendList: (state): Friend[] =>
+      state.friends.filter(
         (friend) => friend.status !== CommonStatusEnum.DISABLE,
-      );
-    },
+      ),
     /** 当前生效好友的 Lite 视图（PickerPanel / 选人弹窗共用，自带拼音字段供分桶 / 搜索） */
     getActiveFriendLiteList(): FriendLite[] {
       return this.getActiveFriendList.map((friend: Friend) => ({
@@ -816,6 +815,7 @@ export const useFriendStore = defineStore('imFriendStore', {
   },
 });
 
+/** 转换好友响应为本地好友 */
 function convertFriend(vo: ImFriendRespVO): Friend {
   return {
     id: vo.id,
@@ -835,6 +835,7 @@ function convertFriend(vo: ImFriendRespVO): Friend {
   };
 }
 
+/** 转换好友申请响应为本地好友申请 */
 function convertFriendRequest(vo: ImFriendRequestRespVO): FriendRequest {
   return {
     id: vo.id,

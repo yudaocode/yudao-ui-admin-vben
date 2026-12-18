@@ -17,7 +17,7 @@ import { ImContentType } from '@vben/constants';
 import { IconifyIcon as Icon } from '@vben/icons';
 import { formatFileSize, formatSeconds } from '@vben/utils';
 
-import { CardLineLabel } from '#/views/im/home/components/card';
+import { CardLineLabel } from '#/views/im/components';
 import {
   getClientConversationId,
   getFileIconInfo,

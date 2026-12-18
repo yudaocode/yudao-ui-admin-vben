@@ -77,9 +77,10 @@ function ensureGroupRelationVersion(groupId: number): number {
 const pendingGroupInfoFetches = new Map<string, Promise<Group | undefined>>();
 const queuedGroupInfoRefreshes = new Set<string>();
 
-/** fetchGroupMemberList 并发去重表：同一群关系代际共用一个 Promise */
-const pendingMemberFetches = new Map<string, Promise<GroupMember[]>>();
+const pendingMemberFetches = new Map<string, Promise<GroupMember[]>>(); // fetchGroupMemberList 并发去重：同一群关系代际共用一个 Promise
 const queuedMemberRefreshes = new Set<string>();
+
+/** 群成员列表加载去重的键 */
 const pendingMemberKey = (groupId: number, relationVersion: number) =>
   `${groupId}:${relationVersion}`;
 
@@ -93,6 +94,7 @@ const pendingSingleMemberFetches = new Map<
   Promise<GroupMember | null>
 >();
 
+/** 单个群成员加载去重的键 */
 const pendingSingleMemberKey = (
   groupId: number,
   relationVersion: number,
@@ -1556,6 +1558,7 @@ export const useGroupStore = defineStore('imGroupStore', {
   },
 });
 
+/** 转换群响应为本地群 */
 function convertGroup(group: ImGroupRespVO, currentUserId: number): Group {
   return {
     id: group.id,
@@ -1597,6 +1600,7 @@ function convertGroupMessageVO(
   };
 }
 
+/** 转换群成员响应为本地群成员 */
 function convertGroupMember(
   member: ImGroupMemberRespVO,
   groupId: number,

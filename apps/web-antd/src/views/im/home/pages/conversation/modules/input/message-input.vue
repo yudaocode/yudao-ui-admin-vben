@@ -545,8 +545,7 @@ const mentionPosition = ref<{ bottom?: number; top?: number; x: number }>({
 const MENTION_WIDTH = 200;
 const MENTION_MIN_FIT_ABOVE = 120; // 上方剩余空间至少这么多才放上方，否则翻到下方（避免 picker 被视口顶 / 顶部 chat header 切掉）
 
-/** 当前 @ 关键词在 editor 里的范围；onMentionSelect 用它定位删除 + 插入 token */
-let mentionRange: null | Range = null;
+let mentionRange: null | Range = null; // 当前 @ 关键词在 editor 里的范围，onMentionSelect 用它删除关键词并插入 token
 
 /** 关闭浮层 + 清掉 range，避免上次残留的 range 被下一次 onMentionSelect 误用 */
 function closeMention() {
@@ -626,6 +625,7 @@ function onEditorScroll() {
   positionMention(mentionRange.startContainer, mentionRange.startOffset);
 }
 
+/** 选中 @ 成员后插入提及 */
 function onMentionSelect(member: GroupMemberLite) {
   const editor = editorRef.value;
   if (!editor || !mentionRange) {

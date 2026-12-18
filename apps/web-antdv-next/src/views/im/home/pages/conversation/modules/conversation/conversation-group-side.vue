@@ -127,7 +127,6 @@ const displayMembers = computed(() =>
     : visibleMembers.value,
 );
 
-/** 抽屉关闭时清掉成员区临时态（搜索关键字、查看更多展开） */
 watch(visible, (v) => {
   if (!v) {
     searchText.value = '';

@@ -71,7 +71,6 @@ let recordedExtension = '';
 
 const timerText = computed(() => formatSeconds(duration.value));
 
-/** 监听面板显示状态 */
 watch(visible, (v) => {
   if (v) {
     document.addEventListener('click', handleDocumentClick);

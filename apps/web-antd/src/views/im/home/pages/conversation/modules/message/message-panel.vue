@@ -304,6 +304,8 @@ function toggleSide() {
 
 const callPopoverVisible = ref(false); // 私聊通话入口：popover 触发；点 语音 / 视频 直接发起
 const callInviting = ref(false); // 通话发起中
+
+/** 发起单聊音视频通话 */
 async function startPrivateCall(mediaType: number) {
   callPopoverVisible.value = false;
   const conversation = conversationStore.activeConversation;

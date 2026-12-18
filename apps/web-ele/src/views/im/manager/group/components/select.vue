@@ -41,15 +41,14 @@ const selectedItem = ref<ImGroupManagerRespVO>(); // 已选群
 
 const displayLabel = computed(() => selectedItem.value?.name ?? ''); // 输入框显示文本
 
-const showClear = computed(() => {
-  return (
+const showClear = computed(
+  () =>
     props.clearable &&
     !props.disabled &&
     hovering.value &&
     props.modelValue !== null &&
-    props.modelValue !== undefined
-  );
-});
+    props.modelValue !== undefined,
+);
 
 /** 根据编号查询群信息（用于编辑回显） */
 async function resolveItemById(id: number | undefined) {

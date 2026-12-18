@@ -13,7 +13,7 @@ import { formatFileSize, formatSeconds, openSafeUrl } from '@vben/utils';
 
 import { Image } from 'antdv-next';
 
-import { CardLineLabel } from '#/views/im/home/components/card';
+import { CardLineLabel } from '#/views/im/components';
 import {
   buildFacePreviewText,
   formatCallDuration,
