@@ -1,9 +1,9 @@
+<!-- 用户卡券 -->
 <script setup lang="ts">
 import type { UserCouponProperty } from './config';
 
 import { Image } from 'antdv-next';
 
-/** 用户卡券 */
 defineOptions({ name: 'UserCoupon' });
 
 defineProps<{ property: UserCouponProperty }>();

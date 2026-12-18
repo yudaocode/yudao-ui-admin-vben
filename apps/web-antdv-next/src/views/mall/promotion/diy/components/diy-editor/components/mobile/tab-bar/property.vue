@@ -1,3 +1,4 @@
+<!-- 底部导航栏属性面板 -->
 <script setup lang="ts">
 import type { TabBarProperty } from './config';
 
@@ -20,7 +21,6 @@ import Draggable from '#/views/mall/promotion/diy/components/draggable/index.vue
 
 import { component, THEME_LIST } from './config';
 
-/** 底部导航栏属性面板 */
 defineOptions({ name: 'TabBarProperty' });
 
 const props = defineProps<{ modelValue: TabBarProperty }>();

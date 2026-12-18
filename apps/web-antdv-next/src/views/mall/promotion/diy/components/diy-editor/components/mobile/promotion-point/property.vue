@@ -1,3 +1,4 @@
+<!-- 积分商城属性面板 -->
 <script lang="ts" setup>
 import type { PromotionPointProperty } from './config';
 
@@ -23,7 +24,6 @@ import { PointShowcase } from '#/views/mall/promotion/point/components';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 积分商城属性面板 */
 defineOptions({ name: 'PromotionPointProperty' });
 
 const props = defineProps<{ modelValue: PromotionPointProperty }>();

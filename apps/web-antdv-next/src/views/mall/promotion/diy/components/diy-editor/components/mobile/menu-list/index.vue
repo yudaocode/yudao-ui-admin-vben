@@ -1,3 +1,4 @@
+<!-- 列表导航 -->
 <script setup lang="ts">
 import type { MenuListProperty } from './config';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Image } from 'antdv-next';
 
-/** 列表导航 */
 defineOptions({ name: 'MenuList' });
 
 defineProps<{ property: MenuListProperty }>();

@@ -1,3 +1,4 @@
+<!-- 助力列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { BargainHelpRespVO } from '#/api/mall/promotion/bargain/bargain-help';
@@ -11,7 +12,6 @@ import { getBargainHelpPage } from '#/api/mall/promotion/bargain/bargain-help';
 
 import { useHelpGridColumns } from '../data';
 
-/** 助力列表 */
 defineOptions({ name: 'BargainRecordListDialog' });
 
 const recordId = ref<number>();
@@ -38,13 +38,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getBargainHelpPage({
+        query: async ({ page }) =>
+          getBargainHelpPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             recordId: recordId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

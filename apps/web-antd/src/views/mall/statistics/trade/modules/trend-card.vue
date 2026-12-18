@@ -1,3 +1,4 @@
+<!-- 交易趋势 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -32,7 +33,6 @@ import { $t } from '#/locales';
 
 import { getTradeTrendChartOptions } from './trend-chart-options';
 
-/** 交易趋势 */
 defineOptions({ name: 'TradeTrendCard' });
 
 const trendLoading = ref(true); // 交易状态加载中

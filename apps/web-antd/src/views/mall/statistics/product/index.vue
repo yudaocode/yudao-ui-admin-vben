@@ -5,7 +5,6 @@ import { DocAlert, Page } from '@vben/common-ui';
 import ProductRankCard from './modules/rank-card.vue';
 import ProductSummaryCard from './modules/summary-card.vue';
 
-/** 商品统计 */
 defineOptions({ name: 'ProductStatistics' });
 </script>
 

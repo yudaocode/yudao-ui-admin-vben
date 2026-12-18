@@ -1,3 +1,4 @@
+<!-- 商品栏属性面板 -->
 <script setup lang="ts">
 import type { ProductListProperty } from './config';
 
@@ -22,7 +23,6 @@ import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 商品栏属性面板 */
 defineOptions({ name: 'ProductListProperty' });
 
 const props = defineProps<{ modelValue: ProductListProperty }>();

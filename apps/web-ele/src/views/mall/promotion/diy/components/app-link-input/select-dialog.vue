@@ -1,3 +1,4 @@
+<!-- APP 链接选择弹框 -->
 <script lang="ts" setup>
 import type { ButtonInstance, ScrollbarInstance } from 'element-plus';
 
@@ -20,7 +21,6 @@ import { ProductCategorySelect } from '#/views/mall/product/category/components/
 
 import { APP_LINK_GROUP_LIST, APP_LINK_TYPE_ENUM } from './data';
 
-/** APP 链接选择弹框 */
 defineOptions({ name: 'AppLinkSelectDialog' });
 
 const emit = defineEmits<{

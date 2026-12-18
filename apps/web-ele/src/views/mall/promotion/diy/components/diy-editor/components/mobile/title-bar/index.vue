@@ -1,3 +1,4 @@
+<!-- 标题栏 -->
 <script setup lang="ts">
 import type { TitleBarProperty } from './config';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElImage } from 'element-plus';
 
-/** 标题栏 */
 defineOptions({ name: 'TitleBar' });
 
 defineProps<{ property: TitleBarProperty }>();

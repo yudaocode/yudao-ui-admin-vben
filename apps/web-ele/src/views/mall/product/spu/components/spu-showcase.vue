@@ -41,7 +41,6 @@ const canAdd = computed(() => {
   return productSpus.value.length < props.limit;
 });
 
-/** 监听 modelValue 变化，加载商品详情 */
 watch(
   () => props.modelValue,
   async (newValue) => {

@@ -1,3 +1,4 @@
+<!-- 图片展示 -->
 <script setup lang="ts">
 import type { ImageBarProperty } from './config';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Image } from 'ant-design-vue';
 
-/** 图片展示 */
 defineOptions({ name: 'ImageBar' });
 
 defineProps<{ property: ImageBarProperty }>();

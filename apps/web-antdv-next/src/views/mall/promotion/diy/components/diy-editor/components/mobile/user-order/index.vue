@@ -1,9 +1,9 @@
+<!-- 用户订单 -->
 <script setup lang="ts">
 import type { UserOrderProperty } from './config';
 
 import { Image } from 'antdv-next';
 
-/** 用户订单 */
 defineOptions({ name: 'UserOrder' });
 
 /** 定义属性 */

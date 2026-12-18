@@ -1,3 +1,4 @@
+<!-- 弹窗广告 -->
 <script setup lang="ts">
 import type { PopoverProperty } from './config';
 
@@ -7,7 +8,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Image } from 'ant-design-vue';
 
-/** 弹窗广告 */
 defineOptions({ name: 'Popover' });
 
 const props = defineProps<{ property: PopoverProperty }>();

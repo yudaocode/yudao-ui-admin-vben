@@ -1,3 +1,4 @@
+<!-- 会员性别比例卡片 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -15,7 +16,6 @@ import { getMemberSexStatisticsList } from '#/api/mall/statistics/member';
 
 import { getSexChartOptions } from './sex-chart-options';
 
-/** 会员性别比例卡片 */
 defineOptions({ name: 'MemberSexCard' });
 
 const loading = ref(true);

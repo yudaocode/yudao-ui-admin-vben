@@ -1,3 +1,4 @@
+<!-- 悬浮按钮属性面板 -->
 <script setup lang="ts">
 import type { FloatingActionButtonProperty } from './config';
 
@@ -16,7 +17,6 @@ import AppLinkInput from '#/views/mall/promotion/diy/components/app-link-input/i
 import Draggable from '#/views/mall/promotion/diy/components/draggable/index.vue';
 import InputWithColor from '#/views/mall/promotion/diy/components/input-with-color/index.vue';
 
-/** 悬浮按钮属性面板 */
 defineOptions({ name: 'FloatingActionButtonProperty' });
 
 const props = defineProps<{ modelValue: FloatingActionButtonProperty }>();

@@ -1,3 +1,4 @@
+<!-- 商品栏 -->
 <script setup lang="ts">
 import type { ScrollbarInstance } from 'element-plus';
 
@@ -13,7 +14,6 @@ import { ElImage, ElScrollbar } from 'element-plus';
 
 import { getSpuList } from '#/api/mall/product/spu';
 
-/** 商品栏 */
 defineOptions({ name: 'ProductList' });
 
 const props = defineProps<{ property: ProductListProperty }>();
@@ -41,7 +41,6 @@ const scrollbarWidth = ref('100%'); // 滚动条宽度
 const imageSize = ref('0'); // 商品图大小
 const gridTemplateColumns = ref(''); // 商品网格列数
 
-/** 计算布局参数 */
 watch(
   () => [props.property, phoneWidth, spuList.value.length],
   () => {

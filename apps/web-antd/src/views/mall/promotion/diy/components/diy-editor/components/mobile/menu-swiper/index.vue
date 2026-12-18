@@ -1,3 +1,4 @@
+<!-- 菜单导航 -->
 <script setup lang="ts">
 import type { MenuSwiperItemProperty, MenuSwiperProperty } from './config';
 
@@ -5,7 +6,6 @@ import { ref, watch } from 'vue';
 
 import { Carousel, Image } from 'ant-design-vue';
 
-/** 菜单导航 */
 defineOptions({ name: 'MenuSwiper' });
 
 const props = defineProps<{ property: MenuSwiperProperty }>();

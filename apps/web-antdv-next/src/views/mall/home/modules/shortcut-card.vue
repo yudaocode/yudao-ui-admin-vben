@@ -1,3 +1,4 @@
+<!-- 快捷入口卡片 -->
 <script lang="ts" setup>
 import { useRouter } from 'vue-router';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Card } from 'antdv-next';
 
-/** 快捷入口卡片 */
 defineOptions({ name: 'ShortcutCard' });
 
 const router = useRouter();

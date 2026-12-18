@@ -1,9 +1,9 @@
+<!-- 宫格导航 -->
 <script setup lang="ts">
 import type { MenuGridProperty } from './config';
 
 import { Image } from 'ant-design-vue';
 
-/** 宫格导航 */
 defineOptions({ name: 'MenuGrid' });
 
 defineProps<{ property: MenuGridProperty }>();

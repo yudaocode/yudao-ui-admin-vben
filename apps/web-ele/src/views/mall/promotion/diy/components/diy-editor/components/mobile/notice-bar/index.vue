@@ -1,3 +1,4 @@
+<!-- 公告栏 -->
 <script setup lang="ts">
 import type { NoticeBarProperty } from './config';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElCarousel, ElCarouselItem, ElDivider, ElImage } from 'element-plus';
 
-/** 公告栏 */
 defineOptions({ name: 'NoticeBar' });
 
 defineProps<{ property: NoticeBarProperty }>();

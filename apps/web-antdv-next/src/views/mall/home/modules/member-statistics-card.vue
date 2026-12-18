@@ -1,3 +1,4 @@
+<!-- 会员用户统计卡片 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -15,7 +16,6 @@ import { getMemberRegisterCountList } from '#/api/mall/statistics/member';
 
 import { getMemberStatisticsChartOptions } from './member-statistics-chart-options';
 
-/** 会员用户统计卡片 */
 defineOptions({ name: 'MemberStatisticsCard' });
 
 const loading = ref(false);
@@ -72,6 +72,7 @@ async function handleTimeRangeTypeChange() {
   await loadMemberRegisterCountList(beginTime, endTime);
 }
 
+/** 加载会员注册数量统计 */
 async function loadMemberRegisterCountList(beginTime: Dayjs, endTime: Dayjs) {
   loading.value = true;
   try {

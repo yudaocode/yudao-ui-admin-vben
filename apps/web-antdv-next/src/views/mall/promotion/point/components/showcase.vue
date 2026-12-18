@@ -41,7 +41,6 @@ const canAdd = computed(() => {
   return pointActivityList.value.length < props.limit;
 });
 
-/** 监听 modelValue 变化，加载活动详情 */
 watch(
   () => props.modelValue,
   async (newValue) => {

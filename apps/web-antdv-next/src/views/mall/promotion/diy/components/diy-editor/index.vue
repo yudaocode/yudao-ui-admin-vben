@@ -1,3 +1,4 @@
+<!-- 页面装修详情页 -->
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
@@ -35,7 +36,6 @@ import {
 import { component as PAGE_CONFIG_COMPONENT } from './components/mobile/page-config/config';
 import { component as TAB_BAR_COMPONENT } from './components/mobile/tab-bar/config';
 
-/** 页面装修详情页 */
 defineOptions({
   name: 'DiyPageDetail',
   components,
@@ -87,10 +87,7 @@ function normalizeNavigationBarProperty(property: NavigationBarProperty) {
   return navigationBarProperty;
 }
 
-/**
- * 监听传入的页面配置
- * 解析出 pageConfigComponent 页面整体的配置，navigationBarComponent、pageComponents、tabBarComponent 页面上、中、下的配置
- */
+/** 解析传入的页面配置：pageConfigComponent 为页面整体，navigationBarComponent、pageComponents、tabBarComponent 为页面上、中、下的配置 */
 watch(
   () => props.modelValue,
   () => {

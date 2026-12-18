@@ -1,3 +1,4 @@
+<!-- 弹窗广告属性面板 -->
 <script setup lang="ts">
 import type { PopoverProperty } from './config';
 
@@ -14,7 +15,6 @@ import { ImageUpload as UploadImg } from '#/components/upload';
 import AppLinkInput from '#/views/mall/promotion/diy/components/app-link-input/index.vue';
 import Draggable from '#/views/mall/promotion/diy/components/draggable/index.vue';
 
-/** 弹窗广告属性面板 */
 defineOptions({ name: 'PopoverProperty' });
 
 const props = defineProps<{ modelValue: PopoverProperty }>();

@@ -34,6 +34,8 @@ const rewardRule = useVModel(props, 'modelValue', emits);
 const list = ref<GiveCoupon[]>([]); // 选择的优惠券列表
 
 const selectRef = ref<InstanceType<typeof CouponSelect>>(); // 选择优惠券
+
+/** 打开优惠券选择弹窗 */
 function handleSelect() {
   selectRef.value?.open();
 }
@@ -81,7 +83,6 @@ async function initGiveCouponList() {
   });
 }
 
-/** 监听 list 变化，自动同步到 rewardRule */
 watch(
   list,
   (val) => {

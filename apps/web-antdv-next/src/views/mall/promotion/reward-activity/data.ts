@@ -174,11 +174,8 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'Input',
       dependencies: {
         triggerFields: ['productScope'],
-        show: (values) => {
-          return (
-            values.productScope === PromotionProductScopeEnum.CATEGORY.scope
-          );
-        },
+        show: (values) =>
+          values.productScope === PromotionProductScopeEnum.CATEGORY.scope,
       },
       rules: 'required',
     },

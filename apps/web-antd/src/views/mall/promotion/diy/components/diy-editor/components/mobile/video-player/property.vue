@@ -1,3 +1,4 @@
+<!-- 视频播放属性面板 -->
 <script setup lang="ts">
 import type { VideoPlayerProperty } from './config';
 
@@ -11,7 +12,6 @@ import {
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 视频播放属性面板 */
 defineOptions({ name: 'VideoPlayerProperty' });
 
 const props = defineProps<{ modelValue: VideoPlayerProperty }>();

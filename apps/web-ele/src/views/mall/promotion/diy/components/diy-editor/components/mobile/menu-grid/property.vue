@@ -1,3 +1,4 @@
+<!-- 宫格导航属性面板 -->
 <script setup lang="ts">
 import type { MenuGridProperty } from './config';
 
@@ -20,7 +21,6 @@ import InputWithColor from '#/views/mall/promotion/diy/components/input-with-col
 import ComponentContainerProperty from '../../component-container-property.vue';
 import { EMPTY_MENU_GRID_ITEM_PROPERTY } from './config';
 
-/** 宫格导航属性面板 */
 defineOptions({ name: 'MenuGridProperty' });
 
 const props = defineProps<{ modelValue: MenuGridProperty }>();

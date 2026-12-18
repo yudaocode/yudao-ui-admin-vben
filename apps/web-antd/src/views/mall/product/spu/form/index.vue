@@ -340,7 +340,6 @@ function handleChangeSpec() {
   ];
 }
 
-/** 监听 sku form schema 变化，更新表单 */
 watch(
   propertyList,
   () => {

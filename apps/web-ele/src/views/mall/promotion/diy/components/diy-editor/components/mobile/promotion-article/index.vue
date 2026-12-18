@@ -1,3 +1,4 @@
+<!-- 营销文章 -->
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
@@ -7,7 +8,6 @@ import { ref, watch } from 'vue';
 
 import { getArticle } from '#/api/mall/promotion/article';
 
-/** 营销文章 */
 defineOptions({ name: 'PromotionArticle' });
 
 const props = defineProps<{ property: PromotionArticleProperty }>();

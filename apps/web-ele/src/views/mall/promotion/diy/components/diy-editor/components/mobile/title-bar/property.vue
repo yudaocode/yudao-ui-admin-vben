@@ -1,3 +1,4 @@
+<!-- 标题栏属性面板 -->
 <script setup lang="ts">
 import type { TitleBarProperty } from './config';
 
@@ -23,7 +24,6 @@ import InputWithColor from '#/views/mall/promotion/diy/components/input-with-col
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 导航栏属性面板 */
 defineOptions({ name: 'TitleBarProperty' });
 
 const props = defineProps<{ modelValue: TitleBarProperty }>();

@@ -1,3 +1,4 @@
+<!-- 会员终端卡片 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -13,7 +14,6 @@ import { getMemberTerminalStatisticsList } from '#/api/mall/statistics/member';
 
 import { getTerminalChartOptions } from './terminal-chart-options';
 
-/** 会员终端卡片 */
 defineOptions({ name: 'MemberTerminalCard' });
 
 const loading = ref(true);

@@ -1,3 +1,4 @@
+<!-- 优惠券卡片 -->
 <script setup lang="ts">
 import type { CouponCardProperty } from './config';
 
@@ -13,7 +14,6 @@ import {
   CouponValidTerm,
 } from './component';
 
-/** 优惠券卡片 */
 defineOptions({ name: 'CouponCard' });
 
 const props = defineProps<{ property: CouponCardProperty }>();
@@ -24,7 +24,6 @@ const containerRef = ref();
 const scrollbarWidth = ref('100%'); // 滚动条宽度
 const couponWidth = ref(375);
 
-/** 监听优惠券 ID 变化，加载优惠券列表 */
 watch(
   () => props.property.couponIds,
   async () => {
@@ -38,7 +37,6 @@ watch(
   },
 );
 
-/** 计算布局参数 */
 watch(
   () => [props.property, phoneWidth, couponList.value.length],
   () => {

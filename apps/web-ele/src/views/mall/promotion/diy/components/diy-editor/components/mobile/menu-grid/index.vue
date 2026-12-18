@@ -1,9 +1,9 @@
+<!-- 宫格导航 -->
 <script setup lang="ts">
 import type { MenuGridProperty } from './config';
 
 import { ElImage } from 'element-plus';
 
-/** 宫格导航 */
 defineOptions({ name: 'MenuGrid' });
 
 defineProps<{ property: MenuGridProperty }>();

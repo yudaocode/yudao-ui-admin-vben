@@ -1,3 +1,4 @@
+<!-- 运营数据卡片 -->
 <script lang="ts" setup>
 import { onActivated, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,7 +12,6 @@ import { getSpuCount } from '#/api/mall/product/spu';
 import { getWalletRechargePrice } from '#/api/mall/statistics/pay';
 import { getOrderCount } from '#/api/mall/statistics/trade';
 
-/** 运营数据卡片 */
 defineOptions({ name: 'OperationDataCard' });
 
 const router = useRouter();
@@ -86,7 +86,7 @@ function handleClick(routerName: string) {
   router.push({ name: routerName });
 }
 
-/** 激活时 */
+/** 激活时刷新运营数据 */
 onActivated(() => {
   loadOrderData();
   loadProductData();

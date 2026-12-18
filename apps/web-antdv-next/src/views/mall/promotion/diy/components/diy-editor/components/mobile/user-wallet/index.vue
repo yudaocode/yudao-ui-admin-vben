@@ -1,9 +1,9 @@
+<!-- 用户资产 -->
 <script setup lang="ts">
 import type { UserWalletProperty } from './config';
 
 import { Image } from 'antdv-next';
 
-/** 用户资产 */
 defineOptions({ name: 'UserWallet' });
 
 /** 定义属性 */

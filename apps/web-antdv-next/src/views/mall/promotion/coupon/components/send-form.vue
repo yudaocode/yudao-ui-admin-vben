@@ -38,14 +38,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getCouponTemplatePage({
+        query: async ({ page }, formValues) =>
+          getCouponTemplatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             canTakeTypes: [CouponTemplateTakeTypeEnum.ADMIN.type],
-          });
-        },
+          }),
       },
     },
     rowConfig: {

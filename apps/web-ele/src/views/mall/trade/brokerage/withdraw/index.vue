@@ -24,7 +24,6 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** 分销佣金提现 */
 defineOptions({ name: 'BrokerageWithdraw' });
 
 /** 刷新列表 */
@@ -102,13 +101,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageWithdrawPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageWithdrawPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

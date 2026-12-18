@@ -1,3 +1,4 @@
+<!-- 营销文章属性面板 -->
 <script setup lang="ts">
 import type { PromotionArticleProperty } from './config';
 
@@ -12,7 +13,6 @@ import { getArticlePage } from '#/api/mall/promotion/article';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 营销文章属性面板 */
 defineOptions({ name: 'PromotionArticleProperty' });
 
 const props = defineProps<{ modelValue: PromotionArticleProperty }>();

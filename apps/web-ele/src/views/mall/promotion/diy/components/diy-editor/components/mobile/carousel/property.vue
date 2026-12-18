@@ -1,3 +1,4 @@
+<!-- 轮播图属性面板 -->
 <script setup lang="ts">
 import type { CarouselProperty } from './config';
 
@@ -27,7 +28,6 @@ import Draggable from '#/views/mall/promotion/diy/components/draggable/index.vue
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 轮播图属性面板 */
 defineOptions({ name: 'CarouselProperty' });
 
 const props = defineProps<{ modelValue: CarouselProperty }>();

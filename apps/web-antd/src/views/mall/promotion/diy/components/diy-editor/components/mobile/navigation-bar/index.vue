@@ -1,3 +1,4 @@
+<!-- 页面顶部导航栏 -->
 <script setup lang="ts">
 import type { StyleValue } from 'vue';
 
@@ -13,7 +14,6 @@ import appNavbarMp from '#/assets/imgs/diy/app-nav-bar-mp.png';
 
 import SearchBar from '../search-bar/index.vue';
 
-/** 页面顶部导航栏 */
 defineOptions({ name: 'NavigationBar' });
 
 const props = defineProps<{ property: NavigationBarProperty }>();
@@ -32,11 +32,9 @@ const cellList = computed(() =>
     : props.property.otherCells,
 ); // 当前预览的单元格列表
 
-const cellWidth = computed(() => {
-  return props.property._local?.previewMp
-    ? (375 - 80 - 86) / 6
-    : (375 - 90) / 8;
-});
+const cellWidth = computed(() =>
+  props.property._local?.previewMp ? (375 - 80 - 86) / 6 : (375 - 90) / 8,
+);
 
 /** 获取单元格样式 */
 function getCellStyle(cell: NavigationBarCellProperty) {
@@ -47,14 +45,15 @@ function getCellStyle(cell: NavigationBarCellProperty) {
   } as StyleValue;
 }
 
-const getSearchProp = computed(() => (cell: NavigationBarCellProperty) => {
-  return {
-    height: 30,
-    showScan: false,
-    placeholder: cell.placeholder,
-    borderRadius: cell.borderRadius,
-  } as SearchProperty;
-}); // 获取搜索框属性配置
+const getSearchProp = computed(
+  () => (cell: NavigationBarCellProperty) =>
+    ({
+      height: 30,
+      showScan: false,
+      placeholder: cell.placeholder,
+      borderRadius: cell.borderRadius,
+    }) as SearchProperty,
+); // 获取搜索框属性配置
 </script>
 <template>
   <div

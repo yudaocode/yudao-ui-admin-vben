@@ -32,11 +32,9 @@ const emits = defineEmits<{
 
 const formData = useVModel(props, 'modelValue', emits);
 
-const isPriceCondition = computed(() => {
-  return (
-    formData.value?.conditionType === PromotionConditionTypeEnum.PRICE.type
-  );
-});
+const isPriceCondition = computed(
+  () => formData.value?.conditionType === PromotionConditionTypeEnum.PRICE.type,
+);
 
 /** 处理新增 */
 function handleAdd() {

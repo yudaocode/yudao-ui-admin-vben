@@ -1,3 +1,4 @@
+<!-- 拼团属性面板 -->
 <script setup lang="ts">
 import type { PromotionCombinationProperty } from './config';
 
@@ -23,7 +24,6 @@ import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 拼团属性面板 */
 defineOptions({ name: 'PromotionCombinationProperty' });
 
 const props = defineProps<{ modelValue: PromotionCombinationProperty }>();

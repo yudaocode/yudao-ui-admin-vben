@@ -1,3 +1,4 @@
+<!-- 热区属性面板 -->
 <script setup lang="ts">
 import type { HotZoneProperty } from './config';
 
@@ -11,7 +12,6 @@ import { ImageUpload as UploadImg } from '#/components/upload';
 import ComponentContainerProperty from '../../component-container-property.vue';
 import HotZoneEditDialog from './components/hot-zone-edit-dialog/index.vue';
 
-/** 热区属性面板 */
 defineOptions({ name: 'HotZoneProperty' });
 
 const props = defineProps<{ modelValue: HotZoneProperty }>();

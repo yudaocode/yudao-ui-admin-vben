@@ -11,11 +11,11 @@ import type {
   SeckillProductRespVO,
   SeckillProductSaveReqVO,
 } from '#/api/mall/promotion/seckill/seckill-activity';
+import type { RuleConfig } from '#/views/mall/product/spu/components';
 import type {
-  RuleConfig,
   SpuAndSkuListExpose,
   SpuProperty,
-} from '#/views/mall/product/spu/components';
+} from '#/views/mall/promotion/components';
 
 import { computed, ref } from 'vue';
 
@@ -33,10 +33,8 @@ import {
   updateSeckillActivity,
 } from '#/api/mall/promotion/seckill/seckill-activity';
 import { $t } from '#/locales';
-import {
-  SpuAndSkuList,
-  SpuSkuSelect,
-} from '#/views/mall/product/spu/components';
+import { SpuSkuSelect } from '#/views/mall/product/spu/components';
+import { SpuAndSkuList } from '#/views/mall/promotion/components';
 import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';

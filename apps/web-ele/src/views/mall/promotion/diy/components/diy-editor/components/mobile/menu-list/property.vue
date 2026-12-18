@@ -1,3 +1,4 @@
+<!-- 列表导航属性面板 -->
 <script setup lang="ts">
 import type { MenuListProperty } from './config';
 
@@ -12,7 +13,6 @@ import InputWithColor from '#/views/mall/promotion/diy/components/input-with-col
 import ComponentContainerProperty from '../../component-container-property.vue';
 import { EMPTY_MENU_LIST_ITEM_PROPERTY } from './config';
 
-/** 列表导航属性面板 */
 defineOptions({ name: 'MenuListProperty' });
 
 const props = defineProps<{ modelValue: MenuListProperty }>();

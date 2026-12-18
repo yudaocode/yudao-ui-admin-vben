@@ -1,3 +1,4 @@
+<!-- 秒杀卡片 -->
 <script setup lang="ts">
 import type { PromotionSeckillProperty } from './config';
 
@@ -13,7 +14,6 @@ import { Image } from 'ant-design-vue';
 import { getSpuList } from '#/api/mall/product/spu';
 import { getSeckillActivityListByIds } from '#/api/mall/promotion/seckill/seckill-activity';
 
-/** 秒杀卡片 */
 defineOptions({ name: 'PromotionSeckill' });
 const props = defineProps<{ property: PromotionSeckillProperty }>();
 

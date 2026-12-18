@@ -1,3 +1,4 @@
+<!-- 秒杀属性面板 -->
 <script setup lang="ts">
 import type { PromotionSeckillProperty } from './config';
 
@@ -23,7 +24,6 @@ import { SeckillShowcase } from '#/views/mall/promotion/seckill/components';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 秒杀属性面板 */
 defineOptions({ name: 'PromotionSeckillProperty' });
 
 const props = defineProps<{ modelValue: PromotionSeckillProperty }>();

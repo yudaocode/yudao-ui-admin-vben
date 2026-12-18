@@ -56,15 +56,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAfterSalePage({
+        query: async ({ page }, formValues) =>
+          getAfterSalePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             status:
               statusTab.value === '0' ? undefined : Number(statusTab.value),
-          });
-        },
+          }),
       },
     },
     rowConfig: {

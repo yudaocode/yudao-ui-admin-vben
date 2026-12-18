@@ -11,9 +11,11 @@ import type {
 import type {
   PropertyAndValues,
   RuleConfig,
+} from '#/views/mall/product/spu/components';
+import type {
   SpuAndSkuListExpose,
   SpuProperty,
-} from '#/views/mall/product/spu/components';
+} from '#/views/mall/promotion/components';
 
 import { computed, ref } from 'vue';
 
@@ -38,10 +40,8 @@ import {
   updateDiscountActivity,
 } from '#/api/mall/promotion/discount/discount-activity';
 import { $t } from '#/locales';
-import {
-  SpuAndSkuList,
-  SpuSkuSelect,
-} from '#/views/mall/product/spu/components';
+import { SpuSkuSelect } from '#/views/mall/product/spu/components';
+import { SpuAndSkuList } from '#/views/mall/promotion/components';
 import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';

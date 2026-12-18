@@ -1,10 +1,10 @@
+<!-- 带颜色选择器输入框 -->
 <script lang="ts" setup>
 import { PREDEFINE_COLORS } from '@vben/constants';
 
 import { useVModels } from '@vueuse/core';
 import { ElColorPicker, ElInput } from 'element-plus';
 
-/** 带颜色选择器输入框 */
 defineOptions({ name: 'InputWithColor' });
 
 const props = withDefaults(

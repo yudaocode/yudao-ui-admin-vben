@@ -1,9 +1,9 @@
+<!-- 用户订单 -->
 <script setup lang="ts">
 import type { UserOrderProperty } from './config';
 
 import { Image } from 'ant-design-vue';
 
-/** 用户订单 */
 defineOptions({ name: 'UserOrder' });
 
 /** 定义属性 */

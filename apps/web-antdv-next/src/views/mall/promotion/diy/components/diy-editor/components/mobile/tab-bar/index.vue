@@ -1,3 +1,4 @@
+<!-- 页面底部导航栏 -->
 <script setup lang="ts">
 import type { TabBarProperty } from './config';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Image } from 'antdv-next';
 
-/** 页面底部导航栏 */
 defineOptions({ name: 'TabBar' });
 
 defineProps<{ property: TabBarProperty }>();

@@ -1,9 +1,9 @@
+<!-- 视频播放 -->
 <script setup lang="ts">
 import type { VideoPlayerProperty } from './config';
 
 import { Image } from 'antdv-next';
 
-/** 视频播放 */
 defineOptions({ name: 'VideoPlayer' });
 
 defineProps<{ property: VideoPlayerProperty }>();

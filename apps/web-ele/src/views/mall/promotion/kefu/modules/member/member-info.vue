@@ -26,6 +26,8 @@ const productBrowsingHistoryRef =
   ref<InstanceType<typeof ProductBrowsingHistory>>(); // tab 切换
 const orderBrowsingHistoryRef =
   ref<InstanceType<typeof OrderBrowsingHistory>>();
+
+/** 切换标签页并加载对应记录 */
 async function handleClick(tab: string) {
   activeTab.value = tab;
   await nextTick();
@@ -75,6 +77,8 @@ async function loadMore() {
 }
 
 const conversation = ref<KeFuConversationRespVO>({} as KeFuConversationRespVO); // 用户会话
+
+/** 打开会话时加载会员历史记录 */
 async function initHistory(val: KeFuConversationRespVO) {
   activeTab.value = '会员信息';
   conversation.value = val;
@@ -102,6 +106,7 @@ const WALLET_INIT_DATA = {
 } as PayWalletRespVO;
 const wallet = ref<PayWalletRespVO>(WALLET_INIT_DATA);
 
+/** 加载会员钱包 */
 async function getUserWallet() {
   if (!conversation.value.userId) {
     wallet.value = WALLET_INIT_DATA;
@@ -114,6 +119,8 @@ async function getUserWallet() {
 
 const loading = ref(true);
 const user = ref<MemberUserRespVO>({} as MemberUserRespVO);
+
+/** 加载会员信息 */
 async function getUserData() {
   loading.value = true;
   try {

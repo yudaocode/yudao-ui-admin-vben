@@ -10,11 +10,11 @@ import type {
   PointProductRespVO,
   PointProductSaveReqVO,
 } from '#/api/mall/promotion/point';
+import type { RuleConfig } from '#/views/mall/product/spu/components';
 import type {
-  RuleConfig,
   SpuAndSkuListExpose,
   SpuProperty,
-} from '#/views/mall/product/spu/components';
+} from '#/views/mall/promotion/components';
 
 import { computed, ref } from 'vue';
 
@@ -32,10 +32,8 @@ import {
   updatePointActivity,
 } from '#/api/mall/promotion/point';
 import { $t } from '#/locales';
-import {
-  SpuAndSkuList,
-  SpuSkuSelect,
-} from '#/views/mall/product/spu/components';
+import { SpuSkuSelect } from '#/views/mall/product/spu/components';
+import { SpuAndSkuList } from '#/views/mall/promotion/components';
 import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';

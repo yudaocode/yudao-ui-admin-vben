@@ -1,3 +1,4 @@
+<!-- 公告栏属性面板 -->
 <script setup lang="ts">
 import type { NoticeBarProperty } from './config';
 
@@ -11,7 +12,6 @@ import Draggable from '#/views/mall/promotion/diy/components/draggable/index.vue
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 公告栏属性面板 */
 defineOptions({ name: 'NoticeBarProperty' });
 
 const props = defineProps<{ modelValue: NoticeBarProperty }>();

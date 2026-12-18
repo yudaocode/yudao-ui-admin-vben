@@ -1,3 +1,4 @@
+<!-- 组件库：目前左侧的【基础组件】、【图文组件】部分 -->
 <script setup lang="ts">
 import type { DiyComponent, DiyComponentLibrary } from '../util';
 
@@ -11,7 +12,6 @@ import draggable from 'vuedraggable';
 
 import { componentConfigs } from './mobile/index';
 
-/** 组件库：目前左侧的【基础组件】、【图文组件】部分 */
 defineOptions({ name: 'ComponentLibrary' });
 
 const props = defineProps<{
@@ -21,7 +21,7 @@ const props = defineProps<{
 const groups = ref<any[]>([]); // 组件分组
 const extendGroups = ref<string[]>([]); // 展开的折叠面板
 
-/** 监听 list 属性，按照 DiyComponentLibrary 的 name 分组 */
+/** 按 DiyComponentLibrary 的 name 分组 */
 watch(
   () => props.list,
   () => {

@@ -1,3 +1,4 @@
+<!-- 用户卡券属性面板 -->
 <script setup lang="ts">
 import type { UserCouponProperty } from './config';
 
@@ -5,7 +6,6 @@ import { useVModel } from '@vueuse/core';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 用户卡券属性面板 */
 defineOptions({ name: 'UserCouponProperty' });
 
 const props = defineProps<{ modelValue: UserCouponProperty }>();

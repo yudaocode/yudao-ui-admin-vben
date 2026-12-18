@@ -1,16 +1,20 @@
 <script generic="T extends ProductSpuRespVO" lang="ts" setup>
-import type { ProductSpuRespVO, RuleConfig, SpuProperty } from './type';
+import type { SpuProperty } from './type';
+
+import type {
+  ProductSpuRespVO,
+  RuleConfig,
+} from '#/views/mall/product/spu/components';
 
 import { ref, watch } from 'vue';
 
 import { confirm } from '@vben/common-ui';
 import { formatFenToYuan } from '@vben/utils';
 
-import { Button, Image } from 'antdv-next';
+import { ElButton, ElImage } from 'element-plus';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
-
-import SkuList from './sku-list.vue';
+import { SkuList } from '#/views/mall/product/spu/components';
 
 defineOptions({ name: 'PromotionSpuAndSkuList' });
 
@@ -67,7 +71,6 @@ async function deleteSpu(spuId: number) {
   }
 }
 
-/** 将传进来的值赋值给 spuData */
 watch(
   () => props.spuList,
   (data) => {
@@ -82,7 +85,6 @@ watch(
   },
 );
 
-/** 将传进来的值赋值给 spuPropertyList */
 watch(
   () => props.spuPropertyListP,
   (data) => {
@@ -135,11 +137,14 @@ defineExpose({ getSkuConfigs });
     <VxeColumn field="id" align="center" title="商品编号" min-width="30" />
     <VxeColumn title="商品图" min-width="80">
       <template #default="{ row }">
-        <Image
+        <ElImage
           v-if="row.picUrl"
           :src="row.picUrl"
-          class="!h-[30px] !w-[30px] cursor-pointer"
-          :preview="true"
+          class="h-[30px] w-[30px] cursor-pointer"
+          :preview-src-list="[row.picUrl]"
+          :preview-teleported="true"
+          :z-index="3000"
+          fit="cover"
         />
       </template>
     </VxeColumn>
@@ -163,7 +168,7 @@ defineExpose({ getSkuConfigs });
       min-width="90"
     >
       <template #default="{ row }">
-        <Button type="link" danger @click="deleteSpu(row.id)"> 删除</Button>
+        <ElButton type="danger" link @click="deleteSpu(row.id)">删除</ElButton>
       </template>
     </VxeColumn>
   </VxeTable>

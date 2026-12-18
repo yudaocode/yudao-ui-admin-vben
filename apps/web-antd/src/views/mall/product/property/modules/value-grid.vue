@@ -69,14 +69,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getPropertyValuePage({
+        query: async ({ page }, formValues) =>
+          getPropertyValuePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             propertyId: props.propertyId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -90,7 +89,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<ProductPropertyValueRespVO>,
 });
 
-/** 属性编号变化时，按该属性重新查询 */
 watch(
   () => props.propertyId,
   async (newPropertyId) => {

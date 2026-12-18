@@ -14,7 +14,6 @@ import { getTradeSummaryComparison } from '#/api/mall/statistics/trade';
 
 import TradeTrendCard from './modules/trend-card.vue';
 
-/** 交易统计 */
 defineOptions({ name: 'TradeStatistics' });
 
 const loading = ref(true);

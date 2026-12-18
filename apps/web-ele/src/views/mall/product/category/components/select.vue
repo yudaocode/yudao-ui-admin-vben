@@ -1,3 +1,4 @@
+<!-- 商品分类选择组件 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 
@@ -7,7 +8,6 @@ import { ElTreeSelect } from 'element-plus';
 
 import { getCategoryList } from '#/api/mall/product/category';
 
-/** 商品分类选择组件 */
 defineOptions({ name: 'ProductCategorySelect' });
 
 const props = defineProps({

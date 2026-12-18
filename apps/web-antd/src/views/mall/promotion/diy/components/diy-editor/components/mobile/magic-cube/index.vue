@@ -1,3 +1,4 @@
+<!-- 广告魔方 -->
 <script setup lang="ts">
 import type { MagicCubeProperty } from './config';
 
@@ -7,7 +8,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Image } from 'ant-design-vue';
 
-/** 广告魔方 */
 defineOptions({ name: 'MagicCube' });
 
 const props = defineProps<{ property: MagicCubeProperty }>();

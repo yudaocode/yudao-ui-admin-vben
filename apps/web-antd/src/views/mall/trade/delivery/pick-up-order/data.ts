@@ -12,6 +12,8 @@ import { getRangePickerDefaultProps } from '#/utils';
 
 const userStore = useUserStore(); // 关联数据
 const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([]);
+
+/** 加载当前用户可核销的自提门店 */
 export async function loadPickUpStoreList() {
   const stores = await getSimpleDeliveryPickUpStoreList();
   const userId = userStore.userInfo?.id;
@@ -128,12 +130,9 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       field: 'pickUpStoreId',
       title: '核销门店',
       minWidth: 160,
-      formatter: ({ row }) => {
-        return (
-          pickUpStoreList.value.find((item) => item.id === row.pickUpStoreId)
-            ?.name || ''
-        );
-      },
+      formatter: ({ row }) =>
+        pickUpStoreList.value.find((item) => item.id === row.pickUpStoreId)
+          ?.name || '',
     },
     {
       field: 'payStatus',

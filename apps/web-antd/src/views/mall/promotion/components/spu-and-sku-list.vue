@@ -1,5 +1,10 @@
 <script generic="T extends ProductSpuRespVO" lang="ts" setup>
-import type { ProductSpuRespVO, RuleConfig, SpuProperty } from './type';
+import type { SpuProperty } from './type';
+
+import type {
+  ProductSpuRespVO,
+  RuleConfig,
+} from '#/views/mall/product/spu/components';
 
 import { ref, watch } from 'vue';
 
@@ -9,8 +14,7 @@ import { formatFenToYuan } from '@vben/utils';
 import { Button, Image } from 'ant-design-vue';
 
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
-
-import SkuList from './sku-list.vue';
+import { SkuList } from '#/views/mall/product/spu/components';
 
 defineOptions({ name: 'PromotionSpuAndSkuList' });
 
@@ -67,7 +71,6 @@ async function deleteSpu(spuId: number) {
   }
 }
 
-/** 将传进来的值赋值给 spuData */
 watch(
   () => props.spuList,
   (data) => {
@@ -82,7 +85,6 @@ watch(
   },
 );
 
-/** 将传进来的值赋值给 spuPropertyList */
 watch(
   () => props.spuPropertyListP,
   (data) => {

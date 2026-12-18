@@ -1,3 +1,4 @@
+<!-- 导航栏单元格属性面板 -->
 <script lang="ts" setup>
 import type { NavigationBarCellProperty } from '../config';
 
@@ -23,7 +24,6 @@ import AppLinkInput from '#/views/mall/promotion/diy/components/app-link-input/i
 import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.vue';
 import MagicCubeEditor from '#/views/mall/promotion/diy/components/magic-cube-editor/index.vue';
 
-/** 导航栏单元格属性面板 */
 defineOptions({ name: 'NavigationBarCellProperty' });
 
 const props = withDefaults(

@@ -1,3 +1,4 @@
+<!-- 优惠券卡片属性面板 -->
 <script setup lang="ts">
 import type { CouponCardProperty } from './config';
 
@@ -33,7 +34,6 @@ import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 优惠券卡片属性面板 */
 defineOptions({ name: 'CouponCardProperty' });
 
 const props = defineProps<{ modelValue: CouponCardProperty }>();
@@ -62,7 +62,6 @@ function handleCouponSelect(selectedCoupons: CouponTemplateRespVO[]) {
   formData.value.couponIds = selectedCoupons.map((coupon) => coupon.id);
 }
 
-/** 监听优惠券 ID 变化，加载优惠券列表 */
 watch(
   () => formData.value.couponIds,
   async () => {

@@ -1,3 +1,4 @@
+<!-- 积分商城卡片 -->
 <script lang="ts" setup>
 import type { PromotionPointProperty } from './config';
 
@@ -21,7 +22,6 @@ interface SpuExtensionWithPoint extends ProductSpuRespVO {
   pointPrice: number; // 兑换金额，单位：分
 }
 
-/** 积分商城卡片 */
 defineOptions({ name: 'PromotionPoint' });
 
 const props = defineProps<{ property: PromotionPointProperty }>();

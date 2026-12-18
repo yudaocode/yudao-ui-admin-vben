@@ -23,14 +23,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBrokerageUserPage({
+        query: async ({ page }, formValues) =>
+          getBrokerageUserPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             bindUserId: modalApi.getData()!.id,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

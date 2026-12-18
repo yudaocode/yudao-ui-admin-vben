@@ -1,9 +1,9 @@
+<!-- 视频播放 -->
 <script setup lang="ts">
 import type { VideoPlayerProperty } from './config';
 
 import { ElImage } from 'element-plus';
 
-/** 视频播放 */
 defineOptions({ name: 'VideoPlayer' });
 
 defineProps<{ property: VideoPlayerProperty }>();

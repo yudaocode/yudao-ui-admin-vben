@@ -1,3 +1,4 @@
+<!-- 广告魔方属性面板 -->
 <script setup lang="ts">
 import type { MagicCubeProperty } from './config';
 
@@ -12,7 +13,6 @@ import MagicCubeEditor from '#/views/mall/promotion/diy/components/magic-cube-ed
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 广告魔方属性面板 */
 defineOptions({ name: 'MagicCubeProperty' });
 
 const props = defineProps<{ modelValue: MagicCubeProperty }>();

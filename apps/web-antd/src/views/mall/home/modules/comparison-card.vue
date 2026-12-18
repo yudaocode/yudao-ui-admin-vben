@@ -1,3 +1,4 @@
+<!-- 交易对照卡片 -->
 <script lang="ts" setup>
 import { computed } from 'vue';
 
@@ -6,7 +7,6 @@ import { formatDecimal, formatPercent } from '@vben/utils';
 
 import { Card, Tag } from 'ant-design-vue';
 
-/** 交易对照卡片 */
 defineOptions({ name: 'ComparisonCard' });
 
 const props = withDefaults(defineProps<Props>(), {

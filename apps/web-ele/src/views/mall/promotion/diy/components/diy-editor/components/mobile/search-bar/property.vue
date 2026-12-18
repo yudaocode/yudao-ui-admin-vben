@@ -1,3 +1,4 @@
+<!-- 搜索框属性面板 -->
 <script setup lang="ts">
 import type { SearchProperty } from './config';
 
@@ -24,7 +25,6 @@ import Draggable from '#/views/mall/promotion/diy/components/draggable/index.vue
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 搜索框属性面板 */
 defineOptions({ name: 'SearchProperty' });
 
 const props = defineProps<{ modelValue: SearchProperty }>();
@@ -33,7 +33,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: SearchProperty] }>();
 
 const formData = useVModel(props, 'modelValue', emit);
 
-/** 监听热词数组变化 */
 watch(
   () => formData.value.hotKeywords,
   (newVal) => {

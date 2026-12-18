@@ -1,3 +1,4 @@
+<!-- 商品排行 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -14,7 +15,6 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getProductStatisticsRankPage } from '#/api/mall/statistics/product';
 import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
-/** 商品排行 */
 defineOptions({ name: 'ProductRankCard' });
 
 const searchTimes = ref<string[]>([]);
@@ -106,14 +106,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page, sorts }) => {
-          return await getProductStatisticsRankPage({
+        query: async ({ page, sorts }) =>
+          getProductStatisticsRankPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             times: searchTimes.value.length > 0 ? searchTimes.value : undefined,
             ...buildSortingField(sorts),
-          });
-        },
+          }),
       },
       sort: true,
     },

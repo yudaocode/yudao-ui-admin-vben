@@ -1,3 +1,4 @@
+<!-- 交易量趋势 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -16,7 +17,6 @@ import { getOrderCountTrendComparison } from '#/api/mall/statistics/trade';
 
 import { getTradeTrendChartOptions } from './trade-trend-chart-options';
 
-/** 交易量趋势 */
 defineOptions({ name: 'TradeTrendCard' });
 
 const loading = ref(false);

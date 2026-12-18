@@ -1,3 +1,4 @@
+<!-- 菜单导航属性面板 -->
 <script setup lang="ts">
 import type { MenuSwiperProperty } from './config';
 
@@ -22,7 +23,6 @@ import InputWithColor from '#/views/mall/promotion/diy/components/input-with-col
 import ComponentContainerProperty from '../../component-container-property.vue';
 import { EMPTY_MENU_SWIPER_ITEM_PROPERTY } from './config';
 
-/** 菜单导航属性面板 */
 defineOptions({ name: 'MenuSwiperProperty' });
 
 const props = defineProps<{ modelValue: MenuSwiperProperty }>();

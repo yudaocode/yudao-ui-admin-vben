@@ -1,3 +1,4 @@
+<!-- 会员地域分布卡片 -->
 <script lang="ts" setup>
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
@@ -14,7 +15,6 @@ import { getMemberAreaStatisticsList } from '#/api/mall/statistics/member';
 
 import { getAreaChartOptions, getAreaTableColumns } from './area-chart-options';
 
-/** 会员地域分布卡片 */
 defineOptions({ name: 'MemberAreaCard' });
 
 const loading = ref(true);

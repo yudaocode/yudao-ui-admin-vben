@@ -1,3 +1,4 @@
+<!-- 商品卡片 -->
 <script setup lang="ts">
 import type { ProductCardProperty } from './config';
 
@@ -11,7 +12,6 @@ import { Image } from 'ant-design-vue';
 
 import { getSpuList } from '#/api/mall/product/spu';
 
-/** 商品卡片 */
 defineOptions({ name: 'ProductCard' });
 
 const props = defineProps<{ property: ProductCardProperty }>();

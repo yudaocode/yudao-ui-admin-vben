@@ -26,7 +26,9 @@ const { replaceEmoji } = useEmoji();
 const activeConversationId = ref(-1);
 const collapse = ref(false);
 
-const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>()); // 计算消息最后发送时间距离现在过去了多久
+const lastMessageTimeMap = ref<Map<number, string>>(new Map<number, string>());
+
+/** 计算各会话最后一条消息距现在的相对时间 */
 function calculationLastMessageTime() {
   kefuStore.getConversationList?.forEach((item) => {
     lastMessageTimeMap.value.set(
@@ -129,7 +131,6 @@ async function deleteConversationFn() {
   });
 }
 
-/** 监听右键菜单的显示状态，添加点击事件监听器 */
 watch(showRightMenu, (val) => {
   if (val) {
     document.body.addEventListener('click', closeRightMenu);

@@ -1,3 +1,4 @@
+<!-- 商品概况 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -32,7 +33,6 @@ import { $t } from '#/locales';
 
 import { getProductSummaryChartOptions } from './summary-chart-options';
 
-/** 商品概况 */
 defineOptions({ name: 'ProductSummaryCard' });
 
 const trendLoading = ref(true); // 商品状态加载中

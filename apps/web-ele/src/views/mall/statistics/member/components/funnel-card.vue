@@ -1,3 +1,4 @@
+<!-- 会员概览卡片 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -10,7 +11,6 @@ import { ElCard } from 'element-plus';
 import { getMemberAnalyse } from '#/api/mall/statistics/member';
 import { ShortcutDateRangePicker } from '#/components/shortcut-date-range-picker';
 
-/** 会员概览卡片 */
 defineOptions({ name: 'MemberFunnelCard' });
 
 const loading = ref(false);

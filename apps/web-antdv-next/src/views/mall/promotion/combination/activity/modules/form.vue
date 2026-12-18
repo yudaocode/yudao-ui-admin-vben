@@ -10,11 +10,11 @@ import type {
   CombinationProductRespVO,
   CombinationProductSaveReqVO,
 } from '#/api/mall/promotion/combination/combination-activity';
+import type { RuleConfig } from '#/views/mall/product/spu/components';
 import type {
-  RuleConfig,
   SpuAndSkuListExpose,
   SpuProperty,
-} from '#/views/mall/product/spu/components';
+} from '#/views/mall/promotion/components';
 
 import { computed, ref } from 'vue';
 
@@ -32,10 +32,8 @@ import {
   updateCombinationActivity,
 } from '#/api/mall/promotion/combination/combination-activity';
 import { $t } from '#/locales';
-import {
-  SpuAndSkuList,
-  SpuSkuSelect,
-} from '#/views/mall/product/spu/components';
+import { SpuSkuSelect } from '#/views/mall/product/spu/components';
+import { SpuAndSkuList } from '#/views/mall/promotion/components';
 import { getPropertyList } from '#/views/mall/utils';
 
 import { useFormSchema } from '../data';

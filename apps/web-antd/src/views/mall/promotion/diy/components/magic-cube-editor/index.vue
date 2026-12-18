@@ -61,7 +61,6 @@ const actualCubeSize = computed(() => {
   );
 }); // 实际方块大小：面板宽度不够时按列数等分，方块和热区都按它定位
 
-/** 监听行数、列数变化 */
 watch(
   () => [props.rows, props.cols],
   () => {
@@ -84,7 +83,6 @@ watch(
 
 const hotAreas = ref<Rect[]>([]); // 热区列表
 
-/** 初始化热区 */
 watch(
   () => props.modelValue,
   () => (hotAreas.value = props.modelValue || []),

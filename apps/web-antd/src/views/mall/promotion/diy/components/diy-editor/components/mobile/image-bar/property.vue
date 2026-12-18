@@ -1,3 +1,4 @@
+<!-- 图片展示属性面板 -->
 <script setup lang="ts">
 import type { ImageBarProperty } from './config';
 
@@ -9,7 +10,6 @@ import AppLinkInput from '#/views/mall/promotion/diy/components/app-link-input/i
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 图片展示属性面板 */
 defineOptions({ name: 'ImageBarProperty' });
 
 const props = defineProps<{ modelValue: ImageBarProperty }>();

@@ -1,3 +1,4 @@
+<!-- 分割线属性面板 -->
 <script setup lang="ts">
 import type { DividerProperty } from './config';
 
@@ -15,7 +16,6 @@ import {
 
 import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.vue';
 
-/** 分割线属性面板 */
 defineOptions({ name: 'DividerProperty' });
 
 const props = defineProps<{ modelValue: DividerProperty }>();

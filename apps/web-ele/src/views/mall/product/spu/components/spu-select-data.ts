@@ -148,13 +148,10 @@ export function useSkuGridColumns(): VxeGridProps['columns'] {
       title: '规格',
       minWidth: 120,
       align: 'center',
-      formatter: ({ cellValue }) => {
-        return (
-          cellValue
-            ?.map((p: ProductSkuSavePropertyReqVO) => p.valueName)
-            ?.join(' ') ?? ''
-        );
-      },
+      formatter: ({ cellValue }) =>
+        cellValue
+          ?.map((p: ProductSkuSavePropertyReqVO) => p.valueName)
+          ?.join(' ') ?? '',
     },
     {
       field: 'price',

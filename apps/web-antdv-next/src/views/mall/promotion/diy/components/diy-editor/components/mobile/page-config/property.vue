@@ -1,3 +1,4 @@
+<!-- 页面设置属性面板 -->
 <script setup lang="ts">
 import type { PageConfigProperty } from './config';
 
@@ -7,7 +8,6 @@ import { Form, FormItem, TextArea } from 'antdv-next';
 import { ImageUpload as UploadImg } from '#/components/upload';
 import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.vue';
 
-/** 页面设置属性面板 */
 defineOptions({ name: 'PageConfigProperty' });
 
 const props = defineProps<{ modelValue: PageConfigProperty }>();

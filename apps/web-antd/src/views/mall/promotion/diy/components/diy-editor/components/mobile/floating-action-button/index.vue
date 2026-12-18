@@ -1,3 +1,4 @@
+<!-- 悬浮按钮 -->
 <script setup lang="ts">
 import type { FloatingActionButtonProperty } from './config';
 
@@ -7,7 +8,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Image } from 'ant-design-vue';
 
-/** 悬浮按钮 */
 defineOptions({ name: 'FloatingActionButton' });
 
 /** 定义属性 */
@@ -20,6 +20,7 @@ function handleToggleFab() {
   expanded.value = !expanded.value;
 }
 
+/** 点击后收起按钮 */
 function handleActive() {
   expanded.value = false;
 }

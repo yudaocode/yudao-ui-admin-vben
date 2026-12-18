@@ -1,3 +1,4 @@
+<!-- 轮播图 -->
 <script setup lang="ts">
 import type { CarouselProperty } from './config';
 
@@ -7,7 +8,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Carousel, Image } from 'ant-design-vue';
 
-/** 轮播图 */
 defineOptions({ name: 'Carousel' });
 
 defineProps<{ property: CarouselProperty }>();

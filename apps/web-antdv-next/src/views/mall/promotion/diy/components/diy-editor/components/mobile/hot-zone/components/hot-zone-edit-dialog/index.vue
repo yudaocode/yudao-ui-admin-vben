@@ -1,3 +1,4 @@
+<!-- 热区编辑对话框 -->
 <script setup lang="ts">
 import type { HotZoneItemProperty } from '../../config';
 import type { ControlDot } from './controller';
@@ -22,7 +23,6 @@ import {
   zoomOut,
 } from './controller';
 
-/** 热区编辑对话框 */
 defineOptions({ name: 'HotZoneEditDialog' });
 
 const props = defineProps({

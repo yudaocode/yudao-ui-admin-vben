@@ -34,13 +34,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getCombinationRecordPage({
+        query: async ({ page }) =>
+          getCombinationRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             headId: headId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

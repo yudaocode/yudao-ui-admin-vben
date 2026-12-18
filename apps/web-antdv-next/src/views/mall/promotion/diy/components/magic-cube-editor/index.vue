@@ -47,7 +47,6 @@ type Cube = {
 
 const cubes = ref<Cube[][]>([]); // 魔方矩阵：所有的方块
 
-/** 监听行数、列数变化 */
 watch(
   () => [props.rows, props.cols],
   () => {
@@ -70,7 +69,6 @@ watch(
 
 const hotAreas = ref<Rect[]>([]); // 热区列表
 
-/** 初始化热区 */
 watch(
   () => props.modelValue,
   () => (hotAreas.value = props.modelValue || []),

@@ -78,6 +78,7 @@ function createEmptySku(): SkuRow {
   };
 }
 
+/** 格式化金额，空值显示 0.00 */
 function formatDetailMoney(value: null | number | string | undefined) {
   return formatYuan(value ?? 0) || '0.00';
 }
@@ -153,7 +154,6 @@ function handleRadioChange({ row }: { row: SkuRow }) {
   emit('selectionChange', [row]);
 }
 
-/** 将传进来的值赋值给 skuList */
 watch(
   () => props.propFormData,
   (data) => {
@@ -254,7 +254,6 @@ function build(
   }
 }
 
-/** 监听属性列表，生成相关参数和表头 */
 watch(
   () => props.propertyList as PropertyAndValues[],
   (propertyList: PropertyAndValues[]) => {

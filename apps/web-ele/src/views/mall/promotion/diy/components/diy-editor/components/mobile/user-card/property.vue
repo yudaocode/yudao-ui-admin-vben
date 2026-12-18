@@ -1,3 +1,4 @@
+<!-- 用户卡片属性面板 -->
 <script setup lang="ts">
 import type { UserCardProperty } from './config';
 
@@ -5,7 +6,6 @@ import { useVModel } from '@vueuse/core';
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 用户卡片属性面板 */
 defineOptions({ name: 'UserCardProperty' });
 
 const props = defineProps<{ modelValue: UserCardProperty }>();

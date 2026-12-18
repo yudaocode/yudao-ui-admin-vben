@@ -1,9 +1,9 @@
+<!-- 颜色输入框 -->
 <script setup lang="ts">
 import { computed } from 'vue';
 
 import { Input } from 'ant-design-vue';
 
-/** 颜色输入框 */
 defineOptions({ name: 'ColorInput' });
 
 const props = withDefaults(

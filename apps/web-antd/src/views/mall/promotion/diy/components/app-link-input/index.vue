@@ -1,3 +1,4 @@
+<!-- APP 链接输入框 -->
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 
@@ -5,7 +6,6 @@ import { Button, Input } from 'ant-design-vue';
 
 import AppLinkSelectDialog from './select-dialog.vue';
 
-/** APP 链接输入框 */
 defineOptions({ name: 'AppLinkInput' });
 
 const props = withDefaults(

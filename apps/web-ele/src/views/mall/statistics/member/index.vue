@@ -15,7 +15,6 @@ import { MemberFunnelCard, MemberTerminalCard } from './components';
 import MemberAreaCard from './modules/area-card.vue';
 import MemberSexCard from './modules/sex-card.vue';
 
-/** 会员统计 */
 defineOptions({ name: 'MemberStatistics' });
 
 const loading = ref(true);

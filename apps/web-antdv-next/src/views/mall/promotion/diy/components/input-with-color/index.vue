@@ -1,8 +1,8 @@
+<!-- 带颜色选择器输入框 -->
 <script lang="ts" setup>
 import { useVModels } from '@vueuse/core';
 import { Input } from 'antdv-next';
 
-/** 带颜色选择器输入框 */
 defineOptions({ name: 'InputWithColor' });
 
 const props = withDefaults(

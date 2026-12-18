@@ -1,3 +1,4 @@
+<!-- 商品卡片属性面板 -->
 <script setup lang="ts">
 import type { ProductCardProperty } from './config';
 
@@ -23,7 +24,6 @@ import ColorInput from '#/views/mall/promotion/diy/components/color-input/index.
 
 import ComponentContainerProperty from '../../component-container-property.vue';
 
-/** 商品卡片属性面板 */
 defineOptions({ name: 'ProductCardProperty' });
 
 const props = defineProps<{ modelValue: ProductCardProperty }>();

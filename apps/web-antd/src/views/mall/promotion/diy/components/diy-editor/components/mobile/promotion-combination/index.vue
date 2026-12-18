@@ -1,3 +1,4 @@
+<!-- 拼团卡片 -->
 <script setup lang="ts">
 import type { PromotionCombinationProperty } from './config';
 
@@ -13,7 +14,6 @@ import { Image } from 'ant-design-vue';
 import { getSpuList } from '#/api/mall/product/spu';
 import { getCombinationActivityListByIds } from '#/api/mall/promotion/combination/combination-activity';
 
-/** 拼团卡片 */
 defineOptions({ name: 'PromotionCombination' });
 
 const props = defineProps<{ property: PromotionCombinationProperty }>();
