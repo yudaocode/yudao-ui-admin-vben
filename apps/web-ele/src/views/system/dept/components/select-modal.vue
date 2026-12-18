@@ -58,7 +58,9 @@ const [Modal, modalApi] = useVbenModal<{ deptIds?: number[] }>({
       // 等树渲染后再设置已选择的部门；单选只取第一个
       if (deptIds.length > 0) {
         await nextTick();
-        if (!treeRef.value) return;
+        if (!treeRef.value) {
+          return;
+        }
         treeRef.value.setCheckedKeys(
           props.multiple ? deptIds : deptIds.slice(0, 1),
         );

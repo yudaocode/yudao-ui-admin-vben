@@ -30,9 +30,7 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async () => {
-          return await getAreaTree();
-        },
+        query: async () => await getAreaTree(),
       },
     },
     rowConfig: {

@@ -1,13 +1,13 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { TenantSaveReqVO } from '#/api/system/tenant';
-import type { TenantPackageSimpleRespVO } from '#/api/system/tenant-package';
+import type { TenantPackageSimpleRespVO } from '#/api/system/tenant/package';
 
 import { CommonStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
 import { z } from '#/adapter/form';
-import { getSimpleTenantPackageList } from '#/api/system/tenant-package';
+import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 关联数据 */

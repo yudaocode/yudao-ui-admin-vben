@@ -42,9 +42,13 @@ export function useParentMenuTreeSelectSchema(
       childrenField: 'children',
       placeholder: '请选择上级菜单',
       filterNodeMethod(input: string, node: Recordable<any>) {
-        if (!input || input.length === 0) return true;
+        if (!input || input.length === 0) {
+          return true;
+        }
         const name: string = node.label ?? '';
-        if (!name) return false;
+        if (!name) {
+          return false;
+        }
         return name.includes(input) || $t(name).includes(input);
       },
       filterable: true,
@@ -56,7 +60,9 @@ export function useParentMenuTreeSelectSchema(
       return {
         title({ label, icon }: { icon: string; label: string }) {
           const components = [];
-          if (!label) return '';
+          if (!label) {
+            return '';
+          }
           if (icon) {
             components.push(h(IconifyIcon, { class: 'size-4', icon }));
           }

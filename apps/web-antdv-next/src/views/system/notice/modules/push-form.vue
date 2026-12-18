@@ -64,7 +64,9 @@ function resolveDefaultTransport(config?: SseConfigRespVO): PushTransport {
 
 const [Modal, modalApi] = useVbenModal<NoticeRespVO>({
   async onConfirm() {
-    if (!notice.value?.id) return;
+    if (!notice.value?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       await pushNotice(notice.value.id, transport.value);

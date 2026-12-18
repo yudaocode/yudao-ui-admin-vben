@@ -43,7 +43,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -65,7 +67,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     formData.value = { id: data.id };
     modalApi.lock();
     try {

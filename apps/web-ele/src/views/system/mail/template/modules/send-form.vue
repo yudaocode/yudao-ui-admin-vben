@@ -34,7 +34,9 @@ const [Modal, modalApi] = useVbenModal<MailTemplateRespVO>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 构建发送请求
@@ -68,7 +70,9 @@ const [Modal, modalApi] = useVbenModal<MailTemplateRespVO>({
       return;
     }
     const data = modalApi.getData();
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     formData.value = data;
     // 更新 form schema
     const schema = buildFormSchema();

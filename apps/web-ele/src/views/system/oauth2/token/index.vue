@@ -13,6 +13,7 @@ import { ElLoading, ElMessage } from 'element-plus';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   deleteOAuth2Token,
+  deleteOAuth2TokenList,
   getOAuth2TokenPage,
 } from '#/api/system/oauth2/token';
 import { $t } from '#/locales';
@@ -50,7 +51,7 @@ async function handleDeleteBatch() {
   });
   try {
     // 发起批量删除
-    await deleteOAuth2Token(checkedIds.value.join(','));
+    await deleteOAuth2TokenList(checkedIds.value);
     checkedIds.value = [];
     ElMessage.success($t('ui.actionMessage.deleteSuccess'));
     // 刷新列表

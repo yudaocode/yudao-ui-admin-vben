@@ -35,7 +35,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -55,12 +57,14 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     formData.value = { id: data.id };
     modalApi.lock();
     try {
       formData.value = await getTenant(data.id);
-      // @ts-expect-error: special-case workaround for yudao-ui-admin-vben issue ID43CX
+      // @ts-expect-error expireTime 声明为 Date，DatePicker 的 valueFormat 'x' 回显需要字符串时间戳（ID43CX）
       formData.value.expireTime = String(formData.value.expireTime);
       await formApi.setValues(formData.value);
     } catch (error) {

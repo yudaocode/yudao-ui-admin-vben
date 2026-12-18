@@ -139,7 +139,9 @@ function handleRadioChange(row: UserRespVO) {
 
 /** 多选模式下切换行勾选 */
 async function toggleMultipleRow(row: UserRespVO) {
-  if (row.id !== undefined && disabledIds.value.includes(row.id)) return;
+  if (row.id !== undefined && disabledIds.value.includes(row.id)) {
+    return;
+  }
   const selected = gridApi.grid.isCheckedByCheckboxRow(row);
   await gridApi.grid.setCheckboxRow(row, !selected);
   selectedRows.value = getMultipleSelectedRows();
@@ -147,7 +149,9 @@ async function toggleMultipleRow(row: UserRespVO) {
 
 /** 处理行双击：单选直接确认，多选切换勾选 */
 async function handleCellDblclick({ row }: { row: UserRespVO }) {
-  if (row.id !== undefined && disabledIds.value.includes(row.id)) return;
+  if (row.id !== undefined && disabledIds.value.includes(row.id)) {
+    return;
+  }
   if (multiple.value) {
     await toggleMultipleRow(row);
     return;
@@ -159,7 +163,9 @@ async function handleCellDblclick({ row }: { row: UserRespVO }) {
 
 /** 回显预选用户 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) return;
+  if (preSelectedIds.value.length === 0) {
+    return;
+  }
   const rows = gridApi.grid.getData() as UserRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {

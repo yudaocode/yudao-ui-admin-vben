@@ -25,7 +25,9 @@ const [Modal, modalApi] = useVbenModal<SmsLogRespVO>({
     }
     // 列表行即详情数据，不再请求
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     detailData.value = data;
   },
 });

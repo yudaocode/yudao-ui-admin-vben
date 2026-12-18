@@ -25,7 +25,9 @@ const [Modal, modalApi] = useVbenModal<MailLogRespVO>({
       return;
     }
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       detailData.value = await getMailLog(data.id);
