@@ -178,7 +178,11 @@ async function handleExport() {
   if (exportLoading.value) return;
   try {
     await confirm('是否确认导出数据项？');
-    exportLoading.value = true;
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const data = await exportVoucherStatistics(lastQuery.value);
     download.excel(
       data,
@@ -188,8 +192,6 @@ async function handleExport() {
         lastQuery.value.endMonth,
       ),
     );
-  } catch {
-    //
   } finally {
     exportLoading.value = false;
   }

@@ -38,11 +38,6 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
-/** 绑定门店店员 */
-function handleBind(row: DeliveryPickUpStoreRespVO) {
-  bindFormModalApi.setData(row).open();
-}
-
 /** 删除门店 */
 async function handleDelete(row: DeliveryPickUpStoreRespVO) {
   const loadingInstance = ElLoading.service({
@@ -57,6 +52,11 @@ async function handleDelete(row: DeliveryPickUpStoreRespVO) {
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 绑定门店店员 */
+function handleBind(row: DeliveryPickUpStoreRespVO) {
+  bindFormModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

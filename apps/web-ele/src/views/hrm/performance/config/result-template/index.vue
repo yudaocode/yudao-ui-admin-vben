@@ -32,12 +32,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({}).open();
-}
-
-function handleEdit(row: HrmPerformanceResultTemplateRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑考核结果模板 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 async function handleDelete(id: number) {
@@ -112,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:performance:result-template:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '批量删除',
@@ -134,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:performance:result-template:update'],
-              onClick: () => handleEdit(row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

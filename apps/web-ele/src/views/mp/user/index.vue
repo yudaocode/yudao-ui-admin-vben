@@ -41,8 +41,8 @@ async function handleAccountChange(accountId: number) {
 }
 
 /** 编辑公众号粉丝 */
-function handleEdit(row: MpUserRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+function handleForm(id: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 同步公众号粉丝 */
@@ -151,7 +151,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mp:user:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
           ]"
         />

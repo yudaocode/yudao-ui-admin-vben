@@ -29,12 +29,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({}).open();
-}
-
-function handleEdit(row: HrmSalaryTaxRuleRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑计税规则 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 async function handleDelete(row: HrmSalaryTaxRuleRespVO) {
@@ -131,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:salary:tax-rule:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -140,7 +137,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <DictTag :type="DICT_TYPE.HRM_SALARY_TAX_TYPE" :value="row.type" />
       </template>
       <template #cycleType="{ row }">
-        {{ HrmSalaryTaxCycleTypeOptions.find((item) => item.value === row.cycleType)?.label }}
+        {{
+          HrmSalaryTaxCycleTypeOptions.find(
+            (item) => item.value === row.cycleType,
+          )?.label
+        }}
       </template>
       <template #taxEnabled="{ row }">
         <ElTag
@@ -157,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               link: true,
               auth: ['hrm:salary:tax-rule:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

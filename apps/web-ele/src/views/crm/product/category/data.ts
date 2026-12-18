@@ -24,8 +24,10 @@ export function useFormSchema(): VbenFormSchema[] {
       componentProps: {
         checkStrictly: true,
         clearable: true,
-        api: async () => {
-          const data = await getProductCategoryList();
+        api: async ({ id }: { id?: number }) => {
+          // 只有一级分类能作上级，编辑时排除自身
+          const list = await getProductCategoryList({ parentId: 0 });
+          const data = list.filter((item) => item.id !== id);
           data.unshift({
             id: 0,
             name: '顶级分类',
@@ -38,6 +40,10 @@ export function useFormSchema(): VbenFormSchema[] {
         placeholder: '请选择上级分类',
         filterable: true,
         defaultExpandAll: true,
+      },
+      dependencies: {
+        triggerFields: ['id'],
+        componentProps: (values) => ({ params: { id: values.id } }),
       },
       rules: 'selectRequired',
     },

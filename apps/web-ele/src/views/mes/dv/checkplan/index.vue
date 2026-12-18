@@ -33,19 +33,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增点检保养方案 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑点检保养方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看点检保养方案详情 */
 function handleDetail(row: MesDvCheckPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
-}
-
-/** 编辑点检保养方案 */
-function handleEdit(row: MesDvCheckPlanRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除点检保养方案 */
@@ -96,7 +91,7 @@ function getTableActions(row: MesDvCheckPlanRespVO): ActionItem[] {
         link: true,
         icon: ACTION_ICON.EDIT,
         auth: ['mes:dv-check-plan:update'],
-        onClick: handleEdit.bind(null, row),
+        onClick: () => handleForm(row.id),
       },
       {
         label: $t('common.delete'),
@@ -185,7 +180,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-check-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),

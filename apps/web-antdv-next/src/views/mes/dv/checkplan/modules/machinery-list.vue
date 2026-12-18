@@ -117,8 +117,8 @@ async function getList() {
   }
 }
 
-/** 打开点检设备表单 */
-async function openForm() {
+/** 新增点检设备 */
+async function handleForm() {
   formOpen.value = true;
   await formApi.reset();
   await formApi.setValues({ planId: props.planId });
@@ -163,7 +163,7 @@ watch(
   <div>
     <div v-if="isEditable" class="mb-3 flex items-center justify-start">
       <TableAction
-        :actions="[{ label: '添加设备', type: 'primary', onClick: openForm }]"
+        :actions="[{ label: '添加设备', type: 'primary', onClick: handleForm }]"
       />
     </div>
     <Grid class="w-full">

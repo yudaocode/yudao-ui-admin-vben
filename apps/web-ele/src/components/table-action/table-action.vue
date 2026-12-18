@@ -123,14 +123,12 @@ async function handleMenuClick(command: any) {
         cancelText: action.popConfirm.cancelText,
       });
     } catch {
-      action.popConfirm.cancel?.();
-      return;
+      return action.popConfirm.cancel?.();
     }
-    action.popConfirm.confirm?.();
-    return;
+    return action.popConfirm.confirm?.();
   }
   if (action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 </script>

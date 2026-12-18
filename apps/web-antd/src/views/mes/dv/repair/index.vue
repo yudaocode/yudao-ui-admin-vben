@@ -26,29 +26,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增维修工单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑维修工单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看维修工单详情 */
 function handleDetail(row: MesDvRepairRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
-}
-
-/** 编辑维修工单 */
-function handleEdit(row: MesDvRepairRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
-}
-
-/** 完成维修 */
-function handleConfirm(row: MesDvRepairRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'confirm' }).open();
-}
-
-/** 验收维修 */
-function handleFinish(row: MesDvRepairRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'finish' }).open();
 }
 
 /** 删除维修工单 */
@@ -73,6 +58,16 @@ async function handleExport() {
   // 发起导出
   const data = await exportRepair(await gridApi.formApi.getValues());
   download.excel(data, '维修工单.xls');
+}
+
+/** 完成维修 */
+function handleConfirm(row: MesDvRepairRespVO) {
+  formModalApi.setData({ id: row.id, formType: 'confirm' }).open();
+}
+
+/** 验收维修 */
+function handleFinish(row: MesDvRepairRespVO) {
+  formModalApi.setData({ id: row.id, formType: 'finish' }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-repair:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -147,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:dv-repair:update'],
               ifShow: row.status === MesDvRepairStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

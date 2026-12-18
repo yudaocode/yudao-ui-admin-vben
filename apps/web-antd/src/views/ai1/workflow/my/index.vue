@@ -74,6 +74,21 @@ function isRunnable(row: AiWorkflowRespVO) {
   return row.status === CommonStatusEnum.ENABLE && !!row.version;
 }
 
+/** 删除 */
+async function handleDelete(row: AiWorkflowRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    await deleteWorkflow(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
 /** 正式运行：读取线上版本的图，按开始节点参数填写后运行 */
 async function handleRun(row: AiWorkflowRespVO) {
   const graph = await getWorkflowVersionGraph(row.id);
@@ -130,21 +145,6 @@ async function handlePublicStatus(
   await updateWorkflowPublicStatus(row.id, publicStatus);
   message.success(publicStatus ? '已公开到广场' : '已取消公开');
   handleRefresh();
-}
-
-/** 删除 */
-async function handleDelete(row: AiWorkflowRespVO) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
-  try {
-    await deleteWorkflow(row.id);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
 }
 
 /** 打开工作流广场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

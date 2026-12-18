@@ -59,6 +59,11 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 查看条码 */
+function handleView(row: MesWmBarcodeRespVO) {
+  barcodeDetailRef.value?.open(row);
+}
+
 /** 删除条码 */
 async function handleDelete(row: MesWmBarcodeRespVO) {
   const hideLoading = message.loading({
@@ -99,9 +104,11 @@ async function handleDeleteBatch() {
   }
 }
 
-/** 查看条码 */
-function handleView(row: MesWmBarcodeRespVO) {
-  barcodeDetailRef.value?.open(row);
+/** 导出条码 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportBarcode(await gridApi.formApi.getValues());
+  download.excel(data, '条码清单.xls');
 }
 
 /**
@@ -143,13 +150,6 @@ function handleTemplatePrint() {
 /** 跳转条码配置 */
 function handleConfig() {
   router.push({ name: 'MesWmBarcodeConfig' });
-}
-
-/** 导出条码 */
-async function handleExport() {
-  // 发起导出
-  const data = await exportBarcode(await gridApi.formApi.getValues());
-  download.excel(data, '条码清单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -29,19 +29,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增装箱单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑装箱单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看装箱单 */
 function handleDetail(row: MesWmPackageRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑装箱单 */
-function handleEdit(row: MesWmPackageRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除装箱单 */
@@ -122,7 +117,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-package:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
@@ -147,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-package:update'],
               ifShow: row.status === MesWmPackageStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

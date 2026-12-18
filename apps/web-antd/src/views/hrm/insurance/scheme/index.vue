@@ -27,12 +27,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({}).open();
-}
-
-function handleEdit(row: HrmInsuranceSchemeRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑参保方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 async function handleDelete(row: HrmInsuranceSchemeRespVO) {
@@ -79,7 +76,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:insurance:scheme:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -91,7 +88,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               auth: ['hrm:insurance:scheme:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -60,13 +60,25 @@ function handleDetail(row: OaMeetingRoomBookingRespVO) {
 
 /** 查看审批进度 */
 function handleProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) {
-    return;
-  }
+  if (!processInstanceId) return;
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },
   });
+}
+
+/** 删除会议室预定 */
+async function handleDelete(row: OaMeetingRoomBookingRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.id]),
+  });
+  try {
+    await deleteMeetingRoomBooking(row.id!);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
 }
 
 /** 提交预定 */
@@ -95,20 +107,6 @@ async function handleFinish(row: OaMeetingRoomBookingRespVO) {
   await finishMeetingRoomBooking(row.id!);
   ElMessage.success('完成使用成功');
   handleRefresh();
-}
-
-/** 删除会议室预定 */
-async function handleDelete(row: OaMeetingRoomBookingRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.id]),
-  });
-  try {
-    await deleteMeetingRoomBooking(row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

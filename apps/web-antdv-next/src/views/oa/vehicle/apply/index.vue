@@ -50,14 +50,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建用车申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑用车申请草稿 */
-function handleEdit(row: OaVehicleApplyRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑用车申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看用车申请详情 */
@@ -71,11 +66,6 @@ function handleProcessDetail(row: OaVehicleApplyRespVO) {
     name: 'BpmProcessInstanceDetail',
     query: { id: row.processInstanceId },
   });
-}
-
-/** 发起还车 */
-function handleReturn(row: OaVehicleApplyRespVO) {
-  returnFormModalApi.setData({ applyId: row.id }).open();
 }
 
 /** 保存还车草稿后进入还车列表继续提交 */
@@ -96,6 +86,11 @@ async function handleDelete(row: OaVehicleApplyRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 发起还车 */
+function handleReturn(row: OaVehicleApplyRespVO) {
+  returnFormModalApi.setData({ applyId: row.id }).open();
 }
 
 /** 提交用车申请 */
@@ -180,7 +175,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:vehicle-apply:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -240,7 +235,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:vehicle-apply:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

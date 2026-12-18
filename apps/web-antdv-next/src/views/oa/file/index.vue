@@ -165,6 +165,49 @@ async function handleSuccess() {
   await Promise.all([gridApi.query(), storageRef.value?.getStorage()]);
 }
 
+/** 打开文件或目录 */
+async function handleOpen(row: OaFileNodeRespVO) {
+  if (row.type === OA_FILE_NODE_TYPE.FILE) {
+    // 预览沿用下载权限，打开前拦截，避免弹窗一闪
+    if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
+      message.warning('当前仅具有查看文件信息的权限');
+      return;
+    }
+    previewModalApi.setData(row).open();
+    return;
+  }
+  currentParentId.value = row.id!;
+  currentLevel.value = row.level || OA_FILE_PERMISSION_LEVEL.READ;
+  paths.value.push({
+    id: row.id!,
+    name: row.name,
+    level: currentLevel.value,
+  });
+  // 进入目录后回到第一页查询
+  await gridApi.formApi.reset();
+  await gridApi.formApi.submit();
+}
+
+/** 判断本人节点 */
+function isOwner(row: OaFileNodeRespVO) {
+  return row.creator === String(userStore.userInfo?.id);
+}
+
+/** 彻底删除业务记录 */
+async function handleDelete(row: OaFileNodeRespVO) {
+  const hideLoading = message.loading({
+    content: `正在删除 ${row.name} ...`,
+    duration: 0,
+  });
+  try {
+    await deleteFileNode(row.id!);
+    message.success('删除成功');
+    await handleSuccess();
+  } finally {
+    hideLoading();
+  }
+}
+
 /** 切换文件范围 */
 async function handleScope(value: string) {
   scope.value = value;
@@ -191,29 +234,6 @@ async function handleCategory(value: number) {
   await gridApi.formApi.submit();
 }
 
-/** 打开文件或目录 */
-async function handleOpen(row: OaFileNodeRespVO) {
-  if (row.type === OA_FILE_NODE_TYPE.FILE) {
-    // 预览沿用下载权限，打开前拦截，避免弹窗一闪
-    if ((row.level || 0) < OA_FILE_PERMISSION_LEVEL.DOWNLOAD) {
-      message.warning('当前仅具有查看文件信息的权限');
-      return;
-    }
-    previewModalApi.setData(row).open();
-    return;
-  }
-  currentParentId.value = row.id!;
-  currentLevel.value = row.level || OA_FILE_PERMISSION_LEVEL.READ;
-  paths.value.push({
-    id: row.id!,
-    name: row.name,
-    level: currentLevel.value,
-  });
-  // 进入目录后回到第一页查询
-  await gridApi.formApi.reset();
-  await gridApi.formApi.submit();
-}
-
 /** 返回上级目录 */
 async function handlePath(index: number) {
   // 还原目标目录的路径及权限
@@ -223,11 +243,6 @@ async function handlePath(index: number) {
   // 返回上级目录后回到第一页查询
   await gridApi.formApi.reset();
   await gridApi.formApi.submit();
-}
-
-/** 判断本人节点 */
-function isOwner(row: OaFileNodeRespVO) {
-  return row.creator === String(userStore.userInfo?.id);
 }
 
 /** 获得授权地址后按云盘当前名称下载文件 */
@@ -278,21 +293,6 @@ async function handleRestore(row: OaFileNodeRespVO) {
   await handleSuccess();
 }
 
-/** 彻底删除业务记录 */
-async function handleDelete(row: OaFileNodeRespVO) {
-  const hideLoading = message.loading({
-    content: `正在删除 ${row.name} ...`,
-    duration: 0,
-  });
-  try {
-    await deleteFileNode(row.id!);
-    message.success('删除成功');
-    await handleSuccess();
-  } finally {
-    hideLoading();
-  }
-}
-
 /** 获得文件图标 */
 function getFileIcon(name: string) {
   const extension =
@@ -329,7 +329,9 @@ function getFileIcon(name: string) {
               class="!flex !h-9 w-full !items-center !justify-start !gap-0 !px-3 [&>span]:!ml-0"
               @click="handleScope(item.value)"
             >
-              <IconifyIcon :icon="item.icon" class="mr-2 size-4 shrink-0" />{{ item.label }}
+              <IconifyIcon :icon="item.icon" class="mr-2 size-4 shrink-0" />{{
+                item.label
+              }}
             </Button>
           </div>
           <Divider class="!my-3" />

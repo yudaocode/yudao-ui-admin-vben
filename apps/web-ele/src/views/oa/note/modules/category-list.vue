@@ -18,7 +18,9 @@ import { $t } from '#/locales';
 import { useCategoryColumns } from '../data';
 import CategoryForm from './category-form.vue';
 
-const emit = defineEmits(['success']); // 目录变更通知
+const emit = defineEmits<{
+  success: [];
+}>(); // 目录变更通知
 
 const [FormModal, formModalApi] = useVbenModal({
   connectedComponent: CategoryForm,
@@ -32,14 +34,9 @@ async function getList() {
   await gridApi.grid.reloadData(list);
 }
 
-/** 新建目录 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑目录 */
-function handleEdit(row: OaNoteCategoryRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑目录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除目录 */
@@ -85,9 +82,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     modalApi.lock();
     try {
       await getList();
@@ -114,7 +109,7 @@ const [Modal, modalApi] = useVbenModal({
               label: $t('ui.actionTitle.create', ['目录']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -128,7 +123,7 @@ const [Modal, modalApi] = useVbenModal({
                 type: 'primary',
                 link: true,
                 icon: ACTION_ICON.EDIT,
-                onClick: handleEdit.bind(null, row),
+                onClick: () => handleForm(row.id),
               },
               {
                 label: $t('common.delete'),

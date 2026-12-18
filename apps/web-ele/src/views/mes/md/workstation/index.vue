@@ -35,19 +35,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增工作站 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑工作站 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看工作站详情 */
 function handleDetail(row: MesMdWorkstationRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
-}
-
-/** 编辑工作站 */
-function handleEdit(row: MesMdWorkstationRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除工作站 */
@@ -75,9 +70,7 @@ async function handleExport() {
 
 /** 查看工作站条码 */
 function handleBarcode(row: MesMdWorkstationRespVO) {
-  if (!row.id) {
-    return;
-  }
+  if (!row.id) return;
   barcodeDetailRef.value?.openByBusiness(
     row.id,
     BarcodeBizTypeEnum.WORKSTATION,
@@ -135,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-workstation:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -161,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-workstation:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

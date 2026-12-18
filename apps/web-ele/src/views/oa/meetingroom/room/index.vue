@@ -40,11 +40,6 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
-/** 查看会议室预定信息 */
-function handleSchedule(row: OaMeetingRoomRespVO) {
-  scheduleDialogRef.value?.open(row.id!, row.name!);
-}
-
 /** 删除会议室 */
 async function handleDelete(row: OaMeetingRoomRespVO) {
   const loadingInstance = ElLoading.service({
@@ -57,6 +52,11 @@ async function handleDelete(row: OaMeetingRoomRespVO) {
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 查看会议室预定信息 */
+function handleSchedule(row: OaMeetingRoomRespVO) {
+  scheduleDialogRef.value?.open(row.id!, row.name!);
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

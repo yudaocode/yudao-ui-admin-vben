@@ -62,6 +62,28 @@ function handleForm(row?: AiKnowledgeRespVO) {
     .open();
 }
 
+/** 删除知识库 */
+async function handleDelete(row: AiKnowledgeRespVO) {
+  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : '';
+  try {
+    await confirm(`${agentTip}是否确认删除该知识库？`);
+  } catch {
+    return;
+  }
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    // 发起删除
+    await deleteKnowledgeMy(row.id!);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
 /** 文档管理：本人始终可新增、编辑、删除文档与分段 */
 function handleDocument(row: AiKnowledgeRespVO) {
   router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: row.id } });
@@ -84,28 +106,6 @@ async function handleRebuildIndex(row: AiKnowledgeRespVO) {
   await rebuildKnowledgeIndex(row.id!);
   ElMessage.success('已开始后台重建，可在列表查看状态');
   handleRefresh();
-}
-
-/** 删除知识库 */
-async function handleDelete(row: AiKnowledgeRespVO) {
-  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : '';
-  try {
-    await confirm(`${agentTip}是否确认删除该知识库？`);
-  } catch {
-    return;
-  }
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    // 发起删除
-    await deleteKnowledgeMy(row.id!);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    // 刷新列表
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
 }
 
 /** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */

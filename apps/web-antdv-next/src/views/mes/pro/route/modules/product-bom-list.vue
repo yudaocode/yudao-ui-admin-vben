@@ -66,9 +66,7 @@ async function loadProcessList() {
 /** 刷新列表 */
 async function handleRefresh() {
   const processId = parseId(activeProcessId.value);
-  if (!processId) {
-    return;
-  }
+  if (!processId) return;
   gridApi.setLoading(true);
   try {
     list.value = await getRouteProductBomList({
@@ -82,27 +80,15 @@ async function handleRefresh() {
   }
 }
 
-/** 新增 BOM */
-function handleCreate() {
+/** 新增或编辑 BOM */
+function handleForm(id?: number) {
   if (!activeProcessId.value) {
     message.warning('请先选择工序');
     return;
   }
-  const processId = parseId(activeProcessId.value);
   bomFormModalApi
     .setData({
-      processId,
-      productId: props.productId,
-      routeId: props.routeId,
-    })
-    .open();
-}
-
-/** 编辑 BOM */
-function handleEdit(row: MesProRouteProductBomRespVO) {
-  bomFormModalApi
-    .setData({
-      id: row.id,
+      id,
       processId: parseId(activeProcessId.value),
       productId: props.productId,
       routeId: props.routeId,
@@ -146,7 +132,7 @@ watch(
           label: $t('ui.actionTitle.create', ['BOM 物料']),
           type: 'primary',
           disabled: !activeProcessId,
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -158,7 +144,7 @@ watch(
           {
             label: $t('common.edit'),
             type: 'link',
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

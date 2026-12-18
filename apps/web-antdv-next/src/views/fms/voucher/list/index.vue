@@ -292,29 +292,6 @@ async function handlePrintList() {
   );
 }
 
-/** 导出凭证 */
-async function handleExport() {
-  if (!lastQuery.value) {
-    message.warning('请先查询凭证');
-    return;
-  }
-  if (exportLoading.value) return;
-  try {
-    await confirm('是否确认导出凭证列表的数据项？');
-    exportLoading.value = true;
-    const ids =
-      selectedRows.value.length > 0
-        ? selectedRows.value.map((row) => row.id)
-        : undefined;
-    const data = await exportVoucher({ ...lastQuery.value, ids });
-    download.excel(data, '凭证列表.xls');
-  } catch {
-    //
-  } finally {
-    exportLoading.value = false;
-  }
-}
-
 /** 查询全部凭证 */
 async function getAllVoucherList() {
   if (!lastQuery.value) {
@@ -322,6 +299,11 @@ async function getAllVoucherList() {
     return [];
   }
   return await getVoucherPrintList(lastQuery.value);
+}
+
+/** 新增凭证 */
+function handleCreate() {
+  router.push('/fms/voucher/create');
 }
 
 /** 打开凭证详情 */
@@ -349,6 +331,68 @@ function canEditVoucherAttachments(row: FmsVoucherRespVO) {
     !row.closingGenerated &&
     hasAccessByCodes(['fms:voucher:update'])
   );
+}
+
+/** 删除凭证 */
+async function handleDelete(row: FmsVoucherRespVO) {
+  if (!accountSetId.value) return;
+  try {
+    await confirm(
+      `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`,
+    );
+    await deleteVoucherList(accountSetId.value, [row.id]);
+    message.success('删除成功');
+    gridApi.query();
+  } catch {}
+}
+
+/** 批量删除凭证 */
+async function handleDeleteBatch() {
+  if (!accountSetId.value) return;
+  const rows = selectedRows.value;
+  if (rows.some((row) => row.status === FMS_VOUCHER_STATUS.APPROVED)) {
+    message.warning('批量删除不能包含已审核凭证');
+    return;
+  }
+  try {
+    await confirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`);
+    await deleteVoucherList(
+      accountSetId.value,
+      rows.map((row) => row.id),
+    );
+    message.success('删除成功');
+    gridApi.query();
+  } catch {}
+}
+
+/** 处理凭证选择变化 */
+function handleSelectionChange() {
+  selectedRows.value = gridApi.grid?.getCheckboxRecords() || [];
+}
+
+/** 导出凭证 */
+async function handleExport() {
+  if (!lastQuery.value) {
+    message.warning('请先查询凭证');
+    return;
+  }
+  if (exportLoading.value) return;
+  try {
+    await confirm('是否确认导出凭证列表的数据项？');
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
+    const ids =
+      selectedRows.value.length > 0
+        ? selectedRows.value.map((row) => row.id)
+        : undefined;
+    const data = await exportVoucher({ ...lastQuery.value, ids });
+    download.excel(data, '凭证列表.xls');
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 /** 审核或反审核凭证 */
@@ -392,48 +436,6 @@ async function handleBatchReview(status: number) {
     message.success('操作成功');
     gridApi.query();
   } catch {}
-}
-
-/** 删除凭证 */
-async function handleDelete(row: FmsVoucherRespVO) {
-  if (!accountSetId.value) return;
-  try {
-    await confirm(
-      `确认删除凭证“${row.voucherWordName}-${row.voucherNumber}”吗？删除后会产生断号`,
-    );
-    await deleteVoucherList(accountSetId.value, [row.id]);
-    message.success('删除成功');
-    gridApi.query();
-  } catch {}
-}
-
-/** 批量删除凭证 */
-async function handleDeleteBatch() {
-  if (!accountSetId.value) return;
-  const rows = selectedRows.value;
-  if (rows.some((row) => row.status === FMS_VOUCHER_STATUS.APPROVED)) {
-    message.warning('批量删除不能包含已审核凭证');
-    return;
-  }
-  try {
-    await confirm(`确认删除选中的 ${rows.length} 张凭证吗？删除后会产生断号`);
-    await deleteVoucherList(
-      accountSetId.value,
-      rows.map((row) => row.id),
-    );
-    message.success('删除成功');
-    gridApi.query();
-  } catch {}
-}
-
-/** 处理凭证选择变化 */
-function handleSelectionChange() {
-  selectedRows.value = gridApi.grid?.getCheckboxRecords() || [];
-}
-
-/** 新增凭证 */
-function handleCreate() {
-  router.push('/fms/voucher/create');
 }
 
 /** 初始化 */
@@ -511,18 +513,29 @@ onMounted(init);
             更多<span class="icon-[ep--arrow-down] ml-1"></span>
           </Button>
           <template #popupRender>
-            <Menu>
+            <Menu
+              @click="
+                ({ key }) =>
+                  handleMoreCommand(
+                    key as
+                      | 'export'
+                      | 'import'
+                      | 'move'
+                      | 'print'
+                      | 'printList'
+                      | 'tidy',
+                  )
+              "
+            >
               <Menu.Item
                 v-if="hasAccessByCodes(['fms:voucher:print'])"
                 key="print"
-                @click="handleMoreCommand('print')"
               >
                 打印凭证
               </Menu.Item>
               <Menu.Item
                 v-if="hasAccessByCodes(['fms:voucher:print'])"
                 key="printList"
-                @click="handleMoreCommand('printList')"
               >
                 打印列表
               </Menu.Item>
@@ -530,7 +543,6 @@ onMounted(init);
                 v-if="hasAccessByCodes(['fms:voucher:export'])"
                 key="export"
                 :disabled="exportLoading"
-                @click="handleMoreCommand('export')"
               >
                 导出
               </Menu.Item>
@@ -540,7 +552,6 @@ onMounted(init);
                   hasAccessByCodes(['fms:voucher:import'])
                 "
                 key="import"
-                @click="handleMoreCommand('import')"
               >
                 导入凭证
               </Menu.Item>
@@ -550,7 +561,6 @@ onMounted(init);
                   hasAccessByCodes(['fms:voucher:move'])
                 "
                 key="move"
-                @click="handleMoreCommand('move')"
               >
                 移动凭证
               </Menu.Item>
@@ -566,7 +576,6 @@ onMounted(init);
                   hasAccessByCodes(['fms:voucher:tidy'])
                 "
                 key="tidy"
-                @click="handleMoreCommand('tidy')"
               >
                 整理凭证
               </Menu.Item>

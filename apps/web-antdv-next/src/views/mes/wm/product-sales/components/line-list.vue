@@ -55,17 +55,10 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 添加物料 */
-function handleCreate() {
+/** 新增或编辑物料 */
+function handleForm(id?: number) {
   lineFormModalApi
-    .setData({ noticeId: props.noticeId, salesId: props.salesId })
-    .open();
-}
-
-/** 编辑物料 */
-function handleEdit(row: MesWmProductSalesLineRespVO) {
-  lineFormModalApi
-    .setData({ id: row.id, noticeId: props.noticeId, salesId: props.salesId })
+    .setData({ id, noticeId: props.noticeId, salesId: props.salesId })
     .open();
 }
 
@@ -118,9 +111,7 @@ async function handleExpandChange(
   row: MesWmProductSalesLineRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) {
-    return;
-  }
+  if (!expanded) return;
   await loadLineDetails(row.id!);
 }
 
@@ -185,7 +176,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '添加物料',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -209,7 +200,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               ifShow: isEditable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -44,22 +44,6 @@ function handleDecorate(row: DiyTemplateRespVO) {
   router.push({ name: 'DiyTemplateDecorate', params: { id: row.id } });
 }
 
-/** 使用模板 */
-async function handleUse(row: DiyTemplateRespVO) {
-  await confirm(`是否使用模板"${row.name}"?`);
-  const hideLoading = message.loading({
-    content: `正在使用模板"${row.name}"...`,
-    duration: 0,
-  });
-  try {
-    await useDiyTemplate(row.id as number);
-    message.success('使用成功');
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
-}
-
 /** 删除装修模板 */
 async function handleDelete(row: DiyTemplateRespVO) {
   const hideLoading = message.loading({
@@ -71,6 +55,22 @@ async function handleDelete(row: DiyTemplateRespVO) {
     await deleteDiyTemplate(row.id as number);
     message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
     // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 使用模板 */
+async function handleUse(row: DiyTemplateRespVO) {
+  await confirm(`是否使用模板"${row.name}"?`);
+  const hideLoading = message.loading({
+    content: `正在使用模板"${row.name}"...`,
+    duration: 0,
+  });
+  try {
+    await useDiyTemplate(row.id as number);
+    message.success('使用成功');
     handleRefresh();
   } finally {
     hideLoading();

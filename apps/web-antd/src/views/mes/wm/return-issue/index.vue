@@ -31,34 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增生产退料单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑生产退料单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看生产退料单 */
 function handleDetail(row: MesWmReturnIssueRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑生产退料单 */
-function handleEdit(row: MesWmReturnIssueRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 执行上架 */
-function handleStock(row: MesWmReturnIssueRespVO) {
-  formModalApi.setData({ formType: 'stock', id: row.id }).open();
-}
-
-/** 执行退料 */
-function handleFinish(row: MesWmReturnIssueRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
-}
-
-/** 提示前往质检模块 */
-function handleQc() {
-  message.info('请前往【质量管理 - 退货检验（RQC）】中进行退料检验操作');
 }
 
 /** 删除生产退料单 */
@@ -78,18 +58,33 @@ async function handleDelete(row: MesWmReturnIssueRespVO) {
   }
 }
 
-/** 取消生产退料单 */
-async function handleCancel(row: MesWmReturnIssueRespVO) {
-  await cancelReturnIssue(row.id);
-  message.success('取消成功');
-  handleRefresh();
-}
-
 /** 导出生产退料单 */
 async function handleExport() {
   // 发起导出
   const data = await exportReturnIssue(await gridApi.formApi.getValues());
   download.excel(data, '生产退料单.xls');
+}
+
+/** 执行上架 */
+function handleStock(row: MesWmReturnIssueRespVO) {
+  formModalApi.setData({ formType: 'stock', id: row.id }).open();
+}
+
+/** 执行退料 */
+function handleFinish(row: MesWmReturnIssueRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 提示前往质检模块 */
+function handleQc() {
+  message.info('请前往【质量管理 - 退货检验（RQC）】中进行退料检验操作');
+}
+
+/** 取消生产退料单 */
+async function handleCancel(row: MesWmReturnIssueRespVO) {
+  await cancelReturnIssue(row.id);
+  message.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -141,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-return-issue:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -167,7 +162,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-return-issue:update'],
               ifShow: row.status === MesWmReturnIssueStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

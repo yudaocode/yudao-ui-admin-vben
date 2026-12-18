@@ -144,8 +144,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesDvRepairLineRespVO>,
 });
 
-/** 打开维修明细表单 */
-async function openForm(
+/** 新增或编辑维修明细 */
+async function handleForm(
   type: 'create' | 'update',
   row?: MesDvRepairLineRespVO,
 ) {
@@ -206,7 +206,7 @@ watch(
           {
             label: '添加维修项目',
             type: 'primary',
-            onClick: openForm.bind(null, 'create'),
+            onClick: handleForm.bind(null, 'create'),
           },
         ]"
       />
@@ -218,7 +218,7 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: openForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, 'update', row),
             },
             {
               label: '删除',

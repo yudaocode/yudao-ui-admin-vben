@@ -34,14 +34,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 发布讨论 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 修改讨论 */
-function handleEdit(row: OaDiscussionRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑讨论 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 打开讨论详情 */
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:discussion:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -142,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:discussion:update'],
               ifShow: row.userId === currentUserId,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -48,27 +48,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建沙箱配置 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑沙箱配置 */
-function handleEdit(row: AiSandboxConfigRespVO) {
-  formModalApi.setData({ id: row.id }).open();
-}
-
-/** 查看容器：切到沙箱实例页签，按该配置筛选 */
-function handleOpenInstance(row: AiSandboxConfigRespVO) {
-  emit('openInstance', row);
-}
-
-/** 查看会话：在会话管理中预填沙箱配置 */
-function handleOpenSession(row: AiSandboxConfigRespVO) {
-  router.push({
-    name: 'AiSessionManager',
-    query: { sandboxConfigId: String(row.id) },
-  });
+/** 新增或编辑沙箱配置 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除沙箱配置：仍被 Agent 绑定、或仍有未回收的容器时由后端拒绝 */
@@ -85,6 +67,19 @@ async function handleDelete(row: AiSandboxConfigRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 查看容器：切到沙箱实例页签，按该配置筛选 */
+function handleOpenInstance(row: AiSandboxConfigRespVO) {
+  emit('openInstance', row);
+}
+
+/** 查看会话：在会话管理中预填沙箱配置 */
+function handleOpenSession(row: AiSandboxConfigRespVO) {
+  router.push({
+    name: 'AiSessionManager',
+    query: { sandboxConfigId: String(row.id) },
+  });
 }
 
 /** 开启、停用：停用后下拉不再显示，已绑定的 Agent 执行时不挂沙箱工具，执行结束的容器随即回收 */
@@ -156,7 +151,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['ai1:sandbox:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -221,7 +216,7 @@ onMounted(async () => {
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['ai1:sandbox:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

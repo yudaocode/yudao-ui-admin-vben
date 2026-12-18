@@ -47,20 +47,6 @@ function handleOutline(row: AiPptRespVO) {
 }
 
 const exportingId = ref<number>(); // 导出中的 PPT 编号
-/** 导出：文件名取标题 */
-async function handleExport(row: AiPptRespVO, format: string) {
-  exportingId.value = row.id;
-  try {
-    const data = await exportPpt(row.id, format);
-    downloadFileFromBlobPart({
-      fileName: `${row.title}.${format}`,
-      source: data,
-    });
-  } finally {
-    exportingId.value = undefined;
-  }
-}
-
 /** 删除 PPT：只删除记录，图片文件不随之删除 */
 async function handleDelete(row: AiPptRespVO) {
   const loadingInstance = ElLoading.service({
@@ -72,6 +58,20 @@ async function handleDelete(row: AiPptRespVO) {
     handleRefresh();
   } finally {
     loadingInstance.close();
+  }
+}
+
+/** 导出：文件名取标题 */
+async function handleExport(row: AiPptRespVO, format: string) {
+  exportingId.value = row.id;
+  try {
+    const data = await exportPpt(row.id, format);
+    downloadFileFromBlobPart({
+      fileName: `${row.title}.${format}`,
+      source: data,
+    });
+  } finally {
+    exportingId.value = undefined;
   }
 }
 

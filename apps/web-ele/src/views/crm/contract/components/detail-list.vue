@@ -41,7 +41,7 @@ function handleRefresh() {
 }
 
 /** 新增合同 */
-function handleCreate() {
+function handleForm() {
   formModalApi
     .setData(
       props.bizType === BizTypeEnum.CRM_CUSTOMER
@@ -123,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contract:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

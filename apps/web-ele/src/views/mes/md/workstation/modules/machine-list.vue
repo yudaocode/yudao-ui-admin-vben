@@ -151,8 +151,8 @@ async function handleRefresh() {
   }
 }
 
-/** 打开设备资源表单 */
-async function openForm() {
+/** 新增设备资源 */
+async function handleForm() {
   formOpen.value = true;
   await formApi.reset();
   await formApi.setValues({
@@ -208,7 +208,7 @@ watch(
           {
             label: '添加设备',
             type: 'primary',
-            onClick: openForm,
+            onClick: handleForm,
           },
         ]"
       />

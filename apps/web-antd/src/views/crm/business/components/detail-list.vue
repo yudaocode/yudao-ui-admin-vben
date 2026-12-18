@@ -54,7 +54,7 @@ function handleRefresh() {
 }
 
 /** 新增商机 */
-function handleCreate() {
+function handleForm() {
   formModalApi
     .setData({ customerId: props.customerId, contactId: props.contactId })
     .open();
@@ -180,7 +180,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:business:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
             {
               label: '关联',

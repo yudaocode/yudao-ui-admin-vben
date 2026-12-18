@@ -61,16 +61,11 @@ async function handleRefresh() {
   }
 }
 
-/** 新增工序步骤 */
-function handleCreate() {
+/** 新增或编辑工序步骤 */
+function handleForm(id?: number) {
   const maxSort = Math.max(0, ...list.value.map((item) => item.sort || 0));
-  contentFormModalApi.setData({ maxSort, processId: props.processId }).open();
-}
-
-/** 编辑工序步骤 */
-function handleEdit(row: MesProProcessContentRespVO) {
   contentFormModalApi
-    .setData({ id: row.id, processId: props.processId })
+    .setData({ id, maxSort, processId: props.processId })
     .open();
 }
 
@@ -102,7 +97,7 @@ watch(
         {
           label: $t('ui.actionTitle.create', ['步骤']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -116,7 +111,7 @@ watch(
             type: 'primary',
             link: true,
             ifShow: () => isEditable,
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

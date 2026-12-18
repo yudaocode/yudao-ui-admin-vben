@@ -45,8 +45,8 @@ function handleDetail(row: AiAgentMemoryRespVO) {
 }
 
 /** 编辑长期记忆 */
-function handleEdit(row: AiAgentMemoryRespVO) {
-  formModalApi.setData(row).open();
+function handleForm(id: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除长期记忆 */
@@ -163,7 +163,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['ai1:memory:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

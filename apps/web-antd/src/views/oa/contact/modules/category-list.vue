@@ -17,7 +17,9 @@ import { $t } from '#/locales';
 
 import CategoryForm from './category-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
   connectedComponent: CategoryForm,
@@ -43,9 +45,9 @@ async function getList() {
   }
 }
 
-/** 新增/修改分类 */
-function handleEdit(row?: OaContactCategoryRespVO) {
-  categoryFormModalApi.setData(row || null).open();
+/** 新增或编辑分类 */
+function handleForm(id?: number) {
+  categoryFormModalApi.setData({ id }).open();
 }
 
 /** 分类保存成功 */
@@ -78,7 +80,7 @@ function getRowActions(row: OaContactCategoryRespVO): ActionItem[] {
       label: $t('common.edit'),
       type: 'link',
       icon: ACTION_ICON.EDIT,
-      onClick: handleEdit.bind(null, row),
+      onClick: () => handleForm(row.id),
     },
     {
       label: $t('common.delete'),
@@ -95,9 +97,7 @@ function getRowActions(row: OaContactCategoryRespVO): ActionItem[] {
 
 const [Modal] = useVbenModal({
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     getList();
   },
 });
@@ -112,7 +112,7 @@ const [Modal] = useVbenModal({
   >
     <div class="mx-4">
       <div class="mb-3 flex justify-end">
-        <Button type="primary" @click="handleEdit()">
+        <Button type="primary" @click="handleForm()">
           {{ $t('ui.actionTitle.create', ['分类']) }}
         </Button>
       </div>

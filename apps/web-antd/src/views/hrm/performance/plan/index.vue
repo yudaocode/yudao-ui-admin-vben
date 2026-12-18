@@ -55,7 +55,8 @@ function handleRefresh() {
   loadStatusCount(gridApi.formApi?.getLatestSubmissionValues?.());
 }
 
-function openForm(type: string, id?: number) {
+/** 新增、编辑或查看绩效计划 */
+function handleForm(type: string, id?: number) {
   router.push({ name: 'HrmPerformancePlanForm', query: { type, id } });
 }
 
@@ -65,6 +66,13 @@ function openDetail(id: number, tab?: string) {
     params: { id },
     query: tab ? { tab } : undefined,
   });
+}
+
+async function handleDelete(plan: HrmPerformancePlanRespVO) {
+  await confirm(`确认删除绩效计划"${plan.name}"？`);
+  await deletePerformancePlan(plan.id!);
+  message.success($t('ui.actionMessage.deleteSuccess'));
+  handleRefresh();
 }
 
 async function handleAction(
@@ -78,19 +86,16 @@ async function handleAction(
     terminate: '终止考核',
   }[action];
   await confirm(`确认${actionName}"${plan.name}"？`);
-  if (action === 'score') await openPerformancePlanScoring(plan.id!);
-  else if (action === 'interview')
+  if (action === 'score') {
+    await openPerformancePlanScoring(plan.id!);
+  } else if (action === 'interview') {
     await startPerformancePlanInterview(plan.id!);
-  else if (action === 'archive') await archivePerformancePlan(plan.id!);
-  else await terminatePerformancePlan(plan.id!);
+  } else if (action === 'archive') {
+    await archivePerformancePlan(plan.id!);
+  } else {
+    await terminatePerformancePlan(plan.id!);
+  }
   message.success($t('ui.actionMessage.operationSuccess'));
-  handleRefresh();
-}
-
-async function handleDelete(plan: HrmPerformancePlanRespVO) {
-  await confirm(`确认删除绩效计划"${plan.name}"？`);
-  await deletePerformancePlan(plan.id!);
-  message.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();
 }
 
@@ -99,7 +104,7 @@ function buildActions(row: HrmPerformancePlanRespVO) {
     {
       label: '查看考核设置',
       type: 'link',
-      onClick: () => openForm('view', row.id),
+      onClick: () => handleForm('view', row.id),
     },
   ];
   if (row.status === HrmPerformancePlanStatus.NOT_STARTED) {
@@ -251,7 +256,7 @@ onMounted(loadStatusCount);
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:performance:plan:create'],
-              onClick: () => openForm('create'),
+              onClick: () => handleForm('create'),
             },
           ]"
         />

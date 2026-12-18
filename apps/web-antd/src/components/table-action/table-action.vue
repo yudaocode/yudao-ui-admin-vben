@@ -110,7 +110,7 @@ function getTooltipProps(tooltip: any | string) {
 function handleMenuClick(e: any) {
   const action = getDropdownList.value[e.key];
   if (action && action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 
@@ -122,7 +122,7 @@ function getActionKey(action: ActionItem, index: number) {
 /** 处理按钮点击 */
 function handleButtonClick(action: ActionItem) {
   if (action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 </script>

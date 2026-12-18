@@ -32,14 +32,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增规则 */
-function handleCreate(type: LimitConfType) {
-  formModalApi.setData({ type }).open();
-}
-
-/** 编辑规则 */
-function handleEdit(row: CrmCustomerLimitConfigRespVO, type: LimitConfType) {
-  formModalApi.setData({ id: row.id, type }).open();
+/** 新增或编辑规则 */
+function handleForm(type: LimitConfType, id?: number) {
+  formModalApi.setData({ id, type }).open();
 }
 
 /** 删除规则 */
@@ -132,7 +127,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:customer-limit-config:create'],
-              onClick: handleCreate.bind(null, configType),
+              onClick: () => handleForm(configType),
             },
           ]"
         />
@@ -145,7 +140,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:customer-limit-config:update'],
-              onClick: handleEdit.bind(null, row, configType),
+              onClick: () => handleForm(configType, row.id),
             },
             {
               label: $t('common.delete'),

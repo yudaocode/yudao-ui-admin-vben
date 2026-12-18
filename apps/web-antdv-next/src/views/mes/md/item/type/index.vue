@@ -28,19 +28,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增物料分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 新增下级物料分类 */
-function handleAppend(row: MesMdItemTypeRespVO) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑物料分类 */
-function handleEdit(row: MesMdItemTypeRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑物料分类 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除物料分类 */
@@ -79,9 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_, formValues) => {
-          return await getItemTypeList(formValues);
-        },
+        query: async (_, formValues) => await getItemTypeList(formValues),
       },
     },
     rowConfig: {
@@ -121,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-item-type:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
@@ -139,14 +127,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['mes:md-item-type:create'],
-              onClick: handleAppend.bind(null, row),
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:md-item-type:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

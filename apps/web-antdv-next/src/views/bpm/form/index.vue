@@ -45,17 +45,6 @@ function handleEdit(row: BpmFormRespVO) {
   });
 }
 
-/** 复制流程表单 */
-function handleCopy(row: BpmFormRespVO) {
-  router.push({
-    name: 'BpmFormEditor',
-    query: {
-      copyId: row.id,
-      type: 'copy',
-    },
-  });
-}
-
 /** 查看流程表单详情 */
 function handleDetail(row: BpmFormRespVO) {
   detailModalApi.setData(row).open();
@@ -76,6 +65,17 @@ async function handleDelete(row: BpmFormRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 复制流程表单 */
+function handleCopy(row: BpmFormRespVO) {
+  router.push({
+    name: 'BpmFormEditor',
+    query: {
+      copyId: row.id,
+      type: 'copy',
+    },
+  });
 }
 
 const [DetailModal, detailModalApi] = useVbenModal({
@@ -114,9 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 /** 激活时 */
-onActivated(() => {
-  handleRefresh();
-});
+onActivated(handleRefresh);
 </script>
 
 <template>

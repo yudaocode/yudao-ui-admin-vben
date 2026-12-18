@@ -46,19 +46,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增物料 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑物料 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看物料详情 */
 function handleDetail(row: MesMdItemRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
-}
-
-/** 编辑物料 */
-function handleEdit(row: MesMdItemRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除物料 */
@@ -179,7 +174,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['mes:md-item:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.import'),
@@ -213,7 +208,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     link: true,
                     icon: ACTION_ICON.EDIT,
                     auth: ['mes:md-item:update'],
-                    onClick: handleEdit.bind(null, row),
+                    onClick: () => handleForm(row.id),
                   },
                   {
                     label: $t('common.delete'),

@@ -26,19 +26,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增退货检验单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑退货检验单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看退货检验单 */
 function handleDetail(row: MesQcRqcRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑退货检验单 */
-function handleEdit(row: MesQcRqcRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除退货检验单 */
@@ -114,7 +109,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:qc-rqc:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -140,7 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:qc-rqc:update'],
               ifShow: row.status === MesQcStatusEnum.DRAFT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

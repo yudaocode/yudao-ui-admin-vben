@@ -103,14 +103,57 @@ function handleBack() {
   router.push({ name: 'AiKnowledgeConfig' });
 }
 
-/** 跳转到知识库分段页面 */
-function handleChunk(id: number) {
-  router.push({ name: 'AiKnowledgeChunk', query: { documentId: id } });
-}
-
 /** 预览原文 */
 function handlePreview(row: AiKnowledgeDocumentRespVO) {
   previewModalApi.setData({ id: row.id }).open();
+}
+
+/** 删除文档 */
+async function handleDelete(row: AiKnowledgeDocumentRespVO) {
+  try {
+    await confirm(
+      `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`,
+    );
+  } catch {
+    return;
+  }
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.name]),
+  });
+  try {
+    await deleteKnowledgeDocument(row.id);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 批量删除文档 */
+async function handleDeleteBatch() {
+  try {
+    await confirm(
+      `将删除选中的 ${checkedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`,
+    );
+  } catch {
+    return;
+  }
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deletingBatch'),
+  });
+  try {
+    await deleteKnowledgeDocumentList(checkedIds.value);
+    checkedIds.value = [];
+    ElMessage.success($t('ui.actionMessage.operationSuccess'));
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 跳转到知识库分段页面 */
+function handleChunk(id: number) {
+  router.push({ name: 'AiKnowledgeChunk', query: { documentId: id } });
 }
 
 /** 下载文档 */
@@ -170,49 +213,6 @@ async function handleBatchReprocess() {
   await reprocessKnowledgeDocumentList(checkedIds.value);
   ElMessage.success('已开始重新处理');
   handleRefresh();
-}
-
-/** 删除文档 */
-async function handleDelete(row: AiKnowledgeDocumentRespVO) {
-  try {
-    await confirm(
-      `删除文档【${row.name}】会一并移除其分段、索引和已提取图片，是否确认？`,
-    );
-  } catch {
-    return;
-  }
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.name]),
-  });
-  try {
-    await deleteKnowledgeDocument(row.id);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
-/** 批量删除 */
-async function handleBatchDelete() {
-  try {
-    await confirm(
-      `将删除选中的 ${checkedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？`,
-    );
-  } catch {
-    return;
-  }
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deletingBatch'),
-  });
-  try {
-    await deleteKnowledgeDocumentList(checkedIds.value);
-    checkedIds.value = [];
-    ElMessage.success($t('ui.actionMessage.operationSuccess'));
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
           <ElButton size="small" @click="handleBatchReprocess">
             批量重新处理
           </ElButton>
-          <ElButton size="small" type="danger" plain @click="handleBatchDelete">
+          <ElButton size="small" type="danger" plain @click="handleDeleteBatch">
             批量删除
           </ElButton>
           <ElButton size="small" link @click="handleClearSelection">

@@ -36,10 +36,11 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增任务 */
-function handleCreate() {
+/** 新增或编辑任务 */
+function handleForm(id?: number) {
   taskFormModalApi
     .setData({
+      id,
       colorCode: props.colorCode,
       itemId: props.itemId,
       processId: props.processId,
@@ -47,11 +48,6 @@ function handleCreate() {
       workOrderId: props.workOrderId,
     })
     .open();
-}
-
-/** 编辑任务 */
-function handleEdit(row: MesProTaskRespVO) {
-  taskFormModalApi.setData({ id: row.id }).open();
 }
 
 /** 删除任务 */
@@ -123,7 +119,7 @@ watch(
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-task:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -143,7 +139,7 @@ watch(
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:pro-task:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

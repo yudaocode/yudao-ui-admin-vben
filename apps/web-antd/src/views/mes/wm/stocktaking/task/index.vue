@@ -31,36 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增盘点任务 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑盘点任务 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看盘点任务 */
 function handleDetail(row: MesWmStockTakingTaskRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑盘点任务 */
-function handleEdit(row: MesWmStockTakingTaskRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 提交盘点任务 */
-function handleSubmit(row: MesWmStockTakingTaskRespVO) {
-  formModalApi.setData({ formType: 'submit', id: row.id }).open();
-}
-
-/** 执行盘点 */
-function handleExecute(row: MesWmStockTakingTaskRespVO) {
-  formModalApi.setData({ formType: 'execute', id: row.id }).open();
-}
-
-/** 取消盘点任务 */
-async function handleCancel(row: MesWmStockTakingTaskRespVO) {
-  await cancelStockTaking(row.id);
-  message.success('取消成功');
-  handleRefresh();
 }
 
 /** 删除盘点任务 */
@@ -85,6 +63,23 @@ async function handleExport() {
   // 发起导出
   const data = await exportStockTaking(await gridApi.formApi.getValues());
   download.excel(data, '盘点任务.xls');
+}
+
+/** 提交盘点任务 */
+function handleSubmit(row: MesWmStockTakingTaskRespVO) {
+  formModalApi.setData({ formType: 'submit', id: row.id }).open();
+}
+
+/** 执行盘点 */
+function handleExecute(row: MesWmStockTakingTaskRespVO) {
+  formModalApi.setData({ formType: 'execute', id: row.id }).open();
+}
+
+/** 取消盘点任务 */
+async function handleCancel(row: MesWmStockTakingTaskRespVO) {
+  await cancelStockTaking(row.id);
+  message.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -138,7 +133,7 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-stock-taking-task:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -164,7 +159,7 @@ const StatusEnum = MesWmStockTakingTaskStatusEnum;
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-stock-taking-task:update'],
               ifShow: row.status === StatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

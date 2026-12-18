@@ -33,25 +33,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增检测结果 */
-function handleCreate() {
-  formModalApi
-    .setData({
-      qcId: props.qcId,
-      qcType: props.qcType,
-    })
-    .open();
-}
-
-/** 编辑检测结果 */
-function handleEdit(row: MesQcIndicatorResultRespVO) {
-  formModalApi
-    .setData({
-      id: row.id,
-      qcId: props.qcId,
-      qcType: props.qcType,
-    })
-    .open();
+/** 新增或编辑检测结果 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id, qcId: props.qcId, qcType: props.qcType }).open();
 }
 
 /** 删除检测结果 */
@@ -111,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '新增',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -124,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               ifShow: !readonly,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

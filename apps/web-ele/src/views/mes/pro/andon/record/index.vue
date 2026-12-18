@@ -36,13 +36,8 @@ function handleRefresh() {
 }
 
 /** 新增安灯呼叫 */
-function handleCreate() {
+function handleForm() {
   formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 处置安灯呼叫 */
-function handleHandle(row: MesProAndonRecordRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 查看安灯呼叫详情 */
@@ -73,6 +68,11 @@ async function handleExport() {
   // 发起导出
   const data = await exportAndonRecord(await gridApi.formApi.getValues());
   download.excel(data, '安灯呼叫记录.xls');
+}
+
+/** 处置安灯呼叫 */
+function handleHandle(row: MesProAndonRecordRespVO) {
+  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 打开安灯设置弹窗 */
@@ -121,7 +121,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-andon-record:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
             {
               label: '安灯设置',

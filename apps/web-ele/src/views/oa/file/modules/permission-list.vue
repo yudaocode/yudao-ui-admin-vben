@@ -25,7 +25,9 @@ import PermissionForm from './permission-form.vue';
 
 defineOptions({ name: 'OaFilePermissionList' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const nodeId = ref(0); // 文件节点编号
 const userList = ref<UserSimpleRespVO[]>([]);
@@ -63,8 +65,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<OaFilePermissionRespVO>,
 });
 
-/** 打开新增、修改表单 */
-function openForm(row?: OaFilePermissionRespVO) {
+/** 新增或编辑权限 */
+function handleForm(row?: OaFilePermissionRespVO) {
   permissionFormModalApi.setData({ nodeId: nodeId.value, row }).open();
 }
 
@@ -83,9 +85,7 @@ async function handleDelete(id: number) {
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { id: number };
     nodeId.value = data.id;
     modalApi.lock();
@@ -114,7 +114,7 @@ const [Modal, modalApi] = useVbenModal({
   >
     <div>
       <!-- 列表操作 -->
-      <ElButton type="primary" class="mb-4" @click="openForm()">
+      <ElButton type="primary" class="mb-4" @click="handleForm()">
         <IconifyIcon icon="ep:plus" /> 新增
       </ElButton>
       <!-- 共享权限列表 -->
@@ -127,7 +127,7 @@ const [Modal, modalApi] = useVbenModal({
                 type: 'primary',
                 link: true,
                 icon: ACTION_ICON.EDIT,
-                onClick: () => openForm(row),
+                onClick: () => handleForm(row),
               },
               {
                 label: '取消共享',

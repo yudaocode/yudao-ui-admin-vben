@@ -32,21 +32,11 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建办公用品 */
-async function handleCreate() {
+/** 新增或编辑办公用品 */
+async function handleForm(id?: number) {
   // 新增时，默认带入当前筛选的类别
   const formValues = await gridApi.formApi.getValues();
-  formModalApi.setData({ category: formValues.category }).open();
-}
-
-/** 编辑办公用品 */
-function handleEdit(row: OaSupplyItemRespVO) {
-  formModalApi.setData(row).open();
-}
-
-/** 办公用品入库 */
-function handleStockIn(row: OaSupplyItemRespVO) {
-  stockFormModalApi.setData(row).open();
+  formModalApi.setData({ id, category: formValues.category }).open();
 }
 
 /** 删除办公用品 */
@@ -61,6 +51,11 @@ async function handleDelete(row: OaSupplyItemRespVO) {
   } finally {
     loadingInstance.close();
   }
+}
+
+/** 办公用品入库 */
+function handleStockIn(row: OaSupplyItemRespVO) {
+  stockFormModalApi.setData(row).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -115,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:supply-item:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -148,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['oa:supply-item:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '入库',

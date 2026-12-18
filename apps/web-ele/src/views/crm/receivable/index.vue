@@ -52,6 +52,11 @@ function handleEdit(row: CrmReceivableRespVO) {
   formModalApi.setData({ receivable: row }).open();
 }
 
+/** 查看回款详情 */
+function handleDetail(row: CrmReceivableRespVO) {
+  push({ name: 'CrmReceivableDetail', params: { id: row.id } });
+}
+
 /** 删除回款 */
 async function handleDelete(row: CrmReceivableRespVO) {
   const loadingInstance = ElLoading.service({
@@ -90,11 +95,6 @@ async function handleSubmit(row: CrmReceivableRespVO) {
   } finally {
     loadingInstance.close();
   }
-}
-
-/** 查看回款详情 */
-function handleDetail(row: CrmReceivableRespVO) {
-  push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */
@@ -234,8 +234,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               auth: ['crm:receivable:update'],
-              onClick: handleSubmit.bind(null, row),
               ifShow: row.auditStatus === 0,
+              popConfirm: {
+                title: `您确定提交编号为【${row.no}】的回款审核吗？`,
+                confirm: handleSubmit.bind(null, row),
+              },
             },
             {
               label: '查看审批',

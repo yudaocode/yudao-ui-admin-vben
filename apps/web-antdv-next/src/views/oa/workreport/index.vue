@@ -62,17 +62,14 @@ async function handleTypeChange(key: number | string) {
   await gridApi.reload(formValues);
 }
 
-/** 新增工作汇报 */
-function handleCreate() {
+/** 新增或编辑工作汇报 */
+function handleForm(id?: number) {
   formModalApi
-    .setData({ formType: 'create', reportType: activeType.value })
-    .open();
-}
-
-/** 修改工作汇报 */
-function handleEdit(row: OaWorkReportRespVO) {
-  formModalApi
-    .setData({ formType: 'update', id: row.id, reportType: activeType.value })
+    .setData({
+      formType: id ? 'update' : 'create',
+      id,
+      reportType: activeType.value,
+    })
     .open();
 }
 
@@ -214,7 +211,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['oa:work-report:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
               ]"
             />
@@ -253,7 +250,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   icon: ACTION_ICON.EDIT,
                   auth: ['oa:work-report:update'],
                   ifShow: row.status === OA_WORK_REPORT_STATUS.DRAFT,
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),

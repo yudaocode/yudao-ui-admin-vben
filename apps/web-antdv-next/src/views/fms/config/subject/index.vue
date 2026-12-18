@@ -99,12 +99,14 @@ async function handleDeleteBatch() {
   if (!accountSetId.value || checkedIds.value.length === 0) return;
   try {
     await confirm(`确认删除选中的 ${checkedIds.value.length} 个科目吗？`);
-    batchLoading.value = true;
+  } catch {
+    return;
+  }
+  batchLoading.value = true;
+  try {
     await deleteSubjectList(accountSetId.value, checkedIds.value);
     message.success('删除成功');
     handleRefresh();
-  } catch {
-    //
   } finally {
     batchLoading.value = false;
   }
@@ -162,7 +164,11 @@ async function handleBatchStatus(status: number) {
   const text = status === FMS_SUBJECT_STATUS.ENABLED ? '启用' : '禁用';
   try {
     await confirm(`确认要${text}选中的 ${checkedIds.value.length} 个科目吗？`);
-    batchLoading.value = true;
+  } catch {
+    return;
+  }
+  batchLoading.value = true;
+  try {
     await updateSubjectStatus({
       accountSetId: accountSetId.value,
       ids: checkedIds.value,
@@ -170,8 +176,6 @@ async function handleBatchStatus(status: number) {
     });
     message.success('更新成功');
     handleRefresh();
-  } catch {
-    //
   } finally {
     batchLoading.value = false;
   }
@@ -347,12 +351,18 @@ onMounted(() => applyCheckboxVisible(fmsStore.isAccountSetWritable));
               <span class="icon-[ep--arrow-down] ml-1"></span>
             </Button>
             <template #popupRender>
-              <Menu>
+              <Menu
+                @click="
+                  ({ key }) =>
+                    getBatchDropDownActions()
+                      .find((action) => action.label === key)
+                      ?.onClick?.()
+                "
+              >
                 <Menu.Item
                   v-for="action in getBatchDropDownActions()"
                   :key="action.label"
                   :danger="action.danger"
-                  @click="action.onClick?.()"
                 >
                   {{ action.label }}
                 </Menu.Item>

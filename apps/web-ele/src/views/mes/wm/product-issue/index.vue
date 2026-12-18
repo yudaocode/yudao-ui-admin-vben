@@ -32,9 +32,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增领料出库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑领料出库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看领料出库单 */
@@ -42,9 +42,27 @@ function handleDetail(row: MesWmProductIssueRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
 }
 
-/** 编辑领料出库单 */
-function handleEdit(row: MesWmProductIssueRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
+/** 删除领料出库单 */
+async function handleDelete(row: MesWmProductIssueRespVO) {
+  const loadingInstance = ElLoading.service({
+    text: $t('ui.actionMessage.deleting', [row.code]),
+  });
+  try {
+    // 发起删除
+    await deleteProductIssue(row.id);
+    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    loadingInstance.close();
+  }
+}
+
+/** 导出领料出库单 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportProductIssue(await gridApi.formApi.getValues());
+  download.excel(data, '领料出库单.xls');
 }
 
 /** 执行拣货 */
@@ -64,34 +82,11 @@ async function handleSubmit(row: MesWmProductIssueRespVO) {
   handleRefresh();
 }
 
-/** 删除领料出库单 */
-async function handleDelete(row: MesWmProductIssueRespVO) {
-  const loadingInstance = ElLoading.service({
-    text: $t('ui.actionMessage.deleting', [row.code]),
-  });
-  try {
-    // 发起删除
-    await deleteProductIssue(row.id);
-    ElMessage.success($t('ui.actionMessage.deleteSuccess', [row.code]));
-    // 刷新列表
-    handleRefresh();
-  } finally {
-    loadingInstance.close();
-  }
-}
-
 /** 取消领料出库单 */
 async function handleCancel(row: MesWmProductIssueRespVO) {
   await cancelProductIssue(row.id);
   ElMessage.success('取消成功');
   handleRefresh();
-}
-
-/** 导出领料出库单 */
-async function handleExport() {
-  // 发起导出
-  const data = await exportProductIssue(await gridApi.formApi.getValues());
-  download.excel(data, '领料出库单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -143,7 +138,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-product-issue:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -170,7 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-product-issue:update'],
               ifShow: row.status === MesWmProductIssueStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.submit'),

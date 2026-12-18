@@ -178,9 +178,7 @@ function getHomeFilters() {
 
 /** 普通状态页签清除首页来源筛选，并同步地址栏 */
 async function handleStatusTabChange(key: number | string) {
-  if (key === 'entry') {
-    return;
-  }
+  if (key === 'entry') return;
   activeStatus.value = String(key);
   if (
     route.query.statusCategory === String(key) &&
@@ -200,11 +198,8 @@ async function handleStatusTabChange(key: number | string) {
   });
 }
 
-function handleCreate() {
-  formModalApi.setData({ type: 'create' }).open();
-}
-
-function openForm(type: string, id?: number) {
+/** 新增、编辑、确认入职或重新入职员工 */
+function handleForm(type: string, id?: number) {
   formModalApi.setData({ type, id }).open();
 }
 
@@ -286,8 +281,8 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
     fullTimeModalApi.setData(employee).open();
     return;
   }
-  if (command === 'confirm-entry') return openForm('confirm', employee.id);
-  if (command === 'rehire') return openForm('rehire', employee.id);
+  if (command === 'confirm-entry') return handleForm('confirm', employee.id);
+  if (command === 'rehire') return handleForm('rehire', employee.id);
   if (command === 'quit') {
     quitModalApi.setData(employee).open();
     return;
@@ -344,6 +339,25 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
+async function handleDeleteBatch() {
+  if (checkedIds.value.length === 0) return;
+  try {
+    await confirm(
+      `确定删除选中的 ${checkedIds.value.length} 份员工档案吗？已绑定的后台账号及历史业务记录将保留。`,
+    );
+  } catch {
+    return;
+  }
+  batchDeleteLoading.value = true;
+  try {
+    await deleteEmployeeList(checkedIds.value);
+    message.success($t('ui.actionMessage.deleteSuccess'));
+    await handleRefresh();
+  } finally {
+    batchDeleteLoading.value = false;
+  }
+}
+
 async function handleExport() {
   try {
     await confirm('是否确认导出员工档案数据？');
@@ -361,23 +375,6 @@ async function handleExport() {
     download.excel(data, '员工档案.xlsx');
   } finally {
     exportLoading.value = false;
-  }
-}
-
-async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return;
-  try {
-    await confirm(
-      `确定删除选中的 ${checkedIds.value.length} 份员工档案吗？已绑定的后台账号及历史业务记录将保留。`,
-    );
-    batchDeleteLoading.value = true;
-    await deleteEmployeeList(checkedIds.value);
-    message.success($t('ui.actionMessage.deleteSuccess'));
-    await handleRefresh();
-  } catch {
-    //
-  } finally {
-    batchDeleteLoading.value = false;
   }
 }
 
@@ -448,7 +445,7 @@ function getRowActions(row: HrmEmployeeRespVO) {
       type: 'link' as const,
       icon: ACTION_ICON.EDIT,
       auth: ['hrm:employee:update'],
-      onClick: () => openForm('update', row.id),
+      onClick: () => handleForm('update', row.id),
     },
   ];
 }
@@ -562,9 +559,7 @@ watch(
     route.query.leaderEmployeeId,
   ],
   () => {
-    if (route.path !== employeePath) {
-      return;
-    }
+    if (route.path !== employeePath) return;
     applyHomeFilter();
     handleRefresh();
   },
@@ -613,7 +608,7 @@ watch(
                 type: 'primary',
                 icon: ACTION_ICON.ADD,
                 auth: ['hrm:employee:create'],
-                onClick: handleCreate,
+                onClick: () => handleForm('create'),
               },
               {
                 label: '从后台用户建档',
@@ -651,12 +646,18 @@ watch(
               批量操作
             </Button>
             <template #popupRender>
-              <Menu>
+              <Menu
+                @click="
+                  ({ key }) =>
+                    getBatchDropDownActions()
+                      .find((action) => action.label === key)
+                      ?.onClick?.()
+                "
+              >
                 <Menu.Item
                   v-for="action in getBatchDropDownActions()"
                   :key="action.label"
                   :danger="action.danger"
-                  @click="action.onClick?.()"
                 >
                   {{ action.label }}
                 </Menu.Item>

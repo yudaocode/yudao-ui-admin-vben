@@ -40,7 +40,7 @@ function handleRefresh() {
 }
 
 /** 新增跟进记录 */
-function handleCreate() {
+function handleForm() {
   formModalApi.setData({ bizId: props.bizId, bizType: props.bizType }).open();
 }
 
@@ -117,7 +117,7 @@ watch(
               label: '写跟进',
               type: 'primary',
               icon: ACTION_ICON.EDIT,
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

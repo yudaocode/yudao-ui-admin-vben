@@ -80,11 +80,6 @@ function handlePreview(row: AjDataSetRespVO) {
   previewModalApi.setData(row).open();
 }
 
-/** 复制数据集 */
-function handleCopy(row: AjDataSetRespVO) {
-  copyFormModalApi.setData(row).open();
-}
-
 /** 删除数据集 */
 async function handleDelete(row: AjDataSetRespVO) {
   const loadingInstance = ElLoading.service({
@@ -142,6 +137,11 @@ async function handleImport(options: UploadRequestOptions) {
   } finally {
     importLoading.value = false;
   }
+}
+
+/** 复制数据集 */
+function handleCopy(row: AjDataSetRespVO) {
+  copyFormModalApi.setData(row).open();
 }
 
 /** 记录勾选的数据集编号 */

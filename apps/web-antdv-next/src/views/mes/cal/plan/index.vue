@@ -26,19 +26,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增排班计划 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑排班计划 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看排班计划详情 */
 function handleDetail(row: MesCalPlanRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
-}
-
-/** 编辑排班计划 */
-function handleEdit(row: MesCalPlanRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除排班计划 */
@@ -113,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:cal-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -137,7 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:cal-plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

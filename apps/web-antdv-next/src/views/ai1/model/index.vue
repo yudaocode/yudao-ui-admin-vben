@@ -59,19 +59,30 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增模型：带上选中的供应商 */
-function handleCreate() {
+/** 新增或编辑模型 */
+function handleForm(id?: number) {
   formModalApi
     .setData({
+      id,
       providerId: selectedProvider.value?.id,
       platform: selectedProvider.value?.platform,
     })
     .open();
 }
 
-/** 编辑模型 */
-function handleEdit(row: AiModelRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 删除模型 */
+async function handleDelete(row: AiModelRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    await deleteModel(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 从选中的供应商导入远程模型 */
@@ -94,21 +105,6 @@ async function handleTest(row: AiModelRespVO) {
     }
   } finally {
     testingId.value = undefined;
-  }
-}
-
-/** 删除模型 */
-async function handleDelete(row: AiModelRespVO) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.name]),
-    duration: 0,
-  });
-  try {
-    await deleteModel(row.id);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
-    handleRefresh();
-  } finally {
-    hideLoading();
   }
 }
 
@@ -191,7 +187,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     icon: ACTION_ICON.ADD,
                     auth: ['ai1:model:create'],
                     disabled: !isSelectedProviderEnabled,
-                    onClick: handleCreate,
+                    onClick: () => handleForm(),
                   },
                   {
                     label: '从供应商导入',
@@ -227,7 +223,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                     type: 'link',
                     icon: ACTION_ICON.EDIT,
                     auth: ['ai1:model:update'],
-                    onClick: handleEdit.bind(null, row),
+                    onClick: () => handleForm(row.id),
                   },
                   {
                     label: '验证',

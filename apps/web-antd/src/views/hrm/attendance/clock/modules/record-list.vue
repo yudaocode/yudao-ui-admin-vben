@@ -48,12 +48,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({}).open();
-}
-
-function handleEdit(row: HrmAttendanceClockRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑打卡记录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 async function handleDelete(id?: number) {
@@ -65,10 +62,9 @@ async function handleDelete(id?: number) {
   handleRefresh();
 }
 
-async function handleBatchDelete() {
-  if (checkedIds.value.length === 0) {
-    return;
-  }
+/** 批量删除打卡记录 */
+async function handleDeleteBatch() {
+  if (checkedIds.value.length === 0) return;
   batchDeleteLoading.value = true;
   try {
     await deleteAttendanceClockList(checkedIds.value);
@@ -80,19 +76,21 @@ async function handleBatchDelete() {
 }
 
 async function handleExport() {
-  exportLoading.value = true;
   try {
     await confirm({
       content: '确认导出当前筛选条件下的打卡记录吗？',
       title: '导出确认',
     });
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAttendanceClock(
       buildRecordQueryParams(formValues),
     );
     download.excel(data, '打卡记录.xls');
-  } catch {
-    //
   } finally {
     exportLoading.value = false;
   }
@@ -168,7 +166,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:attendance:clock:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: '批量删除',
@@ -180,7 +178,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               loading: batchDeleteLoading,
               popConfirm: {
                 title: `确定删除选中的 ${checkedIds.length} 条打卡记录吗？删除后会立即影响日/月考勤统计。`,
-                confirm: handleBatchDelete,
+                confirm: handleDeleteBatch,
               },
             },
             {
@@ -203,7 +201,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:attendance:clock:update'],
               disabled: !isManualClock(row),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -27,9 +27,7 @@ const router = useRouter();
 const exportLoading = ref(false);
 
 function handleProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) {
-    return;
-  }
+  if (!processInstanceId) return;
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },
@@ -37,20 +35,22 @@ function handleProcessDetail(processInstanceId?: string) {
 }
 
 async function handleExport() {
-  exportLoading.value = true;
   try {
     await confirm({
       content: '确认导出当前筛选条件下的请假记录吗？',
       title: '导出确认',
     });
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAttendanceLeave({
       ...buildLeaveQueryParams(formValues),
       ...buildSortingField(gridApi.grid.getSortColumns()),
     });
     download.excel(data, '请假记录.xls');
-  } catch {
-    //
   } finally {
     exportLoading.value = false;
   }

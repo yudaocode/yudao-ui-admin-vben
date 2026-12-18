@@ -30,24 +30,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建发货通知单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑发货通知单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看发货通知单 */
 function handleDetail(row: MesWmSalesNoticeRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑发货通知单 */
-function handleEdit(row: MesWmSalesNoticeRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 执行出库 */
-function handleFinish(row: MesWmSalesNoticeRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除发货通知单 */
@@ -72,6 +62,11 @@ async function handleExport() {
   // 发起导出
   const data = await exportSalesNotice(await gridApi.formApi.getValues());
   download.excel(data, '发货通知单.xls');
+}
+
+/** 执行出库 */
+function handleFinish(row: MesWmSalesNoticeRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-sales-notice:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -149,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-sales-notice:update'],
               ifShow: row.status === MesWmSalesNoticeStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

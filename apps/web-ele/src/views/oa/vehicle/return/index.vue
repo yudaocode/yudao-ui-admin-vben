@@ -39,14 +39,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建还车申请 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑还车申请草稿 */
-function handleEdit(row: OaVehicleReturnRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑还车申请 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看还车申请详情 */
@@ -156,7 +151,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:vehicle-return:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -198,7 +193,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:vehicle-return:update'],
               ifShow: row.status === BpmProcessInstanceStatus.NOT_START,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '提交',

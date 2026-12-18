@@ -65,15 +65,6 @@ async function handleRefresh() {
   await getTabCount();
 }
 
-/** 导出商品 */
-async function handleExport() {
-  const data = await exportSpu({
-    ...(await gridApi.formApi.getValues()),
-    tabType: Number(tabType.value),
-  });
-  download.excel(data, '商品.xls');
-}
-
 /** 加载各页签的商品数量 */
 async function getTabCount(params?: Record<string, any>) {
   const res = await getSpuCount(params ?? (await gridApi.formApi.getValues()));
@@ -95,6 +86,11 @@ function handleEdit(row: ProductSpuRespVO) {
   push({ name: 'ProductSpuEdit', params: { id: row.id } });
 }
 
+/** 查看商品详情 */
+function handleDetail(row: ProductSpuRespVO) {
+  push({ name: 'ProductSpuDetail', params: { id: row.id } });
+}
+
 /** 删除商品 */
 async function handleDelete(row: ProductSpuRespVO) {
   const loadingInstance = ElLoading.service({
@@ -111,15 +107,21 @@ async function handleDelete(row: ProductSpuRespVO) {
   }
 }
 
+/** 导出商品 */
+async function handleExport() {
+  const data = await exportSpu({
+    ...(await gridApi.formApi.getValues()),
+    tabType: Number(tabType.value),
+  });
+  download.excel(data, '商品.xls');
+}
+
 /** 更新商品上下架状态 */
 async function handleStatusChange(
   newStatus: number,
   row: ProductSpuRespVO,
 ): Promise<boolean | undefined> {
-  if (row.status! < 0) {
-    return false;
-  }
-  // 二次确认
+  if (row.status! < 0) return false;
   const text = newStatus ? '上架' : '下架';
   try {
     await confirm(`确认要${text + row.name}吗?`);
@@ -153,11 +155,6 @@ async function handleStatus02Change(row: ProductSpuRespVO, newStatus: number) {
   } finally {
     loadingInstance.close();
   }
-}
-
-/** 查看商品详情 */
-function handleDetail(row: ProductSpuRespVO) {
-  push({ name: 'ProductSpuDetail', params: { id: row.id } });
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

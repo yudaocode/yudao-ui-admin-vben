@@ -31,34 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建销售出库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑销售出库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看销售出库单 */
 function handleDetail(row: MesWmProductSalesRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑销售出库单 */
-function handleEdit(row: MesWmProductSalesRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 执行拣货 */
-function handleStock(row: MesWmProductSalesRespVO) {
-  formModalApi.setData({ formType: 'stock', id: row.id }).open();
-}
-
-/** 填写运单 */
-function handleShipping(row: MesWmProductSalesRespVO) {
-  formModalApi.setData({ formType: 'shipping', id: row.id }).open();
-}
-
-/** 执行出库 */
-function handleFinish(row: MesWmProductSalesRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除销售出库单 */
@@ -78,18 +58,33 @@ async function handleDelete(row: MesWmProductSalesRespVO) {
   }
 }
 
-/** 取消销售出库单 */
-async function handleCancel(row: MesWmProductSalesRespVO) {
-  await cancelProductSales(row.id);
-  message.success('取消成功');
-  handleRefresh();
-}
-
 /** 导出销售出库单 */
 async function handleExport() {
   // 发起导出
   const data = await exportProductSales(await gridApi.formApi.getValues());
   download.excel(data, '销售出库单.xls');
+}
+
+/** 执行拣货 */
+function handleStock(row: MesWmProductSalesRespVO) {
+  formModalApi.setData({ formType: 'stock', id: row.id }).open();
+}
+
+/** 填写运单 */
+function handleShipping(row: MesWmProductSalesRespVO) {
+  formModalApi.setData({ formType: 'shipping', id: row.id }).open();
+}
+
+/** 执行出库 */
+function handleFinish(row: MesWmProductSalesRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消销售出库单 */
+async function handleCancel(row: MesWmProductSalesRespVO) {
+  await cancelProductSales(row.id);
+  message.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -141,7 +136,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-product-sales:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -167,7 +162,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-product-sales:update'],
               ifShow: row.status === MesWmProductSalesStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

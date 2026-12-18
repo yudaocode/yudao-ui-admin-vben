@@ -31,29 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增产品入库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑产品入库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看产品入库单 */
 function handleDetail(row: MesWmProductReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑产品入库单 */
-function handleEdit(row: MesWmProductReceiptRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 执行上架 */
-function handleStock(row: MesWmProductReceiptRespVO) {
-  formModalApi.setData({ formType: 'stock', id: row.id }).open();
-}
-
-/** 执行入库 */
-function handleFinish(row: MesWmProductReceiptRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除产品入库单 */
@@ -73,18 +58,28 @@ async function handleDelete(row: MesWmProductReceiptRespVO) {
   }
 }
 
-/** 取消产品入库单 */
-async function handleCancel(row: MesWmProductReceiptRespVO) {
-  await cancelProductReceipt(row.id);
-  message.success('取消成功');
-  handleRefresh();
-}
-
 /** 导出产品入库单 */
 async function handleExport() {
   // 发起导出
   const data = await exportProductReceipt(await gridApi.formApi.getValues());
   download.excel(data, '产品入库单.xls');
+}
+
+/** 执行上架 */
+function handleStock(row: MesWmProductReceiptRespVO) {
+  formModalApi.setData({ formType: 'stock', id: row.id }).open();
+}
+
+/** 执行入库 */
+function handleFinish(row: MesWmProductReceiptRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消产品入库单 */
+async function handleCancel(row: MesWmProductReceiptRespVO) {
+  await cancelProductReceipt(row.id);
+  message.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -136,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-product-receipt:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -162,7 +157,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-product-receipt:update'],
               ifShow: row.status === MesWmProductReceiptStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

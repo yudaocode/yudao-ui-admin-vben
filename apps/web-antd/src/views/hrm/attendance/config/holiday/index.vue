@@ -22,9 +22,7 @@ import Form from './modules/form.vue';
 defineOptions({ name: 'HrmAttendanceHoliday' });
 
 function buildHolidayDateRange(date?: string[]) {
-  if (!date?.length) {
-    return undefined;
-  }
+  if (!date?.length) return undefined;
   return [`${date[0]} 00:00:00`, `${date[1]} 23:59:59`];
 }
 
@@ -37,12 +35,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-function handleCreate() {
-  formModalApi.setData({}).open();
-}
-
-function handleEdit(row: HrmAttendanceHolidayRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑节假日 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 async function handleDelete(row: HrmAttendanceHolidayRespVO) {
@@ -106,7 +101,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:attendance:holiday:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -124,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               auth: ['hrm:attendance:holiday:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

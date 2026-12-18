@@ -30,19 +30,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增保养记录 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑保养记录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看保养记录详情 */
 function handleDetail(row: MesDvMaintenRecordRespVO) {
   formModalApi.setData({ id: row.id, formType: 'detail' }).open();
-}
-
-/** 编辑保养记录 */
-function handleEdit(row: MesDvMaintenRecordRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
 }
 
 /** 删除保养记录 */
@@ -117,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-mainten-record:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -142,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:dv-mainten-record:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
               ifShow: row.status === MesDvMaintenRecordStatusEnum.PREPARE,
             },
             {

@@ -21,7 +21,9 @@ import DefectRecordInlineForm from './inline-form.vue';
 
 defineOptions({ name: 'DefectRecordInlineList' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 /** 表单类型：父级检验单的模式（detail 时弹窗只读） */
 type FormType = 'create' | 'detail' | 'update';
@@ -47,28 +49,12 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 新增缺陷 */
-function handleCreate() {
-  if (!ctxData.value) {
-    return;
-  }
+/** 新增或编辑缺陷 */
+function handleForm(id?: number) {
+  if (!ctxData.value) return;
   formModalApi
     .setData({
-      lineId: ctxData.value.lineId,
-      qcId: ctxData.value.qcId,
-      qcType: ctxData.value.qcType,
-    })
-    .open();
-}
-
-/** 编辑缺陷 */
-function handleEdit(row: MesQcDefectRecordRespVO) {
-  if (!ctxData.value) {
-    return;
-  }
-  formModalApi
-    .setData({
-      id: row.id,
+      id,
       lineId: ctxData.value.lineId,
       qcId: ctxData.value.qcId,
       qcType: ctxData.value.qcType,
@@ -147,7 +133,7 @@ const [Modal, modalApi] = useVbenModal({
               auth: ['mes:qc-defect:create'],
               icon: ACTION_ICON.ADD,
               label: '新增缺陷',
-              onClick: handleCreate,
+              onClick: () => handleForm(),
               type: 'primary',
             },
           ]"
@@ -161,7 +147,7 @@ const [Modal, modalApi] = useVbenModal({
               icon: ACTION_ICON.EDIT,
               ifShow: !isReadonly,
               label: $t('common.edit'),
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
               type: 'link',
             },
             {

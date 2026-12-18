@@ -34,24 +34,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建生产报工 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑生产报工 */
-function handleEdit(row: MesProFeedbackRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 提交生产报工 */
-function handleSubmit(row: MesProFeedbackRespVO) {
-  formModalApi.setData({ formType: 'submit', id: row.id }).open();
-}
-
-/** 审批生产报工 */
-function handleApprove(row: MesProFeedbackRespVO) {
-  formModalApi.setData({ formType: 'approve', id: row.id }).open();
+/** 新增或编辑生产报工 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 详情生产报工 */
@@ -81,6 +66,16 @@ async function handleExport() {
   // 发起导出
   const data = await exportFeedback(await gridApi.formApi.getValues());
   download.excel(data, '生产报工.xls');
+}
+
+/** 提交生产报工 */
+function handleSubmit(row: MesProFeedbackRespVO) {
+  formModalApi.setData({ formType: 'submit', id: row.id }).open();
+}
+
+/** 审批生产报工 */
+function handleApprove(row: MesProFeedbackRespVO) {
+  formModalApi.setData({ formType: 'approve', id: row.id }).open();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -123,7 +118,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-feedback:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -148,7 +143,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               auth: ['mes:pro-feedback:update'],
               ifShow: () => row.status === MesProFeedbackStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.submit'),

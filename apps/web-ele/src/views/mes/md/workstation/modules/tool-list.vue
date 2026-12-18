@@ -162,8 +162,8 @@ async function handleRefresh() {
   }
 }
 
-/** 打开工装夹具表单 */
-async function openForm(row?: MesMdWorkstationToolRespVO) {
+/** 新增或编辑工装夹具 */
+async function handleForm(row?: MesMdWorkstationToolRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -222,7 +222,7 @@ watch(
           {
             label: '添加工具',
             type: 'primary',
-            onClick: openForm.bind(null, undefined),
+            onClick: handleForm.bind(null, undefined),
           },
         ]"
       />
@@ -235,7 +235,7 @@ watch(
               label: '编辑',
               type: 'primary',
               link: true,
-              onClick: openForm.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',

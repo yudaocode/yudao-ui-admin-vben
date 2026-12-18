@@ -47,13 +47,8 @@ async function handleScopeChange() {
   await gridApi.formApi.submit();
 }
 
-/** 创建日程 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑日程 */
-function handleEdit(id: number) {
+/** 新增或编辑日程 */
+function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
@@ -117,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       />
     </template>
     <FormModal @success="handleRefresh" />
-    <DetailModal @edit="handleEdit" />
+    <DetailModal @edit="handleForm" />
 
     <Grid table-title="日程列表">
       <template #toolbar-tools>
@@ -128,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:schedule:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -147,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['oa:schedule:update'],
               ifShow: isCreator(row),
-              onClick: handleEdit.bind(null, row.id!),
+              onClick: () => handleForm(row.id!),
             },
             {
               label: $t('common.delete'),

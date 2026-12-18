@@ -35,14 +35,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增工序记录 */
-function handleCreate() {
-  processFormModalApi.setData({ cardId: props.cardId }).open();
-}
-
-/** 编辑工序记录 */
-function handleEdit(row: MesProCardProcessRespVO) {
-  processFormModalApi.setData({ cardId: props.cardId, id: row.id }).open();
+/** 新增或编辑工序记录 */
+function handleForm(id?: number) {
+  processFormModalApi.setData({ id, cardId: props.cardId }).open();
 }
 
 /** 删除工序记录 */
@@ -103,7 +98,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['工序记录']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -115,7 +110,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

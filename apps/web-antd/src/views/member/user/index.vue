@@ -64,8 +64,8 @@ function handleDetail(row: MemberUserRespVO) {
 }
 
 /** 编辑会员用户 */
-function handleEdit(row: MemberUserRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+function handleForm(id: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 修改会员等级 */
@@ -88,9 +88,7 @@ async function handleSendCoupon() {
   const userIds = (gridApi.grid?.getCheckboxRecords() ?? []).map(
     (row: MemberUserRespVO) => row.id!,
   );
-  if (userIds.length === 0) {
-    return;
-  }
+  if (userIds.length === 0) return;
   couponSendFormModalApi
     .setData({
       userIds,
@@ -184,7 +182,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('common.edit'),
               type: 'link',
               auth: ['member:user:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '修改等级',

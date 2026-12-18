@@ -70,11 +70,6 @@ function handlePreview(row: AjDataSetRespVO) {
   previewModalApi.setData(row).open();
 }
 
-/** 复制数据集 */
-function handleCopy(row: AjDataSetRespVO) {
-  copyFormModalApi.setData(row).open();
-}
-
 /** 删除数据集 */
 async function handleDelete(row: AjDataSetRespVO) {
   const hideLoading = message.loading({
@@ -135,6 +130,11 @@ async function handleImport(file: File) {
     importLoading.value = false;
   }
   return false; // 阻止 Upload 组件的默认上传
+}
+
+/** 复制数据集 */
+function handleCopy(row: AjDataSetRespVO) {
+  copyFormModalApi.setData(row).open();
 }
 
 /** 记录勾选的数据集编号 */

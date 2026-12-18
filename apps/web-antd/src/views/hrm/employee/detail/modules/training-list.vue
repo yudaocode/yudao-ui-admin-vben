@@ -25,7 +25,8 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-function openForm(row?: HrmEmployeeTrainingExperienceRespVO) {
+/** 新增或编辑培训经历 */
+function handleForm(row?: HrmEmployeeTrainingExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
@@ -63,7 +64,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(),
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -76,7 +77,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['hrm:employee:update'],
-              onClick: () => openForm(row),
+              onClick: () => handleForm(row),
             },
             {
               label: '删除',

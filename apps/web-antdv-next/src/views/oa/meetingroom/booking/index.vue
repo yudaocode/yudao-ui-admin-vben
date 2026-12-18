@@ -60,13 +60,26 @@ function handleDetail(row: OaMeetingRoomBookingRespVO) {
 
 /** 查看审批进度 */
 function handleProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) {
-    return;
-  }
+  if (!processInstanceId) return;
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },
   });
+}
+
+/** 删除会议室预定 */
+async function handleDelete(row: OaMeetingRoomBookingRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.id]),
+    duration: 0,
+  });
+  try {
+    await deleteMeetingRoomBooking(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
 }
 
 /** 提交预定 */
@@ -95,21 +108,6 @@ async function handleFinish(row: OaMeetingRoomBookingRespVO) {
   await finishMeetingRoomBooking(row.id!);
   message.success('完成使用成功');
   handleRefresh();
-}
-
-/** 删除会议室预定 */
-async function handleDelete(row: OaMeetingRoomBookingRespVO) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.id]),
-    duration: 0,
-  });
-  try {
-    await deleteMeetingRoomBooking(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

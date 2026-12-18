@@ -78,9 +78,7 @@ function syncScene(scene: number) {
 
 /** 切换笔记场景 */
 function handleSceneChange(scene: number) {
-  if (scene === activeScene.value) {
-    return;
-  }
+  if (scene === activeScene.value) return;
   syncScene(scene);
   handleRefresh();
 }
@@ -106,14 +104,9 @@ function handleTypeSelect(index: string) {
   handleRefresh();
 }
 
-/** 创建笔记，带入列表当前选中的目录 */
-function handleCreate() {
-  formModalApi.setData({ categoryId: queryCategoryId.value }).open();
-}
-
-/** 编辑笔记 */
-function handleEdit(row: OaNoteRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑笔记 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id, categoryId: queryCategoryId.value }).open();
 }
 
 /** 查看笔记详情 */
@@ -121,29 +114,10 @@ function handleDetail(row: OaNoteRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
-/** 共享笔记 */
-function handleShare(row: OaNoteRespVO) {
-  shareFormModalApi.setData({ id: row.id }).open();
-}
-
-/** 打开目录管理 */
-function handleManageCategory() {
-  categoryListModalApi.open();
-}
-
 /** 目录修改成功 */
 async function handleCategoryChange() {
   await getCategoryList();
   queryCategoryId.value = undefined;
-  handleRefresh();
-}
-
-/** 修改收藏状态 */
-async function handleFavorite(row: OaNoteRespVO) {
-  if (!row.id) {
-    return;
-  }
-  await updateNoteFavorite(row.id, !row.favorite);
   handleRefresh();
 }
 
@@ -190,6 +164,23 @@ async function handleDelete(row: OaNoteRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 共享笔记 */
+function handleShare(row: OaNoteRespVO) {
+  shareFormModalApi.setData({ id: row.id }).open();
+}
+
+/** 打开目录管理 */
+function handleManageCategory() {
+  categoryListModalApi.open();
+}
+
+/** 修改收藏状态 */
+async function handleFavorite(row: OaNoteRespVO) {
+  if (!row.id) return;
+  await updateNoteFavorite(row.id, !row.favorite);
+  handleRefresh();
 }
 
 /** 移除收到的共享笔记 */
@@ -307,7 +298,7 @@ onMounted(getCategoryList);
                   type: 'primary',
                   icon: ACTION_ICON.ADD,
                   auth: ['oa:note:create'],
-                  onClick: handleCreate,
+                  onClick: () => handleForm(),
                 },
                 {
                   label: $t('ui.actionTitle.deleteBatch'),
@@ -354,7 +345,7 @@ onMounted(getCategoryList);
                   type: 'link',
                   icon: ACTION_ICON.EDIT,
                   auth: ['oa:note:update'],
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),

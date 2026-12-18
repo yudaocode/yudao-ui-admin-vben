@@ -41,20 +41,6 @@ function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 导出 SN 码分组 */
-async function handleExport() {
-  // 发起导出
-  const data = await exportSnGroupExcel(await gridApi.formApi.getValues());
-  download.excel(data, 'SN码分组.xls');
-}
-
-/** 导出 SN 码批次明细 */
-async function handleExportDetail(row: MesWmSnGroupRespVO) {
-  // 发起导出
-  const data = await exportSnDetailExcel(row.uuid!);
-  download.excel(data, 'SN码明细.xls');
-}
-
 /** 查看 SN 码明细 */
 function handleDetail(row: MesWmSnGroupRespVO) {
   detailModalApi.setData(row).open();
@@ -77,6 +63,20 @@ async function handleDelete(row: MesWmSnGroupRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 导出 SN 码分组 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportSnGroupExcel(await gridApi.formApi.getValues());
+  download.excel(data, 'SN码分组.xls');
+}
+
+/** 导出 SN 码批次明细 */
+async function handleExportDetail(row: MesWmSnGroupRespVO) {
+  // 发起导出
+  const data = await exportSnDetailExcel(row.uuid!);
+  download.excel(data, 'SN码明细.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

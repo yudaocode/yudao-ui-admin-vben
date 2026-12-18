@@ -163,9 +163,7 @@ function handleAdd() {
 
 /** 添加选中的 BOM 物料 */
 async function handleItemSelected(rows: MesMdItemRespVO[]) {
-  if (rows.length === 0) {
-    return;
-  }
+  if (rows.length === 0) return;
   for (const item of rows) {
     await createProductBom({
       bomItemId: item.id,
@@ -177,8 +175,8 @@ async function handleItemSelected(rows: MesMdItemRespVO[]) {
   await handleRefresh();
 }
 
-/** 打开 BOM 编辑弹窗 */
-async function openForm(row: MesMdProductBomRespVO) {
+/** 编辑 BOM */
+async function handleForm(row: MesMdProductBomRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -236,6 +234,7 @@ watch(
           {
             label: '添加 BOM 物料',
             type: 'primary',
+            auth: ['mes:md-item:create'],
             onClick: handleAdd,
           },
         ]"
@@ -248,12 +247,14 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: openForm.bind(null, row),
+              auth: ['mes:md-item:update'],
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',
               type: 'link',
               danger: true,
+              auth: ['mes:md-item:delete'],
               popConfirm: {
                 title: '确认删除该 BOM 吗？',
                 confirm: handleDelete.bind(null, row.id),

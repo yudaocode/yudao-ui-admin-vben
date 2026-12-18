@@ -59,7 +59,7 @@ function handleRefresh() {
 }
 
 /** 新增联系人 */
-function handleCreate() {
+function handleForm() {
   formModalApi
     .setData({ customerId: props.customerId, businessId: props.businessId })
     .open();
@@ -175,7 +175,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['联系人']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: handleForm,
             },
             {
               label: '关联',

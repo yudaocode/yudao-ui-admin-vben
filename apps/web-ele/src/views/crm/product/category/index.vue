@@ -24,7 +24,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-const isExpanded = ref(false);
+const isExpanded = ref(true);
 
 /** 刷新列表 */
 function handleRefresh() {
@@ -132,6 +132,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.ADD,
               auth: ['crm:product-category:create'],
+              ifShow: row.parentId === 0,
               onClick: () => handleForm(undefined, row.id),
             },
             {

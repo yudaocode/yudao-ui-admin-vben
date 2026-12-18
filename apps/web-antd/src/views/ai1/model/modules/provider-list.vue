@@ -97,14 +97,9 @@ function handleSelect(id: number) {
   emitChange();
 }
 
-/** 新增供应商 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑供应商 */
-function handleEdit(row: AiModelProviderRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 新增或编辑供应商 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 保存成功：刷新列表；选中的供应商平台、状态可能已变，始终通知父组件 */
@@ -162,7 +157,7 @@ onMounted(async () => {
         type="primary"
         ghost
         size="small"
-        @click="handleCreate"
+        @click="handleForm()"
       >
         <IconifyIcon icon="lucide:plus" class="mr-1 inline-block" /> 新增
       </Button>
@@ -218,7 +213,7 @@ onMounted(async () => {
                   type="link"
                   size="small"
                   class="!px-1"
-                  @click.stop="handleEdit(item)"
+                  @click.stop="handleForm(item.id)"
                 >
                   编辑
                 </Button>

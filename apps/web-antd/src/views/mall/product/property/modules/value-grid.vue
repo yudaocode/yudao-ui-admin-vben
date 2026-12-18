@@ -18,12 +18,14 @@ import { $t } from '#/locales';
 import { useValueGridColumns, useValueGridFormSchema } from '../data';
 import ValueForm from './value-form.vue';
 
-const props = defineProps({
-  propertyId: {
-    type: Number,
-    default: undefined,
+const props = withDefaults(
+  defineProps<{
+    propertyId?: number;
+  }>(),
+  {
+    propertyId: undefined,
   },
-});
+);
 
 const [ValueFormModal, valueFormModalApi] = useVbenModal({
   connectedComponent: ValueForm,
@@ -35,14 +37,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增属性值 */
-function handleCreate() {
-  valueFormModalApi.setData({ propertyId: props.propertyId }).open();
-}
-
-/** 编辑属性值 */
-function handleEdit(row: ProductPropertyValueRespVO) {
-  valueFormModalApi.setData(row).open();
+/** 新增或编辑属性值 */
+function handleForm(id?: number) {
+  valueFormModalApi.setData({ id, propertyId: props.propertyId }).open();
 }
 
 /** 删除属性值 */
@@ -120,7 +117,7 @@ watch(
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:property:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -133,7 +130,7 @@ watch(
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['product:property:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

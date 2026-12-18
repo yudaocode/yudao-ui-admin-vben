@@ -37,19 +37,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增仓库 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑仓库 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看仓库详情 */
 function handleDetail(row: MesWmWarehouseRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑仓库 */
-function handleEdit(row: MesWmWarehouseRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除仓库 */
@@ -144,7 +139,7 @@ onMounted(async () => {
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-warehouse:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -170,7 +165,7 @@ onMounted(async () => {
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-warehouse:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

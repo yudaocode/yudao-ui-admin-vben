@@ -58,15 +58,10 @@ async function handleRefresh() {
   }
 }
 
-/** 新增工艺路线工序 */
-function handleCreate() {
+/** 新增或编辑工艺路线工序 */
+function handleForm(id?: number) {
   const maxSort = Math.max(0, ...list.value.map((item) => item.sort || 0));
-  processFormModalApi.setData({ maxSort, routeId: props.routeId }).open();
-}
-
-/** 编辑工艺路线工序 */
-function handleEdit(row: MesProRouteProcessRespVO) {
-  processFormModalApi.setData({ id: row.id, routeId: props.routeId }).open();
+  processFormModalApi.setData({ id, maxSort, routeId: props.routeId }).open();
 }
 
 /** 删除工艺路线工序 */
@@ -97,7 +92,7 @@ watch(
         {
           label: $t('ui.actionTitle.create', ['工序']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -119,7 +114,7 @@ watch(
             label: $t('common.edit'),
             type: 'link',
             ifShow: () => isEditable,
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

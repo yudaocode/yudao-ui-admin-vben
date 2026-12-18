@@ -35,6 +35,12 @@ function handleDetail(row: ApiErrorLogRespVO) {
   detailModalApi.setData(row).open();
 }
 
+/** 导出 API 错误日志 */
+async function handleExport() {
+  const data = await exportApiErrorLog(await gridApi.formApi.getValues());
+  download.excel(data, 'API 错误日志.xls');
+}
+
 /** 更新 API 错误日志的处理状态 */
 async function handleProcess(id: number, processStatus: number) {
   await confirm(
@@ -51,12 +57,6 @@ async function handleProcess(id: number, processStatus: number) {
   } finally {
     hideLoading();
   }
-}
-
-/** 导出 API 错误日志 */
-async function handleExport() {
-  const data = await exportApiErrorLog(await gridApi.formApi.getValues());
-  download.excel(data, 'API 错误日志.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

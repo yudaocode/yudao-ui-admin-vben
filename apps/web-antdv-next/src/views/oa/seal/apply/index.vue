@@ -60,20 +60,6 @@ function handleProcessDetail(row: OaSealApplyRespVO) {
   });
 }
 
-/** 提交用印申请 */
-async function handleSubmit(row: OaSealApplyRespVO) {
-  await submitSealApply(row.id!);
-  message.success('提交成功');
-  handleRefresh();
-}
-
-/** 撤销用印申请 */
-async function handleCancel(row: OaSealApplyRespVO) {
-  await cancelSealApply(row.id!);
-  message.success('撤销成功');
-  handleRefresh();
-}
-
 /** 删除用印申请 */
 async function handleDelete(row: OaSealApplyRespVO) {
   const hideLoading = message.loading({
@@ -87,6 +73,20 @@ async function handleDelete(row: OaSealApplyRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 提交用印申请 */
+async function handleSubmit(row: OaSealApplyRespVO) {
+  await submitSealApply(row.id!);
+  message.success('提交成功');
+  handleRefresh();
+}
+
+/** 撤销用印申请 */
+async function handleCancel(row: OaSealApplyRespVO) {
+  await cancelSealApply(row.id!);
+  message.success('撤销成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

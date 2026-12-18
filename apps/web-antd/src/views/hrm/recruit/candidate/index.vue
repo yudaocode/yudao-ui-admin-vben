@@ -208,14 +208,9 @@ function handleStatusTabChange(key: number | string) {
   getStatusCounts();
 }
 
-/** 新增 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑 */
-function handleEdit(row: HrmRecruitCandidateRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑候选人 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 详情 */
@@ -360,16 +355,6 @@ function openEntryForm(candidate: HrmRecruitCandidateRespVO) {
     .open();
 }
 
-/** 确认入职 */
-function handleConfirmEntry(candidate: HrmRecruitCandidateRespVO) {
-  if (!candidate.employeeId) {
-    return;
-  }
-  employeeFormModalApi
-    .setData({ type: 'confirm', id: candidate.employeeId })
-    .open();
-}
-
 /** 一键清理 */
 function openCleanForm() {
   cleanModalApi.open();
@@ -470,32 +455,6 @@ function getMoreActions(candidate: HrmRecruitCandidateRespVO) {
   return actions;
 }
 
-/** 主操作 */
-async function handlePrimaryAction(
-  command: string,
-  candidate: HrmRecruitCandidateRespVO,
-) {
-  if (command === 'interview-result') {
-    await openInterviewResult(candidate);
-    return;
-  }
-  if (command === 'interview-change') {
-    await openInterviewChange(candidate);
-    return;
-  }
-  if (command === 'confirm-entry') {
-    handleConfirmEntry(candidate);
-    return;
-  }
-  if (command === 'convert-employee') {
-    openEntryForm(candidate);
-    return;
-  }
-  if (command === 'interview' && candidate.id) {
-    openInterview(candidate.id);
-  }
-}
-
 /** 更多操作 */
 async function handleMoreCommand(
   command: string,
@@ -532,19 +491,6 @@ async function handleMoreCommand(
   if (command === 'delete') {
     await handleDelete(candidate);
   }
-}
-
-/** 修改状态 */
-async function handleStatus(
-  candidate: HrmRecruitCandidateRespVO,
-  status: HrmRecruitCandidateStatusValue,
-) {
-  if (!candidate.id) {
-    return;
-  }
-  await updateRecruitCandidateStatus({ id: candidate.id, status });
-  message.success($t('ui.actionMessage.operationSuccess'));
-  await handleRefresh();
 }
 
 /** 删除 */
@@ -584,6 +530,51 @@ async function handleDeleteBatch() {
   }
 }
 
+/** 确认入职 */
+function handleConfirmEntry(candidate: HrmRecruitCandidateRespVO) {
+  if (!candidate.employeeId) return;
+  employeeFormModalApi
+    .setData({ type: 'confirm', id: candidate.employeeId })
+    .open();
+}
+
+/** 主操作 */
+async function handlePrimaryAction(
+  command: string,
+  candidate: HrmRecruitCandidateRespVO,
+) {
+  if (command === 'interview-result') {
+    await openInterviewResult(candidate);
+    return;
+  }
+  if (command === 'interview-change') {
+    await openInterviewChange(candidate);
+    return;
+  }
+  if (command === 'confirm-entry') {
+    handleConfirmEntry(candidate);
+    return;
+  }
+  if (command === 'convert-employee') {
+    openEntryForm(candidate);
+    return;
+  }
+  if (command === 'interview' && candidate.id) {
+    openInterview(candidate.id);
+  }
+}
+
+/** 修改状态 */
+async function handleStatus(
+  candidate: HrmRecruitCandidateRespVO,
+  status: HrmRecruitCandidateStatusValue,
+) {
+  if (!candidate.id) return;
+  await updateRecruitCandidateStatus({ id: candidate.id, status });
+  message.success($t('ui.actionMessage.operationSuccess'));
+  await handleRefresh();
+}
+
 /** 批量操作成功 */
 async function handleBatchSuccess() {
   checkedIds.value = [];
@@ -599,7 +590,7 @@ function getRowActions(row: HrmRecruitCandidateRespVO) {
       type: 'link' as const,
       icon: ACTION_ICON.EDIT,
       auth: ['hrm:recruit:candidate:update'],
-      onClick: handleEdit.bind(null, row),
+      onClick: () => handleForm(row.id),
     },
   ];
   if (primary) {
@@ -804,7 +795,7 @@ onMounted(async () => {
                 type: 'primary',
                 icon: ACTION_ICON.ADD,
                 auth: ['hrm:recruit:candidate:create'],
-                onClick: handleCreate,
+                onClick: () => handleForm(),
               },
               {
                 label: '一键清理',

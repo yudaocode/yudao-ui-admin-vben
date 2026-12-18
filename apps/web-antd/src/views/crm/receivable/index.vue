@@ -46,6 +46,11 @@ function handleEdit(row: CrmReceivableRespVO) {
   formModalApi.setData({ receivable: row }).open();
 }
 
+/** 查看回款详情 */
+function handleDetail(row: CrmReceivableRespVO) {
+  push({ name: 'CrmReceivableDetail', params: { id: row.id } });
+}
+
 /** 删除回款 */
 async function handleDelete(row: CrmReceivableRespVO) {
   const hideLoading = message.loading({
@@ -86,11 +91,6 @@ async function handleSubmit(row: CrmReceivableRespVO) {
   } finally {
     hideLoading();
   }
-}
-
-/** 查看回款详情 */
-function handleDetail(row: CrmReceivableRespVO) {
-  push({ name: 'CrmReceivableDetail', params: { id: row.id } });
 }
 
 /** 查看客户详情 */

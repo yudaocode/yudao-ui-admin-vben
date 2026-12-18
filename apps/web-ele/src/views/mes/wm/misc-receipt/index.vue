@@ -31,24 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建杂项入库单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑杂项入库单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看杂项入库单 */
 function handleDetail(row: MesWmMiscReceiptRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑杂项入库单 */
-function handleEdit(row: MesWmMiscReceiptRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 执行入库 */
-function handleFinish(row: MesWmMiscReceiptRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除杂项入库单 */
@@ -67,18 +57,23 @@ async function handleDelete(row: MesWmMiscReceiptRespVO) {
   }
 }
 
-/** 取消杂项入库单 */
-async function handleCancel(row: MesWmMiscReceiptRespVO) {
-  await cancelMiscReceipt(row.id);
-  ElMessage.success('取消成功');
-  handleRefresh();
-}
-
 /** 导出杂项入库单 */
 async function handleExport() {
   // 发起导出
   const data = await exportMiscReceipt(await gridApi.formApi.getValues());
   download.excel(data, '杂项入库单.xls');
+}
+
+/** 执行入库 */
+function handleFinish(row: MesWmMiscReceiptRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消杂项入库单 */
+async function handleCancel(row: MesWmMiscReceiptRespVO) {
+  await cancelMiscReceipt(row.id);
+  ElMessage.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -130,7 +125,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm:misc-receipt:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -157,7 +152,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm:misc-receipt:update'],
               ifShow: row.status === MesWmMiscReceiptStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

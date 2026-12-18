@@ -55,14 +55,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 添加调拨物料 */
-function handleCreate() {
-  lineFormModalApi.setData({ transferId: props.transferId }).open();
-}
-
-/** 编辑调拨物料 */
-function handleEdit(row: MesWmTransferLineRespVO) {
-  lineFormModalApi.setData({ id: row.id, transferId: props.transferId }).open();
+/** 新增或编辑调拨物料 */
+function handleForm(id?: number) {
+  lineFormModalApi.setData({ id, transferId: props.transferId }).open();
 }
 
 /** 删除调拨物料 */
@@ -108,9 +103,7 @@ async function handleExpandChange(
   row: MesWmTransferLineRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) {
-    return;
-  }
+  if (!expanded) return;
   await loadLineDetails(row.id!);
 }
 
@@ -130,9 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async () => {
-          if (!props.transferId) {
-            return [];
-          }
+          if (!props.transferId) return [];
           return await getTransferLineList(props.transferId);
         },
       },
@@ -174,7 +165,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '添加调拨物料',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -196,7 +187,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               ifShow: isEditable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -31,14 +31,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 添加条件 */
-function handleCreate() {
-  paramFormModalApi.setData({ planId: props.planId }).open();
-}
-
-/** 编辑条件 */
-function handleEdit(row: MesWmStockTakingPlanParamRespVO) {
-  paramFormModalApi.setData({ id: row.id, planId: props.planId }).open();
+/** 新增或编辑条件 */
+function handleForm(id?: number) {
+  paramFormModalApi.setData({ id, planId: props.planId }).open();
 }
 
 /** 删除条件 */
@@ -98,7 +93,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '添加条件',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -111,7 +106,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               icon: ACTION_ICON.EDIT,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

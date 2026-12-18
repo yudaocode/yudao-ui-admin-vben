@@ -25,9 +25,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 修改考勤记录 */
-function handleEdit(row: OaAttendanceRespVO) {
-  formModalApi.setData({ id: row.id }).open();
+/** 编辑考勤记录 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除考勤记录 */
@@ -95,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:attendance:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

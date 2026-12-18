@@ -63,18 +63,13 @@ async function handleRefresh() {
   }
 }
 
-/** 新增编码规则分段 */
-function handleCreate() {
+/** 新增或编辑编码规则分段 */
+function handleForm(id?: number) {
   const maxSort =
     list.value.length > 0
       ? Math.max(...list.value.map((item) => item.sort || 0))
       : 0;
-  partFormModalApi.setData({ maxSort, ruleId: props.ruleId }).open();
-}
-
-/** 编辑编码规则分段 */
-function handleEdit(row: MesMdAutoCodePartRespVO) {
-  partFormModalApi.setData({ id: row.id, ruleId: props.ruleId }).open();
+  partFormModalApi.setData({ id, maxSort, ruleId: props.ruleId }).open();
 }
 
 /** 删除编码规则分段 */
@@ -105,7 +100,7 @@ watch(
         {
           label: $t('ui.actionTitle.create', ['分段']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -124,7 +119,7 @@ watch(
           {
             label: $t('common.edit'),
             type: 'link',
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

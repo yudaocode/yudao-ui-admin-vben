@@ -30,19 +30,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增到货通知单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑到货通知单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看到货通知单 */
 function handleDetail(row: MesWmArrivalNoticeRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑到货通知单 */
-function handleEdit(row: MesWmArrivalNoticeRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除到货通知单 */
@@ -62,6 +57,13 @@ async function handleDelete(row: MesWmArrivalNoticeRespVO) {
   }
 }
 
+/** 导出到货通知单 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportArrivalNotice(await gridApi.formApi.getValues());
+  download.excel(data, '到货通知单.xls');
+}
+
 /** 提示前往质检模块 */
 function handleQc() {
   message.info('请前往【质量管理 - 待检任务】中进行来料检验操作');
@@ -70,13 +72,6 @@ function handleQc() {
 /** 提示前往采购入库模块 */
 function handleReceipt() {
   message.info('请前往【仓库管理 - 采购入库】中进行入库操作');
-}
-
-/** 导出到货通知单 */
-async function handleExport() {
-  // 发起导出
-  const data = await exportArrivalNotice(await gridApi.formApi.getValues());
-  download.excel(data, '到货通知单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -128,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-arrival-notice:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -154,7 +149,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-arrival-notice:update'],
               ifShow: row.status === MesWmArrivalNoticeStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

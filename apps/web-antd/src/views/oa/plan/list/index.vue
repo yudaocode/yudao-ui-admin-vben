@@ -25,14 +25,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建工作计划 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑工作计划 */
-function handleEdit(row: OaPlanRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑工作计划 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 删除工作计划 */
@@ -101,7 +96,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['oa:plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -120,7 +115,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['oa:plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

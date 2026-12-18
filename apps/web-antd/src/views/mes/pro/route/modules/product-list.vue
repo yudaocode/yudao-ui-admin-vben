@@ -60,14 +60,9 @@ async function handleRefresh() {
   }
 }
 
-/** 新增工艺路线产品 */
-function handleCreate() {
-  productFormModalApi.setData({ routeId: props.routeId }).open();
-}
-
-/** 编辑工艺路线产品 */
-function handleEdit(row: MesProRouteProductRespVO) {
-  productFormModalApi.setData({ id: row.id, routeId: props.routeId }).open();
+/** 新增或编辑工艺路线产品 */
+function handleForm(id?: number) {
+  productFormModalApi.setData({ id, routeId: props.routeId }).open();
 }
 
 /** 删除工艺路线产品 */
@@ -98,7 +93,7 @@ watch(
         {
           label: $t('ui.actionTitle.create', ['关联产品']),
           type: 'primary',
-          onClick: handleCreate,
+          onClick: () => handleForm(),
         },
       ]"
     />
@@ -117,7 +112,7 @@ watch(
             label: $t('common.edit'),
             type: 'link',
             ifShow: () => isEditable,
-            onClick: handleEdit.bind(null, row),
+            onClick: () => handleForm(row.id),
           },
           {
             label: $t('common.delete'),

@@ -36,14 +36,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建工艺路线 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
-}
-
-/** 编辑工艺路线（仅停用状态可编辑） */
-function handleEdit(row: MesProRouteRespVO) {
-  formModalApi.setData({ id: row.id, formType: 'update' }).open();
+/** 新增或编辑工艺路线 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 详情查看 */
@@ -131,7 +126,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-route:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -164,7 +159,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
                   icon: ACTION_ICON.EDIT,
                   auth: ['mes:pro-route:update'],
                   disabled: row.status !== CommonStatusEnum.DISABLE,
-                  onClick: handleEdit.bind(null, row),
+                  onClick: () => handleForm(row.id),
                 },
                 {
                   label: $t('common.delete'),

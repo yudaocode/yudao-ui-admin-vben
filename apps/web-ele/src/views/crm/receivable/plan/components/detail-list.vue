@@ -41,19 +41,11 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增回款计划 */
-function handleCreate() {
+/** 新增或编辑回款计划 */
+function handleForm(id?: number) {
   formModalApi
-    .setData({
-      contractId: props.contractId,
-      customerId: props.customerId,
-    })
+    .setData({ id, contractId: props.contractId, customerId: props.customerId })
     .open();
-}
-
-/** 编辑回款计划 */
-function handleEdit(row: CrmReceivablePlanRespVO) {
-  formModalApi.setData(row).open();
 }
 
 /** 删除回款计划 */
@@ -127,7 +119,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:receivable-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -150,7 +142,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable-plan:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

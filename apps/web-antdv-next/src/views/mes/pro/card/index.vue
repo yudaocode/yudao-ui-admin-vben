@@ -32,24 +32,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建流转卡 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑流转卡 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看流转卡详情 */
 function handleDetail(row: MesProCardRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑流转卡 */
-function handleEdit(row: MesProCardRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 完成流转卡 */
-function handleFinish(row: MesProCardRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除流转卡 */
@@ -69,19 +59,24 @@ async function handleDelete(row: MesProCardRespVO) {
   }
 }
 
+/** 导出表格 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportCard(await gridApi.formApi.getValues());
+  download.excel(data, '生产流转卡.xls');
+}
+
+/** 完成流转卡 */
+function handleFinish(row: MesProCardRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
 /** 取消流转卡 */
 async function handleCancel(row: MesProCardRespVO) {
   await cancelCard(row.id);
   message.success('取消成功');
   // 刷新列表
   handleRefresh();
-}
-
-/** 导出表格 */
-async function handleExport() {
-  // 发起导出
-  const data = await exportCard(await gridApi.formApi.getValues());
-  download.excel(data, '生产流转卡.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -133,7 +128,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-card:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -159,7 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:pro-card:update'],
               ifShow: row.status === MesProCardStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -36,6 +36,23 @@ function handleDetail(row: OaAnnouncementRespVO) {
   detailModalApi.setData({ id: row.id, markAsRead: true }).open();
 }
 
+const forwardingIds = ref<number[]>([]); // 正在确认或提交转发的公告编号
+
+/** 删除接收的公告 */
+async function handleDelete(row: OaAnnouncementRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.id]),
+    duration: 0,
+  });
+  try {
+    await deleteReceivedAnnouncement(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
 /** 标记列表中的公告为已读 */
 function handleRead(id: number) {
   const rows = gridApi.grid?.getTableData()?.fullData ?? [];
@@ -45,13 +62,9 @@ function handleRead(id: number) {
   }
 }
 
-const forwardingIds = ref<number[]>([]); // 正在确认或提交转发的公告编号
-
 /** 转发公告给直属下属 */
 async function handleForward(row: OaAnnouncementRespVO) {
-  if (!row.id || row.forwarded || forwardingIds.value.includes(row.id)) {
-    return;
-  }
+  if (!row.id || row.forwarded || forwardingIds.value.includes(row.id)) return;
   forwardingIds.value.push(row.id);
   try {
     // 转发的二次确认
@@ -70,21 +83,6 @@ async function handleForward(row: OaAnnouncementRespVO) {
     handleRefresh();
   } finally {
     forwardingIds.value = forwardingIds.value.filter((id) => id !== row.id);
-  }
-}
-
-/** 删除接收的公告 */
-async function handleDelete(row: OaAnnouncementRespVO) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.id]),
-    duration: 0,
-  });
-  try {
-    await deleteReceivedAnnouncement(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    hideLoading();
   }
 }
 

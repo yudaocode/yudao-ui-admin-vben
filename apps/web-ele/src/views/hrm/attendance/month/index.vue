@@ -45,19 +45,21 @@ function openDetail(row: HrmAttendanceMonthRecordRespVO) {
 }
 
 async function handleExport() {
-  exportLoading.value = true;
   try {
     await confirm({
       content: '确认导出当前筛选条件下的月度考勤汇总吗？',
       title: '导出确认',
     });
+  } catch {
+    return;
+  }
+  exportLoading.value = true;
+  try {
     const formValues = await gridApi.formApi.getValues();
     const data = await exportAttendanceMonthRecord(
       buildMonthQueryParams(formValues),
     );
     download.excel(data, '员工月度考勤汇总.xls');
-  } catch {
-    //
   } finally {
     exportLoading.value = false;
   }

@@ -27,19 +27,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 新增商品分类 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 新增下级商品分类 */
-function handleAppend(row: ProductCategoryRespVO) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑商品分类 */
-function handleEdit(row: ProductCategoryRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑商品分类 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除商品分类 */
@@ -90,9 +80,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_, formValues) => {
-          return await getCategoryList(formValues);
-        },
+        query: async (_, formValues) => await getCategoryList(formValues),
       },
     },
     rowConfig: {
@@ -132,7 +120,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:category:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
@@ -150,14 +138,15 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['product:category:create'],
-              onClick: handleAppend.bind(null, row),
+              ifShow: row.parentId === 0,
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['product:category:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: '查看商品',

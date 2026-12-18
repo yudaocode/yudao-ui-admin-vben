@@ -6,6 +6,8 @@ import type { MesMdProductSopRespVO } from '#/api/mes/md/item/product-sop';
 
 import { computed, markRaw, ref, watch } from 'vue';
 
+import { useAccess } from '@vben/access';
+
 import {
   Button,
   Card,
@@ -47,6 +49,7 @@ const props = withDefaults(
   },
 );
 
+const { hasAccessByCodes } = useAccess();
 const isReadOnly = computed(() => props.formType === 'detail');
 const title = computed(() => props.kind); // 当前媒体类型标题
 const loading = ref(false);
@@ -162,8 +165,8 @@ async function handleRefresh() {
   }
 }
 
-/** 打开 SIP/SOP 表单 */
-async function openForm(row?: MediaItem) {
+/** 新增或编辑 SIP/SOP */
+async function handleForm(row?: MediaItem) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -216,7 +219,12 @@ watch(
 
 <template>
   <div>
-    <Button v-if="!isReadOnly" class="mb-3" type="primary" @click="openForm()">
+    <Button
+      v-if="!isReadOnly && hasAccessByCodes(['mes:md-item:create'])"
+      class="mb-3"
+      type="primary"
+      @click="handleForm()"
+    >
       添加 {{ title }}
     </Button>
     <Spin :spinning="loading">
@@ -245,10 +253,16 @@ watch(
               {{ item.description }}
             </div>
             <div v-if="!isReadOnly" class="mt-2 flex justify-end">
-              <Button type="link" size="small" @click="openForm(item)">
+              <Button
+                v-if="hasAccessByCodes(['mes:md-item:update'])"
+                type="link"
+                size="small"
+                @click="handleForm(item)"
+              >
                 编辑
               </Button>
               <Popconfirm
+                v-if="hasAccessByCodes(['mes:md-item:delete'])"
                 title="确认删除该数据吗？"
                 @confirm="handleDelete(item.id)"
               >

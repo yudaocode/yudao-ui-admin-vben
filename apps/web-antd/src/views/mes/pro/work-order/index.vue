@@ -40,9 +40,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建工单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑工单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 新增子工单 */
@@ -53,16 +53,6 @@ function handleAddChild(row: MesProWorkOrderRespVO) {
 /** 查看工单详情 */
 function handleDetail(row: MesProWorkOrderRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑工单 */
-function handleEdit(row: MesProWorkOrderRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 完成工单 */
-function handleFinish(row: MesProWorkOrderRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除工单 */
@@ -82,6 +72,18 @@ async function handleDelete(row: MesProWorkOrderRespVO) {
   }
 }
 
+/** 导出表格 */
+async function handleExport() {
+  // 发起导出
+  const data = await exportWorkOrder(await gridApi.formApi.getValues());
+  download.excel(data, '生产工单.xls');
+}
+
+/** 完成工单 */
+function handleFinish(row: MesProWorkOrderRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
 /** 取消工单 */
 async function handleCancel(row: MesProWorkOrderRespVO) {
   await cancelWorkOrder(row.id);
@@ -98,13 +100,6 @@ function handleBarcode(row: MesProWorkOrderRespVO) {
     row.code,
     row.name,
   );
-}
-
-/** 导出表格 */
-async function handleExport() {
-  // 发起导出
-  const data = await exportWorkOrder(await gridApi.formApi.getValues());
-  download.excel(data, '生产工单.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -163,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:pro-work-order:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -189,7 +184,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:pro-work-order:update'],
               ifShow: row.status === MesProWorkOrderStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

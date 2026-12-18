@@ -48,7 +48,7 @@ function handleDetail(row: AiWorkflowRunRespVO) {
   detailModalApi.setData({ runId: row.id }).open();
 }
 
-/** 停止运行：确认后停止并刷新列表；停止失败（例如已经结束）时也刷新，展示最新状态 */
+/** 停止运行 */
 async function handleStop(row: AiWorkflowRunRespVO) {
   try {
     await confirm('确认停止本次运行？已发出的模型请求不会撤回。');
@@ -59,6 +59,7 @@ async function handleStop(row: AiWorkflowRunRespVO) {
     await stopWorkflowRun(row.id);
     ElMessage.success('已停止');
   } catch {
+    // 流程可能已结束，刷新列表获取最新状态
   } finally {
     await gridApi.query();
   }
@@ -104,8 +105,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
     <Grid>
       <template #version="{ row }">
         <ElTag v-if="row.version" type="success" size="small">
-正式运行 v{{ row.version }}
-</ElTag>
+          正式运行 v{{ row.version }}
+        </ElTag>
         <ElTag v-else type="info" size="small">草稿调试</ElTag>
       </template>
       <template #actions="{ row }">

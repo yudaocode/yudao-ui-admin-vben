@@ -29,7 +29,7 @@ function handleRefresh() {
 }
 
 /** 新增虚拟评论 */
-function handleCreate() {
+function handleForm() {
   formModalApi.setData(null).open();
 }
 
@@ -134,7 +134,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['product:comment:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

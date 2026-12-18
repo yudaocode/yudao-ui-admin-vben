@@ -36,12 +36,6 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 导出学生 */
-async function handleExport() {
-  const data = await exportDemo03Student(await gridApi.formApi.getValues());
-  download.excel(data, '学生.xls');
-}
-
 /** 新增或编辑学生 */
 function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
@@ -101,6 +95,12 @@ function handleRowCheckboxChange({
   records: Demo03StudentErpRespVO[];
 }) {
   checkedIds.value = records.map((item) => item.id);
+}
+
+/** 导出学生 */
+async function handleExport() {
+  const data = await exportDemo03Student(await gridApi.formApi.getValues());
+  download.excel(data, '学生.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

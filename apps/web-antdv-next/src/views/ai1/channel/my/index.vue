@@ -36,29 +36,9 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建消息渠道 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑消息渠道 */
-function handleEdit(row: AiChannelRespVO) {
-  formModalApi.setData({ id: row.id }).open();
-}
-
-/** 检测渠道连接：飞书、钉钉、企业微信会往群里发一条测试消息，邮件只做 SMTP 连接与认证 */
-async function handleCheck(row: AiChannelRespVO) {
-  checkingId.value = row.id;
-  try {
-    const result = await checkChannelMy(row.id);
-    if (result.success) {
-      message.success(`渠道【${row.name}】连接正常`);
-    } else {
-      message.error(`渠道【${row.name}】连接异常：${result.message}`);
-    }
-  } finally {
-    checkingId.value = undefined;
-  }
+/** 新增或编辑消息渠道 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 启用、停用消息渠道 */
@@ -90,6 +70,21 @@ async function handleDelete(row: AiChannelRespVO) {
     handleRefresh();
   } finally {
     hideLoading();
+  }
+}
+
+/** 检测渠道连接：飞书、钉钉、企业微信会往群里发一条测试消息，邮件只做 SMTP 连接与认证 */
+async function handleCheck(row: AiChannelRespVO) {
+  checkingId.value = row.id;
+  try {
+    const result = await checkChannelMy(row.id);
+    if (result.success) {
+      message.success(`渠道【${row.name}】连接正常`);
+    } else {
+      message.error(`渠道【${row.name}】连接异常：${result.message}`);
+    }
+  } finally {
+    checkingId.value = undefined;
   }
 }
 
@@ -143,7 +138,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['ai1:channel:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -163,7 +158,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['ai1:channel:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

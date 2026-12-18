@@ -45,7 +45,7 @@ function handleRefresh() {
 }
 
 /** 新增联系人 */
-function handleCreate() {
+function handleForm() {
   formModalApi.setData({ customerId: props.customerId }).open();
 }
 
@@ -131,7 +131,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contact:create'],
-              onClick: handleCreate,
+              onClick: handleForm,
             },
           ]"
         />

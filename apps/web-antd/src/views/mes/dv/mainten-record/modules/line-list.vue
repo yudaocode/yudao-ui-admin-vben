@@ -152,8 +152,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<MesDvMaintenRecordLineRespVO>,
 });
 
-/** 打开保养明细表单 */
-async function openForm(
+/** 新增或编辑保养明细 */
+async function handleForm(
   type: 'create' | 'update',
   row?: MesDvMaintenRecordLineRespVO,
 ) {
@@ -215,7 +215,7 @@ watch(
           {
             label: '添加明细',
             type: 'primary',
-            onClick: openForm.bind(null, 'create'),
+            onClick: handleForm.bind(null, 'create'),
           },
         ]"
       />
@@ -227,7 +227,7 @@ watch(
             {
               label: '编辑',
               type: 'link',
-              onClick: openForm.bind(null, 'update', row),
+              onClick: handleForm.bind(null, 'update', row),
             },
             {
               label: '删除',

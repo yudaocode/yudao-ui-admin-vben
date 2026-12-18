@@ -123,14 +123,12 @@ async function handleMenuClick(e: any) {
         cancelText: action.popConfirm.cancelText,
       });
     } catch {
-      action.popConfirm.cancel?.();
-      return;
+      return action.popConfirm.cancel?.();
     }
-    action.popConfirm.confirm();
-    return;
+    return action.popConfirm.confirm();
   }
   if (action && action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 
@@ -142,7 +140,7 @@ function getActionKey(action: ActionItem, index: number) {
 /** 处理按钮点击 */
 function handleButtonClick(action: ActionItem) {
   if (action.onClick && isFunction(action.onClick)) {
-    action.onClick();
+    return action.onClick();
   }
 }
 </script>
@@ -194,12 +192,11 @@ function handleButtonClick(action: ActionItem) {
         </Button>
       </slot>
       <template #popupRender>
-        <Menu>
+        <Menu @click="handleMenuClick">
           <MenuItem
             v-for="(action, index) in getDropdownList"
             :key="String(index)"
             :disabled="action.disabled"
-            @click="handleMenuClick({ key: index })"
           >
             <template v-if="action.popConfirm">
               <div

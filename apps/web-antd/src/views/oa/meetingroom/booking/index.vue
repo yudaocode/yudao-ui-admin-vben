@@ -69,6 +69,21 @@ function handleProcessDetail(processInstanceId?: string) {
   });
 }
 
+/** 删除会议室预定 */
+async function handleDelete(row: OaMeetingRoomBookingRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.id]),
+    duration: 0,
+  });
+  try {
+    await deleteMeetingRoomBooking(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
 /** 提交预定 */
 async function handleSubmit(row: OaMeetingRoomBookingRespVO) {
   await submitMeetingRoomBooking(row.id!);
@@ -95,21 +110,6 @@ async function handleFinish(row: OaMeetingRoomBookingRespVO) {
   await finishMeetingRoomBooking(row.id!);
   message.success('完成使用成功');
   handleRefresh();
-}
-
-/** 删除会议室预定 */
-async function handleDelete(row: OaMeetingRoomBookingRespVO) {
-  const hideLoading = message.loading({
-    content: $t('ui.actionMessage.deleting', [row.id]),
-    duration: 0,
-  });
-  try {
-    await deleteMeetingRoomBooking(row.id!);
-    message.success($t('ui.actionMessage.deleteSuccess', [row.id]));
-    handleRefresh();
-  } finally {
-    hideLoading();
-  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

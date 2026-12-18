@@ -158,8 +158,8 @@ async function handleRefresh() {
   }
 }
 
-/** 打开人力资源表单 */
-async function openForm(row?: MesMdWorkstationWorkerRespVO) {
+/** 新增或编辑人力资源 */
+async function handleForm(row?: MesMdWorkstationWorkerRespVO) {
   formOpen.value = true;
   formData.value = row;
   await formApi.reset();
@@ -218,7 +218,7 @@ watch(
           {
             label: '添加人员',
             type: 'primary',
-            onClick: openForm.bind(null, undefined),
+            onClick: handleForm.bind(null, undefined),
           },
         ]"
       />
@@ -231,7 +231,7 @@ watch(
               label: '编辑',
               type: 'primary',
               link: true,
-              onClick: openForm.bind(null, row),
+              onClick: handleForm.bind(null, row),
             },
             {
               label: '删除',

@@ -31,19 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增盘点方案 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑盘点方案 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看盘点方案 */
 function handleDetail(row: MesWmStockTakingPlanRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑盘点方案 */
-function handleEdit(row: MesWmStockTakingPlanRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 更新盘点方案状态 */
@@ -137,7 +132,7 @@ const StatusEnum = CommonStatusEnum;
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-stock-taking-plan:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -164,7 +159,7 @@ const StatusEnum = CommonStatusEnum;
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-stock-taking-plan:update'],
               disabled: row.status !== StatusEnum.DISABLE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

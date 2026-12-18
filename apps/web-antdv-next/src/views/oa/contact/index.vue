@@ -143,22 +143,6 @@ function handleDetail(row: OaContactRespVO) {
   detailModalApi.setData({ id: row.id }).open();
 }
 
-/** 共享联系人 */
-function handleShare(row: OaContactRespVO) {
-  shareFormModalApi.setData({ id: row.id }).open();
-}
-
-/** 移动/处理共享联系人 */
-function handleMove(row: OaContactRespVO) {
-  handleFormModalApi.setData(row).open();
-}
-
-/** 共享处理成功 */
-async function handleShareHandled() {
-  await getCategoryList();
-  handleRefresh();
-}
-
 /** 删除联系人 */
 async function handleDelete(row: OaContactRespVO) {
   const hideLoading = message.loading({
@@ -176,6 +160,22 @@ async function handleDelete(row: OaContactRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 共享联系人 */
+function handleShare(row: OaContactRespVO) {
+  shareFormModalApi.setData({ id: row.id }).open();
+}
+
+/** 移动/处理共享联系人 */
+function handleMove(row: OaContactRespVO) {
+  handleFormModalApi.setData(row).open();
+}
+
+/** 共享处理成功 */
+async function handleShareHandled() {
+  await getCategoryList();
+  handleRefresh();
 }
 
 /** 行操作 */

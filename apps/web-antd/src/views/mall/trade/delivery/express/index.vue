@@ -29,12 +29,6 @@ function handleRefresh() {
   gridApi.query();
 }
 
-/** 导出快递公司 */
-async function handleExport() {
-  const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
-  download.excel(data, '快递公司.xls');
-}
-
 /** 新增或编辑快递公司 */
 function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
@@ -55,6 +49,12 @@ async function handleDelete(row: DeliveryExpressRespVO) {
   } finally {
     hideLoading();
   }
+}
+
+/** 导出快递公司 */
+async function handleExport() {
+  const data = await exportDeliveryExpress(await gridApi.formApi.getValues());
+  download.excel(data, '快递公司.xls');
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

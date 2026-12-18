@@ -31,34 +31,14 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 创建转移单 */
-function handleCreate() {
-  formModalApi.setData({ formType: 'create' }).open();
+/** 新增或编辑转移单 */
+function handleForm(id?: number) {
+  formModalApi.setData({ formType: id ? 'update' : 'create', id }).open();
 }
 
 /** 查看转移单详情 */
 function handleDetail(row: MesWmTransferRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑转移单 */
-function handleEdit(row: MesWmTransferRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
-}
-
-/** 到货确认 */
-function handleConfirm(row: MesWmTransferRespVO) {
-  formModalApi.setData({ formType: 'confirm', id: row.id }).open();
-}
-
-/** 执行上架 */
-function handleStock(row: MesWmTransferRespVO) {
-  formModalApi.setData({ formType: 'stock', id: row.id }).open();
-}
-
-/** 执行转移 */
-function handleFinish(row: MesWmTransferRespVO) {
-  formModalApi.setData({ formType: 'finish', id: row.id }).open();
 }
 
 /** 删除转移单 */
@@ -77,18 +57,33 @@ async function handleDelete(row: MesWmTransferRespVO) {
   }
 }
 
-/** 取消转移单 */
-async function handleCancel(row: MesWmTransferRespVO) {
-  await cancelTransfer(row.id);
-  ElMessage.success('取消成功');
-  handleRefresh();
-}
-
 /** 导出转移单 */
 async function handleExport() {
   // 发起导出
   const data = await exportTransfer(await gridApi.formApi.getValues());
   download.excel(data, '转移单.xls');
+}
+
+/** 到货确认 */
+function handleConfirm(row: MesWmTransferRespVO) {
+  formModalApi.setData({ formType: 'confirm', id: row.id }).open();
+}
+
+/** 执行上架 */
+function handleStock(row: MesWmTransferRespVO) {
+  formModalApi.setData({ formType: 'stock', id: row.id }).open();
+}
+
+/** 执行转移 */
+function handleFinish(row: MesWmTransferRespVO) {
+  formModalApi.setData({ formType: 'finish', id: row.id }).open();
+}
+
+/** 取消转移单 */
+async function handleCancel(row: MesWmTransferRespVO) {
+  await cancelTransfer(row.id);
+  ElMessage.success('取消成功');
+  handleRefresh();
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -140,7 +135,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-transfer:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -167,7 +162,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-transfer:update'],
               ifShow: row.status === MesWmTransferStatusEnum.PREPARE,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

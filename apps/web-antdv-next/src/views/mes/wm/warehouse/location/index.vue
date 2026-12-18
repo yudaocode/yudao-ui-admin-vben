@@ -44,9 +44,7 @@ const currentWarehouse = ref<{ id: number; name: string }>(
 
 /** 异步加载仓库名称（不阻塞列表查询） */
 async function loadWarehouseName() {
-  if (!currentWarehouse.value.id) {
-    return;
-  }
+  if (!currentWarehouse.value.id) return;
   try {
     const warehouse = await getWarehouse(currentWarehouse.value.id);
     currentWarehouse.value.name = warehouse.name || '';
@@ -61,11 +59,12 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增库区 */
-function handleCreate() {
+/** 新增或编辑库区 */
+function handleForm(id?: number) {
   formModalApi
     .setData({
-      formType: 'create',
+      formType: id ? 'update' : 'create',
+      id,
       warehouseId: currentWarehouse.value.id || undefined,
     })
     .open();
@@ -74,11 +73,6 @@ function handleCreate() {
 /** 查看库区详情 */
 function handleDetail(row: MesWmWarehouseLocationRespVO) {
   formModalApi.setData({ formType: 'detail', id: row.id }).open();
-}
-
-/** 编辑库区 */
-function handleEdit(row: MesWmWarehouseLocationRespVO) {
-  formModalApi.setData({ formType: 'update', id: row.id }).open();
 }
 
 /** 删除库区 */
@@ -176,7 +170,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:wm-warehouse:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -200,7 +194,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:wm-warehouse:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

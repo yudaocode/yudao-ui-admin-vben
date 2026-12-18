@@ -31,14 +31,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 添加装箱明细 */
-function handleCreate() {
-  lineFormModalApi.setData({ packageId: props.packageId }).open();
-}
-
-/** 编辑装箱明细 */
-function handleEdit(row: MesWmPackageLineRespVO) {
-  lineFormModalApi.setData({ id: row.id, packageId: props.packageId }).open();
+/** 新增或编辑装箱明细 */
+function handleForm(id?: number) {
+  lineFormModalApi.setData({ id, packageId: props.packageId }).open();
 }
 
 /** 删除装箱明细 */
@@ -100,7 +95,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: $t('ui.actionTitle.create', ['装箱明细']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
           ]"
         />
@@ -113,7 +108,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               ifShow: editable,
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

@@ -35,14 +35,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增联系人 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 编辑联系人 */
-function handleEdit(row: CrmContactRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑联系人 */
+function handleForm(id?: number) {
+  formModalApi.setData({ id }).open();
 }
 
 /** 查看联系人详情 */
@@ -150,7 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['crm:contact:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: $t('ui.actionTitle.export'),
@@ -185,7 +180,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['crm:contact:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),

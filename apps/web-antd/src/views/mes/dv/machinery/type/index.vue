@@ -32,19 +32,9 @@ function handleRefresh() {
   return gridApi.query();
 }
 
-/** 新增设备类型 */
-function handleCreate() {
-  formModalApi.setData(null).open();
-}
-
-/** 新增下级设备类型 */
-function handleAppend(row: MesDvMachineryTypeRespVO) {
-  formModalApi.setData({ parentId: row.id }).open();
-}
-
-/** 编辑设备类型 */
-function handleEdit(row: MesDvMachineryTypeRespVO) {
-  formModalApi.setData(row).open();
+/** 新增或编辑设备类型 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
 }
 
 /** 删除设备类型 */
@@ -124,7 +114,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-machinery-type:create'],
-              onClick: handleCreate,
+              onClick: () => handleForm(),
             },
             {
               label: isExpanded ? '收缩' : '展开',
@@ -142,14 +132,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['mes:dv-machinery-type:create'],
-              onClick: handleAppend.bind(null, row),
+              onClick: () => handleForm(undefined, row.id),
             },
             {
               label: $t('common.edit'),
               type: 'link',
               icon: ACTION_ICON.EDIT,
               auth: ['mes:dv-machinery-type:update'],
-              onClick: handleEdit.bind(null, row),
+              onClick: () => handleForm(row.id),
             },
             {
               label: $t('common.delete'),
