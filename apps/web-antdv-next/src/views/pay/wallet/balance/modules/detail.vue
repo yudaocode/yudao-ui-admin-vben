@@ -16,13 +16,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getWalletTransactionPage({
+        query: async ({ page }) =>
+          getWalletTransactionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             walletId: (modalApi.getData() as { id?: number }).id,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
