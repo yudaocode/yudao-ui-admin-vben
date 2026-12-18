@@ -1,3 +1,4 @@
+<!-- 快捷日期范围选择组件 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -18,7 +19,6 @@ import { ElDatePicker, ElRadio, ElRadioGroup } from 'element-plus';
 import { $t } from '#/locales';
 import { getRangePickerDefaultProps } from '#/utils/range-picker-props';
 
-/** 快捷日期范围选择组件 */
 defineOptions({ name: 'ShortcutDateRangePicker' });
 
 const emits = defineEmits<{

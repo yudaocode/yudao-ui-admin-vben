@@ -249,7 +249,6 @@ async function initQrcode() {
   }
 }
 
-/** 内容、宽度、配置、logo、标签变化时重新生成 */
 watch(
   () => [props.text, props.width, props.options, props.logo, props.tag],
   () => {

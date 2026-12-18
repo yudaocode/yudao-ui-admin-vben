@@ -54,6 +54,7 @@ export async function getApiSelectOptions(
   return [];
 }
 
+/** 解析接口返回为选项列表 */
 function parseOptions(props: Record<string, any>, data: any) {
   //  情况一：如果有自定义解析函数优先使用自定义解析
   if (!isEmpty(props.parseFunc)) {
@@ -75,6 +76,7 @@ function parseOptions(props: Record<string, any>, data: any) {
   return [];
 }
 
+/** 按标签、值字段把数组映射为选项 */
 function parseOptions0(props: Record<string, any>, data: any[]) {
   return data.map((item: any) => {
     const label = parseExpression(item, props.labelField);
@@ -93,6 +95,7 @@ function parseOptions0(props: Record<string, any>, data: any[]) {
   });
 }
 
+/** 把字符串形式的解析函数转换为函数 */
 function parseFunc(props: Record<string, any>) {
   let parse: any = null;
   if (props.parseFunc) {
@@ -104,6 +107,7 @@ function parseFunc(props: Record<string, any>) {
   return parse;
 }
 
+/** 按字段名或 ${} 表达式取值 */
 function parseExpression(data: any, template: string) {
   // 检测是否使用了表达式
   if (!template.includes('${')) {
@@ -124,6 +128,7 @@ function parseExpression(data: any, template: string) {
   });
 }
 
+/** 创建按接口加载选项的选择组件 */
 export function useApiSelect(option: ApiSelectProps) {
   return defineComponent({
     name: option.name,
@@ -195,7 +200,7 @@ export function useApiSelect(option: ApiSelectProps) {
       const loading = ref(false); // 是否正在从远程获取数据
       const queryParam = ref(); // 当前输入的值
 
-      // 检查是否有有效的预设值
+      /** 检查是否有有效的预设值 */
       function hasValidPresetValue(): boolean {
         const value = attrs.modelValue;
         if (value === undefined || value === null || value === '') {
@@ -207,7 +212,7 @@ export function useApiSelect(option: ApiSelectProps) {
         return true;
       }
 
-      // 设置默认当前用户
+      /** 设置默认当前用户 */
       function setDefaultCurrentUser(): void {
         if (option.name !== 'UserSelect' || !props.defaultCurrentUser) {
           return;
@@ -223,11 +228,13 @@ export function useApiSelect(option: ApiSelectProps) {
         }
       }
 
+      /** 加载接口选项 */
       const getOptions = async () => {
         options.value = [];
         options.value = await getApiSelectOptions(props, queryParam.value);
       };
 
+      /** 远程搜索选项 */
       const remoteMethod = async (query: any) => {
         if (!query) {
           return;
@@ -247,6 +254,7 @@ export function useApiSelect(option: ApiSelectProps) {
         setDefaultCurrentUser();
       });
 
+      /** 渲染下拉选择 */
       const buildSelect = () => {
         const {
           modelValue,
@@ -299,6 +307,8 @@ export function useApiSelect(option: ApiSelectProps) {
           </Select>
         );
       };
+
+      /** 渲染多选框组 */
       const buildCheckbox = () => {
         const {
           modelValue,
@@ -328,6 +338,8 @@ export function useApiSelect(option: ApiSelectProps) {
           </CheckboxGroup>
         );
       };
+
+      /** 渲染单选框组 */
       const buildRadio = () => {
         const {
           modelValue,

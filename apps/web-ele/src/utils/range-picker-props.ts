@@ -26,30 +26,24 @@ export function getRangePickerDefaultProps() {
       },
       {
         text: $t('utils.rangePicker.yesterday'),
-        value: () => {
-          return [
-            dayjs().subtract(1, 'day').startOf('day'),
-            dayjs().subtract(1, 'day').endOf('day'),
-          ];
-        },
+        value: () => [
+          dayjs().subtract(1, 'day').startOf('day'),
+          dayjs().subtract(1, 'day').endOf('day'),
+        ],
       },
       {
         text: $t('utils.rangePicker.last7Days'),
-        value: () => {
-          return [
-            dayjs().subtract(7, 'day').startOf('day'),
-            dayjs().endOf('day'),
-          ];
-        },
+        value: () => [
+          dayjs().subtract(7, 'day').startOf('day'),
+          dayjs().endOf('day'),
+        ],
       },
       {
         text: $t('utils.rangePicker.last30Days'),
-        value: () => {
-          return [
-            dayjs().subtract(30, 'day').startOf('day'),
-            dayjs().endOf('day'),
-          ];
-        },
+        value: () => [
+          dayjs().subtract(30, 'day').startOf('day'),
+          dayjs().endOf('day'),
+        ],
       },
       {
         text: $t('utils.rangePicker.thisWeek'),

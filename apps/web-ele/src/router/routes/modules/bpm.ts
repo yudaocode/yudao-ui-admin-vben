@@ -21,13 +21,11 @@ const routes: RouteRecordRaw[] = [
           keepAlive: false,
           hideInMenu: true,
         },
-        props: (route) => {
-          return {
-            id: route.query.id,
-            taskId: route.query.taskId,
-            activityId: route.query.activityId,
-          };
-        },
+        props: (route) => ({
+          id: route.query.id,
+          taskId: route.query.taskId,
+          activityId: route.query.activityId,
+        }),
       },
       {
         path: '/bpm/manager/form/edit',
@@ -37,13 +35,11 @@ const routes: RouteRecordRaw[] = [
           title: '设计流程表单',
           activePath: '/bpm/manager/form',
         },
-        props: (route) => {
-          return {
-            id: route.query.id,
-            type: route.query.type,
-            copyId: route.query.copyId,
-          };
-        },
+        props: (route) => ({
+          id: route.query.id,
+          type: route.query.type,
+          copyId: route.query.copyId,
+        }),
       },
       {
         path: 'manager/model/create',

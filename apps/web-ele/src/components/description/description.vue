@@ -30,6 +30,7 @@ const props = {
   direction: { default: 'horizontal', type: String },
 };
 
+/** 获取插槽内容 */
 function getSlot(slots: Slots, slot: string, data?: any) {
   if (!slots || !Reflect.has(slots, slot)) {
     return null;
@@ -54,12 +55,13 @@ export default defineComponent({
     const prefixCls = 'description';
     const attrs = useAttrs();
 
-    const getMergeProps = computed(() => {
-      return {
-        ...props,
-        ...(unref(propsRef) as any),
-      } as DescriptionProps;
-    });
+    const getMergeProps = computed(
+      () =>
+        ({
+          ...props,
+          ...(unref(propsRef) as any),
+        }) as DescriptionProps,
+    );
 
     const getProps = computed(() => {
       const opt = {
@@ -68,11 +70,11 @@ export default defineComponent({
       return opt as DescriptionProps;
     });
 
-    const getDescriptionsProps = computed(() => {
-      return { ...unref(attrs), ...unref(getProps) } as DescriptionProps;
-    });
+    const getDescriptionsProps = computed(
+      () => ({ ...unref(attrs), ...unref(getProps) }) as DescriptionProps,
+    );
 
-    // 防止换行
+    /** 渲染标签，防止换行 */
     function renderLabel({
       label,
       labelMinWidth,
@@ -89,6 +91,7 @@ export default defineComponent({
       return <div style={labelStyles}>{label}</div>;
     }
 
+    /** 渲染描述项 */
     function renderItem() {
       const { data, schema } = unref(getProps);
       // 弹窗关闭等场景会先清空 data，此时不渲染描述项，避免 show、render、slot 访问空数据
@@ -146,6 +149,7 @@ export default defineComponent({
         .filter((item) => !!item);
     }
 
+    /** 渲染描述列表 */
     function renderDesc() {
       const extraSlot = getSlot(slots, 'extra');
       const slotsObj: any = {

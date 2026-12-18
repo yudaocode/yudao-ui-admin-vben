@@ -34,7 +34,6 @@ const attrs = useAttrs();
 
 const selectedValue = ref<any>(); // 内部选中值
 
-/** 同步 modelValue 到内部选中值 */
 watch(
   () => props.modelValue,
   (newVal) => {
@@ -60,6 +59,7 @@ const getDictOption = computed(() => {
   }
 }); // 获得字典配置
 
+/** 回传选中值 */
 function handleChange(value: any) {
   emit('update:modelValue', value);
 }

@@ -140,10 +140,9 @@ function syncSelectedValue(): void {
   }
 }
 
-/** 监听 modelValue 变化，同步到内部选中值 */
 watch(() => props.modelValue, syncSelectedValue, { immediate: true });
 
-/** 监听 deptList 变化，重新同步选中值（解决数据加载完成后的回显问题） */
+/** 部门列表加载后重新同步选中值，解决回显问题 */
 watch(() => deptList.value, syncSelectedValue);
 
 /** 检查是否有有效的预设值 */
