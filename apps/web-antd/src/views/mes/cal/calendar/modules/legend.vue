@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import { Tag } from 'ant-design-vue';
 
-/** 配色说明项：色块 + 文案 */
 const legendItems: Array<{ color: string; label: string }> = [
   { color: 'bg-[#95d475]', label: '白班' },
   { color: 'bg-[#f0a020]', label: '中班（三班倒）' },
   { color: 'bg-[#909399]', label: '中班（两班倒）/ 夜班' },
-];
+]; // 配色说明项：色块 + 文案
 </script>
 
 <template>

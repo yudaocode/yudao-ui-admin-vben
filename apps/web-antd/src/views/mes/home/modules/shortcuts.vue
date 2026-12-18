@@ -9,7 +9,6 @@ const emit = defineEmits<{
   navigate: [name: string];
 }>();
 
-/** 快捷入口列表，3×3 网格布局与工单状态分布面板等高 */
 const shortcuts = [
   {
     bgColor: '#409EFF',
@@ -65,7 +64,7 @@ const shortcuts = [
     name: '流转卡',
     routeName: 'MesProCard',
   },
-];
+]; // 快捷入口列表，3×3 网格布局与工单状态分布面板等高
 </script>
 
 <template>

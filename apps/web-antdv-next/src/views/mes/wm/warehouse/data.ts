@@ -16,8 +16,7 @@ import { getSimpleUserList } from '#/api/system/user';
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
 
-/** 关联数据 */
-let userList: UserSimpleRespVO[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
