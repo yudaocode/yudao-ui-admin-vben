@@ -22,7 +22,9 @@ const point = computed(() => {
 }); // 微信定位为 GCJ02，百度地图展示和外链使用 BD09
 
 const mapUrl = computed(() => {
-  if (!point.value) return undefined;
+  if (!point.value) {
+    return undefined;
+  }
   const params = new URLSearchParams({
     location: `${point.value.latitude},${point.value.longitude}`,
     title: props.label || '位置',

@@ -40,7 +40,9 @@ const newsList = computed<MpDraftArticle[]>({
 const activeNewsIndex = ref(0);
 const activeNewsItem = computed(() => {
   const item = newsList.value[activeNewsIndex.value];
-  if (!item) return createEmptyNewsItem();
+  if (!item) {
+    return createEmptyNewsItem();
+  }
   return item;
 });
 

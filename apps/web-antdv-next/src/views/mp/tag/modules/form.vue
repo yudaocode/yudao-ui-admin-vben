@@ -42,7 +42,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交表单
@@ -64,9 +66,13 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as { accountId: number; row: MpTagRespVO };
-    if (!data?.accountId) return;
+    if (!data?.accountId) {
+      return;
+    }
     await formApi.setValues({ accountId: data.accountId });
-    if (!data.row) return;
+    if (!data.row) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getTag(data.row.id);

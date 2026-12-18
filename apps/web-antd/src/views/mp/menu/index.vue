@@ -278,7 +278,11 @@ function menuToBackend(menu: any) {
     replyDescription: menu.reply.description,
     replyThumbMediaId: menu.reply.thumbMediaId,
     replyThumbMediaUrl: menu.reply.thumbMediaUrl,
-    replyArticles: menu.reply.articles,
+    // 跳转图文的图文存于顶层 replyArticles，click 等回复图文存于 reply.articles
+    replyArticles:
+      menu.type === 'article_view_limited'
+        ? menu.replyArticles
+        : menu.reply.articles,
     replyMusicUrl: menu.reply.musicUrl,
     replyHqMusicUrl: menu.reply.hqMusicUrl,
   };

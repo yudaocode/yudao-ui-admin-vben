@@ -42,7 +42,9 @@ export function useSendFormSchema(accountId?: number): VbenFormSchema[] {
       component: 'ApiSelect',
       componentProps: () => ({
         api: async (params: { nickname?: string }) => {
-          if (!accountId) return [];
+          if (!accountId) {
+            return [];
+          }
           const data = await getUserPage({
             pageNo: 1,
             pageSize: 20,

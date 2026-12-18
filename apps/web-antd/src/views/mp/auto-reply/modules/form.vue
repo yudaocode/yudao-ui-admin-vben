@@ -43,7 +43,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
 
     // 处理回复消息
     const submitForm: any = await formApi.getValues();
@@ -96,7 +98,9 @@ const [Modal, modalApi] = useVbenModal({
       msgType: AutoReplyMsgType;
       row?: MpAutoReplyRespVO;
     };
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     // 先更新 schema，确保表单字段正确
     formApi.setState({ schema: useFormSchema(data.msgType) });
     // 等待 schema 更新完成

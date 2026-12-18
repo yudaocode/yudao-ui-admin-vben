@@ -26,7 +26,9 @@ const newsList = ref<MpDraftArticle[]>([]);
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!formData.value) return;
+    if (!formData.value) {
+      return;
+    }
     if (newsList.value.some((item) => !item.thumbMediaId)) {
       message.warning('请先为每篇图文选择或上传封面');
       return;
@@ -62,7 +64,9 @@ const [Modal, modalApi] = useVbenModal({
       mediaId?: string;
       newsList?: MpDraftArticle[];
     };
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     formData.value = {
       accountId: data.accountId,
       mediaId: data.mediaId,
