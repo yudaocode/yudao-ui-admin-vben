@@ -53,7 +53,9 @@ async function handleRemove(row: any) {
 /** 切换产品时同步基础信息 */
 function handleProductChange(productId: any, row: any) {
   const product = productOptions.value.find((p) => p.id === productId);
-  if (!product) return;
+  if (!product) {
+    return;
+  }
   row.productName = product.name;
   row.productUnit = product.unit;
   row.productNo = product.no;
@@ -136,7 +138,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(
   () => props.products,
   async (products) => {
-    if (!products) return;
+    if (!products) {
+      return;
+    }
     await nextTick();
     tableData.value = products;
     if (props.bizType === BizTypeEnum.CRM_BUSINESS) {

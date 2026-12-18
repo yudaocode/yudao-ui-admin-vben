@@ -118,6 +118,15 @@ export function useDetailBaseSchema(): DescriptionItemSchema[] {
         }),
     },
     {
+      field: 'level',
+      label: '客户级别',
+      render: (val) =>
+        h(DictTag, {
+          type: DICT_TYPE.CRM_CUSTOMER_LEVEL,
+          value: val,
+        }),
+    },
+    {
       field: 'contactNextTime',
       label: '下次联系时间',
       render: (val) => formatDateTime(val),

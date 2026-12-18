@@ -223,8 +223,11 @@ const [Grid, gridApi] = useVbenVxeGrid({
               label: '提交审核',
               type: 'link',
               auth: ['crm:receivable:update'],
-              onClick: handleSubmit.bind(null, row),
               ifShow: row.auditStatus === 0,
+              popConfirm: {
+                title: `您确定提交编号为【${row.no}】的回款审核吗？`,
+                confirm: handleSubmit.bind(null, row),
+              },
             },
             {
               label: '查看审批',

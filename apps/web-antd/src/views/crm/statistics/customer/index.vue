@@ -3,18 +3,22 @@
 import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { CrmStatisticsCustomerSummaryByUserRespVO } from '#/api/crm/statistics/customer';
+import type {
+  CrmStatisticsCustomerSummaryByUserRespVO,
+  CrmStatisticsFollowUpSummaryByTypeRespVO,
+} from '#/api/crm/statistics/customer';
 
 import { onMounted, ref } from 'vue';
 
 import { ContentWrap, Page } from '@vben/common-ui';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import { formatRatioAsPercent } from '@vben/utils';
 
 import { Tabs } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getChartDatas } from '#/api/crm/statistics/customer';
+import { getChartDatas, getDatas } from '#/api/crm/statistics/customer';
 import { $t } from '#/locales';
 
 import { getChartOptions } from './chart-options';
@@ -66,9 +70,32 @@ async function handleTabChange(key: any) {
     columns: useGridColumns(key),
   });
   const queryParams = await formApi.getValues();
-  const res = await getChartDatas(activeTabName.value, queryParams);
-  await renderEcharts(getChartOptions(activeTabName.value, res));
-  await gridApi.grid.reloadData(res);
+  const [chartData, tableData] = await Promise.all([
+    getChartDatas(activeTabName.value, queryParams),
+    getDatas(activeTabName.value, queryParams),
+  ]);
+  await renderEcharts(getChartOptions(activeTabName.value, chartData));
+  await gridApi.grid.reloadData(
+    activeTabName.value === 'followUpType'
+      ? calculateFollowUpTypePortion(
+          tableData as CrmStatisticsFollowUpSummaryByTypeRespVO[],
+        )
+      : tableData,
+  );
+}
+
+/** 计算各跟进方式的跟进次数占比 */
+function calculateFollowUpTypePortion(
+  list: CrmStatisticsFollowUpSummaryByTypeRespVO[],
+) {
+  const totalCount = list.reduce(
+    (sum, item) => sum + item.followUpRecordCount,
+    0,
+  );
+  return list.map((item) => ({
+    ...item,
+    portion: formatRatioAsPercent(item.followUpRecordCount, totalCount),
+  }));
 }
 
 /** 初始化 */

@@ -3,7 +3,9 @@ import { getDictLabel } from '@vben/hooks';
 
 /** 去掉省份名称的「省」「自治区」等后缀，和中国地图的省份名称对应 */
 function areaReplace(areaName: string) {
-  if (!areaName) return areaName;
+  if (!areaName) {
+    return areaName;
+  }
   return areaName
     .replace('维吾尔自治区', '')
     .replace('壮族自治区', '')

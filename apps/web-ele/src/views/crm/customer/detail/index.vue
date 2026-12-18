@@ -176,7 +176,9 @@ async function handleUpdateDealStatus(): Promise<boolean | undefined> {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   customerId.value = id;
   getCustomerDetail();
 });
@@ -207,6 +209,7 @@ onMounted(() => {
           {
             label: '转移',
             type: 'primary',
+            auth: ['crm:customer:update'],
             ifShow: permissionListRef?.validateOwnerUser,
             onClick: handleTransfer,
           },
@@ -219,6 +222,7 @@ onMounted(() => {
           {
             label: '锁定',
             type: 'default',
+            auth: ['crm:customer:update'],
             ifShow:
               !detailData.lockStatus && permissionListRef?.validateOwnerUser,
             onClick: handleLock.bind(null, true),
@@ -226,6 +230,7 @@ onMounted(() => {
           {
             label: '解锁',
             type: 'default',
+            auth: ['crm:customer:update'],
             ifShow:
               detailData.lockStatus && permissionListRef?.validateOwnerUser,
             onClick: handleLock.bind(null, false),
@@ -233,18 +238,21 @@ onMounted(() => {
           {
             label: '领取',
             type: 'primary',
+            auth: ['crm:customer:receive'],
             ifShow: !detailData.ownerUserId,
             onClick: handleReceive,
           },
           {
             label: '分配',
             type: 'default',
+            auth: ['crm:customer:distribute'],
             ifShow: !detailData.ownerUserId,
             onClick: handleDistributeForm,
           },
           {
             label: '放入公海',
             type: 'default',
+            auth: ['crm:customer:update'],
             ifShow:
               !!detailData.ownerUserId && permissionListRef?.validateOwnerUser,
             onClick: handlePutPool,

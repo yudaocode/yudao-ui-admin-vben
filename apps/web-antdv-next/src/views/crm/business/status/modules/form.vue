@@ -27,7 +27,10 @@ import { useFormColumns, useFormSchema } from '../data';
 const emit = defineEmits<{ success: [] }>();
 
 /** 商机状态组表单：statuses 含前端默认结束状态行（endStatus、key） */
-type BusinessStatusGroupFormData = Omit<CrmBusinessStatusSaveReqVO, 'statuses'> & {
+type BusinessStatusGroupFormData = Omit<
+  CrmBusinessStatusSaveReqVO,
+  'statuses'
+> & {
   statuses: BusinessStatusType[];
 };
 
@@ -51,7 +54,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -74,7 +79,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as CrmBusinessStatusRespVO;
     modalApi.lock();
     try {

@@ -163,7 +163,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '创建人',
           minWidth: 200,
         },
         {
@@ -186,7 +186,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -209,7 +209,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {
@@ -232,7 +232,7 @@ export function useGridColumns(
         },
         {
           field: 'nickname',
-          title: '签订人',
+          title: '员工',
           minWidth: 200,
         },
         {

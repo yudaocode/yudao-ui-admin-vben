@@ -107,7 +107,9 @@ async function handleUpdateStatus() {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   businessId.value = id;
   getBusinessDetail();
 });
@@ -138,12 +140,15 @@ onMounted(() => {
           {
             label: '变更商机状态',
             type: 'primary',
+            auth: ['crm:business:update'],
             ifShow: permissionListRef?.validateWrite,
+            disabled: !!detailData.endStatus,
             onClick: handleUpdateStatus,
           },
           {
             label: '转移',
             type: 'primary',
+            auth: ['crm:business:update'],
             ifShow: permissionListRef?.validateOwnerUser,
             onClick: handleTransfer,
           },

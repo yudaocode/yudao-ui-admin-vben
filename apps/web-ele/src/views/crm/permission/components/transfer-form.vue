@@ -62,7 +62,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -101,9 +103,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { bizType: number; id: number };
-    if (!data || !data.id || !data.bizType) return;
+    if (!data || !data.id || !data.bizType) {
+      return;
+    }
     bizType.value = data.bizType;
     await formApi.setFieldValue('id', data.id);
   },

@@ -39,7 +39,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -53,9 +55,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as CrmFollowUpRecordRespVO;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     if (data.bizId && data.bizType) {
       bizId.value = data.bizId;
       bizType.value = data.bizType;

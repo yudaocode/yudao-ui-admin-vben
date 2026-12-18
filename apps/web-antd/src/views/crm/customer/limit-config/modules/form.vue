@@ -48,7 +48,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -70,7 +72,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     let data = modalApi.getData() as CrmCustomerLimitConfigRespVO;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     if (data.type) {
       confType.value = data.type as LimitConfType;
     }

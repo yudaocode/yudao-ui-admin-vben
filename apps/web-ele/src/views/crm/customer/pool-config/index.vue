@@ -36,7 +36,9 @@ const [Form, formApi] = useVbenForm({
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   const data = (await formApi.getValues()) as CrmCustomerPoolConfigSaveReqVO;
   // 关闭规则时清空天数
   if (!data.enabled) {

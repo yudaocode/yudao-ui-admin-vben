@@ -36,7 +36,9 @@ const [Form, formApi] = useVbenForm({
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   // 提交请求
   const data = (await formApi.getValues()) as CrmContractConfigSaveReqVO;
   if (!data.notifyEnabled) {

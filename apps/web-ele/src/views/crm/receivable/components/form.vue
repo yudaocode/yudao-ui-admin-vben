@@ -81,7 +81,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -104,7 +106,9 @@ const [Modal, modalApi] = useVbenModal({
     formData.value = undefined;
     await formApi.reset();
     const data = modalApi.getData() as null | ReceivableFormModalData;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     const { receivable } = data;
     const plan =
       data.plan ?? (data.customerId || data.contractId ? data : undefined);

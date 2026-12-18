@@ -78,7 +78,9 @@ function handleEdit() {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(props.id || route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   receivableId.value = id;
   getReceivableDetail();
 });

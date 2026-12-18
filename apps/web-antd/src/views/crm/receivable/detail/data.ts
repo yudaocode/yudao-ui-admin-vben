@@ -17,8 +17,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'totalPrice',
       label: '合同金额（元）',
-      render: (val, data) =>
-        formatYuan(val ?? data?.contract?.totalPrice ?? 0),
+      render: (val, data) => formatYuan(val ?? data?.contract?.totalPrice ?? 0),
     },
     {
       field: 'returnTime',

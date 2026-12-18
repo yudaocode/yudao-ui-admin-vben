@@ -14,6 +14,7 @@ import { onMounted, ref } from 'vue';
 
 import { ContentWrap, Page } from '@vben/common-ui';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import { formatRatioAsPercent } from '@vben/utils';
 
 import { TabPane, Tabs } from 'antdv-next';
 
@@ -80,7 +81,33 @@ async function handleTabChange(key: any) {
   const res = await getDatas(activeTabName.value, queryParams);
   await renderLeftEcharts(getChartOptions(activeTabName.value, res).left);
   await renderRightEcharts(getChartOptions(activeTabName.value, res).right);
-  await gridApi.grid.reloadData(res);
+  await gridApi.grid.reloadData(calculateProportion(activeTabName.value, res));
+}
+
+/** 计算行业、级别、来源页签的客户个数占比与成交个数占比 */
+function calculateProportion(
+  key: string,
+  list: { customerCount: number; dealCount: number }[],
+) {
+  if (!['industry', 'level', 'source'].includes(key)) {
+    return list;
+  }
+  const sumCustomerCount = list.reduce(
+    (sum, item) => sum + item.customerCount,
+    0,
+  );
+  const sumDealCount = list.reduce((sum, item) => sum + item.dealCount, 0);
+  return list.map((item) => ({
+    ...item,
+    [`${key}Portion`]:
+      item.customerCount === 0
+        ? 0
+        : formatRatioAsPercent(item.customerCount, sumCustomerCount),
+    dealPortion:
+      item.dealCount === 0
+        ? 0
+        : formatRatioAsPercent(item.dealCount, sumDealCount),
+  }));
 }
 
 /** 初始化 */

@@ -102,11 +102,24 @@ function useGridFormSchema(): VbenFormSchema[] {
       label: '员工',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
+        api: async ({ deptId }: { deptId?: number }) => {
+          if (!deptId) {
+            return [];
+          }
+          const list = await getSimpleUserList();
+          return list.filter((user) => user.deptId === deptId);
+        },
         allowClear: true,
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择员工',
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
     {
@@ -482,19 +495,25 @@ async function handleTabChange(key: any) {
 
 /** 查看合同详情 */
 function handleContractDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   push({ name: 'CrmContractDetail', params: { id } });
 }
 
 /** 查看客户详情 */
 function handleCustomerDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   push({ name: 'CrmCustomerDetail', params: { id } });
 }
 
 /** 查看产品详情 */
 function handleProductDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   push({ name: 'CrmProductDetail', params: { id } });
 }
 

@@ -69,7 +69,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const productForm = Array.isArray(productFormRef.value)
       ? productFormRef.value[0]
       : productFormRef.value;

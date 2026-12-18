@@ -97,7 +97,9 @@ function handleTransfer() {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(props.id || route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   contractId.value = id;
   getContractDetail();
 });
@@ -127,6 +129,7 @@ onMounted(() => {
           {
             label: '转移',
             type: 'primary',
+            auth: ['crm:contract:update'],
             ifShow: permissionListRef?.validateOwnerUser,
             onClick: handleTransfer,
           },

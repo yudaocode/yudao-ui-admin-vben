@@ -105,7 +105,9 @@ async function handleTransform(): Promise<boolean | undefined> {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   clueId.value = id;
   getClueDetail();
 });
@@ -135,12 +137,14 @@ onMounted(() => {
           {
             label: '转移',
             type: 'primary',
+            auth: ['crm:clue:update'],
             ifShow: permissionListRef?.validateOwnerUser,
             onClick: handleTransfer,
           },
           {
             label: '转化为客户',
             type: 'primary',
+            auth: ['crm:clue:update'],
             ifShow:
               permissionListRef?.validateOwnerUser &&
               !detailData?.transformStatus,

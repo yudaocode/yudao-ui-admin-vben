@@ -41,11 +41,15 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
-const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>({
+const [Modal, modalApi] = useVbenModal<
+  CrmPermissionRespVO & { ids?: number[] }
+>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -67,7 +71,9 @@ const [Modal, modalApi] = useVbenModal<CrmPermissionRespVO & { ids?: number[] }>
       return;
     }
     const data = modalApi.getData();
-    if (!data || !data.bizType || !data.bizId) return;
+    if (!data || !data.bizType || !data.bizId) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = {

@@ -9,6 +9,7 @@ import {
   endOfDay,
   formatDateTime,
   formatRatioAsPercent,
+  formatYuan,
   handleTree,
 } from '@vben/utils';
 
@@ -101,11 +102,24 @@ export function useGridFormSchema(): VbenFormSchema[] {
       label: '员工',
       component: 'ApiSelect',
       componentProps: {
-        api: getSimpleUserList,
+        api: async ({ deptId }: { deptId?: number }) => {
+          if (!deptId) {
+            return [];
+          }
+          const list = await getSimpleUserList();
+          return list.filter((user) => user.deptId === deptId);
+        },
         labelField: 'nickname',
         valueField: 'id',
         placeholder: '请选择员工',
         allowClear: true,
+      },
+      dependencies: {
+        triggerFields: ['deptId'],
+        componentProps: (values) => ({ params: { deptId: values.deptId } }),
+        trigger(_values, form) {
+          void form.setFieldValue('userId', undefined);
+        },
       },
     },
   ];
@@ -235,7 +249,7 @@ export function useGridColumns(
           title: '未回款金额',
           minWidth: 200,
           formatter: ({ row }) => {
-            return formatRatioAsPercent(row.receivablePrice, row.contractPrice);
+            return formatYuan(row.contractPrice - row.receivablePrice);
           },
         },
         {
