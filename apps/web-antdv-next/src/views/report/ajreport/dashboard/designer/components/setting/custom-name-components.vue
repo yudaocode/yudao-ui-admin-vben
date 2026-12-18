@@ -31,12 +31,11 @@ const emit = defineEmits<{
   change: [formData: any[] | undefined];
 }>();
 
-/** 表格列：国家、别名、操作 */
 const columns = [
   { title: '国家', dataIndex: 'country', align: 'center' as const },
   { title: '别名', dataIndex: 'name', align: 'center' as const },
   { title: '操作', key: 'action', align: 'center' as const, width: 100 },
-];
+]; // 表格列：国家、别名、操作
 
 const countryOptions = computed(() =>
   Object.values(nameMap).map((item) => ({

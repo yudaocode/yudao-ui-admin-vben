@@ -40,11 +40,10 @@ const emit = defineEmits<{
   selectMultiple: [value: any[]];
 }>();
 
-/** 表格列：序号、图片缩略图（id 列不显示） */
 const columns = [
   { title: '序号', key: 'index', width: 80, align: 'center' as const },
   { title: '图片缩略图', key: 'url', align: 'center' as const },
-];
+]; // 表格列：序号、图片缩略图（id 列不显示）
 
 const message = useMessage();
 const imgUrl = ref('');

@@ -34,13 +34,12 @@ const emit = defineEmits<{
   change: [formData: any[] | undefined];
 }>();
 
-/** 表格列：名称、key值、宽度、操作 */
 const columns = [
   { title: '名称', dataIndex: 'name', width: 60 },
   { title: 'key值', dataIndex: 'key', width: 70 },
   { title: '宽度', dataIndex: 'width', width: 50 },
   { title: '操作', key: 'action', width: 90 },
-];
+]; // 表格列：名称、key值、宽度、操作
 
 /** 列的对齐方式（保存为列的 align）；不选（清空）时跟随全局的文字位置 */
 const COLUMN_ALIGN_OPTIONS = [

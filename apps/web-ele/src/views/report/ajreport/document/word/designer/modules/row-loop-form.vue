@@ -47,12 +47,11 @@ function commitPlaceholder() {
   emit('change', { emptyPlaceholderText: placeholderDraft.value });
 }
 
-/** 无数据时的处理方式 */
 const EMPTY_STRATEGY_OPTIONS = [
   { label: '保留空行', value: 'keep-blank' },
   { label: '删除该行', value: 'remove' },
   { label: '显示提示', value: 'placeholder' },
-];
+]; // 无数据时的处理方式
 </script>
 
 <template>

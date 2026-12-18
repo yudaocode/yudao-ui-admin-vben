@@ -37,11 +37,10 @@ const emit = defineEmits<{
 }>();
 const message = useMessage();
 
-/** 表格列：被联动组件名、操作 */
 const columns = [
   { title: '被联动组件名', key: 'widgetValue', align: 'left' as const },
   { title: '操作', key: 'action', align: 'center' as const },
-];
+]; // 表格列：被联动组件名、操作
 
 const isAddFlag = ref(true); // true 新增， false 编辑
 const indexEditor = ref(-1); // 编辑第几个数据

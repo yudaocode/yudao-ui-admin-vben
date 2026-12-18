@@ -56,9 +56,8 @@ watch(layerTypeOptions, (options) => {
   }
 });
 
-/** 编组标记的样式：图层条目右侧的小标签 */
 const groupTagClass =
-  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px';
+  'ml-auto shrink-0 rounded-2px border border-solid border-[#409eff] px-4px leading-16px text-[#409eff] !text-11px'; // 编组标记的样式：图层条目右侧的小标签
 
 const groupNumbers = computed(() => {
   const numbers = new Map<string, number>();

@@ -41,7 +41,6 @@ const emit = defineEmits<{
   selectMultiple: [value: any[]];
 }>();
 
-/** 表格列：图片缩略图（id 列不显示） */
 const columns = [
   {
     label: '',
@@ -54,7 +53,7 @@ const columns = [
     field: 'url', // 字段名，必填
     columnType: 'imgPreview', // 图片     不设置默认text
   },
-];
+]; // 表格列：图片缩略图（id 列不显示）
 
 const message = useMessage();
 const imgUrl = ref('');

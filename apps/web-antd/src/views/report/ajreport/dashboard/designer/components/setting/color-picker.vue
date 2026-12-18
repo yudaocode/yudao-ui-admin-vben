@@ -27,7 +27,6 @@ const emit = defineEmits<{
   change: [colorValue: string];
 }>();
 
-/** 预设色（同源 ElColorPicker 的 predefine） */
 const predefineColors = [
   '#ff4500',
   '#ff8c00',
@@ -36,7 +35,7 @@ const predefineColors = [
   '#00ced1',
   '#1e90ff',
   '#c71585',
-];
+]; // 预设色（同源 ElColorPicker 的 predefine）
 
 const colorValue = ref(props.value || '');
 
@@ -109,13 +108,11 @@ const swatchHex = computed(
 const formatRgba = ({ r, g, b, a }: Rgba) =>
   `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(2))})`;
 
-/** 色块按实际颜色（含透明度）显示 */
 const swatchStyle = computed(() => ({
   backgroundColor: colorValue.value ? formatRgba(current.value) : 'transparent',
-}));
+})); // 色块按实际颜色（含透明度）显示
 
-/** 透明度百分比：拖动时只改滑块，松手后回传；颜色变化时同步 */
-const alphaPercent = ref(100);
+const alphaPercent = ref(100); // 透明度百分比：拖动时只改滑块，松手后回传；颜色变化时同步
 watch(
   () => current.value.a,
   (a) => {

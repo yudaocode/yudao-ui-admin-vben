@@ -30,7 +30,6 @@ const emit = defineEmits<{
   change: [columns: any[][]];
 }>();
 
-/** 列属性：允许清单里除标题、字段、宽度外、目录里有的 */
 const COLUMN_OPTIONS: { key: string; meta: PrintOptionMeta }[] = [
   ...COLUMN_KEYS,
 ]
@@ -38,7 +37,7 @@ const COLUMN_OPTIONS: { key: string; meta: PrintOptionMeta }[] = [
   .flatMap((key) => {
     const meta = PRINT_OPTION_CATALOG[key];
     return meta ? [{ key, meta }] : [];
-  });
+  }); // 列属性：允许清单里除标题、字段、宽度外、目录里有的
 
 const rows = ref<any[][]>([]);
 const expanded = ref<(number | string)[]>([]);

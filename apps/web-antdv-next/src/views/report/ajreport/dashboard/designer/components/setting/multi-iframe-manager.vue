@@ -31,12 +31,11 @@ const emit = defineEmits<{
   change: [list: any[]];
 }>();
 
-/** 表格列：名称、地址、操作 */
 const columns = [
   { title: '名称', key: 'name', width: 80 },
   { title: '地址', key: 'url' },
   { title: '操作', key: 'action', width: 150, align: 'center' as const },
-];
+]; // 表格列：名称、地址、操作
 
 const message = useMessage();
 const isAddFlag = ref(true); // true 新增， false 编辑

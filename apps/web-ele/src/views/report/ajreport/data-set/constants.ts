@@ -19,12 +19,9 @@ export type ParamRow = AjDataSetParam & { nameLocked?: boolean };
 /** 转换行：key 仅用于列表渲染，提交时去掉 */
 export type TransformRow = AjDataSetTransform & { key: number };
 
-/** 经 HTTP 请求执行的数据源类型 */
-const AJ_HTTP_DATA_SOURCE_TYPES = new Set(['elasticsearch_sql', 'http']);
-/** MongoDB 数据源类型 */
-const AJ_MONGODB_DATA_SOURCE_TYPES = new Set(['mongodb']);
-/** Redis 数据源类型 */
-const AJ_REDIS_DATA_SOURCE_TYPES = new Set(['redis']);
+const AJ_HTTP_DATA_SOURCE_TYPES = new Set(['elasticsearch_sql', 'http']); // 经 HTTP 请求执行的数据源类型
+const AJ_MONGODB_DATA_SOURCE_TYPES = new Set(['mongodb']); // MongoDB 数据源类型
+const AJ_REDIS_DATA_SOURCE_TYPES = new Set(['redis']); // Redis 数据源类型
 
 /** 数据源类型转执行方式；数据源精简列表只返回后端支持的类型，其余类型都是关系型数据库 */
 export function getDataSourceFamily(

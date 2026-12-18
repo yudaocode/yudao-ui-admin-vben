@@ -21,13 +21,12 @@ const emit = defineEmits<{
   change: [formData: any[] | undefined];
 }>();
 
-/** 表格列：名称、key值、最大值、操作 */
 const columns = [
   { title: '名称', dataIndex: 'name', width: 90 },
   { title: 'key值', dataIndex: 'key', width: 90 },
   { title: '最大值', dataIndex: 'max', width: 70 },
   { title: '操作', key: 'action', width: 90 },
-];
+]; // 表格列：名称、key值、最大值、操作
 
 const dialogVisible = ref(false);
 const rowFormData = ref<Record<string, any>>({

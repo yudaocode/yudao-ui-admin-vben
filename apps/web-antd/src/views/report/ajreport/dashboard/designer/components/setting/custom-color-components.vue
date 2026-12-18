@@ -31,12 +31,11 @@ const emit = defineEmits<{
   change: [formData: any[] | undefined];
 }>();
 
-/** 表格列：颜色、位置（编辑）、操作（删除） */
 const columns = [
   { title: '颜色', key: 'color', align: 'center' as const },
   { title: '位置', key: 'position', align: 'center' as const },
   { title: '操作', key: 'action', align: 'center' as const },
-];
+]; // 表格列：颜色、位置（编辑）、操作（删除）
 
 const colorValue = ref('');
 const dialogVisible = ref(false);
