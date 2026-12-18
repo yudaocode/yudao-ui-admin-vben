@@ -50,6 +50,8 @@ function emitValue(raw: any) {
 
 // 可输入新值的下拉：选项之外的值输入后按回车或失焦提交
 const searchText = ref('');
+
+/** 按名称或值匹配选项 */
 function matchOption(input: string, option?: Record<string, any>) {
   const keyword = input.toLowerCase();
   return (
@@ -62,11 +64,13 @@ function matchOption(input: string, option?: Record<string, any>) {
   );
 }
 
+/** 选中选项 */
 function handleSelectChange(value: any) {
   searchText.value = '';
   emitValue(value);
 }
 
+/** 提交输入的新值 */
 function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
@@ -75,6 +79,7 @@ function commitSearch() {
   }
 }
 
+/** 回车且没有匹配项时提交输入的新值 */
 function handleSelectKeydown(event: KeyboardEvent) {
   if (event.key !== 'Enter' || !searchText.value) {
     return;

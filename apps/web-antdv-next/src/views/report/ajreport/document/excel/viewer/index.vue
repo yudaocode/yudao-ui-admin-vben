@@ -99,10 +99,9 @@ const props = defineProps({
 const XLSX_MIME_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; // 浏览器处理导出 xlsx 的文件类型
 
-/** 分页条的每页行数选项：从小到大排列（AJ_EXCEL_PAGE_SIZES 的第一个是默认值，不是最小值） */
 const PAGE_SIZE_TEXT_OPTIONS = AJ_EXCEL_PAGE_SIZES.toSorted(
   (a, b) => a - b,
-).map(String);
+).map(String); // 分页条的每页行数选项，从小到大；源数组首项是默认值
 const DEFAULT_PAGE_SIZE = AJ_EXCEL_PAGE_SIZES[0] ?? 50; // 展示分页的默认每页行数
 
 /** 查询表单的一组：数据集编码及其参数；config 是设计器「查看设置」里该参数的显示设置 */
@@ -783,7 +782,6 @@ function handleExportMenu({ key }: { key: number | string }) {
   );
 }
 
-/** 导出 xlsx 的下拉菜单项（antdv-next 的 Dropdown 用 menu 属性代替 overlay 插槽） */
 const exportMenu = {
   items: [
     {
@@ -797,7 +795,7 @@ const exportMenu = {
     },
   ],
   onClick: handleExportMenu,
-};
+}; // 导出 xlsx 的下拉菜单项，传给 Dropdown 的 menu 属性
 
 /** 移除打印用的 iframe，释放 PDF 地址 */
 function removePrintFrame() {

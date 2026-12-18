@@ -72,9 +72,9 @@ const targetParamOptions = computed(() =>
   currentTargetParams.value.map((key) => ({ label: key, value: key })),
 ); // 目标参数下拉选项
 
-const widgetIdList = computed(() => {
-  return props.formData.map((item) => +item.widgetValue.split('-$-')[0]);
-});
+const widgetIdList = computed(() =>
+  props.formData.map((item) => +item.widgetValue.split('-$-')[0]),
+);
 
 const widgetOptions = computed(() =>
   props.layerWidget.map((item, index) => ({
@@ -115,12 +115,7 @@ function initFormDynamicData() {
   }
   linkageForm.value = {
     widgetValue: '', // 选中的组件的名字
-    paramsConfig: paramsKey.map((item) => {
-      return {
-        originKey: item,
-        targetKey: '',
-      };
-    }),
+    paramsConfig: paramsKey.map((item) => ({ originKey: item, targetKey: '' })),
   };
 }
 

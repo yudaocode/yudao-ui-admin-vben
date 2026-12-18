@@ -65,6 +65,8 @@ const presets = computed(() => {
     };
   });
 });
+
+/** 打开面板时重新计算快捷项 */
 function handleOpenChange(open: boolean) {
   if (open) {
     openTick.value++;

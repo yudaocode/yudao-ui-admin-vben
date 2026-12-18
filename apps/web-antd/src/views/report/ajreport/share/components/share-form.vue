@@ -1,3 +1,4 @@
+<!-- 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 -->
 <script lang="ts" setup>
 import type { AjShareCreateReqVO } from '#/api/report/ajreport/share';
 
@@ -16,7 +17,6 @@ import { Qrcode } from '#/components/qrcode';
 
 import { useShareFormSchema } from '../data';
 
-/** 创建分享弹窗：供数据报表、大屏、打印模板三个列表共用 */
 defineOptions({ name: 'ReportAjShareForm' });
 
 /** 打开时传入的报表 */

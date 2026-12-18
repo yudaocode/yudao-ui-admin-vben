@@ -48,6 +48,8 @@ function emitValue(raw: any) {
 
 // 可输入新值的下拉：选项之外的值输入后按回车或失焦提交
 const searchText = ref('');
+
+/** 按名称或值匹配选项 */
 function matchOption(input: string, option?: Record<string, any>) {
   const keyword = input.toLowerCase();
   return (
@@ -60,11 +62,13 @@ function matchOption(input: string, option?: Record<string, any>) {
   );
 }
 
+/** 选中选项 */
 function handleSelectChange(value: any) {
   searchText.value = '';
   emitValue(value);
 }
 
+/** 提交输入的新值 */
 function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
@@ -73,6 +77,7 @@ function commitSearch() {
   }
 }
 
+/** 回车且没有匹配项时提交输入的新值 */
 function handleSelectKeydown(event: KeyboardEvent) {
   if (event.key !== 'Enter' || !searchText.value) {
     return;
@@ -88,6 +93,8 @@ function handleSelectKeydown(event: KeyboardEvent) {
 const colorValue = computed(() =>
   /^#[0-9a-f]{6}$/i.test(props.value || '') ? props.value : '#000000',
 ); // 颜色：原生取色框，只接受六位 hex，空值时仅回退展示 #000000，不改动外部值
+
+/** 取色后提交颜色 */
 function handleColorInput(event: Event) {
   const color = (event.target as HTMLInputElement).value;
   emit('change', color || undefined);

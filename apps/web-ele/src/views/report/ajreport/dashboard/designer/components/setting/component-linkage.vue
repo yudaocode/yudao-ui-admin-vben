@@ -72,9 +72,9 @@ function getWidgetParams(index: number) {
 
 const currentTargetParams = computed(() => getWidgetParams(targetIndex.value)); // 当前选择联动的目标组件的数据集参数
 
-const widgetIdList = computed(() => {
-  return props.formData.map((item) => +item.widgetValue.split('-$-')[0]);
-});
+const widgetIdList = computed(() =>
+  props.formData.map((item) => +item.widgetValue.split('-$-')[0]),
+);
 
 /** 回传修改后的数组 */
 function emitFormData(list: any[]) {
@@ -106,12 +106,7 @@ function initFormDynamicData() {
   }
   linkageForm.value = {
     widgetValue: '', // 选中的组件的名字
-    paramsConfig: paramsKey.map((item) => {
-      return {
-        originKey: item,
-        targetKey: '',
-      };
-    }),
+    paramsConfig: paramsKey.map((item) => ({ originKey: item, targetKey: '' })),
   };
 }
 

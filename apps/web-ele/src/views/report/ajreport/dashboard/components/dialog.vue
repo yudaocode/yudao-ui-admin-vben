@@ -44,14 +44,21 @@ const emits = defineEmits<{
   'update:modelValue': [value: boolean];
 }>();
 
-const isNumber = (value: unknown): value is number => typeof value === 'number';
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number';
+}
 
 const I18N: Record<string, string> = {
   'layout.exitFullscreen': '退出全屏',
   'layout.enterFullscreen': '全屏',
   'common.close': '关闭',
 };
-const t = (key: string) => I18N[key] || key;
+
+/** 取界面文案，未登记的键原样返回 */
+function t(key: string) {
+  return I18N[key] || key;
+}
+
 const slots = useSlots();
 const attrs = useAttrs();
 
@@ -103,6 +110,7 @@ watch(
   },
 );
 
+/** 切换全屏 */
 function toggleFull() {
   isFullscreen.value = !unref(isFullscreen);
 }
@@ -140,19 +148,17 @@ watch(
   },
 );
 
-const dialogStyle = computed(() => {
-  return {
-    height: unref(dialogHeight),
-  };
-});
+const dialogStyle = computed(() => ({ height: unref(dialogHeight) }));
 
 const closing = ref(false);
 
+/** 关闭弹窗 */
 function closeHandler() {
   emits('update:modelValue', false);
   closing.value = true;
 }
 
+/** 关闭动画结束 */
 function closedHandler() {
   closing.value = false;
 }

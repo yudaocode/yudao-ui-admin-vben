@@ -39,8 +39,7 @@ const props = defineProps<{
   entry: 'sheets' | 'sheets-workbench'; // 设计器所用的资源包入口：经典设计器 sheets，工作台 sheets-workbench（浏览器处理用它自带的编解码）
 }>();
 
-/** 导入进行中（解析、挂载）：设计器的导入按钮显示加载中，并禁用保存、切换设计器 */
-const loading = defineModel<boolean>('loading', { default: false });
+const loading = defineModel<boolean>('loading', { default: false }); // 导入进行中（解析、挂载），设计器据此禁用保存和切换
 
 const route = useRoute();
 

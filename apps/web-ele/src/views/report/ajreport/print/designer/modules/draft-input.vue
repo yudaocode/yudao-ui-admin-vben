@@ -39,9 +39,12 @@ const emit = defineEmits<{
   change: [value: any];
 }>();
 
-const toText = (value: unknown) =>
-  value === undefined || value === null ? '' : String(value);
+/** 转成文本：null、undefined 为空串 */
+function toText(value: unknown) {
+  return value === undefined || value === null ? '' : String(value);
+}
 
+/** 转成数字，空值或非数字为 null */
 function toNumber(value: unknown): null | number {
   if (value === undefined || value === null || value === '') {
     return null;
@@ -83,8 +86,9 @@ function commitNumber(value: null | number = toNumber(numberDraft.value)) {
 }
 
 /** 步进按钮、失焦或回车使数值确认变化时提交（InputNumber 的 change 事件；回车经原生 change 触发，不再另挂回车处理） */
-const handleNumberChange = (value: null | number | undefined) =>
-  commitNumber(toNumber(value));
+function handleNumberChange(value: null | number | undefined) {
+  return commitNumber(toNumber(value));
+}
 </script>
 
 <template>

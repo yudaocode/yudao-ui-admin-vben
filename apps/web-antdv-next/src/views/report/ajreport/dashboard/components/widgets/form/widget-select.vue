@@ -45,7 +45,9 @@ function handleChange(value: any) {
 }
 
 /** 单选按钮组的 change 参数是事件，取其中的值 */
-const handleRadioChange = (event: any) => handleChange(event?.target?.value);
+function handleRadioChange(event: any) {
+  return handleChange(event?.target?.value);
+}
 </script>
 
 <template>

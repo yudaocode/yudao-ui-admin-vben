@@ -109,11 +109,12 @@ const TRIMMED_TEXT_NAMES = new Set([
  * 文本输入提交（change：失焦、回车）时的值。不在输入过程中 trim（v-model.trim 每次输入都去掉首尾空格，
  * 末尾敲的空格会被立即吞掉、只能在中间插入）；需要去空格的项在提交时去一次
  */
-const normalizeText = (val: any, name: string) =>
-  typeof val === 'string' &&
-  (TRIMMED_TEXT_NAMES.has(name) || /^(min|max)[XY]/.test(name))
+function normalizeText(val: any, name: string) {
+  return typeof val === 'string' &&
+    (TRIMMED_TEXT_NAMES.has(name) || /^(min|max)[XY]/.test(name))
     ? val.trim()
     : val;
+}
 
 /**
  * 配置默认值里的数字有不少写成字符串（如 '1920'），数字输入框只接受数字：
@@ -150,6 +151,7 @@ function fillImageSlots(name: string, urls: string[]) {
   emit('onChanged', formData.value);
 }
 
+/** 提交配置并关闭弹窗 */
 function saveData() {
   emit('onChanged', formData.value);
   dialogVisibleStaticData.value = false;
@@ -170,6 +172,7 @@ function addStaticData() {
   dialogVisibleStaticData.value = true;
 }
 
+/** 关闭弹窗 */
 function handleClose() {
   dialogVisibleStaticData.value = false;
   methodsVisible.value = false;
@@ -236,8 +239,9 @@ function handleTextChange(event: Event, name: string) {
 }
 
 /** 下拉框显示值：空串、null 按未选中显示占位符 */
-const selectValue = (val: any) =>
-  val === '' || val === null ? undefined : val;
+function selectValue(val: any) {
+  return val === '' || val === null ? undefined : val;
+}
 
 /** 是否显示 那种格式 */
 function isShowForm(val: any, type: string) {

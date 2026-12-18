@@ -45,13 +45,12 @@ export const dashboardMessage: AjDashboardHostMessage = {
     }),
 };
 
-/** 通知位置：运行时按源的 top-right 等写法传入，antd 用 topRight 等 */
 const NOTIFY_PLACEMENT = {
   'bottom-left': 'bottomLeft',
   'bottom-right': 'bottomRight',
   'top-left': 'topLeft',
   'top-right': 'topRight',
-} as const;
+} as const; // 通知位置：运行时按源的 top-right 等写法传入，antd 用 topRight 等
 
 type NotificationApi = ReturnType<typeof notification.useNotification>[0];
 
@@ -64,8 +63,7 @@ interface DashboardNotificationHolder {
 
 const notificationHolders = new Map<HTMLElement, DashboardNotificationHolder>();
 
-/** 关闭通知离场动画的预留时间（毫秒）：主动关闭后等动画结束再检查收尾 */
-const NOTIFICATION_LEAVE_MS = 1000;
+const NOTIFICATION_LEAVE_MS = 1000; // 通知离场动画的预留时间（毫秒）：主动关闭后等动画结束再收尾
 
 /**
  * 安排一次收尾检查：放到定时器里执行，避开库的渲染回调，执行时重查 active，仍为 0 才卸载 holder。
@@ -79,6 +77,7 @@ function scheduleHolderCleanup(holder: DashboardNotificationHolder, delay = 0) {
   }, delay);
 }
 
+/** 为挂载容器创建通知 holder */
 function createNotificationHolder(
   container: HTMLElement,
 ): DashboardNotificationHolder {

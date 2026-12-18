@@ -39,9 +39,12 @@ const emit = defineEmits<{
   change: [value: any];
 }>();
 
-const toText = (value: unknown) =>
-  value === undefined || value === null ? '' : String(value);
+/** 转成文本：null、undefined 为空串 */
+function toText(value: unknown) {
+  return value === undefined || value === null ? '' : String(value);
+}
 
+/** 转成数字，空值或非数字为 null */
 function toNumber(value: unknown): null | number {
   if (value === undefined || value === null || value === '') {
     return null;
@@ -84,7 +87,10 @@ function commitNumber(value: null | number = toNumber(numberDraft.value)) {
   }
 }
 
-const handleStep = (value: number | string) => commitNumber(toNumber(value));
+/** 步进时提交数值 */
+function handleStep(value: number | string) {
+  return commitNumber(toNumber(value));
+}
 </script>
 
 <template>

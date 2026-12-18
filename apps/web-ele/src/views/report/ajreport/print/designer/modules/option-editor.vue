@@ -48,6 +48,8 @@ function emitValue(raw: any) {
 
 // 可输入新值的下拉：选项之外的值输入后按回车（allow-create）或失焦提交
 const searchText = ref('');
+
+/** 按名称或值匹配选项 */
 function matchOption(input: string, option?: Record<string, any>) {
   const keyword = input.toLowerCase();
   return (
@@ -62,11 +64,14 @@ function matchOption(input: string, option?: Record<string, any>) {
 const filteredOptions = computed(() =>
   props.meta.options.filter((item) => matchOption(searchText.value, item)),
 );
+
+/** 选中选项 */
 function handleSelectChange(value: any) {
   searchText.value = '';
   emitValue(value);
 }
 
+/** 提交输入的新值 */
 function commitSearch() {
   const text = searchText.value;
   searchText.value = '';

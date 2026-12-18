@@ -30,10 +30,13 @@ const emit = defineEmits<{
  * antd Input 的 change 是逐字触发，不能直接用。聚焦时记下当前值作为比较起点（值可能被联动、配置改过）
  */
 const committedValue = ref(props.modelValue);
+
+/** 聚焦时记下当前值 */
 function markFocus() {
   committedValue.value = props.modelValue;
 }
 
+/** 值有变化时发 change */
 function commit() {
   if (props.modelValue === committedValue.value) {
     return;

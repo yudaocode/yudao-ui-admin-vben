@@ -39,11 +39,10 @@ const hasScript = computed(() =>
   hasAccessByCodes([AJ_DATA_SET_PERMISSION.SCRIPT]),
 ); // 有脚本权限才能新增、修改 JS 校验规则
 
-/**
- * 没有脚本权限时，带校验规则的参数不能改名、改类型、删除：后端按「参数名 + 规则 + 是否 sql 片段」比对脚本，改了保存会被拒
- */
 const rowKeys = new WeakMap<object, number>(); // 表格行的 key：行没有稳定的唯一字段（内容都可编辑），按行对象分配，增删行不错位
 let lastRowKey = 0;
+
+/** 取表格行的 key */
 function getRowKey(row: object): number {
   const raw = toRaw(row);
   let key = rowKeys.get(raw);
@@ -54,6 +53,9 @@ function getRowKey(row: object): number {
   return key;
 }
 
+/**
+ * 没有脚本权限时，带校验规则的参数不能改名、改类型、删除：后端按「参数名 + 规则 + 是否 sql 片段」比对脚本，改了保存会被拒
+ */
 function isRuleLocked(row: ParamRow) {
   return !hasScript.value && !!row.validationScript?.trim();
 }

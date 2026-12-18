@@ -608,22 +608,34 @@ async function loadTemplate() {
 }
 
 /** 属性面板的修改转交画布 */
-const handleOption = (key: string, value: any) =>
-  designer?.setOption(key, value);
+function handleOption(key: string, value: any) {
+  return designer?.setOption(key, value);
+}
 
-const handleGeometry = (patch: {
+/** 修改元素位置和尺寸 */
+function handleGeometry(patch: {
   height?: number;
   left?: number;
   top?: number;
   width?: number;
-}) => designer?.setGeometry(patch);
+}) {
+  return designer?.setGeometry(patch);
+}
 
-const handleColumns = (columns: any[][]) => designer?.setColumns(columns);
+/** 修改表格列 */
+function handleColumns(columns: any[][]) {
+  return designer?.setColumns(columns);
+}
 
-const handlePanel = (patch: Record<string, any>) =>
-  designer?.setPanelOptions(patch);
+/** 修改面板属性 */
+function handlePanel(patch: Record<string, any>) {
+  return designer?.setPanelOptions(patch);
+}
 
-const handleDelete = () => designer?.deleteSelected();
+/** 删除选中的元素 */
+function handleDelete() {
+  return designer?.deleteSelected();
+}
 
 /** 添加元素 */
 function handleAdd(type: DesignElementType, options?: Record<string, any>) {
@@ -647,12 +659,20 @@ function handleDragStart(
   }
 }
 
-/** 撤销、重做与缩放 */
-const handleUndo = () => designer?.undo();
+/** 撤销 */
+function handleUndo() {
+  return designer?.undo();
+}
 
-const handleRedo = () => designer?.redo();
+/** 重做 */
+function handleRedo() {
+  return designer?.redo();
+}
 
-const handleZoom = (value: any) => designer?.zoom(Number(value));
+/** 缩放画布 */
+function handleZoom(value: any) {
+  return designer?.zoom(Number(value));
+}
 
 // ========== 导入导出、保存 ==========
 

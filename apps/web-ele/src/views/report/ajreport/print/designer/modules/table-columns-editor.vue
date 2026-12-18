@@ -1,3 +1,4 @@
+<!-- 表格列编辑（复杂列）：多行表头，每列的标题、字段、宽度、对齐、合并与单元格类型、底部聚合等允许属性；改完整体写回表格 -->
 <script lang="ts" setup>
 import type { PrintOptionMeta } from '@vben/plugins/ajreport/runtime';
 
@@ -19,7 +20,6 @@ import {
 import DraftInput from './draft-input.vue';
 import OptionEditor from './option-editor.vue';
 
-/** 表格列编辑（复杂列）：多行表头，每列的标题、字段、宽度、对齐、合并与单元格类型、底部聚合等允许属性；改完整体写回表格 */
 defineOptions({ name: 'PrintColumnsEditor' });
 
 const props = defineProps<{
@@ -94,19 +94,26 @@ function setWidth(column: Record<string, any>, value: null | number) {
 
 // 字段下拉：选项之外的字段输入后按回车（allow-create）或失焦提交
 const searchText = ref('');
-const matchOption = (input: string, option?: Record<string, any>) =>
-  String(option?.label ?? '')
+
+/** 按名称匹配字段 */
+function matchOption(input: string, option?: Record<string, any>) {
+  return String(option?.label ?? '')
     .toLowerCase()
     .includes(input.toLowerCase());
+}
+
 const filteredFieldOptions = computed(() =>
   props.fieldOptions.filter((item) => matchOption(searchText.value, item)),
 );
+
+/** 设置列的字段 */
 function setField(column: Record<string, any>, value: any) {
   searchText.value = '';
   column.field = value ?? '';
   commit();
 }
 
+/** 提交输入的字段 */
 function commitSearch(column: Record<string, any>) {
   const text = searchText.value;
   searchText.value = '';

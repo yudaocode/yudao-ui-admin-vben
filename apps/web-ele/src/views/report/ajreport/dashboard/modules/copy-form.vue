@@ -1,3 +1,4 @@
+<!-- 复制大屏：复制基本信息、可见范围和设计内容，不复制分享 -->
 <script lang="ts" setup>
 import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
@@ -12,7 +13,6 @@ import { copyDashboard } from '#/api/report/ajreport/dashboard';
 
 import { useCopyFormSchema } from '../data';
 
-/** 复制大屏：复制基本信息、可见范围和设计内容，不复制分享 */
 defineOptions({ name: 'ReportAjDashboardCopyForm' });
 
 const emit = defineEmits<{ success: [] }>();

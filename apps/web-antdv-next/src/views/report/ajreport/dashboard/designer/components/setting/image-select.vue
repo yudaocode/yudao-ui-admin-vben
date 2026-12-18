@@ -73,6 +73,7 @@ function emitValue(url: string) {
   emit('change', url);
 }
 
+/** 打开图片选择弹窗 */
 function openFileDialog() {
   isShow.value = true;
   handleQueryPageList();
@@ -151,18 +152,21 @@ const rowSelection = computed(() =>
 ); // 多图位才可勾选多张；翻页后保留已勾选的
 
 /** 当前行高亮的类名 */
-const rowClassName = (row: any) =>
-  currentRow.value && currentRow.value.id === row.id
+function rowClassName(row: any) {
+  return currentRow.value && currentRow.value.id === row.id
     ? 'image-select-current-row'
     : '';
+}
 
 /** 行单击选中当前行、双击只选这一张 */
-const customRow = (row: any) => ({
-  onClick: () => {
-    currentRow.value = row;
-  },
-  onDblclick: () => handleSelectionDblclick(row),
-});
+function customRow(row: any) {
+  return {
+    onClick: () => {
+      currentRow.value = row;
+    },
+    onDblclick: () => handleSelectionDblclick(row),
+  };
+}
 
 /** 双击：只选这一张填入当前图片位（多图位时也不带上已勾选的） */
 function handleSelectionDblclick(row: any) {
@@ -207,6 +211,7 @@ function inputUrl(e: any) {
   }
 }
 
+/** 聚焦时记下当前地址，失焦时据此判断是否变化 */
 function handleFocus() {
   focusValue = imgUrl.value;
 }

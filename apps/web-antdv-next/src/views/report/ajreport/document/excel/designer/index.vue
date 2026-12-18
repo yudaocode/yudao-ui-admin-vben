@@ -100,9 +100,8 @@ const route = useRoute();
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
 
-/** 用哪个设计器（打开时决定，切换时整页重新打开）：地址带 designer=classic 时用经典设计器，否则用工作台 */
 const designerMode: 'classic' | 'workbench' =
-  route.query.designer === 'classic' ? 'classic' : 'workbench';
+  route.query.designer === 'classic' ? 'classic' : 'workbench'; // 用哪个设计器：打开时决定，切换时整页重新打开
 
 const hasDesignPermission = hasAccessByCodes([AJ_PERMISSION.DOCUMENT.design]);
 const reportCode = route.query.reportCode as string | undefined;

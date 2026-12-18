@@ -65,8 +65,9 @@ const { STATIC, DYNAMIC, WITH_DATA_SET } = AJ_DASHBOARD_EXPORT_TYPE; // 导出�
 const canExportWithDataSet = checkPermi(['report:aj:data-set:query']); // 完整包需要数据集查询权限
 
 /** el-upload 的 http-request：把选中的 ZIP 交给设计器导入 */
-const handleImportRequest = (options: UploadRequestOptions) =>
-  props.importRequest(options.file);
+function handleImportRequest(options: UploadRequestOptions) {
+  return props.importRequest(options.file);
+}
 
 /** 导入结束后清空已选文件（:limit="1"，不清空就选不了下一个） */
 function clearImportFiles() {

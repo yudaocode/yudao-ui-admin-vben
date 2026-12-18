@@ -1,3 +1,4 @@
+<!-- 复制打印模板：版式内容同源，使用新编码、新名称 -->
 <script lang="ts" setup>
 import type { AjReportRespVO } from '#/api/report/ajreport/report';
 
@@ -12,7 +13,6 @@ import { copyPrint } from '#/api/report/ajreport/print';
 
 import { useCopyFormSchema } from '../data';
 
-/** 复制打印模板：版式内容同源，使用新编码、新名称 */
 defineOptions({ name: 'ReportAjPrintCopyForm' });
 
 const emit = defineEmits<{ success: [] }>();

@@ -53,11 +53,12 @@ interface Rgba {
   a: number;
 }
 
+let parseContext: CanvasRenderingContext2D | null | undefined;
+
 /**
  * 解析颜色字符串（hex、rgb、rgba、transparent、颜色名等）：借浏览器的 canvas 规范化，
  * 不认识的值返回 null。规范化结果是 #rrggbb 或 rgba(r, g, b, a)
  */
-let parseContext: CanvasRenderingContext2D | null | undefined;
 function parseColor(value: string): null | Rgba {
   const text = value?.trim();
   if (!text) {
@@ -95,7 +96,9 @@ function parseColor(value: string): null | Rgba {
   return { r, g, b, a };
 }
 
-const toHex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
+function toHex(n: number) {
+  return Math.round(n).toString(16).padStart(2, '0');
+}
 
 const current = computed<Rgba>(
   () => parseColor(colorValue.value) ?? { r: 0, g: 0, b: 0, a: 1 },
@@ -105,8 +108,9 @@ const swatchHex = computed(
     `#${toHex(current.value.r)}${toHex(current.value.g)}${toHex(current.value.b)}`,
 ); // 原生取色器只认六位 hex，取当前颜色的 RGB 部分
 /** 输出格式同源 ElColorPicker show-alpha：rgba(r, g, b, a) */
-const formatRgba = ({ r, g, b, a }: Rgba) =>
-  `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(2))})`;
+function formatRgba({ r, g, b, a }: Rgba) {
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Number(a.toFixed(2))})`;
+}
 
 const swatchStyle = computed(() => ({
   backgroundColor: colorValue.value ? formatRgba(current.value) : 'transparent',

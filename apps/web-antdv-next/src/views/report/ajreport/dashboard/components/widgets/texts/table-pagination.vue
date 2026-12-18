@@ -22,7 +22,11 @@ const emit = defineEmits<{ currentChange: [page: number] }>();
 const pagerStyle = computed(() =>
   props.color ? { '--aj-pager-color': props.color } : {},
 ); // 颜色写成变量，由下面的样式用到总数、页码、翻页按钮上；未配置时用组件库默认色
-const showTotal = (total: number) => `共 ${total} 条`;
+
+/** 总条数文字 */
+function showTotal(total: number) {
+  return `共 ${total} 条`;
+}
 </script>
 
 <template>

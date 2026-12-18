@@ -84,7 +84,9 @@ function clearImportFiles() {
 }
 
 /** Tooltip 没有 disabled：禁用时强制关闭，否则交给组件自己控制 */
-const tipOpen = (disabled: boolean) => (disabled ? false : undefined);
+function tipOpen(disabled: boolean) {
+  return disabled ? false : undefined;
+}
 
 defineExpose({ clearImportFiles });
 </script>

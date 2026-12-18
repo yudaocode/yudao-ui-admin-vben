@@ -1,3 +1,4 @@
+<!-- UReport2 设计器、预览弹窗 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -5,7 +6,6 @@ import { confirm, useVbenModal } from '@vben/common-ui';
 
 import { buildUReportUrl } from '../data';
 
-/** UReport2 设计器、预览弹窗 */
 defineOptions({ name: 'UReportFrame' });
 
 const emit = defineEmits<{ success: [] }>();
