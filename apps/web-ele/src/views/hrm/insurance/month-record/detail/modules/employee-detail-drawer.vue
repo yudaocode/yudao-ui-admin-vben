@@ -49,7 +49,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
 });
 
 function handleEdit() {
-  if (detail.value) emit('edit', detail.value);
+  if (detail.value) {
+    emit('edit', detail.value);
+  }
 }
 </script>
 

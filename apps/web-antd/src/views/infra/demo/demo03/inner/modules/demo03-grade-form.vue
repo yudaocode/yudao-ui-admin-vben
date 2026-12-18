@@ -21,7 +21,9 @@ const [Form, formApi] = useVbenForm<Demo03Grade>({
 /** 加载学生班级 */
 async function load(studentId: number) {
   const data = await getDemo03GradeByStudentId(studentId);
-  if (data) await formApi.setValues(data);
+  if (data) {
+    await formApi.setValues(data);
+  }
 }
 
 /** 校验学生班级 */

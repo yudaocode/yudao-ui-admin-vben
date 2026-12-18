@@ -73,7 +73,9 @@ const NOTIFICATION_LEAVE_MS = 1000;
  */
 function scheduleHolderCleanup(holder: DashboardNotificationHolder, delay = 0) {
   setTimeout(() => {
-    if (holder.active === 0) holder.teardown();
+    if (holder.active === 0) {
+      holder.teardown();
+    }
   }, delay);
 }
 
@@ -124,7 +126,9 @@ function createNotificationHolder(
 /** 取容器的 holder：容器已不在文档里（大屏卸载）的 holder 一并收尾 */
 function getNotificationHolder(container: HTMLElement) {
   notificationHolders.forEach((holder, element) => {
-    if (!element.isConnected) holder.teardown();
+    if (!element.isConnected) {
+      holder.teardown();
+    }
   });
   let holder = notificationHolders.get(container);
   if (!holder) {
@@ -163,7 +167,9 @@ function notify(options: AjDashboardNotifyOptions) {
       duration: options.duration > 0 ? options.duration / 1000 : 0,
       placement: NOTIFY_PLACEMENT[options.position],
       onClose: () => {
-        if (finish()) options.onClose();
+        if (finish()) {
+          options.onClose();
+        }
       },
     });
   });
@@ -207,7 +213,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
           visible: true,
           current: options.initialIndex ?? 0,
           onVisibleChange: (visible: boolean) => {
-            if (!visible) destroy();
+            if (!visible) {
+              destroy();
+            }
           },
         },
       },

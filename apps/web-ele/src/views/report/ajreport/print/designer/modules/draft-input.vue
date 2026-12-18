@@ -63,7 +63,9 @@ watch(
 
 /** 文本：与当前值不同才提交 */
 function commitText() {
-  if (draft.value !== toText(props.value)) emit('change', draft.value);
+  if (draft.value !== toText(props.value)) {
+    emit('change', draft.value);
+  }
 }
 
 /** 清空按钮：点击清除时立即提交空值；退格删空仍等失焦、回车 */
@@ -73,7 +75,9 @@ function handleTextClear() {
 
 /** 数字：与当前值不同才提交 */
 function commitNumber(value: null | number = toNumber(numberDraft.value)) {
-  if (value !== toNumber(props.value)) emit('change', value);
+  if (value !== toNumber(props.value)) {
+    emit('change', value);
+  }
 }
 
 /** 步进按钮、失焦或回车使数值确认变化时提交（InputNumber 的 change 事件；回车经原生 change 触发，不再另挂回车处理） */

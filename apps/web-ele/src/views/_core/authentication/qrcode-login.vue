@@ -105,7 +105,9 @@ async function createLoginQrcode() {
               router.resolve(path).href,
               location.origin,
             );
-            if (candidate.origin === location.origin) target = candidate;
+            if (candidate.origin === location.origin) {
+              target = candidate;
+            }
           }
         } catch {
           // 无效的跳转参数返回首页。

@@ -63,17 +63,23 @@ watch(
 
 /** 文本：与当前值不同才提交 */
 function commitText() {
-  if (draft.value !== toText(props.value)) emit('change', draft.value);
+  if (draft.value !== toText(props.value)) {
+    emit('change', draft.value);
+  }
 }
 
 /** 清空按钮：点击清除时立即提交空值；退格删空仍等失焦、回车 */
 function handleTextChange(event: Event) {
-  if (event.type === 'click' && draft.value === '') emit('change', '');
+  if (event.type === 'click' && draft.value === '') {
+    emit('change', '');
+  }
 }
 
 /** 数字：与当前值不同才提交 */
 function commitNumber(value: null | number = toNumber(numberDraft.value)) {
-  if (value !== toNumber(props.value)) emit('change', value);
+  if (value !== toNumber(props.value)) {
+    emit('change', value);
+  }
 }
 
 const handleStep = (value: number | string) => commitNumber(toNumber(value));

@@ -184,11 +184,17 @@ async function handleAction(
     terminate: '终止计划',
   }[action];
   await confirm(`确认${actionName}？`);
-  if (action === 'start') await startPerformancePlan(planId);
-  else if (action === 'open') await openPerformancePlanScoring(planId);
-  else if (action === 'interview') await startPerformancePlanInterview(planId);
-  else if (action === 'archive') await archivePerformancePlan(planId);
-  else await terminatePerformancePlan(planId);
+  if (action === 'start') {
+    await startPerformancePlan(planId);
+  } else if (action === 'open') {
+    await openPerformancePlanScoring(planId);
+  } else if (action === 'interview') {
+    await startPerformancePlanInterview(planId);
+  } else if (action === 'archive') {
+    await archivePerformancePlan(planId);
+  } else {
+    await terminatePerformancePlan(planId);
+  }
   ElMessage.success($t('ui.actionMessage.operationSuccess'));
   if (action === 'terminate') {
     close();

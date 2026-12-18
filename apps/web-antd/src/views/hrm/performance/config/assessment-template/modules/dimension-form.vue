@@ -45,7 +45,9 @@ const [Modal, modalApi] = useVbenModal({
       | undefined;
     quotas.value = [...(dimension?.quotas || [])];
     await formApi.resetForm();
-    if (dimension) await formApi.setValues(dimension);
+    if (dimension) {
+      await formApi.setValues(dimension);
+    }
   },
 });
 </script>

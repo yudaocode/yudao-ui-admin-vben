@@ -88,7 +88,9 @@ function openListenerForm(listener: any, index?: number) {
   }
   listenerDrawerApi.open();
   nextTick(() => {
-    if (listenerFormRef.value) listenerFormRef.value.clearValidate();
+    if (listenerFormRef.value) {
+      listenerFormRef.value.clearValidate();
+    }
   });
 }
 

@@ -223,7 +223,9 @@ function flattenSubjects(tree: FmsSubjectRespVO[]) {
   const walk = (nodes: FmsSubjectRespVO[]) => {
     for (const node of nodes) {
       result.push(node);
-      if (node.children?.length) walk(node.children);
+      if (node.children?.length) {
+        walk(node.children);
+      }
     }
   };
   walk(tree);

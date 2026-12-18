@@ -47,7 +47,9 @@ export async function captureVideo(
   video.muted = true;
   video.preload = 'auto';
   // 站点内已有的视频可能在文件存储的域名下：按跨域读取，存储需允许跨域，否则浏览器不能逐帧识别
-  if (!source.startsWith('blob:')) video.crossOrigin = 'anonymous';
+  if (!source.startsWith('blob:')) {
+    video.crossOrigin = 'anonymous';
+  }
   video.src = source;
   const event = (name: string) =>
     new Promise<void>((resolve, reject) => {
@@ -69,11 +71,15 @@ export async function captureVideo(
       video.addEventListener(name, success, { once: true });
       video.addEventListener('error', failure, { once: true });
       signal.addEventListener('abort', cancel, { once: true });
-      if (signal.aborted) cancel();
+      if (signal.aborted) {
+        cancel();
+      }
     });
   let detector: import('@mediapipe/tasks-vision').PoseLandmarker | undefined;
   try {
-    if (video.readyState < 1) await event('loadedmetadata');
+    if (video.readyState < 1) {
+      await event('loadedmetadata');
+    }
     const finish = Math.min(end, video.duration);
     const duration = finish - start;
     if (
@@ -105,7 +111,9 @@ export async function captureVideo(
         video.currentTime = time;
         await seek;
       }
-      if (video.readyState < 2) await event('loadeddata');
+      if (video.readyState < 2) {
+        await event('loadeddata');
+      }
       const result = detector.detect(video);
       const points = (
         list:
@@ -230,8 +238,9 @@ function retargetPose(sample: PoseSample): DirectorPose {
       const arm = chain(`${side}Arm`, shoulder, elbow, chest);
       const forearm = chain(`${side}Elbow`, elbow, wrist, arm);
       const finger = wrist === 16 ? 20 : 19;
-      if (image[finger]![3] > 0.45)
+      if (image[finger]![3] > 0.45) {
         chain(`${side}Hand`, wrist, finger, forearm);
+      }
     }
     if (full) {
       const thigh = chain(`${side}Leg`, hip, knee, pelvis);
@@ -317,7 +326,9 @@ function captureDirector(
     if (sample.world.length === 0 || sample.image.length === 0) continue;
     const full = fullBody(sample.image);
     const hipX = (sample.image[23]![0] + sample.image[24]![0]) / 2;
-    if (full && !wasFull) origin = hipX;
+    if (full && !wasFull) {
+      origin = hipX;
+    }
     wasFull = full;
     const pose = retargetPose(sample);
     // Two-frame samples retain sharp beats. Small quaternion smoothing damps detector noise.
@@ -351,8 +362,9 @@ function captureDirector(
   }
   if (keys.length < 12)
     throw new Error('未找到足够的人物动作，请使用清晰的单人视频');
-  if (keys[0]!.frame !== 0)
+  if (keys[0]!.frame !== 0) {
     keys.unshift({ ...structuredClone(keys[0]!), frame: 0 });
+  }
   keys.push({
     ...structuredClone(keys[keys.length - 1]!),
     frame: doc.duration * 24 - 1,

@@ -59,7 +59,9 @@ function removeScope(index: number) {
 function handleScopeTypeChange(scope: HrmPerformancePlanScope) {
   const replacement = createScope(scope.type);
   const index = model.value.indexOf(scope);
-  if (index !== -1) model.value.splice(index, 1, replacement);
+  if (index !== -1) {
+    model.value.splice(index, 1, replacement);
+  }
 }
 
 function handleEmployTypeChange(scope: HrmPerformancePlanScope) {

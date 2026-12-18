@@ -70,12 +70,16 @@ function handleSelectChange(value: any) {
 function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
-  if (text && text !== selectValue.value) emitValue(text);
+  if (text && text !== selectValue.value) {
+    emitValue(text);
+  }
 }
 
 /** 下拉收起（失焦）时提交未选择的输入文本 */
 function handleVisibleChange(visible: boolean) {
-  if (!visible) commitSearch();
+  if (!visible) {
+    commitSearch();
+  }
 }
 </script>
 

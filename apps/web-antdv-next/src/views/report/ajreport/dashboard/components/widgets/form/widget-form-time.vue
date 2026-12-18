@@ -66,7 +66,9 @@ const presets = computed(() => {
   });
 });
 function handleOpenChange(open: boolean) {
-  if (open) openTick.value++;
+  if (open) {
+    openTick.value++;
+  }
 }
 
 const pickerDisabledDate = computed(() => {

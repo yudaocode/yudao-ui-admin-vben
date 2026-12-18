@@ -70,7 +70,9 @@ function handleSelectChange(value: any) {
 function commitSearch() {
   const text = searchText.value;
   searchText.value = '';
-  if (text && text !== selectValue.value) emitValue(text);
+  if (text && text !== selectValue.value) {
+    emitValue(text);
+  }
 }
 
 function handleSelectKeydown(event: KeyboardEvent) {
@@ -78,7 +80,9 @@ function handleSelectKeydown(event: KeyboardEvent) {
   const hasMatch = props.meta.options.some((item) =>
     matchOption(searchText.value, item),
   );
-  if (!hasMatch) commitSearch();
+  if (!hasMatch) {
+    commitSearch();
+  }
 }
 </script>
 

@@ -42,7 +42,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen) {
-    if (!isOpen) resetForm();
+    if (!isOpen) {
+      resetForm();
+    }
   },
 });
 

@@ -45,7 +45,9 @@ async function ensureSelectedOption(id: number) {
 }
 
 watch(modelValue, async (id) => {
-  if (id) await ensureSelectedOption(id);
+  if (id) {
+    await ensureSelectedOption(id);
+  }
 });
 
 /** 初始化 */

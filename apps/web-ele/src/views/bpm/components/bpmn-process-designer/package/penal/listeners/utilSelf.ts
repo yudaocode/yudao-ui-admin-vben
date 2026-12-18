@@ -33,10 +33,18 @@ export function initListenerForm(listener: any) {
 
 export function initListenerType(listener: any) {
   let listenerType;
-  if (listener.class) listenerType = 'classListener';
-  if (listener.expression) listenerType = 'expressionListener';
-  if (listener.delegateExpression) listenerType = 'delegateExpressionListener';
-  if (listener.script) listenerType = 'scriptListener';
+  if (listener.class) {
+    listenerType = 'classListener';
+  }
+  if (listener.expression) {
+    listenerType = 'expressionListener';
+  }
+  if (listener.delegateExpression) {
+    listenerType = 'delegateExpressionListener';
+  }
+  if (listener.script) {
+    listenerType = 'scriptListener';
+  }
   return {
     ...cloneDeep(listener),
     ...listener.script,

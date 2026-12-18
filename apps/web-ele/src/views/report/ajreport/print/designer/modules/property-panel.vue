@@ -243,7 +243,9 @@ function commitSearch() {
 
 /** 下拉收起（失焦）时提交未选择的输入文本 */
 function handleFieldVisibleChange(visible: boolean) {
-  if (!visible) commitSearch();
+  if (!visible) {
+    commitSearch();
+  }
 }
 
 // ========== 纸张与面板 ==========
@@ -288,7 +290,9 @@ const paperPresetKey = computed(
 /** 选择常用纸张：写回宽高 */
 function handlePaperPreset(key: any) {
   const preset = PRINT_PAPER_PRESETS.find((item) => item.key === key);
-  if (preset) emit('panel', { width: preset.width, height: preset.height });
+  if (preset) {
+    emit('panel', { width: preset.width, height: preset.height });
+  }
 }
 
 /** 修改页码格式：只允许文字与页码占位符，清空时回到默认格式 */

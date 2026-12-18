@@ -43,7 +43,9 @@ const [Modal, modalApi] = useVbenModal({
       title: index === undefined ? '新增特殊日期' : '编辑特殊日期',
     });
     await formApi.reset();
-    if (specialDate) await formApi.setValues(specialDate);
+    if (specialDate) {
+      await formApi.setValues(specialDate);
+    }
   },
 });
 </script>

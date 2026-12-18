@@ -68,7 +68,9 @@ async function handleBatchRemark(clear: boolean) {
 }
 
 function openDetail(id?: number) {
-  if (id) slipDetailModalApi.setData({ id }).open();
+  if (id) {
+    slipDetailModalApi.setData({ id }).open();
+  }
 }
 
 const [Grid, gridApi] = useVbenVxeGrid({

@@ -40,11 +40,15 @@ async function getList() {
 }
 
 function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO) {
-  if (!field.visible) field.editable = false;
+  if (!field.visible) {
+    field.editable = false;
+  }
 }
 
 function handleEditableChange(field: HrmEmployeeFieldConfigRespVO) {
-  if (field.editable) field.visible = true;
+  if (field.editable) {
+    field.visible = true;
+  }
 }
 
 async function submitForm() {

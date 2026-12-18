@@ -232,9 +232,9 @@ export function interpolatePose(
     if (a[joint] || b[joint]) {
       const end = b[joint] || [0, 0, 0];
       const start = a[joint] || [0, 0, 0];
-      if (!quaternion || t === 0 || t === 1)
+      if (!quaternion || t === 0 || t === 1) {
         pose[joint] = vector(start, end, t);
-      else {
+      } else {
         const q = (v: Vec3) =>
           new Quaternion().setFromEuler(
             new Euler(...(v.map((d) => MathUtils.degToRad(d)) as Vec3)),
@@ -243,8 +243,9 @@ export function interpolatePose(
         pose[joint] = [e.x, e.y, e.z].map((r) => MathUtils.radToDeg(r)) as Vec3;
       }
     }
-  if (a.height !== undefined || b.height !== undefined)
+  if (a.height !== undefined || b.height !== undefined) {
     pose.height = lerp(a.height || 0, b.height || 0, t);
+  }
   return pose;
 }
 
@@ -275,8 +276,9 @@ export function objectAt(object: DirectorObject, frame: number): ObjectKey {
           a.position[2] - prev.position[2],
         ];
     }
-    if (Math.hypot(...direction) > 0.001)
+    if (Math.hypot(...direction) > 0.001) {
       yaw = (Math.atan2(direction[0]!, direction[1]!) * 180) / Math.PI;
+    }
   }
   return {
     frame,
@@ -306,8 +308,9 @@ export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   if (follow && actor) {
     const position = objectAt(actor, frame).position;
     key.target = [position[0], position[1] + follow.height, position[2]];
-    if (follow.mode === 'follow')
+    if (follow.mode === 'follow') {
       key.position = position.map((v, i) => v + follow.offset[i]!) as Vec3;
+    }
   }
   return key;
 }
@@ -344,7 +347,9 @@ export function resizeDirector(
               Math.floor((Math.min(c.end, end + 1) - c.start) / 2),
             ),
           }));
-      if (o.fireFrame !== undefined && o.fireFrame > end) delete o.fireFrame;
+      if (o.fireFrame !== undefined && o.fireFrame > end) {
+        delete o.fireFrame;
+      }
     });
     next.camera.keys = upsertKey(
       next.camera.keys.filter((k) => k.frame < end),
@@ -352,7 +357,9 @@ export function resizeDirector(
     );
   }
   next.duration = duration;
-  if (next.markers) next.markers = next.markers.filter((m) => m.frame <= end);
+  if (next.markers) {
+    next.markers = next.markers.filter((m) => m.frame <= end);
+  }
   return next;
 }
 
@@ -428,8 +435,9 @@ export function validateDirector(value: unknown): DirectorDocument {
         o.fireFrame >= totalFrames(doc))
     )
       fail('开炮时刻必须在大炮的时间轴范围内');
-    if (o.autoFace !== undefined && typeof o.autoFace !== 'boolean')
+    if (o.autoFace !== undefined && typeof o.autoFace !== 'boolean') {
       fail('朝向选项无效');
+    }
     if (
       [o.grounded, o.quaternionPose].some(
         (v) => v !== undefined && typeof v !== 'boolean',
@@ -475,8 +483,13 @@ export function validateDirector(value: unknown): DirectorDocument {
           fail('身体高度偏移无效');
       }
     if (o.clips !== undefined) {
-      if (o.kind !== 'actor' || !Array.isArray(o.clips) || o.clips.length > 100)
+      if (
+        o.kind !== 'actor' ||
+        !Array.isArray(o.clips) ||
+        o.clips.length > 100
+      ) {
         fail('动作片段无效');
+      }
       const clips = new Set<string>();
       for (const [i, c] of o.clips.entries()) {
         if (
@@ -566,7 +579,9 @@ export function validateDirector(value: unknown): DirectorDocument {
         ) < 0.01))
   )
     fail('摄影机跟随参数无效');
-  if (JSON.stringify(doc).length > 1024 * 1024) fail('工程不能超过 1MB');
+  if (JSON.stringify(doc).length > 1024 * 1024) {
+    fail('工程不能超过 1MB');
+  }
   return cloneDirector(doc);
 }
 
@@ -666,9 +681,13 @@ function actionPose(
     set('head', Math.sin(seconds * 2) * 4);
   }
   for (const joint of Object.keys(directorJoints) as DirectorJoint[])
-    if (p[joint]) p[joint] = p[joint].map((v) => v * strength) as Vec3;
+    if (p[joint]) {
+      p[joint] = p[joint].map((v) => v * strength) as Vec3;
+    }
   // Larger gesture strengths must not swing the raised arm back through the head.
-  if (action === 'wave') p.rightArm![2] = Math.min(155, p.rightArm![2]);
+  if (action === 'wave') {
+    p.rightArm![2] = Math.min(155, p.rightArm![2]);
+  }
   p.height! *= strength;
   return p;
 }
@@ -746,12 +765,15 @@ export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
   const next: DirectorPose = { height: pose.height };
   for (const joint of Object.keys(directorJoints) as DirectorJoint[]) {
     let source = joint;
-    if (joint.startsWith('left'))
+    if (joint.startsWith('left')) {
       source = joint.replace('left', 'right') as DirectorJoint;
-    else if (joint.startsWith('right'))
+    } else if (joint.startsWith('right')) {
       source = joint.replace('right', 'left') as DirectorJoint;
+    }
     const value = pose[source];
-    if (value) next[joint] = [value[0], -value[1], -value[2]];
+    if (value) {
+      next[joint] = [value[0], -value[1], -value[2]];
+    }
   }
   return next;
 }

@@ -179,7 +179,9 @@ export function createDirectorWorld(doc: DirectorDocument): DirectorWorld {
       for (const [joint, g] of Object.entries(p.joints))
         g.userData = { objectId: o.id, joint };
     }
-    if (o.visible) path(guides, o.keys, '#3a84de', o.id);
+    if (o.visible) {
+      path(guides, o.keys, '#3a84de', o.id);
+    }
   });
   const camera = new T.PerspectiveCamera(
     45,

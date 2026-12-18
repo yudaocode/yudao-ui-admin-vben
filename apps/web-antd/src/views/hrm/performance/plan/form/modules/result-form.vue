@@ -38,7 +38,9 @@ const syncToSalary = computed({
   get: () => Boolean(model.value.syncToSalary),
   set: (value) => {
     model.value.syncToSalary = value;
-    if (!value) model.value.paidForMonth = '';
+    if (!value) {
+      model.value.paidForMonth = '';
+    }
   },
 });
 

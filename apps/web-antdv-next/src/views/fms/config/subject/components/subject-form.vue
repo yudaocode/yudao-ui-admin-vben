@@ -407,7 +407,9 @@ const [Modal, modalApi] = useVbenModal({
         formData.value.quantityAccounting = parent.quantityAccounting;
         formData.value.quantityUnit = parent.quantityUnit;
         formData.value.cash = parent.cash;
-        if (parentUsage) subjectUsage.value = parentUsage;
+        if (parentUsage) {
+          subjectUsage.value = parentUsage;
+        }
       }
     } catch (error) {
       await modalApi.close();

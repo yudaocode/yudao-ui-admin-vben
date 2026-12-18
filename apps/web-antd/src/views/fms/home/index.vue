@@ -52,9 +52,13 @@ async function getHomeData(currentAccountSetId: number) {
     if (accountSetId.value !== currentAccountSetId) return;
     home.value = result;
     const firstMetric = result.metrics[0];
-    if (firstMetric) await selectMetric(firstMetric);
+    if (firstMetric) {
+      await selectMetric(firstMetric);
+    }
   } finally {
-    if (accountSetId.value === currentAccountSetId) loading.value = false;
+    if (accountSetId.value === currentAccountSetId) {
+      loading.value = false;
+    }
   }
 }
 
@@ -71,9 +75,13 @@ async function selectMetric(metric: FmsHomeMetricRespVO) {
     selectedMetricKey.value === metric.key;
   try {
     const result = await getHomeMetricDetail(currentAccountSetId, metric.key);
-    if (isCurrent()) metricDetail.value = result;
+    if (isCurrent()) {
+      metricDetail.value = result;
+    }
   } finally {
-    if (isCurrent()) metricLoading.value = false;
+    if (isCurrent()) {
+      metricLoading.value = false;
+    }
   }
 }
 

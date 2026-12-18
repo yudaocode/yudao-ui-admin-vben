@@ -67,7 +67,9 @@ const [Modal, modalApi] = useVbenModal({
       title: index === undefined ? '新增打卡地址' : '编辑打卡地址',
     });
     await formApi.reset();
-    if (point) await formApi.setValues(point);
+    if (point) {
+      await formApi.setValues(point);
+    }
   },
 });
 </script>

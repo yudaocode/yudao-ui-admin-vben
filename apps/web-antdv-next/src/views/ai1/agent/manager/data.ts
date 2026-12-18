@@ -133,10 +133,20 @@ export function useGridColumns(): VxeTableGridOptions<AiAgentRespVO>['columns'] 
 /** Agent 已启用的能力标签 */
 export function getAgentAbilities(row: AiAgentRespVO): string[] {
   const abilities: string[] = [];
-  if (row.skillEnabled) abilities.push('SKILL');
-  if (row.mcpEnabled) abilities.push('MCP');
-  if (row.knowledgeEnabled) abilities.push('知识库');
-  if (row.webSearchEnabled) abilities.push('联网');
-  if (row.memoryEnabled) abilities.push('记忆');
+  if (row.skillEnabled) {
+    abilities.push('SKILL');
+  }
+  if (row.mcpEnabled) {
+    abilities.push('MCP');
+  }
+  if (row.knowledgeEnabled) {
+    abilities.push('知识库');
+  }
+  if (row.webSearchEnabled) {
+    abilities.push('联网');
+  }
+  if (row.memoryEnabled) {
+    abilities.push('记忆');
+  }
   return abilities;
 }

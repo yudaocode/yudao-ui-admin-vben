@@ -60,7 +60,9 @@ async function init(selectAll = false) {
 watch(
   () => props.modelValue,
   () => {
-    if (optionList.value.length === 0) init();
+    if (optionList.value.length === 0) {
+      init();
+    }
   },
   { immediate: true },
 );

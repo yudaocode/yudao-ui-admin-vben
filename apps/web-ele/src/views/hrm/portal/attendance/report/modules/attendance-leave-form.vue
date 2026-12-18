@@ -26,7 +26,9 @@ const [Modal, modalApi] = useVbenModal({
     await submitForm();
   },
   onOpenChange(isOpen) {
-    if (isOpen) formApi.reset();
+    if (isOpen) {
+      formApi.reset();
+    }
   },
   title: '请假申请',
 });

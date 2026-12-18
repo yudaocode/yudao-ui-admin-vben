@@ -105,7 +105,9 @@ watch(
     // week和year特殊处理
     arr[5] = arr[5] || '?';
     cronStr.value = arr.join(' ');
-    if (tab.value === 'cron') emit('change', cronStr.value);
+    if (tab.value === 'cron') {
+      emit('change', cronStr.value);
+    }
   },
   { deep: true },
 );
@@ -155,9 +157,13 @@ function updateIsoStr() {
         : isoDate.value.toISOString();
     str += `/${dateStr}`;
   }
-  if (isoDuration.value) str += `/${isoDuration.value}`;
+  if (isoDuration.value) {
+    str += `/${isoDuration.value}`;
+  }
   isoStr.value = str;
-  if (tab.value === 'iso') emit('change', isoStr.value);
+  if (tab.value === 'iso') {
+    emit('change', isoStr.value);
+  }
 }
 
 watch([repeat, isoDate], updateIsoStr);
@@ -176,7 +182,9 @@ watch(
       const parts = val.split('/');
       if (parts[0]) {
         const repeatMatch = parts[0].match(/^R(\d+)$/);
-        if (repeatMatch) repeat.value = Number.parseInt(repeatMatch[1], 10);
+        if (repeatMatch) {
+          repeat.value = Number.parseInt(repeatMatch[1], 10);
+        }
       }
       // 解析date部分（ISO 8601日期时间格式）
       const datePart = parts.find(

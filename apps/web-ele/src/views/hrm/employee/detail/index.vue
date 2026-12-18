@@ -293,9 +293,15 @@ function getMoreActions() {
 }
 
 function handleMoreCommand(command: string) {
-  if (command === 'quit') openQuit();
-  if (command === 'cancel-quit') handleCancelQuit();
-  if (command === 'delete') handleDelete();
+  if (command === 'quit') {
+    openQuit();
+  }
+  if (command === 'cancel-quit') {
+    handleCancelQuit();
+  }
+  if (command === 'delete') {
+    handleDelete();
+  }
 }
 
 /** 删除员工档案后返回列表 */

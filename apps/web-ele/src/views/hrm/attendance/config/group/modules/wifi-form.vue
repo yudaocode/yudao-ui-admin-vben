@@ -42,7 +42,9 @@ const [Modal, modalApi] = useVbenModal({
       title: index === undefined ? '新增打卡 WiFi' : '编辑打卡 WiFi',
     });
     await formApi.reset();
-    if (wifi) await formApi.setValues(wifi);
+    if (wifi) {
+      await formApi.setValues(wifi);
+    }
   },
 });
 </script>

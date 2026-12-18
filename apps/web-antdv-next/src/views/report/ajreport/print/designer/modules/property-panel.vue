@@ -235,7 +235,9 @@ function handleFieldKeydown(event: KeyboardEvent) {
   const hasMatch = props.fieldOptions.some((item) =>
     matchOption(searchText.value, item),
   );
-  if (!hasMatch) commitSearch();
+  if (!hasMatch) {
+    commitSearch();
+  }
 }
 
 // ========== 纸张与面板 ==========
@@ -280,7 +282,9 @@ const paperPresetKey = computed(
 /** 选择常用纸张：写回宽高 */
 function handlePaperPreset(key: any) {
   const preset = PRINT_PAPER_PRESETS.find((item) => item.key === key);
-  if (preset) emit('panel', { width: preset.width, height: preset.height });
+  if (preset) {
+    emit('panel', { width: preset.width, height: preset.height });
+  }
 }
 
 /** 修改页码格式：只允许文字与页码占位符，清空时回到默认格式 */

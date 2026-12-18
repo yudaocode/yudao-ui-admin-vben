@@ -149,8 +149,12 @@ export function createModel(data: BpmModelSaveReqVO) {
 export function importModel(file: File, key?: string, name?: string) {
   const formData = new FormData();
   formData.append('file', file);
-  if (key) formData.append('key', key);
-  if (name) formData.append('name', name);
+  if (key) {
+    formData.append('key', key);
+  }
+  if (name) {
+    formData.append('name', name);
+  }
   return requestClient.post<string>('/bpm/model/import', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });

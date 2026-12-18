@@ -171,7 +171,9 @@ function openAttributesForm(
   propertyForm.value = index === -1 ? {} : cloneDeep(attr || {});
   fieldModalApi.open();
   nextTick(() => {
-    if (attributeFormRef.value) attributeFormRef.value.clearValidate();
+    if (attributeFormRef.value) {
+      attributeFormRef.value.clearValidate();
+    }
   });
 }
 
