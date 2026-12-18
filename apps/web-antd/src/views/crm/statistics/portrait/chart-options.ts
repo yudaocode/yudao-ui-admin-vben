@@ -95,12 +95,10 @@ function getPiePanel({
 export function getChartOptions(activeTabName: any, res: any): any {
   switch (activeTabName) {
     case 'area': {
-      const data = res.map((item: any) => {
-        return {
-          ...item,
-          areaName: areaReplace(item.areaName),
-        };
-      });
+      const data = res.map((item: any) => ({
+        ...item,
+        areaName: areaReplace(item.areaName),
+      }));
       let leftMin = 0;
       let leftMax = 0;
       let rightMin = 0;
@@ -140,12 +138,10 @@ export function getChartOptions(activeTabName: any, res: any): any {
               map: 'china',
               roam: false,
               selectedMode: false,
-              data: data.map((item: any) => {
-                return {
-                  name: item.areaName,
-                  value: item.customerCount || 0,
-                };
-              }),
+              data: data.map((item: any) => ({
+                name: item.areaName,
+                value: item.customerCount || 0,
+              })),
             },
           ],
         },
@@ -177,12 +173,10 @@ export function getChartOptions(activeTabName: any, res: any): any {
               map: 'china',
               roam: false,
               selectedMode: false,
-              data: data.map((item: any) => {
-                return {
-                  name: item.areaName,
-                  value: item.dealCount || 0,
-                };
-              }),
+              data: data.map((item: any) => ({
+                name: item.areaName,
+                value: item.dealCount || 0,
+              })),
             },
           ],
         },

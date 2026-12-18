@@ -225,12 +225,11 @@ export function useGridColumns(
           field: 'customerDealRate',
           title: '客户成交率(%)',
           minWidth: 200,
-          formatter: ({ row }) => {
-            return formatRatioAsPercent(
+          formatter: ({ row }) =>
+            formatRatioAsPercent(
               row.customerDealCount,
               row.customerCreateCount,
-            );
-          },
+            ),
         },
         {
           field: 'contractPrice',

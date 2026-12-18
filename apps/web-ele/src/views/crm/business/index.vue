@@ -98,14 +98,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getBusinessPage({
+        query: async ({ page }, formValues) =>
+          getBusinessPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sceneType: Number(sceneType.value),
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

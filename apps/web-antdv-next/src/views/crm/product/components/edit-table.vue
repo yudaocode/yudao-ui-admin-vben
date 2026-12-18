@@ -134,7 +134,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的产品明细 */
 watch(
   () => props.products,
   async (products) => {

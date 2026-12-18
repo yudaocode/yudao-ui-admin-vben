@@ -43,17 +43,15 @@ export function getChartOptions(activeTabName: any, res: any): any {
           {
             name: '客户转化率',
             type: 'line',
-            data: res.map((item: any) => {
-              return {
-                name: item.time,
-                value: item.customerCreateCount
-                  ? (
-                      (item.customerDealCount / item.customerCreateCount) *
-                      100
-                    ).toFixed(2)
-                  : 0,
-              };
-            }),
+            data: res.map((item: any) => ({
+              name: item.time,
+              value: item.customerCreateCount
+                ? (
+                    (item.customerDealCount / item.customerCreateCount) *
+                    100
+                  ).toFixed(2)
+                : 0,
+            })),
           },
         ],
         toolbox: {
@@ -142,13 +140,11 @@ export function getChartOptions(activeTabName: any, res: any): any {
       };
     }
     case 'dealCycleByArea': {
-      const data = res.map((s: any) => {
-        return {
-          areaName: s.areaName,
-          customerDealCycle: s.customerDealCycle,
-          customerDealCount: s.customerDealCount,
-        };
-      });
+      const data = res.map((s: any) => ({
+        areaName: s.areaName,
+        customerDealCycle: s.customerDealCycle,
+        customerDealCount: s.customerDealCount,
+      }));
       return {
         grid: getGrid(),
         legend: getLegend(),
@@ -206,13 +202,11 @@ export function getChartOptions(activeTabName: any, res: any): any {
       };
     }
     case 'dealCycleByProduct': {
-      const data = res.map((s: any) => {
-        return {
-          productName: s.productName ?? '未知',
-          customerDealCycle: s.customerDealCount,
-          customerDealCount: s.customerDealCount,
-        };
-      });
+      const data = res.map((s: any) => ({
+        productName: s.productName ?? '未知',
+        customerDealCycle: s.customerDealCount,
+        customerDealCount: s.customerDealCount,
+      }));
       return {
         grid: getGrid(),
         legend: getLegend(),
@@ -416,15 +410,10 @@ export function getChartOptions(activeTabName: any, res: any): any {
             name: '跟进方式',
             type: 'pie',
             radius: '50%',
-            data: res.map((s: any) => {
-              return {
-                name: getDictLabel(
-                  DICT_TYPE.CRM_FOLLOW_UP_TYPE,
-                  s.followUpType,
-                ),
-                value: s.followUpRecordCount,
-              };
-            }),
+            data: res.map((s: any) => ({
+              name: getDictLabel(DICT_TYPE.CRM_FOLLOW_UP_TYPE, s.followUpType),
+              value: s.followUpRecordCount,
+            })),
             emphasis: {
               itemStyle: {
                 shadowBlur: 10,

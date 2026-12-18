@@ -78,14 +78,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getFollowUpRecordPage({
+        query: async ({ page }) =>
+          getFollowUpRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             bizType: props.bizType,
             bizId: props.bizId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -98,7 +97,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<CrmFollowUpRecordRespVO>,
 });
 
-/** 业务编号变化时刷新列表 */
 watch(
   () => props.bizId,
   () => {

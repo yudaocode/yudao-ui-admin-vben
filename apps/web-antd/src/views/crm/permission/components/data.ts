@@ -186,12 +186,9 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['ids', 'bizType'],
-        show: (values) => {
-          return (
-            values.ids === undefined &&
-            values.bizType === BizTypeEnum.CRM_CUSTOMER
-          );
-        },
+        show: (values) =>
+          values.ids === undefined &&
+          values.bizType === BizTypeEnum.CRM_CUSTOMER,
       },
     },
   ];
