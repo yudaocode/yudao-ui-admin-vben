@@ -60,8 +60,7 @@ const employeeTotal = ref(0);
 let employeeQueryParams: EmployeeQueryParams = {};
 /** 当前列表最近一次成功查询的条件，全部发放按它提交，避免与列表范围不一致 */
 const employeeQueryApplied = ref<EmployeeQueryParams>();
-/** 筛选表单的当前条件，含尚未搜索的修改 */
-const employeeQueryDraft = ref<EmployeeQueryParams>({});
+const employeeQueryDraft = ref<EmployeeQueryParams>({}); // 筛选表单的当前条件，含尚未搜索的修改
 const monthRecordId = ref<number>();
 const selectedEmployeeIdSet = ref<Set<number>>(new Set());
 const templateList = ref<HrmSalarySlipTemplateRespVO[]>([]);

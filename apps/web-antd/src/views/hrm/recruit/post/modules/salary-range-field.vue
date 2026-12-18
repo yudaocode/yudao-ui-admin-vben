@@ -38,10 +38,9 @@ function toOptionalNumber(
   return typeof value === 'number' ? value : Number(value);
 }
 
-/** 薪资单位字典选项 */
 const salaryUnitOptions = getIntDictOptions(
   DICT_TYPE.HRM_RECRUIT_SALARY_UNIT,
-).map(({ label, value }) => ({ label, value: Number(value) }));
+).map(({ label, value }) => ({ label, value: Number(value) })); // 薪资单位字典选项
 
 /** 是否面议：勾选后禁用范围输入，并清空已填薪资 */
 function salaryNegotiable() {

@@ -28,8 +28,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: null | number | undefined];
 }>();
 
-/** 薪资单位字典选项 */
-const salaryUnitOptions = getIntDictOptions(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT);
+const salaryUnitOptions = getIntDictOptions(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT); // 薪资单位字典选项
 
 /** 清空数值时统一提交 undefined，保留零值 */
 function toOptionalNumber(

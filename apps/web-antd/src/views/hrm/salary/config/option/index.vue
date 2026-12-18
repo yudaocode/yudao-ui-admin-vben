@@ -1,3 +1,4 @@
+<!-- 工资项列表页 -->
 <script lang="ts" setup>
 import type { SalaryOptionTab } from './data';
 
