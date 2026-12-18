@@ -683,7 +683,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   },
 });
 
-/** 组件卸载时销毁拖拽实例 */
+/** 卸载 */
 onBeforeUnmount(destroySortables);
 </script>
 

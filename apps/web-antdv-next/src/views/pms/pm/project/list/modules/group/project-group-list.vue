@@ -162,7 +162,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 销毁 */
+/** 卸载 */
 onBeforeUnmount(destroySortable);
 </script>
 
