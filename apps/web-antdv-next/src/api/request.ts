@@ -36,6 +36,7 @@ function isErrorResult(result: any) {
   );
 }
 
+/** 创建请求客户端，挂载请求头、响应解密、令牌刷新和错误处理拦截器 */
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
     ...options,

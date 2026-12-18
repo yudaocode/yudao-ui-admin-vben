@@ -201,12 +201,12 @@ async function handleTenantChange(tenant: Pick<TenantRespVO, 'id' | 'name'>) {
 
 let unreadCountTimer: ReturnType<typeof setInterval> | undefined; // 未读数量轮询定时器
 
-const handleClick = (item: NotificationItem) => {
+function handleClick(item: NotificationItem) {
   // 如果通知项有链接，点击时跳转
   if (item.link) {
     navigateTo(item.link, item.query, item.state);
   }
-};
+}
 
 function navigateTo(
   link: string,
