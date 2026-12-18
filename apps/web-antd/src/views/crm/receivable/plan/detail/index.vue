@@ -34,7 +34,11 @@ const receivablePlanId = ref(0);
 const detailData = ref<CrmReceivablePlanRespVO>({} as CrmReceivablePlanRespVO);
 const logList = ref<CrmOperateLogRespVO[]>([]);
 const permissionListRef = ref<InstanceType<typeof PermissionList>>();
-const validateWrite = () => permissionListRef.value?.validateWrite; // 校验编辑权限
+
+/** 校验编辑权限 */
+function validateWrite() {
+  return permissionListRef.value?.validateWrite;
+}
 
 const [Descriptions] = useDescription({
   bordered: false,

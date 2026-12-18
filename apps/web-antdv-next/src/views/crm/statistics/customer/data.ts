@@ -248,16 +248,14 @@ export function useGridColumns(
           field: 'creceivablePrice',
           title: '未回款金额',
           minWidth: 200,
-          formatter: ({ row }) => {
-            return formatYuan(row.contractPrice - row.receivablePrice);
-          },
+          formatter: ({ row }) =>
+            formatYuan(row.contractPrice - row.receivablePrice),
         },
         {
           field: 'ccreceivablePrice',
           title: '回款完成率(%)',
-          formatter: ({ row }) => {
-            return formatRatioAsPercent(row.receivablePrice, row.contractPrice);
-          },
+          formatter: ({ row }) =>
+            formatRatioAsPercent(row.receivablePrice, row.contractPrice),
         },
       ];
     }

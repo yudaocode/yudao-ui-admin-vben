@@ -369,9 +369,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '未回款金额（元）',
       field: 'unReceivablePrice',
       minWidth: 140,
-      formatter: ({ row }) => {
-        return formatYuan(row.totalPrice - row.totalReceivablePrice);
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.totalReceivablePrice),
     },
     {
       title: '最后跟进时间',

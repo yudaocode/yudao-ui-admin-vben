@@ -2,7 +2,6 @@ import type { VbenFormSchema } from '#/adapter/form';
 
 import { z } from '#/adapter/form';
 
-/** 客户公海规则设置的表单 */
 export const schema: VbenFormSchema[] = [
   {
     component: 'RadioGroup',
@@ -93,4 +92,4 @@ export const schema: VbenFormSchema[] = [
       show: (value) => value.enabled && value.notifyEnabled,
     },
   },
-];
+]; // 客户公海规则设置的表单

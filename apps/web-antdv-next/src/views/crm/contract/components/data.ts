@@ -47,9 +47,8 @@ export function useDetailListColumns(): VxeTableGridOptions['columns'] {
       title: '未回款金额（元）',
       field: 'unpaidPrice',
       minWidth: 150,
-      formatter: ({ row }) => {
-        return formatYuan(row.totalPrice - row.totalReceivablePrice);
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.totalReceivablePrice),
     },
     {
       title: '负责人',
