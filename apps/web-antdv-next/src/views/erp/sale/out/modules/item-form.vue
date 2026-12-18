@@ -130,7 +130,6 @@ watch(
   },
 );
 
-/** 计算 discountPrice、otherPrice、totalPrice 价格 */
 watch(
   () => [tableData.value, props.discountPercent, props.otherPrice],
   () => {

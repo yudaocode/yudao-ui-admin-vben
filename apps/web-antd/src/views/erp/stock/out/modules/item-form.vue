@@ -35,15 +35,13 @@ const tableData = ref<StockOutItemRow[]>([]);
 const productOptions = ref<ErpProductRespVO[]>([]);
 const warehouseOptions = ref<any[]>([]);
 
-const summaries = computed(() => {
-  return {
-    count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
-    totalPrice: tableData.value.reduce(
-      (sum, item) => sum + (item.totalPrice || 0),
-      0,
-    ),
-  };
-});
+const summaries = computed(() => ({
+  count: tableData.value.reduce((sum, item) => sum + (item.count || 0), 0),
+  totalPrice: tableData.value.reduce(
+    (sum, item) => sum + (item.totalPrice || 0),
+    0,
+  ),
+}));
 
 const [Grid, gridApi] = useVbenVxeGrid({
   gridOptions: {

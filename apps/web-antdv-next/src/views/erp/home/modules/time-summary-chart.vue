@@ -23,11 +23,15 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>();
+
+/** 加载销售统计 */
 async function getSaleStatistics() {
   saleTimeSummaryList.value = await getSaleTimeSummary();
 }
 
 const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>();
+
+/** 加载采购统计 */
 async function getPurchaseStatistics() {
   purchaseTimeSummaryList.value = await getPurchaseTimeSummary();
 }
@@ -104,7 +108,6 @@ async function initData() {
   }
 }
 
-/** 监听数据变化并更新图表 */
 watch(
   () => currentTimeSummaryList.value,
   (val) => {

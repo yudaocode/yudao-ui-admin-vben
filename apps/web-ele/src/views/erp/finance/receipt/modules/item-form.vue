@@ -91,7 +91,6 @@ watch(
   },
 );
 
-/** 计算 totalPrice、receiptPrice 价格 */
 watch(
   () => [tableData.value, props.discountPrice],
   () => {
