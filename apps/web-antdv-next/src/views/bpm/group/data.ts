@@ -14,8 +14,7 @@ import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let userList: UserSimpleRespVO[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

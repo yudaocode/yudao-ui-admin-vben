@@ -327,9 +327,9 @@ async function validateConfig() {
 
   // 先进行表单验证，记录验证结果
   const userFormValid = await formRef.value.validate().catch(() => false);
-  const listenerValid = await userTaskListenerRef.value.validate().catch(() => {
-    return false;
-  });
+  const listenerValid = await userTaskListenerRef.value
+    .validate()
+    .catch(() => false);
   // 如果监听器有错误，切换到监听器Tab
   if (!listenerValid) {
     activeTabName.value = 'listener';

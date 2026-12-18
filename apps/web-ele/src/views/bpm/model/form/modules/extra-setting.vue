@@ -39,7 +39,6 @@ import PrintTemplate from './custom-print-template.vue';
 
 const modelData = defineModel<any>();
 
-/** 自定义 ID 流程编码 */
 const timeOptions = ref([
   {
     value: '',
@@ -61,7 +60,7 @@ const timeOptions = ref([
     value: 'SECOND',
     label: '精确到秒',
   },
-]);
+]); // 自定义 ID 流程编码
 const numberExample = computed(() => {
   if (modelData.value.processIdRule.enable) {
     let infix = '';

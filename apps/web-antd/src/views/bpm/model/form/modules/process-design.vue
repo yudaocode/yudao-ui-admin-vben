@@ -45,9 +45,9 @@ async function handleDesignSuccess(data?: any) {
   }
 }
 
-const showDesigner = computed(() => {
-  return Boolean(modelData.value?.key && modelData.value?.name);
-});
+const showDesigner = computed(() =>
+  Boolean(modelData.value?.key && modelData.value?.name),
+);
 
 defineExpose({ validate });
 </script>

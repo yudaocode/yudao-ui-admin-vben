@@ -47,9 +47,8 @@ function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'approver',
       title: '审批人',
       slots: {
-        default: ({ row }: { row: BpmTaskRespVO }) => {
-          return row.assigneeUser?.nickname || row.ownerUser?.nickname;
-        },
+        default: ({ row }: { row: BpmTaskRespVO }) =>
+          row.assigneeUser?.nickname || row.ownerUser?.nickname,
       },
       minWidth: 180,
     },

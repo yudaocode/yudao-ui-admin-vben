@@ -72,9 +72,7 @@ const sortableInstance = ref<any>(null); // 排序实例，用于启用或禁用
 const expandKeys = computed(() => (isExpand.value ? ['1'] : [])); // 解决 v-model 问题，使用计算属性
 
 const { hasAccessByCodes } = useAccess();
-const hasPermiUpdate = computed(() => {
-  return hasAccessByCodes(['bpm:model:update']);
-}); // 权限校验：通过 computed 解决列表的卡顿问题
+const hasPermiUpdate = computed(() => hasAccessByCodes(['bpm:model:update'])); // 权限校验：通过 computed 解决列表的卡顿问题
 const hasPermiDelete = computed(() => hasAccessByCodes(['bpm:model:delete']));
 const hasPermiDeploy = computed(() => hasAccessByCodes(['bpm:model:deploy']));
 const hasPermiExport = computed(() => hasAccessByCodes(['bpm:model:export']));
