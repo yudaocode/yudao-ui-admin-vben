@@ -108,14 +108,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDictDataPage({
+        query: async ({ page }, formValues) =>
+          getDictDataPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             dictType: props.dictType,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -133,7 +132,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 切换字典类型后重新查询 */
 watch(
   () => props.dictType,
   () => {

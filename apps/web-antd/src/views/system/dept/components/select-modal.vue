@@ -47,6 +47,7 @@ interface DeptTreeNode extends DeptSimpleRespVO {
   children?: DeptTreeNode[];
 }
 
+/** 转换为部门树节点 */
 function buildDeptTreeNode(dept: DeptTreeNode): DataNode {
   return {
     ...dept,
@@ -105,7 +106,6 @@ function handleCheck(
   };
 }
 
-/** 未勾选部门时禁用确认 */
 watch(
   checkedDeptIds,
   (ids) => modalApi.setState({ confirmDisabled: ids.length === 0 }),

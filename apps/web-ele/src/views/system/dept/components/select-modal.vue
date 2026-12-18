@@ -88,7 +88,6 @@ function handleCheck(
   treeRef.value?.setCheckedKeys(selectedDeptIds.value);
 }
 
-/** 未勾选部门时禁用确认 */
 watch(
   selectedDeptIds,
   (ids) => modalApi.setState({ confirmDisabled: ids.length === 0 }),

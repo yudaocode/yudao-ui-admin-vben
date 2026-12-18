@@ -110,7 +110,6 @@ function resetForm() {
   selectedUserIds.value = [];
 }
 
-/** 未选择用户时禁用确认 */
 watch(
   selectedUserIds,
   (ids) => modalApi.setState({ confirmDisabled: ids.length === 0 }),

@@ -162,12 +162,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'userType',
       label: '用户类型',
-      render: (val) => {
-        return h(DictTag, {
-          type: DICT_TYPE.USER_TYPE,
-          value: val,
-        });
-      },
+      render: (val) => h(DictTag, { type: DICT_TYPE.USER_TYPE, value: val }),
     },
     {
       field: 'userId',
@@ -203,22 +198,20 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'templateType',
       label: '模版类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readStatus',
       label: '是否已读',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_BOOLEAN_STRING,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readTime',

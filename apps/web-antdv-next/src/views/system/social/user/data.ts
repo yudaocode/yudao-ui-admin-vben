@@ -112,12 +112,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'type',
       label: '社交平台',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_SOCIAL_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'nickname',

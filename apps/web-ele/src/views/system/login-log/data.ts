@@ -109,12 +109,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'logType',
       label: '登录类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_LOGIN_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'username',
@@ -131,12 +130,11 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'result',
       label: '登录结果',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_LOGIN_RESULT,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'createTime',

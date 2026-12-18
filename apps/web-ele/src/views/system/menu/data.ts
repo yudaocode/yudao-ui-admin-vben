@@ -119,11 +119,10 @@ export function useFormSchema(): VbenFormSchema[] {
       },
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
       },
     },
     {
@@ -137,11 +136,10 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '访问的路由地址，如：`user`。如需外网地址时，则以 `http(s)://` 开头',
       dependencies: {
         triggerFields: ['type', 'parentId'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
         rules: (values) => {
           const schema = z.string().min(1, '路由地址不能为空');
           if (isHttpUrl(values.path)) {
@@ -181,9 +179,8 @@ export function useFormSchema(): VbenFormSchema[] {
         fetchSuggestions(queryString: string, cb: any) {
           const options = componentKeys.map((v) => ({ value: v }));
           function createFilter(qs: string) {
-            return (restaurant: any) => {
-              return restaurant.value.toLowerCase().includes(qs.toLowerCase());
-            };
+            return (restaurant: any) =>
+              restaurant.value.toLowerCase().includes(qs.toLowerCase());
           }
           const filter = createFilter(queryString);
           const results = queryString
@@ -207,11 +204,10 @@ export function useFormSchema(): VbenFormSchema[] {
         placeholder: '请输入权限标识',
       },
       dependencies: {
-        show: (values) => {
-          return [SystemMenuTypeEnum.BUTTON, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.BUTTON, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
         triggerFields: ['type'],
       },
     },
@@ -251,11 +247,10 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '选择隐藏时，路由将不会出现在侧边栏，但仍然可以访问',
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
       },
     },
     {
@@ -273,11 +268,10 @@ export function useFormSchema(): VbenFormSchema[] {
       help: '选择不是时，当该菜单只有一个子菜单时，不展示自己，直接展示子菜单',
       dependencies: {
         triggerFields: ['type'],
-        show: (values) => {
-          return [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
+        show: (values) =>
+          [SystemMenuTypeEnum.DIR, SystemMenuTypeEnum.MENU].includes(
             values.type,
-          );
-        },
+          ),
       },
     },
     {

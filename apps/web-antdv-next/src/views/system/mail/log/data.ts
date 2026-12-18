@@ -233,21 +233,16 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'templateContent',
       label: '邮件内容',
       span: 2,
-      render: (val) => {
-        return h('div', {
-          innerHTML: val || '',
-        });
-      },
+      render: (val) => h('div', { innerHTML: val || '' }),
     },
     {
       field: 'sendStatus',
       label: '发送状态',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_MAIL_SEND_STATUS,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'sendTime',

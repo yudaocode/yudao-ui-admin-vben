@@ -93,6 +93,7 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
   ];
 }
 
+/** 详情的字段 */
 export function useDetailSchema(): DescriptionItemSchema[] {
   return [
     {
@@ -107,22 +108,20 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       field: 'templateType',
       label: '消息类型',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.SYSTEM_NOTIFY_TEMPLATE_TYPE,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readStatus',
       label: '是否已读',
-      render: (val) => {
-        return h(DictTag, {
+      render: (val) =>
+        h(DictTag, {
           type: DICT_TYPE.INFRA_BOOLEAN_STRING,
           value: val,
-        });
-      },
+        }),
     },
     {
       field: 'readTime',

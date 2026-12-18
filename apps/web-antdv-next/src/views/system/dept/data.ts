@@ -16,6 +16,8 @@ import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
 let userList: UserSimpleRespVO[] = []; // 关联数据
+
+/** 加载用户精简列表 */
 export async function loadUserList() {
   userList = await getSimpleUserList();
 }

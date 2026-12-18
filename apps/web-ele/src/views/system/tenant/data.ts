@@ -11,6 +11,8 @@ import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
 
 let tenantPackageList: TenantPackageSimpleRespVO[] = []; // 关联数据
+
+/** 加载租户套餐精简列表 */
 export async function loadTenantPackageList() {
   tenantPackageList = await getSimpleTenantPackageList();
 }
@@ -204,11 +206,10 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'packageId',
       title: '租户套餐',
       minWidth: 180,
-      formatter: ({ cellValue }) => {
-        return cellValue === 0
+      formatter: ({ cellValue }) =>
+        cellValue === 0
           ? '系统租户'
-          : (tenantPackageList.find((pkg) => pkg.id === cellValue)?.name ?? '');
-      },
+          : (tenantPackageList.find((pkg) => pkg.id === cellValue)?.name ?? ''),
     },
     {
       field: 'contactName',
