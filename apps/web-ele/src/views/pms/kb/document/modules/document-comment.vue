@@ -120,7 +120,6 @@ async function submitReply() {
 /** 删除评论 */
 async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   try {
-    // 删除的二次确认
     await confirm('确认删除这条评论吗？');
     // 发起删除
     await deleteKnowledgeDocumentComment(comment.id);

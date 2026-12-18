@@ -85,7 +85,9 @@ const currentChildren = computed(() => {
   );
 });
 const breadcrumbs = computed(() => {
-  if (!currentNode.value) return [];
+  if (!currentNode.value) {
+    return [];
+  }
   const result: DetailNode[] = [];
   let node: DetailNode | undefined = currentNode.value;
   while (node) {

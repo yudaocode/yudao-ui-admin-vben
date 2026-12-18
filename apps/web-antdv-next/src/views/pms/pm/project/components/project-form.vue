@@ -62,7 +62,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -85,7 +87,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData()!;
     // 重置表单为默认值
     formData.value = { ...getDefaultFormData(), id: data.id };

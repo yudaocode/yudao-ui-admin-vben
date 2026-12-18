@@ -107,7 +107,9 @@ function initSortable() {
   const tableBody = gridWrapperRef.value?.querySelector(
     '.vxe-table--body tbody',
   );
-  if (!tableBody) return;
+  if (!tableBody) {
+    return;
+  }
   sortable = Sortable.create(tableBody as HTMLElement, {
     animation: 150,
     disabled: !hasAccessByCodes(['pms:pm:project-group:update']),
@@ -153,13 +155,15 @@ const [Modal, modalApi] = useVbenModal({
     destroySortable();
   },
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     handleRefresh();
   },
 });
 
 /** 销毁 */
-onBeforeUnmount(() => destroySortable());
+onBeforeUnmount(destroySortable);
 </script>
 
 <template>

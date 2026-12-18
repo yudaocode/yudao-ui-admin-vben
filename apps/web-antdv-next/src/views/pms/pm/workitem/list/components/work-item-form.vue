@@ -147,10 +147,12 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
-      // 提交请求：隐藏的辅助字段不参与提交
+      // 隐藏的辅助字段不参与提交
       const { projectType: _projectType, ...values } =
         await formApi.getValues();
       const data = {
@@ -172,7 +174,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       createContext?: WorkItemCreateContext;
       id?: number;
@@ -201,7 +205,9 @@ const [Modal, modalApi] = useVbenModal({
         return;
       }
       // 新建场景没有工作项编号，需要由业务入口提供项目和事项类型
-      if (!data.createContext) return;
+      if (!data.createContext) {
+        return;
+      }
       projectId.value = data.createContext.projectId;
       projectType.value = data.createContext.projectType;
       type.value = data.createContext.type;

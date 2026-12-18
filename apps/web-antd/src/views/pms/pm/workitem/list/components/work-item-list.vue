@@ -417,7 +417,6 @@ async function handleArchive(workItem: PmsWorkItemRespVO) {
 /** 将工作项移入回收站 */
 async function handleRecycle(workItem: PmsWorkItemRespVO) {
   try {
-    // 删除的二次确认
     await confirm(
       `确认将${workItemTypeName.value}“${workItem.name}”移入回收站吗？`,
     );
@@ -443,7 +442,6 @@ async function handleRestore(workItem: PmsWorkItemRespVO) {
 /** 彻底删除回收站中的工作项 */
 async function handleDelete(workItem: PmsWorkItemRespVO) {
   try {
-    // 删除的二次确认
     await confirm(
       `确认彻底删除${workItemTypeName.value}“${workItem.name}”吗？`,
     );

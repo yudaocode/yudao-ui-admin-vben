@@ -226,7 +226,9 @@ function initStatusSortable() {
     const tableBody = statusTableRefs.value[group.value]?.querySelector(
       '.el-table__body tbody',
     );
-    if (!tableBody) return;
+    if (!tableBody) {
+      return;
+    }
     const sortable = Sortable.create(tableBody as HTMLElement, {
       animation: 150,
       handle: '.status-drag-handle',
@@ -242,7 +244,9 @@ function initStatusSortable() {
         const targetStatus = group.statuses[newIndex]!;
         const oldGlobalIndex = formData.value.statuses.indexOf(movedStatus);
         const targetGlobalIndex = formData.value.statuses.indexOf(targetStatus);
-        if (oldGlobalIndex === -1 || targetGlobalIndex === -1) return;
+        if (oldGlobalIndex === -1 || targetGlobalIndex === -1) {
+          return;
+        }
         formData.value.statuses.splice(oldGlobalIndex, 1);
         formData.value.statuses.splice(targetGlobalIndex, 0, movedStatus);
         updateStatusSort();
@@ -267,7 +271,9 @@ async function handleStatusTypeChange() {
 function initBoardSortable() {
   boardSortable?.destroy();
   const tableBody = boardTableRef.value?.querySelector('.el-table__body tbody');
-  if (!tableBody) return;
+  if (!tableBody) {
+    return;
+  }
   boardSortable = Sortable.create(tableBody as HTMLElement, {
     animation: 150,
     handle: '.board-drag-handle',
@@ -606,7 +612,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     }
     Object.assign(formData.value, await basicFormApi.getValues());
     // 校验状态和看板配置
-    if (!validateCollaborationConfig()) return;
+    if (!validateCollaborationConfig()) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -626,7 +634,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData()!;
     activeTab.value = 'basic';
     await resetForm();

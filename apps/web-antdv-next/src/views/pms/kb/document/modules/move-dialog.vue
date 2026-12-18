@@ -47,7 +47,9 @@ const targetLibraryId = ref<number>();
 const targetTree = ref<PmsKnowledgeTreeRespVO>();
 
 const targetOptions = computed<TargetOption[]>(() => {
-  if (!targetTree.value) return [];
+  if (!targetTree.value) {
+    return [];
+  }
   const root: TargetOption = {
     value: 'root',
     label: '知识库根目录',
@@ -203,9 +205,13 @@ function findFolder(
   id: number,
 ): PmsKnowledgeTreeFolderNodeRespVO | undefined {
   for (const folder of folders) {
-    if (folder.id === id) return folder;
+    if (folder.id === id) {
+      return folder;
+    }
     const child = findFolder(folder.children, id);
-    if (child) return child;
+    if (child) {
+      return child;
+    }
   }
   return undefined;
 }
@@ -236,9 +242,13 @@ function findDocument(
   id: number,
 ): PmsKnowledgeTreeDocumentNodeRespVO | undefined {
   for (const document of documents) {
-    if (document.id === id) return document;
+    if (document.id === id) {
+      return document;
+    }
     const child = findDocument(document.children, id);
-    if (child) return child;
+    if (child) {
+      return child;
+    }
   }
   return undefined;
 }
@@ -271,9 +281,13 @@ function findTargetOption(
   value: string,
 ): TargetOption | undefined {
   for (const option of options) {
-    if (option.value === value) return option;
+    if (option.value === value) {
+      return option;
+    }
     const child = findTargetOption(option.children, value);
-    if (child) return child;
+    if (child) {
+      return child;
+    }
   }
   return undefined;
 }
@@ -283,10 +297,14 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values = await formApi.getValues();
     const target = findTargetOption(targetOptions.value, values.targetKey);
-    if (!target || !values.targetLibraryId) return;
+    if (!target || !values.targetLibraryId) {
+      return;
+    }
     if (target.disabled) {
       message.warning('当前账号不能移动到该位置');
       return;
@@ -336,7 +354,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       content: PmsKnowledgeDocumentRespVO | PmsKnowledgeFolderRespVO;
       kind: 'document' | 'folder';

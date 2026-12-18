@@ -142,7 +142,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     // 校验协作者已选择用户或部门
     const editableMembers = memberList.value.filter(
       (member) => !member.ownerStatus,
@@ -209,7 +211,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { id: number };
     modalApi.lock();
     try {

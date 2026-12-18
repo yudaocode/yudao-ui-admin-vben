@@ -418,7 +418,6 @@ async function handleArchive(workItem: PmsWorkItemRespVO) {
 /** 将工作项移入回收站 */
 async function handleRecycle(workItem: PmsWorkItemRespVO) {
   try {
-    // 删除的二次确认
     await confirm(
       `确认将${workItemTypeName.value}“${workItem.name}”移入回收站吗？`,
     );
@@ -444,7 +443,6 @@ async function handleRestore(workItem: PmsWorkItemRespVO) {
 /** 彻底删除回收站中的工作项 */
 async function handleDelete(workItem: PmsWorkItemRespVO) {
   try {
-    // 删除的二次确认
     await confirm(
       `确认彻底删除${workItemTypeName.value}“${workItem.name}”吗？`,
     );
@@ -552,14 +550,9 @@ async function handleBoardSort(statusGroup: BoardStatusGroup) {
 
 /** 导出工作项 */
 async function handleExport() {
-  const filters =
-    viewMode.value === 'list'
-      ? await gridApi.formApi.getValues()
-      : await boardFormApi.getValues();
   const data = await exportWorkItemList({
     ...queryParams,
-    ...filters,
-    name: filters.name?.trim() || undefined,
+    name: queryParams.name?.trim() || undefined,
   });
   download.excel(data, `${workItemTypeName.value}.xlsx`);
 }

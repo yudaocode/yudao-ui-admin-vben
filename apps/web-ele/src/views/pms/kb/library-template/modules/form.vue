@@ -193,7 +193,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     if (documents.value.length === 0) {
       ElMessage.warning('请至少添加一篇模板文档');
       return;
@@ -226,7 +228,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { id?: number };
     modalApi.setState({ title: `${data.id ? '编辑' : '新增'}知识库模板` });
     documents.value = [];
@@ -255,7 +259,9 @@ const [DocumentModal, documentModalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await documentFormApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const document = (await documentFormApi.getValues()) as TemplateDocument;
     if (editingDocumentIndex.value < 0) {
       documents.value.push(document);

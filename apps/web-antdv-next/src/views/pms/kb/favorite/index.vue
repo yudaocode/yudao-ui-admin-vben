@@ -68,7 +68,9 @@ async function handleCancelFavorite(
   newStatus: boolean,
   item: PmsKnowledgeInteractionItemRespVO,
 ): Promise<boolean> {
-  if (newStatus) return false;
+  if (newStatus) {
+    return false;
+  }
   try {
     await confirm(`确认取消关注“${item.name}”吗？`);
     await removeFavorite(item);

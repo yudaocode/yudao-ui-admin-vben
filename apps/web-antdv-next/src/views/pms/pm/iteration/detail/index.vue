@@ -150,7 +150,9 @@ const statusDistribution = computed(() => {
 const teamNames = computed(() => {
   const names = new Set<string>();
   workItemList.value.forEach((item) => {
-    if (item.assigneeUserName) names.add(item.assigneeUserName);
+    if (item.assigneeUserName) {
+      names.add(item.assigneeUserName);
+    }
     item.memberUserNames?.forEach((name) => names.add(name));
   });
   return [...names];
@@ -303,7 +305,9 @@ onMounted(() => {
 /** 初始化 */
 onMounted(async () => {
   const id = parseId(route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   loading.value = true;
   try {
     // 加载迭代和所属项目

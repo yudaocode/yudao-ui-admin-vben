@@ -208,7 +208,9 @@ function getStatusOptionList(item: PmsWorkbenchWorkItemRespVO) {
 /** 获得项目成员选项 */
 function getMemberOptionList(item: PmsWorkbenchWorkItemRespVO) {
   const cachedOptions = memberOptionMap.value[item.projectId];
-  if (cachedOptions) return cachedOptions;
+  if (cachedOptions) {
+    return cachedOptions;
+  }
   return item.assigneeUserId
     ? [
         {
@@ -227,7 +229,9 @@ async function getStatusOptions(
   visible: boolean,
 ) {
   const key = getWorkItemOptionKey(item);
-  if (!visible || statusOptionMap.value[key]) return;
+  if (!visible || statusOptionMap.value[key]) {
+    return;
+  }
   statusOptionMap.value[key] = await getWorkItemStatusList(
     item.projectId,
     item.type,
@@ -236,7 +240,9 @@ async function getStatusOptions(
 
 /** 加载项目成员选项 */
 async function getMemberOptions(projectId: number, visible: boolean) {
-  if (!visible || memberOptionMap.value[projectId]) return;
+  if (!visible || memberOptionMap.value[projectId]) {
+    return;
+  }
   memberOptionMap.value[projectId] = await getProjectMemberList(projectId);
 }
 

@@ -28,7 +28,9 @@ const emit = defineEmits<{ success: [] }>();
 
 const templateSelecting = ref(false);
 const title = computed(() => {
-  if (templateSelecting.value) return '选择知识库模板';
+  if (templateSelecting.value) {
+    return '选择知识库模板';
+  }
   return formData.value.id ? '编辑知识库' : '新建知识库';
 });
 const templateLoading = ref(false);
@@ -102,7 +104,9 @@ function validateInitialMembers(
 
 /** 打开知识库成员表单 */
 function handleMemberForm() {
-  if (!formData.value.id) return;
+  if (!formData.value.id) {
+    return;
+  }
   knowledgeMemberFormModalApi.setData({ id: formData.value.id }).open();
 }
 
@@ -129,7 +133,9 @@ const [Modal, modalApi] = useVbenModal({
   class: 'w-[680px]',
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { id?: number };
     templateSelecting.value = !data.id;
     selectedTemplateId.value = 0;
@@ -162,7 +168,9 @@ const [Modal, modalApi] = useVbenModal({
 async function submitForm() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   const values = await formApi.getValues();
   if (
     !formData.value.id &&

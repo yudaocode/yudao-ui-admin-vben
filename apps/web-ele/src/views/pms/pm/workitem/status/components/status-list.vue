@@ -235,7 +235,9 @@ const [Modal, modalApi] = useVbenModal({
     await handleSubmit();
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { projectId: number; type: number };
     projectId.value = data.projectId;
     type.value = data.type;

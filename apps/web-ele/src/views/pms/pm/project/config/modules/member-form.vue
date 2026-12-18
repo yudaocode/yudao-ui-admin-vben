@@ -55,10 +55,14 @@ const [Modal, modalApi] = useVbenModal<{
 }>({
   class: 'w-[560px]',
   async onConfirm() {
-    if (!projectId.value) return;
+    if (!projectId.value) {
+      return;
+    }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -70,9 +74,7 @@ const [Modal, modalApi] = useVbenModal<{
         projectId.value,
         values.userIds.map((userId) => ({ userId, level: values.level })),
       );
-      ElMessage.success(
-        currentMember.value ? '成员修改成功' : '成员添加成功',
-      );
+      ElMessage.success(currentMember.value ? '成员修改成功' : '成员添加成功');
       await modalApi.close();
       // 发送操作成功的事件
       emit('success');
@@ -81,7 +83,9 @@ const [Modal, modalApi] = useVbenModal<{
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData()!;
     resetForm();
     projectId.value = data.projectId;

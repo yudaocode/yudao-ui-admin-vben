@@ -42,7 +42,9 @@ const [Form, formApi] = useVbenForm({
 async function submitForm() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   // 提交请求
   modalApi.lock();
   try {
@@ -76,7 +78,9 @@ function handleFileChange(
 ) {
   const url = Array.isArray(value) ? (value[0] ?? '') : value; // 单文件上传只取唯一地址，清空时为空串
   updateContent(url);
-  if (!url) return;
+  if (!url) {
+    return;
+  }
   const fileName = decodeURIComponent(
     url.split('?')[0]!.split('/').pop() || '',
   );
@@ -93,7 +97,9 @@ const [Modal, modalApi] = useVbenModal({
   fullscreen: true,
   onConfirm: submitForm,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { id: number };
     previewing.value = false;
     modalApi.lock();

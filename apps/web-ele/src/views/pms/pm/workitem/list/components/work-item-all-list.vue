@@ -140,10 +140,7 @@ async function handleDataChanged() {
 
 /** 导出全部事项 */
 async function handleExport() {
-  const data = await exportWorkItemList({
-    ...queryParams,
-    ...(await gridApi.formApi.getValues()),
-  });
+  const data = await exportWorkItemList(queryParams);
   download.excel(data, '全部事项.xlsx');
 }
 

@@ -58,7 +58,9 @@ const canManage = computed(
 const loginUserId = computed(() => useUserStore().userInfo?.id);
 const likeSummary = computed(() => {
   // 点赞用户只在文档详情接口返回，列表投影没有该字段时不展示摘要
-  if (!props.document.likeUsers) return '';
+  if (!props.document.likeUsers) {
+    return '';
+  }
   // 优先表达“您”和其他点赞人数
   const likeUsers = props.document.likeUsers.filter((user) => user.nickname);
   if (props.document.likeStatus) {
@@ -84,7 +86,6 @@ async function handleMoreCommand(command: string) {
 /** 删除文档 */
 async function handleDelete() {
   try {
-    // 删除的二次确认
     await confirm(`确认删除文档“${props.document.title}”及其子文档吗？`);
     // 发起删除
     await deleteKnowledgeDocument(props.document.id);

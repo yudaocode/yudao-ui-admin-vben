@@ -358,7 +358,9 @@ async function applySceneType() {
 watch(
   () => route.query.tabs,
   async () => {
-    if (!initialized.value) return;
+    if (!initialized.value) {
+      return;
+    }
     sceneType.value = getProjectSceneByRoute();
     await applySceneType();
   },

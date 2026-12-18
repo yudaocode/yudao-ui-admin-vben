@@ -161,7 +161,9 @@ function handleIterationList() {
 
 /** 查看迭代详情 */
 function handleIterationDetail(iteration: PmsIterationRespVO) {
-  if (!iteration.id) return;
+  if (!iteration.id) {
+    return;
+  }
   push({ name: 'PmsIterationDetail', params: { id: iteration.id } });
 }
 
@@ -263,7 +265,9 @@ onMounted(getOverview);
               :type="getIterationStatusTagType(iteration.status)"
               size="small"
             >
-              {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
+              {{
+                getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)
+              }}
             </ElTag>
           </div>
           <div

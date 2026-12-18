@@ -75,7 +75,9 @@ const [Modal] = useVbenModal({
   class: 'w-[720px]',
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     await nextTick();
     gridApi.query();
   },

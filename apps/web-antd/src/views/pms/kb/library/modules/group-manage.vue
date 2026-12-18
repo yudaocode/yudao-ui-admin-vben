@@ -101,7 +101,9 @@ const [Modal] = useVbenModal({
   class: 'w-[720px]',
   footer: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     gridApi.query();
   },
 });

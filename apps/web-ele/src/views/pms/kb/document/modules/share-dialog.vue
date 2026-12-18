@@ -30,13 +30,17 @@ const shareUserIds = ref<number[]>([]); // 分享成员用户编号
 const qrCodeDataUrl = ref(''); // 分享二维码图片数据
 
 const shareUrl = computed(() => {
-  if (!share.value) return '';
+  if (!share.value) {
+    return '';
+  }
   return `${window.location.origin}/pms/kb/document/share/${share.value.token}`;
 });
 
 /** 开启文档分享，已开启时更新分享成员 */
 async function submitShare() {
-  if (!documentId.value) return;
+  if (!documentId.value) {
+    return;
+  }
   modalApi.lock();
   try {
     if (share.value) {
@@ -60,7 +64,9 @@ async function submitShare() {
 
 /** 关闭文档分享 */
 async function closeShare() {
-  if (!documentId.value) return;
+  if (!documentId.value) {
+    return;
+  }
   modalApi.lock();
   try {
     await closeKnowledgeDocumentShare(documentId.value);
@@ -81,7 +87,9 @@ function handleQrCodeDone(dataUrl: string) {
 
 /** 下载公开分享二维码 */
 function downloadQrCode() {
-  if (!qrCodeDataUrl.value) return;
+  if (!qrCodeDataUrl.value) {
+    return;
+  }
   const link = document.createElement('a');
   link.href = qrCodeDataUrl.value;
   link.download = 'knowledge-document-share.png';
@@ -98,7 +106,9 @@ const [Modal, modalApi] = useVbenModal({
   class: 'w-[600px]',
   onConfirm: submitShare,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as { id: number };
     documentId.value = data.id;
     qrCodeDataUrl.value = '';

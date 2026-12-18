@@ -95,7 +95,6 @@ async function handleMoreCommand(command: string) {
 /** 删除文件夹 */
 async function handleDelete() {
   try {
-    // 删除的二次确认
     await confirm(`确认删除文件夹“${props.folder.title}”及其全部内容吗？`);
     // 发起删除
     await deleteKnowledgeFolder(props.folder.id);
