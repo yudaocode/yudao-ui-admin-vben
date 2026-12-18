@@ -73,7 +73,6 @@ watch(
   },
 );
 
-/** 库区变更或初始化时重新加载库位列表 */
 watchEffect(async () => {
   allList.value = await getSimpleWarehouseAreaList(props.locationId);
   if (props.modelValue !== null && props.modelValue !== undefined) {

@@ -1,9 +1,9 @@
+<!-- 甘特图颜色选择器（antdv-next 4.x 暂未提供 ColorPicker，封装原生 input[type=color]） -->
 <script lang="ts" setup>
 import { computed } from 'vue';
 
 import { Button } from 'antdv-next';
 
-/** 甘特图颜色选择器（antdv-next 4.x 暂未提供 ColorPicker，封装原生 input[type=color]） */
 defineOptions({ name: 'RouteColorPicker' });
 
 const props = withDefaults(
@@ -35,6 +35,7 @@ function handleColorChange(event: Event) {
   emit('change', value);
 }
 
+/** 清除颜色 */
 function handleClear() {
   emit('update:modelValue', '');
   emit('change', '');

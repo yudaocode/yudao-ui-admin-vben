@@ -1,9 +1,9 @@
+<!-- 甘特图颜色选择器（封装 ElColorPicker，并在右侧展示 hex 文本） -->
 <script lang="ts" setup>
 import { computed } from 'vue';
 
 import { ElColorPicker } from 'element-plus';
 
-/** 甘特图颜色选择器（封装 ElColorPicker，并在右侧展示 hex 文本） */
 defineOptions({ name: 'RouteColorPicker' });
 
 const props = withDefaults(

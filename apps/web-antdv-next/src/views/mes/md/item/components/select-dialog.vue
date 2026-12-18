@@ -130,15 +130,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getItemPage({
+        query: async ({ page }, formValues) =>
+          getItemPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             itemTypeId: selectedItemTypeId.value,
             status: CommonStatusEnum.ENABLE,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

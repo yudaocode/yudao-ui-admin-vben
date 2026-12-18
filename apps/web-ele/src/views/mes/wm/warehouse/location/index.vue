@@ -34,13 +34,12 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const barcodeDetailRef = ref<InstanceType<typeof BarcodeDetail>>();
 
-/** 当前仓库上下文（同步从 URL 解析，确保首次查询带得上 warehouseId） */
 const currentWarehouse = ref<{ id: number; name: string }>(
   (() => {
     const id = parseId(route.query.warehouseId);
     return isPositiveId(id) ? { id, name: '' } : { id: 0, name: '' };
   })(),
-);
+); // 当前仓库：同步从 URL 解析，确保首次查询带上 warehouseId
 
 /** 异步加载仓库名称（不阻塞列表查询） */
 async function loadWarehouseName() {
@@ -121,14 +120,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWarehouseLocationPage({
+        query: async ({ page }, formValues) =>
+          getWarehouseLocationPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             warehouseId: currentWarehouse.value.id || undefined,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

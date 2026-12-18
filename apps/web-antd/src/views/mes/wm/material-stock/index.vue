@@ -46,6 +46,8 @@ async function handleExport() {
 }
 
 const searchItemTypeId = ref<number | undefined>(undefined); // 选择物料分类
+
+/** 按选中的物料分类刷新列表 */
 function handleTypeNodeClick(row: undefined | { id?: number }) {
   searchItemTypeId.value = row?.id;
   handleRefresh();
@@ -98,14 +100,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMaterialStockPage({
+        query: async ({ page }, formValues) =>
+          getMaterialStockPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             itemTypeId: searchItemTypeId.value,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

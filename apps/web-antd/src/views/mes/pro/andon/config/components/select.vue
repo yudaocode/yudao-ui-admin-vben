@@ -1,3 +1,4 @@
+<!-- MES 安灯配置选择器：纯下拉，前端按 reason 过滤 -->
 <script lang="ts" setup>
 import type { MesProAndonConfigRespVO } from '#/api/mes/pro/andon/config';
 
@@ -11,7 +12,6 @@ import { Select } from 'ant-design-vue';
 import { getAndonConfigList } from '#/api/mes/pro/andon/config';
 import { DictTag } from '#/components/dict-tag';
 
-/** MES 安灯配置选择器：纯下拉，前端按 reason 过滤 */
 defineOptions({ name: 'AndonConfigSelect', inheritAttrs: false });
 
 const props = withDefaults(

@@ -61,13 +61,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getTemplateIndicatorPage({
+        query: async ({ page }) =>
+          getTemplateIndicatorPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             templateId: props.templateId,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

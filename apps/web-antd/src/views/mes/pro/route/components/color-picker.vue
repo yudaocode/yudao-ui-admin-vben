@@ -1,3 +1,4 @@
+<!-- 甘特图颜色选择器：复用通用取色器并在右侧展示 hex 文本。 -->
 <script lang="ts" setup>
 import { computed } from 'vue';
 
@@ -5,7 +6,6 @@ import { Button } from 'ant-design-vue';
 
 import { ColorPicker } from '#/components/color-picker';
 
-/** 甘特图颜色选择器：复用通用取色器并在右侧展示 hex 文本。 */
 defineOptions({ name: 'RouteColorPicker' });
 
 const props = withDefaults(
@@ -32,6 +32,7 @@ const color = computed({
   },
 });
 
+/** 清除颜色 */
 function handleClear() {
   color.value = '';
 }
