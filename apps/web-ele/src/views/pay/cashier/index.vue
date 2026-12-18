@@ -43,6 +43,7 @@ const title = ref('支付订单');
 const returnUrl = ref<string>(); // 支付完的回调地址
 const payOrder = ref<PayOrderRespVO>();
 const interval = ref<any>(undefined); // 定时任务，轮询是否完成支付
+const submitLoading = ref(false); // 提交支付中，防止重复提交
 
 const [Modal, modalApi] = useVbenModal({
   showConfirmButton: false,
@@ -156,40 +157,48 @@ function handlePay(channelCode: string) {
 
 /** 提交支付 */
 async function submit(channelCode: string) {
-  const submitParam = {
-    id: id.value,
-    channelCode,
-    returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
-    ...buildSubmitParam(channelCode),
-  };
-  const data = await submitOrder(submitParam as PayOrderSubmitReqVO);
-  // 直接返回已支付的情况，例如说扫码支付
-  if (data.status === PayOrderStatusEnum.SUCCESS.status) {
-    clearQueryInterval();
-    ElMessage.success('支付成功！');
-    goReturnUrl('success');
+  if (submitLoading.value) {
     return;
   }
+  submitLoading.value = true;
+  try {
+    const submitParam = {
+      id: id.value,
+      channelCode,
+      returnUrl: location.href, // 支付成功后，支付渠道跳转回当前页；再由当前页，跳转回 {@link returnUrl} 对应的地址
+      ...buildSubmitParam(channelCode),
+    };
+    const data = await submitOrder(submitParam as PayOrderSubmitReqVO);
+    // 直接返回已支付的情况，例如说扫码支付
+    if (data.status === PayOrderStatusEnum.SUCCESS.status) {
+      clearQueryInterval();
+      ElMessage.success('支付成功！');
+      goReturnUrl('success');
+      return;
+    }
 
-  // 展示对应的界面
-  switch (data.displayMode) {
-    case PayDisplayModeEnum.APP.mode: {
-      displayApp(channelCode);
-      break;
+    // 展示对应的界面
+    switch (data.displayMode) {
+      case PayDisplayModeEnum.APP.mode: {
+        displayApp(channelCode);
+        break;
+      }
+      case PayDisplayModeEnum.QR_CODE.mode: {
+        displayQrCode(channelCode, data);
+        break;
+      }
+      case PayDisplayModeEnum.URL.mode: {
+        displayUrl(data);
+        break;
+      }
+      // No default
     }
-    case PayDisplayModeEnum.QR_CODE.mode: {
-      displayQrCode(channelCode, data);
-      break;
-    }
-    case PayDisplayModeEnum.URL.mode: {
-      displayUrl(data);
-      break;
-    }
-    // No default
+
+    // 打开轮询任务
+    createQueryInterval();
+  } finally {
+    submitLoading.value = false;
   }
-
-  // 打开轮询任务
-  createQueryInterval();
 }
 
 /** 构建提交支付的额外参数 */
@@ -318,9 +327,7 @@ function goReturnUrl(payResult: string) {
 onMounted(getDetail);
 
 /** 卸载 */
-onBeforeUnmount(() => {
-  clearQueryInterval();
-});
+onBeforeUnmount(clearQueryInterval);
 </script>
 <template>
   <Page auto-content-height>
@@ -346,7 +353,7 @@ onBeforeUnmount(() => {
         </ElDescriptionsItem>
       </ElDescriptions>
     </ElCard>
-    <ElCard header="选择支付宝支付" class="mt-4">
+    <ElCard header="选择支付宝支付" class="mt-4" v-loading="submitLoading">
       <div class="flex">
         <div
           class="mr-4 w-40 cursor-pointer items-center border-2 border-gray-200 pb-1 pt-4 text-center hover:border-blue-500"
@@ -361,7 +368,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </ElCard>
-    <ElCard header="选择微信支付" class="mt-4">
+    <ElCard header="选择微信支付" class="mt-4" v-loading="submitLoading">
       <div class="flex">
         <div
           class="mr-4 w-40 cursor-pointer items-center border-2 border-gray-200 pb-1 pt-4 text-center hover:border-blue-500"
@@ -376,7 +383,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </ElCard>
-    <ElCard header="选择其它支付" class="mt-4">
+    <ElCard header="选择其它支付" class="mt-4" v-loading="submitLoading">
       <div class="flex">
         <div
           class="mr-4 w-40 cursor-pointer items-center border-2 border-gray-200 pb-1 pt-4 text-center hover:border-blue-500"

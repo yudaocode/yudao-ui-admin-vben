@@ -36,7 +36,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -60,7 +62,9 @@ const [Modal, modalApi] = useVbenModal({
       appId?: number;
       code?: string;
     };
-    if (!appId || !code) return;
+    if (!appId || !code) {
+      return;
+    }
     // 按渠道类型准备默认配置，渠道尚未配置时作为新增的初始值
     formData.value = {
       appId,
