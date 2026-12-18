@@ -106,7 +106,7 @@ const quickNavItems: WorkbenchQuickNavItem[] = [
     color: '#7c3aed',
     icon: 'tabler:ai',
     title: 'AI 大模型',
-    url: '/ai1',
+    url: '/ai',
   },
   {
     color: '#3fb27f',
