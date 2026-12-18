@@ -25,12 +25,8 @@ export function resolveReasoningLevel(
   selected?: string,
 ) {
   const levels = getReasoningLevels(config);
-  if (levels.length === 0) {
-    return undefined;
-  }
-  if (selected && levels.includes(selected)) {
-    return selected;
-  }
+  if (levels.length === 0) return undefined;
+  if (selected && levels.includes(selected)) return selected;
   const defaultLevel = config?.defaultLevel;
   return defaultLevel && levels.includes(defaultLevel)
     ? defaultLevel
@@ -112,13 +108,9 @@ export function getReasoningFormLevels(value?: AiReasoningFormValue) {
 export function validateReasoningFormValue(
   value?: AiReasoningFormValue,
 ): string | undefined {
-  if (!value?.enabled) {
-    return undefined;
-  }
+  if (!value?.enabled) return undefined;
   const levels = getReasoningFormLevels(value);
-  if (levels.length === 0) {
-    return '请至少配置一个思考档位';
-  }
+  if (levels.length === 0) return '请至少配置一个思考档位';
   const seenLevels = new Set<string>();
   for (const [index, level] of levels.entries()) {
     if (!level) {

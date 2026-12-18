@@ -37,9 +37,7 @@ async function getDetail(visit = false) {
 
 /** 点赞或取消点赞 */
 async function handleDiscussionLike() {
-  if (!detail.value?.id || likeLoading.value) {
-    return;
-  }
+  if (!detail.value?.id || likeLoading.value) return;
   likeLoading.value = true;
   try {
     await (detail.value.liked
@@ -55,9 +53,7 @@ async function handleDiscussionLike() {
 watch(
   () => route.params.id,
   async (id) => {
-    if (route.name !== 'OaDiscussionDetail' || !id) {
-      return;
-    }
+    if (route.name !== 'OaDiscussionDetail' || !id) return;
     detail.value = undefined;
     loading.value = true;
     try {

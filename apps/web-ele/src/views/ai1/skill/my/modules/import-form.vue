@@ -61,9 +61,7 @@ const [GitForm, gitFormApi] = useVbenForm({
 /** 选择了压缩包：先解析，确认后再导入 */
 async function handleFileChange(uploadFile: UploadFile) {
   const file = uploadFile.raw;
-  if (!file) {
-    return;
-  }
+  if (!file) return;
   if (!file.name.toLowerCase().endsWith('.zip')) {
     ElMessage.warning('请选择 .zip 文件');
     return;
@@ -87,9 +85,7 @@ async function handleFileChange(uploadFile: UploadFile) {
 
 /** 导入已解析的压缩包 */
 async function submitZip() {
-  if (!zipFile.value || !preview.value) {
-    return;
-  }
+  if (!zipFile.value || !preview.value) return;
   modalApi.lock();
   try {
     await importSkillZipMy(

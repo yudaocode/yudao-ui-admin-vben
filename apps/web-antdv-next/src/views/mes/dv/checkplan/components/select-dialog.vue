@@ -78,9 +78,7 @@ async function handleCellDblclick({ row }: { row: MesDvCheckPlanRespVO }) {
 
 /** 回显预选方案 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = getTableRows();
   for (const row of rows) {
     if (

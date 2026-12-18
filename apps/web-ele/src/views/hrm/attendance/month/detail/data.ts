@@ -20,12 +20,8 @@ export type DailyStatusFilter = (typeof dailyStatusOptions)[number]['value'];
 export function getAttendanceResultTagType(
   result?: string,
 ): 'danger' | 'info' | 'success' | 'warning' {
-  if (result === '正常') {
-    return 'success';
-  }
-  if (result?.includes('旷工')) {
-    return 'danger';
-  }
+  if (result === '正常') return 'success';
+  if (result?.includes('旷工')) return 'danger';
   if (
     result?.includes('缺卡') ||
     result?.includes('迟到') ||

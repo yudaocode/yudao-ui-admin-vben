@@ -116,9 +116,7 @@ const [SkuForm, skuFormApi] = useVbenForm({
   schema: useSkuFormSchema(propertyList.value, isDetail.value),
   showDefaultActions: false,
   handleValuesChange: (values, fieldsChanged) => {
-    if (initializingForm.value) {
-      return;
-    }
+    if (initializingForm.value) return;
     if (
       fieldsChanged.includes('subCommissionType') &&
       values.subCommissionType !== formData.value.subCommissionType
@@ -187,9 +185,7 @@ function handleTabChange(key: number | string) {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (formLoading.value) {
-    return;
-  }
+  if (formLoading.value) return;
   const forms = [
     ['info', infoFormApi],
     ['sku', skuFormApi],

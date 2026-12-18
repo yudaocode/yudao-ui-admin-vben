@@ -30,9 +30,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看点检记录';
-  }
+  if (formType.value === 'detail') return '查看点检记录';
   return formType.value === 'update' ? '修改点检记录' : '新增点检记录';
 });
 const formData = ref<MesDvCheckRecordRespVO>();
@@ -123,9 +121,7 @@ const [Modal, modalApi] = useVbenModal({
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getCheckRecord(data.id);

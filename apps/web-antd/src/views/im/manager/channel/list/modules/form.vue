@@ -63,9 +63,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       formData.value = await getManagerChannel(data.id);

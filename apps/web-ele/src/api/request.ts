@@ -157,9 +157,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   client.addResponseInterceptor({
     fulfilled: async (response) => {
       const blob = response.data;
-      if (!(blob instanceof Blob)) {
-        return response;
-      }
+      if (!(blob instanceof Blob)) return response;
       // Blob.type 在部分环境可能为空或大小写不一，叠加 response header 一起判断更稳
       const blobType = (blob.type || '').toLowerCase();
       const headerType = String(
@@ -232,9 +230,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       const errorMessage =
         responseData?.error ?? responseData?.message ?? responseData.msg ?? '';
       // add by 芋艿：特殊：避免 401 “账号未登录”，重复提示。因为，此时会跳转到登录界面，只需提示一次！！！
-      if (error?.data?.code === 401) {
-        return;
-      }
+      if (error?.data?.code === 401) return;
       if (error?.data?.code === 901 || responseData.code === 901) {
         ElMessage.error(
           `${errorMessage || msg}，参考 https://doc.iocoder.cn/ 教程搭建本地环境`,

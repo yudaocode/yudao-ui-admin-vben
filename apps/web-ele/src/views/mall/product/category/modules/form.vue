@@ -61,9 +61,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     let data = modalApi.getData() as ProductCategoryRespVO;
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     modalApi.lock();
     try {
       if (data.id) {

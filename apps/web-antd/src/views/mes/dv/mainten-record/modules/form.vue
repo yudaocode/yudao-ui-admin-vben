@@ -32,9 +32,7 @@ const emit = defineEmits<{ success: [] }>();
 const userStore = useUserStore();
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看保养记录';
-  }
+  if (formType.value === 'detail') return '查看保养记录';
   return formType.value === 'update' ? '修改保养记录' : '新增保养记录';
 });
 const formData = ref<MesDvMaintenRecordRespVO>();

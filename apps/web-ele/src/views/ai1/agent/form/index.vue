@@ -414,9 +414,7 @@ async function handleGeneratePrompt(optimize: boolean) {
       controller.signal,
     );
     // 期间已离开页面：丢弃结果
-    if (controller.signal.aborted || !draft?.systemPrompt) {
-      return;
-    }
+    if (controller.signal.aborted || !draft?.systemPrompt) return;
     promptBackup.value = formData.value.systemPrompt ?? '';
     formData.value.systemPrompt = draft.systemPrompt;
     ElMessage.success(optimize ? '系统指令已优化' : '系统指令已生成');

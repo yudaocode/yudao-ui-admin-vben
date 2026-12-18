@@ -30,9 +30,7 @@ function handleRefresh() {
 
 /** 状态的标签颜色 */
 function getStatusTagColor(status: number) {
-  if (status === AiSpeechStatusEnum.SUCCESS) {
-    return 'success';
-  }
+  if (status === AiSpeechStatusEnum.SUCCESS) return 'success';
   return status === AiSpeechStatusEnum.FAIL ? 'error' : 'processing';
 }
 

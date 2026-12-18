@@ -26,9 +26,7 @@ const currentRemainingHours = ref(0); // 打开时工作项的剩余工时
 
 /** 根据投入工时建议剩余工时 */
 async function handleActualHoursChange(actualHours?: number) {
-  if (formData.value?.id) {
-    return;
-  }
+  if (formData.value?.id) return;
   await formApi.setFieldValue(
     'remainingHours',
     Math.max(currentRemainingHours.value - (actualHours ?? 0), 0),

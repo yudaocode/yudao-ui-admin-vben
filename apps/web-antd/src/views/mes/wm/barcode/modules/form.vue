@@ -40,9 +40,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 加载级联选择器的数据（编辑时回填上级仓库/库区） */
 async function loadCascadeData(data: MesWmBarcodeRespVO) {
-  if (!data.bizType || !data.bizId) {
-    return;
-  }
+  if (!data.bizType || !data.bizId) return;
   if (data.bizType === BarcodeBizTypeEnum.LOCATION) {
     const location = await getWarehouseLocation(data.bizId);
     if (location?.warehouseId) {

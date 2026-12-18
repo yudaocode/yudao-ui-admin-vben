@@ -39,9 +39,7 @@ const workstationTabItems = [
 ];
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看工作站';
-  }
+  if (formType.value === 'detail') return '查看工作站';
   return formType.value === 'update' ? '编辑工作站' : '新增工作站';
 });
 const formData = ref<Partial<MesMdWorkstationRespVO>>();
@@ -63,9 +61,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看工作站条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.WORKSTATION,

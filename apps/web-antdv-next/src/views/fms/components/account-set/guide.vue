@@ -45,9 +45,7 @@ const [Modal, modalApi] = useVbenModal({
     router.push(FMS_ACCOUNT_SET_PATH);
   },
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { reason: GuideReason };
     reason.value = data?.reason ?? 'empty';
     // 无权自行处理时只展示“我知道了”

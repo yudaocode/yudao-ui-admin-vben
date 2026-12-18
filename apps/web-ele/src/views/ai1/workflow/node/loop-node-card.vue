@@ -31,12 +31,8 @@ const meta = getWorkflowNodeMeta(AiWorkflowNodeTypeEnum.LOOP);
 const actions = inject(WORKFLOW_NODE_CARD_ACTIONS_KEY, undefined); // 编辑器提供的操作；只读画布为空
 
 const borderClass = computed(() => {
-  if (props.invalid) {
-    return 'border-destructive';
-  }
-  if (props.selected) {
-    return 'border-primary';
-  }
+  if (props.invalid) return 'border-destructive';
+  if (props.selected) return 'border-primary';
   return getRunBorderClass(props.runStatus) || 'border-primary/40';
 }); // 边框颜色：校验错误 > 选中 > 运行状态 > 默认
 

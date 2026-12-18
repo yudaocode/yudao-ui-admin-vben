@@ -122,9 +122,7 @@ function openRuleEditor(row: ParamRow) {
 
 /** 校验：用示例值跑一遍 JS 规则（需要脚本权限） */
 async function verifyRule(row: ParamRow | undefined, script?: string) {
-  if (!row) {
-    return;
-  }
+  if (!row) return;
   if (!script || !script.trim()) {
     message.warning('请先填写校验规则');
     return;

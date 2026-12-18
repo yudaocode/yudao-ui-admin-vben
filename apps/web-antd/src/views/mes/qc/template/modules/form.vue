@@ -82,9 +82,7 @@ const [Modal, modalApi] = useVbenModal({
     formType.value = data.formType;
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getTemplate(data.id);

@@ -67,22 +67,16 @@ const [FilterForm, filterFormApi] = useVbenForm({
 onMounted(async () => {
   accessible.value = await checkHrmPortalAccess(router);
   initialized.value = true;
-  if (!accessible.value) {
-    return;
-  }
+  if (!accessible.value) return;
   await nextTick();
   await filterFormApi.submitForm();
 });
 
 /** 页面激活时刷新工资条 */
 onActivated(async () => {
-  if (!initialized.value) {
-    return;
-  }
+  if (!initialized.value) return;
   accessible.value = await checkHrmPortalAccess(router);
-  if (!accessible.value) {
-    return;
-  }
+  if (!accessible.value) return;
   await nextTick();
   await filterFormApi.submitForm();
 });

@@ -38,18 +38,14 @@ function setCodeMap(key: string, code: string) {
   // 处理可能的缩进问题，特别是对Java文件
   const trimmedCode = code.trimStart();
   // 如果已有缓存则不重新构建
-  if (codeMap.value.has(key)) {
-    return;
-  }
+  if (codeMap.value.has(key)) return;
   codeMap.value.set(key, trimmedCode);
 }
 
 /** 删除代码地图 */
 function removeCodeMapKey(targetKey: any) {
   // 只有一个代码视图时不允许删除
-  if (codeMap.value.size === 1) {
-    return;
-  }
+  if (codeMap.value.size === 1) return;
   if (codeMap.value.has(targetKey)) {
     codeMap.value.delete(targetKey);
   }
@@ -98,15 +94,11 @@ function findPreviewFile(fileKey: string) {
 
 /** 文件节点点击事件 */
 function handleNodeClick(node: FileNode) {
-  if (!node.isLeaf) {
-    return;
-  }
+  if (!node.isLeaf) return;
 
   activeKey.value = node.key;
   const file = findPreviewFile(activeKey.value);
-  if (!file) {
-    return;
-  }
+  if (!file) return;
 
   setCodeMap(activeKey.value, file.code);
 }
@@ -227,9 +219,7 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     const row = modalApi.getData() as CodegenTableRespVO;
-    if (!row) {
-      return;
-    }
+    if (!row) return;
 
     // 加载预览数据
     loading.value = true;

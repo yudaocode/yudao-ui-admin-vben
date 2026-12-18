@@ -118,9 +118,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       const data = {
@@ -139,9 +137,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const location = modalApi.getData() as AiDramaLocationRespVO | undefined;
     locationId.value = location?.id;
     selectedIndex.value = location?.selectedIndex;

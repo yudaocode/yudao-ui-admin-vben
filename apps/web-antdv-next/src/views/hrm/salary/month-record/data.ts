@@ -130,9 +130,7 @@ export function buildFooterMethod(summaryMap: Record<number, number>) {
   return ({ columns }: { columns: Array<{ field?: string }> }) => {
     return [
       columns.map((column, index) => {
-        if (index === 0) {
-          return '合计';
-        }
+        if (index === 0) return '合计';
         const optionCode = Number(column.field?.replace('option-', ''));
         return Number.isSafeInteger(optionCode)
           ? formatHrmMoney(summaryMap[optionCode])

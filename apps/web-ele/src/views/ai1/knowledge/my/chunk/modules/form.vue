@@ -85,9 +85,7 @@ const [Modal, modalApi] = useVbenModal({
     };
     formRef.value?.resetFields();
     // 查看/修改时，设置数据
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getKnowledgeChunk(data.id);

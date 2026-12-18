@@ -101,9 +101,7 @@ function hideTooltipHandler() {
 function handleFileSelect(event: Event) {
   const target = event.target as HTMLInputElement;
   const files = [...(target.files || [])];
-  if (files.length === 0) {
-    return;
-  }
+  if (files.length === 0) return;
   // 检查总文件数是否超过限制
   if (files.length + fileList.value.length > props.limit) {
     message.error(`最多只能上传 ${props.limit} 个文件`);

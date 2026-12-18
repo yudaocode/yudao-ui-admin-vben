@@ -11,9 +11,7 @@ const detailId = ref<number>(); // 申请编号
 
 const [Modal, modalApi] = useVbenModal({
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { id: number };
     detailId.value = data?.id;
   },

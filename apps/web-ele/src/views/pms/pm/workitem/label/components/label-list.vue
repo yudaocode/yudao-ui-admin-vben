@@ -62,9 +62,7 @@ async function handleFormSuccess() {
 
 /** 删除工作项标签 */
 async function handleDelete(label: PmsWorkItemLabelRespVO) {
-  if (!label.id) {
-    return;
-  }
+  if (!label.id) return;
   await deleteWorkItemLabel(label.id);
   ElMessage.success('删除成功');
   await gridApi.query();
@@ -75,9 +73,7 @@ const [Modal] = useVbenModal({
   class: 'w-[680px]',
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     await nextTick();
     gridApi.query();
   },

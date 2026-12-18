@@ -45,9 +45,7 @@ let drawing: Stroke | undefined; // 正在绘制的笔画
 function handleImageLoad(event: Event) {
   const img = event.target as HTMLImageElement;
   const canvas = canvasRef.value;
-  if (!canvas) {
-    return;
-  }
+  if (!canvas) return;
   canvas.width = img.naturalWidth;
   canvas.height = img.naturalHeight;
   redraw();
@@ -76,9 +74,7 @@ function drawStroke(
   mask: boolean,
 ) {
   const [first, ...rest] = stroke.points;
-  if (!first) {
-    return;
-  }
+  if (!first) return;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -108,9 +104,7 @@ function drawStroke(
 function redraw() {
   const canvas = canvasRef.value;
   const ctx = canvas?.getContext('2d');
-  if (!canvas || !ctx) {
-    return;
-  }
+  if (!canvas || !ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   strokes.value.forEach((stroke) => drawStroke(ctx, stroke, false));
   if (drawing) {
@@ -120,9 +114,7 @@ function redraw() {
 
 /** 按下指针：开始一笔 */
 function handlePointerDown(event: PointerEvent) {
-  if (!canvasRef.value?.width) {
-    return;
-  }
+  if (!canvasRef.value?.width) return;
   (event.target as HTMLCanvasElement).setPointerCapture(event.pointerId);
   drawing = {
     tool: tool.value,
@@ -134,18 +126,14 @@ function handlePointerDown(event: PointerEvent) {
 
 /** 移动指针：追加到当前一笔 */
 function handlePointerMove(event: PointerEvent) {
-  if (!drawing) {
-    return;
-  }
+  if (!drawing) return;
   drawing.points.push(getPoint(event));
   redraw();
 }
 
 /** 抬起指针：结束当前一笔 */
 function handlePointerUp() {
-  if (!drawing) {
-    return;
-  }
+  if (!drawing) return;
   strokes.value.push(drawing);
   drawing = undefined;
   redraw();

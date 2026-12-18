@@ -70,9 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     let data = modalApi.getData() as CrmCustomerLimitConfigRespVO;
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     if (data.type) {
       confType.value = data.type as LimitConfType;
     }

@@ -19,9 +19,7 @@ export function useDictSelectRule() {
   const dictOptions = ref<{ label: string; value: string }[]>([]); // 字典类型下拉数据
   onMounted(async () => {
     const data = await getSimpleDictTypeList();
-    if (!data || data.length === 0) {
-      return;
-    }
+    if (!data || data.length === 0) return;
     dictOptions.value =
       data?.map((item: DictTypeSimpleRespVO) => ({
         label: item.name,

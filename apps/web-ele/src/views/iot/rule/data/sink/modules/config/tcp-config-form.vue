@@ -20,9 +20,7 @@ const config = useVModel(props, 'modelValue', emit);
 
 /** 初始化默认配置 */
 onMounted(() => {
-  if (!isEmpty(config.value)) {
-    return;
-  }
+  if (!isEmpty(config.value)) return;
   config.value = {
     type: `${IotDataSinkTypeEnum.TCP}`,
     host: '',

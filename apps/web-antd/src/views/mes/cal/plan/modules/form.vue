@@ -28,9 +28,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看排班计划';
-  }
+  if (formType.value === 'detail') return '查看排班计划';
   return `${formType.value === 'update' ? '编辑' : '新增'}排班计划`;
 });
 const subTabsName = ref('shift'); // 当前资源页签
@@ -119,9 +117,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getPlan(data.id);

@@ -52,16 +52,12 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     // 先写入入口编号，详情返回前标题和保存分支即为编辑；再根据新增/修改，切换名称的可编辑状态
     const data = modalApi.getData() as AiSkillRespVO | undefined;
     formData.value = data?.id ? data : undefined;
     formApi.setState({ schema: useFormSchema(!!formData.value?.id) });
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       formData.value = await getSkill(data.id);

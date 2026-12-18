@@ -43,9 +43,7 @@ function play(speech: AiSpeechRespVO) {
     return;
   }
   const audio = audioRef.value;
-  if (!audio || !speech.audioUrl) {
-    return;
-  }
+  if (!audio || !speech.audioUrl) return;
   current.value = speech;
   currentTime.value = 0;
   duration.value = 0;
@@ -65,9 +63,7 @@ function playAudio(audio: HTMLAudioElement) {
 /** 播放 / 暂停 */
 function togglePlay() {
   const audio = audioRef.value;
-  if (!audio || !current.value) {
-    return;
-  }
+  if (!audio || !current.value) return;
   if (audio.paused) {
     playAudio(audio);
   } else {
@@ -91,9 +87,7 @@ function readDuration() {
 /** 播放进度更新 */
 function handleTimeUpdate() {
   const audio = audioRef.value;
-  if (!audio) {
-    return;
-  }
+  if (!audio) return;
   if (!duration.value) {
     readDuration();
   }
@@ -107,13 +101,9 @@ function handleTimeUpdate() {
 function handleSeek(value: [number, number] | number) {
   const audio = audioRef.value;
   const raw = Number(Array.isArray(value) ? value[0] : value);
-  if (!audio || !(duration.value > 0) || !Number.isFinite(raw)) {
-    return;
-  }
+  if (!audio || !(duration.value > 0) || !Number.isFinite(raw)) return;
   const time = Math.min(Math.max(raw, 0), duration.value);
-  if (Math.abs(time - sliderValue.value) < 0.001) {
-    return;
-  }
+  if (Math.abs(time - sliderValue.value) < 0.001) return;
   audio.currentTime = time;
   currentTime.value = time;
 }

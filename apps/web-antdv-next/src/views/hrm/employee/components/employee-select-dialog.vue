@@ -87,9 +87,7 @@ function useGridColumns(
 }
 
 function isRowDisabled(row: HrmEmployeeRespVO) {
-  if (!row.id || disabledIds.value.includes(row.id)) {
-    return true;
-  }
+  if (!row.id || disabledIds.value.includes(row.id)) return true;
   if (enabledIds.value !== undefined && !enabledIds.value.includes(row.id)) {
     return true;
   }
@@ -150,9 +148,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       }
     },
     cellClick: ({ row }: { row: HrmEmployeeRespVO }) => {
-      if (multiple.value || isRowDisabled(row) || !row.id) {
-        return;
-      }
+      if (multiple.value || isRowDisabled(row) || !row.id) return;
       selectedRadioId.value = row.id;
       selectedRadioRow.value = row;
     },

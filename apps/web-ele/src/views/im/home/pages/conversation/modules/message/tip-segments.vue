@@ -27,9 +27,7 @@ function handleMentionClick(
   segment: { text: string; type: 'mention'; userId: number },
   event: MouseEvent,
 ) {
-  if (!isClickableMention(segment)) {
-    return;
-  }
+  if (!isClickableMention(segment)) return;
   openMentionUserInfoCardAtEvent(segment.userId, event, segment.text);
 }
 </script>

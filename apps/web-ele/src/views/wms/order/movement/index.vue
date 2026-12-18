@@ -117,13 +117,9 @@ async function handleExpandChange(
   row: WmsMovementOrderRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) {
-    return;
-  }
+  if (!expanded) return;
   const key = row.id;
-  if (isUndefined(key)) {
-    return;
-  }
+  if (isUndefined(key)) return;
   Reflect.deleteProperty(detailMap, key);
   detailMap[key] = await getMovementOrderDetailListByOrderId(key);
 }
@@ -140,26 +136,16 @@ function canDeleteMovementOrder(status?: number) {
 
 /** 获取修改按钮禁用提示 */
 function getMovementOrderUpdateTip(status?: number) {
-  if (canUpdateMovementOrder(status)) {
-    return undefined;
-  }
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已移库，无法修改';
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改';
-  }
+  if (canUpdateMovementOrder(status)) return undefined;
+  if (status === OrderStatusEnum.FINISHED) return '已移库，无法修改';
+  if (status === OrderStatusEnum.CANCELED) return '已作废，无法修改';
   return '当前状态无法修改';
 }
 
 /** 获取删除按钮禁用提示 */
 function getMovementOrderDeleteTip(status?: number) {
-  if (canDeleteMovementOrder(status)) {
-    return undefined;
-  }
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已移库，无法删除';
-  }
+  if (canDeleteMovementOrder(status)) return undefined;
+  if (status === OrderStatusEnum.FINISHED) return '已移库，无法删除';
   return '当前状态无法删除';
 }
 

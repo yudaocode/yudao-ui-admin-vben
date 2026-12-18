@@ -30,9 +30,7 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看库区';
-  }
+  if (formType.value === 'detail') return '查看库区';
   return formType.value === 'update' ? '编辑库区' : '新增库区';
 });
 
@@ -55,9 +53,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.LOCATION,
@@ -68,9 +64,7 @@ function handleBarcode() {
 
 /** 批量设置库位混放规则 */
 async function setMixingRule(type: 'batch' | 'item', allow: boolean) {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   const text = type === 'item' ? '产品混放' : '批次混放';
   try {
     await confirm(`确认要重置库区下所有库位的${text}规则吗？`);
@@ -93,9 +87,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       const data =

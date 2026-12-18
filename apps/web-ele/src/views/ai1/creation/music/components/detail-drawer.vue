@@ -37,9 +37,7 @@ const canPlay = computed(
 );
 const sourceText = computed(() => {
   const item = detail.value;
-  if (!item) {
-    return '';
-  }
+  if (!item) return '';
   const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode);
   const prefix = mode ? `${mode} · ` : '';
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
@@ -61,9 +59,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     // 打开：本人或已公开的作品；无权查看时后端返回“音乐不存在”
     const data = drawerApi.getData() as { id: number };
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     loading.value = true;
     try {
       detail.value = await getMusicDetail(data.id);
@@ -78,9 +74,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 const { copy, isSupported } = useClipboard({ legacy: true });
 /** 复制链接：当前页面地址 + ?id= */
 async function copyLink() {
-  if (!detail.value) {
-    return;
-  }
+  if (!detail.value) return;
   if (!isSupported.value) {
     ElMessage.error('复制失败');
     return;

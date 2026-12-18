@@ -83,9 +83,7 @@ function open(data: Record<string, any> | Record<string, any>[], code: string) {
 /** 预览模板 */
 async function handlePreview() {
   const code = templateCode.value;
-  if (!code || busy.value) {
-    return;
-  }
+  if (!code || busy.value) return;
   clearPreview();
   const controller = new AbortController();
   previewController = controller;
@@ -94,9 +92,7 @@ async function handlePreview() {
   layoutLoading.value = true;
   try {
     const result = await getPrintByCode(code, controller.signal);
-    if (stale()) {
-      return;
-    }
+    if (stale()) return;
     if (!result) {
       loadError.value = '打印模板不存在';
       return;
@@ -110,9 +106,7 @@ async function handlePreview() {
     loadedCode.value = result.code;
     renderKey.value++;
     await nextTick();
-    if (stale()) {
-      return;
-    }
+    if (stale()) return;
     await previewRef.value?.render();
   } catch (error) {
     // 主动中止的请求静默结束；接口错误已由请求层提示，原样抛出
@@ -140,9 +134,7 @@ function handleError() {
 
 /** 浏览器打印：未完成预览或上一次打印未结束时提示 */
 function handlePrint() {
-  if (busy.value) {
-    return;
-  }
+  if (busy.value) return;
   if (!previewRef.value?.print()) {
     message.warning('请先完成预览，或等待上一次打印结束');
   }
@@ -150,9 +142,7 @@ function handlePrint() {
 
 /** 下载 PDF：文件名为模板编码加时间戳；有图片未写进 PDF 时只提示数量 */
 async function handleDownloadPdf() {
-  if (!previewRef.value || busy.value || !rendered.value) {
-    return;
-  }
+  if (!previewRef.value || busy.value || !rendered.value) return;
   pdfLoading.value = true;
   try {
     const result = await previewRef.value.downloadPdf(

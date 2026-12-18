@@ -48,9 +48,7 @@ function handleChange(val: any) {
 /** 前端过滤（name + code） */
 function filterOption(input: string, option: any) {
   const item = allList.value.find((o) => o.id === option.value);
-  if (!item) {
-    return false;
-  }
+  if (!item) return false;
   const keyword = input.toLowerCase();
   return (
     !!item.name?.toLowerCase().includes(keyword) ||

@@ -195,9 +195,7 @@ const allOperators = [
 ]; // 基于枚举的操作符定义
 
 const availableOperators = computed(() => {
-  if (!props.propertyType) {
-    return allOperators;
-  }
+  if (!props.propertyType) return allOperators;
   return allOperators.filter((op) =>
     (op.supportedTypes as any[]).includes(props.propertyType || ''),
   );

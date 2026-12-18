@@ -3,9 +3,7 @@ export function formatUserLabel(
   nickname: string | undefined,
   userId: number | undefined,
 ) {
-  if (!userId) {
-    return '';
-  }
+  if (!userId) return '';
   return nickname ? `${nickname} (${userId})` : String(userId);
 }
 
@@ -14,17 +12,13 @@ export function formatGroupLabel(
   name: string | undefined,
   groupId: number | undefined,
 ) {
-  if (!groupId) {
-    return '';
-  }
+  if (!groupId) return '';
   return name ? `${name} (${groupId})` : String(groupId);
 }
 
 /** 格式化 JSON */
 export function formatJsonText(content?: string) {
-  if (!content) {
-    return '';
-  }
+  if (!content) return '';
   try {
     return JSON.stringify(JSON.parse(content), null, 2);
   } catch {

@@ -50,13 +50,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const row = modalApi.getData() as AiAgentMemoryRespVO;
-    if (!row?.id) {
-      return;
-    }
+    if (!row?.id) return;
     modalApi.lock();
     try {
       const data = await getMemory(row.id);

@@ -86,9 +86,7 @@ function handleTypeNodeClick(row: MesDvMachineryTypeRespVO | undefined) {
 
 /** 回显预选设备 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = getTableRows();
   for (const row of rows) {
     if (

@@ -91,9 +91,7 @@ export function useFormSchema(
       },
       componentProps: {
         api: async () => {
-          if (!bizId.value) {
-            return [];
-          }
+          if (!bizId.value) return [];
           const res = await getContactPageByCustomer({
             pageNo: 1,
             pageSize: 100,
@@ -116,9 +114,7 @@ export function useFormSchema(
       },
       componentProps: {
         api: async () => {
-          if (!bizId.value) {
-            return [];
-          }
+          if (!bizId.value) return [];
           const res = await getBusinessPageByCustomer({
             pageNo: 1,
             pageSize: 100,

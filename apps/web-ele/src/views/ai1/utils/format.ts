@@ -54,13 +54,9 @@ function abbreviateTokens(
 
 /** 格式化首页的最近时间：刚刚、x 分钟前、今天、昨天、月-日 */
 export function formatHomeRecentTime(time?: Date | number | string) {
-  if (!time) {
-    return '';
-  }
+  if (!time) return '';
   const date = dayjs(time);
-  if (!date.isValid()) {
-    return '';
-  }
+  if (!date.isValid()) return '';
   const now = dayjs();
   const minutes = now.diff(date, 'minute');
   if (minutes < 1) {
@@ -80,9 +76,7 @@ export function formatHomeRecentTime(time?: Date | number | string) {
 
 /** 格式化首页的 Token：未知时为空，较大时缩写，较小时带千分位 */
 export function formatHomeTokens(value?: null | number) {
-  if (value === undefined || value === null) {
-    return '';
-  }
+  if (value === undefined || value === null) return '';
   return abbreviateTokens(value, (small) => small.toLocaleString());
 }
 
@@ -93,9 +87,7 @@ export function formatHomeDelta(
   percent: boolean,
 ) {
   const diff = current - previous;
-  if (diff === 0) {
-    return '持平';
-  }
+  if (diff === 0) return '持平';
   const sign = diff > 0 ? '+' : '';
   if (percent && previous > 0) {
     return `${sign}${((diff / previous) * 100).toFixed(1)}%`;
@@ -122,9 +114,7 @@ export function formatUsageCount(value?: null | number) {
 
 /** 格式化用量 Token：未知时为空，较大时缩写，较小时不带千分位 */
 export function formatUsageTokens(value?: null | number) {
-  if (value === undefined || value === null) {
-    return '';
-  }
+  if (value === undefined || value === null) return '';
   return abbreviateTokens(value, String);
 }
 
@@ -136,12 +126,8 @@ export function formatUsageRate(value?: null | number) {
   if (value === undefined || value === null || !Number.isFinite(value)) {
     return '';
   }
-  if (value > 0 && value < 0.1) {
-    return '<0.1%';
-  }
-  if (value > 99.9 && value < 100) {
-    return '>99.9%';
-  }
+  if (value > 0 && value < 0.1) return '<0.1%';
+  if (value > 99.9 && value < 100) return '>99.9%';
   return `${Number(value.toFixed(1))}%`;
 }
 
@@ -242,9 +228,7 @@ export function formatMcpDisplayUrl(
 
 /** 获得思考档位的展示名 */
 export function getReasoningLevelLabel(level?: string) {
-  if (!level) {
-    return '';
-  }
+  if (!level) return '';
   // 只认自有属性，避免 constructor、__proto__ 等档位值读到 Object 原型上的属性
   return Object.hasOwn(AI_REASONING_LEVEL_LABELS, level)
     ? AI_REASONING_LEVEL_LABELS[level]!
@@ -310,12 +294,8 @@ export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
 
 /** 工作流输入输出：为空返回空串，字符串原样展示，其它格式化为 JSON */
 export function formatWorkflowJson(value: unknown) {
-  if (value === null || value === undefined) {
-    return '';
-  }
-  if (typeof value === 'string') {
-    return value;
-  }
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value;
   return JSON.stringify(value, null, 2);
 }
 

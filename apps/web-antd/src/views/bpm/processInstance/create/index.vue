@@ -139,9 +139,7 @@ async function handleSelect(
 }
 
 const availableCategories = computed(() => {
-  if (!categoryList.value?.length || !processDefinitionGroup.value) {
-    return [];
-  }
+  if (!categoryList.value?.length || !processDefinitionGroup.value) return [];
   // 获取所有有流程的分类代码
   const availableCategoryCodes = Object.keys(processDefinitionGroup.value);
   // 过滤出有流程的分类

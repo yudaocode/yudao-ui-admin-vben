@@ -114,9 +114,7 @@ function recursiveFindParentNode(
   node: SimpleFlowNode,
   nodeType: number,
 ) {
-  if (!node || node.type === BpmNodeTypeEnum.START_USER_NODE) {
-    return;
-  }
+  if (!node || node.type === BpmNodeTypeEnum.START_USER_NODE) return;
   if (node.type === nodeType) {
     nodeList.push(node);
   }

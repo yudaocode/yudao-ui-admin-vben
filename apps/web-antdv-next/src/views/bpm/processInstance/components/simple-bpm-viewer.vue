@@ -35,9 +35,7 @@ function setSimpleModelNodeTaskStatus(
   finishedActivityIds: string[],
   finishedSequenceFlowActivityIds: string[],
 ) {
-  if (!simpleModel) {
-    return;
-  }
+  if (!simpleModel) return;
   // 结束节点
   if (simpleModel.type === BpmNodeTypeEnum.END_EVENT_NODE) {
     simpleModel.activityStatus = finishedActivityIds.includes(simpleModel.id)

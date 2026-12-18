@@ -54,9 +54,7 @@ export function formatHrmAttendanceSpecialDate(
   specialDate: HrmAttendanceGroupSpecialDate,
   shifts?: HrmAttendanceGroupShift[],
 ): string {
-  if (specialDate.type === HrmAttendanceHolidayType.REST) {
-    return '休息';
-  }
+  if (specialDate.type === HrmAttendanceHolidayType.REST) return '休息';
   const week = specialDate.date
     ? dayjs(specialDate.date).day() || 7
     : undefined;
@@ -67,12 +65,8 @@ export function formatHrmAttendanceSpecialDate(
 
 /** 格式化迟到早退扣款单位 */
 export function formatHrmAttendanceDeductUnit(method: number): string {
-  if (method === HrmAttendanceLateEarlyDeductMethod.BY_MINUTE) {
-    return '分钟';
-  }
-  if (method === HrmAttendanceLateEarlyDeductMethod.BY_COUNT) {
-    return '次';
-  }
+  if (method === HrmAttendanceLateEarlyDeductMethod.BY_MINUTE) return '分钟';
+  if (method === HrmAttendanceLateEarlyDeductMethod.BY_COUNT) return '次';
   return '月';
 }
 
@@ -89,9 +83,7 @@ export function formatHrmAttendanceShiftDuration(
 }
 
 function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
-  if (!startTime || !endTime) {
-    return 0;
-  }
+  if (!startTime || !endTime) return 0;
   const [startHour, startMinute] = startTime.split(':').map(Number);
   const [endHour, endMinute] = endTime.split(':').map(Number);
   const start = (startHour || 0) * 60 + (startMinute || 0);
@@ -119,17 +111,13 @@ export function formatHrmInsuranceProjectName(
 export function formatHrmDateTime(
   value?: Date | null | number | string,
 ): string {
-  if (!value) {
-    return '';
-  }
+  if (!value) return '';
   return formatDateTime(value);
 }
 
 /** 格式化 HRM 日期：空值和数值 0 都留白 */
 export function formatHrmDate(value?: Date | null | number | string): string {
-  if (!value) {
-    return '';
-  }
+  if (!value) return '';
   return formatDate(value);
 }
 
@@ -138,9 +126,7 @@ export function formatHrmDateRange(
   startTime?: Date | null | number | string,
   endTime?: Date | null | number | string,
 ): string {
-  if (!startTime && !endTime) {
-    return '';
-  }
+  if (!startTime && !endTime) return '';
   return `${formatHrmDate(startTime)} 至 ${formatHrmDate(endTime)}`;
 }
 
@@ -162,18 +148,14 @@ export function formatHrmYearMonth(
 
 /** 格式化 HRM 月份：空值和数值 0 都留白 */
 export function formatHrmMonth(value?: Date | null | number | string): string {
-  if (!value) {
-    return '';
-  }
+  if (!value) return '';
   const text = formatDateTime(value);
   return text.length >= 7 ? text.slice(0, 7) : text;
 }
 
 /** 格式化 HRM 是否 */
 export function formatHrmYesNo(value?: boolean | null): string {
-  if (value === undefined || value === null) {
-    return '';
-  }
+  if (value === undefined || value === null) return '';
   return value ? '是' : '否';
 }
 
@@ -262,9 +244,7 @@ export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
   const salaryRange = [post.minSalary, post.maxSalary]
     .filter((salary) => salary !== undefined && salary !== null)
     .join('-');
-  if (!salaryRange) {
-    return '';
-  }
+  if (!salaryRange) return '';
   const salaryUnit =
     post.salaryUnit !== undefined && post.salaryUnit !== null
       ? getDictLabel(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT, post.salaryUnit)
@@ -328,12 +308,8 @@ export function getHrmOverviewTextClass(value?: string): string {
   if (value.includes('旷工') || value.includes('缺卡')) {
     return 'text-destructive';
   }
-  if (value.includes('迟到') || value.includes('早退')) {
-    return 'text-warning';
-  }
-  if (value.includes('正常')) {
-    return 'text-success';
-  }
+  if (value.includes('迟到') || value.includes('早退')) return 'text-warning';
+  if (value.includes('正常')) return 'text-success';
   return 'text-primary';
 }
 

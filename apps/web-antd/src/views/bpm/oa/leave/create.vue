@@ -85,9 +85,7 @@ const [Form, formApi] = useVbenForm({
 async function onSubmit() {
   // 1.1 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   if (isUpdate) {
     await onUpdate();
     return;

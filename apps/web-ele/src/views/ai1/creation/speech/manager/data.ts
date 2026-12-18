@@ -24,9 +24,7 @@ import {
 
 /** 状态的标签类型 */
 export function getSpeechStatusTagType(status?: number) {
-  if (status === AiSpeechStatusEnum.SUCCESS) {
-    return 'success';
-  }
+  if (status === AiSpeechStatusEnum.SUCCESS) return 'success';
   return status === AiSpeechStatusEnum.FAIL ? 'danger' : 'primary';
 }
 

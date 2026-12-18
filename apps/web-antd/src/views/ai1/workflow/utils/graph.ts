@@ -97,9 +97,7 @@ export const isEmptyGraph = (graph: any): boolean => {
 
 /** 解析存量 graph 字符串；为空或格式错误时返回 undefined */
 export const parseWorkflowGraph = (graph?: string): any => {
-  if (!graph) {
-    return undefined;
-  }
+  if (!graph) return undefined;
   try {
     return JSON.parse(graph);
   } catch (error) {
@@ -243,17 +241,13 @@ export const validateWorkflowGraph = (
       }
     } else if (node.type === AiWorkflowNodeTypeEnum.END) {
       const outputs: WorkflowEndOutput[] = config.outputs || [];
-      if (outputs.length === 0) {
-        return '结束节点至少需要一个输出';
-      }
+      if (outputs.length === 0) return '结束节点至少需要一个输出';
       if (outputs.some((item) => !item.name?.trim())) {
         return '结束节点的输出名称不能为空';
       }
     } else {
       const errorMessage = validateWorkflowExtraNode(node);
-      if (errorMessage) {
-        return errorMessage;
-      }
+      if (errorMessage) return errorMessage;
     }
   }
   return undefined;

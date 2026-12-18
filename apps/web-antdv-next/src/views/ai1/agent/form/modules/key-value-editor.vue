@@ -83,9 +83,7 @@ function handleRemove(index: number) {
 watch(
   modelValue,
   (value) => {
-    if (JSON.stringify(value ?? {}) === JSON.stringify(toValue())) {
-      return;
-    }
+    if (JSON.stringify(value ?? {}) === JSON.stringify(toValue())) return;
     rows.value = Object.entries(value ?? {}).map(([key, item]) => ({
       key,
       value: item,

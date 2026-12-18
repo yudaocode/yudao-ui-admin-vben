@@ -29,9 +29,7 @@ const [RunDetailModal, runDetailModalApi] = useVbenModal({
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const row = modalApi.getData() as AiAutomationRespVO;
     modalApi.setState({ title: `执行日志：${row.name}` });
   },

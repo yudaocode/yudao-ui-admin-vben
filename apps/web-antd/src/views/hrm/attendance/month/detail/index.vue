@@ -70,9 +70,7 @@ const [LeaveGrid, leaveGridApi] = useVbenVxeGrid({
 });
 
 async function getDetail() {
-  if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) {
-    return;
-  }
+  if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) return;
   loading.value = true;
   try {
     detail.value = await getAttendanceMonthDetail({

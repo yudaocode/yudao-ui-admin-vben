@@ -28,9 +28,7 @@ const formType = ref<FormType>('create');
 const subTabsName = ref('bom'); // 当前子表页签
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看物料/产品';
-  }
+  if (formType.value === 'detail') return '查看物料/产品';
   return formType.value === 'update' ? '编辑物料/产品' : '新增物料/产品';
 });
 const formData = ref<Partial<MesMdItemRespVO>>();
@@ -68,9 +66,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看物料条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.ITEM,

@@ -32,15 +32,9 @@ import LineList from './line-list.vue';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看产品入库单';
-  }
-  if (formType.value === 'stock') {
-    return '执行上架';
-  }
-  if (formType.value === 'finish') {
-    return '执行入库';
-  }
+  if (formType.value === 'detail') return '查看产品入库单';
+  if (formType.value === 'stock') return '执行上架';
+  if (formType.value === 'finish') return '执行入库';
   return formType.value === 'update' ? '编辑产品入库单' : '新增产品入库单';
 });
 const formType = ref<FormType>('create');
@@ -74,9 +68,7 @@ const [Form, formApi] = useVbenForm({
 /** 提交入库单：表单有修改时先保存，再调用提交接口 */
 async function handleSubmit() {
   const { valid } = await formApi.validate();
-  if (!valid || !formData.value?.id) {
-    return;
-  }
+  if (!valid || !formData.value?.id) return;
   modalApi.lock();
   try {
     const current = JSON.stringify(await formApi.getValues());
@@ -96,9 +88,7 @@ async function handleSubmit() {
 
 /** 执行上架：先确认，再在明细数量与行收货数量不一致时二次确认 */
 async function handleStock() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   try {
     await confirm('确认执行上架？');
   } catch {
@@ -125,9 +115,7 @@ async function handleStock() {
 
 /** 执行入库 */
 async function handleFinish() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   modalApi.lock();
   try {
     await finishProductReceipt(formData.value.id);

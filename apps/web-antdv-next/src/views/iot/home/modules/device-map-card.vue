@@ -59,9 +59,7 @@ function createMarkerIcon(color: string, isOnline: boolean) {
 
 /** 初始化地图 */
 function initMap() {
-  if (!mapContainerRef.value || !window.BMapGL) {
-    return;
-  }
+  if (!mapContainerRef.value || !window.BMapGL) return;
 
   // 销毁旧实例
   if (mapInstance) {
@@ -117,14 +115,10 @@ function initMap() {
           const link = document.querySelector(
             '.BMap_bubble_content .device-link',
           );
-          if (!link) {
-            return;
-          }
+          if (!link) return;
           link.addEventListener('click', (e) => {
             e.preventDefault();
-            if (device.id === undefined || device.id === null) {
-              return;
-            }
+            if (device.id === undefined || device.id === null) return;
             router.push({
               name: 'IoTDeviceDetail',
               params: { id: device.id },
@@ -153,9 +147,7 @@ async function loadDeviceData() {
 /** 初始化 */
 async function init() {
   await loadDeviceData();
-  if (!hasData.value) {
-    return;
-  }
+  if (!hasData.value) return;
   await loadBaiduMapSdk();
   // 等待 v-show 容器渲染完成；SDK 缓存命中时上一行会同步 resolve，DOM 来不及切换
   await nextTick();

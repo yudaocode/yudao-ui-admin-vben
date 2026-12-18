@@ -37,9 +37,7 @@ const WEEKDAY_NAMES_SHORT = [
  * - 超过一周：MM-DD HH:mm
  */
 export function formatTimeTip(timestamp: number): string {
-  if (!timestamp) {
-    return '';
-  }
+  if (!timestamp) return '';
   const target = dayjs(timestamp);
   const now = dayjs();
   const time = target.format('HH:mm');
@@ -66,9 +64,7 @@ export function formatTimeTip(timestamp: number): string {
  * - 跨年：YYYY/MM/DD
  */
 export function formatConversationTime(timestamp: number): string {
-  if (!timestamp) {
-    return '';
-  }
+  if (!timestamp) return '';
   const target = dayjs(timestamp);
   const now = dayjs();
   if (target.isSame(now, 'day')) {
@@ -94,9 +90,7 @@ export function formatConversationTime(timestamp: number): string {
  * - 跨年：YYYY年M月D日 HH:mm
  */
 export function formatHistoryTime(timestamp: number): string {
-  if (!timestamp) {
-    return '';
-  }
+  if (!timestamp) return '';
   const target = dayjs(timestamp);
   return target.year() === dayjs().year()
     ? target.format('M月D日 HH:mm')
@@ -105,9 +99,7 @@ export function formatHistoryTime(timestamp: number): string {
 
 /** 合并消息详情列表里每行的时间：MM-DD HH:mm */
 export function formatMergeItemTime(timestamp: number): string {
-  if (!timestamp) {
-    return '';
-  }
+  if (!timestamp) return '';
   return dayjs(timestamp).format('MM-DD HH:mm');
 }
 
@@ -118,9 +110,7 @@ export function formatCallDuration(seconds?: null | number): string {
   }
   const total = Math.max(0, Math.floor(seconds));
   const hour = Math.floor(total / 3600);
-  if (hour === 0) {
-    return formatSeconds(total);
-  }
+  if (hour === 0) return formatSeconds(total);
   return `${hour}:${formatSeconds(total % 3600)}`;
 }
 
@@ -129,9 +119,7 @@ export function resolveCallDuration(
   acceptTime: Date | string | undefined,
   endTime: Date | string | undefined,
 ): string {
-  if (!acceptTime || !endTime) {
-    return '';
-  }
+  if (!acceptTime || !endTime) return '';
   const seconds = Math.floor(
     (new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000,
   );

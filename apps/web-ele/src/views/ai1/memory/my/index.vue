@@ -33,9 +33,7 @@ const filteredAgents = computed(() => {
 
 /** 打开个人记忆编辑 */
 function openMemory(agent: AiAgentRespVO) {
-  if (!agent.id) {
-    return;
-  }
+  if (!agent.id) return;
   memoryDrawerApi.setData({ agentId: agent.id }).open();
 }
 

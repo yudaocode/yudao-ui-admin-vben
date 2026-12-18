@@ -39,9 +39,7 @@ watch(
 
 /** 下载邮件附件 */
 async function downloadAttachment(part: string, name: string) {
-  if (!props.detail?.id) {
-    return;
-  }
+  if (!props.detail?.id) return;
   downloadingPart.value = part;
   try {
     const data = await downloadMailMessageAttachment(props.detail.id, part);

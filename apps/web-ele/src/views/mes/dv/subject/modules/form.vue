@@ -20,9 +20,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看点检保养项目';
-  }
+  if (formType.value === 'detail') return '查看点检保养项目';
   return formType.value === 'update' ? '编辑点检保养项目' : '新增点检保养项目';
 });
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
@@ -64,17 +62,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { formType: FormType; id?: number };
     formType.value = data.formType;
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       await formApi.setValues(await getSubject(data.id));

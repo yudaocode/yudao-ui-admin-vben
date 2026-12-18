@@ -33,9 +33,7 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 const subTabsName = ref('check'); // 当前资源页签
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看设备';
-  }
+  if (formType.value === 'detail') return '查看设备';
   return formType.value === 'update' ? '编辑设备' : '新增设备';
 });
 const formData = ref<MesDvMachineryRespVO>();
@@ -100,9 +98,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getMachinery(data.id);

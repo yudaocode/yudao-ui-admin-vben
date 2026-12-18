@@ -63,9 +63,7 @@ const [AddForm, addFormApi] = useVbenForm({
 // 主弹窗须先于内部弹窗声明，才能接收外部 connectedComponent 的 api 和配置
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!accountSet.value?.id) {
-      return;
-    }
+    if (!accountSet.value?.id) return;
     modalApi.lock();
     try {
       await updateAccountUserList({
@@ -89,9 +87,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     accountSet.value = modalApi.getData() as FmsAccountSetRespVO;
-    if (!accountSet.value?.id) {
-      return;
-    }
+    if (!accountSet.value?.id) return;
     modalApi.lock();
     try {
       memberList.value = await getAccountUserList(accountSet.value.id);
@@ -104,9 +100,7 @@ const [Modal, modalApi] = useVbenModal({
 const [AddModal, addModalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await addFormApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const values = await addFormApi.getValues();
     if (!values.userIds || values.userIds.length === 0) {
       ElMessage.warning('请选择需要添加的用户');
@@ -140,9 +134,7 @@ const [AddModal, addModalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     await addFormApi.reset();
     addFormApi.updateSchema([
       {

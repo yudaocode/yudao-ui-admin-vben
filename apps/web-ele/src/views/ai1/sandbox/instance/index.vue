@@ -27,9 +27,7 @@ let configLoading = false; // 配置名称加载中或已加载
 
 /** 加载沙箱配置名称：不阻塞实例列表（先显示配置编号，到达后回显），失败时下次查询重试 */
 function loadConfigNames() {
-  if (configLoading) {
-    return;
-  }
+  if (configLoading) return;
   configLoading = true;
   getSandboxConfigSimpleList()
     .then((list) => {

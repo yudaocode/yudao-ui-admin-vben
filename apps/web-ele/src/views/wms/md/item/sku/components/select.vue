@@ -55,9 +55,7 @@ async function handleCheckboxChange({
   checked: boolean;
   row?: WmsItemSkuRespVO;
 }) {
-  if (syncingSingleSelection.value) {
-    return;
-  }
+  if (syncingSingleSelection.value) return;
   if (!multiple.value) {
     const selected = checked && row ? [row] : [];
     selectedRows.value = selected;
@@ -69,9 +67,7 @@ async function handleCheckboxChange({
 
 /** 处理全选变化，过滤掉已禁选的 SKU */
 function handleCheckboxAll() {
-  if (syncingSingleSelection.value) {
-    return;
-  }
+  if (syncingSingleSelection.value) return;
   selectedRows.value = getSelectedRows();
 }
 

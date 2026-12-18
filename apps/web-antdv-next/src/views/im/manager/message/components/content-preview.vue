@@ -47,9 +47,7 @@ const textContent = computed(() => payload.value?.content || '');
 const fileIconInfo = computed(() => getFileIconInfo(payload.value?.name));
 
 const cardPayload = computed(() => {
-  if (props.type !== ImContentType.CARD || !payload.value) {
-    return undefined;
-  }
+  if (props.type !== ImContentType.CARD || !payload.value) return undefined;
   return {
     ...payload.value,
     name:
@@ -62,9 +60,7 @@ const cardPayload = computed(() => {
 
 const mergePreviewLines = computed(() => {
   const messages = payload.value?.messages;
-  if (!Array.isArray(messages)) {
-    return [];
-  }
+  if (!Array.isArray(messages)) return [];
   return messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`);
@@ -72,9 +68,7 @@ const mergePreviewLines = computed(() => {
 
 const fallbackText = computed(() => {
   const raw = props.content || '';
-  if (!raw) {
-    return '';
-  }
+  if (!raw) return '';
   try {
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object' && parsed.content) {
@@ -98,9 +92,7 @@ const groupTipText = computed(() =>
 
 const rtcCallTipText = computed(() => {
   const rtcPayload = parseRtcCallPayload(props.content);
-  if (!rtcPayload) {
-    return '';
-  }
+  if (!rtcPayload) return '';
   const mediaLabel =
     rtcPayload.mediaType === ImRtcCallMediaType.VIDEO ? '视频' : '语音';
   if (props.type === ImContentType.RTC_CALL_START) {

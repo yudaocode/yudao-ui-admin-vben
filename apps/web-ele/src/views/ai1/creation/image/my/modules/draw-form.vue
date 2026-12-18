@@ -90,9 +90,7 @@ function getRatioText(size: string) {
 /** 参考图：单张上传时组件返回字符串，统一为数组 */
 function getReferenceImageUrls(): string[] {
   const value: string | string[] = formData.value.referenceImageUrls;
-  if (!value) {
-    return [];
-  }
+  if (!value) return [];
   return (Array.isArray(value) ? value : [value]).filter(Boolean);
 }
 

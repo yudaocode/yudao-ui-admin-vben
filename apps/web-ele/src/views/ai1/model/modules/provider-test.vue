@@ -26,9 +26,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 发起连通测试
     const data = modalApi.getData() as undefined | { id: number; name: string };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     providerName.value = data.name;
     modalApi.lock();
     try {

@@ -31,9 +31,7 @@ const props = {
 };
 
 function getSlot(slots: Slots, slot: string, data?: any) {
-  if (!slots || !Reflect.has(slots, slot)) {
-    return null;
-  }
+  if (!slots || !Reflect.has(slots, slot)) return null;
   if (!isFunction(slots[slot])) {
     console.error(`${slot} is not a function!`);
     return null;
@@ -76,9 +74,7 @@ export default defineComponent({
       labelMinWidth,
       labelStyle,
     }: DescriptionItemSchema) {
-      if (!labelStyle && !labelMinWidth) {
-        return label;
-      }
+      if (!labelStyle && !labelMinWidth) return label;
 
       const labelStyles: CSSProperties = {
         ...labelStyle,
@@ -90,22 +86,16 @@ export default defineComponent({
     function renderItem() {
       const { data, schema } = unref(getProps);
       // 弹窗关闭等场景会先清空 data，此时不渲染描述项，避免 show、render、slot 访问空数据
-      if (!data) {
-        return [];
-      }
+      if (!data) return [];
       return unref(schema)
         .map((item) => {
           const { contentMinWidth, field, render, show, span } = item;
 
-          if (show && isFunction(show) && !show(data)) {
-            return null;
-          }
+          if (show && isFunction(show) && !show(data)) return null;
 
           function getContent() {
             const _data = unref(getProps)?.data;
-            if (!_data) {
-              return null;
-            }
+            if (!_data) return null;
             const getField = field.includes('.')
               ? (getNestedValue(_data, field) ?? get(_data, field))
               : get(_data, field);

@@ -121,9 +121,7 @@ watch(
 watch(
   selectedComponent,
   (val: any) => {
-    if (!val || selectedComponentIndex.value === -1) {
-      return;
-    }
+    if (!val || selectedComponentIndex.value === -1) return;
     // 如果是基础设置页，默认选中的索引改成 -1，为了防止删除组件后切换到此页导致报错
     // https://gitee.com/yudaocode/yudao-ui-admin-vue3/pulls/792
     if (props.showTabBar) {
@@ -177,9 +175,7 @@ watch(
 
 /** 处理页面选中：显示属性表单 */
 function handlePageSelected(event: any) {
-  if (!props.showPageConfig) {
-    return;
-  }
+  if (!props.showPageConfig) return;
   // 配置了样式 page-prop-area 的元素，才显示页面设置
   if (event?.target?.classList?.contains('page-prop-area')) {
     handleComponentSelected(unref(pageConfigComponent));
@@ -236,9 +232,7 @@ function swapComponent(oldIndex: number, newIndex: number) {
 /** 移动组件（上移、下移） */
 function handleMoveComponent(index: number, direction: number) {
   const newIndex = index + direction;
-  if (newIndex < 0 || newIndex >= pageComponents.value.length) {
-    return;
-  }
+  if (newIndex < 0 || newIndex >= pageComponents.value.length) return;
   swapComponent(index, newIndex);
 }
 

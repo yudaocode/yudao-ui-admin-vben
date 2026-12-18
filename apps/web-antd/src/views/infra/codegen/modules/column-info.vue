@@ -39,16 +39,12 @@ const dictTypeOptions = ref<DictTypeSimpleRespVO[]>([]);
 
 /** 字典类型过滤：支持 type 或 name，忽略大小写 */
 function filterDictTypeOption(input: string, option: any) {
-  if (!option?.key) {
-    return false;
-  }
+  if (!option?.key) return false;
   const searchValue = input.toLowerCase();
   const dictType = dictTypeOptions.value.find(
     (item) => item.type === option.key,
   );
-  if (!dictType) {
-    return false;
-  }
+  if (!dictType) return false;
   return (
     dictType.type.toLowerCase().includes(searchValue) ||
     dictType.name.toLowerCase().includes(searchValue)
@@ -59,9 +55,7 @@ function filterDictTypeOption(input: string, option: any) {
 watch(
   () => props.columns,
   async (columns) => {
-    if (!columns) {
-      return;
-    }
+    if (!columns) return;
     await nextTick();
     gridApi.grid?.loadData(columns);
   },

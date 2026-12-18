@@ -27,9 +27,7 @@ const formType = ref<FormType>('create');
 const subTabsName = ref('productSalesLine'); // 当前子表页签
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看客户';
-  }
+  if (formType.value === 'detail') return '查看客户';
   return formType.value === 'update' ? '编辑客户' : '新增客户';
 });
 const formData = ref<Partial<MesMdClientRespVO>>();

@@ -84,9 +84,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as { id?: number; planId: number };
     planId.value = data.planId;
     formId.value = data.id;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       const param = await getStockTakingPlanParam(data.id);

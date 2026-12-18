@@ -100,9 +100,7 @@ function handleRowRemove(index: number) {
 /** 移动档位 */
 function handleRowMove(index: number, offset: number) {
   const target = index + offset;
-  if (target < 0 || target >= value.value.rows.length) {
-    return;
-  }
+  if (target < 0 || target >= value.value.rows.length) return;
   const rows = [...value.value.rows];
   [rows[index], rows[target]] = [rows[target]!, rows[index]!];
   updateRows(rows);

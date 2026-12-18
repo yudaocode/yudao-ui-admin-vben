@@ -27,9 +27,7 @@ export type FormType = 'create' | 'detail' | 'update';
 
 /** 把不合格品数量同步为工废 + 料废 + 其他废品之和 */
 function syncUnqualified(formApi?: VbenFormApi) {
-  if (!formApi) {
-    return;
-  }
+  if (!formApi) return;
   void (async () => {
     const values = await formApi.getValues();
     const next =

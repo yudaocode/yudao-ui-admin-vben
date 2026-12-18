@@ -24,9 +24,7 @@ export async function refreshGridRelatedData() {
 
 /** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空。后端未设置的键返回 null */
 function formatSceneParams(params?: AiWriteSceneParams | null) {
-  if (!params) {
-    return '';
-  }
+  if (!params) return '';
   const language = (value?: number) =>
     getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value);
   const isSet = (value: unknown) => value !== null && value !== undefined;
@@ -36,9 +34,7 @@ function formatSceneParams(params?: AiWriteSceneParams | null) {
     onLabel: string,
     offLabel: string,
   ) => {
-    if (!isSet(value)) {
-      return '';
-    }
+    if (!isSet(value)) return '';
     return value ? onLabel : offLabel;
   };
   return [

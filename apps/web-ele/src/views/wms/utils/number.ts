@@ -15,16 +15,10 @@ function isNullOrUndefined(value: unknown) {
 }
 
 function toFiniteDecimal(value: DecimalValue) {
-  if (isNullOrUndefined(value)) {
-    return undefined;
-  }
-  if (typeof value === 'string' && value.trim() === '') {
-    return undefined;
-  }
+  if (isNullOrUndefined(value)) return undefined;
+  if (typeof value === 'string' && value.trim() === '') return undefined;
   const decimalValue = typeof value === 'string' ? Number(value) : value;
-  if (!Number.isFinite(decimalValue)) {
-    return undefined;
-  }
+  if (!Number.isFinite(decimalValue)) return undefined;
   return decimalValue;
 }
 

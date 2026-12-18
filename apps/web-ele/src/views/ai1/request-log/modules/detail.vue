@@ -43,9 +43,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       return;
     }
     const data = drawerApi.getData() as { id: number };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     drawerApi.lock();
     try {
       detailData.value = await getRequestLog(data.id);

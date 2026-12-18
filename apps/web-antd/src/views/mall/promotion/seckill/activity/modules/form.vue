@@ -100,9 +100,7 @@ async function getSpuDetails(
   products?: SeckillProductRespVO[],
 ) {
   const res = await getSpuDetail(spuId);
-  if (!res) {
-    return;
-  }
+  if (!res) return;
 
   spuList.value = [];
 

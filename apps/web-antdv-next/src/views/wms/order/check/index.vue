@@ -117,13 +117,9 @@ function getExpandedDetails(row: WmsCheckOrderRespVO) {
 
 /** 展开列表行时懒加载盘库明细 */
 async function handleExpandChange(row: WmsCheckOrderRespVO, expanded: boolean) {
-  if (!expanded) {
-    return;
-  }
+  if (!expanded) return;
   const key = row.id;
-  if (isUndefined(key)) {
-    return;
-  }
+  if (isUndefined(key)) return;
   Reflect.deleteProperty(detailMap, key);
   detailMap[key] = await getCheckOrderDetailListByOrderId(key);
 }
@@ -140,26 +136,16 @@ function canDeleteCheckOrder(status?: number) {
 
 /** 获取修改按钮禁用提示 */
 function getCheckOrderUpdateTip(status?: number) {
-  if (canUpdateCheckOrder(status)) {
-    return undefined;
-  }
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已盘库，无法修改';
-  }
-  if (status === OrderStatusEnum.CANCELED) {
-    return '已作废，无法修改';
-  }
+  if (canUpdateCheckOrder(status)) return undefined;
+  if (status === OrderStatusEnum.FINISHED) return '已盘库，无法修改';
+  if (status === OrderStatusEnum.CANCELED) return '已作废，无法修改';
   return '当前状态无法修改';
 }
 
 /** 获取删除按钮禁用提示 */
 function getCheckOrderDeleteTip(status?: number) {
-  if (canDeleteCheckOrder(status)) {
-    return undefined;
-  }
-  if (status === OrderStatusEnum.FINISHED) {
-    return '已盘库，无法删除';
-  }
+  if (canDeleteCheckOrder(status)) return undefined;
+  if (status === OrderStatusEnum.FINISHED) return '已盘库，无法删除';
   return '当前状态无法删除';
 }
 

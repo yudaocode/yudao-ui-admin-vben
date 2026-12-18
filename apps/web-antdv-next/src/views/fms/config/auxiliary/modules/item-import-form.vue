@@ -54,9 +54,7 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as {
       accountSetId: number;
       auxiliaryType: FmsAuxiliaryTypeRespVO;
@@ -75,9 +73,7 @@ function beforeUpload(uploadFile: File) {
 
 /** 下载导入模板 */
 async function downloadTemplate() {
-  if (!auxiliaryType.value?.type) {
-    return;
-  }
+  if (!auxiliaryType.value?.type) return;
   templateLoading.value = true;
   try {
     const data = await getAuxiliaryItemImportTemplate(auxiliaryType.value.type);

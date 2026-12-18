@@ -192,9 +192,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'status',
       label: '音乐状态',
       render: (val, data) => {
-        if (val === undefined || val === null) {
-          return '-';
-        }
+        if (val === undefined || val === null) return '-';
         return h('span', [
           h(DictTag, { type: DICT_TYPE.AI_MUSIC_STATUS, value: val }),
           isAiMusicRunning(val)
@@ -250,9 +248,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'refMusicId',
       label: '来源作品',
       render: (val, data) => {
-        if (!val) {
-          return '-';
-        }
+        if (!val) return '-';
         const extendSeconds = data?.extendSeconds;
         return extendSeconds === undefined || extendSeconds === null
           ? String(val)
@@ -288,9 +284,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       label: '描述 / 风格',
       span: 2,
       render: (_val, data) => {
-        if (!data?.prompt && !data?.tags) {
-          return '-';
-        }
+        if (!data?.prompt && !data?.tags) return '-';
         return h('div', [
           data.prompt ? h('div', data.prompt) : null,
           data.tags ? h('div', data.tags) : null,

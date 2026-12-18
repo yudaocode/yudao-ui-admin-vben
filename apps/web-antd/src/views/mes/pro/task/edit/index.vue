@@ -28,9 +28,7 @@ function handleTaskUpdate(change: any) {
 
 /** 批量保存 */
 async function handleSave() {
-  if (pendingChanges.value.size === 0) {
-    return;
-  }
+  if (pendingChanges.value.size === 0) return;
   submitting.value = true;
   try {
     const changes = [...pendingChanges.value.values()];

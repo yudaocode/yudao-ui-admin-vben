@@ -26,9 +26,7 @@ const unitOptions = computed(() =>
 
 /** 单位下拉变化时，拆出 unitName 与 unit 回写 */
 function unitChange(unitSpecs: any) {
-  if (!unitSpecs) {
-    return;
-  }
+  if (!unitSpecs) return;
   const [unitName, unit] = String(unitSpecs).split('-');
   dataSpecs.value.unitName = unitName;
   dataSpecs.value.unit = unit;

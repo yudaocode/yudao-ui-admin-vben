@@ -156,9 +156,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 /** 打开选择弹窗，重置搜索条件和页码，恢复当前申请选择 */
 async function openSelect() {
-  if (props.disabled) {
-    return;
-  }
+  if (props.disabled) return;
   selectedRow.value = selectedItem.value;
   open.value = true;
   await nextTick();

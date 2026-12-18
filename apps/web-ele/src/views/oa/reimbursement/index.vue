@@ -52,9 +52,7 @@ function handleDetail(row: OaReimbursementRespVO) {
 
 /** 查看审批进度 */
 function handleProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) {
-    return;
-  }
+  if (!processInstanceId) return;
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },

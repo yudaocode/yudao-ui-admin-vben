@@ -29,9 +29,7 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看仓库';
-  }
+  if (formType.value === 'detail') return '查看仓库';
   return formType.value === 'update' ? '编辑仓库' : '新增仓库';
 });
 
@@ -54,9 +52,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.WAREHOUSE,
@@ -73,9 +69,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmWarehouseSaveReqVO;
@@ -101,9 +95,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(formType.value, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getWarehouse(data.id);

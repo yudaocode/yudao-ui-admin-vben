@@ -88,9 +88,7 @@ function getWebPageCount(item: AiSessionMessageItem) {
  * 之前已结束的回复不受后续轮次影响
  */
 function isSourceReady(item: AiSessionMessageItem) {
-  if (item.status === AiSessionMessageStatusEnum.GENERATING) {
-    return false;
-  }
+  if (item.status === AiSessionMessageStatusEnum.GENERATING) return false;
   return !(props.streaming && lastMessage.value?.id === item.id);
 }
 
@@ -109,9 +107,7 @@ function canRegenerate(item: AiSessionMessageItem) {
   ) {
     return false;
   }
-  if (item.status === AiSessionMessageStatusEnum.GENERATING) {
-    return false;
-  }
+  if (item.status === AiSessionMessageStatusEnum.GENERATING) return false;
   return lastMessage.value?.id === item.id;
 }
 
@@ -160,18 +156,14 @@ function hasVisiblePart(item: AiSessionMessageItem) {
 /** 滚动时，计算是否贴近底部 */
 function handleScroll() {
   const el = scrollRef.value;
-  if (!el) {
-    return;
-  }
+  if (!el) return;
   nearBottom.value = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
 }
 
 /** 平滑滚动到底部：每帧按最新高度计算，滚动期间内容增长（如续传重放）也能到底 */
 function smoothScrollToBottom(el: HTMLElement) {
   const startTop = el.scrollTop;
-  if (el.scrollHeight - el.clientHeight - startTop <= 0) {
-    return;
-  }
+  if (el.scrollHeight - el.clientHeight - startTop <= 0) return;
   const duration = 260;
   const startTime = performance.now();
   const easeOutCubic = (progress: number) => 1 - (1 - progress) ** 3;
@@ -190,9 +182,7 @@ function smoothScrollToBottom(el: HTMLElement) {
 async function scrollToBottom(force = false) {
   await nextTick();
   const el = scrollRef.value;
-  if (!el || (!force && !nearBottom.value)) {
-    return;
-  }
+  if (!el || (!force && !nearBottom.value)) return;
   if (force) {
     smoothScrollToBottom(el);
   } else {

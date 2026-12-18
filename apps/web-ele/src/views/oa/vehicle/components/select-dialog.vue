@@ -154,9 +154,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 /** 恢复已选车辆的行选中，仅当该车位于当前页 */
 async function applyPreSelection() {
   const id = selectedItem.value?.id;
-  if (id === undefined) {
-    return;
-  }
+  if (id === undefined) return;
   const rows = gridApi.grid.getData() as OaVehicleRespVO[];
   const row = rows.find((item) => item.id === id);
   if (row) {
@@ -185,9 +183,7 @@ function closeDialog() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selectedItem.value) {
-    return;
-  }
+  if (!selectedItem.value) return;
   emit('selected', selectedItem.value);
   open.value = false;
 }

@@ -67,9 +67,7 @@ const processing = ref(false);
 /** 同意申请：互斥锁 + 状态二次校验，避免并发 / 服务端已处理后再次提交 */
 async function handleAgree() {
   const requestId = props.request.id;
-  if (processing.value) {
-    return;
-  }
+  if (processing.value) return;
   if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
     return;
   }
@@ -89,9 +87,7 @@ async function handleAgree() {
 /** 拒绝申请：弹 prompt 收集可选拒绝理由（点取消则中止），随后调 store 落库 + 提示 */
 async function handleRefuse() {
   const requestId = props.request.id;
-  if (processing.value) {
-    return;
-  }
+  if (processing.value) return;
   if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
     return;
   }
@@ -100,9 +96,7 @@ async function handleRefuse() {
   try {
     const result = await prompt<string>({
       beforeClose(scope) {
-        if (!scope.isConfirm) {
-          return;
-        }
+        if (!scope.isConfirm) return;
         if ((scope.value || '').length > 255) {
           message.error('最多 255 个字符');
           return false;
@@ -127,9 +121,7 @@ async function handleRefuse() {
     return;
   }
   // 2. prompt 期间状态可能被跨端改成 AGREED / REFUSED，再校验一次避免重复提交
-  if (processing.value) {
-    return;
-  }
+  if (processing.value) return;
   if (props.request.handleResult !== ImFriendRequestHandleResult.UNHANDLED) {
     return;
   }

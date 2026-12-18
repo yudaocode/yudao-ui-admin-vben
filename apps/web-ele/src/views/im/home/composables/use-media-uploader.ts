@@ -282,13 +282,9 @@ export const useMediaUploader = () => {
   ) => {
     let lastPercent = -1;
     return (event: UploadProgressEvent): void => {
-      if (!event.total) {
-        return;
-      }
+      if (!event.total) return;
       const percent = Math.round((event.loaded / event.total) * 100);
-      if (percent === lastPercent) {
-        return;
-      }
+      if (percent === lastPercent) return;
       lastPercent = percent;
       messageStore.patchMessage(
         conversation.type,
@@ -378,9 +374,7 @@ export const useMediaUploader = () => {
         buildContent,
         existingClientMessageId: opts.existingClientMessageId,
       });
-      if (!placeholder) {
-        return '';
-      }
+      if (!placeholder) return '';
     } catch (error) {
       console.error('[IM] 媒体消息占位写入失败', error);
       message.warning('消息保存失败，请重试');

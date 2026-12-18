@@ -76,9 +76,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({
       schema: useBomFormSchema(!data.id, data.productId, formApi),
     });
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getWorkOrderBom(data.id);

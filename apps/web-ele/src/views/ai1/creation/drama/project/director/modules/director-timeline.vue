@@ -72,9 +72,7 @@ const drag = ref<{
   x: number;
 }>(); // 拖动关键帧：移动，按住 Alt 复制
 function handleKeyDown(event: PointerEvent, id: string, from: number) {
-  if (props.playing) {
-    return;
-  }
+  if (props.playing) return;
   const target = event.currentTarget as HTMLElement;
   const rect = target.parentElement!.getBoundingClientRect();
   target.setPointerCapture(event.pointerId);
@@ -89,9 +87,7 @@ function handleKeyDown(event: PointerEvent, id: string, from: number) {
 }
 
 function handleKeyMove(event: PointerEvent) {
-  if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
-    return;
-  }
+  if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) return;
   const to = Math.round(
     ((event.clientX - drag.value.left) / drag.value.width) * end.value,
   );
@@ -100,9 +96,7 @@ function handleKeyMove(event: PointerEvent) {
 
 function handleKeyUp(event: PointerEvent) {
   const value = drag.value;
-  if (!value) {
-    return;
-  }
+  if (!value) return;
   drag.value = undefined;
   if (value.to === value.from) {
     emit('select', value.id);

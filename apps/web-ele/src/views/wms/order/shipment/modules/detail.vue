@@ -44,9 +44,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       const order = await getShipmentOrder(data.id);

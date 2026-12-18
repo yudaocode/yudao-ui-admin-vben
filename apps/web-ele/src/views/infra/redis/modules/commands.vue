@@ -16,9 +16,7 @@ const { renderEcharts } = useEcharts(chartRef);
 
 /** 渲染命令统计图表 */
 function renderCommandStats() {
-  if (!props.redisData?.commandStats) {
-    return;
-  }
+  if (!props.redisData?.commandStats) return;
 
   // 处理数据
   const commandStats = [] as any[];

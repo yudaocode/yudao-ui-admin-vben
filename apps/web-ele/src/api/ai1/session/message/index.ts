@@ -290,9 +290,7 @@ export async function sendSessionMessageStream(
   controller: AbortController,
   handlers: SessionStreamHandlers,
 ) {
-  if (controller.signal.aborted) {
-    return;
-  }
+  if (controller.signal.aborted) return;
   return await openSessionStream(
     '/ai1/session/message/send-stream',
     data,

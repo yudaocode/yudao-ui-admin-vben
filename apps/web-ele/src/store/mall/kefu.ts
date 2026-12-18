@@ -46,9 +46,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
     },
     /** 更新会话缓存已读 */
     async updateConversationStatus(conversationId: number) {
-      if (isEmpty(this.conversationList)) {
-        return;
-      }
+      if (isEmpty(this.conversationList)) return;
       const conversationList = this
         .conversationList as KeFuConversationRespVO[];
       const conversation = conversationList.find(
@@ -58,9 +56,7 @@ export const useMallKefuStore = defineStore('mall-kefu', {
     },
     /** 更新会话缓存 */
     async updateConversation(conversationId: number) {
-      if (isEmpty(this.conversationList)) {
-        return;
-      }
+      if (isEmpty(this.conversationList)) return;
 
       const conversation = await getConversation(conversationId);
       this.deleteConversation(conversationId);

@@ -109,9 +109,7 @@ function getChipClass(active: boolean) {
 
 /** 上传组件：单张时返回字符串，统一为数组 */
 function toUrls(value: string | string[]): string[] {
-  if (!value) {
-    return [];
-  }
+  if (!value) return [];
   return (Array.isArray(value) ? value : [value]).filter(Boolean);
 }
 

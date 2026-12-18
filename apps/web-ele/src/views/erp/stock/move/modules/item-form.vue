@@ -69,9 +69,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(
   () => props.items,
   async (items) => {
-    if (!items) {
-      return;
-    }
+    if (!items) return;
     items.forEach((item) => initRow(item));
     tableData.value = [...items];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
@@ -116,9 +114,7 @@ function handleRemove(row: StockMoveItemRow) {
 /** 处理调出仓库变更 */
 async function handleFromWarehouseChange(warehouseId: any, row: any) {
   const warehouse = warehouseOptions.value.find((w) => w.id === warehouseId);
-  if (!warehouse) {
-    return;
-  }
+  if (!warehouse) return;
   row.fromWarehouseId = warehouseId;
   // 如果已选择产品，重新获取库存
   if (row.productId) {
@@ -130,9 +126,7 @@ async function handleFromWarehouseChange(warehouseId: any, row: any) {
 /** 处理调入仓库变更 */
 async function handleToWarehouseChange(warehouseId: any, row: any) {
   const warehouse = warehouseOptions.value.find((w) => w.id === warehouseId);
-  if (!warehouse) {
-    return;
-  }
+  if (!warehouse) return;
   row.toWarehouseId = warehouseId;
   handleRowChange(row);
 }
@@ -140,9 +134,7 @@ async function handleToWarehouseChange(warehouseId: any, row: any) {
 /** 处理产品变更 */
 async function handleProductChange(productId: any, row: any) {
   const product = productOptions.value.find((p) => p.id === productId);
-  if (!product) {
-    return;
-  }
+  if (!product) return;
   row.productId = productId;
   row.productUnitId = product.unitId;
   row.productBarCode = product.barCode;

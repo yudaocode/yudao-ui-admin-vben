@@ -274,15 +274,11 @@ async function createDoc(snapshot: null | Record<string, any>) {
       } else {
         releaseStyle = release;
       }
-      if (unmounted) {
-        return false;
-      }
+      if (unmounted) return false;
     }
     runtime = await loadUniverDocsWorkbench();
     runtimeVersion.value = runtime.RUNTIME.version;
-    if (signal.aborted || unmounted || !containerRef.value) {
-      return false;
-    }
+    if (signal.aborted || unmounted || !containerRef.value) return false;
     // 2. 挂到新的子节点上；创建失败时移除节点
     const element = document.createElement('div');
     element.style.cssText = 'width:100%;height:100%';
@@ -353,9 +349,7 @@ async function design() {
     message.error('报表内容格式不正确，无法加载');
     return;
   }
-  if (!(await createDoc(snapshot))) {
-    return;
-  }
+  if (!(await createDoc(snapshot))) return;
   loaded.value = true;
   savedSetParam = parseSetParam(data.setParam);
   try {
@@ -384,9 +378,7 @@ async function design() {
 
 /** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) {
-    return;
-  }
+  if (dataSet.value.some((item) => item.code === code)) return;
   dataSet.value.push({ code, name: code, type: '', unavailable: true });
 }
 
@@ -417,9 +409,7 @@ function handleSelection(value: AjWordSelection) {
 /** 写回当前行的明细行配置；关闭时清除 */
 function applyRowLoop() {
   const row = activeRow.value;
-  if (!row || !handle) {
-    return;
-  }
+  if (!row || !handle) return;
   if (rowForm.enabled && !rowForm.listKey) {
     message.warning('请先加入数据集，再设置明细行');
     rowForm.enabled = false;
@@ -463,9 +453,7 @@ async function uploadWord(evt: Event) {
   const file = input.files?.[0];
   // 清空 input，同一个文件可以再次选择
   input.value = '';
-  if (!file) {
-    return;
-  }
+  if (!file) return;
   if (file.name.split('.').pop()?.toLowerCase() !== 'docx') {
     message.error('只支持上传 docx 文件');
     return;
@@ -493,9 +481,7 @@ async function uploadWord(evt: Event) {
       message.error('读取 docx 文件内容失败');
       return;
     }
-    if (!(await createDoc(snapshot))) {
-      return;
-    }
+    if (!(await createDoc(snapshot))) return;
     const via = mode === IO_MODE.BROWSER ? '浏览器处理' : '服务端处理';
     if (warnings.length > 0) {
       showImportWarnings(via, warnings);
@@ -549,9 +535,7 @@ async function fetchDataSet(setCode: string) {
 
 /** 加入取到的数据集；已加入的不重复加 */
 function pushDataSet(data: AjDataSetCodeRespVO) {
-  if (dataSet.value.some((item) => item.code === data.code)) {
-    return;
-  }
+  if (dataSet.value.some((item) => item.code === data.code)) return;
   dataSet.value.push(data);
 }
 
@@ -563,9 +547,7 @@ async function confirmRemoveDataSet(target: BoundDataSet) {
     () => true,
     () => false,
   );
-  if (!confirmed) {
-    return;
-  }
+  if (!confirmed) return;
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code);
 }
 
@@ -589,9 +571,7 @@ async function save() {
     message.warning('数据集还在加载，加载完成后再保存');
     return;
   }
-  if (saving.value) {
-    return;
-  }
+  if (saving.value) return;
   saving.value = true;
   try {
     const snapshot = handle.save();
@@ -631,9 +611,7 @@ async function save() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) {
-    return;
-  }
+  if (!hasDesignPermission) return;
   await loadDataSetOptions();
   await design();
 });

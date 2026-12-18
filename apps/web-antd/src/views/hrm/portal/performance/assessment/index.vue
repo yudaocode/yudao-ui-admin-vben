@@ -200,9 +200,7 @@ function openDetail(row: HrmPerformanceAssessmentRespVO) {
 
 /** 确认绩效结果 */
 async function confirmResult(id?: number) {
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   try {
     await confirm('确认当前绩效结果？确认后将进入后续流程。');
     await confirmPerformanceAssessmentResult({
@@ -313,22 +311,16 @@ function handleStatusTabChange() {
 onMounted(async () => {
   accessible.value = await checkHrmPortalAccess(router);
   initialized.value = true;
-  if (!accessible.value) {
-    return;
-  }
+  if (!accessible.value) return;
   await nextTick();
   await loadData();
 });
 
 /** 页面激活时刷新绩效任务 */
 onActivated(async () => {
-  if (!initialized.value) {
-    return;
-  }
+  if (!initialized.value) return;
   accessible.value = await checkHrmPortalAccess(router);
-  if (!accessible.value) {
-    return;
-  }
+  if (!accessible.value) return;
   await nextTick();
   await loadData();
 });

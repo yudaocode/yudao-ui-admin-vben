@@ -226,9 +226,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { id?: number };
     modalApi.setState({ title: `${data.id ? '编辑' : '新增'}知识库模板` });
     documents.value = [];

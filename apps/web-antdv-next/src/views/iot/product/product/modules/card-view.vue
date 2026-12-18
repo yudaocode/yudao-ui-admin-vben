@@ -61,9 +61,7 @@ function getCategoryName(item: any) {
 
 /** 是否按图片 URL 渲染产品图标 */
 function isImageIcon(icon?: string) {
-  if (!icon) {
-    return true;
-  }
+  if (!icon) return true;
   return isHttpUrl(icon);
 }
 

@@ -114,15 +114,11 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     // 高级表单：先单独校验，再做经纬度成对填写的跨字段检查
     if (advancedFormApi.isMounted) {
       const { valid: advancedValid } = await advancedFormApi.validate();
-      if (!advancedValid) {
-        return;
-      }
+      if (!advancedValid) return;
       const advValues = await advancedFormApi.getValues();
       const hasLongitude =
         advValues.longitude !== undefined &&
@@ -164,9 +160,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as IotDeviceRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     // 编辑模式：加载数据
     modalApi.lock();
     try {

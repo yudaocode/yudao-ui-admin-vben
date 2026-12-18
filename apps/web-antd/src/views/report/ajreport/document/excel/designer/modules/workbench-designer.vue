@@ -208,9 +208,7 @@ function onBlocked(info: UniverWorkbenchBlocked) {
 
 /** 改用经典设计器（同一路由，带 designer=classic，整页打开以免两个表格组件同时在页面里）；保存、导入进行中不切换，同按钮 */
 function openClassic() {
-  if (busy.value) {
-    return;
-  }
+  if (busy.value) return;
   const href = router.resolve({
     path: route.path,
     query: { ...route.query, designer: 'classic' },
@@ -288,9 +286,7 @@ async function design() {
 
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) {
-    return;
-  }
+  if (dataSet.value.some((item) => item.code === code)) return;
   dataSet.value.push({ code, name: code, type: '', unavailable: true });
 }
 
@@ -311,9 +307,7 @@ async function applyImport(snapshot: Record<string, any>): Promise<boolean> {
   } catch {
     previous = null;
   }
-  if (await createSheet(snapshot)) {
-    return true;
-  }
+  if (await createSheet(snapshot)) return true;
   if (previous && (await createSheet(previous))) {
     message.error('导入的工作簿没能显示出来，已恢复导入前的内容');
   }
@@ -334,9 +328,7 @@ async function loadDataSetOptions() {
  * 工作台未就绪、导入进行中（解析、挂载）不保存，同按钮；保存前检查 AJ 合同（checkContract），有问题时不保存
  */
 async function save() {
-  if (saving.value || importing.value || !ready.value) {
-    return;
-  }
+  if (saving.value || importing.value || !ready.value) return;
   if (!reportCode || !reportId || excelVersion == null) {
     message.error('表格没有加载成功，不能保存');
     return;
@@ -415,12 +407,8 @@ async function addDataSet(setCode: string) {
   } catch {
     return false;
   }
-  if (!data) {
-    return false;
-  }
-  if (dataSet.value.some((item) => item.code === data.code)) {
-    return true;
-  }
+  if (!data) return false;
+  if (dataSet.value.some((item) => item.code === data.code)) return true;
   dataSet.value.push(data);
   return true;
 }
@@ -444,9 +432,7 @@ function openViewConfig() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) {
-    return;
-  }
+  if (!hasDesignPermission) return;
   await loadDataSetOptions();
   await design();
 });

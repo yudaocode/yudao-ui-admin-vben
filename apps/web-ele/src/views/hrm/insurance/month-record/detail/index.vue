@@ -170,9 +170,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 });
 
 async function handleStop(ids: number[]) {
-  if (!editable.value || ids.length === 0) {
-    return;
-  }
+  if (!editable.value || ids.length === 0) return;
   try {
     await confirm({
       content: `确认停止选中的 ${ids.length} 名员工参保吗？`,

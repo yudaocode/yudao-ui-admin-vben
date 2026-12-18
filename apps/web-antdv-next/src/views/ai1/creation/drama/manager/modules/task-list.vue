@@ -47,9 +47,7 @@ const modelsPromise = getSimpleModelList()
 
 /** 按编号查找模型名 */
 function getModelName(modelId?: number) {
-  if (!modelId) {
-    return '-';
-  }
+  if (!modelId) return '-';
   return models.value.find((item) => item.id === modelId)?.name || modelId;
 }
 

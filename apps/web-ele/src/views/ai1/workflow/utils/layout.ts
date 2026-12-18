@@ -61,12 +61,8 @@ const layoutGroup = (
   const visiting = new Set<string>();
   const layerOf = (id: string): number => {
     const known = layers.get(id);
-    if (known !== undefined) {
-      return known;
-    }
-    if (visiting.has(id)) {
-      return -1;
-    }
+    if (known !== undefined) return known;
+    if (visiting.has(id)) return -1;
     visiting.add(id);
     let layer = 0;
     (incoming.get(id) || []).forEach((source) => {

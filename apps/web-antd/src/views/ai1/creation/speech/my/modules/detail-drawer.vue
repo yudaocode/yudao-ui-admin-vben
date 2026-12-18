@@ -48,9 +48,7 @@ const detail = ref<AiSpeechRespVO>();
 
 /** 状态的标签颜色 */
 function getStatusTagColor(status?: number) {
-  if (status === AiSpeechStatusEnum.SUCCESS) {
-    return 'success';
-  }
+  if (status === AiSpeechStatusEnum.SUCCESS) return 'success';
   return status === AiSpeechStatusEnum.FAIL ? 'error' : 'processing';
 }
 
@@ -78,9 +76,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
     // 加载数据：只能查看本人的语音
     const data = drawerApi.getData() as { id: number };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     targetId = data.id;
     drawerApi.lock();
     try {
@@ -115,9 +111,7 @@ function handleAgain() {
 const { copy, isSupported } = useClipboard({ legacy: true });
 /** 复制朗读文本 */
 async function handleCopyText() {
-  if (!detail.value) {
-    return;
-  }
+  if (!detail.value) return;
   if (!isSupported.value) {
     message.error('复制失败');
     return;

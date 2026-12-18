@@ -194,9 +194,7 @@ function createHttpConfig(): HttpConfig {
 
 /** HTTP 请求字段转成可编辑的文本：AJ 的 header、body 可能存成 JSON 对象；null、缺失时用默认值 */
 function toHttpText(value: unknown, defaultValue = ''): string {
-  if (value === null || value === undefined) {
-    return defaultValue;
-  }
+  if (value === null || value === undefined) return defaultValue;
   return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
@@ -342,9 +340,7 @@ function buildTestReq(values: Record<string, any>) {
 /** 提交前和测试前的校验：基本信息、参数、转换 */
 async function validateAll(): Promise<boolean> {
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return false;
-  }
+  if (!valid) return false;
   const names = new Set<string>();
   for (const [index, row] of params.value.entries()) {
     const name = row.name.trim();
@@ -399,9 +395,7 @@ async function isTestedConfig(): Promise<boolean> {
 
 /** 测试预览：切到该页签时调用；上一次测试返回前不重复发起 */
 async function runTest() {
-  if (testing.value) {
-    return;
-  }
+  if (testing.value) return;
   testing.value = true;
   testedConfig.value = undefined;
   try {
@@ -471,9 +465,7 @@ function buildSampleResult(result: unknown): string | undefined {
       : shorten(row),
   );
   const shortenedJson = JSON.stringify(shortened);
-  if (shortenedJson.length <= AJ_SAMPLE_RESULT_MAX_LENGTH) {
-    return shortenedJson;
-  }
+  if (shortenedJson.length <= AJ_SAMPLE_RESULT_MAX_LENGTH) return shortenedJson;
   // 字段太多：只保留字段名
   return JSON.stringify(
     shortened.map((row: any) =>
@@ -488,9 +480,7 @@ function buildSampleResult(result: unknown): string | undefined {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!(await validateAll())) {
-      return;
-    }
+    if (!(await validateAll())) return;
     if (testing.value) {
       message.warning('测试预览进行中，请稍候');
       return;
@@ -534,9 +524,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     // 新增时指定数据集类型（sql、http）；修改时按 id 取详情
     const data = modalApi.getData() as
       | undefined

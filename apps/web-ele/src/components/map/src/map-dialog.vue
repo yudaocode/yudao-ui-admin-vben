@@ -77,9 +77,7 @@ function handleFrameMessage(event: MessageEvent) {
     return;
   }
   const container = frameWindow.document.querySelector('#map');
-  if (!container) {
-    return;
-  }
+  if (!container) return;
   mapApi = frameWindow.BMapGL;
   initMapInstance(container);
 }
@@ -171,9 +169,7 @@ function handleAddressSelect(value: string) {
 
 /** 添加标记点 */
 function setMarker(lnglat: string[]) {
-  if (!lnglat) {
-    return;
-  }
+  if (!lnglat) return;
 
   if (state.mapMarker !== null) {
     state.map.removeOverlay(state.mapMarker);
@@ -188,13 +184,9 @@ function setMarker(lnglat: string[]) {
 
 /** 经纬度转地址、添加标记点 */
 function regeoCode(lonLat: string) {
-  if (!lonLat) {
-    return;
-  }
+  if (!lonLat) return;
   const lnglat = lonLat.split(',');
-  if (lnglat.length !== 2) {
-    return;
-  }
+  if (lnglat.length !== 2) return;
 
   state.longitude = lnglat[0]!;
   state.latitude = lnglat[1]!;

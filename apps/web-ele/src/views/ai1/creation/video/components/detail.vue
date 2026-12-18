@@ -46,9 +46,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 加载数据：创作页本人可见输入文件；视频生成管理额外展示用户、密钥与服务商任务
     const data = modalApi.getData() as { id: number; scope?: string };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     scope.value = data.scope || 'mine';
     modalApi.setState({ footer: scope.value !== 'admin' });
     loading.value = true;

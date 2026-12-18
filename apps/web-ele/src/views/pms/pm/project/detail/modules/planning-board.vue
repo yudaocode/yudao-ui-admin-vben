@@ -287,9 +287,7 @@ async function handlePlanDrop(
 ) {
   // 获得拖入目标迭代的工作项
   const workItem = iteration.list[event.newIndex];
-  if (!workItem) {
-    return;
-  }
+  if (!workItem) return;
   // 更新所属迭代和迭代内排序
   saving.value = true;
   try {
@@ -311,9 +309,7 @@ async function handlePlanDrop(
 async function handleUnplanDrop(event: { newIndex: number }) {
   // 获得拖回待规划区域的工作项
   const workItem = unplannedWorkItems.value[event.newIndex];
-  if (!workItem) {
-    return;
-  }
+  if (!workItem) return;
   // 清空所属迭代并保存待规划列表排序
   saving.value = true;
   try {

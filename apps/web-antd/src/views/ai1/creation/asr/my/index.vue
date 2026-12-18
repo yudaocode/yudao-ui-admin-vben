@@ -105,9 +105,7 @@ const phase = computed(() => {
 const text = computed(() => record.value?.originalText ?? ''); // 识别结果：识别出的原文
 const resultMeta = computed(() => {
   const current = record.value;
-  if (!current) {
-    return '';
-  }
+  if (!current) return '';
   const duration =
     current.duration === undefined || current.duration === null
       ? ''
@@ -191,9 +189,7 @@ function cancelRecord() {
 
 /** 点击录音：未录音时开始，录音中时停止 */
 async function handleRecord() {
-  if (recordStarting.value || recordStopping.value) {
-    return;
-  }
+  if (recordStarting.value || recordStopping.value) return;
   if (recording.value) {
     await stopRecord();
     return;
@@ -230,9 +226,7 @@ async function handleRecord() {
 async function stopRecord() {
   clearInterval(recordTimer);
   const current = recorder;
-  if (!current) {
-    return;
-  }
+  if (!current) return;
   const session = audioSession;
   recorder = undefined;
   recording.value = false;
@@ -240,9 +234,7 @@ async function stopRecord() {
   try {
     const blob = await current.stop();
     // 转换期间切换了音频、打开了记录或页面离开：丢弃结果（cancelRecord 已复位收尾状态）
-    if (session !== audioSession) {
-      return;
-    }
+    if (session !== audioSession) return;
     recordStopping.value = false;
     setAudio(blob, `录音-${formatDate(new Date(), 'YYYYMMDDHHmmss')}.wav`);
   } catch {
@@ -265,12 +257,8 @@ async function uploadAudio(wav: Blob, audioFileName: string): Promise<string> {
 
 /** 识别：转为 WAV 并上传后提交识别，成功、失败都会生成记录 */
 async function recognize() {
-  if (recording.value || recordStarting.value || recordStopping.value) {
-    return;
-  }
-  if (!audio.value || !model.value) {
-    return;
-  }
+  if (recording.value || recordStarting.value || recordStopping.value) return;
+  if (!audio.value || !model.value) return;
   const currentAudio = audio.value;
   const currentName = audioName.value;
   const currentModel = model.value;
@@ -289,13 +277,9 @@ async function recognize() {
         return;
       }
       // 转换期间切换了音频或打开了记录：不上传
-      if (audio.value !== currentAudio) {
-        return;
-      }
+      if (audio.value !== currentAudio) return;
       const url = await uploadAudio(wav, currentName);
-      if (audio.value !== currentAudio) {
-        return;
-      }
+      if (audio.value !== currentAudio) return;
       fileUrl.value = url;
     }
     // 2. 识别：成功、失败都会生成一条记录
@@ -304,9 +288,7 @@ async function recognize() {
       fileUrl: fileUrl.value,
     });
     // 识别期间切换了音频或打开了记录，不覆盖当前内容
-    if (audio.value !== currentAudio) {
-      return;
-    }
+    if (audio.value !== currentAudio) return;
     record.value = data;
   } catch {
     if (audio.value === currentAudio) {
@@ -371,9 +353,7 @@ function openRecord(item: AiAsrRespVO) {
 
 /** 删除的是当前记录时，结果区回到待识别 */
 function handleDeleted(id: number) {
-  if (record.value?.id !== id) {
-    return;
-  }
+  if (record.value?.id !== id) return;
   resetResult();
   if (!audio.value) {
     audioName.value = '';

@@ -33,9 +33,7 @@ export function getClockText(
   const attendanceTime = isClockIn
     ? attendance?.clockInTime
     : attendance?.clockOutTime;
-  if (!attendanceTime) {
-    return '-';
-  }
+  if (!attendanceTime) return '-';
   const status = isClockIn
     ? attendance?.clockInStatus
     : attendance?.clockOutStatus;

@@ -30,9 +30,7 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看车间';
-  }
+  if (formType.value === 'detail') return '查看车间';
   return formType.value === 'update' ? '编辑车间' : '新增车间';
 });
 const formData = ref<Partial<MesMdWorkshopRespVO>>();
@@ -54,9 +52,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看车间条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.WORKSHOP,

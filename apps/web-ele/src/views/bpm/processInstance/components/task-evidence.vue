@@ -36,9 +36,7 @@ const hasEvidence = computed(
 
 /** 标准化附件列表 */
 function normalizeAttachments(attachments?: null | string | string[]) {
-  if (!attachments) {
-    return [];
-  }
+  if (!attachments) return [];
   const list = Array.isArray(attachments)
     ? attachments
     : String(attachments).split(',');

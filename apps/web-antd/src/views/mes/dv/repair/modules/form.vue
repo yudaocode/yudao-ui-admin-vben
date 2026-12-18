@@ -32,15 +32,9 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看维修工单';
-  }
-  if (formType.value === 'confirm') {
-    return '完成维修';
-  }
-  if (formType.value === 'finish') {
-    return '验收维修';
-  }
+  if (formType.value === 'detail') return '查看维修工单';
+  if (formType.value === 'confirm') return '完成维修';
+  if (formType.value === 'finish') return '验收维修';
   return formType.value === 'update' ? '修改维修工单' : '新增维修工单';
 });
 const formData = ref<MesDvRepairRespVO>();
@@ -189,9 +183,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({
       showConfirmButton: ['create', 'update'].includes(formType.value),
     });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getRepair(data.id);

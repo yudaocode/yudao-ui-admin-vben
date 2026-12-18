@@ -106,9 +106,7 @@ function clearSelected() {
 
 /** 打开用户选择弹窗 */
 function handleClick(event: MouseEvent) {
-  if (props.disabled) {
-    return;
-  }
+  if (props.disabled) return;
   const target = event.target as HTMLElement;
   if (showClear.value && target.closest('.el-input__suffix')) {
     event.stopPropagation();
@@ -123,9 +121,7 @@ function handleClick(event: MouseEvent) {
 
 /** 弹窗选中回调 */
 function handleSelected(rows: UserRespVO[]) {
-  if (rows.length === 0) {
-    return;
-  }
+  if (rows.length === 0) return;
   if (props.multiple) {
     selectedItems.value = rows;
     emit(

@@ -18,9 +18,7 @@ const analyseData = ref<any>();
 
 /** 查询会员概览数据列表 */
 async function loadData(times: [Dayjs, Dayjs]) {
-  if (!times || times.length !== 2) {
-    return;
-  }
+  if (!times || times.length !== 2) return;
   loading.value = true;
   try {
     analyseData.value = await getMemberAnalyse({
@@ -38,9 +36,7 @@ function handleTimeRangeChange(times: [Dayjs, Dayjs]) {
 
 /** 计算环比增长率 */
 function calculateRelativeRate(value?: number, reference?: number) {
-  if (!reference || reference === 0) {
-    return 0;
-  }
+  if (!reference || reference === 0) return 0;
   return (((value || 0) - reference) / reference) * 100;
 }
 </script>

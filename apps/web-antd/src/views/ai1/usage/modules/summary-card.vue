@@ -119,9 +119,7 @@ const cards = computed<
 
 /** 加载汇总 */
 async function loadData() {
-  if (loading.value) {
-    return;
-  }
+  if (loading.value) return;
   loading.value = true;
   error.value = false;
   try {

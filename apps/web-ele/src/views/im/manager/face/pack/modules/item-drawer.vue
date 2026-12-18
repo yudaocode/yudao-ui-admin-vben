@@ -42,9 +42,7 @@ function open(pack: ImFacePackRespVO) {
 
 /** 抽屉打开后查询表情列表 */
 async function handleOpenChange(open: boolean) {
-  if (!open) {
-    return;
-  }
+  if (!open) return;
   await nextTick();
   gridApi.query();
 }

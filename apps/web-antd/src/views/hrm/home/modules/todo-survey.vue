@@ -81,9 +81,7 @@ function goTodo(action: TodoAction) {
     }
     return;
   }
-  if (!canQueryEmployee) {
-    return;
-  }
+  if (!canQueryEmployee) return;
   const employeeFilters = {
     birthday: {
       statusCategory: HrmEmployeeStatusTab.ACTIVE,

@@ -17,9 +17,7 @@ const formConfig = ref<any>({});
 const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData();
     if (!data?.id) return;
     modalApi.lock();

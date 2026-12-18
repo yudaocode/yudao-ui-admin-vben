@@ -31,9 +31,7 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看装箱单';
-  }
+  if (formType.value === 'detail') return '查看装箱单';
   return formType.value === 'update' ? '编辑装箱单' : '新增装箱单';
 });
 
@@ -71,9 +69,7 @@ const [Form, formApi] = useVbenForm({
 /** 提交表单（create/update），新增成功后切换为编辑态以继续维护子表 */
 async function handleSubmit(): Promise<boolean> {
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return false;
-  }
+  if (!valid) return false;
   const data = (await formApi.getValues()) as MesWmPackageSaveReqVO;
   if (formData.value?.id) {
     await updatePackage({ ...data, id: formData.value.id });
@@ -97,18 +93,14 @@ async function handleSubmit(): Promise<boolean> {
 /** 完成装箱单：编辑态有修改时先保存，再调用完成接口 */
 async function handleFinish() {
   const id = formData.value?.id;
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   try {
     await confirm('确认完成该装箱单？完成后将不可编辑。');
   } catch {
     return;
   }
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   modalApi.lock();
   try {
     const current = JSON.stringify(await formApi.getValues());
@@ -136,9 +128,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 提交请求
       const ok = await handleSubmit();
-      if (!ok) {
-        return;
-      }
+      if (!ok) return;
       message.success($t('ui.actionMessage.operationSuccess'));
       emit('success');
     } finally {

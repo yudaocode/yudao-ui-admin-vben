@@ -85,9 +85,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({
       schema: useResultFormSchema(formApi, taskLines, isExecute.value),
     });
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getStockTakingResult(data.id);

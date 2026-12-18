@@ -27,9 +27,7 @@ function getBucketLetter(friend: FriendLite): string {
 
 /** 拼音首字母拼接：「lao zhang」→ 'lz'，支持「输 lz 搜老张」 */
 function pinyinInitials(pinyin?: string): string {
-  if (!pinyin) {
-    return '';
-  }
+  if (!pinyin) return '';
   return pinyin
     .split(' ')
     .map((word) => word.charAt(0))
@@ -81,12 +79,8 @@ export function useFriendBuckets(
     }
     const letters = [...map.keys()].toSorted((a, b) => {
       // '#' 永远排末尾，A-Z 走 localeCompare
-      if (a === '#') {
-        return 1;
-      }
-      if (b === '#') {
-        return -1;
-      }
+      if (a === '#') return 1;
+      if (b === '#') return -1;
       return a.localeCompare(b);
     });
     return letters.map((letter) => ({

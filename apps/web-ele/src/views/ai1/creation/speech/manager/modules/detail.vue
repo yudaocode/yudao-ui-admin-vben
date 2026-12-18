@@ -33,9 +33,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as { id: number };
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       const speech = await getSpeech(data.id);
@@ -61,9 +59,7 @@ const playing = ref(false);
 function togglePlay() {
   const audio = audioRef.value;
   const audioUrl = detailData.value?.audioUrl;
-  if (!audio || !audioUrl) {
-    return;
-  }
+  if (!audio || !audioUrl) return;
   if (playing.value) {
     audio.pause();
     return;

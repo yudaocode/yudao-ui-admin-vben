@@ -127,9 +127,7 @@ function syncSelectedValue(): void {
   // 如果 returnType 是 'name'，需要将名称转换为 ID 用于树选择器显示
   if (props.returnType === 'name') {
     // 只有在 deptList 加载完成后才能进行转换
-    if (deptList.value.length === 0) {
-      return;
-    }
+    if (deptList.value.length === 0) return;
     if (props.multiple && Array.isArray(newValue)) {
       selectedValue.value = (newValue as string[])
         .map((name) => getDeptIdByName(name))
@@ -166,36 +164,26 @@ const designerCtx = inject('designer', null);
 /** 设置默认值（当前用户部门） */
 function setDefaultValue(): void {
   // 仅当 defaultCurrentDept 为 true 时处理
-  if (!props.defaultCurrentDept) {
-    return;
-  }
+  if (!props.defaultCurrentDept) return;
 
   // 表单设计器中不设置动态默认值：否则 emit 出去的值会被设计器双向绑定回写到 rule.value，
   // 随表单设计持久化后，运行时其他用户会拿到这个被污染的固定值，导致默认部门不再跟随当前登录用户。
   // 仅在「运行时」才设置. 不过会导致表单设计器预览时，无法看到默认值
-  if (designerCtx !== null) {
-    return;
-  }
+  if (designerCtx !== null) return;
 
   // 已有预设值则保留（优先级高于默认当前部门）：用于审批回显时保留发起人填写的真实值
-  if (hasValidPresetValue()) {
-    return;
-  }
+  if (hasValidPresetValue()) return;
 
   // 获取当前用户的部门 ID
   const userStore = useUserStore();
   const deptId = userStore.userInfo?.deptId;
   // 处理 deptId 为空或 0 的边界情况
-  if (!deptId || deptId === 0) {
-    return;
-  }
+  if (!deptId || deptId === 0) return;
 
   // 名称模式从已加载的部门列表取名称，取不到（如部门已停用）时不预填
   if (props.returnType === 'name') {
     const name = getDeptNameById(deptId);
-    if (!name) {
-      return;
-    }
+    if (!name) return;
     emit('update:modelValue', props.multiple ? [name] : name);
     return;
   }

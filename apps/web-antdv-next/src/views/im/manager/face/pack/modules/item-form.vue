@@ -54,9 +54,7 @@ async function applyImageSize(url?: string) {
     await formApi.setFieldValue('height', undefined);
     return;
   }
-  if (url === lastUrl.value) {
-    return;
-  }
+  if (url === lastUrl.value) return;
   lastUrl.value = url;
   try {
     const size = await probeManagerImageSize(url);
@@ -96,9 +94,7 @@ const [Modal, modalApi] = useVbenModal<{ id?: number; packId?: number }>({
     const data = modalApi.getData();
     packId.value = data?.packId || 0;
     await formApi.setValues({ packId: packId.value, sort: 0 });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getManagerFacePackItem(data.id);

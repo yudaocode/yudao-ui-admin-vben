@@ -36,9 +36,7 @@ function handleStopStream() {
 
 /** 执行写作：不自动重试 */
 function handleSubmit(data: AiWriteGenerateReqVO) {
-  if (isWriting.value) {
-    return;
-  }
+  if (isWriting.value) return;
   abortController.value = new AbortController();
   writeResult.value = '';
   writeResp.value = undefined;
@@ -55,9 +53,7 @@ function handleSubmit(data: AiWriteGenerateReqVO) {
       }
       // Token 取最新快照，不累加；仅携带用量的尾帧 content 为空字符串
       writeResp.value = data;
-      if (!data.content) {
-        return;
-      }
+      if (!data.content) return;
       writeResult.value = writeResult.value + data.content;
       // 滚动到底部
       await nextTick();

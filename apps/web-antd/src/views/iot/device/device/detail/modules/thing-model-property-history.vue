@@ -151,9 +151,7 @@ async function getList() {
 
 /** 确保图表容器已经可见后再渲染 */
 async function renderChartWhenReady() {
-  if (!list.value || list.value.length === 0) {
-    return;
-  }
+  if (!list.value || list.value.length === 0) return;
   // 等待 Modal、Card loading 状态、v-show 等 DOM 更新完成
   await nextTick();
   await nextTick();
@@ -162,9 +160,7 @@ async function renderChartWhenReady() {
 
 /** 渲染图表 */
 function renderChart() {
-  if (!list.value || list.value.length === 0) {
-    return;
-  }
+  if (!list.value || list.value.length === 0) return;
 
   const times = list.value.map((item) =>
     formatDate(new Date(item.updateTime), 'YYYY-MM-DD HH:mm:ss'),
@@ -288,9 +284,7 @@ async function open(deviceId: number, identifier: string, dataType: string) {
 
 /** 处理时间范围变化 */
 function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
-  if (!times || times.length !== 2) {
-    return;
-  }
+  if (!times || times.length !== 2) return;
   dateRange.value = [
     dayjs(times[0]).format('YYYY-MM-DD'),
     dayjs(times[1]).format('YYYY-MM-DD'),

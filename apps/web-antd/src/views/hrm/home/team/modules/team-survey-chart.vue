@@ -26,9 +26,7 @@ const hasData = computed(() => props.data.some((item) => item.count > 0));
 
 /** 渲染饼图 */
 async function renderChart() {
-  if (!hasData.value) {
-    return;
-  }
+  if (!hasData.value) return;
   await nextTick();
   const chartData = props.data
     .filter((item) => item.count > 0)

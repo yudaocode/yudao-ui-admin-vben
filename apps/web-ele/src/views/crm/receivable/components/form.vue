@@ -104,9 +104,7 @@ const [Modal, modalApi] = useVbenModal({
     formData.value = undefined;
     await formApi.reset();
     const data = modalApi.getData() as null | ReceivableFormModalData;
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     const { receivable } = data;
     const plan =
       data.plan ?? (data.customerId || data.contractId ? data : undefined);

@@ -82,9 +82,7 @@ async function pollProcess() {
 /** 初始化 */
 onMounted(async () => {
   const ids = (props.modelValue.documentIds || []) as number[];
-  if (ids.length === 0) {
-    return;
-  }
+  if (ids.length === 0) return;
   documents.value = await Promise.all(
     ids.map((id) => getKnowledgeDocument(id)),
   );

@@ -72,9 +72,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useLineFormSchema(formApi) });
     const data = modalApi.getData() as { id?: number; issueId: number };
     issueId.value = data.issueId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getReturnIssueLine(data.id);

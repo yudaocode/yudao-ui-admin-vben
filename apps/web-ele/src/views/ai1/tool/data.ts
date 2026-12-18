@@ -23,9 +23,7 @@ const INPUT_SCHEMA_PLACEHOLDER = `如 ${JSON.stringify({
 export function parseJsonObject(
   text?: null | string,
 ): Record<string, any> | undefined {
-  if (!text || !text.trim()) {
-    return undefined;
-  }
+  if (!text || !text.trim()) return undefined;
   try {
     const value = JSON.parse(text);
     return value && typeof value === 'object' && !Array.isArray(value)

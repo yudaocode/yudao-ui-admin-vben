@@ -43,9 +43,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmMiscReceiptLineSaveReqVO;
@@ -72,9 +70,7 @@ const [Modal, modalApi] = useVbenModal({
       receiptId: number;
     };
     receiptId.value = data.receiptId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getMiscReceiptLine(data.id);

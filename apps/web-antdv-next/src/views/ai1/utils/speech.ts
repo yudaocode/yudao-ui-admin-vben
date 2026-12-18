@@ -131,9 +131,7 @@ export const getSpeechTextLength = (
   text: string,
   textUnit?: string,
 ): number => {
-  if (!text) {
-    return 0;
-  }
+  if (!text) return 0;
   let count = 0;
   let gbkBytes = 0;
   for (const char of text) {
@@ -151,9 +149,7 @@ export const getSpeechFileExtension = (format?: string) =>
  * 下载音频：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开
  */
 export const downloadSpeech = async (speech: AiSpeechRespVO) => {
-  if (!speech.audioUrl) {
-    return;
-  }
+  if (!speech.audioUrl) return;
   const fileName = `speech-${speech.id}.${getSpeechFileExtension(speech.format)}`;
   try {
     const response = await fetch(speech.audioUrl);

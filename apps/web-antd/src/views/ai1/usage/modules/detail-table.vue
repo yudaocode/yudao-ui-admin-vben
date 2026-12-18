@@ -66,17 +66,13 @@ const loading = computed(
 
 /** 重新搜索：回到第 1 页 */
 async function loadData() {
-  if (loading.value) {
-    return;
-  }
+  if (loading.value) return;
   await gridApi.reload();
 }
 
 /** 切换维度：先清空旧维度的数据，避免旧行套用新维度的列 */
 async function handleDimensionChange(value: any) {
-  if (loading.value) {
-    return;
-  }
+  if (loading.value) return;
   dimension.value = String(value);
   gridApi.setGridOptions({
     columns: useDetailColumns(dimension.value),

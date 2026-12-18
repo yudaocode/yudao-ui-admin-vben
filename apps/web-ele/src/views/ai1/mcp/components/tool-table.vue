@@ -50,9 +50,7 @@ let syncing = false; // 是否正在回显勾选：期间忽略 selection-change
 
 /** 勾选工具 */
 function handleSelectionChange(rows: AiMcpTool[]) {
-  if (syncing) {
-    return;
-  }
+  if (syncing) return;
   selectedTools.value = rows.map((tool) => tool.name);
 }
 
@@ -65,21 +63,15 @@ function handleConfirmChange(name: string, checked: boolean) {
 
 /** 按 selectedTools 回显表格的勾选：与表格当前勾选一致时跳过 */
 async function syncSelection() {
-  if (!props.selectable) {
-    return;
-  }
+  if (!props.selectable) return;
   await nextTick();
   const table = tableRef.value;
-  if (!table) {
-    return;
-  }
+  if (!table) return;
   const current = (table.getSelectionRows() as AiMcpTool[])
     .map((tool) => tool.name)
     .toSorted()
     .join('\n');
-  if (current === selectedTools.value.toSorted().join('\n')) {
-    return;
-  }
+  if (current === selectedTools.value.toSorted().join('\n')) return;
   syncing = true;
   try {
     table.clearSelection();

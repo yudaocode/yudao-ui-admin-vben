@@ -36,9 +36,7 @@ const checkPlanTabItems = [
   { key: 'subject', label: '项目' },
 ];
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看点检保养方案';
-  }
+  if (formType.value === 'detail') return '查看点检保养方案';
   return formType.value === 'update' ? '编辑点检保养方案' : '新增点检保养方案';
 });
 const formData = ref<MesDvCheckPlanRespVO>();
@@ -105,9 +103,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getCheckPlan(data.id);

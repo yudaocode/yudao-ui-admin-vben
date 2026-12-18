@@ -124,9 +124,7 @@ function applyModel(keep?: {
   voice?: string;
 }) {
   const model = currentModel.value;
-  if (!model) {
-    return;
-  }
+  if (!model) return;
   const voice = keep?.voice ?? formData.voice;
   const keepVoice =
     !!keep?.voice || model.voices.some((item) => item.value === voice);

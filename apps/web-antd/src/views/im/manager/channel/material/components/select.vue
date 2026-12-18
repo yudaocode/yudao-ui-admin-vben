@@ -44,9 +44,7 @@ const options = computed(() =>
 async function loadMaterialList(channelId?: number) {
   emit('update:modelValue', undefined);
   materialList.value = [];
-  if (!channelId) {
-    return;
-  }
+  if (!channelId) return;
   loading.value = true;
   try {
     materialList.value = await getSimpleManagerChannelMaterialList(channelId);

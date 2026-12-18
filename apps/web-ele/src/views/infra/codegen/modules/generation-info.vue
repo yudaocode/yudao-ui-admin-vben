@@ -114,9 +114,7 @@ async function validateAllForms() {
 
 /** 设置表单值 */
 function setAllFormValues(values: Record<string, any>): void {
-  if (!values) {
-    return;
-  }
+  if (!values) return;
 
   // 记录模板类型
   currentTemplateType.value = values.templateType;
@@ -135,9 +133,7 @@ function setAllFormValues(values: Record<string, any>): void {
 watch(
   () => props.table,
   async (val) => {
-    if (!val || isEmpty(val)) {
-      return;
-    }
+    if (!val || isEmpty(val)) return;
 
     const table = val;
     // 初始化树表的 schema
@@ -146,9 +142,7 @@ watch(
     setAllFormValues(table);
     // 获取表数据，用于主子表选择
     const dataSourceConfigId = table.dataSourceConfigId;
-    if (dataSourceConfigId === undefined) {
-      return;
-    }
+    if (dataSourceConfigId === undefined) return;
     tables.value = await getCodegenTableList(dataSourceConfigId);
     // 初始化子表 schema
     updateSubSchema();

@@ -145,9 +145,7 @@ function getMultipleSelectedRows() {
 
 /** 处理多选勾选变化 */
 function handleCheckboxSelectChange() {
-  if (!multiple.value) {
-    return;
-  }
+  if (!multiple.value) return;
   selectedRows.value = getMultipleSelectedRows();
 }
 
@@ -176,9 +174,7 @@ async function handleCellDblclick({ row }: { row: MesWmSalesNoticeRespVO }) {
 
 /** 回显预选通知单 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as MesWmSalesNoticeRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {

@@ -34,9 +34,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !sourceId.value) {
-      return;
-    }
+    if (!valid || !sourceId.value) return;
     modalApi.lock();
     try {
       const values = await formApi.getValues();

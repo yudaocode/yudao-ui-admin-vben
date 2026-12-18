@@ -85,9 +85,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       ajax: {
         query: async (_params, formValues) => {
           const data = modalApi.getData() as { id: number };
-          if (!data?.id) {
-            return [];
-          }
+          if (!data?.id) return [];
           remoteList ??= await loadRemoteList(data.id);
           const keyword = String(formValues.model ?? '')
             .trim()

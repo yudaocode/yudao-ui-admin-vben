@@ -55,22 +55,16 @@ const expired = computed(
   () => !!expireTime.value && expireTime.value <= now.value,
 );
 const remainingText = computed(() => {
-  if (!expireTime.value) {
-    return '';
-  }
+  if (!expireTime.value) return '';
   const minutes = Math.floor((expireTime.value - now.value) / 60_000);
-  if (minutes < 0) {
-    return '已超时，刷新后运行将失败';
-  }
+  if (minutes < 0) return '已超时，刷新后运行将失败';
   const hours = Math.floor(minutes / 60);
   return `剩余 ${hours > 0 ? `${hours} 小时 ` : ''}${minutes % 60} 分钟`;
 }); // 剩余时间：x 小时 y 分钟；已超时时提示
 
 /** 表单字段的初始值：是否为空、数字为 null、其它为空串 */
 function getInitialValue(type: string) {
-  if (type === 'boolean') {
-    return undefined;
-  }
+  if (type === 'boolean') return undefined;
   return type === 'number' ? null : '';
 }
 
@@ -90,9 +84,7 @@ async function load() {
   loading.value = true;
   try {
     const data = await getWorkflowRunNode(runId, nodeKey, iterationIndex);
-    if (!isCurrent()) {
-      return;
-    }
+    if (!isCurrent()) return;
     inputs.value = data.inputs || {};
     const initial: Record<string, any> = {};
     fields.value.forEach((field) => {
@@ -114,9 +106,7 @@ async function load() {
 
 /** 提交：必填项先在前端提示，类型、选项由后端按节点配置校验 */
 async function handleSubmit() {
-  if (!loaded.value) {
-    return;
-  }
+  if (!loaded.value) return;
   const missing = fields.value.find((field) => {
     const value = values.value[field.name];
     return (

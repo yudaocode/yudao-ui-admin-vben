@@ -60,9 +60,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
       return;
     }
     const data = drawerApi.getData() as undefined | { agentId: number };
-    if (!data?.agentId) {
-      return;
-    }
+    if (!data?.agentId) return;
     agentId.value = data.agentId;
     await getMemory();
   },

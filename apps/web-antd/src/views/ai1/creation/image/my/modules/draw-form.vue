@@ -89,9 +89,7 @@ function getRatioText(size: string) {
 /** 参考图：单张上传时组件返回字符串，统一为数组 */
 function getReferenceImageUrls(): string[] {
   const value: string | string[] = formData.value.referenceImageUrls;
-  if (!value) {
-    return [];
-  }
+  if (!value) return [];
   return (Array.isArray(value) ? value : [value]).filter(Boolean);
 }
 
@@ -106,9 +104,7 @@ function handleSizeClick(size: string) {
 function handleCustomSizeBlur(field: 'height' | 'width') {
   const custom = props.capability.custom;
   const value = formData.value[field];
-  if (!custom || !value) {
-    return;
-  }
+  if (!custom || !value) return;
   const rounded = Math.round(value / custom.step) * custom.step;
   formData.value[field] = Math.min(custom.max, Math.max(custom.min, rounded));
 }

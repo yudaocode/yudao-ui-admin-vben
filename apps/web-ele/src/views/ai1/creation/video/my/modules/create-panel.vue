@@ -181,20 +181,14 @@ function buildOptions(): AiVideoOptions {
 /** 校验必填的输入文件：参数的取值范围由服务端按模型校验 */
 function validateInputs(inputUrls: Record<string, string[]>) {
   if (formData.type === AiVideoTypeEnum.AVATAR) {
-    if (!inputUrls.image) {
-      return '请上传人物图片';
-    }
+    if (!inputUrls.image) return '请上传人物图片';
     return inputUrls.audio ? undefined : '请上传驱动音频';
   }
   if (formData.type === AiVideoTypeEnum.MOTION) {
-    if (!inputUrls.image) {
-      return '请上传人物图片';
-    }
+    if (!inputUrls.image) return '请上传人物图片';
     return inputUrls.video ? undefined : '请上传动作视频';
   }
-  if (usesFirstFrame.value && !inputUrls.first_frame) {
-    return '请上传首帧图片';
-  }
+  if (usesFirstFrame.value && !inputUrls.first_frame) return '请上传首帧图片';
   if (formData.mode === AiVideoModeEnum.FIRST_LAST && !inputUrls.last_frame) {
     return '请上传尾帧图片';
   }
@@ -211,9 +205,7 @@ function validateInputs(inputUrls: Record<string, string[]>) {
 
 /** 前端只校验必填，参数的取值范围由服务端按模型校验 */
 function validate(inputUrls: Record<string, string[]>) {
-  if (!formData.modelId) {
-    return '请选择模型';
-  }
+  if (!formData.modelId) return '请选择模型';
   if (capability.value.promptRequired && !formData.prompt.trim()) {
     return '请输入提示词';
   }

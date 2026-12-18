@@ -96,9 +96,7 @@ async function handleCheckboxChange({
   checked: boolean;
   row?: MesWmArrivalNoticeLineRespVO;
 }) {
-  if (syncingSingleSelection.value) {
-    return;
-  }
+  if (syncingSingleSelection.value) return;
   const selected = checked && row ? [row] : [];
   selectedRows.value = selected;
   await syncSingleSelection(selected[0]);
@@ -106,9 +104,7 @@ async function handleCheckboxChange({
 
 /** 回显预选行 */
 function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as MesWmArrivalNoticeLineRespVO[];
   for (const row of rows) {
     if (row.id && preSelectedIds.value.includes(row.id)) {

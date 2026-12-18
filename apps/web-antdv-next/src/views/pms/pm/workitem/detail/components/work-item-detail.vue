@@ -135,9 +135,7 @@ function handleEdit() {
 
 /** 快速切换工作项状态 */
 async function handleQuickStatusChange(statusId: number) {
-  if (!workItem.value?.id) {
-    return;
-  }
+  if (!workItem.value?.id) return;
   cancelInlineEditing();
   await updateWorkItemStatus(workItem.value.id, statusId);
   await getWorkItemDetail(workItem.value.id);
@@ -148,9 +146,7 @@ async function handleQuickStatusChange(statusId: number) {
 
 /** 就地保存工作项属性 */
 async function saveInlineWorkItem() {
-  if (!workItem.value?.id) {
-    return;
-  }
+  if (!workItem.value?.id) return;
   cancelInlineEditing();
   try {
     await updateWorkItem(workItem.value);
@@ -171,9 +167,7 @@ function handleExtensionChanged() {
 
 /** 处理工作项编辑成功 */
 async function handleFormSuccess() {
-  if (!workItem.value?.id) {
-    return;
-  }
+  if (!workItem.value?.id) return;
   await getWorkItemDetail(workItem.value.id);
   emit('success');
 }
@@ -193,9 +187,7 @@ function handleMoreCommand(command: 'archive' | 'edit' | 'recycle') {
 
 /** 归档工作项 */
 async function handleArchive() {
-  if (!workItem.value?.id) {
-    return;
-  }
+  if (!workItem.value?.id) return;
   try {
     await confirm(
       `确认归档${workItemTypeName.value}“${workItem.value.name}”吗？`,
@@ -209,9 +201,7 @@ async function handleArchive() {
 
 /** 将工作项移入回收站 */
 async function handleRecycle() {
-  if (!workItem.value?.id) {
-    return;
-  }
+  if (!workItem.value?.id) return;
   try {
     await confirm(
       `确认将${workItemTypeName.value}“${workItem.value.name}”移入回收站吗？`,

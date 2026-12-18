@@ -45,9 +45,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       const data =
@@ -76,9 +74,7 @@ const [Modal, modalApi] = useVbenModal({
     };
     returnId.value = data.returnId;
     formApi.setState({ schema: useLineFormSchema(data.vendorId, formApi) });
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getReturnVendorLine(data.id);

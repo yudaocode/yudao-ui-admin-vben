@@ -32,12 +32,8 @@ const spuTableSelectRef = ref<InstanceType<typeof SpuTableSelect>>(); // 商品�
 const isMultiple = computed(() => props.limit !== 1);
 
 const canAdd = computed(() => {
-  if (props.disabled) {
-    return false;
-  }
-  if (!props.limit) {
-    return true;
-  }
+  if (props.disabled) return false;
+  if (!props.limit) return true;
   return productSpus.value.length < props.limit;
 });
 

@@ -57,9 +57,7 @@ async function handleWordsChange(value: unknown) {
 /** 粘贴多行文本：每行一个敏感词，合并进已有的敏感词并去重；单行文本按输入框的默认行为处理 */
 async function handleWordsPaste(event: ClipboardEvent) {
   const text = event.clipboardData?.getData('text') ?? '';
-  if (!/[\r\n]/.test(text)) {
-    return;
-  }
+  if (!/[\r\n]/.test(text)) return;
   event.preventDefault();
   event.stopPropagation();
   const { words: current } = await formApi.getValues();
@@ -103,9 +101,7 @@ const [Modal, modalApi] = useVbenModal({
     action.value = formValues.action;
     // 先写入入口编号，详情返回前标题即为编辑
     const data = modalApi.getData() as undefined | { id?: number };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     formData.value = { id: data.id } as AiSensitiveWordConfigRespVO;
     modalApi.lock();
     try {

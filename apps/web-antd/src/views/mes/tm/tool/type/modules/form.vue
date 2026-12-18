@@ -27,9 +27,7 @@ const emit = defineEmits<{ success: [] }>();
 
 const formType = ref<FormType>('create');
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看工具类型';
-  }
+  if (formType.value === 'detail') return '查看工具类型';
   return `${formType.value === 'update' ? '编辑' : '新增'}工具类型`;
 });
 const formData = ref<MesTmToolTypeRespVO>();
@@ -82,9 +80,7 @@ const [Modal, modalApi] = useVbenModal({
     formApi.setState({ schema: useFormSchema(data.formType, formApi) });
     formApi.setDisabled(formType.value === 'detail');
     modalApi.setState({ showConfirmButton: formType.value !== 'detail' });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getToolType(data.id);

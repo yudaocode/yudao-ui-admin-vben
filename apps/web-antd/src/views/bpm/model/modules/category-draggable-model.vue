@@ -159,9 +159,7 @@ function handleModelSort() {
               oldDraggableIndex ?? 0,
               1,
             );
-            if (!movedModel) {
-              return;
-            }
+            if (!movedModel) return;
             modelList.value.splice(newDraggableIndex ?? 0, 0, movedModel);
           }
         },

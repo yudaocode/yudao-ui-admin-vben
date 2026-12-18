@@ -177,9 +177,7 @@ function validateQuota() {
 
 /** 提交绩效指标 */
 async function submitQuota() {
-  if (!detail.value.id || !validateQuota()) {
-    return;
-  }
+  if (!detail.value.id || !validateQuota()) return;
   submitting.value = true;
   try {
     await fillPerformanceAssessmentQuota({

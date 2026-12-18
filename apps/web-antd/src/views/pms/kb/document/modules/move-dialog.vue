@@ -47,9 +47,7 @@ const targetLibraryId = ref<number>();
 const targetTree = ref<PmsKnowledgeTreeRespVO>();
 
 const targetOptions = computed<TargetOption[]>(() => {
-  if (!targetTree.value) {
-    return [];
-  }
+  if (!targetTree.value) return [];
   const root: TargetOption = {
     value: 'root',
     label: '知识库根目录',
@@ -288,9 +286,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return;
     const values = await formApi.getValues();
     const target = findTargetOption(targetOptions.value, values.targetKey);
-    if (!target || !values.targetLibraryId) {
-      return;
-    }
+    if (!target || !values.targetLibraryId) return;
     if (target.disabled) {
       message.warning('当前账号不能移动到该位置');
       return;
@@ -340,9 +336,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as {
       content: PmsKnowledgeDocumentRespVO | PmsKnowledgeFolderRespVO;
       kind: 'document' | 'folder';

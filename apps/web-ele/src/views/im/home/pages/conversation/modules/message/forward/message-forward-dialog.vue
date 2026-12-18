@@ -55,9 +55,7 @@ const sending = ref(false);
 const emojiVisible = ref(false); // emoji picker 显隐：右侧笑脸按钮切换
 
 const headerTitle = computed(() => {
-  if (view.value === 'contact') {
-    return '选择好友';
-  }
+  if (view.value === 'contact') return '选择好友';
   return state.mode === ImForwardMode.MERGE ? '合并转发' : '逐条转发';
 }); // 弹窗标题：会话视图按 mode 区分「逐条 / 合并转发」；好友视图固定为「选择好友」
 
@@ -112,9 +110,7 @@ const mergeBundle = computed(() => {
 
 const mergePreview = computed(() => {
   const payload = mergeBundle.value?.payload;
-  if (!payload) {
-    return null;
-  }
+  if (!payload) return null;
   const lines = payload.messages
     .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
     .map((item) => `${item.senderNickname}：${summarizeMessageContent(item)}`);
@@ -142,18 +138,14 @@ const cleanedSinglePayloads = computed(() =>
 async function forwardToTarget(target: Conversation): Promise<boolean> {
   if (state.mode === ImForwardMode.MERGE) {
     const content = mergeBundle.value?.content;
-    if (!content) {
-      return false;
-    }
+    if (!content) return false;
     return sendRaw(ImContentType.MERGE, content, { conversation: target });
   }
   for (const payload of cleanedSinglePayloads.value) {
     const ok = await sendRaw(payload.type, payload.content, {
       conversation: target,
     });
-    if (!ok) {
-      return false;
-    }
+    if (!ok) return false;
   }
   return true;
 }
@@ -165,9 +157,7 @@ async function forwardToTarget(target: Conversation): Promise<boolean> {
  * 留言只在该目标的转发消息全部成功后才追加，避免错序
  */
 async function handleSend() {
-  if (selectedKeys.value.length === 0) {
-    return;
-  }
+  if (selectedKeys.value.length === 0) return;
   if (state.messages.length === 0) {
     ElMessage.warning('没有可转发的消息');
     return;
@@ -178,9 +168,7 @@ async function handleSend() {
   const targets = selectedKeys.value
     .map((key) => byKey.get(key))
     .filter((c): c is Conversation => c !== null && c !== undefined);
-  if (targets.length === 0) {
-    return;
-  }
+  if (targets.length === 0) return;
   const leaveText = leaveMessage.value.trim();
   sending.value = true;
   try {
@@ -225,9 +213,7 @@ async function handleSend() {
  * （sendRaw 内部会自动 insertMessage 把新群登记进 store，最近转发列表也能正常推）
  */
 async function handleCreateGroupAndSend() {
-  if (selectedFriendIds.value.length === 0) {
-    return;
-  }
+  if (selectedFriendIds.value.length === 0) return;
   if (state.messages.length === 0) {
     ElMessage.warning('没有可转发的消息');
     return;
@@ -236,9 +222,7 @@ async function handleCreateGroupAndSend() {
   const members = selectedFriendIds.value
     .map((id) => byId.get(id))
     .filter((f): f is FriendLite => f !== null && f !== undefined);
-  if (members.length === 0) {
-    return;
-  }
+  if (members.length === 0) return;
   sending.value = true;
   try {
     const memberUserIds = members.map((m) => m.id);

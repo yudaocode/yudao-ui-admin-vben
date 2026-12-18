@@ -107,9 +107,7 @@ async function handleRowDblclick({ row }: { row: MesWmMaterialStockRespVO }) {
 
 /** 回显预选 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as MesWmMaterialStockRespVO[];
   for (const row of rows) {
     if (

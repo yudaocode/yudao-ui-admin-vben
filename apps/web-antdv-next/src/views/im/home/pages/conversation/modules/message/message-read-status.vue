@@ -92,9 +92,7 @@ const unreadMembers = computed(() =>
  * 但外面仍是"未读"或旧人数；这里以服务端返回为准矫正回去
  */
 async function loadReadUsers() {
-  if (!props.message.id) {
-    return;
-  }
+  if (!props.message.id) return;
   try {
     const userIds = await apiGetGroupReadUsers({
       groupId: props.groupId,

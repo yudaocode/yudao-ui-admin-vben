@@ -61,9 +61,7 @@ function closeModal() {
 
 /** 打开弹窗 */
 async function openModal(data?: SpuData) {
-  if (!data?.spuId) {
-    return;
-  }
+  if (!data?.spuId) return;
   spuId.value = data.spuId;
   visible.value = true;
   // 注意：useVbenVxeGrid 关闭分页(pagerConfig.enabled=false)后，proxyConfig.ajax.query 的结果不会传递到 vxe-table

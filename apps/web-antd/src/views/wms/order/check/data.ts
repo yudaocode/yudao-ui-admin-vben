@@ -99,9 +99,7 @@ export function getDetailDifferencePrice(detail: {
   price?: number;
   quantity?: number;
 }) {
-  if (detail.price === undefined || detail.price === null) {
-    return undefined;
-  }
+  if (detail.price === undefined || detail.price === null) return undefined;
   return roundPrice(getDetailDifferenceQuantity(detail) * detail.price);
 }
 

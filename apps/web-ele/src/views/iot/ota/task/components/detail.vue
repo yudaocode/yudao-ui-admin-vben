@@ -23,9 +23,7 @@ const taskStatistics = ref<Record<string, number>>({});
 
 /** 加载升级任务详情 */
 async function getDetail() {
-  if (!taskId.value) {
-    return;
-  }
+  if (!taskId.value) return;
   taskLoading.value = true;
   try {
     detailData.value = await getOtaTask(taskId.value);
@@ -36,9 +34,7 @@ async function getDetail() {
 
 /** 加载升级统计 */
 async function getStatistics() {
-  if (!taskId.value) {
-    return;
-  }
+  if (!taskId.value) return;
   taskStatisticsLoading.value = true;
   try {
     taskStatistics.value = await getOtaTaskRecordStatusStatistics(
@@ -59,13 +55,9 @@ async function handleRecordSuccess() {
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { id: number };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     taskId.value = data.id;
     await Promise.all([getDetail(), getStatistics()]);
   },

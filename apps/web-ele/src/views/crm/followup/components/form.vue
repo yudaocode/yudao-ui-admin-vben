@@ -53,13 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as CrmFollowUpRecordRespVO;
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     if (data.bizId && data.bizType) {
       bizId.value = data.bizId;
       bizType.value = data.bizType;

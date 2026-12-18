@@ -53,9 +53,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 /** 获得申请详情 */
 async function getInfo() {
   const id = props.id || route.query.id;
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   detailLoading.value = true;
   try {
     formData.value = await getSupplyApply(id as number);

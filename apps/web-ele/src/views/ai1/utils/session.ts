@@ -88,9 +88,7 @@ export function getSessionMessageStatusInfo(status?: number) {
     status === undefined || status === null
       ? undefined
       : getDictObj(DICT_TYPE.AI_SESSION_MESSAGE_STATUS, status);
-  if (!dict) {
-    return undefined;
-  }
+  if (!dict) return undefined;
   return { label: dict.label, color: STATUS_COLORS[dict.colorType || ''] };
 }
 

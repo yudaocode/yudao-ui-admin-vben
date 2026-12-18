@@ -102,9 +102,7 @@ const inputText = computed(() =>
 
 const costText = computed(() => {
   const { startTime, endTime } = props.toolCall;
-  if (!startTime || !endTime) {
-    return '';
-  }
+  if (!startTime || !endTime) return '';
   return formatMsDuration(endTime - startTime);
 });
 

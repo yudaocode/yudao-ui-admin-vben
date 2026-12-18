@@ -42,9 +42,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       // 提交请求
       const data = (await formApi.getValues()) as BusinessStatusFormData;
-      if (!data.status) {
-        return;
-      }
+      if (!data.status) return;
       await updateBusinessStatus({
         id: data.id,
         statusId: data.status > 0 ? data.status : undefined,
@@ -58,13 +56,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as BusinessStatusFormData;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     data.status =
       data.endStatus === null || data.endStatus === undefined
         ? data.statusId

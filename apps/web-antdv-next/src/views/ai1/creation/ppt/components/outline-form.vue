@@ -33,9 +33,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 管理端（readonly）使用管理端的详情接口
     const data = modalApi.getData() as { id: number; readonly?: boolean };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     loading.value = true;
     try {
       const result = data.readonly

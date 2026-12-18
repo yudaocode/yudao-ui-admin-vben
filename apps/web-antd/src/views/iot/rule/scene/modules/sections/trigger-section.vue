@@ -39,9 +39,7 @@ const triggers = useVModel(props, 'triggers', emit);
 function getTriggerTagColor(
   type: number,
 ): 'default' | 'error' | 'processing' | 'success' | 'warning' {
-  if (type === IotRuleSceneTriggerTypeEnum.TIMER) {
-    return 'warning';
-  }
+  if (type === IotRuleSceneTriggerTypeEnum.TIMER) return 'warning';
   return isDeviceTrigger(type) ? 'success' : 'default';
 }
 

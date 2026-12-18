@@ -57,9 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as TradeOrderDetailRespVO;
     if (!data || !data.id) return;
     modalApi.lock();

@@ -78,9 +78,7 @@ const [Modal, modalApi] = useVbenModal({
       receiptId: number;
     };
     receiptId.value = data.receiptId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getOutsourceReceiptLine(data.id);

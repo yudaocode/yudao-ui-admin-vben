@@ -43,9 +43,7 @@ const getWrapperStyle = computed((): CSSProperties => ({
 async function init() {
   const imgEl = imgElRef.value;
   const containerEl = containerRef.value;
-  if (!imgEl || !containerEl) {
-    return;
-  }
+  if (!imgEl || !containerEl) return;
 
   const instance = new Cropper(imgEl, {
     container: containerEl,
@@ -55,9 +53,7 @@ async function init() {
   const cropperCanvas = instance.getCropperCanvas();
   const cropperSelection = instance.getCropperSelection();
   const cropperImage = instance.getCropperImage();
-  if (!cropperCanvas || !cropperSelection || !cropperImage) {
-    return;
-  }
+  if (!cropperCanvas || !cropperSelection || !cropperImage) return;
   // 自定义元素在 Shadow DOM 外层，直接设置高度铺满容器
   cropperCanvas.style.height = '100%';
 
@@ -81,9 +77,7 @@ async function init() {
     return;
   }
   // 等待期间组件已卸载或重新初始化时，不再发出旧实例的事件
-  if (cropper.value !== instance) {
-    return;
-  }
+  if (cropper.value !== instance) return;
   emit('ready', instance);
   realTimeCropped();
 }
@@ -98,9 +92,7 @@ function realTimeCropped() {
 /** 导出裁剪结果：PNG dataURL 和原图坐标 */
 async function cropped() {
   const selection = cropper.value?.getCropperSelection();
-  if (!selection) {
-    return;
-  }
+  if (!selection) return;
 
   const imgInfo = getSourceImageCoordinates(selection);
   if (props.coordinatesOnly) {
@@ -116,16 +108,12 @@ async function cropped() {
     return;
   }
   // 弹窗关闭等导致选区为 0 尺寸时，没有可导出的内容
-  if (!canvas.width || !canvas.height) {
-    return;
-  }
+  if (!canvas.width || !canvas.height) return;
   if (props.circled) {
     canvas = getRoundedCanvas(canvas);
   }
   canvas.toBlob((blob) => {
-    if (!blob) {
-      return;
-    }
+    if (!blob) return;
     const fileReader = new FileReader();
     fileReader.addEventListener('loadend', (e) => {
       emit('cropend', {

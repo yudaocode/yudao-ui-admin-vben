@@ -91,9 +91,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as AiSessionRespVO;
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     parentSessions.value = [];
     formData.value = data;
   },

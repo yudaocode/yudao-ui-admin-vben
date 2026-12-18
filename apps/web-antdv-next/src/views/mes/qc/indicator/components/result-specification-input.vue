@@ -37,9 +37,7 @@ const innerValue = computed({
 
 /** 加载字典类型选项（仅字典类型结果值需要） */
 async function loadDictTypeOptions() {
-  if (dictTypeOptions.value.length > 0) {
-    return;
-  }
+  if (dictTypeOptions.value.length > 0) return;
   dictTypeOptions.value = await getSimpleDictTypeList();
 }
 

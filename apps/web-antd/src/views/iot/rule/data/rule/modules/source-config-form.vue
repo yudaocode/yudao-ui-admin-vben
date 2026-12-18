@@ -45,9 +45,7 @@ function shouldShowIdentifierSelect(row: any) {
 
 /** 获取物模型选项 */
 function getThingModelOptions(row: any) {
-  if (!row.productId || !shouldShowIdentifierSelect(row)) {
-    return [];
-  }
+  if (!row.productId || !shouldShowIdentifierSelect(row)) return [];
   const thingModels: any[] = thingModelCache.value.get(row.productId) || [];
   let filteredModels: any[] = [];
   if (row.method === IotDeviceMessageMethodEnum.EVENT_POST.method) {
@@ -85,9 +83,7 @@ async function loadDeviceList() {
 
 /** 加载物模型数据 */
 async function loadThingModel(productId: number) {
-  if (thingModelCache.value.has(productId)) {
-    return;
-  }
+  if (thingModelCache.value.has(productId)) return;
   try {
     const thingModels = await getThingModelList({ productId });
     thingModelCache.value.set(productId, thingModels);

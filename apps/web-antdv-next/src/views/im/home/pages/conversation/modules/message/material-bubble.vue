@@ -46,9 +46,7 @@ async function onClick() {
     openSafeUrl(payload.value.url);
     return;
   }
-  if (!payload.value.materialId) {
-    return;
-  }
+  if (!payload.value.materialId) return;
   detailVisible.value = true;
   detailLoading.value = true;
   detailHtml.value = '';

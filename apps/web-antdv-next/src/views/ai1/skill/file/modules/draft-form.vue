@@ -39,9 +39,7 @@ const currentContent = ref(''); // 编辑器中的当前内容（含未保存的
 
 /** 生成草稿：生成不传当前内容，优化 / 改写传当前内容；失败时不清空需求与已有草稿 */
 async function handleGenerate() {
-  if (!skillId.value) {
-    return;
-  }
+  if (!skillId.value) return;
   const targetMode = mode.value;
   const requirement = requirements[targetMode].trim() || undefined;
   generating.value = true;
@@ -68,9 +66,7 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     // 打开弹窗：按入口预选方式；当前内容为空时只能生成
     const data = modalApi.getData() as
       | undefined
@@ -79,9 +75,7 @@ const [Modal, modalApi] = useVbenModal({
           mode: DraftMode;
           skillId: number;
         };
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     skillId.value = data.skillId;
     currentContent.value = data.content ?? '';
     mode.value = currentContent.value.trim() ? data.mode : 'generate';

@@ -40,9 +40,7 @@ async function handleAdd() {
   }
 
   // 检查是否达到最大条件数量限制
-  if (subGroup.value?.length >= maxConditions.value) {
-    return;
-  }
+  if (subGroup.value?.length >= maxConditions.value) return;
 
   const newCondition: IotSceneRuleTriggerCondition = {
     type: IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY, // 默认为设备属性

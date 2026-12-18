@@ -162,9 +162,7 @@ const show = computed(() => {
 
 /** 切换场景 */
 function switchScene(type: number) {
-  if (type === formData.value.type) {
-    return;
-  }
+  if (type === formData.value.type) return;
   recordFormData[formData.value.type] = formData.value;
   formData.value =
     recordFormData[type as AiWriteTypeEnum] ||
@@ -207,9 +205,7 @@ function validate(): string | undefined {
     return '请输入目标受众';
   }
   if (type === AiWriteTypeEnum.TRANSLATE) {
-    if (!sceneParams?.targetLanguage) {
-      return '请选择目标语言';
-    }
+    if (!sceneParams?.targetLanguage) return '请选择目标语言';
     if (sceneParams.targetLanguage === sceneParams.sourceLanguage) {
       return '目标语言不能与源语言相同';
     }

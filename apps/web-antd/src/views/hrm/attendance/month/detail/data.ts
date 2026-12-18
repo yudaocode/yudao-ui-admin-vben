@@ -20,12 +20,8 @@ export type DailyStatusFilter = (typeof dailyStatusOptions)[number]['value'];
 export function getAttendanceResultTagColor(
   result?: string,
 ): 'default' | 'error' | 'success' | 'warning' {
-  if (result === '正常') {
-    return 'success';
-  }
-  if (result?.includes('旷工')) {
-    return 'error';
-  }
+  if (result === '正常') return 'success';
+  if (result?.includes('旷工')) return 'error';
   if (
     result?.includes('缺卡') ||
     result?.includes('迟到') ||

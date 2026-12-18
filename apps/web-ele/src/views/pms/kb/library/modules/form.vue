@@ -129,9 +129,7 @@ const [Modal, modalApi] = useVbenModal({
   class: 'w-[680px]',
   footer: false,
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { id?: number };
     templateSelecting.value = !data.id;
     selectedTemplateId.value = 0;

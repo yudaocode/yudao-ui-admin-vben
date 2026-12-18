@@ -30,9 +30,7 @@ const emit = defineEmits<{ success: [] }>();
 const formType = ref<FormType>('create');
 
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看库位';
-  }
+  if (formType.value === 'detail') return '查看库位';
   return formType.value === 'update' ? '编辑库位' : '新增库位';
 });
 
@@ -55,9 +53,7 @@ const [Form, formApi] = useVbenForm({
 
 /** 查看条码 */
 function handleBarcode() {
-  if (!formData.value?.id) {
-    return;
-  }
+  if (!formData.value?.id) return;
   barcodeDetailRef.value?.openByBusiness(
     formData.value.id,
     BarcodeBizTypeEnum.AREA,
@@ -74,9 +70,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as MesWmWarehouseAreaSaveReqVO;

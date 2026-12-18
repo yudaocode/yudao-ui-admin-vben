@@ -119,9 +119,7 @@ async function getSpuDetails(
   spuIdList.value.push(spuId);
 
   const res = (await getSpuList([spuId])) as SpuExtension[];
-  if (res.length === 0) {
-    return;
-  }
+  if (res.length === 0) return;
 
   const spu = res[0]!;
   // 筛选 SKU
@@ -184,9 +182,7 @@ function handleDeleteSpu(spuId: number) {
 
 /** 处理 SKU 优惠金额变动 */
 function handleSkuDiscountPriceChange(row: SkuExtension) {
-  if (row.productConfig.discountPrice! <= 0) {
-    return;
-  }
+  if (row.productConfig.discountPrice! <= 0) return;
   // 设置优惠类型：满减
   row.productConfig.discountType = PromotionDiscountTypeEnum.PRICE.type;
   // 计算折扣百分比

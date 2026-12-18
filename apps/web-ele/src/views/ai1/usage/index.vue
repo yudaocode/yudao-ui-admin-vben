@@ -52,9 +52,7 @@ const [QueryForm, formApi] = useVbenForm({
     await handleQuery();
   },
   handleReset: async () => {
-    if (queryDisabled.value) {
-      return;
-    }
+    if (queryDisabled.value) return;
     await formApi.resetForm();
     await formApi.setValues({
       beginTime: getDefaultUsageTimes(),
@@ -81,9 +79,7 @@ watch(
 
 /** 搜索按钮操作：以当前表单作为搜索条件，刷新汇总、趋势与明细 */
 async function handleQuery() {
-  if (queryDisabled.value) {
-    return;
-  }
+  if (queryDisabled.value) return;
   const values = (await formApi.getValues()) as AiUsageReqVO;
   if (!values.beginTime?.length) {
     ElMessage.warning('请选择时间范围');

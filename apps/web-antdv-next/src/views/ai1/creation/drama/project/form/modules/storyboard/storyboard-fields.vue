@@ -76,9 +76,7 @@ const resolutions = computed(() =>
 watch(
   () => [videoModel.value, formData.value.videoResolution] as const,
   ([model, resolution]) => {
-    if (!model) {
-      return;
-    }
+    if (!model) return;
     const list = resolutions.value;
     if (list.length === 0) {
       if (resolution) {

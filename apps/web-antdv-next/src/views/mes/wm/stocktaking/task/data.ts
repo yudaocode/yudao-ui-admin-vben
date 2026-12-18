@@ -103,9 +103,7 @@ export function useFormSchema(
       componentProps: {
         // 选择盘点方案后，自动带出名称、类型、起止时间和盲盘/冻结配置
         onChange: async (plan?: MesWmStockTakingPlanRespVO) => {
-          if (!plan) {
-            return;
-          }
+          if (!plan) return;
           await formApi?.setValues({
             blindFlag: plan.blindFlag ?? false,
             endTime: plan.endTime,

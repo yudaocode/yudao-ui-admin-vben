@@ -79,9 +79,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(
   () => props.items,
   async (items) => {
-    if (!items) {
-      return;
-    }
+    if (!items) return;
     tableData.value = [...items];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
     await gridApi.grid.reloadData(tableData.value);

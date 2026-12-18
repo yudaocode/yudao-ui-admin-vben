@@ -109,9 +109,7 @@ async function loadCascadeData() {
     return;
   }
   const valueId = props.modelValue;
-  if (valueId === undefined || valueId === null) {
-    return;
-  }
+  if (valueId === undefined || valueId === null) return;
   if (props.type === MesWmStockTakingParamTypeEnum.LOCATION) {
     const location = await getWarehouseLocation(valueId);
     locationWarehouseId.value = location?.warehouseId;

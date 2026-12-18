@@ -53,13 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { day: string };
-    if (!data?.day) {
-      return;
-    }
+    if (!data?.day) return;
     const timestamp = dayjs(`${data.day} 00:00:00`).valueOf();
     await formApi.setValues({
       day: timestamp,

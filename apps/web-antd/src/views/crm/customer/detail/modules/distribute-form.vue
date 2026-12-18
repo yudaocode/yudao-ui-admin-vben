@@ -42,13 +42,9 @@ const [Modal, modalApi] = useVbenModal<{ id: number; ownerUserId?: number }>({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData();
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       await formApi.setValues(data);

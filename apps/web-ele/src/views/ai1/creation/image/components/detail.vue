@@ -98,9 +98,7 @@ const PARAM_LABELS: Record<string, string> = {
 const HIDDEN_PARAMS = new Set(['buttons', 'customId', 'finalPrompt', 'usage']);
 const params = computed(() => {
   const image = detail.value;
-  if (!image) {
-    return [];
-  }
+  if (!image) return [];
   const result: { label: string; value: string }[] = [];
   const append = (options?: Record<string, any>) => {
     Object.entries(options || {}).forEach(([key, value]) => {
@@ -133,9 +131,7 @@ const params = computed(() => {
 
 /** 加载详情：按来源调用对应的接口 */
 async function loadDetail(id?: number) {
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   detail.value = undefined;
   loading.value = true;
   try {
@@ -161,9 +157,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as { id: number; scope?: string };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     scope.value = data.scope || 'mine';
     await loadDetail(data.id);
   },

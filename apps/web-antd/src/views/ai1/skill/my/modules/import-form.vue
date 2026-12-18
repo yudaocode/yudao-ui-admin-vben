@@ -82,9 +82,7 @@ async function handleBeforeUpload(file: File) {
 
 /** 导入已解析的压缩包 */
 async function submitZip() {
-  if (!zipFile.value || !preview.value) {
-    return;
-  }
+  if (!zipFile.value || !preview.value) return;
   modalApi.lock();
   try {
     await importSkillZipMy(

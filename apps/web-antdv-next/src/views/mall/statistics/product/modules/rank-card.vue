@@ -21,9 +21,7 @@ const searchTimes = ref<string[]>([]);
 
 /** 处理日期范围变化 */
 function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
-  if (times?.length !== 2) {
-    return;
-  }
+  if (times?.length !== 2) return;
   searchTimes.value = [
     formatDateWithPattern(times[0]),
     formatDateWithPattern(times[1]),

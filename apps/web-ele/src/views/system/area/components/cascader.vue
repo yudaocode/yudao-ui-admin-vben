@@ -54,9 +54,7 @@ function limitAreaLevel(
   maxLevel?: number,
   depth = 1,
 ): AreaTreeNode[] {
-  if (!maxLevel) {
-    return tree;
-  }
+  if (!maxLevel) return tree;
   return tree.map((node) => ({
     ...node,
     children:
@@ -77,9 +75,7 @@ function findAreaPath(
   tree: AreaTreeNode[],
   areaId?: number,
 ): number[] | undefined {
-  if (areaId === undefined || areaId === null) {
-    return undefined;
-  }
+  if (areaId === undefined || areaId === null) return undefined;
 
   for (const area of tree) {
     if (area.id === undefined) {

@@ -72,9 +72,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as { id?: number; noticeId: number };
     noticeId.value = data.noticeId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getArrivalNoticeLine(data.id);

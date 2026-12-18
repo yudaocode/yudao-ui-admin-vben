@@ -165,9 +165,7 @@ function hostDatasets(): AjPdfHostDataset[] {
 watch(
   () => hostDatasets(),
   async () => {
-    if (!handle || !loaded.value || mounting.value || importing.value) {
-      return;
-    }
+    if (!handle || !loaded.value || mounting.value || importing.value) return;
     try {
       await applyDatasets();
     } catch (error: unknown) {
@@ -181,9 +179,7 @@ watch(
 
 /** 把当前数据集写进左栏字段树（不进撤销栈） */
 async function applyDatasets() {
-  if (!handle) {
-    return;
-  }
+  if (!handle) return;
   await handle.setDatasets(hostDatasets());
 }
 
@@ -239,15 +235,11 @@ async function mountWorkbench(snapshot: AjPdfSnapshot | null) {
       } else {
         releaseStyle = release;
       }
-      if (unmounted) {
-        return false;
-      }
+      if (unmounted) return false;
     }
     runtime = await loadUniverPdfWorkbench();
     runtimeVersion.value = runtime.RUNTIME.version;
-    if (signal.aborted || unmounted || !containerRef.value) {
-      return false;
-    }
+    if (signal.aborted || unmounted || !containerRef.value) return false;
     // 2. 挂到新的子节点上；创建失败时移除节点
     const element = document.createElement('div');
     element.style.cssText = 'width:100%;height:100%';
@@ -347,18 +339,14 @@ async function design() {
   } finally {
     restoring.value = false;
   }
-  if (!(await mountWorkbench(snapshot))) {
-    return;
-  }
+  if (!(await mountWorkbench(snapshot))) return;
   baselineMetadata = pickBaselineMetadata(snapshot);
   loaded.value = true;
 }
 
 /** 加入已登记但不可选的数据集：只有编码，不能插入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) {
-    return;
-  }
+  if (dataSet.value.some((item) => item.code === code)) return;
   dataSet.value.push({ code, name: code, type: '', unavailable: true });
 }
 
@@ -419,9 +407,7 @@ async function uploadPdf(evt: Event) {
   const file = input.files?.[0];
   // 清空 input，同一个文件可以再次选择
   input.value = '';
-  if (!file) {
-    return;
-  }
+  if (!file) return;
   if (file.name.split('.').pop()?.toLowerCase() !== 'pdf') {
     message.error('只支持上传 pdf 文件');
     return;
@@ -531,9 +517,7 @@ async function fetchDataSet(setCode: string) {
 
 /** 加入取到的数据集；已加入的不重复加 */
 function pushDataSet(data: AjDataSetCodeRespVO) {
-  if (dataSet.value.some((item) => item.code === data.code)) {
-    return;
-  }
+  if (dataSet.value.some((item) => item.code === data.code)) return;
   dataSet.value.push(data);
 }
 
@@ -545,9 +529,7 @@ async function confirmRemoveDataSet(target: BoundDataSet) {
     () => true,
     () => false,
   );
-  if (!confirmed) {
-    return;
-  }
+  if (!confirmed) return;
   dataSet.value = dataSet.value.filter((item) => item.code !== target.code);
 }
 
@@ -574,9 +556,7 @@ async function save() {
     message.warning('正在导入或加载，完成后再保存');
     return;
   }
-  if (saving.value) {
-    return;
-  }
+  if (saving.value) return;
   saving.value = true;
   try {
     const snapshot = stripHostMetadata(handle.getSnapshot(), baselineMetadata);
@@ -605,9 +585,7 @@ async function save() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) {
-    return;
-  }
+  if (!hasDesignPermission) return;
   const workbench = await checkPdfWorkbench();
   if (!workbench.available) {
     // 没有经典设计器可回退：原因里含资源地址未配置、清单读不到、入口缺失或接口版本不一致

@@ -312,9 +312,7 @@ function getExampleValue(param: any) {
  * @returns JSON字符串
  */
 function generateExampleJson() {
-  if (paramsList.value.length === 0) {
-    return '{}';
-  }
+  if (paramsList.value.length === 0) return '{}';
 
   const example: Record<string, any> = {};
   paramsList.value.forEach((param) => {
@@ -359,9 +357,7 @@ watch(
 
     // 使用 nextTick 确保在下一个 tick 中处理数据
     await nextTick();
-    if ((newValue || '') === paramsJson.value) {
-      return;
-    }
+    if ((newValue || '') === paramsJson.value) return;
     handleDataDisplay(newValue || '');
   },
   { immediate: true },

@@ -48,9 +48,7 @@ function directGenerate(content: string) {
 
 /** 生成失败：画布仍是原来的导图，不回填文本框 */
 function finishFail(msg: string) {
-  if (!isGenerating.value) {
-    return;
-  }
+  if (!isGenerating.value) return;
   isGenerating.value = false;
   status.value = 'fail';
   ElMessage.error(msg);
@@ -58,9 +56,7 @@ function finishFail(msg: string) {
 
 /** 正常结束：非空结果交给画布并回填“已有 Markdown”；空结果保留原来的导图 */
 function finishClose() {
-  if (!isGenerating.value) {
-    return;
-  }
+  if (!isGenerating.value) return;
   isGenerating.value = false;
   const content = streamContent.value;
   if (!content.trim()) {
@@ -75,9 +71,7 @@ function finishClose() {
 
 /** 提交 AI 生成：不自动重试 */
 function handleSubmit(data: AiMindMapGenerateReqVO) {
-  if (isGenerating.value) {
-    return;
-  }
+  if (isGenerating.value) return;
   isGenerating.value = true;
   status.value = 'generating';
   streamContent.value = '';
@@ -101,9 +95,7 @@ function handleSubmit(data: AiMindMapGenerateReqVO) {
         outputTokens: data?.outputTokens ?? null,
         totalTokens: data?.totalTokens ?? null,
       };
-      if (!data?.content) {
-        return;
-      }
+      if (!data?.content) return;
       streamContent.value = streamContent.value + data.content;
       await nextTick();
       rightRef.value?.scrollBottom();

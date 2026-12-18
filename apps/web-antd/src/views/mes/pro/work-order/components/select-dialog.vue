@@ -37,9 +37,7 @@ const selectedRows = ref<MesProWorkOrderRespVO[]>([]); // 已选工单列表
 const preSelectedIds = ref<number[]>([]); // 预选工单编号列表
 
 const typeTip = computed(() => {
-  if (props.type === undefined) {
-    return '';
-  }
+  if (props.type === undefined) return '';
   return `仅展示【${getDictLabel(DICT_TYPE.MES_PRO_WORK_ORDER_TYPE, props.type)}】类型的工单`;
 });
 
@@ -61,9 +59,7 @@ function getMultipleSelectedRows() {
 
 /** 处理多选勾选变化 */
 function handleCheckboxSelectChange() {
-  if (!multiple.value) {
-    return;
-  }
+  if (!multiple.value) return;
   selectedRows.value = getMultipleSelectedRows();
 }
 
@@ -92,9 +88,7 @@ async function handleCellDblclick({ row }: { row: MesProWorkOrderRespVO }) {
 
 /** 回显预选工单 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as MesProWorkOrderRespVO[];
   for (const row of rows) {
     if (

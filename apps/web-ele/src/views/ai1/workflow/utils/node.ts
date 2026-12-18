@@ -89,13 +89,9 @@ const parseWorkflowStructuredSchema = (
 export const validateWorkflowStructuredSchema = (
   schema?: string,
 ): string | undefined => {
-  if (!schema?.trim()) {
-    return 'JSON Schema 不能为空';
-  }
+  if (!schema?.trim()) return 'JSON Schema 不能为空';
   const schemaObj = parseWorkflowStructuredSchema(schema);
-  if (!schemaObj) {
-    return 'JSON Schema 不是合法的 JSON 对象';
-  }
+  if (!schemaObj) return 'JSON Schema 不是合法的 JSON 对象';
   if (schemaObj.type !== 'object') {
     return 'JSON Schema 顶层的 type 必须是 object';
   }
@@ -122,9 +118,7 @@ export const getWorkflowStructuredOutputFields = (
 ): string[] => {
   const structuredOutput: undefined | WorkflowStructuredOutput =
     config?.structuredOutput;
-  if (!structuredOutput?.enabled) {
-    return [];
-  }
+  if (!structuredOutput?.enabled) return [];
   const properties = parseWorkflowStructuredSchema(
     structuredOutput.schema,
   )?.properties;
@@ -217,9 +211,7 @@ export const getWorkflowSchemaArguments = (
     schema = undefined;
   }
   const properties = schema?.properties;
-  if (!properties || typeof properties !== 'object') {
-    return [];
-  }
+  if (!properties || typeof properties !== 'object') return [];
   const required: string[] = Array.isArray(schema?.required)
     ? schema.required
     : [];
@@ -399,9 +391,7 @@ const isUrlOrReference = (value?: string) =>
 
 /** 生成视频：当前创作类型、生成方式必须提供的输入文件角色 */
 const getRequiredVideoInputRoles = (type: number, mode?: string): string[] => {
-  if (type !== AiVideoTypeEnum.GENERATE) {
-    return getVideoInputRoles(type, mode);
-  }
+  if (type !== AiVideoTypeEnum.GENERATE) return getVideoInputRoles(type, mode);
   if (mode === AiVideoModeEnum.IMAGE || mode === AiVideoModeEnum.FIRST_LAST) {
     return getVideoInputRoles(type, mode);
   }
@@ -723,17 +713,13 @@ export const summarizeWorkflowExtraNode = (
   },
 ): string => {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
-    if (!config.modelId) {
-      return '未选择模型';
-    }
+    if (!config.modelId) return '未选择模型';
     const model =
       names?.models?.get(config.modelId) || `模型 #${config.modelId}`;
     return `${model}：${config.userPrompt || '未填写提示词'}`;
   }
   if (type === AiWorkflowNodeTypeEnum.KNOWLEDGE) {
-    if (!config.knowledgeId) {
-      return '未选择知识库';
-    }
+    if (!config.knowledgeId) return '未选择知识库';
     const name =
       names?.knowledges?.get(config.knowledgeId) ||
       `知识库 #${config.knowledgeId}`;
@@ -754,9 +740,7 @@ export const summarizeWorkflowExtraNode = (
       : '无输入变量';
   }
   if (type === AiWorkflowNodeTypeEnum.AGENT) {
-    if (!config.agentId) {
-      return '未选择 Agent';
-    }
+    if (!config.agentId) return '未选择 Agent';
     const name =
       names?.agents?.get(config.agentId) || `Agent #${config.agentId}`;
     return `${name}：${config.prompt || '未填写输入提示'}`;
@@ -775,17 +759,13 @@ export const summarizeWorkflowExtraNode = (
     return `${config.message || '未填写确认提示'}${count > 0 ? `（${count} 个字段）` : ''}`;
   }
   if (type === AiWorkflowNodeTypeEnum.IMAGE) {
-    if (!config.modelId) {
-      return '未选择模型';
-    }
+    if (!config.modelId) return '未选择模型';
     const model =
       names?.models?.get(config.modelId) || `模型 #${config.modelId}`;
     return `${model}：${config.prompt || '未填写提示词'}`;
   }
   if (type === AiWorkflowNodeTypeEnum.MCP) {
-    if (!config.mcpId) {
-      return '未选择 MCP 服务';
-    }
+    if (!config.mcpId) return '未选择 MCP 服务';
     const name = names?.mcps?.get(config.mcpId) || `MCP #${config.mcpId}`;
     return `${name}：${config.toolName || '未选择工具'}`;
   }
@@ -798,18 +778,14 @@ export const summarizeWorkflowExtraNode = (
     return `${(config.intents || []).length} 个意图 + 其它意图`;
   }
   if (type === AiWorkflowNodeTypeEnum.CHANNEL) {
-    if (!config.channelId) {
-      return '未选择消息渠道';
-    }
+    if (!config.channelId) return '未选择消息渠道';
     const name =
       names?.channels?.get(config.channelId) || `渠道 #${config.channelId}`;
     return `${name}：${config.title || config.content || '未填写内容'}`;
   }
   const mediaSummary = summarizeWorkflowMediaNode(type, config);
   if (mediaSummary !== undefined) {
-    if (!config.modelId) {
-      return '未选择模型';
-    }
+    if (!config.modelId) return '未选择模型';
     const model =
       names?.models?.get(config.modelId) || `模型 #${config.modelId}`;
     return `${model}：${mediaSummary}`;
@@ -832,12 +808,8 @@ const summarizeWorkflowMediaNode = (
     return config.inputText || '未填写朗读文本';
   }
   if (type === AiWorkflowNodeTypeEnum.VIDEO) {
-    if (config.type === AiVideoTypeEnum.AVATAR) {
-      return '数字人口播';
-    }
-    if (config.type === AiVideoTypeEnum.MOTION) {
-      return '动作模仿';
-    }
+    if (config.type === AiVideoTypeEnum.AVATAR) return '数字人口播';
+    if (config.type === AiVideoTypeEnum.MOTION) return '动作模仿';
     return config.prompt || '未填写提示词';
   }
   if (type === AiWorkflowNodeTypeEnum.MUSIC) {

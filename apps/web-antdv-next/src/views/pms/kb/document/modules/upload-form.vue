@@ -31,9 +31,7 @@ function getDefaultFormData() {
 
 /** 文件上传完成后，用文件地址填充名称和扩展名 */
 async function handleFileChange(value: string) {
-  if (!value) {
-    return;
-  }
+  if (!value) return;
   const fileName = decodeURIComponent(
     value.split('?')[0]!.split('/').pop() || '',
   );
@@ -91,9 +89,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as {
       folderId: number;
       libraryId: number;

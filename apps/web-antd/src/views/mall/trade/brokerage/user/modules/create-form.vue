@@ -67,9 +67,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange: async (isOpen: boolean) => {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     // 重置表单
     formData.value = {
       userId: undefined,

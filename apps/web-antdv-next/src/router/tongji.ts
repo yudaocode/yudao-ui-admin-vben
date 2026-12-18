@@ -14,9 +14,7 @@ const HM_ID = import.meta.env.VITE_APP_BAIDU_CODE;
  */
 function setupBaiduTongJi(router: Router) {
   // 如果没有配置百度统计的 ID，则不进行设置
-  if (!HM_ID) {
-    return;
-  }
+  if (!HM_ID) return;
 
   // _hmt：用于 router push
   window._hmt = window._hmt || [];

@@ -75,9 +75,7 @@ const [Modal, modalApi] = useVbenModal({
       issueId: number;
     };
     issueId.value = data.issueId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getOutsourceIssueLine(data.id);

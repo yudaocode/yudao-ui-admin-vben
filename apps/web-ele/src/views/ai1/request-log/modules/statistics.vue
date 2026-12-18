@@ -14,9 +14,7 @@ const statistics = ref<AiRequestLogStatisticsRespVO>(); // 统计数据
 
 /** 加载请求日志统计 */
 async function getStatistics(params: Record<string, any>) {
-  if (loading.value) {
-    return;
-  }
+  if (loading.value) return;
   loading.value = true;
   statistics.value = undefined;
   try {

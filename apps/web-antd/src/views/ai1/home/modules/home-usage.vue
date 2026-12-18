@@ -69,9 +69,7 @@ const canOpenUsage = computed(() => hasAccessByCodes(['ai1:usage:query']));
 
 /** 加载使用概览 */
 async function getUsage() {
-  if (usageLoading.value) {
-    return;
-  }
+  if (usageLoading.value) return;
   usageLoading.value = true;
   try {
     usage.value = await getUsageMy(usageDays.value);
@@ -206,9 +204,7 @@ const trendOptions = computed<EChartsOption>(() => {
 const agentShares = computed(() => {
   const agents = usage.value?.agents || [];
   const total = agents.reduce((sum, item) => sum + item.messageCount, 0);
-  if (total <= 0) {
-    return [];
-  }
+  if (total <= 0) return [];
   const top = agents.slice(0, SHARE_TOP_SIZE).map((item) => ({
     key: String(item.agentId),
     name: formatHomeAgentName(item.agentId, item.agentName),
@@ -272,9 +268,7 @@ const shareOptions = computed<EChartsOption>(() => {
 watch(
   [trendOptions, trendEmpty, usageError],
   async () => {
-    if (usageError.value || trendEmpty.value) {
-      return;
-    }
+    if (usageError.value || trendEmpty.value) return;
     await nextTick();
     await renderTrendChart(trendOptions.value);
   },
@@ -284,9 +278,7 @@ watch(
 watch(
   [shareOptions, agentShares, usageError],
   async () => {
-    if (usageError.value || agentShares.value.length === 0) {
-      return;
-    }
+    if (usageError.value || agentShares.value.length === 0) return;
     await nextTick();
     await renderShareChart(shareOptions.value);
   },

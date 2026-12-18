@@ -112,9 +112,7 @@ const [Modal, modalApi] = useVbenModal({
     scriptType.value = formValues.type;
     // 先写入入口编号，详情返回前标题即为编辑
     const data = modalApi.getData() as undefined | { id?: number };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     formData.value = { id: data.id } as AiToolRespVO;
     modalApi.lock();
     try {

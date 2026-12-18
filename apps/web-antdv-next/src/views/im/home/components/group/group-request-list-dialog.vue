@@ -64,9 +64,7 @@ watch(
     if (current === null || previous === undefined || current === previous) {
       return;
     }
-    if (actingId.value !== null) {
-      return;
-    }
+    if (actingId.value !== null) return;
     if (groupId.value) {
       void fetchList(groupId.value);
     }

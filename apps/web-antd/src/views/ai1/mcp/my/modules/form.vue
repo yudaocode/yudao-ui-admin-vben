@@ -54,9 +54,7 @@ function buildConfig(
   const config: Record<string, any> = { transport: values.transport };
   if (values.transport === AiMcpTransportEnum.STDIO) {
     const command = (values.command ?? '').trim();
-    if (!command) {
-      return undefined;
-    }
+    if (!command) return undefined;
     config.command = command;
     const args = String(values.argsText ?? '')
       .split('\n')
@@ -75,9 +73,7 @@ function buildConfig(
     }
   } else {
     const url = (values.url ?? '').trim();
-    if (!url) {
-      return undefined;
-    }
+    if (!url) return undefined;
     config.url = url;
     const headers = parseJsonObject(values.headers);
     if (!isEmpty(headers)) {
@@ -178,15 +174,11 @@ async function buildSubmitData(
       : ['transport', 'url', 'headers', 'requestTimeoutMs'];
     for (const field of fields) {
       const result = await formApi.validateField(field);
-      if (result && result.valid === false) {
-        return undefined;
-      }
+      if (result && result.valid === false) return undefined;
     }
   } else {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return undefined;
-    }
+    if (!valid) return undefined;
   }
 
   // 2. 组装请求：工具快照由后端按连接配置实时获取
@@ -208,9 +200,7 @@ async function buildSubmitData(
 /** 测试连接：按当前表单（含未保存的修改）的连接配置试连，不保存配置 */
 async function handleTest() {
   const data = await buildSubmitData(true);
-  if (!data) {
-    return;
-  }
+  if (!data) return;
   const config = previewConfig.value; // 测试期间修改了连接配置，结果按测试时的配置判定过期
   // 先清空上次结果：本次失败或请求异常时，不沿用旧的成功结果启用新增保存
   testResult.value = undefined;
@@ -223,9 +213,7 @@ async function handleTest() {
       config: data.config,
       requestTimeoutMs: data.requestTimeoutMs,
     });
-    if (!testResult.value.connectable) {
-      return;
-    }
+    if (!testResult.value.connectable) return;
     // 连通成功：本轮工具替换列表；连接配置未变时保留仍存在的勾选，变化时需重新勾选
     const selected = toolsConfig.value === config ? selectedTools.value : [];
     tools.value = testResult.value.tools ?? [];
@@ -252,9 +240,7 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 1. 校验并组装请求
     const data = await buildSubmitData();
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     if (saveDisabled.value) {
       message.warning('请先测试连接，并至少勾选一个允许 Agent 使用的工具');
       return;
@@ -287,9 +273,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as undefined | { id?: number };
     formValues.value = { ...(await formApi.getValues()), id: data?.id };
     modalApi.setState({ confirmDisabled: saveDisabled.value });
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     // 修改时，加载数据
     modalApi.lock();
     try {

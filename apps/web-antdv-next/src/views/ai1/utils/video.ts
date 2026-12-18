@@ -110,9 +110,7 @@ function getSeedanceModes(name: string, seedance2: boolean) {
 
 /** 方舟 Seedance 的时长：1.x 为 2 ~ 12 秒，2.0 为 4 ~ 15 秒，2.5 为 4 ~ 30 秒 */
 function getSeedanceDurations(v20: boolean, v25: boolean) {
-  if (v20) {
-    return range(4, 15);
-  }
+  if (v20) return range(4, 15);
   return v25 ? range(4, 30) : range(2, 12);
 }
 
@@ -434,12 +432,8 @@ export function isVideoModelOfType(
     platform === AiPlatformEnum.BYTEDANCE && /realman|omni/i.test(model);
   const motion =
     platform === AiPlatformEnum.BYTEDANCE && /dream_?actor/i.test(model);
-  if (type === AiVideoTypeEnum.AVATAR) {
-    return avatar;
-  }
-  if (type === AiVideoTypeEnum.MOTION) {
-    return motion;
-  }
+  if (type === AiVideoTypeEnum.AVATAR) return avatar;
+  if (type === AiVideoTypeEnum.MOTION) return motion;
   return !avatar && !motion;
 }
 

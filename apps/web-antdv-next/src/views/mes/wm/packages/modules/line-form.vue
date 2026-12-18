@@ -69,9 +69,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as { id?: number; packageId: number };
     packageId.value = data.packageId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getPackageLine(data.id);

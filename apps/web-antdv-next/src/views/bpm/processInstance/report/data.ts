@@ -37,12 +37,8 @@ const LIKE_HELP = '模糊匹配：% 匹配任意多个字符，_ 匹配任意一
 export function getFormFieldQueryOp(
   rule: Record<string, any>,
 ): FormFieldQueryOp | undefined {
-  if (rule.type === 'input') {
-    return 'like';
-  }
-  if (rule.type === 'inputNumber') {
-    return 'numberRange';
-  }
+  if (rule.type === 'input') return 'like';
+  if (rule.type === 'inputNumber') return 'numberRange';
   const { type = 'date', valueFormat } = rule.props || {};
   if (
     rule.type === 'datePicker' &&

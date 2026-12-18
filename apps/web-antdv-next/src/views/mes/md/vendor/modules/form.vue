@@ -31,9 +31,7 @@ const vendorTabItems = [
 ];
 const isDetail = computed(() => formType.value === 'detail'); // 是否查看模式
 const title = computed(() => {
-  if (formType.value === 'detail') {
-    return '查看供应商';
-  }
+  if (formType.value === 'detail') return '查看供应商';
   return formType.value === 'update' ? '编辑供应商' : '新增供应商';
 });
 const formData = ref<Partial<MesMdVendorRespVO>>();

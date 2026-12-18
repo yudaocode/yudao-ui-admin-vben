@@ -90,9 +90,7 @@ watch(
   friends,
   (list) => {
     const selected = selection.value;
-    if (selected?.type !== 'friend') {
-      return;
-    }
+    if (selected?.type !== 'friend') return;
     const fresh = list.find((friend) => friend.id === selected.friend.id);
     if (!fresh) {
       selection.value = null;
@@ -107,9 +105,7 @@ watch(
   groups,
   (list) => {
     const selected = selection.value;
-    if (selected?.type !== 'group') {
-      return;
-    }
+    if (selected?.type !== 'group') return;
     const fresh = list.find((group) => group.id === selected.group.id);
     if (!fresh) {
       selection.value = null;
@@ -124,9 +120,7 @@ watch(
   friendRequests,
   (list) => {
     const selected = selection.value;
-    if (selected?.type !== 'request') {
-      return;
-    }
+    if (selected?.type !== 'request') return;
     const fresh = list.find((request) => request.id === selected.request.id);
     if (!fresh) {
       selection.value = null;
@@ -138,9 +132,7 @@ watch(
 );
 
 const friendUser = computed<null | User>(() => {
-  if (selection.value?.type !== 'friend') {
-    return null;
-  }
+  if (selection.value?.type !== 'friend') return null;
   const friend = selection.value.friend;
   return {
     id: friend.id,

@@ -130,9 +130,7 @@ function changeTitle(key: 'rangeColCheck' | 'rangeRowCheck', exits: boolean) {
 function moveSeries(position: number, step: number) {
   const count = seriesNames.value.length;
   const target = position + step;
-  if (target < 0 || target >= count) {
-    return;
-  }
+  if (target < 0 || target >= count) return;
   const current = props.options.chartDataSeriesOrder;
   const order: Record<string, number> = { length: count };
   for (let i = 0; i < count; i++) {

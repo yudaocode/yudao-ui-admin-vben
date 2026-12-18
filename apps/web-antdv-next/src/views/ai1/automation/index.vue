@@ -86,9 +86,7 @@ async function handleStatusChange(
 
 /** 执行一次定时任务：异步执行，打开执行日志查看结果 */
 async function handleExecute(row: AiAutomationRespVO) {
-  if (executingId.value === row.id) {
-    return;
-  }
+  if (executingId.value === row.id) return;
   await confirm(`确认要立即执行一次任务【${row.name}】吗？`);
   executingId.value = row.id;
   try {

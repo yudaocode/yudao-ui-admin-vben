@@ -47,9 +47,7 @@ const msgDivRef = ref<HTMLDivElement | null>(null); // 消息显示窗口ref，�
 
 /** 发送消息 */
 async function sendMsg() {
-  if (!unref(reply)) {
-    return;
-  }
+  if (!unref(reply)) return;
   // 公众号限制：客服消息，公众号只允许发送一条
   if (
     reply.value.type === 'news' &&

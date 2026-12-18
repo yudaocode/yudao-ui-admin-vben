@@ -18,9 +18,7 @@ export async function loadProductList() {
 
 /** 根据产品 ID 取产品名称 */
 export function getProductName(productId?: number): string {
-  if (!productId) {
-    return '';
-  }
+  if (!productId) return '';
   return productList.find((product) => product.id === productId)?.name || '';
 }
 

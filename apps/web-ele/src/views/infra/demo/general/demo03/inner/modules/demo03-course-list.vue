@@ -19,9 +19,7 @@ const list = ref<Demo03Course[]>([]);
 async function getList() {
   loading.value = true;
   try {
-    if (!props.studentId) {
-      return [];
-    }
+    if (!props.studentId) return [];
     list.value = await getDemo03CourseListByStudentId(props.studentId!);
   } finally {
     loading.value = false;
@@ -32,9 +30,7 @@ async function getList() {
 watch(
   () => props.studentId,
   async (val) => {
-    if (!val) {
-      return;
-    }
+    if (!val) return;
     await nextTick();
     await getList();
   },

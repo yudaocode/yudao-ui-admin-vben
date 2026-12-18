@@ -96,9 +96,7 @@ function handleCheck(
   _checkedKeys: unknown,
   info: { checked: boolean; node: { key: number | string } },
 ) {
-  if (props.multiple) {
-    return;
-  }
+  if (props.multiple) return;
   selectedDeptIds.value = {
     checked: info.checked ? [info.node.key as number] : [],
     halfChecked: [],

@@ -20,9 +20,7 @@ const [Modal, modalApi] = useVbenModal({
   fullscreenButton: false,
   /** 关闭前：设计器中未保存的内容会丢失，所以需要二次确认 */
   async onBeforeClose() {
-    if (frameType.value !== 'design') {
-      return true;
-    }
+    if (frameType.value !== 'design') return true;
     try {
       await confirm({
         content: '关闭后，设计器中未保存的内容将丢失，是否确认关闭？',

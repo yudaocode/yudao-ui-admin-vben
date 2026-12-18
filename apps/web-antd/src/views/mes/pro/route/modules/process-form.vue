@@ -90,9 +90,7 @@ const [Modal, modalApi] = useVbenModal({
       maxSort?: number;
       routeId: number;
     };
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     if (!data.id) {
       // 新增时，默认序号 = maxSort + 1，并给一个默认甘特图颜色
       await formApi.setValues({

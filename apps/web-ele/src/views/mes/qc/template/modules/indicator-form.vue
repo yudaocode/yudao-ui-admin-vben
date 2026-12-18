@@ -72,9 +72,7 @@ const [Modal, modalApi] = useVbenModal({
       templateId: number;
     };
     templateId.value = data.templateId;
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     modalApi.lock();
     try {
       formData.value = await getTemplateIndicator(data.id);

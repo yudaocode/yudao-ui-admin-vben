@@ -180,9 +180,7 @@ async function applyImport(snapshot: Record<string, any>): Promise<boolean> {
     // 当前没有可用的表格（如上次加载失败）：挂载失败时没有可恢复的内容
     previous = null;
   }
-  if (await createSheet(snapshot)) {
-    return true;
-  }
+  if (await createSheet(snapshot)) return true;
   if (previous && (await createSheet(previous))) {
     message.error('导入的工作簿没能显示出来，已恢复导入前的内容');
   }
@@ -246,9 +244,7 @@ async function design() {
 
 /** 加入已登记但不可选的数据集：只有编码，不能拖入新字段；保存时连同保存的查询参数原样带回 */
 function addUnavailableDataSet(code: string) {
-  if (dataSet.value.some((item) => item.code === code)) {
-    return;
-  }
+  if (dataSet.value.some((item) => item.code === code)) return;
   dataSet.value.push({ code, name: code, type: '', unavailable: true });
   activeNames.value = [...activeNames.value, code];
 }
@@ -292,9 +288,7 @@ function handleSelection(cell: UniverCellInfo) {
 
 /** 字段拖放到单元格上：写入占位符 */
 function handleDrop(cell: { column: number; row: number }) {
-  if (!draggableFieldLabel) {
-    return;
-  }
+  if (!draggableFieldLabel) return;
   frameRef.value?.setCellValue(cell.row, cell.column, draggableFieldLabel);
 }
 
@@ -324,9 +318,7 @@ async function loadDataSetOptions() {
 
 /** 保存：提交工作簿快照，连同数据集编码、参数默认值、报表编号和版本号；表格未就绪、导入进行中（解析、挂载）不保存，同按钮 */
 async function save() {
-  if (saving.value || importing.value || !ready.value) {
-    return;
-  }
+  if (saving.value || importing.value || !ready.value) return;
   if (!reportCode || !reportId || excelVersion == null) {
     message.error('表格没有加载成功，不能保存');
     return;
@@ -401,12 +393,8 @@ async function addDataSet(setCode: string) {
   } catch {
     return false;
   }
-  if (!data) {
-    return false;
-  }
-  if (dataSet.value.some((item) => item.code === data.code)) {
-    return true;
-  }
+  if (!data) return false;
+  if (dataSet.value.some((item) => item.code === data.code)) return true;
   dataSet.value.push(data);
   activeNames.value = [...activeNames.value, data.code];
   return true;
@@ -466,13 +454,9 @@ function handleHideIfInput() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!hasDesignPermission) {
-    return;
-  }
+  if (!hasDesignPermission) return;
   // 工作台由 workbench-designer 自己加载
-  if (designerMode === 'workbench') {
-    return;
-  }
+  if (designerMode === 'workbench') return;
   await loadDataSetOptions();
   await design();
 });

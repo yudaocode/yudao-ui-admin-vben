@@ -172,9 +172,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as {
       createContext?: WorkItemCreateContext;
       id?: number;
@@ -203,9 +201,7 @@ const [Modal, modalApi] = useVbenModal({
         return;
       }
       // 新建场景没有工作项编号，需要由业务入口提供项目和事项类型
-      if (!data.createContext) {
-        return;
-      }
+      if (!data.createContext) return;
       projectId.value = data.createContext.projectId;
       projectType.value = data.createContext.projectType;
       type.value = data.createContext.type;

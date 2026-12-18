@@ -31,9 +31,7 @@ const [Descriptions] = useDescription({
 /** 获得申请详情 */
 async function getInfo() {
   const id = props.id || query.id;
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   detailLoading.value = true;
   detailData.value = { fileUrls: [] };
   try {

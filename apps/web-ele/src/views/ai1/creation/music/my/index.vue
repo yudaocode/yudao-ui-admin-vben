@@ -159,9 +159,7 @@ let polling = false; // 静默轮询是否进行中：上一次未返回时不�
 function startPolling() {
   stopPolling();
   pollTimer = setInterval(async () => {
-    if (!hasRunning.value || myLoading.value || polling) {
-      return;
-    }
+    if (!hasRunning.value || myLoading.value || polling) return;
     polling = true;
     try {
       await getMyList(true);

@@ -56,9 +56,7 @@ function getTagColor(colorType?: string, cssClass?: string): string {
 }
 
 const dictTags = computed(() => {
-  if (!props.type || dictValues.value.length === 0) {
-    return [];
-  }
+  if (!props.type || dictValues.value.length === 0) return [];
   const values = new Set(dictValues.value);
   return getStringDictOptions(props.type)
     .filter((option) => values.has(option.value))

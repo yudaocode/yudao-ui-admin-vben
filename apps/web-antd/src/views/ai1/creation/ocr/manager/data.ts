@@ -169,9 +169,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
       field: 'status',
       label: '状态',
       render: (val) => {
-        if (val === undefined || val === null) {
-          return '-';
-        }
+        if (val === undefined || val === null) return '-';
         return val === AiOcrStatusEnum.SUCCESS ? '识别成功' : '识别失败';
       },
     },

@@ -24,9 +24,7 @@ const selectedType = ref<number>();
 
 /** 查询当前月份的排班日历，按选中分类过滤 */
 function doFetch() {
-  if (selectedType.value === undefined) {
-    return;
-  }
+  if (selectedType.value === undefined) return;
   fetchCalendar({ calendarType: selectedType.value, queryType: 'TYPE' });
 }
 

@@ -57,9 +57,7 @@ const messageStore = useMessageStore();
 
 const liveMessage = computed(() => {
   const conversation = conversationStore.activeConversation;
-  if (!conversation || !props.quote.messageId) {
-    return undefined;
-  }
+  if (!conversation || !props.quote.messageId) return undefined;
   return messageStore
     .getMessages(
       getClientConversationId(conversation.type, conversation.targetId),
@@ -73,9 +71,7 @@ const isRecalled = computed(
 
 const senderName = computed(() => {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) {
-    return '';
-  }
+  if (!conversation) return '';
   return getSenderDisplayName(
     props.quote.senderId,
     conversation.type,
@@ -115,9 +111,7 @@ const textPreview = computed(() => {
 const fileIcon = computed(() => getFileIconInfo(parsedPayload.value?.name)); // 文件 icon：按扩展名挑色，跟主气泡渲染同源
 
 const thumbnailUrl = computed<string | undefined>(() => {
-  if (isRecalled.value) {
-    return undefined;
-  }
+  if (isRecalled.value) return undefined;
   const { type } = props.quote;
   if (type === ImContentType.IMAGE) {
     return getImageUrl(parsedPayload.value);
@@ -133,9 +127,7 @@ const thumbnailUrl = computed<string | undefined>(() => {
 
 /** 仅 clickable 且未撤回时触发跳转 */
 function onClick() {
-  if (!props.clickable || isRecalled.value) {
-    return;
-  }
+  if (!props.clickable || isRecalled.value) return;
   emit('locate', props.quote.messageId);
 }
 </script>

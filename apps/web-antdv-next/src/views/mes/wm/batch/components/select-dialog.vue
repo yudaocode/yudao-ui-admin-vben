@@ -90,9 +90,7 @@ async function handleCellDblclick({ row }: { row: MesWmBatchRespVO }) {
 
 /** 回显预选批次 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as MesWmBatchRespVO[];
   for (const row of rows) {
     if (

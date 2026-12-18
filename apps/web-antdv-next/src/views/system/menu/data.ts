@@ -42,9 +42,7 @@ export function useParentMenuTreeSelectSchema(
       childrenField: 'children',
       placeholder: '请选择上级菜单',
       filterTreeNode(input: string, node: Recordable<any>) {
-        if (!input || input.length === 0) {
-          return true;
-        }
+        if (!input || input.length === 0) return true;
         const name: string = node.label ?? '';
         if (!name) return false;
         return name.includes(input) || $t(name).includes(input);

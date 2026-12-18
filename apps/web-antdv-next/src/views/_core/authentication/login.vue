@@ -38,9 +38,7 @@ const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWo
 /** 获取租户列表，并默认选中 */
 const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 async function fetchTenantList() {
-  if (!tenantEnable) {
-    return;
-  }
+  if (!tenantEnable) return;
   try {
     // 获取租户列表、域名对应租户
     const websiteTenantPromise = getTenantByWebsite(window.location.hostname);
@@ -102,9 +100,7 @@ async function handleVerifySuccess({ captchaVerification }: any) {
 /** 处理第三方登录 */
 const redirect = query?.redirect;
 async function handleThirdLogin(type: number) {
-  if (type <= 0) {
-    return;
-  }
+  if (type <= 0) return;
   if (tenantEnable && !isPositiveId(accessStore.tenantId)) {
     await loginRef.value
       ?.getFormApi()

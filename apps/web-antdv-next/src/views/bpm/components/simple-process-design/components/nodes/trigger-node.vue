@@ -43,9 +43,7 @@ function setInputRef(el: unknown) {
 const nodeSetting = ref<InstanceType<typeof TriggerNodeConfig>>();
 /** 打开节点配置 */
 function openNodeConfig() {
-  if (readonly) {
-    return;
-  }
+  if (readonly) return;
   nodeSetting.value?.showTriggerNodeConfig(currentNode.value);
 }
 

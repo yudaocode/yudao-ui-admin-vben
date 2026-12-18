@@ -171,9 +171,7 @@ const options = computed<EChartsOption>(() => {
 watch(
   [options, empty, error],
   async () => {
-    if (error.value || empty.value) {
-      return;
-    }
+    if (error.value || empty.value) return;
     await nextTick();
     await renderEcharts(options.value);
   },
@@ -182,9 +180,7 @@ watch(
 
 /** 加载趋势 */
 async function loadData() {
-  if (loading.value) {
-    return;
-  }
+  if (loading.value) return;
   loading.value = true;
   error.value = false;
   const params = { ...props.queryParams, granularity: granularity.value };

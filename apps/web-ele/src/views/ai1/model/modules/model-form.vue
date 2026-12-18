@@ -51,9 +51,7 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     // 提交表单：复制一份再删除字段，避免提交失败后表单丢失聊天参数
     const values = await formApi.getValues();
     const { reasoningConfig, ...rest } = values;

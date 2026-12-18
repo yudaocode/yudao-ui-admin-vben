@@ -41,9 +41,7 @@ const [Modal, modalApi] = useVbenModal({
   showCancelButton: false,
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as { accountSetId: number };
     accountSetId.value = data.accountSetId;
     resetImport();
@@ -71,9 +69,7 @@ function handleExceed(files: File[]) {
 
 /** 下载导入模板 */
 async function downloadTemplate() {
-  if (!accountSetId.value) {
-    return;
-  }
+  if (!accountSetId.value) return;
   templateLoading.value = true;
   try {
     const data = await getInitialBalanceImportTemplate(accountSetId.value);

@@ -23,9 +23,7 @@ defineOptions({ name: 'HrmSalaryHistory' });
 const router = useRouter();
 
 function openDetail(row: HrmSalaryMonthRecordRespVO) {
-  if (!row.id) {
-    return;
-  }
+  if (!row.id) return;
   router.push({
     name: 'HrmSalaryHistoryDetail',
     params: { id: row.id },

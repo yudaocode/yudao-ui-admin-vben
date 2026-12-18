@@ -102,9 +102,7 @@ async function getSpuDetails(
   products?: PointProductRespVO[],
 ) {
   const res = await getSpuDetail(spuId);
-  if (!res) {
-    return;
-  }
+  if (!res) return;
 
   spuList.value = [];
 

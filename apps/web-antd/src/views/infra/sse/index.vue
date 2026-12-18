@@ -56,9 +56,7 @@ const accessStore = useAccessStore();
 /** 获取（或生成）当前标签页的 clientId，格式 [A-Za-z0-9_-]{1,64} */
 function getClientId() {
   const saved = sessionStorage.getItem(CLIENT_ID_KEY);
-  if (saved && /^[\w-]{1,64}$/.test(saved)) {
-    return saved;
-  }
+  if (saved && /^[\w-]{1,64}$/.test(saved)) return saved;
   const id = `sse-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   sessionStorage.setItem(CLIENT_ID_KEY, id);
   return id;

@@ -57,9 +57,7 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       afterSale: AfterSaleDetailRespVO;
     };
-    if (!data?.afterSale) {
-      return;
-    }
+    if (!data?.afterSale) return;
     formData.value = data.afterSale;
     modalApi.lock();
     try {

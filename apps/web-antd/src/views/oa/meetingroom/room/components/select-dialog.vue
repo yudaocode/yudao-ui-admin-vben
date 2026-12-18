@@ -37,9 +37,7 @@ async function handleCellDblclick({ row }: { row: OaMeetingRoomRespVO }) {
 
 /** 回显预选会议室 */
 async function applyPreSelection() {
-  if (preSelectedIds.value.length === 0) {
-    return;
-  }
+  if (preSelectedIds.value.length === 0) return;
   const rows = gridApi.grid.getData() as OaMeetingRoomRespVO[];
   for (const row of rows) {
     if (row.id === undefined || !preSelectedIds.value.includes(row.id)) {

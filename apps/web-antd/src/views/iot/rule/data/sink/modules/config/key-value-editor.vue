@@ -56,9 +56,7 @@ watch(
   () => props.modelValue,
   (val) => {
     // 列表有值后以列表中的值为准
-    if (isEmpty(val) || !isEmpty(items.value)) {
-      return;
-    }
+    if (isEmpty(val) || !isEmpty(items.value)) return;
     items.value = Object.entries(props.modelValue).map(([key, value]) => {
       uidCounter += 1;
       return { _uid: uidCounter, key, value };

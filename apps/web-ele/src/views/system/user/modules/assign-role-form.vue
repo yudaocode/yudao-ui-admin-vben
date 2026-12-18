@@ -48,9 +48,7 @@ const [Modal, modalApi] = useVbenModal<UserRespVO>({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData();
     if (!data?.id) return;
     modalApi.lock();

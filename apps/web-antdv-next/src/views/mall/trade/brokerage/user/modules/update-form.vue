@@ -76,9 +76,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange: async (isOpen: boolean) => {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as BrokerageUserRespVO;
     if (!data || !data.id) return;
     modalApi.lock();

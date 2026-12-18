@@ -59,9 +59,7 @@ const filteredDictTypeOptions = computed(() => {
 watch(
   () => props.columns,
   async (columns) => {
-    if (!columns) {
-      return;
-    }
+    if (!columns) return;
     await nextTick();
     gridApi.grid?.loadData(columns);
   },

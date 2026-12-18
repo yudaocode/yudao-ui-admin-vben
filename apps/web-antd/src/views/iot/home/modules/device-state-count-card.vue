@@ -35,9 +35,7 @@ const hasData = computed(() => {
 
 /** 初始化图表 */
 async function initCharts() {
-  if (!hasData.value) {
-    return;
-  }
+  if (!hasData.value) return;
 
   await nextTick();
   const max = props.statsData.deviceCount || 100;

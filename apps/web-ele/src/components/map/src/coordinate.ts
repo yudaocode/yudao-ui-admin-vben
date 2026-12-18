@@ -43,9 +43,7 @@ export function toMapCoordinate(
 ): MapCoordinate | undefined {
   const lng = toFiniteNumber(longitude);
   const lat = toFiniteNumber(latitude);
-  if (lng === undefined || lat === undefined) {
-    return undefined;
-  }
+  if (lng === undefined || lat === undefined) return undefined;
   return { longitude: lng, latitude: lat };
 }
 

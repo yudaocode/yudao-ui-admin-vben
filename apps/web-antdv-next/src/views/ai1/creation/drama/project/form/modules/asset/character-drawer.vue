@@ -194,9 +194,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   cancelText: '关 闭',
   class: 'w-[640px]',
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     // 编辑时复制一份角色（含性格标签），修改不影响列表
     const id = drawerApi.getData() as number | undefined;
     characterId.value = id;
@@ -228,9 +226,7 @@ function open(id?: number) {
 /** 保存角色：新增后抽屉不关闭，继续编辑形象、样音 */
 async function handleSave() {
   const { valid } = await formApi.validate();
-  if (!valid) {
-    return;
-  }
+  if (!valid) return;
   saving.value = true;
   try {
     const data = {

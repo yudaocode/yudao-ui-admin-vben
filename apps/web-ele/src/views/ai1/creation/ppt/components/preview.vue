@@ -80,9 +80,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as { id: number; readonly?: boolean };
-    if (!data?.id) {
-      return;
-    }
+    if (!data?.id) return;
     pptId = data.id;
     readonly.value = !!data.readonly;
     ppt.value = undefined;
@@ -133,9 +131,7 @@ const editPrompt = ref(''); // 编辑中的生图提示词；该页没有提示�
 
 /** 修改本页：带入本页当前版本的提示词 */
 function handleEdit() {
-  if (!currentSlide.value) {
-    return;
-  }
+  if (!currentSlide.value) return;
   editPrompt.value = getCurrentPrompt(currentSlide.value) ?? '';
   editDrawerApi.open();
 }
@@ -143,9 +139,7 @@ function handleEdit() {
 const redrawing = ref(false); // 重绘提交中
 /** 重新生成：异步重绘，任务回到生成中 */
 async function handleRedraw() {
-  if (!ppt.value || !currentSlide.value) {
-    return;
-  }
+  if (!ppt.value || !currentSlide.value) return;
   const prompt = editPrompt.value.trim();
   if (!prompt) {
     ElMessage.warning('请输入生图提示词');
@@ -194,9 +188,7 @@ async function handleSwitchImage(image: SlideImageVersion) {
 const exporting = ref(false);
 /** 导出：文件名取标题 */
 async function handleExport(format: string) {
-  if (!ppt.value) {
-    return;
-  }
+  if (!ppt.value) return;
   exporting.value = true;
   try {
     const data = await exportPptMy(ppt.value.id, format);
@@ -218,9 +210,7 @@ let polling = false; // 静默轮询是否进行中：上一次未返回时不�
 function startPolling() {
   stopPolling();
   pollTimer = setInterval(async () => {
-    if (!pptId || !isRunning.value || loading.value || polling) {
-      return;
-    }
+    if (!pptId || !isRunning.value || loading.value || polling) return;
     polling = true;
     try {
       await getDetail(true);

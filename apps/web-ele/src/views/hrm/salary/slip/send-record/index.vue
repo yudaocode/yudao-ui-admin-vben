@@ -27,9 +27,7 @@ defineOptions({ name: 'HrmSalarySlipSendRecord' });
 const router = useRouter();
 
 function openDetail(id?: number) {
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   router.push({
     name: 'HrmSalarySlipSendRecordDetail',
     params: { id },
@@ -37,9 +35,7 @@ function openDetail(id?: number) {
 }
 
 async function handleDeleteRecord(id?: number) {
-  if (!id) {
-    return;
-  }
+  if (!id) return;
   await deleteSalarySlipSendRecord(id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();

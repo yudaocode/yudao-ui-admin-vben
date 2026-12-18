@@ -26,9 +26,7 @@ const props = withDefaults(
 
 /** 解析每条 item 的 :key：caller 传 itemKey 则按字段取，无效 / 缺失回退索引，避免传错字段时全表 undefined key */
 function resolveItemKey(item: T, idx: number): number | string {
-  if (!props.itemKey || item === null || typeof item !== 'object') {
-    return idx;
-  }
+  if (!props.itemKey || item === null || typeof item !== 'object') return idx;
   const value = (item as Record<string, unknown>)[props.itemKey];
   return typeof value === 'string' || typeof value === 'number' ? value : idx;
 }
@@ -65,9 +63,7 @@ function onScroll(e: Event) {
   if (el.scrollTop + el.clientHeight < el.scrollHeight - props.threshold) {
     return;
   }
-  if (allLoaded.value) {
-    return;
-  }
+  if (allLoaded.value) return;
   page.value++;
 }
 

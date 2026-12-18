@@ -69,9 +69,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     const data = modalApi.getData() as { cardId: number; id?: number };
     cardId.value = data.cardId;
-    if (!data.id) {
-      return;
-    }
+    if (!data.id) return;
     modalApi.lock();
     try {
       formData.value = await getCardProcess(data.id);

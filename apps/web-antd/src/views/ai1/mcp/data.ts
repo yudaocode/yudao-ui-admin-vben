@@ -31,9 +31,7 @@ export function getMcpTransportLabel(transport?: string) {
 export function parseJsonObject(
   text?: string,
 ): Record<string, any> | undefined {
-  if (!text || !text.trim()) {
-    return undefined;
-  }
+  if (!text || !text.trim()) return undefined;
   try {
     const value = JSON.parse(text);
     return value && typeof value === 'object' && !Array.isArray(value)

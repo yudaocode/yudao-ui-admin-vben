@@ -65,9 +65,7 @@ function handleReload() {
 }
 
 const buttons = computed<AiImageMidjourneyButton[]>(() => {
-  if (props.image.status !== AiImageStatusEnum.SUCCESS) {
-    return [];
-  }
+  if (props.image.status !== AiImageStatusEnum.SUCCESS) return [];
   return (props.image.midjourneyOptions?.buttons || []).filter(
     (button) => !isMjHiddenButton(button.customId),
   );

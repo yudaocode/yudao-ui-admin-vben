@@ -31,9 +31,7 @@ const formData = ref<Partial<MesProRouteProductRespVO>>();
 
 /** MdItemSelect change 回调：把物料编码/名称/规格/单位回填到 form */
 async function handleItemChange(item?: any) {
-  if (!item) {
-    return;
-  }
+  if (!item) return;
   await formApi.setValues({
     itemCode: item.code,
     itemName: item.name,
@@ -88,9 +86,7 @@ const [Modal, modalApi] = useVbenModal({
       id?: number;
       routeId: number;
     };
-    if (!data) {
-      return;
-    }
+    if (!data) return;
     if (!data.id) {
       await formApi.setValues({ routeId: data.routeId });
       return;

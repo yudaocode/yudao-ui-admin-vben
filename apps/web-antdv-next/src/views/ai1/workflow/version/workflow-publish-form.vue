@@ -64,9 +64,7 @@ const publishable = computed(
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!publishable.value) {
-      return;
-    }
+    if (!publishable.value) return;
     try {
       await formRef.value?.validate();
     } catch {
@@ -86,9 +84,7 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
     const data = modalApi.getData() as WorkflowPublishFormData;
     workflowId.value = data.workflowId;
     workflowName.value = '';

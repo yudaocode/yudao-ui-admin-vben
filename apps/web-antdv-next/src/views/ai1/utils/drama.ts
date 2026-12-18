@@ -99,9 +99,7 @@ export function getDramaStep(detail: AiDramaProjectDetailRespVO) {
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
 export function hasDramaRunning(detail?: AiDramaProjectDetailRespVO) {
-  if (!detail) {
-    return false;
-  }
+  if (!detail) return false;
   return (
     isAiDramaRunning(detail.project.composeStatus) ||
     detail.characters.some((character) =>

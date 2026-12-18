@@ -70,15 +70,11 @@ function buildHeaders(rows?: ProviderHeaderRow[]) {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     // 提交表单
     const { headerList, ...rest } = await formApi.getValues();
     const headers = buildHeaders(headerList);
-    if (!headers) {
-      return;
-    }
+    if (!headers) return;
     const data = { ...rest, headers } as AiModelProviderSaveReqVO;
     modalApi.lock();
     try {
@@ -99,9 +95,7 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as AiModelProviderRespVO;
-    if (!data || !data.id) {
-      return;
-    }
+    if (!data || !data.id) return;
     modalApi.lock();
     try {
       formData.value = await getModelProvider(data.id);

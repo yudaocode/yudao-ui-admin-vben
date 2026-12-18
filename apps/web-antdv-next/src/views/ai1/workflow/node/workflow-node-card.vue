@@ -56,12 +56,8 @@ const summaryLines = computed(() => {
 }); // 关键配置分行：摘要为「名称：内容」时拆成两行，否则整段作为内容
 
 const borderClass = computed(() => {
-  if (props.invalid) {
-    return 'border-destructive';
-  }
-  if (props.selected) {
-    return 'border-primary';
-  }
+  if (props.invalid) return 'border-destructive';
+  if (props.selected) return 'border-primary';
   return getRunBorderClass(props.runStatus) || 'border-border';
 }); // 边框颜色：校验错误 > 选中 > 运行状态 > 默认
 

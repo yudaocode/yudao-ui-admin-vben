@@ -82,9 +82,7 @@ function handleStatusTabChange(name: number | string) {
 }
 
 function openDetail(employeeId?: number) {
-  if (!employeeId) {
-    return;
-  }
+  if (!employeeId) return;
   router.push({
     name: 'HrmSalaryEmployeeInfoDetail',
     params: { id: employeeId },
