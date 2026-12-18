@@ -10,7 +10,6 @@ defineOptions({ name: 'ShortcutCard' });
 
 const router = useRouter();
 
-/** 菜单列表 */
 const menuList = [
   {
     name: '用户管理',
@@ -60,7 +59,7 @@ const menuList = [
     bgColor: 'bg-rose-500',
     routerName: 'TradeBrokerageWithdraw',
   },
-];
+]; // 菜单列表
 
 /** 跳转到菜单对应页面 */
 function handleMenuClick(routerName: string) {

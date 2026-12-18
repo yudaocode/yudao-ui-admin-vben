@@ -22,9 +22,8 @@ const activeTab = ref<string>('会员信息');
 
 const tabActivation = computed(() => (tab: string) => activeTab.value === tab);
 
-/** tab 切换 */
 const productBrowsingHistoryRef =
-  ref<InstanceType<typeof ProductBrowsingHistory>>();
+  ref<InstanceType<typeof ProductBrowsingHistory>>(); // tab 切换
 const orderBrowsingHistoryRef =
   ref<InstanceType<typeof OrderBrowsingHistory>>();
 async function handleClick(tab: string) {

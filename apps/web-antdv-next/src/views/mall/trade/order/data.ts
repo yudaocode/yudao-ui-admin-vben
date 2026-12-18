@@ -13,8 +13,7 @@ import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick
 import { getRangePickerDefaultProps } from '#/utils';
 import { AreaCascader } from '#/views/system/area/components';
 
-/** 关联数据 */
-let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = [];
+let pickUpStoreList: DeliveryPickUpStoreSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

@@ -36,8 +36,9 @@ function handleRadioChange() {
 }
 
 /** 计算已兑换数量 */
-const getRedeemedQuantity = (row: PointActivityRespVO) =>
-  (row.totalStock || 0) - (row.stock || 0);
+function getRedeemedQuantity(row: PointActivityRespVO) {
+  return (row.totalStock || 0) - (row.stock || 0);
+}
 
 const formSchema = computed<VbenFormSchema[]>(() => [
   {

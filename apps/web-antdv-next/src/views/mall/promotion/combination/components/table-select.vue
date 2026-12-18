@@ -122,9 +122,8 @@ const gridColumns = computed<VxeGridProps['columns']>(() => {
       field: 'marketPrice',
       title: '原价',
       minWidth: 100,
-      formatter: ({ cellValue }) => {
-        return cellValue ? `￥${formatFenToYuan(cellValue)}` : '-';
-      },
+      formatter: ({ cellValue }) =>
+        cellValue ? `￥${formatFenToYuan(cellValue)}` : '-',
     },
     {
       field: 'products',

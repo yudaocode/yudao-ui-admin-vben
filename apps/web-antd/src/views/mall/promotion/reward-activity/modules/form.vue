@@ -39,14 +39,16 @@ type RewardActivityFormData = Partial<RewardActivitySaveReqVO> & {
   startAndEndTime?: any[];
 };
 
-const createDefaultFormData = (): RewardActivityFormData => ({
-  conditionType: PromotionConditionTypeEnum.PRICE.type,
-  productScope: PromotionProductScopeEnum.ALL.scope,
-  productScopeValues: [],
-  productCategoryIds: [],
-  productSpuIds: [],
-  rules: [],
-});
+function createDefaultFormData(): RewardActivityFormData {
+  return {
+    conditionType: PromotionConditionTypeEnum.PRICE.type,
+    productScope: PromotionProductScopeEnum.ALL.scope,
+    productScopeValues: [],
+    productCategoryIds: [],
+    productSpuIds: [],
+    rules: [],
+  };
+}
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}满减送`);
 const formData = ref<RewardActivityFormData>(createDefaultFormData());

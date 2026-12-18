@@ -24,7 +24,6 @@ import OperationDataCard from './modules/operation-data-card.vue';
 import ShortcutCard from './modules/shortcut-card.vue';
 import TradeTrendCard from './modules/trade-trend-card.vue';
 
-/** 商城首页 */
 defineOptions({ name: 'MallHome' });
 
 const loading = ref(true);

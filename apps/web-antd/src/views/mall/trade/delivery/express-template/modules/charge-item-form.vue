@@ -49,7 +49,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的数据 */
 watch(
   () => props.items,
   async (items) => {

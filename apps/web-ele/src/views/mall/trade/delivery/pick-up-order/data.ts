@@ -10,8 +10,7 @@ import { useUserStore } from '@vben/stores';
 import { getSimpleDeliveryPickUpStoreList } from '#/api/mall/trade/delivery/pick-up-store';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-const userStore = useUserStore();
+const userStore = useUserStore(); // 关联数据
 const pickUpStoreList = ref<DeliveryPickUpStoreSimpleRespVO[]>([]);
 export async function loadPickUpStoreList() {
   const stores = await getSimpleDeliveryPickUpStoreList();

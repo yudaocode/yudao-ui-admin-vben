@@ -11,8 +11,7 @@ import { Switch, Tag } from 'ant-design-vue';
 import { getCategoryList } from '#/api/mall/product/category';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let categoryList: any[] = [];
+let categoryList: any[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

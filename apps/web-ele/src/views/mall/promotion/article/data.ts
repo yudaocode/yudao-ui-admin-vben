@@ -9,8 +9,7 @@ import { z } from '#/adapter/form';
 import { getSimpleArticleCategoryList } from '#/api/mall/promotion/article/category';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let categoryList: ArticleCategorySimpleRespVO[] = [];
+let categoryList: ArticleCategorySimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {
