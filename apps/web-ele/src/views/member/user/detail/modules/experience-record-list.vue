@@ -71,15 +71,14 @@ function useGridColumns(): VxeGridProps['columns'] {
       title: '经验',
       minWidth: 100,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             ElTag,
             {
               type: row.experience > 0 ? 'primary' : 'danger',
             },
             () => (row.experience > 0 ? `+${row.experience}` : row.experience),
-          );
-        },
+          ),
       },
     },
     {
@@ -123,14 +122,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getExperienceRecordPage({
+        query: async ({ page }, formValues) =>
+          getExperienceRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

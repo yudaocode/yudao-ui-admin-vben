@@ -38,14 +38,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSignInRecordPage({
+        query: async ({ page }, formValues) =>
+          getSignInRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

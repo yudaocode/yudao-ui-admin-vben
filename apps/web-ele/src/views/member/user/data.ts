@@ -282,8 +282,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 150,
       slots: {
         default: ({ row }) => {
-          return row.tagNames?.map((tagName: string, index: number) => {
-            return h(
+          return row.tagNames?.map((tagName: string, index: number) =>
+            h(
               ElTag,
               {
                 key: index,
@@ -291,8 +291,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
                 type: 'primary',
               },
               () => tagName,
-            );
-          });
+            ),
+          );
         },
       },
     },

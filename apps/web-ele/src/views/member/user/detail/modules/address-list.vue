@@ -63,11 +63,7 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async () => {
-          return await getAddressList({
-            userId: props.userId,
-          });
-        },
+        query: async () => getAddressList({ userId: props.userId }),
       },
     },
     rowConfig: {

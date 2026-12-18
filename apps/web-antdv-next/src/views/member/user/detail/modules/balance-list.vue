@@ -16,14 +16,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getWalletTransactionPage({
+        query: async ({ page }, formValues) =>
+          getWalletTransactionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             walletId: props.walletId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

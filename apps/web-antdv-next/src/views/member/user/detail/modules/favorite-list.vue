@@ -71,14 +71,13 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getFavoritePage({
+        query: async ({ page }, formValues) =>
+          getFavoritePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             userId: props.userId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

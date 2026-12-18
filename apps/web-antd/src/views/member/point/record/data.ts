@@ -66,15 +66,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '获得积分',
       minWidth: 120,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             Tag,
             {
               color: row.point > 0 ? 'blue' : 'red',
             },
             () => (row.point > 0 ? `+${row.point}` : row.point),
-          );
-        },
+          ),
       },
     },
     {

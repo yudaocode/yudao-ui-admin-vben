@@ -64,15 +64,14 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '获得积分',
       minWidth: 120,
       slots: {
-        default: ({ row }) => {
-          return h(
+        default: ({ row }) =>
+          h(
             ElTag,
             {
               type: row.point > 0 ? 'primary' : 'danger',
             },
             () => (row.point > 0 ? `+${row.point}` : row.point),
-          );
-        },
+          ),
       },
     },
     {
