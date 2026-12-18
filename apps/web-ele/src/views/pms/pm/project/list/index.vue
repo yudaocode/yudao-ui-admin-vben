@@ -163,15 +163,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProjectPage({
+        query: async ({ page }, formValues) =>
+          getProjectPage({
             ...formValues,
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sceneType: sceneType.value,
             status: PmsProjectStatus.ACTIVE,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -355,7 +354,6 @@ async function applySceneType() {
   await Promise.all([gridApi.formApi.submit(), getFavoriteList()]);
 }
 
-/** 监听路由页签变化并切换项目范围 */
 watch(
   () => route.query.tabs,
   async () => {

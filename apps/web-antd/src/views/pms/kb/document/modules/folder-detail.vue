@@ -73,7 +73,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<KnowledgeTreeNode>,
 });
 
-/** 文件夹内容变化时刷新表格 */
 watch(
   () => props.children,
   () => gridApi.query(),

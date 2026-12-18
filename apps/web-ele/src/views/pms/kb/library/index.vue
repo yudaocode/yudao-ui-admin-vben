@@ -82,14 +82,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       autoLoad: false,
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getKnowledgeLibraryPage({
+        query: async ({ page }, formValues) =>
+          getKnowledgeLibraryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             groupId: groupId.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

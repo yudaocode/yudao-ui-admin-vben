@@ -128,7 +128,6 @@ async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   } catch {}
 }
 
-/** 初始化并在文档变化时重新加载 */
 watch(
   () => props.documentId,
   () => getList(),

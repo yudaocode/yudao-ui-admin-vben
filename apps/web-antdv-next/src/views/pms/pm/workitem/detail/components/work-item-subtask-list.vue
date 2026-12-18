@@ -186,7 +186,6 @@ async function handleRecycle(workItem: PmsWorkItemRespVO) {
   emit('changed');
 }
 
-/** 监听父工作项变化并刷新子工作项 */
 watch(
   () => props.parentWorkItem.id,
   () => gridApi.query(),

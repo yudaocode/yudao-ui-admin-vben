@@ -132,7 +132,6 @@ function initSortable() {
   });
 }
 
-/** 表格数据刷新后重建拖拽实例 */
 watch(
   groupList,
   async () => {
