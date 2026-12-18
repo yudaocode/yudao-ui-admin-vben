@@ -68,7 +68,9 @@ const planEditable = computed(
 );
 
 const pageTitle = computed(() => {
-  if (!formData.value.id) return '新增 KPI 考核';
+  if (!formData.value.id) {
+    return '新增 KPI 考核';
+  }
   return `${viewMode.value ? '查看' : '修改'} KPI 考核：${formData.value.name}`;
 });
 
@@ -151,7 +153,9 @@ function createDefaultFormData(): HrmPerformancePlanRespVO {
 
 function validateReviewStages(): string | undefined {
   const value = formData.value.reviewStages;
-  if (!value?.length) return '请至少配置一个评分阶段';
+  if (!value?.length) {
+    return '请至少配置一个评分阶段';
+  }
   const reviewWeightTotal = value.reduce(
     (total, stage) => total + Number(stage.weight || 0),
     0,
@@ -189,7 +193,9 @@ function validateReviewStages(): string | undefined {
               ? rater.employeeId
               : rater.level
           }`;
-    if (raterKeys.has(raterKey)) return '评分人配置不能重复';
+    if (raterKeys.has(raterKey)) {
+      return '评分人配置不能重复';
+    }
     raterKeys.add(raterKey);
   }
   return undefined;
@@ -225,7 +231,9 @@ function validateTargetConfirmation(): string | undefined {
 
 function validateScopes(): string | undefined {
   const value = formData.value.scopes;
-  if (!value?.length || value.length > 3) return '请配置 1 至 3 组考核范围';
+  if (!value?.length || value.length > 3) {
+    return '请配置 1 至 3 组考核范围';
+  }
   for (const scope of value) {
     if (
       scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT &&
@@ -248,8 +256,12 @@ function validateHandlerStages(
   enabled: boolean,
   value: HrmPerformancePlanHandlerStage[] | undefined,
 ): string | undefined {
-  if (!enabled) return undefined;
-  if (!value?.length || value.length > 3) return '请配置 1 至 3 个处理节点';
+  if (!enabled) {
+    return undefined;
+  }
+  if (!value?.length || value.length > 3) {
+    return '请配置 1 至 3 个处理节点';
+  }
   const handlerKeys = new Set<string>();
   for (const stage of value) {
     if (
@@ -267,16 +279,24 @@ function validateHandlerStages(
         ? stage.employeeId
         : stage.level
     }`;
-    if (handlerKeys.has(handlerKey)) return '处理人配置不能重复';
+    if (handlerKeys.has(handlerKey)) {
+      return '处理人配置不能重复';
+    }
     handlerKeys.add(handlerKey);
   }
   return undefined;
 }
 
 function validateBasicStep(): string | undefined {
-  if (!formData.value.name?.trim()) return '考核计划名称不能为空';
-  if (formData.value.name.length > 50) return '考核计划名称不能超过 50 个字符';
-  if (!formData.value.cycleType) return '请选择考核周期类型';
+  if (!formData.value.name?.trim()) {
+    return '考核计划名称不能为空';
+  }
+  if (formData.value.name.length > 50) {
+    return '考核计划名称不能超过 50 个字符';
+  }
+  if (!formData.value.cycleType) {
+    return '请选择考核周期类型';
+  }
   if (
     formData.value.cycleType === HrmPerformanceCycleType.OTHER
       ? customDateRange.value.length !== 2
@@ -297,19 +317,31 @@ function validateBasicStep(): string | undefined {
 }
 
 function validateProcessStep(): string | undefined {
-  if (!formData.value.quotaSettingType) return '请选择指标制定方式';
+  if (!formData.value.quotaSettingType) {
+    return '请选择指标制定方式';
+  }
   const targetError = validateTargetConfirmation();
-  if (targetError) return targetError;
+  if (targetError) {
+    return targetError;
+  }
   const reviewError = validateReviewStages();
-  if (reviewError) return reviewError;
+  if (reviewError) {
+    return reviewError;
+  }
   const auditError = validateHandlerStages(
     Boolean(formData.value.resultAudit),
     formData.value.resultAuditStages,
   );
-  if (auditError) return auditError;
+  if (auditError) {
+    return auditError;
+  }
   if (formData.value.resultConfirmation) {
-    if (!formData.value.appealTimeoutDays) return '请输入超期天数';
-    if (!formData.value.appealTimeoutAction) return '请选择超期处理方式';
+    if (!formData.value.appealTimeoutDays) {
+      return '请输入超期天数';
+    }
+    if (!formData.value.appealTimeoutAction) {
+      return '请选择超期处理方式';
+    }
   }
   return validateHandlerStages(
     Boolean(formData.value.resultConfirmation),
@@ -318,7 +350,9 @@ function validateProcessStep(): string | undefined {
 }
 
 function validateResultStep(): string | undefined {
-  if (!formData.value.resultTemplateId) return '考核结果模板不能为空';
+  if (!formData.value.resultTemplateId) {
+    return '考核结果模板不能为空';
+  }
   if (formData.value.syncToSalary && !formData.value.paidForMonth) {
     return '请选择参与计薪月份';
   }
@@ -328,22 +362,32 @@ function validateResultStep(): string | undefined {
 async function validateStep(stepIndex: number) {
   if (stepIndex === 0) {
     const error = validateBasicStep();
-    if (error) throw new Error(error);
+    if (error) {
+      throw new Error(error);
+    }
     return;
   }
   if (stepIndex === 1) {
-    if (!indicatorFormRef.value?.validate()) throw new Error('请完善考核指标');
+    if (!indicatorFormRef.value?.validate()) {
+      throw new Error('请完善考核指标');
+    }
     return;
   }
   if (stepIndex === 2) {
     const error = validateProcessStep();
-    if (error) throw new Error(error);
+    if (error) {
+      throw new Error(error);
+    }
     return;
   }
   if (stepIndex === 3) {
     const error = validateResultStep();
-    if (error) throw new Error(error);
-    if (!resultFormRef.value?.validate()) throw new Error('请完善结果等级');
+    if (error) {
+      throw new Error(error);
+    }
+    if (!resultFormRef.value?.validate()) {
+      throw new Error('请完善结果等级');
+    }
   }
 }
 
@@ -496,7 +540,9 @@ async function initForm() {
     resultTemplateList.value = await getPerformanceResultTemplateSimpleList({
       status: CommonStatusEnum.ENABLE,
     });
-    if (route.query.type !== 'update' && !viewMode.value) return;
+    if (route.query.type !== 'update' && !viewMode.value) {
+      return;
+    }
     const id = parseId(route.query.id);
     if (!isPositiveId(id)) {
       message.error('KPI 考核编号不正确');

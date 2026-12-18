@@ -97,7 +97,9 @@ async function handleAddOption(
   const option = getInactiveStandardOptions(category).find(
     (item) => item.code === command,
   );
-  if (!option) return;
+  if (!option) {
+    return;
+  }
   await updateSalaryOptionEnabled(option.id, true);
   message.success($t('ui.actionMessage.operationSuccess'));
   await gridApi.query();

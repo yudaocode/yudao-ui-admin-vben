@@ -45,7 +45,9 @@ async function handleDelete(id: number) {
 }
 
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return;
+  if (checkedIds.value.length === 0) {
+    return;
+  }
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceAssessmentTemplateList(checkedIds.value);
   checkedIds.value = [];

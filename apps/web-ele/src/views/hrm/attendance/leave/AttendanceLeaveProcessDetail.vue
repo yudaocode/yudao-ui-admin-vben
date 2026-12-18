@@ -20,7 +20,9 @@ const leave = ref<HrmAttendanceLeaveRespVO>();
 
 async function loadLeave() {
   const id = parseId(props.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   loading.value = true;
   try {
     leave.value = await getAttendanceLeave(id);

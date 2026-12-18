@@ -20,7 +20,9 @@ import { $t } from '#/locales';
 import { LevelForm } from '../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const levels = ref<HrmPerformanceResultTemplateLevel[]>([]);
 const levelFormRef = ref<InstanceType<typeof LevelForm>>();
@@ -35,8 +37,12 @@ const [FormComp, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!levelFormRef.value?.validate()) return;
+    if (!valid) {
+      return;
+    }
+    if (!levelFormRef.value?.validate()) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -56,13 +62,12 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const payload = modalApi.getData() as { id?: number };
     modalApi.setState({
-      title: $t(
-        payload?.id ? 'ui.actionTitle.edit' : 'ui.actionTitle.create',
-        ['考核结果设置'],
-      ),
+      title: `${payload?.id ? '编辑' : '新增'}考核结果设置`,
     });
     if (payload?.id) {
       modalApi.lock();

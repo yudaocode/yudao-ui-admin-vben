@@ -9,7 +9,9 @@ import { $t } from '#/locales';
 
 import { useStopFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

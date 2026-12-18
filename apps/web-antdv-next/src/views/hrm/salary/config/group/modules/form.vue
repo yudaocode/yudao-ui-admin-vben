@@ -15,7 +15,9 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmSalaryGroupForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 104 },
@@ -28,7 +30,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -43,14 +47,11 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { id } = modalApi.getData() as { id?: number };
-    modalApi.setState({
-      title: $t(
-        id ? 'ui.actionTitle.edit' : 'ui.actionTitle.create',
-        ['薪资组'],
-      ),
-    });
+    modalApi.setState({ title: `${id ? '编辑' : '新增'}薪资组` });
     await formApi.reset();
     try {
       await formApi.setValues(

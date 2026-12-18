@@ -13,7 +13,9 @@ import { $t } from '#/locales';
 
 import { useInsuranceInfoFormSchema } from '../../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const employeeId = ref<number>();
 
 const [Form, formApi] = useVbenForm({
@@ -30,7 +32,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       await saveInsuranceEmployeeInfo({
@@ -45,7 +49,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
       row?: HrmInsuranceEmployeeInfoRespVO;

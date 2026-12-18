@@ -17,7 +17,9 @@ import { executeBatch } from '#/views/hrm/utils';
 
 import { useInterviewFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 type FormType = 'batch' | 'create' | 'update';
 

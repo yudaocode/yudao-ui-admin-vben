@@ -42,9 +42,7 @@ const [Grid] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_params, formValues) => {
-          return await getHrmDeptList(formValues);
-        },
+        query: async (_params, formValues) => await getHrmDeptList(formValues),
       },
     },
     rowConfig: {

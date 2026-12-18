@@ -52,7 +52,9 @@ import { useInsuranceBaseFormSchema } from '../data';
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const SOCIAL_PROJECT_TYPES = [
   HrmInsuranceProjectType.ENDOWMENT,
@@ -71,6 +73,7 @@ const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],
 );
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}参保方案`);
 const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData());
 let syncingBaseForm = false;
 
@@ -80,9 +83,15 @@ const [BaseForm, baseFormApi] = useVbenForm({
     labelWidth: 118,
   },
   async handleValuesChange(values, changedFields) {
-    if (syncingBaseForm) return;
-    if (changedFields.includes('name')) formData.value.name = values.name;
-    if (changedFields.includes('type')) formData.value.type = values.type;
+    if (syncingBaseForm) {
+      return;
+    }
+    if (changedFields.includes('name')) {
+      formData.value.name = values.name;
+    }
+    if (changedFields.includes('type')) {
+      formData.value.type = values.type;
+    }
     if (changedFields.includes('areaId')) {
       formData.value.areaId = values.areaId;
       await handleAreaChange(values.areaId);
@@ -104,12 +113,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-3',
 });
-
-const dialogTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['参保方案'])
-    : $t('ui.actionTitle.create', ['参保方案']),
-);
 
 const formRules = reactive({
   projectList: [{ validator: validateProjectList, trigger: 'change' }],
@@ -217,10 +220,14 @@ function handleProjectChecked(checked: boolean, type: number) {
     (item) => item.type === type,
   );
   if (checked) {
-    if (!project) addProject(type);
+    if (!project) {
+      addProject(type);
+    }
     return;
   }
-  if (project) removeProject(project);
+  if (project) {
+    removeProject(project);
+  }
 }
 
 function addCustomProject(type: number) {
@@ -231,7 +238,9 @@ async function getInsuranceTypeList(areaId: number) {
   standardLoading.value = true;
   try {
     const data = await getInsuranceStandardTypeList(areaId);
-    if (formData.value.areaId !== areaId) return;
+    if (formData.value.areaId !== areaId) {
+      return;
+    }
     insuranceTypeList.value = data.map((item) => ({
       code: item.code,
       label: item.name,
@@ -242,7 +251,9 @@ async function getInsuranceTypeList(areaId: number) {
         item.name === formData.value.householdType &&
         item.code !== formData.value.householdType,
     );
-    if (selectedType) formData.value.householdType = selectedType.code;
+    if (selectedType) {
+      formData.value.householdType = selectedType.code;
+    }
   } finally {
     standardLoading.value = false;
   }
@@ -252,12 +263,16 @@ async function handleAreaChange(areaId?: number) {
   formData.value.householdType = '';
   insuranceTypeList.value = [];
   resetStandardProjectValues();
-  if (areaId) await getInsuranceTypeList(areaId);
+  if (areaId) {
+    await getInsuranceTypeList(areaId);
+  }
 }
 
 async function handleHouseTypeChange(typeCode?: string) {
   const areaId = formData.value.areaId;
-  if (!areaId || !typeCode) return;
+  if (!areaId || !typeCode) {
+    return;
+  }
   standardLoading.value = true;
   try {
     const projects = await getInsuranceStandardProjectList({
@@ -267,8 +282,9 @@ async function handleHouseTypeChange(typeCode?: string) {
     if (
       formData.value.areaId !== areaId ||
       formData.value.householdType !== typeCode
-    )
+    ) {
       return;
+    }
     const customProjects =
       formData.value.projectList?.filter((project) =>
         isCustomProject(project.type),
@@ -289,7 +305,9 @@ async function handleHouseTypeChange(typeCode?: string) {
 
 function resetStandardProjectValues() {
   formData.value.projectList?.forEach((project) => {
-    if (isCustomProject(project.type)) return;
+    if (isCustomProject(project.type)) {
+      return;
+    }
     project.baseAmount = 0;
     project.corporateRate = 0;
     project.personalRate = 0;
@@ -325,7 +343,9 @@ function getProjectSummaries(param: {
   data: HrmInsuranceSchemeProjectSaveReqVO[];
 }) {
   return param.columns.map((column, index) => {
-    if (index === 0) return '总计';
+    if (index === 0) {
+      return '总计';
+    }
     if (
       !['corporateAmount', 'personalAmount'].includes(String(column.property))
     ) {
@@ -353,7 +373,9 @@ function getProjectSummaries(param: {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await baseFormApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     await formRef.value?.validate();
     modalApi.lock();
     try {
@@ -382,8 +404,9 @@ const [Modal, modalApi] = useVbenModal({
     if (data?.id) {
       try {
         formData.value = await getInsuranceScheme(data.id);
-        if (formData.value.areaId)
+        if (formData.value.areaId) {
           await getInsuranceTypeList(formData.value.areaId);
+        }
       } catch (error) {
         await modalApi.close();
         throw error;
@@ -408,7 +431,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[1120px]">
+  <Modal :title="title" class="w-[1120px]">
     <ElForm
       ref="formRef"
       :model="formData"

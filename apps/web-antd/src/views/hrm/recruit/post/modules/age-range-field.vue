@@ -28,7 +28,9 @@ const emit = defineEmits<{
 function toOptionalNumber(
   value: null | number | string | undefined,
 ): number | undefined {
-  if (value === null || value === undefined || value === '') return undefined;
+  if (value === null || value === undefined || value === '') {
+    return undefined;
+  }
   return typeof value === 'number' ? value : Number(value);
 }
 
@@ -40,7 +42,9 @@ function ageUnlimited() {
 async function handleUnlimitedChange(checked: boolean | number | string) {
   const next = !!checked;
   await props.formApi?.setFieldValue('ageUnlimited', next);
-  if (!next) return;
+  if (!next) {
+    return;
+  }
   // 勾选不限后清空最小/最大年龄
   emit('update:modelValue', undefined);
   await props.formApi?.setFieldValue('maxAge', undefined);

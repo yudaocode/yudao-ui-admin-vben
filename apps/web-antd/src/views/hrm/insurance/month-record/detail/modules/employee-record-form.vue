@@ -24,7 +24,9 @@ import ProjectGrid from './project-grid.vue';
 
 defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
   socialSecurityProjectList: [],

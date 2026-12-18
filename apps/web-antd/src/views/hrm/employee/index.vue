@@ -198,7 +198,9 @@ function handleForm(type: string, id?: number) {
 }
 
 function handleDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   push({ name: 'HrmEmployeeDetail', params: { id } });
 }
 
@@ -250,7 +252,9 @@ function getEmployeeMoreActions(employee: HrmEmployeeRespVO) {
 }
 
 async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
-  if (!employee.id) return;
+  if (!employee.id) {
+    return;
+  }
   if (command === 'insurance-scheme') {
     insuranceSchemeModalApi.setData([employee.id]).open();
     return;
@@ -275,8 +279,12 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
     fullTimeModalApi.setData(employee).open();
     return;
   }
-  if (command === 'confirm-entry') return handleForm('confirm', employee.id);
-  if (command === 'rehire') return handleForm('rehire', employee.id);
+  if (command === 'confirm-entry') {
+    return handleForm('confirm', employee.id);
+  }
+  if (command === 'rehire') {
+    return handleForm('rehire', employee.id);
+  }
   if (command === 'quit') {
     quitModalApi.setData(employee).open();
     return;
@@ -296,7 +304,9 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
         modelPropName: 'value',
         defaultValue: '',
         beforeClose: ({ isConfirm, value }) => {
-          if (!isConfirm) return true;
+          if (!isConfirm) {
+            return true;
+          }
           const reason = value?.trim();
           if (!reason || reason.length > 500) {
             message.warning(
@@ -310,7 +320,9 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
     } catch {
       return;
     }
-    if (!reason?.trim()) return;
+    if (!reason?.trim()) {
+      return;
+    }
     await cancelEmployeeQuit({
       employeeId: employee.id!,
       reason: reason.trim(),
@@ -334,7 +346,9 @@ async function handleDelete(id: number) {
 }
 
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return;
+  if (checkedIds.value.length === 0) {
+    return;
+  }
   try {
     await confirm(
       `确定删除选中的 ${checkedIds.value.length} 份员工档案吗？已绑定的后台账号及历史业务记录将保留。`,
@@ -373,7 +387,9 @@ async function handleExport() {
 }
 
 async function handleSendArchiveFillMessage() {
-  if (checkedIds.value.length === 0) return;
+  if (checkedIds.value.length === 0) {
+    return;
+  }
   try {
     await confirm(
       `确定向选中的 ${checkedIds.value.length} 名员工发送填写档案通知吗？`,

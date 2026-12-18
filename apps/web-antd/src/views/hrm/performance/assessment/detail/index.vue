@@ -122,7 +122,9 @@ function close() {
 }
 
 async function getDetail() {
-  if (!assessmentId) return;
+  if (!assessmentId) {
+    return;
+  }
   loading.value = true;
   recordLoading.value = true;
   scoreGridApi.setLoading(true);
@@ -149,7 +151,9 @@ function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
     stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id),
   );
-  if (scoreStages.length === 0) return [buildScoreRow(quota)];
+  if (scoreStages.length === 0) {
+    return [buildScoreRow(quota)];
+  }
   return scoreStages.map((stage) => {
     const quotaScore = stage.quotaScoreList?.find(
       (score) => score.assessmentQuotaId === quota.id,

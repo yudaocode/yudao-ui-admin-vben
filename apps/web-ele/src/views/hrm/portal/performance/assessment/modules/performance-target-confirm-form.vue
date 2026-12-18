@@ -40,7 +40,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { assessmentId, stageId } = drawerApi.getData() as {
       assessmentId?: number;
       stageId?: number;
@@ -63,7 +65,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
 
 /** 提交目标确认 */
 async function submitConfirm(pass: number) {
-  if (!detail.value.id) return;
+  if (!detail.value.id) {
+    return;
+  }
   if (pass === 0 && !comment.value.trim()) {
     message.error('退回指标时请填写原因');
     return;

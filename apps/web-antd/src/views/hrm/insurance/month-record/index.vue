@@ -58,7 +58,9 @@ async function loadLatestRecord() {
 }
 
 function openDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   router.push({
     name: 'HrmInsuranceMonthRecordDetail',
     params: { id },
@@ -97,7 +99,9 @@ async function handleCreateNext() {
 }
 
 async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   await deleteInsuranceMonthRecord(row.id);
   message.success('删除成功');
   await loadLatestRecord();

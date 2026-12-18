@@ -59,7 +59,9 @@ function openCreate() {
 
 /** 取消请假申请 */
 async function handleCancel(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   let result;
   try {
     result = await prompt({
@@ -82,7 +84,9 @@ async function handleCancel(id?: number) {
 
 /** 打开流程详情 */
 function openProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) return;
+  if (!processInstanceId) {
+    return;
+  }
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },

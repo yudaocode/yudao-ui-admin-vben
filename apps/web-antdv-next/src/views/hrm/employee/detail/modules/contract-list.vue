@@ -32,7 +32,9 @@ function handleForm(row?: HrmEmployeeContractRespVO) {
 }
 
 async function handleDelete(row: HrmEmployeeContractRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeContract(row.id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();

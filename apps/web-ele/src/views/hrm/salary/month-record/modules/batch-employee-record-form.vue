@@ -25,7 +25,9 @@ import { buildEditableGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryBatchEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const edited = ref(false);
 const editedEmployeeIdSet = ref<Set<number>>(new Set());
@@ -104,7 +106,9 @@ const [Modal, modalApi] = useVbenModal({
       };
       record: HrmSalaryMonthRecordRespVO;
     };
-    if (!record?.id) return;
+    if (!record?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       list.value = await getSalaryMonthEmployeeRecordList({

@@ -18,7 +18,9 @@ import { useWorkFormSchema } from '../../data';
 
 defineOptions({ name: 'HrmEmployeeWorkForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const employeeId = ref<number>();
 const editingId = ref<number>();
 
@@ -32,7 +34,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = await formApi.getValues();
@@ -54,7 +58,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { employeeId: currentEmployeeId, row } = modalApi.getData() as {
       employeeId: number;
       row?: HrmEmployeeWorkExperienceRespVO;

@@ -44,7 +44,9 @@ function createScope(
 }
 
 function addScope() {
-  if ((model.value?.length || 0) >= 3) return;
+  if ((model.value?.length || 0) >= 3) {
+    return;
+  }
   const type = hasEmployeeDeptScope.value
     ? HrmPerformancePlanScopeType.EMPLOYMENT
     : HrmPerformancePlanScopeType.EMPLOYEE_DEPT;
@@ -52,7 +54,9 @@ function addScope() {
 }
 
 function removeScope(index: number) {
-  if ((model.value?.length || 0) <= 1) return;
+  if ((model.value?.length || 0) <= 1) {
+    return;
+  }
   model.value = model.value.filter((_, scopeIndex) => scopeIndex !== index);
 }
 

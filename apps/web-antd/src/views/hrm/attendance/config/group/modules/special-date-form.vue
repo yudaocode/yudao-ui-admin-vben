@@ -26,7 +26,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values = await formApi.getValues();
     emit(
       'confirm',
@@ -36,7 +38,9 @@ const [Modal, modalApi] = useVbenModal({
     await modalApi.close();
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { index, specialDate } = modalApi.getData() as any;
     editIndex.value = index;
     modalApi.setState({

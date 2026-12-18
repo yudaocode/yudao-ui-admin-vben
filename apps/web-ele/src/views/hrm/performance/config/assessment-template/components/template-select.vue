@@ -39,7 +39,9 @@ async function loadOptions() {
 }
 
 async function ensureSelectedOption(id: number) {
-  if (options.value.some((item) => item.value === id)) return;
+  if (options.value.some((item) => item.value === id)) {
+    return;
+  }
   const detail = await getPerformanceAssessmentTemplate(id);
   options.value.push({ label: detail.name, value: detail.id! });
 }

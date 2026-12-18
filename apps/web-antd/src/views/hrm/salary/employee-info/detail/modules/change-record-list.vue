@@ -63,7 +63,9 @@ function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
 }
 
 async function handleCancel(recordId?: number) {
-  if (!recordId) return;
+  if (!recordId) {
+    return;
+  }
   await cancelSalaryChangeRecord(recordId);
   message.success($t('ui.actionMessage.updateSuccess'));
   await getList();
@@ -71,7 +73,9 @@ async function handleCancel(recordId?: number) {
 }
 
 async function handleDelete(recordId?: number) {
-  if (!recordId) return;
+  if (!recordId) {
+    return;
+  }
   await deleteSalaryChangeRecord(recordId);
   message.success($t('ui.actionMessage.deleteSuccess'));
   await getList();

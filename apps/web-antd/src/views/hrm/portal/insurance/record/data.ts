@@ -174,7 +174,9 @@ export function buildProjectFooterMethod() {
     data: HrmPortalInsuranceProjectRespVO[];
   }) => [
     columns.map((column, index) => {
-      if (index === 0) return '合计';
+      if (index === 0) {
+        return '合计';
+      }
       if (
         column.field === 'personalAmount' ||
         column.field === 'corporateAmount'

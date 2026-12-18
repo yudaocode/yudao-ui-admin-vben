@@ -56,7 +56,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const { id } = modalApi.getData() as any;
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = await getSalarySlip(id);

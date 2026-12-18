@@ -57,12 +57,15 @@ import WifiForm from './wifi-form.vue';
 
 defineOptions({ name: 'HrmAttendanceGroupForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const macPattern = /^((([0-9a-f]{2}:){5})|(([0-9a-f]{2}-){5}))[0-9a-f]{2}$/i;
 
 const deductionFormRef = ref<FormInstance>();
 
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}考勤组`);
 const formData = ref<HrmAttendanceGroupRespVO>(createDefault());
 
 const [BaseForm, baseFormApi] = useVbenForm({
@@ -71,7 +74,9 @@ const [BaseForm, baseFormApi] = useVbenForm({
     labelWidth: 'auto',
   },
   handleValuesChange(values, changedFields) {
-    if (changedFields.includes('name')) formData.value.name = values.name;
+    if (changedFields.includes('name')) {
+      formData.value.name = values.name;
+    }
     if (changedFields.includes('deptIds')) {
       formData.value.deptIds = values.deptIds || [];
     }
@@ -101,12 +106,6 @@ const [WifiModal, wifiModalApi] = useVbenModal({
   connectedComponent: WifiForm,
   destroyOnClose: true,
 });
-
-const dialogTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['考勤组'])
-    : $t('ui.actionTitle.create', ['考勤组']),
-);
 
 const lateEarlyDeductMethodOptions = getIntDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_LATE_EARLY_DEDUCT_METHOD,
@@ -191,8 +190,11 @@ function handleShiftConfirm(shift: HrmAttendanceGroupShift, index?: number) {
     return;
   }
   const shifts = [...(formData.value.shifts || [])];
-  if (index === undefined) shifts.push(shift);
-  else shifts[index] = shift;
+  if (index === undefined) {
+    shifts.push(shift);
+  } else {
+    shifts[index] = shift;
+  }
   formData.value.shifts = shifts;
 }
 
@@ -225,8 +227,11 @@ function handleSpecialDateConfirm(
     return;
   }
   const specialDates = [...(formData.value.specialDates || [])];
-  if (index === undefined) specialDates.push(specialDate);
-  else specialDates[index] = specialDate;
+  if (index === undefined) {
+    specialDates.push(specialDate);
+  } else {
+    specialDates[index] = specialDate;
+  }
   formData.value.specialDates = specialDates;
 }
 
@@ -247,8 +252,11 @@ function openPointForm(index?: number) {
 
 function handlePointConfirm(point: HrmAttendanceGroupPoint, index?: number) {
   const points = [...(formData.value.points || [])];
-  if (index === undefined) points.push(point);
-  else points[index] = point;
+  if (index === undefined) {
+    points.push(point);
+  } else {
+    points[index] = point;
+  }
   formData.value.points = points;
 }
 
@@ -269,8 +277,11 @@ function openWifiForm(index?: number) {
 
 function handleWifiConfirm(wifi: HrmAttendanceGroupWifi, index?: number) {
   const wifis = [...(formData.value.wifis || [])];
-  if (index === undefined) wifis.push(wifi);
-  else wifis[index] = wifi;
+  if (index === undefined) {
+    wifis.push(wifi);
+  } else {
+    wifis[index] = wifi;
+  }
   formData.value.wifis = wifis;
 }
 
@@ -329,7 +340,9 @@ function validateCardSettings() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await baseFormApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     try {
       await deductionFormRef.value?.validate();
     } catch {
@@ -346,7 +359,9 @@ const [Modal, modalApi] = useVbenModal({
       message.warning('请至少新增一个班次');
       return;
     }
-    if (!validateCardSettings()) return;
+    if (!validateCardSettings()) {
+      return;
+    }
     modalApi.lock();
     try {
       const payload = {
@@ -394,7 +409,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[1120px]">
+  <Modal :title="title" class="w-[1120px]">
     <Form
       ref="deductionFormRef"
       :model="formData"

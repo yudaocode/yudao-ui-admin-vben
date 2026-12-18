@@ -58,7 +58,9 @@ import { useSalaryEditOptionGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formRef = ref<FormInstance>();
 const formLoading = ref(false);

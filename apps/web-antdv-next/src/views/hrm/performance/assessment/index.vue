@@ -31,7 +31,9 @@ function openDetail(employeeId: number) {
 }
 
 async function handleDelete(employeeIds: number[]) {
-  if (employeeIds.length === 0) return;
+  if (employeeIds.length === 0) {
+    return;
+  }
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceArchiveEmployeeRecords(employeeIds);
   message.success($t('ui.actionMessage.deleteSuccess'));

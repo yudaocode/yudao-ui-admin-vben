@@ -282,7 +282,9 @@ export function buildProjectFooterMethod() {
     data: ProjectRow[];
   }) => [
     columns.map((column, index) => {
-      if (index === 0) return '缴费总价';
+      if (index === 0) {
+        return '缴费总价';
+      }
       if (
         column.field !== 'personalAmount' &&
         column.field !== 'corporateAmount' &&

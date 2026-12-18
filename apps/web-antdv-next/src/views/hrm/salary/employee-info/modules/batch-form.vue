@@ -52,7 +52,9 @@ import { useBatchSalaryEditGridColumns } from '../data';
 
 defineOptions({ name: 'HrmSalaryEmployeeInfoBatchForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formRef = ref<FormInstance>();
 const formLoading = ref(false);
@@ -122,7 +124,9 @@ function disabledEffectDate(current: Dayjs) {
 
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
-    if (!formRef.value) return;
+    if (!formRef.value) {
+      return;
+    }
     await formRef.value.validate();
     modalApi.lock();
     try {

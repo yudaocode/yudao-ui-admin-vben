@@ -150,7 +150,9 @@ watch(
 );
 
 async function getRecord() {
-  if (!record.value.id) return;
+  if (!record.value.id) {
+    return;
+  }
   record.value = await getSalaryMonthRecord(record.value.id);
   gridApi.setGridOptions({
     columns: buildGridColumns(record.value.optionHeaders),
@@ -237,7 +239,9 @@ async function handleCreateNext() {
 }
 
 async function handleDelete() {
-  if (!record.value.id) return;
+  if (!record.value.id) {
+    return;
+  }
   try {
     await confirm({
       content:

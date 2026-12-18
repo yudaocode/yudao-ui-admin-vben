@@ -27,7 +27,9 @@ const router = useRouter();
 const exportLoading = ref(false);
 
 function handleProcessDetail(processInstanceId?: string) {
-  if (!processInstanceId) return;
+  if (!processInstanceId) {
+    return;
+  }
   router.push({
     name: 'BpmProcessInstanceDetail',
     query: { id: processInstanceId },

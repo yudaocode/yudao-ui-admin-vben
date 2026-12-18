@@ -36,7 +36,9 @@ import EmployeeSelect from './employee-select.vue';
 
 defineOptions({ name: 'HrmEmployeeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formType = ref('create');
 const activeTab = ref('personal');
@@ -47,10 +49,18 @@ const candidateId = ref<number>();
 const employeeId = ref<number>();
 
 const modalTitle = computed(() => {
-  if (formType.value === 'confirm') return '确认入职';
-  if (formType.value === 'rehire') return '办理再入职';
-  if (formType.value === 'candidate') return '候选人转员工';
-  if (formType.value === 'create') return '新增员工';
+  if (formType.value === 'confirm') {
+    return '确认入职';
+  }
+  if (formType.value === 'rehire') {
+    return '办理再入职';
+  }
+  if (formType.value === 'candidate') {
+    return '候选人转员工';
+  }
+  if (formType.value === 'create') {
+    return '新增员工';
+  }
   return '编辑员工';
 });
 

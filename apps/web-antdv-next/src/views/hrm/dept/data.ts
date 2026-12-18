@@ -163,13 +163,17 @@ function buildDeptList(
 /** 按名称过滤部门，并保留命中节点的上级路径 */
 function filterDeptList(deptList: HrmDeptRow[], name?: string): HrmDeptRow[] {
   const keyword = name?.trim();
-  if (!keyword) return deptList;
+  if (!keyword) {
+    return deptList;
+  }
 
   const byId = new Map(deptList.map((dept) => [dept.id, dept]));
   const matchedIds = new Set<number>();
 
   deptList.forEach((dept) => {
-    if (!dept.name?.includes(keyword)) return;
+    if (!dept.name?.includes(keyword)) {
+      return;
+    }
     let current: HrmDeptRow | undefined = dept;
     while (current) {
       matchedIds.add(current.id);

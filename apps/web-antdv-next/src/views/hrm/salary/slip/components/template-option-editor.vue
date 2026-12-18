@@ -141,7 +141,9 @@ function handleVisibleChange(
 function moveOption(option: HrmSalarySlipTemplateOptionVO, offset: number) {
   const siblings = getSiblingOptions(option);
   const target = siblings[siblings.indexOf(option) + offset];
-  if (!target) return;
+  if (!target) {
+    return;
+  }
   const sort = option.sort;
   option.sort = target.sort;
   target.sort = sort;

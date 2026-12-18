@@ -112,7 +112,9 @@ function openSettings() {
 }
 
 function openAssessmentDetail(assessmentId?: number) {
-  if (!assessmentId) return;
+  if (!assessmentId) {
+    return;
+  }
   router.push({
     name: 'HrmPerformanceAssessmentDetail',
     params: { id: assessmentId },
@@ -209,7 +211,9 @@ async function handleDelete() {
 }
 
 async function handleRemoveEmployees() {
-  if (checkedEmployeeIds.value.length === 0) return;
+  if (checkedEmployeeIds.value.length === 0) {
+    return;
+  }
   await confirm(
     `确认移除选中的 ${checkedEmployeeIds.value.length} 名参评员工？`,
   );

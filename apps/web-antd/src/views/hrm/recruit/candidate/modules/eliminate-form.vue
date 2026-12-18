@@ -11,7 +11,9 @@ import { executeBatch } from '#/views/hrm/utils';
 
 import { useEliminateFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const batchMode = ref(false);
 const candidateIds = ref<number[]>([]);
 const getTitle = computed(() =>

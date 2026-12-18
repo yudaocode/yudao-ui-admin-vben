@@ -10,7 +10,9 @@ import { $t } from '#/locales';
 
 import { useDeleteFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

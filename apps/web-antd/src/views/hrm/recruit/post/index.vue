@@ -81,7 +81,9 @@ function handleForm(id?: number) {
 
 /** 详情 */
 function handleDetail(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   push({ name: 'HrmRecruitPostDetail', params: { id } });
 }
 
@@ -92,7 +94,9 @@ function isRecruiting(row: HrmRecruitPostRespVO) {
 
 /** 修改招聘职位状态 */
 async function handleStatus(row: HrmRecruitPostRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   if (isRecruiting(row)) {
     stopModalApi.setData({ id: row.id }).open();
     return;

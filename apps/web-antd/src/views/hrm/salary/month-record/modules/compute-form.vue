@@ -20,7 +20,9 @@ import {
 
 defineOptions({ name: 'HrmSalaryMonthComputeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formLoading = ref(false);
 const currentRecord = ref<HrmSalaryMonthRecordRespVO>();
@@ -71,7 +73,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const record = modalApi.getData() as HrmSalaryMonthRecordRespVO;
-    if (!record?.id) return;
+    if (!record?.id) {
+      return;
+    }
     currentRecord.value = record;
     payrollEmployeeCount.value = record.employeeCount || 0;
     syncInsuranceData.value = true;

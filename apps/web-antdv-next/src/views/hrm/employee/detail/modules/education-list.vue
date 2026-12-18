@@ -33,7 +33,9 @@ function handleForm(row?: HrmEmployeeEducationExperienceRespVO) {
 }
 
 async function handleDelete(row: HrmEmployeeEducationExperienceRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeEducationExperience(row.id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();

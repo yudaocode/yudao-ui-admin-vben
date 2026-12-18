@@ -13,7 +13,9 @@ import { $t } from '#/locales';
 
 import { useInterviewResultFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const cancelMode = ref(false);
 const interviewId = ref(0);
 const getTitle = computed(() =>

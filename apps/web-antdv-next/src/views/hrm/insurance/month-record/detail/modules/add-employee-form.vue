@@ -12,7 +12,9 @@ import {
 
 defineOptions({ name: 'HrmInsuranceAddEmployeeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const monthRecordId = ref<number>();
 

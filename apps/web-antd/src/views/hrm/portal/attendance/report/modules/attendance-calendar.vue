@@ -34,7 +34,9 @@ function getDailyDetail(date: string) {
 
 /** 是否为异常考勤 */
 function isAbnormal(detail?: HrmAttendanceDailyDetailRespVO) {
-  if (!detail) return false;
+  if (!detail) {
+    return false;
+  }
   return (
     (detail.lateCount || 0) > 0 ||
     (detail.earlyCount || 0) > 0 ||
@@ -45,16 +47,26 @@ function isAbnormal(detail?: HrmAttendanceDailyDetailRespVO) {
 
 /** 获取日期状态样式 */
 function getDayStatusClass(detail?: HrmAttendanceDailyDetailRespVO) {
-  if (!detail) return '';
-  if (isAbnormal(detail)) return 'is-abnormal';
-  if (detail.scheduled === false) return 'is-rest';
+  if (!detail) {
+    return '';
+  }
+  if (isAbnormal(detail)) {
+    return 'is-abnormal';
+  }
+  if (detail.scheduled === false) {
+    return 'is-rest';
+  }
   return detail.clockList?.length ? 'is-normal' : '';
 }
 
 /** 获取日期标签颜色 */
 function getDayTagColor(detail?: HrmAttendanceDailyDetailRespVO) {
-  if (isAbnormal(detail)) return 'error';
-  if (detail?.scheduled === false) return 'default';
+  if (isAbnormal(detail)) {
+    return 'error';
+  }
+  if (detail?.scheduled === false) {
+    return 'default';
+  }
   return 'success';
 }
 
@@ -65,7 +77,9 @@ function getClockStatusName(status?: number) {
 
 /** 获取每日考勤标记 */
 function getDailyBadges(detail?: HrmAttendanceDailyDetailRespVO) {
-  if (!detail) return [];
+  if (!detail) {
+    return [];
+  }
   const badges: string[] = [];
   if (Number(detail.leaveDays || 0) > 0) {
     badges.push(`请假${detail.leaveDays}天`);

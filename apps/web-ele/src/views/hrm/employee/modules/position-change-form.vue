@@ -23,7 +23,9 @@ import { usePositionChangeFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeePositionChangeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 /** 岗位异动模式：调岗 / 晋升 / 降级 */
 export type PositionChangeMode = 'demote' | 'promote' | 'transfer';
@@ -71,7 +73,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const config = MODE_CONFIG[currentMode.value];
     modalApi.lock();
     try {
@@ -88,9 +92,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as PositionChangeFormData;
-    if (!data?.employee || !data.mode) return;
+    if (!data?.employee || !data.mode) {
+      return;
+    }
 
     const { employee, mode } = data;
     const config = MODE_CONFIG[mode];

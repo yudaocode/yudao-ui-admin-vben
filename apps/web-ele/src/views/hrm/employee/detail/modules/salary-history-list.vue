@@ -34,7 +34,9 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
 const [DetailModal, detailModalApi] = useVbenModal({
   footer: false,
   onOpenChange(isOpen) {
-    if (!isOpen) detail.value = undefined;
+    if (!isOpen) {
+      detail.value = undefined;
+    }
   },
 });
 
@@ -94,9 +96,17 @@ const [Grid] = useVbenVxeGrid({
         </ElDescriptionsItem>
         <ElDescriptionsItem label="出勤天数">
           {{ detail.actualWorkDay }}
-          {{ detail.actualWorkDay != null && detail.needWorkDay != null ? '/' : '' }}
+          {{
+            detail.actualWorkDay != null && detail.needWorkDay != null
+              ? '/'
+              : ''
+          }}
           {{ detail.needWorkDay }}
-          {{ detail.actualWorkDay != null || detail.needWorkDay != null ? '天' : '' }}
+          {{
+            detail.actualWorkDay != null || detail.needWorkDay != null
+              ? '天'
+              : ''
+          }}
         </ElDescriptionsItem>
         <ElDescriptionsItem label="应发工资">
           {{ formatHrmMoney(detail.expectedPaySalary) }}

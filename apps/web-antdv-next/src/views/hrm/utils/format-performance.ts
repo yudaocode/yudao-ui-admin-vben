@@ -57,7 +57,9 @@ export function formatHrmPerformanceCycleType(type?: number): string {
 
 /** 格式化绩效指标制定方式 */
 export function formatHrmPerformanceQuotaSettingType(type?: number): string {
-  if (type === HrmPerformanceQuotaSettingType.SYSTEM) return '系统制定';
+  if (type === HrmPerformanceQuotaSettingType.SYSTEM) {
+    return '系统制定';
+  }
   return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : '';
 }
 
@@ -65,7 +67,9 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
 export function formatHrmPerformanceAppealTimeout(
   plan: HrmPerformancePlanRespVO,
 ): string {
-  if (!plan.resultConfirmation || !plan.appealTimeoutDays) return '';
+  if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
+    return '';
+  }
   const action = {
     [HrmPerformanceAppealTimeoutAction.REJECT]: '自动拒绝',
     [HrmPerformanceAppealTimeoutAction.APPROVE]: '自动通过',
@@ -90,7 +94,9 @@ export function formatHrmPerformanceDateRange(
   startDate?: Date | number | string,
   endDate?: Date | number | string,
 ): string {
-  if (!startDate && !endDate) return '';
+  if (!startDate && !endDate) {
+    return '';
+  }
   const start = startDate ? formatDate(startDate) : '';
   const end = endDate ? formatDate(endDate) : '';
   return `${start} 至 ${end}`;

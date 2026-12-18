@@ -26,9 +26,13 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values = await formApi.getValues();
-    if (!values.assessmentId) return;
+    if (!values.assessmentId) {
+      return;
+    }
     modalApi.lock();
     try {
       await submitPerformanceAssessmentAppeal({
@@ -45,7 +49,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const assessmentId = (modalApi.getData() as { assessmentId?: number })
       ?.assessmentId;
     if (!assessmentId) {

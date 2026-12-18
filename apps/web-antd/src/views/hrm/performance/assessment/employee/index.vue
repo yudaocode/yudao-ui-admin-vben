@@ -58,7 +58,9 @@ function handleBack() {
 }
 
 async function handleDelete(ids: number[]) {
-  if (ids.length === 0) return;
+  if (ids.length === 0) {
+    return;
+  }
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceArchiveRecords(ids);
   message.success($t('ui.actionMessage.deleteSuccess'));

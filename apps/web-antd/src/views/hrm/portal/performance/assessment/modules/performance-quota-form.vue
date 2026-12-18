@@ -81,7 +81,9 @@ const dimensionGroups = computed<DimensionGroup[]>(() => {
 
 const [Drawer, drawerApi] = useVbenDrawer({
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const assessmentId = (drawerApi.getData() as { assessmentId?: number })
       ?.assessmentId;
     if (!assessmentId) {
@@ -177,7 +179,9 @@ function validateQuota() {
 
 /** 提交绩效指标 */
 async function submitQuota() {
-  if (!detail.value.id || !validateQuota()) return;
+  if (!detail.value.id || !validateQuota()) {
+    return;
+  }
   submitting.value = true;
   try {
     await fillPerformanceAssessmentQuota({

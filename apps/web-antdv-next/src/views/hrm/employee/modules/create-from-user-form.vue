@@ -34,7 +34,9 @@ import { useCreateFromUserGridColumns } from '../data';
 
 defineOptions({ name: 'HrmEmployeeCreateFromUserForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const loading = ref(false);
 const selectedUserIds = ref<number[]>([]);
@@ -91,7 +93,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     selectedUserIds.value = [];
     employees.value = [];
     await nextTick();

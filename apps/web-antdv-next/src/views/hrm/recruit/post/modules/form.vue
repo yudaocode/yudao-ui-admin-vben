@@ -26,11 +26,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新建'}招聘职位`);
 const formData = ref<HrmRecruitPostRespVO>();
-const getTitle = computed(() =>
-  formData.value?.id ? '编辑招聘职位' : '新建招聘职位',
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -153,7 +153,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[1040px]">
+  <Modal :title="title" class="w-[1040px]">
     <Form class="mx-4" />
   </Modal>
 </template>

@@ -8,7 +8,9 @@ import { executeBatch } from '#/views/hrm/utils';
 
 import { usePostBatchFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const candidateIds = ref<number[]>([]);
 const getTitle = computed(() => '批量修改应聘职位');
 

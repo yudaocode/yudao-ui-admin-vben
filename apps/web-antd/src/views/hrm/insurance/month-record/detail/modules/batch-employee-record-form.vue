@@ -19,7 +19,9 @@ import ProjectGrid from './project-grid.vue';
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const recordIds = ref<number[]>([]);
 const schemeId = ref<number>();

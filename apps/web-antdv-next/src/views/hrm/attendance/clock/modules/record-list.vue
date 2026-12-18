@@ -54,7 +54,9 @@ function handleForm(id?: number) {
 }
 
 async function handleDelete(id?: number) {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   await deleteAttendanceClock(id);
   message.success($t('ui.actionMessage.deleteSuccess'));
   handleRefresh();
@@ -62,7 +64,9 @@ async function handleDelete(id?: number) {
 
 /** 批量删除打卡记录 */
 async function handleDeleteBatch() {
-  if (checkedIds.value.length === 0) return;
+  if (checkedIds.value.length === 0) {
+    return;
+  }
   batchDeleteLoading.value = true;
   try {
     await deleteAttendanceClockList(checkedIds.value);

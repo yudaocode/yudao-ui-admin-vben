@@ -116,7 +116,9 @@ function buildPreviewKey() {
 async function previewScore() {
   invalidatePreview();
   // 抽屉已关闭或正在提交时，不再发起排队中的试算
-  if (!drawerApi.store.state.isOpen || submitting.value) return;
+  if (!drawerApi.store.state.isOpen || submitting.value) {
+    return;
+  }
   const stage = currentStage.value;
   const quotaList = detail.value.quotas || [];
   if (
@@ -212,7 +214,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
 /** 驳回至上一评分阶段 */
 async function rejectPreviousStage() {
   const stage = currentStage.value;
-  if (!detail.value.id || !stage?.id) return;
+  if (!detail.value.id || !stage?.id) {
+    return;
+  }
   try {
     const result = await prompt({
       content: '请输入驳回原因',
@@ -242,7 +246,9 @@ async function rejectPreviousStage() {
 /** 提交绩效评分 */
 async function submitReview() {
   const stage = currentStage.value;
-  if (!detail.value.id || !stage?.id) return;
+  if (!detail.value.id || !stage?.id) {
+    return;
+  }
   const quotaList = detail.value.quotas || [];
   if (
     quotaList.length === 0 ||

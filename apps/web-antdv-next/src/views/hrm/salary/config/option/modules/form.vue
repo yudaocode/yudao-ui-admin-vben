@@ -15,7 +15,9 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmSalaryOptionForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 96 },
@@ -27,7 +29,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       await createSalaryOption((await formApi.getValues()) as any);
@@ -39,7 +43,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { parentCode } = modalApi.getData() as { parentCode?: number };
     const options = await getSalaryOptionList();
     const categories = options.filter(
@@ -68,7 +74,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="$t('ui.actionTitle.create', ['工资项'])" class="w-[560px]">
+  <Modal title="新增工资项" class="w-[560px]">
     <Form class="mx-4" />
   </Modal>
 </template>

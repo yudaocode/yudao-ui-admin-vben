@@ -128,16 +128,22 @@ async function handleExport() {
 onMounted(async () => {
   accessible.value = await checkHrmPortalAccess(router);
   initialized.value = true;
-  if (!accessible.value) return;
+  if (!accessible.value) {
+    return;
+  }
   await nextTick();
   await loadData();
 });
 
 /** 页面激活时刷新考勤报告 */
 onActivated(async () => {
-  if (!initialized.value) return;
+  if (!initialized.value) {
+    return;
+  }
   accessible.value = await checkHrmPortalAccess(router);
-  if (!accessible.value) return;
+  if (!accessible.value) {
+    return;
+  }
   await nextTick();
   await Promise.all([loadData(), leaveListRef.value?.refresh()]);
 });

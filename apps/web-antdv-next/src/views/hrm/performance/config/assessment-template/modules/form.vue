@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
 
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import {
@@ -21,8 +21,13 @@ import { $t } from '#/locales';
 import { ConfigEditor } from '../components';
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
+const title = computed(
+  () => `${configData.value.id ? '编辑' : '新增'}考核指标模板`,
+);
 const configData = ref<HrmPerformanceAssessmentTemplateRespVO>(createDefault());
 const configEditorRef = ref<InstanceType<typeof ConfigEditor>>();
 
@@ -36,8 +41,12 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!configEditorRef.value?.validate()) return;
+    if (!valid) {
+      return;
+    }
+    if (!configEditorRef.value?.validate()) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -56,7 +65,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const payload = modalApi.getData() as { id?: number };
     if (payload?.id) {
       configData.value = { ...createDefault(), id: payload.id };
@@ -90,14 +101,7 @@ function createDefault(): HrmPerformanceAssessmentTemplateRespVO {
 </script>
 
 <template>
-  <Modal
-    :title="
-      configData.id
-        ? $t('ui.actionTitle.edit', ['考核指标模板'])
-        : $t('ui.actionTitle.create', ['考核指标模板'])
-    "
-    class="w-[1120px]"
-  >
+  <Modal :title="title" class="w-[1120px]">
     <Form class="mx-4" />
     <ConfigEditor ref="configEditorRef" v-model="configData" class="mx-4" />
   </Modal>

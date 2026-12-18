@@ -50,7 +50,9 @@ function addStage() {
 }
 
 function removeStage(index: number) {
-  if ((model.value?.length || 0) <= 1) return;
+  if ((model.value?.length || 0) <= 1) {
+    return;
+  }
   model.value = model.value.filter((_, stageIndex) => stageIndex !== index);
 }
 

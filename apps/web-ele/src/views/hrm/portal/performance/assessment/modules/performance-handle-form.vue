@@ -80,7 +80,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 const [Modal, modalApi] = useVbenModal({
   footer: false,
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { assessmentId, stageId } = modalApi.getData() as {
       assessmentId?: number;
       stageId?: number;
@@ -120,7 +122,9 @@ const [Modal, modalApi] = useVbenModal({
 
 /** 处理当前绩效阶段 */
 async function submitForm(pass: boolean) {
-  if (!detail.value.id || !detail.value.currentStage?.id) return;
+  if (!detail.value.id || !detail.value.currentStage?.id) {
+    return;
+  }
   const values = await formApi.getValues();
   const reviewStageIds = (values.reviewStageIds || []) as number[];
   if (!pass && props.mode === 'result-audit' && reviewStageIds.length === 0) {

@@ -14,7 +14,9 @@ import { executeBatch } from '#/views/hrm/utils';
 
 import { useCleanFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const getTitle = computed(() => '一键清理候选人');
 const cleanStatuses = [
   HrmRecruitCandidateStatus.NEW,

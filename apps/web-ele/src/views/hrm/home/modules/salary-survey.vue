@@ -47,7 +47,9 @@ const hasChartData = computed(
 
 /** 渲染部门薪资占比图表 */
 async function renderChart() {
-  if (!hasChartData.value) return;
+  if (!hasChartData.value) {
+    return;
+  }
   await nextTick();
   await renderEcharts(
     getSalaryDeptPieChartOptions(props.survey?.deptProportions || []),
@@ -64,7 +66,9 @@ watch(
 
 /** 打开上月工资表详情 */
 function goSalaryRecord() {
-  if (!canOpenSalary.value) return;
+  if (!canOpenSalary.value) {
+    return;
+  }
   router.push({
     name: 'HrmSalaryHistoryDetail',
     params: { id: props.survey?.monthRecordId },

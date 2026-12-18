@@ -50,7 +50,9 @@ import { useInsuranceBaseFormSchema } from '../data';
 
 defineOptions({ name: 'HrmInsuranceSchemeForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const SOCIAL_PROJECT_TYPES = [
   HrmInsuranceProjectType.ENDOWMENT,
@@ -69,6 +71,7 @@ const standardLoading = ref(false);
 const insuranceTypeList = ref<{ code: string; label: string; value: string }[]>(
   [],
 );
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}参保方案`);
 const formData = ref<HrmInsuranceSchemeSaveReqVO>(createDefaultFormData());
 let syncingBaseForm = false;
 
@@ -78,9 +81,15 @@ const [BaseForm, baseFormApi] = useVbenForm({
     labelWidth: 118,
   },
   async handleValuesChange(values, changedFields) {
-    if (syncingBaseForm) return;
-    if (changedFields.includes('name')) formData.value.name = values.name;
-    if (changedFields.includes('type')) formData.value.type = values.type;
+    if (syncingBaseForm) {
+      return;
+    }
+    if (changedFields.includes('name')) {
+      formData.value.name = values.name;
+    }
+    if (changedFields.includes('type')) {
+      formData.value.type = values.type;
+    }
     if (changedFields.includes('areaId')) {
       formData.value.areaId = values.areaId;
       await handleAreaChange(values.areaId);
@@ -102,12 +111,6 @@ const [BaseForm, baseFormApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-3',
 });
-
-const dialogTitle = computed(() =>
-  formData.value.id
-    ? $t('ui.actionTitle.edit', ['参保方案'])
-    : $t('ui.actionTitle.create', ['参保方案']),
-);
 
 const formRules = reactive<Record<string, Rule[]>>({
   projectList: [{ validator: validateProjectList, trigger: 'change' }],
@@ -354,7 +357,9 @@ function getSectionSummary(
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await baseFormApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     await formRef.value?.validate();
     modalApi.lock();
     try {
@@ -410,7 +415,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="dialogTitle" class="w-[1120px]">
+  <Modal :title="title" class="w-[1120px]">
     <Form
       ref="formRef"
       :model="formData"

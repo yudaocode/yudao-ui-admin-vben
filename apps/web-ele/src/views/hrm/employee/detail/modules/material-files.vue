@@ -15,7 +15,9 @@ import {
 import { FileUpload } from '#/components/upload';
 
 const props = defineProps<{ employeeId: number }>();
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
 const saving = ref(false);
@@ -50,7 +52,9 @@ function openFileDialog(option: { label: string; value: number }) {
 }
 
 async function saveFiles() {
-  if (selectedType.value === undefined) return;
+  if (selectedType.value === undefined) {
+    return;
+  }
   saving.value = true;
   try {
     await saveEmployeeFiles({

@@ -19,7 +19,9 @@ import { useRegularFormSchema } from '../data';
 
 defineOptions({ name: 'HrmEmployeeRegularForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const disabledLeaderIds = ref<number[]>([]);
 const leaderEmployeeId = ref<number>();
 
@@ -34,7 +36,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -50,9 +54,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const employee = modalApi.getData() as HrmEmployeeRespVO;
-    if (!employee) return;
+    if (!employee) {
+      return;
+    }
     disabledLeaderIds.value = employee.id ? [employee.id] : [];
     leaderEmployeeId.value = employee.leaderEmployeeId;
     modalApi.setState({ title: '办理转正' });

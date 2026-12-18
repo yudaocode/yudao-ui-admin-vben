@@ -51,7 +51,9 @@ async function handleMapConfirm(data: {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     emit(
       'confirm',
       (await formApi.getValues()) as HrmAttendanceGroupPoint,
@@ -60,7 +62,9 @@ const [Modal, modalApi] = useVbenModal({
     await modalApi.close();
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { index, point } = modalApi.getData() as any;
     editIndex.value = index;
     modalApi.setState({

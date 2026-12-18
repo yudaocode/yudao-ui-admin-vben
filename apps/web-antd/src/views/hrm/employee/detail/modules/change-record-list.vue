@@ -15,7 +15,9 @@ const props = defineProps<{
   employee: HrmEmployeeRespVO;
   employeeId: number;
 }>();
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 /** 异动记录「新增」仅办理调岗 */
 const [PositionChangeModal, positionChangeModalApi] = useVbenModal({

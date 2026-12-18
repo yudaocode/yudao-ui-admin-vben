@@ -59,16 +59,22 @@ function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
 onMounted(async () => {
   accessible.value = await checkHrmPortalAccess(router);
   initialized.value = true;
-  if (!accessible.value) return;
+  if (!accessible.value) {
+    return;
+  }
   await nextTick();
   await gridApi.query();
 });
 
 /** 页面激活时刷新绩效档案 */
 onActivated(async () => {
-  if (!initialized.value) return;
+  if (!initialized.value) {
+    return;
+  }
   accessible.value = await checkHrmPortalAccess(router);
-  if (!accessible.value) return;
+  if (!accessible.value) {
+    return;
+  }
   await nextTick();
   await gridApi.query();
 });

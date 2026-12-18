@@ -16,7 +16,9 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmSalaryTaxRuleForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 96 },
@@ -25,7 +27,9 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1 md:grid-cols-2',
   handleValuesChange(values, fieldsChanged) {
-    if (!fieldsChanged.includes('type')) return;
+    if (!fieldsChanged.includes('type')) {
+      return;
+    }
     if (values.type === HrmSalaryTaxType.SALARY) {
       formApi.setValues({
         cycleType: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER,
@@ -54,7 +58,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -69,14 +75,11 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { id } = modalApi.getData() as { id?: number };
-    modalApi.setState({
-      title: $t(
-        id ? 'ui.actionTitle.edit' : 'ui.actionTitle.create',
-        ['计税规则'],
-      ),
-    });
+    modalApi.setState({ title: `${id ? '编辑' : '新增'}计税规则` });
     await formApi.reset();
     try {
       await formApi.setValues(

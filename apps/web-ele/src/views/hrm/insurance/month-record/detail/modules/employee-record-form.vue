@@ -24,7 +24,9 @@ import ProjectGrid from './project-grid.vue';
 
 defineOptions({ name: 'HrmInsuranceEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const formData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
   socialSecurityProjectList: [],
   providentFundProjectList: [],
@@ -74,7 +76,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
     const values = await formApi.getValues();
-    if (!valid || !formData.value.id || !values.schemeId) return;
+    if (!valid || !formData.value.id || !values.schemeId) {
+      return;
+    }
     modalApi.lock();
     try {
       await updateInsuranceMonthEmployeeRecord({
@@ -90,9 +94,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const row = modalApi.getData() as HrmInsuranceMonthEmployeeRecordRespVO;
-    if (!row?.id) return;
+    if (!row?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       const detail = await getInsuranceMonthEmployeeRecord(row.id);

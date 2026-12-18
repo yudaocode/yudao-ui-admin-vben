@@ -19,7 +19,9 @@ import ProjectGrid from './project-grid.vue';
 
 defineOptions({ name: 'HrmInsuranceBatchEmployeeRecordForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const recordIds = ref<number[]>([]);
 const schemeId = ref<number>();
 const schemeType = ref<number>();
@@ -68,7 +70,9 @@ async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !schemeId.value) return;
+    if (!valid || !schemeId.value) {
+      return;
+    }
     modalApi.lock();
     try {
       const projects = buildProjectUpdateList();
@@ -81,7 +85,9 @@ const [Modal, modalApi] = useVbenModal({
           }),
         ),
       );
-      if (!success) return;
+      if (!success) {
+        return;
+      }
       await modalApi.close();
       emit('success');
     } finally {
@@ -89,7 +95,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const ids = (modalApi.getData() as number[]) || [];
     recordIds.value = ids;
     schemeId.value = undefined;

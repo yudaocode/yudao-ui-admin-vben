@@ -82,7 +82,9 @@ watch(
 );
 
 function handleClick(event: MouseEvent) {
-  if (props.disabled) return;
+  if (props.disabled) {
+    return;
+  }
   const target = event.target as HTMLElement;
   if (showClear.value && target.closest('.el-input__suffix')) {
     event.stopPropagation();

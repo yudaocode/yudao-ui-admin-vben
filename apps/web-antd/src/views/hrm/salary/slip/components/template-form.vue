@@ -77,7 +77,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const validateMessage = optionEditorRef.value?.validate();
     if (validateMessage) {
       message.warning(validateMessage);
@@ -182,7 +184,9 @@ function handleSelectedCodesChange(codes: number[]) {
     const salaryOption = salaryOptionList.value.find(
       (item) => item.code === code,
     );
-    if (!salaryOption) return;
+    if (!salaryOption) {
+      return;
+    }
     const categoryCode =
       salaryOption.parentCode || HrmSalaryOptionCategoryCode.ROOT;
     ensureSalaryOptionCategory(categoryCode);

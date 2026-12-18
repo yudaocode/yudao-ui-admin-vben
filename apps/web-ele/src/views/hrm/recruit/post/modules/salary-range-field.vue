@@ -35,7 +35,9 @@ const salaryUnitOptions = getIntDictOptions(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT);
 function toOptionalNumber(
   value: null | number | string | undefined,
 ): number | undefined {
-  if (value === null || value === undefined || value === '') return undefined;
+  if (value === null || value === undefined || value === '') {
+    return undefined;
+  }
   return typeof value === 'number' ? value : Number(value);
 }
 
@@ -47,7 +49,9 @@ function salaryNegotiable() {
 async function handleNegotiableChange(checked: boolean | number | string) {
   const next = !!checked;
   await props.formApi?.setFieldValue('salaryNegotiable', next);
-  if (!next) return;
+  if (!next) {
+    return;
+  }
   // 勾选面议后清空最低/最高薪资
   emit('update:modelValue', undefined);
   await props.formApi?.setFieldValue('maxSalary', undefined);

@@ -31,7 +31,9 @@ function handleForm(row?: HrmEmployeeWorkExperienceRespVO) {
 }
 
 async function handleDelete(row: HrmEmployeeWorkExperienceRespVO) {
-  if (!row.id) return;
+  if (!row.id) {
+    return;
+  }
   await deleteEmployeeWorkExperience(row.id);
   ElMessage.success($t('ui.actionMessage.deleteSuccess'));
   await gridApi.query();

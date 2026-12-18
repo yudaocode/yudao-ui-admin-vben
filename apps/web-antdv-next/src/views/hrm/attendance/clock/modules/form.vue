@@ -26,7 +26,9 @@ import { useClockFormSchema } from '../data';
 
 defineOptions({ name: 'HrmAttendanceClockForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const initializingForm = ref(false);
 const shiftLoading = ref(false);

@@ -33,11 +33,15 @@ const assessmentConfig = computed({
 
 async function handleAssessmentTemplateChange(templateId?: number) {
   model.value.assessmentConfig = createDefaultAssessmentConfig();
-  if (!templateId) return;
+  if (!templateId) {
+    return;
+  }
   templateLoading.value = true;
   try {
     const template = await getPerformanceAssessmentTemplate(templateId);
-    if (model.value.assessmentTemplateId !== templateId) return;
+    if (model.value.assessmentTemplateId !== templateId) {
+      return;
+    }
     model.value.assessmentConfig = cloneAssessmentConfig(template);
   } finally {
     templateLoading.value = false;

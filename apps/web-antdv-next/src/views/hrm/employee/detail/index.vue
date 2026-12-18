@@ -228,7 +228,9 @@ async function handleCancelQuit() {
       modelPropName: 'value',
       defaultValue: '',
       beforeClose: ({ isConfirm, value }) => {
-        if (!isConfirm) return true;
+        if (!isConfirm) {
+          return true;
+        }
         const reason = value?.trim();
         if (!reason || reason.length > 500) {
           message.warning(
@@ -242,7 +244,9 @@ async function handleCancelQuit() {
   } catch {
     return;
   }
-  if (!reason?.trim()) return;
+  if (!reason?.trim()) {
+    return;
+  }
   await cancelEmployeeQuit({ employeeId, reason: reason.trim() });
   message.success('已取消离职');
   await handleEmployeeQuitSuccess();

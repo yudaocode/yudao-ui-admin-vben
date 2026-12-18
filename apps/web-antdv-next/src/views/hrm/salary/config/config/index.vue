@@ -63,7 +63,9 @@ async function loadConfig() {
 
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   loading.value = true;
   try {
     const values = await formApi.getValues();

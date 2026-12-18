@@ -47,7 +47,9 @@ type EmployeeQueryParams = Pick<
 
 defineOptions({ name: 'HrmSalarySlipSendForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const currentStep = ref(0);
 const sendLoading = ref(false);
@@ -190,7 +192,9 @@ const [EmployeeGrid, employeeGridApi] = useVbenVxeGrid({
           if (employeeQuery) {
             // 查询成功后同步分页器
             const pager = employeeGridApi.grid.getProxyInfo()?.pager;
-            if (pager) pager.currentPage = 1;
+            if (pager) {
+              pager.currentPage = 1;
+            }
           }
           employeeLoaded.value = true;
           employeeTotal.value = data.total;
@@ -223,7 +227,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const recordId = modalApi.getData() as number | undefined;
-    if (!recordId) return;
+    if (!recordId) {
+      return;
+    }
     monthRecordId.value = recordId;
     currentStep.value = 0;
     selectedTemplateId.value = undefined;
@@ -285,7 +291,9 @@ async function handleNextStep() {
 }
 
 async function loadEmployees() {
-  if (!monthRecordId.value) return;
+  if (!monthRecordId.value) {
+    return;
+  }
   const employeeQuery = toEmployeeQueryParams(await searchFormApi.getValues());
   employeeQueryDraft.value = { ...employeeQuery };
   // 查询中 VXE 会跳过本次请求，条件随参数传入，避免未执行的筛选接管翻页
@@ -426,9 +434,7 @@ async function handleDeleteTemplate(id?: number) {
             v-access:code="['hrm:salary:slip:update']"
             :disabled="!selectedTemplate || selectedTemplate.defaultStatus"
             @click="
-              templateFormModalApi
-                .setData({ id: selectedTemplateId })
-                .open()
+              templateFormModalApi.setData({ id: selectedTemplateId }).open()
             "
           >
             编辑模板

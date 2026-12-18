@@ -1,5 +1,8 @@
 <script lang="ts" setup>
-import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
+import type {
+  HrmRecruitChannelRespVO,
+  HrmRecruitChannelSaveReqVO,
+} from '#/api/hrm/recruit/channel';
 
 import { computed, ref } from 'vue';
 
@@ -16,13 +19,11 @@ import { $t } from '#/locales';
 
 import { useFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}招聘渠道`);
 const formData = ref<HrmRecruitChannelRespVO>();
-const getTitle = computed(() =>
-  formData.value?.id
-    ? $t('ui.actionTitle.edit', ['招聘渠道'])
-    : $t('ui.actionTitle.create', ['招聘渠道']),
-);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -44,13 +45,7 @@ const [Modal, modalApi] = useVbenModal({
     }
     modalApi.lock();
     try {
-      const values = await formApi.getValues();
-      const data: HrmRecruitChannelRespVO = {
-        id: values.id,
-        name: values.name,
-        sort: values.sort,
-        remark: values.remark,
-      };
+      const data = await formApi.getValues<HrmRecruitChannelSaveReqVO>();
       await (formData.value?.id
         ? updateRecruitChannel(data)
         : createRecruitChannel(data));
@@ -88,7 +83,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-[620px]">
+  <Modal :title="title" class="w-[620px]">
     <Form class="mx-4" />
   </Modal>
 </template>

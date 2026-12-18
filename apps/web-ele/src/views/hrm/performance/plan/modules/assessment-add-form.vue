@@ -31,7 +31,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid || !planId.value) return;
+    if (!valid || !planId.value) {
+      return;
+    }
     modalApi.lock();
     try {
       const { employeeIds } = await formApi.getValues();

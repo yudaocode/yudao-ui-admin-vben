@@ -134,7 +134,9 @@ function handleTargetConfirmationChange(value: boolean | number | string) {
 
 function handleTargetConfirmerTypeChange() {
   const stage = model.value.targetConfirmationStage;
-  if (!stage) return;
+  if (!stage) {
+    return;
+  }
   stage.level =
     stage.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.type === HrmPerformanceRaterType.DEPT_LEADER
@@ -176,7 +178,9 @@ function removeReviewStage(index: number) {
 }
 
 function handleRaterTypeChange(stage: HrmPerformancePlanReviewStage) {
-  if (!stage.rater) return;
+  if (!stage.rater) {
+    return;
+  }
   stage.rater.level =
     stage.rater.type === HrmPerformanceRaterType.SUPERIOR ||
     stage.rater.type === HrmPerformanceRaterType.DEPT_LEADER

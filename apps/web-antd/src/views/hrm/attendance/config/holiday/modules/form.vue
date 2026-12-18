@@ -15,7 +15,9 @@ import { useFormSchema } from '../data';
 
 defineOptions({ name: 'HrmAttendanceHolidayForm' });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 88 },
@@ -27,7 +29,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const values = await formApi.getValues();
@@ -42,13 +46,17 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const { id } = modalApi.getData() as { id?: number };
     modalApi.setState({
       title: id ? '编辑节假日' : '新增节假日',
     });
     await formApi.reset();
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     try {
       await formApi.setValues(await getAttendanceHoliday(id));
     } catch (error) {

@@ -10,7 +10,9 @@ import { executeBatch } from '#/views/hrm/utils';
 
 import { useStatusBatchFormSchema } from '../data';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 const candidateIds = ref<number[]>([]);
 const sourceStatus = ref<HrmRecruitCandidateStatusValue>();
 const getTitle = computed(() => '批量流转候选人');

@@ -22,7 +22,9 @@ import Form from './modules/form.vue';
 defineOptions({ name: 'HrmAttendanceHoliday' });
 
 function buildHolidayDateRange(date?: string[]) {
-  if (!date?.length) return undefined;
+  if (!date?.length) {
+    return undefined;
+  }
   return [`${date[0]} 00:00:00`, `${date[1]} 23:59:59`];
 }
 
