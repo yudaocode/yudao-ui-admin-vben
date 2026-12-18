@@ -265,7 +265,7 @@ onMounted(getList);
         <!-- 子表的列表 -->
         <VxeColumn type="expand" width="60">
           <template #content="{ row }">
-            <!-- 子表的表单 -->
+            <!-- 子表列表 -->
             <Tabs v-model:active-key="subTabsName" class="mx-8">
               <Tabs.TabPane key="demo03Course" tab="学生课程" force-render>
                 <Demo03CourseList :student-id="row?.id" />

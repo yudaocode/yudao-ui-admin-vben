@@ -269,7 +269,7 @@ onMounted(getList);
         <!-- 子表的列表 -->
         <VxeColumn type="expand" width="60">
           <template #content="{ row }">
-            <!-- 子表的表单 -->
+            <!-- 子表列表 -->
             <ElTabs v-model="subTabsName" class="mx-8">
               <ElTabPane name="demo03Course" label="学生课程">
                 <Demo03CourseList :student-id="row?.id" />

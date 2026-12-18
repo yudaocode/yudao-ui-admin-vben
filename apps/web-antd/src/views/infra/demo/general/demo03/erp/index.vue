@@ -340,7 +340,7 @@ onMounted(getList);
     </ContentWrap>
 
     <ContentWrap>
-      <!-- 子表的表单 -->
+      <!-- 子表列表 -->
       <Tabs v-model:active-key="subTabsName">
         <Tabs.TabPane key="demo03Course" tab="学生课程" force-render>
           <Demo03CourseList :student-id="selectDemo03Student?.id" />

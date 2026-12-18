@@ -343,7 +343,7 @@ onMounted(getList);
       </div>
     </ContentWrap>
     <ContentWrap>
-      <!-- 子表的表单 -->
+      <!-- 子表列表 -->
       <ElTabs v-model="subTabsName">
         <ElTabPane name="demo03Course" label="学生课程">
           <Demo03CourseList :student-id="selectDemo03Student?.id" />
