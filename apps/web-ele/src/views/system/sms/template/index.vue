@@ -137,7 +137,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 初始化列表关联数据 */
+/** 初始化 */
 onMounted(async () => {
   await refreshGridRelatedData();
   gridApi.query();
