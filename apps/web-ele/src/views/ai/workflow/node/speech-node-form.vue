@@ -1,0 +1,202 @@
+<script lang="ts" setup>
+import type { SpeechModel } from '#/views/ai/utils';
+
+import { computed, onMounted, ref } from 'vue';
+
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@vben/constants';
+
+import {
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElInputNumber,
+  ElOption,
+  ElSelect,
+} from 'element-plus';
+
+import { getSimpleModelList } from '#/api/ai/model';
+import { buildSpeechModels, SPEECH_TEXT_UNIT_GBK } from '#/views/ai/utils';
+import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai/workflow/utils';
+
+import NodeReferenceTags from './node-reference-tags.vue';
+
+/** AI 工作流：语音合成节点配置。音色、格式、语速与语音创作页的平台能力一致，运行时按创作页的请求校验 */
+defineOptions({ name: 'AiWorkflowSpeechNodeForm' });
+
+defineProps<{
+  references: string[]; // 可引用变量
+}>();
+
+const config = defineModel<Record<string, any>>('config', { required: true });
+
+const timeout = WORKFLOW_MEDIA_TIMEOUTS[AiWorkflowNodeTypeEnum.SPEECH]!;
+
+const models = ref<SpeechModel[]>([]);
+const modelLoading = ref(false);
+
+const currentModel = computed(() =>
+  models.value.find((item) => item.id === config.value.modelId),
+);
+const modelOptions = computed(() =>
+  models.value.map((item) => ({
+    value: item.id,
+    label: item.name,
+    platform: item.platform,
+  })),
+); // 模型下拉选项
+const voiceOptions = computed(() =>
+  (currentModel.value?.voices || []).map((item) => ({
+    value: item.value,
+    label: `${item.name}（${item.value}）`,
+  })),
+); // 音色选项：推荐音色，也可输入其它音色
+const formatOptions = computed(() =>
+  (currentModel.value?.formats || []).map((item) => ({
+    label: item,
+    value: item,
+  })),
+); // 格式选项
+const speedFixed = computed(
+  () =>
+    !!currentModel.value &&
+    currentModel.value.minSpeed === currentModel.value.maxSpeed,
+); // 模型不支持调节语速：不传语速
+
+/** 切换模型：音色、格式不在新模型的可选范围时换为默认值；语速超出范围时取最近的边界，不支持调节时去掉 */
+function handleModelChange() {
+  const model = currentModel.value;
+  if (!model) {
+    return;
+  }
+  if (!model.voices.some((item) => item.value === config.value.voice)) {
+    config.value.voice = model.voices[0]?.value || '';
+  }
+  if (!model.formats.includes(config.value.format)) {
+    config.value.format = model.formats[0];
+  }
+  if (speedFixed.value) {
+    delete config.value.speed;
+  } else if (config.value.speed !== undefined && config.value.speed !== null) {
+    config.value.speed = Math.min(
+      Math.max(config.value.speed, model.minSpeed),
+      model.maxSpeed,
+    );
+  }
+}
+
+/** 点击变量：追加到朗读文本 */
+function handleInsert(reference: string) {
+  config.value.inputText = (config.value.inputText || '') + reference;
+}
+
+/** 初始化 */
+onMounted(async () => {
+  modelLoading.value = true;
+  try {
+    models.value = buildSpeechModels(
+      await getSimpleModelList(AiModelTypeEnum.VOICE),
+    );
+  } finally {
+    modelLoading.value = false;
+  }
+});
+</script>
+
+<template>
+  <ElForm label-position="top">
+    <ElFormItem label="语音模型" required>
+      <ElSelect
+        v-model="config.modelId"
+        class="w-full"
+        placeholder="请选择语音模型"
+        filterable
+        :loading="modelLoading"
+        @change="handleModelChange"
+      >
+        <ElOption
+          v-for="item in modelOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        >
+          <span>{{ item.label }}</span>
+          <span class="text-muted-foreground ml-2 text-xs">
+            {{ item.platform }}
+          </span>
+        </ElOption>
+      </ElSelect>
+    </ElFormItem>
+    <ElFormItem label="朗读文本" required>
+      <ElInput
+        type="textarea"
+        v-model="config.inputText"
+        :rows="5"
+        :maxlength="10000"
+        placeholder="例如：{{llm_1.text}}"
+      />
+      <div
+        v-if="currentModel"
+        class="text-muted-foreground mt-1 text-xs leading-[18px]"
+      >
+        上限 {{ currentModel.maxTextLength }}
+        {{
+          currentModel.textUnit === SPEECH_TEXT_UNIT_GBK
+            ? 'GBK 字节'
+            : '个字符'
+        }}， 引用替换后的长度由运行时校验，超出时节点失败
+      </div>
+    </ElFormItem>
+    <div class="flex gap-2">
+      <ElFormItem label="音色" class="flex-1" required>
+        <ElSelect
+          v-model="config.voice"
+          class="w-full"
+          placeholder="选择或输入音色"
+          allow-create
+          default-first-option
+          filterable
+          :options="voiceOptions"
+        />
+      </ElFormItem>
+      <ElFormItem label="音频格式" class="flex-1" required>
+        <ElSelect
+          v-model="config.format"
+          class="w-full"
+          placeholder="请选择"
+          :options="formatOptions"
+        />
+      </ElFormItem>
+    </div>
+    <ElFormItem v-if="currentModel && !speedFixed" label="语速">
+      <ElInputNumber
+        controls-position="right"
+        v-model="config.speed"
+        class="!w-full"
+        :min="currentModel.minSpeed"
+        :max="currentModel.maxSpeed"
+        :step="0.1"
+        :precision="2"
+        placeholder="默认 1"
+      />
+    </ElFormItem>
+    <ElFormItem label="超时（秒）">
+      <ElInputNumber
+        controls-position="right"
+        v-model="config.timeoutSeconds"
+        class="!w-full"
+        :min="1"
+        :max="timeout.max"
+        :precision="0"
+        :placeholder="`默认 ${timeout.default}`"
+      />
+    </ElFormItem>
+    <div class="text-muted-foreground mb-2 text-xs leading-[18px]">
+      复用 AI 语音：音频记录在「我的语音」；每次提交都会计费，失败不重试。
+      停止、超时只中断等待，语音可能稍后完成；腾讯云长文本由语音的同步任务继续查询结果
+    </div>
+    <div class="text-muted-foreground text-xs">
+      输出：<code v-pre>{{ 节点编号.url }}</code>（音频地址）、<code v-pre>{{ 节点编号.speechId }}</code>、<code v-pre>{{ 节点编号.format }}</code>
+    </div>
+    <NodeReferenceTags :references="references" @insert="handleInsert" />
+  </ElForm>
+</template>

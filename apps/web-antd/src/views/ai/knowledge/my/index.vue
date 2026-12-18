@@ -1,0 +1,241 @@
+<!-- 我的知识库列表页：公开知识库在「知识库市场」浏览 -->
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { AiKnowledgeRespVO } from '#/api/ai/knowledge';
+
+import { onBeforeUnmount } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import {
+  DICT_TYPE,
+  KnowledgeRetrievalModeEnum,
+  KnowledgeSearchIndexStatusEnum,
+} from '@vben/constants';
+
+import { Avatar, message } from 'ant-design-vue';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  deleteKnowledgeMy,
+  getKnowledgeMyPage,
+  rebuildKnowledgeIndex,
+} from '#/api/ai/knowledge';
+import { DictTag } from '#/components/dict-tag';
+import { $t } from '#/locales';
+
+import { KnowledgeForm } from '../components';
+import { useGridColumns, useGridFormSchema } from './data';
+
+defineOptions({ name: 'AiKnowledgeConfig' });
+
+const router = useRouter();
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: KnowledgeForm,
+  destroyOnClose: true,
+});
+
+/** 刷新列表 */
+function handleRefresh() {
+  gridApi.query();
+}
+
+let indexPollingTimer: ReturnType<typeof setTimeout> | undefined; // 有全文索引重建中的库时，每 3 秒刷新一次状态，直到全部结束
+function scheduleIndexPolling(list: AiKnowledgeRespVO[]) {
+  clearTimeout(indexPollingTimer);
+  indexPollingTimer = undefined;
+  if (
+    list.some(
+      (row) =>
+        row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.BUILDING,
+    )
+  ) {
+    indexPollingTimer = setTimeout(handleRefresh, 3000);
+  }
+}
+
+/** 新增或编辑知识库 */
+function handleForm(row?: AiKnowledgeRespVO) {
+  formModalApi
+    .setData(row ? { type: 'update', id: row.id } : { type: 'create' })
+    .open();
+}
+
+/** 删除知识库 */
+async function handleDelete(row: AiKnowledgeRespVO) {
+  const agentTip = row.agentCount ? `被 ${row.agentCount} 个 Agent 引用，` : '';
+  try {
+    await confirm(`${agentTip}是否确认删除该知识库？`);
+  } catch {
+    return;
+  }
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteKnowledgeMy(row.id!);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 文档管理：本人始终可新增、编辑、删除文档与分段 */
+function handleDocument(row: AiKnowledgeRespVO) {
+  router.push({ name: 'AiKnowledgeDocument', query: { knowledgeId: row.id } });
+}
+
+/** 跳转到文档召回测试页面 */
+function handleRetrieval(row: AiKnowledgeRespVO) {
+  router.push({ name: 'AiKnowledgeRetrieval', query: { knowledgeId: row.id } });
+}
+
+/** 重建全文索引 */
+async function handleRebuildIndex(row: AiKnowledgeRespVO) {
+  try {
+    await confirm(
+      `确认重建知识库【${row.name}】的全文索引吗？后台重建期间原有索引继续可检索。`,
+    );
+  } catch {
+    return;
+  }
+  await rebuildKnowledgeIndex(row.id!);
+  message.success('已开始后台重建，可在列表查看状态');
+  handleRefresh();
+}
+
+/** 打开知识库市场：独立隐藏路由，经浏览器后退或侧边菜单返回 */
+function handleMarket() {
+  router.push({ name: 'AiKnowledgeMarket' });
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      ajax: {
+        query: async ({ page }, formValues) => {
+          const data = await getKnowledgeMyPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          });
+          scheduleIndexPolling(data.list);
+          return data;
+        },
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+  } as VxeTableGridOptions<AiKnowledgeRespVO>,
+});
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  clearTimeout(indexPollingTimer);
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
+    <FormModal @success="handleRefresh" />
+    <Grid table-title="我的知识库">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['知识库']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              onClick: () => handleForm(),
+            },
+            {
+              label: '知识库市场',
+              icon: 'lucide:store',
+              onClick: handleMarket,
+            },
+          ]"
+        />
+      </template>
+      <template #name="{ row }">
+        <div class="flex items-center">
+          <Avatar :size="28" :src="row.avatar" class="mr-2 flex-shrink-0">
+            {{ row.name?.slice(0, 1) }}
+          </Avatar>
+          <span class="truncate">{{ row.name }}</span>
+        </div>
+      </template>
+      <template #searchIndexStatus="{ row }">
+        <DictTag
+          v-if="row.retrievalMode !== KnowledgeRetrievalModeEnum.VECTOR"
+          :type="DICT_TYPE.AI_KNOWLEDGE_SEARCH_INDEX_STATUS"
+          :value="row.searchIndexStatus"
+        />
+        <span v-else>未使用</span>
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              onClick: handleForm.bind(null, row),
+            },
+            {
+              label: '文档',
+              type: 'link',
+              icon: ACTION_ICON.BOOK,
+              onClick: handleDocument.bind(null, row),
+            },
+            {
+              label: '召回测试',
+              type: 'link',
+              icon: ACTION_ICON.SEARCH,
+              onClick: handleRetrieval.bind(null, row),
+            },
+          ]"
+          :drop-down-actions="[
+            {
+              label:
+                row.searchIndexStatus === KnowledgeSearchIndexStatusEnum.FAIL
+                  ? '重试全文索引'
+                  : '重建全文索引',
+              type: 'link',
+              disabled:
+                row.retrievalMode === KnowledgeRetrievalModeEnum.VECTOR ||
+                row.searchIndexStatus ===
+                  KnowledgeSearchIndexStatusEnum.BUILDING,
+              onClick: handleRebuildIndex.bind(null, row),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              onClick: handleDelete.bind(null, row),
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+  </Page>
+</template>

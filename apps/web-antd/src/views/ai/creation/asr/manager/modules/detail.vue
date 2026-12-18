@@ -1,0 +1,71 @@
+<script lang="ts" setup>
+import type { AiAsrRespVO } from '#/api/ai/creation/asr';
+
+import { ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { getAsr } from '#/api/ai/creation/asr';
+import { useDescription } from '#/components/description';
+
+import { useDetailSchema } from '../data';
+
+/** AI 语音识别管理：详情弹窗；只查看，不提供重新识别 */
+defineOptions({ name: 'AiAsrDetail' });
+
+const formData = ref<AiAsrRespVO>(); // 详情数据
+
+const [Descriptions] = useDescription({
+  bordered: true,
+  column: 2,
+  schema: useDetailSchema(),
+});
+
+const [Modal, modalApi] = useVbenModal({
+  showConfirmButton: false,
+  cancelText: '关 闭',
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      formData.value = undefined;
+      return;
+    }
+    const data = modalApi.getData() as { id: number };
+    if (!data?.id) {
+      return;
+    }
+    modalApi.lock();
+    try {
+      const res = await getAsr(data.id);
+      // 打开期间被删除时，后端返回空
+      if (!res) {
+        message.warning('识别记录不存在或已删除');
+        await modalApi.close();
+        return;
+      }
+      formData.value = res;
+    } catch {
+      // 失败提示由请求拦截器负责，不留空弹窗
+      await modalApi.close();
+    } finally {
+      modalApi.unlock();
+    }
+  },
+});
+</script>
+
+<template>
+  <Modal title="识别详情" class="w-[900px]">
+    <Descriptions v-if="formData" :data="formData">
+      <template #audioUrl="{ data }">
+        <audio
+          v-if="data.audioUrl"
+          :src="data.audioUrl"
+          controls
+          class="w-full"
+        ></audio>
+      </template>
+    </Descriptions>
+  </Modal>
+</template>
