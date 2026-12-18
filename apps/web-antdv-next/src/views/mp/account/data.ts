@@ -117,9 +117,8 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
       field: 'utl',
       minWidth: 360,
       slots: {
-        default: ({ row }) => {
-          return `http://服务端地址/admin-api/mp/open/${row.appId}`;
-        },
+        default: ({ row }) =>
+          `http://服务端地址/admin-api/mp/open/${row.appId}`,
       },
     },
     {

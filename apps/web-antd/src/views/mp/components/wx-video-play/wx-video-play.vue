@@ -1,3 +1,4 @@
+<!-- 微信消息 - 视频 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -8,7 +9,6 @@ import { Modal } from 'ant-design-vue';
 
 import 'video.js/dist/video-js.css';
 
-/** 微信消息 - 视频 */
 defineOptions({ name: 'WxVideoPlayer' });
 
 const props = defineProps<{

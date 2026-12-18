@@ -1,3 +1,4 @@
+<!-- 微信消息 - 定位 -->
 <script lang="ts" setup>
 import type { WxLocationProps } from './types';
 
@@ -9,7 +10,6 @@ import { ElCol, ElLink, ElRow } from 'element-plus';
 
 import { gcj02ToBd09, MapView, toMapCoordinate } from '#/components/map';
 
-/** 微信消息 - 定位 */
 defineOptions({ name: 'WxLocation' });
 
 const props = defineProps<WxLocationProps>();

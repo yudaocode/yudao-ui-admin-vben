@@ -97,11 +97,10 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async (_params, formValues) => {
-          return await getMessageTemplateList({
+        query: async (_params, formValues) =>
+          getMessageTemplateList({
             accountId: formValues.accountId,
-          });
-        },
+          }),
       },
       autoLoad: false,
     },

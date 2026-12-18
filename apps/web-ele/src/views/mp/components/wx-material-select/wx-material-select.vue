@@ -1,3 +1,4 @@
+<!-- 微信素材选择 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { MpMaterialRespVO } from '#/api/mp/material';
@@ -17,7 +18,6 @@ import WxNews from '#/views/mp/components/wx-news/wx-news.vue';
 import WxVideoPlayer from '#/views/mp/components/wx-video-play/wx-video-play.vue';
 import WxVoicePlayer from '#/views/mp/components/wx-voice-play/wx-voice-play.vue';
 
-/** 微信素材选择 */
 defineOptions({ name: 'WxMaterialSelect' });
 
 const props = withDefaults(
@@ -275,7 +275,6 @@ function selectMaterialFun(item: any) {
   emit('selectMaterial', item);
 }
 
-/** 公众号变化时重新加载当前类型的素材 */
 watch(
   () => props.accountId,
   (accountId) => {
@@ -301,7 +300,6 @@ watch(
   { immediate: true },
 );
 
-/** 素材类型变化时重新加载素材 */
 watch(
   () => props.type,
   () => {
@@ -326,7 +324,6 @@ watch(
   },
 );
 
-/** 图文类型变化时重新加载图文素材 */
 watch(
   () => props.newsType,
   () => {
