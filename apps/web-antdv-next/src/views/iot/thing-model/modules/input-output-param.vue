@@ -75,11 +75,15 @@ const [Modal, modalApi] = useVbenModal({
     await modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     formData.value = buildEmptyFormData();
     paramFormRef.value?.clearValidate?.();
     const data = modalApi.getData() as any;
-    if (isEmpty(data)) return;
+    if (isEmpty(data)) {
+      return;
+    }
     // 编辑回显时 cloneDeep，避免弹窗 v-model 改到原始对象（用户取消时不污染外层 thingModelParams）
     formData.value = {
       identifier: data.identifier ?? '',

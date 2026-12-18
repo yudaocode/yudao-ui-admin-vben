@@ -84,12 +84,16 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     // 每次打开都重置；避免上一次的状态残留
     formData.value = buildEmptyFormData();
     formRef.value?.clearValidate?.();
     const data = modalApi.getData() as { id?: number };
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       const result = await getThingModel(data.id);

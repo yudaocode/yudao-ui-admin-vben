@@ -71,7 +71,9 @@ const [Drawer, drawerApi] = useVbenDrawer({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = drawerApi.getData() as IotSceneRuleRespVO;
     // 先用列表传入的数据立即回填，避免 await 期间表单显示空白
     formData.value = data?.id ? normalizeFormData(data) : buildEmptyFormData();

@@ -104,7 +104,9 @@ function hasTimerTrigger(row: IotSceneRuleRespVO): boolean {
 
 /** 触发条件摘要文本（拼接所有触发器） */
 function getTriggerSummary(row: IotSceneRuleRespVO): string {
-  if (!row.triggers?.length) return '无触发器';
+  if (!row.triggers?.length) {
+    return '无触发器';
+  }
   return row.triggers
     .map((trigger) => {
       const type = trigger.type ?? 0;
@@ -131,7 +133,9 @@ function getTriggerSummary(row: IotSceneRuleRespVO): string {
 
 /** 执行动作摘要文本（拼接所有动作） */
 function getActionSummary(row: IotSceneRuleRespVO): string {
-  if (!row.actions?.length) return '无执行器';
+  if (!row.actions?.length) {
+    return '无执行器';
+  }
   return row.actions
     .map((action) => {
       let description = getActionTypeLabel(action.type ?? 0);

@@ -127,7 +127,9 @@ function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       suffix: () => {
         const addr = formApi.form.values?.registerAddress;
-        if (addr === null || addr === undefined) return '';
+        if (addr === null || addr === undefined) {
+          return '';
+        }
         return h(
           'span',
           { class: 'text-gray-400' },
@@ -294,7 +296,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -325,10 +329,14 @@ const [Modal, modalApi] = useVbenModal({
       id?: number;
       thingModelList: IotThingModelRespVO[];
     };
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     deviceId.value = data.deviceId;
     thingModelList.value = data.thingModelList || [];
-    if (!data.id) return;
+    if (!data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getDeviceModbusPoint(data.id);

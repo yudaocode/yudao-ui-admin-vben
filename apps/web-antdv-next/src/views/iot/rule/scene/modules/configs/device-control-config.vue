@@ -120,7 +120,9 @@ function handleServiceChange(serviceIdentifier?: any) {
   if (service && service.inputParams && service.inputParams.length > 0) {
     const defaultParams: Record<string, any> = {};
     service.inputParams.forEach((param) => {
-      if (!param.identifier) return;
+      if (!param.identifier) {
+        return;
+      }
       defaultParams[param.identifier] = getDefaultValueForParam(param);
     });
     // 将默认参数转换为 JSON 字符串保存
@@ -130,7 +132,9 @@ function handleServiceChange(serviceIdentifier?: any) {
 
 /** 获取物模型 TSL 数据 */
 async function fetchThingModelTSL(productId: number) {
-  if (!productId) return null;
+  if (!productId) {
+    return null;
+  }
   try {
     return await getThingModelTSLByProductId(productId);
   } catch (error) {
@@ -263,7 +267,9 @@ function getDefaultValueForParam(param: any) {
  */
 async function initializeComponent() {
   const currentAction = action.value;
-  if (!currentAction) return;
+  if (!currentAction) {
+    return;
+  }
 
   // 如果已经选择了产品且是属性设置类型，加载物模型
   if (currentAction.productId && isPropertySetAction.value) {

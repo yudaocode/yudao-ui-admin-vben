@@ -33,7 +33,9 @@ const [FormModal, formModalApi] = useVbenModal({
 
 /** 复制到剪贴板 */
 async function copyToClipboard(text: string | undefined) {
-  if (!text) return;
+  if (!text) {
+    return;
+  }
   try {
     await navigator.clipboard.writeText(text);
     message.success('复制成功');

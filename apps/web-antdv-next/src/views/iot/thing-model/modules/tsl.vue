@@ -22,7 +22,9 @@ const tslError = ref(''); // 编辑器视图的 JSON 校验错误
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     modalApi.lock();
     try {
       // 加载物模型 TSL

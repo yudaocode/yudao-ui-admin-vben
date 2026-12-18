@@ -80,7 +80,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         query: async () => {
-          if (!props.deviceId) return [];
+          if (!props.deviceId) {
+            return [];
+          }
           return await getSubDeviceList(props.deviceId);
         },
       },
@@ -113,11 +115,7 @@ function handleDetail(id: number) {
 }
 
 const checkedIds = ref<number[]>([]); // 勾选的子设备编号
-function handleRowCheckboxChange({
-  records,
-}: {
-  records: IotDeviceRespVO[];
-}) {
+function handleRowCheckboxChange({ records }: { records: IotDeviceRespVO[] }) {
   checkedIds.value = records.map((item) => item.id!);
 }
 
@@ -143,7 +141,10 @@ async function handleUnbindBatch() {
     text: '正在批量解绑...',
   });
   try {
-    await unbindDeviceGateway({ gatewayId: props.deviceId, subIds: checkedIds.value });
+    await unbindDeviceGateway({
+      gatewayId: props.deviceId,
+      subIds: checkedIds.value,
+    });
     checkedIds.value = [];
     ElMessage.success('批量解绑成功');
     handleRefresh();
@@ -264,7 +265,10 @@ const [AddModal, addModalApi] = useVbenModal({
     }
     addModalApi.lock();
     try {
-      await bindDeviceGateway({ gatewayId: props.deviceId, subIds: addSelectedRowKeys.value });
+      await bindDeviceGateway({
+        gatewayId: props.deviceId,
+        subIds: addSelectedRowKeys.value,
+      });
       ElMessage.success('绑定成功');
       await addModalApi.close();
       addSelectedRowKeys.value = [];

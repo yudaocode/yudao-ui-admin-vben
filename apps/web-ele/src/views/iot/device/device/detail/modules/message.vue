@@ -61,7 +61,9 @@ function getMethodLabel(method?: string) {
 
 /** 原始帧筛选转为 raw 参数：有原始帧 true、无原始帧 false、全部不传 */
 function getRawFilter() {
-  if (queryParams.rawFilter === 'all') return undefined;
+  if (queryParams.rawFilter === 'all') {
+    return undefined;
+  }
   return queryParams.rawFilter === 'withRaw';
 }
 

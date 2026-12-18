@@ -51,10 +51,14 @@ function isDeviceIdMissing(value: unknown): boolean {
  * @returns 是否为空
  */
 export function isActionParamsEmpty(params?: unknown): boolean {
-  if (isBlankValue(params)) return true;
+  if (isBlankValue(params)) {
+    return true;
+  }
 
   if (typeof params === 'string') {
-    if (!params.trim()) return true;
+    if (!params.trim()) {
+      return true;
+    }
     try {
       const parsed = JSON.parse(params);
       if (isObject(parsed) && !Array.isArray(parsed)) {
@@ -82,7 +86,9 @@ export function isActionParamsEmpty(params?: unknown): boolean {
  * @returns 是否合法
  */
 function isActionParamsJsonValid(params?: unknown): boolean {
-  if (isObject(params)) return true;
+  if (isObject(params)) {
+    return true;
+  }
   try {
     JSON.parse(String(params));
     return true;
@@ -193,7 +199,9 @@ export function validateTriggerConditionGroups(
   groups: IotSceneRuleTriggerCondition[][] | undefined,
   triggerIndex: number,
 ): null | string {
-  if (!groups?.length) return null;
+  if (!groups?.length) {
+    return null;
+  }
 
   for (const [groupIndex, group] of groups.entries()) {
     // 空条件组没有实际过滤条件，提交后语义不明确，需要拦截。
@@ -208,7 +216,9 @@ export function validateTriggerConditionGroups(
           conditionIndex + 1
         }`,
       );
-      if (error) return error;
+      if (error) {
+        return error;
+      }
     }
   }
 
@@ -296,11 +306,15 @@ export function validateTriggerItem(
 export function validateSceneRuleTriggers(
   triggers?: IotSceneRuleTrigger[],
 ): null | string {
-  if (!triggers?.length) return '至少需要一个触发器';
+  if (!triggers?.length) {
+    return '至少需要一个触发器';
+  }
 
   for (const [index, trigger] of triggers.entries()) {
     const error = validateTriggerItem(trigger, index);
-    if (error) return error;
+    if (error) {
+      return error;
+    }
   }
 
   return null;
@@ -376,11 +390,15 @@ export function validateActionItem(
 export function validateSceneRuleActions(
   actions?: IotSceneRuleAction[],
 ): null | string {
-  if (!actions?.length) return '至少需要一个执行器';
+  if (!actions?.length) {
+    return '至少需要一个执行器';
+  }
 
   for (const [index, action] of actions.entries()) {
     const error = validateActionItem(action, index);
-    if (error) return error;
+    if (error) {
+      return error;
+    }
   }
 
   return null;

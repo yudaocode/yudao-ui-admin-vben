@@ -65,7 +65,9 @@ function handleQuery() {
 
 /** 处理时间范围变化 */
 function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
-  if (!times || times.length !== 2) return;
+  if (!times || times.length !== 2) {
+    return;
+  }
   dateRange.value = [
     dayjs(times[0]).format('YYYY-MM-DD'),
     dayjs(times[1]).format('YYYY-MM-DD'),
@@ -87,7 +89,9 @@ function handleIntervalChange() {
 
 /** 加载消息统计数据 */
 async function fetchMessageData() {
-  if (!queryParams.times || queryParams.times.length !== 2) return;
+  if (!queryParams.times || queryParams.times.length !== 2) {
+    return;
+  }
 
   loading.value = true;
   try {
@@ -103,7 +107,9 @@ async function fetchMessageData() {
 /** 初始化图表 */
 function initChart() {
   // 检查数据是否存在
-  if (!hasData.value) return;
+  if (!hasData.value) {
+    return;
+  }
 
   const times = messageData.value.map((item) => item.time);
   const upstreamData = messageData.value.map((item) => item.upstreamCount);
@@ -115,7 +121,9 @@ function initChart() {
 
 /** 确保图表容器已经可见后再渲染 */
 async function renderChartWhenReady() {
-  if (!hasData.value) return;
+  if (!hasData.value) {
+    return;
+  }
   // 等待 Card loading 状态、v-show 等 DOM 更新完成
   await nextTick();
   await nextTick();

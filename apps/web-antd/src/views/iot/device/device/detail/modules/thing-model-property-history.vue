@@ -54,14 +54,18 @@ const CHART_DISABLED_DATA_TYPES = [
 ] as const; // 不支持图表展示的数据类型列表
 
 const canShowChart = computed(() => {
-  if (!thingModelDataType.value) return false;
+  if (!thingModelDataType.value) {
+    return false;
+  }
   return !CHART_DISABLED_DATA_TYPES.includes(
     thingModelDataType.value as (typeof CHART_DISABLED_DATA_TYPES)[number],
   );
 }); // 判断是否支持图表展示（仅数值类型支持：int、float、double）
 
 const isComplexDataType = computed(() => {
-  if (!thingModelDataType.value) return false;
+  if (!thingModelDataType.value) {
+    return false;
+  }
   return (
     thingModelDataType.value === IoTDataSpecsDataTypeEnum.ARRAY ||
     thingModelDataType.value === IoTDataSpecsDataTypeEnum.STRUCT
@@ -69,7 +73,9 @@ const isComplexDataType = computed(() => {
 }); // 用于格式化显示
 
 const maxValue = computed(() => {
-  if (!canShowChart.value || list.value.length === 0) return '-';
+  if (!canShowChart.value || list.value.length === 0) {
+    return '-';
+  }
   const values = list.value
     .map((item) => Number(item.value))
     .filter((value) => !Number.isNaN(value));
@@ -77,7 +83,9 @@ const maxValue = computed(() => {
 });
 
 const minValue = computed(() => {
-  if (!canShowChart.value || list.value.length === 0) return '-';
+  if (!canShowChart.value || list.value.length === 0) {
+    return '-';
+  }
   const values = list.value
     .map((item) => Number(item.value))
     .filter((value) => !Number.isNaN(value));
@@ -85,11 +93,15 @@ const minValue = computed(() => {
 });
 
 const avgValue = computed(() => {
-  if (!canShowChart.value || list.value.length === 0) return '-';
+  if (!canShowChart.value || list.value.length === 0) {
+    return '-';
+  }
   const values = list.value
     .map((item) => Number(item.value))
     .filter((value) => !Number.isNaN(value));
-  if (values.length === 0) return '-';
+  if (values.length === 0) {
+    return '-';
+  }
   const sum = values.reduce((total, value) => total + value, 0);
   return (sum / values.length).toFixed(2);
 });
@@ -151,7 +163,9 @@ async function getList() {
 
 /** 确保图表容器已经可见后再渲染 */
 async function renderChartWhenReady() {
-  if (!list.value || list.value.length === 0) return;
+  if (!list.value || list.value.length === 0) {
+    return;
+  }
   // 等待 Modal、Card loading 状态、v-show 等 DOM 更新完成
   await nextTick();
   await nextTick();
@@ -160,7 +174,9 @@ async function renderChartWhenReady() {
 
 /** 渲染图表 */
 function renderChart() {
-  if (!list.value || list.value.length === 0) return;
+  if (!list.value || list.value.length === 0) {
+    return;
+  }
 
   const times = list.value.map((item) =>
     formatDate(new Date(item.updateTime), 'YYYY-MM-DD HH:mm:ss'),
@@ -284,7 +300,9 @@ async function open(deviceId: number, identifier: string, dataType: string) {
 
 /** 处理时间范围变化 */
 function handleDateRangeChange(times?: [Dayjs, Dayjs]) {
-  if (!times || times.length !== 2) return;
+  if (!times || times.length !== 2) {
+    return;
+  }
   dateRange.value = [
     dayjs(times[0]).format('YYYY-MM-DD'),
     dayjs(times[1]).format('YYYY-MM-DD'),

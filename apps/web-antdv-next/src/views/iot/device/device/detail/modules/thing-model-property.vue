@@ -133,7 +133,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 gridApi.query = async () => {
   if (viewMode.value === 'list') {
     // 列表视图：手动获取数据并加载到 Grid
-    if (!props.deviceId) return;
+    if (!props.deviceId) {
+      return;
+    }
     const data = await getLatestDeviceProperties({
       deviceId: props.deviceId,
       identifier: undefined,
@@ -214,7 +216,9 @@ function handleKeywordChange(event: Event) {
 
 /** 切换卡片或列表视图 */
 async function handleViewModeChange(mode: 'card' | 'list') {
-  if (viewMode.value === mode) return;
+  if (viewMode.value === mode) {
+    return;
+  }
   viewMode.value = mode;
   await nextTick();
   gridApi.query();

@@ -30,7 +30,9 @@ async function handleAdd() {
   if (!conditionGroups.value) {
     conditionGroups.value = [];
   }
-  if (conditionGroups.value.length >= maxGroups) return;
+  if (conditionGroups.value.length >= maxGroups) {
+    return;
+  }
   await nextTick();
   if (conditionGroups.value) {
     conditionGroups.value.push([]);

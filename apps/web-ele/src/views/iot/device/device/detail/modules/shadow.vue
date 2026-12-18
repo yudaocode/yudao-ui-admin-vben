@@ -1,6 +1,9 @@
 <!-- 设备影子 -->
 <script lang="ts" setup>
-import type { IotDeviceShadowPropertyRespVO, IotDeviceShadowRespVO } from '#/api/iot/device/shadow';
+import type {
+  IotDeviceShadowPropertyRespVO,
+  IotDeviceShadowRespVO,
+} from '#/api/iot/device/shadow';
 import type { IotThingModelRespVO } from '#/api/iot/thing-model';
 
 import { computed, onMounted, ref } from 'vue';
@@ -72,7 +75,9 @@ const isDisabled = computed(
 
 const writableProperties = computed(() => {
   return props.thingModelList.filter((item) => {
-    if (item.type !== IoTThingModelTypeEnum.PROPERTY) return false;
+    if (item.type !== IoTThingModelTypeEnum.PROPERTY) {
+      return false;
+    }
     const accessMode = item.property?.accessMode;
     return (
       accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value ||
@@ -107,7 +112,9 @@ async function loadShadow() {
 
 /** 切换影子开关：失败时回滚到最近一次成功的状态 */
 async function handleStatusChange(value: boolean | number | string) {
-  if (statusUpdating.value) return;
+  if (statusUpdating.value) {
+    return;
+  }
   const status = value as number;
   statusUpdating.value = true;
   try {
@@ -152,7 +159,9 @@ function buildDesired() {
   for (const item of writableProperties.value) {
     const identifier = item.identifier as string;
     const value = desiredForm.value[identifier];
-    if (value === undefined || value === null || value === '') continue;
+    if (value === undefined || value === null || value === '') {
+      continue;
+    }
     const inputType = getDesiredInputType(item);
     // 日期：value-format="x" 返回字符串，转为毫秒时间戳
     if (inputType === 'date') {
@@ -200,7 +209,9 @@ function buildDesired() {
 /** 下发期望状态：成功后清空表单并刷新；失败时保留输入 */
 async function handleUpdateDesired() {
   const desired = buildDesired();
-  if (!desired) return;
+  if (!desired) {
+    return;
+  }
   if (Object.keys(desired).length === 0) {
     ElMessage.warning('请至少填写一个期望值');
     return;
@@ -233,7 +244,9 @@ async function handleReset() {
 
 /** 期望值与上报值不一致（结构体、数组按内容深比较；参数只取两个值，兼容表格插槽的行类型） */
 function isDelta(row: { desiredValue?: any; reportedValue?: any }) {
-  if (row.desiredValue === undefined || row.desiredValue === null) return false;
+  if (row.desiredValue === undefined || row.desiredValue === null) {
+    return false;
+  }
   return !isEqual(row.desiredValue, row.reportedValue);
 }
 
@@ -244,7 +257,9 @@ function getRowClassName({ row }: { row: IotDeviceShadowPropertyRespVO }) {
 
 /** 格式化属性值 */
 function formatValue(value: any) {
-  if (value === undefined || value === null) return '-';
+  if (value === undefined || value === null) {
+    return '-';
+  }
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 

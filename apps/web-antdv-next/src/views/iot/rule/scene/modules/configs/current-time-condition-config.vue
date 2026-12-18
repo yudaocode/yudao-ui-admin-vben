@@ -95,13 +95,17 @@ const needsSecondTimeInput = computed(() => {
 });
 
 const timeValue = computed(() => {
-  if (!condition.value.param) return '';
+  if (!condition.value.param) {
+    return '';
+  }
   const params = condition.value.param.split(',');
   return params[0] || '';
 }); // 从 param 中解析时间值
 
 const timeValue2 = computed(() => {
-  if (!condition.value.param) return '';
+  if (!condition.value.param) {
+    return '';
+  }
   const params = condition.value.param.split(',');
   return params[1] || '';
 }); // 从 param 中解析第二个时间值
@@ -120,7 +124,9 @@ function updateConditionField(field: any, value: any) {
  * @param value 时间值；已配置 value-format，运行时为字符串，清空时为 null
  */
 function handleTimeValueChange(value: unknown) {
-  if (Array.isArray(value)) return;
+  if (Array.isArray(value)) {
+    return;
+  }
   const normalized =
     typeof value === 'string' || dayjs.isDayjs(value)
       ? dayjsToString(value)
@@ -141,7 +147,9 @@ function handleTimeValueChange(value: unknown) {
  * @param value 时间值；已配置 value-format，运行时为字符串，清空时为 null
  */
 function handleTimeValue2Change(value: unknown) {
-  if (Array.isArray(value)) return;
+  if (Array.isArray(value)) {
+    return;
+  }
   const normalized =
     typeof value === 'string' || dayjs.isDayjs(value)
       ? dayjsToString(value)

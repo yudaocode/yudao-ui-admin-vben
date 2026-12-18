@@ -22,7 +22,9 @@ const deviceCountChartRef = ref<EchartsUIType>();
 const { renderEcharts } = useEcharts(deviceCountChartRef);
 
 const hasData = computed(() => {
-  if (!props.statsData) return false;
+  if (!props.statsData) {
+    return false;
+  }
   const categories = Object.entries(
     props.statsData.productCategoryDeviceCounts || {},
   );
@@ -31,7 +33,9 @@ const hasData = computed(() => {
 
 /** 初始化图表 */
 async function initChart() {
-  if (!hasData.value) return;
+  if (!hasData.value) {
+    return;
+  }
 
   await nextTick();
   const data = Object.entries(props.statsData.productCategoryDeviceCounts).map(

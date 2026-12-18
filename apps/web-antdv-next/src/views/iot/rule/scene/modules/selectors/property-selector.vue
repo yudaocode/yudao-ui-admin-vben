@@ -1,6 +1,12 @@
 <!-- 属性选择器组件 -->
 <script setup lang="ts">
-import type { IotThingModelTSLRespVO, ThingModelEvent, ThingModelParam, ThingModelProperty, ThingModelService } from '#/api/iot/thing-model';
+import type {
+  IotThingModelTSLRespVO,
+  ThingModelEvent,
+  ThingModelParam,
+  ThingModelProperty,
+  ThingModelService,
+} from '#/api/iot/thing-model';
 
 import { computed, ref, watch } from 'vue';
 
@@ -84,7 +90,9 @@ const TRIGGER_TYPE_TO_GROUP: Record<
 
 const propertyGroups = computed(() => {
   const config = TRIGGER_TYPE_TO_GROUP[props.triggerType];
-  if (!config) return [];
+  if (!config) {
+    return [];
+  }
   const options = propertyList.value.filter(
     (item) => item.type === config.modelType,
   );
@@ -137,7 +145,9 @@ async function loadThingModelTSL() {
 function parseThingModelData(
   tsl?: IotThingModelTSLRespVO | null,
 ): PropertySelectorItem[] {
-  if (!tsl) return [];
+  if (!tsl) {
+    return [];
+  }
   const properties = (tsl.properties ?? []).map<PropertySelectorItem>(
     (prop) => ({
       identifier: prop.identifier!,
@@ -181,9 +191,7 @@ function parseThingModelData(
 }
 
 /** 获取属性取值范围：数值型给 min~max；枚举 / 布尔给选项列表 */
-function getPropertyRange(
-  property: ThingModelProperty,
-): string | undefined {
+function getPropertyRange(property: ThingModelProperty): string | undefined {
   const specs = property.dataSpecs;
   if (specs && specs.min !== undefined && specs.max !== undefined) {
     return `${specs.min}~${specs.max}`;
@@ -362,7 +370,9 @@ watch(
                 调用类型：
               </span>
               <span class="text-[12px] flex-1 text-foreground">
-                {{ getThingModelServiceCallTypeLabel(selectedProperty.callType) }}
+                {{
+                  getThingModelServiceCallTypeLabel(selectedProperty.callType)
+                }}
               </span>
             </div>
           </div>

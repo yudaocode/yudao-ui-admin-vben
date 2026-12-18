@@ -162,7 +162,9 @@ const debugResultDirection = ref<'decode' | 'encode'>('decode'); // 调试结果
 
 /** 格式化 HEX 展示 */
 function formatHex(hex?: string) {
-  if (!hex) return '-';
+  if (!hex) {
+    return '-';
+  }
   const bytes = hexToBytes(hex);
   return bytes ? bytesToHex(bytes) : hex;
 }

@@ -63,7 +63,9 @@ async function copyToClipboard(text: string) {
 
 /** 打开设备认证信息弹框 */
 async function handleAuthInfoDialogOpen() {
-  if (!props.device.id) return;
+  if (!props.device.id) {
+    return;
+  }
   authInfo.value = await getDeviceAuthInfo(props.device.id);
   authDialogVisible.value = true;
 }

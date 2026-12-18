@@ -303,7 +303,7 @@ onMounted(loadModbusConfig);
             {
               label: '编辑',
               type: 'primary',
-              auth: ['iot:device:create'],
+              auth: ['iot:device:update'],
               onClick: handleEditConfig,
             },
           ]"
@@ -320,7 +320,7 @@ onMounted(loadModbusConfig);
               label: '新增点位',
               type: 'primary',
               icon: ACTION_ICON.ADD,
-              auth: ['iot:device:create'],
+              auth: ['iot:device:update'],
               onClick: () => handlePointForm(),
             },
           ]"
@@ -340,7 +340,7 @@ onMounted(loadModbusConfig);
               label: '删除',
               type: 'danger',
               link: true,
-              auth: ['iot:device:delete'],
+              auth: ['iot:device:update'],
               popConfirm: {
                 title: `确定要删除点位【${row.name}】吗？`,
                 confirm: () => handleDeletePoint(row),

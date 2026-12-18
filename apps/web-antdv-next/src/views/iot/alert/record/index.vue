@@ -15,7 +15,9 @@ import { loadReferenceList, useGridColumns, useGridFormSchema } from './data';
 
 /** 把设备消息序列化成可读字符串 */
 function stringifyDeviceMessage(deviceMessage: any) {
-  if (!deviceMessage) return '';
+  if (!deviceMessage) {
+    return '';
+  }
   return typeof deviceMessage === 'object'
     ? JSON.stringify(deviceMessage, null, 2)
     : String(deviceMessage);

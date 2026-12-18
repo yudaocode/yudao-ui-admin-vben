@@ -43,12 +43,13 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
-      const values =
-        (await formApi.getValues()) as IotOtaFirmwareCreateReqVO;
+      const values = (await formApi.getValues()) as IotOtaFirmwareCreateReqVO;
       await (formData.value?.id
         ? updateOtaFirmware({
             id: formData.value.id,
@@ -70,7 +71,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as IotOtaFirmwareRespVO;
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getOtaFirmware(data.id);

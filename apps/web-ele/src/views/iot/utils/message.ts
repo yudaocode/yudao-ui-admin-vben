@@ -42,8 +42,12 @@ export function isRawPushSupported(protocolType?: string) {
  */
 export function hexToBytes(hex: string): Uint8Array | undefined {
   const text = (hex || '').replaceAll(/\s+/g, '');
-  if (text.length === 0 || text.length % 2 !== 0) return undefined;
-  if (!/^[\da-f]+$/i.test(text)) return undefined;
+  if (text.length === 0 || text.length % 2 !== 0) {
+    return undefined;
+  }
+  if (!/^[\da-f]+$/i.test(text)) {
+    return undefined;
+  }
   const bytes = new Uint8Array(text.length / 2);
   for (let i = 0; i < bytes.length; i++) {
     bytes[i] = Number.parseInt(text.slice(i * 2, i * 2 + 2), 16);
@@ -77,7 +81,9 @@ export function bytesToBase64(bytes: Uint8Array) {
  * @returns HEX 字符串；无法解析时返回 undefined
  */
 export function base64ToHex(base64?: string): string | undefined {
-  if (typeof base64 !== 'string' || base64.length === 0) return undefined;
+  if (typeof base64 !== 'string' || base64.length === 0) {
+    return undefined;
+  }
   try {
     const binary = atob(base64);
     const bytes: number[] = [];
@@ -96,9 +102,13 @@ export function base64ToHex(base64?: string): string | undefined {
  * crypto.subtle 只在安全上下文（HTTPS、localhost）中可用，不可用时返回 undefined
  */
 export async function sha256ShortHash(content?: null | string) {
-  if (!content) return undefined;
+  if (!content) {
+    return undefined;
+  }
   const subtle = globalThis.crypto?.subtle;
-  if (!subtle) return undefined;
+  if (!subtle) {
+    return undefined;
+  }
   try {
     const digest = await subtle.digest(
       'SHA-256',

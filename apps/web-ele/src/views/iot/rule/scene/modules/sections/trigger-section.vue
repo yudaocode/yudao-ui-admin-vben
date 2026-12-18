@@ -39,7 +39,9 @@ const triggers = useVModel(props, 'triggers', emit);
 function getTriggerTagType(
   type: number,
 ): 'danger' | 'info' | 'primary' | 'success' | 'warning' {
-  if (type === IotRuleSceneTriggerTypeEnum.TIMER) return 'warning';
+  if (type === IotRuleSceneTriggerTypeEnum.TIMER) {
+    return 'warning';
+  }
   return isDeviceTrigger(type) ? 'success' : 'info';
 }
 

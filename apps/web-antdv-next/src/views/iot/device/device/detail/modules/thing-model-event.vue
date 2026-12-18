@@ -119,7 +119,9 @@ function handleReset() {
 
 /** 获取事件名称 */
 function getEventName(identifier: string | undefined) {
-  if (!identifier) return '-';
+  if (!identifier) {
+    return '-';
+  }
   const event = eventThingModels.value.find(
     (item: IotThingModelRespVO) => item.identifier === identifier,
   );
@@ -128,11 +130,15 @@ function getEventName(identifier: string | undefined) {
 
 /** 获取事件类型 */
 function getEventType(identifier: string | undefined) {
-  if (!identifier) return '';
+  if (!identifier) {
+    return '';
+  }
   const event = eventThingModels.value.find(
     (item: IotThingModelRespVO) => item.identifier === identifier,
   );
-  if (!event?.event?.type) return '';
+  if (!event?.event?.type) {
+    return '';
+  }
   return getEventTypeLabel(event.event.type);
 }
 
@@ -140,7 +146,9 @@ function getEventType(identifier: string | undefined) {
 function parseParams(params: string) {
   try {
     const parsed = JSON.parse(params);
-    if (parsed.params) return parsed.params;
+    if (parsed.params) {
+      return parsed.params;
+    }
     return parsed;
   } catch {
     return {};

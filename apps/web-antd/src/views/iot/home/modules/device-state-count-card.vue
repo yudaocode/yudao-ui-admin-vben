@@ -29,13 +29,17 @@ const { renderEcharts: renderInactiveChart } = useEcharts(
 );
 
 const hasData = computed(() => {
-  if (!props.statsData) return false;
+  if (!props.statsData) {
+    return false;
+  }
   return props.statsData.deviceCount !== -1;
 });
 
 /** 初始化图表 */
 async function initCharts() {
-  if (!hasData.value) return;
+  if (!hasData.value) {
+    return;
+  }
 
   await nextTick();
   const max = props.statsData.deviceCount || 100;

@@ -4,6 +4,7 @@ import type { IotDeviceRespVO } from '#/api/iot/device/device';
 
 import { ref, watchEffect } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { JsonViewer } from '@vben/common-ui';
 import { IotDeviceMessageMethodEnum } from '@vben/constants';
 import { CodeEditor, MODE } from '@vben/plugins/code-editor';
@@ -17,6 +18,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ success: [] }>();
+
+const { hasAccessByCodes } = useAccess();
 
 const loading = ref(false);
 const pushLoading = ref(false);
@@ -149,7 +152,7 @@ async function updateDeviceConfig() {
     <div class="mt-4 flex justify-center gap-2">
       <Button v-if="isEditing" @click="cancelEdit">取消</Button>
       <Button
-        v-if="isEditing"
+        v-if="isEditing && hasAccessByCodes(['iot:device:update'])"
         :disabled="!!jsonError"
         :loading="saveLoading"
         type="primary"
@@ -157,9 +160,14 @@ async function updateDeviceConfig() {
       >
         保存
       </Button>
-      <Button v-else @click="enableEdit">编辑</Button>
+      <Button
+        v-if="!isEditing && hasAccessByCodes(['iot:device:update'])"
+        @click="enableEdit"
+      >
+        编辑
+      </Button>
       <Popconfirm
-        v-if="!isEditing"
+        v-if="!isEditing && hasAccessByCodes(['iot:device:message-send'])"
         title="确定要推送配置到设备吗？此操作将远程更新设备配置。"
         @confirm="handleConfigPush"
       >

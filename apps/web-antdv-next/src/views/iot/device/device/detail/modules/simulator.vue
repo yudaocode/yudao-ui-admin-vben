@@ -283,9 +283,13 @@ function getMatchedPropertyOption(row: IotThingModelRespVO, value: any) {
 
 /** 按物模型数据类型转换属性值 */
 function normalizePropertyValue(row: IotThingModelRespVO, value: any) {
-  if (value === undefined || value === null || value === '') return undefined;
+  if (value === undefined || value === null || value === '') {
+    return undefined;
+  }
   const dataType = getPropertyDataType(row);
-  if (isNumberProperty(row)) return Number(value);
+  if (isNumberProperty(row)) {
+    return Number(value);
+  }
   if (
     [IoTDataSpecsDataTypeEnum.BOOL, IoTDataSpecsDataTypeEnum.ENUM].includes(
       dataType as any,
@@ -297,8 +301,12 @@ function normalizePropertyValue(row: IotThingModelRespVO, value: any) {
     }
   }
   if (dataType === IoTDataSpecsDataTypeEnum.BOOL) {
-    if (String(value) === 'true') return true;
-    if (String(value) === 'false') return false;
+    if (String(value) === 'true') {
+      return true;
+    }
+    if (String(value) === 'false') {
+      return false;
+    }
   }
   return value;
 }
