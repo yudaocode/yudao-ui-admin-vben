@@ -33,6 +33,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -42,6 +43,7 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 删除节假日 */
 async function handleDelete(row: HrmAttendanceHolidayRespVO) {
   await confirm('确认删除该节假日吗？');
   await deleteAttendanceHoliday(row.id!);

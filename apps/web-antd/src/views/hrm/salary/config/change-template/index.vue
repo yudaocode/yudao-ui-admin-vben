@@ -24,6 +24,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -33,6 +34,7 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 删除调薪模板 */
 async function handleDelete(row: HrmSalaryChangeTemplateRespVO) {
   await confirm(`确认删除调薪模板"${row.name}"吗？`);
   await deleteSalaryChangeTemplate(row.id!);

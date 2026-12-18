@@ -28,6 +28,7 @@ const [FormModal, formModalApi] = useVbenModal({
 
 const checkedIds = ref<number[]>([]);
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -37,6 +38,7 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 删除考核指标模板 */
 async function handleDelete(id: number) {
   await confirm($t('ui.actionMessage.deleteConfirm'));
   await deletePerformanceAssessmentTemplate(id);
@@ -44,6 +46,7 @@ async function handleDelete(id: number) {
   handleRefresh();
 }
 
+/** 批量删除考核指标模板 */
 async function handleDeleteBatch() {
   if (checkedIds.value.length === 0) {
     return;

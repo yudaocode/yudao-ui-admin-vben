@@ -25,6 +25,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -34,6 +35,7 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 删除计税规则 */
 async function handleDelete(row: HrmSalaryTaxRuleRespVO) {
   await confirm(`确认删除计税规则"${row.name}"吗？`);
   await deleteSalaryTaxRule(row.id!);

@@ -41,6 +41,7 @@ function isManualClock(row: HrmAttendanceClockRespVO) {
   return row.sourceType === HrmAttendanceClockSource.MANUAL;
 }
 
+/** 刷新列表 */
 function handleRefresh() {
   checkedIds.value = [];
   gridApi.grid.clearCheckboxRow();
@@ -53,6 +54,7 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 删除打卡记录 */
 async function handleDelete(id?: number) {
   if (!id) {
     return;

@@ -68,6 +68,7 @@ function openDetail(id: number, tab?: string) {
   });
 }
 
+/** 删除绩效计划 */
 async function handleDelete(plan: HrmPerformancePlanRespVO) {
   await confirm(`确认删除绩效计划"${plan.name}"？`);
   await deletePerformancePlan(plan.id!);

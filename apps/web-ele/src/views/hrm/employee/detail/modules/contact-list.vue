@@ -30,6 +30,7 @@ function handleForm(row?: HrmEmployeeContactRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
+/** 删除联系人 */
 async function handleDelete(row: HrmEmployeeContactRespVO) {
   if (!row.id) {
     return;

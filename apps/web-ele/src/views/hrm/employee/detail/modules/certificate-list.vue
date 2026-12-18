@@ -30,6 +30,7 @@ function handleForm(row?: HrmEmployeeCertificateRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
+/** 删除证书 */
 async function handleDelete(row: HrmEmployeeCertificateRespVO) {
   if (!row.id) {
     return;

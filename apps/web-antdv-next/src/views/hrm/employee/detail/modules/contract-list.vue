@@ -31,6 +31,7 @@ function handleForm(row?: HrmEmployeeContractRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
+/** 删除合同 */
 async function handleDelete(row: HrmEmployeeContractRespVO) {
   if (!row.id) {
     return;

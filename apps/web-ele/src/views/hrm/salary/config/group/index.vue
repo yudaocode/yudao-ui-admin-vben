@@ -23,6 +23,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 刷新列表 */
 function handleRefresh() {
   gridApi.query();
 }
@@ -32,6 +33,7 @@ function handleForm(id?: number) {
   formModalApi.setData({ id }).open();
 }
 
+/** 删除薪资组 */
 async function handleDelete(row: HrmSalaryGroupRespVO) {
   await confirm(`确认删除薪资组"${row.name}"吗？`);
   await deleteSalaryGroup(row.id!);

@@ -11,17 +11,15 @@ import { ElCheckbox, ElInputNumber, ElSelect } from 'element-plus';
 defineOptions({ name: 'HrmRecruitPostSalaryRangeField' });
 
 const props = defineProps<{
-  /** vee-validate FormActions，用于写入关联隐藏字段 */
   formApi?: {
     setFieldValue: (field: string, value: unknown) => Promise<void> | void;
-  };
+  }; // vee-validate FormActions，用于写入关联隐藏字段
   modelValue?: null | number; // 最低薪资（对应表单字段 minSalary）
-  /** 当前表单全部值，用于读取 maxSalary / salaryUnit / salaryNegotiable */
   values?: {
     maxSalary?: null | number;
     salaryNegotiable?: boolean;
     salaryUnit?: number;
-  };
+  }; // 当前表单全部值，用于读取 maxSalary / salaryUnit / salaryNegotiable
 }>();
 
 const emit = defineEmits<{

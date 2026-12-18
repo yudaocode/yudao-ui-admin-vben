@@ -30,6 +30,7 @@ function handleForm(row?: HrmEmployeeTrainingExperienceRespVO) {
   formModalApi.setData({ employeeId: props.employeeId, row }).open();
 }
 
+/** 删除培训经历 */
 async function handleDelete(row: HrmEmployeeTrainingExperienceRespVO) {
   if (!row.id) {
     return;

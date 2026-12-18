@@ -8,16 +8,14 @@ import { Checkbox, InputNumber } from 'ant-design-vue';
 defineOptions({ name: 'HrmRecruitPostAgeRangeField' });
 
 const props = defineProps<{
-  /** vee-validate FormActions，用于写入关联隐藏字段 */
   formApi?: {
     setFieldValue: (field: string, value: unknown) => Promise<void> | void;
-  };
+  }; // vee-validate FormActions，用于写入关联隐藏字段
   modelValue?: null | number; // 最小年龄（对应表单字段 minAge）
-  /** 当前表单全部值，用于读取 maxAge / ageUnlimited */
   values?: {
     ageUnlimited?: boolean;
     maxAge?: null | number;
-  };
+  }; // 当前表单全部值，用于读取 maxAge / ageUnlimited
 }>();
 
 const emit = defineEmits<{
