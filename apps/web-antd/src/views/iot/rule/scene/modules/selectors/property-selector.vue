@@ -26,7 +26,6 @@ import { Button, Popover, Select, Tag } from 'ant-design-vue';
 
 import { getThingModelTSLByProductId } from '#/api/iot/thing-model';
 
-/** 属性选择器组件 */
 defineOptions({ name: 'PropertySelector' });
 
 const props = defineProps<{

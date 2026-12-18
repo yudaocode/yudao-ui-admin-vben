@@ -64,9 +64,9 @@ const isDevicePropertyTrigger = computed(() => {
   );
 });
 
-const isDeviceStatusTrigger = computed(() => {
-  return props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE;
-});
+const isDeviceStatusTrigger = computed(
+  () => props.triggerType === IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE,
+);
 
 const needsOperatorSelector = computed(() => {
   const noOperatorTriggerTypes = [

@@ -10,7 +10,6 @@ import {
 import { useVModel } from '@vueuse/core';
 import { ElOption, ElSelect } from 'element-plus';
 
-/** 操作符选择器组件 */
 defineOptions({ name: 'OperatorSelector' });
 
 const props = defineProps<{

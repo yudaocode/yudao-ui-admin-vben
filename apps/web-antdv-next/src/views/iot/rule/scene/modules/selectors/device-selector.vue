@@ -9,7 +9,6 @@ import { Select } from 'antdv-next';
 import { getDeviceListByProductId } from '#/api/iot/device/device';
 import { DictTag } from '#/components/dict-tag';
 
-/** 设备选择器组件 */
 defineOptions({ name: 'DeviceSelector' });
 
 const props = defineProps<{

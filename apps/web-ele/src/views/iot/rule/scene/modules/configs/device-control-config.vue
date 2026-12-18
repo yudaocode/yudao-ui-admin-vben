@@ -64,13 +64,13 @@ const paramsValue = computed({
   },
 }); // 用于双向绑定
 
-const isPropertySetAction = computed(() => {
-  return action.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET;
-});
+const isPropertySetAction = computed(
+  () => action.value.type === IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET,
+);
 
-const isServiceInvokeAction = computed(() => {
-  return action.value.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE;
-});
+const isServiceInvokeAction = computed(
+  () => action.value.type === IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE,
+);
 
 /**
  * 处理产品变化事件

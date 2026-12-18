@@ -17,7 +17,6 @@ import { isBlankValue } from '@vben/utils';
 import { useVModel } from '@vueuse/core';
 import { ElButton, ElInput, ElPopover, ElTag } from 'element-plus';
 
-/** JSON参数输入组件 - 通用版本 */
 defineOptions({ name: 'JsonParamsInput' });
 
 const props = withDefaults(defineProps<Props>(), {

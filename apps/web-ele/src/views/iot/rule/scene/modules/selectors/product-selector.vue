@@ -9,7 +9,6 @@ import { ElOption, ElSelect } from 'element-plus';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { DictTag } from '#/components/dict-tag';
 
-/** 产品选择器组件 */
 defineOptions({ name: 'ProductSelector' });
 
 defineProps<{

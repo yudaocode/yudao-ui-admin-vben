@@ -176,7 +176,6 @@ export function buildIdentifierLikeNameValidator(label: string) {
   };
 }
 
-/** IoT 物模型表单校验规则 */
 export const ThingModelFormRules: Record<string, FormItemRule[]> = {
   name: [
     { required: true, message: '功能名称不能为空', trigger: 'blur' },
@@ -241,10 +240,9 @@ export const ThingModelFormRules: Record<string, FormItemRule[]> = {
   ],
   callType: [{ required: true, message: '请选择调用方式', trigger: 'change' }],
   eventType: [{ required: true, message: '请选择事件类型', trigger: 'change' }],
-};
+}; // IoT 物模型表单校验规则
 
-/** 校验布尔值名称 */
-export const validateBoolName = buildIdentifierLikeNameValidator('布尔值名称');
+export const validateBoolName = buildIdentifierLikeNameValidator('布尔值名称'); // 校验布尔值名称
 
 /** 查询产品物模型分页 */
 export function getThingModelPage(params: IotThingModelPageReqVO) {

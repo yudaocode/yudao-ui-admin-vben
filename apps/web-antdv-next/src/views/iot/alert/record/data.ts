@@ -12,8 +12,7 @@ import { getSimpleDeviceList } from '#/api/iot/device/device';
 import { getSimpleProductList } from '#/api/iot/product/product';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let productList: IotProductRespVO[] = [];
+let productList: IotProductRespVO[] = []; // 关联数据
 let deviceList: IotDeviceRespVO[] = [];
 
 /** 加载列表关联的产品和设备 */

@@ -47,9 +47,9 @@ const queryParams = reactive<IotStatisticsDeviceMessageReqVO>({
   times: formatDateRangeWithTime(dateRange.value),
 });
 
-const hasData = computed(() => {
-  return messageData.value && messageData.value.length > 0;
-});
+const hasData = computed(
+  () => messageData.value && messageData.value.length > 0,
+);
 
 const intervalOptions = computed(() =>
   getIntDictOptions(DICT_TYPE.DATE_INTERVAL).map((item) => ({
