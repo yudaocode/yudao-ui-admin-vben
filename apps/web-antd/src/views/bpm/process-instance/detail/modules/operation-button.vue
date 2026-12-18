@@ -467,12 +467,10 @@ async function handleAudit(pass: boolean, formRef: FormInstance | undefined) {
 
     if (pass) {
       // 等待最新一轮重算落地，等待期间又有新一轮时继续等，避免拿旧分支节点 + 旧审批人选择 + 新表单变量的错配组合提交
-      while (pendingNextNodesTask) {
-        const task = pendingNextNodesTask;
+      let task = pendingNextNodesTask;
+      while (task) {
         await task;
-        if (task === pendingNextNodesTask) {
-          break;
-        }
+        task = task === pendingNextNodesTask ? null : pendingNextNodesTask;
       }
       const nextAssigneesValid = validateNextAssignees();
       if (!nextAssigneesValid) {

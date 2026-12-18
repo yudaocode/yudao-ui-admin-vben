@@ -141,13 +141,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
               buildFormFieldsParams(formFields.value, formFieldsParams),
             ),
           };
-          let currentQuery = getProcessInstanceManagerPage(params);
-          latestQuery = currentQuery;
-          let result = await currentQuery;
-          while (latestQuery && currentQuery !== latestQuery) {
+          latestQuery = getProcessInstanceManagerPage(params);
+          let currentQuery;
+          let result;
+          do {
             currentQuery = latestQuery;
             result = await currentQuery;
-          }
+          } while (currentQuery !== latestQuery);
           return result;
         },
       },
