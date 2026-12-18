@@ -235,7 +235,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       label: '请求耗时',
       field: 'duration',
-      render: (val) => val ? `${val} ms` : '',
+      render: (val) => (val ? `${val} ms` : ''),
     },
     {
       label: '操作结果',
