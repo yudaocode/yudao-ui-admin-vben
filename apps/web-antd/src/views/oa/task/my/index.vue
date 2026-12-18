@@ -1,3 +1,4 @@
+<!-- 我的任务列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaTaskRespVO } from '#/api/oa/task';
@@ -57,13 +58,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getReceivedTaskPage({
+        query: async ({ page }, formValues) =>
+          getReceivedTaskPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

@@ -1,3 +1,4 @@
+<!-- 邮件列表 -->
 <script lang="ts" setup>
 import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
@@ -13,7 +14,6 @@ import {
   Spin,
 } from 'antdv-next';
 
-/** 邮件列表 */
 defineOptions({ name: 'OaMailMessageList' });
 
 defineProps<{

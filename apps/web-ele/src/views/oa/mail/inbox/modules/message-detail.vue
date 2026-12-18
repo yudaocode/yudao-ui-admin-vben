@@ -1,3 +1,4 @@
+<!-- 邮件详情 -->
 <script lang="ts" setup>
 import type { OaMailMessageRespVO } from '#/api/oa/mail/message';
 
@@ -10,7 +11,6 @@ import { ElButton, ElEmpty } from 'element-plus';
 
 import { downloadMailMessageAttachment } from '#/api/oa/mail/message';
 
-/** 邮件详情 */
 defineOptions({ name: 'OaMailMessageDetail' });
 
 const props = defineProps<{
@@ -29,7 +29,6 @@ const emit = defineEmits<{
 const downloadingPart = ref(''); // 下载中的附件部分
 const showExternalImages = ref(false); // 用户选择后加载邮件外部图片
 
-/** 切换邮件时复位外部图片加载 */
 watch(
   () => props.detail?.id,
   () => {

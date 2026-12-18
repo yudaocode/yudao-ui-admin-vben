@@ -151,11 +151,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'defaultStatus',
       label: '设为默认',
       component: 'Checkbox',
-      renderComponentContent: () => {
-        return {
-          default: () => ['默认账号'],
-        };
-      },
+      renderComponentContent: () => ({ default: () => ['默认账号'] }),
       rules: z.boolean().default(false),
     },
     {

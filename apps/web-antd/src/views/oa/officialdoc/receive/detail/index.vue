@@ -1,3 +1,4 @@
+<!-- 公文收文详情页 -->
 <script lang="ts" setup>
 import type { OaOfficialDocReceiveRespVO } from '#/api/oa/officialdoc/receive';
 
@@ -51,7 +52,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换公文 */
 watch(
   () => props.id || route.query.id,
   () => {

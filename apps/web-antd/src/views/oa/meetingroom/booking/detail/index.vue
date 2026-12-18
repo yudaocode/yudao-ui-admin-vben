@@ -1,3 +1,4 @@
+<!-- 会议室预定详情页 -->
 <script lang="ts" setup>
 import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 
@@ -44,7 +45,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换预定 */
 watch(
   () => props.id || route.params.id || route.query.id,
   () => {

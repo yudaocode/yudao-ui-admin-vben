@@ -81,11 +81,7 @@ function useConnectionFormSchema(
       fieldName: `${protocol}Divider`,
       label: '',
       component: 'Divider',
-      renderComponentContent: () => {
-        return {
-          default: () => [label],
-        };
-      },
+      renderComponentContent: () => ({ default: () => [label] }),
       formItemClass: 'col-span-2',
     },
     {

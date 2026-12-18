@@ -1,3 +1,4 @@
+<!-- 加班申请详情页 -->
 <script lang="ts" setup>
 import type { OaOvertimeApplyRespVO } from '#/api/oa/overtime';
 
@@ -42,7 +43,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || route.params.id || route.query.id,
   () => {

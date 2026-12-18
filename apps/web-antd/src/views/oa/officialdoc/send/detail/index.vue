@@ -1,3 +1,4 @@
+<!-- 公文发文详情页 -->
 <script lang="ts" setup>
 import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
 import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';
@@ -63,7 +64,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换公文 */
 watch(
   () => props.id || route.query.id,
   () => {

@@ -123,15 +123,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getVehicleApplyPage({
+        query: async ({ page }, formValues) =>
+          getVehicleApplyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             status: props.status,
             returnStatus: props.returnStatus,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -186,7 +185,6 @@ function handleClear() {
   emit('change', undefined);
 }
 
-/** 根据申请编号回显 */
 watch(
   () => props.modelValue,
   async (id) => {

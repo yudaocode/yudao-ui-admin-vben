@@ -1,3 +1,4 @@
+<!-- 邮箱地址多选，支持输入外部地址 -->
 <script lang="ts" setup>
 import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
@@ -7,7 +8,6 @@ import { Select } from 'ant-design-vue';
 
 import { getSimpleMailAccountList } from '#/api/oa/mail/account';
 
-/** 邮箱地址多选，支持输入外部地址 */
 defineOptions({ name: 'OaMailAddressSelect' });
 
 const modelValue = defineModel<string[]>(); // 选中的邮箱地址

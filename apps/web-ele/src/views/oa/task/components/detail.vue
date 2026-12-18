@@ -32,13 +32,12 @@ const emit = defineEmits<{
 const taskData = ref<OaTaskRespVO>(); // 任务详情
 const detailMode = ref('published'); // 详情场景：published - 我发布的任务；received - 我的任务
 
-const feedbackDisabled = computed(() => {
-  return (
+const feedbackDisabled = computed(
+  () =>
     detailMode.value !== 'published' &&
     (taskData.value?.receiverStatus ?? OA_TASK_STATUS.NEW) >=
-      OA_TASK_STATUS.SUBMITTED
-  );
-}); // 是否禁止新增反馈：我的任务中已提交后不能再反馈
+      OA_TASK_STATUS.SUBMITTED,
+); // 是否禁止新增反馈：我的任务中已提交后不能再反馈
 
 const [Descriptions] = useDescription({
   border: true,

@@ -1,3 +1,4 @@
+<!-- 我的日历页 -->
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs';
 
@@ -125,7 +126,6 @@ const calendarScheduleMap = computed(() => {
   return result;
 }); // 按日期分组的日程
 
-/** 视图或显示区间变化时重新查询 */
 watch(
   () => calendarRange.value.join(','),
   () => {

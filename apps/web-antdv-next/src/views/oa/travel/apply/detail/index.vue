@@ -1,3 +1,4 @@
+<!-- 出差申请详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -66,7 +67,6 @@ async function reloadItems() {
   await itemGridApi.grid?.reloadData(detail.value.items);
 }
 
-/** 初始化及切换单据 */
 watch(
   () => props.id,
   () => {

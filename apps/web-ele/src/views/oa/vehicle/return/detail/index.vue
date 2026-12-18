@@ -1,3 +1,4 @@
+<!-- 还车申请详情页 -->
 <script lang="ts" setup>
 import type { OaVehicleReturnRespVO } from '#/api/oa/vehicle/return';
 
@@ -42,7 +43,6 @@ async function getInfo() {
   }
 }
 
-/** 初始化及切换申请 */
 watch(
   () => props.id || query.id,
   () => {

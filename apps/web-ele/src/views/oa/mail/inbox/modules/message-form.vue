@@ -1,3 +1,4 @@
+<!-- 写信表单 -->
 <script lang="ts" setup>
 import type { UploadUserFile } from 'element-plus';
 
@@ -25,7 +26,6 @@ import {
 import { Tinymce } from '#/components/tinymce';
 import { MailAddressSelect } from '#/views/oa/mail/account/components';
 
-/** 写信表单 */
 defineOptions({ name: 'OaMailMessageForm' });
 
 const props = defineProps<{ data: OaMailMessageRespVO }>();

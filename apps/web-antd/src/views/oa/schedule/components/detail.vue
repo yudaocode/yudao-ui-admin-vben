@@ -27,12 +27,11 @@ const userStore = useUserStore(); // 当前用户信息
 const formData = ref<OaScheduleRespVO>(); // 日程详情
 const modalOpened = ref(false); // 弹窗是否打开，关闭后不继续标记已读
 
-const canEdit = computed(() => {
-  return (
+const canEdit = computed(
+  () =>
     formData.value?.creator === String(userStore.userInfo?.id) &&
-    hasAccessByCodes(['oa:schedule:update'])
-  );
-}); // 是否允许修改，仅创建人且有修改权限时展示
+    hasAccessByCodes(['oa:schedule:update']),
+); // 是否允许修改，仅创建人且有修改权限时展示
 
 const [Descriptions] = useDescription({
   bordered: true,

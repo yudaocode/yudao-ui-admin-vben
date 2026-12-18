@@ -1,3 +1,4 @@
+<!-- 考勤记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaAttendanceRespVO } from '#/api/oa/attendance';
@@ -54,13 +55,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAttendancePage({
+        query: async ({ page }, formValues) =>
+          getAttendancePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

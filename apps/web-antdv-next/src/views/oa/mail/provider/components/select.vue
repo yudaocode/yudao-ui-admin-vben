@@ -1,3 +1,4 @@
+<!-- 邮箱服务选择 -->
 <script lang="ts" setup>
 import type { OaMailProviderRespVO } from '#/api/oa/mail/provider';
 
@@ -7,7 +8,6 @@ import { Select } from 'antdv-next';
 
 import { getSimpleMailProviderList } from '#/api/oa/mail/provider';
 
-/** 邮箱服务选择 */
 defineOptions({ name: 'OaMailProviderSelect' });
 
 const props = withDefaults(

@@ -35,14 +35,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page, sorts }, formValues) => {
-          return await getDiscussionPage({
+        query: async ({ page, sorts }, formValues) =>
+          getDiscussionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             ...buildSortingField(sorts),
-          });
-        },
+          }),
       },
       sort: true,
     },

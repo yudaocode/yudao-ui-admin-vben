@@ -1,3 +1,4 @@
+<!-- 邮箱账号选择 -->
 <script lang="ts" setup>
 import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 
@@ -5,7 +6,6 @@ import { computed } from 'vue';
 
 import { Select } from 'antdv-next';
 
-/** 邮箱账号选择 */
 defineOptions({ name: 'OaMailAccountSelect' });
 
 const props = defineProps<{
