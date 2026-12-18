@@ -1,3 +1,4 @@
+<!-- 候选人详情页 -->
 <script lang="ts" setup>
 import type { HrmRecruitCandidateRespVO } from '#/api/hrm/recruit/candidate';
 import type { HrmRecruitInterviewRespVO } from '#/api/hrm/recruit/interview';

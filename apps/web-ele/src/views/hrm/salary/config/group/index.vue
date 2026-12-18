@@ -1,3 +1,4 @@
+<!-- 薪资组列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryGroupRespVO } from '#/api/hrm/salary/config/group';

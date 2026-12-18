@@ -1,3 +1,4 @@
+<!-- 公文发文新增和编辑表单 -->
 <script lang="ts" setup>
 import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';
 import type { OaOfficialDocTemplateRespVO } from '#/api/oa/officialdoc/template';

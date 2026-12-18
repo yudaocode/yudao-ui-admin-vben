@@ -1,3 +1,4 @@
+<!-- 公文收文新增和编辑表单 -->
 <script lang="ts" setup>
 import type { OaOfficialDocReceiveRespVO } from '#/api/oa/officialdoc/receive';
 

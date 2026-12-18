@@ -1,3 +1,4 @@
+<!-- 我的邮箱账号列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaMailAccountRespVO } from '#/api/oa/mail/account';

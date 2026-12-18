@@ -1,3 +1,4 @@
+<!-- 考核指标模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';

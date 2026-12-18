@@ -1,3 +1,4 @@
+<!-- 会议室预定新增和编辑表单 -->
 <script lang="ts" setup>
 import type { OaMeetingRoomBookingRespVO } from '#/api/oa/meetingroom/booking';
 import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';

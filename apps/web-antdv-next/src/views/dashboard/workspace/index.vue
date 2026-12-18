@@ -1,3 +1,4 @@
+<!-- 工作台页 -->
 <script lang="ts" setup>
 import type {
   WorkbenchProjectItem,

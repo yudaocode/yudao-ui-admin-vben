@@ -1,3 +1,4 @@
+<!-- 学生新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance, Rule } from 'ant-design-vue/es/form';
 import type { Dayjs } from 'dayjs';

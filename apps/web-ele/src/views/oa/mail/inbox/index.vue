@@ -1,3 +1,4 @@
+<!-- 收件箱页 -->
 <script lang="ts" setup>
 import type { OaMailAccountRespVO } from '#/api/oa/mail/account';
 import type { OaMailFolderRespVO } from '#/api/oa/mail/folder';

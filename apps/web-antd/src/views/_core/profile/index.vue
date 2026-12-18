@@ -1,3 +1,4 @@
+<!-- 个人中心页 -->
 <script setup lang="ts">
 import type { UserProfileRespVO } from '#/api/system/user/profile';
 

@@ -1,3 +1,4 @@
+<!-- 调薪模板列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryChangeTemplateRespVO } from '#/api/hrm/salary/config/change-template';

@@ -1,3 +1,4 @@
+<!-- 计税规则列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryTaxRuleRespVO } from '#/api/hrm/salary/config/tax-rule';

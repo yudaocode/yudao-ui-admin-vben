@@ -1,3 +1,4 @@
+<!-- 员工端开通引导页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';

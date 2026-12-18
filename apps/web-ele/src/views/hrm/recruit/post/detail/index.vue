@@ -1,3 +1,4 @@
+<!-- 招聘职位详情页 -->
 <script lang="ts" setup>
 import type { HrmRecruitPostRespVO } from '#/api/hrm/recruit/post';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
