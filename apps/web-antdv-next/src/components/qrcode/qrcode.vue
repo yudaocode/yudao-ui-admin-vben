@@ -53,7 +53,9 @@ let cancelLogo: (() => void) | undefined; // 取消加载中的 logo（解绑图
 
 /** 按内容长度选择容错率：内容少用高容错率，内容多用低容错率 */
 function getErrorCorrectionLevel(content: string) {
-  if (content.length > 36) return 'M';
+  if (content.length > 36) {
+    return 'M';
+  }
   return content.length > 16 ? 'Q' : 'H';
 }
 
@@ -191,7 +193,9 @@ async function initQrcode() {
     // 等待 tag 切换后的元素挂载
     await nextTick();
     const target = wrapRef.value;
-    if (isStale() || !target) return;
+    if (isStale() || !target) {
+      return;
+    }
     // 空文本：清空旧画面，不触发 done
     if (!props.text) {
       clearQrcode(target);
@@ -206,7 +210,9 @@ async function initQrcode() {
     };
     if (target instanceof HTMLImageElement) {
       const url = await QRCode.toDataURL(props.text, options);
-      if (isStale()) return;
+      if (isStale()) {
+        return;
+      }
       target.src = url;
       emit('done', url);
       return;
@@ -214,16 +220,22 @@ async function initQrcode() {
     // 先绘制到离屏 canvas，确认仍是最新一次渲染后再提交到页面，避免旧渲染覆盖新画面
     let canvas = document.createElement('canvas');
     await QRCode.toCanvas(canvas, props.text, options);
-    if (isStale()) return;
+    if (isStale()) {
+      return;
+    }
     if (props.logo) {
       try {
         canvas = await createLogoCode(canvas, isStale);
       } catch (error) {
         // logo 加载失败：提示错误，仍展示不带 logo 的二维码
-        if (isStale()) return;
+        if (isStale()) {
+          return;
+        }
         emit('error', error);
       }
-      if (isStale()) return;
+      if (isStale()) {
+        return;
+      }
     }
     target.width = canvas.width;
     target.height = canvas.height;

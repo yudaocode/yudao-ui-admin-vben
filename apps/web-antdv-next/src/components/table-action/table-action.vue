@@ -69,7 +69,9 @@ const spaceSize = computed(() => {
 
 /** 获取 PopConfirm 属性 */
 function getPopConfirmProps(popConfirm: PopConfirm) {
-  if (!popConfirm) return {};
+  if (!popConfirm) {
+    return {};
+  }
 
   const attrs: Record<string, any> = {};
 
@@ -104,7 +106,9 @@ function getButtonProps(action: ActionItem) {
 
 /** 获取 Tooltip 属性 */
 function getTooltipProps(tooltip: any | string) {
-  if (!tooltip) return {};
+  if (!tooltip) {
+    return {};
+  }
   return typeof tooltip === 'string' ? { title: tooltip } : { ...tooltip };
 }
 
@@ -113,7 +117,9 @@ async function handleMenuClick(e: any) {
   const action = getDropdownList.value[e.key];
   // 下拉菜单点击后会收起，其中的 Popconfirm 会失去定位元素，因此改用确认框
   if (action?.popConfirm) {
-    if (action.popConfirm.disabled) return;
+    if (action.popConfirm.disabled) {
+      return;
+    }
     try {
       await confirm({
         content: action.popConfirm.title,

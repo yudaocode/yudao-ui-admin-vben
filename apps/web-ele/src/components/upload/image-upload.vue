@@ -293,7 +293,7 @@ function getValue() {
 </script>
 
 <template>
-  <div>
+  <div class="image-upload">
     <ElUpload
       v-bind="$attrs"
       v-model:file-list="fileList"
@@ -344,5 +344,10 @@ function getValue() {
 /* 达到上传限制时隐藏上传按钮 */
 .upload-limit-reached :deep(.el-upload--picture-card) {
   display: none;
+}
+
+/* 暗色下应用未映射 --el-border-color-darker，虚线边框会沿用浅色值，改用随主题映射的边框色 */
+.dark .image-upload {
+  --el-border-color-darker: var(--el-border-color);
 }
 </style>

@@ -191,7 +191,9 @@ export function collectFieldRules(
   fieldRules: Array<Record<string, any>> = [],
 ) {
   rules?.forEach((rule) => {
-    if (!rule || typeof rule !== 'object') return;
+    if (!rule || typeof rule !== 'object') {
+      return;
+    }
     if (rule.field) {
       fieldRules.push(rule);
     } else {
@@ -354,7 +356,9 @@ export async function useFormCreateDesigner(designer: Ref) {
     watch(
       () => designer.value?.getRule(),
       async () => {
-        if (isFixing) return;
+        if (isFixing) {
+          return;
+        }
         isFixing = true;
         await nextTick();
         fixDuplicateFields();

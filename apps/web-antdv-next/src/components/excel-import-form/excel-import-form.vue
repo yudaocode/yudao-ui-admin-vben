@@ -59,7 +59,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -130,7 +132,9 @@ function handleRemove() {
 
 /** 下载导入模板 */
 async function handleDownload() {
-  if (!props.templateApi) return;
+  if (!props.templateApi) {
+    return;
+  }
   const data = await props.templateApi();
   download.excel(data, props.templateFileName);
 }

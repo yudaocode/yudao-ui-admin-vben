@@ -113,7 +113,9 @@ async function handleMenuClick(command: any) {
   const action = getDropdownList.value[command];
   // 下拉菜单点击后会收起，其中的 ElPopconfirm 会失去定位元素，因此改用确认框
   if (action.popConfirm) {
-    if (action.popConfirm.disabled) return;
+    if (action.popConfirm.disabled) {
+      return;
+    }
     try {
       await confirm({
         content: action.popConfirm.title,

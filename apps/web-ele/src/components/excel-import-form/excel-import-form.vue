@@ -65,7 +65,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -118,7 +120,9 @@ function useImportFormSchema(): VbenFormSchema[] {
 /** 选择文件：只接受 xls、xlsx，超出大小上限的文件直接移除 */
 function handleChange(uploadFile: UploadFile) {
   const raw = uploadFile.raw;
-  if (!raw) return;
+  if (!raw) {
+    return;
+  }
   if (!checkFileType(raw, ['xls', 'xlsx'])) {
     ElMessage.error('仅允许导入 xls、xlsx 格式文件');
     uploadRef.value?.handleRemove(uploadFile);
@@ -148,7 +152,9 @@ function handleExceed(files: File[]) {
 
 /** 下载导入模板 */
 async function handleDownload() {
-  if (!props.templateApi) return;
+  if (!props.templateApi) {
+    return;
+  }
   const data = await props.templateApi();
   download.excel(data, props.templateFileName);
 }
@@ -172,7 +178,9 @@ async function handleDownload() {
             <div v-if="drag" class="flex flex-col items-center py-4">
               <IconifyIcon class="mb-2 text-3xl" icon="lucide:cloud-upload" />
               <div>将文件拖到此处，或点击上传</div>
-              <div class="mt-1 text-sm text-muted-foreground">{{ fileHint }}</div>
+              <div class="mt-1 text-sm text-muted-foreground">
+                {{ fileHint }}
+              </div>
             </div>
             <ElButton v-else type="primary"> 选择 Excel 文件 </ElButton>
           </ElUpload>

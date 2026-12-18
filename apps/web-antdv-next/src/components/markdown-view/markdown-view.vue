@@ -71,12 +71,18 @@ onMounted(async () => {
   // 添加 copy 监听
   contentRef.value?.addEventListener('click', (e: MouseEvent) => {
     const target = e.target as HTMLElement | null;
-    if (target?.id !== 'copy') return;
+    if (target?.id !== 'copy') {
+      return;
+    }
     // 按序号取回原文；仅接受渲染生成的十进制序号，空白、负数、小数等非法值或越界（如内嵌 HTML 伪造的复制按钮）时不复制
     const index = target.dataset.copyIndex;
-    if (index === undefined || !/^(?:0|[1-9]\d*)$/.test(index)) return;
+    if (index === undefined || !/^(?:0|[1-9]\d*)$/.test(index)) {
+      return;
+    }
     const text = copyTexts[Number(index)];
-    if (text === undefined) return;
+    if (text === undefined) {
+      return;
+    }
     copy(text);
     message.success('复制成功!');
   });

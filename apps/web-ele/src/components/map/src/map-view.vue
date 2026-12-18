@@ -53,7 +53,9 @@ watch([visible, previewHtml], () => {
 onMounted(() => {
   window.addEventListener('message', handleMessage);
   const container = containerRef.value;
-  if (!container) return;
+  if (!container) {
+    return;
+  }
   if (typeof IntersectionObserver === 'undefined') {
     visible.value = true;
     return;

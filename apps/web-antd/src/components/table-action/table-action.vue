@@ -67,7 +67,9 @@ const spaceSize = computed(() => {
 
 /** 获取 PopConfirm 属性 */
 function getPopConfirmProps(popConfirm: PopConfirm) {
-  if (!popConfirm) return {};
+  if (!popConfirm) {
+    return {};
+  }
 
   const attrs: Record<string, any> = {};
 
@@ -102,7 +104,9 @@ function getButtonProps(action: ActionItem) {
 
 /** 获取 Tooltip 属性 */
 function getTooltipProps(tooltip: any | string) {
-  if (!tooltip) return {};
+  if (!tooltip) {
+    return {};
+  }
   return typeof tooltip === 'string' ? { title: tooltip } : { ...tooltip };
 }
 

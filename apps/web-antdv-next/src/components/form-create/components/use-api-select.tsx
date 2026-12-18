@@ -22,7 +22,9 @@ export async function getApiSelectOptions(
   query?: any,
 ): Promise<any[]> {
   // 接口选择器
-  if (isEmpty(props.url)) return [];
+  if (isEmpty(props.url)) {
+    return [];
+  }
 
   switch (props.method) {
     case 'GET': {
@@ -200,8 +202,12 @@ export function useApiSelect(option: ApiSelectProps) {
 
       // 设置默认当前用户
       function setDefaultCurrentUser(): void {
-        if (option.name !== 'UserSelect' || !props.defaultCurrentUser) return;
-        if (hasValidPresetValue()) return;
+        if (option.name !== 'UserSelect' || !props.defaultCurrentUser) {
+          return;
+        }
+        if (hasValidPresetValue()) {
+          return;
+        }
         const userStore = useUserStore();
         const currentUserId = userStore.userInfo?.id;
         if (currentUserId) {
@@ -216,7 +222,9 @@ export function useApiSelect(option: ApiSelectProps) {
       };
 
       const remoteMethod = async (query: any) => {
-        if (!query) return;
+        if (!query) {
+          return;
+        }
         loading.value = true;
         try {
           queryParam.value = query;

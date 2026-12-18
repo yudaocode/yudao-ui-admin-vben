@@ -40,9 +40,7 @@ async function renderLabels(
   dropDownActions: ActionItem[] = [],
 ) {
   const el = document.createElement('div');
-  const app = createApp({
-    render: () => h(TableAction, { actions, dropDownActions }),
-  });
+  const app = createApp(() => h(TableAction, { actions, dropDownActions }));
   app.mount(el);
   await nextTick();
   const text = el.textContent ?? '';

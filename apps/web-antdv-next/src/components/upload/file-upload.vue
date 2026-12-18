@@ -77,6 +77,12 @@ const isActMsg = ref<boolean>(true); // 文件类型错误提示
 const isFirstRender = ref<boolean>(true); // 是否第一次渲染
 const uploadNumber = ref<number>(0); // 上传文件计数器
 const uploadList = ref<any[]>([]); // 临时上传列表
+const uploading = computed(
+  () =>
+    fileList.value?.some(
+      (item) => item.status === UploadResultStatus.UPLOADING,
+    ) ?? false,
+); // 是否有文件尚未上传完成
 
 watch(
   currentValue,
@@ -85,6 +91,9 @@ watch(
       isInnerOperate.value = false;
       return;
     }
+    // 外部重置绑定值时丢弃未完成的批次，迟到的上传结果不再写回
+    uploadList.value = [];
+    uploadNumber.value = 0;
     let value: string[] = [];
     if (v) {
       if (Array.isArray(v)) {
@@ -148,21 +157,27 @@ function handleUploadError(error: any) {
   console.error('上传错误:', error);
   // 上传失败时减少计数器
   uploadNumber.value = Math.max(0, uploadNumber.value - 1);
+  // 同批其它文件已上传成功时照常写回
+  completeUploadBatch();
 }
 
 /**
  * 上传前校验
  * @param file 待上传的文件
+ * @param files 本次选择的全部文件
  * @returns 是否允许上传
  */
-async function beforeUpload(file: File) {
-  // 检查文件数量限制（只读取文件内容时不计数）
+async function beforeUpload(file: File, files: File[] = [file]) {
+  // 已有文件加本批文件超过数量限制时整批拒绝（只读取文件内容时不计数）
   if (
     !props.returnText &&
     limit.value !== undefined &&
-    fileList.value!.length >= limit.value
+    fileList.value!.length + files.length > limit.value
   ) {
-    message.error($t('ui.upload.maxNumber', [limit.value]));
+    // 同批只提示一次
+    if (files[0] === file) {
+      message.error($t('ui.upload.maxNumber', [limit.value]));
+    }
     return Upload.LIST_IGNORE;
   }
 
@@ -238,11 +253,15 @@ async function customRequest(info: UploadRequestOption) {
  * @param file 上传的文件
  */
 function handleUploadSuccess(url: string, file: File & { uid: string }) {
-  // 删除临时文件
   const index = fileList.value?.findIndex((item) => item.uid === file.uid);
-  if (index !== -1) {
-    fileList.value?.splice(index!, 1);
+  if (index === undefined || index === -1) {
+    // 文件已删除或绑定值已重置，迟到的结果不再写回
+    uploadNumber.value = Math.max(0, uploadNumber.value - 1);
+    completeUploadBatch();
+    return;
   }
+  // 删除临时文件
+  fileList.value?.splice(index, 1);
 
   // 添加到临时上传列表
   uploadList.value.push({
@@ -253,23 +272,38 @@ function handleUploadSuccess(url: string, file: File & { uid: string }) {
   });
 
   // 检查是否所有文件都上传完成
-  if (uploadList.value.length >= uploadNumber.value) {
-    fileList.value = fileList.value?.filter(
-      (item) => !uploadList.value.some((uploaded) => uploaded.uid === item.uid),
-    );
-    fileList.value?.push(...uploadList.value);
-    uploadList.value = [];
-    uploadNumber.value = 0;
-
-    // 更新值
-    const value = getValue();
-    isInnerOperate.value = true;
-    emit('update:value', value);
-    emit('update:modelValue', value);
-    emit('change', value);
+  if (completeUploadBatch()) {
     // 通知调用方最新上传文件的大小（用于保存文件元数据）
     emit('update:fileSize', file.size);
   }
+}
+
+/**
+ * 本批文件都结束后，把上传成功的文件写回列表并更新绑定值
+ * @returns 是否写回了文件
+ */
+function completeUploadBatch() {
+  if (uploadList.value.length < uploadNumber.value) {
+    return false;
+  }
+  const uploadedList = uploadList.value;
+  uploadList.value = [];
+  uploadNumber.value = 0;
+  if (uploadedList.length === 0) {
+    return false;
+  }
+  fileList.value = fileList.value?.filter(
+    (item) => !uploadedList.some((uploaded) => uploaded.uid === item.uid),
+  );
+  fileList.value?.push(...uploadedList);
+
+  // 更新值
+  const value = getValue();
+  isInnerOperate.value = true;
+  emit('update:value', value);
+  emit('update:modelValue', value);
+  emit('change', value);
+  return true;
 }
 
 /**
@@ -288,6 +322,9 @@ function getValue() {
   }
   return Array.isArray(props.value) ? list : list.join(',');
 }
+
+/** 供父组件提交前判断是否仍有文件在上传 */
+defineExpose({ uploading });
 </script>
 
 <template>
