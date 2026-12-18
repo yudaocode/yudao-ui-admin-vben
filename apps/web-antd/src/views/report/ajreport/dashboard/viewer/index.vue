@@ -12,9 +12,14 @@ import { useDashboardHost } from '../runtime/host';
  */
 defineOptions({ name: 'ReportAjDashboardViewer', inheritAttrs: false });
 
-defineProps({
-  shareToken: { type: String, default: '' },
-});
+withDefaults(
+  defineProps<{
+    shareToken?: string;
+  }>(),
+  {
+    shareToken: '',
+  },
+);
 
 const host = useDashboardHost();
 </script>

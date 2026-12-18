@@ -60,7 +60,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
   const container = document.createElement('div');
   let destroyed = false;
   const destroy = () => {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
     destroyed = true;
     render(null, container);
     container.remove();

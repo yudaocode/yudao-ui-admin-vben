@@ -14,13 +14,18 @@ import { ColorPicker, Input } from 'antdv-next';
 
 defineOptions({ name: 'ColorPicker' });
 
-const props = defineProps({
-  value: {
-    type: [String],
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+  }>(),
+  {
+    value: '',
   },
-});
-const emit = defineEmits(['update:value', 'change']);
+);
+const emit = defineEmits<{
+  'update:value': [colorValue: string];
+  change: [colorValue: string];
+}>();
 
 /** 取色面板的预设色（同源 predefine），带透明度选择（同源 show-alpha） */
 const presets = [

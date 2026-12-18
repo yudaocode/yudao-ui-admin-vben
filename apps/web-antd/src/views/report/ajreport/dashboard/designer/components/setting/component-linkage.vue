@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 //  按钮名、删除、参数配置的静态布局写在模板的 UnoCSS 类上；弹窗标题栏等皮肤由 designer.scss 的 .aj-dashboard-designer-modal 统一提供
 //  源 ElTable / ElDialog / ElSelect 等已改为 ant-design-vue 的 Table / Modal / Select
-import type { PropType } from 'vue';
 
 import { computed, ref, watch } from 'vue';
 
@@ -15,28 +14,27 @@ import { Button, Form, Modal, Select, Table } from 'ant-design-vue';
 
 defineOptions({ name: 'ComponentLinkage' });
 
-const props = defineProps({
-  formData: {
-    type: Array as PropType<any[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    formData?: any[];
+    // 当前设计器中所有组件的名称
+    layerWidget?: any[];
+    // 当前设计器中所有组件的的数据集配置
+    widgetParamsConfig?: any[];
+    // 当前操作的组件下标
+    widgetIndex?: number;
+  }>(),
+  {
+    formData: () => [],
+    layerWidget: () => [],
+    widgetParamsConfig: () => [],
+    widgetIndex: -1,
   },
-  // 当前设计器中所有组件的名称
-  layerWidget: {
-    type: Array as PropType<any[]>,
-    default: () => [],
-  },
-  // 当前设计器中所有组件的的数据集配置
-  widgetParamsConfig: {
-    type: Array as PropType<any[]>,
-    default: () => [],
-  },
-  // 当前操作的组件下标
-  widgetIndex: {
-    type: Number,
-    default: -1,
-  },
-});
-const emit = defineEmits(['update:formData', 'change']);
+);
+const emit = defineEmits<{
+  'update:formData': [list: any[]];
+  change: [list: any[]];
+}>();
 const message = useMessage();
 
 /** 表格列：被联动组件名、操作 */
@@ -54,7 +52,9 @@ const linkageForm = ref<{ widgetValue: string; paramsConfig: any[] }>({
 const dialogVisible = ref(false); // 显示弹窗
 
 const targetIndex = computed(() => {
-  if (!linkageForm.value.widgetValue) return -1;
+  if (!linkageForm.value.widgetValue) {
+    return -1;
+  }
   return +linkageForm.value.widgetValue.split('-$-')[2]!;
 }); // 当前选择联动的目标组件的下标
 
@@ -98,7 +98,9 @@ function initFormDynamicData() {
   const dynamicParamsWidget = ['widgetButtonGroup', 'widget-table'];
   // 监听回调抛错会中断整个表单的更新；删除组件后下标可能暂时越界，先判空
   const currentWidget = props.layerWidget[props.widgetIndex];
-  if (!currentWidget) return;
+  if (!currentWidget) {
+    return;
+  }
   if (dynamicParamsWidget.includes(currentWidget.code)) {
     // 参数不确定的 通过消息接收
     paramsKey = currentWidget.paramsKeys || [];
@@ -107,7 +109,9 @@ function initFormDynamicData() {
     paramsKey = getWidgetParams(props.widgetIndex);
   } else {
     const widgetConfigTemp = getOneConfigByCode(currentWidget.code);
-    if (!widgetConfigTemp) return;
+    if (!widgetConfigTemp) {
+      return;
+    }
     paramsKey = widgetConfigTemp.paramsKey;
   }
   linkageForm.value = {

@@ -43,7 +43,9 @@ function requiredText(message: string, max?: number) {
 
 /** 请求头：标准 JSON 须是对象；不是标准 JSON 但形如 {…} 的（AJ 宽松写法、参数占位符）放行，由后端替换参数后按 AJ 解析 */
 function getHttpHeaderError(value: null | string | undefined) {
-  if (!value || !value.trim()) return undefined;
+  if (!value || !value.trim()) {
+    return undefined;
+  }
   const text = value.trim();
   try {
     const header = JSON.parse(text);

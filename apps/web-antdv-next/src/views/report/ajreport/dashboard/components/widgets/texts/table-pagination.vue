@@ -6,12 +6,17 @@ import { Pagination } from 'antdv-next';
 
 defineOptions({ name: 'AjTablePaginationView' });
 
-const props = defineProps({
-  color: { type: String, default: undefined },
-  currentPage: { type: Number, required: true },
-  pageSize: { type: Number, required: true },
-  total: { type: Number, required: true },
-});
+const props = withDefaults(
+  defineProps<{
+    color?: string;
+    currentPage: number;
+    pageSize: number;
+    total: number;
+  }>(),
+  {
+    color: undefined,
+  },
+);
 const emit = defineEmits<{ currentChange: [page: number] }>();
 
 const pagerStyle = computed(() =>

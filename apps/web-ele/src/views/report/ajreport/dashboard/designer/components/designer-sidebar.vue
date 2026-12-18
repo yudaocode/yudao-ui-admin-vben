@@ -7,8 +7,6 @@
   显示与否（v-if）和折叠按钮留在 @vben/plugins 的设计器 index.vue。拖入、点选、排序都只往外发事件，由它处理。
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import { computed, ref, watch } from 'vue';
 
 import { useSortable } from '@vben/hooks';
@@ -18,35 +16,23 @@ import { ElInput, ElOption, ElSelect, ElTabPane, ElTabs } from 'element-plus';
 
 defineOptions({ name: 'AjDesignerSidebar' });
 
-const props = defineProps({
+const props = defineProps<{
   // 左侧栏宽度（px）
-  width: {
-    type: Number,
-    required: true,
-  },
+  width: number;
   // 工具栏分组：[{ name, list: [{ code, label, icon }] }]，来自 tools/index.ts
-  widgetTools: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
+  widgetTools: any[];
   // 图层列表：[{ key, icon, code, widgetId, groupId, label }]，由 index.vue 按画布组件生成（v-model:layer-widget）
-  layerWidget: {
-    type: Array as PropType<any[]>,
-    required: true,
-  },
+  layerWidget: any[];
   // 当前选中组件的下标，用来高亮图层
-  widgetIndex: {
-    type: Number,
-    required: true,
-  },
-});
-const emit = defineEmits([
-  'dragStart',
-  'dragEnd',
-  'update:layerWidget',
-  'layerSort',
-  'layerClick',
-]);
+  widgetIndex: number;
+}>();
+const emit = defineEmits<{
+  dragStart: [code: any];
+  dragEnd: [];
+  'update:layerWidget': [list: any[]];
+  layerSort: [evt: LayerSortEvent];
+  layerClick: [event: PointerEvent, index: number];
+}>();
 
 const layerKeyword = ref(''); // 图层筛选：按图层名称（不区分大小写）
 const layerType = ref(''); // 图层筛选：按组件类型 code，空为全部

@@ -45,7 +45,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 编辑时带回详情里的版本号、分组等不在表单里的字段；大屏的类型固定 screen
@@ -71,7 +73,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as AjReportRespVO;
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       const detail = await getDashboard(data.id);

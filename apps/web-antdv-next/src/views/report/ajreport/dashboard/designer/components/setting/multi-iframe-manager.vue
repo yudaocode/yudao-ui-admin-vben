@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import { ref } from 'vue';
 
 import {
@@ -20,13 +18,18 @@ import {
 
 defineOptions({ name: 'MultiIframeManager' });
 
-const props = defineProps({
-  formData: {
-    type: Array as PropType<any[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    formData?: any[];
+  }>(),
+  {
+    formData: () => [],
   },
-});
-const emit = defineEmits(['update:formData', 'change']);
+);
+const emit = defineEmits<{
+  'update:formData': [list: any[]];
+  change: [list: any[]];
+}>();
 
 /** 表格列：名称、地址、操作 */
 const columns = [

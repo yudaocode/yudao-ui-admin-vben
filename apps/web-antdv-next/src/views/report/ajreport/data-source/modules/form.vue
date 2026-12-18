@@ -145,7 +145,9 @@ function buildFormValues(data: AjDataSourceRespVO) {
 /** 测试连接：只按提交的类型、配置测试 */
 async function handleTest() {
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   const values = await formApi.getValues();
   testLoading.value = true;
   modalApi.lock();
@@ -167,7 +169,9 @@ async function handleTest() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     if (!testPassed.value) {
       message.error('测试结果为成功后方可保存！');
       return;

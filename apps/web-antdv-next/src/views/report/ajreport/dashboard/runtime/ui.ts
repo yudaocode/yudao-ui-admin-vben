@@ -95,7 +95,9 @@ function createNotificationHolder(
       if (notificationHolders.get(container) === holder) {
         notificationHolders.delete(container);
       }
-      if (unmounted) return;
+      if (unmounted) {
+        return;
+      }
       unmounted = true;
       render(null, mountPoint);
     },
@@ -146,13 +148,17 @@ function notify(options: AjDashboardNotifyOptions) {
   let opened = false;
   let closed = false;
   const finish = () => {
-    if (closed) return false;
+    if (closed) {
+      return false;
+    }
     closed = true;
     holder.active--;
     return true;
   };
   void holder.ready.then((api) => {
-    if (closed) return;
+    if (closed) {
+      return;
+    }
     opened = true;
     api.open({
       key,
@@ -171,7 +177,9 @@ function notify(options: AjDashboardNotifyOptions) {
   return {
     close: () => {
       const wasOpened = opened;
-      if (!finish()) return;
+      if (!finish()) {
+        return;
+      }
       if (!wasOpened) {
         // 从未 open：不会有 onAllRemoved，单独安排收尾
         scheduleHolderCleanup(holder);
@@ -194,7 +202,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
   const container = document.createElement('div');
   let destroyed = false;
   const destroy = () => {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
     destroyed = true;
     render(null, container);
     container.remove();
@@ -202,7 +212,9 @@ function previewImage(options: AjDashboardImagePreviewOptions) {
   // 当前下标受控：切换图片时按新下标重新渲染同一容器（同一 VNode 类型，按更新处理）
   let current = options.initialIndex ?? 0;
   const mount = () => {
-    if (destroyed) return;
+    if (destroyed) {
+      return;
+    }
     render(
       createVNode(ImagePreviewGroup, {
         items: options.urlList,

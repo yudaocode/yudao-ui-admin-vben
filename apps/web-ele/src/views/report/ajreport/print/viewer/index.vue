@@ -163,7 +163,9 @@ async function loadDataSet(id: number) {
   dataSetLoading.value = true;
   try {
     const result = (await getPrintDataSet(id)) || null;
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     dataSet.value = result;
     dataSetParams.value = (result?.dataSetParams || []).map((param) => ({
       name: param.name,
@@ -211,7 +213,9 @@ async function loadTemplate() {
   }
   try {
     const result = await getPrint(id);
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     if (!result) {
       loadError.value = '打印模板不存在';
       return;
@@ -225,7 +229,9 @@ async function loadTemplate() {
     // 校验内容：不合法时在侧栏提示，不渲染
     content.value = validatePrintContent(JSON.parse(result.content || '{}'));
   } catch (error: any) {
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     loadError.value = `模板内容无法预览：${error?.message || String(error)}`;
   }
 }
@@ -240,7 +246,9 @@ async function handlePreview() {
   ) {
     return;
   }
-  if (!dataSetReady.value) return;
+  if (!dataSetReady.value) {
+    return;
+  }
   // 先清掉旧预览，样例不合法时提示原因
   clearPreview();
   let sample: PrintSampleData | undefined;
@@ -258,7 +266,9 @@ async function handlePreview() {
     // 数据集：取数失败时接口错误宿主已提示；没有数据时不渲染，提示调整查询条件
     if (source.value === SOURCE.DATA_SET) {
       sample = await fetchDataSetData();
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       if (!sample) {
         emptyResult.value = true;
         ElMessage.warning('查询结果为空，没有可打印的数据');
@@ -293,7 +303,9 @@ async function withShareToken<T>(
       throw error;
     }
     const token = await props.refreshToken(usedToken);
-    if (unmounted) throw error;
+    if (unmounted) {
+      throw error;
+    }
     return await request(token);
   }
 }
@@ -308,7 +320,9 @@ async function loadShare() {
     const print = await withShareToken((token) =>
       shareAccessApi.getSharePrint(token),
     );
-    if (unmounted) return;
+    if (unmounted) {
+      return;
+    }
     if (!print || !print.content) {
       loadError.value = '打印模板不存在或还没有保存过内容';
       return;
@@ -328,7 +342,9 @@ async function loadShare() {
       rows = await withShareToken((token) =>
         shareAccessApi.getSharePrintData(token, {}),
       );
-      if (unmounted) return;
+      if (unmounted) {
+        return;
+      }
     }
     const built = buildPrintDataSetData(rows, 'single');
     emptyResult.value = !built;
@@ -339,7 +355,9 @@ async function loadShare() {
     await previewRef.value?.render();
   } catch (error: any) {
     // 已离开页面、分享会话已中断：分享页已切状态，不再更新
-    if (unmounted || isAjShareSessionStale(error)) return;
+    if (unmounted || isAjShareSessionStale(error)) {
+      return;
+    }
     loadError.value = error?.message || '打印模板加载失败';
   } finally {
     previewLoading.value = false;
@@ -366,13 +384,17 @@ function handlePrint() {
 
 /** 下载 PDF：点击时才加载 jspdf、canvg（PDF 专用宿主 iframe） */
 async function handleDownloadPdf() {
-  if (!previewRef.value || !template.value) return;
+  if (!previewRef.value || !template.value) {
+    return;
+  }
   const signal = loadAbort.signal;
   pdfLoading.value = true;
   try {
     const result = await previewRef.value.downloadPdf(template.value.code);
     // 生成期间换了模板：换模板时已取消未触发的下载，这里不再提示
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     const failedCount = result?.failedImages?.length || 0;
     if (failedCount > 0) {
       // 只提示数量，不展示图片地址
@@ -397,7 +419,9 @@ async function handleDownloadPdf() {
 watch(
   () => route.query.id,
   () => {
-    if (props.shareToken || !hasViewPermission.value) return;
+    if (props.shareToken || !hasViewPermission.value) {
+      return;
+    }
     resetTemplate();
     void loadTemplate();
   },
@@ -405,7 +429,9 @@ watch(
 
 /** 初始化：分享按令牌加载，后台按路由的模板编号加载 */
 onMounted(() => {
-  if (!hasViewPermission.value) return;
+  if (!hasViewPermission.value) {
+    return;
+  }
   void (props.shareToken ? loadShare() : loadTemplate());
 });
 

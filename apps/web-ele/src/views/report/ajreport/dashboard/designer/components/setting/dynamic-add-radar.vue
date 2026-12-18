@@ -24,7 +24,10 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['update:formData', 'change']);
+const emit = defineEmits<{
+  'update:formData': [formData: any[] | undefined];
+  change: [formData: any[] | undefined];
+}>();
 
 const dialogVisible = ref(false);
 const rowFormData = ref<Record<string, any>>({

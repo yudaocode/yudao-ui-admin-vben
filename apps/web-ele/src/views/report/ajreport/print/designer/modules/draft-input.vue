@@ -43,7 +43,9 @@ const toText = (value: unknown) =>
   value === undefined || value === null ? '' : String(value);
 
 function toNumber(value: unknown): null | number {
-  if (value === undefined || value === null || value === '') return null;
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }

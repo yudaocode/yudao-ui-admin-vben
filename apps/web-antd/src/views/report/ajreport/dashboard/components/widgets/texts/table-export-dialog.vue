@@ -3,8 +3,6 @@
   校验文件名、生成文件由运行时 widgetTable.vue 处理（confirm 事件）
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import type { AjDashboardTableExportSummary } from '@vben/plugins/ajreport/dashboard';
 
 import { computed } from 'vue';
@@ -15,18 +13,25 @@ import { Button, Form, Input, Modal, Radio, RadioGroup } from 'ant-design-vue';
 
 defineOptions({ name: 'AjTableExportDialogView' });
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  fileName: { type: String, default: '' },
-  format: { type: String as PropType<'csv' | 'excel'>, default: 'excel' },
-  exporting: { type: Boolean, default: false },
-  fullscreen: { type: Boolean, default: false },
-  width: { type: String, default: '420px' },
-  summary: {
-    type: Object as PropType<AjDashboardTableExportSummary>,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    open?: boolean;
+    fileName?: string;
+    format?: 'csv' | 'excel';
+    exporting?: boolean;
+    fullscreen?: boolean;
+    width?: string;
+    summary: AjDashboardTableExportSummary;
+  }>(),
+  {
+    open: false,
+    fileName: '',
+    format: 'excel',
+    exporting: false,
+    fullscreen: false,
+    width: '420px',
   },
-});
+);
 const emit = defineEmits<{
   confirm: [];
   'update:fileName': [value: string];

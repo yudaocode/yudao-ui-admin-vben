@@ -489,7 +489,10 @@ async function handlePrint() {
         frame.contentWindow!.focus();
         frame.contentWindow!.print();
       } catch {
-        window.open(printUrl, '_blank');
+        // 未传 noopener，返回 null 即新窗口被浏览器拦截
+        if (!window.open(printUrl, '_blank')) {
+          ElMessage.warning('浏览器阻止了新窗口，请允许弹出窗口后重试');
+        }
       }
     });
     frame.src = printUrl;

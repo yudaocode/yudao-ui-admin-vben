@@ -13,14 +13,15 @@ const props = defineProps<{
   hints: SqlParamHint[];
 }>();
 
-/** 参数名的字符：字母（含中文）、组合标记、数字、_ . - */
-const PARAM_NAME = /^[\p{L}\p{M}\p{N}_.-]+$/u;
+const PARAM_NAME = /^[\p{L}\p{M}\p{N}_.-]+$/u; // 参数名的字符：字母（含中文）、组合标记、数字、_ . -
 
 const list = computed(() => {
   const map = new Map<string, SqlParamHint>();
   for (const hint of props.hints) {
     const name = hint.name?.trim();
-    if (!name || !PARAM_NAME.test(name)) continue;
+    if (!name || !PARAM_NAME.test(name)) {
+      continue;
+    }
     const exists = map.get(name);
     if (!exists || (hint.kind === 'login' && exists.kind !== 'login')) {
       map.set(name, { ...hint, name });

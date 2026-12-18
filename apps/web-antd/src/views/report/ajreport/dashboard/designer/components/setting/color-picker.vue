@@ -14,13 +14,18 @@ import { ColorPicker as NativeColorPicker } from '#/components/color-picker';
 
 defineOptions({ name: 'ColorPicker' });
 
-const props = defineProps({
-  value: {
-    type: [String],
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+  }>(),
+  {
+    value: '',
   },
-});
-const emit = defineEmits(['update:value', 'change']);
+);
+const emit = defineEmits<{
+  'update:value': [colorValue: string];
+  change: [colorValue: string];
+}>();
 
 /** 预设色（同源 ElColorPicker 的 predefine） */
 const predefineColors = [
@@ -56,16 +61,22 @@ interface Rgba {
 let parseContext: CanvasRenderingContext2D | null | undefined;
 function parseColor(value: string): null | Rgba {
   const text = value?.trim();
-  if (!text) return null;
+  if (!text) {
+    return null;
+  }
   if (parseContext === undefined) {
     parseContext = document.createElement('canvas').getContext('2d');
   }
-  if (!parseContext) return null;
+  if (!parseContext) {
+    return null;
+  }
   // 先放一个哨兵，赋值不合法时 fillStyle 保持哨兵不变
   parseContext.fillStyle = '#010203';
   parseContext.fillStyle = text;
   const normalized = String(parseContext.fillStyle);
-  if (normalized === '#010203' && !/^#010203$/i.test(text)) return null;
+  if (normalized === '#010203' && !/^#010203$/i.test(text)) {
+    return null;
+  }
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(normalized);
   if (hex) {
     return {
@@ -76,7 +87,9 @@ function parseColor(value: string): null | Rgba {
     };
   }
   const rgba = /^rgba?\(([^)]+)\)$/i.exec(normalized);
-  if (!rgba) return null;
+  if (!rgba) {
+    return null;
+  }
   const [r = 0, g = 0, b = 0, a = 1] = rgba[1]!
     .split(',')
     .map((part) => Number(part.trim()));
@@ -121,7 +134,9 @@ function changeColor(val?: null | string) {
 /** 改 RGB 时保留原透明度 */
 function handlePickRgb(hex: string) {
   const picked = parseColor(hex);
-  if (!picked) return;
+  if (!picked) {
+    return;
+  }
   changeColor(formatRgba({ ...picked, a: current.value.a }));
 }
 
@@ -134,7 +149,9 @@ function handleAlphaChange(value: [number, number] | number) {
 /** 预设色（不透明） */
 function handlePreset(hex: string) {
   const picked = parseColor(hex);
-  if (picked) changeColor(formatRgba(picked));
+  if (picked) {
+    changeColor(formatRgba(picked));
+  }
 }
 
 /** 输入过程中不回传；点清除图标（事件类型为 click）时立即回传空值 */

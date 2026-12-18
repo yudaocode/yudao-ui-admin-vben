@@ -59,20 +59,21 @@ function commit() {
   const columns = JSON.parse(JSON.stringify(rows.value)) as any[][];
   columns.forEach((row) =>
     row.forEach((column) => {
-      if (!column.field) delete column.field;
+      if (!column.field) {
+        delete column.field;
+      }
     }),
   );
   emit('change', columns);
 }
 
 /** 修改列属性：空值恢复默认，去掉该键 */
-function setColumnOption(
-  column: Record<string, any>,
-  key: string,
-  value: any,
-) {
-  if (value === undefined) Reflect.deleteProperty(column, key);
-  else column[key] = value;
+function setColumnOption(column: Record<string, any>, key: string, value: any) {
+  if (value === undefined) {
+    Reflect.deleteProperty(column, key);
+  } else {
+    column[key] = value;
+  }
   commit();
 }
 
@@ -84,8 +85,11 @@ function setTitle(column: Record<string, any>, value: string) {
 
 /** 修改宽度：清空时去掉该键 */
 function setWidth(column: Record<string, any>, value: null | number) {
-  if (value === null) delete column.width;
-  else column.width = value;
+  if (value === null) {
+    delete column.width;
+  } else {
+    column.width = value;
+  }
   commit();
 }
 
@@ -107,7 +111,9 @@ function setField(column: Record<string, any>, value: any) {
 function commitSearch(column: Record<string, any>) {
   const text = searchText.value;
   searchText.value = '';
-  if (text && text !== column.field) setField(column, text);
+  if (text && text !== column.field) {
+    setField(column, text);
+  }
 }
 
 /** 下拉收起（失焦）时提交未选择的输入文本 */
@@ -115,13 +121,17 @@ function handleFieldVisibleChange(
   visible: boolean,
   column: Record<string, any>,
 ) {
-  if (!visible) commitSearch(column);
+  if (!visible) {
+    commitSearch(column);
+  }
 }
 
 /** 在表头行末尾加一列 */
 function addColumn(rowIndex: number) {
   const row = rows.value[rowIndex];
-  if (!row) return;
+  if (!row) {
+    return;
+  }
   row.push({ title: `列 ${row.length + 1}`, width: 80 });
   commit();
 }
@@ -135,7 +145,9 @@ function removeColumn(rowIndex: number, columnIndex: number) {
 /** 左移 / 右移列 */
 function move(rowIndex: number, columnIndex: number, delta: number) {
   const row = rows.value[rowIndex];
-  if (!row) return;
+  if (!row) {
+    return;
+  }
   const [column] = row.splice(columnIndex, 1);
   row.splice(columnIndex + delta, 0, column);
   commit();

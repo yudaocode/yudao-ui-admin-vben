@@ -30,7 +30,10 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['update:formData', 'change']);
+const emit = defineEmits<{
+  'update:formData': [formData: any[] | undefined];
+  change: [formData: any[] | undefined];
+}>();
 
 /** 列的对齐方式（保存为列的 align）；不选（清空）时跟随全局的文字位置 */
 const COLUMN_ALIGN_OPTIONS = [

@@ -34,7 +34,9 @@ const created = ref(false); // 是否已创建：创建后展示链接和分享�
 const result = ref({ url: '', password: '' }); // 创建结果；分享码只在这里出现一次
 
 const title = computed(() => {
-  if (!target.value) return '分享';
+  if (!target.value) {
+    return '分享';
+  }
   // 打印模板显示为「打印模板」，其余类型沿用「报表」
   const typeName =
     target.value.reportType === AJ_REPORT_TYPE.PRINT ? '打印模板' : '报表';
@@ -72,7 +74,9 @@ async function copy(text: string) {
 /** 创建分享链接 */
 async function submitForm() {
   const { valid } = await formApi.validate();
-  if (!valid || !target.value) return;
+  if (!valid || !target.value) {
+    return;
+  }
   modalApi.lock();
   try {
     const values = await formApi.getValues();

@@ -12,13 +12,18 @@ import { ElColorPicker, ElInput } from 'element-plus';
 
 defineOptions({ name: 'ColorPicker' });
 
-const props = defineProps({
-  value: {
-    type: [String],
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+  }>(),
+  {
+    value: '',
   },
-});
-const emit = defineEmits(['update:value', 'change']);
+);
+const emit = defineEmits<{
+  'update:value': [colorValue: string];
+  change: [colorValue: string];
+}>();
 
 const predefineColors = [
   '#ff4500',

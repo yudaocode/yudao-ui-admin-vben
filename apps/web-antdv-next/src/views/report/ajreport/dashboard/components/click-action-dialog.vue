@@ -11,9 +11,14 @@ import { Modal } from 'antdv-next';
 
 defineOptions({ name: 'AjClickActionDialogView' });
 
-const props = defineProps({
-  url: { type: String, default: '' },
-});
+const props = withDefaults(
+  defineProps<{
+    url?: string;
+  }>(),
+  {
+    url: '',
+  },
+);
 const emit = defineEmits<{ 'update:url': [value: string] }>();
 
 const isFullscreen = ref(false);
@@ -21,7 +26,9 @@ const isFullscreen = ref(false);
 watch(
   () => props.url,
   (url) => {
-    if (url) isFullscreen.value = false;
+    if (url) {
+      isFullscreen.value = false;
+    }
   },
 );
 </script>

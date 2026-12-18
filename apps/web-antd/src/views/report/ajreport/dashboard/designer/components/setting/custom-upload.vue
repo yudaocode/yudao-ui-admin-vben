@@ -10,13 +10,18 @@ import { Input } from 'ant-design-vue';
 
 defineOptions({ name: 'CustomUpload' });
 
-const props = defineProps({
-  value: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+  }>(),
+  {
+    value: '',
   },
-});
-const emit = defineEmits(['update:value', 'change']);
+);
+const emit = defineEmits<{
+  'update:value': [uploadImgUrl: string];
+  change: [uploadImgUrl: string];
+}>();
 
 const message = useMessage();
 const uploadImgUrl = ref(props.value);
@@ -31,7 +36,9 @@ function emitValue() {
 /** 选择文件后：只接受图片 */
 function getImages(event: Event) {
   const file = (event.target as HTMLInputElement).files![0];
-  if (!file) return;
+  if (!file) {
+    return;
+  }
   const type = file.type.split('/')[0];
   if (type === 'image') {
     upload(file);
@@ -42,18 +49,14 @@ function getImages(event: Event) {
 
 /** 上传走宿主文件服务，直接使用返回的完整地址 */
 async function upload(file: File) {
-  let res;
+  let url: string;
   try {
-    // 只用到 file、filename 两项，源 el-upload 的其余回调这里没有
-    res = await useUpload().httpRequest({
-      file,
-      filename: file.name,
-    } as unknown as Parameters<ReturnType<typeof useUpload>['httpRequest']>[0]);
+    url = await useUpload().httpRequest(file);
   } catch (error: any) {
     message.error(error?.message || '上传失败！');
     return;
   }
-  uploadImgUrl.value = res.data;
+  uploadImgUrl.value = url;
   emitValue();
 }
 

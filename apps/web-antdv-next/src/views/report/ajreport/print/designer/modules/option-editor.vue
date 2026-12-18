@@ -74,7 +74,9 @@ function commitSearch() {
 }
 
 function handleSelectKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Enter' || !searchText.value) return;
+  if (event.key !== 'Enter' || !searchText.value) {
+    return;
+  }
   const hasMatch = props.meta.options.some((item) =>
     matchOption(searchText.value, item),
   );

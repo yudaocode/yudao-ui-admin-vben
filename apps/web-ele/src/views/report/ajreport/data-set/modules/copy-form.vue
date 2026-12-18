@@ -35,7 +35,9 @@ const [Form, formApi] = useVbenForm({
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as AjDataSetCopyReqVO;
@@ -49,9 +51,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const row = modalApi.getData() as AjDataSetRespVO | undefined;
-    if (!row?.id) return;
+    if (!row?.id) {
+      return;
+    }
     await formApi.setValues({
       id: row.id,
       name: row.name,

@@ -16,7 +16,10 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['update:formData', 'change']);
+const emit = defineEmits<{
+  'update:formData': [formData: any[] | undefined];
+  change: [formData: any[] | undefined];
+}>();
 
 /** 表格列：名称、key值、最大值、操作 */
 const columns = [

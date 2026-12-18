@@ -185,7 +185,9 @@ interface OptionItem {
 const has = (key: string) => !!props.selection?.optionNames.includes(key);
 
 const groups = computed(() => {
-  if (!props.selection) return [];
+  if (!props.selection) {
+    return [];
+  }
   const available = props.selection.optionNames.filter(
     (key) => !SPECIAL_KEYS.has(key) && catalog[key],
   );

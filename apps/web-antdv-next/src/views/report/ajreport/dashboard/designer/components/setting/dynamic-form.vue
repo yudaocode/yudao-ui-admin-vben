@@ -73,7 +73,9 @@ const props = defineProps({
     default: -1,
   },
 });
-const emit = defineEmits(['onChanged']);
+const emit = defineEmits<{
+  onChanged: [formData: Record<string, any>];
+}>();
 const message = useMessage();
 
 const formData = ref<Record<string, any>>({});
@@ -122,7 +124,9 @@ const normalizeText = (val: any, name: string) =>
  * 显示时转成数字，存储的值在用户改动之前保持原样
  */
 function toInputNumber(val: any) {
-  if (val === '' || val === null || val === undefined) return undefined;
+  if (val === '' || val === null || val === undefined) {
+    return undefined;
+  }
   const num = Number(val);
   return Number.isNaN(num) ? undefined : num;
 }

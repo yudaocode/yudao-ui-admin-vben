@@ -228,18 +228,24 @@ async function loadDataSetMeta() {
     const result = isSavedDataSet.value
       ? await getPrintDataSet(template.value!.id!)
       : await getDataSetByCode(setCode.value);
-    if (!signal.aborted) dataSetMeta.value = result || null;
+    if (!signal.aborted) {
+      dataSetMeta.value = result || null;
+    }
   } catch {
     // 接口错误宿主已提示
   } finally {
-    if (!signal.aborted) dataSetLoading.value = false;
+    if (!signal.aborted) {
+      dataSetLoading.value = false;
+    }
   }
 }
 
 /** 数据集的显示名：可选列表里的为「名称（编码）」，不在列表里的为已停用或不可选 */
 function dataSetLabel(code: string) {
   const option = dataSetOptions.value.find((item) => item.code === code);
-  if (option) return `${option.name}（${code}）`;
+  if (option) {
+    return `${option.name}（${code}）`;
+  }
   return code === unavailableSetCode.value
     ? `${code}（已停用或不可选，保存时保留关联）`
     : code;
@@ -264,7 +270,9 @@ function openDataSetDialog() {
 /** 应用弹窗里的选择：有变化才标记未保存、重新加载字段，并展开数据集字段；画布里已绑定的字段保持不变 */
 function applyDataSet() {
   dataSetVisible.value = false;
-  if (dataSetDraft.value === setCode.value) return;
+  if (dataSetDraft.value === setCode.value) {
+    return;
+  }
   setCode.value = dataSetDraft.value || '';
   if (setCode.value && !fieldGroupsOpen.value.includes('dataSet')) {
     fieldGroupsOpen.value.push('dataSet');
@@ -307,7 +315,9 @@ const tryColumns = computed<TableColumnType[]>(() => {
 
 /** 试查：已保存的关联按模板取数；未保存的新选择用数据集测试预览，沿用数据集的权限 */
 async function handleTry() {
-  if (!setCode.value || tryLoading.value) return;
+  if (!setCode.value || tryLoading.value) {
+    return;
+  }
   const values = Object.fromEntries(
     tryParams.value.map((param) => [param.name, param.value]),
   );
@@ -337,7 +347,9 @@ async function handleTry() {
         (item) => item.code === setCode.value,
       );
       const detail = option ? await getDataSet(option.id) : null;
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
       if (!detail) {
         message.warning('数据集不存在或不可选，请重新选择');
         return;
@@ -355,7 +367,9 @@ async function handleTry() {
       });
       rows = result?.list || [];
     }
-    if (!signal.aborted) tryRows.value = rows || [];
+    if (!signal.aborted) {
+      tryRows.value = rows || [];
+    }
   } catch (error) {
     // 接口错误宿主已提示
     if (!signal.aborted && shouldNotify(error)) {
@@ -363,7 +377,9 @@ async function handleTry() {
     }
   } finally {
     // 已作废的试查不复位：换数据集、换模板时已同步放开
-    if (!signal.aborted) tryLoading.value = false;
+    if (!signal.aborted) {
+      tryLoading.value = false;
+    }
   }
 }
 
@@ -414,7 +430,9 @@ const fieldOptions = computed(() => {
 
 /** 明细表格的列：样例优先，其次数据集（两者都是无原型对象，按路径取不会命中原型属性） */
 function tableColumns(path: unknown): string[] | undefined {
-  if (typeof path !== 'string') return undefined;
+  if (typeof path !== 'string') {
+    return undefined;
+  }
   return sampleFields.value.tables[path] || dataSetFields.value.tables[path];
 }
 
@@ -467,7 +485,9 @@ function handleFieldAdd(field: { label: string; value: string }) {
 
 /** 同步面板属性与撤销、重做状态 */
 function refreshState() {
-  if (!designer) return;
+  if (!designer) {
+    return;
+  }
   panelOptions.value = designer.getPanelOptions();
   history.value = designer.historyState();
 }
@@ -477,7 +497,9 @@ let editedWhileSaving = false;
 
 /** 标记未保存 */
 function markDirty() {
-  if (saving.value) editedWhileSaving = true;
+  if (saving.value) {
+    editedWhileSaving = true;
+  }
   dirty.value = true;
 }
 
@@ -538,7 +560,9 @@ async function loadTemplate() {
   loading.value = true;
   try {
     const result = await getPrint(id);
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     if (!result) {
       errorMessage.value = '打印模板不存在';
       return;
@@ -548,7 +572,9 @@ async function loadTemplate() {
     // 数据集：先取可选列表，再加载已保存关联的字段与参数（不阻塞画布）
     setCode.value = result.setCode || '';
     void loadDataSetOptions().then(() => {
-      if (!signal.aborted) return loadDataSetMeta();
+      if (!signal.aborted) {
+        return loadDataSetMeta();
+      }
     });
     // 校验内容后再创建画布
     const content = validatePrintContent(JSON.parse(result.content || '{}'));
@@ -563,15 +589,21 @@ async function loadTemplate() {
     designer = current;
     await current.mount(content);
     // 加载期间换了模板或离开页面：旧画布已回收
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     droppedKeys.value = [...current.droppedKeys];
     ready.value = true;
     refreshState();
   } catch (error) {
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     errorMessage.value = errorText(error, '打印模板读取失败');
   } finally {
-    if (!signal.aborted) loading.value = false;
+    if (!signal.aborted) {
+      loading.value = false;
+    }
   }
 }
 
@@ -595,7 +627,9 @@ const handleDelete = () => designer?.deleteSelected();
 
 /** 添加元素 */
 function handleAdd(type: DesignElementType, options?: Record<string, any>) {
-  if (!ready.value) return;
+  if (!ready.value) {
+    return;
+  }
   designer?.addElement(type, options);
 }
 
@@ -608,7 +642,9 @@ function handleDragStart(
     'application/x-aj-print-element',
     JSON.stringify(payload),
   );
-  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy';
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'copy';
+  }
 }
 
 /** 撤销、重做与缩放 */
@@ -622,7 +658,9 @@ const handleZoom = (value: any) => designer?.zoom(Number(value));
 
 /** 导出模板 */
 function handleExport() {
-  if (!designer || !template.value) return;
+  if (!designer || !template.value) {
+    return;
+  }
   try {
     downloadPrintFile(designer.getContent(), {
       code: template.value.code,
@@ -639,12 +677,16 @@ async function handleImport(event: Event) {
   const file = input.files?.[0];
   input.value = '';
   const current = designer;
-  if (!file || !current) return;
+  if (!file || !current) {
+    return;
+  }
   // 浏览器内解析与结构检查，只替换画布；点「保存」才入库
   try {
     const parsed = await parsePrintFile(file);
     // 解析期间换了模板：不导入到新模板
-    if (designer !== current) return;
+    if (designer !== current) {
+      return;
+    }
     droppedKeys.value = current.replace(parsed.content);
     parsed.warnings.forEach((item) => message.warning(item));
     markDirty();
@@ -659,7 +701,9 @@ async function handleImport(event: Event) {
 /** 保存模板 */
 async function handleSave() {
   // 保存中不再进入：按钮 loading 与 Ctrl+S 共用
-  if (saving.value || !ready.value || !designer || !template.value) return;
+  if (saving.value || !ready.value || !designer || !template.value) {
+    return;
+  }
   // 取开始保存时的画布快照
   let content;
   try {
@@ -683,7 +727,9 @@ async function handleSave() {
       version: version.value,
     });
     // 保存期间换了模板：结果属于旧模板，不再更新页面
-    if (signal.aborted) return;
+    if (signal.aborted) {
+      return;
+    }
     version.value = savedVersion;
     // 记下已保存的关联，之后试查走模板取数（选项编码取自数据集列表）
     template.value = { ...current, setCode: savingSetCode || undefined };
@@ -701,14 +747,20 @@ async function handleSave() {
       message.error(errorText(error, '保存失败'));
     }
   } finally {
-    if (!signal.aborted) saving.value = false;
+    if (!signal.aborted) {
+      saving.value = false;
+    }
   }
 }
 
 /** 预览已保存版本 */
 function openPreview() {
-  if (!template.value) return;
-  if (dirty.value) message.warning('预览的是已保存的版本，当前修改尚未保存');
+  if (!template.value) {
+    return;
+  }
+  if (dirty.value) {
+    message.warning('预览的是已保存的版本，当前修改尚未保存');
+  }
   const target = router.resolve({
     path: getReportPagePath(AJ_REPORT_TYPE.PRINT, 'viewer'),
     query: { id: template.value.id },
@@ -726,7 +778,9 @@ function handleKeydown(event: KeyboardEvent) {
 
 /** 有未保存修改时，关闭或刷新页面前提示 */
 function handleBeforeUnload(event: BeforeUnloadEvent) {
-  if (!dirty.value) return;
+  if (!dirty.value) {
+    return;
+  }
   event.preventDefault();
   event.returnValue = '';
 }
@@ -749,7 +803,9 @@ onMounted(() => {
 
 /** 同一标签页换模板（改 query.id，含浏览器前进、后退）：有未保存修改时先确认，取消则不换模板、保留画布 */
 onBeforeRouteUpdate(async (to, from) => {
-  if (to.query.id === from.query.id || !dirty.value) return true;
+  if (to.query.id === from.query.id || !dirty.value) {
+    return true;
+  }
   return await confirm({
     content: '当前模板有未保存的修改，切换后将丢失，确定切换吗？',
   }).then(

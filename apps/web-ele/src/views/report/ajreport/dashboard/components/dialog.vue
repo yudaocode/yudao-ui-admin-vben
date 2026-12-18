@@ -12,22 +12,37 @@ import { ElDialog, ElScrollbar, vLoading } from 'element-plus';
 // 关闭自动透传：attrs 只经模板中的 getBindValue() 转发一次，避免透传在显式 align-center 之后再次合并原始值
 defineOptions({ name: 'Dialog', inheritAttrs: false });
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  title: { type: String, default: 'Dialog' },
-  fullscreen: { type: Boolean, default: true },
-  defaultFullscreen: { type: Boolean, default: false },
-  // 未传时不设默认值，由 ElDialog 使用 Element Plus 默认宽度 50%
-  width: { type: [String, Number], default: undefined },
-  scroll: { type: Boolean, default: false }, // 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度
-  maxHeight: { type: [String, Number], default: '400px' },
-  loading: { type: Boolean, default: false },
-  // 点击遮罩是否关闭：默认 false。声明为 prop 后，未传与显式 undefined 都取默认值，
-  // close-on-click-modal / closeOnClickModal 由 Vue 统一归一化，空布尔属性按 true 处理
-  closeOnClickModal: { type: Boolean, default: false },
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue?: boolean;
+    title?: string;
+    fullscreen?: boolean;
+    defaultFullscreen?: boolean;
+    // 未传时不设默认值，由 ElDialog 使用 Element Plus 默认宽度 50%
+    width?: number | string;
+    scroll?: boolean; // 是否开启滚动条。如果是的话，按照 maxHeight 设置最大高度
+    maxHeight?: number | string;
+    loading?: boolean;
+    // 点击遮罩是否关闭：默认 false。声明为 prop 后，未传与显式 undefined 都取默认值，
+    // close-on-click-modal / closeOnClickModal 由 Vue 统一归一化，空布尔属性按 true 处理
+    closeOnClickModal?: boolean;
+  }>(),
+  {
+    modelValue: false,
+    title: 'Dialog',
+    fullscreen: true,
+    defaultFullscreen: false,
+    width: undefined,
+    scroll: false,
+    maxHeight: '400px',
+    loading: false,
+    closeOnClickModal: false,
+  },
+);
 
-const emits = defineEmits(['update:modelValue']);
+const emits = defineEmits<{
+  'update:modelValue': [value: boolean];
+}>();
 
 const isNumber = (value: unknown): value is number => typeof value === 'number';
 
@@ -40,9 +55,11 @@ const t = (key: string) => I18N[key] || key;
 const slots = useSlots();
 const attrs = useAttrs();
 
-// 转发给 ElDialog 的 attrs + props（class/style/事件/aria/append-to-body 等原样转发）。
-// 在渲染时调用而非 computed：attrs 起初为空时整体展开不会建立依赖，渲染时读取总能拿到最新 attrs。
-// align-center 由下方 alignCenter 单独传入，这里剔除原始值
+/**
+ * 转发给 ElDialog 的 attrs + props（class/style/事件/aria/append-to-body 等原样转发）。
+ * 在渲染时调用而非 computed：attrs 起初为空时整体展开不会建立依赖，渲染时读取总能拿到最新 attrs。
+ * align-center 由下方 alignCenter 单独传入，这里剔除原始值
+ */
 function getBindValue() {
   const delArr = new Set([
     'align-center',
@@ -69,7 +86,9 @@ function getBindValue() {
 const alignCenter = computed(() => {
   const explicit =
     attrs.alignCenter === undefined ? attrs['align-center'] : attrs.alignCenter;
-  if (explicit !== undefined) return explicit as boolean;
+  if (explicit !== undefined) {
+    return explicit as boolean;
+  }
   return attrs.top === undefined ? true : undefined;
 });
 
@@ -114,7 +133,9 @@ watch(
 watch(
   () => props.maxHeight,
   (val) => {
-    if (unref(isFullscreen)) return;
+    if (unref(isFullscreen)) {
+      return;
+    }
     dialogHeight.value = isNumber(val) ? `${val}px` : val;
   },
 );

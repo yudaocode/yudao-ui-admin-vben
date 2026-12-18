@@ -25,7 +25,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const row = modalApi.getData() as AjDataSetRespVO | undefined;
-    if (!row?.id) return;
+    if (!row?.id) {
+      return;
+    }
     title.value = row.name;
     modalApi.lock();
     try {

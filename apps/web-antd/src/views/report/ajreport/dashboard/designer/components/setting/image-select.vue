@@ -22,19 +22,23 @@ import {
 
 defineOptions({ name: 'ImageSelect' });
 
-const props = defineProps({
-  value: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    value?: string;
+    // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
+    // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
+    multiple?: boolean;
+  }>(),
+  {
+    value: '',
+    multiple: false,
   },
-  // 同一表单里有多个图片位（如轮播图）时为 true：可勾选多张，提交时发出 select-multiple（按勾选顺序的地址列表），
-  // 由表单从当前图片位起依次填入；单图参数为 false，仍只选一张
-  multiple: {
-    type: Boolean,
-    default: false,
-  },
-});
-const emit = defineEmits(['update:value', 'change', 'selectMultiple']);
+);
+const emit = defineEmits<{
+  'update:value': [url: string];
+  change: [url: string];
+  selectMultiple: [value: any[]];
+}>();
 
 /** 表格列：序号、图片缩略图（id 列不显示） */
 const columns = [
@@ -77,7 +81,9 @@ function openFileDialog() {
 
 /** 每页size改变时 */
 function handleSizeChange(size: number) {
-  if (size === queryParams.pageSize) return;
+  if (size === queryParams.pageSize) {
+    return;
+  }
   queryParams.pageNo = 1;
   queryParams.pageSize = size;
   handleQueryPageList();
@@ -89,7 +95,9 @@ function handleCurrentChange(pageNo: number, size?: number) {
     handleSizeChange(size);
     return;
   }
-  if (pageNo === queryParams.pageNo) return;
+  if (pageNo === queryParams.pageNo) {
+    return;
+  }
   queryParams.pageNo = pageNo;
   handleQueryPageList();
 }
@@ -117,10 +125,7 @@ const handleUploadRequest: UploadProps['customRequest'] = async (options) => {
   let uploaded = false;
   try {
     // 上传后马上刷新文件列表：前端直连上传时要等文件登记完成，否则新图还不在列表里
-    await useUpload(undefined, { waitForFileRecord: true }).httpRequest({
-      file,
-      filename: file.name,
-    } as any);
+    await useUpload(undefined, { waitForFileRecord: true }).httpRequest(file);
     uploaded = true;
     options.onSuccess?.({}, file as any);
   } catch (error: any) {
@@ -210,7 +215,9 @@ function handleFocus() {
 /** 失焦、回车时提交（值有变化才提交） */
 function changeInput() {
   imgUrl.value = imgUrl.value.trim();
-  if (imgUrl.value === focusValue) return;
+  if (imgUrl.value === focusValue) {
+    return;
+  }
   focusValue = imgUrl.value;
   emitValue(imgUrl.value);
 }
@@ -297,7 +304,9 @@ function closeDialog() {
             >
               <template #bodyCell="{ column, record, index }">
                 <template v-if="column.key === 'index'">
-                  {{ (queryParams.pageNo - 1) * queryParams.pageSize + index + 1 }}
+                  {{
+                    (queryParams.pageNo - 1) * queryParams.pageSize + index + 1
+                  }}
                 </template>
                 <template v-else-if="column.key === 'url'">
                   <Image

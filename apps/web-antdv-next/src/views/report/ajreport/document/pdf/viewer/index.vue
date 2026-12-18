@@ -636,7 +636,10 @@ function handlePrint() {
       frame.contentWindow!.focus();
       frame.contentWindow!.print();
     } catch {
-      window.open(current.url, '_blank');
+      // 未传 noopener，返回 null 即新窗口被浏览器拦截
+      if (!window.open(current.url, '_blank')) {
+        message.warning('浏览器阻止了新窗口，请允许弹出窗口后重试');
+      }
     }
   });
   frame.src = current.url;

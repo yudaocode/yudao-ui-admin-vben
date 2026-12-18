@@ -4,8 +4,6 @@
   设计器界面固定深色，颜色直接取设计器配色（源 ElScrollbar 换成原生滚动容器）
 -->
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import type { HistoryItem } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 import { computed } from 'vue';
@@ -14,12 +12,14 @@ import { Revoke } from '@vben/plugins/ajreport/dashboard/designer-shared';
 
 defineOptions({ name: 'AjHistoryPanel' });
 
-const props = defineProps({
-  items: {
-    type: Array as PropType<HistoryItem[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    items?: HistoryItem[];
+  }>(),
+  {
+    items: () => [],
   },
-});
+);
 const emit = defineEmits<{ jump: [index: number] }>();
 
 const max = Revoke.MAX;

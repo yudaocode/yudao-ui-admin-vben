@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { PropType } from 'vue';
-
 import { ref } from 'vue';
 
 import {
@@ -21,13 +19,18 @@ import {
 
 defineOptions({ name: 'MultiIframeManager' });
 
-const props = defineProps({
-  formData: {
-    type: Array as PropType<any[]>,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    formData?: any[];
+  }>(),
+  {
+    formData: () => [],
   },
-});
-const emit = defineEmits(['update:formData', 'change']);
+);
+const emit = defineEmits<{
+  'update:formData': [list: any[]];
+  change: [list: any[]];
+}>();
 
 const message = useMessage();
 const isAddFlag = ref(true); // true 新增， false 编辑

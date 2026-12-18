@@ -1,6 +1,6 @@
 <!-- 大屏输入框组件的界面（运行时 widgetInput.vue 算好样式，change 时向联动目标发送） -->
 <script lang="ts" setup>
-import type { CSSProperties, PropType } from 'vue';
+import type { CSSProperties } from 'vue';
 
 import { ref } from 'vue';
 
@@ -8,11 +8,18 @@ import { Input } from 'ant-design-vue';
 
 defineOptions({ name: 'AjWidgetInputView' });
 
-const props = defineProps({
-  modelValue: { type: String, default: '' },
-  placeholder: { type: String, default: '' },
-  inputStyle: { type: Object as PropType<CSSProperties>, default: () => ({}) },
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string;
+    placeholder?: string;
+    inputStyle?: CSSProperties;
+  }>(),
+  {
+    modelValue: '',
+    placeholder: '',
+    inputStyle: () => ({}),
+  },
+);
 const emit = defineEmits<{
   change: [value: string];
   'update:modelValue': [value: string];
@@ -28,7 +35,9 @@ function markFocus() {
 }
 
 function commit() {
-  if (props.modelValue === committedValue.value) return;
+  if (props.modelValue === committedValue.value) {
+    return;
+  }
   committedValue.value = props.modelValue;
   emit('change', props.modelValue);
 }

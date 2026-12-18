@@ -26,7 +26,10 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['update:formData', 'change']);
+const emit = defineEmits<{
+  'update:formData': [formData: any[] | undefined];
+  change: [formData: any[] | undefined];
+}>();
 
 /** 表格列：颜色、位置（编辑）、操作（删除） */
 const columns = [

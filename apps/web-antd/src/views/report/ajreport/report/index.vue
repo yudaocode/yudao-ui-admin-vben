@@ -75,7 +75,9 @@ async function load(code: string, isStale: () => boolean) {
   loading.value = true;
   try {
     const result = await getReportByCode(code);
-    if (isStale()) return;
+    if (isStale()) {
+      return;
+    }
     if (!result) {
       errorMessage.value = '报表不存在或没有查看权限';
     } else if (viewers[result.type]) {
@@ -84,7 +86,9 @@ async function load(code: string, isStale: () => boolean) {
       errorMessage.value = `暂不支持查看该类型的报表（${result.type}）`;
     }
   } catch (error) {
-    if (isStale()) return;
+    if (isStale()) {
+      return;
+    }
     errorMessage.value = errorText(error);
   } finally {
     if (!isStale()) {
