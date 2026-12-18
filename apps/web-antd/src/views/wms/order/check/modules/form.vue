@@ -78,12 +78,12 @@ const selectingWarehouse = ref(false);
 const warehouseName = ref<string>();
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const modalTitle = computed(() => {
-  return selectingWarehouse.value ? '选择盘库仓库' : title.value;
-});
-const modalClass = computed(() => {
-  return selectingWarehouse.value ? 'w-[420px]' : 'w-3/4';
-});
+const modalTitle = computed(() =>
+  selectingWarehouse.value ? '选择盘库仓库' : title.value,
+);
+const modalClass = computed(() =>
+  selectingWarehouse.value ? 'w-[420px]' : 'w-3/4',
+);
 
 const isPrepareOrder = computed(() => {
   return (
