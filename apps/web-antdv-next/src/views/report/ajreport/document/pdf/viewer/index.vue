@@ -595,7 +595,6 @@ function handleExportMenu({ key }: { key: number | string }) {
   void handleExport(String(key));
 }
 
-/** 导出 PDF 的下拉菜单项（antdv-next 的 Dropdown 用 menu 属性代替 overlay 插槽） */
 const exportMenu = computed(() => ({
   items: [
     {
@@ -609,7 +608,7 @@ const exportMenu = computed(() => ({
     },
   ],
   onClick: handleExportMenu,
-}));
+})); // 导出 PDF 的下拉菜单项（antdv-next 的 Dropdown 用 menu 属性代替 overlay 插槽）
 
 /** 移除打印用的 iframe */
 function removePrintFrame() {
