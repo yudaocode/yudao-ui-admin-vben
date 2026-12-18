@@ -41,8 +41,8 @@ const verifyRef = ref<InstanceType<typeof Verification>>();
 
 const captchaType = 'blockPuzzle'; // 验证码类型：'blockPuzzle' | 'clickWord' | 'pictureWord'
 
-/** 获取租户列表，并默认选中 */
 const tenantList = ref<TenantRespVO[]>([]); // 租户列表
+/** 获取租户列表，并默认选中 */
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
@@ -82,10 +82,10 @@ async function fetchTenantList() {
   }
 }
 
-/** 尝试登录：当账号已经绑定，socialLogin 会直接获得 token */
 const socialType = Number(getQueryParam('type'));
 const redirect = (route.query.redirect as string) || getQueryParam('redirect');
 const { code: socialCode, state: socialState } = getSocialCallback();
+/** 尝试登录：当账号已经绑定，socialLogin 会直接获得 token */
 async function tryLogin() {
   // 尝试登录
   await authStore.authLogin('social', {

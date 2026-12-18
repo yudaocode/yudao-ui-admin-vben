@@ -19,8 +19,8 @@ import UserSocial from './modules/user-social.vue';
 const userStore = useUserStore();
 const activeName = ref('basicInfo');
 
-/** 加载个人信息 */
 const profile = ref<UserProfileRespVO>();
+/** 加载个人信息 */
 async function loadProfile() {
   profile.value = await getUserProfile();
 }

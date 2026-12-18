@@ -29,8 +29,8 @@ const CODE_LENGTH = 4;
 
 const loginRef = ref<InstanceType<typeof AuthenticationCodeLogin>>();
 
-/** 获取租户列表，并默认选中 */
 const tenantList = ref<TenantRespVO[]>([]); // 租户列表
+/** 获取租户列表，并默认选中 */
 async function fetchTenantList() {
   if (!tenantEnable) {
     return;
