@@ -25,7 +25,6 @@ const props = defineProps({
   }, // 上级品类的编号
 });
 
-/** 分类选择 */
 const emit = defineEmits<{
   'update:modelValue': [val: number | number[]];
 }>();

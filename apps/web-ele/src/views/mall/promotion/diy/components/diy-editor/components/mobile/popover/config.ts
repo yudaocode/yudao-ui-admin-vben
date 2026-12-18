@@ -12,7 +12,6 @@ export interface PopoverItemProperty {
   showType: 'always' | 'once'; // 显示类型：仅显示一次、每次启动都会显示
 }
 
-/** 定义组件 */
 export const component = {
   id: 'Popover',
   name: '弹窗广告',

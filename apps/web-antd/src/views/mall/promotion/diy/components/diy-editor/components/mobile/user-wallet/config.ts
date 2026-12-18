@@ -5,7 +5,6 @@ export interface UserWalletProperty {
   style: ComponentStyle; // 组件样式
 }
 
-/** 定义组件 */
 export const component = {
   id: 'UserWallet',
   name: '用户资产',

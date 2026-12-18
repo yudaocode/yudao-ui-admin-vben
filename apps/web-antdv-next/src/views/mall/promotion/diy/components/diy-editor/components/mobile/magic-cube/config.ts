@@ -16,7 +16,6 @@ export interface MagicCubeItemProperty extends Rect {
   url: string; // 链接
 }
 
-/** 定义组件 */
 export const component = {
   id: 'MagicCube',
   name: '广告魔方',

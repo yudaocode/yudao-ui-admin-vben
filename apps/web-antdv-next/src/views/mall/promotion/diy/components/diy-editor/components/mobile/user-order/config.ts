@@ -5,7 +5,6 @@ export interface UserOrderProperty {
   style: ComponentStyle; // 组件样式
 }
 
-/** 定义组件 */
 export const component = {
   id: 'UserOrder',
   name: '用户订单',

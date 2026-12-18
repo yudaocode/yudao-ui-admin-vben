@@ -25,7 +25,6 @@ export const EMPTY_MENU_LIST_ITEM_PROPERTY = {
   subtitleColor: '#bbb',
 }; // 空的列表导航项目属性
 
-/** 定义组件 */
 export const component = {
   id: 'MenuList',
   name: '列表导航',

@@ -52,7 +52,6 @@ export interface NavigationBarCellProperty extends Rect {
   borderRadius: number; // 搜索框：边框圆角半径
 }
 
-/** 定义组件 */
 export const component = {
   id: 'NavigationBar',
   name: '顶部导航栏',

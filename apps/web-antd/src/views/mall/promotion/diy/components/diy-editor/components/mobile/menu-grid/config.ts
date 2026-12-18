@@ -37,7 +37,6 @@ export const EMPTY_MENU_GRID_ITEM_PROPERTY = {
   },
 } as MenuGridItemProperty; // 宫格导航项目默认属性
 
-/** 定义组件 */
 export const component = {
   id: 'MenuGrid',
   name: '宫格导航',

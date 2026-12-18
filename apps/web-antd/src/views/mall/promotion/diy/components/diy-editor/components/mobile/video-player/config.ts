@@ -13,7 +13,6 @@ export interface VideoPlayerStyle extends ComponentStyle {
   height: number; // 视频高度
 }
 
-/** 定义组件 */
 export const component = {
   id: 'VideoPlayer',
   name: '视频播放',

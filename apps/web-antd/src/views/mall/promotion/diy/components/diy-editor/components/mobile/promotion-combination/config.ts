@@ -35,7 +35,6 @@ export interface PromotionCombinationFieldProperty {
   color: string; // 颜色
 }
 
-/** 定义组件 */
 export const component = {
   id: 'PromotionCombination',
   name: '拼团',

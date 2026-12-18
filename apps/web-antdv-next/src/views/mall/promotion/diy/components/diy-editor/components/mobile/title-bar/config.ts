@@ -23,7 +23,6 @@ export interface TitleBarProperty {
   style: ComponentStyle; // 组件样式
 }
 
-/** 定义组件 */
 export const component = {
   id: 'TitleBar',
   name: '标题栏',

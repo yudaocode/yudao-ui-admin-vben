@@ -7,7 +7,6 @@ export interface PageConfigProperty {
   backgroundImage: string; // 页面背景图片
 }
 
-/** 定义页面组件 */
 export const component = {
   id: 'PageConfig',
   name: '页面设置',

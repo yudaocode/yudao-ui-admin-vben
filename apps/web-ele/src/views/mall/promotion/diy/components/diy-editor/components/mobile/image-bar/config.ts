@@ -7,7 +7,6 @@ export interface ImageBarProperty {
   style: ComponentStyle; // 组件样式
 }
 
-/** 定义组件 */
 export const component = {
   id: 'ImageBar',
   name: '图片展示',

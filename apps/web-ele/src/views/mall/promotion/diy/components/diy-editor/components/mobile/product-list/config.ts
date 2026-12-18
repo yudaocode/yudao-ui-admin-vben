@@ -24,7 +24,6 @@ export interface ProductListFieldProperty {
   color: string; // 颜色
 }
 
-/** 定义组件 */
 export const component = {
   id: 'ProductList',
   name: '商品栏',

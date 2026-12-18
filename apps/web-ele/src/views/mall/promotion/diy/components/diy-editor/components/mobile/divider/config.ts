@@ -9,7 +9,6 @@ export interface DividerProperty {
   borderType: 'dashed' | 'dotted' | 'none' | 'solid'; // 类型
 }
 
-/** 定义组件 */
 export const component = {
   id: 'Divider',
   name: '分割线',

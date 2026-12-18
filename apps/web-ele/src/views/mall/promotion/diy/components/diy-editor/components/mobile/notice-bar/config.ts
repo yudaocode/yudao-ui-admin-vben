@@ -15,7 +15,6 @@ export interface NoticeContentProperty {
   url: string; // 链接地址
 }
 
-/** 定义组件 */
 export const component = {
   id: 'NoticeBar',
   name: '公告栏',

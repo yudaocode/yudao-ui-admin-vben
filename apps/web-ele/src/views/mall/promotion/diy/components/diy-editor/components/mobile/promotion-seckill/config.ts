@@ -35,7 +35,6 @@ export interface PromotionSeckillFieldProperty {
   color: string; // 颜色
 }
 
-/** 定义组件 */
 export const component = {
   id: 'PromotionSeckill',
   name: '秒杀',

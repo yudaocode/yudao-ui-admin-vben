@@ -5,7 +5,6 @@ export interface UserCouponProperty {
   style: ComponentStyle; // 组件样式
 }
 
-/** 定义组件 */
 export const component = {
   id: 'UserCoupon',
   name: '用户卡券',

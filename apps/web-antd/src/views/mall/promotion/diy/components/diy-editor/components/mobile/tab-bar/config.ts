@@ -24,7 +24,6 @@ export interface TabBarStyle {
   activeColor: string; // 选中的颜色
 }
 
-/** 定义组件 */
 export const component = {
   id: 'TabBar',
   name: '底部导航',

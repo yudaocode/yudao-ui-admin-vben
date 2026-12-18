@@ -35,7 +35,6 @@ export const EMPTY_MENU_SWIPER_ITEM_PROPERTY = {
   },
 } as MenuSwiperItemProperty; // 空菜单导航项目属性
 
-/** 定义组件 */
 export const component = {
   id: 'MenuSwiper',
   name: '菜单导航',

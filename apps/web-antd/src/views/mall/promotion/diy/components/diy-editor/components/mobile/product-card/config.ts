@@ -35,7 +35,6 @@ export interface ProductCardFieldProperty {
   color: string; // 颜色
 }
 
-/** 定义组件 */
 export const component = {
   id: 'ProductCard',
   name: '商品卡片',

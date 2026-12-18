@@ -8,7 +8,6 @@ import AppLinkSelectDialog from './select-dialog.vue';
 /** APP 链接输入框 */
 defineOptions({ name: 'AppLinkInput' });
 
-/** 定义属性 */
 const props = withDefaults(
   defineProps<{
     modelValue?: string; // 当前选中的链接

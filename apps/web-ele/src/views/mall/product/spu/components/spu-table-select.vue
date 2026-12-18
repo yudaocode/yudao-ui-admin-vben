@@ -210,7 +210,7 @@ function handleConfirm() {
   closeModal();
 }
 
-/** 初始化分类数据 */
+/** 初始化 */
 onMounted(async () => {
   categoryList.value = await getCategoryList({});
   categoryTreeList.value = handleTree(categoryList.value, 'id', 'parentId');

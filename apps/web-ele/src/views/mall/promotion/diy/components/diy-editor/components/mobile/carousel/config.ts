@@ -19,7 +19,6 @@ export interface CarouselItemProperty {
   url: string; // 跳转链接
 }
 
-/** 定义组件 */
 export const component = {
   id: 'Carousel',
   name: '轮播图',

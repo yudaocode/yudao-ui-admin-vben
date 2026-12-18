@@ -15,7 +15,6 @@ export interface FloatingActionButtonItemProperty {
   textColor: string; // 文字颜色
 }
 
-/** 定义组件 */
 export const component = {
   id: 'FloatingActionButton',
   name: '悬浮按钮',

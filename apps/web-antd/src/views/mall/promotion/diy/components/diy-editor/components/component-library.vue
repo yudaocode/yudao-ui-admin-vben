@@ -14,9 +14,8 @@ import { componentConfigs } from './mobile/index';
 /** 组件库：目前左侧的【基础组件】、【图文组件】部分 */
 defineOptions({ name: 'ComponentLibrary' });
 
-/** 组件列表 */
 const props = defineProps<{
-  list: DiyComponentLibrary[];
+  list: DiyComponentLibrary[]; // 组件列表
 }>();
 
 // TODO @xingyu：要不要换成 reactive，和 ele 一致

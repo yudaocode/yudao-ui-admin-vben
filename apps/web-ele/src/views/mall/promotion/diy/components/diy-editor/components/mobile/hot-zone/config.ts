@@ -17,7 +17,6 @@ export interface HotZoneItemProperty {
   left: number; // 左
 }
 
-/** 定义组件 */
 export const component = {
   id: 'HotZone',
   name: '热区',
