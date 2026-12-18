@@ -31,10 +31,10 @@ const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
   if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['采购入库']);
+    return '新增采购入库';
   }
   if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['采购入库']);
+    return '编辑采购入库';
   }
   return '采购入库详情';
 });
@@ -150,13 +150,19 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!itemFormRef.value) return;
+    if (!valid) {
+      return;
+    }
+    if (!itemFormRef.value) {
+      return;
+    }
     try {
       itemFormRef.value.validate();
     } catch (error) {
       // 只拦截明细校验抛出的提示，其它程序异常继续抛出
-      if (!(error instanceof Error) || error.name !== 'Error') throw error;
+      if (!(error instanceof Error) || error.name !== 'Error') {
+        throw error;
+      }
       ElMessage.error(error.message || '子表单验证失败');
       return;
     }

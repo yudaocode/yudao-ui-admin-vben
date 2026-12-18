@@ -79,7 +79,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 watch(
   () => props.items,
   async (items) => {
-    if (!items) return;
+    if (!items) {
+      return;
+    }
     tableData.value = [...items];
     await nextTick(); // 特殊：保证 gridApi 已经初始化
     await gridApi.grid.reloadData(tableData.value);
@@ -193,7 +195,9 @@ function handleRowChange(row: any) {
 /** 校验付款项 */
 function validate() {
   // 检查是否有明细
-  if (tableData.value.length === 0) throw new Error('请添加付款明细');
+  if (tableData.value.length === 0) {
+    throw new Error('请添加付款明细');
+  }
   // 检查每行的付款金额
   for (let i = 0; i < tableData.value.length; i++) {
     const item = tableData.value[i];

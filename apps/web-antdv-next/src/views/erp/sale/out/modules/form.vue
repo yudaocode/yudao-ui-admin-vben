@@ -24,10 +24,10 @@ const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
   if (formType.value === 'create') {
-    return $t('ui.actionTitle.create', ['销售出库']);
+    return '新增销售出库';
   }
   if (formType.value === 'edit') {
-    return $t('ui.actionTitle.edit', ['销售出库']);
+    return '编辑销售出库';
   }
   return '销售出库详情';
 });
@@ -113,13 +113,15 @@ function handleUpdateTotalPrice(totalPrice: number) {
 }
 
 /** 选择销售订单 */
-function handleUpdateOrder(order: ErpSaleOrderRespVO) {
+async function handleUpdateOrder(order: ErpSaleOrderRespVO) {
+  // 订单未设置结算账户时，保留当前选择
+  const { accountId } = await formApi.getValues();
   formData.value = {
     ...formData.value,
     orderId: order.id,
     orderNo: order.no!,
     customerId: order.customerId!,
-    accountId: order.accountId!,
+    accountId: order.accountId ?? accountId,
     saleUserId: order.saleUserId,
     remark: order.remark!,
     discountPercent: order.discountPercent!,
@@ -142,13 +144,19 @@ const [Modal, modalApi] = useVbenModal<{ formType: FormType; id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
-    if (!itemFormRef.value) return;
+    if (!valid) {
+      return;
+    }
+    if (!itemFormRef.value) {
+      return;
+    }
     try {
       itemFormRef.value.validate();
     } catch (error) {
       // 只拦截明细校验抛出的提示，其它程序异常继续抛出
-      if (!(error instanceof Error) || error.name !== 'Error') throw error;
+      if (!(error instanceof Error) || error.name !== 'Error') {
+        throw error;
+      }
       message.error(error.message || '子表单验证失败');
       return;
     }

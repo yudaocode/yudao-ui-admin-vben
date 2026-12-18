@@ -50,24 +50,6 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: 0,
     },
     {
-      fieldName: 'defaultStatus',
-      label: '是否默认',
-      component: 'RadioGroup',
-      componentProps: {
-        options: [
-          {
-            label: '是',
-            value: true,
-          },
-          {
-            label: '否',
-            value: false,
-          },
-        ],
-      },
-      rules: z.boolean().default(false).optional(),
-    },
-    {
       fieldName: 'no',
       label: '编码',
       component: 'Input',

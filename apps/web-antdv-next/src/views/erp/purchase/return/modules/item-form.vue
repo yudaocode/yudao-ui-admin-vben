@@ -84,12 +84,18 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 /** 为未选择仓库的明细回填默认仓库 */
 async function applyDefaultWarehouse(items: PurchaseReturnItemRow[]) {
-  if (props.disabled) return false;
+  if (props.disabled) {
+    return false;
+  }
   const warehouse = warehouseOptions.value.find((item) => item.defaultStatus);
-  if (!warehouse) return false;
+  if (!warehouse) {
+    return false;
+  }
   let changed = false;
   for (const item of items) {
-    if (item.warehouseId !== null && item.warehouseId !== undefined) continue;
+    if (item.warehouseId !== null && item.warehouseId !== undefined) {
+      continue;
+    }
     item.warehouseId = warehouse.id;
     if (item.productId) {
       item.stockCount =
@@ -115,7 +121,9 @@ watch(
     // 更新表格列配置（目的：已入库、已退货动态列）
     const columns = useFormItemColumns(tableData.value, props.disabled);
     await gridApi.grid.reloadColumn(columns || []);
-    if (changed) emit('update:items', [...tableData.value]);
+    if (changed) {
+      emit('update:items', [...tableData.value]);
+    }
   },
   {
     immediate: true,
@@ -210,6 +218,10 @@ function validate() {
       }
       if (!item.count || item.count <= 0) {
         throw new Error(`第 ${i + 1} 行：产品数量不能为空`);
+      }
+      // 单价允许为 0，只拦截未填
+      if (item.productPrice === null || item.productPrice === undefined) {
+        throw new Error(`第 ${i + 1} 行：产品单价不能为空`);
       }
     }
   }

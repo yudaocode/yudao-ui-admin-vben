@@ -210,7 +210,8 @@ function validate() {
       if (!item.count || item.count <= 0) {
         throw new Error(`第 ${i + 1} 行：产品数量不能为空`);
       }
-      if (!item.productPrice || item.productPrice <= 0) {
+      // 单价允许为 0，只拦截未填
+      if (item.productPrice === null || item.productPrice === undefined) {
         throw new Error(`第 ${i + 1} 行：产品单价不能为空`);
       }
     }

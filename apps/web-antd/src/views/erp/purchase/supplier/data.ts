@@ -42,6 +42,7 @@ export function useFormSchema(): VbenFormSchema<ErpSupplierSaveReqVO>[] {
       componentProps: {
         placeholder: '请输入手机号码',
       },
+      rules: 'mobile',
     },
     {
       fieldName: 'telephone',
@@ -58,6 +59,7 @@ export function useFormSchema(): VbenFormSchema<ErpSupplierSaveReqVO>[] {
       componentProps: {
         placeholder: '请输入电子邮箱',
       },
+      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
     },
     {
       fieldName: 'fax',

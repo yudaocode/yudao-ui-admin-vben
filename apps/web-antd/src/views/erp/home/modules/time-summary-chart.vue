@@ -1,14 +1,8 @@
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
-import type {
-  ErpPurchaseSummaryRespVO,
-  ErpPurchaseTimeSummaryRespVO,
-} from '#/api/erp/statistics/purchase';
-import type {
-  ErpSaleSummaryRespVO,
-  ErpSaleTimeSummaryRespVO,
-} from '#/api/erp/statistics/sale';
+import type { ErpPurchaseTimeSummaryRespVO } from '#/api/erp/statistics/purchase';
+import type { ErpSaleTimeSummaryRespVO } from '#/api/erp/statistics/sale';
 
 import { onMounted, ref, watch } from 'vue';
 
@@ -16,11 +10,8 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
 import { Card } from 'ant-design-vue';
 
-import {
-  getPurchaseSummary,
-  getPurchaseTimeSummary,
-} from '#/api/erp/statistics/purchase';
-import { getSaleSummary, getSaleTimeSummary } from '#/api/erp/statistics/sale';
+import { getPurchaseTimeSummary } from '#/api/erp/statistics/purchase';
+import { getSaleTimeSummary } from '#/api/erp/statistics/sale';
 
 interface Props {
   title: string;
@@ -31,17 +22,13 @@ const props = withDefaults(defineProps<Props>(), {
   type: 'sale',
 });
 
-const saleSummary = ref<ErpSaleSummaryRespVO>();
 const saleTimeSummaryList = ref<ErpSaleTimeSummaryRespVO[]>();
 async function getSaleStatistics() {
-  saleSummary.value = await getSaleSummary();
   saleTimeSummaryList.value = await getSaleTimeSummary();
 }
 
-const purchaseSummary = ref<ErpPurchaseSummaryRespVO>();
 const purchaseTimeSummaryList = ref<ErpPurchaseTimeSummaryRespVO[]>();
 async function getPurchaseStatistics() {
-  purchaseSummary.value = await getPurchaseSummary();
   purchaseTimeSummaryList.value = await getPurchaseTimeSummary();
 }
 
