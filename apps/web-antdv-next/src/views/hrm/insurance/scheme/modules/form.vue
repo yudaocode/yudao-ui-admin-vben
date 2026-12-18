@@ -1,3 +1,4 @@
+<!-- 社保方案新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance, Rule, TableColumnsType } from 'antdv-next';
 
@@ -170,6 +171,7 @@ const actionsColumnIndex = computed(() =>
   formData.value.type === HrmInsuranceSchemeType.PROPORTION ? 6 : 4,
 );
 
+/** 创建参保项目 */
 function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
   return {
     type,
@@ -182,6 +184,7 @@ function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
   };
 }
 
+/** 创建参保方案默认表单数据 */
 function createDefaultFormData(): HrmInsuranceSchemeSaveReqVO {
   return {
     name: '',
@@ -198,10 +201,12 @@ function createDefaultFormData(): HrmInsuranceSchemeSaveReqVO {
   };
 }
 
+/** 获取参保项目类型名称 */
 function getProjectTypeName(type?: number) {
   return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, type) || '';
 }
 
+/** 是否为自定义项目 */
 function isCustomProject(type?: number) {
   return (
     type === HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY ||
@@ -209,14 +214,17 @@ function isCustomProject(type?: number) {
   );
 }
 
+/** 是否为社保项目 */
 function isSocialProject(type?: number) {
   return type !== undefined && type < HrmInsuranceProjectType.PROVIDENT_FUND;
 }
 
+/** 是否为公积金项目 */
 function isProvidentFundProject(type?: number) {
   return type !== undefined && type >= HrmInsuranceProjectType.PROVIDENT_FUND;
 }
 
+/** 获取参保项目选项 */
 function getProjectOptions(types: number[]) {
   return types.map((type) => ({
     label: getProjectTypeName(type),
@@ -224,6 +232,7 @@ function getProjectOptions(types: number[]) {
   }));
 }
 
+/** 该项目类型是否已添加 */
 function isProjectTypeUsed(type: number) {
   return (
     formData.value.projectList?.some((project) => project.type === type) ||
@@ -231,6 +240,7 @@ function isProjectTypeUsed(type: number) {
   );
 }
 
+/** 添加参保项目 */
 function addProject(type: number) {
   formData.value.projectList = [
     ...(formData.value.projectList || []),
@@ -238,12 +248,14 @@ function addProject(type: number) {
   ];
 }
 
+/** 删除参保项目 */
 function removeProject(project: HrmInsuranceSchemeProjectSaveReqVO) {
   formData.value.projectList = (formData.value.projectList || []).filter(
     (item) => item !== project,
   );
 }
 
+/** 勾选或取消参保项目 */
 function handleProjectChecked(checked: boolean, type: number) {
   const project = formData.value.projectList?.find(
     (item) => item.type === type,
@@ -259,10 +271,12 @@ function handleProjectChecked(checked: boolean, type: number) {
   }
 }
 
+/** 添加自定义项目 */
 function addCustomProject(type: number) {
   addProject(type);
 }
 
+/** 加载参保城市的户籍类型 */
 async function getInsuranceTypeList(areaId: number) {
   standardLoading.value = true;
   try {
@@ -288,6 +302,7 @@ async function getInsuranceTypeList(areaId: number) {
   }
 }
 
+/** 切换参保城市 */
 async function handleAreaChange(areaId?: number) {
   formData.value.householdType = '';
   insuranceTypeList.value = [];
@@ -297,6 +312,7 @@ async function handleAreaChange(areaId?: number) {
   }
 }
 
+/** 按户籍类型加载标准参保项目 */
 async function handleHouseTypeChange() {
   const areaId = formData.value.areaId;
   const typeCode = formData.value.householdType;
@@ -333,6 +349,7 @@ async function handleHouseTypeChange() {
   }
 }
 
+/** 重置标准项目的基数和比例 */
 function resetStandardProjectValues() {
   formData.value.projectList?.forEach((project) => {
     if (isCustomProject(project.type)) {
@@ -346,6 +363,7 @@ function resetStandardProjectValues() {
   });
 }
 
+/** 校验参保项目 */
 function validateProjectList(
   _rule: unknown,
   value: HrmInsuranceSchemeProjectSaveReqVO[],
@@ -359,6 +377,7 @@ function validateProjectList(
   return Promise.resolve();
 }
 
+/** 计算项目缴纳金额 */
 function calculateAmount(
   project: HrmInsuranceSchemeProjectSaveReqVO,
   type: 'corporate' | 'personal',
@@ -368,6 +387,7 @@ function calculateAmount(
   return Number(project.baseAmount || 0) * Number(proportion || 0) * 0.01;
 }
 
+/** 计算分组合计金额 */
 function getSectionSummary(
   projects: HrmInsuranceSchemeProjectSaveReqVO[],
   column: 'corporateAmount' | 'personalAmount',

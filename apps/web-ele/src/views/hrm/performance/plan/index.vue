@@ -1,3 +1,4 @@
+<!-- KPI 考核列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPerformancePlanRespVO } from '#/api/hrm/performance/plan';
@@ -35,6 +36,7 @@ const router = useRouter();
 const statusCount = ref<Record<number, number>>({});
 const activeStatus = ref<number>(HrmPerformancePlanStatus.NOT_STARTED);
 
+/** 获取各阶段人数 */
 function getStageCountList(plan: HrmPerformancePlanRespVO) {
   return Object.entries(plan.stageCountMap || {})
     .map(([stageType, count]) => ({ stageType: Number(stageType), count }))
@@ -42,6 +44,7 @@ function getStageCountList(plan: HrmPerformancePlanRespVO) {
     .toSorted((left, right) => left.stageType - right.stageType);
 }
 
+/** 加载各状态计划数 */
 async function loadStatusCount(formValues?: Record<string, unknown>) {
   statusCount.value = await getPerformancePlanStatusCount({
     pageNo: 1,
@@ -50,6 +53,7 @@ async function loadStatusCount(formValues?: Record<string, unknown>) {
   });
 }
 
+/** 刷新列表和状态统计 */
 function handleRefresh() {
   gridApi.query();
   loadStatusCount(gridApi.formApi?.getLatestSubmissionValues?.());
@@ -60,6 +64,7 @@ function handleForm(type: string, id?: number) {
   router.push({ name: 'HrmPerformancePlanForm', query: { type, id } });
 }
 
+/** 查看绩效计划详情 */
 function openDetail(id: number, tab?: string) {
   router.push({
     name: 'HrmPerformancePlanDetail',
@@ -76,6 +81,7 @@ async function handleDelete(plan: HrmPerformancePlanRespVO) {
   handleRefresh();
 }
 
+/** 执行绩效计划操作 */
 async function handleAction(
   plan: HrmPerformancePlanRespVO,
   action: 'archive' | 'interview' | 'score' | 'terminate',
@@ -100,6 +106,7 @@ async function handleAction(
   handleRefresh();
 }
 
+/** 构建行操作 */
 function buildActions(row: HrmPerformancePlanRespVO) {
   const actions: Record<string, unknown>[] = [
     {
@@ -223,6 +230,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmPerformancePlanRespVO>,
 });
 
+/** 切换计划状态 */
 function handleStatusChange(key: number | string) {
   activeStatus.value = Number(key);
   gridApi.query();

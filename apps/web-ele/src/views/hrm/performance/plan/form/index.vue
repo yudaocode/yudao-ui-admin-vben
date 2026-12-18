@@ -1,3 +1,4 @@
+<!-- KPI 考核新增和编辑表单 -->
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateRespVO } from '#/api/hrm/performance/config/result-template';
 import type {
@@ -91,6 +92,7 @@ const steps = [
 const indicatorFormRef = ref<InstanceType<typeof IndicatorForm>>();
 const resultFormRef = ref<InstanceType<typeof ResultForm>>();
 
+/** 创建默认考核范围 */
 function createDefaultPlanScope(): HrmPerformancePlanScope {
   return {
     type: HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
@@ -99,6 +101,7 @@ function createDefaultPlanScope(): HrmPerformancePlanScope {
   };
 }
 
+/** 创建默认评分阶段 */
 function createDefaultReviewStages(): HrmPerformancePlanReviewStage[] {
   return [
     {
@@ -122,6 +125,7 @@ function createDefaultReviewStages(): HrmPerformancePlanReviewStage[] {
   ];
 }
 
+/** 创建默认处理人 */
 function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
@@ -129,6 +133,7 @@ function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   };
 }
 
+/** 创建绩效计划默认表单数据 */
 function createDefaultFormData(): HrmPerformancePlanRespVO {
   return {
     name: '',
@@ -158,6 +163,7 @@ function createDefaultFormData(): HrmPerformancePlanRespVO {
   };
 }
 
+/** 校验评分阶段 */
 function validateReviewStages(): string | undefined {
   const value = formData.value.reviewStages;
   if (!value?.length) {
@@ -208,6 +214,7 @@ function validateReviewStages(): string | undefined {
   return undefined;
 }
 
+/** 校验目标确认设置 */
 function validateTargetConfirmation(): string | undefined {
   if (
     formData.value.quotaSettingType !==
@@ -236,6 +243,7 @@ function validateTargetConfirmation(): string | undefined {
   return undefined;
 }
 
+/** 校验考核范围 */
 function validateScopes(): string | undefined {
   const value = formData.value.scopes;
   if (!value?.length || value.length > 3) {
@@ -259,6 +267,7 @@ function validateScopes(): string | undefined {
   return undefined;
 }
 
+/** 校验处理人设置 */
 function validateHandlerStages(
   enabled: boolean,
   value: HrmPerformancePlanHandlerStage[] | undefined,
@@ -294,6 +303,7 @@ function validateHandlerStages(
   return undefined;
 }
 
+/** 校验基础信息步骤 */
 function validateBasicStep(): string | undefined {
   if (!formData.value.name?.trim()) {
     return '考核计划名称不能为空';
@@ -323,6 +333,7 @@ function validateBasicStep(): string | undefined {
   return validateScopes();
 }
 
+/** 校验考核流程步骤 */
 function validateProcessStep(): string | undefined {
   if (!formData.value.quotaSettingType) {
     return '请选择指标制定方式';
@@ -356,6 +367,7 @@ function validateProcessStep(): string | undefined {
   );
 }
 
+/** 校验考核结果步骤 */
 function validateResultStep(): string | undefined {
   if (!formData.value.resultTemplateId) {
     return '考核结果模板不能为空';
@@ -366,6 +378,7 @@ function validateResultStep(): string | undefined {
   return undefined;
 }
 
+/** 校验指定步骤 */
 async function validateStep(stepIndex: number) {
   if (stepIndex === 0) {
     const error = validateBasicStep();
@@ -398,6 +411,7 @@ async function validateStep(stepIndex: number) {
   }
 }
 
+/** 切换步骤 */
 async function handleStepClick(index: number) {
   if (viewMode.value) {
     currentStep.value = index;
@@ -419,14 +433,17 @@ async function handleStepClick(index: number) {
   currentStep.value = index;
 }
 
+/** 上一步 */
 function handlePreviousStep() {
   currentStep.value -= 1;
 }
 
+/** 下一步 */
 function handleNextStep() {
   handleStepClick(currentStep.value + 1);
 }
 
+/** 校验全部步骤 */
 async function validateAllSteps() {
   for (let stepIndex = 0; stepIndex < steps.length; stepIndex++) {
     try {
@@ -438,6 +455,7 @@ async function validateAllSteps() {
   }
 }
 
+/** 按考核周期填充起止时间 */
 function fillCycleDates() {
   const cycleType = formData.value.cycleType;
   if (cycleType === HrmPerformanceCycleType.OTHER) {
@@ -485,6 +503,7 @@ function fillCycleDates() {
   }
 }
 
+/** 关闭当前页并返回来源页 */
 function close() {
   closeCurrentTab();
   if (formData.value.id) {
@@ -497,6 +516,7 @@ function close() {
   router.push({ name: 'HrmPerformancePlan' });
 }
 
+/** 提交绩效计划 */
 async function submitForm() {
   try {
     await validateAllSteps();
@@ -541,6 +561,7 @@ async function submitForm() {
   }
 }
 
+/** 初始化表单 */
 async function initForm() {
   formLoading.value = true;
   try {

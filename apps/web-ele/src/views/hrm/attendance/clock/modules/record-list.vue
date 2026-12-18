@@ -37,6 +37,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 是否为手动补卡记录 */
 function isManualClock(row: HrmAttendanceClockRespVO) {
   return row.sourceType === HrmAttendanceClockSource.MANUAL;
 }
@@ -79,6 +80,7 @@ async function handleDeleteBatch() {
   }
 }
 
+/** 导出打卡记录 */
 async function handleExport() {
   try {
     await confirm({
@@ -135,13 +137,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAttendanceClockPage({
+        query: async ({ page }, formValues) =>
+          getAttendanceClockPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildRecordQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {

@@ -1,3 +1,4 @@
+<!-- 社保表详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmInsuranceMonthRecordRespVO } from '#/api/hrm/insurance/month-record';
@@ -85,11 +86,13 @@ const [EmployeeDetailDrawer, employeeDetailDrawerApi] = useVbenDrawer({
   destroyOnClose: true,
 });
 
+/** 关闭当前页并返回月度社保列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmInsuranceMonthRecord' });
 }
 
+/** 加载月度社保表 */
 async function getMonthRecord() {
   recordLoading.value = true;
   try {
@@ -110,20 +113,24 @@ function handleRefresh() {
   gridApi.query();
 }
 
+/** 编辑员工参保记录 */
 function handleEditEmployee(row: HrmInsuranceMonthEmployeeRecordRespVO) {
   employeeRecordModalApi.setData(row).open();
 }
 
+/** 刷新月度社保表和员工列表 */
 async function refreshData() {
   await Promise.all([getMonthRecord(), gridApi.query()]);
 }
 
+/** 切换参保状态 */
 function handleStatusChange(status: number) {
   activeStatus.value = status;
   gridApi.formApi.setValues({ status });
   handleRefresh();
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -171,6 +178,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+/** 停止员工参保 */
 async function handleStop(ids: number[]) {
   if (!editable.value || ids.length === 0) {
     return;
@@ -188,6 +196,7 @@ async function handleStop(ids: number[]) {
   await refreshData();
 }
 
+/** 初始化 */
 async function init() {
   if (!isPositiveId(monthRecordId)) {
     message.warning('参数错误，月度社保表不能为空！');

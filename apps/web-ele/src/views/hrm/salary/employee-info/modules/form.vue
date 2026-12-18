@@ -1,3 +1,4 @@
+<!-- 员工定薪和调薪表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus';
 
@@ -130,6 +131,7 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 是否为待生效调薪 */
 function isPendingChange() {
   return (
     formData.value.recordType === HrmSalaryRecordType.CHANGE &&
@@ -138,6 +140,7 @@ function isPendingChange() {
   );
 }
 
+/** 禁用早于最早生效日期的日期 */
 function disabledEffectDate(date: Date) {
   return (
     !!minEffectDate.value &&
@@ -145,6 +148,7 @@ function disabledEffectDate(date: Date) {
   );
 }
 
+/** 创建定薪调薪默认表单数据 */
 function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
@@ -157,6 +161,7 @@ function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   };
 }
 
+/** 构建默认薪资项值 */
 function buildDefaultOptionValues() {
   return salaryOptionList.value.map((item) => ({
     code: item.code,
@@ -165,6 +170,7 @@ function buildDefaultOptionValues() {
   }));
 }
 
+/** 重置薪资项草稿 */
 function resetDraftMaps(
   salaryOptions: HrmSalaryOptionValueVO[] = [],
   probationSalaryOptions: HrmSalaryOptionValueVO[] = [],
@@ -181,6 +187,7 @@ function resetDraftMaps(
   );
 }
 
+/** 同步表单薪资项到草稿 */
 function syncDraftMaps() {
   for (const item of formData.value.salaryOptions || []) {
     if (item.code !== undefined) {
@@ -194,6 +201,7 @@ function syncDraftMaps() {
   }
 }
 
+/** 获取所选模板的薪资项 */
 function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
   const template = salaryTemplateList.value.find(
     (item) => item.id === selectedTemplateId.value,
@@ -215,6 +223,7 @@ function getSelectedOptionDefinitions(): HrmSalaryChangeOptionVO[] {
   }));
 }
 
+/** 按所选模板构建薪资项值 */
 function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter((item) => item.code !== undefined)
@@ -228,6 +237,7 @@ function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
     });
 }
 
+/** 应用所选调薪模板 */
 function applySelectedTemplate(syncDraft = true) {
   if (syncDraft) {
     syncDraftMaps();
@@ -237,12 +247,14 @@ function applySelectedTemplate(syncDraft = true) {
     buildSelectedOptions(probationDraftMap);
 }
 
+/** 选中默认调薪模板 */
 function selectDefaultTemplate() {
   selectedTemplateId.value = salaryTemplateList.value.find(
     (item) => item.defaultStatus,
   )?.id;
 }
 
+/** 加载薪资项、调薪模板和最早生效日期 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
     getSalaryOptionSimpleList(true),
@@ -259,6 +271,7 @@ async function loadSimpleData() {
   selectDefaultTemplate();
 }
 
+/** 加载员工薪资档案 */
 async function loadSalaryEmployee() {
   if (!formData.value.employeeId) {
     return;
@@ -292,6 +305,7 @@ async function loadSalaryEmployee() {
   }
 }
 
+/** 重置表单 */
 function resetForm() {
   formData.value = createDefaultFormData();
   beforeTotal.value = 0;

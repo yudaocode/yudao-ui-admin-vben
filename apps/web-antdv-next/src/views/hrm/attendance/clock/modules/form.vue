@@ -1,3 +1,4 @@
+<!-- 打卡记录新增和编辑表单 -->
 <script lang="ts" setup>
 import type {
   HrmAttendanceClockRespVO,
@@ -188,6 +189,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 计算落在班次时间范围内的打卡时间 */
 function buildClockTime(
   beginTime: Date | number | string,
   endTime: Date | number | string,
@@ -214,6 +216,7 @@ function buildClockTime(
     : result.toDate();
 }
 
+/** 加载员工当日班次 */
 async function loadShift(applyDefaultTime = false) {
   shiftInfo.value = undefined;
   shiftLoading.value = false;

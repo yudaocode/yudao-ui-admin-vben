@@ -1,3 +1,4 @@
+<!-- 考勤组新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 
@@ -117,10 +118,12 @@ const misscardDeductMethodOptions = getIntDictOptions(
   DICT_TYPE.HRM_ATTENDANCE_MISSCARD_DEDUCT_METHOD,
 );
 
+/** 获取扣款单位文本 */
 function deductUnitText(method?: number) {
   return method === undefined ? '' : `元/${formatDeductUnit(method)}`;
 }
 
+/** 创建默认扣款规则 */
 function createDefaultDeductRule(): HrmAttendanceGroupDeductRule {
   return {
     lateMethod: HrmAttendanceLateEarlyDeductMethod.FIXED_MONTH,
@@ -134,6 +137,7 @@ function createDefaultDeductRule(): HrmAttendanceGroupDeductRule {
   };
 }
 
+/** 创建考勤组默认表单数据 */
 function createDefault(): HrmAttendanceGroupRespVO {
   return {
     name: '',
@@ -163,6 +167,7 @@ function createDefault(): HrmAttendanceGroupRespVO {
   };
 }
 
+/** 格式化打卡地点坐标 */
 function formatPointCoordinate(point: HrmAttendanceGroupPoint) {
   if (point.longitude === undefined || point.latitude === undefined) {
     return '-';
@@ -170,6 +175,7 @@ function formatPointCoordinate(point: HrmAttendanceGroupPoint) {
   return `${point.longitude}, ${point.latitude}`;
 }
 
+/** 打开班次表单弹窗 */
 function openShiftForm(index?: number) {
   shiftModalApi
     .setData({
@@ -179,6 +185,7 @@ function openShiftForm(index?: number) {
     .open();
 }
 
+/** 保存班次 */
 function handleShiftConfirm(shift: HrmAttendanceGroupShift, index?: number) {
   const duplicatedWeek = formData.value.shifts?.some(
     (item, itemIndex) =>
@@ -198,12 +205,14 @@ function handleShiftConfirm(shift: HrmAttendanceGroupShift, index?: number) {
   formData.value.shifts = shifts;
 }
 
+/** 删除班次 */
 function removeShift(index: number) {
   formData.value.shifts = (formData.value.shifts || []).filter(
     (_, i) => i !== index,
   );
 }
 
+/** 打开特殊日期表单弹窗 */
 function openSpecialDateForm(index?: number) {
   specialDateModalApi
     .setData({
@@ -214,6 +223,7 @@ function openSpecialDateForm(index?: number) {
     .open();
 }
 
+/** 保存特殊日期 */
 function handleSpecialDateConfirm(
   specialDate: HrmAttendanceGroupSpecialDate,
   index?: number,
@@ -235,12 +245,14 @@ function handleSpecialDateConfirm(
   formData.value.specialDates = specialDates;
 }
 
+/** 删除特殊日期 */
 function removeSpecialDate(index: number) {
   formData.value.specialDates = (formData.value.specialDates || []).filter(
     (_, i) => i !== index,
   );
 }
 
+/** 打开打卡地点表单弹窗 */
 function openPointForm(index?: number) {
   pointModalApi
     .setData({
@@ -250,6 +262,7 @@ function openPointForm(index?: number) {
     .open();
 }
 
+/** 保存打卡地点 */
 function handlePointConfirm(point: HrmAttendanceGroupPoint, index?: number) {
   const points = [...(formData.value.points || [])];
   if (index === undefined) {
@@ -260,12 +273,14 @@ function handlePointConfirm(point: HrmAttendanceGroupPoint, index?: number) {
   formData.value.points = points;
 }
 
+/** 删除打卡地点 */
 function removePoint(index: number) {
   formData.value.points = (formData.value.points || []).filter(
     (_, i) => i !== index,
   );
 }
 
+/** 打开打卡 WiFi 表单弹窗 */
 function openWifiForm(index?: number) {
   wifiModalApi
     .setData({
@@ -275,6 +290,7 @@ function openWifiForm(index?: number) {
     .open();
 }
 
+/** 保存打卡 WiFi */
 function handleWifiConfirm(wifi: HrmAttendanceGroupWifi, index?: number) {
   const wifis = [...(formData.value.wifis || [])];
   if (index === undefined) {
@@ -285,12 +301,14 @@ function handleWifiConfirm(wifi: HrmAttendanceGroupWifi, index?: number) {
   formData.value.wifis = wifis;
 }
 
+/** 删除打卡 WiFi */
 function removeWifi(index: number) {
   formData.value.wifis = (formData.value.wifis || []).filter(
     (_, i) => i !== index,
   );
 }
 
+/** 校验打卡方式设置 */
 function validateCardSettings() {
   if (!formData.value.openPointCard && !formData.value.openWifiCard) {
     message.warning('请至少启用定位打卡或 WiFi 打卡');

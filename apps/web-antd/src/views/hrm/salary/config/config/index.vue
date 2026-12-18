@@ -1,3 +1,4 @@
+<!-- 计薪设置页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 
@@ -37,6 +38,7 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
+/** 加载薪资设置 */
 async function loadConfig() {
   loading.value = true;
   try {
@@ -61,6 +63,7 @@ async function loadConfig() {
   }
 }
 
+/** 保存薪资设置 */
 async function submitForm() {
   const { valid } = await formApi.validate();
   if (!valid) {

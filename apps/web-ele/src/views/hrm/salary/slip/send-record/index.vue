@@ -1,3 +1,4 @@
+<!-- 工资条发放记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalarySlipSendRecordRespVO } from '#/api/hrm/salary/slip/send-record';
@@ -26,6 +27,7 @@ defineOptions({ name: 'HrmSalarySlipSendRecord' });
 
 const router = useRouter();
 
+/** 查看发放记录详情 */
 function openDetail(id?: number) {
   if (!id) {
     return;
@@ -36,6 +38,7 @@ function openDetail(id?: number) {
   });
 }
 
+/** 删除发放记录 */
 async function handleDeleteRecord(id?: number) {
   if (!id) {
     return;
@@ -56,13 +59,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalarySlipSendRecordPage({
+        query: async ({ page }, formValues) =>
+          getSalarySlipSendRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildSendRecordQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {

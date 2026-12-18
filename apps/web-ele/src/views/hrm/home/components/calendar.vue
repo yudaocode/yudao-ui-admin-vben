@@ -173,7 +173,6 @@ function handleToday() {
   showAllEvents.value = false;
 }
 
-/** 监听月份切换，重新加载当月数据 */
 watch(calendarDate, async (date, oldDate) => {
   selectedDate.value = date.format('YYYY-MM-DD');
   showAllEvents.value = false;

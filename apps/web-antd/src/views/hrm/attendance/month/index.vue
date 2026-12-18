@@ -1,3 +1,4 @@
+<!-- 月度考勤管理 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceMonthRecordRespVO } from '#/api/hrm/attendance/statistics';
@@ -32,6 +33,7 @@ function handleRefresh() {
   gridApi.query();
 }
 
+/** 查看月度考勤详情 */
 function openDetail(row: HrmAttendanceMonthRecordRespVO) {
   router.push({
     name: 'HrmAttendanceMonthDetail',
@@ -45,6 +47,7 @@ function openDetail(row: HrmAttendanceMonthRecordRespVO) {
   });
 }
 
+/** 导出月度考勤汇总 */
 async function handleExport() {
   try {
     await confirm({
@@ -81,13 +84,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAttendanceMonthRecordPage({
+        query: async ({ page }, formValues) =>
+          getAttendanceMonthRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildMonthQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {

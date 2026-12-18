@@ -1,3 +1,4 @@
+<!-- 员工档案详情页 -->
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 import type { OperateLogRespVO } from '#/api/system/operate-log';
@@ -128,11 +129,13 @@ const [QuitModal, quitModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 关闭当前页并返回员工列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmEmployee' });
 }
 
+/** 加载操作日志 */
 async function getOperateLog() {
   const data = await getOperateLogPage({
     bizType: HrmBizType.EMPLOYEE,
@@ -141,6 +144,7 @@ async function getOperateLog() {
   logList.value = data.list;
 }
 
+/** 加载员工详情 */
 async function getEmployeeData() {
   loading.value = true;
   try {
@@ -157,18 +161,22 @@ async function getEmployeeData() {
   }
 }
 
+/** 编辑员工 */
 function openEmployeeForm() {
   formModalApi.setData({ type: 'update', id: employeeId }).open();
 }
 
+/** 重新入职 */
 function openRehire() {
   formModalApi.setData({ type: 'rehire', id: employeeId }).open();
 }
 
+/** 确认入职 */
 function handleConfirmEntry() {
   formModalApi.setData({ type: 'confirm', id: employeeId }).open();
 }
 
+/** 打开员工异动弹窗 */
 function openChangeAction(changeType: number) {
   if (changeType === HrmEmployeeChangeType.REGULAR) {
     regularModalApi.setData(employee.value).open();
@@ -197,10 +205,12 @@ function openChangeAction(changeType: number) {
   }
 }
 
+/** 办理离职 */
 function openQuit() {
   quitModalApi.setData(employee.value).open();
 }
 
+/** 异动成功后刷新 */
 async function handleEmployeeChangeSuccess() {
   await Promise.all([
     getEmployeeData(),
@@ -208,10 +218,12 @@ async function handleEmployeeChangeSuccess() {
   ]);
 }
 
+/** 离职成功后刷新 */
 async function handleEmployeeQuitSuccess() {
   await Promise.all([getEmployeeData(), postInfoRef.value?.refreshQuitInfo()]);
 }
 
+/** 取消离职 */
 async function handleCancelQuit() {
   let reason: string | undefined;
   try {
@@ -251,6 +263,7 @@ async function handleCancelQuit() {
   await handleEmployeeQuitSuccess();
 }
 
+/** 获取更多操作 */
 function getMoreActions() {
   const actions: Array<{ command: string; icon: string; label: string }> = [];
   if (
@@ -293,6 +306,7 @@ function getMoreActions() {
   return actions;
 }
 
+/** 处理更多操作 */
 function handleMoreCommand(command: string) {
   if (command === 'quit') {
     openQuit();

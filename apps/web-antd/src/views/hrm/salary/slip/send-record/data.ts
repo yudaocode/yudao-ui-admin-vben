@@ -11,6 +11,8 @@ import { formatDate } from '@vben/utils';
 import { formatHrmMoney, formatHrmYearMonth } from '#/views/hrm/utils';
 
 export { formatHrmYearMonth };
+
+/** 列表搜索表单 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {

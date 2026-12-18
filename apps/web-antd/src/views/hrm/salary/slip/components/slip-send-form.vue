@@ -55,10 +55,8 @@ const sendLoading = ref(false);
 const templateLoading = ref(false);
 const employeeLoaded = ref(false);
 const employeeTotal = ref(0);
-/** 最近一次成功查询的条件，翻页沿用；仅实际执行并成功的查询才更新 */
-let employeeQueryParams: EmployeeQueryParams = {};
-/** 当前列表最近一次成功查询的条件，全部发放按它提交，避免与列表范围不一致 */
-const employeeQueryApplied = ref<EmployeeQueryParams>();
+let employeeQueryParams: EmployeeQueryParams = {}; // 最近一次成功查询的条件，翻页沿用
+const employeeQueryApplied = ref<EmployeeQueryParams>(); // 当前列表的查询条件，全部发放按它提交，与列表范围一致
 const employeeQueryDraft = ref<EmployeeQueryParams>({}); // 筛选表单的当前条件，含尚未搜索的修改
 const monthRecordId = ref<number>();
 const selectedEmployeeIdSet = ref<Set<number>>(new Set());
@@ -141,12 +139,14 @@ const [SearchForm, searchFormApi] = useVbenForm({
   showDefaultActions: false,
 });
 
+/** 转换员工查询参数 */
 function toEmployeeQueryParams(
   values: Record<string, any>,
 ): EmployeeQueryParams {
   return { deptId: values.deptId, search: values.search, sent: values.sent };
 }
 
+/** 处理员工勾选 */
 function handleSelectionChange() {
   const records = [
     ...(employeeGridApi.grid.getCheckboxReserveRecords?.() || []),
@@ -237,6 +237,7 @@ const [Modal, modalApi] = useVbenModal({
   title: '发送工资条',
 });
 
+/** 加载工资条模板 */
 async function loadTemplates(preferredId?: number) {
   templateLoading.value = true;
   try {
@@ -253,6 +254,7 @@ async function loadTemplates(preferredId?: number) {
   }
 }
 
+/** 切换工资条模板 */
 function handleTemplateChange() {
   const id = selectedTemplateId.value;
   const template = templateList.value.find((item) => item.id === id);
@@ -270,6 +272,7 @@ function handleTemplateChange() {
     : undefined;
 }
 
+/** 下一步 */
 async function handleNextStep() {
   if (!sendTemplate.value) {
     message.warning('请先选择或新增工资条模板');
@@ -286,6 +289,7 @@ async function handleNextStep() {
   }
 }
 
+/** 查询员工列表 */
 async function loadEmployees() {
   if (!monthRecordId.value) {
     return;
@@ -296,16 +300,19 @@ async function loadEmployees() {
   await employeeGridApi.query({ employeeQuery });
 }
 
+/** 搜索按钮操作 */
 async function handleQuery() {
   await loadEmployees();
 }
 
+/** 重置按钮操作 */
 async function resetQuery() {
   await searchFormApi.reset();
   await searchFormApi.setValues({ sent: false });
   await loadEmployees();
 }
 
+/** 发送工资条 */
 async function submitForm(all: boolean) {
   const allQuery = all ? employeeQueryApplied.value : undefined;
   if (
@@ -337,10 +344,12 @@ async function submitForm(all: boolean) {
   }
 }
 
+/** 模板保存成功后刷新 */
 async function handleTemplateSuccess(id: number) {
   await loadTemplates(id);
 }
 
+/** 另存为工资条模板 */
 async function handleSaveAsTemplate() {
   if (!sendTemplate.value) {
     return;
@@ -372,6 +381,7 @@ async function handleSaveAsTemplate() {
   await loadTemplates(id);
 }
 
+/** 删除工资条模板 */
 async function handleDeleteTemplate(id?: number) {
   if (!id) {
     return;

@@ -1,3 +1,4 @@
+<!-- 薪资档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmEmployeeStatusCountRespVO } from '#/api/hrm/employee';
@@ -61,6 +62,7 @@ const [ImportModal, importModalApi] = useVbenModal({
 });
 const importType = ref<'change' | 'fix'>('fix'); // 导入类型：fix 定薪，change 调薪
 
+/** 加载各状态员工数 */
 async function getStatusCounts() {
   const formValues = await gridApi.formApi.getValues();
   statusCounts.value = await getSalaryEmployeeInfoStatusCount({
@@ -69,11 +71,13 @@ async function getStatusCounts() {
   });
 }
 
+/** 刷新列表和状态统计 */
 async function handleRefresh() {
   checkedEmployeeIds.value = [];
   await Promise.all([gridApi.query(), getStatusCounts()]);
 }
 
+/** 切换状态页签 */
 function handleStatusTabChange(key: number | string) {
   activeStatus.value = String(key);
   gridApi.reload();
@@ -81,6 +85,7 @@ function handleStatusTabChange(key: number | string) {
   checkedEmployeeIds.value = [];
 }
 
+/** 查看员工薪资档案 */
 function openDetail(employeeId?: number) {
   if (!employeeId) {
     return;
@@ -91,19 +96,23 @@ function openDetail(employeeId?: number) {
   });
 }
 
+/** 打开定薪调薪弹窗 */
 function openSalaryForm(row: HrmSalaryEmployeeInfoRespVO) {
   employeeInfoModalApi.setData({ employeeId: row.employeeId }).open();
 }
 
+/** 打开批量调薪弹窗 */
 function openBatchForm() {
   batchModalApi.setData([...checkedEmployeeIds.value]).open();
 }
 
+/** 打开定薪调薪导入弹窗 */
 function openImportForm(type: 'change' | 'fix') {
   importType.value = type;
   importModalApi.open();
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -135,14 +144,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalaryEmployeeInfoPage({
+        query: async ({ page }, formValues) =>
+          getSalaryEmployeeInfoPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             statusCategory: statusCategory.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

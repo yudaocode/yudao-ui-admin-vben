@@ -1,3 +1,4 @@
+<!-- KPI 考核详情页 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -91,11 +92,13 @@ const showMoreActions = computed(
     isEditable.value || plan.value.status === HrmPerformancePlanStatus.RUNNING,
 );
 
+/** 关闭当前页并返回绩效计划列表 */
 function close() {
   closeCurrentTab();
   router.push({ name: 'HrmPerformancePlan' });
 }
 
+/** 编辑绩效计划 */
 function openForm() {
   router.push({
     name: 'HrmPerformancePlanForm',
@@ -103,6 +106,7 @@ function openForm() {
   });
 }
 
+/** 查看考核设置 */
 function openSettings() {
   router.push({
     name: 'HrmPerformancePlanForm',
@@ -110,6 +114,7 @@ function openSettings() {
   });
 }
 
+/** 查看员工考核详情 */
 function openAssessmentDetail(assessmentId?: number) {
   if (!assessmentId) {
     return;
@@ -121,6 +126,7 @@ function openAssessmentDetail(assessmentId?: number) {
   });
 }
 
+/** 加载绩效计划 */
 async function getPlan() {
   loading.value = true;
   try {
@@ -135,6 +141,7 @@ async function getPlan() {
   }
 }
 
+/** 加载操作日志 */
 async function getOperateLog() {
   logLoading.value = true;
   try {
@@ -148,6 +155,7 @@ async function getOperateLog() {
   }
 }
 
+/** 加载参评员工统计 */
 async function getEmployeeStatistics() {
   const [stageCounts, levelCounts] = await Promise.all([
     getPerformancePlanStageCount(planId),
@@ -167,11 +175,13 @@ async function getEmployeeStatistics() {
   ]);
 }
 
+/** 加载页面数据 */
 async function getData() {
   await Promise.all([getPlan(), getEmployeeStatistics(), getOperateLog()]);
   await employeeGridApi.query();
 }
 
+/** 执行绩效计划操作 */
 async function handleAction(
   action: 'archive' | 'interview' | 'open' | 'start' | 'terminate',
 ) {
@@ -202,6 +212,7 @@ async function handleAction(
   await getData();
 }
 
+/** 删除绩效计划 */
 async function handleDelete() {
   await confirm('确认删除该 KPI 考核？');
   await deletePerformancePlan(planId);
@@ -209,6 +220,7 @@ async function handleDelete() {
   close();
 }
 
+/** 移除参评员工 */
 async function handleRemoveEmployees() {
   if (checkedEmployeeIds.value.length === 0) {
     return;
@@ -225,6 +237,7 @@ async function handleRemoveEmployees() {
   await getData();
 }
 
+/** 构建结果等级选项 */
 function buildResultLevelOptions() {
   return [
     ...levelList.value.map((level) => ({ label: level, value: level })),
@@ -232,6 +245,7 @@ function buildResultLevelOptions() {
   ];
 }
 
+/** 参评员工列表的搜索表单 */
 function useEmployeeFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -301,6 +315,7 @@ function useEmployeeFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 参评员工列表的字段 */
 function useEmployeeColumns(
   isEditableMode: boolean,
 ): VxeTableGridOptions['columns'] {

@@ -1,3 +1,4 @@
+<!-- 考核指标模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentTemplateRespVO } from '#/api/hrm/performance/config/assessment-template';
 
@@ -88,6 +89,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 创建考核模板默认表单数据 */
 function createDefault(): HrmPerformanceAssessmentTemplateRespVO {
   return {
     name: '',

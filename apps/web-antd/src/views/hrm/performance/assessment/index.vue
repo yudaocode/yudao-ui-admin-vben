@@ -1,3 +1,4 @@
+<!-- 绩效档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPerformanceArchiveEmployeeRespVO } from '#/api/hrm/performance/assessment';
@@ -23,6 +24,7 @@ defineOptions({ name: 'HrmPerformanceAssessment' });
 const router = useRouter();
 const checkedEmployeeIds = ref<number[]>([]);
 
+/** 查看员工绩效档案 */
 function openDetail(employeeId: number) {
   router.push({
     name: 'HrmPerformanceAssessmentEmployee',
@@ -30,6 +32,7 @@ function openDetail(employeeId: number) {
   });
 }
 
+/** 删除员工绩效档案 */
 async function handleDelete(employeeIds: number[]) {
   if (employeeIds.length === 0) {
     return;

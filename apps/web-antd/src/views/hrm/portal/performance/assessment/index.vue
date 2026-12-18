@@ -1,3 +1,4 @@
+<!-- 我的绩效任务列表页 -->
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 import type {
@@ -217,26 +218,32 @@ async function confirmResult(id?: number) {
   }
 }
 
+/** 打开申诉表单弹窗 */
 function openAppealForm(id?: number) {
   appealModalApi.setData({ assessmentId: id }).open();
 }
 
+/** 打开目标确认抽屉 */
 function openTargetConfirm(assessmentId?: number, stageId?: number) {
   targetConfirmDrawerApi.setData({ assessmentId, stageId }).open();
 }
 
+/** 打开评分抽屉 */
 function openReview(assessmentId?: number, stageId?: number) {
   reviewDrawerApi.setData({ assessmentId, stageId }).open();
 }
 
+/** 打开指标抽屉 */
 function openQuota(assessmentId?: number) {
   quotaDrawerApi.setData({ assessmentId }).open();
 }
 
+/** 打开结果审核弹窗 */
 function openResultAudit(assessmentId?: number, stageId?: number) {
   resultAuditModalApi.setData({ assessmentId, stageId }).open();
 }
 
+/** 打开申诉处理弹窗 */
 function openAppealHandleForm(assessmentId?: number, stageId?: number) {
   appealHandleModalApi.setData({ assessmentId, stageId }).open();
 }

@@ -1,3 +1,4 @@
+<!-- 薪资档案详情页 -->
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '#/api/hrm/employee';
 import type { HrmSalaryChangeRecordRespVO } from '#/api/hrm/salary/change-record';
@@ -37,11 +38,13 @@ const [EmployeeInfoModal, employeeInfoModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 关闭当前页并返回员工薪资档案列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmSalaryEmployeeInfo' });
 }
 
+/** 加载员工薪资档案 */
 async function getData() {
   loading.value = true;
   try {
@@ -61,15 +64,18 @@ async function getData() {
   }
 }
 
+/** 打开定薪调薪弹窗 */
 function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
   employeeInfoModalApi.setData({ employeeId, recordId: record?.id }).open();
 }
 
+/** 定薪调薪成功后刷新 */
 async function handleSalaryUpdated() {
   await getData();
   await changeRecordListRef.value?.getList();
 }
 
+/** 初始化 */
 async function init() {
   if (!isPositiveId(employeeId)) {
     ElMessage.warning('参数错误，员工不能为空！');

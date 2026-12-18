@@ -1,3 +1,4 @@
+<!-- 月度考勤详情 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceMonthDetailRespVO } from '#/api/hrm/attendance/statistics';
@@ -78,6 +79,7 @@ const [LeaveGrid, leaveGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 加载月度考勤详情 */
 async function getDetail() {
   if (!employeeId.value || !dayjs(`${yearMonth.value}-01`).isValid()) {
     return;

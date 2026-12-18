@@ -1,3 +1,4 @@
+<!-- 我的社保记录列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPortalInsuranceRecordRespVO } from '#/api/hrm/portal/insurance/record';
@@ -25,6 +26,7 @@ const accessible = ref(false);
 const initialized = ref(false);
 const firstYear = ref<number>();
 
+/** 是否禁用该年份 */
 function isYearDisabled(value: unknown) {
   return (
     firstYear.value !== undefined &&
@@ -58,6 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmPortalInsuranceRecordRespVO>,
 });
 
+/** 查看社保明细 */
 function openDetail(record: any) {
   detailModalApi.setData({ id: record.id, month: record.month }).open();
 }

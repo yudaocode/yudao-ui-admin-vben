@@ -26,6 +26,8 @@ const dialogTitle = ref('');
 const selectedType = ref<number>();
 const dialogFileUrls = ref<string[]>([]);
 const canUpdate = hasAccessByCodes(['hrm:employee:update']);
+
+/** 获取指定类型的材料文件地址 */
 function getFileUrls(type: number) {
   return fileList.value
     .filter((file) => file.type === type)
@@ -33,6 +35,7 @@ function getFileUrls(type: number) {
     .filter((url): url is string => typeof url === 'string' && url.length > 0);
 }
 
+/** 加载员工材料 */
 async function getFileListData() {
   loading.value = true;
   try {
@@ -42,6 +45,7 @@ async function getFileListData() {
   }
 }
 
+/** 打开材料上传弹窗 */
 function openFileDialog(option: { label: string; value: number }) {
   selectedType.value = option.value;
   dialogTitle.value = option.label;
@@ -49,6 +53,7 @@ function openFileDialog(option: { label: string; value: number }) {
   dialogVisible.value = true;
 }
 
+/** 保存员工材料 */
 async function saveFiles() {
   if (selectedType.value === undefined) {
     return;

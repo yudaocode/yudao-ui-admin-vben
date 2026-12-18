@@ -1,3 +1,4 @@
+<!-- 历史工资表列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryMonthRecordRespVO } from '#/api/hrm/salary/month-record';
@@ -22,6 +23,7 @@ defineOptions({ name: 'HrmSalaryHistory' });
 
 const router = useRouter();
 
+/** 查看历史工资表详情 */
 function openDetail(row: HrmSalaryMonthRecordRespVO) {
   if (!row.id) {
     return;
@@ -43,14 +45,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalaryMonthRecordPage({
+        query: async ({ page }, formValues) =>
+          getSalaryMonthRecordPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             status: HrmSalaryMonthStatus.HISTORY,
             ...buildHistoryQueryParams(formValues),
-          });
-        },
+          }),
       },
     },
     rowConfig: {

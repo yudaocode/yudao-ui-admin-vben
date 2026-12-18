@@ -1,3 +1,4 @@
+<!-- 员工绩效档案页 -->
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentRespVO } from '#/api/hrm/performance/assessment';
 
@@ -35,6 +36,7 @@ const employeeInfo = ref<Partial<HrmPerformanceAssessmentRespVO>>({});
 const planOptions = ref<{ label: string; value: number }[]>([]);
 const checkedIds = ref<number[]>([]);
 
+/** 加载绩效计划选项 */
 async function loadPlanOptions() {
   const list = await getPerformanceArchivePlanSimpleList();
   planOptions.value = list.map((item) => ({
@@ -44,6 +46,7 @@ async function loadPlanOptions() {
   gridApi.formApi.updateSchema(useEmployeeArchiveFormSchema(planOptions.value));
 }
 
+/** 查看考核详情 */
 function openDetail(id: number) {
   router.push({
     name: 'HrmPerformanceAssessmentDetail',
@@ -52,11 +55,13 @@ function openDetail(id: number) {
   });
 }
 
+/** 返回绩效档案列表 */
 function handleBack() {
   closeCurrentTab();
   router.push({ name: 'HrmPerformanceAssessment' });
 }
 
+/** 删除绩效档案 */
 async function handleDelete(ids: number[]) {
   if (ids.length === 0) {
     return;

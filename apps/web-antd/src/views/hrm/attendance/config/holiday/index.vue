@@ -1,3 +1,4 @@
+<!-- 考勤节假日列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceHolidayRespVO } from '#/api/hrm/attendance/holiday';
@@ -21,6 +22,7 @@ import Form from './modules/form.vue';
 
 defineOptions({ name: 'HrmAttendanceHoliday' });
 
+/** 构建节假日日期查询范围 */
 function buildHolidayDateRange(date?: string[]) {
   if (!date?.length) {
     return undefined;

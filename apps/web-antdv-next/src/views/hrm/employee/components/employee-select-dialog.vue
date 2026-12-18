@@ -31,6 +31,7 @@ const selectedRowMap = ref(new Map<number, HrmEmployeeRespVO>());
 const selectedRadioId = ref<number>();
 const selectedRadioRow = ref<HrmEmployeeRespVO>();
 
+/** 列表的搜索表单 */
 function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -64,6 +65,7 @@ function useGridFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 function useGridColumns(
   isMulti: boolean,
 ): VxeTableGridOptions<HrmEmployeeRespVO>['columns'] {
@@ -86,6 +88,7 @@ function useGridColumns(
   ];
 }
 
+/** 是否禁止选择该员工 */
 function isRowDisabled(row: HrmEmployeeRespVO) {
   if (!row.id || disabledIds.value.includes(row.id)) {
     return true;
@@ -113,14 +116,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
         query: async (
           { page }: { page: { currentPage: number; pageSize: number } },
           formValues: Record<string, unknown>,
-        ) => {
-          return await getEmployeeSimplePage({
+        ) =>
+          getEmployeeSimplePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             entryStatus: entryStatus.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: { keyField: 'id', isHover: true },
@@ -159,6 +161,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
+/** 打开员工选择弹窗 */
 async function handleOpen(options: {
   disabledIds?: number[];
   enabledIds?: number[];
@@ -199,6 +202,7 @@ async function handleOpen(options: {
   await gridApi.reload(formValues);
 }
 
+/** 确认选择员工 */
 function handleConfirm() {
   const singleSelection = selectedRadioRow.value
     ? [selectedRadioRow.value]

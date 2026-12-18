@@ -30,6 +30,7 @@ const [SlipDetailModal, slipDetailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -38,6 +39,7 @@ function handleRowCheckboxChange({
   checkedRows.value = records;
 }
 
+/** 批量设置或清除备注 */
 async function handleBatchRemark(clear: boolean) {
   let remark = '';
   try {
@@ -67,6 +69,7 @@ async function handleBatchRemark(clear: boolean) {
   }
 }
 
+/** 查看工资条详情 */
 function openDetail(id?: number) {
   if (id) {
     slipDetailModalApi.setData({ id }).open();
@@ -199,14 +202,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSalarySlipPage({
+        query: async ({ page }, formValues) =>
+          getSalarySlipPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             sendRecordId: props.sendRecordId,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

@@ -1,3 +1,4 @@
+<!-- 员工档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -132,6 +133,7 @@ const [InsuranceSchemeModal, insuranceSchemeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 是否可设置参保方案 */
 function isEmployeeInsuranceEligible(employee: HrmEmployeeRespVO) {
   return (
     (employee.status === HrmEmployeeStatus.REGULAR ||
@@ -140,6 +142,7 @@ function isEmployeeInsuranceEligible(employee: HrmEmployeeRespVO) {
   );
 }
 
+/** 刷新列表 */
 async function handleRefresh() {
   checkedIds.value = [];
   checkedEmployees.value = [];
@@ -197,6 +200,7 @@ function handleForm(type: string, id?: number) {
   formModalApi.setData({ type, id }).open();
 }
 
+/** 查看员工详情 */
 function handleDetail(id?: number) {
   if (!id) {
     return;
@@ -204,6 +208,7 @@ function handleDetail(id?: number) {
   push({ name: 'HrmEmployeeDetail', params: { id } });
 }
 
+/** 获取员工更多操作 */
 function getEmployeeMoreActions(employee: HrmEmployeeRespVO) {
   const actions: Array<{ command: string; label: string }> = [];
   if (
@@ -251,6 +256,7 @@ function getEmployeeMoreActions(employee: HrmEmployeeRespVO) {
   return actions;
 }
 
+/** 处理员工更多操作 */
 async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
   if (!employee.id) {
     return;
@@ -336,6 +342,7 @@ async function handleMoreCommand(command: string, employee: HrmEmployeeRespVO) {
   }
 }
 
+/** 删除员工档案 */
 async function handleDelete(id: number) {
   try {
     await confirm($t('ui.actionMessage.deleteConfirm'));
@@ -345,6 +352,7 @@ async function handleDelete(id: number) {
   } catch {}
 }
 
+/** 批量删除员工档案 */
 async function handleDeleteBatch() {
   if (checkedIds.value.length === 0) {
     return;
@@ -366,6 +374,7 @@ async function handleDeleteBatch() {
   }
 }
 
+/** 导出员工档案 */
 async function handleExport() {
   try {
     await confirm('是否确认导出员工档案数据？');
@@ -386,6 +395,7 @@ async function handleExport() {
   }
 }
 
+/** 发送填写档案通知 */
 async function handleSendArchiveFillMessage() {
   if (checkedIds.value.length === 0) {
     return;
@@ -401,6 +411,7 @@ async function handleSendArchiveFillMessage() {
   } catch {}
 }
 
+/** 处理批量操作 */
 async function handleBatchCommand(command: string) {
   if (command === 'insurance-scheme') {
     const eligible = checkedEmployees.value.filter(isEmployeeInsuranceEligible);
@@ -420,6 +431,7 @@ async function handleBatchCommand(command: string) {
   }
 }
 
+/** 获取批量操作下拉菜单 */
 function getBatchDropDownActions() {
   const actions: Array<{
     danger?: boolean;
@@ -448,6 +460,7 @@ function getBatchDropDownActions() {
   return actions;
 }
 
+/** 获取行操作 */
 function getRowActions(row: HrmEmployeeRespVO) {
   return [
     {
@@ -460,6 +473,7 @@ function getRowActions(row: HrmEmployeeRespVO) {
   ];
 }
 
+/** 获取行下拉操作 */
 function getRowDropDownActions(row: HrmEmployeeRespVO) {
   return getEmployeeMoreActions(row).map((action) => ({
     label: action.label,
@@ -475,6 +489,7 @@ function getRowDropDownActions(row: HrmEmployeeRespVO) {
   }));
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -484,6 +499,7 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
+/** 按路由参数选中状态页签 */
 function applyHomeFilter() {
   const routeCategory = Number(route.query.statusCategory);
   let category = getEmployeeStatusTabItems().some(

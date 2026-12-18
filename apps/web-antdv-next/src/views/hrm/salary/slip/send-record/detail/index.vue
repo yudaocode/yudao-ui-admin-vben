@@ -1,3 +1,4 @@
+<!-- 工资条发放详情页 -->
 <script lang="ts" setup>
 import type { HrmSalarySlipSendRecordRespVO } from '#/api/hrm/salary/slip/send-record';
 
@@ -25,11 +26,13 @@ const recordId = parseId(route.params.id) as number;
 const loading = ref(false);
 const record = ref<HrmSalarySlipSendRecordRespVO>({});
 
+/** 关闭当前页并返回发放记录列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmSalarySlipSendRecord' });
 }
 
+/** 加载发放记录 */
 async function getRecord() {
   loading.value = true;
   try {

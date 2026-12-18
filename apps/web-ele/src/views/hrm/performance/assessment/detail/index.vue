@@ -1,3 +1,4 @@
+<!-- 员工考核详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -104,6 +105,7 @@ const [ScoreGrid, scoreGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 关闭当前页并返回来源页 */
 function close() {
   closeCurrentTab();
   if (planId) {
@@ -124,6 +126,7 @@ function close() {
   router.push('/hrm/performance/assessment');
 }
 
+/** 加载考核详情 */
 async function getDetail() {
   if (!assessmentId) {
     return;
@@ -150,6 +153,7 @@ async function getDetail() {
   }
 }
 
+/** 构建指标的评分行 */
 function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const scoreStages = (detail.value.reviewStages || []).filter((stage) =>
     stage.quotaScoreList?.some((score) => score.assessmentQuotaId === quota.id),
@@ -165,6 +169,7 @@ function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO) {
   });
 }
 
+/** 构建评分行 */
 function buildScoreRow(
   quota: HrmPerformanceAssessmentQuotaRespVO,
   stage?: HrmPerformanceAssessmentStageRespVO,
@@ -188,6 +193,7 @@ function buildScoreRow(
   };
 }
 
+/** 合并评分表单元格 */
 function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   const row = scoreRows.value[rowIndex]!;
   if (columnIndex === 0) {
@@ -199,6 +205,7 @@ function getScoreSpanMethod({ columnIndex, rowIndex }: any) {
   return { rowspan: 1, colspan: 1 };
 }
 
+/** 计算行合并数 */
 function getRowSpan(rowIndex: number, matcher: (row: any) => boolean) {
   if (rowIndex > 0 && matcher(scoreRows.value[rowIndex - 1]!)) {
     return { rowspan: 0, colspan: 0 };

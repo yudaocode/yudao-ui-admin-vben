@@ -1,3 +1,4 @@
+<!-- 候选人列表页 -->
 <script lang="ts" setup>
 import type { HrmRecruitCandidateStatusValue } from '@vben/constants';
 
@@ -688,6 +689,7 @@ function getBatchDropDownActions() {
   return actions;
 }
 
+/** 处理行勾选 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -720,14 +722,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRecruitCandidatePage({
+        query: async ({ page }, formValues) =>
+          getRecruitCandidatePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             status: activeStatusValue.value,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

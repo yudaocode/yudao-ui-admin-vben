@@ -1,3 +1,4 @@
+<!-- 招聘渠道列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmRecruitChannelRespVO } from '#/api/hrm/recruit/channel';
@@ -72,13 +73,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRecruitChannelPage({
+        query: async ({ page }, formValues) =>
+          getRecruitChannelPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

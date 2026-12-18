@@ -1,3 +1,4 @@
+<!-- 招聘职位列表页 -->
 <script lang="ts" setup>
 import type { HrmRecruitPostStatusValue } from '@vben/constants';
 
@@ -128,14 +129,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getRecruitPostPage({
+        query: async ({ page }, formValues) =>
+          getRecruitPostPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             status: Number(activeStatus.value) as HrmRecruitPostStatusValue,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

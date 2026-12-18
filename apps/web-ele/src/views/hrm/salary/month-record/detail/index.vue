@@ -1,3 +1,4 @@
+<!-- 历史工资表详情页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmSalaryOptionValueVO } from '#/api/hrm/salary/config/option';
@@ -47,11 +48,13 @@ const summaryMap = computed<Record<number, number>>(() =>
   ),
 );
 
+/** 关闭当前页并返回历史工资列表 */
 function close() {
   tabs.closeCurrentTab();
   router.push({ name: 'HrmSalaryHistory' });
 }
 
+/** 加载历史工资表 */
 async function getRecord() {
   recordLoading.value = true;
   try {
@@ -71,6 +74,7 @@ async function getRecord() {
   }
 }
 
+/** 加载薪资项汇总 */
 async function getSummary(formValues?: Record<string, unknown>) {
   if (!record.value.id) {
     summaryList.value = [];
@@ -140,6 +144,7 @@ watch(
   },
 );
 
+/** 初始化 */
 async function init() {
   if (!isPositiveId(recordId)) {
     ElMessage.warning('参数错误，历史工资表不能为空！');

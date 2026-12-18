@@ -36,15 +36,14 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getEmployeePage({
+        query: async ({ page }, formValues) =>
+          getEmployeePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             deptId: props.deptId,
             statusCategory: HrmEmployeeStatusTab.ACTIVE,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

@@ -1,3 +1,4 @@
+<!-- 请假记录 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmAttendanceLeaveRespVO } from '#/api/hrm/attendance/leave';
@@ -26,6 +27,7 @@ defineOptions({ name: 'HrmAttendanceLeave' });
 const router = useRouter();
 const exportLoading = ref(false);
 
+/** 查看审批详情 */
 function handleProcessDetail(processInstanceId?: string) {
   if (!processInstanceId) {
     return;
@@ -36,6 +38,7 @@ function handleProcessDetail(processInstanceId?: string) {
   });
 }
 
+/** 导出请假记录 */
 async function handleExport() {
   try {
     await confirm({
@@ -73,14 +76,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page, sorts }, formValues) => {
-          return await getAttendanceLeavePage({
+        query: async ({ page, sorts }, formValues) =>
+          getAttendanceLeavePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...buildLeaveQueryParams(formValues),
             ...buildSortingField(sorts),
-          });
-        },
+          }),
       },
       sort: true,
     },

@@ -1,3 +1,4 @@
+<!-- 我的绩效档案列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { HrmPortalPerformanceAssessmentRespVO } from '#/api/hrm/portal/performance/assessment';
@@ -51,6 +52,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmPortalPerformanceAssessmentRespVO>,
 });
 
+/** 查看考核详情 */
 function openDetail(row: HrmPortalPerformanceAssessmentRespVO) {
   detailDrawerApi.setData({ row }).open();
 }
