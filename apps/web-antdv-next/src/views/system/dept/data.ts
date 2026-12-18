@@ -15,8 +15,7 @@ import { z } from '#/adapter/form';
 import { getSimpleDeptList } from '#/api/system/dept';
 import { getSimpleUserList } from '#/api/system/user';
 
-/** 关联数据 */
-let userList: UserSimpleRespVO[] = [];
+let userList: UserSimpleRespVO[] = []; // 关联数据
 export async function loadUserList() {
   userList = await getSimpleUserList();
 }

@@ -48,9 +48,9 @@ const displayLabel = computed(() =>
     .join('、'),
 ); // 输入框显示文本
 
-const showClear = computed(() => {
-  return props.allowClear && !props.disabled && hovering.value && hasValue();
-});
+const showClear = computed(
+  () => props.allowClear && !props.disabled && hovering.value && hasValue(),
+);
 
 /** 获取已选用户编号 */
 function getSelectedIds(value: null | number | number[] | undefined) {

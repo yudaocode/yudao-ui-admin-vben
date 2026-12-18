@@ -13,8 +13,7 @@ import { getSimpleSmsChannelList } from '#/api/system/sms/channel';
 import { DictTag } from '#/components/dict-tag';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let channelList: SmsChannelSimpleRespVO[] = [];
+let channelList: SmsChannelSimpleRespVO[] = []; // 关联数据
 
 /** 刷新列表关联数据 */
 export async function refreshGridRelatedData() {

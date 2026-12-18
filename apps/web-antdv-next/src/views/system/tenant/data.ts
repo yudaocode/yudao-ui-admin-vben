@@ -10,8 +10,7 @@ import { z } from '#/adapter/form';
 import { getSimpleTenantPackageList } from '#/api/system/tenant/package';
 import { getRangePickerDefaultProps } from '#/utils';
 
-/** 关联数据 */
-let tenantPackageList: TenantPackageSimpleRespVO[] = [];
+let tenantPackageList: TenantPackageSimpleRespVO[] = []; // 关联数据
 export async function loadTenantPackageList() {
   tenantPackageList = await getSimpleTenantPackageList();
 }
