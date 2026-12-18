@@ -130,6 +130,7 @@ const [Modal, modalApi] = useVbenModal({
   title: '在线编辑工资',
 });
 
+/** 标记员工薪资已修改 */
 function handleOptionChange(employeeRecordId?: number) {
   if (!employeeRecordId) {
     return;
@@ -139,6 +140,7 @@ function handleOptionChange(employeeRecordId?: number) {
   edited.value = true;
 }
 
+/** 更新员工薪资项 */
 function handleOptionUpdate(
   record: HrmSalaryMonthEmployeeRecordRespVO,
   optionCode: number,

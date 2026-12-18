@@ -182,6 +182,7 @@ async function fillQueryExample() {
 
 // ==================== HTTP 请求配置 ====================
 
+/** 创建 HTTP 请求配置的初始值 */
 function createHttpConfig(): HttpConfig {
   return {
     apiUrl: '',
@@ -315,6 +316,7 @@ function buildParams(): AjDataSetParam[] {
   );
 }
 
+/** 提交的数据转换：去掉前端的 key 和回填带来的 sort */
 function buildTransforms(): AjDataSetTransform[] {
   return transforms.value.map(({ key: _key, sort: _sort, ...row }) => row);
 }
@@ -428,6 +430,7 @@ async function runTest() {
   }
 }
 
+/** 切到测试页签时执行测试 */
 function handleTabChange(name: number | string) {
   if (name === 'test') {
     runTest();

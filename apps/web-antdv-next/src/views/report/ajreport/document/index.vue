@@ -96,12 +96,14 @@ watch(list, (rows) => {
   );
 });
 
+/** 勾选或取消勾选报表 */
 function handleCheck(id: number, checked: boolean) {
   checkedIds.value = checked
     ? [...checkedIds.value, id]
     : checkedIds.value.filter((item) => item !== id);
 }
 
+/** 全选或取消全选 */
 function handleCheckAll(checked: boolean) {
   checkedIds.value = checked ? list.value.map((row) => row.id!) : [];
 }

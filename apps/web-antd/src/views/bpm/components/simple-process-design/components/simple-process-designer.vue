@@ -141,6 +141,7 @@ function updateModel() {
   }
 }
 
+/** 保存流程模型 */
 async function saveSimpleFlowModel(
   simpleModelNode: SimpleFlowNode | undefined,
 ) {
@@ -191,6 +192,7 @@ function validateNode(
   }
 }
 
+/** 校验流程节点配置 */
 async function validate() {
   const errorNodes: SimpleFlowNode[] = [];
   validateNode(processNodeTree.value, errorNodes);

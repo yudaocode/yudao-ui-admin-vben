@@ -50,6 +50,7 @@ const taskListener = ref([
   },
 ]);
 
+/** 校验监听器表单 */
 async function validate() {
   if (!listenerFormRef.value) {
     return false;

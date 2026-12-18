@@ -168,11 +168,13 @@ const { pause, resume } = useIntervalFn(poll, POLL_INTERVAL, {
   immediate: false,
 }); // 只有一个定时器：resume 时先清除旧的；组件卸载时自动停止
 
+/** 开始轮询 */
 function startPolling() {
   pollGen++;
   resume();
 }
 
+/** 停止轮询：同时作废进行中的轮询 */
 function stopPolling() {
   pollGen++;
   pause();

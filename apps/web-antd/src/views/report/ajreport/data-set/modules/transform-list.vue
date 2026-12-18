@@ -33,10 +33,12 @@ const hasScript = computed(() =>
   hasAccessByCodes([AJ_DATA_SET_PERMISSION.SCRIPT]),
 ); // 有脚本权限才能新增、修改、删除 JS/Groovy 转换
 
+/** 是否 JS、Groovy 脚本转换 */
 function isScriptTransform(item?: TransformRow) {
   return !!item && AJ_SCRIPT_TRANSFORM_TYPES.includes(item.type);
 }
 
+/** 是否前置转换 */
 function isBeforeStage(item?: TransformRow) {
   return item?.stage === AJ_TRANSFORM_STAGE.BEFORE;
 }
@@ -54,6 +56,7 @@ const chainLocked = computed(
   () => !hasScript.value && transforms.value.some(isScriptTransform),
 );
 
+/** 能否删除转换 */
 function canRemoveTransform(item: TransformRow) {
   return canEditTransform(item) && !chainLocked.value;
 }
@@ -146,12 +149,14 @@ function canMove(index: number, offset: number) {
   );
 }
 
+/** 调整数据转换的顺序 */
 function handleMove(index: number, offset: number) {
   const list = transforms.value;
   const [item] = list.splice(index, 1);
   list.splice(index + offset, 0, item!);
 }
 
+/** 删除数据转换 */
 function handleRemove(index: number) {
   transforms.value.splice(index, 1);
 }
@@ -222,10 +227,12 @@ const dictColumns = [
   { title: '操作', key: 'action', align: 'center', width: 110 },
 ];
 
+/** 创建字典项 */
 function newDictItem(): DictItem {
   return { name: '', value: '' };
 }
 
+/** 创建字典字段 */
 function newDictField(): DictField {
   return { name: '', children: [newDictItem()] };
 }

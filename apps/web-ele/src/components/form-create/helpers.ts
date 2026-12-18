@@ -78,6 +78,7 @@ export function setPreviewConfAndFields(
   }
 }
 
+/** 生成「是否必填」配置项 */
 export function makeRequiredRule() {
   return {
     type: 'Required',
@@ -86,6 +87,7 @@ export function makeRequiredRule() {
   };
 }
 
+/** 翻译配置项标题 */
 export function localeProps(
   t: (msg: string) => any,
   prefix: string,

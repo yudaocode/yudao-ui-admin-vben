@@ -50,6 +50,7 @@ const showClear = computed(
     (props.modelValue?.length || 0) > 0,
 );
 
+/** 加载已选员工 */
 async function resolveItems(ids: number[]) {
   if (ids.length === 0) {
     selectedItems.value = [];
@@ -81,6 +82,7 @@ watch(
   { immediate: true, deep: true },
 );
 
+/** 清空已选员工或打开员工选择弹窗 */
 function handleClick(event: MouseEvent) {
   if (props.disabled) {
     return;
@@ -100,6 +102,7 @@ function handleClick(event: MouseEvent) {
   });
 }
 
+/** 回填选中的员工 */
 function handleSelected(rows: HrmEmployeeRespVO[]) {
   selectedItems.value = rows;
   emit('update:modelValue', rows.map((row) => row.id!).filter(Boolean));

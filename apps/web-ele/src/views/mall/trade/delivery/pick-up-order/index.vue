@@ -132,6 +132,7 @@ async function readData() {
   }
 }
 
+/** 断开扫码枪 */
 async function cutPort() {
   if (port.value === '') {
     ElMessage.warning('请先连接或打开扫码枪');

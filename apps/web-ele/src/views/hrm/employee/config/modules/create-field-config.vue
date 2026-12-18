@@ -30,6 +30,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 加载新增员工的字段配置 */
 async function getList() {
   gridApi.setLoading(true);
   try {
@@ -56,10 +57,12 @@ async function getList() {
   }
 }
 
+/** 获取字段显示配置 */
 function getVisibleFields(field: 'activeVisible' | 'pendingEntryVisible') {
   return list.value.map((item) => ({ name: item.name, visible: item[field] }));
 }
 
+/** 保存新增员工的字段配置 */
 async function submitForm() {
   // 串行保存，避免并行写配置触发后端偶发「系统异常」
   await saveEmployeeCreateFieldConfig({

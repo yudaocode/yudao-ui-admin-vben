@@ -250,6 +250,7 @@ export function useShiftFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的搜索表单 */
 export function useGridFormSchema() {
   return [
     {
@@ -261,6 +262,7 @@ export function useGridFormSchema() {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeGridProps['columns'] {
   return [
     { field: 'name', title: '考勤组', minWidth: 160, fixed: 'left' },

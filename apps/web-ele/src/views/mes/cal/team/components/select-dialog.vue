@@ -17,6 +17,7 @@ const multiple = ref(true);
 const selectedRows = ref<MesCalTeamRespVO[]>([]); // 已选班组列表
 const preSelectedIds = ref<number[]>([]); // 预选班组编号列表
 
+/** 获取勾选的班组（含跨页保留的） */
 function getSelectedRows(): MesCalTeamRespVO[] {
   return [
     ...gridApi.grid.getCheckboxReserveRecords(),

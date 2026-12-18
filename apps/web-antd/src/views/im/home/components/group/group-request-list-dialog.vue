@@ -73,6 +73,7 @@ watch(
   },
 );
 
+/** 加载入群申请列表 */
 async function fetchList(targetGroupId: number) {
   loading.value = true;
   try {

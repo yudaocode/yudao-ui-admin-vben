@@ -71,6 +71,7 @@ export function getDefaultSearchConfig() {
   };
 }
 
+/** 默认解析配置 */
 export function getDefaultParseConfig() {
   return {
     engine: KnowledgeParseEngineEnum.BUILTIN,
@@ -81,6 +82,7 @@ export function getDefaultParseConfig() {
   };
 }
 
+/** 默认去重配置 */
 export function getDefaultDedupConfig() {
   return {
     strategy: KnowledgeDedupStrategyEnum.CONTENT,

@@ -107,6 +107,7 @@ const treeData: StyleTreeNode[] = [
   },
 ];
 
+/** 把统一的边距、内边距、圆角同步到四个方向 */
 function handleSliderChange(prop: string) {
   switch (prop) {
     case 'borderRadius': {

@@ -109,6 +109,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 根据所选用户生成员工行 */
 async function handleUserChange(users: undefined | UserRespVO | UserRespVO[]) {
   const list = Array.isArray(users) ? users : [];
   if (users && !Array.isArray(users)) {
@@ -138,6 +139,7 @@ async function handleUserChange(users: undefined | UserRespVO | UserRespVO[]) {
   await gridApi.grid.reloadData(employees.value);
 }
 
+/** 切换员工类型 */
 function handleTypeChange(row: any) {
   if (row.type === HrmEmployeeType.FORMAL) {
     row.status = undefined;
@@ -148,6 +150,7 @@ function handleTypeChange(row: any) {
   }
 }
 
+/** 移除员工行 */
 async function removeRow(index: number) {
   const removed = employees.value[index]?.userId;
   selectedUserIds.value = selectedUserIds.value.filter((id) => id !== removed);

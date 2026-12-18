@@ -46,6 +46,7 @@ const selectedCodes = computed({
   },
 });
 
+/** 加载薪资项选项 */
 async function init() {
   if (optionList.value.length === 0) {
     loading.value = true;

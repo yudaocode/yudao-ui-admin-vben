@@ -73,6 +73,7 @@ const scoreCalculationOptions = getIntDictOptions(
   DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION,
 );
 
+/** 校验考核配置 */
 function validate() {
   const errorMessage = validateAssessmentConfig(model.value);
   if (errorMessage) {
@@ -82,12 +83,14 @@ function validate() {
   return true;
 }
 
+/** 格式化指标类型 */
 function formatQuotaType(quotaType?: number) {
   return quotaType === HrmPerformanceQuotaType.BEHAVIOR
     ? '行为态度指标'
     : '业绩指标';
 }
 
+/** 打开考核维度表单弹窗 */
 function openDimensionForm(index?: number) {
   currentDimensionIndex.value = index;
   dimensionModalApi
@@ -95,6 +98,7 @@ function openDimensionForm(index?: number) {
     .open();
 }
 
+/** 保存考核维度 */
 function handleDimensionConfirm(
   dimension: HrmPerformanceAssessmentTemplateDimension,
 ) {
@@ -106,6 +110,7 @@ function handleDimensionConfirm(
   model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension);
 }
 
+/** 删除考核维度 */
 function removeDimension(index: number) {
   model.value.dimensions?.splice(index, 1);
 }

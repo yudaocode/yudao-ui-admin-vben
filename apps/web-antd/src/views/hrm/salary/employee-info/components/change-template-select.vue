@@ -28,6 +28,7 @@ const emit = defineEmits<{
 const loading = ref(false);
 const templateList = ref<HrmSalaryChangeTemplateRespVO[]>([]);
 
+/** 加载调薪模板 */
 async function init() {
   loading.value = true;
   try {
@@ -38,6 +39,7 @@ async function init() {
   return templateList.value;
 }
 
+/** 更新选中的调薪模板 */
 function handleChange(value: unknown) {
   emit('update:modelValue', parseId(value));
   emit('change');

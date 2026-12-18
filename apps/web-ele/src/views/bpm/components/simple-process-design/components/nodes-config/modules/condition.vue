@@ -102,14 +102,17 @@ function changeConditionType() {
   }
 }
 
+/** 删除条件组 */
 function deleteConditionGroup(conditions: any, index: number) {
   conditions.splice(index, 1);
 }
 
+/** 删除条件规则 */
 function deleteConditionRule(condition: any, index: number) {
   condition.rules.splice(index, 1);
 }
 
+/** 添加条件规则 */
 function addConditionRule(condition: any, index: number) {
   const rule = {
     opCode: '==',
@@ -119,6 +122,7 @@ function addConditionRule(condition: any, index: number) {
   condition.rules.splice(index + 1, 0, rule);
 }
 
+/** 添加条件组 */
 function addConditionGroup(conditions: any) {
   const condition = {
     and: true,
@@ -133,6 +137,7 @@ function addConditionGroup(conditions: any) {
   conditions.push(condition);
 }
 
+/** 校验条件表单 */
 async function validate() {
   if (!formRef.value) {
     return false;

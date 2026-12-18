@@ -592,6 +592,7 @@ async function handleExport(mode: string) {
   }
 }
 
+/** 按选中的格式导出 */
 function handleExportMenu(command: number | string) {
   void handleExport(String(command));
 }

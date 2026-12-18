@@ -45,6 +45,7 @@ watch(
   { immediate: true },
 );
 
+/** 校验结果等级 */
 function validate() {
   if (modelValue.value.length === 0) {
     ElMessage.warning('至少需要一个结果等级');
@@ -107,6 +108,7 @@ function validate() {
   return true;
 }
 
+/** 添加结果等级 */
 function addLevel() {
   modelValue.value = [
     ...modelValue.value,
@@ -114,6 +116,7 @@ function addLevel() {
   ];
 }
 
+/** 删除结果等级 */
 function removeLevel(row: HrmPerformanceResultTemplateLevel) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }

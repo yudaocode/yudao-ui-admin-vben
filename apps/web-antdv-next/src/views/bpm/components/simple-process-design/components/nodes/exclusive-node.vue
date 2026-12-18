@@ -88,6 +88,7 @@ function clickEvent(index: number) {
   showInputs.value[index] = true;
 }
 
+/** 打开条件节点配置 */
 function conditionNodeConfig(nodeId: string) {
   if (readonly) {
     return;

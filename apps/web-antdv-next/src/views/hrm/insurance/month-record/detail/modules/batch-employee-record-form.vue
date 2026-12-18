@@ -40,6 +40,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
+/** 构建参保项目更新列表 */
 function buildProjectUpdateList(): HrmInsuranceMonthEmployeeProjectUpdateReqVO[] {
   return projectList.value.map((project) => ({
     schemeProjectId: project.schemeProjectId!,
@@ -52,6 +53,7 @@ function buildProjectUpdateList(): HrmInsuranceMonthEmployeeProjectUpdateReqVO[]
   }));
 }
 
+/** 切换参保方案 */
 async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
   schemeId.value = scheme?.id;
   if (!scheme?.id) {

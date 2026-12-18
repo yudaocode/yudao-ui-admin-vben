@@ -25,12 +25,14 @@ const [PositionChangeModal, positionChangeModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 打开调岗表单弹窗 */
 function openForm() {
   positionChangeModalApi
     .setData({ employee: props.employee, mode: 'transfer' })
     .open();
 }
 
+/** 调岗成功后刷新 */
 async function handleSuccess() {
   await gridApi.query();
   emit('success');

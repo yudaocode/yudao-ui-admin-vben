@@ -208,14 +208,17 @@ function handleRemark() {
   remarkFormModalApi.setData(detailData.value).open();
 }
 
+/** 打开发货弹窗 */
 function handleDelivery() {
   deliveryFormModalApi.setData(detailData.value).open();
 }
 
+/** 打开修改地址弹窗 */
 function handleUpdateAddress() {
   addressFormModalApi.setData(detailData.value).open();
 }
 
+/** 打开调整价格弹窗 */
 function handleUpdatePrice() {
   priceFormModalApi.setData(detailData.value).open();
 }

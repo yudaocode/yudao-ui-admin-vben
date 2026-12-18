@@ -164,6 +164,7 @@ export function ensureMediaSizeWithinLimit(
   return true;
 }
 
+/** 上传并发送媒体消息 */
 export const useMediaUploader = () => {
   const messageStore = useMessageStore();
   const { sendRaw } = useMessageSender();

@@ -167,12 +167,14 @@ async function poll() {
   }
 }
 
+/** 开始轮询 */
 function startPolling() {
   stopPolling();
   pollGen++;
   pollTimer = setInterval(poll, POLL_INTERVAL);
 }
 
+/** 停止轮询：同时作废进行中的轮询 */
 function stopPolling() {
   pollGen++;
   if (pollTimer) {

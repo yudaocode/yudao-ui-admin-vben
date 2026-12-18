@@ -35,6 +35,7 @@ const hasEmployeeDeptScope = computed(() =>
   ),
 );
 
+/** 创建考核范围 */
 function createScope(
   type: number = HrmPerformancePlanScopeType.EMPLOYEE_DEPT,
 ): HrmPerformancePlanScope {
@@ -43,6 +44,7 @@ function createScope(
     : { type, employeeType: HrmEmployeeType.FORMAL, employeeStatuses: [] };
 }
 
+/** 添加考核范围 */
 function addScope() {
   if ((model.value?.length || 0) >= 3) {
     return;
@@ -53,6 +55,7 @@ function addScope() {
   model.value = [...model.value, createScope(type)];
 }
 
+/** 删除考核范围 */
 function removeScope(index: number) {
   if ((model.value?.length || 0) <= 1) {
     return;
@@ -60,6 +63,7 @@ function removeScope(index: number) {
   model.value = model.value.filter((_, scopeIndex) => scopeIndex !== index);
 }
 
+/** 切换考核范围类型 */
 function handleScopeTypeChange(scope: HrmPerformancePlanScope) {
   const replacement = createScope(scope.type);
   const index = model.value.indexOf(scope);
@@ -68,10 +72,12 @@ function handleScopeTypeChange(scope: HrmPerformancePlanScope) {
   }
 }
 
+/** 切换员工类型 */
 function handleEmployTypeChange(scope: HrmPerformancePlanScope) {
   scope.employeeStatuses = [];
 }
 
+/** 获取员工状态选项 */
 function getEmployeeStatusOptions(employType?: number) {
   if (employType === HrmEmployeeType.INFORMAL) {
     const labelMap: Record<number, string> = {

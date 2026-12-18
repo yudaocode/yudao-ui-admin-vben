@@ -40,6 +40,7 @@ const [DetailModal, detailModalApi] = useVbenModal({
   },
 });
 
+/** 查看工资明细 */
 async function openDetail(row: HrmSalaryMonthEmployeeRecordRespVO) {
   detail.value = row;
   detailModalApi.open();

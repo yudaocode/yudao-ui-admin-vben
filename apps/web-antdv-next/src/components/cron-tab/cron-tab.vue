@@ -550,6 +550,7 @@ function set() {
   }
 }
 
+/** 拼接 cron 表达式并回传 */
 function submit() {
   const year = value_year.value ? ` ${value_year.value}` : '';
   defaultValue.value = `${value_second.value} ${value_minute.value} ${

@@ -86,6 +86,7 @@ watch(
   { immediate: true },
 );
 
+/** 按排序比较模板明细 */
 function compareOption(
   first: HrmSalarySlipTemplateOptionVO,
   second: HrmSalarySlipTemplateOptionVO,
@@ -93,12 +94,14 @@ function compareOption(
   return (first.sort || 0) - (second.sort || 0);
 }
 
+/** 获取下一个排序值 */
 function getNextSort() {
   return (
     Math.max(0, ...(props.modelValue || []).map((item) => item.sort || 0)) + 1
   );
 }
 
+/** 添加分类 */
 function addCategory() {
   const codes = (props.modelValue || [])
     .map((item) => item.code)
@@ -115,6 +118,7 @@ function addCategory() {
   ]);
 }
 
+/** 删除模板明细 */
 function removeOption(option: HrmSalarySlipTemplateOptionVO) {
   emit(
     'update:modelValue',
@@ -130,6 +134,7 @@ function removeOption(option: HrmSalarySlipTemplateOptionVO) {
   emit('remove', option);
 }
 
+/** 切换明细显示 */
 function handleVisibleChange(
   option: HrmSalarySlipTemplateOptionVO,
   visible: boolean,
@@ -138,6 +143,7 @@ function handleVisibleChange(
   emit('update:modelValue', [...(props.modelValue || [])]);
 }
 
+/** 移动模板明细 */
 function moveOption(option: HrmSalarySlipTemplateOptionVO, offset: number) {
   const siblings = getSiblingOptions(option);
   const target = siblings[siblings.indexOf(option) + offset];
@@ -150,6 +156,7 @@ function moveOption(option: HrmSalarySlipTemplateOptionVO, offset: number) {
   emit('update:modelValue', [...(props.modelValue || [])]);
 }
 
+/** 获取同级模板明细 */
 function getSiblingOptions(option: HrmSalarySlipTemplateOptionVO) {
   return (props.modelValue || [])
     .filter((item) =>
@@ -161,15 +168,18 @@ function getSiblingOptions(option: HrmSalarySlipTemplateOptionVO) {
     .toSorted(compareOption);
 }
 
+/** 是否为同级第一项 */
 function isFirstOption(option: HrmSalarySlipTemplateOptionVO) {
   return getSiblingOptions(option)[0] === option;
 }
 
+/** 是否为同级最后一项 */
 function isLastOption(option: HrmSalarySlipTemplateOptionVO) {
   const siblings = getSiblingOptions(option);
   return siblings[siblings.length - 1] === option;
 }
 
+/** 校验模板明细 */
 function validate() {
   if (displayOptions.value.some((item) => !item.name?.trim())) {
     return '模板明细名称不能为空';
@@ -194,6 +204,7 @@ function validate() {
   }
 }
 
+/** 获取规范化后的模板明细 */
 function getNormalizedOptions() {
   return displayOptions.value.map((item, index) => ({
     ...item,

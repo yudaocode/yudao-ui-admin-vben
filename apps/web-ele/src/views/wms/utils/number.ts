@@ -14,6 +14,7 @@ function isNullOrUndefined(value: unknown) {
   return value === null || value === undefined;
 }
 
+/** 转为有限小数，空值或非法值返回 undefined */
 function toFiniteDecimal(value: DecimalValue) {
   if (isNullOrUndefined(value)) {
     return undefined;
@@ -28,6 +29,7 @@ function toFiniteDecimal(value: DecimalValue) {
   return decimalValue;
 }
 
+/** 累加列表中的小数值，忽略空值 */
 function sumDecimal<T>(list: T[], getter: (item: T) => DecimalValue) {
   let sum = 0;
   for (const item of list) {

@@ -46,6 +46,7 @@ const [Modal, modalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 只读时查看任务，编辑时打开节点配置 */
 function nodeClick() {
   if (readonly) {
     if (tasks && tasks.value) {
@@ -65,6 +66,7 @@ function nodeClick() {
   }
 }
 
+/** 删除当前节点 */
 function deleteNode() {
   emits('update:flowNode', currentNode.value.childNode);
 }

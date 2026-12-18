@@ -31,6 +31,7 @@ const [NoSalaryModal, noSalaryModalApi] = useVbenModal({
   title: '未设置薪资档案的员工',
 });
 
+/** 刷新算薪准备情况 */
 async function refresh() {
   if (!props.monthRecordId) {
     readiness.value = undefined;

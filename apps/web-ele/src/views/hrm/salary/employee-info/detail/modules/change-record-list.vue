@@ -41,6 +41,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmSalaryChangeRecordRespVO>,
 });
 
+/** 加载调薪记录 */
 async function getList() {
   gridApi.setLoading(true);
   try {
@@ -51,6 +52,7 @@ async function getList() {
   }
 }
 
+/** 是否可编辑该调薪记录 */
 function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
   if (record.recordType !== HrmSalaryRecordType.FIXED) {
     return record.status !== HrmSalaryChangeRecordStatus.EFFECTIVE;
@@ -62,6 +64,7 @@ function canEditRecord(record: HrmSalaryChangeRecordRespVO) {
   );
 }
 
+/** 取消调薪记录 */
 async function handleCancel(recordId?: number) {
   if (!recordId) {
     return;
@@ -72,6 +75,7 @@ async function handleCancel(recordId?: number) {
   emit('change');
 }
 
+/** 删除调薪记录 */
 async function handleDelete(recordId?: number) {
   if (!recordId) {
     return;

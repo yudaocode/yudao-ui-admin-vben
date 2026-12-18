@@ -86,6 +86,7 @@ const getDropdownList = computed((): any[] => {
     });
 });
 
+/** 转换气泡确认框属性 */
 function getPopConfirmProps(attrs: PopConfirm) {
   const originAttrs: any = attrs;
   delete originAttrs.icon;
@@ -100,6 +101,7 @@ function getPopConfirmProps(attrs: PopConfirm) {
   return originAttrs;
 }
 
+/** 获取按钮属性 */
 function getButtonProps(action: ActionItem) {
   const res = {
     type: action.type || 'primary',
@@ -109,6 +111,7 @@ function getButtonProps(action: ActionItem) {
   return res;
 }
 
+/** 处理下拉菜单点击 */
 async function handleMenuClick(command: any) {
   const action = getDropdownList.value[command];
   // 下拉菜单点击后会收起，其中的 ElPopconfirm 会失去定位元素，因此改用确认框

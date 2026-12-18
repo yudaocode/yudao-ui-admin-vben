@@ -54,10 +54,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmInsuranceMonthRecordRespVO>,
 });
 
+/** 加载最近一期月度社保表 */
 async function loadLatestRecord() {
   latestRecord.value = await getLastInsuranceMonthRecord();
 }
 
+/** 查看月度社保详情 */
 function openDetail(id?: number) {
   if (!id) {
     return;
@@ -68,6 +70,7 @@ function openDetail(id?: number) {
   });
 }
 
+/** 新建月度社保表 */
 function handleCreate() {
   if (!latestRecord.value) {
     firstMonthModalApi.open();
@@ -76,12 +79,14 @@ function handleCreate() {
   handleCreateNext();
 }
 
+/** 首月社保创建成功后刷新 */
 async function handleCreateFirstSuccess(year: number) {
   await gridApi.formApi.setFieldValue('year', String(year));
   await loadLatestRecord();
   await gridApi.formApi.submit();
 }
 
+/** 新建次月社保 */
 async function handleCreateNext() {
   try {
     await confirm({
@@ -99,6 +104,7 @@ async function handleCreateNext() {
   }
 }
 
+/** 删除月度社保表 */
 async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
   if (!row.id) {
     return;
@@ -109,6 +115,7 @@ async function handleDelete(row: HrmInsuranceMonthRecordRespVO) {
   await gridApi.query();
 }
 
+/** 是否为最近一期未归档记录 */
 function isLatestEditableRecord(row: HrmInsuranceMonthRecordRespVO) {
   return (
     row.id === latestRecord.value?.id &&

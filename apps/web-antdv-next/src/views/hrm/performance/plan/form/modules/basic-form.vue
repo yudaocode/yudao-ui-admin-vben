@@ -37,6 +37,7 @@ const customDateRangeValue = computed({
   },
 });
 
+/** 切换考核周期类型 */
 function handleCycleTypeChange() {
   model.value.cycle = '';
   model.value.quarter =

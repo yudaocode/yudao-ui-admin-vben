@@ -20,6 +20,7 @@ const sharedNow = ref(Date.now());
 let sharedTickTimer: null | number = null;
 let subscriberCount = 0;
 
+/** 订阅共享的当前时间计时器 */
 function subscribeNowTick(): void {
   subscriberCount++;
   if (!sharedTickTimer) {
@@ -29,6 +30,7 @@ function subscribeNowTick(): void {
   }
 }
 
+/** 取消订阅，无订阅者时停止计时器 */
 function unsubscribeNowTick(): void {
   subscriberCount--;
   if (subscriberCount <= 0) {

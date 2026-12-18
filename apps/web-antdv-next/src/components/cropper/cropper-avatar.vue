@@ -66,10 +66,12 @@ function handleUploadSuccess(result: CropperChangeResult) {
   emit('change', result);
 }
 
+/** 打开裁剪弹窗 */
 function open() {
   modalApi.open();
 }
 
+/** 关闭裁剪弹窗 */
 function close() {
   modalApi.close();
 }

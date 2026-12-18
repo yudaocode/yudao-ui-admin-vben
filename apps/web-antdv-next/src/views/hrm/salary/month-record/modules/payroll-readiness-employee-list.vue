@@ -27,6 +27,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmSalaryPayrollReadinessEmployee>,
 });
 
+/** 刷新员工列表 */
 async function refreshData() {
   await nextTick();
   await gridApi.grid.reloadData(props.list || []);

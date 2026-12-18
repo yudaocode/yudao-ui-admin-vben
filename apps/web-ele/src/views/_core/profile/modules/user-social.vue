@@ -48,6 +48,7 @@ const allBindList = computed<any[]>(() => {
   });
 });
 
+/** 社交平台绑定列表的字段 */
 function useGridColumns(): VxeTableGridOptions['columns'] {
   return [
     {

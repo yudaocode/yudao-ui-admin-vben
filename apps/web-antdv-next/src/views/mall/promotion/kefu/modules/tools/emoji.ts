@@ -58,6 +58,7 @@ export interface Emoji {
   url: string;
 }
 
+/** 表情列表与文本中的表情替换 */
 export function useEmoji() {
   const emojiPathList = ref<any[]>([]);
 

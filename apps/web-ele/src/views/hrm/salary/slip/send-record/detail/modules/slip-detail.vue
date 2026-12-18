@@ -19,6 +19,7 @@ defineOptions({ name: 'HrmSalarySlipDetail' });
 
 const detail = ref<HrmSalarySlipRespVO>({});
 
+/** 获取薪资项行的唯一键 */
 function getOptionRowKey(option: HrmSalarySlipOptionRespVO) {
   return option.code === undefined
     ? `category-${option.sort}`

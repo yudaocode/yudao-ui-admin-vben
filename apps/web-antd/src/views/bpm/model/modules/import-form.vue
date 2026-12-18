@@ -41,6 +41,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 校验并解析流程模型 JSON 文件 */
 async function beforeUpload(uploadFile: File) {
   if (!uploadFile.name.toLowerCase().endsWith('.json')) {
     message.error('仅支持上传 JSON 格式的流程模型文件');
@@ -60,6 +61,7 @@ async function beforeUpload(uploadFile: File) {
   }
 }
 
+/** 重置导入表单 */
 function resetForm() {
   file.value = undefined;
   fileList.value = [];

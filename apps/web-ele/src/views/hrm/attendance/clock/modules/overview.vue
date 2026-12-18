@@ -32,6 +32,7 @@ const [DailyDetailModal, dailyDetailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 查询打卡概况分页 */
 async function queryOverview(
   { page }: { page: { currentPage: number; pageSize: number } },
   formValues: Record<string, unknown>,
@@ -59,6 +60,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmAttendanceMonthDailyOverviewRespVO>,
 });
 
+/** 导出打卡概况 */
 async function handleExport() {
   try {
     await confirm({
@@ -79,6 +81,7 @@ async function handleExport() {
   }
 }
 
+/** 获取指定日期的打卡概况 */
 function getDailyOverview(
   row: HrmAttendanceMonthDailyOverviewRespVO,
   field: number | string,
@@ -86,6 +89,7 @@ function getDailyOverview(
   return row.dailyClockMap?.[String(field)];
 }
 
+/** 打开每日打卡详情弹窗 */
 function openDailyDetail(
   row: HrmAttendanceMonthDailyOverviewRespVO,
   field: number | string,

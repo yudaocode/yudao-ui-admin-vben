@@ -904,6 +904,7 @@ async function handleKick() {
   } catch {}
 }
 
+/** 删除消息 */
 async function handleDelete() {
   const conversation = conversationStore.activeConversation;
   if (!conversation) {

@@ -43,6 +43,7 @@ function salaryNegotiable() {
   return !!props.values?.salaryNegotiable;
 }
 
+/** 切换薪资面议 */
 async function handleNegotiableChange(checked: boolean | number | string) {
   const next = !!checked;
   await props.formApi?.setFieldValue('salaryNegotiable', next);

@@ -129,11 +129,13 @@ const durationUnits = [
 const durationCustom = ref({ Y: '', M: '', D: '', H: '', m: '', S: '' });
 const isoDuration = ref('');
 
+/** 设置间隔时长的单位值 */
 function setDuration(key, val) {
   durationCustom.value[key] = !val || Number.isNaN(val) ? '' : val;
   updateDurationStr();
 }
 
+/** 生成间隔时长的 ISO 8601 字符串 */
 function updateDurationStr() {
   let str = 'P';
   str += durationCustom.value.Y ? `${durationCustom.value.Y}Y` : '';
@@ -150,6 +152,7 @@ function updateDurationStr() {
   updateIsoStr();
 }
 
+/** 生成循环的 ISO 8601 字符串 */
 function updateIsoStr() {
   let str = `R${repeat.value}`;
   if (isoDate.value) {

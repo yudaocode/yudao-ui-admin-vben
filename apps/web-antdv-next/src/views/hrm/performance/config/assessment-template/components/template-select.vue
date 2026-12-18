@@ -27,6 +27,7 @@ const modelValue = defineModel<number>();
 
 const options = ref<{ label: string; value: number }[]>([]);
 
+/** 加载考核模板选项 */
 async function loadOptions() {
   const list = await getPerformanceAssessmentTemplateSimpleList();
   options.value = list.map((item) => ({
@@ -38,6 +39,7 @@ async function loadOptions() {
   }
 }
 
+/** 补充已选模板选项 */
 async function ensureSelectedOption(id: number) {
   if (options.value.some((item) => item.value === id)) {
     return;

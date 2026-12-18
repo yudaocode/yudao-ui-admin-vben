@@ -50,6 +50,7 @@ const formSchema = computed((): VbenFormSchema[] => {
   ];
 });
 
+/** 修改密码成功后提示 */
 function handleSubmit() {
   ElMessage.success('密码修改成功');
 }

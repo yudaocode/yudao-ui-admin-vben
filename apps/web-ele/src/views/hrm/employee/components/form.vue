@@ -64,6 +64,7 @@ const modalTitle = computed(() => {
   return '编辑员工';
 });
 
+/** 是否显示该字段 */
 function isFieldVisible(name: string) {
   if (formType.value === 'update') {
     return true;
@@ -138,6 +139,7 @@ async function handleTypeChange(values: HrmEmployeeRespVO) {
   }
 }
 
+/** 加载新增员工的字段配置 */
 async function loadCreateFieldConfig() {
   const [activeFields, pendingEntryFields] = await Promise.all([
     getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
@@ -153,6 +155,7 @@ async function loadCreateFieldConfig() {
   };
 }
 
+/** 构建提交数据 */
 function buildSubmitData(values: HrmEmployeeRespVO) {
   if (formType.value === 'update') {
     return values;

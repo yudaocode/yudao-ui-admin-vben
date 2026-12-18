@@ -22,6 +22,7 @@ const { hasAccessByCodes } = useAccess();
 const loading = ref(false);
 const quitInfo = ref<HrmEmployeeQuitInfoRespVO>();
 
+/** 加载离职信息 */
 async function getQuitInfo() {
   loading.value = true;
   try {

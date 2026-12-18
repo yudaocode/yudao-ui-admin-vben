@@ -70,6 +70,7 @@ const formSchema = computed((): VbenFormSchema[] => {
   ];
 });
 
+/** 提交个人基本资料 */
 async function handleSubmit(values: Recordable<any>) {
   try {
     profileBaseSettingRef.value?.getFormApi().setLoading(true);

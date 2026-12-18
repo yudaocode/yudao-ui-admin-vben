@@ -50,6 +50,7 @@ const syncToSalary = computed({
   },
 });
 
+/** 切换考核结果模板 */
 function handleResultTemplateChange(resultTemplateId?: number) {
   const resultTemplate = props.resultTemplateList.find(
     (t) => t.id === resultTemplateId,
@@ -62,6 +63,7 @@ function handleResultTemplateChange(resultTemplateId?: number) {
     : { name: '', levels: [] };
 }
 
+/** 校验结果等级 */
 function validate() {
   return resultLevelFormRef.value?.validate();
 }

@@ -37,6 +37,7 @@ const selectValue = computed({
   set: (value) => emit('update:modelValue', value),
 });
 
+/** 加载个税方案选项 */
 async function loadOptions() {
   loading.value = true;
   try {
@@ -50,6 +51,7 @@ async function loadOptions() {
   }
 }
 
+/** 通知选中的个税方案 */
 function handleChange(value: unknown) {
   emit(
     'change',

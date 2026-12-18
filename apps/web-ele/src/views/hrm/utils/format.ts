@@ -88,6 +88,7 @@ export function formatHrmAttendanceShiftDuration(
   return `${Math.floor(duration / 60)} 小时 ${duration % 60} 分钟`;
 }
 
+/** 计算时间段分钟数，结束不晚于开始时按跨天计算 */
 function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
   if (!startTime || !endTime) {
     return 0;

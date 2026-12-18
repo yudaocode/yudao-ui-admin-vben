@@ -18,6 +18,7 @@ const props = defineProps<{ id: string }>();
 const loading = ref(false);
 const leave = ref<HrmAttendanceLeaveRespVO>();
 
+/** 加载请假详情 */
 async function loadLeave() {
   const id = parseId(props.id);
   if (!id) {

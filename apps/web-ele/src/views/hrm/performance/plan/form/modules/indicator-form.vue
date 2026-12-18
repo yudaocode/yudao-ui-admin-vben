@@ -31,6 +31,7 @@ const assessmentConfig = computed({
   },
 });
 
+/** 切换考核模板 */
 async function handleAssessmentTemplateChange(templateId?: number) {
   model.value.assessmentConfig = createDefaultAssessmentConfig();
   if (!templateId) {
@@ -48,6 +49,7 @@ async function handleAssessmentTemplateChange(templateId?: number) {
   }
 }
 
+/** 校验考核指标 */
 function validate() {
   return (
     Boolean(model.value.assessmentTemplateId) &&

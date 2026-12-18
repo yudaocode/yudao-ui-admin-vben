@@ -22,6 +22,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 加载员工社保信息 */
 async function load() {
   loading.value = true;
   try {
@@ -31,6 +32,7 @@ async function load() {
   }
 }
 
+/** 编辑员工社保信息 */
 function openForm() {
   formModalApi
     .setData({ employeeId: props.employeeId, row: info.value })

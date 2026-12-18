@@ -42,6 +42,7 @@ watch(
   },
 );
 
+/** 提交空数据时的占位文字 */
 function commitPlaceholder() {
   emit('change', { emptyPlaceholderText: placeholderDraft.value });
 }

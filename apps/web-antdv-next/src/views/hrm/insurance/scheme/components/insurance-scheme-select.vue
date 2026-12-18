@@ -46,6 +46,7 @@ const options = computed(() =>
     })),
 );
 
+/** 通知选中的参保方案 */
 function handleChange(value: number | undefined) {
   emit(
     'change',
@@ -53,6 +54,7 @@ function handleChange(value: number | undefined) {
   );
 }
 
+/** 加载参保方案列表 */
 async function loadSchemeList() {
   loading.value = true;
   try {

@@ -28,6 +28,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 });
 
+/** 打开地图选点弹窗 */
 async function openMap() {
   const values = await formApi.getValues();
   mapDialogRef.value?.open(
@@ -36,6 +37,7 @@ async function openMap() {
   );
 }
 
+/** 回填地图选点结果 */
 async function handleMapConfirm(data: {
   address: string;
   latitude: string;

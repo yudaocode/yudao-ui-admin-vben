@@ -165,6 +165,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 同步所选薪资项 */
 function handleSelectedCodesChange(codes: number[]) {
   templateOptions.value = templateOptions.value.filter(
     (item) =>
@@ -201,6 +202,7 @@ function handleSelectedCodesChange(codes: number[]) {
   });
 }
 
+/** 补充薪资项分类 */
 function ensureSalaryOptionCategory(categoryCode: number) {
   if (
     !categoryCode ||
@@ -225,6 +227,7 @@ function ensureSalaryOptionCategory(categoryCode: number) {
   });
 }
 
+/** 移除模板明细 */
 function handleOptionRemove(option: HrmSalarySlipTemplateOptionVO) {
   if (
     option.type === HrmSalarySlipTemplateOptionType.ITEM &&
@@ -236,6 +239,7 @@ function handleOptionRemove(option: HrmSalarySlipTemplateOptionVO) {
   }
 }
 
+/** 获取下一个排序值 */
 function getNextSort() {
   return (
     Math.max(0, ...templateOptions.value.map((item) => item.sort || 0)) + 1

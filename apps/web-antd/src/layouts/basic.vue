@@ -201,6 +201,7 @@ async function handleTenantChange(tenant: Pick<TenantRespVO, 'id' | 'name'>) {
 
 let unreadCountTimer: ReturnType<typeof setInterval> | undefined; // 未读数量轮询定时器
 
+/** 点击通知：有链接时跳转 */
 function handleClick(item: NotificationItem) {
   // 如果通知项有链接，点击时跳转
   if (item.link) {
@@ -208,6 +209,7 @@ function handleClick(item: NotificationItem) {
   }
 }
 
+/** 跳转通知链接：外链新窗口打开，站内按路由跳转 */
 function navigateTo(
   link: string,
   query?: Record<string, any>,

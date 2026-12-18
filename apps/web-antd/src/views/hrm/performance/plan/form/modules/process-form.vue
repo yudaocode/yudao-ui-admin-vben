@@ -106,6 +106,7 @@ const [ReviewGrid, reviewGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 创建默认处理人 */
 function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.DEPT_LEADER,
@@ -113,6 +114,7 @@ function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   };
 }
 
+/** 切换指标制定方式 */
 function handleQuotaSettingChange() {
   if (
     model.value.quotaSettingType === HrmPerformanceQuotaSettingType.EMPLOYEE
@@ -122,6 +124,7 @@ function handleQuotaSettingChange() {
   clearTargetConfirmation();
 }
 
+/** 切换目标确认 */
 function handleTargetConfirmationChange(checked: boolean | number | string) {
   const enabled = checked === true;
   model.value.targetConfirmation = enabled;
@@ -130,6 +133,7 @@ function handleTargetConfirmationChange(checked: boolean | number | string) {
     : undefined;
 }
 
+/** 切换目标确认人类型 */
 function handleTargetConfirmerTypeChange() {
   const stage = model.value.targetConfirmationStage;
   if (!stage) {
@@ -143,11 +147,13 @@ function handleTargetConfirmerTypeChange() {
   stage.employeeId = undefined;
 }
 
+/** 清除目标确认设置 */
 function clearTargetConfirmation() {
   model.value.targetConfirmation = false;
   model.value.targetConfirmationStage = undefined;
 }
 
+/** 添加评分阶段 */
 function addReviewStage(raterType: number) {
   model.value.reviewStages = [
     ...(model.value.reviewStages || []),
@@ -169,12 +175,14 @@ function addReviewStage(raterType: number) {
   ];
 }
 
+/** 删除评分阶段 */
 function removeReviewStage(index: number) {
   model.value.reviewStages = (model.value.reviewStages || []).filter(
     (_, stageIndex) => stageIndex !== index,
   );
 }
 
+/** 切换评分人类型 */
 function handleRaterTypeChange(stage: HrmPerformancePlanReviewStage) {
   if (!stage.rater) {
     return;

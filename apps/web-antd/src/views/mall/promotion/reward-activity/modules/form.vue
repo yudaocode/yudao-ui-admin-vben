@@ -39,6 +39,7 @@ type RewardActivityFormData = Partial<RewardActivitySaveReqVO> & {
   startAndEndTime?: any[];
 };
 
+/** 创建表单默认值 */
 function createDefaultFormData(): RewardActivityFormData {
   return {
     conditionType: PromotionConditionTypeEnum.PRICE.type,

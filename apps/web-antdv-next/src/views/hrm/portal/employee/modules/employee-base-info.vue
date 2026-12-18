@@ -72,6 +72,7 @@ const employeeReminder = computed(() =>
     : '您的编辑权限已被管理员关闭，如有问题，请联系公司管理员。',
 );
 
+/** 创建表格配置 */
 function createGridOptions(columns: any) {
   return {
     border: true,

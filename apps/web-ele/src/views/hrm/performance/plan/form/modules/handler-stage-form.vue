@@ -38,6 +38,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 创建默认处理人 */
 function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   return {
     type: HrmPerformanceRaterType.SUPERIOR,
@@ -45,10 +46,12 @@ function createDefaultHandlerStage(): HrmPerformancePlanHandlerStage {
   };
 }
 
+/** 添加处理人 */
 function addStage() {
   model.value = [...(model.value || []), createDefaultHandlerStage()];
 }
 
+/** 删除处理人 */
 function removeStage(index: number) {
   if ((model.value?.length || 0) <= 1) {
     return;
@@ -56,6 +59,7 @@ function removeStage(index: number) {
   model.value = model.value.filter((_, stageIndex) => stageIndex !== index);
 }
 
+/** 切换处理人类型 */
 function handleHandlerTypeChange(stage: HrmPerformancePlanHandlerStage) {
   stage.level =
     stage.type === HrmPerformanceRaterType.SUPERIOR ||

@@ -77,6 +77,7 @@ const httpRequest: UploadProps['httpRequest'] = (options) =>
     );
   });
 
+/** 上传成功后设置草稿封面 */
 function onUploadSuccess(res: MpMaterialUploadRespVO) {
   // 重置上传文件的表单
   fileList.value = [];

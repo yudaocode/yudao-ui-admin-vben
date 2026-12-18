@@ -48,6 +48,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 校验并解析流程模型 JSON 文件 */
 async function handleChange(uploadFile: UploadFile) {
   if (!uploadFile.raw) {
     return;
@@ -68,11 +69,13 @@ async function handleChange(uploadFile: UploadFile) {
   }
 }
 
+/** 清空已选文件 */
 function resetFile() {
   file.value = undefined;
   fileList.value = [];
 }
 
+/** 重置导入表单 */
 function resetForm() {
   resetFile();
   formData.key = '';

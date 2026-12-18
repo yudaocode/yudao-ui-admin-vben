@@ -22,6 +22,7 @@ const units = [
 const custom = ref({ Y: '', M: '', D: '', H: '', m: '', S: '' });
 const isoString = ref('');
 
+/** 设置时长单位值 */
 function setUnit(key, val) {
   if (!val || Number.isNaN(val)) {
     custom.value[key] = '';
@@ -31,6 +32,7 @@ function setUnit(key, val) {
   updateIsoString();
 }
 
+/** 生成 ISO 8601 时长字符串 */
 function updateIsoString() {
   let str = 'P';
   if (custom.value.Y) {

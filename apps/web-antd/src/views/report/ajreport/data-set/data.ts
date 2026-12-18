@@ -61,9 +61,11 @@ function getHttpHeaderError(value: null | string | undefined) {
   }
 }
 
+/** 是否 SQL 数据集 */
 const isSql = (values: Record<string, any>) =>
   values.type === AJ_DATA_SET_TYPE.SQL;
 
+/** 是否按字段填写的 HTTP 数据集 */
 const isHttpFields = (values: Record<string, any>) =>
   values.type === AJ_DATA_SET_TYPE.HTTP && !values.httpRawMode;
 

@@ -50,6 +50,7 @@ watch(
   { immediate: true },
 );
 
+/** 添加考核指标 */
 function addQuota() {
   modelValue.value = [
     ...modelValue.value,
@@ -64,6 +65,7 @@ function addQuota() {
   ];
 }
 
+/** 删除考核指标 */
 function removeQuota(row: HrmPerformanceAssessmentTemplateQuota) {
   modelValue.value = modelValue.value.filter((item) => item !== row);
 }

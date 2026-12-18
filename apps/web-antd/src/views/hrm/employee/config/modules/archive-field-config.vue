@@ -29,6 +29,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<HrmEmployeeFieldConfigRespVO>,
 });
 
+/** 加载档案字段配置 */
 async function getList() {
   gridApi.setLoading(true);
   try {
@@ -39,18 +40,21 @@ async function getList() {
   }
 }
 
+/** 切换字段显示 */
 function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO) {
   if (!field.visible) {
     field.editable = false;
   }
 }
 
+/** 切换字段可编辑 */
 function handleEditableChange(field: HrmEmployeeFieldConfigRespVO) {
   if (field.editable) {
     field.visible = true;
   }
 }
 
+/** 保存档案字段配置 */
 async function submitForm() {
   await saveEmployeeArchiveFieldConfig({
     fields: list.value.map(({ name, visible, editable }) => ({

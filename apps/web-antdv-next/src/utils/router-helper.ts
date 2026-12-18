@@ -25,6 +25,7 @@ export function registerComponent(componentPath: string) {
   return key ? defineAsyncComponent(modules[key] as any) : undefined;
 }
 
+/** 获取去掉 matched 的原始路由 */
 export const getRawRoute = (
   route: RouteLocationNormalized,
 ): RouteLocationNormalized => {

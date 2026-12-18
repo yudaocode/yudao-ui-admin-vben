@@ -5,6 +5,7 @@ import {
   makeRequiredRule,
 } from '#/components/form-create/helpers';
 
+/** 文件上传组件的表单设计器规则 */
 export function useUploadFileRule() {
   const label = '文件上传';
   const name = 'FileUpload';

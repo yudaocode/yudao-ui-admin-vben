@@ -15,6 +15,7 @@ import {
   formatHrmYearMonth,
 } from '#/views/hrm/utils';
 
+/** 操作列字段 */
 function actionColumn(): NonNullable<VxeTableGridOptions['columns']>[number] {
   return {
     title: '操作',

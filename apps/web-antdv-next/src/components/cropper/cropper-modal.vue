@@ -51,6 +51,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 设置弹窗加载状态 */
 function modalLoading(loading: boolean) {
   modalApi.setState({ confirmLoading: loading, loading });
 }
@@ -79,10 +80,12 @@ function handleBeforeUpload(file: File) {
   return false;
 }
 
+/** 裁剪结束时更新预览图 */
 function handleCropend({ imgBase64 }: CropendResult) {
   previewSource.value = imgBase64;
 }
 
+/** 保存裁剪器实例并结束加载 */
 function handleReady(cropperInstance: Cropper) {
   cropper.value = cropperInstance;
   modalLoading(false);
@@ -94,6 +97,7 @@ function handleCropendError() {
   modalLoading(false);
 }
 
+/** 执行工具栏操作 */
 function handlerToolbar(event: string, arg?: number) {
   if (!cropper.value) {
     return;

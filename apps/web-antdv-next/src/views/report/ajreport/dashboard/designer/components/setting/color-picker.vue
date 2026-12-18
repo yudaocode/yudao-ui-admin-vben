@@ -67,6 +67,7 @@ function formatRgba(color: Color) {
   return `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(2))})`;
 }
 
+/** 取色完成后提交颜色 */
 function handlePickerComplete(color: Color) {
   changeColor(formatRgba(color));
 }

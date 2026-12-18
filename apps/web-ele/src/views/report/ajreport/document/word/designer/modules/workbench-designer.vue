@@ -398,6 +398,7 @@ function insertToken(token: string) {
   }
 }
 
+/** 插入选中的占位符 */
 function handleInsertMenu(command: number | string) {
   insertToken(String(command));
 }

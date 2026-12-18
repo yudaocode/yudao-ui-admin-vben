@@ -29,6 +29,7 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 加载工资卡 */
 async function load() {
   loading.value = true;
   try {
@@ -38,12 +39,14 @@ async function load() {
   }
 }
 
+/** 编辑工资卡 */
 function openForm() {
   formModalApi
     .setData({ employeeId: props.employeeId, row: salaryCard.value })
     .open();
 }
 
+/** 删除工资卡 */
 async function handleDelete() {
   await deleteEmployeeSalaryCard(props.employeeId);
   ElMessage.success('工资卡删除成功');

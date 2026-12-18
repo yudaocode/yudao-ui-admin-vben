@@ -100,6 +100,7 @@ const [OptionGrid, optionGridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<any>,
 });
 
+/** 创建批量调薪默认表单数据 */
 function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   return {
     employeeIds: [],
@@ -112,10 +113,12 @@ function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateListReqVO {
   };
 }
 
+/** 是否为待生效调薪 */
 function isPendingChange() {
   return dayjs(Number(formData.value.effectTime)).isAfter(dayjs(), 'day');
 }
 
+/** 禁用早于最早生效日期的日期 */
 function disabledEffectDate(current: Dayjs) {
   return (
     !!minEffectDate.value && current.isBefore(dayjs(minEffectDate.value), 'day')

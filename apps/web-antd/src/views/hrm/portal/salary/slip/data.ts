@@ -85,6 +85,7 @@ export function buildSalarySlipRow(slip: HrmPortalSalarySlipRespVO) {
   return row;
 }
 
+/** 构建工资条薪资项列 */
 function buildSalarySlipOptionColumn(
   option: HrmPortalSalarySlipOptionRespVO,
 ): NonNullable<VxeTableGridOptions['columns']>[number] {

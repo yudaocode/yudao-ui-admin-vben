@@ -52,15 +52,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
+/** 查询薪资项列表 */
 async function queryOptions() {
   sourceOptions.value = await getSalaryOptionList();
   return filterSalaryOptions(sourceOptions.value, activeTab.value);
 }
 
+/** 获取分类下未启用的标准项 */
 function getInactiveStandardOptions(category: HrmSalaryOptionRespVO) {
   return getInactiveSalaryStandardOptions(sourceOptions.value, category);
 }
 
+/** 更新薪资项启用状态 */
 async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
   try {
     await updateSalaryOptionEnabled(option.id, option.enabled);
@@ -70,6 +73,7 @@ async function handleUpdateEnabled(option: HrmSalaryOptionRespVO) {
   }
 }
 
+/** 更新薪资项显示状态 */
 async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
   try {
     await updateSalaryOptionVisible(option.id, option.visible);
@@ -79,6 +83,7 @@ async function handleUpdateVisible(option: HrmSalaryOptionRespVO) {
   }
 }
 
+/** 同步标准薪资项 */
 async function handleSync() {
   await syncSalaryOption();
   message.success(
@@ -87,6 +92,7 @@ async function handleSync() {
   await gridApi.query();
 }
 
+/** 添加薪资项 */
 async function handleAddOption(
   command: number | string,
   category: HrmSalaryOptionRespVO,
@@ -106,6 +112,7 @@ async function handleAddOption(
   await gridApi.query();
 }
 
+/** 删除薪资项 */
 async function handleDelete(option: HrmSalaryOptionRespVO) {
   await (option.templateId
     ? updateSalaryOptionEnabled(option.id, false)
@@ -114,6 +121,7 @@ async function handleDelete(option: HrmSalaryOptionRespVO) {
   await gridApi.query();
 }
 
+/** 切换薪资项分类 */
 async function handleTabChange() {
   gridApi.setGridOptions({ columns: useGridColumns(activeTab.value) });
   await gridApi.query();

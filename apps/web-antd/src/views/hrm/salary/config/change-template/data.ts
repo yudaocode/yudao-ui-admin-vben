@@ -37,6 +37,7 @@ export function useFormSchema(): VbenFormSchema[] {
   ];
 }
 
+/** 列表的字段 */
 export function useGridColumns(): VxeGridProps['columns'] {
   return [
     { field: 'name', title: '模板名称', minWidth: 180 },

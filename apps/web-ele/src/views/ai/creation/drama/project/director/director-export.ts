@@ -69,6 +69,7 @@ export async function exportDirectorVideo(
   }
 }
 
+/** 导出指定帧的画面 */
 export async function exportDirectorFrame(
   doc: DirectorDocument,
   frame: number,

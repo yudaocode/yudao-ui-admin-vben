@@ -88,6 +88,7 @@ const [Modal, modalApi] = useVbenModal({
   title: '核算工资表',
 });
 
+/** 追加上传文件 */
 function appendFile(
   formData: FormData,
   field: string,
@@ -99,11 +100,13 @@ function appendFile(
   }
 }
 
+/** 加载计薪人数 */
 async function getPayrollEmployeeCount() {
   const readiness = await getSalaryPayrollReadiness(currentRecord.value?.id);
   payrollEmployeeCount.value = readiness.payrollEmployeeCount || 0;
 }
 
+/** 下载导入模板 */
 async function downloadTemplate(
   type: 'additionalDeduction' | 'attendance' | 'cumulativeTax',
 ) {

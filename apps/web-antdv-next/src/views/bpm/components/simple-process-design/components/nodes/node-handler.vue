@@ -39,6 +39,7 @@ const emits = defineEmits<{
 const popoverShow = ref(false);
 const readonly = inject<boolean>('readonly'); // 是否只读
 
+/** 在当前节点后添加指定类型的节点 */
 function addNode(type: number) {
   // 校验：条件分支、包容分支后面，不允许直接添加并行分支
   if (

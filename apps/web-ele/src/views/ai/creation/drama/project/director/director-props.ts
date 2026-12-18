@@ -3,6 +3,7 @@ import type { DirectorObject } from './director';
 // AI 短剧 3D 导演：场景道具的三维模型，以及随时间轴变化的效果
 import * as T from 'three';
 
+/** 创建网格部件并加到父节点 */
 function part(
   parent: T.Object3D,
   geometry: T.BufferGeometry,
@@ -19,6 +20,7 @@ function part(
   return item;
 }
 
+/** 按对象类型创建道具白模 */
 export function createDirectorProp(object: DirectorObject): T.Group {
   const mat = new T.MeshStandardMaterial({
     color: object.color,

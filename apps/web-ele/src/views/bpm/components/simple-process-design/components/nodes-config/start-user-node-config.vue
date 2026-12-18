@@ -50,6 +50,7 @@ const {
   getFieldsPermission,
 } = useFormFieldsPermission(BpmFieldPermissionType.WRITE);
 
+/** 按编号拼接用户昵称 */
 function getUserNicknames(userIds: number[]): string {
   if (!userIds || userIds.length === 0) {
     return '';
@@ -64,6 +65,7 @@ function getUserNicknames(userIds: number[]): string {
   return nicknames.join(',');
 }
 
+/** 按编号拼接部门名称 */
 function getDeptNames(deptIds: number[]): string {
   if (!deptIds || deptIds.length === 0) {
     return '';

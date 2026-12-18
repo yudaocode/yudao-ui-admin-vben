@@ -132,6 +132,7 @@ export function applySubFormsPermission(
   });
 }
 
+/** 按字段权限设置单个子表单的子字段 */
 function applySubFormPermission(
   rule: Record<string, any>,
   fieldsPermission: Record<string, string>,
