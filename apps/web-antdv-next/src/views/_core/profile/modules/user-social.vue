@@ -165,9 +165,7 @@ async function bindSocial() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  bindSocial();
-});
+onMounted(bindSocial);
 </script>
 
 <template>

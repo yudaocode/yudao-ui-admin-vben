@@ -45,7 +45,9 @@ async function createLoginQrcode() {
     clearTimeout(pollTimer);
   };
   const fail = () => {
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     stopPolling();
     loading.value = false;
     error.value = ticket.value
@@ -62,7 +64,9 @@ async function createLoginQrcode() {
       return;
     }
     const created = await createQrcode();
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     ticket.value = created;
     loading.value = false;
     const poll = async () => {
@@ -71,7 +75,9 @@ async function createLoginQrcode() {
           qrcodeId: created.qrcodeId,
           secret: created.secret,
         });
-        if (stopped) return;
+        if (stopped) {
+          return;
+        }
         if (result.status === AuthQrcodeStatusEnum.WAITING) {
           pollTimer = setTimeout(poll, 2000);
           return;

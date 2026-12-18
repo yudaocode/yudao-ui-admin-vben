@@ -32,7 +32,9 @@ const loginRef = ref<InstanceType<typeof AuthenticationCodeLogin>>();
 /** 获取租户列表，并默认选中 */
 const tenantList = ref<TenantRespVO[]>([]); // 租户列表
 async function fetchTenantList() {
-  if (!tenantEnable) return;
+  if (!tenantEnable) {
+    return;
+  }
   try {
     // 获取租户列表、域名对应租户
     const websiteTenantPromise = getTenantByWebsite(window.location.hostname);
@@ -124,7 +126,9 @@ const formSchema = computed((): VbenFormSchema[] => {
           loading.value = true;
           try {
             const formApi = loginRef.value?.getFormApi();
-            if (!formApi) throw new Error('表单未准备好');
+            if (!formApi) {
+              throw new Error('表单未准备好');
+            }
             if (tenantEnable) {
               await formApi.validateField('tenantId');
               const { tenantId } = await formApi.getValues();
@@ -139,7 +143,9 @@ const formSchema = computed((): VbenFormSchema[] => {
             // 验证手机号
             await formApi.validateField('mobile');
             const isMobileValid = await formApi.isFieldValid('mobile');
-            if (!isMobileValid) throw new Error('请输入有效的手机号码');
+            if (!isMobileValid) {
+              throw new Error('请输入有效的手机号码');
+            }
 
             // 发送验证码
             const { mobile } = await formApi.getValues();

@@ -31,7 +31,9 @@ const loading = ref(false); // 表单是否提交中
 /** 初始化授权信息 */
 async function init() {
   // 防止在没有登录的情况下循环弹窗
-  if (query.client_id === undefined) return;
+  if (query.client_id === undefined) {
+    return;
+  }
   // 解析参数
   // 例如说【自动授权不通过】：client_id=default&redirect_uri=https%3A%2F%2Fwww.iocoder.cn&response_type=code&scope=user.read%20user.write
   // 例如说【自动授权通过】：client_id=default&redirect_uri=https%3A%2F%2Fwww.iocoder.cn&response_type=code&scope=user.read
@@ -97,7 +99,9 @@ async function handleSubmit(approved: boolean) {
   loading.value = true;
   try {
     const data = await doAuthorize(false, checkedScopes, uncheckedScopes);
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     // 跳转授权成功后的回调地址
     location.href = data;
   } finally {
