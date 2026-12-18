@@ -1,0 +1,428 @@
+<!-- 发起流程的表单 -->
+<script lang="ts" setup>
+import type { BpmProcessDefinitionRespVO } from '#/api/bpm/definition';
+import type { BpmApprovalDetailActivityNode } from '#/api/bpm/process-instance';
+
+import { computed, nextTick, ref, watch } from 'vue';
+
+import {
+  BpmCandidateStrategyEnum,
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmModelType,
+  BpmNodeIdEnum,
+} from '@vben/constants';
+import { useTabs } from '@vben/hooks';
+import { IconifyIcon } from '@vben/icons';
+
+import formCreate from '@form-create/antdv-next';
+import {
+  Button,
+  Card,
+  Col,
+  message,
+  Row,
+  Space,
+  TabPane,
+  Tabs,
+} from 'antdv-next';
+
+import { getProcessDefinition } from '#/api/bpm/definition';
+import {
+  createProcessInstance,
+  getApprovalDetail as getApprovalDetailApi,
+} from '#/api/bpm/process-instance';
+import {
+  decodeFields,
+  setPreviewConfAndFields,
+} from '#/components/form-create';
+import { useFormCreate } from '#/plugins/form-create';
+import { router } from '#/router';
+import {
+  applySubFormsPermission,
+  hasSubForm,
+  isSubFieldPermissionField,
+} from '#/views/bpm/components/simple-process-design/utils';
+import {
+  ProcessInstanceBpmnViewer,
+  ProcessInstanceSimpleViewer,
+  ProcessInstanceTimeline,
+} from '#/views/bpm/process-instance/components';
+
+/** 流程表单数据 */
+interface ProcessFormData {
+  rule: any[];
+  option: Record<string, any>;
+  value: Record<string, any>;
+}
+
+/** 发起人自选审批人的任务 */
+interface UserTask {
+  id: number;
+  name: string;
+}
+
+defineOptions({ name: 'BpmProcessInstanceCreateForm' });
+
+const props = defineProps<{
+  selectProcessDefinition: Record<string, any>;
+}>();
+
+const emit = defineEmits<{ cancel: [] }>();
+
+useFormCreate(); // 按需安装 form-create，需在渲染表单之前
+const { closeCurrentTab } = useTabs();
+
+const title = computed(
+  () => `流程表单 - ${props.selectProcessDefinition.name}`,
+);
+
+const detailForm = ref<ProcessFormData>({
+  rule: [],
+  option: {},
+  value: {},
+});
+const fApi = ref<any>();
+let subFormsPermission: string | undefined; // 已写入表单规则的字段权限（子表单的子字段权限）
+
+const startUserSelectTasks = ref<UserTask[]>([]);
+const startUserSelectAssignees = ref<Record<string, number[]>>({});
+const tempStartUserSelectAssignees = ref<Record<string, number[]>>({});
+
+const bpmnXML = ref('');
+const simpleJson = ref<string | undefined>(undefined);
+
+const activeTab = ref('form');
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
+const processInstanceStartLoading = ref(false);
+
+/** 提交表单 */
+async function submitForm() {
+  if (!fApi.value || !props.selectProcessDefinition) {
+    return;
+  }
+  // 校验表单
+  await fApi.value.validate();
+  // 校验指定审批人
+  if (startUserSelectTasks.value?.length > 0) {
+    for (const userTask of startUserSelectTasks.value) {
+      const assignees = startUserSelectAssignees.value[userTask.id];
+      if (Array.isArray(assignees) && assignees.length === 0) {
+        message.warning(`请选择${userTask.name}的候选人`);
+        return;
+      }
+    }
+  }
+
+  processInstanceStartLoading.value = true;
+  try {
+    // 提交请求
+    await createProcessInstance({
+      processDefinitionId: props.selectProcessDefinition.id,
+      variables: detailForm.value.value,
+      startUserSelectAssignees: startUserSelectAssignees.value,
+    });
+    // 关闭并提示
+    message.success('发起流程成功');
+    await closeCurrentTab();
+    await router.push({ name: 'BpmProcessInstanceMy' });
+  } finally {
+    processInstanceStartLoading.value = false;
+  }
+}
+
+/** 设置表单信息、获取流程图数据 */
+async function initProcessInfo(row: any, formVariables?: any) {
+  // 重置指定审批人
+  startUserSelectTasks.value = [];
+  startUserSelectAssignees.value = {};
+
+  // 情况一：流程表单
+  if (row.formType === BpmModelFormType.NORMAL) {
+    // 设置表单
+    // 注意：需要从 formVariables 中，移除不在 row.formFields 的值。
+    // 原因是：后端返回的 formVariables 里面，会有一些非表单的信息。例如说，某个流程节点的审批人。
+    //        这样，就可能导致一个流程被审批不通过后，重新发起时，会直接后端报错！！！
+
+    const allowedFields = collectFormFields(decodeFields(row.formFields));
+
+    // 过滤掉不允许的字段
+    if (formVariables) {
+      for (const key in formVariables) {
+        if (!allowedFields.has(key)) {
+          Reflect.deleteProperty(formVariables, key);
+        }
+      }
+    }
+
+    setPreviewConfAndFields(
+      detailForm,
+      row.formConf,
+      row.formFields,
+      formVariables,
+    );
+    subFormsPermission = undefined;
+
+    // 在配置中禁用 form-create 自带的提交和重置按钮
+    detailForm.value.option = {
+      ...detailForm.value.option,
+      submitBtn: false,
+      resetBtn: false,
+    };
+
+    await nextTick();
+
+    // 获取流程审批信息,当再次发起时，流程审批节点要根据原始表单参数预测出来
+    await getApprovalDetail({
+      id: row.id,
+      processVariablesStr: JSON.stringify(formVariables),
+    });
+
+    // 加载流程图
+    const processDefinitionDetail: BpmProcessDefinitionRespVO =
+      await getProcessDefinition(row.id);
+    if (processDefinitionDetail) {
+      bpmnXML.value = processDefinitionDetail.bpmnXml || '';
+      simpleJson.value = processDefinitionDetail.simpleModel;
+    }
+    // 情况二：业务表单
+  } else if (row.formCustomCreatePath) {
+    // 这里暂时无需加载流程图，因为跳出到另外个 Tab；
+    await router.push({
+      path: row.formCustomCreatePath,
+    });
+  }
+}
+
+/** 预测流程节点会因为输入的参数值而产生新的预测结果值，所以需重新预测一次 */
+watch(
+  () => detailForm.value.value,
+  (newValue) => {
+    if (newValue && Object.keys(newValue).length > 0) {
+      // 记录之前的节点审批人
+      tempStartUserSelectAssignees.value = startUserSelectAssignees.value;
+      startUserSelectAssignees.value = {};
+      // 加载最新的审批详情
+      getApprovalDetail({
+        id: props.selectProcessDefinition.id,
+        processVariablesStr: JSON.stringify(newValue), // 解决 GET 无法传递对象的问题，后端 String 再转 JSON
+      });
+    }
+  },
+  {
+    deep: true,
+  },
+);
+
+/** 加载审批详情 */
+async function getApprovalDetail(row: {
+  id: string;
+  processVariablesStr: string;
+}) {
+  const data = await getApprovalDetailApi({
+    processDefinitionId: row.id,
+    activityId: BpmNodeIdEnum.START_USER_NODE_ID,
+    processVariablesStr: row.processVariablesStr,
+  });
+  if (!data) {
+    message.error('查询不到审批详情信息！');
+    return;
+  }
+
+  // 获取审批节点
+  activityNodes.value = data.activityNodes;
+
+  // 获取发起人自选的任务
+  startUserSelectTasks.value = (data.activityNodes?.filter(
+    (node) =>
+      BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy,
+  ) || []) as unknown as UserTask[];
+
+  // 恢复之前的选择审批人
+  if (startUserSelectTasks.value.length > 0) {
+    for (const node of startUserSelectTasks.value) {
+      const tempAssignees = tempStartUserSelectAssignees.value[node.id];
+      startUserSelectAssignees.value[node.id] = tempAssignees?.length
+        ? tempAssignees
+        : [];
+    }
+  }
+
+  // 设置表单字段权限
+  const formFieldsPermission = data.formFieldsPermission;
+  if (formFieldsPermission) {
+    await setSubFormsPermission(formFieldsPermission);
+    Object.entries(formFieldsPermission)
+      .filter(([field]) => !isSubFieldPermissionField(field)) // 子表单的子字段权限，已写入规则
+      .forEach(([field, permission]) => {
+        setFieldPermission(field, permission as string);
+      });
+  }
+}
+
+/** 设置子表单的子字段权限：需要写入规则后重新渲染表单，所以仅在权限变化时设置 */
+async function setSubFormsPermission(
+  formFieldsPermission: Record<string, string>,
+) {
+  const permission = JSON.stringify(formFieldsPermission);
+  if (permission === subFormsPermission || !hasSubForm(detailForm.value.rule)) {
+    return;
+  }
+  subFormsPermission = permission;
+  const rule = decodeFields(props.selectProcessDefinition.formFields);
+  applySubFormsPermission(rule, formFieldsPermission);
+  detailForm.value.rule = rule;
+  await nextTick();
+}
+
+/** 收集布局和条件规则中的字段，不额外挂载临时表单 */
+function collectFormFields(
+  rules: Record<string, any>[],
+  fields = new Set<string>(),
+): Set<string> {
+  for (const rule of rules) {
+    if (!rule || typeof rule !== 'object') {
+      continue;
+    }
+    if (typeof rule.field === 'string') {
+      fields.add(rule.field);
+    }
+    if (Array.isArray(rule.children)) {
+      collectFormFields(rule.children, fields);
+    }
+    for (const control of rule.control ?? []) {
+      if (Array.isArray(control.rule)) {
+        collectFormFields(control.rule, fields);
+      }
+    }
+  }
+  return fields;
+}
+
+/** 设置表单权限 */
+function setFieldPermission(field: string, permission: string) {
+  if (permission === BpmFieldPermissionType.READ) {
+    fApi.value?.disabled(true, field);
+    const rule = fApi.value?.getRule(field);
+    if (rule) {
+      rule.$required = false;
+      rule.validate = [];
+    }
+  }
+  if (permission === BpmFieldPermissionType.WRITE) {
+    fApi.value?.disabled(false, field);
+  }
+  if (permission === BpmFieldPermissionType.NONE) {
+    fApi.value?.hidden(true, field);
+  }
+}
+
+/** 取消发起审批 */
+function handleCancel() {
+  emit('cancel');
+}
+
+/** 确认发起人自选的审批人 */
+function selectUserConfirm(activityId: string, userList: any[]) {
+  if (!activityId || !Array.isArray(userList)) {
+    return;
+  }
+  startUserSelectAssignees.value[activityId] = userList.map((item) => item.id);
+}
+
+defineExpose({ initProcessInfo });
+</script>
+
+<template>
+  <Card
+    :title="title"
+    class="h-full overflow-hidden"
+    :styles="{
+      body: {
+        height: 'calc(100% - 112px)',
+        paddingTop: '12px',
+        overflowY: 'auto',
+      },
+    }"
+  >
+    <template #extra>
+      <Space wrap>
+        <Button plain type="default" @click="handleCancel">
+          <IconifyIcon icon="lucide:arrow-left" />&nbsp; 返回
+        </Button>
+      </Space>
+    </template>
+
+    <Tabs
+      v-model:active-key="activeTab"
+      class="flex flex-1 flex-col overflow-hidden"
+    >
+      <TabPane tab="表单填写" key="form">
+        <Row :gutter="[48, 16]" class="pt-4">
+          <Col
+            :xs="24"
+            :sm="24"
+            :md="18"
+            :lg="18"
+            :xl="18"
+            class="flex-1 overflow-auto"
+          >
+            <form-create
+              v-if="detailForm.rule.length > 0"
+              :rule="detailForm.rule"
+              v-model:api="fApi"
+              v-model="detailForm.value"
+              :option="detailForm.option"
+              @submit="submitForm"
+            />
+          </Col>
+          <Col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
+            <ProcessInstanceTimeline
+              :activity-nodes="activityNodes"
+              :show-status-icon="false"
+              @select-user-confirm="selectUserConfirm"
+            />
+          </Col>
+        </Row>
+      </TabPane>
+      <TabPane
+        tab="流程图"
+        key="flow"
+        class="flex flex-1 overflow-hidden"
+        :force-render="true"
+      >
+        <div class="h-full w-full">
+          <!-- BPMN 流程图预览 -->
+          <ProcessInstanceBpmnViewer
+            :bpmn-xml="bpmnXML"
+            v-if="BpmModelType.BPMN === selectProcessDefinition.modelType"
+          />
+          <ProcessInstanceSimpleViewer
+            :simple-json="simpleJson"
+            v-if="BpmModelType.SIMPLE === selectProcessDefinition.modelType"
+          />
+        </div>
+      </TabPane>
+    </Tabs>
+
+    <template #actions>
+      <template v-if="activeTab === 'form'">
+        <Space wrap class="flex w-full justify-center">
+          <Button
+            plain
+            type="primary"
+            @click="submitForm"
+            :loading="processInstanceStartLoading"
+          >
+            <IconifyIcon icon="lucide:check" />
+            发起
+          </Button>
+          <Button plain type="default" @click="handleCancel">
+            <IconifyIcon icon="lucide:x" />
+            取消
+          </Button>
+        </Space>
+      </template>
+    </template>
+  </Card>
+</template>

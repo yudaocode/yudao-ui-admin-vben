@@ -1,0 +1,521 @@
+<!-- 流程实例详情页 -->
+<script lang="ts" setup>
+import type {
+  BpmApprovalDetailActivityNode,
+  BpmProcessInstanceRespVO,
+} from '#/api/bpm/process-instance';
+import type { UserSimpleRespVO } from '#/api/system/user';
+
+import { nextTick, onMounted, ref, shallowRef, watch } from 'vue';
+
+import { useAccess } from '@vben/access';
+import { Page, useVbenModal } from '@vben/common-ui';
+import {
+  BpmFieldPermissionType,
+  BpmModelFormType,
+  BpmModelType,
+  BpmTaskStatusEnum,
+  DICT_TYPE,
+} from '@vben/constants';
+import { useTabs } from '@vben/hooks';
+import {
+  IconifyIcon,
+  SvgBpmApproveIcon,
+  SvgBpmCancelIcon,
+  SvgBpmRejectIcon,
+  SvgBpmRunningIcon,
+} from '@vben/icons';
+import { formatDateTime } from '@vben/utils';
+
+import {
+  Avatar,
+  Button,
+  Card,
+  Col,
+  message,
+  Row,
+  TabPane,
+  Tabs,
+} from 'antdv-next';
+
+import {
+  getApprovalDetail as getApprovalDetailApi,
+  getProcessInstanceBpmnModelView,
+} from '#/api/bpm/process-instance';
+import { resubmitTask } from '#/api/bpm/task';
+import { getSimpleUserList } from '#/api/system/user';
+import { DictTag } from '#/components/dict-tag';
+import { setPreviewConfAndFields } from '#/components/form-create';
+import { useFormCreate } from '#/plugins/form-create';
+import { router } from '#/router';
+import { registerComponent } from '#/utils';
+import {
+  applySubFormsPermission,
+  hasSubForm,
+  isSubFieldPermissionField,
+} from '#/views/bpm/components/simple-process-design/utils';
+import {
+  ProcessInstanceBpmnViewer,
+  ProcessInstanceSimpleViewer,
+  ProcessInstanceTimeline,
+} from '#/views/bpm/process-instance/components';
+
+import BpmProcessInstanceCommentList from './modules/comment-list.vue';
+import ProcessInstanceOperationButton from './modules/operation-button.vue';
+import ProcessPrint from './modules/process-print.vue';
+import BpmProcessInstanceTaskList from './modules/task-list.vue';
+
+defineOptions({ name: 'BpmProcessInstanceDetail' });
+
+const props = defineProps<{
+  activityId?: string; // 流程活动编号，用于抄送查看
+  id: string; // 流程实例的编号
+  taskId?: string; // 任务编号
+}>();
+
+useFormCreate(); // 按需安装 form-create，需在渲染表单之前
+
+const { hasAccessByCodes } = useAccess();
+const { closeCurrentTab } = useTabs();
+
+const loading = ref(false);
+const revisionTaskId = ref<string>(); // 退回修改中的任务编号：当前用户是修改人时，由后端返回
+const revisionId = ref<string>(); // 退回修改的批次编号：重新提交时传递，避免过期的页面提交
+const resubmitLoading = ref(false);
+
+const processInstanceLoading = ref(false);
+const processInstance = ref<BpmProcessInstanceRespVO>();
+const processDefinition = ref<any>({});
+const processModelView = ref<any>({});
+const operationButtonRef =
+  ref<InstanceType<typeof ProcessInstanceOperationButton>>();
+const activeTab = ref('form');
+const commentListRef =
+  ref<InstanceType<typeof BpmProcessInstanceCommentList>>();
+const taskListRef = ref<InstanceType<typeof BpmProcessInstanceTaskList>>();
+const auditIconsMap: {
+  [key: string]:
+    | typeof SvgBpmApproveIcon
+    | typeof SvgBpmCancelIcon
+    | typeof SvgBpmRejectIcon
+    | typeof SvgBpmRunningIcon;
+} = {
+  [BpmTaskStatusEnum.RUNNING]: SvgBpmRunningIcon,
+  [BpmTaskStatusEnum.APPROVE]: SvgBpmApproveIcon,
+  [BpmTaskStatusEnum.REJECT]: SvgBpmRejectIcon,
+  [BpmTaskStatusEnum.CANCEL]: SvgBpmCancelIcon,
+  [BpmTaskStatusEnum.APPROVING]: SvgBpmApproveIcon,
+  [BpmTaskStatusEnum.RETURN]: SvgBpmRejectIcon,
+  [BpmTaskStatusEnum.WAIT]: SvgBpmRunningIcon,
+};
+const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]);
+const userOptions = ref<UserSimpleRespVO[]>([]);
+
+const fApi = ref<any>();
+const detailForm = ref({
+  rule: [],
+  option: {},
+  value: {},
+}); // 流程实例的表单详情
+const writableFields: Array<string> = []; // 表单可以编辑的字段
+const fieldsPermission = ref<Record<string, string>>(); // 表单字段权限，打印时沿用
+const BusinessFormComponent = shallowRef<any>(null); // 业务表单的异步组件
+
+/** 加载流程实例详情 */
+async function getDetail() {
+  await getApprovalDetail();
+  await getProcessModelView();
+}
+
+/** 加载审批详情 */
+async function getApprovalDetail() {
+  processInstanceLoading.value = true;
+  try {
+    const param = {
+      processInstanceId: props.id,
+      activityId: props.activityId,
+      taskId: props.taskId,
+    };
+    const data = await getApprovalDetailApi(param);
+    if (!data) {
+      message.error('查询不到审批详情信息！');
+      return;
+    }
+    if (!data.processDefinition || !data.processInstance) {
+      message.error('查询不到流程信息！');
+      return;
+    }
+
+    processInstance.value = data.processInstance;
+    processDefinition.value = data.processDefinition;
+    revisionTaskId.value = data.revisionTaskId;
+    revisionId.value = data.revisionId;
+
+    // 设置表单信息
+    if (processDefinition.value.formType === BpmModelFormType.NORMAL) {
+      // 获取表单字段权限
+      const formFieldsPermission = data.formFieldsPermission;
+      fieldsPermission.value = formFieldsPermission;
+      // 清空可编辑字段为空
+      writableFields.splice(0);
+      // 子表单的子字段权限需要在渲染前写入规则，所以包含子表单时，重新设置表单
+      if (
+        detailForm.value.rule?.length > 0 &&
+        !hasSubForm(detailForm.value.rule)
+      ) {
+        // 避免刷新 form-create 显示不了
+        detailForm.value.value = processInstance.value.formVariables;
+      } else {
+        setPreviewConfAndFields(
+          detailForm,
+          processDefinition.value.formConf,
+          processDefinition.value.formFields,
+          processInstance.value.formVariables,
+        );
+        applySubFormsPermission(detailForm.value.rule, formFieldsPermission);
+      }
+      await nextTick();
+      fApi.value?.btn.show(false);
+      fApi.value?.resetBtn.show(false);
+      fApi.value?.disabled(true);
+      // 设置表单字段权限
+      if (formFieldsPermission) {
+        Object.entries(formFieldsPermission)
+          .filter(([field]) => !isSubFieldPermissionField(field)) // 子表单的子字段权限，已写入规则
+          .forEach(([field, permission]) => {
+            setFieldPermission(field, permission);
+          });
+      }
+    } else {
+      // 注意：data.processDefinition.formCustomViewPath 是组件的全路径，例如说：/crm/contract/detail/index.vue
+      BusinessFormComponent.value = registerComponent(
+        data?.processDefinition?.formCustomViewPath || '',
+      );
+    }
+
+    // 获取审批节点，显示 Timeline 的数据
+    activityNodes.value = data.activityNodes;
+
+    // 获取待办任务显示操作按钮
+    operationButtonRef.value?.loadTodoTask(data.todoTask);
+  } catch {
+    // 不阻断流程图和用户选项的加载
+  } finally {
+    processInstanceLoading.value = false;
+  }
+}
+
+/** 加载流程模型视图 */
+async function getProcessModelView() {
+  if (BpmModelType.BPMN === processDefinition.value?.modelType) {
+    // 重置，解决 BPMN 流程图刷新不会重新渲染问题
+    processModelView.value = {
+      bpmnXml: '',
+    };
+  }
+  const data = await getProcessInstanceBpmnModelView(props.id);
+  if (data) {
+    processModelView.value = data;
+  }
+}
+
+/** 设置表单权限 */
+function setFieldPermission(field: string, permission: string) {
+  if (permission === BpmFieldPermissionType.READ) {
+    fApi.value?.disabled(true, field);
+  }
+  if (permission === BpmFieldPermissionType.WRITE) {
+    fApi.value?.disabled(false, field);
+    // 加入可以编辑的字段。子字段全部隐藏的子表单已经隐藏，不加入，避免提交看不到的值
+    if (!fApi.value?.getRule(field)?.hidden) {
+      writableFields.push(field);
+    }
+  }
+  if (permission === BpmFieldPermissionType.NONE) {
+    fApi.value?.hidden(true, field);
+  }
+}
+
+/** 操作成功后刷新 */
+function refresh() {
+  getDetail();
+  commentListRef.value?.getList();
+}
+
+/** 退回修改后，重新提交 */
+async function handleResubmit() {
+  if (!revisionTaskId.value) {
+    return;
+  }
+  // 校验表单
+  try {
+    await fApi.value?.validate();
+  } catch {
+    message.warning('表单校验不通过，请先完善表单!!');
+    return;
+  }
+  resubmitLoading.value = true;
+  try {
+    // 只提交可编辑的字段，后端会按退回目标节点的表单字段权限校验
+    const variables: Record<string, any> = {};
+    writableFields.forEach((field) => {
+      variables[field] = fApi.value?.getValue(field);
+    });
+    await resubmitTask({
+      taskId: revisionTaskId.value,
+      revisionId: revisionId.value!,
+      variables,
+    });
+    message.success('重新提交成功，等待审批人继续审批');
+    // 只有待办权限的修改人，提交后不能再查看该流程详情，所以关闭当前页，回到待办列表
+    if (!hasAccessByCodes(['bpm:process-instance:query'])) {
+      await closeCurrentTab();
+      await router.push({ name: 'BpmTodoTask' });
+      return;
+    }
+    // 刷新后，后端不再返回 revisionTaskId，切换回普通的操作栏
+    refresh();
+  } finally {
+    resubmitLoading.value = false;
+  }
+}
+
+const [PrintModal, printModalApi] = useVbenModal({
+  connectedComponent: ProcessPrint,
+  destroyOnClose: true,
+});
+
+/** 打开打印对话框 */
+function handlePrint() {
+  printModalApi
+    .setData({
+      processInstanceId: props.id,
+      fieldsPermission: fieldsPermission.value,
+    })
+    .open();
+}
+
+/** 监听 Tab 切换，当切换到 "record" 标签时刷新任务列表 */
+watch(
+  () => activeTab.value,
+  async (newVal) => {
+    if (newVal === 'record') {
+      // 如果切换到流转记录标签，刷新任务列表
+      await nextTick();
+      taskListRef.value?.refresh();
+    } else if (newVal === 'comment') {
+      // 如果切换到流程评论标签，刷新评论列表
+      await nextTick();
+      commentListRef.value?.getList();
+    }
+  },
+);
+
+/** 初始化 */
+onMounted(async () => {
+  try {
+    loading.value = true;
+    await getDetail();
+    userOptions.value = await getSimpleUserList();
+  } finally {
+    loading.value = false;
+  }
+});
+</script>
+
+<template>
+  <Page auto-content-height v-loading="loading">
+    <Card
+      class="flex h-full flex-col"
+      :styles="{
+        body: { flex: 1, overflowY: 'hidden', paddingTop: '12px' },
+      }"
+    >
+      <template #title>
+        <div class="flex items-center gap-4">
+          <span class="text-gray-500">编号：{{ id }}</span>
+          <IconifyIcon
+            icon="lucide:printer"
+            class="cursor-pointer hover:text-primary"
+            @click="handlePrint"
+          />
+        </div>
+      </template>
+
+      <div class="flex h-full flex-col">
+        <!-- 流程基本信息 -->
+        <div class="flex flex-col gap-2">
+          <div class="mb-2.5 flex h-10 items-center gap-5">
+            <div class="mb-1 text-2xl font-bold">
+              {{ processInstance?.name }}
+            </div>
+            <DictTag
+              v-if="processInstance?.status"
+              :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS"
+              :value="processInstance.status"
+            />
+          </div>
+
+          <div class="mb-2.5 flex h-12 items-center gap-5 text-sm">
+            <div
+              class="flex items-center gap-2 rounded-3xl bg-gray-100 px-2.5 py-1 dark:bg-gray-600"
+            >
+              <Avatar
+                :size="28"
+                v-if="processInstance?.startUser?.avatar"
+                :src="processInstance?.startUser?.avatar"
+              />
+              <Avatar
+                :size="28"
+                v-else-if="processInstance?.startUser?.nickname"
+              >
+                {{ processInstance?.startUser?.nickname.substring(0, 1) }}
+              </Avatar>
+              <span class="text-sm">
+                {{ processInstance?.startUser?.nickname }}
+              </span>
+            </div>
+            <div class="text-gray-500">
+              {{ formatDateTime(processInstance?.startTime) }} 提交
+            </div>
+          </div>
+
+          <component
+            v-if="processInstance?.status"
+            :is="auditIconsMap[processInstance?.status]"
+            class="absolute right-5 top-2.5 size-36"
+          />
+        </div>
+
+        <!-- 流程操作 -->
+        <div class="flex h-full flex-1 flex-col">
+          <Tabs v-model:active-key="activeTab">
+            <TabPane tab="审批详情" key="form" class="pb-20 pr-3">
+              <Row :gutter="[48, 24]">
+                <Col :xs="24" :sm="24" :md="18" :lg="18" :xl="16">
+                  <!-- 流程表单 -->
+                  <div
+                    v-if="
+                      processDefinition?.formType === BpmModelFormType.NORMAL
+                    "
+                  >
+                    <form-create
+                      v-model="detailForm.value"
+                      v-model:api="fApi"
+                      :option="detailForm.option"
+                      :rule="detailForm.rule"
+                    />
+                  </div>
+                  <div
+                    v-else-if="
+                      processDefinition?.formType === BpmModelFormType.CUSTOM
+                    "
+                  >
+                    <BusinessFormComponent :id="processInstance?.businessKey" />
+                  </div>
+                </Col>
+                <Col :xs="24" :sm="24" :md="6" :lg="6" :xl="8">
+                  <div class="mt-4">
+                    <ProcessInstanceTimeline :activity-nodes="activityNodes" />
+                  </div>
+                </Col>
+              </Row>
+            </TabPane>
+            <TabPane
+              tab="流程图"
+              key="diagram"
+              class="pb-20 pr-3"
+              :force-render="true"
+            >
+              <ProcessInstanceSimpleViewer
+                v-show="
+                  processDefinition.modelType &&
+                  processDefinition.modelType === BpmModelType.SIMPLE
+                "
+                :loading="processInstanceLoading"
+                :model-view="processModelView"
+              />
+              <ProcessInstanceBpmnViewer
+                v-show="
+                  processDefinition.modelType &&
+                  processDefinition.modelType === BpmModelType.BPMN
+                "
+                :loading="processInstanceLoading"
+                :model-view="processModelView"
+              />
+            </TabPane>
+            <TabPane tab="流转记录" key="record" class="pb-20 pr-3">
+              <BpmProcessInstanceTaskList
+                ref="taskListRef"
+                :loading="processInstanceLoading"
+                :id="id"
+              />
+            </TabPane>
+            <TabPane tab="流程评论" key="comment" class="pr-3">
+              <BpmProcessInstanceCommentList
+                ref="commentListRef"
+                :loading="processInstanceLoading"
+                :id="id"
+              />
+            </TabPane>
+          </Tabs>
+        </div>
+      </div>
+
+      <template #actions>
+        <div class="px-4">
+          <ProcessInstanceOperationButton
+            v-show="!revisionTaskId"
+            ref="operationButtonRef"
+            :process-instance="processInstance"
+            :process-definition="processDefinition"
+            :user-options="userOptions"
+            :normal-form="detailForm"
+            :normal-form-api="fApi"
+            :writable-fields="writableFields"
+            @success="refresh"
+          />
+          <!-- 退回修改：当前用户是修改人时，修改表单后重新提交 -->
+          <div
+            v-if="
+              revisionTaskId &&
+              hasAccessByCodes([
+                'bpm:task:update',
+                'bpm:process-instance:query',
+              ])
+            "
+            class="flex h-[50px] items-center"
+          >
+            <Button
+              type="primary"
+              :loading="resubmitLoading"
+              @click="handleResubmit"
+            >
+              <IconifyIcon icon="lucide:send" />
+              重新提交
+            </Button>
+          </div>
+        </div>
+      </template>
+    </Card>
+    <!-- 打印对话框 -->
+    <PrintModal />
+  </Page>
+</template>
+
+<style lang="scss" scoped>
+:deep(.ant-tabs) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .ant-tabs-body {
+    height: 100%;
+  }
+}
+
+:deep(.ant-tabs-content) {
+  height: 100%;
+  overflow-y: auto;
+}
+</style>
