@@ -86,7 +86,6 @@ async function handleFormSuccess() {
   emit('changed');
 }
 
-/** 监听工作项变化并刷新工时汇总 */
 watch(
   () => props.workItemId,
   () => gridApi.query(),
