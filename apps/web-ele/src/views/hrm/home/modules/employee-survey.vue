@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import dayjs from 'dayjs';
 import { ElCard } from 'element-plus';
@@ -21,9 +22,10 @@ const props = defineProps<{
 const router = useRouter();
 const { hasAccessByCodes } = useAccess();
 const canQueryEmployee = hasAccessByCodes(['hrm:employee:query']);
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')}-${dayjs()
-  .endOf('month')
-  .format('YYYY.MM.DD')}`;
+const currentMonthRange = `${formatDateWithPattern(dayjs().startOf('month'), 'YYYY.MM.DD')} 至 ${formatDateWithPattern(
+  dayjs().endOf('month'),
+  'YYYY.MM.DD',
+)}`;
 
 const surveyItems = computed(() => [
   {

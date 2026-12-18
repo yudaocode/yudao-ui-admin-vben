@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
-import { download, formatDate } from '@vben/utils';
+import { download, formatDate, formatDateWithPattern } from '@vben/utils';
 
 import { Button, Card, DatePicker, Spin } from 'ant-design-vue';
 import dayjs from 'dayjs';
@@ -41,8 +41,8 @@ const leaveListRef = ref<InstanceType<typeof AttendanceLeaveList>>();
 
 const attendanceCycle = computed(() => {
   const month = selectedMonth.value;
-  return `${formatDate(month.toDate(), 'MM')}月01日 至 ${formatDate(month.toDate(), 'MM')}月${formatDate(
-    month.endOf('month').toDate(),
+  return `${formatDateWithPattern(month, 'MM')}月01日 至 ${formatDateWithPattern(month, 'MM')}月${formatDateWithPattern(
+    month.endOf('month'),
     'DD',
   )}日`;
 });

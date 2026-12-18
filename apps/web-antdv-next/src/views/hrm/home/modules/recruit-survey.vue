@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { HrmRecruitCandidateStatus } from '@vben/constants';
+import { formatDateWithPattern } from '@vben/utils';
 
 import { Card } from 'antdv-next';
 import dayjs from 'dayjs';
@@ -24,7 +25,8 @@ const canQueryRecruitPost = hasAccessByCodes(['hrm:recruit:post:query']);
 const canQueryRecruitCandidate = hasAccessByCodes([
   'hrm:recruit:candidate:query',
 ]);
-const recruitRange = `${dayjs().subtract(6, 'month').format('YYYY.MM.DD')}-${dayjs().format(
+const recruitRange = `${formatDateWithPattern(dayjs().subtract(6, 'month'), 'YYYY.MM.DD')} 至 ${formatDateWithPattern(
+  dayjs(),
   'YYYY.MM.DD',
 )}`;
 
