@@ -84,7 +84,7 @@ watch(
   { immediate: true },
 );
 
-/** 在组件卸载时清理 */
+/** 卸载 */
 onBeforeUnmount(() => {
   modeler.value = null;
   // 清理全局实例
