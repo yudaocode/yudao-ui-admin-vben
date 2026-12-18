@@ -1,3 +1,4 @@
+<!-- AI 音乐：修改名称与封面 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 
@@ -11,7 +12,6 @@ import { $t } from '#/locales';
 
 import { useEditFormSchema } from '../data';
 
-/** AI 音乐：修改名称与封面 */
 defineOptions({ name: 'AiMusicEditForm' });
 
 const emit = defineEmits<{ success: [] }>();

@@ -1,3 +1,4 @@
+<!-- AI 语音生成管理：详情弹窗；只查看，不提供再次生成 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai/creation/speech';
 
@@ -14,7 +15,6 @@ import { canPlaySpeech, downloadSpeech } from '#/views/ai/utils';
 
 import { useDetailSchema } from '../data';
 
-/** AI 语音生成管理：详情弹窗；只查看，不提供再次生成 */
 defineOptions({ name: 'AiSpeechDetail' });
 
 const detailData = ref<AiSpeechRespVO>();

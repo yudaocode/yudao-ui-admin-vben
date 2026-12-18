@@ -31,7 +31,6 @@ import { getSimpleWorkflowList } from '#/api/ai/workflow';
 import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
 
-/** AI Agent 编排台的能力预览 */
 defineOptions({ name: 'AiAgentArchitecture' });
 
 const props = defineProps<{ agent: Partial<AiAgentSaveReqVO> }>();

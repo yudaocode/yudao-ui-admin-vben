@@ -1,3 +1,4 @@
+<!-- AI 工作流：运行图回放。只读展示本次运行使用的图，按节点运行状态着色，未执行的节点置灰 -->
 <script lang="ts" setup>
 import { computed } from 'vue';
 
@@ -23,7 +24,6 @@ import WorkflowNodeCard from '../node/workflow-node-card.vue';
 import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
 
-/** AI 工作流：运行图回放。只读展示本次运行使用的图，按节点运行状态着色，未执行的节点置灰 */
 defineOptions({ name: 'AiWorkflowRunGraphViewer' });
 
 const props = defineProps<{
@@ -37,8 +37,7 @@ const emit = defineEmits<{
   nodeClick: [nodeKey: string];
 }>();
 
-/** 每个实例使用独立的 flow id，避免与编辑器画布共享状态 */
-const flowId = `ai-workflow-run-graph-${Math.random().toString(36).slice(2, 10)}`;
+const flowId = `ai-workflow-run-graph-${Math.random().toString(36).slice(2, 10)}`; // 每个实例独立的 flow id，避免与编辑器画布共享状态
 const { fitView } = useVueFlow(flowId);
 
 const cardNodeTypes = computed(() =>

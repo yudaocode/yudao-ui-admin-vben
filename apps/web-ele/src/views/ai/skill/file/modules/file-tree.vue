@@ -1,3 +1,4 @@
+<!-- AI 技能文件树 -->
 <script lang="ts" setup>
 import type {
   AllowDropFunction,
@@ -27,7 +28,6 @@ import {
 } from '#/api/ai/skill';
 import { $t } from '#/locales';
 
-/** AI 技能文件树 */
 defineOptions({ name: 'AiSkillFileTree' });
 
 const props = defineProps<{

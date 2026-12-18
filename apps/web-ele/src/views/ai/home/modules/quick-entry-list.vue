@@ -1,3 +1,4 @@
+<!-- AI 首页：快捷入口与市场 -->
 <script lang="ts" setup>
 import { computed, reactive } from 'vue';
 import { useRouter } from 'vue-router';
@@ -11,7 +12,6 @@ import { getKnowledgeMyPage } from '#/api/ai/knowledge';
 import { getMcpMyPage } from '#/api/ai/mcp';
 import { getSkillMyPage } from '#/api/ai/skill';
 
-/** AI 首页：快捷入口与市场 */
 defineOptions({ name: 'AiHomeQuickEntryList' });
 
 const router = useRouter();

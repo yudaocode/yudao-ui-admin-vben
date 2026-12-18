@@ -1,3 +1,4 @@
+<!-- AI 音乐：底部播放器 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 
@@ -11,7 +12,6 @@ import { ElButton, ElImage, ElMessage, ElSlider } from 'element-plus';
 import { playMusic } from '#/api/ai/creation/music';
 import { getMusicTitle } from '#/views/ai/utils';
 
-/** AI 音乐：底部播放器 */
 defineOptions({ name: 'AiMusicPlayer' });
 
 const emit = defineEmits<{
@@ -121,6 +121,7 @@ function handleLoaded() {
   }
 }
 
+/** 拖动结束：跳转到对应进度 */
 function handleSeek(value: number | number[]) {
   seeking = false;
   if (audioRef.value) {

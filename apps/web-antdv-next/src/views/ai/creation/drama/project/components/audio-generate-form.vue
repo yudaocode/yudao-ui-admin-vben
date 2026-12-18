@@ -1,3 +1,4 @@
+<!-- AI 短剧：使用语音模型生成音频；有角色时为样音，否则为旁白 -->
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
@@ -18,7 +19,6 @@ import {
 import { generateDramaAudio } from '#/api/ai/creation/drama/asset';
 import { getSimpleModelList } from '#/api/ai/model';
 
-/** AI 短剧：使用语音模型生成音频；有角色时为样音，否则为旁白 */
 defineOptions({ name: 'AiDramaAudioGenerateForm' });
 
 const props = defineProps<{

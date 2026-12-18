@@ -256,5 +256,6 @@ const WORKFLOW_NODE_META_FALLBACK: WorkflowNodeMeta = {
 }; // 未知类型的展示信息
 
 /** 节点类型的展示信息；未知类型返回兜底信息 */
-export const getWorkflowNodeMeta = (type?: string): WorkflowNodeMeta =>
-  WORKFLOW_NODE_METAS[type || ''] || WORKFLOW_NODE_META_FALLBACK;
+export function getWorkflowNodeMeta(type?: string): WorkflowNodeMeta {
+  return WORKFLOW_NODE_METAS[type || ''] || WORKFLOW_NODE_META_FALLBACK;
+}

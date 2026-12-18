@@ -1,3 +1,4 @@
+<!-- AI 沙箱：沙箱配置、沙箱实例 -->
 <script lang="ts" setup>
 import type { AiSandboxConfigRespVO } from '#/api/ai/sandbox';
 
@@ -10,7 +11,6 @@ import { Tabs } from 'ant-design-vue';
 import ConfigList from './config/index.vue';
 import InstanceList from './instance/index.vue';
 
-/** AI 沙箱：沙箱配置、沙箱实例 */
 defineOptions({ name: 'AiSandbox' });
 
 const activeTab = ref('config'); // 当前页签：config 沙箱配置；instance 沙箱实例

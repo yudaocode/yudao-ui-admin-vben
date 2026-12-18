@@ -1,9 +1,9 @@
+<!-- AI 会话的上下文摘要卡：较早的对话整理成的摘要；默认折叠，展开、收起只影响显示 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 
-/** AI 会话的上下文摘要卡：较早的对话整理成的摘要；默认折叠，展开、收起只影响显示 */
 defineOptions({ name: 'AiSessionMessageSummary' });
 
 defineProps<{

@@ -47,12 +47,11 @@ const toolsConfig = ref<string>(); // 工具列表对应的连接配置（MCP �
 const selectedTools = ref<string[]>([]); // 勾选的工具
 const confirmTools = ref<string[]>([]); // 调用前需要用户确认的工具
 
-/** 传输方式：没有 ai1:mcp:stdio 权限时不提供本地进程（服务端同样校验） */
 const transportOptions = AI_MCP_TRANSPORT_OPTIONS.filter(
   (item) =>
     item.value !== AiMcpTransportEnum.STDIO ||
     hasAccessByCodes(['ai1:mcp:stdio']),
-);
+); // 传输方式：没有权限时不提供本地进程，服务端同样校验
 
 /** 组装 MCP 配置：必填项为空时返回 undefined */
 function buildConfig(
@@ -145,7 +144,6 @@ const [Form, formApi] = useVbenForm({
   },
 });
 
-/** 同步 MCP 配置预览到只读字段 */
 watch(previewConfig, (value) => {
   if (formValues.value.previewConfig !== value) {
     formApi.setFieldValue('previewConfig', value);
@@ -320,7 +318,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** 保存按钮在测试中、未满足新增条件时禁用 */
 watch([saveDisabled, testing], ([disabled, isTesting]) => {
   modalApi.setState({ confirmDisabled: disabled || isTesting });
 });

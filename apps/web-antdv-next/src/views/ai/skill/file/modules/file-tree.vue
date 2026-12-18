@@ -1,3 +1,4 @@
+<!-- AI 技能文件树 -->
 <script lang="ts" setup>
 import type { AiSkillFileRespVO } from '#/api/ai/skill';
 
@@ -20,7 +21,6 @@ import {
 } from '#/api/ai/skill';
 import { $t } from '#/locales';
 
-/** AI 技能文件树 */
 defineOptions({ name: 'AiSkillFileTree' });
 
 const props = defineProps<{

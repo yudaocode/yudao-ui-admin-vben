@@ -20,7 +20,9 @@ import { getVideoInputRoles, VIDEO_ROLE_LABELS } from '#/views/ai/utils';
 export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default'; // 条件节点默认出口的 sourceHandle
 
 /** 条件分支出口的 sourceHandle */
-export const toConditionCaseHandle = (caseId: string) => `case:${caseId}`;
+export function toConditionCaseHandle(caseId: string) {
+  return `case:${caseId}`;
+}
 
 export const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.LLM]: ['text', 'usage.totalTokens'],
@@ -72,9 +74,9 @@ export const WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA = JSON.stringify(
 ); // 结构化输出默认的 JSON Schema
 
 /** 解析结构化输出的 JSON Schema；不是 JSON 对象时为 undefined */
-const parseWorkflowStructuredSchema = (
+function parseWorkflowStructuredSchema(
   schema?: string,
-): Record<string, any> | undefined => {
+): Record<string, any> | undefined {
   try {
     const result = JSON.parse(schema || '');
     return result && typeof result === 'object' && !Array.isArray(result)
@@ -83,12 +85,12 @@ const parseWorkflowStructuredSchema = (
   } catch {
     return undefined;
   }
-};
+}
 
 /** 校验结构化输出的 JSON Schema，规则同后端 AiWorkflowStructuredOutputUtils#validateSchema；通过时返回 undefined */
-export const validateWorkflowStructuredSchema = (
+export function validateWorkflowStructuredSchema(
   schema?: string,
-): string | undefined => {
+): string | undefined {
   if (!schema?.trim()) {
     return 'JSON Schema 不能为空';
   }
@@ -114,12 +116,12 @@ export const validateWorkflowStructuredSchema = (
   return missing === undefined
     ? undefined
     : `JSON Schema 的 required 里的属性(${missing})没有在 properties 定义`;
-};
+}
 
 /** 大模型、Agent 开启结构化输出时可引用的字段：structured.<Schema 的第一层属性> */
-export const getWorkflowStructuredOutputFields = (
+export function getWorkflowStructuredOutputFields(
   config?: Record<string, any>,
-): string[] => {
+): string[] {
   const structuredOutput: undefined | WorkflowStructuredOutput =
     config?.structuredOutput;
   if (!structuredOutput?.enabled) {
@@ -131,7 +133,7 @@ export const getWorkflowStructuredOutputFields = (
   return properties && typeof properties === 'object'
     ? Object.keys(properties).map((name) => `structured.${name}`)
     : [];
-};
+}
 
 // ========== MCP 调用、工具执行、意图识别、渠道消息 ==========
 
@@ -187,7 +189,7 @@ export interface WorkflowIntentConfig {
 export const WORKFLOW_INTENT_MAX_COUNT = 20; // 意图个数上限，同后端 AiWorkflowRunGraphValidator.INTENT_MAX_COUNT
 
 /** 生成意图编号：intent_N，N 取当前最大值 + 1 */
-export const nextWorkflowIntentId = (intents: WorkflowIntent[]): string => {
+export function nextWorkflowIntentId(intents: WorkflowIntent[]): string {
   let max = 0;
   intents.forEach((item) => {
     const match = /^intent_(\d+)$/.exec(item.id);
@@ -196,17 +198,17 @@ export const nextWorkflowIntentId = (intents: WorkflowIntent[]): string => {
     }
   });
   return `intent_${max + 1}`;
-};
+}
 
 /** 从入参 JSON Schema 取出入参：名称、类型、说明、是否必填；Schema 为空或不合法时为空数组 */
-export const getWorkflowSchemaArguments = (
+export function getWorkflowSchemaArguments(
   inputSchema?: Record<string, any> | string,
 ): {
   description?: string;
   name: string;
   required: boolean;
   type?: string;
-}[] => {
+}[] {
   let schema: Record<string, any> | undefined;
   try {
     schema =
@@ -232,7 +234,7 @@ export const getWorkflowSchemaArguments = (
     description: properties[name]?.description,
     required: required.includes(name),
   }));
-};
+}
 
 // ========== 联网搜索、循环、人工确认、生图 ==========
 
@@ -260,14 +262,16 @@ export interface WorkflowLoopConfig {
 export const WORKFLOW_LOOP_ITEM_FIELDS = ['item', 'index']; // 循环体内可引用的循环字段：当前元素、当前轮次（从 0 开始）
 
 /** 循环之后可引用的字段：各输出（数组）与实际轮数 count */
-export const getWorkflowLoopOutputFields = (
+export function getWorkflowLoopOutputFields(
   config?: Record<string, any>,
-): string[] => [
-  ...((config?.outputs || []) as WorkflowNameValue[])
-    .map((item) => item.name?.trim())
-    .filter((name): name is string => !!name),
-  'count',
-];
+): string[] {
+  return [
+    ...((config?.outputs || []) as WorkflowNameValue[])
+      .map((item) => item.name?.trim())
+      .filter((name): name is string => !!name),
+    'count',
+  ];
+}
 
 export const WORKFLOW_CONFIRM_FIELD_TYPES = [
   { value: 'text', label: '单行文本' },
@@ -292,15 +296,17 @@ export interface WorkflowConfirmConfig {
 }
 
 /** 人工确认的输出字段：各表单字段与确认人、确认时间 */
-export const getWorkflowConfirmOutputFields = (
+export function getWorkflowConfirmOutputFields(
   config?: Record<string, any>,
-): string[] => [
-  ...((config?.fields || []) as WorkflowConfirmField[])
-    .map((item) => item.name?.trim())
-    .filter((name): name is string => !!name),
-  'confirmUserId',
-  'confirmTime',
-];
+): string[] {
+  return [
+    ...((config?.fields || []) as WorkflowConfirmField[])
+      .map((item) => item.name?.trim())
+      .filter((name): name is string => !!name),
+    'confirmUserId',
+    'confirmTime',
+  ];
+}
 
 export const WORKFLOW_IMAGE_MIDJOURNEY_MODES = [
   { value: 20, label: '文生图' },
@@ -394,11 +400,14 @@ export interface WorkflowMindMapConfig {
 }
 
 /** 是否为 http(s) 地址或包含引用：文件地址的保存前校验，引用的实际值在运行时校验 */
-const isUrlOrReference = (value?: string) =>
-  /^https?:\/\//i.test(value?.trim() || '') || (value || '').includes('{{');
+function isUrlOrReference(value?: string) {
+  return (
+    /^https?:\/\//i.test(value?.trim() || '') || (value || '').includes('{{')
+  );
+}
 
 /** 生成视频：当前创作类型、生成方式必须提供的输入文件角色 */
-const getRequiredVideoInputRoles = (type: number, mode?: string): string[] => {
+function getRequiredVideoInputRoles(type: number, mode?: string): string[] {
   if (type !== AiVideoTypeEnum.GENERATE) {
     return getVideoInputRoles(type, mode);
   }
@@ -406,7 +415,7 @@ const getRequiredVideoInputRoles = (type: number, mode?: string): string[] => {
     return getVideoInputRoles(type, mode);
   }
   return [];
-};
+}
 
 export const WORKFLOW_HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE']; // HTTP 请求方法
 
@@ -455,7 +464,7 @@ export const WORKFLOW_CODE_DEFAULT =
  * JS 代码节点的输出字段：取代码中最后一个 return { ... } 的第一层字段名，只用于提示可引用变量；
  * 识别不到时为空，仍可手动填写 {{节点编号.字段}}
  */
-export const getWorkflowCodeOutputFields = (code?: string): string[] => {
+export function getWorkflowCodeOutputFields(code?: string): string[] {
   const matches = [...(code || '').matchAll(/return\s*\{([^{}]*)\}/g)];
   const body =
     matches.length > 0 ? (matches[matches.length - 1]?.[1] ?? '') : '';
@@ -467,7 +476,7 @@ export const getWorkflowCodeOutputFields = (code?: string): string[] => {
     }
   });
   return [...fields];
-};
+}
 
 export interface WorkflowLlmConfig {
   modelId?: number; // 对话模型编号
@@ -527,26 +536,30 @@ export const WORKFLOW_CONDITION_OPERATORS = [
 ];
 
 /** 是否为一元运算符（为空、不为空）：不需要右值，表单隐藏右值输入框 */
-export const isUnaryConditionOperator = (operator?: string) =>
-  WORKFLOW_CONDITION_OPERATORS.some(
+export function isUnaryConditionOperator(operator?: string) {
+  return WORKFLOW_CONDITION_OPERATORS.some(
     (item) => item.value === operator && item.unary,
   );
+}
 
 /** 是否为数值比较运算符（大于、小于等）：保存前要求填写右值 */
-const isNumericConditionOperator = (operator?: string) =>
-  WORKFLOW_CONDITION_OPERATORS.some(
+function isNumericConditionOperator(operator?: string) {
+  return WORKFLOW_CONDITION_OPERATORS.some(
     (item) => item.value === operator && item.numeric,
   );
+}
 
 /** 生成条件：默认等于 */
-export const createWorkflowCondition = (): WorkflowCondition => ({
-  left: '',
-  operator: 'EQ',
-  right: '',
-});
+export function createWorkflowCondition(): WorkflowCondition {
+  return {
+    left: '',
+    operator: 'EQ',
+    right: '',
+  };
+}
 
 /** 生成分支编号：case_N，N 取当前最大值 + 1 */
-export const nextConditionCaseId = (cases: WorkflowConditionCase[]): string => {
+export function nextConditionCaseId(cases: WorkflowConditionCase[]): string {
   let max = 0;
   cases.forEach((item) => {
     const match = /^case_(\d+)$/.exec(item.id);
@@ -555,10 +568,10 @@ export const nextConditionCaseId = (cases: WorkflowConditionCase[]): string => {
     }
   });
   return `case_${max + 1}`;
-};
+}
 
 /** 新节点的默认配置 */
-export const createWorkflowNodeConfig = (type: string): Record<string, any> => {
+export function createWorkflowNodeConfig(type: string): Record<string, any> {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
     return { modelId: undefined, systemPrompt: '', userPrompt: '' };
   }
@@ -661,10 +674,10 @@ export const createWorkflowNodeConfig = (type: string): Record<string, any> => {
     return { channelId: undefined, title: '', content: '' };
   }
   return {};
-};
+}
 
 /** 生成节点编号：{type}_N，N 取当前最大值 + 1 */
-export const nextWorkflowNodeId = (type: string, ids: string[]): string => {
+export function nextWorkflowNodeId(type: string, ids: string[]): string {
   const pattern = new RegExp(`^${type}_(\\d+)$`);
   let max = 0;
   ids.forEach((id) => {
@@ -674,18 +687,21 @@ export const nextWorkflowNodeId = (type: string, ids: string[]): string => {
     }
   });
   return `${type}_${max + 1}`;
-};
+}
 
 /** 是否按出口路由的节点：条件分支、意图识别。它们的每个出口只能连一条线，同后端 AiWorkflowRunGraph#isRouteNode */
-export const isWorkflowRouteNode = (type?: string) =>
-  type === AiWorkflowNodeTypeEnum.CONDITION ||
-  type === AiWorkflowNodeTypeEnum.INTENT;
+export function isWorkflowRouteNode(type?: string) {
+  return (
+    type === AiWorkflowNodeTypeEnum.CONDITION ||
+    type === AiWorkflowNodeTypeEnum.INTENT
+  );
+}
 
 /** 条件分支、意图识别的出边端口：各分支（意图）+ 默认（其它意图）；其它类型为空数组 */
-export const getWorkflowRouteHandles = (
+export function getWorkflowRouteHandles(
   type: string,
   config?: Record<string, any>,
-) => {
+) {
   if (type === AiWorkflowNodeTypeEnum.CONDITION) {
     const cases: WorkflowConditionCase[] = config?.cases || [];
     return [
@@ -707,10 +723,10 @@ export const getWorkflowRouteHandles = (
     ];
   }
   return [];
-};
+}
 
 /** 节点卡片上的配置摘要 */
-export const summarizeWorkflowExtraNode = (
+export function summarizeWorkflowExtraNode(
   type: string,
   config: Record<string, any>,
   names?: {
@@ -721,7 +737,7 @@ export const summarizeWorkflowExtraNode = (
     tools?: Map<number, string>;
     channels?: Map<number, string>;
   },
-): string => {
+): string {
   if (type === AiWorkflowNodeTypeEnum.LLM) {
     if (!config.modelId) {
       return '未选择模型';
@@ -815,13 +831,13 @@ export const summarizeWorkflowExtraNode = (
     return `${model}：${mediaSummary}`;
   }
   return '';
-};
+}
 
 /** 多媒体节点的配置摘要（不含模型）；不是多媒体节点时为 undefined */
-const summarizeWorkflowMediaNode = (
+function summarizeWorkflowMediaNode(
   type: string,
   config: Record<string, any>,
-): string | undefined => {
+): string | undefined {
   if (
     type === AiWorkflowNodeTypeEnum.OCR ||
     type === AiWorkflowNodeTypeEnum.ASR
@@ -849,20 +865,23 @@ const summarizeWorkflowMediaNode = (
     return config.prompt || '未填写主题';
   }
   return undefined;
-};
+}
 
 /** 节点名称：优先 data.name，否则用类型名称 */
-export const getWorkflowNodeLabel = (node: {
+export function getWorkflowNodeLabel(node: {
   type: string;
   data?: { name?: string };
-}) =>
-  node.data?.name?.trim() || AiWorkflowNodeTypeLabels[node.type] || node.type;
+}) {
+  return (
+    node.data?.name?.trim() || AiWorkflowNodeTypeLabels[node.type] || node.type
+  );
+}
 
 /** 全部节点类型的配置摘要，用于运行回放等只读画布 */
-export const summarizeWorkflowNode = (
+export function summarizeWorkflowNode(
   type: string,
   config: Record<string, any> = {},
-): string => {
+): string {
   if (type === AiWorkflowNodeTypeEnum.START) {
     const names = (config.parameters || [])
       .map((item: { name?: string }) => item.name?.trim())
@@ -879,14 +898,14 @@ export const summarizeWorkflowNode = (
     return names.length > 0 ? `输出：${names.join('、')}` : '未配置输出';
   }
   return summarizeWorkflowExtraNode(type, config);
-};
+}
 
 /** 保存前的基础校验；引用、连线等完整校验由后端 validate 负责。通过时返回 undefined */
-export const validateWorkflowExtraNode = (node: {
+export function validateWorkflowExtraNode(node: {
   id: string;
   type: string;
   data: { config: Record<string, any> };
-}): string | undefined => {
+}): string | undefined {
   const config = node.data.config || {};
   if (node.type === AiWorkflowNodeTypeEnum.LLM) {
     if (!config.modelId) {
@@ -997,14 +1016,14 @@ export const validateWorkflowExtraNode = (node: {
     return validateWorkflowToolNode(node.id, node.type, config);
   }
   return undefined;
-};
+}
 
 /** MCP 调用、工具执行、意图识别、渠道消息的保存前校验：只校验必填；其它类型返回 undefined */
-const validateWorkflowToolNode = (
+function validateWorkflowToolNode(
   id: string,
   type: string,
   config: Record<string, any>,
-): string | undefined => {
+): string | undefined {
   const label = `${AiWorkflowNodeTypeLabels[type]}节点(${id})`;
   if (type === AiWorkflowNodeTypeEnum.MCP) {
     if (!config.mcpId) {
@@ -1053,14 +1072,14 @@ const validateWorkflowToolNode = (
     return `${label}存在未填写名称的入参`;
   }
   return undefined;
-};
+}
 
 /** 多媒体节点的保存前校验：只校验必填，参数取值由后端按创作页的请求、模型校验 */
-const validateWorkflowMediaNode = (
+function validateWorkflowMediaNode(
   id: string,
   type: string,
   config: Record<string, any>,
-): string | undefined => {
+): string | undefined {
   const label = `${AiWorkflowNodeTypeLabels[type]}节点(${id})`;
   if (!config.modelId) {
     return `${label}未选择模型`;
@@ -1118,4 +1137,4 @@ const validateWorkflowMediaNode = (
     return `${label}的主题不能为空`;
   }
   return undefined;
-};
+}

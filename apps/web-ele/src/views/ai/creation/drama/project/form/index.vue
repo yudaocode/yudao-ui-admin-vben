@@ -109,8 +109,8 @@ function handleStepChange(index: number) {
  */
 const canvasVisible = ref(route.query.canvas === '1');
 const canvasRef = ref<{ confirmLeave: () => Promise<boolean> }>();
+let leaving: Promise<boolean> | undefined; // 进行中的离开确认
 /** 能否离开画布：未打开画布时直接离开；确认进行中时（例如连续点击标签页）复用同一次确认，不重复弹出 */
-let leaving: Promise<boolean> | undefined;
 function confirmLeaveCanvas(): Promise<boolean> {
   if (!canvasVisible.value || !canvasRef.value) {
     return Promise.resolve(true);
@@ -123,6 +123,7 @@ function confirmLeaveCanvas(): Promise<boolean> {
   return leaving;
 }
 
+/** 切换画布：离开画布前确认，返回后刷新详情 */
 async function handleCanvasToggle() {
   if (!(await confirmLeaveCanvas())) {
     return;
@@ -136,8 +137,8 @@ async function handleCanvasToggle() {
   }
 }
 
-/** 返回项目列表 */
 let leaveConfirmed = false; // 已在「返回」时确认离开画布，路由守卫不再重复确认
+/** 返回项目列表 */
 async function close() {
   if (!(await confirmLeaveCanvas())) {
     return;
@@ -199,6 +200,7 @@ async function handleCreated(id: number) {
 }
 
 let timer: ReturnType<typeof setInterval> | undefined; // 生成中时轮询；静默刷新，不显示加载中
+/** 停止轮询 */
 function stopPolling() {
   if (timer) {
     clearInterval(timer);

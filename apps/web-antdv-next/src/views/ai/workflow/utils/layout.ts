@@ -35,12 +35,12 @@ const ORIGIN = { x: 80, y: 320 }; // 顶层节点：第一列的横坐标、各�
 const LOOP_PADDING = 30; // 循环容器右侧、底部的留白
 
 /** 一组节点（顶层，或同一个循环体内）分层排版，返回各节点的位置与整体的宽高；origin 为左上角 */
-const layoutGroup = (
+function layoutGroup(
   nodes: WorkflowLayoutNode[],
   edges: WorkflowLayoutEdge[],
   origin: { x: number; y: number },
   center: boolean,
-) => {
+) {
   const ids = new Set(nodes.map((node) => node.id));
   const incoming = new Map<string, string[]>();
   edges.forEach((edge) => {
@@ -119,13 +119,13 @@ const layoutGroup = (
     maxHeight = Math.max(maxHeight, height);
   });
   return { positions, width: x - COLUMN_GAP - origin.x, height: maxHeight };
-};
+}
 
 /** 自动排版：先排各循环体内的节点并得到循环容器的大小，再排顶层节点 */
-export const layoutWorkflowGraph = (
+export function layoutWorkflowGraph(
   nodes: WorkflowLayoutNode[],
   edges: WorkflowLayoutEdge[],
-): WorkflowLayoutResult => {
+): WorkflowLayoutResult {
   const positions = new Map<string, { x: number; y: number }>();
   const sizes = new Map<string, { height: number; width: number }>();
 
@@ -161,4 +161,4 @@ export const layoutWorkflowGraph = (
     positions.set(id, position),
   );
   return { positions, sizes };
-};
+}

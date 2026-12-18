@@ -1,3 +1,4 @@
+<!-- AI 工作流：JS 代码节点配置 -->
 <script lang="ts" setup>
 import type { WorkflowNameValue } from '#/views/ai/workflow/utils';
 
@@ -8,7 +9,6 @@ import { ElForm, ElFormItem, ElInput, ElInputNumber } from 'element-plus';
 import NameValueList from './name-value-list.vue';
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：JS 代码节点配置 */
 defineOptions({ name: 'AiWorkflowCodeNodeForm' });
 
 defineProps<{

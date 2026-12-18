@@ -1,3 +1,4 @@
+<!-- AI 短剧：角色详情，基本信息、形象版本、样音 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type {
@@ -39,7 +40,6 @@ import { FileUpload } from '#/components/upload';
 import { DramaAudioGenerateForm } from '../../../components';
 import DramaAssetImage from './asset-image.vue';
 
-/** AI 短剧：角色详情，基本信息、形象版本、样音 */
 defineOptions({ name: 'AiDramaCharacterDrawer' });
 
 const props = defineProps<{

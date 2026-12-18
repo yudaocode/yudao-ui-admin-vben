@@ -1,3 +1,4 @@
+<!-- AI 工作流：循环节点配置。体内节点在画布的循环容器内编辑 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -9,7 +10,6 @@ import { WORKFLOW_LOOP_MODES } from '#/views/ai/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：循环节点配置。体内节点在画布的循环容器内编辑 */
 defineOptions({ name: 'AiWorkflowLoopNodeForm' });
 
 defineProps<{

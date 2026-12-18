@@ -1,3 +1,4 @@
+<!-- AI 短剧：镜头的编辑字段，单镜编辑区与新增镜头弹窗共用；按生成设置、镜头内容、提示词、参考素材分区 -->
 <script lang="ts" setup>
 import type {
   ContinuityFormData,
@@ -35,7 +36,6 @@ import { getSimpleModelList } from '#/api/ai/model';
 import { ImageUpload } from '#/components/upload';
 import { getDramaProps, getVideoModelCapability } from '#/views/ai/utils';
 
-/** AI 短剧：镜头的编辑字段，单镜编辑区与新增镜头弹窗共用；按生成设置、镜头内容、提示词、参考素材分区 */
 defineOptions({ name: 'AiDramaStoryboardFields' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
@@ -148,6 +148,7 @@ function getState(): StoryboardFieldsState {
   };
 }
 
+/** 表单快照：用于判断是否有修改 */
 function snapshot() {
   return JSON.stringify(getState());
 }

@@ -1,3 +1,4 @@
+<!-- AI 音乐：底部播放器 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 
@@ -11,7 +12,6 @@ import { Button, message, Slider } from 'antdv-next';
 import { playMusic } from '#/api/ai/creation/music';
 import { getMusicTitle } from '#/views/ai/utils';
 
-/** AI 音乐：底部播放器 */
 defineOptions({ name: 'AiMusicPlayer' });
 
 const emit = defineEmits<{

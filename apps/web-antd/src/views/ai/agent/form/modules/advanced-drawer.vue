@@ -12,7 +12,6 @@ import { getSimpleToolList } from '#/api/ai/tool';
 
 import { AGENT_COMPACTION_FIELDS, useAdvancedFormSchema } from '../../data';
 
-/** AI Agent 编排台的高级设置 */
 defineOptions({ name: 'AiAgentAdvancedDrawer' });
 
 const emit = defineEmits<{ confirm: [data: AgentAdvanced] }>(); // 交回整理后的高级设置

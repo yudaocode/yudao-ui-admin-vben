@@ -1,3 +1,4 @@
+<!-- AI 短剧：分镜与成片 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
@@ -58,7 +59,6 @@ import ShotEditor from './storyboard/shot-editor.vue';
 import ShotNavigator from './storyboard/shot-navigator.vue';
 import StoryboardForm from './storyboard/storyboard-form.vue';
 
-/** AI 短剧：分镜与成片 */
 defineOptions({ name: 'AiDramaStoryboardStep' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
@@ -175,6 +175,7 @@ function getVideoModelText(storyboard: AiDramaStoryboardRespVO) {
     : name;
 }
 
+/** 拼接镜头的镜号 */
 function getSceneNos(storyboardIds: number[]) {
   return props.detail.storyboards
     .filter((item) => storyboardIds.includes(item.id))
@@ -197,6 +198,8 @@ const DETAIL_GENERATORS: Record<
   acting: { name: '表演指导', api: generateDramaActingNotes },
   frame: { name: '关键帧规划', api: planDramaFrameList },
 }; // 生成镜头设计：摄影规则、表演指导、关键帧规划，覆盖当前剧本全部镜头的对应内容
+
+/** 生成镜头设计：确认后为当前剧本全部镜头生成 */
 async function handleGenerateDetail(command: number | string) {
   const generator = DETAIL_GENERATORS[String(command)]!;
   try {

@@ -1,3 +1,4 @@
+<!-- AI 会话的来源栏：展示单条助手消息的网页、知识引用；整个会话共用一个，窄屏时叠在会话上方 -->
 <script lang="ts" setup>
 import type {
   SessionMessageChunk,
@@ -15,7 +16,6 @@ import { ElButton, ElRadioButton, ElRadioGroup } from 'element-plus';
 
 import { getSessionKnowledgeLabel, getSessionWebPages } from '#/views/ai/utils';
 
-/** AI 会话的来源栏：展示单条助手消息的网页、知识引用；整个会话共用一个，窄屏时叠在会话上方 */
 defineOptions({ name: 'AiSessionMessageSources' });
 
 const props = defineProps<{

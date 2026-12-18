@@ -33,27 +33,22 @@ function isPasswordAuth(values?: Record<string, any>) {
 /** 绝对路径：Linux、macOS 以 / 开头；Runner 部署在 Windows 时为盘符或 UNC 路径 */
 const ABSOLUTE_PATH_REGEXP = /^(\/|[A-Z]:[/\\]|\\\\)/i;
 
-/** 远程主机：主机名或 IP */
-const HOST_REGEXP = /^\s*[\w.:-]+\s*$/;
+const HOST_REGEXP = /^\s*[\w.:-]+\s*$/; // 远程主机：主机名或 IP
 
-/** 主机指纹：OpenSSH 的 SHA256 指纹 */
-const HOST_KEY_FINGERPRINT_REGEXP = /^\s*SHA256:[A-Z0-9+/]{43}=?\s*$/i;
+const HOST_KEY_FINGERPRINT_REGEXP = /^\s*SHA256:[A-Z0-9+/]{43}=?\s*$/i; // 主机指纹：OpenSSH 的 SHA256 指纹
 
-/** 允许执行的命令名 */
-const SHELL_COMMAND_REGEXP = /^[\w.+-]{1,64}$/;
+const SHELL_COMMAND_REGEXP = /^[\w.+-]{1,64}$/; // 允许执行的命令名
 
-/** 远程 Runner 的 SSH 认证方式 */
 const SANDBOX_SSH_AUTH_TYPE_OPTIONS = [
   { label: '口令', value: AiSandboxSshAuthTypeEnum.PASSWORD },
   { label: '私钥', value: AiSandboxSshAuthTypeEnum.PRIVATE_KEY },
-];
+]; // 远程 Runner 的 SSH 认证方式
 
-/** 沙箱提供的工具：表单合成一个多选，取值为配置上对应的开关字段 */
 export const SANDBOX_TOOL_OPTIONS = [
   { label: '命令执行', value: 'shellEnabled' },
   { label: '文件读取', value: 'readEnabled' },
   { label: '文件写入', value: 'writeEnabled' },
-];
+]; // 沙箱提供的工具：表单合成一个多选，取值为配置上的开关字段
 
 /** 用户编号：安全整数，或后端按十进制字符串序列化的大 ID；提交时原样保留 */
 const userIdSchema = z

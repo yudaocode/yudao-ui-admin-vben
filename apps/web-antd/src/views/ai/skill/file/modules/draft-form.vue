@@ -1,3 +1,4 @@
+<!-- AI 技能 SKILL.md 草稿表单：生成，或优化 / 改写当前内容；确认后回填编辑器，失败时保留需求与已有草稿 -->
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -14,7 +15,6 @@ import {
 
 import { generateSkillDraft, optimizeSkillDraft } from '#/api/ai/skill';
 
-/** AI 技能 SKILL.md 草稿表单：生成，或优化 / 改写当前内容；确认后回填编辑器，失败时保留需求与已有草稿 */
 defineOptions({ name: 'AiSkillDraftForm' });
 
 const emit = defineEmits<{
@@ -92,7 +92,6 @@ const title = computed(() =>
   mode.value === 'optimize' ? 'AI 优化 / 改写 SKILL.md' : 'AI 生成 SKILL.md',
 );
 
-/** 草稿为空或生成中时，不允许回填 */
 watch(
   () => [drafts[mode.value], generating.value] as const,
   ([draft, loading]) => {

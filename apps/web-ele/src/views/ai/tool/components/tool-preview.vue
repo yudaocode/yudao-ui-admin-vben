@@ -1,3 +1,4 @@
+<!-- AI 工具只读预览：市场不含脚本代码，控制台含脚本代码；不触发试运行 -->
 <script lang="ts" setup>
 import type { AiToolRespVO } from '#/api/ai/tool';
 
@@ -12,7 +13,6 @@ import { DictTag } from '#/components/dict-tag';
 
 import { formatToolSchema } from '../data';
 
-/** AI 工具只读预览：市场不含脚本代码，控制台含脚本代码；不触发试运行 */
 defineOptions({ name: 'AiToolPreview' });
 
 const props = defineProps<{

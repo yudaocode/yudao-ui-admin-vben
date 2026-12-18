@@ -1,3 +1,4 @@
+<!-- AI 工作流：画布上的循环容器。体内节点是它的子节点（parentNode），拖到边缘时容器自动扩大 -->
 <script lang="ts" setup>
 import { computed, inject } from 'vue';
 
@@ -13,7 +14,6 @@ import {
   WORKFLOW_NODE_CARD_ACTIONS_KEY,
 } from '#/views/ai/workflow/utils';
 
-/** AI 工作流：画布上的循环容器。体内节点是它的子节点（parentNode），拖到边缘时容器自动扩大 */
 defineOptions({ name: 'AiWorkflowLoopNodeCard' });
 
 const props = defineProps<{

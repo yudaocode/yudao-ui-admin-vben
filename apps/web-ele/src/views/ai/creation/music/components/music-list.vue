@@ -1,3 +1,4 @@
+<!-- AI 音乐：作品列表（我的作品、音乐广场共用） -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 
@@ -22,7 +23,6 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { getMusicTitle } from '#/views/ai/utils';
 
-/** AI 音乐：作品列表（我的作品、音乐广场共用） */
 defineOptions({ name: 'AiMusicList' });
 
 const props = withDefaults(

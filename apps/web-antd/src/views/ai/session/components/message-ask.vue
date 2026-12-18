@@ -1,3 +1,4 @@
+<!-- AI 会话消息中 ask_question 的提问卡片：待回答时逐题选择、填写或跳过后一次提交；已回答、已失效时只读概览 -->
 <script lang="ts" setup>
 import type {
   SessionMessageAsk,
@@ -10,7 +11,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Input, Tag } from 'ant-design-vue';
 
-/** AI 会话消息中 ask_question 的提问卡片：待回答时逐题选择、填写或跳过后一次提交；已回答、已失效时只读概览 */
 defineOptions({ name: 'AiSessionMessageAsk' });
 
 const props = defineProps<{

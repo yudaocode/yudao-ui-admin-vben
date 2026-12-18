@@ -1,3 +1,4 @@
+<!-- AI 短剧：场景表单 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type {
@@ -21,7 +22,6 @@ import {
 
 import DramaAssetImage from './asset-image.vue';
 
-/** AI 短剧：场景表单 */
 defineOptions({ name: 'AiDramaLocationForm' });
 
 const props = defineProps<{

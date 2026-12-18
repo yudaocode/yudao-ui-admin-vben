@@ -1,3 +1,4 @@
+<!-- AI 文字识别：识别记录抽屉 -->
 <script lang="ts" setup>
 import type { AiOcrRespVO } from '#/api/ai/creation/ocr';
 
@@ -19,7 +20,6 @@ import {
 import { deleteOcrMy, getOcrMyPage } from '#/api/ai/creation/ocr';
 import { $t } from '#/locales';
 
-/** AI 文字识别：识别记录抽屉 */
 defineOptions({ name: 'AiOcrHistoryDrawer' });
 
 defineProps<{

@@ -1,3 +1,4 @@
+<!-- AI 短剧：镜头视频的提交记录；提交结果未知时确认任务编号或确认失败，可恢复提交前的视频 -->
 <script lang="ts" setup>
 import type {
   AiDramaStoryboardRespVO,
@@ -32,7 +33,6 @@ import {
 } from '#/api/ai/creation/drama/storyboard';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 短剧：镜头视频的提交记录；提交结果未知时确认任务编号或确认失败，可恢复提交前的视频 */
 defineOptions({ name: 'AiDramaVideoSubmissionDialog' });
 
 const emit = defineEmits<{ success: [] }>();

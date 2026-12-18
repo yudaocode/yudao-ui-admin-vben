@@ -1,3 +1,4 @@
+<!-- AI 沙箱配置：管理员登记执行后端（Docker、本机 Runner、远程 Runner），Agent 选择后在会话内执行命令、读写文件 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSandboxConfigRespVO } from '#/api/ai/sandbox';
@@ -22,7 +23,6 @@ import { $t } from '#/locales';
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
 
-/** AI 沙箱配置：管理员登记执行后端（Docker、本机 Runner、远程 Runner），Agent 选择后在会话内执行命令、读写文件 */
 defineOptions({ name: 'AiSandboxConfigList' });
 
 const emit = defineEmits<{
@@ -111,13 +111,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getSandboxConfigPage({
+        query: async ({ page }, formValues) =>
+          getSandboxConfigPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

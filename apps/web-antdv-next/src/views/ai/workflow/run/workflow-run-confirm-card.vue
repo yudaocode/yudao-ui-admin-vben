@@ -1,3 +1,4 @@
+<!-- AI 工作流：等待人工确认的卡片。展示确认提示与剩余时间，填写表单后提交并继续，或终止运行 -->
 <script lang="ts" setup>
 import type { WorkflowConfirmField } from '#/views/ai/workflow/utils';
 
@@ -21,7 +22,6 @@ import {
 
 import { confirmWorkflowRun, getWorkflowRunNode } from '#/api/ai/workflow/run';
 
-/** AI 工作流：等待人工确认的卡片。展示确认提示与剩余时间，填写表单后提交并继续，或终止运行 */
 defineOptions({ name: 'AiWorkflowRunConfirmCard' });
 
 const props = defineProps<{

@@ -1,3 +1,4 @@
+<!-- AI 短剧 3D 导演：从参考视频提取动作。本地视频或项目已有视频 → 浏览器内 MediaPipe 识别姿态 → 可编辑的白模关键帧；不使用摄像头、麦克风，视频不上传 -->
 <script lang="ts" setup>
 import type { DirectorDocument } from '../director';
 
@@ -24,7 +25,6 @@ import {
 
 import { captureVideo } from '../director-capture';
 
-/** AI 短剧 3D 导演：从参考视频提取动作。本地视频或项目已有视频 → 浏览器内 MediaPipe 识别姿态 → 可编辑的白模关键帧；不使用摄像头、麦克风，视频不上传 */
 defineOptions({ name: 'AiDramaDirectorCaptureDialog' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
@@ -57,6 +57,7 @@ const projectVideos = computed(() => [
     })),
 ]); // 项目中已有的视频：动作参考、已完成的镜头视频
 
+/** 释放本地视频的临时地址 */
 function release() {
   if (blobUrl) {
     URL.revokeObjectURL(blobUrl);
@@ -71,6 +72,7 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
+/** 打开弹窗 */
 function open() {
   result.value = undefined;
   progress.value = 0;
@@ -91,12 +93,14 @@ function handleBeforeUpload(file: File) {
   return false;
 }
 
+/** 选择项目视频 */
 function handleProjectVideoChange(url: unknown) {
   release();
   source.value = url as string;
   result.value = undefined;
 }
 
+/** 解析视频动作 */
 async function handleCapture() {
   running.value = true;
   progress.value = 0;
@@ -117,6 +121,7 @@ async function handleCapture() {
   }
 }
 
+/** 导入解析结果 */
 async function handleApply() {
   emit('import', result.value!.document);
   await modalApi.close();

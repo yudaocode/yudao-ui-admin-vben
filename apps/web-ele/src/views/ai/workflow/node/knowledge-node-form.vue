@@ -1,3 +1,4 @@
+<!-- AI 工作流：知识检索节点配置；检索参数留空时使用知识库自身配置 -->
 <script lang="ts" setup>
 import type { AiKnowledgeRespVO } from '#/api/ai/knowledge';
 
@@ -18,7 +19,6 @@ import { getSimpleKnowledgeList } from '#/api/ai/knowledge';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：知识检索节点配置；检索参数留空时使用知识库自身配置 */
 defineOptions({ name: 'AiWorkflowKnowledgeNodeForm' });
 
 defineProps<{

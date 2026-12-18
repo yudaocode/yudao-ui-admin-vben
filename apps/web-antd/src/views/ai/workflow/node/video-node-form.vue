@@ -1,3 +1,4 @@
+<!-- AI 工作流：生成视频节点配置。参数与视频创作页一致（视频生成、数字人口播、动作模仿），运行时按创作页的请求、模型校验 -->
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
@@ -36,7 +37,6 @@ import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：生成视频节点配置。参数与视频创作页一致（视频生成、数字人口播、动作模仿），运行时按创作页的请求、模型校验 */
 defineOptions({ name: 'AiWorkflowVideoNodeForm' });
 
 defineProps<{

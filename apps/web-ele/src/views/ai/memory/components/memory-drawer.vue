@@ -1,3 +1,4 @@
+<!-- AI 会话：我的长期记忆 -->
 <script lang="ts" setup>
 import type { AiAgentMemoryRespVO } from '#/api/ai/memory';
 
@@ -10,7 +11,6 @@ import { ElAlert, ElButton, ElInput, ElMessage } from 'element-plus';
 
 import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '#/api/ai/memory';
 
-/** AI 会话：我的长期记忆 */
 defineOptions({ name: 'AiSessionMemoryDrawer' });
 
 const agentId = ref<number>();

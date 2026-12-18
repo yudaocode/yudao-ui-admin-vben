@@ -1,3 +1,4 @@
+<!-- AI 请求日志的统计：全部匹配筛选条件的记录 -->
 <script lang="ts" setup>
 import type { AiRequestLogStatisticsRespVO } from '#/api/ai/request-log';
 
@@ -6,7 +7,6 @@ import { ref } from 'vue';
 import { getRequestLogStatistics } from '#/api/ai/request-log';
 import { formatTokenCount } from '#/views/ai/utils';
 
-/** AI 请求日志的统计：全部匹配筛选条件的记录 */
 defineOptions({ name: 'AiRequestLogStatistics' });
 
 const loading = ref(false); // 统计的加载中

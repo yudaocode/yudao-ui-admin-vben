@@ -14,7 +14,6 @@ import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { formatTokenCount } from '#/views/ai/utils';
 
-/** 关联数据 */
 let userList: UserSimpleRespVO[] = [];
 
 /** 刷新列表关联数据 */
@@ -119,9 +118,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       minWidth: 180,
       title: '用户',
       field: 'userId',
-      formatter: ({ cellValue }) => {
-        return userList.find((user) => user.id === cellValue)?.nickname ?? '';
-      },
+      formatter: ({ cellValue }) =>
+        userList.find((user) => user.id === cellValue)?.nickname ?? '',
     },
     {
       field: 'type',

@@ -1,3 +1,4 @@
+<!-- AI 短剧：镜头声音；发言角色可手动指定，预览生成视频时带上的样音、参考音频 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type {
@@ -26,7 +27,6 @@ import {
   updateDramaStoryboardSpeakers,
 } from '#/api/ai/creation/drama/storyboard';
 
-/** AI 短剧：镜头声音；发言角色可手动指定，预览生成视频时带上的样音、参考音频 */
 defineOptions({ name: 'AiDramaVoiceDialog' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
@@ -81,6 +81,7 @@ async function save(characterIds?: number[]) {
   }
 }
 
+/** 保存：未选择角色时按自动识别 */
 function handleSave() {
   return save(speakerIds.value.length > 0 ? speakerIds.value : undefined);
 }

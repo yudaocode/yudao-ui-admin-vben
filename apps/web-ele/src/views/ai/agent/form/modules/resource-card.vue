@@ -4,7 +4,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElSwitch, ElTag } from 'element-plus';
 
-/** AI Agent 编排台的资源卡片 */
 defineOptions({ name: 'AiAgentResourceCard' });
 
 withDefaults(

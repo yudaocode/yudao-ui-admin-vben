@@ -1,3 +1,4 @@
+<!-- AI 短剧：成片条，默认收起；展开后左侧播放成片（待重新合成时为上次成片），右侧为合成设置 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 
@@ -26,7 +27,6 @@ import { DictTag } from '#/components/dict-tag';
 
 import { DramaComposePanel } from '../../../components';
 
-/** AI 短剧：成片条，默认收起；展开后左侧播放成片（待重新合成时为上次成片），右侧为合成设置 */
 defineOptions({ name: 'AiDramaComposeBar' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();

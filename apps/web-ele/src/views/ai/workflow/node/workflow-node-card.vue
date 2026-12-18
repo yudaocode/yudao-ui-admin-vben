@@ -1,3 +1,4 @@
+<!-- AI 工作流：画布节点卡片。按节点分组着色；条件分支、意图识别按分支（意图）渲染多个出边端口，端口编号即 edge.sourceHandle -->
 <script lang="ts" setup>
 import { computed, inject, nextTick, watch } from 'vue';
 
@@ -16,7 +17,6 @@ import {
   WORKFLOW_NODE_CARD_ACTIONS_KEY,
 } from '#/views/ai/workflow/utils';
 
-/** AI 工作流：画布节点卡片。按节点分组着色；条件分支、意图识别按分支（意图）渲染多个出边端口，端口编号即 edge.sourceHandle */
 defineOptions({ name: 'AiWorkflowNodeCard' });
 
 const props = defineProps<{

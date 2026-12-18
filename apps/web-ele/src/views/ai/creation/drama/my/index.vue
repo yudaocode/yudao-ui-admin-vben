@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router';
 
 import { DocAlert, Page } from '@vben/common-ui';
 
-import { DramaProjectMyList } from '../project/components';
+import DramaProjectMyList from './modules/project-list.vue';
 
 defineOptions({ name: 'AiDrama' });
 

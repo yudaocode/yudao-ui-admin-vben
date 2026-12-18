@@ -168,28 +168,34 @@ interface PoseRecording {
 }
 const down = new Vector3(0, -1, 0);
 const up = new Vector3(0, 1, 0);
-const degrees = (q: Quaternion): Vec3 => {
+/** 四元数转为角度 */
+function degrees(q: Quaternion): Vec3 {
   const e = new Euler().setFromQuaternion(q, 'XYZ');
   return [e.x, e.y, e.z].map((n) =>
     Number(MathUtils.radToDeg(n).toFixed(3)),
   ) as Vec3;
-};
+}
 
-const basis = (x: Vector3, y: Vector3) => {
+/** 由两个方向轴构造旋转 */
+function basis(x: Vector3, y: Vector3) {
   x.normalize();
   const z = x.clone().cross(y).normalize();
   y = z.clone().cross(x).normalize();
   return new Quaternion().setFromRotationMatrix(
     new Matrix4().makeBasis(x, y, z),
   );
-};
+}
 
-const fullBody = (image: PoseLandmark[]) =>
-  [23, 24, 25, 26, 27, 28].every(
-    (i) => image[i]![1] < 1.04 && image[i]![1] > 0,
-  ) &&
-  [23, 24].every((i) => image[i]![3] > 0.4) &&
-  [27, 28].some((i) => image[i]![3] > 0.4);
+/** 是否拍到全身：髋、膝、踝在画面内且可见 */
+function fullBody(image: PoseLandmark[]) {
+  return (
+    [23, 24, 25, 26, 27, 28].every(
+      (i) => image[i]![1] < 1.04 && image[i]![1] > 0,
+    ) &&
+    [23, 24].every((i) => image[i]![3] > 0.4) &&
+    [27, 28].some((i) => image[i]![3] > 0.4)
+  );
+}
 
 /** Retarget fixed-length FK chains. Input image X stays screen X, avoiding a mirrored imitation.
  * Pose depth is an estimate; the reference plane has more weight than monocular depth. */
@@ -283,6 +289,7 @@ function retargetPose(sample: PoseSample): DirectorPose {
   return result;
 }
 
+/** 将动作录制转为导演工程 */
 function captureDirector(
   recording: PoseRecording,
   name = '视频动作复刻',

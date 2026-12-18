@@ -80,7 +80,6 @@ import Architecture from './modules/architecture.vue';
 import PresetQuestions from './modules/preset-questions.vue';
 import ResourceCard from './modules/resource-card.vue';
 
-/** AI Agent 编排台：新增、修改【我的】Agent */
 defineOptions({ name: 'AiAgentDesign' });
 
 const route = useRoute();
@@ -364,8 +363,7 @@ function handleAdvancedConfirm(data: AgentAdvanced) {
   Object.assign(formData.value, data);
 }
 
-/** 右栏的页签；切到能力预览时重新适应画布 */
-const activeTab = ref('capability');
+const activeTab = ref('capability'); // 右栏的页签；切到能力预览时重新适应画布
 const architectureRef = ref<InstanceType<typeof Architecture>>();
 
 /** 系统指令的 AI 生成、AI 优化：复用草稿接口，只取其中的系统指令；替换前留一份备份用于撤销 */

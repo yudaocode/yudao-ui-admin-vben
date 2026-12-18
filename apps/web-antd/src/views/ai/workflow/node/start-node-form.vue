@@ -1,9 +1,9 @@
+<!-- AI 工作流：开始节点配置。输入参数即运行时填写的调用参数 -->
 <script lang="ts" setup>
 import { IconifyIcon } from '@vben/icons';
 
 import { Button, Checkbox, Input } from 'ant-design-vue';
 
-/** AI 工作流：开始节点配置。输入参数即运行时填写的调用参数 */
 defineOptions({ name: 'AiWorkflowStartNodeForm' });
 
 const config = defineModel<Record<string, any>>('config', { required: true });

@@ -151,8 +151,7 @@ async function waitSaved() {
   }
 }
 
-/** 打开代次：每次打开递增；保存的回包只在代次不变（仍是同一次打开的同一节点）时写入修订号与保存基线 */
-let generation = 0;
+let generation = 0; // 打开代次：重新打开后，旧的保存回包不写入修订号与保存基线
 
 /** 打开预演节点的导演工程；复制来的节点首次打开时，以来源节点的工程为初稿 */
 async function open(id: string, nodeTitle: string, sourceNodeId?: string) {
@@ -255,6 +254,7 @@ async function persist(silent = false) {
   }
 }
 
+/** 保存导演工程 */
 async function handleSave() {
   if (await persist()) {
     autoSave.resume();
@@ -316,6 +316,7 @@ const unsaved = computed(() => dialogVisible.value && dirty.value); // 是否有
 
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
 
+/** 替换工程并记入撤销历史 */
 function replace(next: DirectorDocument) {
   undoStack.value = [...undoStack.value, JSON.stringify(doc.value)].slice(
     -HISTORY_LIMIT,
@@ -324,6 +325,7 @@ function replace(next: DirectorDocument) {
   doc.value = next;
 }
 
+/** 修改工程：校验通过后记入撤销历史 */
 function mutate(action: (next: DirectorDocument) => void) {
   if (busy.value) {
     return false;
@@ -340,6 +342,7 @@ function mutate(action: (next: DirectorDocument) => void) {
   }
 }
 
+/** 撤销、重做 */
 function handleHistory(type: 'redo' | 'undo') {
   stop();
   const from = type === 'undo' ? undoStack : redoStack;
@@ -367,6 +370,7 @@ function mutateObject(action: (item: DirectorObject) => void) {
   });
 }
 
+/** 修改对象属性 */
 function patchObject(id: string, patch: Partial<DirectorObject>) {
   return mutate((next) => {
     const item = next.objects.find((value) => value.id === id);
@@ -388,6 +392,7 @@ function patchObject(id: string, patch: Partial<DirectorObject>) {
   });
 }
 
+/** 修改选中对象在当前帧的关键帧 */
 function patchKey(patch: Partial<ObjectKey>) {
   return mutateObject((item) => {
     item.keys = upsertKey(item.keys, {
@@ -398,6 +403,7 @@ function patchKey(patch: Partial<ObjectKey>) {
   });
 }
 
+/** 修改当前帧的机位关键帧 */
 function patchCamera(patch: Partial<CameraKey>) {
   return mutate((next) => {
     next.camera.keys = upsertKey(next.camera.keys, {
@@ -408,6 +414,7 @@ function patchCamera(patch: Partial<CameraKey>) {
   });
 }
 
+/** 添加对象 */
 function handleAdd(kind: DirectorKind) {
   let id = '';
   if (
@@ -425,6 +432,7 @@ function handleAdd(kind: DirectorKind) {
   }
 }
 
+/** 选中对象 */
 function handleSelect(id: string) {
   stop();
   if (
@@ -437,6 +445,7 @@ function handleSelect(id: string) {
   selectedClip.value = '';
 }
 
+/** 删除当前帧的关键帧 */
 function handleDeleteKey() {
   if (!frame.value) {
     return;
@@ -477,6 +486,7 @@ function handleRemove() {
   }
 }
 
+/** 复制选中的对象 */
 function handleDuplicate() {
   let id = '';
   if (
@@ -526,6 +536,7 @@ function handleTransform(id: string, position: Vec3, yaw: number, scale: Vec3) {
   });
 }
 
+/** 调整关节旋转 */
 function handleJointRotation(name: DirectorJoint, rotation: Vec3) {
   if (object.value) {
     patchKey({
@@ -534,6 +545,7 @@ function handleJointRotation(name: DirectorJoint, rotation: Vec3) {
   }
 }
 
+/** 移动或复制关键帧 */
 function handleMoveKey(id: string, from: number, to: number, copy: boolean) {
   selected.value = id;
   if (
@@ -560,6 +572,7 @@ function handleMoveKey(id: string, from: number, to: number, copy: boolean) {
 
 // ========== 动作片段、相机跟随 ==========
 
+/** 添加动作片段 */
 function handleAddClip(action: DirectorAction) {
   let id = '';
   mutateObject((item) => {
@@ -572,6 +585,7 @@ function handleAddClip(action: DirectorAction) {
   selectedClip.value = id;
 }
 
+/** 修改动作片段 */
 function handlePatchClip(id: string, patch: Partial<ActionClip>) {
   return mutateObject((item) => {
     item.clips = item.clips
@@ -580,12 +594,14 @@ function handlePatchClip(id: string, patch: Partial<ActionClip>) {
   });
 }
 
+/** 删除动作片段 */
 function handleRemoveClip(id: string) {
   return mutateObject((item) => {
     item.clips = item.clips?.filter((clip) => clip.id !== id);
   });
 }
 
+/** 选中动作片段并跳到起始帧 */
 function handleSelectClip(objectId: string, id: string) {
   selected.value = objectId;
   selectedClip.value = id;
@@ -619,6 +635,7 @@ function handleFollow(id: string) {
   });
 }
 
+/** 修改机位跟随设置 */
 function handlePatchFollow(patch: Record<string, any>) {
   return mutate((next) => {
     if (next.camera.follow) {
@@ -636,6 +653,7 @@ watch(
   { immediate: true },
 );
 
+/** 修改时长 */
 function handleDuration() {
   const value = durationInput.value;
   if (
@@ -652,10 +670,12 @@ function handleDuration() {
   frame.value = Math.min(frame.value, end.value);
 }
 
+/** 回车时失焦，提交输入 */
 function blurOnEnter(event: KeyboardEvent) {
   (event.target as HTMLInputElement).blur();
 }
 
+/** 导出文件名：取标题并替换非法字符 */
 function filename() {
   return title.value.replaceAll(/[\\/:*?"<>|]/g, '-').slice(0, 80);
 }
@@ -670,6 +690,7 @@ function saveBlob(blob: Blob, name: string) {
   URL.revokeObjectURL(href);
 }
 
+/** 下载工程文件 */
 function downloadDocument() {
   saveBlob(
     new Blob([JSON.stringify(doc.value, null, 2)], {
@@ -690,6 +711,7 @@ function handleReplace(next: DirectorDocument) {
   selected.value = next.objects[0]?.id || '';
 }
 
+/** 工程菜单：导出、导入、清空、载入示例 */
 function handlePreset(command: string) {
   if (command === 'export') {
     downloadDocument();
@@ -706,6 +728,7 @@ function handlePreset(command: string) {
   }
 }
 
+/** 导入工程文件 */
 async function handleImportFile(event: Event) {
   const input = event.target as HTMLInputElement;
   try {
@@ -728,11 +751,13 @@ async function handleImportFile(event: Event) {
 // ========== 播放 ==========
 
 let playback = 0;
+/** 停止播放 */
 function stop() {
   playing.value = false;
   cancelAnimationFrame(playback);
 }
 
+/** 跳转到指定帧 */
 function seek(value: number) {
   stop();
   frame.value = Math.max(
@@ -741,6 +766,7 @@ function seek(value: number) {
   );
 }
 
+/** 播放、暂停 */
 function handlePlay() {
   if (busy.value) {
     return;
@@ -777,6 +803,7 @@ const videoBlob = ref<Blob>();
 const referenceSaving = ref(false);
 const referenceSaved = ref(false);
 
+/** 导出白模预演视频 */
 async function handleExportVideo() {
   stop();
   exporting.value = true;
@@ -807,6 +834,7 @@ async function handleExportVideo() {
   }
 }
 
+/** 导出当前帧画面 */
 async function handleExportFrame() {
   stop();
   exporting.value = true;
@@ -823,6 +851,7 @@ async function handleExportFrame() {
   }
 }
 
+/** 下载预演视频 */
 function handleDownloadVideo() {
   saveBlob(videoBlob.value!, `${filename()}-白模预演.mp4`);
 }

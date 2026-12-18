@@ -1,3 +1,4 @@
+<!-- AI 工作流：运行抽屉。debug 运行当前画布（可未保存），run 运行已保存的工作流定义 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'antdv-next';
 
@@ -21,7 +22,6 @@ import { createWorkflowRun, debugWorkflowRun } from '#/api/ai/workflow/run';
 
 import WorkflowRunDetail from './workflow-run-detail.vue';
 
-/** AI 工作流：运行抽屉。debug 运行当前画布（可未保存），run 运行已保存的工作流定义 */
 defineOptions({ name: 'AiWorkflowRunDrawer' });
 
 /** 运行参数：来自开始节点的参数定义 */

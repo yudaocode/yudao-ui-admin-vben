@@ -1,7 +1,7 @@
+<!-- AI 本次生成的 Token 用量：直接展示业务快照，未知显示未取得，真实 0 显示 0 -->
 <script lang="ts" setup>
 import { formatTokenCount } from '#/views/ai/utils';
 
-/** AI 本次生成的 Token 用量：直接展示业务快照，未知显示未取得，真实 0 显示 0 */
 defineOptions({ name: 'AiTokenUsage' });
 
 defineProps<{

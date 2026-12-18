@@ -1,3 +1,4 @@
+<!-- AI 短剧 3D 导演：右侧属性，场景对象（当前帧的位置、动作、姿态、动作片段）或摄影机（机位、跟随） -->
 <script lang="ts" setup>
 import type {
   ActionClip,
@@ -38,7 +39,6 @@ import {
   totalFrames,
 } from '../director';
 
-/** AI 短剧 3D 导演：右侧属性，场景对象（当前帧的位置、动作、姿态、动作片段）或摄影机（机位、跟随） */
 defineOptions({ name: 'AiDramaDirectorInspector' });
 
 const props = defineProps<{
@@ -146,6 +146,7 @@ const formData = reactive({
 
 let baseline = ''; // 最近一次按工程填充的表单内容：输入框失焦时，与它相同说明没有修改，不提交
 
+/** 按选中对象和当前帧回填表单 */
 function resetFormData() {
   const item = object.value;
   if (item) {
@@ -207,6 +208,7 @@ function blurOnEnter(event: KeyboardEvent) {
   (event.target as HTMLInputElement).blur();
 }
 
+/** 修改颜色 */
 function handleColorChange(event: Event) {
   formData.color = (event.target as HTMLInputElement).value;
   commit('patchObject', { color: formData.color || object.value?.color });

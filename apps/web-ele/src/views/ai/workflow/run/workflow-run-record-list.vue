@@ -1,3 +1,4 @@
+<!-- AI 工作流：运行记录。按工作流查看历史运行，可查看详情与停止运行中的记录 -->
 <script lang="ts" setup>
 import type { WorkflowRunRecordData } from './types';
 
@@ -17,7 +18,6 @@ import { getWorkflowRunPage, stopWorkflowRun } from '#/api/ai/workflow/run';
 import { useGridColumns, useGridFormSchema } from './data';
 import WorkflowRunDetailModal from './workflow-run-detail-modal.vue';
 
-/** AI 工作流：运行记录。按工作流查看历史运行，可查看详情与停止运行中的记录 */
 defineOptions({ name: 'AiWorkflowRunRecordList' });
 
 const [DetailModal, detailModalApi] = useVbenModal({

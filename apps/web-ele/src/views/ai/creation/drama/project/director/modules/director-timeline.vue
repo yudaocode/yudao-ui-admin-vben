@@ -1,3 +1,4 @@
+<!-- AI 短剧：3D 导演时间轴，摄影机与各对象的关键帧、动作片段 -->
 <script lang="ts" setup>
 import type { DirectorDocument } from '../director';
 
@@ -9,7 +10,6 @@ import { ElButton, ElInputNumber, ElSlider, ElTag } from 'element-plus';
 
 import { directorActions, totalFrames } from '../director';
 
-/** AI 短剧：3D 导演时间轴，摄影机与各对象的关键帧、动作片段 */
 defineOptions({ name: 'AiDramaDirectorTimeline' });
 
 const props = defineProps<{
@@ -36,6 +36,7 @@ watch(
   (value) => (frameInput.value = value),
 );
 
+/** 输入帧号：跳转 */
 function handleFrameInput() {
   if (frameInput.value !== props.frame) {
     emit('seek', frameInput.value ?? 0);
@@ -71,6 +72,8 @@ const drag = ref<{
   width: number;
   x: number;
 }>(); // 拖动关键帧：移动，按住 Alt 复制
+
+/** 按下关键帧：开始拖动 */
 function handleKeyDown(event: PointerEvent, id: string, from: number) {
   if (props.playing) {
     return;
@@ -88,6 +91,7 @@ function handleKeyDown(event: PointerEvent, id: string, from: number) {
   };
 }
 
+/** 拖动关键帧 */
 function handleKeyMove(event: PointerEvent) {
   if (!drag.value || Math.abs(event.clientX - drag.value.x) < 4) {
     return;
@@ -98,6 +102,7 @@ function handleKeyMove(event: PointerEvent) {
   drag.value = { ...drag.value, to: Math.max(0, Math.min(end.value, to)) };
 }
 
+/** 松开关键帧：未移动时选中，否则移动或复制 */
 function handleKeyUp(event: PointerEvent) {
   const value = drag.value;
   if (!value) {
@@ -112,6 +117,7 @@ function handleKeyUp(event: PointerEvent) {
   }
 }
 
+/** 点击轨道：跳转到对应帧 */
 function handleTrackClick(event: MouseEvent) {
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
   emit(

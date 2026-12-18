@@ -1,3 +1,4 @@
+<!-- AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询、等待确认时每 5 秒轮询，终态停止 -->
 <script lang="ts" setup>
 import type {
   AiWorkflowNodeRunRespVO,
@@ -47,7 +48,6 @@ import {
 import WorkflowRunConfirmCard from './workflow-run-confirm-card.vue';
 import WorkflowRunGraphViewer from './workflow-run-graph-viewer.vue';
 
-/** AI 工作流：运行详情。展示运行状态、输入输出与节点执行；运行中每秒轮询、等待确认时每 5 秒轮询，终态停止 */
 defineOptions({ name: 'AiWorkflowRunDetail' });
 
 const props = withDefaults(
@@ -80,14 +80,12 @@ const POLL_INTERVAL = 1000; // 运行中的轮询间隔（毫秒）
 const WAITING_POLL_INTERVAL = 5000; // 等待确认的轮询间隔（毫秒）：发现其它人已确认、已停止或已超时
 const RETRY_POLL_INTERVAL = 5000; // 加载失败（例如网络中断）后的重试间隔（毫秒）
 const MAX_RETRY_COUNT = 3; // 连续失败的最大重试次数：超过后停止自动刷新，重新打开即可再加载
-/** 输入输出 JSON 的展示样式 */
 const JSON_CLASS =
-  'bg-muted m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded px-2.5 py-2 font-mono text-xs leading-normal';
-/** 输出音频的节点类型：语音合成、生成音乐 */
+  'bg-muted m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded px-2.5 py-2 font-mono text-xs leading-normal'; // 输入输出 JSON 的展示样式
 const AUDIO_NODE_TYPES: string[] = [
   AiWorkflowNodeTypeEnum.SPEECH,
   AiWorkflowNodeTypeEnum.MUSIC,
-];
+]; // 输出音频的节点类型：语音合成、生成音乐
 
 const { hasAccessByCodes } = useAccess();
 

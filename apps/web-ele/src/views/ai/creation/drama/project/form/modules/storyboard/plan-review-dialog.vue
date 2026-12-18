@@ -1,3 +1,4 @@
+<!-- AI 短剧：规划分镜并审阅；规划结果不保存，可多次规划对比，确认后导入替换当前剧本的分镜 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
@@ -26,7 +27,6 @@ import {
   planDramaStoryboardList,
 } from '#/api/ai/creation/drama/script';
 
-/** AI 短剧：规划分镜并审阅；规划结果不保存，可多次规划对比，确认后导入替换当前剧本的分镜 */
 defineOptions({ name: 'AiDramaPlanReviewDialog' });
 
 const props = defineProps<{
@@ -77,6 +77,7 @@ const checkpoints = computed(() => {
   return [...map.values()].toSorted((a, b) => a.sceneNumber - b.sceneNumber);
 }); // 检查点：每个原文场次的镜头数、时长
 
+/** 角色名：未指定时为旁白 */
 function getCharacterName(characterId?: number) {
   return (
     props.detail.characters.find((item) => item.id === characterId)?.name ||

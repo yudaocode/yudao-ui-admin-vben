@@ -1,3 +1,4 @@
+<!-- AI 用量分析：明细 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiUsageDetailRespVO, AiUsageReqVO } from '#/api/ai/usage';
@@ -14,7 +15,6 @@ import { formatUsageCacheCoverage, formatUsageRate } from '#/views/ai/utils';
 
 import { useDetailColumns } from '../data';
 
-/** AI 用量分析：明细 */
 defineOptions({ name: 'AiUsageDetailTable' });
 
 const props = defineProps<{

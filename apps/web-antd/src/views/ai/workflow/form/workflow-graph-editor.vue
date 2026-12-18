@@ -1,3 +1,4 @@
+<!-- AI 工作流：Vue Flow 图编辑器。节点配置保存在 data.config，条件分支、意图识别的出边用 sourceHandle 区分出口 -->
 <script lang="ts" setup>
 import type {
   Connection,
@@ -102,7 +103,6 @@ import WorkflowToolbar from './workflow-toolbar.vue';
 import '@vue-flow/core/dist/style.css';
 import '@vue-flow/core/dist/theme-default.css';
 
-/** AI 工作流：Vue Flow 图编辑器。节点配置保存在 data.config，条件分支、意图识别的出边用 sourceHandle 区分出口 */
 defineOptions({ name: 'AiWorkflowGraphEditor' });
 
 const props = defineProps<{

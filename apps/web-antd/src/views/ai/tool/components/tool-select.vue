@@ -1,3 +1,4 @@
+<!-- AI 工具选择器：当前用户可用的（本人的，或已公开且启用的） -->
 <script lang="ts" setup>
 import type { AiToolRespVO } from '#/api/ai/tool';
 
@@ -7,7 +8,6 @@ import { Select } from 'ant-design-vue';
 
 import { getSimpleToolList } from '#/api/ai/tool';
 
-/** AI 工具选择器：当前用户可用的（本人的，或已公开且启用的） */
 defineOptions({ name: 'AiToolSelect', inheritAttrs: false });
 
 withDefaults(

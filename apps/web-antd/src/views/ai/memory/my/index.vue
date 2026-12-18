@@ -12,7 +12,8 @@ import { Avatar, Empty, Input } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getSimpleAgentList } from '#/api/ai/agent';
-import { SessionMemoryDrawer } from '#/views/ai/session/components';
+
+import { SessionMemoryDrawer } from '../components';
 
 defineOptions({ name: 'AiMemoryMy' });
 

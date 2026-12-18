@@ -1,3 +1,4 @@
+<!-- AI 沙箱配置表单：Docker、本机 Runner（宿主机执行）与远程 Runner（SSH），执行后端创建后不能修改 -->
 <script lang="ts" setup>
 import type {
   AiSandboxConfigBackendConfig,
@@ -29,21 +30,19 @@ import { $t } from '#/locales';
 
 import { SANDBOX_TOOL_OPTIONS, useFormSchema } from '../data';
 
-/** AI 沙箱配置表单：Docker、本机 Runner（宿主机执行）与远程 Runner（SSH），执行后端创建后不能修改 */
 defineOptions({ name: 'AiSandboxForm' });
 
 const emit = defineEmits<{
   success: [];
 }>();
 
-/** 远程 Runner 的连接字段：修改后不再沿用回显的口令、私钥 */
 const REMOTE_TARGET_FIELDS = new Set([
   'backendConfig.authType',
   'backendConfig.host',
   'backendConfig.hostKeyFingerprint',
   'backendConfig.port',
   'backendConfig.username',
-]);
+]); // 远程 Runner 的连接字段：修改后不再沿用回显的口令、私钥
 
 const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}沙箱配置`);
 const formData = ref<AiSandboxConfigRespVO>();

@@ -1,3 +1,4 @@
+<!-- AI 视频：服务商、模型选择；服务商跟随选中的模型，切换服务商时选中它的第一个模型 -->
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
@@ -8,7 +9,6 @@ import { getDictLabel } from '@vben/hooks';
 
 import { ElFormItem, ElOption, ElSelect } from 'element-plus';
 
-/** AI 视频：服务商、模型选择；服务商跟随选中的模型，切换服务商时选中它的第一个模型 */
 defineOptions({ name: 'AiVideoModelSelect' });
 
 const props = defineProps<{

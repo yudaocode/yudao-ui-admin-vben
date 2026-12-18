@@ -1,3 +1,4 @@
+<!-- AI 文字识别管理：详情弹窗；只查看，不提供重新识别 -->
 <script lang="ts" setup>
 import type { AiOcrRespVO } from '#/api/ai/creation/ocr';
 
@@ -12,7 +13,6 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-/** AI 文字识别管理：详情弹窗；只查看，不提供重新识别 */
 defineOptions({ name: 'AiOcrDetail' });
 
 const detail = ref<AiOcrRespVO>();

@@ -1,3 +1,4 @@
+<!-- AI 短剧：分镜与成片 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
@@ -54,7 +55,6 @@ import ShotEditor from './storyboard/shot-editor.vue';
 import ShotNavigator from './storyboard/shot-navigator.vue';
 import StoryboardForm from './storyboard/storyboard-form.vue';
 
-/** AI 短剧：分镜与成片 */
 defineOptions({ name: 'AiDramaStoryboardStep' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
@@ -184,6 +184,7 @@ function getVideoModelText(storyboard: AiDramaStoryboardRespVO) {
     : name;
 }
 
+/** 拼接镜头的镜号 */
 function getSceneNos(storyboardIds: number[]) {
   return props.detail.storyboards
     .filter((item) => storyboardIds.includes(item.id))
@@ -218,6 +219,8 @@ const generateDetailMenu = computed(() => ({
   onClick: (info: { key: number | string }) =>
     handleGenerateDetail(String(info.key)),
 }));
+
+/** 生成镜头设计：确认后为当前剧本全部镜头生成 */
 async function handleGenerateDetail(command: string) {
   const generator = DETAIL_GENERATORS[command]!;
   try {
@@ -252,7 +255,9 @@ const batchMenu = computed(() => ({
   ],
   onClick: (info: { key: number | string }) =>
     handleBatchCommand(String(info.key)),
-})); // 批量：批量关键帧、批量生成视频（未生成、已失败的镜头）
+}));
+
+/** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
 async function handleBatchCommand(command: string) {
   if (command === 'frame') {
     frameBatchRef.value?.open();

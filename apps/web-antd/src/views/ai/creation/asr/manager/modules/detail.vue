@@ -1,3 +1,4 @@
+<!-- AI 语音识别管理：详情弹窗；只查看，不提供重新识别 -->
 <script lang="ts" setup>
 import type { AiAsrRespVO } from '#/api/ai/creation/asr';
 
@@ -12,7 +13,6 @@ import { useDescription } from '#/components/description';
 
 import { useDetailSchema } from '../data';
 
-/** AI 语音识别管理：详情弹窗；只查看，不提供重新识别 */
 defineOptions({ name: 'AiAsrDetail' });
 
 const formData = ref<AiAsrRespVO>(); // 详情数据

@@ -1,3 +1,4 @@
+<!-- AI 会话消息的子 Agent：call_agent 的调用卡片，或后台子 Agent 的结束通知；可下钻查看只读子会话，后台运行中可停止 -->
 <script lang="ts" setup>
 import type {
   SessionMessageNotice,
@@ -19,7 +20,6 @@ import { getSessionMessageStatusInfo } from '#/views/ai/utils';
 
 import SessionSubAgentDrawer from './sub-agent-drawer.vue';
 
-/** AI 会话消息的子 Agent：call_agent 的调用卡片，或后台子 Agent 的结束通知；可下钻查看只读子会话，后台运行中可停止 */
 defineOptions({ name: 'AiSessionMessageSubAgent' });
 
 const props = defineProps<{

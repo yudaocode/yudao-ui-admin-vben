@@ -6,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Input, InputPassword, Select } from 'antdv-next';
 
-/** AI Agent 编排台的键值编辑 */
 defineOptions({ name: 'AiAgentKeyValueEditor' });
 
 const props = withDefaults(

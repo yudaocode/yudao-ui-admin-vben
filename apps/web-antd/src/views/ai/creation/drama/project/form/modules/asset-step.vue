@@ -1,3 +1,4 @@
+<!-- AI 短剧：第 3 步，资产配置（角色、场景、道具） -->
 <script lang="ts" setup>
 import type { AiDramaCharacterRespVO } from '#/api/ai/creation/drama/asset';
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
@@ -47,7 +48,6 @@ import CharacterDrawer from './asset/character-drawer.vue';
 import LocationForm from './asset/location-form.vue';
 import PropForm from './asset/prop-form.vue';
 
-/** AI 短剧：第 3 步，资产配置（角色、场景、道具） */
 defineOptions({ name: 'AiDramaAssetStep' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();

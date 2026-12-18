@@ -1,3 +1,4 @@
+<!-- AI 短剧：合成设置，选择镜头、转场、画幅、旁白、水印；成片条内嵌，合成成片弹窗共用 -->
 <script lang="ts" setup>
 import type {
   AiDramaComposeReqVO,
@@ -41,7 +42,6 @@ import {
 
 import AudioGenerateForm from './audio-generate-form.vue';
 
-/** AI 短剧：合成设置，选择镜头、转场、画幅、旁白、水印；成片条内嵌，合成成片弹窗共用 */
 defineOptions({ name: 'AiDramaComposePanel' });
 
 const props = defineProps<{

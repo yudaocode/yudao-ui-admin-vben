@@ -1,3 +1,4 @@
+<!-- AI 语音：我的语音列表 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai/creation/speech';
 
@@ -16,7 +17,6 @@ import {
   isSpeechRunning,
 } from '#/views/ai/utils';
 
-/** AI 语音：我的语音列表 */
 defineOptions({ name: 'AiSpeechList' });
 
 withDefaults(

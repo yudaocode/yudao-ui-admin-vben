@@ -1,3 +1,4 @@
+<!-- AI 工作流：大模型节点配置 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -10,7 +11,6 @@ import { ModelSelect } from '#/views/ai/model/components';
 import NodeReferenceTags from './node-reference-tags.vue';
 import StructuredOutputField from './structured-output-field.vue';
 
-/** AI 工作流：大模型节点配置 */
 defineOptions({ name: 'AiWorkflowLlmNodeForm' });
 
 defineProps<{

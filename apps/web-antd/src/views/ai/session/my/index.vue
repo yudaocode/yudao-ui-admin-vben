@@ -74,6 +74,7 @@ import {
   stopSessionMessageMy,
 } from '#/api/ai/session/message';
 import { $t } from '#/locales';
+import { SessionMemoryDrawer } from '#/views/ai/memory/components';
 import {
   AI_SESSION_UPDATE_KEY,
   AI_SHOW_TOOL_PROCESS_KEY,
@@ -87,7 +88,6 @@ import {
 } from '#/views/ai/utils';
 
 import {
-  SessionMemoryDrawer,
   SessionMessageInput,
   SessionMessageSources,
   SessionWorkspace,
@@ -2177,7 +2177,7 @@ onDeactivated(() => {
   stopStream();
 });
 
-/** 离开页面 */
+/** 卸载 */
 onBeforeUnmount(() => {
   pageActive = false;
   stopFollow();

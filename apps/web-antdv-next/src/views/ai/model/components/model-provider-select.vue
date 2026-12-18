@@ -1,3 +1,4 @@
+<!-- AI 模型供应商选择器 -->
 <script lang="ts" setup>
 import type { AiModelProviderRespVO } from '#/api/ai/model/provider';
 
@@ -7,7 +8,6 @@ import { Select } from 'antdv-next';
 
 import { getSimpleModelProviderList } from '#/api/ai/model/provider';
 
-/** AI 模型供应商选择器 */
 defineOptions({ name: 'AiModelProviderSelect', inheritAttrs: false });
 
 withDefaults(defineProps<{ placeholder?: string }>(), {
@@ -28,7 +28,7 @@ function filterOption(input: string, option: any) {
     .includes(input.toLowerCase());
 }
 
-/** 加载模型供应商列表 */
+/** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleModelProviderList();
 });

@@ -1,3 +1,4 @@
+<!-- AI 模型供应商的请求 Header 编辑 -->
 <script lang="ts" setup>
 import type { ProviderHeaderRow } from '../data';
 
@@ -7,7 +8,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElInput } from 'element-plus';
 
-/** AI 模型供应商的请求 Header 编辑 */
 defineOptions({ name: 'AiModelProviderHeaderList' });
 
 const props = defineProps<{

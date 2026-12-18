@@ -1,3 +1,4 @@
+<!-- AI 工作流：思维导图节点配置。复用思维导图创作的系统提示词，输出最多四级标题的 Markdown -->
 <script lang="ts" setup>
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@vben/constants';
 
@@ -8,7 +9,6 @@ import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：思维导图节点配置。复用思维导图创作的系统提示词，输出最多四级标题的 Markdown */
 defineOptions({ name: 'AiWorkflowMindMapNodeForm' });
 
 defineProps<{

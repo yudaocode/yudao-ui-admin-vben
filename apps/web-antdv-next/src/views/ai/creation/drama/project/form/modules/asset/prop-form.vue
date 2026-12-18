@@ -1,3 +1,4 @@
+<!-- AI 短剧：道具表单；道具即类型为道具的视觉资产 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type {
@@ -17,7 +18,6 @@ import {
   updateDramaVisualAsset,
 } from '#/api/ai/creation/drama/asset';
 
-/** AI 短剧：道具表单；道具即类型为道具的视觉资产 */
 defineOptions({ name: 'AiDramaPropForm' });
 
 const props = defineProps<{

@@ -1,3 +1,4 @@
+<!-- AI 音乐：创作面板（灵感、自定义、续写、上传） -->
 <script lang="ts" setup>
 import type {
   FormInstance,
@@ -49,7 +50,6 @@ import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
 import { getMusicTitle } from '#/views/ai/utils';
 
-/** AI 音乐：创作面板（灵感、自定义、续写、上传） */
 defineOptions({ name: 'AiMusicCreatePanel' });
 
 const emit = defineEmits<{
@@ -146,10 +146,12 @@ function splitTags() {
     .filter(Boolean);
 }
 
+/** 是否已选中预置风格 */
 function hasTag(value: string) {
   return splitTags().includes(value);
 }
 
+/** 点选预置风格：追加或移除 */
 function handleTagClick(value: string) {
   const tags = splitTags();
   const index = tags.indexOf(value);
@@ -168,7 +170,9 @@ function handleTagClick(value: string) {
 
 // ========== 歌词 ==========
 
-const lyricLoading = ref(false); // AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称
+const lyricLoading = ref(false);
+
+/** AI 生成歌词：歌词框内容作为主题，返回的第一行作为名称 */
 async function handleGenerateLyric() {
   const prompt = formData.lyric.trim();
   if (!prompt) {
@@ -190,7 +194,9 @@ async function handleGenerateLyric() {
 
 // ========== 提交 ==========
 
-const submitting = ref(false); // 提交创作或续写
+const submitting = ref(false);
+
+/** 提交创作或续写 */
 async function handleSubmit() {
   try {
     await formRef.value?.validate();
@@ -269,6 +275,7 @@ const uploading = ref(false); // 上传音频：先上传到文件服务，再�
 const MAX_UPLOAD_MB = 50;
 const { httpRequest: uploadFile } = useUpload();
 
+/** 上传前校验：已选模型，音频为 mp3、wav 且不超过大小上限 */
 function beforeUpload(file: UploadRawFile) {
   if (!formData.modelId) {
     ElMessage.warning('请先选择模型');
@@ -287,6 +294,7 @@ function beforeUpload(file: UploadRawFile) {
   return true;
 }
 
+/** 上传音频：先上传到文件服务，再提交上传任务 */
 async function httpRequest(options: UploadRequestOptions) {
   const url = await uploadFile(options.file);
   const name = options.file.name.replace(/\.[^.]+$/, '');
@@ -297,12 +305,14 @@ async function httpRequest(options: UploadRequestOptions) {
   });
 }
 
+/** 上传成功：提示并通知刷新 */
 function handleUploadSuccess() {
   uploading.value = false;
   ElMessage.success('歌曲上传成功，正在处理');
   emit('submitted');
 }
 
+/** 上传失败：结束上传状态 */
 function handleUploadError() {
   // 失败原因已由请求拦截器提示
   uploading.value = false;

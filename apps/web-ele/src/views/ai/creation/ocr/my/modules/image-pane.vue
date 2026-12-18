@@ -1,3 +1,4 @@
+<!-- AI 文字识别：左侧原图（选择、拖拽、缩放） -->
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
 
@@ -5,7 +6,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElButtonGroup } from 'element-plus';
 
-/** AI 文字识别：左侧原图（选择、拖拽、缩放） */
 defineOptions({ name: 'AiOcrImagePane' });
 
 const props = defineProps<{
@@ -40,7 +40,6 @@ function handleLoad() {
   naturalWidth.value = imageRef.value?.naturalWidth || 0;
 }
 
-/** 切换图片时，回到适应模式 */
 watch(
   () => props.src,
   () => {

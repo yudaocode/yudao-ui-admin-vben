@@ -1,3 +1,4 @@
+<!-- AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai/creation/speech';
 
@@ -10,7 +11,6 @@ import { ElButton, ElMessage, ElSlider } from 'element-plus';
 
 import { downloadSpeech } from '#/views/ai/utils';
 
-/** AI 语音：底部播放器；只在用户点击时播放，不自动播放、不自动连播 */
 defineOptions({ name: 'AiSpeechPlayer' });
 
 const emit = defineEmits<{

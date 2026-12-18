@@ -13,9 +13,9 @@ export const ASR_PLATFORM_MAX_SECONDS: Record<string, number> = {
 }; // 各平台的最长音频时长（秒）：按官方上限；阿里云受 Base64 后 10 MB 限制，取 180 秒
 
 /** 获得平台的最长音频时长（秒），未知平台按 60 秒 */
-export const getAsrMaxSeconds = (platform?: string): number => {
+export function getAsrMaxSeconds(platform?: string): number {
   return (platform && ASR_PLATFORM_MAX_SECONDS[platform]) || 60;
-};
+}
 
 export interface WavRecorder {
   stop: () => Promise<Blob>; // 停止录音，返回 WAV
@@ -27,9 +27,9 @@ export interface WavRecorder {
  *
  * @param maxSeconds 最长时长（秒），由调用方到时自动停止；超出的部分会被截断
  */
-export const startWavRecorder = async (
+export async function startWavRecorder(
   maxSeconds: number,
-): Promise<WavRecorder> => {
+): Promise<WavRecorder> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const release = () => stream.getTracks().forEach((track) => track.stop());
   let recorder: MediaRecorder;
@@ -67,7 +67,7 @@ export const startWavRecorder = async (
       release();
     },
   };
-};
+}
 
 /**
  * 解码音频，重采样为 16 kHz 单声道，再编码为 WAV
@@ -76,11 +76,11 @@ export const startWavRecorder = async (
  * @param maxSeconds 最长时长（秒）
  * @param truncate 超出时是否截断：录音截断；上传的文件直接报错，避免识别结果不完整
  */
-export const convertToWav = async (
+export async function convertToWav(
   blob: Blob,
   maxSeconds: number,
   truncate = false,
-): Promise<Blob> => {
+): Promise<Blob> {
   const context = new AudioContext();
   try {
     let decoded: AudioBuffer;
@@ -110,10 +110,10 @@ export const convertToWav = async (
     // 关闭失败不影响转换结果
     context.close().catch(() => {});
   }
-};
+}
 
 /** 编码为 16 位 PCM WAV：44 字节文件头 + 采样数据（小端） */
-const encodeWav = (samples: Float32Array): Blob => {
+function encodeWav(samples: Float32Array): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);
   const writeString = (offset: number, value: string) => {
@@ -143,4 +143,4 @@ const encodeWav = (samples: Float32Array): Blob => {
     );
   }
   return new Blob([buffer], { type: 'audio/wav' });
-};
+}

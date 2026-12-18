@@ -115,37 +115,46 @@ const CANVAS_INPUTS: Record<DramaCanvasKind, DramaCanvasKind[]> = {
   previs: ['text', 'script'],
 }; // 每种节点允许的输入节点
 
-const newId = () => `n-${crypto.randomUUID()}`;
+/** 生成节点编号：n- 前缀加 UUID */
+function newId() {
+  return `n-${crypto.randomUUID()}`;
+}
 
-export const emptyDramaCanvas = (): DramaCanvasDocument => ({
-  schema: 1,
-  nodes: [],
-  edges: [],
-});
+/** 空白画布文档 */
+export function emptyDramaCanvas(): DramaCanvasDocument {
+  return {
+    schema: 1,
+    nodes: [],
+    edges: [],
+  };
+}
 
-export const newDramaCanvasNode = (
+/** 新建画布节点 */
+export function newDramaCanvasNode(
   kind: DramaCanvasKind,
   position: DramaCanvasNode['position'],
-): DramaCanvasNode => ({
-  id: newId(),
-  kind,
-  position,
-  data: {
-    title: `${DRAMA_CANVAS_LABELS[kind]}节点`,
-    content: '',
-    prompt: '',
-    url: '',
-    ...(kind === 'image' ? { purpose: 'character' } : {}),
-    ...(kind === 'group' ? { width: 650, height: 430 } : {}),
-  },
-});
+): DramaCanvasNode {
+  return {
+    id: newId(),
+    kind,
+    position,
+    data: {
+      title: `${DRAMA_CANVAS_LABELS[kind]}节点`,
+      content: '',
+      prompt: '',
+      url: '',
+      ...(kind === 'image' ? { purpose: 'character' } : {}),
+      ...(kind === 'group' ? { width: 650, height: 430 } : {}),
+    },
+  };
+}
 
 /** 连线的问题：为空表示可以连接 */
-export const getDramaConnectionIssue = (
+export function getDramaConnectionIssue(
   doc: DramaCanvasDocument,
   source: string,
   target: string,
-): string => {
+): string {
   const from = doc.nodes.find((item) => item.id === source);
   const to = doc.nodes.find((item) => item.id === target);
   if (!from || !to || source === target) {
@@ -190,24 +199,28 @@ export const getDramaConnectionIssue = (
       .some((edge) => reaches(edge.target));
   };
   return reaches(target) ? '连线不能形成循环' : '';
-};
+}
 
 /** 可以作为该种节点下游的节点种类：从连接点拖到空白处时供选择 */
-export const getDramaCanvasDownstreamKinds = (kind: DramaCanvasKind) =>
-  DRAMA_CANVAS_ADD_KINDS.filter((item) => CANVAS_INPUTS[item].includes(kind));
+export function getDramaCanvasDownstreamKinds(kind: DramaCanvasKind) {
+  return DRAMA_CANVAS_ADD_KINDS.filter((item) =>
+    CANVAS_INPUTS[item].includes(kind),
+  );
+}
 
 /** 查找节点的输入节点 */
-export const getDramaCanvasInputs = (doc: DramaCanvasDocument, id: string) =>
-  doc.edges
+export function getDramaCanvasInputs(doc: DramaCanvasDocument, id: string) {
+  return doc.edges
     .filter((edge) => edge.target === id)
     .map((edge) => doc.nodes.find((item) => item.id === edge.source)!)
     .filter(Boolean);
+}
 
 /** 删除节点：删除分组时解散分组，组内节点保留 */
-export const removeDramaCanvasNodes = (
+export function removeDramaCanvasNodes(
   doc: DramaCanvasDocument,
   ids: string[],
-) => {
+) {
   const removed = new Set(ids);
   doc.nodes = doc.nodes
     .filter((item) => !removed.has(item.id))
@@ -219,15 +232,15 @@ export const removeDramaCanvasNodes = (
   doc.edges = doc.edges.filter(
     (edge) => !removed.has(edge.source) && !removed.has(edge.target),
   );
-};
+}
 
 /**
  * 复制节点：选中分组时连同组内节点；复制品不关联业务数据（避免两个节点改同一份剧本、分镜），保留输入连线
  */
-export const cloneDramaCanvasNodes = (
+export function cloneDramaCanvasNodes(
   doc: DramaCanvasDocument,
   selected: string[],
-) => {
+) {
   const ids = new Set(selected);
   doc.nodes
     .filter((item) => item.parentId && ids.has(item.parentId))
@@ -261,13 +274,10 @@ export const cloneDramaCanvasNodes = (
   doc.nodes.push(...nodes);
   doc.edges.push(...edges);
   return nodes;
-};
+}
 
 /** 选中的节点成组：分组不嵌套 */
-export const groupDramaCanvasNodes = (
-  doc: DramaCanvasDocument,
-  ids: string[],
-) => {
+export function groupDramaCanvasNodes(doc: DramaCanvasDocument, ids: string[]) {
   const children = doc.nodes.filter(
     (item) => ids.includes(item.id) && item.kind !== 'group',
   );
@@ -284,10 +294,10 @@ export const groupDramaCanvasNodes = (
   doc.nodes.unshift(group);
   children.forEach((item) => (item.parentId = group.id));
   return group;
-};
+}
 
 /** 视频节点的镜头顺序：优先按视频之间的连线，其余按填写的顺序 */
-export const getOrderedDramaCanvasVideos = (doc: DramaCanvasDocument) => {
+export function getOrderedDramaCanvasVideos(doc: DramaCanvasDocument) {
   const videos = doc.nodes
     .filter((item) => item.kind === 'video')
     .toSorted((a, b) => (a.data.order || 0) - (b.data.order || 0));
@@ -308,7 +318,7 @@ export const getOrderedDramaCanvasVideos = (doc: DramaCanvasDocument) => {
     pending.delete(next.id);
   }
   return result;
-};
+}
 
 // ========== 资源关系图：按项目业务数据构建，连线即镜头的引用 ==========
 
@@ -345,7 +355,7 @@ export const DRAMA_RESOURCE_LABELS: Record<DramaResourceKind, string> = {
 };
 
 /** 构建资源关系图：角色形象、场景、道具、角色声音指向引用它们的镜头 */
-export const buildDramaResourceGraph = (detail: AiDramaProjectDetailRespVO) => {
+export function buildDramaResourceGraph(detail: AiDramaProjectDetailRespVO) {
   const resources: DramaResource[] = [];
   detail.characters.forEach((character) => {
     character.appearances.forEach((appearance) =>
@@ -435,17 +445,17 @@ export const buildDramaResourceGraph = (detail: AiDramaProjectDetailRespVO) => {
     );
   });
   return { resources, links };
-};
+}
 
 /**
  * 资源连到镜头（或断开）后，镜头需要保存的引用；连线只改业务引用，不改图片、视频
  */
-export const bindDramaResource = (
+export function bindDramaResource(
   detail: AiDramaProjectDetailRespVO,
   storyboard: AiDramaStoryboardRespVO,
   resource: DramaResource,
   remove = false,
-): AiDramaStoryboardRespVO => {
+): AiDramaStoryboardRespVO {
   const result: AiDramaStoryboardRespVO = JSON.parse(
     JSON.stringify(storyboard),
   );
@@ -488,4 +498,4 @@ export const bindDramaResource = (
     };
   }
   return result;
-};
+}

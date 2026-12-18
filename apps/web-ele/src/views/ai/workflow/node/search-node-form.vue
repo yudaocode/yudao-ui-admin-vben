@@ -1,3 +1,4 @@
+<!-- AI 工作流：联网搜索节点配置 -->
 <script lang="ts" setup>
 import {
   ElForm,
@@ -9,7 +10,6 @@ import {
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：联网搜索节点配置 */
 defineOptions({ name: 'AiWorkflowSearchNodeForm' });
 
 defineProps<{

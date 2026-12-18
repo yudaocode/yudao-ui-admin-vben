@@ -154,24 +154,33 @@ export const directorEases: Record<DirectorEase, string> = {
 
 // ========== 核心操作：插值、校验、关键帧 ==========
 
-export const cloneDirector = <T>(value: T): T =>
-  JSON.parse(JSON.stringify(value));
+/** 深拷贝：JSON 序列化，只用于纯数据 */
+export function cloneDirector<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
 
-export const totalFrames = (doc: DirectorDocument) => doc.duration * doc.fps;
+/** 总帧数：时长 × 帧率 */
+export function totalFrames(doc: DirectorDocument) {
+  return doc.duration * doc.fps;
+}
 
-export const emptyDirector = (): DirectorDocument => ({
-  schema: 1,
-  fps: 24,
-  duration: 8,
-  aspect: '16:9',
-  objects: [],
-  camera: {
-    keys: [
-      { frame: 0, position: [5, 3, 7], target: [0, 1, 0], fov: 45, roll: 0 },
-    ],
-  },
-});
+/** 空白导演工程：24 帧、8 秒、16:9 */
+export function emptyDirector(): DirectorDocument {
+  return {
+    schema: 1,
+    fps: 24,
+    duration: 8,
+    aspect: '16:9',
+    objects: [],
+    camera: {
+      keys: [
+        { frame: 0, position: [5, 3, 7], target: [0, 1, 0], fov: 45, roll: 0 },
+      ],
+    },
+  };
+}
 
+/** 新建对象 */
 export function newDirectorObject(
   kind: DirectorKind,
   count = 0,
@@ -190,6 +199,7 @@ export function newDirectorObject(
   };
 }
 
+/** 查找帧所在的前后关键帧及进度 */
 function interval<T extends { frame: number }>(
   keys: T[],
   frame: number,
@@ -203,15 +213,16 @@ function interval<T extends { frame: number }>(
   ];
 }
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
 
-const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [
-  lerp(a[0], b[0], t),
-  lerp(a[1], b[1], t),
-  lerp(a[2], b[2], t),
-];
+function vector(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+}
 
-export const easeValue = (t: number, ease?: DirectorEase) => {
+/** 按缓动方式换算进度 */
+export function easeValue(t: number, ease?: DirectorEase) {
   if (ease === 'hold') {
     return 0;
   }
@@ -219,8 +230,9 @@ export const easeValue = (t: number, ease?: DirectorEase) => {
     return t * t * (3 - 2 * t);
   }
   return t;
-};
+}
 
+/** 关节姿态插值 */
 export function interpolatePose(
   a: DirectorPose = {},
   b: DirectorPose = {},
@@ -249,6 +261,7 @@ export function interpolatePose(
   return pose;
 }
 
+/** 对象在指定帧的状态 */
 export function objectAt(object: DirectorObject, frame: number): ObjectKey {
   const [a, b, raw] = interval(object.keys, frame);
   const t = easeValue(raw, a.ease);
@@ -293,6 +306,7 @@ export function objectAt(object: DirectorObject, frame: number): ObjectKey {
   };
 }
 
+/** 机位在指定帧的状态 */
 export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   const [a, b, raw] = interval(doc.camera.keys, frame);
   const t = easeValue(raw, a.ease);
@@ -316,6 +330,7 @@ export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   return key;
 }
 
+/** 写入关键帧：同帧覆盖，按帧排序 */
 export function upsertKey<T extends { frame: number }>(keys: T[], key: T): T[] {
   return [
     ...keys.filter((k) => k.frame !== key.frame),
@@ -365,6 +380,7 @@ export function resizeDirector(
   return next;
 }
 
+/** 校验导演工程，不合法时抛出原因 */
 export function validateDirector(value: unknown): DirectorDocument {
   const doc = value as DirectorDocument;
   const fail = (message: string): never => {
@@ -718,6 +734,7 @@ function actionPose(
   return p;
 }
 
+/** 角色在指定帧的动作姿态 */
 export function actorMotion(
   object: DirectorObject,
   frame: number,
@@ -790,6 +807,7 @@ export function newActionClip(
   };
 }
 
+/** 左右镜像姿态 */
 export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
   const next: DirectorPose = { height: pose.height };
   for (const joint of Object.keys(directorJoints) as DirectorJoint[]) {

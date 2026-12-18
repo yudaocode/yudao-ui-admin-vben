@@ -1,3 +1,4 @@
+<!-- AI 音乐：作品详情抽屉 -->
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '#/api/ai/creation/music';
 
@@ -20,7 +21,6 @@ import { getMusicDetail } from '#/api/ai/creation/music';
 import { DictTag } from '#/components/dict-tag';
 import { getMusicTitle } from '#/views/ai/utils';
 
-/** AI 音乐：作品详情抽屉 */
 defineOptions({ name: 'AiMusicDetailDrawer' });
 
 const emit = defineEmits<{

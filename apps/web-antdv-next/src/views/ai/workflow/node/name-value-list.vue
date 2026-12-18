@@ -1,3 +1,4 @@
+<!-- AI 工作流：名称、值列表（HTTP 查询参数、请求头、表单字段，JS 代码的输入变量），值可以包含引用 -->
 <script lang="ts" setup>
 import type { WorkflowNameValue } from '#/views/ai/workflow/utils';
 
@@ -7,7 +8,6 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, Input } from 'antdv-next';
 
-/** AI 工作流：名称、值列表（HTTP 查询参数、请求头、表单字段，JS 代码的输入变量），值可以包含引用 */
 defineOptions({ name: 'AiWorkflowNameValueList' });
 
 withDefaults(

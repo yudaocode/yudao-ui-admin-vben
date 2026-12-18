@@ -1,9 +1,9 @@
+<!-- AI 会话消息的思考过程：思考时展开，结束后自动收起一次，之后由用户点击切换 -->
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 
-/** AI 会话消息的思考过程：思考时展开，结束后自动收起一次，之后由用户点击切换 */
 defineOptions({ name: 'AiSessionMessageReasoning' });
 
 const props = withDefaults(

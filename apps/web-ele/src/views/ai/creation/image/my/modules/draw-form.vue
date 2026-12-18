@@ -1,3 +1,4 @@
+<!-- AI 绘图：通用模型、Seedream 的创作表单（字段按模型能力常量显示） -->
 <script lang="ts" setup>
 import type { AiImageDrawReqVO, AiImageRespVO } from '#/api/ai/creation/image';
 import type { AiModelRespVO } from '#/api/ai/model';
@@ -32,7 +33,6 @@ import { drawImage, optimizePrompt } from '#/api/ai/creation/image';
 import { ImageUpload } from '#/components/upload';
 import { getSizeRatio, parseSize } from '#/views/ai/utils';
 
-/** AI 绘图：通用模型、Seedream 的创作表单（字段按模型能力常量显示） */
 defineOptions({ name: 'AiImageDrawForm' });
 
 const props = defineProps<{

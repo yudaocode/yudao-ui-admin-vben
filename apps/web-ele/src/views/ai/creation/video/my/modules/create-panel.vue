@@ -1,3 +1,4 @@
+<!-- AI 视频：左侧创作面板（视频生成、数字人口播、动作模仿） -->
 <script lang="ts" setup>
 import type { AiVideoOptions, AiVideoRespVO } from '#/api/ai/creation/video';
 import type { AiModelRespVO } from '#/api/ai/model';
@@ -35,7 +36,6 @@ import {
 import { VideoParamsForm } from '../../components';
 import ModelSelect from './model-select.vue';
 
-/** AI 视频：左侧创作面板（视频生成、数字人口播、动作模仿） */
 defineOptions({ name: 'AiVideoCreatePanel' });
 
 const emit = defineEmits<{
@@ -299,7 +299,7 @@ async function applySame(video: AiVideoRespVO) {
   });
 }
 
-/** 初始化：加载视频模型 */
+/** 初始化 */
 onMounted(async () => {
   try {
     allModels.value = await getSimpleModelList(AiModelTypeEnum.VIDEO);

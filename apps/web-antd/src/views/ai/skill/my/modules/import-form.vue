@@ -29,7 +29,6 @@ import {
 
 import { useImportGitFormSchema } from '../../data';
 
-/** AI 技能导入弹窗：上传 ZIP、从 Git 拉取 */
 defineOptions({ name: 'AiSkillImportForm' });
 
 const emit = defineEmits<{ success: [] }>();
@@ -159,7 +158,6 @@ const [Modal, modalApi] = useVbenModal({
   },
 });
 
-/** ZIP 方式没有解析结果时不能导入 */
 watch(
   [activeTab, preview],
   ([tab, result]) => {

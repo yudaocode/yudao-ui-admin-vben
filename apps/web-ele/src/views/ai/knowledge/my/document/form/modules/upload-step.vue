@@ -96,13 +96,12 @@ const modelData = computed({
   set: (val) => emit('update:modelValue', val),
 }); // 表单数据
 
-const isAllUploaded = computed(() => {
-  return (
+const isAllUploaded = computed(
+  () =>
     modelData.value.list &&
     modelData.value.list.length > 0 &&
-    uploadingCount.value === 0
-  );
-}); // 是否可以进入下一步：至少一个文件且没有上传中的文件
+    uploadingCount.value === 0,
+); // 是否可以进入下一步：至少一个文件且没有上传中的文件
 
 /** 上传前检查文件类型和大小 */
 function beforeUpload(file: UploadRawFile) {

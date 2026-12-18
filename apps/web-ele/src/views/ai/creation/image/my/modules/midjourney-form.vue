@@ -1,3 +1,4 @@
+<!-- AI 绘图：Midjourney 的创作表单（五种模式；参数按版本门禁） -->
 <script lang="ts" setup>
 import type {
   AiImageRespVO,
@@ -51,7 +52,6 @@ import {
   MJ_VERSIONS,
 } from '#/views/ai/utils';
 
-/** AI 绘图：Midjourney 的创作表单（五种模式；参数按版本门禁） */
 defineOptions({ name: 'AiImageMidjourneyForm' });
 
 const props = defineProps<{

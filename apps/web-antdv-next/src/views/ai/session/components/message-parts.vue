@@ -1,3 +1,4 @@
+<!-- AI 会话助手消息的片段渲染：text / reasoning / tool / notice；思考、工具为次要信息，正文为主 -->
 <script lang="ts" setup>
 import type {
   SessionMessageAskAnswer,
@@ -20,7 +21,6 @@ import SessionMessageSubAgent from './message-sub-agent.vue';
 import SessionMessageTodo from './message-todo.vue';
 import SessionMessageTool from './message-tool.vue';
 
-/** AI 会话助手消息的片段渲染：text / reasoning / tool / notice；思考、工具为次要信息，正文为主 */
 defineOptions({ name: 'AiSessionMessageParts' });
 
 const props = defineProps<{

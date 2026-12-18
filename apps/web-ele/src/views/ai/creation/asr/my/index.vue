@@ -394,18 +394,19 @@ function handleDeleted(id: number) {
 /** 初始化 */
 onMounted(getModelList);
 
+/** 激活 */
 onActivated(() => {
   active = true;
 });
 
-/** 失活（切换标签页）：放弃进行中的录音，暂停试听 */
+/** 失活：放弃进行中的录音，释放麦克风，暂停预览 */
 onDeactivated(() => {
   cancelRecord();
   audioRef.value?.pause();
   active = false;
 });
 
-/** 销毁：放弃进行中的录音，释放麦克风和预览地址 */
+/** 卸载：放弃进行中的录音，释放麦克风和预览地址 */
 onBeforeUnmount(() => {
   cancelRecord();
   revokeObjectUrl();

@@ -1,3 +1,4 @@
+<!-- AI 短剧：镜头导航，按原文场次分组；点击直接切换镜头 -->
 <script lang="ts" setup>
 import type { AiDramaLocationRespVO } from '#/api/ai/creation/drama/asset';
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
@@ -10,7 +11,6 @@ import { ElOption, ElSelect } from 'element-plus';
 
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 短剧：镜头导航，按原文场次分组；点击直接切换镜头 */
 defineOptions({ name: 'AiDramaShotNavigator' });
 
 const props = defineProps<{

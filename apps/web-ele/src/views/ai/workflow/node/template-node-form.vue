@@ -1,9 +1,9 @@
+<!-- AI 工作流：内容模板节点配置 -->
 <script lang="ts" setup>
 import { ElInput } from 'element-plus';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：内容模板节点配置 */
 defineOptions({ name: 'AiWorkflowTemplateNodeForm' });
 
 defineProps<{

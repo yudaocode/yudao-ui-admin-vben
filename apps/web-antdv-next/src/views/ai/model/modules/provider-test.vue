@@ -1,3 +1,4 @@
+<!-- AI 模型供应商连通测试结果弹窗 -->
 <script lang="ts" setup>
 import type { AiModelProviderConnectRespVO } from '#/api/ai/model/provider';
 
@@ -12,7 +13,6 @@ import { Alert, Descriptions, DescriptionsItem } from 'antdv-next';
 import { testModelProvider } from '#/api/ai/model/provider';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 模型供应商连通测试结果弹窗 */
 defineOptions({ name: 'AiModelProviderTestForm' });
 
 const providerName = ref(''); // 模型供应商名称

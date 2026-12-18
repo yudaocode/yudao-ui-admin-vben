@@ -1,3 +1,4 @@
+<!-- AI 音乐：左侧创作面板（灵感、自定义、续写、上传） -->
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
@@ -47,7 +48,6 @@ import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
 import { getMusicTitle } from '#/views/ai/utils';
 
-/** AI 音乐：左侧创作面板（灵感、自定义、续写、上传） */
 defineOptions({ name: 'AiMusicCreatePanel' });
 
 const emit = defineEmits<{

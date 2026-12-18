@@ -1,3 +1,4 @@
+<!-- AI 短剧：新增 / 编辑分镜；字段与单镜编辑区共用 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
@@ -15,7 +16,6 @@ import {
 
 import StoryboardFields from './storyboard-fields.vue';
 
-/** AI 短剧：新增 / 编辑分镜；字段与单镜编辑区共用 */
 defineOptions({ name: 'AiDramaStoryboardForm' });
 
 defineProps<{ detail: AiDramaProjectDetailRespVO }>();

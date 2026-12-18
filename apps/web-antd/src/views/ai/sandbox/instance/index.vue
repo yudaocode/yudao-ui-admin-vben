@@ -1,3 +1,4 @@
+<!-- AI 沙箱实例：已回收的实例仍可查 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSandboxInstanceRespVO } from '#/api/ai/sandbox/instance';
@@ -13,7 +14,6 @@ import { getSandboxInstancePage } from '#/api/ai/sandbox/instance';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
-/** AI 沙箱实例：已回收的实例仍可查 */
 defineOptions({ name: 'AiSandboxInstanceList' });
 
 const props = defineProps<{

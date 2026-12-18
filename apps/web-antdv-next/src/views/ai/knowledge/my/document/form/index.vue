@@ -137,7 +137,7 @@ async function handleBack() {
 /** 初始化 */
 onMounted(initData);
 
-/** 添加组件卸载前的清理代码 */
+/** 卸载 */
 onBeforeUnmount(() => {
   // 清理所有的引用
   uploadDocumentRef.value = undefined;

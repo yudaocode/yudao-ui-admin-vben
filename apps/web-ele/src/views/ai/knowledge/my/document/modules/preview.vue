@@ -1,3 +1,4 @@
+<!-- AI 知识库文档预览：原文、Markdown 和解析摘要 -->
 <script lang="ts" setup>
 import type { Ref } from 'vue';
 
@@ -31,7 +32,6 @@ import { previewKnowledgeDocument } from '#/api/ai/knowledge/document';
 import { DictTag } from '#/components/dict-tag';
 import { MarkdownView } from '#/components/markdown-view';
 
-/** AI 知识库文档预览：原文、Markdown 和解析摘要 */
 defineOptions({ name: 'KnowledgeDocumentPreview' });
 
 type PreviewType =

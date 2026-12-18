@@ -1,3 +1,4 @@
+<!-- AI 语音识别：识别记录抽屉 -->
 <script lang="ts" setup>
 import type { AiAsrRespVO } from '#/api/ai/creation/asr';
 
@@ -18,7 +19,6 @@ import {
 import { deleteAsrMy, getAsrMyPage } from '#/api/ai/creation/asr';
 import { $t } from '#/locales';
 
-/** AI 语音识别：识别记录抽屉 */
 defineOptions({ name: 'AiAsrHistoryDrawer' });
 
 defineProps<{

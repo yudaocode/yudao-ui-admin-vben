@@ -1,3 +1,4 @@
+<!-- AI 知识库文档图片：按页定位、原图、来源、OCR 文本 -->
 <script lang="ts" setup>
 import type {
   AiKnowledgeDocumentImageRespVO,
@@ -22,7 +23,6 @@ import {
 
 import { getKnowledgeDocumentImageList } from '#/api/ai/knowledge/document';
 
-/** AI 知识库文档图片：按页定位、原图、来源、OCR 文本 */
 defineOptions({ name: 'KnowledgeDocumentImages' });
 
 const router = useRouter();

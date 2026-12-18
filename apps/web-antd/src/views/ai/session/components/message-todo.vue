@@ -1,3 +1,4 @@
+<!-- AI 会话消息的任务进度：展示本条回复里最新一份 todo_write 清单 -->
 <script lang="ts" setup>
 import type { SessionMessageTodo } from '#/api/ai/session/message';
 
@@ -6,7 +7,6 @@ import { computed } from 'vue';
 import { AiSessionMessageTodoStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
-/** AI 会话消息的任务进度：展示本条回复里最新一份 todo_write 清单 */
 defineOptions({ name: 'AiSessionMessageTodo' });
 
 const props = defineProps<{

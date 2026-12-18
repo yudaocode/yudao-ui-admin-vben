@@ -1,3 +1,4 @@
+<!-- AI 短剧 3D 导演：三维编辑视口与摄影机监看 -->
 <script lang="ts" setup>
 import type { DirectorDocument, DirectorJoint, Vec3 } from '../director';
 import type { DirectorWorld } from '../director-scene';
@@ -17,7 +18,6 @@ import {
   disposeDirectorWorld,
 } from '../director-scene';
 
-/** AI 短剧 3D 导演：三维编辑视口与摄影机监看 */
 defineOptions({ name: 'AiDramaDirectorViewport' });
 
 const props = defineProps<{
@@ -91,6 +91,7 @@ function attach() {
   transform.showY = true;
 }
 
+/** 按容器尺寸调整画布 */
 function resize() {
   if (renderer && hostRef.value) {
     const { width, height } = hostRef.value.getBoundingClientRect();
@@ -108,6 +109,7 @@ function resize() {
   }
 }
 
+/** 重建场景 */
 function rebuild() {
   if (!renderer) {
     return;
@@ -127,6 +129,7 @@ function rebuild() {
   attach();
 }
 
+/** 记录按下位置：区分点击和拖动 */
 function handlePointerDown(event: PointerEvent) {
   start = [event.clientX, event.clientY];
   wasDragging = false;
@@ -183,6 +186,7 @@ function handlePointerUp(event: PointerEvent) {
   }
 }
 
+/** 视角定位：透视、俯视、选中对象 */
 function focus(mode: 'perspective' | 'selected' | 'top') {
   if (!orbit || !world) {
     return;

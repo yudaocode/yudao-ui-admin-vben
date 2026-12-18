@@ -1,3 +1,4 @@
+<!-- AI PPT：查看大纲弹窗（素材 + 分镜），只读 -->
 <script lang="ts" setup>
 import type { AiPptRespVO } from '#/api/ai/creation/ppt';
 
@@ -13,7 +14,6 @@ import { formatPptLanguage } from '#/views/ai/utils';
 
 type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
 
-/** AI PPT：查看大纲弹窗（素材 + 分镜），只读 */
 defineOptions({ name: 'AiPptOutlineForm' });
 
 const loading = ref(false);

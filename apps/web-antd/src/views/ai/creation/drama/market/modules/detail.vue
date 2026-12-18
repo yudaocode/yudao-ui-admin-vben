@@ -1,3 +1,4 @@
+<!-- AI 短剧：公开项目详情 -->
 <script lang="ts" setup>
 import type { AiDramaPublicRespVO } from '#/api/ai/creation/drama/project';
 
@@ -13,7 +14,6 @@ import { Descriptions, DescriptionsItem, Image, Spin } from 'ant-design-vue';
 import { getDramaProjectMarketDetail } from '#/api/ai/creation/drama/project';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 短剧：公开项目详情 */
 defineOptions({ name: 'AiDramaPublicDetail' });
 
 const loading = ref(false);

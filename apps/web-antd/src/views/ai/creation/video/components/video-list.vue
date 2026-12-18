@@ -1,3 +1,4 @@
+<!-- AI 视频：作品列表（我的作品、公开作品共用） -->
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '#/api/ai/creation/video';
 
@@ -13,7 +14,6 @@ import { Button, Empty, Spin } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 视频：作品列表（我的作品、公开作品共用） */
 defineOptions({ name: 'AiVideoList' });
 
 withDefaults(

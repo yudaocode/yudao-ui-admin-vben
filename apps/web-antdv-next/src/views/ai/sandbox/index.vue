@@ -1,3 +1,4 @@
+<!-- AI 沙箱：沙箱配置、沙箱实例 -->
 <script lang="ts" setup>
 import type { AiSandboxConfigRespVO } from '#/api/ai/sandbox';
 
@@ -10,7 +11,6 @@ import { Tabs } from 'antdv-next';
 import ConfigList from './config/index.vue';
 import InstanceList from './instance/index.vue';
 
-/** AI 沙箱：沙箱配置、沙箱实例 */
 defineOptions({ name: 'AiSandbox' });
 
 const tabItems = [

@@ -132,6 +132,7 @@ const hasOverrides = computed(
     Object.keys(getEffectiveOverrides()).length > 0 || !!rerankModelId.value,
 );
 
+/** 格式化分数 */
 function fmt(score?: number) {
   return score === undefined || score === null ? '-' : score.toFixed(4);
 }
@@ -180,10 +181,13 @@ const compare = reactive<Record<CompareMode, CompareColumn>>({
   VECTOR: { status: 'idle' },
   HYBRID: { status: 'idle' },
 });
+
+/** 对比模式的召回结果 */
 function compareList(mode: CompareMode) {
   return compare[mode].resp?.list || [];
 }
 
+/** 是否同时被向量、混合检索召回 */
 function inBothCompareLists(chunkId: number) {
   return (
     compareList('VECTOR').some((item) => item.chunkId === chunkId) &&

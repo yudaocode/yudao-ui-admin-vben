@@ -1,3 +1,4 @@
+<!-- AI 短剧：单镜编辑区，编辑镜头字段、起始帧，原位查看视频结果；保存、重新生成只在底部出现一次 -->
 <script lang="ts" setup>
 import type { StoryboardFieldsState } from './storyboard-fields';
 
@@ -38,7 +39,6 @@ import StoryboardFields from './storyboard-fields.vue';
 import VideoSubmissionDialog from './video-submission-dialog.vue';
 import VoiceDialog from './voice-dialog.vue';
 
-/** AI 短剧：单镜编辑区，编辑镜头字段、起始帧，原位查看视频结果；保存、重新生成只在底部出现一次 */
 defineOptions({ name: 'AiDramaShotEditor' });
 
 const props = defineProps<{

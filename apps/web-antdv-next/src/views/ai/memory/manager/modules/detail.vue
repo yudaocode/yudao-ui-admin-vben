@@ -1,3 +1,4 @@
+<!-- AI 长期记忆详情弹窗 -->
 <script lang="ts" setup>
 import type { AiAgentMemoryRespVO } from '#/api/ai/memory';
 
@@ -12,7 +13,6 @@ import { MarkdownView } from '#/components/markdown-view';
 
 import { useDetailSchema } from '../data';
 
-/** AI 长期记忆详情弹窗 */
 defineOptions({ name: 'AiMemoryDetail' });
 
 const memory = ref<AiAgentMemoryRespVO>(); // 当前记忆

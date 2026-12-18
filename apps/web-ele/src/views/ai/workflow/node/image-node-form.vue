@@ -1,3 +1,4 @@
+<!-- AI 工作流：生图节点配置。参数与画图页一致（通用模型、Seedream、Midjourney），运行时按画图页的请求校验 -->
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
@@ -37,7 +38,6 @@ import { WORKFLOW_IMAGE_MIDJOURNEY_MODES } from '#/views/ai/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：生图节点配置。参数与画图页一致（通用模型、Seedream、Midjourney），运行时按画图页的请求校验 */
 defineOptions({ name: 'AiWorkflowImageNodeForm' });
 
 defineProps<{

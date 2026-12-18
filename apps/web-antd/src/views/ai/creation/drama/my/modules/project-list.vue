@@ -1,3 +1,4 @@
+<!-- AI 短剧：我的项目 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
@@ -6,7 +7,7 @@ import type { AiDramaProjectRespVO } from '#/api/ai/creation/drama/project';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 
-import { message } from 'antdv-next';
+import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
@@ -16,7 +17,6 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { $t } from '#/locales';
 
-/** AI 短剧：我的项目 */
 defineOptions({ name: 'AiDramaMyList' });
 
 const emit = defineEmits<{
@@ -150,13 +150,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDramaProjectMyPage({
+        query: async ({ page }, formValues) =>
+          getDramaProjectMyPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

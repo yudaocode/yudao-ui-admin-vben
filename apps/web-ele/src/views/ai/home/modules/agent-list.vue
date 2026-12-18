@@ -1,3 +1,4 @@
+<!-- AI 首页：从常用 Agent 新建会话 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '#/api/ai/agent';
 import type { AiSessionRespVO } from '#/api/ai/session';
@@ -10,7 +11,6 @@ import { formatAgentAvatarText, formatHomeRecentTime } from '#/views/ai/utils';
 
 import { getAvatarStyle } from '../utils';
 
-/** AI 首页：从常用 Agent 新建会话 */
 defineOptions({ name: 'AiHomeAgentList' });
 
 const props = defineProps<{

@@ -1,3 +1,4 @@
+<!-- AI 工作流：Agent 节点配置 -->
 <script lang="ts" setup>
 import type { AiAgentRespVO } from '#/api/ai/agent';
 
@@ -16,7 +17,6 @@ import { getSimpleAgentList } from '#/api/ai/agent';
 import NodeReferenceTags from './node-reference-tags.vue';
 import StructuredOutputField from './structured-output-field.vue';
 
-/** AI 工作流：Agent 节点配置 */
 defineOptions({ name: 'AiWorkflowAgentNodeForm' });
 
 defineProps<{

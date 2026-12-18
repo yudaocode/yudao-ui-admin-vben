@@ -1,3 +1,4 @@
+<!-- AI 会话的输入区：消息输入、会话模型、思考档位、联网搜索、附件、发送 / 停止 -->
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 
@@ -11,7 +12,6 @@ import { getReasoningLevelLabel } from '#/views/ai/utils';
 
 import SessionFileUpload from './file-upload.vue';
 
-/** AI 会话的输入区：消息输入、会话模型、思考档位、联网搜索、附件、发送 / 停止 */
 defineOptions({ name: 'AiSessionMessageInput' });
 
 const props = defineProps<{

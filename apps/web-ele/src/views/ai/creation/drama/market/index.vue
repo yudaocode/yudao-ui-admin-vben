@@ -23,7 +23,7 @@ import {
 import { getDramaProjectMarketPage } from '#/api/ai/creation/drama/project';
 import { DRAMA_ASPECT_RATIOS, DRAMA_DURATION_TYPES } from '#/views/ai/utils';
 
-import { DramaProjectPublicDetail } from '../project/components';
+import DramaProjectPublicDetail from './modules/detail.vue';
 
 defineOptions({ name: 'AiDramaMarket' });
 

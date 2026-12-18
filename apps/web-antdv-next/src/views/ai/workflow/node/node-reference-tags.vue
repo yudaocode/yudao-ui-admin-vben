@@ -1,7 +1,7 @@
+<!-- AI 工作流：可引用变量，点击插入到当前编辑的字段 -->
 <script lang="ts" setup>
 import { Tag } from 'antdv-next';
 
-/** AI 工作流：可引用变量，点击插入到当前编辑的字段 */
 defineOptions({ name: 'AiWorkflowNodeReferenceTags' });
 
 defineProps<{

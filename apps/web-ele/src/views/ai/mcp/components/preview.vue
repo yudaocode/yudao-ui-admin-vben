@@ -1,3 +1,4 @@
+<!-- MCP 只读预览：仅摘要与工具，不含请求头、配置，也不触发连接测试；数据由调用方按各自权限的接口获取（个人 get-my、控制台 get） -->
 <script lang="ts" setup>
 import type { AiMcpRespVO } from '#/api/ai/mcp';
 
@@ -14,7 +15,6 @@ import { formatMcpDisplayUrl } from '#/views/ai/utils';
 import { getMcpTransportLabel } from '../data';
 import ToolTable from './tool-table.vue';
 
-/** MCP 只读预览：仅摘要与工具，不含请求头、配置，也不触发连接测试；数据由调用方按各自权限的接口获取（个人 get-my、控制台 get） */
 defineOptions({ name: 'AiMcpPreview' });
 
 const props = withDefaults(

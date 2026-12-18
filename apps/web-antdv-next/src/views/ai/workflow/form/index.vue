@@ -57,13 +57,12 @@ const { hasAccessByCodes } = useAccess();
 const basicInfoRef = ref<InstanceType<typeof BasicInfo>>(); // 基本信息表单
 const workflowDesignRef = ref<InstanceType<typeof WorkflowDesign>>(); // 画布设计
 
-/** 工作流表单；graph 为已保存的图字符串，保存时以画布当前的图为准 */
 const formData = ref<any>({
   id: undefined,
   name: '',
   code: '',
   remark: '',
-  graph: '',
+  graph: '', // 已保存的图字符串；保存时以画布当前的图为准
   status: CommonStatusEnum.ENABLE,
   version: undefined, // 线上版本号；为空表示还没有发布
   draftChanged: false, // 草稿是否有未发布的修改

@@ -1,3 +1,4 @@
+<!-- AI 会话的附件上传：按钮 + 悬停文件列表；v-model 是已上传的地址 -->
 <script lang="ts" setup>
 import { computed, onUnmounted, ref, watch } from 'vue';
 
@@ -8,7 +9,6 @@ import { Button, message, Progress } from 'antdv-next';
 
 import { useUpload } from '#/components/upload/use-upload';
 
-/** AI 会话的附件上传：按钮 + 悬停文件列表；v-model 是已上传的地址 */
 defineOptions({ name: 'AiSessionFileUpload' });
 
 const props = withDefaults(
@@ -52,7 +52,7 @@ function getUploadedUrls() {
     .filter((url): url is string => !!url);
 }
 
-/** 监听 v-model 变化：外部回填或清空附件时（如编辑后重发、发送后清空），按地址重建文件列表 */
+/** 外部回填或清空附件时（如编辑后重发、发送后清空），按地址重建文件列表 */
 watch(
   modelValue,
   (urls) => {

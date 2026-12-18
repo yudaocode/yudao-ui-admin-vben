@@ -1,3 +1,4 @@
+<!-- AI Hook 选择器：多选，只列出已开启的 Hook；选择顺序就是执行顺序 -->
 <script lang="ts" setup>
 import type { AiHookRespVO } from '#/api/ai/hook';
 
@@ -10,7 +11,6 @@ import { ElOption, ElSelect } from 'element-plus';
 import { getSimpleHookList } from '#/api/ai/hook';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI Hook 选择器：多选，只列出已开启的 Hook；选择顺序就是执行顺序 */
 defineOptions({ name: 'AiHookSelect', inheritAttrs: false });
 
 withDefaults(

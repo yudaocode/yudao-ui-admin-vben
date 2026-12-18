@@ -39,21 +39,25 @@ export const WORKFLOW_LOOP_DEFAULT_SIZE = { width: 560, height: 260 }; // 循环
 export const WORKFLOW_LOOP_BODY_OFFSET = { x: 30, y: 90 }; // 循环容器的内边距：头部高度、体内新节点的起始位置
 
 /** 节点排序：Vue Flow 要求父节点在子节点之前，循环体内的节点排到最后，其余保持原顺序 */
-export const sortParentNodesFirst = <T extends { parentNode?: string }>(
+export function sortParentNodesFirst<T extends { parentNode?: string }>(
   nodes: T[],
-): T[] => [
-  ...nodes.filter((node) => !node.parentNode),
-  ...nodes.filter((node) => !!node.parentNode),
-];
+): T[] {
+  return [
+    ...nodes.filter((node) => !node.parentNode),
+    ...nodes.filter((node) => !!node.parentNode),
+  ];
+}
 
 /** 循环容器的样式：宽高来自保存的图，缺省为默认尺寸 */
-export const getWorkflowLoopStyle = (node: {
+export function getWorkflowLoopStyle(node: {
   width?: number;
   height?: number;
-}) => ({
-  width: `${node.width || WORKFLOW_LOOP_DEFAULT_SIZE.width}px`,
-  height: `${node.height || WORKFLOW_LOOP_DEFAULT_SIZE.height}px`,
-});
+}) {
+  return {
+    width: `${node.width || WORKFLOW_LOOP_DEFAULT_SIZE.width}px`,
+    height: `${node.height || WORKFLOW_LOOP_DEFAULT_SIZE.height}px`,
+  };
+}
 
 /** 图中的连线 */
 export interface WorkflowGraphEdge {
@@ -78,7 +82,7 @@ export interface WorkflowGraph {
 }
 
 /** 是否为 Vue Flow 图：存在 data.config 为对象的节点；不是时编辑器改用默认图 */
-export const isVueFlowGraph = (graph: any): boolean => {
+export function isVueFlowGraph(graph: any): boolean {
   return (
     Array.isArray(graph?.nodes) &&
     graph.nodes.some((node: any) => {
@@ -88,15 +92,15 @@ export const isVueFlowGraph = (graph: any): boolean => {
       );
     })
   );
-};
+}
 
 /** 是否为空图：没有任何节点 */
-export const isEmptyGraph = (graph: any): boolean => {
+export function isEmptyGraph(graph: any): boolean {
   return !Array.isArray(graph?.nodes) || graph.nodes.length === 0;
-};
+}
 
 /** 解析存量 graph 字符串；为空或格式错误时返回 undefined */
-export const parseWorkflowGraph = (graph?: string): any => {
+export function parseWorkflowGraph(graph?: string): any {
   if (!graph) {
     return undefined;
   }
@@ -106,46 +110,50 @@ export const parseWorkflowGraph = (graph?: string): any => {
     console.error('[parseWorkflowGraph][graph 解析失败]', error);
     return undefined;
   }
-};
+}
 
 /** 解析运行使用的图：只取 nodes、edges，为空或格式错误时返回空图，供运行回放只读展示 */
-export const parseWorkflowRunGraph = (graph?: null | string): WorkflowGraph => {
+export function parseWorkflowRunGraph(graph?: null | string): WorkflowGraph {
   const value = parseWorkflowGraph(graph ?? undefined);
   return {
     nodes: Array.isArray(value?.nodes) ? value.nodes : [],
     edges: Array.isArray(value?.edges) ? value.edges : [],
   };
-};
+}
 
 /** 新建工作流的默认图：开始 → 内容模板 → 结束 */
-export const createDefaultWorkflowGraph = (): WorkflowGraph => ({
-  nodes: [
-    {
-      id: 'start',
-      type: AiWorkflowNodeTypeEnum.START,
-      position: { x: 80, y: 200 },
-      data: { config: { parameters: [{ name: 'name', required: true }] } },
-    },
-    {
-      id: 'template_1',
-      type: AiWorkflowNodeTypeEnum.TEMPLATE,
-      position: { x: 400, y: 200 },
-      data: { config: { template: '你好，{{start.name}}' } },
-    },
-    {
-      id: 'end',
-      type: AiWorkflowNodeTypeEnum.END,
-      position: { x: 720, y: 200 },
-      data: {
-        config: { outputs: [{ name: 'text', value: '{{template_1.output}}' }] },
+export function createDefaultWorkflowGraph(): WorkflowGraph {
+  return {
+    nodes: [
+      {
+        id: 'start',
+        type: AiWorkflowNodeTypeEnum.START,
+        position: { x: 80, y: 200 },
+        data: { config: { parameters: [{ name: 'name', required: true }] } },
       },
-    },
-  ],
-  edges: [
-    { id: 'edge_1', source: 'start', target: 'template_1' },
-    { id: 'edge_2', source: 'template_1', target: 'end' },
-  ],
-});
+      {
+        id: 'template_1',
+        type: AiWorkflowNodeTypeEnum.TEMPLATE,
+        position: { x: 400, y: 200 },
+        data: { config: { template: '你好，{{start.name}}' } },
+      },
+      {
+        id: 'end',
+        type: AiWorkflowNodeTypeEnum.END,
+        position: { x: 720, y: 200 },
+        data: {
+          config: {
+            outputs: [{ name: 'text', value: '{{template_1.output}}' }],
+          },
+        },
+      },
+    ],
+    edges: [
+      { id: 'edge_1', source: 'start', target: 'template_1' },
+      { id: 'edge_2', source: 'template_1', target: 'end' },
+    ],
+  };
+}
 
 /**
  * 边编号：edge_N，只含字母、数字、下划线，保存经过 XSS 过滤后保持不变。
@@ -155,7 +163,7 @@ const EDGE_ID_PATTERN = /^edge_(\d+)$/;
 const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]+$/; // 读回时可保留的边编号：不含 XSS 过滤会改写的字符
 
 /** 生成新的边编号：edge_N，N 取当前最大值 + 1 */
-export const nextEdgeId = (ids: string[]): string => {
+export function nextEdgeId(ids: string[]): string {
   let max = 0;
   ids.forEach((id) => {
     const match = EDGE_ID_PATTERN.exec(id);
@@ -164,12 +172,12 @@ export const nextEdgeId = (ids: string[]): string => {
     }
   });
   return `edge_${max + 1}`;
-};
+}
 
 /** 读回的边：缺少编号、编号含特殊字符或重复时重新编号，其余保持不变 */
-export const normalizeEdgeIds = <T extends { id?: string }>(
+export function normalizeEdgeIds<T extends { id?: string }>(
   edges: T[],
-): (T & { id: string })[] => {
+): (T & { id: string })[] {
   const used = new Set<string>();
   const keep = edges.map((edge) => {
     const ok = !!edge.id && SAFE_ID_PATTERN.test(edge.id) && !used.has(edge.id);
@@ -186,10 +194,10 @@ export const normalizeEdgeIds = <T extends { id?: string }>(
     used.add(id);
     return { ...edge, id };
   });
-};
+}
 
 /** 生成新的模板节点编号：template_N，N 取当前最大值 + 1 */
-export const nextTemplateNodeId = (ids: string[]): string => {
+export function nextTemplateNodeId(ids: string[]): string {
   let max = 0;
   ids.forEach((id) => {
     const match = /^template_(\d+)$/.exec(id);
@@ -198,14 +206,14 @@ export const nextTemplateNodeId = (ids: string[]): string => {
     }
   });
   return `template_${max + 1}`;
-};
+}
 
 export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[A-Za-z0-9_-]+$/; // 开始节点的参数名：字母、数字、下划线、中划线（引用表达式的字段规则）
 
 /** 保存前的基础校验；串行、引用等完整校验由后端负责。返回错误信息，通过时返回 undefined */
-export const validateWorkflowGraph = (
+export function validateWorkflowGraph(
   graph: WorkflowGraph,
-): string | undefined => {
+): string | undefined {
   const countOf = (type: string) =>
     graph.nodes.filter((node) => node.type === type).length;
   if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) {
@@ -257,4 +265,4 @@ export const validateWorkflowGraph = (
     }
   }
   return undefined;
-};
+}

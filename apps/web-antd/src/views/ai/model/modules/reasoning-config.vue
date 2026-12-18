@@ -1,3 +1,4 @@
+<!-- AI 模型的思考配置：档位、每档思考参数、默认档位 -->
 <script lang="ts" setup>
 import type {
   AiReasoningFormRow,
@@ -18,7 +19,6 @@ import {
   getReasoningLevelOptionLabel,
 } from '#/views/ai/utils';
 
-/** AI 模型的思考配置：档位、每档思考参数、默认档位 */
 defineOptions({ name: 'AiModelReasoningConfig' });
 
 const props = defineProps<{

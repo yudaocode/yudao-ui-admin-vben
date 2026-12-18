@@ -1,3 +1,4 @@
+<!-- AI 短剧画布：节点卡片 -->
 <script lang="ts" setup>
 import type { DramaCanvasKind, DramaCanvasNode } from '../canvas';
 
@@ -17,7 +18,6 @@ import {
   DRAMA_CANVAS_ICONS as ICONS,
 } from '../canvas';
 
-/** AI 短剧画布：节点卡片 */
 defineOptions({ name: 'AiDramaCanvasNodeCard' });
 
 const props = defineProps<{
@@ -38,9 +38,8 @@ const PLACEHOLDERS: Record<DramaCanvasKind, string> = {
   group: '',
 };
 
-/** 媒体区：图片、视频、预演共用 */
 const MEDIA_CLASS =
-  'bg-muted text-muted-foreground mx-2 flex h-[150px] items-center justify-center overflow-hidden rounded-md text-xs';
+  'bg-muted text-muted-foreground mx-2 flex h-[150px] items-center justify-center overflow-hidden rounded-md text-xs'; // 媒体区：图片、视频、预演共用
 
 const purposeLabel = computed(
   () =>

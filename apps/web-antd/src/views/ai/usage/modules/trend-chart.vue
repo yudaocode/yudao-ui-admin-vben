@@ -1,3 +1,4 @@
+<!-- AI 用量分析：趋势 -->
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
@@ -22,7 +23,6 @@ import dayjs from 'dayjs';
 import { getUsageTrendList } from '#/api/ai/usage';
 import { formatUsageRate, formatUsageTokens } from '#/views/ai/utils';
 
-/** AI 用量分析：趋势 */
 defineOptions({ name: 'AiUsageTrendChart' });
 
 const props = defineProps<{

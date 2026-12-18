@@ -1,3 +1,4 @@
+<!-- AI PPT：预览弹窗；用户侧可修改本页、导出，管理端只读 -->
 <script lang="ts" setup>
 import type { AiPptRespVO } from '#/api/ai/creation/ppt';
 
@@ -38,7 +39,6 @@ import SlideImage from './slide-image.vue';
 type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
 type SlideImageVersion = NonNullable<Slide['images']>[number]; // 幻灯片的一个图片版本
 
-/** AI PPT：预览弹窗；用户侧可修改本页、导出，管理端只读 */
 defineOptions({ name: 'AiPptPreview' });
 
 const emit = defineEmits<{
@@ -246,7 +246,7 @@ function stopPolling() {
   }
 }
 
-/** 卸载时停止轮询 */
+/** 卸载 */
 onBeforeUnmount(() => {
   stopPolling();
   pptId = undefined;

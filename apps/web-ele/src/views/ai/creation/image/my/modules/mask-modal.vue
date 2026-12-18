@@ -1,3 +1,4 @@
+<!-- AI 绘图：Midjourney 局部重绘（涂抹蒙版：黑底，白色为重绘区域） -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '#/api/ai/creation/image';
 
@@ -17,7 +18,6 @@ import {
 import { midjourneyModal } from '#/api/ai/creation/image';
 import { useUpload } from '#/components/upload/use-upload';
 
-/** AI 绘图：Midjourney 局部重绘（涂抹蒙版：黑底，白色为重绘区域） */
 defineOptions({ name: 'AiImageMaskModal' });
 
 const emit = defineEmits<{

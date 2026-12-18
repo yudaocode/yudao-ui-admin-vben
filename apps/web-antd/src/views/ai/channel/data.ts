@@ -14,7 +14,6 @@ import { z } from '#/adapter/form';
 
 export const CHANNEL_RECEIVER_MAX_COUNT = 20; // 收件人数量上限
 const MAIL_REGEXP = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // 邮箱的格式
-/** Webhook 地址的输入提示 */
 const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
   [AiChannelTypeEnum.FEISHU]:
     '例如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxx',
@@ -22,7 +21,7 @@ const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
     '例如 https://oapi.dingtalk.com/robot/send?access_token=xxxx',
   [AiChannelTypeEnum.WE_COM]:
     '例如 https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxx',
-};
+}; // Webhook 地址的输入提示
 
 /** 是否邮件渠道 */
 function isMail(values?: Record<string, any>) {

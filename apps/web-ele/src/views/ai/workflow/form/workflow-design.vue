@@ -40,8 +40,7 @@ const emit = defineEmits<{
   toggleFullscreen: []; // 切换全屏
 }>();
 
-/** 工作流表单（由 form/index.vue 通过 v-model 传入），用于取编号与名称 */
-const formData = defineModel<Record<string, any>>();
+const formData = defineModel<Record<string, any>>(); // 工作流表单，用于取编号与名称
 
 const { hasAccessByCodes } = useAccess();
 

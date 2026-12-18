@@ -1,3 +1,4 @@
+<!-- MCP 工具列表：只读展示接口返回的工具，市场、预览共用；selectable 时用于表单勾选允许的工具，confirmable 时可勾选调用前确认 -->
 <script lang="ts" setup>
 import type { TableInstance } from 'element-plus';
 
@@ -16,7 +17,6 @@ import {
   ElTooltip,
 } from 'element-plus';
 
-/** MCP 工具列表：只读展示接口返回的工具，市场、预览共用；selectable 时用于表单勾选允许的工具，confirmable 时可勾选调用前确认 */
 defineOptions({ name: 'AiMcpToolTable' });
 
 const props = withDefaults(

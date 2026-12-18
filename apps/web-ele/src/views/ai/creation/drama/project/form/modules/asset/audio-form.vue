@@ -1,3 +1,4 @@
+<!-- AI 短剧：配乐、参考音频表单 -->
 <script lang="ts" setup>
 import type { VbenFormSchema } from '#/adapter/form';
 import type { AiDramaAudioRespVO } from '#/api/ai/creation/drama/asset';
@@ -16,7 +17,6 @@ import {
   updateDramaAudio,
 } from '#/api/ai/creation/drama/asset';
 
-/** AI 短剧：配乐、参考音频表单 */
 defineOptions({ name: 'AiDramaAudioForm' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();

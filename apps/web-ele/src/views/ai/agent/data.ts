@@ -56,11 +56,7 @@ function divider(fieldName: string, title: string): VbenFormSchema {
     componentProps: {
       contentPosition: 'left',
     },
-    renderComponentContent: () => {
-      return {
-        default: () => [title],
-      };
-    },
+    renderComponentContent: () => ({ default: () => [title] }),
     formItemClass: 'col-span-2',
   };
 }

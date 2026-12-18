@@ -1,3 +1,4 @@
+<!-- AI 短剧：剧本审阅 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 import type { AiDramaScriptRespVO } from '#/api/ai/creation/drama/script';
@@ -48,7 +49,6 @@ import { getDramaStoryboardList } from '#/api/ai/creation/drama/storyboard';
 import { getSimpleModelList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 短剧：剧本审阅 */
 defineOptions({ name: 'AiDramaScriptStep' });
 
 const props = defineProps<{

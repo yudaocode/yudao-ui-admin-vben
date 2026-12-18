@@ -1,3 +1,4 @@
+<!-- AI 短剧：故事想法；没有项目时为新建 -->
 <script lang="ts" setup>
 import type { FormInstance, Rule } from 'antdv-next';
 
@@ -51,7 +52,6 @@ import { DRAMA_ASPECT_RATIOS } from '#/views/ai/utils';
 
 import { readJsonField, useScriptCreate } from './use-script-create';
 
-/** AI 短剧：故事想法；没有项目时为新建 */
 defineOptions({ name: 'AiDramaIdeaStep' });
 
 const props = defineProps<{

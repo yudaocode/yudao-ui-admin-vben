@@ -1,3 +1,4 @@
+<!-- AI 短剧制作管理：项目列表 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaProjectRespVO } from '#/api/ai/creation/drama/project';
@@ -22,7 +23,6 @@ import {
   useProjectGridFormSchema,
 } from '../project-data';
 
-/** AI 短剧制作管理：项目列表 */
 defineOptions({ name: 'AiDramaProjectList' });
 
 /** 公开 / 不公开 */
@@ -51,13 +51,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getDramaProjectPage({
+        query: async ({ page }, formValues) =>
+          getDramaProjectPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

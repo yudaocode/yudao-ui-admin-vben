@@ -79,6 +79,7 @@ async function handleDeleteBatch() {
 }
 
 const checkedIds = ref<number[]>([]);
+/** 记录勾选的记忆编号 */
 function handleRowCheckboxChange({
   records,
 }: {
@@ -97,13 +98,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMemoryPage({
+        query: async ({ page }, formValues) =>
+          getMemoryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

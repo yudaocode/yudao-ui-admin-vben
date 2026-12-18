@@ -1,3 +1,4 @@
+<!-- AI 语音：详情抽屉 -->
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '#/api/ai/creation/speech';
 
@@ -33,7 +34,6 @@ import {
   isSpeechRunning,
 } from '#/views/ai/utils';
 
-/** AI 语音：详情抽屉 */
 defineOptions({ name: 'AiSpeechDetailDrawer' });
 
 const props = defineProps<{

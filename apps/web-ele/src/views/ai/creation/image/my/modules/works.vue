@@ -1,3 +1,4 @@
+<!-- AI 绘图：作品区（创作页右侧的我的作品；与 AI PPT 右侧一致的分页，不搜索、不筛选） -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '#/api/ai/creation/image';
 
@@ -30,7 +31,6 @@ import { $t } from '#/locales';
 import { ImageCard, ImageDetail } from '../../components';
 import Mask from './mask-modal.vue';
 
-/** AI 绘图：作品区（创作页右侧的我的作品；与 AI PPT 右侧一致的分页，不搜索、不筛选） */
 defineOptions({ name: 'AiImageWorks' });
 
 const emit = defineEmits<{

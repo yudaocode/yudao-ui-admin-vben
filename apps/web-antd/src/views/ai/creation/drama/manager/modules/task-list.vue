@@ -1,3 +1,4 @@
+<!-- AI 短剧制作管理：生成任务（出图、镜头视频、成片合成） -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiDramaTaskRespVO } from '#/api/ai/creation/drama/task';
@@ -27,7 +28,6 @@ import { DictTag } from '#/components/dict-tag';
 
 import { useTaskGridColumns, useTaskGridFormSchema } from '../task-data';
 
-/** AI 短剧制作管理：生成任务（出图、镜头视频、成片合成） */
 defineOptions({ name: 'AiDramaTaskList' });
 
 type TaskAction = 'resubmit' | 'sync' | 'updateFail';

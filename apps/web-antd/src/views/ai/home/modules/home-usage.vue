@@ -1,3 +1,4 @@
+<!-- AI 首页：我的使用概览 -->
 <script lang="ts" setup>
 import type { EChartsOption, EchartsUIType } from '@vben/plugins/echarts';
 
@@ -34,7 +35,6 @@ import {
 
 import { CHART_COLORS } from '../utils';
 
-/** AI 首页：我的使用概览 */
 defineOptions({ name: 'AiHomeUsage' });
 
 const router = useRouter();

@@ -51,14 +51,14 @@ import { getDramaCanvasInputs } from './canvas';
  *
  * 业务编号写入节点后立即保存画布，避免失败重试时重复创建
  */
-export const useCanvasExecution = (options: {
+export function useCanvasExecution(options: {
   detail: Ref<AiDramaProjectDetailRespVO>;
   doc: Ref<DramaCanvasDocument>;
   patch: (id: string, data: Partial<DramaCanvasData>) => void;
   persist: () => Promise<boolean>;
   projectId: number;
   refresh: () => Promise<void>;
-}) => {
+}) {
   const busy = ref(false);
   const { projectId, detail, doc, patch } = options;
 
@@ -68,6 +68,7 @@ export const useCanvasExecution = (options: {
     throw text;
   };
 
+  /** 按编号取节点：已删除时中止 */
   const getNode = (id: string) => {
     const node = doc.value.nodes.find((item) => item.id === id);
     if (!node) {
@@ -97,6 +98,7 @@ export const useCanvasExecution = (options: {
 
   // ========== 保存到项目 ==========
 
+  /** 剧本：保存正文 */
   const syncScript = async (
     node: DramaCanvasNode,
     text: string,
@@ -118,6 +120,7 @@ export const useCanvasExecution = (options: {
     await bindBusiness(node.id, { id, type: 'script' });
   };
 
+  /** 角色：保存名称和形象的描述、参考图 */
   const syncCharacter = async (
     node: DramaCanvasNode,
     prompt: string,
@@ -170,6 +173,7 @@ export const useCanvasExecution = (options: {
     }
   };
 
+  /** 场景：保存名称、描述、参考图 */
   const syncLocation = async (
     node: DramaCanvasNode,
     prompt: string,
@@ -196,6 +200,7 @@ export const useCanvasExecution = (options: {
     await bindBusiness(node.id, { id, type: 'location' });
   };
 
+  /** 道具：保存名称、描述、参考图 */
   const syncProp = async (
     node: DramaCanvasNode,
     prompt: string,
@@ -430,6 +435,7 @@ export const useCanvasExecution = (options: {
     }
   };
 
+  /** 生成：先保存到项目，再按节点类型打磨剧本、出图、合成样音或生成视频 */
   const generateNode = async (id: string): Promise<void> => {
     await validateCurrentScriptNode(getNode(id));
     await syncNode(id);
@@ -560,4 +566,4 @@ export const useCanvasExecution = (options: {
     selectImage: (id: string, index: number) =>
       run(() => selectImage(id, index)),
   };
-};
+}

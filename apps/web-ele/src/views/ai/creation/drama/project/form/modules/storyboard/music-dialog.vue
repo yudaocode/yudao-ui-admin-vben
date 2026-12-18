@@ -1,3 +1,4 @@
+<!-- AI 短剧：配乐；复用 AI 音乐生成，选用已完成的音乐作为配乐 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 
@@ -37,7 +38,6 @@ import { generateMusic, getMusicMyPage } from '#/api/ai/creation/music';
 import { getSimpleModelList } from '#/api/ai/model';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 短剧：配乐；复用 AI 音乐生成，选用已完成的音乐作为配乐 */
 defineOptions({ name: 'AiDramaMusicDialog' });
 
 const props = defineProps<{ detail: AiDramaProjectDetailRespVO }>();
@@ -135,6 +135,7 @@ async function handleUse(row: AiMusicRespVO) {
 }
 
 let timer: ReturnType<typeof setInterval> | undefined; // 有生成中的音乐时轮询
+/** 停止轮询 */
 function stopPolling() {
   if (timer) {
     clearInterval(timer);

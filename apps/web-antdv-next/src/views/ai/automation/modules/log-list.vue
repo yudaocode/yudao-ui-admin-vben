@@ -65,14 +65,13 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getAutomationLogPage({
+        query: async ({ page }, formValues) =>
+          getAutomationLogPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
             automationId: (modalApi.getData() as AiAutomationRespVO).id,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

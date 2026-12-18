@@ -1,3 +1,4 @@
+<!-- AI 模型选择器 -->
 <script lang="ts" setup>
 import type { AiModelRespVO } from '#/api/ai/model';
 
@@ -9,7 +10,6 @@ import { Avatar, Select } from 'ant-design-vue';
 
 import { getSimpleModelList } from '#/api/ai/model';
 
-/** AI 模型选择器 */
 defineOptions({ name: 'AiModelSelect', inheritAttrs: false });
 
 const props = withDefaults(
@@ -78,7 +78,6 @@ function renderLabel(item: AiModelRespVO) {
   );
 }
 
-/** 监听模型类型、平台、供应商变化 */
 watch(() => [props.type, props.platform, props.providerId], getList, {
   immediate: true,
 });

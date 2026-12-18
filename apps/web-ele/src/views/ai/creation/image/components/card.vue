@@ -1,3 +1,4 @@
+<!-- AI 绘图：作品卡片（我的作品可操作；图片市场只读） -->
 <script lang="ts" setup>
 import type {
   AiImageMidjourneyButton,
@@ -35,7 +36,6 @@ import {
   isMjInpaintButton,
 } from '#/views/ai/utils';
 
-/** AI 绘图：作品卡片（我的作品可操作；图片市场只读） */
 defineOptions({ name: 'AiImageCard' });
 
 const props = withDefaults(

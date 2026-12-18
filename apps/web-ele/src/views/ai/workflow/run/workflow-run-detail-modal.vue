@@ -1,3 +1,4 @@
+<!-- AI 工作流：运行详情弹窗。查看某次运行的输入输出、节点执行与运行图回放 -->
 <script lang="ts" setup>
 import type { WorkflowRunDetailData } from './types';
 
@@ -7,7 +8,6 @@ import { useVbenModal } from '@vben/common-ui';
 
 import WorkflowRunDetail from './workflow-run-detail.vue';
 
-/** AI 工作流：运行详情弹窗。查看某次运行的输入输出、节点执行与运行图回放 */
 defineOptions({ name: 'AiWorkflowRunDetailModal' });
 
 const emit = defineEmits<{

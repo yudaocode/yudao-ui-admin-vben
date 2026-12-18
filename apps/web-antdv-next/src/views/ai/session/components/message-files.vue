@@ -1,10 +1,10 @@
+<!-- AI 会话用户消息的附件：文件名标签，有访问地址时可点击打开 -->
 <script lang="ts" setup>
 import type { AiSessionMessageRespVO } from '#/api/ai/session/message';
 
 import { IconifyIcon } from '@vben/icons';
 import { getFileIcon, openSafeUrl } from '@vben/utils';
 
-/** AI 会话用户消息的附件：文件名标签，有访问地址时可点击打开 */
 defineOptions({ name: 'AiSessionMessageFiles' });
 
 defineProps<{

@@ -1,3 +1,4 @@
+<!-- AI 会话的工作空间：会话在沙箱里的工作目录。目录树、上传（文件、文件夹、ZIP 解压）、打包下载、删除、预览；窄屏时叠在会话上方 -->
 <script lang="ts" setup>
 import type {
   AiSessionWorkspaceFileRespVO,
@@ -24,7 +25,6 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { FilePreviewModal } from '#/components/file-preview';
 
-/** AI 会话的工作空间：会话在沙箱里的工作目录。目录树、上传（文件、文件夹、ZIP 解压）、打包下载、删除、预览；窄屏时叠在会话上方 */
 defineOptions({ name: 'AiSessionWorkspace' });
 
 const props = defineProps<{
@@ -147,7 +147,6 @@ async function refresh() {
   }
 }
 
-/** 切换会话：清掉勾选与目标目录后重新加载 */
 watch(
   () => props.sessionId,
   () => {
@@ -388,6 +387,7 @@ async function handlePreview(file: AiSessionWorkspaceFileRespVO) {
     .open();
 }
 
+/** 卸载 */
 onBeforeUnmount(revokePreviewUrl);
 
 /** 提供 refresh 方法，智能体写文件后由会话页调用 */

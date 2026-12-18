@@ -13,7 +13,7 @@ export interface WorkflowHistoryOptions {
 const RESTORE_SETTLE_MS = 120; // 恢复快照后，等画布重新渲染、量出节点尺寸再取基准快照
 
 /** 画布的撤销、重做 */
-export const useWorkflowHistory = (options: WorkflowHistoryOptions) => {
+export function useWorkflowHistory(options: WorkflowHistoryOptions) {
   const limit = options.limit || 50;
   const undoStack = ref<string[]>([]); // 可撤销的快照，不含当前
   const redoStack = ref<string[]>([]); // 可重做的快照
@@ -82,4 +82,4 @@ export const useWorkflowHistory = (options: WorkflowHistoryOptions) => {
   };
 
   return { canUndo, canRedo, record, undo, redo, reset };
-};
+}

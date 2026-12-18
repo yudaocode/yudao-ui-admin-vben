@@ -1,3 +1,4 @@
+<!-- AI 短剧画布：节点编辑 -->
 <script lang="ts" setup>
 import type {
   DramaCanvasDocument,
@@ -31,7 +32,6 @@ import { getVideoModelCapability } from '#/views/ai/utils';
 
 import { DRAMA_CANVAS_LABELS, DRAMA_IMAGE_PURPOSES } from '../canvas';
 
-/** AI 短剧画布：节点编辑 */
 defineOptions({ name: 'AiDramaCanvasInspector' });
 
 const props = defineProps<{

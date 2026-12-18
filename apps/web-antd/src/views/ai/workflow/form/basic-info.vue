@@ -1,3 +1,4 @@
+<!-- AI 工作流：基本信息步骤 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
@@ -9,7 +10,6 @@ import { getIntDictOptions } from '@vben/hooks';
 
 import { Form, Input, Select } from 'ant-design-vue';
 
-/** AI 工作流：基本信息步骤 */
 defineOptions({ name: 'AiWorkflowBasicInfo' });
 
 const modelData = defineModel<any>(); // 工作流表单

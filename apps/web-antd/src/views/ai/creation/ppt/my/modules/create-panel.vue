@@ -1,3 +1,4 @@
+<!-- AI PPT：左侧创建表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
@@ -38,7 +39,6 @@ import { generatePpt } from '#/api/ai/creation/ppt';
 import { getSimpleModelList } from '#/api/ai/model';
 import { useUpload } from '#/components/upload/use-upload';
 
-/** AI PPT：左侧创建表单 */
 defineOptions({ name: 'AiPptCreatePanel' });
 
 const emit = defineEmits<{

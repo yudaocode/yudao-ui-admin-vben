@@ -1,3 +1,4 @@
+<!-- AI 远程模型导入弹窗 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type {
@@ -20,7 +21,6 @@ import {
 
 import { useImportGridColumns, useImportGridFormSchema } from '../data';
 
-/** AI 远程模型导入弹窗 */
 defineOptions({ name: 'AiModelImportForm' });
 
 const emit = defineEmits<{ success: [] }>();

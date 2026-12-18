@@ -1,3 +1,4 @@
+<!-- AI 工作流：结束节点配置。工作流输出，值可引用前序节点 -->
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -7,7 +8,6 @@ import { Button, Input } from 'ant-design-vue';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：结束节点配置。工作流输出，值可引用前序节点 */
 defineOptions({ name: 'AiWorkflowEndNodeForm' });
 
 defineProps<{

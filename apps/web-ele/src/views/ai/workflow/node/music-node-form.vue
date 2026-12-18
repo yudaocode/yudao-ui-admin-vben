@@ -1,3 +1,4 @@
+<!-- AI 工作流：生成音乐节点配置。参数与音乐创作页的灵感模式、自定义模式一致，运行时按创作页的请求校验 -->
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 
@@ -23,7 +24,6 @@ import { WORKFLOW_MEDIA_TIMEOUTS } from '#/views/ai/workflow/utils';
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：生成音乐节点配置。参数与音乐创作页的灵感模式、自定义模式一致，运行时按创作页的请求校验 */
 defineOptions({ name: 'AiWorkflowMusicNodeForm' });
 
 defineProps<{

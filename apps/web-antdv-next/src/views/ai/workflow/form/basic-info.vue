@@ -1,3 +1,4 @@
+<!-- AI 工作流：基本信息步骤 -->
 <script lang="ts" setup>
 import type { FormInstance, Rule } from 'antdv-next';
 
@@ -8,7 +9,6 @@ import { getIntDictOptions } from '@vben/hooks';
 
 import { Form, FormItem, Input, Select, TextArea } from 'antdv-next';
 
-/** AI 工作流：基本信息步骤 */
 defineOptions({ name: 'AiWorkflowBasicInfo' });
 
 const modelData = defineModel<any>(); // 工作流表单

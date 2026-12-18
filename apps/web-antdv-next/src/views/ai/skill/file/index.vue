@@ -54,7 +54,8 @@ function handleLoaded(ids: number[]) {
   });
 }
 
-let leaveConfirmed = false; // 关闭前确认：有未保存的修改时提示
+let leaveConfirmed = false;
+/** 关闭前确认：有未保存的修改时提示 */
 async function confirmDiscard() {
   if (leaveConfirmed || dirtyIds.value.length === 0) {
     return true;

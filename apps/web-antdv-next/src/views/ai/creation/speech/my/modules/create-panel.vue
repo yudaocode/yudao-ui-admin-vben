@@ -1,3 +1,4 @@
+<!-- AI 语音：合成面板 -->
 <script lang="ts" setup>
 import type { FormInstance, Rule } from 'antdv-next';
 
@@ -33,7 +34,6 @@ import {
   SPEECH_TEXT_UNIT_GBK,
 } from '#/views/ai/utils';
 
-/** AI 语音：合成面板 */
 defineOptions({ name: 'AiSpeechCreatePanel' });
 
 const props = defineProps<{

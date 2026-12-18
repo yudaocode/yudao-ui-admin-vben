@@ -1,10 +1,10 @@
+<!-- AI 短剧：资产图片，没有图片时按状态显示占位；项目表单与短剧制作管理共用 -->
 <script lang="ts" setup>
 import { AiDramaStatusEnum, isAiDramaRunning } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
 import { Image, Tooltip } from 'antdv-next';
 
-/** AI 短剧：资产图片，没有图片时按状态显示占位；项目表单与短剧制作管理共用 */
 defineOptions({ name: 'AiDramaAssetImage' });
 
 withDefaults(

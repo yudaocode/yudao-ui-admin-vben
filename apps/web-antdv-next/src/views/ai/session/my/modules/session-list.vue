@@ -1,3 +1,4 @@
+<!-- AI 会话列表：置顶、今天、昨天、7 天内、30 天内、更早月份分组，标题下标出所属 Agent -->
 <script lang="ts" setup>
 import type { AiSessionRespVO } from '#/api/ai/session';
 
@@ -8,7 +9,6 @@ import { IconifyIcon } from '@vben/icons';
 import { Button, Empty, Input, Spin, Tooltip } from 'antdv-next';
 import dayjs from 'dayjs';
 
-/** AI 会话列表：置顶、今天、昨天、7 天内、30 天内、更早月份分组，标题下标出所属 Agent */
 defineOptions({ name: 'AiSessionList' });
 
 const props = defineProps<{

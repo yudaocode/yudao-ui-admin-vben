@@ -1,3 +1,4 @@
+<!-- AI 短剧：添加动作参考视频；可在镜头的动作参考视频中选用 -->
 <script lang="ts" setup>
 import type { FormInstance, Rule } from 'antdv-next';
 
@@ -10,7 +11,6 @@ import { Form, FormItem, Input, message } from 'antdv-next';
 import { createDramaMotionReference } from '#/api/ai/creation/drama/asset';
 import { FileUpload } from '#/components/upload';
 
-/** AI 短剧：添加动作参考视频；可在镜头的动作参考视频中选用 */
 defineOptions({ name: 'AiDramaMotionReferenceForm' });
 
 const props = defineProps<{ projectId: number }>();

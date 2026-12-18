@@ -52,7 +52,9 @@ export function getMindMapExportScale(width: number, height: number): number {
 }
 
 /** 按码点拆分字符串，截断时不拆开 emoji 等代理对 */
-const toCodePoints = (text: string) => text.match(/./gsu) ?? [];
+function toCodePoints(text: string) {
+  return text.match(/./gsu) ?? [];
+}
 
 /**
  * 根标题转为导出文件名：去掉控制字符，把 \ / : * ? " < > | 换成空格，截到 80 个字符；为空时用“思维导图”

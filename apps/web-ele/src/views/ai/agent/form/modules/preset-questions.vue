@@ -1,9 +1,9 @@
+<!-- AI Agent 预设问题：逐条编辑，最多 max 条 -->
 <script lang="ts" setup>
 import { IconifyIcon } from '@vben/icons';
 
 import { ElButton, ElInput } from 'element-plus';
 
-/** AI Agent 预设问题：逐条编辑，最多 max 条 */
 defineOptions({ name: 'AiAgentPresetQuestions' });
 
 withDefaults(defineProps<{ max?: number }>(), {

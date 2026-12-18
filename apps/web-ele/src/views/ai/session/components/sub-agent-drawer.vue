@@ -1,3 +1,4 @@
+<!-- AI 子 Agent 会话的只读查看：任务与回复；不建连接，根会话页面收到子 Agent 结束、会话更新时回读，生成中时展示已落库的状态 -->
 <script lang="ts" setup>
 import type { AiSessionMessageRespVO } from '#/api/ai/session/message';
 
@@ -18,7 +19,6 @@ import {
 
 import SessionMessageParts from './message-parts.vue';
 
-/** AI 子 Agent 会话的只读查看：任务与回复；不建连接，根会话页面收到子 Agent 结束、会话更新时回读，生成中时展示已落库的状态 */
 defineOptions({ name: 'AiSessionSubAgentDrawer' });
 
 const visible = ref(false); // 是否展示

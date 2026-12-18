@@ -1,3 +1,4 @@
+<!-- AI 短剧：合成成片弹窗；合成设置与分镜工作台的成片条共用 -->
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '#/api/ai/creation/drama/project';
 
@@ -7,7 +8,6 @@ import { useVbenModal } from '@vben/common-ui';
 
 import { DramaComposePanel } from '../../components';
 
-/** AI 短剧：合成成片弹窗；合成设置与分镜工作台的成片条共用 */
 defineOptions({ name: 'AiDramaComposeForm' });
 
 defineProps<{ detail: AiDramaProjectDetailRespVO }>();

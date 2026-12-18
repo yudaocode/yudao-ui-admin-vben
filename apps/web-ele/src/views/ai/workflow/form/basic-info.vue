@@ -1,3 +1,4 @@
+<!-- AI 工作流：基本信息步骤 -->
 <script lang="ts" setup>
 import type { FormInstance, FormRules } from 'element-plus';
 
@@ -8,7 +9,6 @@ import { getIntDictOptions } from '@vben/hooks';
 
 import { ElForm, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus';
 
-/** AI 工作流：基本信息步骤 */
 defineOptions({ name: 'AiWorkflowBasicInfo' });
 
 const modelData = defineModel<any>(); // 工作流表单

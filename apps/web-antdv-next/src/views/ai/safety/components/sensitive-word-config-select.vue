@@ -1,3 +1,4 @@
+<!-- AI 敏感词配置选择器：只列出已开启的配置 -->
 <script lang="ts" setup>
 import type { AiSensitiveWordConfigRespVO } from '#/api/ai/safety';
 
@@ -10,7 +11,6 @@ import { Select } from 'antdv-next';
 import { getSimpleSensitiveWordConfigList } from '#/api/ai/safety';
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 敏感词配置选择器：只列出已开启的配置 */
 defineOptions({ name: 'AiSensitiveWordConfigSelect', inheritAttrs: false });
 
 withDefaults(

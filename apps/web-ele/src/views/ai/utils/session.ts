@@ -73,14 +73,13 @@ export function getSessionMessageAsk(
     ?.ask;
 }
 
-/** 字典颜色类型对应的主题色：没有对应时为空 */
 const STATUS_COLORS: Record<string, string> = {
   danger: 'var(--el-color-danger)',
   info: 'var(--el-color-info)',
   primary: 'var(--el-color-primary)',
   success: 'var(--el-color-success)',
   warning: 'var(--el-color-warning)',
-};
+}; // 字典颜色类型对应的主题色
 
 /** 获得会话消息状态的展示：名称与颜色按字典 ai1_session_message_status；字典里没有时为空 */
 export function getSessionMessageStatusInfo(status?: number) {

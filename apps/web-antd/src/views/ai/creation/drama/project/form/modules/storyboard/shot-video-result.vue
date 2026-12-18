@@ -1,3 +1,4 @@
+<!-- AI 短剧：单镜的视频结果，在镜头内原位播放；「放大观看」在弹窗中放大同一视频，关闭后回到原镜头 -->
 <script lang="ts" setup>
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
 
@@ -15,7 +16,6 @@ import { Alert, Button, Dropdown, Menu, MenuItem, Modal } from 'ant-design-vue';
 
 import { DictTag } from '#/components/dict-tag';
 
-/** AI 短剧：单镜的视频结果，在镜头内原位播放；「放大观看」在弹窗中放大同一视频，关闭后回到原镜头 */
 defineOptions({ name: 'AiDramaShotVideoResult' });
 
 const props = defineProps<{

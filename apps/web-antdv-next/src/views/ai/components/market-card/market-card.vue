@@ -1,9 +1,9 @@
+<!-- AI 市场卡片：Agent、Skill、MCP、知识库市场共用；各区块固定高度，名称、简介长短不同时卡片仍等高 -->
 <script lang="ts" setup>
 import { IconifyIcon } from '@vben/icons';
 
 import { Avatar, Card } from 'antdv-next';
 
-/** AI 市场卡片：Agent、Skill、MCP、知识库市场共用；各区块固定高度，名称、简介长短不同时卡片仍等高 */
 defineOptions({ name: 'AiMarketCard' });
 
 defineProps<{

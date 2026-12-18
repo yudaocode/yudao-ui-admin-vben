@@ -395,7 +395,7 @@ onDeactivated(() => {
   active = false;
 });
 
-/** 销毁：放弃进行中的录音，释放麦克风和预览地址 */
+/** 卸载：放弃进行中的录音，释放麦克风和预览地址 */
 onBeforeUnmount(() => {
   cancelRecord();
   revokeObjectUrl();

@@ -1,3 +1,4 @@
+<!-- AI 工作流：条件分支节点配置。按顺序求值，第一个命中的分支生效，都不命中走「默认」 -->
 <script lang="ts" setup>
 import type {
   WorkflowCondition,
@@ -20,7 +21,6 @@ import {
 
 import NodeReferenceTags from './node-reference-tags.vue';
 
-/** AI 工作流：条件分支节点配置。按顺序求值，第一个命中的分支生效，都不命中走「默认」 */
 defineOptions({ name: 'AiWorkflowConditionNodeForm' });
 
 defineProps<{
@@ -36,8 +36,7 @@ const LOGIC_OPTIONS = [
   { label: '或', value: 'OR' },
 ];
 
-/** 条件节点配置（data.config），直接修改画布节点数据 */
-const config = defineModel<Record<string, any>>('config', { required: true });
+const config = defineModel<Record<string, any>>('config', { required: true }); // 条件节点配置（data.config），直接修改画布节点数据
 
 const cases = computed<WorkflowConditionCase[]>(() => config.value.cases || []); // 分支列表；配置缺失时按空列表展示
 

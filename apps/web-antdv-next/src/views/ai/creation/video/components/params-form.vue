@@ -1,3 +1,4 @@
+<!-- AI 视频：生成参数；按模型的表单能力展示，取值范围由服务端按模型校验 -->
 <script lang="ts" setup>
 import type { AiVideoOptions } from '#/api/ai/creation/video';
 import type { VideoModelCapability } from '#/views/ai/utils';
@@ -22,7 +23,6 @@ import {
   Switch,
 } from 'antdv-next';
 
-/** AI 视频：生成参数；按模型的表单能力展示，取值范围由服务端按模型校验 */
 defineOptions({ name: 'AiVideoParamsForm' });
 
 const props = defineProps<{

@@ -1,3 +1,4 @@
+<!-- AI 绘图：作品详情（我的作品：主人视角；图片市场：公开视角；作品管理：管理员视角） -->
 <script lang="ts" setup>
 import type { AiImageRespVO } from '#/api/ai/creation/image';
 
@@ -31,7 +32,6 @@ import {
 import { DictTag } from '#/components/dict-tag';
 import { AiImageInputRoleLabels } from '#/views/ai/utils';
 
-/** AI 绘图：作品详情（我的作品：主人视角；图片市场：公开视角；作品管理：管理员视角） */
 defineOptions({ name: 'AiImageDetail' });
 
 const loading = ref(false);

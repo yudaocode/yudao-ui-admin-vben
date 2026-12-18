@@ -67,6 +67,7 @@ function handlePlay(row: AiMusicRespVO) {
     .catch(() => ElMessage.error('音频加载失败'));
 }
 
+/** 停止播放 */
 function stopPlay() {
   audioRef.value?.pause();
 }
@@ -81,13 +82,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getMusicPage({
+        query: async ({ page }, formValues) =>
+          getMusicPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     cellConfig: {

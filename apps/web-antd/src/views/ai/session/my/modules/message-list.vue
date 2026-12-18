@@ -1,3 +1,4 @@
+<!-- AI 会话消息列表 -->
 <script lang="ts" setup>
 import type {
   SessionMessageAsk,
@@ -35,7 +36,6 @@ import {
   SessionMessageSummary,
 } from '../../components';
 
-/** AI 会话消息列表 */
 defineOptions({ name: 'AiSessionMessageList' });
 
 const props = defineProps<{

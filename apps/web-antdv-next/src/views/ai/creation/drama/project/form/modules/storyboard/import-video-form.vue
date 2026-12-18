@@ -1,3 +1,4 @@
+<!-- AI 短剧：导入外部视频为镜头视频 -->
 <script lang="ts" setup>
 import type { AiDramaStoryboardRespVO } from '#/api/ai/creation/drama/storyboard';
 
@@ -10,7 +11,6 @@ import { Form, FormItem, message } from 'antdv-next';
 import { importDramaStoryboardVideo } from '#/api/ai/creation/drama/storyboard';
 import { FileUpload } from '#/components/upload';
 
-/** AI 短剧：导入外部视频为镜头视频 */
 defineOptions({ name: 'AiDramaImportVideoForm' });
 
 const emit = defineEmits<{ success: [] }>();

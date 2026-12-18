@@ -1,3 +1,4 @@
+<!-- AI PPT：一页的图。有图显示图（重绘中叠加提示）；没图按状态显示占位 -->
 <script lang="ts" setup>
 import type { AiPptRespVO } from '#/api/ai/creation/ppt';
 
@@ -10,7 +11,6 @@ import { Image } from 'ant-design-vue';
 
 type Slide = NonNullable<AiPptRespVO['slides']>[number]; // 幻灯片
 
-/** AI PPT：一页的图。有图显示图（重绘中叠加提示）；没图按状态显示占位 */
 defineOptions({ name: 'AiPptSlideImage' });
 
 const props = withDefaults(
