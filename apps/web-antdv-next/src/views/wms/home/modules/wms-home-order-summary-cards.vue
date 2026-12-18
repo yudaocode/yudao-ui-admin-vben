@@ -104,7 +104,9 @@ function getStatusCount(item: OrderSummaryItem, status: number) {
 /** 计算指定状态的单据占比 */
 function getStatusPercent(item: OrderSummaryItem, status: number) {
   const total = item.total ?? 0;
-  if (total <= 0) return '0%';
+  if (total <= 0) {
+    return '0%';
+  }
   return `${(getStatusCount(item, status) / total) * 100}%`;
 }
 

@@ -112,7 +112,9 @@ function handleSpanMethod({
   }
   let rowspan = 1;
   for (let index = rowIndex + 1; index < currentRows.value.length; index += 1) {
-    if (currentRows.value[index]?.itemId !== row?.itemId) break;
+    if (currentRows.value[index]?.itemId !== row?.itemId) {
+      break;
+    }
     rowspan += 1;
   }
   return { colspan: 1, rowspan };

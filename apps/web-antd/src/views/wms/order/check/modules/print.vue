@@ -73,13 +73,17 @@ function removePrintMode() {
 
 /** 获取打印用字典文案 */
 function getPrintDictLabel(dictType: string, value?: number) {
-  if (value === undefined || value === null) return '';
+  if (value === undefined || value === null) {
+    return '';
+  }
   return getDictLabel(dictType, value);
 }
 
 /** 打印盘库单：加载数据后只展示打印区域，再调用浏览器打印 */
 async function print(id: number) {
-  if (printing.value) return;
+  if (printing.value) {
+    return;
+  }
   printing.value = true;
   try {
     printData.value = {};
@@ -126,7 +130,9 @@ defineExpose({ print });
         <div>盘库单号：{{ printData.no }}</div>
         <div>仓库：{{ printData.warehouseName }}</div>
         <div>
-          盘库状态：{{ getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) }}
+          盘库状态：{{
+            getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
+          }}
         </div>
         <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
         <div>
@@ -255,7 +261,9 @@ defineExpose({ print });
             <td
               class="border border-solid border-[#dcdfe6] bg-[#f5f7fa] p-2 text-right"
             >
-              {{ formatSumQuantity(printRows, (detail) => detail.checkQuantity) }}
+              {{
+                formatSumQuantity(printRows, (detail) => detail.checkQuantity)
+              }}
             </td>
             <td
               class="border border-solid border-[#dcdfe6] bg-[#f5f7fa] p-2 text-right"

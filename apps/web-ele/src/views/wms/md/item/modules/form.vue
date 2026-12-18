@@ -44,10 +44,14 @@ async function resetSkuForm(item?: Partial<WmsItemRespVO>) {
 
 const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
-    if (!skuFormRef.value) return;
+    if (!skuFormRef.value) {
+      return;
+    }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     try {
       skuFormRef.value.validate();
     } catch (error) {
@@ -75,7 +79,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     formApi.setState({ schema: useFormSchema(formApi) });
     await resetSkuForm();
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getItem(data.id);

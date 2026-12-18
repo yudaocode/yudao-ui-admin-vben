@@ -36,7 +36,9 @@ export function buildInventoryChartItemList(
 function formatGoodsLegend(name: string, goodsShareList: InventoryChartItem[]) {
   const total = goodsShareList.reduce((sum, item) => sum + item.value, 0);
   const item = goodsShareList.find((goods) => goods.name === name);
-  if (!total || !item) return name;
+  if (!total || !item) {
+    return name;
+  }
   return `${name}  ${((item.value / total) * 100).toFixed(1)}%`;
 }
 

@@ -118,9 +118,13 @@ async function handleExpandChange(
   row: WmsReceiptOrderRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) return;
+  if (!expanded) {
+    return;
+  }
   const key = row.id;
-  if (isUndefined(key)) return;
+  if (isUndefined(key)) {
+    return;
+  }
   Reflect.deleteProperty(detailMap, key);
   detailMap[key] = await getReceiptOrderDetailListByOrderId(key);
 }
@@ -137,16 +141,26 @@ function canDeleteReceiptOrder(status?: number) {
 
 /** 获取修改按钮禁用提示 */
 function getReceiptOrderUpdateTip(status?: number) {
-  if (canUpdateReceiptOrder(status)) return undefined;
-  if (status === OrderStatusEnum.FINISHED) return '已入库，无法修改';
-  if (status === OrderStatusEnum.CANCELED) return '已作废，无法修改';
+  if (canUpdateReceiptOrder(status)) {
+    return undefined;
+  }
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已入库，无法修改';
+  }
+  if (status === OrderStatusEnum.CANCELED) {
+    return '已作废，无法修改';
+  }
   return '当前状态无法修改';
 }
 
 /** 获取删除按钮禁用提示 */
 function getReceiptOrderDeleteTip(status?: number) {
-  if (canDeleteReceiptOrder(status)) return undefined;
-  if (status === OrderStatusEnum.FINISHED) return '已入库，无法删除';
+  if (canDeleteReceiptOrder(status)) {
+    return undefined;
+  }
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已入库，无法删除';
+  }
   return '当前状态无法删除';
 }
 

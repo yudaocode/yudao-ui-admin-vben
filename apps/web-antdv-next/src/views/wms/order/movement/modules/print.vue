@@ -54,13 +54,17 @@ function removePrintMode() {
 
 /** 获取打印用字典文案 */
 function getPrintDictLabel(dictType: string, value?: number) {
-  if (value === undefined || value === null) return '';
+  if (value === undefined || value === null) {
+    return '';
+  }
   return getDictLabel(dictType, value);
 }
 
 /** 打印移库单：加载数据后只展示打印区域，再调用浏览器打印 */
 async function print(id: number) {
-  if (printing.value) return;
+  if (printing.value) {
+    return;
+  }
   printing.value = true;
   try {
     printData.value = {};
@@ -108,7 +112,9 @@ defineExpose({ print });
         <div>来源仓库：{{ printData.sourceWarehouseName }}</div>
         <div>目标仓库：{{ printData.targetWarehouseName }}</div>
         <div>
-          移库状态：{{ getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status) }}
+          移库状态：{{
+            getPrintDictLabel(DICT_TYPE.WMS_ORDER_STATUS, printData.status)
+          }}
         </div>
         <div>单据日期：{{ formatDate(printData.orderTime, 'YYYY-MM-DD') }}</div>
         <div>总数量：{{ formatQuantity(printData.totalQuantity) }}</div>

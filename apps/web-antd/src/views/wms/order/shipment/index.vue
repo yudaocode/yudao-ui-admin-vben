@@ -118,9 +118,13 @@ async function handleExpandChange(
   row: WmsShipmentOrderRespVO,
   expanded: boolean,
 ) {
-  if (!expanded) return;
+  if (!expanded) {
+    return;
+  }
   const key = row.id;
-  if (isUndefined(key)) return;
+  if (isUndefined(key)) {
+    return;
+  }
   Reflect.deleteProperty(detailMap, key);
   detailMap[key] = await getShipmentOrderDetailListByOrderId(key);
 }
@@ -137,16 +141,26 @@ function canDeleteShipmentOrder(status?: number) {
 
 /** 获取修改按钮禁用提示 */
 function getShipmentOrderUpdateTip(status?: number) {
-  if (canUpdateShipmentOrder(status)) return undefined;
-  if (status === OrderStatusEnum.FINISHED) return '已出库，无法修改';
-  if (status === OrderStatusEnum.CANCELED) return '已作废，无法修改';
+  if (canUpdateShipmentOrder(status)) {
+    return undefined;
+  }
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已出库，无法修改';
+  }
+  if (status === OrderStatusEnum.CANCELED) {
+    return '已作废，无法修改';
+  }
   return '当前状态无法修改';
 }
 
 /** 获取删除按钮禁用提示 */
 function getShipmentOrderDeleteTip(status?: number) {
-  if (canDeleteShipmentOrder(status)) return undefined;
-  if (status === OrderStatusEnum.FINISHED) return '已出库，无法删除';
+  if (canDeleteShipmentOrder(status)) {
+    return undefined;
+  }
+  if (status === OrderStatusEnum.FINISHED) {
+    return '已出库，无法删除';
+  }
   return '当前状态无法删除';
 }
 
