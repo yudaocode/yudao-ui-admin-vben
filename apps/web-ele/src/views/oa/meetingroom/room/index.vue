@@ -1,3 +1,4 @@
+<!-- 会议室列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaMeetingRoomRespVO } from '#/api/oa/meetingroom/room';

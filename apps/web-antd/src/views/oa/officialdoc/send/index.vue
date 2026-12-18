@@ -1,3 +1,4 @@
+<!-- 公文发文列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaOfficialDocSendRespVO } from '#/api/oa/officialdoc/send';

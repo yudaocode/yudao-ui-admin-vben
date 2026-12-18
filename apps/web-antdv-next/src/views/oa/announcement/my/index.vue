@@ -1,3 +1,4 @@
+<!-- 公告列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaAnnouncementRespVO } from '#/api/oa/announcement';

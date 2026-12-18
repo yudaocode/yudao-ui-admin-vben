@@ -39,12 +39,11 @@ const canEdit = computed(() => {
   );
 }); // 是否允许修改，仅创建人且有修改权限时展示
 
-/** 参与人阅读情况表格列 */
 const participantColumns: TableColumnsType<OaScheduleParticipant> = [
   { title: '参与人', key: 'userName', minWidth: 140 },
   { title: '阅读状态', key: 'readStatus', width: 100 },
   { title: '首次阅读时间', key: 'readTime', minWidth: 180 },
-];
+]; // 参与人阅读情况表格列
 
 const [Descriptions] = useDescription({
   bordered: true,

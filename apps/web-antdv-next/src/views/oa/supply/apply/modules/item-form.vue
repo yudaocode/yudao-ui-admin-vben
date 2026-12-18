@@ -50,7 +50,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
   },
 });
 
-/** 监听外部传入的领用明细 */
 watch(
   () => props.items,
   async (items) => {

@@ -1,3 +1,4 @@
+<!-- 联系人列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaContactRespVO } from '#/api/oa/contact';
@@ -71,12 +72,11 @@ const activeCategory = ref('all'); // 左侧当前选中的分类
 const queryCategoryId = ref<number>(); // 查询的分类编号
 const categoryList = ref<OaContactCategoryRespVO[]>([]); // 联系人分类列表
 
-/** 联系人类型菜单 */
 const sceneMenuItems = [
   { key: String(OA_CONTACT_SCENE_TYPE.MINE), label: '我的联系人' },
   { key: String(OA_CONTACT_SCENE_TYPE.SENT), label: '我共享的' },
   { key: String(OA_CONTACT_SCENE_TYPE.RECEIVED), label: '共享与我' },
-];
+]; // 联系人类型菜单
 
 const categoryMenuItems = computed(() => [
   { key: 'all', label: '全部联系人' },

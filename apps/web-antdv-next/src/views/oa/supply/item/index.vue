@@ -1,3 +1,4 @@
+<!-- 办公用品列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaSupplyItemRespVO } from '#/api/oa/supply/item';

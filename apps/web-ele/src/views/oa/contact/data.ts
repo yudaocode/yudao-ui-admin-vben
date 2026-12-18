@@ -15,18 +15,16 @@ const ALPHABET_OPTIONS = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (value) => ({
   value,
 }));
 
-/** 联系人性别选项 */
 const SEX_OPTIONS = [
   { label: '男', value: 1 },
   { label: '女', value: 2 },
   { label: '未知', value: 0 },
-];
+]; // 联系人性别选项
 
-/** 共享处理状态选项 */
 const HANDLE_STATUS_OPTIONS = [
   { label: '待处理', value: false },
   { label: '已处理', value: true },
-];
+]; // 共享处理状态选项
 
 /** 新增/修改联系人的表单 */
 export function useFormSchema(): VbenFormSchema[] {

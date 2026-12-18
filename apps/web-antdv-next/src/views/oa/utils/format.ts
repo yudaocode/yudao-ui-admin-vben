@@ -71,13 +71,11 @@ export function getWorkReportSaveTime(
   };
 }
 
-/** OA 日程条默认颜色 */
 const OA_SCHEDULE_DEFAULT_STYLE: CSSProperties = {
   backgroundColor: 'hsl(var(--primary) / 0.1)',
   color: 'hsl(var(--primary))',
-};
+}; // OA 日程条默认颜色
 
-/** OA 日程条优先级颜色映射，对齐字典回显色 */
 const OA_PRIORITY_COLOR_STYLES = new Map<string, CSSProperties>([
   [
     'danger',
@@ -115,7 +113,7 @@ const OA_PRIORITY_COLOR_STYLES = new Map<string, CSSProperties>([
       color: 'hsl(var(--warning))',
     },
   ],
-]);
+]); // OA 日程条优先级颜色映射，对齐字典回显色
 
 /** 获得日程条优先级颜色，与字典标签颜色保持一致 */
 export function getOaPriorityStyle(priority?: number): CSSProperties {

@@ -1,3 +1,4 @@
+<!-- 领用申请列表页 -->
 <script lang="ts" setup>
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { OaSupplyApplyRespVO } from '#/api/oa/supply/apply';

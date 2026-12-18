@@ -63,14 +63,12 @@ const missingRows = computed(() =>
   }),
 ); // 未填明细，逾期从统计范围内的周期起始日期计算
 
-/** 员工统计信息 */
 const detailData = computed(() => ({
   userName: currentUser.value?.userName,
   deptName: currentUser.value?.deptName,
   period: `${formatDate(queryParams.value.startTime, 'YYYY-MM-DD')} 至 ${formatDate(queryParams.value.endTime, 'YYYY-MM-DD')}`,
-}));
+})); // 员工统计信息
 
-/** 已填汇报的表格列 */
 const submittedColumns: any[] = [
   {
     key: 'startTime',
@@ -88,7 +86,7 @@ const submittedColumns: any[] = [
     width: 170,
     customRender: ({ text }: any) => formatDateTime(text),
   },
-];
+]; // 已填汇报的表格列
 
 const missingColumns = computed(() => {
   const columns: any[] = [{ key: 'index', title: '序号', width: 60 }];
