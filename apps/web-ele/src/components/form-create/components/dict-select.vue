@@ -32,8 +32,7 @@ const emit = defineEmits<{
 
 const attrs = useAttrs();
 
-/** 内部选中值 */
-const selectedValue = ref<any>();
+const selectedValue = ref<any>(); // 内部选中值
 
 /** 同步 modelValue 到内部选中值 */
 watch(

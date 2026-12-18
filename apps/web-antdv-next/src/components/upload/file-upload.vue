@@ -65,9 +65,9 @@ const dragHint = computed(() => {
   return hints.join('，');
 });
 
-const currentValue = computed(() => {
-  return props.modelValue === undefined ? props.value : props.modelValue;
-}); // 计算当前绑定的值，优先使用 modelValue
+const currentValue = computed(() =>
+  props.modelValue === undefined ? props.value : props.modelValue,
+); // 计算当前绑定的值，优先使用 modelValue
 
 const isUsingModelValue = computed(() => props.modelValue !== undefined); // 判断是否使用 modelValue
 
