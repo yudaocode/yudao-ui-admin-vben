@@ -19,7 +19,9 @@ const list = ref<Demo03Grade[]>([]);
 async function getList() {
   loading.value = true;
   try {
-    if (!props.studentId) return [];
+    if (!props.studentId) {
+      return [];
+    }
     const data = await getDemo03GradeByStudentId(props.studentId!);
     list.value = data ? [data] : [];
   } finally {
@@ -31,7 +33,9 @@ async function getList() {
 watch(
   () => props.studentId,
   async (val) => {
-    if (!val) return;
+    if (!val) {
+      return;
+    }
     await nextTick();
     await getList();
   },

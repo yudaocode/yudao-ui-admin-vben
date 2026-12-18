@@ -56,7 +56,9 @@ const accessStore = useAccessStore();
 /** 获取（或生成）当前标签页的 clientId，格式 [A-Za-z0-9_-]{1,64} */
 function getClientId() {
   const saved = sessionStorage.getItem(CLIENT_ID_KEY);
-  if (saved && /^[\w-]{1,64}$/.test(saved)) return saved;
+  if (saved && /^[\w-]{1,64}$/.test(saved)) {
+    return saved;
+  }
   const id = `sse-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   sessionStorage.setItem(CLIENT_ID_KEY, id);
   return id;
@@ -198,7 +200,9 @@ function connect() {
     }
   });
   current.addEventListener('connected', (event) => {
-    if (source !== current) return;
+    if (source !== current) {
+      return;
+    }
     const data = safeParse<{ connectionId?: string }>(
       (event as MessageEvent).data,
     );
@@ -207,7 +211,9 @@ function connect() {
     pushEvent('connected', `连接成功，connectionId：${connectionId.value}`);
   });
   current.addEventListener('close', (event) => {
-    if (source !== current) return;
+    if (source !== current) {
+      return;
+    }
     const data = safeParse<{
       message?: string;
       reason?: string;
@@ -229,11 +235,15 @@ function connect() {
     }
   });
   current.addEventListener('demo-sse-test', (event) => {
-    if (source !== current) return;
+    if (source !== current) {
+      return;
+    }
     handleBusinessEvent('demo-sse-test', event as MessageEvent);
   });
   current.addEventListener('notice-push', (event) => {
-    if (source !== current) return;
+    if (source !== current) {
+      return;
+    }
     handleBusinessEvent('notice-push', event as MessageEvent);
   });
   // 兜底：未命名事件
@@ -243,7 +253,9 @@ function connect() {
     }
   });
   current.addEventListener('error', () => {
-    if (source !== current) return;
+    if (source !== current) {
+      return;
+    }
     if (current.readyState === EventSource.CLOSED) {
       // 非 200 响应，浏览器不会再重连
       current.close();
@@ -261,7 +273,9 @@ async function handleClose() {
   const id = connectionId.value;
   closeSource();
   pushEvent('close', '已手动关闭连接');
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   try {
     await closeSseConnection(id, ssePath.value);
   } catch {

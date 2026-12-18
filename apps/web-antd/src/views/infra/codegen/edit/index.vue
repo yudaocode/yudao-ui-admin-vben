@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
+import { parseId } from '@vben/utils';
 
 import { Button, message, Steps } from 'ant-design-vue';
 
@@ -49,13 +50,16 @@ const generateInfoRef = ref<InstanceType<typeof GenerationInfo>>();
 
 /** 加载代码生成配置详情 */
 async function getDetail() {
-  const id = route.query.id as any;
+  const id = parseId(route.query.id);
   if (!id) {
-    return;
+    return close();
   }
   loading.value = true;
   try {
     formData.value = await getCodegenDetail(id);
+  } catch (error) {
+    close();
+    throw error;
   } finally {
     loading.value = false;
   }

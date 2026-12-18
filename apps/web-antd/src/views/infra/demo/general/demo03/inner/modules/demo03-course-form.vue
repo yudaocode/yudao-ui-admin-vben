@@ -32,7 +32,9 @@ async function handleRemove(row: Demo03Course) {
 /** 获取当前课程，新增课程不提交表格生成的临时编号 */
 function getData(): Demo03Course[] {
   const table = tableRef.value;
-  if (!table) return [];
+  if (!table) {
+    return [];
+  }
   const { fullData } = table.getTableData();
   const inserted = new Set(table.getInsertRecords());
   return fullData.map((row) =>

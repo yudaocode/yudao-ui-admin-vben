@@ -84,9 +84,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async (_, formValues) => {
-          return await getDemo02CategoryList(formValues);
-        },
+        query: async (_, formValues) => await getDemo02CategoryList(formValues),
       },
     },
     rowConfig: {

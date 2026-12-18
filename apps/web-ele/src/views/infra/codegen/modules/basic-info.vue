@@ -22,7 +22,9 @@ const [Form, formApi] = useVbenForm({
 watch(
   () => props.table,
   (val: any) => {
-    if (!val) return;
+    if (!val) {
+      return;
+    }
     formApi.setValues(val);
   },
   { immediate: true },

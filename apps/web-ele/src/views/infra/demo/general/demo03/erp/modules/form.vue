@@ -30,9 +30,12 @@ import {
 import { Tinymce as RichTextarea } from '#/components/tinymce';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formRef = ref<FormInstance>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生`);
 const formData = ref<Partial<Demo03StudentErpSaveReqVO>>({
   id: undefined,
   name: undefined,
@@ -45,11 +48,6 @@ const rules = reactive<FormRules>({
   sex: [{ required: true, message: '性别不能为空', trigger: 'blur' }],
   birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
   description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
-});
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生'])
-    : $t('ui.actionTitle.create', ['学生']);
 });
 
 /** 重置表单 */
@@ -105,7 +103,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <ElForm
       ref="formRef"
       :model="formData"

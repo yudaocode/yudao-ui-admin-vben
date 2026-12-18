@@ -16,12 +16,10 @@ import {
 } from '#/api/infra/demo/demo03/erp';
 import { $t } from '#/locales';
 
-const emit = defineEmits(['success']);
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生课程'])
-    : $t('ui.actionTitle.create', ['学生课程']);
-});
+const emit = defineEmits<{
+  success: [];
+}>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生课程`);
 
 const formRef = ref<FormInstance>();
 const formData = ref<Partial<Demo03Course>>({
@@ -91,7 +89,7 @@ function resetForm() {
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <ElForm
       ref="formRef"
       :model="formData"

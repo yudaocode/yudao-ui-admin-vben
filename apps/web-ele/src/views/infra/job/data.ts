@@ -223,18 +223,20 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     {
       label: '重试间隔',
       field: 'retryInterval',
-      render: (val) => val ? `${val} 毫秒` : '无间隔',
+      render: (val) => (val ? `${val} 毫秒` : '无间隔'),
     },
     {
       label: '监控超时时间',
       field: 'monitorTimeout',
-      render: (val) => val && val > 0 ? `${val} 毫秒` : '未开启',
+      render: (val) => (val && val > 0 ? `${val} 毫秒` : '未开启'),
     },
     {
       field: 'nextTimes',
       label: '后续执行时间',
       render: (val) => {
-        if (!val || val.length === 0) return '无后续执行时间';
+        if (!val || val.length === 0) {
+          return '无后续执行时间';
+        }
         return h(ElTimeline, {}, () =>
           val?.map((time: Date) =>
             h(ElTimelineItem, {}, () => formatDateTime(time)),

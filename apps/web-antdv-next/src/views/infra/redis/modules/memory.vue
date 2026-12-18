@@ -16,7 +16,9 @@ const { renderEcharts } = useEcharts(chartRef);
 
 /** 解析内存值，移除单位，转为数字 */
 function parseMemoryValue(memStr: string | undefined): number {
-  if (!memStr) return 0;
+  if (!memStr) {
+    return 0;
+  }
   try {
     // 从字符串中提取数字部分，例如 "1.2M" 中的 1.2
     const str = String(memStr); // 显式转换为字符串类型
@@ -29,7 +31,9 @@ function parseMemoryValue(memStr: string | undefined): number {
 
 /** 渲染内存使用图表 */
 function renderMemoryChart() {
-  if (!props.redisData?.info) return;
+  if (!props.redisData?.info) {
+    return;
+  }
 
   // 处理数据
   const usedMemory = props.redisData.info.used_memory_human || '0';

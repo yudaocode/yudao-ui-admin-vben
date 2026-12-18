@@ -35,9 +35,12 @@ import { $t } from '#/locales';
 import Demo03CourseForm from './demo03-course-form.vue';
 import Demo03GradeForm from './demo03-grade-form.vue';
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [];
+}>();
 
 const formRef = ref<FormInstance>();
+const title = computed(() => `${formData.value?.id ? '编辑' : '新增'}学生`);
 const formData = ref<Partial<Demo03StudentInnerSaveReqVO>>({
   id: undefined,
   name: undefined,
@@ -50,11 +53,6 @@ const rules = reactive<FormRules>({
   sex: [{ required: true, message: '性别不能为空', trigger: 'blur' }],
   birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
   description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
-});
-const getTitle = computed(() => {
-  return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生'])
-    : $t('ui.actionTitle.create', ['学生']);
 });
 
 /** 子表的表单 */
@@ -84,7 +82,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     // 校验表单
-    if (!(await formRef.value.validate(() => undefined))) return;
+    if (!(await formRef.value.validate(() => undefined))) {
+      return;
+    }
     if (!demo03CourseFormRef.value.validate()) {
       subTabsName.value = 'demo03Course';
       return;
@@ -141,7 +141,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle">
+  <Modal :title="title">
     <ElForm
       ref="formRef"
       :model="formData"

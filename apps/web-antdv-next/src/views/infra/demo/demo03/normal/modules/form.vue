@@ -44,10 +44,14 @@ const [Form, formApi] = useVbenForm<Demo03StudentNormalSaveReqVO>({
 
 const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
-    if (!demo03CourseFormRef.value || !demo03GradeFormRef.value) return;
+    if (!demo03CourseFormRef.value || !demo03GradeFormRef.value) {
+      return;
+    }
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     if (!demo03CourseFormRef.value.validate()) {
       subTabsName.value = 'demo03Course';
       return;
@@ -81,7 +85,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
       return;
     }
     const data = modalApi.getData();
-    if (!data?.id) return;
+    if (!data?.id) {
+      return;
+    }
     formData.value = { id: data.id };
     modalApi.lock();
     try {

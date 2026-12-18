@@ -45,7 +45,9 @@ function filterDictTypeMethod(query: string) {
 
 const filteredDictTypeOptions = computed(() => {
   const query = dictTypeQuery.value.toLowerCase();
-  if (!query) return dictTypeOptions.value;
+  if (!query) {
+    return dictTypeOptions.value;
+  }
   return dictTypeOptions.value.filter(
     (item) =>
       item.type.toLowerCase().includes(query) ||
@@ -57,7 +59,9 @@ const filteredDictTypeOptions = computed(() => {
 watch(
   () => props.columns,
   async (columns) => {
-    if (!columns) return;
+    if (!columns) {
+      return;
+    }
     await nextTick();
     gridApi.grid?.loadData(columns);
   },
