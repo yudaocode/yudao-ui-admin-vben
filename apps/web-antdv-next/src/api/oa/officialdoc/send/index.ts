@@ -13,7 +13,7 @@ export interface OaOfficialDocSendRespVO {
   secrecyLevel?: number; // 密级
   urgencyLevel?: number; // 紧急程度
   disclosureType?: number; // 公开类别
-  issueTime?: string; // 发文日期
+  issueTime?: Date; // 发文日期
   sendDeptId?: number; // 发文部门编号
   mainDeptIds?: number[]; // 主送部门编号列表
   copyDeptIds?: number[]; // 抄送部门编号列表
@@ -45,7 +45,7 @@ export interface OaOfficialDocSendSaveReqVO {
   secrecyLevel?: number; // 密级
   urgencyLevel?: number; // 紧急程度
   disclosureType?: number; // 公开类别
-  issueTime?: string; // 发文日期
+  issueTime?: Date; // 发文日期
   sendDeptId?: number; // 发文部门编号
   mainDeptIds?: number[]; // 主送部门编号列表
   copyDeptIds?: number[]; // 抄送部门编号列表

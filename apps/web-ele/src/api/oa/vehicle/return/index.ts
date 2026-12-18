@@ -10,11 +10,11 @@ export interface OaVehicleReturnRespVO {
   vehicleId?: number; // 车辆编号
   userId?: number; // 申请人编号
   deptId?: number; // 申请部门编号
-  actualStartTime?: string; // 实际出车时间
+  actualStartTime?: Date; // 实际出车时间
   startLocation?: string; // 实际出车地点
   reason?: string; // 用车事由
   passenger?: string; // 随行人
-  actualReturnTime?: string; // 实际回车时间
+  actualReturnTime?: Date; // 实际回车时间
   returnLocation?: string; // 实际回车地点
   status?: number; // 审批状态
   processInstanceId?: string; // 流程实例编号
@@ -31,11 +31,11 @@ export interface OaVehicleReturnRespVO {
 export interface OaVehicleReturnSaveReqVO {
   id?: number; // 编号
   applyId?: number; // 用车申请编号
-  actualStartTime?: string; // 实际出车时间
+  actualStartTime?: Date; // 实际出车时间
   startLocation?: string; // 实际出车地点
   reason?: string; // 用车事由
   passenger?: string; // 随行人
-  actualReturnTime?: string; // 实际回车时间
+  actualReturnTime?: Date; // 实际回车时间
   returnLocation?: string; // 实际回车地点
   remark?: string; // 还车说明
   fileUrls?: string[]; // 附件地址列表

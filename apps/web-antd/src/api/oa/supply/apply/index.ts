@@ -7,7 +7,7 @@ import { requestClient } from '#/api/request';
 /** OA 办公用品领用申请 */
 export interface OaSupplyApplyRespVO {
   id?: number; // 编号
-  applyTime?: string; // 领用日期
+  applyTime?: Date; // 领用日期
   useType?: number; // 使用类型
   pickupMethod?: number; // 领取方式
   reason?: string; // 申请事由
@@ -27,7 +27,7 @@ export interface OaSupplyApplyRespVO {
 /** 用品领用申请新增/修改 Request VO */
 export interface OaSupplyApplySaveReqVO {
   id?: number; // 编号
-  applyTime?: string; // 领用日期
+  applyTime?: Date; // 领用日期
   useType?: number; // 使用类型
   pickupMethod?: number; // 领取方式
   reason?: string; // 申请事由

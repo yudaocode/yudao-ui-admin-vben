@@ -14,9 +14,9 @@ export interface OaVehicleRespVO {
   brandModel?: string; // 品牌型号
   seatCount?: number; // 座位数
   barePrice?: number; // 裸车价格（元）
-  compulsoryInsuranceExpireTime?: string; // 交强险到期时间
-  commercialInsuranceExpireTime?: string; // 商业险到期时间
-  inspectionExpireTime?: string; // 年检到期时间
+  compulsoryInsuranceExpireTime?: Date; // 交强险到期时间
+  commercialInsuranceExpireTime?: Date; // 商业险到期时间
+  inspectionExpireTime?: Date; // 年检到期时间
   picUrl?: string; // 车辆照片 URL
   status?: number; // 车辆信息管理状态
   sort?: number; // 显示顺序
@@ -35,9 +35,9 @@ export interface OaVehicleSaveReqVO {
   brandModel?: string; // 品牌型号
   seatCount?: number; // 座位数
   barePrice?: number; // 裸车价格（元）
-  compulsoryInsuranceExpireTime?: string; // 交强险到期时间
-  commercialInsuranceExpireTime?: string; // 商业险到期时间
-  inspectionExpireTime?: string; // 年检到期时间
+  compulsoryInsuranceExpireTime?: Date; // 交强险到期时间
+  commercialInsuranceExpireTime?: Date; // 商业险到期时间
+  inspectionExpireTime?: Date; // 年检到期时间
   picUrl?: string; // 车辆照片 URL
   status?: number; // 车辆信息管理状态
   sort?: number; // 显示顺序

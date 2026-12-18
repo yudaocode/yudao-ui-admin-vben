@@ -11,12 +11,12 @@ export interface OaOfficialDocReceiveRespVO {
   signerName?: string; // 签发人
   disclosureType?: number; // 公开类别
   receiveType?: number; // 收文类型
-  receiveTime?: string; // 收文时间
+  receiveTime?: Date; // 收文时间
   receiveDeptId?: number; // 收文部门编号
   handlerUserId?: number; // 主办人用户编号
   instruction?: string; // 领导批示
   result?: string; // 办理结果
-  deadlineTime?: string; // 办理期限
+  deadlineTime?: Date; // 办理期限
   summary?: string; // 内容摘要
   remark?: string; // 备注
   fileUrls?: string[]; // 附件地址列表
@@ -39,12 +39,12 @@ export interface OaOfficialDocReceiveRespVO {
 export interface OaOfficialDocReceiveSaveReqVO {
   id?: number; // 编号
   receiveType?: number; // 收文类型
-  receiveTime?: string; // 收文时间
+  receiveTime?: Date; // 收文时间
   receiveDeptId?: number; // 收文部门编号
   handlerUserId?: number; // 主办人用户编号
   instruction?: string; // 领导批示
   result?: string; // 办理结果
-  deadlineTime?: string; // 办理期限
+  deadlineTime?: Date; // 办理期限
   summary?: string; // 内容摘要
   remark?: string; // 备注
   fileUrls?: string[]; // 附件地址列表
