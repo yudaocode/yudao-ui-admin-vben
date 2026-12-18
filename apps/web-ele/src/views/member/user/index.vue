@@ -88,7 +88,9 @@ async function handleSendCoupon() {
   const userIds = (gridApi.grid?.getCheckboxRecords() ?? []).map(
     (row: MemberUserRespVO) => row.id!,
   );
-  if (userIds.length === 0) return;
+  if (userIds.length === 0) {
+    return;
+  }
   couponSendFormModalApi
     .setData({
       userIds,

@@ -56,9 +56,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
     },
     proxyConfig: {
       ajax: {
-        query: async () => {
-          return await getSignInConfigList();
-        },
+        query: async () => await getSignInConfigList(),
       },
     },
     rowConfig: {

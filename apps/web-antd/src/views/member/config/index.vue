@@ -4,6 +4,7 @@ import type { MemberConfigSaveReqVO } from '#/api/member/config';
 
 import { onMounted, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { Page } from '@vben/common-ui';
 import { fenToYuan, yuanToFen } from '@vben/utils';
 
@@ -18,6 +19,8 @@ import { schema } from './data';
 /** 会员配置表单数据：配置不存在时没有编号 */
 type MemberConfigFormData = MemberConfigSaveReqVO & { id?: number };
 
+const { hasAccessByCodes } = useAccess();
+
 const formData = ref<MemberConfigFormData>();
 
 const [Form, formApi] = useVbenForm({
@@ -27,13 +30,18 @@ const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
   schema,
   handleSubmit,
+  submitButtonOptions: {
+    show: hasAccessByCodes(['member:config:save']),
+  },
 });
 
 /** 提交表单 */
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   // 提交请求
   const data = (await formApi.getValues()) as MemberConfigFormData;
   // 转换金额单位
