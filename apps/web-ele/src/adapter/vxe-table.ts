@@ -105,7 +105,9 @@ setupVbenVxeTable({
         const { props } = renderOpts;
         const { column, row } = params;
         const images = row[column.field];
-        if (!Array.isArray(images) || images.length === 0) return '';
+        if (!Array.isArray(images) || images.length === 0) {
+          return '';
+        }
         return h(
           'div',
           { class: 'flex flex-wrap justify-center gap-2' },
@@ -151,7 +153,9 @@ setupVbenVxeTable({
       renderTableDefault(renderOpts, params) {
         const { props } = renderOpts;
         const { column, row } = params;
-        if (!row[column.field] || row[column.field].length === 0) return '';
+        if (!row[column.field] || row[column.field].length === 0) {
+          return '';
+        }
         return h(
           'div',
           { class: 'flex items-center justify-center' },
@@ -170,7 +174,9 @@ setupVbenVxeTable({
       renderTableDefault(renderOpts, params) {
         const { props } = renderOpts;
         const { column, row } = params;
-        if (!props) return '';
+        if (!props) {
+          return '';
+        }
         // 使用 DictTag 组件替代原来的实现
         return h(DictTag, {
           type: props.type,

@@ -70,12 +70,16 @@ function setupAccessGuard(router: Router) {
 
     // AJ 报表匿名分享页：凭分享自身的访问令牌打开，与后台登录无关。无论是否有后台令牌都直接放行，
     // 不加载后台字典、用户信息和菜单，避免残留的已失效后台令牌把访客送去登录页
-    if (to.name === AJ_SHARE_LINK_ROUTE_NAME) return true;
+    if (to.name === AJ_SHARE_LINK_ROUTE_NAME) {
+      return true;
+    }
 
     // accessToken 检查
     if (!accessStore.accessToken) {
       // 明确声明忽略权限访问权限，则可以访问
-      if (to.meta.ignoreAccess) return true;
+      if (to.meta.ignoreAccess) {
+        return true;
+      }
 
       // 没有访问权限，跳转登录页面
       if (to.fullPath !== LOGIN_PATH) {
@@ -94,7 +98,9 @@ function setupAccessGuard(router: Router) {
     }
 
     // 是否已经生成过动态路由
-    if (accessStore.isAccessChecked) return true;
+    if (accessStore.isAccessChecked) {
+      return true;
+    }
 
     // 加载字典数据：与用户、菜单加载并行；无缓存时在放行路由前等待，保证页面 schema 同步取到 options
     const dictLoading = preloadDicts();

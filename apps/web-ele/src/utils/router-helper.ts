@@ -27,7 +27,9 @@ export function registerComponent(componentPath: string) {
 export const getRawRoute = (
   route: RouteLocationNormalized,
 ): RouteLocationNormalized => {
-  if (!route) return route;
+  if (!route) {
+    return route;
+  }
   const { matched, ...opt } = route;
   return {
     ...opt,

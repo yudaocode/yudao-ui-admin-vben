@@ -146,7 +146,9 @@ async function handleNotificationClear() {
 
 /** 标记单个已读 */
 async function handleNotificationRead(item: NotificationItem) {
-  if (!item.id) return;
+  if (!item.id) {
+    return;
+  }
   await updateNotifyMessageRead([item.id]);
   await handleNotificationGetUnreadCount();
   notifications.value = notifications.value.filter((n) => n.id !== item.id);
@@ -154,7 +156,9 @@ async function handleNotificationRead(item: NotificationItem) {
 
 /** 处理通知打开 */
 function handleNotificationOpen(open: boolean) {
-  if (!open) return;
+  if (!open) {
+    return;
+  }
   handleNotificationGetList();
   handleNotificationGetUnreadCount();
 }

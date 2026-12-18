@@ -108,7 +108,10 @@ function pickFunctionSlots(slots: Slots) {
 /** antdv-next 没有 FormItemRest，设计器的配置面板仅用它包裹内容，直接透传即可 */
 const FormItemRest = defineComponent({
   name: 'AFormItemRest',
-  setup: (_props, { slots }) => () => slots.default?.(),
+  setup:
+    (_props, { slots }) =>
+    () =>
+      slots.default?.(),
 });
 /**
  * antdv-next 的 FormItem 未暴露 clearValidate，设计器内置的 ant-design-vue 驱动选中字段时会调用；
@@ -218,7 +221,9 @@ const installedApps = new WeakSet<App>(); // 已安装 form-create 的应用
 
 /** 参考 form-create antdv-next auto-import 文档 */
 export function setupFormCreate(app: App) {
-  if (installedApps.has(app)) return;
+  if (installedApps.has(app)) {
+    return;
+  }
   installedApps.add(app);
   components.forEach((component) => {
     app.component(component.name as string, component);

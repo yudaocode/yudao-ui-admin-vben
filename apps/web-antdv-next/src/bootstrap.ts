@@ -9,6 +9,7 @@ import '@vben/styles';
 import '@vben/styles/antdv-next';
 
 import { useTitle } from '@vueuse/core';
+import { ConfigProvider } from 'antdv-next';
 
 import { $t, setupI18n } from '#/locales';
 
@@ -54,6 +55,9 @@ async function bootstrap(namespace: string) {
   // 初始化 tippy
   const { initTippy } = await import('@vben/common-ui/es/tippy');
   initTippy(app);
+
+  // 路由守卫在挂载前就会调用静态 message。先占位全局主题，app.vue 再设置主题时静态提示的容器只更新、不重建，否则之后的静态提示都不显示
+  ConfigProvider.config({ theme: {} });
 
   // 配置路由及路由守卫
   app.use(router);

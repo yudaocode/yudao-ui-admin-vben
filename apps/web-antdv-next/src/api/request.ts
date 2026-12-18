@@ -66,11 +66,15 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   async function doRefreshToken() {
     const accessStore = useAccessStore();
     const refreshToken = accessStore.refreshToken as string;
-    if (!refreshToken) throw new Error('Refresh token is null!');
+    if (!refreshToken) {
+      throw new Error('Refresh token is null!');
+    }
     const resp = await refreshTokenApi(refreshToken);
     const newToken = resp?.data?.data?.accessToken;
     // add by 芋艿：这里一定要抛出 resp.data，从而触发 authenticateResponseInterceptor 中，刷新令牌失败！！！
-    if (!newToken) throw resp.data;
+    if (!newToken) {
+      throw resp.data;
+    }
     accessStore.setAccessToken(newToken);
     return newToken;
   }
@@ -153,7 +157,9 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   client.addResponseInterceptor({
     fulfilled: async (response) => {
       const blob = response.data;
-      if (!(blob instanceof Blob)) return response;
+      if (!(blob instanceof Blob)) {
+        return response;
+      }
       // Blob.type 在部分环境可能为空或大小写不一，叠加 response header 一起判断更稳
       const blobType = (blob.type || '').toLowerCase();
       const headerType = String(
@@ -210,7 +216,9 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   client.addResponseInterceptor({
     rejected: (error) => {
       // 匿名扫码请求失败时重新扫码，不刷新或重试旧账号的登录态。
-      if (error.config?.headers?.get('isToken') === false) throw error;
+      if (error.config?.headers?.get('isToken') === false) {
+        throw error;
+      }
       return authInterceptor.rejected?.(error);
     },
   });
@@ -224,7 +232,9 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       const errorMessage =
         responseData?.error ?? responseData?.message ?? responseData.msg ?? '';
       // add by 芋艿：特殊：避免 401 “账号未登录”，重复提示。因为，此时会跳转到登录界面，只需提示一次！！！
-      if (error?.data?.code === 401) return;
+      if (error?.data?.code === 401) {
+        return;
+      }
       if (error?.data?.code === 901 || responseData.code === 901) {
         message.error(
           `${errorMessage || msg}，参考 https://doc.iocoder.cn/ 教程搭建本地环境`,

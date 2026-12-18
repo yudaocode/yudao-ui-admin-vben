@@ -274,7 +274,9 @@ async function previewImage(
   const PreviewWrapper = {
     setup() {
       return () => {
-        if (isUnmounted) return null;
+        if (isUnmounted) {
+          return null;
+        }
         return h(
           PreviewGroup,
           {
@@ -344,7 +346,9 @@ function cropImage(file: File, aspectRatio: string | undefined) {
     const CropperWrapper = {
       setup() {
         return () => {
-          if (isUnmounted) return null;
+          if (isUnmounted) {
+            return null;
+          }
           if (!objectUrl) {
             objectUrl = URL.createObjectURL(file);
           }
@@ -485,7 +489,9 @@ const withPreviewUpload = () => {
       };
 
       const renderUploadButton = () => {
-        if (attrs.disabled) return null;
+        if (attrs.disabled) {
+          return null;
+        }
         return isEmpty(slots)
           ? createDefaultUploadSlots(listType, placeholder)
           : slots;
@@ -520,7 +526,9 @@ const withPreviewUpload = () => {
       let isUnmounted = false;
 
       async function initSortable(retryCount = 0) {
-        if (!draggable.value) return;
+        if (!draggable.value) {
+          return;
+        }
 
         const container = document.querySelector(
           `[data-upload-id="${uploadId}"] .ant-upload-list`,

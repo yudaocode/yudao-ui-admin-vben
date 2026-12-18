@@ -29,20 +29,20 @@ import type {
   TreeSelectProps,
   UploadChangeParam,
   UploadFile,
-  UploadProps
+  UploadProps,
 } from 'antdv-next';
 
-import type {Component, Ref} from 'vue';
+import type { Component, Ref } from 'vue';
 
 import type {
   ApiComponentSharedProps,
   BaseFormComponentType,
   CollapsibleParamsProps,
-  IconPickerProps
+  IconPickerProps,
 } from '@vben/common-ui';
-import type {Sortable} from '@vben/hooks';
-import type {TipTapProps} from '@vben/plugins/tiptap';
-import type {Recordable} from '@vben/types';
+import type { Sortable } from '@vben/hooks';
+import type { TipTapProps } from '@vben/plugins/tiptap';
+import type { Recordable } from '@vben/types';
 
 import {
   computed,
@@ -54,23 +54,29 @@ import {
   ref,
   render,
   unref,
-  watch
+  watch,
 } from 'vue';
 
-import {ApiComponent, globalShareState, IconPicker, VbenCollapsibleParams, VCropper} from '@vben/common-ui';
-import {useSortable} from '@vben/hooks';
-import {IconifyIcon} from '@vben/icons';
-import {$t} from '@vben/locales';
-import {VbenTiptap} from '@vben/plugins/tiptap';
-import {isEmpty} from '@vben/utils';
+import {
+  ApiComponent,
+  globalShareState,
+  IconPicker,
+  VbenCollapsibleParams,
+  VCropper,
+} from '@vben/common-ui';
+import { useSortable } from '@vben/hooks';
+import { IconifyIcon } from '@vben/icons';
+import { $t } from '@vben/locales';
+import { VbenTiptap } from '@vben/plugins/tiptap';
+import { isEmpty } from '@vben/utils';
 
-import {message, Modal, notification} from 'antdv-next';
+import { message, Modal, notification } from 'antdv-next';
 
-import {FileUpload, ImageUpload} from '#/components/upload';
-import {useUpload} from '#/components/upload/use-upload';
+import { FileUpload, ImageUpload } from '#/components/upload';
+import { useUpload } from '#/components/upload/use-upload';
 
-import {DatePicker, RangePicker} from './date-picker';
-import {createThemeAwareButton} from './theme-aware-button';
+import { DatePicker, RangePicker } from './date-picker';
+import { createThemeAwareButton } from './theme-aware-button';
 
 type AdapterUploadProps = UploadProps & {
   aspectRatio?: string;
@@ -361,7 +367,9 @@ async function previewImage(
   const PreviewWrapper = {
     setup() {
       return () => {
-        if (isUnmounted) return null;
+        if (isUnmounted) {
+          return null;
+        }
         return h(
           PreviewGroup,
           {
@@ -431,7 +439,9 @@ function cropImage(file: File, aspectRatio: string | undefined) {
     const CropperWrapper = {
       setup() {
         return () => {
-          if (isUnmounted) return null;
+          if (isUnmounted) {
+            return null;
+          }
           if (!objectUrl) {
             objectUrl = URL.createObjectURL(file);
           }
@@ -572,7 +582,9 @@ function withPreviewUpload() {
       }
 
       function renderUploadButton() {
-        if (attrs.disabled) return null;
+        if (attrs.disabled) {
+          return null;
+        }
         return isEmpty(slots)
           ? createDefaultUploadSlots(listType, placeholder)
           : slots;
@@ -607,7 +619,9 @@ function withPreviewUpload() {
       let isUnmounted = false;
 
       async function initSortable(retryCount = 0) {
-        if (!draggable.value) return;
+        if (!draggable.value) {
+          return;
+        }
 
         const container = document.querySelector(
           `[data-upload-id="${uploadId}"] .ant-upload-list`,
