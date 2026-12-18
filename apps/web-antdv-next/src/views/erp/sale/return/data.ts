@@ -504,9 +504,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unRefundPrice',
       title: '未退金额',
-      formatter: ({ row }) => {
-        return `${formatYuan(row.totalPrice - row.refundPrice)}元`;
-      },
+      formatter: ({ row }) =>
+        `${formatYuan(row.totalPrice - row.refundPrice)}元`,
       minWidth: 120,
     },
     {

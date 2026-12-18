@@ -508,9 +508,8 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unPaymentPrice',
       title: '未付金额',
-      formatter: ({ row }) => {
-        return `${formatYuan(row.totalPrice - row.paymentPrice)}元`;
-      },
+      formatter: ({ row }) =>
+        `${formatYuan(row.totalPrice - row.paymentPrice)}元`,
       minWidth: 120,
     },
     {

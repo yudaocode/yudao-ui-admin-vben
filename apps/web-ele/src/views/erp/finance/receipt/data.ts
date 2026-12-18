@@ -490,9 +490,8 @@ export function useSaleOutGridColumns(): VxeTableGridOptions['columns'] {
     {
       field: 'unReceiptPrice',
       title: '未收金额',
-      formatter: ({ row }) => {
-        return formatYuan(row.totalPrice - row.receiptPrice || 0);
-      },
+      formatter: ({ row }) =>
+        formatYuan(row.totalPrice - row.receiptPrice || 0),
       minWidth: 120,
     },
     {
