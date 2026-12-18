@@ -108,7 +108,10 @@ function initBpmnInstances() {
   }
 }
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
 watch(
   () => props.bpmnModeler,
@@ -138,6 +141,7 @@ watch(
   },
 );
 
+/** 监听建模器事件，同步当前激活元素 */
 function getActiveElement() {
   if (!isReady.value || !props.bpmnModeler) {
     return;

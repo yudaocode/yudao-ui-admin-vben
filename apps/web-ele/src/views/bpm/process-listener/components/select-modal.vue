@@ -32,14 +32,13 @@ const [Grid] = useVbenVxeGrid({
     minHeight: 300,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProcessListenerPage({
+        query: async ({ page }, formValues) =>
+          getProcessListenerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             type: listenerType.value,
             ...formValues,
-          });
-        },
+          }),
       },
     } as VxeGridPropTypes.ProxyConfig,
     rowConfig: {

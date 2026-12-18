@@ -24,7 +24,11 @@ const props = defineProps({
   },
 });
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
+
 const type: Ref<string> = ref('time');
 const condition: Ref<string> = ref('');
 const valid: Ref<boolean> = ref(false);
@@ -96,11 +100,11 @@ function setType(t: string) {
   updateNode();
 }
 
-/** 输入校验 */
 watch([type, condition], () => {
   valid.value = validate();
 });
 
+/** 校验时间条件格式 */
 function validate(): boolean {
   if (type.value === 'time') {
     return !!condition.value && !Number.isNaN(Date.parse(condition.value));
@@ -122,10 +126,12 @@ const [DateModal, dateModalApi] = useVbenModal({
   onConfirm: onDateConfirm,
 });
 
+/** 更新选择的日期 */
 function onDateChange(val: any) {
   dateValue.value = val || undefined;
 }
 
+/** 确认指定时间 */
 function onDateConfirm(): void {
   if (dateValue.value) {
     condition.value = dateValue.value.toISOString();
@@ -141,10 +147,12 @@ const [DurationModal, durationModalApi] = useVbenModal({
   onConfirm: onDurationConfirm,
 });
 
+/** 更新持续时长 */
 function onDurationChange(val: string) {
   condition.value = val;
 }
 
+/** 确认持续时长 */
 function onDurationConfirm(): void {
   durationModalApi.close();
   updateNode();
@@ -157,10 +165,12 @@ const [CycleModal, cycleModalApi] = useVbenModal({
   onConfirm: onCycleConfirm,
 });
 
+/** 更新循环时间 */
 function onCycleChange(val: string) {
   condition.value = val;
 }
 
+/** 确认循环时间 */
 function onCycleConfirm(): void {
   cycleModalApi.close();
   updateNode();

@@ -52,14 +52,13 @@ function handleDetail(row: BpmProcessInstanceRespVO) {
 /** 取消流程实例 */
 function handleCancel(row: BpmProcessInstanceRespVO) {
   prompt({
-    component: () => {
-      return h(ElInput, {
+    component: () =>
+      h(ElInput, {
         placeholder: '请输入取消原因',
         clearable: true,
         rows: 2,
         type: 'textarea',
-      });
-    },
+      }),
     content: '请输入取消原因',
     title: '取消流程',
     modelPropName: 'modelValue',
@@ -87,13 +86,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getProcessInstanceManagerPage({
+        query: async ({ page }, formValues) =>
+          getProcessInstanceManagerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

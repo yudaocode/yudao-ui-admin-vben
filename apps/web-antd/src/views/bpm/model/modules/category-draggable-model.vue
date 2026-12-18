@@ -279,6 +279,7 @@ function createModel() {
   router.push({ name: 'BpmModelCreate' });
 }
 
+/** 跳转到流程模型的修改或复制页 */
 async function modelOperation(type: string, id: string) {
   await router.push({
     name: 'BpmModelUpdate',
@@ -491,7 +492,6 @@ const updateModelList = useDebounceFn(() => {
   }
 }, 100);
 
-/** 监听分类信息和排序状态变化 */
 watchEffect(() => {
   if (props.categoryInfo?.modelList) {
     updateModelList();

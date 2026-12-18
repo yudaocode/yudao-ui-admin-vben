@@ -140,7 +140,6 @@ async function handleCategorySortSubmit() {
   }
 }
 
-/** 监听分类排序模式切换 */
 watch(
   () => isCategorySorting.value,
   (newValue) => {

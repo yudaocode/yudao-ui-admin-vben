@@ -214,7 +214,6 @@ async function initData() {
   extraSettingRef.value?.initData();
 }
 
-/** 根据类型切换流程数据 */
 watch(
   async () => formData.value.type,
   () => {

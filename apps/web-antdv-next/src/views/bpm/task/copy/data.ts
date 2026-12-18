@@ -39,13 +39,12 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       field: 'summary',
       title: '摘要',
       minWidth: 200,
-      formatter: ({ cellValue }) => {
-        return cellValue && cellValue.length > 0
+      formatter: ({ cellValue }) =>
+        cellValue && cellValue.length > 0
           ? cellValue
               .map((item: any) => `${item.key} : ${item.value}`)
               .join('\n')
-          : '-';
-      },
+          : '-',
     },
     {
       field: 'startUser.nickname',

@@ -46,8 +46,12 @@ const bpmnElementListeners = ref<any[]>([]);
 const otherExtensionList = ref<any[]>([]);
 const listenerFormRef = ref<FormInstance>();
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
+/** 加载任务监听器列表 */
 function resetListenersList() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -71,6 +75,7 @@ function resetListenersList() {
   );
 }
 
+/** 打开监听器表单 */
 function openListenerForm(listener: any, index?: number) {
   if (listener) {
     listenerForm.value = initListenerForm(listener);
@@ -96,6 +101,7 @@ function openListenerForm(listener: any, index?: number) {
   });
 }
 
+/** 移除监听器 */
 function removeListener(_: any, index: number) {
   confirm({
     title: '提示',
@@ -115,6 +121,7 @@ function removeListener(_: any, index: number) {
   });
 }
 
+/** 保存监听器配置 */
 async function saveListenerConfig() {
   if (!listenerFormRef.value) {
     return;
@@ -160,6 +167,7 @@ async function saveListenerConfig() {
   listenerForm.value = {};
 }
 
+/** 打开监听器字段表单 */
 function openListenerFieldForm(field: any, index?: number) {
   const data = field ? cloneDeep(field) : {};
   editingListenerFieldIndex.value = field ? index : -1;
@@ -204,6 +212,7 @@ const [ListenerGrid, listenerGridApi] = useVbenVxeGrid({
   },
 });
 
+/** 保存监听器字段 */
 async function saveListenerField(data: any) {
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(data);
@@ -214,6 +223,7 @@ async function saveListenerField(data: any) {
   }
 }
 
+/** 移除监听器字段 */
 function removeListenerField(_: any, index: number) {
   confirm({
     title: '提示',
@@ -224,10 +234,12 @@ function removeListenerField(_: any, index: number) {
   });
 }
 
+/** 打开监听器选择弹窗 */
 async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'task' }).open();
 }
 
+/** 添加选中的监听器 */
 function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {

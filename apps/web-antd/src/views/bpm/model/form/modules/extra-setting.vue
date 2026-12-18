@@ -96,6 +96,8 @@ const numberExample = computed(() => {
 });
 
 const processBeforeTriggerEnable = ref(false);
+
+/** 切换流程前置通知并初始化配置 */
 function handleProcessBeforeTriggerEnableChange(
   val: boolean | number | string,
 ) {
@@ -110,6 +112,8 @@ function handleProcessBeforeTriggerEnableChange(
 }
 
 const processAfterTriggerEnable = ref(false);
+
+/** 切换流程后置通知并初始化配置 */
 function handleProcessAfterTriggerEnableChange(val: boolean | number | string) {
   modelData.value.processAfterTriggerSetting = val
     ? {
@@ -122,6 +126,8 @@ function handleProcessAfterTriggerEnableChange(val: boolean | number | string) {
 }
 
 const taskBeforeTriggerEnable = ref(false);
+
+/** 切换任务前置通知并初始化配置 */
 function handleTaskBeforeTriggerEnableChange(val: boolean | number | string) {
   modelData.value.taskBeforeTriggerSetting = val
     ? {
@@ -134,6 +140,8 @@ function handleTaskBeforeTriggerEnableChange(val: boolean | number | string) {
 }
 
 const taskAfterTriggerEnable = ref(false);
+
+/** 切换任务后置通知并初始化配置 */
 function handleTaskAfterTriggerEnableChange(val: boolean | number | string) {
   modelData.value.taskAfterTriggerSetting = val
     ? {
@@ -147,12 +155,10 @@ function handleTaskAfterTriggerEnableChange(val: boolean | number | string) {
 
 const formFields = ref<Array<{ field: string; title: string }>>([]);
 const formFieldOptions4Title = computed(() => {
-  const cloneFormField = formFields.value.map((item) => {
-    return {
-      label: item.title,
-      value: item.field,
-    };
-  });
+  const cloneFormField = formFields.value.map((item) => ({
+    label: item.title,
+    value: item.field,
+  }));
   // 固定添加发起人 ID 字段
   cloneFormField.unshift(
     {
@@ -170,14 +176,12 @@ const formFieldOptions4Title = computed(() => {
   );
   return cloneFormField;
 });
-const formFieldOptions4Summary = computed(() => {
-  return formFields.value.map((item) => {
-    return {
-      label: item.title,
-      value: item.field,
-    };
-  });
-});
+const formFieldOptions4Summary = computed(() =>
+  formFields.value.map((item) => ({
+    label: item.title,
+    value: item.field,
+  })),
+);
 const unParsedFormFields = ref<string[]>([]);
 provide('formFields', unParsedFormFields); // 暴露给子组件 HttpRequestSetting 使用
 
@@ -230,7 +234,6 @@ function initData() {
   }
 }
 
-/** 监听表单 ID 变化，加载表单数据 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {
@@ -320,6 +323,7 @@ const printTemplateEnable = computed<boolean>({
   },
 }); // 自定义打印模板开关
 
+/** 开启打印模板时填充默认模板 */
 function handlePrintTemplateEnableChange(checked: any) {
   const val = !!checked;
   if (val && !modelData.value.printTemplateSetting.template) {
@@ -327,6 +331,7 @@ function handlePrintTemplateEnableChange(checked: any) {
   }
 }
 
+/** 保存自定义打印模板 */
 function confirmPrintTemplate(template: string) {
   modelData.value.printTemplateSetting.template = template;
 }

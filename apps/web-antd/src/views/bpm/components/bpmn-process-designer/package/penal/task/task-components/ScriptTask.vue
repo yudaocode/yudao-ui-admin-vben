@@ -30,8 +30,12 @@ const defaultTaskForm = ref({
 const scriptTaskForm = ref<any>({});
 const bpmnElement = ref();
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
+/** 加载脚本任务配置 */
 function resetTaskForm() {
   for (const key in defaultTaskForm.value) {
     scriptTaskForm.value[key] =
@@ -44,6 +48,7 @@ function resetTaskForm() {
     : 'external';
 }
 
+/** 更新脚本任务属性 */
 function updateElementTask() {
   const taskAttr = Object.create(null);
   taskAttr.scriptFormat = scriptTaskForm.value.scriptFormat || null;

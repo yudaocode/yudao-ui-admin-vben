@@ -35,7 +35,11 @@ const props = defineProps({
 const prefix = inject('prefix');
 
 const bpmnElement = ref<any>();
-const bpmnInstances = () => (window as Record<string, any>)?.bpmnInstances;
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as Record<string, any>)?.bpmnInstances;
+}
 
 const timeoutHandlerEnable = ref(false);
 const boundaryEventType = ref<any>();
@@ -54,6 +58,7 @@ const otherExtensions = ref<any[]>();
 const configExtensions = ref<any[]>([]);
 const eventDefinition = ref<any>();
 
+/** 加载边界事件的超时配置 */
 function resetElement() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   eventDefinition.value = bpmnElement.value.businessObject.eventDefinitions[0];
@@ -104,6 +109,7 @@ function resetElement() {
     ) ?? [];
 }
 
+/** 切换超时处理开关 */
 function timeoutHandlerChange(checked: any) {
   timeoutHandlerEnable.value = checked;
   if (checked) {
@@ -141,12 +147,14 @@ function timeoutHandlerChange(checked: any) {
   updateElementExtensions();
 }
 
+/** 切换超时处理动作 */
 function onTimeoutHandlerTypeChanged() {
   maxRemindCount.value = 1;
   updateElementExtensions();
   updateTimeModdle();
 }
 
+/** 切换时间单位并设置默认时长 */
 function onTimeUnitChange() {
   // 分钟，默认是 60 分钟
   if (timeUnit.value === TimeUnitType.MINUTE) {
@@ -164,6 +172,7 @@ function onTimeUnitChange() {
   updateElementExtensions();
 }
 
+/** 更新定时器的时间表达式 */
 function updateTimeModdle() {
   if (maxRemindCount.value > 1) {
     timeModdle.value.body = `R${maxRemindCount.value}/${isoTimeDuration()}`;
@@ -180,6 +189,7 @@ function updateTimeModdle() {
   }
 }
 
+/** 生成 ISO 8601 时长 */
 function isoTimeDuration() {
   let strTimeDuration = 'PT';
   if (timeUnit.value === TimeUnitType.MINUTE) {
@@ -194,6 +204,7 @@ function isoTimeDuration() {
   return strTimeDuration;
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [...(otherExtensions.value || []), ...configExtensions.value],

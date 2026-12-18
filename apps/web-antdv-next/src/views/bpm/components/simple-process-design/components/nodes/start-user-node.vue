@@ -44,6 +44,8 @@ const [Modal, modalApi] = useVbenModal({
   connectedComponent: TaskListModal,
   destroyOnClose: true,
 });
+
+/** 只读时查看任务，编辑时打开节点配置 */
 function nodeClick() {
   if (readonly) {
     // 只读模式，弹窗显示任务信息

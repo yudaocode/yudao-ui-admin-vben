@@ -124,13 +124,13 @@ const triggerTypeOptions = computed(() =>
 const formFields = useFormFields();
 
 // 可选的修改的表单字段
-const optionalUpdateFormFields = computed(() => {
-  return formFields.map((field) => ({
+const optionalUpdateFormFields = computed(() =>
+  formFields.map((field) => ({
     title: field.title,
     field: field.field,
     disabled: false,
-  }));
-});
+  })),
+);
 
 let originalSetting: TriggerSetting | undefined;
 

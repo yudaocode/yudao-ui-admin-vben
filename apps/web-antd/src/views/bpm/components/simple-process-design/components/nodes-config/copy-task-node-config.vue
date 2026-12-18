@@ -92,14 +92,14 @@ const {
 } = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
 // 表单内用户字段选项, 必须是必填和用户选择器
-const userFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'UserSelect');
-});
+const userFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'UserSelect'),
+);
 
 // 表单内部门字段选项, 必须是必填和部门选择器
-const deptFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'DeptSelect');
-});
+const deptFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'DeptSelect'),
+);
 
 // 抄送人表单配置
 const formRef = ref<FormInstance>(); // 表单 Ref
@@ -141,11 +141,11 @@ const {
 
 const configForm = tempConfigForm as Ref<CopyTaskFormType>;
 // 抄送人策略，去掉发起人自选 和 发起人自己
-const copyUserStrategies = computed(() => {
-  return CANDIDATE_STRATEGY.filter(
+const copyUserStrategies = computed(() =>
+  CANDIDATE_STRATEGY.filter(
     (item) => item.value !== BpmCandidateStrategyEnum.START_USER,
-  );
-});
+  ),
+);
 
 /** 改变抄送人设置策略 */
 function changeCandidateStrategy() {

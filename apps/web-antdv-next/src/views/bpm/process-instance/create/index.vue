@@ -151,7 +151,6 @@ const availableCategories = computed(() => {
   );
 }); // 过滤出有流程的分类列表。目的：只展示有流程的分类
 
-/** 监听可用分类变化，自动设置正确的活动分类 */
 watch(
   availableCategories,
   (newCategories) => {

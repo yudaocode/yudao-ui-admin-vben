@@ -295,7 +295,6 @@ function handlePrint() {
     .open();
 }
 
-/** 监听 Tab 切换，当切换到 "record" 标签时刷新任务列表 */
 watch(
   () => activeTab.value,
   async (newVal) => {

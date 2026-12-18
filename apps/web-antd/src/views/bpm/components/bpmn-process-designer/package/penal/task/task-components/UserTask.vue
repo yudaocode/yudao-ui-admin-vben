@@ -69,7 +69,11 @@ const userTaskForm = ref<{
   skipExpression: '', // 跳过表达式
 });
 const bpmnElement = ref<any>();
-const bpmnInstances = () => (window as Record<string, any>)?.bpmnInstances;
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as Record<string, any>)?.bpmnInstances;
+}
 
 const roleOptions = ref<RoleRespVO[]>([]);
 const deptTreeOptions = ref<any>();
@@ -114,6 +118,7 @@ const deptLevelLabel = computed(() => {
 
 const otherExtensions = ref<any>();
 
+/** 加载用户任务配置 */
 function resetTaskForm() {
   const businessObject = bpmnElement.value.businessObject;
   if (!businessObject) {
@@ -285,6 +290,7 @@ function updateElementTask() {
   // });
 }
 
+/** 更新跳过表达式 */
 function updateSkipExpression() {
   if (
     userTaskForm.value.skipExpression &&
@@ -306,15 +312,19 @@ const [ProcessExpressionSelectModalComp, ProcessExpressionSelectModalApi] =
     connectedComponent: ProcessExpressionSelectModal,
     destroyOnClose: true,
   });
+
+/** 打开流程表达式选择弹窗 */
 async function openProcessExpressionDialog() {
   ProcessExpressionSelectModalApi.open();
 }
 
+/** 选择流程表达式 */
 function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
   userTaskForm.value.candidateParam = [expression.expression];
   updateElementTask();
 }
 
+/** 切换表单内用户字段 */
 function handleFormUserChange(e: any) {
   if (e === 'PROCESS_START_USER_ID') {
     userTaskForm.value.candidateParam = [];

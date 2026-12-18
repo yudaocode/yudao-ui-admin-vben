@@ -240,7 +240,9 @@ const moddleExtensions = computed(() => {
 });
 // console.log(additionalModules, 'additionalModules()');
 // console.log(moddleExtensions, 'moddleExtensions()');
-const initBpmnModeler = () => {
+
+/** 初始化 BPMN 建模器 */
+function initBpmnModeler() {
   if (bpmnModeler) {
     return;
   }
@@ -284,8 +286,9 @@ const initBpmnModeler = () => {
   // eslint-disable-next-line vue/custom-event-name-casing
   emit('init-finished', bpmnModeler);
   initModelListeners();
-};
+}
 
+/** 注册建模器事件监听 */
 function initModelListeners() {
   const EventBus = bpmnModeler.get('eventBus');
   // console.log(EventBus, 'EventBus');
@@ -326,8 +329,8 @@ function initModelListeners() {
   });
 }
 
-/* 创建新的流程图 */
-const createNewDiagram = async (xml: any) => {
+/** 创建新的流程图 */
+async function createNewDiagram(xml: any) {
   // console.log(xml, 'xml');
   // 将字符串转换成图显示出来
   const newId = props.processId || `Process_${Date.now()}`;
@@ -344,7 +347,7 @@ const createNewDiagram = async (xml: any) => {
   } catch {
     // console.error(`[Process Designer Warn]: ${e.message || e}`);
   }
-};
+}
 
 /** 下载流程图到本地 */
 async function downloadProcess(type: string) {
@@ -370,7 +373,7 @@ async function downloadProcess(type: string) {
   } catch (error: any) {
     console.error(`[Process Designer Warn ]: ${error.message || error}`);
   }
-  // 文件下载方法
+  /** 下载文件 */
   function downloadFunc(href: string, filename: string) {
     if (href && filename) {
       const a = document.createElement('a');
@@ -407,18 +410,23 @@ async function importLocalFile() {
 }
 
 /* ------------------------------------------------ refs methods ------------------------------------------------------ */
+
+/** 下载流程 XML 文件 */
 function downloadProcessAsXml() {
   downloadProcess('xml');
 }
 
+/** 下载流程 BPMN 文件 */
 function downloadProcessAsBpmn() {
   downloadProcess('bpmn');
 }
 
+/** 下载流程 SVG 图片 */
 function downloadProcessAsSvg() {
   downloadProcess('svg');
 }
 
+/** 切换流程模拟 */
 function processSimulation() {
   simulationStatus.value = !simulationStatus.value;
   // console.log(
@@ -429,14 +437,17 @@ function processSimulation() {
   props.simulation && bpmnModeler.get('toggleMode', 'strict').toggleMode();
 }
 
+/** 重做 */
 function processRedo() {
   bpmnModeler.get('commandStack').redo();
 }
 
+/** 撤销 */
 function processUndo() {
   bpmnModeler.get('commandStack').undo();
 }
 
+/** 放大画布 */
 function processZoomIn(zoomStep = 0.1) {
   const newZoom = Math.floor(defaultZoom.value * 100 + zoomStep * 100) / 100;
   if (newZoom > 4) {
@@ -448,6 +459,7 @@ function processZoomIn(zoomStep = 0.1) {
   bpmnModeler.get('canvas').zoom(defaultZoom.value);
 }
 
+/** 缩小画布 */
 function processZoomOut(zoomStep = 0.1) {
   const newZoom = Math.floor(defaultZoom.value * 100 - zoomStep * 100) / 100;
   if (newZoom < 0.2) {
@@ -459,17 +471,20 @@ function processZoomOut(zoomStep = 0.1) {
   bpmnModeler.get('canvas').zoom(defaultZoom.value);
 }
 
+/** 重置画布缩放 */
 function processReZoom() {
   defaultZoom.value = 1;
   bpmnModeler.get('canvas').zoom('fit-viewport', 'auto');
 }
 
+/** 重新创建空白流程图 */
 function processRestart() {
   recoverable.value = false;
   revocable.value = false;
   createNewDiagram(null);
 }
 
+/** 对齐选中的元素 */
 function elementsAlign(align: string) {
   const Align = bpmnModeler.get('alignElements');
   const Selection = bpmnModeler.get('selection');
@@ -492,6 +507,8 @@ function elementsAlign(align: string) {
 }
 
 /* -----------------------------    方法结束     ---------------------------------*/
+
+/** 预览流程 XML */
 function previewProcessXML() {
   // console.log(bpmnModeler.saveXML, 'bpmnModeler');
   bpmnModeler.saveXML({ format: true }).then(({ xml }: { xml: string }) => {
@@ -502,6 +519,7 @@ function previewProcessXML() {
   });
 }
 
+/** 预览流程 JSON */
 function previewProcessJson() {
   bpmnModeler.saveXML({ format: true }).then(({ xml }: { xml: string }) => {
     const rootNodes = new XmlNode('root' as any, parseXmlString(xml));

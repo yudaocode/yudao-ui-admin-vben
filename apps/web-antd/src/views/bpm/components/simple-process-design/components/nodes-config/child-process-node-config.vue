@@ -175,19 +175,19 @@ const configForm = ref<ChildProcessFormType>({
 const childProcessOptions = ref<any[]>([]);
 // 主流程表单字段选项
 const formFieldOptions = useFormFields();
-const startUserFormFieldOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'UserSelect');
-}); // 子流程发起人表单可选项 : 只有用户选择组件字段才能被选择
+const startUserFormFieldOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'UserSelect'),
+); // 子流程发起人表单可选项 : 只有用户选择组件字段才能被选择
 // 数字表单字段选项
-const digitalFormFieldOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'inputNumber');
-});
+const digitalFormFieldOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'inputNumber'),
+);
 // 多选表单字段选项
-const multiFormFieldOptions = computed(() => {
-  return formFieldOptions.filter(
+const multiFormFieldOptions = computed(() =>
+  formFieldOptions.filter(
     (item) => item.type === 'select' || item.type === 'checkbox',
-  );
-});
+  ),
+);
 const multiInstanceSourceNumber = computed({
   get: () => Number(configForm.value.multiInstanceSource || 1),
   set: (value?: number) => {
@@ -350,6 +350,7 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
   drawerApi.open();
 }
 
+/** 添加参数映射 */
 function addVariable(arr?: IOParameter[]) {
   arr?.push({
     source: '',
@@ -357,16 +358,19 @@ function addVariable(arr?: IOParameter[]) {
   });
 }
 
+/** 删除参数映射 */
 function deleteVariable(index: number, arr?: IOParameter[]) {
   arr?.splice(index, 1);
 }
 
+/** 切换被调用流程 */
 function handleCalledElementChange() {
   configForm.value.inVariables = [];
   configForm.value.outVariables = [];
   loadFormInfo();
 }
 
+/** 加载被调用流程的表单字段 */
 async function loadFormInfo() {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
@@ -384,6 +388,7 @@ async function loadFormInfo() {
   }
 }
 
+/** 生成 ISO 8601 超时时长 */
 function getIsoTimeDuration() {
   let strTimeDuration = 'P';
   if (configForm.value.timeUnit === TimeUnitType.MINUTE) {
@@ -398,6 +403,7 @@ function getIsoTimeDuration() {
   return strTimeDuration;
 }
 
+/** 切换多实例来源类型 */
 function handleMultiInstanceSourceTypeChange() {
   configForm.value.multiInstanceSource = '';
 }

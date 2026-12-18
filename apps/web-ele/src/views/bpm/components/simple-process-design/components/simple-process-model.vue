@@ -48,14 +48,17 @@ const currentY = ref(0);
 const initialX = ref(0);
 const initialY = ref(0);
 
+/** 设置拖拽光标 */
 function setGrabCursor() {
   document.body.style.cursor = 'grab';
 }
 
+/** 重置光标 */
 function resetCursor() {
   document.body.style.cursor = 'default';
 }
 
+/** 开始拖拽画布 */
 function startDrag(e: MouseEvent) {
   isDragging.value = true;
   startX.value = e.clientX - currentX.value;
@@ -63,6 +66,7 @@ function startDrag(e: MouseEvent) {
   setGrabCursor(); // 设置小手光标
 }
 
+/** 拖拽画布 */
 function onDrag(e: MouseEvent) {
   if (!isDragging.value) {
     return;
@@ -76,11 +80,13 @@ function onDrag(e: MouseEvent) {
   });
 }
 
+/** 结束拖拽画布 */
 function stopDrag() {
   isDragging.value = false;
   resetCursor(); // 重置光标
 }
 
+/** 放大画布 */
 function zoomIn() {
   if (scaleValue.value === MAX_SCALE_VALUE) {
     return;
@@ -88,6 +94,7 @@ function zoomIn() {
   scaleValue.value += 10;
 }
 
+/** 缩小画布 */
 function zoomOut() {
   if (scaleValue.value === MIN_SCALE_VALUE) {
     return;
@@ -95,10 +102,12 @@ function zoomOut() {
   scaleValue.value -= 10;
 }
 
+/** 重置画布缩放 */
 function processReZoom() {
   scaleValue.value = 100;
 }
 
+/** 重置画布位置 */
 function resetPosition() {
   currentX.value = initialX.value;
   currentY.value = initialY.value;
@@ -107,6 +116,7 @@ function resetPosition() {
 const errorDialogVisible = ref(false); // 校验节点设置
 let errorNodes: SimpleFlowNode[] = [];
 
+/** 校验节点配置，显示文本为空视为配置不完整 */
 function validateNode(
   node: SimpleFlowNode | undefined,
   errorNodes: SimpleFlowNode[],
@@ -173,12 +183,14 @@ function exportJson() {
 }
 
 const refFile = ref(); // 导入 JSON
-/** 导入后自增，作为 ProcessNodeTree 的 key，强制重新挂载以保证画布刷新 */
-const importKey = ref(0);
+const importKey = ref(0); // ProcessNodeTree 的 key：导入后自增，强制重新挂载以刷新画布
+
+/** 选择要导入的 JSON 文件 */
 function importJson() {
   refFile.value.click();
 }
 
+/** 导入本地 JSON 流程 */
 function importLocalFile() {
   const file = refFile.value.files[0];
   // 清空 input 的 value，否则再次选择同一个文件时 change 事件不会触发

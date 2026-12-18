@@ -93,13 +93,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getFormPage({
+        query: async ({ page }, formValues) =>
+          getFormPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -113,7 +112,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<BpmFormRespVO>,
 });
 
-/** 激活时 */
+/** 激活时刷新列表 */
 onActivated(handleRefresh);
 </script>
 

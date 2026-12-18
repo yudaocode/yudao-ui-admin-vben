@@ -73,7 +73,10 @@ const httpTaskForm = ref<any>({ ...DEFAULT_HTTP_FORM });
 const bpmnElement = ref();
 const httpInitializing = ref(false);
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
 /** 判断字符串是否包含表达式 */
 function isExpression(value: string): boolean {
@@ -84,6 +87,7 @@ function isExpression(value: string): boolean {
   return /\$\{[^}]+\}/.test(value) || /#\{[^}]+\}/.test(value);
 }
 
+/** 拆分 HTTP 字段与其它扩展属性 */
 function collectHttpExtensionInfo() {
   const businessObject = bpmnElement.value?.businessObject;
   const extensionElements = businessObject?.extensionElements;
@@ -108,6 +112,7 @@ function collectHttpExtensionInfo() {
   return { httpFields, httpFieldTypes, otherExtensions };
 }
 
+/** 重置 HTTP 配置为默认值 */
 function resetHttpDefaults() {
   httpInitializing.value = true;
   httpTaskForm.value = { ...DEFAULT_HTTP_FORM };
@@ -116,6 +121,7 @@ function resetHttpDefaults() {
   });
 }
 
+/** 从扩展属性加载 HTTP 配置 */
 function resetHttpForm() {
   httpInitializing.value = true;
   const { httpFields } = collectHttpExtensionInfo();
@@ -137,6 +143,7 @@ function resetHttpForm() {
   });
 }
 
+/** 加载服务任务配置 */
 function resetServiceTaskForm() {
   const businessObject = bpmnElement.value?.businessObject;
   const nextForm = { ...DEFAULT_TASK_FORM };
@@ -174,6 +181,7 @@ function resetServiceTaskForm() {
   }
 }
 
+/** 判断 HTTP 字段是否需要保存 */
 function shouldPersistField(name: string, value: any) {
   if (HTTP_BOOLEAN_FIELDS.has(name)) {
     return true;
@@ -187,6 +195,7 @@ function shouldPersistField(name: string, value: any) {
   return value !== undefined && value !== '';
 }
 
+/** 更新 HTTP 扩展属性 */
 function updateHttpExtensions(force = false) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -256,6 +265,7 @@ function updateHttpExtensions(force = false) {
   ]);
 }
 
+/** 移除 HTTP 扩展属性 */
 function removeHttpExtensions() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -278,6 +288,7 @@ function removeHttpExtensions() {
   updateElementExtensions(bpmnElement, otherExtensions);
 }
 
+/** 更新服务任务属性 */
 function updateElementTask() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -313,6 +324,7 @@ function updateElementTask() {
   }
 }
 
+/** 切换执行类型 */
 function handleExecuteTypeChange(value: any) {
   serviceTaskForm.value.executeType = value;
   if (value === 'http') {

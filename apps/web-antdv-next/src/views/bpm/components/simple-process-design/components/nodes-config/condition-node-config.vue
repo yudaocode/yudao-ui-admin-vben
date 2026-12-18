@@ -92,6 +92,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
   onConfirm: saveConfig,
 });
 
+/** 打开条件配置 */
 function open() {
   // 使用三元表达式代替 if-else，解决 linter 警告
   condition.value = currentNode.value.conditionSetting
@@ -131,7 +132,6 @@ const showInput = ref(false);
 // 输入框的引用
 const inputRef = ref<HTMLInputElement | null>(null);
 
-/** 监听 showInput 的变化，当变为 true 时自动聚焦 */
 watch(showInput, (value) => {
   if (value) {
     nextTick(() => {
@@ -140,6 +140,7 @@ watch(showInput, (value) => {
   }
 });
 
+/** 进入条件名称编辑 */
 function clickIcon() {
   showInput.value = true;
 }

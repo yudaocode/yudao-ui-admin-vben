@@ -61,7 +61,6 @@ const rules: Record<string, Rule[]> = {
   ],
 };
 
-/** 监听表单 ID 变化，加载表单数据 */
 watch(
   () => modelData.value.formId,
   async (newFormId) => {

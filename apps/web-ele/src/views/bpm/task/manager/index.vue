@@ -8,7 +8,7 @@ import { DocAlert, Page } from '@vben/common-ui';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTaskManagerPage } from '#/api/bpm/task';
 import { router } from '#/router';
-import { TaskEvidence } from '#/views/bpm/process-instance/components';
+import { TaskEvidence } from '#/views/bpm/task/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 
@@ -34,13 +34,12 @@ const [Grid] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTaskManagerPage({
+        query: async ({ page }, formValues) =>
+          getTaskManagerPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

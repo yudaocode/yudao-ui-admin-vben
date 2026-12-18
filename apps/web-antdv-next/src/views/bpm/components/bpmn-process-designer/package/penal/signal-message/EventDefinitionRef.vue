@@ -23,12 +23,17 @@ const isMessageThrow = computed(
   () => isMessage.value && props.type === 'IntermediateThrowEvent',
 ); // 消息中间抛出事件：Flowable 不支持，无法部署
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
 
+/** 获取当前元素的事件定义 */
 function getEventDefinition() {
   return bpmnInstances().bpmnElement?.businessObject?.eventDefinitions?.[0];
 }
 
+/** 获取消息或信号的根元素列表 */
 function getRootElements() {
   const rootType = isMessage.value ? 'bpmn:Message' : 'bpmn:Signal';
   const rootElements: any[] =

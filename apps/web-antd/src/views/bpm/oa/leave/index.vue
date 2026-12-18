@@ -52,14 +52,13 @@ function handleCancel(row: BpmOALeaveRespVO) {
     title: '取消流程',
     content: '请输入取消原因',
     modelPropName: 'value',
-    component: () => {
-      return h(Textarea, {
+    component: () =>
+      h(Textarea, {
         placeholder: '请输入取消原因',
         allowClear: true,
         rows: 2,
         rules: [{ required: true, message: '请输入取消原因' }],
-      });
-    },
+      }),
     async beforeClose(scope) {
       if (!scope.isConfirm) {
         return;
@@ -106,13 +105,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getLeavePage({
+        query: async ({ page }, formValues) =>
+          getLeavePage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

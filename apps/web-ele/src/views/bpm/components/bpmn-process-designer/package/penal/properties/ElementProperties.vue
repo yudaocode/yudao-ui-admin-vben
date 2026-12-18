@@ -33,8 +33,13 @@ const otherExtensionList = ref<any[]>([]);
 const bpmnElementProperties = ref<any[]>([]);
 const bpmnElementPropertyList = ref<any[]>([]);
 const attributeFormRef = ref<FormInstance>();
-const bpmnInstances = () => (window as any)?.bpmnInstances;
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载扩展属性列表 */
 function resetAttributesList() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -60,6 +65,7 @@ function resetAttributesList() {
   elementPropertyList.value = cloneDeep(bpmnElementPropertyList.value ?? []);
 }
 
+/** 移除扩展属性 */
 function removeAttributes(_attr: any, index: number) {
   confirm({
     title: '提示',
@@ -78,6 +84,7 @@ function removeAttributes(_attr: any, index: number) {
   });
 }
 
+/** 保存扩展属性 */
 async function saveAttribute() {
   try {
     await attributeFormRef.value?.validate();
@@ -119,6 +126,7 @@ async function saveAttribute() {
   resetAttributesList();
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions(properties: any) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -164,6 +172,7 @@ const [FieldModal, fieldModalApi] = useVbenModal({
   onConfirm: saveAttribute,
 });
 
+/** 打开扩展属性表单 */
 function openAttributesForm(attr: any, index: number) {
   editingPropertyIndex.value = index;
   propertyForm.value = index === -1 ? {} : cloneDeep(attr || {});

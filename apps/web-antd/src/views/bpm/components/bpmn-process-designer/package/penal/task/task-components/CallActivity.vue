@@ -57,11 +57,16 @@ const varialbeFormData = ref<{
   target: '',
 });
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
 const bpmnElement = ref<any>();
 const otherExtensionList = ref<any[]>([]);
 const childProcessOptions = ref<{ key: string; name: string }[]>([]);
 
+/** 加载调用活动配置 */
 function initCallActivity() {
   bpmnElement.value = bpmnInstances().bpmnElement;
 
@@ -90,6 +95,7 @@ function initCallActivity() {
   );
 }
 
+/** 更新调用活动属性 */
 function updateCallActivityAttr(attr: keyof FormData) {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     [attr]: formData.value[attr],
@@ -103,6 +109,7 @@ const [VariableModal, variableModalApi] = useVbenModal({
   },
 });
 
+/** 打开传入或传出参数表单 */
 function openVariableForm(type: string, data: any, index: number) {
   editingVariableIndex.value = index;
   variableType.value = type;
@@ -110,6 +117,7 @@ function openVariableForm(type: string, data: any, index: number) {
   variableModalApi.open();
 }
 
+/** 删除传入或传出参数 */
 async function removeVariable(type: string, index: number) {
   try {
     await confirm({
@@ -128,6 +136,7 @@ async function removeVariable(type: string, index: number) {
   }
 }
 
+/** 保存传入或传出参数 */
 async function saveVariable() {
   try {
     await varialbeFormRef.value?.validate();
@@ -169,6 +178,7 @@ async function saveVariable() {
   variableModalApi.close();
 }
 
+/** 更新元素扩展属性 */
 function updateElementExtensions() {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: [

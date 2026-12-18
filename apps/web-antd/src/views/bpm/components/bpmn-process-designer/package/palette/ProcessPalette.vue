@@ -3,9 +3,12 @@ import { Button } from 'ant-design-vue';
 
 defineOptions({ name: 'MyProcessPalette' });
 
-const bpmnInstances = () =>
-  (window as typeof window & { bpmnInstances?: any }).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as typeof window & { bpmnInstances?: any }).bpmnInstances;
+}
 
+/** 从面板拖拽创建任务节点 */
 function addTask(event: MouseEvent, options: any = {}) {
   const ElementFactory = bpmnInstances().elementFactory;
   const create = bpmnInstances().modeler.get('create');

@@ -88,13 +88,12 @@ function handleDetail(row: BpmProcessInstanceRespVO) {
 /** 取消流程实例 */
 function handleCancel(row: BpmProcessInstanceRespVO) {
   prompt({
-    component: () => {
-      return h(TextArea, {
+    component: () =>
+      h(TextArea, {
         placeholder: '请输入取消原因',
         allowClear: true,
         rows: 2,
-      });
-    },
+      }),
     content: '请输入取消原因',
     title: '取消流程',
     modelPropName: 'value',

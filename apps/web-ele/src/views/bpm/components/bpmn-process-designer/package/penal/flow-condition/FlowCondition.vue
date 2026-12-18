@@ -21,9 +21,14 @@ const bpmnElement = ref();
 const bpmnElementSource = ref();
 const bpmnElementSourceRef = ref();
 const flowConditionRef = ref();
-const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-const resetFlowCondition = () => {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载连线的流转条件 */
+function resetFlowCondition() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   bpmnElementSource.value = bpmnElement.value.source;
   bpmnElementSourceRef.value = bpmnElement.value.businessObject.sourceRef;
@@ -62,8 +67,9 @@ const resetFlowCondition = () => {
     // 普通
     flowConditionForm.value = { type: 'normal' };
   }
-};
+}
 
+/** 切换流转类型 */
 function updateFlowType(flowType: any) {
   // 正常条件类
   if (flowType === 'condition') {
@@ -99,7 +105,8 @@ function updateFlowType(flowType: any) {
   });
 }
 
-const updateFlowCondition = () => {
+/** 更新流转条件表达式 */
+function updateFlowCondition() {
   const { conditionType, scriptType, body, resource, language } =
     flowConditionForm.value;
   let condition;
@@ -127,7 +134,7 @@ const updateFlowCondition = () => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     conditionExpression: condition,
   });
-};
+}
 
 watch(
   () => props.businessObject,

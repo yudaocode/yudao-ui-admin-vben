@@ -169,17 +169,18 @@ const rejectReasonForm = reactive({
   reason: '',
   attachments: [],
 });
-const rejectReasonRule: any = computed(() => {
-  return {
-    reason: [
-      {
-        required: reasonRequire.value,
-        message: '审批意见不能为空',
-        trigger: 'blur',
-      },
-    ],
-  } as Record<string, Rule[]>;
-});
+const rejectReasonRule: any = computed(
+  () =>
+    ({
+      reason: [
+        {
+          required: reasonRequire.value,
+          message: '审批意见不能为空',
+          trigger: 'blur',
+        },
+      ],
+    }) as Record<string, Rule[]>,
+);
 
 const copyFormRef = ref<FormInstance>();
 const copyForm = reactive({
@@ -285,7 +286,7 @@ const cancelFormRule: Record<string, Rule[]> = reactive({
   ],
 });
 
-/** 监听 approveFormFApis，实现它对应的 form-create 初始化后，隐藏掉对应的表单提交按钮 */
+/** 审批表单初始化后，隐藏 form-create 自带的提交、重置按钮 */
 watch(
   () => approveFormFApi.value,
   (val) => {

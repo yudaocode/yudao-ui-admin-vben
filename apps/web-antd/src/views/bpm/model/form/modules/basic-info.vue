@@ -81,7 +81,6 @@ const rules: Record<string, Rule[]> = {
   ],
 };
 
-/** 初始化选中的用户 */
 watch(
   () => modelData.value,
   (newVal) => {

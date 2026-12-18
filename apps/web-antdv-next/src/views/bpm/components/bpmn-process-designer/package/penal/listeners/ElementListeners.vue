@@ -45,8 +45,13 @@ const fieldTypeObject = ref(fieldType);
 const otherExtensionList = ref();
 const bpmnElementListeners = ref();
 const listenerFormRef = ref<FormInstance>();
-const bpmnInstances = () => (window as any)?.bpmnInstances;
 
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
+
+/** 加载执行监听器列表 */
 function resetListenersList() {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {
@@ -287,6 +292,7 @@ async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'execution' }).open();
 }
 
+/** 添加选中的监听器 */
 function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
   if (!instances || !instances.bpmnElement) {

@@ -40,12 +40,12 @@ const emits = defineEmits<{
 
 const currentNode = useWatchNode(props);
 
-// 用于删除节点
-
+/** 用于删除节点 */
 function handleModelValueUpdate(updateValue: any) {
   emits('update:flowNode', updateValue);
 }
 
+/** 向上查找指定类型的父节点 */
 function findParentNode(nodeList: SimpleFlowNode[], nodeType: number) {
   emits('recursiveFindParentNode', nodeList, props.parentNode, nodeType);
 }

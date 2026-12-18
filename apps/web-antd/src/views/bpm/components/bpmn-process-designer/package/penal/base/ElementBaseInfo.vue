@@ -34,14 +34,17 @@ const rules = reactive<any>({
   name: [{ required: true, message: '流程名称不能为空', trigger: 'blur' }],
 });
 
-const bpmnInstances = () =>
-  (window as any)?.bpmnInstances as {
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances as {
     bpmnElement: any;
     modeling: {
       updateProperties: (element: any, properties: any) => void;
     };
   };
+}
 
+/** 加载当前元素的基础信息 */
 function resetBaseInfo() {
   // console.log(window, 'window');
   // console.log(bpmnElement.value, 'bpmnElement');
@@ -58,6 +61,7 @@ function resetBaseInfo() {
   // console.log(elementBaseInfo.value, 'elementBaseInfo22222222222')
 }
 
+/** 更新流程标识 */
 function handleKeyUpdate(value: any) {
   // 校验 value 的值，只有 XML NCName 通过的情况下，才进行赋值。否则，会导致流程图报错，无法绘制的问题
   if (!value) {
@@ -79,6 +83,7 @@ function handleKeyUpdate(value: any) {
   }, 100);
 }
 
+/** 更新元素名称 */
 function handleNameUpdate(value: any) {
   // console.log(elementBaseInfo, 'elementBaseInfo');
   if (!value) {
@@ -98,6 +103,8 @@ function handleNameUpdate(value: any) {
 // this.elementBaseInfo['documentation'] = value;
 // this.updateBaseInfo('documentation');
 // }
+
+/** 将基础信息同步到元素 */
 function updateBaseInfo(key: string) {
   // console.log(key, 'key');
   // 触发 elementBaseInfo 对应的字段

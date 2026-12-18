@@ -20,8 +20,12 @@ const bpmnElement = ref<any>();
 const bpmnMessageRefsMap = ref<Record<string, any>>();
 const bpmnRootElements = ref<any>();
 
-const bpmnInstances = () => (window as any).bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any).bpmnInstances;
+}
 
+/** 加载绑定的消息 */
 function getBindMessage() {
   bpmnElement.value = bpmnInstances().bpmnElement;
   bindMessageId.value =
@@ -47,6 +51,7 @@ function openCreateModal() {
     .open();
 }
 
+/** 创建消息 */
 function handleConfirm(formData: { id: string; name: string }) {
   if (messageMap.value[formData.id]) {
     ElMessage.error('该消息已存在, 请修改id后重新保存');
@@ -63,6 +68,8 @@ function handleConfirm(formData: { id: string; name: string }) {
 const [Modal, modalApi] = useVbenModal({
   connectedComponent: SignalMessageModal,
 });
+
+/** 更新任务绑定的消息 */
 function updateTaskMessage(messageId: string) {
   if (messageId === '-1') {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {

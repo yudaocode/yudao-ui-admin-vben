@@ -30,13 +30,12 @@ const [Grid] = useVbenVxeGrid({
     proxyConfig: {
       ajax: {
         // 查询表达式列表
-        query: async ({ page }, formValues) => {
-          return await getProcessExpressionPage({
+        query: async ({ page }, formValues) =>
+          getProcessExpressionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     } as VxeGridPropTypes.ProxyConfig,
     rowConfig: {

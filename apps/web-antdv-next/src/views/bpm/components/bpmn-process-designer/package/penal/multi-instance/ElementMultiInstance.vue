@@ -59,9 +59,13 @@ declare global {
   }
 }
 
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
-const changeLoopCharacteristicsType = (type: any): void => {
+/** 切换多实例类型 */
+function changeLoopCharacteristicsType(type: any): void {
   // this.loopInstanceForm = { ...this.defaultLoopInstanceForm }; // 切换类型取消原表单配置
   // 取消多实例配置
   if (type === 'Null') {
@@ -93,7 +97,7 @@ const changeLoopCharacteristicsType = (type: any): void => {
   bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
     loopCharacteristics: toRaw(multiLoopInstance.value),
   });
-};
+}
 
 /** 循环基数 */
 function updateLoopCardinality(cardinality: string): void {
@@ -166,9 +170,9 @@ function updateLoopBase(): void {
 }
 
 /** 各异步状态 */
-const updateLoopAsync = (
+function updateLoopAsync(
   key: 'asyncAfter' | 'asyncBefore' | 'exclusive',
-): void => {
+): void {
   const { asyncBefore, asyncAfter } = loopInstanceForm.value;
   let asyncAttr = Object.create(null);
   if (!asyncBefore && !asyncAfter) {
@@ -188,8 +192,9 @@ const updateLoopAsync = (
     multiLoopInstance.value,
     asyncAttr,
   );
-};
+}
 
+/** 应用预设的多实例审批配置 */
 function changeConfig(config: string): void {
   switch (config) {
     case '会签': {
@@ -224,6 +229,8 @@ function changeConfig(config: string): void {
 const approveMethod = ref<BpmUserTaskApproveMethodEnum | undefined>();
 const approveRatio = ref<number>(100);
 const otherExtensions = ref<any[]>([]);
+
+/** 加载用户任务的审批方式 */
 function getElementLoopNew(): void {
   if (props.type === 'UserTask' && bpmnElement.value) {
     const loopCharacteristics =
@@ -263,14 +270,17 @@ function getElementLoopNew(): void {
   }
 }
 
+/** 切换审批方式 */
 function onApproveMethodChange(): void {
   updateLoopCharacteristics();
 }
 
+/** 修改通过比例 */
 function onApproveRatioChange(): void {
   updateLoopCharacteristics();
 }
 
+/** 按审批方式更新多实例配置 */
 function updateLoopCharacteristics(): void {
   if (!bpmnElement.value) {
     return;

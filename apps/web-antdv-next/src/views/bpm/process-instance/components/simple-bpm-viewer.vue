@@ -126,7 +126,6 @@ function setSimpleModelNodeTaskStatus(
   );
 }
 
-/** 监听模型视图，包括任务列表、进行中的活动节点编号等 */
 watch(
   () => props.modelView,
   async (newModelView) => {

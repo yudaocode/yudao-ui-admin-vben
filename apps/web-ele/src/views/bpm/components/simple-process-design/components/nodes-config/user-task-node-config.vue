@@ -150,14 +150,14 @@ const {
 } = useFormFieldsPermission(BpmFieldPermissionType.READ);
 
 // 表单内用户字段选项, 必须是必填和用户选择器
-const userFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'UserSelect');
-});
+const userFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'UserSelect'),
+);
 
 // 表单内部门字段选项, 必须是必填和部门选择器
-const deptFieldOnFormOptions = computed(() => {
-  return formFieldOptions.filter((item) => item.type === 'DeptSelect');
-});
+const deptFieldOnFormOptions = computed(() =>
+  formFieldOptions.filter((item) => item.type === 'DeptSelect'),
+);
 
 // 操作按钮设置
 const {
@@ -263,10 +263,12 @@ function changeCandidateStrategy() {
     BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
 }
 
+/** 打开表达式选择弹窗 */
 function openExpressionSelect() {
   expressionSelectModalApi.open();
 }
 
+/** 回填选中的表达式 */
 function handleExpressionSelected(row: any) {
   configForm.value.expression = row?.expression ?? '';
 }
@@ -303,11 +305,9 @@ const {
 
 const userTaskListenerRef = ref<InstanceType<typeof UserTaskListener>>();
 
-const nodeTypeName = computed(() => {
-  return currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE
-    ? '办理'
-    : '审批';
-}); // 节点类型名称
+const nodeTypeName = computed(() =>
+  currentNode.value.type === BpmNodeTypeEnum.TRANSACTOR_NODE ? '办理' : '审批',
+); // 节点类型名称
 
 /** 校验节点配置 */
 async function validateConfig() {
@@ -558,7 +558,7 @@ function useButtonsSetting() {
     }
   };
 
-  // 设置 ref 引用的方法
+  /** 记录按钮名称输入框的引用 */
   const setInputRef = (
     el: ComponentPublicInstance | Element | null,
     index: number,
@@ -580,7 +580,7 @@ function useTimeoutHandler() {
   // 时间单位
   const timeUnit = ref(TimeUnitType.HOUR);
 
-  // 超时开关改变
+  /** 超时开关改变 */
   const timeoutHandlerChange = () => {
     if (configForm.value.timeoutHandlerEnable) {
       timeUnit.value = 2;
@@ -597,7 +597,7 @@ function useTimeoutHandler() {
     return configForm.value.timeoutHandlerType;
   });
 
-  // 超时处理动作改变
+  /** 超时处理动作改变 */
   const timeoutHandlerTypeChanged = () => {
     if (
       configForm.value.timeoutHandlerType ===
@@ -607,7 +607,7 @@ function useTimeoutHandler() {
     }
   };
 
-  // 时间单位改变
+  /** 时间单位改变 */
   const timeUnitChange = () => {
     // 分钟，默认是 60 分钟
     if (timeUnit.value === TimeUnitType.MINUTE) {

@@ -17,9 +17,8 @@ import { formatDateTime, isEmpty } from '@vben/utils';
 
 import { Avatar, Button, Timeline, Tooltip } from 'ant-design-vue';
 
+import { TaskEvidence } from '#/views/bpm/task/components';
 import { UserSelectModal } from '#/views/system/user/components';
-
-import TaskEvidence from './task-evidence.vue';
 
 defineOptions({ name: 'BpmProcessInstanceTimeline' });
 

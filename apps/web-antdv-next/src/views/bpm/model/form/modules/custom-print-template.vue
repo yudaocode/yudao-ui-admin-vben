@@ -23,8 +23,7 @@ const emits = defineEmits<{
   (e: 'confirm', value: string): void;
 }>();
 
-/** TinyMCE 自托管：https://www.jianshu.com/p/59a9c3802443 */
-const tinymceScriptSrc = `${import.meta.env.VITE_BASE}tinymce/tinymce.min.js`;
+const tinymceScriptSrc = `${import.meta.env.VITE_BASE}tinymce/tinymce.min.js`; // TinyMCE 自托管：https://www.jianshu.com/p/59a9c3802443
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {

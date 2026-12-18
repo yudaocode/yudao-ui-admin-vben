@@ -55,13 +55,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getTaskTodoPage({
+        query: async ({ page }, formValues) =>
+          getTaskTodoPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {
@@ -82,12 +81,11 @@ const [RevisionGrid, revisionGridApi] = useVbenVxeGrid({
     keepSource: true,
     proxyConfig: {
       ajax: {
-        query: async ({ page }) => {
-          return await getTaskRevisionPage({
+        query: async ({ page }) =>
+          getTaskRevisionPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

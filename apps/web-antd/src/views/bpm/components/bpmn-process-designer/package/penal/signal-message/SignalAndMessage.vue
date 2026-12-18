@@ -18,7 +18,11 @@ const rootElements = ref();
 const messageIdMap = ref();
 const signalIdMap = ref();
 const editingIndex = ref(-1); // 正在编辑的索引，-1 表示新建
-const bpmnInstances = () => (window as any)?.bpmnInstances;
+
+/** 获取全局 BPMN 设计器实例 */
+function bpmnInstances() {
+  return (window as any)?.bpmnInstances;
+}
 
 /** 生成规范化的ID */
 function generateStandardId(type: string): string {
@@ -28,6 +32,7 @@ function generateStandardId(type: string): string {
   return `${prefix}${timestamp}_${random}`;
 }
 
+/** 加载消息和信号列表 */
 function initDataList() {
   rootElements.value = bpmnInstances().modeler.getDefinitions().rootElements;
   messageIdMap.value = {};
@@ -46,6 +51,7 @@ function initDataList() {
   });
 }
 
+/** 打开新建消息或信号弹窗 */
 function openModel(type: 'message' | 'signal') {
   modelType.value = type;
   editingIndex.value = -1;
@@ -59,6 +65,7 @@ function openModel(type: 'message' | 'signal') {
     .open();
 }
 
+/** 打开编辑消息或信号弹窗 */
 function openEditModel(type: 'message' | 'signal', row: any, index: number) {
   modelType.value = type;
   editingIndex.value = index;
@@ -72,6 +79,7 @@ function openEditModel(type: 'message' | 'signal', row: any, index: number) {
     .open();
 }
 
+/** 保存消息或信号 */
 function handleConfirm(formData: { id: string; name: string }) {
   if (modelType.value === 'message') {
     if (editingIndex.value === -1) {

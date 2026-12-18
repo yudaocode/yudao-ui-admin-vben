@@ -62,11 +62,17 @@ type ElementRegistry = {
   get: (id: string) => any;
 };
 
-const getCanvas = () =>
-  bpmnViewer.value?.get('canvas') as BpmnCanvas | undefined;
+/** 获取画布 */
+function getCanvas() {
+  return bpmnViewer.value?.get('canvas') as BpmnCanvas | undefined;
+}
 
-const getElementRegistry = () =>
-  bpmnViewer.value?.get('elementRegistry') as ElementRegistry | undefined;
+/** 获取元素注册表 */
+function getElementRegistry() {
+  return bpmnViewer.value?.get('elementRegistry') as
+    | ElementRegistry
+    | undefined;
+}
 
 const approvalColumns = computed<TableColumnType[]>(() => {
   const userColumn: TableColumnType =
