@@ -105,18 +105,14 @@ export function useGridColumns(
       field: 'users',
       title: '规则适用人群',
       formatter: ({ cellValue }) => {
-        return cellValue
-          .map((user: any) => user.nickname)
-          .join(',');
+        return cellValue.map((user: any) => user.nickname).join(',');
       },
     },
     {
       field: 'depts',
       title: '规则适用部门',
       formatter: ({ cellValue }) => {
-        return cellValue
-          .map((dept: any) => dept.name)
-          .join(',');
+        return cellValue.map((dept: any) => dept.name).join(',');
       },
     },
     {

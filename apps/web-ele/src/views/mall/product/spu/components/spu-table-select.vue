@@ -173,9 +173,7 @@ async function openModal(data?: ProductSpuRespVO | ProductSpuRespVO[]) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
         data.forEach((spu) => {
-          const row = tableData.find(
-            (item) => item.id === spu.id,
-          );
+          const row = tableData.find((item) => item.id === spu.id);
           if (row) {
             gridApi.grid.setCheckboxRow(row, true);
           }
@@ -184,9 +182,7 @@ async function openModal(data?: ProductSpuRespVO | ProductSpuRespVO[]) {
     } else if (!props.multiple && data && !Array.isArray(data)) {
       setTimeout(() => {
         const tableData = gridApi.grid.getTableData().fullData;
-        const row = tableData.find(
-          (item) => item.id === data.id,
-        );
+        const row = tableData.find((item) => item.id === data.id);
         if (row) {
           gridApi.grid.setRadioRow(row);
         }

@@ -47,7 +47,9 @@ export interface IotDeviceModbusPointRespVO {
 }
 
 /** 查询设备 Modbus 点位配置分页 */
-export function getDeviceModbusPointPage(params: IotDeviceModbusPointPageReqVO) {
+export function getDeviceModbusPointPage(
+  params: IotDeviceModbusPointPageReqVO,
+) {
   return requestClient.get<PageResult<IotDeviceModbusPointRespVO>>(
     '/iot/device-modbus-point/page',
     { params },

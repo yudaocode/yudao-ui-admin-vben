@@ -74,7 +74,8 @@ function addNode(type: number) {
       assignEmptyHandler: {
         type: BpmUserTaskAssignEmptyHandlerTypeEnum.APPROVE,
       },
-      assignStartUserHandlerType: BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
+      assignStartUserHandlerType:
+        BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
       childNode: props.childNode,
       taskCreateListener: {
         enable: false,

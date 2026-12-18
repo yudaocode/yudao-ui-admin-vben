@@ -32,10 +32,9 @@ export interface IotOtaTaskRespVO {
 
 /** 查询 OTA 升级任务分页 */
 export function getOtaTaskPage(params: IotOtaTaskPageReqVO) {
-  return requestClient.get<PageResult<IotOtaTaskRespVO>>(
-    '/iot/ota/task/page',
-    { params },
-  );
+  return requestClient.get<PageResult<IotOtaTaskRespVO>>('/iot/ota/task/page', {
+    params,
+  });
 }
 
 /** 查询 OTA 升级任务 */

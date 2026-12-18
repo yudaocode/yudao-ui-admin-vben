@@ -415,7 +415,10 @@ export const SIMPLE_TIMEOUT_HANDLER_TYPES: DictDataType[] = [
 ]; // 仿钉钉设计器的超时处理执行动作类型，比 BPMN 设计器多了【自动跳转】
 export const REJECT_HANDLER_TYPES: DictDataType[] = [
   { label: '终止流程', value: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS },
-  { label: '驳回到指定节点', value: BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK },
+  {
+    label: '驳回到指定节点',
+    value: BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK,
+  },
   // { label: '结束任务', value: BpmUserTaskRejectHandlerTypeEnum.FINISH_TASK }
 ];
 export const RETURN_APPROVE_MODES: DictDataType[] = [

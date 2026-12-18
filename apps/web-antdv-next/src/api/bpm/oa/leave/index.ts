@@ -57,8 +57,7 @@ export function getLeave(id: number) {
 
 /** 查询请假申请分页 */
 export function getLeavePage(params: BpmOALeavePageReqVO) {
-  return requestClient.get<PageResult<BpmOALeaveRespVO>>(
-    '/bpm/oa/leave/page',
-    { params },
-  );
+  return requestClient.get<PageResult<BpmOALeaveRespVO>>('/bpm/oa/leave/page', {
+    params,
+  });
 }

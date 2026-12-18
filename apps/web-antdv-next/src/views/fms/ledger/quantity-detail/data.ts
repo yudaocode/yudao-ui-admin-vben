@@ -75,24 +75,44 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityDetailRes
       title: '借方发生额',
       align: 'center',
       children: [
-        buildNumberColumn('debitQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
+        buildNumberColumn(
+          'debitQuantity',
+          '数量',
+          105,
+          fmsEntryQuantityColumnFormatter,
+        ),
         buildUnitPriceColumn('单价', (row) =>
           row.debitQuantity ? row.debitAmount / row.debitQuantity : undefined,
         ),
-        buildNumberColumn('debitAmount', '金额', 125, fmsEntryAmountColumnFormatter),
+        buildNumberColumn(
+          'debitAmount',
+          '金额',
+          125,
+          fmsEntryAmountColumnFormatter,
+        ),
       ],
     },
     {
       title: '贷方发生额',
       align: 'center',
       children: [
-        buildNumberColumn('creditQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
+        buildNumberColumn(
+          'creditQuantity',
+          '数量',
+          105,
+          fmsEntryQuantityColumnFormatter,
+        ),
         buildUnitPriceColumn('单价', (row) =>
           row.creditQuantity
             ? row.creditAmount / row.creditQuantity
             : undefined,
         ),
-        buildNumberColumn('creditAmount', '金额', 125, fmsEntryAmountColumnFormatter),
+        buildNumberColumn(
+          'creditAmount',
+          '金额',
+          125,
+          fmsEntryAmountColumnFormatter,
+        ),
       ],
     },
     {
@@ -105,7 +125,12 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityDetailRes
           width: 70,
           align: 'center',
         },
-        buildNumberColumn('balanceQuantity', '数量', 105, fmsQuantityColumnFormatter),
+        buildNumberColumn(
+          'balanceQuantity',
+          '数量',
+          105,
+          fmsQuantityColumnFormatter,
+        ),
         buildUnitPriceColumn('单价', (row) =>
           row.balanceQuantity ? row.balance / row.balanceQuantity : undefined,
         ),

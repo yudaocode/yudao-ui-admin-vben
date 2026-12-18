@@ -33,9 +33,7 @@ function handleRefresh() {
 }
 
 /** 查看表单详情 */
-async function handleFormDetail(
-  row: BpmProcessDefinitionRespVO,
-) {
+async function handleFormDetail(row: BpmProcessDefinitionRespVO) {
   if (row.formType === BpmModelFormType.NORMAL) {
     const data = {
       id: row.formId,

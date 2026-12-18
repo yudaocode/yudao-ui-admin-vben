@@ -6,11 +6,7 @@ import { h } from 'vue';
 
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions, getStringDictOptions } from '@vben/hooks';
-import {
-  formatDateTime,
-  formatFenToYuan,
-  formatPercent,
-} from '@vben/utils';
+import { formatDateTime, formatFenToYuan, formatPercent } from '@vben/utils';
 
 import { Tag } from 'ant-design-vue';
 

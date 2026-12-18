@@ -56,8 +56,18 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRe
           width: 70,
           align: 'center',
         },
-        buildNumberColumn('openingQuantity', '数量', 105, fmsQuantityColumnFormatter),
-        buildNumberColumn('openingUnitPrice', '单价', 110, fmsUnitPriceColumnFormatter),
+        buildNumberColumn(
+          'openingQuantity',
+          '数量',
+          105,
+          fmsQuantityColumnFormatter,
+        ),
+        buildNumberColumn(
+          'openingUnitPrice',
+          '单价',
+          110,
+          fmsUnitPriceColumnFormatter,
+        ),
         {
           field: 'openingAmount',
           title: '金额',
@@ -72,32 +82,72 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRe
       title: '本期借方',
       align: 'center',
       children: [
-        buildNumberColumn('periodDebitQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
-        buildNumberColumn('periodDebitAmount', '金额', 125, fmsEntryAmountColumnFormatter),
+        buildNumberColumn(
+          'periodDebitQuantity',
+          '数量',
+          105,
+          fmsEntryQuantityColumnFormatter,
+        ),
+        buildNumberColumn(
+          'periodDebitAmount',
+          '金额',
+          125,
+          fmsEntryAmountColumnFormatter,
+        ),
       ],
     },
     {
       title: '本期贷方',
       align: 'center',
       children: [
-        buildNumberColumn('periodCreditQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
-        buildNumberColumn('periodCreditAmount', '金额', 125, fmsEntryAmountColumnFormatter),
+        buildNumberColumn(
+          'periodCreditQuantity',
+          '数量',
+          105,
+          fmsEntryQuantityColumnFormatter,
+        ),
+        buildNumberColumn(
+          'periodCreditAmount',
+          '金额',
+          125,
+          fmsEntryAmountColumnFormatter,
+        ),
       ],
     },
     {
       title: '本年累计借方',
       align: 'center',
       children: [
-        buildNumberColumn('yearDebitQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
-        buildNumberColumn('yearDebitAmount', '金额', 125, fmsEntryAmountColumnFormatter),
+        buildNumberColumn(
+          'yearDebitQuantity',
+          '数量',
+          105,
+          fmsEntryQuantityColumnFormatter,
+        ),
+        buildNumberColumn(
+          'yearDebitAmount',
+          '金额',
+          125,
+          fmsEntryAmountColumnFormatter,
+        ),
       ],
     },
     {
       title: '本年累计贷方',
       align: 'center',
       children: [
-        buildNumberColumn('yearCreditQuantity', '数量', 105, fmsEntryQuantityColumnFormatter),
-        buildNumberColumn('yearCreditAmount', '金额', 125, fmsEntryAmountColumnFormatter),
+        buildNumberColumn(
+          'yearCreditQuantity',
+          '数量',
+          105,
+          fmsEntryQuantityColumnFormatter,
+        ),
+        buildNumberColumn(
+          'yearCreditAmount',
+          '金额',
+          125,
+          fmsEntryAmountColumnFormatter,
+        ),
       ],
     },
     {
@@ -110,8 +160,18 @@ export function useGridColumns(): VxeTableGridOptions<FmsLedgerQuantityGeneralRe
           width: 70,
           align: 'center',
         },
-        buildNumberColumn('endingQuantity', '数量', 105, fmsQuantityColumnFormatter),
-        buildNumberColumn('endingUnitPrice', '单价', 110, fmsUnitPriceColumnFormatter),
+        buildNumberColumn(
+          'endingQuantity',
+          '数量',
+          105,
+          fmsQuantityColumnFormatter,
+        ),
+        buildNumberColumn(
+          'endingUnitPrice',
+          '单价',
+          110,
+          fmsUnitPriceColumnFormatter,
+        ),
         {
           field: 'endingAmount',
           title: '金额',
