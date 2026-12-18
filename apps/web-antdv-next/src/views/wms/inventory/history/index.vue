@@ -29,13 +29,12 @@ const [Grid] = useVbenVxeGrid({
     showOverflow: false,
     proxyConfig: {
       ajax: {
-        query: async ({ page }, formValues) => {
-          return await getInventoryHistoryPage({
+        query: async ({ page }, formValues) =>
+          getInventoryHistoryPage({
             pageNo: page.currentPage,
             pageSize: page.pageSize,
             ...formValues,
-          });
-        },
+          }),
       },
     },
     rowConfig: {

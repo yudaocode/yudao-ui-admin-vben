@@ -85,20 +85,18 @@ const modalClass = computed(() =>
   selectingWarehouse.value ? 'w-[420px]' : 'w-3/4',
 );
 
-const isPrepareOrder = computed(() => {
-  return (
+const isPrepareOrder = computed(
+  () =>
     !formData.value?.id ||
     (formData.value.status !== undefined &&
-      OrderUpdateStatusList.includes(formData.value.status))
-  );
-});
-const isSavedPrepareOrder = computed(() => {
-  return (
+      OrderUpdateStatusList.includes(formData.value.status)),
+);
+const isSavedPrepareOrder = computed(
+  () =>
     !!formData.value?.id &&
     formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-  );
-});
+    OrderUpdateStatusList.includes(formData.value.status),
+);
 
 const actualPrice = computed(() =>
   sumPrice(details.value, (detail) => getDetailActualPrice(detail)),

@@ -55,20 +55,18 @@ const detailTableRef = ref<VxeTableInstance>();
 const skuSelectRef = ref<InstanceType<typeof WmsItemSkuSelect>>();
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const isPrepareOrder = computed(() => {
-  return (
+const isPrepareOrder = computed(
+  () =>
     !formData.value?.id ||
     (formData.value.status !== undefined &&
-      OrderUpdateStatusList.includes(formData.value.status))
-  );
-});
-const isSavedPrepareOrder = computed(() => {
-  return (
+      OrderUpdateStatusList.includes(formData.value.status)),
+);
+const isSavedPrepareOrder = computed(
+  () =>
     !!formData.value?.id &&
     formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-  );
-});
+    OrderUpdateStatusList.includes(formData.value.status),
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {

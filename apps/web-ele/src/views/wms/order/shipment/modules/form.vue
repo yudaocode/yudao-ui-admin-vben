@@ -60,20 +60,18 @@ const currentWarehouseId = ref<number>();
 const initializing = ref(false);
 let detailSeq = 0; // 明细行可能还没有后端 id，使用本地序号作为 VXE 行操作的稳定标识
 
-const isPrepareOrder = computed(() => {
-  return (
+const isPrepareOrder = computed(
+  () =>
     !formData.value?.id ||
     (formData.value.status !== undefined &&
-      OrderUpdateStatusList.includes(formData.value.status))
-  );
-});
-const isSavedPrepareOrder = computed(() => {
-  return (
+      OrderUpdateStatusList.includes(formData.value.status)),
+);
+const isSavedPrepareOrder = computed(
+  () =>
     !!formData.value?.id &&
     formData.value.status !== undefined &&
-    OrderUpdateStatusList.includes(formData.value.status)
-  );
-});
+    OrderUpdateStatusList.includes(formData.value.status),
+);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -164,12 +162,11 @@ function handleSelectInventory(inventories: InventorySelectRow[]) {
 
 /** 判断库存是否已选择 */
 function isInventorySelected(inventory: InventorySelectRow) {
-  return details.value.some((detail) => {
-    return (
+  return details.value.some(
+    (detail) =>
       detail.skuId === inventory.skuId &&
-      detail.warehouseId === inventory.warehouseId
-    );
-  });
+      detail.warehouseId === inventory.warehouseId,
+  );
 }
 
 /** 获得已选择的库存标识 */

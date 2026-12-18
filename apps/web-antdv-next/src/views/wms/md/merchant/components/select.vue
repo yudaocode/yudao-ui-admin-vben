@@ -81,7 +81,6 @@ async function getList() {
   }
 }
 
-/** 切换往来企业类型时重新加载选项 */
 watch(
   () => [props.supplier, props.customer],
   () => {
