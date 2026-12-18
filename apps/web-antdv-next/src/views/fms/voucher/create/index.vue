@@ -98,7 +98,6 @@ import FmsVoucherShortcutHelp from './modules/shortcut-help.vue';
 
 defineOptions({ name: 'FmsVoucherCreate' });
 
-/** 凭证金额位数 */
 const FMS_VOUCHER_MONEY_UNITS = [
   '亿',
   '千',
@@ -111,7 +110,7 @@ const FMS_VOUCHER_MONEY_UNITS = [
   '元',
   '角',
   '分',
-] as const;
+] as const; // 凭证金额位数
 
 const subjectTypeOptions = getIntDictOptions(DICT_TYPE.FMS_SUBJECT_TYPE);
 
