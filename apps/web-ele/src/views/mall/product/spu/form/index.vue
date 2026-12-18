@@ -116,7 +116,9 @@ const [SkuForm, skuFormApi] = useVbenForm({
   schema: useSkuFormSchema(propertyList.value, isDetail.value),
   showDefaultActions: false,
   handleValuesChange: (values, fieldsChanged) => {
-    if (initializingForm.value) return;
+    if (initializingForm.value) {
+      return;
+    }
     if (
       fieldsChanged.includes('subCommissionType') &&
       values.subCommissionType !== formData.value.subCommissionType
@@ -185,7 +187,9 @@ function handleTabChange(key: number | string) {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (formLoading.value) return;
+  if (formLoading.value) {
+    return;
+  }
   const forms = [
     ['info', infoFormApi],
     ['sku', skuFormApi],
@@ -211,7 +215,9 @@ async function handleSubmit() {
   }
   try {
     // 校验 sku
-    if (!skuListRef.value) throw new Error('库存价格表单未加载');
+    if (!skuListRef.value) {
+      throw new Error('库存价格表单未加载');
+    }
     skuListRef.value.validateSku();
   } catch {
     activeTabName.value = 'sku';
@@ -347,9 +353,13 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  if (params.id === undefined) return;
+  if (params.id === undefined) {
+    return;
+  }
   spuId.value = parseId(params.id);
-  if (!spuId.value) return closeCurrentTab();
+  if (!spuId.value) {
+    return closeCurrentTab();
+  }
   await getDetail();
 });
 </script>

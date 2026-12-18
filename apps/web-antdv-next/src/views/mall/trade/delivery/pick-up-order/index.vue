@@ -51,7 +51,9 @@ async function handlePickup(pickUpVerifyCode?: string) {
       return;
     }
   }
-  if (!pickUpVerifyCode) return;
+  if (!pickUpVerifyCode) {
+    return;
+  }
   const order = await getOrderByPickUpVerifyCode(pickUpVerifyCode);
   if (order?.deliveryType !== DeliveryTypeEnum.PICK_UP.type) {
     message.error('未查询到订单');

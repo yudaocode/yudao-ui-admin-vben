@@ -22,7 +22,9 @@ const props = withDefaults(defineProps<Props>(), {
   isDetail: false,
 });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits<{
+  success: [attributeList: PropertyAndValues[]];
+}>();
 
 interface Props {
   propertyList?: PropertyAndValues[];
@@ -55,7 +57,9 @@ const attributeOptions = ref<ProductPropertyValueRespVO[]>([]); // 商品属性�
 
 /** 解决 ref 在 v-for 中的获取问题*/
 function setInputRef(el: any) {
-  if (el === null || el === undefined) return;
+  if (el === null || el === undefined) {
+    return;
+  }
   // 如果不存在 id 相同的元素才添加
   if (
     !inputRef.value.some(

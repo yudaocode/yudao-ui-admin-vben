@@ -63,7 +63,9 @@ async function loadMemberAreaStatisticsList() {
 
 /** 城市名兼容：ECharts 地名存在差异 */
 function areaReplace(areaName: string): string {
-  if (!areaName) return areaName;
+  if (!areaName) {
+    return areaName;
+  }
   return areaName
     .replace('维吾尔自治区', '')
     .replace('壮族自治区', '')

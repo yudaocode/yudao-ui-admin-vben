@@ -238,7 +238,9 @@ export function useGridColumns(): VxeGridPropTypes.Columns {
           const pickUpStore = pickUpStoreList.find(
             (item) => item.id === row.pickUpStoreId,
           );
-          if (!pickUpStore) return '';
+          if (!pickUpStore) {
+            return '';
+          }
           return `门店名称：${pickUpStore.name} /
                   门店手机：${pickUpStore.phone} /
                   自提门店：${pickUpStore.detailAddress}

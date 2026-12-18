@@ -7,6 +7,7 @@ import type {
 
 import { onMounted, ref } from 'vue';
 
+import { useAccess } from '@vben/access';
 import { DocAlert, Page } from '@vben/common-ui';
 import { fenToYuan, yuanToFen } from '@vben/utils';
 
@@ -17,6 +18,8 @@ import { getConfig, updateConfig } from '#/api/mall/trade/config';
 import { $t } from '#/locales';
 
 import { schema } from './data';
+
+const { hasAccessByCodes } = useAccess();
 
 const activeKey = ref('afterSale');
 const formData = ref<TradeConfigRespVO & { type?: string }>();
@@ -71,6 +74,9 @@ const [Form, formApi] = useVbenForm({
   layout: 'horizontal',
   handleSubmit,
   schema,
+  submitButtonOptions: {
+    show: hasAccessByCodes(['trade:config:save']),
+  },
 });
 
 /** 初始化 */

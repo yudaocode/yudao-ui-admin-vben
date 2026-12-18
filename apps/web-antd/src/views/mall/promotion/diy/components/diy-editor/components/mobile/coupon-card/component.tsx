@@ -44,10 +44,10 @@ export const CouponDiscount = defineComponent({
     const coupon = props.coupon;
     // 折扣：缺少折扣百分比时不展示
     let value =
-      coupon.discountPercent != null
-        ? `${percentToDiscount(coupon.discountPercent)}`
-        : '';
-    let suffix = coupon.discountPercent != null ? ' 折' : '';
+      coupon.discountPercent == null
+        ? ''
+        : `${percentToDiscount(coupon.discountPercent)}`;
+    let suffix = coupon.discountPercent == null ? '' : ' 折';
     // 满减
     if (coupon.discountType === PromotionDiscountTypeEnum.PRICE.type) {
       value = formatFenToYuan(coupon.discountPrice);

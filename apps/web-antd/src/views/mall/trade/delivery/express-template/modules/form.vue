@@ -80,7 +80,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const chargeFormInstance = Array.isArray(chargeItemFormRef.value)
       ? chargeItemFormRef.value[0]
       : chargeItemFormRef.value;

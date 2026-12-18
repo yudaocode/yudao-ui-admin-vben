@@ -21,24 +21,20 @@ import { createRect, isContains, isOverlap } from './util';
  */
 defineOptions({ name: 'MagicCubeEditor' });
 
-const props = defineProps({
-  modelValue: {
-    type: Array as () => Rect[],
-    default: () => [],
-  }, // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
-  rows: {
-    type: Number,
-    default: 4,
-  }, // 行数，默认 4 行
-  cols: {
-    type: Number,
-    default: 4,
-  }, // 列数，默认 4 列
-  cubeSize: {
-    type: Number,
-    default: 75,
-  }, // 方块大小，单位px，默认75px
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue?: Rect[]; // 热区列表：魔方项、导航栏单元格等 Rect 的扩展类型
+    rows?: number; // 行数，默认 4 行
+    cols?: number; // 列数，默认 4 列
+    cubeSize?: number; // 方块大小，单位px，默认75px
+  }>(),
+  {
+    modelValue: () => [],
+    rows: 4,
+    cols: 4,
+    cubeSize: 75,
+  },
+);
 
 // 载荷是调用方传入的扩展元素加上新建的 Rect，不能标成调用方的元素类型
 const emit = defineEmits<{
@@ -56,7 +52,9 @@ const cubes = ref<Cube[][]>([]); // 魔方矩阵：所有的方块
 const containerRef = ref<HTMLElement>();
 const { width: containerWidth } = useElementSize(containerRef);
 const actualCubeSize = computed(() => {
-  if (!containerWidth.value || !props.cols) return props.cubeSize;
+  if (!containerWidth.value || !props.cols) {
+    return props.cubeSize;
+  }
   return Math.min(
     props.cubeSize,
     Math.floor(containerWidth.value / props.cols),
@@ -69,7 +67,9 @@ watch(
   () => {
     // 清空魔方
     cubes.value = [];
-    if (!props.rows || !props.cols) return;
+    if (!props.rows || !props.cols) {
+      return;
+    }
 
     // 初始化魔方
     for (let row = 0; row < props.rows; row++) {
@@ -206,7 +206,9 @@ function exitHotAreaSelectMode() {
  */
 function eachCube(callback: (x: number, y: number, cube: Cube) => void) {
   for (const [x, row] of cubes.value.entries()) {
-    if (!row) continue;
+    if (!row) {
+      continue;
+    }
     for (const [y, cube] of row.entries()) {
       if (cube) {
         callback(x, y, cube);

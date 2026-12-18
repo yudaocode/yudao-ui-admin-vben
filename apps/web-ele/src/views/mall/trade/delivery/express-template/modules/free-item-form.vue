@@ -22,7 +22,9 @@ const props = withDefaults(defineProps<Props>(), {
   areaTree: () => [],
 });
 
-const emit = defineEmits(['update:items']);
+const emit = defineEmits<{
+  'update:items': [value: any[]];
+}>();
 
 const tableData = ref<any[]>([]);
 const columnTitle = computed(() => FREE_MODE_TITLE_MAP[props.chargeMode]);

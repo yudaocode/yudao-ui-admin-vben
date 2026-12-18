@@ -196,7 +196,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '秒杀价',
       minWidth: 100,
       formatter: ({ row }) => {
-        if (!(row.products || row.products.length === 0)) return '￥0.00';
+        if (!(row.products || row.products.length === 0)) {
+          return '￥0.00';
+        }
         const seckillPrice = Math.min(
           ...row.products.map((item: any) => item.seckillPrice),
         );

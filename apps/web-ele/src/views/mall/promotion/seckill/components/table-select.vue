@@ -49,7 +49,9 @@ function handleRadioChange() {
  * @param products
  */
 function formatSeckillPrice(products: SeckillProductRespVO[]) {
-  if (!products || products.length === 0) return '-';
+  if (!products || products.length === 0) {
+    return '-';
+  }
   const seckillPrice = Math.min(
     ...products.map((item) => item.seckillPrice || 0),
   );

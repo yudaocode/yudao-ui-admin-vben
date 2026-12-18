@@ -5,16 +5,16 @@ import { Input } from 'antdv-next';
 /** 带颜色选择器输入框 */
 defineOptions({ name: 'InputWithColor' });
 
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string;
+    color?: string;
+  }>(),
+  {
+    modelValue: '',
+    color: '',
   },
-  color: {
-    type: String,
-    default: '',
-  },
-});
+);
 
 const emit = defineEmits<{
   'update:color': [value: string];

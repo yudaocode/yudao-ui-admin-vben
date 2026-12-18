@@ -71,7 +71,9 @@ async function deleteSpu(spuId: number) {
 watch(
   () => props.spuList,
   (data) => {
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     spuData.value = data as ProductSpuRespVO[];
   },
   {
@@ -84,7 +86,9 @@ watch(
 watch(
   () => props.spuPropertyListP,
   (data) => {
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     spuPropertyList.value = data as SpuProperty<T>[];
     // 解决如果之前选择的是单规格 spu 的话后面选择多规格 sku 多规格属性信息不展示的问题。解决方法：让 SkuList 组件重新渲染（行折叠会干掉包含的组件展开时会重新加载）
     setTimeout(() => {

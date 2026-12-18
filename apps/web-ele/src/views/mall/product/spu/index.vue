@@ -121,7 +121,9 @@ async function handleStatusChange(
   newStatus: number,
   row: ProductSpuRespVO,
 ): Promise<boolean | undefined> {
-  if (row.status! < 0) return false;
+  if (row.status! < 0) {
+    return false;
+  }
   const text = newStatus ? '上架' : '下架';
   try {
     await confirm(`确认要${text + row.name}吗?`);

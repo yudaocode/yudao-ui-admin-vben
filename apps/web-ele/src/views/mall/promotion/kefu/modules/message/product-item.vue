@@ -5,32 +5,24 @@ import { formatFenToYuan } from '@vben/utils';
 
 import { ElButton, ElImage } from 'element-plus';
 
-defineProps({
-  spuId: {
-    type: Number,
-    default: 0,
+withDefaults(
+  defineProps<{
+    spuId?: number;
+    picUrl?: string;
+    title?: string;
+    price?: number | string;
+    salesCount?: number | string;
+    stock?: number | string;
+  }>(),
+  {
+    spuId: 0,
+    picUrl: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto',
+    title: '',
+    price: '',
+    salesCount: '',
+    stock: '',
   },
-  picUrl: {
-    type: String,
-    default: 'https://img1.baidu.com/it/u=1601695551,235775011&fm=26&fmt=auto',
-  },
-  title: {
-    type: String,
-    default: '',
-  },
-  price: {
-    type: [String, Number],
-    default: '',
-  },
-  salesCount: {
-    type: [String, Number],
-    default: '',
-  },
-  stock: {
-    type: [String, Number],
-    default: '',
-  },
-});
+);
 
 const { push } = useRouter();
 

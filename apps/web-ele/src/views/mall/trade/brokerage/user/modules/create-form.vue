@@ -56,7 +56,9 @@ const [Modal, modalApi] = useVbenModal({
     await formApi.setValues(formData.value);
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     // 提交请求
     try {
@@ -69,7 +71,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange: async (isOpen: boolean) => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     // 重置表单
     formData.value = {
       userId: undefined,

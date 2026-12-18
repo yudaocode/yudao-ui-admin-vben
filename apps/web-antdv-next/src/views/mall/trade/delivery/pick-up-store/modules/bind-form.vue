@@ -41,7 +41,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -60,7 +62,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as DeliveryPickUpBindReqVO;
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getDeliveryPickUpStore(data.id);

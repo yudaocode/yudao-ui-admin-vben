@@ -53,7 +53,9 @@ async function handleReply(row: ProductCommentRespVO) {
   } catch {
     return;
   }
-  if (!val) return;
+  if (!val) {
+    return;
+  }
   await replyComment({ id: row.id!, replyContent: val });
   handleRefresh();
 }

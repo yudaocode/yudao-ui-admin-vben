@@ -207,7 +207,9 @@ function handleBack() {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   afterSaleId.value = id;
   getDetail();
 });
@@ -226,12 +228,14 @@ onMounted(() => {
           },
           {
             label: '同意售后',
+            auth: ['trade:after-sale:agree'],
             type: 'primary',
             onClick: handleAgree,
             ifShow: detailData.status === 10,
           },
           {
             label: '拒绝售后',
+            auth: ['trade:after-sale:disagree'],
             type: 'primary',
             danger: true,
             onClick: handleDisagree,
@@ -239,12 +243,14 @@ onMounted(() => {
           },
           {
             label: '确认收货',
+            auth: ['trade:after-sale:receive'],
             type: 'primary',
             onClick: handleReceive,
             ifShow: detailData.status === 30,
           },
           {
             label: '拒绝收货',
+            auth: ['trade:after-sale:receive'],
             type: 'primary',
             danger: true,
             onClick: handleRefuse,
@@ -252,6 +258,7 @@ onMounted(() => {
           },
           {
             label: '确认退款',
+            auth: ['trade:after-sale:refund'],
             type: 'primary',
             onClick: handleRefund,
             ifShow: detailData.status === 40,

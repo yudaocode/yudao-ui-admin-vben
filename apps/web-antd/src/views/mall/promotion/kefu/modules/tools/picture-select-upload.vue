@@ -27,7 +27,9 @@ async function handleChange(event: Event) {
   const input = event.target as HTMLInputElement;
   const files = [...(input.files ?? [])];
   input.value = ''; // 清空后可再次选择同一张图片
-  if (files.length === 0) return;
+  if (files.length === 0) {
+    return;
+  }
   if (files.length > LIMIT) {
     throw new Error(`超出上传数量限制，最多允许 ${LIMIT} 个文件`);
   }

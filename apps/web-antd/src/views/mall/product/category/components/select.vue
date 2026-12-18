@@ -26,7 +26,9 @@ const props = defineProps({
 });
 
 /** 分类选择 */
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [val: number | number[]];
+}>();
 
 const categoryList = ref<any[]>([]); // 分类树
 

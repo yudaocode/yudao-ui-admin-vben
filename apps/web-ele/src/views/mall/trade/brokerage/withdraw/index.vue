@@ -61,7 +61,9 @@ async function handleReject(row: BrokerageWithdrawRespVO) {
   } catch {
     return;
   }
-  if (!val) return;
+  if (!val) {
+    return;
+  }
   const loadingInstance = ElLoading.service({ text: '审核驳回中...' });
   try {
     await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });

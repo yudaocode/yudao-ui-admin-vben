@@ -81,7 +81,9 @@ async function getMessageList() {
 
 /** 添加消息 */
 function pushMessage(message: any) {
-  if (messageList.value.some((val) => val.id === message.id)) return;
+  if (messageList.value.some((val) => val.id === message.id)) {
+    return;
+  }
   messageList.value.push(message);
 }
 
@@ -94,14 +96,18 @@ const getMessageList0 = computed(() => {
 
 /** 刷新消息列表 */
 async function refreshMessageList(message?: any) {
-  if (!conversation.value) return;
+  if (!conversation.value) {
+    return;
+  }
 
   if (message === undefined) {
     queryParams.createTime = undefined;
     await getMessageList();
   } else {
     // 当前查询会话与消息所属会话不一致则不做处理
-    if (message.conversationId !== conversation.value.id) return;
+    if (message.conversationId !== conversation.value.id) {
+      return;
+    }
     pushMessage(message);
   }
 
@@ -156,7 +162,9 @@ async function handleSendPicture(picUrl: string) {
 /** 发送文本消息 */
 async function handleSendMessage(event: any) {
   // shift 不发送
-  if (event.shiftKey) return;
+  if (event.shiftKey) {
+    return;
+  }
   // 1. 校验消息是否为空
   if (isEmpty(unref(message.value)?.trim())) {
     notification.warning({ message: '请输入消息后再发送哦！' });
@@ -190,9 +198,13 @@ const { bottom } = toRefs(arrivedState);
 
 /** 滚动到底部 */
 async function scrollToBottom() {
-  if (!scrollbarRef.value) return;
+  if (!scrollbarRef.value) {
+    return;
+  }
   // 1. 首次加载时滚动到最新消息，如果加载的是历史消息则不滚动
-  if (loadHistory.value) return;
+  if (loadHistory.value) {
+    return;
+  }
   // 2.1 滚动到最新消息，关闭新消息提示
   // 使用 useScroll 监听滚动容器
   y.value = scrollbarRef.value.scrollHeight - scrollbarRef.value!.clientHeight;
@@ -211,7 +223,9 @@ watch(
   () => bottom.value,
   (newVal) => {
     if (newVal) {
-      if (skipGetMessageList.value) return;
+      if (skipGetMessageList.value) {
+        return;
+      }
       // 滚动到底部了
       if (newVal) {
         loadHistory.value = false;

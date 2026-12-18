@@ -17,28 +17,21 @@ import { components } from './mobile';
  */
 defineOptions({ name: 'ComponentContainer', components });
 
-const props = defineProps({
-  component: {
-    type: Object as () => DiyComponentWithStyle,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    component: DiyComponentWithStyle;
+    active?: boolean;
+    canMoveUp?: boolean;
+    canMoveDown?: boolean;
+    showToolbar?: boolean;
+  }>(),
+  {
+    active: false,
+    canMoveUp: false,
+    canMoveDown: false,
+    showToolbar: true,
   },
-  active: {
-    type: Boolean,
-    default: false,
-  },
-  canMoveUp: {
-    type: Boolean,
-    default: false,
-  },
-  canMoveDown: {
-    type: Boolean,
-    default: false,
-  },
-  showToolbar: {
-    type: Boolean,
-    default: true,
-  },
-});
+);
 
 const emits = defineEmits<{
   (e: 'move', direction: number): void;

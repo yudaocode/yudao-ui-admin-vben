@@ -26,16 +26,16 @@ import MagicCubeEditor from '#/views/mall/promotion/diy/components/magic-cube-ed
 /** 导航栏单元格属性面板 */
 defineOptions({ name: 'NavigationBarCellProperty' });
 
-const props = defineProps({
-  isMp: {
-    type: Boolean,
-    default: true,
+const props = withDefaults(
+  defineProps<{
+    isMp?: boolean;
+    modelValue?: NavigationBarCellProperty[];
+  }>(),
+  {
+    isMp: true,
+    modelValue: () => [],
   },
-  modelValue: {
-    type: Array as () => NavigationBarCellProperty[],
-    default: () => [],
-  },
-});
+);
 
 const emit = defineEmits<{
   'update:modelValue': [value: NavigationBarCellProperty[]];

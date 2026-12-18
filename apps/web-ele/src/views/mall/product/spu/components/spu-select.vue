@@ -104,7 +104,9 @@ async function expandChange(
       selectedSkuIds.value = [];
     }
     // 如果已展开 skuList 则选择此对应的 spu 不需要重新获取渲染 skuList
-    if (isExpand.value && spuData.value?.id === row.id) return;
+    if (isExpand.value && spuData.value?.id === row.id) {
+      return;
+    }
   }
   spuData.value = undefined;
   propertyList.value = [];
@@ -114,7 +116,9 @@ async function expandChange(
     return;
   }
   // 获取 SPU 详情
-  if (row.id === undefined) return;
+  if (row.id === undefined) {
+    return;
+  }
   const res = (await getSpuDetail(row.id)) as ProductSpuRespVO;
   res.skus?.forEach((item) => {
     if (typeof item.price === 'number') {

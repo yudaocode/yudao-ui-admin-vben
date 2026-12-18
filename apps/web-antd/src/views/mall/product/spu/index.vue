@@ -125,7 +125,6 @@ async function handleStatusChange(
   if (row.status! < 0) {
     return false;
   }
-  // 二次确认
   const text = newStatus ? '上架' : '下架';
   try {
     await confirm(`确认要${text + row.name}吗?`);

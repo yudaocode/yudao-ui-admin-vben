@@ -41,7 +41,9 @@ function handleSelect() {
 /** 选择优惠券后的回调 */
 function handleChange(val: any[]) {
   for (const item of val) {
-    if (list.value.some((v) => v.id === item.id)) continue;
+    if (list.value.some((v) => v.id === item.id)) {
+      continue;
+    }
     list.value.push(item);
   }
 }
@@ -64,9 +66,13 @@ async function initGiveCouponList() {
   const tempLateIds = Object.keys(rewardRule.value.giveCouponTemplateCounts)
     .map((id) => parseId(id))
     .filter((id): id is number => id !== undefined);
-  if (tempLateIds.length === 0) return;
+  if (tempLateIds.length === 0) {
+    return;
+  }
   const data = await getCouponTemplateList(tempLateIds);
-  if (!data) return;
+  if (!data) {
+    return;
+  }
   data.forEach((coupon) => {
     list.value.push({
       ...coupon,
@@ -79,7 +85,9 @@ async function initGiveCouponList() {
 watch(
   list,
   (val) => {
-    if (!rewardRule.value) return;
+    if (!rewardRule.value) {
+      return;
+    }
     // 核心：清空 giveCouponTemplateCounts，解决删除不生效的问题
     rewardRule.value.giveCouponTemplateCounts = {};
     // 设置优惠券和其数量的对应

@@ -147,7 +147,11 @@ function isSameLink(link1: string, link2: string) {
 }
 
 /** 处理详情选择 */
-function handleProductCategorySelected(id: number) {
+function handleProductCategorySelected(id: number | number[]) {
+  // 这里只用单选，忽略多选的数组值
+  if (Array.isArray(id)) {
+    return;
+  }
   // 生成 activeAppLink
   const url = new URL(activeAppLink.value.path, 'http://127.0.0.1');
   url.searchParams.set('id', `${id}`);

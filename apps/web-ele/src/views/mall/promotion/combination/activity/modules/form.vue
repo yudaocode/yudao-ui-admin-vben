@@ -92,7 +92,9 @@ async function getSpuDetails(
   products?: CombinationProductRespVO[],
 ) {
   const res = await getSpuDetail(spuId);
-  if (!res) return;
+  if (!res) {
+    return;
+  }
 
   spuList.value = [];
 
@@ -144,7 +146,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 获取拼团商品配置（深拷贝避免直接修改原对象）
@@ -186,7 +190,9 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     const data = modalApi.getData() as CombinationActivityRespVO;
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getCombinationActivity(data.id);

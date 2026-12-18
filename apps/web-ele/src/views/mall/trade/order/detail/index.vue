@@ -244,7 +244,9 @@ function handleBack() {
 /** 初始化 */
 onMounted(async () => {
   const id = props.id || parseId(route.params.id);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   orderId.value = id;
   await getDetail();
 });

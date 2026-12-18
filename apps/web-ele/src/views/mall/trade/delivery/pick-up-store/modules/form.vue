@@ -50,7 +50,9 @@ async function openMapDialog() {
 /** 地图选点确认：BD09 转回 GCJ02 回填 */
 async function handleMapConfirm(data: { latitude: string; longitude: string }) {
   const coordinate = toMapCoordinate(data.longitude, data.latitude);
-  if (!coordinate) return;
+  if (!coordinate) {
+    return;
+  }
   const point = bd09ToGcj02(coordinate.longitude, coordinate.latitude);
   await formApi.setFieldValue('longitude', Number(point.longitude.toFixed(6)));
   await formApi.setFieldValue('latitude', Number(point.latitude.toFixed(6)));
@@ -74,7 +76,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -95,7 +99,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as DeliveryPickUpStoreRespVO;
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getDeliveryPickUpStore(data.id);

@@ -6,12 +6,14 @@ import { Input } from 'ant-design-vue';
 /** 颜色输入框 */
 defineOptions({ name: 'ColorInput' });
 
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string;
+  }>(),
+  {
+    modelValue: '',
   },
-});
+);
 
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 

@@ -53,7 +53,9 @@ const [Modal, modalApi] = useVbenModal({
     await formApi.setValues(formData.value);
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     if (
       !bindUser.value ||
       parseId(bindUser.value.id) !== parseId(formData.value.bindUserId)
@@ -76,9 +78,13 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange: async (isOpen: boolean) => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as BrokerageUserRespVO;
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       bindUser.value = undefined;

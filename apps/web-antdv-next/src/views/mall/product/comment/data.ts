@@ -2,6 +2,8 @@ import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { ProductCommentRespVO } from '#/api/mall/product/comment';
 
+import { useAccess } from '@vben/access';
+
 import { z } from '#/adapter/form';
 import { getRangePickerDefaultProps } from '#/utils';
 
@@ -153,6 +155,7 @@ export function useGridColumns(
     row: ProductCommentRespVO,
   ) => PromiseLike<boolean | undefined>,
 ): VxeTableGridOptions['columns'] {
+  const { hasAccessByCodes } = useAccess();
   return [
     {
       field: 'id',
@@ -239,6 +242,7 @@ export function useGridColumns(
         attrs: { beforeChange: onStatusChange },
         name: 'CellSwitch',
         props: {
+          disabled: !hasAccessByCodes(['product:comment:update']),
           checkedValue: true,
           unCheckedValue: false,
         },

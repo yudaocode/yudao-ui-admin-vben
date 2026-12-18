@@ -28,7 +28,9 @@ function openDetail(id: number) {
 
 /** 格式化订单状态的颜色 */
 function formatOrderColor(order: any) {
-  if (order.status === 0) return 'text-gray-500';
+  if (order.status === 0) {
+    return 'text-gray-500';
+  }
   if (
     order.status === 10 ||
     order.status === 20 ||
@@ -36,18 +38,32 @@ function formatOrderColor(order: any) {
   ) {
     return 'text-orange-500';
   }
-  if (order.status === 30 && order.commentStatus) return 'text-green-500';
+  if (order.status === 30 && order.commentStatus) {
+    return 'text-green-500';
+  }
   return 'text-red-500';
 }
 
 /** 格式化订单状态 */
 function formatOrderStatus(order: any) {
-  if (order.status === 0) return '待付款';
-  if (order.status === 10 && order.deliveryType === 1) return '待发货';
-  if (order.status === 10 && order.deliveryType === 2) return '待核销';
-  if (order.status === 20) return '待收货';
-  if (order.status === 30 && !order.commentStatus) return '待评价';
-  if (order.status === 30 && order.commentStatus) return '已完成';
+  if (order.status === 0) {
+    return '待付款';
+  }
+  if (order.status === 10 && order.deliveryType === 1) {
+    return '待发货';
+  }
+  if (order.status === 10 && order.deliveryType === 2) {
+    return '待核销';
+  }
+  if (order.status === 20) {
+    return '待收货';
+  }
+  if (order.status === 30 && !order.commentStatus) {
+    return '待评价';
+  }
+  if (order.status === 30 && order.commentStatus) {
+    return '已完成';
+  }
   return '已关闭';
 }
 </script>

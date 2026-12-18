@@ -192,7 +192,9 @@ export function useGridColumns(): VxeTableGridOptions['columns'] {
       title: '拼团价',
       minWidth: 100,
       formatter: ({ row }) => {
-        if (!row.products || row.products.length === 0) return '';
+        if (!row.products || row.products.length === 0) {
+          return '';
+        }
         const combinationPrice = Math.min(
           ...row.products.map((item: any) => item.combinationPrice),
         );

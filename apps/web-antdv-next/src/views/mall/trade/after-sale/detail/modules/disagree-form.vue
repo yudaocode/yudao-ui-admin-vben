@@ -36,7 +36,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     // 提交表单
     try {
@@ -57,7 +59,9 @@ const [Modal, modalApi] = useVbenModal({
     const data = modalApi.getData() as {
       afterSale: AfterSaleDetailRespVO;
     };
-    if (!data?.afterSale) return;
+    if (!data?.afterSale) {
+      return;
+    }
     formData.value = data.afterSale;
     modalApi.lock();
     try {

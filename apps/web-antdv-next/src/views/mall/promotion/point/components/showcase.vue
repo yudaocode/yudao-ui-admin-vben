@@ -32,8 +32,12 @@ const pointTableSelectRef = ref<InstanceType<typeof TableSelect>>(); // 活动�
 const isMultiple = computed(() => props.limit !== 1);
 
 const canAdd = computed(() => {
-  if (props.disabled) return false;
-  if (!props.limit) return true;
+  if (props.disabled) {
+    return false;
+  }
+  if (!props.limit) {
+    return true;
+  }
   return pointActivityList.value.length < props.limit;
 });
 

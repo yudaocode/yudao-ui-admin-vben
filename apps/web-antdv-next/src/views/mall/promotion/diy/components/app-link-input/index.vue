@@ -9,12 +9,14 @@ import AppLinkSelectDialog from './select-dialog.vue';
 defineOptions({ name: 'AppLinkInput' });
 
 /** 定义属性 */
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: '',
-  }, // 当前选中的链接
-});
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string; // 当前选中的链接
+  }>(),
+  {
+    modelValue: '',
+  },
+);
 
 const emit = defineEmits<{
   'update:modelValue': [link: string];

@@ -39,7 +39,9 @@ function calculationLastMessageTime() {
 /** 打开会话的消息列表 */
 function openRightMessage(item: KeFuConversationRespVO) {
   // 同一个会话则不处理
-  if (activeConversationId.value === item.id) return;
+  if (activeConversationId.value === item.id) {
+    return;
+  }
   activeConversationId.value = item.id;
   emits('change', item);
 }

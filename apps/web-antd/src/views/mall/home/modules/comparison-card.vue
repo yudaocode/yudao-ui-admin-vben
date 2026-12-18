@@ -30,7 +30,9 @@ interface Props {
 const percent = computed(() => {
   const refValue = Number(props.reference);
   const curValue = Number(props.value);
-  if (!refValue || refValue === 0) return 0;
+  if (!refValue || refValue === 0) {
+    return 0;
+  }
   return ((curValue - refValue) / refValue) * 100;
 }); // 环比百分比
 

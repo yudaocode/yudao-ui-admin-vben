@@ -18,12 +18,14 @@ import { $t } from '#/locales';
 
 defineOptions({ name: 'ProductPropertyAddForm' });
 
-const props = defineProps({
-  propertyList: {
-    type: Array,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    propertyList?: unknown[];
+  }>(),
+  {
+    propertyList: () => [],
   },
-});
+);
 
 const emit = defineEmits<{
   success: [];
@@ -88,7 +90,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     const values = await formApi.getValues();
     // name 为数组，遍历数组，进行重复添加校验
     const names = values.name;

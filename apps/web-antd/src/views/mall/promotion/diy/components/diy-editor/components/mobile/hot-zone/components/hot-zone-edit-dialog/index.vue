@@ -174,7 +174,9 @@ function handleShowAppLinkDialog(hotZone: HotZoneItemProperty) {
 
 /** 处理 App 链接选择变更 */
 function handleAppLinkChange(appLink: AppLink) {
-  if (!appLink || !activeHotZone.value) return;
+  if (!appLink || !activeHotZone.value) {
+    return;
+  }
   activeHotZone.value.name = appLink.name;
   activeHotZone.value.url = appLink.path;
 }

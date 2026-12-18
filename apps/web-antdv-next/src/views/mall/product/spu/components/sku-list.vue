@@ -151,7 +151,9 @@ function handleRadioChange({ row }: { row: SkuRow }) {
 watch(
   () => props.propFormData,
   (data) => {
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     formData.value = data;
   },
   {
@@ -225,7 +227,9 @@ function build(
     const result: ProductSkuSavePropertyReqVO[][] = [];
     const rest = build(propertyValuesList.slice(1));
     const firstList = propertyValuesList[0];
-    if (!firstList) return [];
+    if (!firstList) {
+      return [];
+    }
 
     for (const element of firstList) {
       for (const element_ of rest) {
@@ -249,7 +253,9 @@ watch(
   () => props.propertyList as PropertyAndValues[],
   (propertyList: PropertyAndValues[]) => {
     // 如果不是多规格则结束
-    if (!formData.value!.specType) return;
+    if (!formData.value!.specType) {
+      return;
+    }
 
     // 如果当前组件作为批量添加数据使用，则重置表数据
     if (props.isBatch) {
@@ -257,7 +263,9 @@ watch(
     }
 
     // 判断代理对象是否为空
-    if (JSON.stringify(propertyList) === '[]') return;
+    if (JSON.stringify(propertyList) === '[]') {
+      return;
+    }
 
     // 重置并生成表头
     tableHeaders.value = propertyList.map((item, index) => ({
@@ -266,7 +274,9 @@ watch(
     }));
 
     // 如果回显的 sku 属性和添加的属性一致则不处理
-    if (validateData(propertyList)) return;
+    if (validateData(propertyList)) {
+      return;
+    }
 
     // 添加新属性没有属性值也不做处理
     if (propertyList.some((item) => !item.values || isEmpty(item.values))) {

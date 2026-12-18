@@ -21,7 +21,9 @@ export function discountFormat(row: CouponTemplateRespVO) {
 /** 格式化【领取上限】 */
 export function takeLimitCountFormat(row: CouponTemplateRespVO) {
   if (row.takeLimitCount) {
-    if (row.takeLimitCount === -1) return '无领取限制';
+    if (row.takeLimitCount === -1) {
+      return '无领取限制';
+    }
     return `${row.takeLimitCount} 张/人`;
   } else {
     return ' ';
@@ -41,13 +43,17 @@ export function validityTypeFormat(row: CouponTemplateRespVO) {
 
 /** 格式化【totalCount】 */
 export function totalCountFormat(row: CouponTemplateRespVO) {
-  if (row.totalCount === -1) return '不限制';
+  if (row.totalCount === -1) {
+    return '不限制';
+  }
   return `${row.totalCount}`;
 }
 
 /** 格式化【剩余数量】 */
 export function remainedCountFormat(row: CouponTemplateRespVO) {
-  if (row.totalCount === -1) return '不限制';
+  if (row.totalCount === -1) {
+    return '不限制';
+  }
   return `${row.totalCount - row.takeCount}`;
 }
 
@@ -69,7 +75,9 @@ export function formatConfigNames(
 
 /** 格式化秒杀价格 */
 export function formatSeckillPrice(products: any[]): string {
-  if (!products || products.length === 0) return '￥0.00';
+  if (!products || products.length === 0) {
+    return '￥0.00';
+  }
   const seckillPrice = Math.min(...products.map((item) => item.seckillPrice));
   return `￥${formatFenToYuan(seckillPrice)}`;
 }

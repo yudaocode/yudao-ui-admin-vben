@@ -215,7 +215,9 @@ async function handleSubmit() {
   }
   try {
     // 校验 sku
-    if (!skuListRef.value) throw new Error('库存价格表单未加载');
+    if (!skuListRef.value) {
+      throw new Error('库存价格表单未加载');
+    }
     skuListRef.value.validateSku();
   } catch {
     activeTabName.value = 'sku';
@@ -351,9 +353,13 @@ watch(
 
 /** 初始化 */
 onMounted(async () => {
-  if (params.id === undefined) return;
+  if (params.id === undefined) {
+    return;
+  }
   spuId.value = parseId(params.id);
-  if (!spuId.value) return closeCurrentTab();
+  if (!spuId.value) {
+    return closeCurrentTab();
+  }
   await getDetail();
 });
 </script>
@@ -365,7 +371,7 @@ onMounted(async () => {
     <Page auto-content-height>
       <Card
         class="h-full w-full"
-        :loading="formLoading"
+        v-loading="formLoading"
         :tab-list="[
           {
             key: 'info',

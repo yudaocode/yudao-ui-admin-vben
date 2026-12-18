@@ -62,7 +62,9 @@ async function handleReject(row: BrokerageWithdrawRespVO) {
   } catch {
     return;
   }
-  if (!val) return;
+  if (!val) {
+    return;
+  }
   await rejectBrokerageWithdraw({ id: row.id!, auditReason: val });
   handleRefresh();
 }

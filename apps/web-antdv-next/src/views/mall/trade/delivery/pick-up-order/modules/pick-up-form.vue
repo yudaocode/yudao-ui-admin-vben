@@ -17,7 +17,9 @@ const pickUpVerifyCode = ref('');
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as {
       order: TradeOrderDetailRespVO;
       pickUpVerifyCode: string;
