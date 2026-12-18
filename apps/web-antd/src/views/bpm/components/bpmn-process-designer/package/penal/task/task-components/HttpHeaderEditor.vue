@@ -17,7 +17,7 @@ interface HeaderItem {
 
 const headerList = ref<HeaderItem[]>([]);
 
-// 解析请求头字符串为列表
+/** 解析请求头字符串为列表 */
 function parseHeaders(headersStr: string): HeaderItem[] {
   if (!headersStr || !headersStr.trim()) {
     return [{ key: '', value: '' }];
@@ -38,7 +38,7 @@ function parseHeaders(headersStr: string): HeaderItem[] {
   return parsed.length > 0 ? parsed : [{ key: '', value: '' }];
 }
 
-// 将列表转换为请求头字符串
+/** 将列表转换为请求头字符串 */
 function stringifyHeaders(headers: HeaderItem[]): string {
   return headers
     .filter((item) => item.key.trim())
@@ -46,12 +46,12 @@ function stringifyHeaders(headers: HeaderItem[]): string {
     .join('\n');
 }
 
-// 添加请求头
+/** 添加请求头 */
 function addHeader() {
   headerList.value.push({ key: '', value: '' });
 }
 
-// 移除请求头
+/** 移除请求头 */
 function removeHeader(index: number) {
   if (headerList.value.length === 1) {
     // 至少保留一行
@@ -61,7 +61,7 @@ function removeHeader(index: number) {
   }
 }
 
-// 保存
+/** 保存 */
 function handleSave() {
   const headersStr = stringifyHeaders(headerList.value);
   emit('save', headersStr);

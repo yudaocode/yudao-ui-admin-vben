@@ -32,7 +32,7 @@ const tasks = inject<Ref<any[]>>('tasks', ref([]));
 // 监控节点变化
 const currentNode = useWatchNode(props);
 // 节点名称编辑
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName2 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { showInput, changeNodeName, clickTitle, inputRef } = useNodeName2(
   currentNode,
   BpmNodeTypeEnum.START_USER_NODE,

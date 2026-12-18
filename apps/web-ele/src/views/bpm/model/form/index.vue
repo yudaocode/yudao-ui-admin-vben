@@ -125,9 +125,15 @@ async function validateForm() {
   await formDesignRef.value?.validate();
 }
 
-/** 流程设计校验 */
+/** 流程设计校验，设计器只在第三步挂载，未挂载时检查已有的流程数据 */
 async function validateProcess() {
-  await processDesignRef.value?.validate();
+  if (processDesignRef.value) {
+    await processDesignRef.value.validate();
+    return;
+  }
+  if (!processData.value) {
+    throw new Error('请设计流程');
+  }
 }
 
 /** 更多设置校验 */
@@ -358,14 +364,9 @@ async function handleDeploy() {
 /** 步骤切换处理 */
 async function handleStepClick(index: number) {
   try {
-    if (index !== 0) {
-      await validateBasic();
-    }
-    if (index !== 1) {
-      await validateForm();
-    }
-    if (index !== 2) {
-      await validateProcess();
+    // 校验当前步骤和常驻挂载的更多设置，其余步骤在保存时统一校验
+    if (index !== currentStep.value && currentStep.value !== 3) {
+      await steps[currentStep.value]?.validator();
     }
     if (index !== 3) {
       await validateExtra();
@@ -470,24 +471,27 @@ onBeforeUnmount(() => {
       <!-- 主体内容 -->
       <ElCard body-style="padding: 10px" class="mb-4">
         <div class="mt-12">
-          <!-- 第一步：基本信息 -->
-          <div v-if="currentStep === 0" class="mx-auto w-4/6">
-            <BasicInfo
-              v-model="formData"
-              :category-list="categoryList"
-              :user-list="userList"
-              :dept-list="deptList"
-              ref="basicInfoRef"
-            />
-          </div>
-          <!-- 第二步：表单设计  -->
-          <div v-if="currentStep === 1" class="mx-auto w-4/6">
-            <FormDesign
-              v-model="formData"
-              :form-list="formList"
-              ref="formDesignRef"
-            />
-          </div>
+          <!-- 第一、二步在数据初始化后常驻挂载，保存时没打开过的步骤也能校验 -->
+          <template v-if="currentStep >= 0">
+            <!-- 第一步：基本信息 -->
+            <div v-show="currentStep === 0" class="mx-auto w-4/6">
+              <BasicInfo
+                v-model="formData"
+                :category-list="categoryList"
+                :user-list="userList"
+                :dept-list="deptList"
+                ref="basicInfoRef"
+              />
+            </div>
+            <!-- 第二步：表单设计  -->
+            <div v-show="currentStep === 1" class="mx-auto w-4/6">
+              <FormDesign
+                v-model="formData"
+                :form-list="formList"
+                ref="formDesignRef"
+              />
+            </div>
+          </template>
 
           <!-- 第三步：流程设计 -->
           <ProcessDesign

@@ -32,19 +32,14 @@ import Condition from './modules/condition.vue';
 
 defineOptions({ name: 'RouterNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const processNodeTree = inject<Ref<SimpleFlowNode>>('processNodeTree');
 
-/** 当前节点 */
 const currentNode = useWatchNode(props);
-/** 节点名称 */
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.ROUTER_BRANCH_NODE);
 const routerGroups = ref<RouterSetting[]>([]);
@@ -55,7 +50,9 @@ const formRef = ref<FormInstance>();
 /** 校验节点配置 */
 async function validateConfig() {
   // 校验路由分支选择
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const routeIdValid = await formRef.value.validate().catch(() => false);
   if (!routeIdValid) {
     ElMessage.warning('请配置路由目标节点');
@@ -69,11 +66,15 @@ async function validateConfig() {
       valid = false;
     }
   }
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
 
   // 获取节点显示文本，如果为空，校验不通过
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
 
   return true;
 }
@@ -180,7 +181,9 @@ function getRouterNode(node: any) {
   // 并行分支、包容分支内部节点不能跳转到外部节点
   // 条件分支节点可以向上跳转到外部节点
   while (true) {
-    if (!node) break;
+    if (!node) {
+      break;
+    }
     if (
       node.type !== BpmNodeTypeEnum.ROUTER_BRANCH_NODE &&
       node.type !== BpmNodeTypeEnum.CONDITION_NODE

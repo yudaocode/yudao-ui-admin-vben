@@ -20,7 +20,9 @@ import { useFormSchema } from '../data';
 const emit = defineEmits<{ success: [] }>();
 
 const title = computed(() => {
-  if (!formData.value?.id) return '新增流程表单';
+  if (!formData.value?.id) {
+    return '新增流程表单';
+  }
   return editorAction.value === 'copy' ? '复制流程表单' : '编辑流程表单';
 });
 const designerComponent = ref<InstanceType<typeof FcDesigner>>();
@@ -37,7 +39,9 @@ const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       // 提交请求
@@ -68,7 +72,9 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as any;
-    if (!data) return;
+    if (!data) {
+      return;
+    }
     modalApi.lock();
     try {
       // 设置表单设计器组件

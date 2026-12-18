@@ -23,7 +23,7 @@ import { createLeave, getLeave, updateLeave } from '#/api/bpm/oa/leave';
 import { getApprovalDetail as getApprovalDetailApi } from '#/api/bpm/process-instance';
 import { $t } from '#/locales';
 import { router } from '#/router';
-import { ProcessInstanceTimeline } from '#/views/bpm/processInstance/components';
+import { ProcessInstanceTimeline } from '#/views/bpm/process-instance/components';
 
 import { useFormSchema } from './data';
 
@@ -47,8 +47,12 @@ const activityNodes = ref<BpmApprovalDetailActivityNode[]>([]); // 审批节点�
 const processDefinitionId = ref('');
 
 const title = computed(() => {
-  if (isUpdate) return '编辑请假';
-  if (formData.value?.id) return '重新发起请假';
+  if (isUpdate) {
+    return '编辑请假';
+  }
+  if (formData.value?.id) {
+    return '重新发起请假';
+  }
   return '新增请假';
 });
 const formData = ref<BpmOALeaveRespVO>();
@@ -85,7 +89,9 @@ const [Form, formApi] = useVbenForm({
 async function onSubmit() {
   // 1.1 校验表单
   const { valid } = await formApi.validate();
-  if (!valid) return;
+  if (!valid) {
+    return;
+  }
   if (isUpdate) {
     await onUpdate();
     return;
@@ -124,7 +130,9 @@ async function onSubmit() {
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function onUpdate() {
   const id = parseId(query.id);
-  if (!id) return handleInvalidId();
+  if (!id) {
+    return handleInvalidId();
+  }
   const values = await formApi.getValues();
   const data: BpmOALeaveUpdateReqVO = { id };
   for (const field of ['type', 'reason', 'startTime', 'endTime'] as const) {
@@ -253,11 +261,15 @@ async function handleInvalidId() {
 onMounted(async () => {
   const id = parseId(query.id);
   if (isUpdate) {
-    if (!id) return handleInvalidId();
+    if (!id) {
+      return handleInvalidId();
+    }
     await getDetail(id);
     return;
   }
-  if (query.id !== undefined && !id) return handleInvalidId();
+  if (query.id !== undefined && !id) {
+    return handleInvalidId();
+  }
 
   const processDefinitionDetail: any = await getProcessDefinition(
     undefined,

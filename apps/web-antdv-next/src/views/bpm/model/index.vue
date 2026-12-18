@@ -175,7 +175,9 @@ onMounted(async () => {
 
 /** 页面激活时刷新 */
 onActivated(() => {
-  if (!initialized.value) return;
+  if (!initialized.value) {
+    return;
+  }
   handleRefresh();
 });
 </script>

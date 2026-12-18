@@ -3,8 +3,6 @@ import type { FormInstance } from 'ant-design-vue';
 import type { Rule } from 'ant-design-vue/es/form';
 import type { SelectValue } from 'ant-design-vue/es/select';
 
-import type { PropType } from 'vue';
-
 import type { BpmCategoryRespVO } from '#/api/bpm/category';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
@@ -30,20 +28,11 @@ import { ImageUpload } from '#/components/upload';
 import { DeptSelectModal } from '#/views/system/dept/components';
 import { UserSelectModal } from '#/views/system/user/components';
 
-const props = defineProps({
-  categoryList: {
-    type: Array as PropType<BpmCategoryRespVO[]>,
-    required: true,
-  },
-  userList: {
-    type: Array as PropType<UserSimpleRespVO[]>,
-    required: true,
-  },
-  deptList: {
-    type: Array as PropType<DeptSimpleRespVO[]>,
-    required: true,
-  },
-});
+const props = defineProps<{
+  categoryList: BpmCategoryRespVO[];
+  userList: UserSimpleRespVO[];
+  deptList: DeptSimpleRespVO[];
+}>();
 
 const [UserSelectModalComp, userSelectModalApi] = useVbenModal({
   connectedComponent: UserSelectModal,

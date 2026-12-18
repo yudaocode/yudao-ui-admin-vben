@@ -38,7 +38,8 @@ const [Modal, modalApi] = useVbenModal<FormTriggerSetting>({
       // 获取传递的数据
       const conditionObj = modalApi.getData();
       conditionData.value = {
-        conditionType: conditionObj?.conditionType ?? BpmSimpleModeConditionTypeEnum.RULE,
+        conditionType:
+          conditionObj?.conditionType ?? BpmSimpleModeConditionTypeEnum.RULE,
         conditionExpression: conditionObj?.conditionExpression,
         conditionGroups: cloneDeep(
           conditionObj?.conditionGroups ?? DEFAULT_CONDITION_GROUP_VALUE,
@@ -48,7 +49,9 @@ const [Modal, modalApi] = useVbenModal<FormTriggerSetting>({
   },
   async onConfirm() {
     // 校验表单
-    if (!conditionRef.value) return;
+    if (!conditionRef.value) {
+      return;
+    }
     const valid = await conditionRef.value.validate().catch(() => false);
     if (!valid) {
       ElMessage.warning('请完善条件规则');

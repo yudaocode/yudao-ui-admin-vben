@@ -66,8 +66,7 @@ const isModelSorting = ref(false);
 const originalData = ref<BpmModelRespVO[]>([]);
 const modelList = ref<BpmModelRespVO[]>([]);
 // TODO @jason：可以全部展开么？ @芋艿 上次讨论。好像是因为性能问题才只展开第一个分类
-/** 第一个分类默认展开 */
-const isExpand = ref(props.isFirst);
+const isExpand = ref(props.isFirst); // 第一个分类默认展开
 
 const sortableInstance = ref<any>(null); // 排序实例，用于启用或禁用排序
 const expandKeys = computed(() => (isExpand.value ? ['1'] : [])); // 解决 v-model 问题，使用计算属性
@@ -159,7 +158,9 @@ function handleModelSort() {
               oldDraggableIndex ?? 0,
               1,
             );
-            if (!movedModel) return;
+            if (!movedModel) {
+              return;
+            }
             modelList.value.splice(newDraggableIndex ?? 0, 0, movedModel);
           }
         },
@@ -231,7 +232,9 @@ async function handleDeleteCategory() {
 
   await confirm({
     beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
+      if (!isConfirm) {
+        return;
+      }
       // 发起删除
       const hideLoading = message.loading({
         content: `正在删除分类: "${props.categoryInfo.name}"...`,
@@ -289,7 +292,9 @@ async function modelOperation(type: string, id: string) {
 async function handleDeploy(row: any) {
   await confirm({
     beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
+      if (!isConfirm) {
+        return;
+      }
       // 发起部署
       const hideLoading = message.loading({
         content: `正在发布流程: "${row.name}"...`,
@@ -369,7 +374,9 @@ async function handleChangeState(row: any) {
   const statusState = state === 1 ? '停用' : '启用';
   await confirm({
     beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
+      if (!isConfirm) {
+        return;
+      }
       // 发起更新状态
       const hideLoading = message.loading({
         content: `正在${statusState}流程: "${row.name}"...`,
@@ -394,7 +401,9 @@ async function handleChangeState(row: any) {
 async function handleClean(row: any) {
   await confirm({
     beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
+      if (!isConfirm) {
+        return;
+      }
       // 发起清理操作
       const hideLoading = message.loading({
         content: `正在清理流程: "${row.name}"...`,
@@ -419,7 +428,9 @@ async function handleClean(row: any) {
 async function handleDelete(row: any) {
   await confirm({
     beforeClose: async ({ isConfirm }) => {
-      if (!isConfirm) return;
+      if (!isConfirm) {
+        return;
+      }
       // 发起删除操作
       const hideLoading = message.loading({
         content: $t('ui.actionMessage.deleting', [row.name]),
@@ -453,7 +464,9 @@ function handleDefinitionList(row: any) {
 
 /** 跳转到流程报表页面 */
 function handleReport(row: any) {
-  if (!row.processDefinition) return;
+  if (!row.processDefinition) {
+    return;
+  }
   router.push({
     name: 'BpmProcessInstanceReport',
     query: {

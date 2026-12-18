@@ -332,9 +332,7 @@ onMounted(() => {
 });
 
 /** unmount：销毁 */
-onBeforeUnmount(() => {
-  clearViewer();
-});
+onBeforeUnmount(clearViewer);
 </script>
 
 <template>

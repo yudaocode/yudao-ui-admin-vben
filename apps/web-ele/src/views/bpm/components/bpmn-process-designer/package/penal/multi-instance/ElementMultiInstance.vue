@@ -17,9 +17,7 @@ import {
   ElSelect,
 } from 'element-plus';
 
-import {
-  APPROVE_METHODS,
-} from '#/views/bpm/components/simple-process-design/consts';
+import { APPROVE_METHODS } from '#/views/bpm/components/simple-process-design/consts';
 
 defineOptions({ name: 'ElementMultiInstance' });
 
@@ -42,15 +40,6 @@ const props = defineProps({
 });
 const prefix = inject<string>('prefix');
 const loopCharacteristics = ref('');
-// 默认配置，用来覆盖原始不存在的选项，避免报错
-const defaultLoopInstanceForm = ref({
-  completionCondition: '',
-  loopCardinality: '',
-  extensionElements: [],
-  asyncAfter: false,
-  asyncBefore: false,
-  exclusive: false,
-});
 interface LoopInstanceForm {
   completionCondition?: string;
   loopCardinality?: string;
@@ -73,47 +62,6 @@ declare global {
 }
 
 const bpmnInstances = () => (window as any)?.bpmnInstances;
-
-// @ts-expect-error: retained for legacy multi-instance mode compatibility
-function getElementLoop(businessObject: any): void {
-  if (!businessObject.loopCharacteristics) {
-    loopCharacteristics.value = 'Null';
-    loopInstanceForm.value = {};
-    return;
-  }
-  if (
-    businessObject.loopCharacteristics.$type ===
-    'bpmn:StandardLoopCharacteristics'
-  ) {
-    loopCharacteristics.value = 'StandardLoop';
-    loopInstanceForm.value = {};
-    return;
-  }
-  loopCharacteristics.value = businessObject.loopCharacteristics.isSequential
-    ? 'SequentialMultiInstance'
-    : 'ParallelMultiInstance';
-  // 合并配置
-  loopInstanceForm.value = {
-    ...defaultLoopInstanceForm.value,
-    ...businessObject.loopCharacteristics,
-    completionCondition:
-      businessObject.loopCharacteristics?.completionCondition?.body ?? '',
-    loopCardinality:
-      businessObject.loopCharacteristics?.loopCardinality?.body ?? '',
-  };
-  // 保留当前元素 businessObject 上的 loopCharacteristics 实例
-  multiLoopInstance.value =
-    bpmnInstances().bpmnElement.businessObject.loopCharacteristics;
-  // 更新表单
-  if (
-    businessObject.loopCharacteristics.extensionElements &&
-    businessObject.loopCharacteristics.extensionElements.values &&
-    businessObject.loopCharacteristics.extensionElements.values.length > 0
-  ) {
-    loopInstanceForm.value.timeCycle =
-      businessObject.loopCharacteristics.extensionElements.values[0].body;
-  }
-}
 
 const changeLoopCharacteristicsType = (type: any): void => {
   // this.loopInstanceForm = { ...this.defaultLoopInstanceForm }; // 切换类型取消原表单配置
@@ -149,7 +97,7 @@ const changeLoopCharacteristicsType = (type: any): void => {
   });
 };
 
-// 循环基数
+/** 循环基数 */
 function updateLoopCardinality(cardinality: string): void {
   let loopCardinality = null;
   if (cardinality && cardinality.length > 0) {
@@ -166,7 +114,7 @@ function updateLoopCardinality(cardinality: string): void {
   );
 }
 
-// 完成条件
+/** 完成条件 */
 function updateLoopCondition(condition: string): void {
   let completionCondition = null;
   if (condition && condition.length > 0) {
@@ -186,7 +134,7 @@ function updateLoopCondition(condition: string): void {
   );
 }
 
-// 重试周期
+/** 重试周期 */
 function updateLoopTimeCycle(timeCycle: string): void {
   const extensionElements = bpmnInstances().moddle.create(
     'bpmn:ExtensionElements',
@@ -207,7 +155,7 @@ function updateLoopTimeCycle(timeCycle: string): void {
   );
 }
 
-// 直接更新的基础信息
+/** 直接更新的基础信息 */
 function updateLoopBase(): void {
   bpmnInstances().modeling.updateModdleProperties(
     toRaw(bpmnElement.value),
@@ -219,8 +167,10 @@ function updateLoopBase(): void {
   );
 }
 
-// 各异步状态
-const updateLoopAsync = (key: any): void => {
+/** 各异步状态 */
+const updateLoopAsync = (
+  key: 'asyncAfter' | 'asyncBefore' | 'exclusive',
+): void => {
   const { asyncBefore, asyncAfter } = loopInstanceForm.value;
   let asyncAttr = Object.create(null);
   if (!asyncBefore && !asyncAfter) {
@@ -233,7 +183,6 @@ const updateLoopAsync = (key: any): void => {
       extensionElements: null,
     };
   } else {
-    // @ts-expect-error: dynamic async flags are assigned by runtime key
     asyncAttr[key] = loopInstanceForm.value[key];
   }
   bpmnInstances().modeling.updateModdleProperties(
@@ -326,7 +275,10 @@ function updateLoopCharacteristics(): void {
     return;
   }
   // 根据ApproveMethod生成multiInstanceLoopCharacteristics节点
-  if (approveMethod.value === BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE) {
+  if (
+    approveMethod.value ===
+    BpmUserTaskApproveMethodEnum.RANDOM_SELECT_ONE_APPROVE
+  ) {
     bpmnInstances().modeling.updateProperties(toRaw(bpmnElement.value), {
       loopCharacteristics: null,
     });
@@ -353,7 +305,9 @@ function updateLoopCharacteristics(): void {
           body: `\${ nrOfCompletedInstances > 0 }`,
         });
     }
-    if (approveMethod.value === BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE) {
+    if (
+      approveMethod.value === BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE
+    ) {
       multiLoopInstance.value = bpmnInstances().moddle.create(
         'bpmn:MultiInstanceLoopCharacteristics',
         { isSequential: true, collection: `\${coll_userList}` },
@@ -396,7 +350,6 @@ watch(
     if (val) {
       nextTick(() => {
         bpmnElement.value = bpmnInstances().bpmnElement;
-        // getElementLoop(val)
         getElementLoopNew();
       });
     }

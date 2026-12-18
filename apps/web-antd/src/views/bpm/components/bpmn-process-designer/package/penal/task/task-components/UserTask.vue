@@ -45,7 +45,7 @@ import {
   MULTI_LEVEL_DEPT,
 } from '#/views/bpm/components/simple-process-design/consts';
 import { useFormFieldsPermission } from '#/views/bpm/components/simple-process-design/helpers';
-import { ProcessExpressionSelectModal } from '#/views/bpm/processExpression/components';
+import { ProcessExpressionSelectModal } from '#/views/bpm/process-expression/components';
 
 defineOptions({ name: 'UserTask' });
 const props = defineProps({
@@ -59,7 +59,11 @@ const props = defineProps({
   },
 });
 const prefix = inject('prefix');
-const userTaskForm = ref({
+const userTaskForm = ref<{
+  candidateParam: (number | string)[];
+  candidateStrategy?: BpmCandidateStrategyEnum;
+  skipExpression: string;
+}>({
   candidateStrategy: undefined, // 分配规则
   candidateParam: [], // 分配选项
   skipExpression: '', // 跳过表达式
@@ -131,7 +135,6 @@ function resetTaskForm() {
       BpmCandidateStrategyEnum.EXPRESSION
     ) {
       // 特殊：流程表达式，只有一个 input 输入框
-      // @ts-expect-error: expression strategy stores a scalar in an array-shaped field
       userTaskForm.value.candidateParam = [candidateParamStr];
     } else if (
       userTaskForm.value.candidateStrategy ===
@@ -156,7 +159,7 @@ function resetTaskForm() {
       userTaskForm.value.candidateStrategy ===
         BpmCandidateStrategyEnum.START_USER_MULTI_LEVEL_DEPT_LEADER
     ) {
-      // @ts-expect-error: dynamic candidate param shape varies by strategy
+      // @ts-expect-error 发起人部门负责人类策略在 candidateParam 存部门层级数字，updateElementTask 按非数组原样写回
       userTaskForm.value.candidateParam = +candidateParamStr;
       deptLevel.value = +candidateParamStr;
     } else if (
@@ -308,7 +311,6 @@ async function openProcessExpressionDialog() {
 }
 
 function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
-  // @ts-expect-error: modal helper exposes runtime methods outside static typing
   userTaskForm.value.candidateParam = [expression.expression];
   updateElementTask();
 }
@@ -316,7 +318,6 @@ function selectProcessExpression(expression: BpmProcessExpressionRespVO) {
 function handleFormUserChange(e: any) {
   if (e === 'PROCESS_START_USER_ID') {
     userTaskForm.value.candidateParam = [];
-    // @ts-expect-error: modal helper exposes runtime methods outside static typing
     userTaskForm.value.candidateStrategy = BpmCandidateStrategyEnum.START_USER;
   }
   updateElementTask();

@@ -16,11 +16,15 @@ const simpleDesign = ref<InstanceType<typeof SimpleModelDesign>>();
 /** 表单校验 */
 async function validate() {
   // 获取最新的流程数据
-  if (!processData.value) throw new Error('请设计流程');
+  if (!processData.value) {
+    throw new Error('请设计流程');
+  }
   if (modelData.value.type === BpmModelType.SIMPLE) {
     // 简易设计器校验
     const validateResult = await simpleDesign.value?.validateConfig();
-    if (!validateResult) throw new Error('请完善设计配置');
+    if (!validateResult) {
+      throw new Error('请完善设计配置');
+    }
   }
   return true;
 }

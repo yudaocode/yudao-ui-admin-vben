@@ -55,8 +55,9 @@ watch(
   () => props.type,
   () => {
     if (props.type) {
-      // @ts-expect-error: installed task component map is indexed dynamically
-      witchTaskComponent.value = installedComponent[props.type].component;
+      // PropertiesPanel 只在 isTaskCollapseItemShow 命中时渲染本组件，type 一定是 installedComponent 的键
+      const type = props.type as keyof typeof installedComponent;
+      witchTaskComponent.value = installedComponent[type].component;
     }
   },
   { immediate: true },

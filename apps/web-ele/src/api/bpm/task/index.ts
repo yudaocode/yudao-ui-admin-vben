@@ -203,9 +203,9 @@ export function createSignTask(data: BpmTaskSignCreateReqVO) {
   return requestClient.put<boolean>('/bpm/task/create-sign', data);
 }
 
-/** 减签任务（入参见后端 BpmTaskSignDeleteReqVO；沿用现有传参方式） */
-export function deleteSignTask(data: any) {
-  return requestClient.delete<boolean>('/bpm/task/delete-sign', data);
+/** 减签任务 */
+export function deleteSignTask(data: BpmTaskSignDeleteReqVO) {
+  return requestClient.delete<boolean>('/bpm/task/delete-sign', { data });
 }
 
 /** 抄送任务 */

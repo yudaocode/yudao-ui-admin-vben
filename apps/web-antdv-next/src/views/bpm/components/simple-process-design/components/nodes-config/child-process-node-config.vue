@@ -200,9 +200,13 @@ const childFormFieldOptions = ref<any[]>([]);
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'child';
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate().catch(() => false);
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
 
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
@@ -240,11 +244,16 @@ async function saveConfig() {
     if (configForm.value.timeoutEnable) {
       currentNode.value.childProcessSetting.timeoutSetting.type =
         configForm.value.timeoutType;
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+      if (
+        configForm.value.timeoutType ===
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+      ) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           getIsoTimeDuration();
       }
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
+      if (
+        configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+      ) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           configForm.value.dateTime;
       }
@@ -302,7 +311,10 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
         node.childProcessSetting.timeoutSetting.type ??
         BpmDelayTimerTypeEnum.FIXED_TIME_DURATION;
       // 固定时长
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+      if (
+        configForm.value.timeoutType ===
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+      ) {
         const strTimeDuration =
           node.childProcessSetting.timeoutSetting.timeExpression ?? '';
         const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
@@ -311,7 +323,9 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
         configForm.value.timeUnit = convertTimeUnit(parseTimeUnit);
       }
       // 固定日期时间
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
+      if (
+        configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+      ) {
         configForm.value.dateTime =
           node.childProcessSetting.timeoutSetting.timeExpression ?? '';
       }
@@ -356,7 +370,9 @@ async function loadFormInfo() {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
   );
-  if (!childInfo) return;
+  if (!childInfo) {
+    return;
+  }
 
   const formInfo = await getForm(childInfo.formId);
   childFormFieldOptions.value = [];
@@ -607,7 +623,8 @@ defineExpose({ showChildProcessNodeConfig });
         </FormItem>
         <FormItem
           v-if="
-            configForm.startUserType === BpmChildProcessStartUserTypeEnum.FROM_FORM
+            configForm.startUserType ===
+            BpmChildProcessStartUserTypeEnum.FROM_FORM
           "
           label="子流程发起人字段"
           name="startUserFormField"
@@ -621,7 +638,8 @@ defineExpose({ showChildProcessNodeConfig });
         </FormItem>
         <FormItem
           v-if="
-            configForm.startUserType === BpmChildProcessStartUserTypeEnum.FROM_FORM
+            configForm.startUserType ===
+            BpmChildProcessStartUserTypeEnum.FROM_FORM
           "
           label="当子流程发起人为空时"
           name="startUserEmptyType"
@@ -664,7 +682,10 @@ defineExpose({ showChildProcessNodeConfig });
             </RadioGroup>
           </FormItem>
           <FormItem
-            v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION"
+            v-if="
+              configForm.timeoutType ===
+              BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+            "
           >
             <Row :gutter="8">
               <Col>
@@ -692,7 +713,9 @@ defineExpose({ showChildProcessNodeConfig });
             </Row>
           </FormItem>
           <FormItem
-            v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
+            v-if="
+              configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+            "
             name="dateTime"
           >
             <Row :gutter="8">

@@ -66,7 +66,9 @@ const props = defineProps({
     default: undefined,
   },
 });
-const emits = defineEmits(['success']);
+const emits = defineEmits<{
+  success: [simpleModelNode: SimpleFlowNode];
+}>();
 const processData = inject('processData') as Ref;
 const loading = ref(false);
 const formFields = ref<string[]>([]);

@@ -8,7 +8,7 @@ import { DocAlert, Page } from '@vben/common-ui';
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getTaskManagerPage } from '#/api/bpm/task';
 import { router } from '#/router';
-import { TaskEvidence } from '#/views/bpm/processInstance/components';
+import { TaskEvidence } from '#/views/bpm/process-instance/components';
 
 import { useGridColumns, useGridFormSchema } from './data';
 

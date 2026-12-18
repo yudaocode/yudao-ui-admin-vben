@@ -115,9 +115,10 @@ function useButtonsSetting() {
   const btnDisplayNameBlurEvent = (index: number) => {
     btnDisplayNameEdit.value[index] = false;
     const buttonItem = buttonsSetting.value![index];
-    if (buttonItem)
+    if (buttonItem) {
       buttonItem.displayName =
         buttonItem.displayName || OPERATION_BUTTON_NAME.get(buttonItem.id)!;
+    }
   };
 
   // 设置 ref 引用的方法
@@ -470,7 +471,9 @@ onMounted(async () => {
       </RadioGroup>
     </FormItem>
     <FormItem
-      v-if="rejectHandlerType === BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK"
+      v-if="
+        rejectHandlerType === BpmUserTaskRejectHandlerTypeEnum.RETURN_USER_TASK
+      "
       name="returnNodeId"
       label="驳回节点"
     >
@@ -501,7 +504,10 @@ onMounted(async () => {
       </RadioGroup>
     </FormItem>
     <FormItem
-      v-if="assignEmptyHandlerType === BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER"
+      v-if="
+        assignEmptyHandlerType ===
+        BpmUserTaskAssignEmptyHandlerTypeEnum.ASSIGN_USER
+      "
       label="指定用户"
       name="assignEmptyHandlerUserIds"
     >

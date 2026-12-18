@@ -61,7 +61,9 @@ function handleCancel(row: BpmOALeaveRespVO) {
       });
     },
     async beforeClose(scope) {
-      if (!scope.isConfirm) return;
+      if (!scope.isConfirm) {
+        return;
+      }
       if (!scope.value) {
         message.error('请输入取消原因');
         return false;

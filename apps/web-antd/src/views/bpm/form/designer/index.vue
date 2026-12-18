@@ -104,7 +104,9 @@ async function loadFormConfig(id: number) {
 async function initializeDesigner() {
   const id = currentFormId.value;
   // 新增
-  if (props.type === 'create' && id === undefined) return;
+  if (props.type === 'create' && id === undefined) {
+    return;
+  }
   // 编辑、复制
   const formId = parseId(id);
   if (!formId) {

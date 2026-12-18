@@ -23,7 +23,7 @@ interface ListenerOptions {
   value?: string;
 }
 
-// 创建监听器实例
+/** 创建监听器实例 */
 export function createListenerObject(
   options: ListenerOptions,
   isTask: boolean,
@@ -79,7 +79,7 @@ export function createListenerObject(
   );
 }
 
-// 创建 监听器的注入字段 实例
+/** 创建 监听器的注入字段 实例 */
 export function createFieldObject(
   option: ListenerFieldOptions,
   prefix: string,
@@ -90,7 +90,7 @@ export function createFieldObject(
   return bpmnInstances().moddle.create(`${prefix}:Field`, fieldConfig);
 }
 
-// 创建脚本实例
+/** 创建脚本实例 */
 export function createScriptObject(options: ListenerOptions, prefix: string) {
   const { scriptType, scriptFormat, value, resource } = options;
   const scriptConfig =
@@ -100,7 +100,7 @@ export function createScriptObject(options: ListenerOptions, prefix: string) {
   return bpmnInstances().moddle.create(`${prefix}:Script`, scriptConfig);
 }
 
-// 更新元素扩展属性
+/** 更新元素扩展属性 */
 export function updateElementExtensions(element: any, extensionList: any[]) {
   const extensions = bpmnInstances().moddle.create('bpmn:ExtensionElements', {
     values: extensionList,
@@ -111,7 +111,7 @@ export function updateElementExtensions(element: any, extensionList: any[]) {
   });
 }
 
-// 创建一个id
+/** 创建一个id */
 export function uuid(
   length = 8,
   chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',

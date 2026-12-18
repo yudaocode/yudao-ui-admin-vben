@@ -56,7 +56,9 @@ function recursiveFindParentNode(
   findNode: SimpleFlowNode,
   nodeType: number,
 ) {
-  if (!findNode) return;
+  if (!findNode) {
+    return;
+  }
   if (findNode.type === BpmNodeTypeEnum.START_USER_NODE) {
     nodeList.push(findNode);
     return;

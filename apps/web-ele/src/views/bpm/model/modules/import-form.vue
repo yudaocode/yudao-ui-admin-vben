@@ -49,7 +49,9 @@ const [Modal, modalApi] = useVbenModal({
 });
 
 async function handleChange(uploadFile: UploadFile) {
-  if (!uploadFile.raw) return;
+  if (!uploadFile.raw) {
+    return;
+  }
   if (!uploadFile.name.toLowerCase().endsWith('.json')) {
     ElMessage.error('仅支持上传 JSON 格式的流程模型文件');
     resetFile();

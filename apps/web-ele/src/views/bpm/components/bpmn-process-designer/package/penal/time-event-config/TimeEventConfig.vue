@@ -32,15 +32,27 @@ const valid: Ref<boolean> = ref(false);
 const dateValue = ref();
 
 const placeholder = computed<string>(() => {
-  if (type.value === 'time') return '请输入时间';
-  if (type.value === 'duration') return '请输入持续时长';
-  if (type.value === 'cycle') return '请输入循环表达式';
+  if (type.value === 'time') {
+    return '请输入时间';
+  }
+  if (type.value === 'duration') {
+    return '请输入持续时长';
+  }
+  if (type.value === 'cycle') {
+    return '请输入循环表达式';
+  }
   return '';
 });
 const helpText = computed<string>(() => {
-  if (type.value === 'time') return '选择具体时间';
-  if (type.value === 'duration') return 'ISO 8601格式，如PT1H';
-  if (type.value === 'cycle') return 'CRON表达式或ISO 8601周期';
+  if (type.value === 'time') {
+    return '选择具体时间';
+  }
+  if (type.value === 'duration') {
+    return 'ISO 8601格式，如PT1H';
+  }
+  if (type.value === 'cycle') {
+    return 'CRON表达式或ISO 8601周期';
+  }
   return '';
 });
 const helpHtml = computed<string>(() => {
@@ -58,7 +70,7 @@ const helpHtml = computed<string>(() => {
   return '';
 });
 
-// 初始化和监听
+/** 初始化和监听 */
 function syncFromBusinessObject(): void {
   if (props.businessObject) {
     const timerDef = (props.businessObject.eventDefinitions || [])[0];
@@ -77,7 +89,7 @@ function syncFromBusinessObject(): void {
   }
 }
 
-// 切换类型
+/** 切换类型 */
 function setType(t: string) {
   type.value = t;
   condition.value = '';
@@ -165,24 +177,36 @@ const [HelpModal, helpModalApi] = useVbenModal({
   },
 });
 
-// 点击输入框时弹窗
+/** 点击输入框时弹窗 */
 function handleInputClick(): void {
-  if (type.value === 'time') dateModalApi.open();
-  if (type.value === 'duration') durationModalApi.open();
-  if (type.value === 'cycle') cycleModalApi.open();
+  if (type.value === 'time') {
+    dateModalApi.open();
+  }
+  if (type.value === 'duration') {
+    durationModalApi.open();
+  }
+  if (type.value === 'cycle') {
+    cycleModalApi.open();
+  }
 }
 
-// 同步到节点
+/** 同步到节点 */
 function updateNode(): void {
   const moddle = (window.bpmnInstances as any)?.moddle;
   const modeling = (window.bpmnInstances as any)?.modeling;
   const elementRegistry = (window.bpmnInstances as any)?.elementRegistry;
-  if (!moddle || !modeling || !elementRegistry) return;
+  if (!moddle || !modeling || !elementRegistry) {
+    return;
+  }
 
   // 获取元素
-  if (!props.businessObject || !props.businessObject.id) return;
+  if (!props.businessObject || !props.businessObject.id) {
+    return;
+  }
   const element = elementRegistry.get(props.businessObject.id);
-  if (!element) return;
+  if (!element) {
+    return;
+  }
 
   // 1. 复用原有 timerDef，或新建
   let timerDef =

@@ -45,7 +45,7 @@ import {
   ElTreeSelect,
 } from 'element-plus';
 
-import { ProcessExpressionSelectModal } from '#/views/bpm/processExpression/components';
+import { ProcessExpressionSelectModal } from '#/views/bpm/process-expression/components';
 
 import {
   APPROVE_METHODS,
@@ -76,12 +76,9 @@ import UserTaskListener from './modules/user-task-listener.vue';
 
 defineOptions({ name: 'UserTaskNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const emits = defineEmits<{
   findReturnTaskNodes: [nodeList: SimpleFlowNode[]];
@@ -136,7 +133,7 @@ const [ExpressionSelectModal, expressionSelectModalApi] = useVbenModal({
 });
 
 // 节点名称配置
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.USER_TASK_NODE);
 
@@ -262,7 +259,8 @@ function changeCandidateStrategy() {
   configForm.value.formUser = '';
   configForm.value.formDept = '';
   configForm.value.expression = '';
-  configForm.value.approveMethod = BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
+  configForm.value.approveMethod =
+    BpmUserTaskApproveMethodEnum.SEQUENTIAL_APPROVE;
 }
 
 function openExpressionSelect() {
@@ -275,8 +273,12 @@ function handleExpressionSelected(row: any) {
 
 /** 审批方式改变 */
 function approveMethodChanged() {
-  configForm.value.rejectHandlerType = BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS;
-  if (configForm.value.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
+  configForm.value.rejectHandlerType =
+    BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS;
+  if (
+    configForm.value.approveMethod ===
+    BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
+  ) {
     configForm.value.approveRatio = 100;
   }
   formRef.value?.clearValidate('approveRatio');
@@ -309,8 +311,12 @@ const nodeTypeName = computed(() => {
 
 /** 校验节点配置 */
 async function validateConfig() {
-  if (!formRef.value) return false;
-  if (!userTaskListenerRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
+  if (!userTaskListenerRef.value) {
+    return false;
+  }
 
   // 先进行表单验证，记录验证结果
   const userFormValid = await formRef.value.validate().catch(() => false);
@@ -329,7 +335,9 @@ async function validateConfig() {
   }
 
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
 
   return true;
 }
@@ -342,7 +350,8 @@ async function saveConfig() {
     currentNode.value.approveType = approveType.value;
     // 自动跳转仅对人工审批生效，切换为自动通过/拒绝时清除；原有的提醒/同意/拒绝配置保持不变
     if (
-      currentNode.value.timeoutHandler?.type === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
+      currentNode.value.timeoutHandler?.type ===
+      BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
     ) {
       currentNode.value.timeoutHandler = { enable: false };
     }
@@ -364,7 +373,10 @@ async function saveConfig() {
   currentNode.value.candidateParam = handleCandidateParam();
   // 设置审批方式
   currentNode.value.approveMethod = configForm.value.approveMethod;
-  if (configForm.value.approveMethod === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO) {
+  if (
+    configForm.value.approveMethod ===
+    BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
+  ) {
     currentNode.value.approveRatio = configForm.value.approveRatio;
   }
   // 设置拒绝处理
@@ -435,7 +447,9 @@ function showUserTaskNodeConfig(node: SimpleFlowNode) {
   nodeName.value = node.name;
   // 1 审批类型
   approveType.value =
-    node?.approveType === undefined ? BpmUserTaskApproveTypeEnum.USER : node.approveType;
+    node?.approveType === undefined
+      ? BpmUserTaskApproveTypeEnum.USER
+      : node.approveType;
   // 1.1 设置审批超时处理：先于非人工审批的提前返回，从节点回填，避免取消的草稿在切换为人工审批后复活
   configForm.value.timeoutHandlerEnable = node.timeoutHandler?.enable;
   if (node.timeoutHandler?.enable && node.timeoutHandler?.timeDuration) {
@@ -538,9 +552,10 @@ function useButtonsSetting() {
   const btnDisplayNameBlurEvent = (index: number) => {
     btnDisplayNameEdit.value[index] = false;
     const buttonItem = buttonsSetting.value![index];
-    if (buttonItem)
+    if (buttonItem) {
       buttonItem.displayName =
         buttonItem.displayName || OPERATION_BUTTON_NAME.get(buttonItem.id)!;
+    }
   };
 
   // 设置 ref 引用的方法
@@ -584,7 +599,10 @@ function useTimeoutHandler() {
 
   // 超时处理动作改变
   const timeoutHandlerTypeChanged = () => {
-    if (configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
+    if (
+      configForm.value.timeoutHandlerType ===
+      BpmUserTaskTimeoutHandlerTypeEnum.REMINDER
+    ) {
       configForm.value.maxRemindCount = 1; // 超时提醒次数，默认为1
     }
   };
@@ -627,7 +645,10 @@ function useTimeoutHandler() {
     if (!configForm.value.timeoutHandlerEnable) {
       return undefined;
     }
-    if (configForm.value.timeoutHandlerType !== BpmUserTaskTimeoutHandlerTypeEnum.REMINDER) {
+    if (
+      configForm.value.timeoutHandlerType !==
+      BpmUserTaskTimeoutHandlerTypeEnum.REMINDER
+    ) {
       return undefined;
     }
     return configForm.value.maxRemindCount;
@@ -673,7 +694,8 @@ function useTimeoutHandler() {
   const timeoutHandlerTypes = computed(() => {
     if (
       timeoutJumpSupported.value ||
-      configForm.value.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
+      configForm.value.timeoutHandlerType ===
+        BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
     ) {
       return SIMPLE_TIMEOUT_HANDLER_TYPES;
     }
@@ -775,7 +797,10 @@ defineExpose({ showUserTaskNodeConfig });
         </ElRadioButton>
       </ElRadioGroup>
     </div>
-    <ElTabs v-model="activeTabName" v-if="approveType === BpmUserTaskApproveTypeEnum.USER">
+    <ElTabs
+      v-model="activeTabName"
+      v-if="approveType === BpmUserTaskApproveTypeEnum.USER"
+    >
       <ElTabPane :label="`${nodeTypeName}人`" name="user">
         <div>
           <ElForm
@@ -996,7 +1021,8 @@ defineExpose({ showUserTaskNodeConfig });
                       </ElRadio>
                       <ElInputNumber
                         v-if="
-                          item.value === BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
+                          item.value ===
+                            BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO &&
                           configForm.approveMethod ===
                             BpmUserTaskApproveMethodEnum.APPROVE_BY_RATIO
                         "
@@ -1116,7 +1142,8 @@ defineExpose({ showUserTaskNodeConfig });
               <ElFormItem
                 v-if="
                   configForm.timeoutHandlerEnable &&
-                  configForm.timeoutHandlerType === BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
+                  configForm.timeoutHandlerType ===
+                    BpmUserTaskTimeoutHandlerTypeEnum.AUTO_JUMP
                 "
                 label="跳转节点"
                 prop="timeoutJumpNodeId"

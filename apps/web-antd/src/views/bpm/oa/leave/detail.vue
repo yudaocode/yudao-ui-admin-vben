@@ -36,7 +36,9 @@ const [Descriptions] = useDescription({
 /** 加载请假详情 */
 async function getDetailData() {
   const id = parseId(props.id || queryId.value);
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   try {
     loading.value = true;
     detailData.value = await getLeave(id);

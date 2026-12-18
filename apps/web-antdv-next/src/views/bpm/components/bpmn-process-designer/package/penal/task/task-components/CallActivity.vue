@@ -65,12 +65,12 @@ function initCallActivity() {
   bpmnElement.value = bpmnInstances().bpmnElement;
 
   // 初始化所有配置项
-  Object.keys(formData.value).forEach((key: string) => {
-    // @ts-expect-error: form state is updated through dynamic schema keys
-    formData.value[key] =
-      bpmnElement.value.businessObject[key] ??
-      formData.value[key as keyof FormData];
-  });
+  (Object.keys(formData.value) as Array<keyof FormData>).forEach(
+    <K extends keyof FormData>(key: K) => {
+      formData.value[key] =
+        bpmnElement.value.businessObject[key] ?? formData.value[key];
+    },
+  );
 
   otherExtensionList.value = []; // 其他扩展配置
   inVariableList.value.length = 0;
@@ -237,7 +237,9 @@ watch(
 
 /** 选择子流程, 更新 bpmn callActivity calledElement 和 processInstanceName 属性 */
 function handleChildProcessChange(key: any) {
-  if (!key) return;
+  if (!key) {
+    return;
+  }
   const selected = childProcessOptions.value.find((item) => item.key === key);
   if (selected) {
     formData.value.calledElement = selected.key;

@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { FormInstance, FormItemRule } from 'element-plus';
 
-import type { PropType } from 'vue';
-
 import type { BpmCategoryRespVO } from '#/api/bpm/category';
 import type { DeptSimpleRespVO } from '#/api/system/dept';
 import type { UserSimpleRespVO } from '#/api/system/user';
@@ -31,20 +29,11 @@ import { ImageUpload } from '#/components/upload';
 import { DeptSelectModal } from '#/views/system/dept/components';
 import { UserSelectModal } from '#/views/system/user/components';
 
-const props = defineProps({
-  categoryList: {
-    type: Array as PropType<BpmCategoryRespVO[]>,
-    required: true,
-  },
-  userList: {
-    type: Array as PropType<UserSimpleRespVO[]>,
-    required: true,
-  },
-  deptList: {
-    type: Array as PropType<DeptSimpleRespVO[]>,
-    required: true,
-  },
-});
+const props = defineProps<{
+  categoryList: BpmCategoryRespVO[];
+  userList: UserSimpleRespVO[];
+  deptList: DeptSimpleRespVO[];
+}>();
 
 const [UserSelectModalComp, userSelectModalApi] = useVbenModal({
   connectedComponent: UserSelectModal,

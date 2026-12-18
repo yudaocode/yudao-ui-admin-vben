@@ -28,7 +28,9 @@ function handleSuccess(data?: any) {
 
 /** 设计器配置校验 */
 async function validateConfig() {
-  if (!designerRef.value) return false;
+  if (!designerRef.value) {
+    return false;
+  }
   return await designerRef.value.validate();
 }
 

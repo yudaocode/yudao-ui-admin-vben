@@ -231,7 +231,8 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
       approveRatio: 100,
       rejectHandlerType: BpmUserTaskRejectHandlerTypeEnum.FINISH_PROCESS,
       returnApproveMode: BpmReturnApproveModeEnum.RESTART,
-      assignStartUserHandlerType: BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
+      assignStartUserHandlerType:
+        BpmUserTaskAssignStartUserHandlerTypeEnum.START_USER_AUDIT,
       returnNodeId: '',
       timeoutHandlerEnable: false,
       timeoutHandlerType: 1,
@@ -494,7 +495,9 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
         const paramArray = candidateParam.split('|');
         if (paramArray.length > 1) {
           configForm.value.formDept = paramArray[0];
-          if (paramArray[1]) configForm.value.deptLevel = +paramArray[1];
+          if (paramArray[1]) {
+            configForm.value.deptLevel = +paramArray[1];
+          }
         }
         break;
       }
@@ -510,7 +513,9 @@ export function useNodeForm(nodeType: BpmNodeTypeEnum) {
           configForm.value.deptIds = paramArray[0]
             ?.split(',')
             .map((item) => +item);
-          if (paramArray[1]) configForm.value.deptLevel = +paramArray[1];
+          if (paramArray[1]) {
+            configForm.value.deptLevel = +paramArray[1];
+          }
         }
         break;
       }
@@ -690,7 +695,10 @@ export function getConditionShowText(
   fieldOptions: Array<Record<string, any>>,
 ) {
   let showText: string | undefined;
-  if (conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION && conditionExpression) {
+  if (
+    conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION &&
+    conditionExpression
+  ) {
     showText = `表达式：${conditionExpression}`;
   }
   if (conditionType === BpmSimpleModeConditionTypeEnum.RULE) {

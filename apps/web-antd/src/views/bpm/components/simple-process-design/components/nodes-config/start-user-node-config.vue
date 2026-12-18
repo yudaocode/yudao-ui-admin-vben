@@ -28,12 +28,9 @@ import FieldsPermissionSetting from './modules/fields-permission-setting.vue';
 
 defineOptions({ name: 'StartUserNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const startUserIds = inject<Ref<any[]>>('startUserIds'); // 可发起流程的用户编号
 const startDeptIds = inject<Ref<any[]>>('startDeptIds'); // 可发起流程的部门编号

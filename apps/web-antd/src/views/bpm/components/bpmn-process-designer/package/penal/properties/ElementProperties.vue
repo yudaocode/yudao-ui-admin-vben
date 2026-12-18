@@ -39,7 +39,9 @@ const bpmnInstances = () => (window as any)?.bpmnInstances;
 
 function resetAttributesList() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
@@ -91,7 +93,9 @@ async function saveAttribute() {
 
   const { name, value } = propertyForm.value;
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
 
@@ -122,7 +126,9 @@ async function saveAttribute() {
 
 function updateElementExtensions(properties: any) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const extensions = instances.moddle.create('bpmn:ExtensionElements', {

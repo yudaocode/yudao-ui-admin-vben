@@ -8,18 +8,18 @@ import { getSubFieldPermission } from '../../../utils';
 
 defineOptions({ name: 'FieldsPermissionSetting' });
 
-const props = defineProps({
-  // 标题，为空时不展示
-  title: {
-    type: String,
-    default: '',
+const props = withDefaults(
+  defineProps<{
+    // 标题，为空时不展示
+    title?: string;
+    // 是否允许「可编辑」。例如说：抄送节点仅能查看
+    writable?: boolean;
+  }>(),
+  {
+    title: '',
+    writable: true,
   },
-  // 是否允许「可编辑」。例如说：抄送节点仅能查看
-  writable: {
-    type: Boolean,
-    default: true,
-  },
-});
+);
 
 const emit = defineEmits(['change']); // 用户修改权限后触发
 

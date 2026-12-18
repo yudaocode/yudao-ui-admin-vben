@@ -28,12 +28,9 @@ import FieldsPermissionSetting from './modules/fields-permission-setting.vue';
 
 defineOptions({ name: 'StartUserNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const startUserIds = inject<Ref<any[]>>('startUserIds'); // 可发起流程的用户编号
 const startDeptIds = inject<Ref<any[]>>('startDeptIds'); // 可发起流程的部门编号
@@ -41,7 +38,7 @@ const userOptions = inject<Ref<UserSimpleRespVO[]>>('userList');
 const deptOptions = inject<Ref<DeptSimpleRespVO[]>>('deptList');
 const currentNode = useWatchNode(props);
 // 节点名称
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.START_USER_NODE);
 const activeTabName = ref('user');

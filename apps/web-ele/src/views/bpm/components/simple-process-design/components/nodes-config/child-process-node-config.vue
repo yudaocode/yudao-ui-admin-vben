@@ -68,7 +68,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 // 当前节点
 const currentNode = useWatchNode(props);
 /** 节点名称配置 */
-// @ts-expect-error unused
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.CHILD_PROCESS_NODE);
 // 激活的 Tab 标签页
@@ -198,9 +198,13 @@ const childFormFieldOptions = ref<any[]>([]);
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'child';
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate().catch(() => false);
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
 
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
@@ -238,11 +242,16 @@ async function saveConfig() {
     if (configForm.value.timeoutEnable) {
       currentNode.value.childProcessSetting.timeoutSetting.type =
         configForm.value.timeoutType;
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+      if (
+        configForm.value.timeoutType ===
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+      ) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           getIsoTimeDuration();
       }
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
+      if (
+        configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+      ) {
         currentNode.value.childProcessSetting.timeoutSetting.timeExpression =
           configForm.value.dateTime;
       }
@@ -300,7 +309,10 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
         node.childProcessSetting.timeoutSetting.type ??
         BpmDelayTimerTypeEnum.FIXED_TIME_DURATION;
       // 固定时长
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+      if (
+        configForm.value.timeoutType ===
+        BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+      ) {
         const strTimeDuration =
           node.childProcessSetting.timeoutSetting.timeExpression ?? '';
         const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
@@ -309,7 +321,9 @@ function showChildProcessNodeConfig(node: SimpleFlowNode) {
         configForm.value.timeUnit = convertTimeUnit(parseTimeUnit);
       }
       // 固定日期时间
-      if (configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
+      if (
+        configForm.value.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+      ) {
         configForm.value.dateTime =
           node.childProcessSetting.timeoutSetting.timeExpression ?? '';
       }
@@ -354,7 +368,9 @@ async function loadFormInfo() {
   const childInfo = childProcessOptions.value.find(
     (option) => option.key === configForm.value.calledProcessDefinitionKey,
   );
-  if (!childInfo) return;
+  if (!childInfo) {
+    return;
+  }
 
   const formInfo = await getForm(childInfo.formId);
   childFormFieldOptions.value = [];
@@ -596,7 +612,8 @@ defineExpose({ showChildProcessNodeConfig });
         </ElFormItem>
         <ElFormItem
           v-if="
-            configForm.startUserType === BpmChildProcessStartUserTypeEnum.FROM_FORM
+            configForm.startUserType ===
+            BpmChildProcessStartUserTypeEnum.FROM_FORM
           "
           label="子流程发起人字段"
           prop="startUserFormField"
@@ -612,7 +629,8 @@ defineExpose({ showChildProcessNodeConfig });
         </ElFormItem>
         <ElFormItem
           v-if="
-            configForm.startUserType === BpmChildProcessStartUserTypeEnum.FROM_FORM
+            configForm.startUserType ===
+            BpmChildProcessStartUserTypeEnum.FROM_FORM
           "
           label="当子流程发起人为空时"
           prop="startUserEmptyType"
@@ -649,7 +667,10 @@ defineExpose({ showChildProcessNodeConfig });
             </ElRadioGroup>
           </ElFormItem>
           <ElFormItem
-            v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION"
+            v-if="
+              configForm.timeoutType ===
+              BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+            "
           >
             <div class="flex items-center gap-2">
               <span>当超过</span>
@@ -677,7 +698,9 @@ defineExpose({ showChildProcessNodeConfig });
             </div>
           </ElFormItem>
           <ElFormItem
-            v-if="configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME"
+            v-if="
+              configForm.timeoutType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME
+            "
             prop="dateTime"
           >
             <div class="flex items-center gap-2">

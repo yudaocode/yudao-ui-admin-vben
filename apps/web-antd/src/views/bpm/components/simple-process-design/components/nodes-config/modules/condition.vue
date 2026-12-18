@@ -42,15 +42,18 @@ defineOptions({
   name: 'Condition',
 });
 
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: false,
-    default: () => ({}),
+const props = withDefaults(
+  defineProps<{
+    modelValue?: Record<string, any>;
+  }>(),
+  {
+    modelValue: () => ({}),
   },
-});
+);
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits<{
+  'update:modelValue': [newValue: Record<string, any>];
+}>();
 
 const condition = computed({
   get() {
@@ -133,7 +136,9 @@ function addConditionGroup(conditions: any) {
 }
 
 async function validate() {
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   return await formRef.value.validate();
 }
 
@@ -334,7 +339,9 @@ defineExpose({ validate });
       </div>
     </FormItem>
     <FormItem
-      v-if="condition.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION"
+      v-if="
+        condition.conditionType === BpmSimpleModeConditionTypeEnum.EXPRESSION
+      "
       label="条件表达式"
       name="conditionExpression"
     >

@@ -18,7 +18,7 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { ProcessListenerSelectModal } from '#/views/bpm/processListener/components';
+import { ProcessListenerSelectModal } from '#/views/bpm/process-listener/components';
 
 import { createListenerObject, updateElementExtensions } from '../../utils';
 import ListenerFieldModal from './ListenerFieldModal.vue';
@@ -57,7 +57,9 @@ const bpmnInstances = () => (window as any)?.bpmnInstances;
 
 function resetListenersList() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
@@ -76,7 +78,7 @@ function resetListenersList() {
   );
 }
 
-// 打开 监听器详情 侧边栏
+/** 打开 监听器详情 侧边栏 */
 function openListenerForm(listener: any, index: number) {
   if (listener) {
     listenerForm.value = initListenerForm(listener);
@@ -102,14 +104,14 @@ function openListenerForm(listener: any, index: number) {
   });
 }
 
-// 打开监听器字段编辑弹窗
+/** 打开监听器字段编辑弹窗 */
 function openListenerFieldForm(field: any, index: number) {
   const data = field ? cloneDeep(field) : {};
   editingListenerFieldIndex.value = field ? index : -1;
   fieldModalApi.setData(data).open();
 }
 
-// 保存监听器注入字段
+/** 保存监听器注入字段 */
 async function saveListenerFiled(data: any) {
   if (editingListenerFieldIndex.value === -1) {
     fieldsListOfListener.value.push(data);
@@ -120,7 +122,7 @@ async function saveListenerFiled(data: any) {
   }
 }
 
-// 移除监听器字段
+/** 移除监听器字段 */
 function removeListenerField(index: number) {
   confirm({
     title: '提示',
@@ -131,14 +133,16 @@ function removeListenerField(index: number) {
   });
 }
 
-// 移除监听器
+/** 移除监听器 */
 function removeListener(index: number) {
   confirm({
     title: '提示',
     content: '确认移除该监听器吗？',
   }).then(() => {
     const instances = bpmnInstances();
-    if (!instances || !instances.bpmnElement) return;
+    if (!instances || !instances.bpmnElement) {
+      return;
+    }
     bpmnElementListeners.value.splice(index, 1);
     elementListenersList.value.splice(index, 1);
     updateElementExtensions(instances.bpmnElement, [
@@ -148,9 +152,11 @@ function removeListener(index: number) {
   });
 }
 
-// 保存监听器配置
+/** 保存监听器配置 */
 async function saveListenerConfig() {
-  if (!listenerFormRef.value) return;
+  if (!listenerFormRef.value) {
+    return;
+  }
   try {
     await listenerFormRef.value.validate();
   } catch {
@@ -163,7 +169,9 @@ async function saveListenerConfig() {
   );
 
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
 
@@ -282,14 +290,16 @@ const [ProcessListenerSelectModalComp, processListenerSelectModalApi] =
     destroyOnClose: true,
   });
 
-// 打开监听器弹窗
+/** 打开监听器弹窗 */
 async function openProcessListenerDialog() {
   processListenerSelectModalApi.setData({ type: 'execution' }).open();
 }
 
 function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const listenerForm = initListenerForm2(listener);

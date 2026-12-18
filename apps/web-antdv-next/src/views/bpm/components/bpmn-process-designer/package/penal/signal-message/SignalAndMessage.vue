@@ -20,7 +20,7 @@ const signalIdMap = ref();
 const editingIndex = ref(-1); // 正在编辑的索引，-1 表示新建
 const bpmnInstances = () => (window as any)?.bpmnInstances;
 
-// 生成规范化的ID
+/** 生成规范化的ID */
 function generateStandardId(type: string): string {
   const prefix = type === 'message' ? 'Message_' : 'Signal_';
   const timestamp = Date.now();
@@ -122,7 +122,7 @@ function handleConfirm(formData: { id: string; name: string }) {
   initDataList();
 }
 
-// 补充"编辑"、"移除"功能。相关 issue：https://github.com/YunaiV/yudao-cloud/issues/270
+/** 补充"编辑"、"移除"功能。相关 issue：https://github.com/YunaiV/yudao-cloud/issues/270 */
 function removeObject(type: any, row: any) {
   confirm({
     title: '提示',
@@ -142,10 +142,12 @@ function removeObject(type: any, row: any) {
   });
 }
 
-// 触发建模器更新以保存更改
+/** 触发建模器更新以保存更改 */
 function saveChanges() {
   const modeler = bpmnInstances().modeler;
-  if (!modeler) return;
+  if (!modeler) {
+    return;
+  }
 
   try {
     // 获取 canvas，通过它来触发图表的重新渲染

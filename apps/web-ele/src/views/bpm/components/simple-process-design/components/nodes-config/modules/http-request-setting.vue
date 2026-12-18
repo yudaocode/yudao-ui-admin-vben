@@ -19,20 +19,11 @@ import HttpRequestParamSetting from './http-request-param-setting.vue';
 
 defineOptions({ name: 'HttpRequestSetting' });
 
-const props = defineProps({
-  setting: {
-    type: Object,
-    required: true,
-  },
-  responseEnable: {
-    type: Boolean,
-    required: true,
-  },
-  formItemPrefix: {
-    type: String,
-    required: true,
-  },
-});
+const props = defineProps<{
+  setting: Record<string, any>;
+  responseEnable: boolean;
+  formItemPrefix: string;
+}>();
 
 const emits = defineEmits(['update:setting']);
 
@@ -45,8 +36,7 @@ watch(
   },
 );
 
-/** 流程表单字段 */
-const formFields = useFormFields();
+const formFields = useFormFields(); // 流程表单字段
 
 /** 添加 HTTP 请求返回值设置项 */
 function addHttpResponseSetting(responseSetting: Record<string, string>[]) {

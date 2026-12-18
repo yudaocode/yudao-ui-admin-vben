@@ -39,7 +39,9 @@ function getRootElements() {
 /** 读取事件引用的消息/信号，以及可选择的消息/信号 */
 function resetEventRef() {
   const eventDefinition = getEventDefinition();
-  if (!eventDefinition) return;
+  if (!eventDefinition) {
+    return;
+  }
   isMessage.value = eventDefinition.$type === 'bpmn:MessageEventDefinition';
   const refElement = isMessage.value
     ? eventDefinition.messageRef

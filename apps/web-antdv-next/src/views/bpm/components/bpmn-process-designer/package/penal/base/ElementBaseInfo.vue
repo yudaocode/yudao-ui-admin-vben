@@ -60,7 +60,9 @@ function resetBaseInfo() {
 
 function handleKeyUpdate(value: any) {
   // 校验 value 的值，只有 XML NCName 通过的情况下，才进行赋值。否则，会导致流程图报错，无法绘制的问题
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   if (!/[a-z_][-\w.$]*/i.test(value)) {
     // console.log('key 不满足 XML NCName 规则，所以不进行赋值');
     return;
@@ -79,7 +81,9 @@ function handleKeyUpdate(value: any) {
 
 function handleNameUpdate(value: any) {
   // console.log(elementBaseInfo, 'elementBaseInfo');
-  if (!value) return;
+  if (!value) {
+    return;
+  }
   if (elementBaseInfo.value) {
     elementBaseInfo.value.name = value;
   }
@@ -100,7 +104,9 @@ function updateBaseInfo(key: string) {
   const attrObj: Record<string, any> = Object.create(null);
 
   // 安全检查
-  if (!elementBaseInfo.value || !bpmnElement.value) return;
+  if (!elementBaseInfo.value || !bpmnElement.value) {
+    return;
+  }
 
   // console.log(attrObj, 'attrObj')
   attrObj[key] = elementBaseInfo.value[key];

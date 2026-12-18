@@ -30,12 +30,9 @@ import { convertTimeUnit } from '../../utils';
 
 defineOptions({ name: 'DelayTimerNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 // 当前节点
 const currentNode = useWatchNode(props);
@@ -72,7 +69,9 @@ const configForm = ref({
 /** 获取显示文本 */
 function getShowText(): string {
   let showText = '';
-  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+  if (
+    configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+  ) {
     showText = `延迟${configForm.value.timeDuration}${TIME_UNIT_TYPES?.find((item) => item.value === configForm.value.timeUnit)?.label}`;
   }
   if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_DATE_TIME) {
@@ -98,14 +97,22 @@ function getIsoTimeDuration() {
 
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate();
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
   currentNode.value.name = nodeName.value!;
   currentNode.value.showText = showText;
-  if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+  if (
+    configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+  ) {
     currentNode.value.delaySetting = {
       delayType: configForm.value.delayType,
       delayTime: getIsoTimeDuration(),
@@ -132,7 +139,9 @@ function openDrawer(node: SimpleFlowNode) {
   if (node.delaySetting) {
     configForm.value.delayType = node.delaySetting.delayType;
     // 固定时长
-    if (configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION) {
+    if (
+      configForm.value.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+    ) {
       const strTimeDuration = node.delaySetting.delayTime;
       const parseTime = strTimeDuration.match(/\d+/)?.[0] ?? '';
       const parseTimeUnit = strTimeDuration.slice(-1);
@@ -194,7 +203,9 @@ defineExpose({ openDrawer });
           </RadioGroup>
         </FormItem>
         <FormItem
-          v-if="configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION"
+          v-if="
+            configForm.delayType === BpmDelayTimerTypeEnum.FIXED_TIME_DURATION
+          "
         >
           <Row :gutter="8">
             <Col>

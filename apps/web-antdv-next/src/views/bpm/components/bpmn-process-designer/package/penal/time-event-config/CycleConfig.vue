@@ -175,7 +175,9 @@ watch(durationCustom, updateDurationStr, { deep: true });
 watch(
   () => props.value,
   (val) => {
-    if (!val) return;
+    if (!val) {
+      return;
+    }
     // 自动检测格式：以R开头的是ISO 8601格式，否则是CRON表达式
     if (val.startsWith('R')) {
       tab.value = 'iso';

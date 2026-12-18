@@ -11,7 +11,8 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: 'process-instance/detail',
-        component: () => import('#/views/bpm/processInstance/detail/index.vue'),
+        component: () =>
+          import('#/views/bpm/process-instance/detail/index.vue'),
         name: 'BpmProcessInstanceDetail',
         meta: {
           title: '流程详情',
@@ -82,7 +83,8 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'process-instance/report',
-        component: () => import('#/views/bpm/processInstance/report/index.vue'),
+        component: () =>
+          import('#/views/bpm/process-instance/report/index.vue'),
         name: 'BpmProcessInstanceReport',
         meta: {
           title: '数据报表',

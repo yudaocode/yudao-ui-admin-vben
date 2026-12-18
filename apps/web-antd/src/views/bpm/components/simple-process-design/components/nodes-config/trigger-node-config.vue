@@ -59,12 +59,9 @@ defineOptions({
   name: 'TriggerNodeConfig',
 });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const { proxy } = getCurrentInstance() as any;
 
@@ -81,7 +78,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 // 当前节点
 const currentNode = useWatchNode(props);
 // 节点名称
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.TRIGGER_NODE);
 // 触发器表单配置
@@ -265,7 +262,9 @@ function showConditionText(formSetting: FormTriggerSetting) {
 
 /** 添加修改字段设置项 */
 function addFormFieldSetting(formSetting: FormTriggerSetting) {
-  if (!formSetting) return;
+  if (!formSetting) {
+    return;
+  }
   if (!formSetting.updateFormFields) {
     formSetting.updateFormFields = {};
   }
@@ -278,7 +277,9 @@ function updateFormFieldKey(
   oldKey: string,
   newKey: SelectValue,
 ) {
-  if (!formSetting?.updateFormFields || !newKey) return;
+  if (!formSetting?.updateFormFields || !newKey) {
+    return;
+  }
   const value = formSetting.updateFormFields[oldKey];
   Reflect.deleteProperty(formSetting.updateFormFields, oldKey);
   formSetting.updateFormFields[String(newKey)] = value;
@@ -286,17 +287,25 @@ function updateFormFieldKey(
 
 /** 删除修改字段设置项 */
 function deleteFormFieldSetting(formSetting: FormTriggerSetting, key: string) {
-  if (!formSetting?.updateFormFields) return;
+  if (!formSetting?.updateFormFields) {
+    return;
+  }
   Reflect.deleteProperty(formSetting.updateFormFields, key);
 }
 
 /** 保存配置 */
 async function saveConfig() {
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate();
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
   currentNode.value.name = nodeName.value!;
   currentNode.value.showText = showText;
   switch (configForm.value.type) {
@@ -455,7 +464,9 @@ defineExpose({ showTriggerNodeConfig });
         >
           <HttpRequestSetting
             v-model:setting="configForm.httpRequestSetting"
-            :response-enable="configForm.type === BpmTriggerTypeEnum.HTTP_REQUEST"
+            :response-enable="
+              configForm.type === BpmTriggerTypeEnum.HTTP_REQUEST
+            "
             form-item-prefix="httpRequestSetting"
           />
         </div>

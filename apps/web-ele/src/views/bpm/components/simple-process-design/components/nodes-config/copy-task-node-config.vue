@@ -43,12 +43,9 @@ import FieldsPermissionSetting from './modules/fields-permission-setting.vue';
 
 defineOptions({ name: 'CopyTaskNodeConfig' });
 
-const props = defineProps({
-  flowNode: {
-    type: Object as () => SimpleFlowNode,
-    required: true,
-  },
-});
+const props = defineProps<{
+  flowNode: SimpleFlowNode;
+}>();
 
 const deptLevelLabel = computed(() => {
   let label = '部门负责人来源';
@@ -81,7 +78,7 @@ const [Drawer, drawerApi] = useVbenDrawer({
 const currentNode = useWatchNode(props);
 
 // 节点名称
-// @ts-expect-error: composable typing does not preserve this node schema exactly
+// @ts-expect-error inputRef 只由模板 ref="inputRef" 绑定，供 useNodeName 显示输入框后聚焦；vue-tsc 不把字符串 ref 计为读取
 const { nodeName, showInput, clickIcon, changeNodeName, inputRef } =
   useNodeName(BpmNodeTypeEnum.COPY_TASK_NODE);
 
@@ -168,11 +165,17 @@ function changeCandidateStrategy() {
 /** 保存配置 */
 async function saveConfig() {
   activeTabName.value = 'user';
-  if (!formRef.value) return false;
+  if (!formRef.value) {
+    return false;
+  }
   const valid = await formRef.value.validate();
-  if (!valid) return false;
+  if (!valid) {
+    return false;
+  }
   const showText = getShowText();
-  if (!showText) return false;
+  if (!showText) {
+    return false;
+  }
   currentNode.value.name = nodeName.value!;
   currentNode.value.candidateParam = handleCandidateParam();
   currentNode.value.candidateStrategy = configForm.value.candidateStrategy;

@@ -60,7 +60,9 @@ function handleCancel(row: BpmOALeaveRespVO) {
     },
     modelPropName: 'modelValue',
     async beforeClose(scope) {
-      if (!scope.isConfirm) return;
+      if (!scope.isConfirm) {
+        return;
+      }
       if (!scope.value) {
         ElMessage.error('请输入取消原因');
         return false;

@@ -10,7 +10,7 @@ import { cloneDeep } from '@vben/utils';
 import { Button, Divider, Form, FormItem, Input, Select } from 'antdv-next';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { ProcessListenerSelectModal } from '#/views/bpm/processListener/components';
+import { ProcessListenerSelectModal } from '#/views/bpm/process-listener/components';
 
 import { createListenerObject, updateElementExtensions } from '../../utils';
 import ListenerFieldModal from './ListenerFieldModal.vue';
@@ -50,7 +50,9 @@ const bpmnInstances = () => (window as any)?.bpmnInstances;
 
 function resetListenersList() {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   // 直接使用原始BPMN元素，避免Vue响应式代理问题
   const bpmnElement = instances.bpmnElement;
@@ -100,7 +102,9 @@ function removeListener(_: any, index: number) {
     content: '确认移除该监听器吗？',
   }).then(() => {
     const instances = bpmnInstances();
-    if (!instances || !instances.bpmnElement) return;
+    if (!instances || !instances.bpmnElement) {
+      return;
+    }
 
     bpmnElementListeners.value.splice(index, 1);
     elementListenersList.value.splice(index, 1);
@@ -112,7 +116,9 @@ function removeListener(_: any, index: number) {
 }
 
 async function saveListenerConfig() {
-  if (!listenerFormRef.value) return;
+  if (!listenerFormRef.value) {
+    return;
+  }
   try {
     await listenerFormRef.value.validate();
   } catch {
@@ -120,7 +126,9 @@ async function saveListenerConfig() {
   }
 
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const listenerObject = createListenerObject(listenerForm.value, true, prefix);
@@ -222,7 +230,9 @@ async function openProcessListenerDialog() {
 
 function selectProcessListener(listener: any) {
   const instances = bpmnInstances();
-  if (!instances || !instances.bpmnElement) return;
+  if (!instances || !instances.bpmnElement) {
+    return;
+  }
 
   const bpmnElement = instances.bpmnElement;
   const listenerForm = initListenerForm2(listener);

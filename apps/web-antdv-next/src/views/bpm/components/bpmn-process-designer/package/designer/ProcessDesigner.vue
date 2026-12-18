@@ -22,7 +22,7 @@ import {
 
 import { Button, message, Modal, Space, Tooltip } from 'antdv-next';
 // 模拟流转流程
-// @ts-expect-error: token simulation package does not ship compatible types
+// @ts-expect-error bpmn-js-token-simulation 包内没有类型声明，项目也未安装对应 @types
 import tokenSimulation from 'bpmn-js-token-simulation';
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 // 代码高亮插件
@@ -132,8 +132,6 @@ const emit = defineEmits([
   'element-click',
 ]);
 
-// @ts-expect-error: file input ref is set imperatively by the template
-const bpmnCanvas = ref();
 const refFile = ref();
 
 /**
@@ -243,7 +241,9 @@ const moddleExtensions = computed(() => {
 // console.log(additionalModules, 'additionalModules()');
 // console.log(moddleExtensions, 'moddleExtensions()');
 const initBpmnModeler = () => {
-  if (bpmnModeler) return;
+  if (bpmnModeler) {
+    return;
+  }
   const data: any = document.querySelector('#bpmnCanvas');
   if (!data) {
     return;
@@ -346,7 +346,7 @@ const createNewDiagram = async (xml: any) => {
   }
 };
 
-// 下载流程图到本地
+/** 下载流程图到本地 */
 async function downloadProcess(type: string) {
   try {
     // 按需要类型创建文件并下载
@@ -382,7 +382,7 @@ async function downloadProcess(type: string) {
   }
 }
 
-// 根据所需类型进行转码并返回下载地址
+/** 根据所需类型进行转码并返回下载地址 */
 function setEncoded(type: string, data: string) {
   const filename = 'diagram';
   const encodedData = encodeURIComponent(data);
@@ -395,7 +395,7 @@ function setEncoded(type: string, data: string) {
   };
 }
 
-// 加载本地文件
+/** 加载本地文件 */
 async function importLocalFile() {
   const file = refFile.value.files[0];
   if (!file) {
@@ -519,7 +519,9 @@ onMounted(() => {
 
 /** 卸载 */
 onBeforeUnmount(() => {
-  if (bpmnModeler) bpmnModeler.destroy();
+  if (bpmnModeler) {
+    bpmnModeler.destroy();
+  }
   emit('destroy', bpmnModeler);
   bpmnModeler = null;
 });
@@ -673,7 +675,6 @@ onBeforeUnmount(() => {
     <div class="my-process-designer__container">
       <div
         class="my-process-designer__canvas"
-        ref="bpmnCanvas"
         id="bpmnCanvas"
         style="width: 1680px; height: 800px"
       ></div>

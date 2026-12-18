@@ -17,7 +17,9 @@ export function getDefaultConditionNodeName(
   index: number,
   defaultFlow: boolean | undefined,
 ): string {
-  if (defaultFlow) return '其它情况';
+  if (defaultFlow) {
+    return '其它情况';
+  }
   return `条件${index + 1}`;
 }
 
@@ -26,20 +28,30 @@ export function getDefaultInclusiveConditionNodeName(
   index: number,
   defaultFlow: boolean | undefined,
 ): string {
-  if (defaultFlow) return '其它情况';
+  if (defaultFlow) {
+    return '其它情况';
+  }
   return `包容条件${index + 1}`;
 }
 
 /** 转换时间单位字符串为枚举值 */
 export function convertTimeUnit(strTimeUnit: string) {
-  if (strTimeUnit === 'M') return TimeUnitType.MINUTE;
-  if (strTimeUnit === 'H') return TimeUnitType.HOUR;
-  if (strTimeUnit === 'D') return TimeUnitType.DAY;
+  if (strTimeUnit === 'M') {
+    return TimeUnitType.MINUTE;
+  }
+  if (strTimeUnit === 'H') {
+    return TimeUnitType.HOUR;
+  }
+  if (strTimeUnit === 'D') {
+    return TimeUnitType.DAY;
+  }
   return TimeUnitType.HOUR;
 }
 
 /** 根据审批类型获取对应的文本描述 */
-export function getApproveTypeText(approveType: BpmUserTaskApproveTypeEnum): string {
+export function getApproveTypeText(
+  approveType: BpmUserTaskApproveTypeEnum,
+): string {
   let approveTypeText = '';
   APPROVE_TYPE.forEach((item) => {
     if (item.value === approveType) {
@@ -107,7 +119,9 @@ export function applySubFormsPermission(
   rules: Array<Record<string, any>>,
   fieldsPermission?: Record<string, string>,
 ) {
-  if (!fieldsPermission) return;
+  if (!fieldsPermission) {
+    return;
+  }
   rules.forEach((rule) => {
     if (isSubForm(rule) && rule.field) {
       applySubFormPermission(rule, fieldsPermission);
@@ -168,7 +182,9 @@ function updateTableFormColumns(rule: Record<string, any>) {
   const hiddenRules: Array<Record<string, any>> = [];
   const columns = rule.props.columns.filter((column: Record<string, any>) => {
     const items = collectFieldRules(column.rule);
-    if (items.length === 0) return true;
+    if (items.length === 0) {
+      return true;
+    }
     if (items.every((item) => item.hidden)) {
       hiddenRules.push(...items);
       return false;

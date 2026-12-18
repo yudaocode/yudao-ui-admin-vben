@@ -19,22 +19,17 @@ import { useFormFieldsAndStartUser } from '../../../helpers';
 
 defineOptions({ name: 'HttpRequestParamSetting' });
 
-const props = defineProps({
-  header: {
-    type: Array as () => HttpRequestParam[],
-    required: false,
-    default: () => [],
+const props = withDefaults(
+  defineProps<{
+    header?: HttpRequestParam[];
+    body?: HttpRequestParam[];
+    bind: string;
+  }>(),
+  {
+    header: () => [],
+    body: () => [],
   },
-  body: {
-    type: Array as () => HttpRequestParam[],
-    required: false,
-    default: () => [],
-  },
-  bind: {
-    type: String,
-    required: true,
-  },
-});
+);
 
 // 流程表单字段，发起人字段
 const formFieldOptions = useFormFieldsAndStartUser();
