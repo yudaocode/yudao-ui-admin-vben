@@ -15,7 +15,7 @@ import { ElButton } from 'element-plus';
 
 import { z } from '#/adapter/form';
 import { generateAutoCode } from '#/api/mes/md/auto-code/record';
-import { MdWorkshopSelect } from '#/views/mes/md/workstation/components';
+import { MdWorkshopSelect } from '#/views/mes/md/workstation/workshop/components';
 
 import { DvMachineryTypeSelect } from './type/components';
 

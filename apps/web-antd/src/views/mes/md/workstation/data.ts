@@ -20,7 +20,7 @@ import { getSimpleWarehouseAreaList } from '#/api/mes/wm/warehouse/area';
 import { getSimpleWarehouseLocationList } from '#/api/mes/wm/warehouse/location';
 import { ProProcessSelect } from '#/views/mes/pro/process/components';
 
-import { MdWorkshopSelect } from './components';
+import { MdWorkshopSelect } from './workshop/components';
 
 /** 表单类型 */
 export type FormType = 'create' | 'detail' | 'update';
