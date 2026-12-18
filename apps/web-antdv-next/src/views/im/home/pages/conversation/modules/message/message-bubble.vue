@@ -37,8 +37,7 @@ defineOptions({ name: 'ImMessageBubble' });
 
 const props = defineProps<{
   content: string; // 消息 content（JSON 字符串）
-  /** TEXT 气泡的 @ mention 候选名字；不传则文本里的 @xxx 退化为普通文本 */
-  mentions?: MentionCandidate[];
+  mentions?: MentionCandidate[]; // TEXT 气泡的 @ mention 候选名字；不传则文本里的 @xxx 退化为普通文本
   selfSend?: boolean; // 是否自己发送，影响气泡配色（绿底 vs 灰底）
   type: number; // 内容类型，对齐 ImContentType
   uploadProgress?: null | number; // 媒体上传进度（0-100）；非 null 即视为上传中，渲染遮罩 / 进度条
