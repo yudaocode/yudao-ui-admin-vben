@@ -57,7 +57,9 @@ async function resolveItemById(id: number | undefined) {
     selectedItem.value = undefined;
     return;
   }
-  if (selectedItem.value?.id === id) return;
+  if (selectedItem.value?.id === id) {
+    return;
+  }
   selectedItem.value = await getManagerGroup(id);
 }
 
@@ -72,7 +74,9 @@ function clearSelected() {
 
 /** 打开群选择弹窗 */
 function handleClick(event: MouseEvent) {
-  if (props.disabled) return;
+  if (props.disabled) {
+    return;
+  }
   const target = event.target as HTMLElement;
   if (showClear.value && target.closest('.ant-input-suffix')) {
     event.stopPropagation();
@@ -87,7 +91,9 @@ function handleClick(event: MouseEvent) {
 /** 弹窗选中回调 */
 function handleSelected(rows: ImGroupManagerRespVO[]) {
   const item = rows[0];
-  if (!item) return;
+  if (!item) {
+    return;
+  }
   selectedItem.value = item;
   emit('update:modelValue', item.id);
   emit('change', item);

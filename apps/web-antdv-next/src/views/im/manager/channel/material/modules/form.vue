@@ -43,7 +43,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
   async onConfirm() {
     // 校验表单
     const { valid } = await formApi.validate();
-    if (!valid) return;
+    if (!valid) {
+      return;
+    }
     modalApi.lock();
     try {
       const data = (await formApi.getValues()) as ImChannelMaterialSaveReqVO;
@@ -65,7 +67,9 @@ const [Modal, modalApi] = useVbenModal<{ id?: number }>({
     }
     const data = modalApi.getData();
     await formApi.setValues({ type: 1 });
-    if (!data || !data.id) return;
+    if (!data || !data.id) {
+      return;
+    }
     modalApi.lock();
     try {
       formData.value = await getManagerChannelMaterial(data.id);

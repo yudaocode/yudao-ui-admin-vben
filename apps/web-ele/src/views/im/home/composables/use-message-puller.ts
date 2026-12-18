@@ -330,7 +330,9 @@ export const useMessagePuller = () => {
 
   /** 执行一次全量增量拉取（重入安全：进行中再次调用复用同一个 promise） */
   const pullOnce = (): Promise<void> => {
-    if (pullPromise) return pullPromise;
+    if (pullPromise) {
+      return pullPromise;
+    }
     const abortController = new AbortController();
     pullAbortController = abortController;
     // 本轮 pull 仍持有当前 AbortController，且未被显式取消
@@ -340,7 +342,9 @@ export const useMessagePuller = () => {
     pullPromise = (async () => {
       try {
         // 旧 puller 在 cancelPull 未触发的异常路径上再进来时，先于任何副作用退出
-        if (!isCurrentPull()) return;
+        if (!isCurrentPull()) {
+          return;
+        }
         const db = await initDb();
         conversationStore.loading = true;
         let messagePullSucceeded = false;
@@ -368,7 +372,9 @@ export const useMessagePuller = () => {
           ]);
           messagePullSucceeded = true;
         } catch (error) {
-          if (isAbortError(error)) return;
+          if (isAbortError(error)) {
+            return;
+          }
           console.error('[IM] 拉取离线消息失败:', error);
         } finally {
           // 仍属本轮才复位 loading，避免旧轮覆盖新一轮状态
@@ -378,8 +384,12 @@ export const useMessagePuller = () => {
         }
 
         // 主动取消后跳过 flushBuffer / 排序 / 已读位置补齐
-        if (!isCurrentPull()) return;
-        if (!messagePullSucceeded) return;
+        if (!isCurrentPull()) {
+          return;
+        }
+        if (!messagePullSucceeded) {
+          return;
+        }
 
         // 回放 WebSocket 在 loading 期间收到的缓冲消息
         const buffered = wsStore.flushBuffer();
@@ -405,7 +415,9 @@ export const useMessagePuller = () => {
             console.warn('[IM] 缓冲消息回放持久化失败', result.reason);
           }
         }
-        if (!isCurrentPull()) return;
+        if (!isCurrentPull()) {
+          return;
+        }
 
         // pull + replay 都完成后再排序，避免回放消息打乱顺序
         conversationStore.sortConversationList();
@@ -424,7 +436,9 @@ export const useMessagePuller = () => {
               active.targetId,
               abortController.signal,
             );
-            if (!isCurrentPull()) return;
+            if (!isCurrentPull()) {
+              return;
+            }
             messageStore.updatePrivateReadMaxId(active.targetId, maxReadId);
             if (maxReadId) {
               await messageStore.applyMessageReadReceipt(
@@ -437,7 +451,9 @@ export const useMessagePuller = () => {
               );
             }
           } catch (error) {
-            if (isAbortError(error)) return;
+            if (isAbortError(error)) {
+              return;
+            }
             console.warn('[IM] 拉取对方已读位置失败', error);
           }
         }

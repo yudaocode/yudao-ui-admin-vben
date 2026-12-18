@@ -105,7 +105,9 @@ watch(
   async (id) => {
     full.value = props.user;
     editingRemark.value = false;
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     const data = (await getSimpleUser(id)) as User;
     full.value = { ...props.user, ...data };
   },
@@ -114,7 +116,9 @@ watch(
 
 /** 备注行点击：进编辑态 + 把当前备注灌进输入框，下一帧把焦点 / 全选交给 el-input */
 async function handleRowClick() {
-  if (editingRemark.value) return;
+  if (editingRemark.value) {
+    return;
+  }
   remarkInput.value = props.displayName || '';
   editingRemark.value = true;
   await nextTick();
@@ -129,7 +133,9 @@ async function handleRowClick() {
  * 3. 落库成功 / 失败都在组件内自闭：成功抛 saved 让父级同步本地副本，失败留编辑态外的展示值不动
  */
 async function saveRemark() {
-  if (!editingRemark.value) return;
+  if (!editingRemark.value) {
+    return;
+  }
   const userId = props.user?.id;
   if (!userId) {
     editingRemark.value = false;
@@ -137,7 +143,9 @@ async function saveRemark() {
   }
   const next = remarkInput.value.trim();
   editingRemark.value = false;
-  if (next === (props.displayName || '')) return;
+  if (next === (props.displayName || '')) {
+    return;
+  }
   await friendStore.setFriendDisplayName(userId, next);
   ElMessage.success('已更新备注');
   emit('saved', next);
@@ -149,7 +157,9 @@ function cancelEditRemark() {
 
 /** 发消息：导航 / 关浮层这些"业务侧"动作交给父级，本组件只负责通知 */
 function handleChat() {
-  if (!props.user) return;
+  if (!props.user) {
+    return;
+  }
   emit('chat', props.user);
 }
 
@@ -165,15 +175,21 @@ const friendAddDialogRef = ref<InstanceType<typeof FriendAddDialog>>(); // 加�
 const recommendDialogRef = ref<InstanceType<typeof RecommendCardDialog>>(); // 推荐名片弹窗 ref：handleRecommend 调用 open({ target }) 打开
 /** 把他推荐给朋友：弹 RecommendCardDialog 选目标会话 */
 function handleRecommend() {
-  if (!props.user?.id) return;
+  if (!props.user?.id) {
+    return;
+  }
   const target = toUserCardTarget(full.value);
-  if (!target) return;
+  if (!target) {
+    return;
+  }
   recommendDialogRef.value?.open({ target });
 }
 
 /** 加为好友：弹 FriendAddDialog（带预填用户），让用户填申请理由 + 备注后再发申请 */
 function handleAddFriend() {
-  if (!props.user?.id) return;
+  if (!props.user?.id) {
+    return;
+  }
   const presetUser: UserSimpleRespVO = {
     id: props.user.id,
     nickname: props.user.nickname,
@@ -191,7 +207,9 @@ function handleAddFriend() {
 
 /** 加入黑名单：confirm → friendStore.blockFriend；后端 FRIEND_BLOCK 推到时由 dispatcher 同步多端 */
 async function handleBlock() {
-  if (!props.user?.id) return;
+  if (!props.user?.id) {
+    return;
+  }
   const target = props.user;
   try {
     await confirm(
@@ -208,14 +226,18 @@ async function handleBlock() {
 /** 移出黑名单：操作温和不弹 confirm；后端 FRIEND_UNBLOCK 推到时由 dispatcher 同步多端 */
 async function handleUnblock() {
   const targetId = props.user?.id;
-  if (!targetId) return;
+  if (!targetId) {
+    return;
+  }
   await friendStore.unblockFriend(targetId);
   ElMessage.success('已移出黑名单');
 }
 
 /** 删除联系人：弹自定义确认（含「同时清空聊天记录」选项）→ friendStore.deleteFriend → 通知父级关浮层 / 清选中 */
 async function handleDeleteFriend() {
-  if (!props.user?.id) return;
+  if (!props.user?.id) {
+    return;
+  }
   const target = props.user;
   const clearConversation = ref(true);
   try {
@@ -398,7 +420,9 @@ async function handleDeleteFriend() {
             来源
           </span>
           <span class="flex-1 min-w-0 truncate text-[var(--ant-color-text)]">
-            {{ getDictLabel(DICT_TYPE.IM_FRIEND_ADD_SOURCE, friendInfo.addSource) }}
+            {{
+              getDictLabel(DICT_TYPE.IM_FRIEND_ADD_SOURCE, friendInfo.addSource)
+            }}
           </span>
         </div>
         <div

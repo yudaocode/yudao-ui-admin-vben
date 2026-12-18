@@ -103,7 +103,9 @@ function applyEditorUiState(editor: HTMLDivElement) {
 /** 用户编辑入口的统一收尾：UI 状态同步 + 草稿写回 store（列表立即出 [草稿] 前缀） */
 function syncEditorState() {
   const editor = editorRef.value;
-  if (!editor) return;
+  if (!editor) {
+    return;
+  }
   applyEditorUiState(editor);
   syncDraftToStore(editor);
 }
@@ -119,7 +121,9 @@ watch(muteOverlay, () => {
 /** 把 editor 当前内容写到会话草稿；plain 由 collectFromEditor 拿，与发送时同源避免列表与实发不一致 */
 function syncDraftToStore(editor: HTMLDivElement) {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   // collectFromEditor 已 trim，plain 为空时 store 内部按 clearConversationDraft 处理
   // reply 透传当前快照：setConversationDraft 是整对象替换，不读旧 reply 会让用户每敲一个键就把引用条擦掉
   const { text } = collectFromEditor(editor);
@@ -134,7 +138,9 @@ function syncDraftToStore(editor: HTMLDivElement) {
 /** 切会话时把 store 里的草稿还原到 editor；只更 UI 不回写草稿，避免 store→editor→store 回流 */
 function restoreDraftToEditor() {
   const editor = editorRef.value;
-  if (!editor) return;
+  if (!editor) {
+    return;
+  }
   const conversation = conversationStore.activeConversation;
   const draft = conversation
     ? conversationStore.getConversationDraft(conversation)
@@ -153,7 +159,9 @@ function placeCaretAtEnd(el: HTMLElement) {
   range.selectNodeContents(el);
   range.collapse(false);
   const sel = window.getSelection();
-  if (!sel) return;
+  if (!sel) {
+    return;
+  }
   sel.removeAllRanges();
   sel.addRange(range);
 }
@@ -182,7 +190,9 @@ function collectFromEditor(root: HTMLElement): {
       text += (node.textContent || '').replaceAll('​', '');
       return;
     }
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return;
+    }
     const el = node as HTMLElement;
     const tag = el.tagName.toLowerCase();
     if (tag === 'br') {
@@ -230,9 +240,13 @@ function collectFromEditor(root: HTMLElement): {
  */
 async function handleSend(options?: { receipt?: boolean }) {
   const editor = editorRef.value;
-  if (!canSend.value || !editor || muteOverlay.value) return;
+  if (!canSend.value || !editor || muteOverlay.value) {
+    return;
+  }
   const { text, atUserIds } = collectFromEditor(editor);
-  if (!text) return;
+  if (!text) {
+    return;
+  }
   // 1. 抓 quote 后清空 editor + 当前会话草稿（包含 reply）；syncEditorState 后 / reply 都为空
   //    store 内部会自动清理，但显式 clearConversationDraft 能立即同步、不依赖 debounce 时序，列表上的 [草稿] 立即消失
   const replyQuote = replyTarget.value;
@@ -289,7 +303,9 @@ function nativeExec(command: 'insertLineBreak' | 'insertText', value?: string) {
 function onSelectionChange() {
   const editor = editorRef.value;
   const sel = window.getSelection();
-  if (!editor || !sel || sel.rangeCount === 0) return;
+  if (!editor || !sel || sel.rangeCount === 0) {
+    return;
+  }
   const range = sel.getRangeAt(0);
   if (editor.contains(range.startContainer)) {
     savedRange = range.cloneRange();
@@ -302,13 +318,21 @@ function onSelectionChange() {
  * 用 mousedown 而非 click：click 在某些浏览器里 picker 元素消失后回不到原 target，会被吞掉
  */
 function onDocMousedown(e: MouseEvent) {
-  if (!mentionVisible.value) return;
+  if (!mentionVisible.value) {
+    return;
+  }
   const target = e.target as Node | null;
-  if (!target) return;
-  if (editorRef.value?.contains(target)) return;
+  if (!target) {
+    return;
+  }
+  if (editorRef.value?.contains(target)) {
+    return;
+  }
   // picker 是 fixed 定位的兄弟节点，不在 editor 子树里；用类名定位
   const pickerEl = document.querySelector('.message-input__mention-picker');
-  if (pickerEl?.contains(target)) return;
+  if (pickerEl?.contains(target)) {
+    return;
+  }
   closeMention();
 }
 
@@ -343,7 +367,9 @@ watch(
  */
 function insertText(str: string) {
   const editor = editorRef.value;
-  if (!editor) return;
+  if (!editor) {
+    return;
+  }
   editor.focus();
   if (savedRange) {
     const sel = window.getSelection();
@@ -373,10 +399,16 @@ function onPaste(e: ClipboardEvent) {
   const items = e.clipboardData?.items;
   if (items?.length) {
     for (const item of items) {
-      if (!item) continue;
-      if (item.kind !== 'file') continue;
+      if (!item) {
+        continue;
+      }
+      if (item.kind !== 'file') {
+        continue;
+      }
       const file = item.getAsFile();
-      if (!file) continue;
+      if (!file) {
+        continue;
+      }
       if (item.type.startsWith('image/')) {
         void uploadAndSendImage(file);
       } else {
@@ -404,14 +436,18 @@ function onInput() {
 
 const replyTarget = computed<QuoteMessage | undefined>(() => {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return undefined;
+  if (!conversation) {
+    return undefined;
+  }
   return conversationStore.getConversationDraft(conversation)?.reply;
 }); // 当前会话的「正在回复」对象，从会话草稿派生
 
 /** 清掉当前 reply 但保留正文草稿：点 × 关闭 / 发送即将进行时调 */
 function clearConversationReplyDraft() {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   conversationStore.clearConversationReplyDraft(conversation);
 }
 
@@ -442,9 +478,13 @@ async function onSelectFace(face: {
   url: string;
   width: number;
 }) {
-  if (muteOverlay.value) return;
+  if (muteOverlay.value) {
+    return;
+  }
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   const replyQuote = consumeReply();
   const payload = withQuotePayload<FaceMessage>(
     { url: face.url, width: face.width, height: face.height, name: face.name },
@@ -485,10 +525,16 @@ const canAtAll = computed<boolean>(() => {
     return false;
   }
   const group = groupStore.getGroup(conversation.targetId);
-  if (!group) return false;
+  if (!group) {
+    return false;
+  }
   const myId = getCurrentUserId();
-  if (!myId) return false;
-  if (group.ownerUserId === myId) return true;
+  if (!myId) {
+    return false;
+  }
+  if (group.ownerUserId === myId) {
+    return true;
+  }
   return (
     group.members?.find((member) => member.userId === myId)?.role ===
     ImGroupMemberRole.ADMIN
@@ -584,13 +630,17 @@ function positionMention(node: Node, atOffset: number) {
 
 /** editor 内部滚动时同步浮层位置（多行 + 触发滚动条场景） */
 function onEditorScroll() {
-  if (!mentionVisible.value || !mentionRange) return;
+  if (!mentionVisible.value || !mentionRange) {
+    return;
+  }
   positionMention(mentionRange.startContainer, mentionRange.startOffset);
 }
 
 function onMentionSelect(member: GroupMemberLite) {
   const editor = editorRef.value;
-  if (!editor || !mentionRange) return;
+  if (!editor || !mentionRange) {
+    return;
+  }
   // 删 @keyword，插入 contenteditable=false 的 token：
   // 删除时整段消除 + 不会被光标拆穿；data-id 是后续 collectFromEditor 收 atUserIds 的钩子
   // token 文本固定走真实昵称：群里所有成员看到的字面量一致，避免我侧的好友备注 / 群昵称污染发送文本
@@ -681,16 +731,22 @@ function onKeydown(e: KeyboardEvent) {
 function prepareMediaUpload():
   | undefined
   | { conversation: Conversation; quote?: QuoteMessage } {
-  if (muteOverlay.value) return undefined;
+  if (muteOverlay.value) {
+    return undefined;
+  }
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return undefined;
+  if (!conversation) {
+    return undefined;
+  }
   return { conversation, quote: consumeReply() };
 }
 
 /** 上传并发送 IMAGE 消息（占位 + 进度 + 真实 url ack 由 useMediaUploader 处理） */
 async function uploadAndSendImage(file: File) {
   const context = prepareMediaUpload();
-  if (!context) return;
+  if (!context) {
+    return;
+  }
   await uploadAndSendMedia({
     file,
     type: ImContentType.IMAGE,
@@ -708,7 +764,9 @@ async function uploadAndSendFile(file: File) {
     return;
   }
   const context = prepareMediaUpload();
-  if (!context) return;
+  if (!context) {
+    return;
+  }
   await uploadAndSendMedia({
     file,
     type: ImContentType.FILE,
@@ -754,7 +812,9 @@ async function onVoiceSend(payload: {
   mimeType: string;
 }) {
   const context = prepareMediaUpload();
-  if (!context) return;
+  if (!context) {
+    return;
+  }
   const file = new File(
     [payload.blob],
     `voice-${Date.now()}.${payload.extension}`,
@@ -900,7 +960,9 @@ async function uploadAndSendVideo(file: File) {
     return;
   }
   const context = prepareMediaUpload();
-  if (!context) return;
+  if (!context) {
+    return;
+  }
   const { conversation } = context;
   const replyQuote = context.quote;
   // 1. 立即占位：url 走 blob 让 <video src> 拉首字节渲染；coverUrl 不设 blob
@@ -921,7 +983,9 @@ async function uploadAndSendVideo(file: File) {
       conversation,
       buildContent: buildPlaceholderContent,
     });
-    if (!placeholder) return;
+    if (!placeholder) {
+      return;
+    }
     clientMessageId = placeholder.clientMessageId;
     commitPlaceholder = placeholder.commit;
   } catch (error) {

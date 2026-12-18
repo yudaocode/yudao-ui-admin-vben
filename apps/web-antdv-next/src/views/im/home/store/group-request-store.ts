@@ -66,7 +66,9 @@ export const useGroupRequestStore = defineStore('imGroupRequestStore', {
     async loadGroupRequestList(): Promise<void> {
       try {
         const cached = await getDb().getAll<GroupRequestDO>('groupRequests');
-        if (cached.length === 0) return;
+        if (cached.length === 0) {
+          return;
+        }
         this.unhandledList = cached
           .filter(
             (request) =>
@@ -114,7 +116,9 @@ export const useGroupRequestStore = defineStore('imGroupRequestStore', {
     async addGroupRequestById(requestId: number) {
       const db = await initDb();
       const request = await apiGetMyGroupRequest(requestId);
-      if (!request) return;
+      if (!request) {
+        return;
+      }
       await this.upsertGroupRequestForPull(request, db);
     },
 

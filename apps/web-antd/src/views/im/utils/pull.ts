@@ -171,10 +171,16 @@ export function maxImId(
 ): number {
   let max = 0;
   for (const id of ids) {
-    if (id == null) continue;
+    if (id == null) {
+      continue;
+    }
     const current = parseId(id);
-    if (current === undefined) throw new Error('无效的消息 ID');
-    if (compareId(current, max) > 0) max = current;
+    if (current === undefined) {
+      throw new Error('无效的消息 ID');
+    }
+    if (compareId(current, max) > 0) {
+      max = current;
+    }
   }
   return max;
 }

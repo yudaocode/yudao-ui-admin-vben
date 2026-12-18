@@ -64,7 +64,9 @@ watch(
     if (current === null || previous === undefined || current === previous) {
       return;
     }
-    if (actingId.value !== null) return;
+    if (actingId.value !== null) {
+      return;
+    }
     if (groupId.value) {
       void fetchList(groupId.value);
     }
@@ -75,7 +77,9 @@ async function fetchList(targetGroupId: number) {
   loading.value = true;
   try {
     const data = (await getGroupRequestListByGroupId(targetGroupId)) || [];
-    if (!visible.value) return;
+    if (!visible.value) {
+      return;
+    }
     groupList.value = data;
   } finally {
     loading.value = false;
@@ -84,7 +88,9 @@ async function fetchList(targetGroupId: number) {
 
 /** 同意：走 store 同步全局未处理列表 + 本地更新 handleResult 让按钮变灰 */
 async function handleAgree(item: ImGroupRequestRespVO) {
-  if (actingId.value !== null) return;
+  if (actingId.value !== null) {
+    return;
+  }
   actingId.value = item.id;
   try {
     await groupRequestStore.agreeGroupRequest(item.id);
@@ -97,7 +103,9 @@ async function handleAgree(item: ImGroupRequestRespVO) {
 
 /** 拒绝：弹理由输入框；为空则不带 handleContent */
 async function handleRefuse(item: ImGroupRequestRespVO) {
-  if (actingId.value !== null) return;
+  if (actingId.value !== null) {
+    return;
+  }
   let handleContent: string;
   try {
     const result = await prompt<string>({

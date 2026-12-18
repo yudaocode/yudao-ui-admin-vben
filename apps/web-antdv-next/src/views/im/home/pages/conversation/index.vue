@@ -131,7 +131,9 @@ function handleOpenCreateGroup() {
 function handleGroupCreated(groupId: number) {
   // GroupCreateDialog 已经 upsertGroup 把新群写进 store，这里只 get + 打开会话
   const group = groupStore.getGroup(groupId);
-  if (!group) return;
+  if (!group) {
+    return;
+  }
   conversationStore.openConversation(
     groupId,
     ImConversationType.GROUP,
@@ -154,7 +156,9 @@ async function jumpToNextUnread() {
   const unreadList = sortedConversations.value.filter(
     (c) => (c.unreadCount || 0) > 0,
   );
-  if (unreadList.length === 0) return;
+  if (unreadList.length === 0) {
+    return;
+  }
   // 从上次命中那条往后推一位；首次或上次目标已读完不在列表里时，refIndex=-1，从头开始
   const refIndex = lastJumpedConversationKey
     ? unreadList.findIndex(
@@ -162,7 +166,9 @@ async function jumpToNextUnread() {
       )
     : -1;
   const target = unreadList[(refIndex + 1) % unreadList.length];
-  if (!target) return;
+  if (!target) {
+    return;
+  }
   const key = getConversationKey(target);
   lastJumpedConversationKey = key;
 
@@ -186,7 +192,9 @@ async function jumpToNextUnread() {
   const el = document.querySelector(
     `[data-conversation-key="${key}"]`,
   ) as HTMLElement | null;
-  if (!el) return;
+  if (!el) {
+    return;
+  }
   // block: 'start' 把目标会话顶到列表可视区第一行；对齐微信"切到下一个未读=列表的第一条"
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

@@ -143,7 +143,9 @@ function recallTipSegmentsOf(message: Message) {
  * - 群聊："X 群"的聊天记录(N)
  */
 const title = computed(() => {
-  if (!conversation.value) return '聊天记录';
+  if (!conversation.value) {
+    return '聊天记录';
+  }
   const name = conversation.value.name;
   if (isGroup.value) {
     return `"${name}"的聊天记录(${allMessages.value.length})`;
@@ -165,7 +167,9 @@ const keyword = ref('');
 const activeFilter = ref<ActiveFilter | null>(null);
 
 const filterChipLabel = computed(() => {
-  if (!activeFilter.value) return '';
+  if (!activeFilter.value) {
+    return '';
+  }
   switch (activeFilter.value.kind) {
     case 'date': {
       return `日期：${activeFilter.value.day}`;
@@ -228,7 +232,9 @@ const memberPopoverVisible = ref(false);
 const memberSearchKeyword = ref('');
 
 const filteredMembersForPicker = computed<GroupMemberLite[]>(() => {
-  if (!isGroup.value || !conversation.value) return [];
+  if (!isGroup.value || !conversation.value) {
+    return [];
+  }
   const group = groupStore.getGroup(conversation.value.targetId);
   const all = (group?.members || []).map((member) => {
     const friend = friendStore.getFriend(member.userId);
@@ -241,7 +247,9 @@ const filteredMembersForPicker = computed<GroupMemberLite[]>(() => {
     };
   });
   const trimmedKeyword = memberSearchKeyword.value.trim();
-  if (!trimmedKeyword) return all;
+  if (!trimmedKeyword) {
+    return all;
+  }
   return all.filter((member) => member.showName.includes(trimmedKeyword));
 }); // 群成员 picker 列表：从 groupStore 拉 + 适配 GroupMemberLite + 关键字过滤
 
@@ -260,7 +268,9 @@ function onMemberSelect(member: GroupMemberLite) {
 
 /** activeFilter 命中：默认无筛选时全部命中 */
 function matchesActiveFilter(message: Message): boolean {
-  if (!activeFilter.value) return true;
+  if (!activeFilter.value) {
+    return true;
+  }
   switch (activeFilter.value.kind) {
     case 'date': {
       return (
@@ -319,7 +329,9 @@ const hasMore = ref(true);
  */
 async function loadEarlier() {
   // 重入 / 到顶 / 无会话 早退：避免重复请求或在 conversation 切换间隙触发
-  if (loadingMore.value || !hasMore.value || !conversation.value) return;
+  if (loadingMore.value || !hasMore.value || !conversation.value) {
+    return;
+  }
   // 仅 PRIVATE / GROUP 走分页接口；CHANNEL 单向广播、没有 list 接口，落到 else 会误调私聊接口（receiverId 传 channelId）
   const requestedType = conversation.value.type;
   if (
@@ -465,7 +477,9 @@ function textSnippetOf(message: Message): string {
  * messageId === 0（本地占位消息）跳过——还没拿到真实 id，DOM 上没法 querySelector
  */
 function locateMessage(messageId: number) {
-  if (!messageId) return;
+  if (!messageId) {
+    return;
+  }
   emit('locate', messageId);
   visible.value = false;
 }

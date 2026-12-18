@@ -50,7 +50,9 @@ const isActive = computed(
  * 当前打开的会话不展示草稿；输入内容已经在编辑器里可见，列表再显示 [草稿] 反而冗余
  */
 const draft = computed(() => {
-  if (isActive.value) return undefined;
+  if (isActive.value) {
+    return undefined;
+  }
   return conversationStore.getConversationDraft(props.conversation);
 });
 
@@ -60,7 +62,9 @@ const isGroup = computed(
 
 const lastSenderDisplayName = computed(() => {
   const senderId = props.conversation.lastSenderId;
-  if (!senderId) return '';
+  if (!senderId) {
+    return '';
+  }
   return getSenderDisplayName(
     senderId,
     props.conversation.type,
@@ -70,9 +74,15 @@ const lastSenderDisplayName = computed(() => {
 }); // 最后一条消息发送者的展示名：实时算 + 快照 fallback（getSenderDisplayName 算不出时兜底）
 
 const showSendName = computed(() => {
-  if (draft.value) return false;
-  if (!isGroup.value) return false;
-  if (!props.conversation.lastSenderId) return false;
+  if (draft.value) {
+    return false;
+  }
+  if (!isGroup.value) {
+    return false;
+  }
+  if (!props.conversation.lastSenderId) {
+    return false;
+  }
   const lastType = props.conversation.lastMessageType;
   return !isUndefined(lastType) && isNormalMessage(lastType);
 }); // 群聊 + 有最后发送者 + 最后一条是普通消息时，显示发送者前缀（FRIEND_* / GROUP_* / RECALL / 草稿态不带前缀）
@@ -97,9 +107,15 @@ const lastContentDisplay = computed(() => {
 }); // 列表展示文案：草稿优先（对齐微信 PC：有草稿时盖掉最后一条预览）→ 撤回实时算 → lastContent 兜底
 
 const atText = computed(() => {
-  if (draft.value) return '[草稿]';
-  if (props.conversation.atMe) return '[有人@我]';
-  if (props.conversation.atAll) return '[@全体成员]';
+  if (draft.value) {
+    return '[草稿]';
+  }
+  if (props.conversation.atMe) {
+    return '[有人@我]';
+  }
+  if (props.conversation.atAll) {
+    return '[@全体成员]';
+  }
   return '';
 }); // 会话列表 "[草稿]" / "@ 我" / "@ 全体成员" 红字提示；草稿优先（对齐微信 PC）
 
@@ -115,7 +131,9 @@ const mutedUnreadText = computed(() => {
 }); // 免打扰会话未读条数文案
 
 const requestText = computed(() => {
-  if (!isGroup.value) return '';
+  if (!isGroup.value) {
+    return '';
+  }
   const count =
     groupRequestStore.getUnhandledGroupRequestCountMap.get(
       props.conversation.targetId,

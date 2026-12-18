@@ -217,7 +217,9 @@ function getPersistentMessageContent(message: Message): string {
     return message.content;
   }
   const payload = parseMessage<Record<string, unknown>>(message.content);
-  if (!payload) return message.content;
+  if (!payload) {
+    return message.content;
+  }
   const {
     url: _localUrl,
     coverUrl: _localCoverUrl,
@@ -228,7 +230,9 @@ function getPersistentMessageContent(message: Message): string {
 
 /** 将重启前未完成的本地消息降级为可识别的失败态 */
 function recoverPendingMessage(message: MessageDO): MessageDO {
-  if (message.status !== ImMessageStatus.SENDING) return message;
+  if (message.status !== ImMessageStatus.SENDING) {
+    return message;
+  }
   const payload = parseMessage<Record<string, unknown>>(message.content);
   if (!payload?._uploadPending) {
     return { ...message, status: ImMessageStatus.FAILED };
@@ -301,7 +305,9 @@ function deriveLastSenderDisplayName(
     conversation.type,
     conversation.targetId,
   );
-  if (liveSenderName) return liveSenderName;
+  if (liveSenderName) {
+    return liveSenderName;
+  }
   // 2. 群成员缓存缺失时异步补齐
   if (conversation.type === ImConversationType.GROUP) {
     const groupStore = useGroupStore();
@@ -493,7 +499,9 @@ function applyServerMessageUpdate(
 
 /** 判断是否为同一条消息 */
 function isSameMessage(left: Message, right: Message): boolean {
-  if (left.id && right.id && left.id === right.id) return true;
+  if (left.id && right.id && left.id === right.id) {
+    return true;
+  }
   return (
     !!left.clientMessageId && left.clientMessageId === right.clientMessageId
   );
@@ -554,7 +562,9 @@ export const useMessageStore = defineStore('imMessageStore', {
 
     /** 更新内存游标 */
     updateMessageCursor(conversationType: number, messageId?: number) {
-      if (!messageId) return;
+      if (!messageId) {
+        return;
+      }
       if (
         conversationType === ImConversationType.PRIVATE &&
         compareId(messageId, this.privateMessageMaxId) > 0
@@ -580,7 +590,9 @@ export const useMessageStore = defineStore('imMessageStore', {
 
     /** 更新私聊对方已读位置缓存 */
     updatePrivateReadMaxId(peerId: number, maxReadId?: null | number): number {
-      if (!peerId) return 0;
+      if (!peerId) {
+        return 0;
+      }
       const nextMaxReadId = maxReadId || 0;
       const current = this.getPrivateReadMaxId(peerId);
       if (current !== undefined && compareId(nextMaxReadId, current) <= 0) {
@@ -804,7 +816,9 @@ export const useMessageStore = defineStore('imMessageStore', {
     ): Promise<null | RecallMessageProjection> {
       // 1. 定位被撤回的原消息和会话
       const messageId = parseRecallMessageId(recallSignalContent);
-      if (!messageId) return null;
+      if (!messageId) {
+        return null;
+      }
       const clientConversationId = getClientConversationId(
         conversationType,
         targetId,
@@ -821,7 +835,9 @@ export const useMessageStore = defineStore('imMessageStore', {
       const currentConversation =
         staged?.conversation ||
         conversationStore.getConversation(conversationType, targetId);
-      if (!currentConversation) return null;
+      if (!currentConversation) {
+        return null;
+      }
       const cachedMessage = (
         staged?.messages || this.messagesByConversation[clientConversationId]
       )?.find((item) => item.id === messageId);
@@ -833,7 +849,9 @@ export const useMessageStore = defineStore('imMessageStore', {
       const originalMessage = cachedMessage
         ? buildMessageDO(cachedMessage, conversationType)
         : storedMessage;
-      if (!originalMessage) return null;
+      if (!originalMessage) {
+        return null;
+      }
       // 2. 构建撤回后的消息和会话投影，再写数据库
       const recalledMessage = {
         ...(cachedMessage || buildMessageFromDO(originalMessage)),
@@ -934,7 +952,9 @@ export const useMessageStore = defineStore('imMessageStore', {
 
       const getTerminal = async (clientConversationId: string) => {
         const cached = terminalStates.get(clientConversationId);
-        if (cached) return cached;
+        if (cached) {
+          return cached;
+        }
         const [clearBefore, deletedKeys, recalledKeys] = await Promise.all([
           db.getSetting<number>(
             `${StorageKeys.settings.conversationClearBeforePrefix}${clientConversationId}`,
@@ -1010,7 +1030,9 @@ export const useMessageStore = defineStore('imMessageStore', {
           }
         }
         const terminal = await getTerminal(clientConversationId);
-        if (isMessageTerminated(message, terminal)) continue;
+        if (isMessageTerminated(message, terminal)) {
+          continue;
+        }
         message = applyPersistedRecall(message, terminal);
         // 1.2 获取或创建当前批次的待提交投影
         let projection = conversationProjections.get(clientConversationId);
@@ -1268,7 +1290,9 @@ export const useMessageStore = defineStore('imMessageStore', {
         deletedKeys: new Set(deletedKeys || []),
         recalledKeys: new Set(recalledKeys || []),
       };
-      if (isMessageTerminated(message, terminal)) return;
+      if (isMessageTerminated(message, terminal)) {
+        return;
+      }
       message = applyPersistedRecall(message, terminal);
       // 1. 先处理消息带来的群资料变更
       if (
@@ -1442,7 +1466,9 @@ export const useMessageStore = defineStore('imMessageStore', {
     ) {
       const mergeKey = `${conversationType}:${targetId}:${clientMessageId}`;
       const existingPromise = ackMergingPromises.get(mergeKey);
-      if (existingPromise) return existingPromise;
+      if (existingPromise) {
+        return existingPromise;
+      }
       const promise = this.doAckMessage(
         conversationType,
         targetId,
@@ -1507,7 +1533,9 @@ export const useMessageStore = defineStore('imMessageStore', {
         ),
         db.get<ConversationDO>('conversations', clientConversationId),
       ]);
-      if (!storedMessage) return;
+      if (!storedMessage) {
+        return;
+      }
       const message = buildMessageFromDO(storedMessage);
       if (currentMessage) {
         currentMessage._ackMerging = true;
@@ -1607,7 +1635,9 @@ export const useMessageStore = defineStore('imMessageStore', {
       const message = this.getMessageList(conversationType, targetId).find(
         (item) => item.clientMessageId === clientMessageId,
       );
-      if (!message) return;
+      if (!message) {
+        return;
+      }
       let changed = false;
       for (const key in patch) {
         if (
@@ -1664,7 +1694,9 @@ export const useMessageStore = defineStore('imMessageStore', {
               undefined,
               db,
             );
-            if (!changed) return null;
+            if (!changed) {
+              return null;
+            }
             await conversationStore.saveConversationRecord(
               changed.conversation,
               tx,
@@ -1677,7 +1709,9 @@ export const useMessageStore = defineStore('imMessageStore', {
           console.error('[IM messageStore] 撤回消息写入失败', error);
           throw error;
         });
-      if (!changed) return;
+      if (!changed) {
+        return;
+      }
       if (changed.cachedMessage) {
         revokeBlobUrlsInContent(changed.cachedMessage.content);
         Object.assign(changed.cachedMessage, changed.message);
@@ -1892,7 +1926,9 @@ export const useMessageStore = defineStore('imMessageStore', {
       earlierMessages: Message[],
       db: DbClient,
     ) {
-      if (earlierMessages.length === 0) return;
+      if (earlierMessages.length === 0) {
+        return;
+      }
       const clientConversationId = getClientConversationId(
         conversationType,
         targetId,
@@ -1917,7 +1953,9 @@ export const useMessageStore = defineStore('imMessageStore', {
         .toSorted((messageA, messageB) =>
           compareId(messageA.id || 0, messageB.id || 0),
         );
-      if (fresh.length === 0) return;
+      if (fresh.length === 0) {
+        return;
+      }
       const key = getClientConversationId(conversationType, targetId);
       const nextMessages = [...fresh, ...messages];
       await db
@@ -1966,16 +2004,22 @@ export const useMessageStore = defineStore('imMessageStore', {
         conversationType,
         targetId,
       );
-      if (!conversation) return;
+      if (!conversation) {
+        return;
+      }
       const messages = this.getMessageList(conversationType, targetId);
       const index = messages.findIndex((message) => {
-        if (key.id && message.id && message.id === key.id) return true;
+        if (key.id && message.id && message.id === key.id) {
+          return true;
+        }
         return (
           !!key.clientMessageId &&
           message.clientMessageId === key.clientMessageId
         );
       });
-      if (index === -1) return;
+      if (index === -1) {
+        return;
+      }
       const removed = messages[index]!;
       const clientConversationId = getClientConversationId(
         conversationType,

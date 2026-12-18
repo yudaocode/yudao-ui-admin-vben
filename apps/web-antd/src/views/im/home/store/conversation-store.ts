@@ -860,16 +860,21 @@ export const useConversationStore = defineStore('imConversationStore', {
         const concurrentFields: Partial<Conversation> = {};
         const base = conversationProjectionBases.get(projection);
         if (preserveConcurrentFields) {
-          if (!base || current.name !== base.name)
+          if (!base || current.name !== base.name) {
             concurrentFields.name = current.name;
-          if (!base || current.avatar !== base.avatar)
+          }
+          if (!base || current.avatar !== base.avatar) {
             concurrentFields.avatar = current.avatar;
-          if (!base || current.top !== base.top)
+          }
+          if (!base || current.top !== base.top) {
             concurrentFields.top = current.top;
-          if (!base || current.silent !== base.silent)
+          }
+          if (!base || current.silent !== base.silent) {
             concurrentFields.silent = current.silent;
-          if (!base || current.draft !== base.draft)
+          }
+          if (!base || current.draft !== base.draft) {
             concurrentFields.draft = current.draft;
+          }
         }
         Object.assign(current, projection, concurrentFields);
         return current;

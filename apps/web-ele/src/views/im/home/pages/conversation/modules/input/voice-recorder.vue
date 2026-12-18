@@ -83,9 +83,15 @@ watch(visible, (v) => {
 
 /** 处理外部点击 */
 function handleDocumentClick(e: MouseEvent) {
-  if (!props.modelValue || !rootRef.value) return;
-  if (rootRef.value.contains(e.target as Node)) return;
-  if (status.value !== 'idle') return;
+  if (!props.modelValue || !rootRef.value) {
+    return;
+  }
+  if (rootRef.value.contains(e.target as Node)) {
+    return;
+  }
+  if (status.value !== 'idle') {
+    return;
+  }
   visible.value = false;
 }
 
@@ -102,8 +108,12 @@ function getSupportedVoiceMimeType() {
 /** 获取录音文件后缀 */
 function getVoiceExtension(mimeType: string) {
   const normalizedMimeType = mimeType.split(';')[0];
-  if (normalizedMimeType === 'audio/mp4') return 'm4a';
-  if (normalizedMimeType === 'audio/ogg') return 'ogg';
+  if (normalizedMimeType === 'audio/mp4') {
+    return 'm4a';
+  }
+  if (normalizedMimeType === 'audio/ogg') {
+    return 'ogg';
+  }
   return 'webm';
 }
 
@@ -139,7 +149,9 @@ async function startRecord() {
     }
     mediaStream = stream;
   } catch {
-    if (recordOwner !== owner) return;
+    if (recordOwner !== owner) {
+      return;
+    }
     recordOwner = null;
     ElMessage.error('无法获取麦克风权限');
     return;
@@ -161,7 +173,9 @@ async function startRecord() {
     }
   });
   recorder.addEventListener('stop', () => {
-    if (recordOwner !== owner || mediaRecorder !== recorder) return;
+    if (recordOwner !== owner || mediaRecorder !== recorder) {
+      return;
+    }
     recordOwner = null;
     mediaRecorder = null;
     recordedMimeType =
@@ -209,7 +223,9 @@ function restart() {
 
 /** 发送录音 */
 function handleSend() {
-  if (!recordedBlob) return;
+  if (!recordedBlob) {
+    return;
+  }
   emit('send', {
     blob: recordedBlob,
     duration: duration.value,

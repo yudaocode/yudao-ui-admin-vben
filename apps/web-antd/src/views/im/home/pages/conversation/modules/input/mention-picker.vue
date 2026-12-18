@@ -44,8 +44,12 @@ const selfUserId = computed(() => getCurrentUserId()); // 当前登录用户 id�
  * 这里的 userId / 文案都从 im/utils/constants 取，避免散落
  */
 const allItem = computed<GroupMemberLite | null>(() => {
-  if (!props.canAtAll) return null;
-  if (!IM_AT_ALL_NICKNAME.startsWith(props.searchText)) return null;
+  if (!props.canAtAll) {
+    return null;
+  }
+  if (!IM_AT_ALL_NICKNAME.startsWith(props.searchText)) {
+    return null;
+  }
   // @所有人 是个伪成员，nickname 给 IM_AT_ALL_NICKNAME 让头像 :name 行为对齐普通成员
   return {
     userId: IM_AT_ALL_USER_ID,
@@ -98,7 +102,9 @@ function scrollToTop() {
 /** 键盘上下导航时把高亮项滚到可视区：超出底边下推、超出顶边上拉，否则不动 */
 function scrollToActive() {
   const scrollWrap = scrollRef.value;
-  if (!scrollWrap) return;
+  if (!scrollWrap) {
+    return;
+  }
   const itemHeight = 40;
   const activeOffsetTop = activeIdx.value * itemHeight;
   if (

@@ -34,7 +34,9 @@ const [Modal, modalApi] = useVbenModal({
     }
   },
   onOpenChange(isOpen: boolean) {
-    if (!isOpen) return;
+    if (!isOpen) {
+      return;
+    }
     const data = modalApi.getData() as ImGroupManagerRespVO;
     formData.id = data.id;
     formData.groupName = data.name;

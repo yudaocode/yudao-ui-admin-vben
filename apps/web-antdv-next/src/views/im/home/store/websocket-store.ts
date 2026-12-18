@@ -267,7 +267,9 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
 
       // 连接建立：标记上线 + 启动心跳保活；重连退避计数归零
       socket.addEventListener('open', () => {
-        if (!isActive()) return;
+        if (!isActive()) {
+          return;
+        }
         this.isConnected = true;
         this.reconnectAttempts = 0;
         console.log('[IM WS] connected');
@@ -276,7 +278,9 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
 
       // 收到帧：'pong' 是心跳应答直接吞掉；其余按 WebSocketFrame 解析后交给 dispatchFrame 分流
       socket.addEventListener('message', (event) => {
-        if (!isActive()) return;
+        if (!isActive()) {
+          return;
+        }
         if (event.data === 'pong') {
           return;
         }
@@ -290,7 +294,9 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
 
       // 服务端关闭 / 网络断：标记下线，按指数退避自动重连
       socket.addEventListener('close', () => {
-        if (!isActive()) return;
+        if (!isActive()) {
+          return;
+        }
         this.socket = null;
         this.isConnected = false;
         console.log('[IM WS] disconnected');
@@ -301,7 +307,9 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
       // 1）避免 onerror / onclose 双触把 reconnectAttempts 一次断连 +2
       // 2）兜底某些平台 onerror 后 onclose 延迟 / 丢失导致重连卡住
       socket.addEventListener('error', (error) => {
-        if (!isActive()) return;
+        if (!isActive()) {
+          return;
+        }
         console.error('[IM WS] error:', error);
         this.isConnected = false;
         socket.close();
@@ -1217,7 +1225,9 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', {
 
     /** 心跳 5 秒一次，保活 + 探活（链路断了 onclose 会触发，由 reconnect 兜底） */
     startHeartbeat() {
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) {
+        clearInterval(this.heartbeatTimer);
+      }
       this.heartbeatTimer = setInterval(() => {
         if (this.socket && this.isConnected) {
           this.sendHeartBeat();

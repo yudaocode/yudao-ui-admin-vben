@@ -116,9 +116,15 @@ const { copy: copyToClipboard } = useClipboard({ legacy: true });
 // ==================== 内容类型判断 ====================
 
 const shouldShowTimeTip = computed(() => {
-  if (!props.message.sendTime) return false;
-  if (isMaterial.value) return true;
-  if (!props.prevMessage?.sendTime) return true;
+  if (!props.message.sendTime) {
+    return false;
+  }
+  if (isMaterial.value) {
+    return true;
+  }
+  if (!props.prevMessage?.sendTime) {
+    return true;
+  }
   return (
     props.message.sendTime - props.prevMessage.sendTime >
     MESSAGE_TIME_TIP_GAP_MS
@@ -181,7 +187,9 @@ const groupNotificationSegments = computed(() =>
 ); // 群广播事件 segments
 
 const rtcCallEndPrivatePayload = computed(() => {
-  if (props.message.type !== ImContentType.RTC_CALL_END) return null;
+  if (props.message.type !== ImContentType.RTC_CALL_END) {
+    return null;
+  }
   const payload = parseRtcCallPayload(props.message.content);
   return payload?.conversationType === ImConversationType.PRIVATE
     ? payload
@@ -197,9 +205,13 @@ const rtcCallPrivateBubbleText = computed(() =>
 ); // 私聊通话气泡文案（按 operatorUserId 是否当前用户区分；对齐微信两端不同视角）
 
 const isRtcCallTipMessage = computed(() => {
-  if (!isRtcCallTip(props.message.type)) return false;
+  if (!isRtcCallTip(props.message.type)) {
+    return false;
+  }
   const payload = parseRtcCallPayload(props.message.content);
-  if (payload?.conversationType !== ImConversationType.GROUP) return false;
+  if (payload?.conversationType !== ImConversationType.GROUP) {
+    return false;
+  }
   return !isRtcCallPrivateBubbleMessage.value;
 }); // 是否会话内群通话事件居中 tip
 
@@ -218,7 +230,9 @@ const redialRtcCall = inject(IM_RTC_REDIAL_KEY);
 /** 私聊 RTC_CALL_END 气泡点击：用同款 mediaType 重拨 */
 function handleRtcCallBubbleClick() {
   const mediaType = rtcCallEndPrivatePayload.value?.mediaType;
-  if (isUndefined(mediaType)) return;
+  if (isUndefined(mediaType)) {
+    return;
+  }
   redialRtcCall?.(mediaType);
 }
 
@@ -241,7 +255,9 @@ const textMentions = computed<MentionCandidate[]>(() => {
 
 /** 名片点击：用户名片弹 UserInfoCard，群名片弹 GroupInfoCard；其它 targetType（含改包脏数据）忽略 */
 function handleCardClick(card: CardMessage, e: MouseEvent) {
-  if (!card?.targetId) return;
+  if (!card?.targetId) {
+    return;
+  }
   if (card.targetType === ImConversationType.PRIVATE) {
     uiStore.openUserInfoCardAtEvent(
       { id: card.targetId, nickname: card.name, avatar: card.avatar },
@@ -284,7 +300,9 @@ const showSendingLoading = computed(
 // ==================== 发送人 / 已读 / @ ====================
 
 const showSenderName = computed(() => {
-  if (props.message.selfSend) return false;
+  if (props.message.selfSend) {
+    return false;
+  }
   return (
     conversationStore.activeConversation?.type === ImConversationType.GROUP
   );
@@ -292,7 +310,9 @@ const showSenderName = computed(() => {
 
 const senderAvatar = computed(() => {
   const conversation = conversationStore.activeConversation;
-  if (!conversation || props.message.selfSend) return '';
+  if (!conversation || props.message.selfSend) {
+    return '';
+  }
   if (conversation.type === ImConversationType.GROUP) {
     const group = groupStore.getGroup(conversation.targetId);
     return (
@@ -322,8 +342,12 @@ const senderDisplayName = computed(() => {
 }); // 气泡上方发送人显示名（仅群聊对方消息显示）：好友备注 > 群备注 > 真实昵称
 
 const privateReadLabel = computed(() => {
-  if (!MESSAGE_PRIVATE_READ_ENABLED) return '';
-  if (!props.message.selfSend) return '';
+  if (!MESSAGE_PRIVATE_READ_ENABLED) {
+    return '';
+  }
+  if (!props.message.selfSend) {
+    return '';
+  }
   if (
     conversationStore.activeConversation?.type !== ImConversationType.PRIVATE
   ) {
@@ -339,13 +363,19 @@ const privateReadLabel = computed(() => {
 }); // 私聊「已读 / 未读」态（仅对自己发送的私聊消息展示；私聊已读全局关闭时不再展示）
 
 const showGroupReadStatus = computed(() => {
-  if (!MESSAGE_GROUP_READ_ENABLED) return false;
-  if (!props.message.selfSend) return false;
+  if (!MESSAGE_GROUP_READ_ENABLED) {
+    return false;
+  }
+  if (!props.message.selfSend) {
+    return false;
+  }
   if (conversationStore.activeConversation?.type !== ImConversationType.GROUP) {
     return false;
   }
   const status = props.message.receiptStatus;
-  if (status === undefined || status === null) return false;
+  if (status === undefined || status === null) {
+    return false;
+  }
   return status !== ImMessageReceiptStatus.NO_RECEIPT;
 }); // 是否需要显示群回执 popover：自己发的群消息且后端开启了回执（NO_RECEIPT 表示发送时未要求回执，不渲染；群已读全局关闭时统一不展示）
 
@@ -369,7 +399,9 @@ const groupMembersForReadStatus = computed<GroupMemberLite[]>(() => {
 
 const isAtMe = computed(() => {
   const myId = getCurrentUserId();
-  if (!myId) return false;
+  if (!myId) {
+    return false;
+  }
   return (props.message.atUserIds || []).includes(myId);
 }); // 是否 @我（群消息展示小徽标）
 
@@ -398,7 +430,9 @@ type MenuKey = (typeof MENU_KEYS)[keyof typeof MENU_KEYS];
  * 好友事件气泡态不弹菜单
  */
 async function handleContextMenu(e: MouseEvent) {
-  if (isFriendChatTipMessage.value) return;
+  if (isFriendChatTipMessage.value) {
+    return;
+  }
   // 多选模式下不弹菜单：右键点击就当切换勾选，与单击行为一致
   if (isInMultiSelect.value) {
     if (canForward.value) {
@@ -576,14 +610,18 @@ async function handleContextMenu(e: MouseEvent) {
 }
 
 const canAddToFace = computed(() => {
-  if (isRecall.value || !props.message.id) return false;
+  if (isRecall.value || !props.message.id) {
+    return false;
+  }
   return extractAddableFace(props.message) !== null;
 }); // 是否可「添加到表情」：FACE / IMAGE 消息 + 已落库 + 未撤回（GIF / 静图都允许）
 
 /** 添加到个人表情：从 message 抽 url + 尺寸 + name 写入个人表情库 */
 async function handleAddToFace() {
   const payload = extractAddableFace(props.message);
-  if (!payload) return;
+  if (!payload) {
+    return;
+  }
   const data = await faceStore.addFaceUserItem(payload);
   if (data) {
     ElMessage.success('已添加到表情');
@@ -616,7 +654,9 @@ const canManageSender = computed(() => {
     (m) => m.userId === props.message.senderId,
   );
   // 成员缓存不完整时不展示管理操作，等成员数据补齐后再判断
-  if (!senderMember?.role) return false;
+  if (!senderMember?.role) {
+    return false;
+  }
   // 角色数值：1=群主 2=管理员 3=普通成员；数值越小权限越高
   return myGroupRole.value < senderMember.role;
 }); // 是否可管理该消息发送人：我的角色高于目标角色（群主 > 管理员 > 普通成员）；目标角色未知时不展示
@@ -631,16 +671,22 @@ const canForward = computed(
 const isInMultiSelect = computed(() => multiSelect.state.active); // 多选模式是否激活；切换会话由 index.vue 主动 exitMultiSelect
 
 const isMessageChecked = computed(() => {
-  if (!isInMultiSelect.value) return false;
+  if (!isInMultiSelect.value) {
+    return false;
+  }
   return multiSelect.selectedIdSet.value.has(props.message.clientMessageId);
 });
 
 /** 多选模式下点击气泡：可转发的消息切换勾选；事件 / 撤回 / 占位等不响应（直接吃掉点击避免触发图片预览等） */
 function handleMultiSelectClick(e: MouseEvent) {
-  if (!isInMultiSelect.value) return;
+  if (!isInMultiSelect.value) {
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
-  if (!canForward.value) return;
+  if (!canForward.value) {
+    return;
+  }
   multiSelect.toggle(props.message);
 }
 
@@ -660,7 +706,9 @@ const canPin = computed(
 async function handlePin() {
   const group = currentGroup.value;
   const messageId = props.message.id;
-  if (!group || !messageId) return;
+  if (!group || !messageId) {
+    return;
+  }
   try {
     await confirm('将在当前群成员的聊天中置顶', '置顶消息');
     await apiPinGroupMessage({ id: group.id, messageId });
@@ -671,7 +719,9 @@ async function handlePin() {
 /** 复制文本消息：解出 content 字段写入剪贴板，提示「内容已复制到剪贴板」 */
 async function handleCopy() {
   const text = parseMessage<TextMessage>(props.message.content)?.content;
-  if (!text) return;
+  if (!text) {
+    return;
+  }
   await copyToClipboard(text);
   ElMessage.success('内容已复制到剪贴板');
 }
@@ -679,7 +729,9 @@ async function handleCopy() {
 /** 进入引用模式：把当前消息构造成 QuoteMessage 写入会话草稿 */
 function handleReply() {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   conversationStore.setConversationReplyDraft(
     conversation,
     buildQuoteFromMessage(props.message),
@@ -689,7 +741,9 @@ function handleReply() {
 /** 转发当前消息：打开 ForwardDialog（单条模式；mode=single 即原样转） */
 function handleForward() {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   openForwardDialog?.({
     mode: ImForwardMode.SINGLE,
     messages: [props.message],
@@ -728,11 +782,17 @@ async function handleRecall() {
  * 默认按"无回执"重发，绝大多数场景符合预期，要回执就重新发一次更直观
  */
 async function handleResend() {
-  if (props.message.status !== ImMessageStatus.FAILED) return;
+  if (props.message.status !== ImMessageStatus.FAILED) {
+    return;
+  }
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   // 禁言 / 封禁时拦截：避免重试绕过 MessageInput 的 muteOverlay 又走一次 sendRaw 让后端拒
-  if (muteOverlay.value) return;
+  if (muteOverlay.value) {
+    return;
+  }
   const message = props.message;
   const file = message._localFile;
   const uploadState = parseMessage<Record<string, unknown>>(message.content);
@@ -803,7 +863,9 @@ async function handleResend() {
 /** 禁言：emit 给父组件打开时长选择弹窗（避免 MessageItem 过重） */
 function handleMute() {
   const group = currentGroup.value;
-  if (!group) return;
+  if (!group) {
+    return;
+  }
   const name = senderDisplayName.value || '该成员';
   emit('mute', group.id, props.message.senderId, name);
 }
@@ -812,7 +874,9 @@ function handleMute() {
 async function handleUnmute() {
   const group = currentGroup.value;
   const senderId = props.message.senderId;
-  if (!group) return;
+  if (!group) {
+    return;
+  }
   try {
     await confirm('确定解除该成员的禁言吗？', '解除禁言');
     await cancelMuteMember({ id: group.id, userId: senderId });
@@ -825,7 +889,9 @@ async function handleUnmute() {
 async function handleKick() {
   const group = currentGroup.value;
   const senderId = props.message.senderId;
-  if (!group) return;
+  if (!group) {
+    return;
+  }
   const name = senderDisplayName.value || '该成员';
   try {
     await confirm(`确定将「${name}」移出群聊吗？`, '移除成员');
@@ -840,7 +906,9 @@ async function handleKick() {
 
 async function handleDelete() {
   const conversation = conversationStore.activeConversation;
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   try {
     await messageStore.removeMessage(conversation.type, conversation.targetId, {
       id: props.message.id,

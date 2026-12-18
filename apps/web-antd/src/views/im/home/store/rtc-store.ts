@@ -93,7 +93,9 @@ export const useRtcStore = defineStore('imRtc', () => {
       return incomingPayload.value?.inviterNickname || '';
     }
     const c = call.value;
-    if (!c) return '';
+    if (!c) {
+      return '';
+    }
     if (c.conversationType === ImConversationType.GROUP) {
       return useGroupStore().getGroup(c.groupId ?? 0)?.name || '';
     }
@@ -109,7 +111,9 @@ export const useRtcStore = defineStore('imRtc', () => {
       return incomingPayload.value?.inviterAvatar || '';
     }
     const c = call.value;
-    if (!c) return '';
+    if (!c) {
+      return '';
+    }
     if (c.conversationType === ImConversationType.GROUP) {
       return useGroupStore().getGroup(c.groupId ?? 0)?.avatar || '';
     }
