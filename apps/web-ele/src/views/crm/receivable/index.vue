@@ -7,6 +7,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
+import { CrmAuditStatusEnum } from '@vben/constants';
 import { download } from '@vben/utils';
 
 import {
@@ -226,7 +227,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
-              ifShow: row.auditStatus === 0,
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
               onClick: handleEdit.bind(null, row),
             },
             {
@@ -234,7 +235,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               type: 'primary',
               link: true,
               auth: ['crm:receivable:update'],
-              ifShow: row.auditStatus === 0,
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
               popConfirm: {
                 title: `您确定提交编号为【${row.no}】的回款审核吗？`,
                 confirm: handleSubmit.bind(null, row),
@@ -246,7 +247,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               link: true,
               auth: ['crm:receivable:update'],
               onClick: handleProcessDetail.bind(null, row),
-              ifShow: row.auditStatus !== 0,
+              ifShow: row.auditStatus !== CrmAuditStatusEnum.DRAFT,
             },
             {
               label: $t('common.delete'),

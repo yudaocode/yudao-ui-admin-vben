@@ -8,6 +8,7 @@ import type {
 import { computed, ref } from 'vue';
 
 import { useVbenForm, useVbenModal } from '@vben/common-ui';
+import { CrmAuditStatusEnum } from '@vben/constants';
 
 import { ElMessage } from 'element-plus';
 
@@ -116,7 +117,7 @@ const [Modal, modalApi] = useVbenModal({
     try {
       if (receivable?.id) {
         const detail = await getReceivable(receivable.id);
-        if (detail.auditStatus !== 0) {
+        if (detail.auditStatus !== CrmAuditStatusEnum.DRAFT) {
           ElMessage.warning('仅草稿状态的回款可以编辑');
           await modalApi.close();
           return;

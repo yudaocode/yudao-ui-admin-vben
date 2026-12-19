@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, useVbenModal } from '@vben/common-ui';
-import { BizTypeEnum } from '@vben/constants';
+import { BizTypeEnum, CrmAuditStatusEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { parseId } from '@vben/utils';
 
@@ -104,7 +104,7 @@ onMounted(() => {
             icon: ACTION_ICON.EDIT,
             auth: ['crm:receivable:update'],
             ifShow:
-              detailData.auditStatus === 0 &&
+              detailData.auditStatus === CrmAuditStatusEnum.DRAFT &&
               !!permissionListRef?.validateWrite,
             onClick: handleEdit,
           },

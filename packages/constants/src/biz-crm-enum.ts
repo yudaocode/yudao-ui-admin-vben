@@ -21,6 +21,17 @@ export enum PermissionLevelEnum {
   WRITE = 3, // 读写
 }
 
+/**
+ * CRM 审批状态枚举
+ */
+export const CrmAuditStatusEnum = {
+  DRAFT: 0, // 未提交
+  PROCESS: 10, // 审批中
+  APPROVE: 20, // 审核通过
+  REJECT: 30, // 审核不通过
+  CANCEL: 40, // 已取消
+} as const;
+
 /** 客户限制配置类型 */
 export enum LimitConfType {
   /** 拥有客户数限制 */

@@ -4,6 +4,7 @@ import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { CrmReceivableRespVO } from '#/api/crm/receivable';
 
 import { useVbenModal } from '@vben/common-ui';
+import { CrmAuditStatusEnum } from '@vben/constants';
 
 import { ElLoading, ElMessage } from 'element-plus';
 
@@ -122,7 +123,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
               icon: ACTION_ICON.EDIT,
               auth: ['crm:receivable:update'],
               onClick: handleEdit.bind(null, row),
-              ifShow: row.auditStatus === 0,
+              ifShow: row.auditStatus === CrmAuditStatusEnum.DRAFT,
             },
             {
               label: $t('common.delete'),

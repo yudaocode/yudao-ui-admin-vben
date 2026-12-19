@@ -1,7 +1,7 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
-import { DICT_TYPE } from '@vben/constants';
+import { CrmAuditStatusEnum, DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
@@ -95,7 +95,7 @@ export function useFormSchema(): VbenFormSchema[] {
           const contracts = await getSimpleContractList(values.customerId);
           return {
             options: contracts.map((item) => ({
-              disabled: item.auditStatus !== 20,
+              disabled: item.auditStatus !== CrmAuditStatusEnum.APPROVE,
               label: item.name,
               value: item.id,
             })),
