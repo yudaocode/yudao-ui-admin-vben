@@ -23,6 +23,16 @@ const routes: RouteRecordRaw[] = [
           activePath: '/fms/config/auxiliary',
         },
       },
+      {
+        path: 'config/voucher-template/edit',
+        name: 'FmsVoucherTemplateEdit',
+        component: () => import('#/views/fms/voucher/create/index.vue'),
+        meta: {
+          title: '编辑凭证模板',
+          activePath: '/fms/config/voucher-template',
+          keepAlive: false,
+        },
+      },
     ],
   },
 ];

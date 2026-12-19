@@ -3,7 +3,8 @@
 import type { FmsVoucherTemplateRespVO } from '#/api/fms/config/voucher-template';
 import type { FmsVoucherTemplateCategoryRespVO } from '#/api/fms/config/voucher-template-category';
 
-import { computed, ref, watch } from 'vue';
+import { computed, onActivated, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
@@ -25,7 +26,7 @@ import {
 } from '#/api/fms/config/voucher-template';
 import {
   deleteVoucherTemplateCategory,
-  getVoucherTemplateCategoryList,
+  getSimpleVoucherTemplateCategoryList,
 } from '#/api/fms/config/voucher-template-category';
 import { $t } from '#/locales';
 import { useFmsStore } from '#/views/fms/store/fms';
@@ -35,6 +36,7 @@ import CategoryForm from './modules/category-form.vue';
 defineOptions({ name: 'FmsVoucherTemplate' });
 
 const { hasAccessByCodes } = useAccess();
+const router = useRouter();
 const fmsStore = useFmsStore();
 
 const [CategoryFormModal, categoryFormModalApi] = useVbenModal({
@@ -67,7 +69,7 @@ async function handleRefresh() {
   try {
     [templates.value, categories.value] = await Promise.all([
       getVoucherTemplateList(accountSetId.value),
-      getVoucherTemplateCategoryList(accountSetId.value),
+      getSimpleVoucherTemplateCategoryList(accountSetId.value),
     ]);
     currentCategory.value =
       categories.value.find((item) => item.id === currentCategory.value?.id) ||
@@ -108,6 +110,14 @@ async function handleDeleteCategory(row: FmsVoucherTemplateCategoryRespVO) {
   }
 }
 
+/** 编辑凭证模板：复用录凭证页的分录编辑和校验 */
+function handleEditTemplate(row: FmsVoucherTemplateRespVO) {
+  router.push({
+    name: 'FmsVoucherTemplateEdit',
+    query: { templateId: row.id },
+  });
+}
+
 /** 删除凭证模板 */
 async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
   if (!accountSetId.value) {
@@ -124,6 +134,7 @@ async function handleDeleteTemplate(row: FmsVoucherTemplateRespVO) {
 }
 
 watch(accountSetId, handleRefresh, { immediate: true });
+onActivated(handleRefresh);
 </script>
 
 <template>
@@ -236,6 +247,17 @@ watch(accountSetId, handleRefresh, { immediate: true });
           </ElTableColumn>
           <ElTableColumn align="center" label="操作" width="120">
             <template #default="{ row }">
+              <ElButton
+                v-if="
+                  fmsStore.isAccountSetWritable &&
+                  hasAccessByCodes(['fms:config:voucher-template:update'])
+                "
+                link
+                type="primary"
+                @click="handleEditTemplate(row as FmsVoucherTemplateRespVO)"
+              >
+                编辑
+              </ElButton>
               <ElButton
                 v-if="
                   fmsStore.isAccountSetWritable &&
