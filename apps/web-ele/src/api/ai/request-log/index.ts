@@ -57,20 +57,20 @@ export interface AiRequestLogStatisticsRespVO {
 /** 查询请求日志分页 */
 export function getRequestLogPage(params: AiRequestLogPageReqVO) {
   return requestClient.get<PageResult<AiRequestLogRespVO>>(
-    '/ai1/request-log/page',
+    '/ai/request-log/page',
     { params },
   );
 }
 
 /** 查询请求日志 */
 export function getRequestLog(id: number) {
-  return requestClient.get<AiRequestLogRespVO>(`/ai1/request-log/get?id=${id}`);
+  return requestClient.get<AiRequestLogRespVO>(`/ai/request-log/get?id=${id}`);
 }
 
 /** 查询请求日志统计：统计全部匹配记录，不受分页影响 */
 export function getRequestLogStatistics(params: AiRequestLogPageReqVO) {
   return requestClient.get<AiRequestLogStatisticsRespVO>(
-    '/ai1/request-log/statistics',
+    '/ai/request-log/statistics',
     { params },
   );
 }

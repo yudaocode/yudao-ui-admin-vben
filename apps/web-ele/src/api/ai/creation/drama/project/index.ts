@@ -134,23 +134,23 @@ export interface AiDramaPublicRespVO {
 
 /** 新增项目 */
 export function createDramaProject(data: AiDramaProjectSaveReqVO) {
-  return requestClient.post<number>('/ai1/drama/project/create', data);
+  return requestClient.post<number>('/ai/drama/project/create', data);
 }
 
 /** 更新【我的】项目 */
 export function updateDramaProjectMy(data: AiDramaProjectSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/project/update-my', data);
+  return requestClient.put<boolean>('/ai/drama/project/update-my', data);
 }
 
 /** 删除【我的】项目 */
 export function deleteDramaProjectMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/drama/project/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/drama/project/delete-my?id=${id}`);
 }
 
 /** 查询【我的】项目分页 */
 export function getDramaProjectMyPage(params: AiDramaProjectMyPageReqVO) {
   return requestClient.get<PageResult<AiDramaProjectRespVO>>(
-    '/ai1/drama/project/my-page',
+    '/ai/drama/project/my-page',
     { params },
   );
 }
@@ -158,13 +158,13 @@ export function getDramaProjectMyPage(params: AiDramaProjectMyPageReqVO) {
 /** 查询【我的】项目详情：包含剧本、资产、分镜，用于工作台 */
 export function getDramaProjectDetailMy(id: number) {
   return requestClient.get<AiDramaProjectDetailRespVO>(
-    `/ai1/drama/project/get-detail-my?id=${id}`,
+    `/ai/drama/project/get-detail-my?id=${id}`,
   );
 }
 
 /** 合成成片：异步合成，前端轮询项目详情的成片状态 */
 export function composeDramaProject(data: AiDramaComposeReqVO) {
-  return requestClient.post<boolean>('/ai1/drama/project/compose', data);
+  return requestClient.post<boolean>('/ai/drama/project/compose', data);
 }
 
 /** 查询短剧市场分页：同租户已公开、成片已完成的项目 */
@@ -172,7 +172,7 @@ export function getDramaProjectMarketPage(
   params: AiDramaProjectPublicPageReqVO,
 ) {
   return requestClient.get<PageResult<AiDramaPublicRespVO>>(
-    '/ai1/drama/project/market-page',
+    '/ai/drama/project/market-page',
     { params },
   );
 }
@@ -180,14 +180,14 @@ export function getDramaProjectMarketPage(
 /** 查询短剧市场详情：只返回成片、梗概、角色等展示信息 */
 export function getDramaProjectMarketDetail(id: number) {
   return requestClient.get<AiDramaPublicRespVO>(
-    `/ai1/drama/project/market-detail?id=${id}`,
+    `/ai/drama/project/market-detail?id=${id}`,
   );
 }
 
 /** 查询项目分页：用于【短剧制作管理】 */
 export function getDramaProjectPage(params: AiDramaProjectPageReqVO) {
   return requestClient.get<PageResult<AiDramaProjectRespVO>>(
-    '/ai1/drama/project/page',
+    '/ai/drama/project/page',
     { params },
   );
 }
@@ -195,7 +195,7 @@ export function getDramaProjectPage(params: AiDramaProjectPageReqVO) {
 /** 查询项目详情：用于【短剧制作管理】只读查看 */
 export function getDramaProjectDetail(id: number) {
   return requestClient.get<AiDramaProjectDetailRespVO>(
-    `/ai1/drama/project/get-detail?id=${id}`,
+    `/ai/drama/project/get-detail?id=${id}`,
   );
 }
 
@@ -203,10 +203,10 @@ export function getDramaProjectDetail(id: number) {
 export function updateDramaProjectPublicStatus(
   data: AiDramaProjectUpdatePublicReqVO,
 ) {
-  return requestClient.put<boolean>('/ai1/drama/project/update-public', data);
+  return requestClient.put<boolean>('/ai/drama/project/update-public', data);
 }
 
 /** 删除项目：用于【短剧制作管理】 */
 export function deleteDramaProject(id: number) {
-  return requestClient.delete<boolean>(`/ai1/drama/project/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/drama/project/delete?id=${id}`);
 }

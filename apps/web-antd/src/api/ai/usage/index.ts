@@ -108,28 +108,28 @@ export interface AiUsageMyRespVO {
 
 /** 查询【我的】使用概览：只统计当前登录用户 */
 export function getUsageMy(days = 7) {
-  return requestClient.get<AiUsageMyRespVO>('/ai1/usage/summary-my', {
+  return requestClient.get<AiUsageMyRespVO>('/ai/usage/summary-my', {
     params: { days },
   });
 }
 
 /** 查询用量汇总 */
 export function getUsageSummary(params: AiUsageReqVO) {
-  return requestClient.get<AiUsageSummaryRespVO>('/ai1/usage/summary', {
+  return requestClient.get<AiUsageSummaryRespVO>('/ai/usage/summary', {
     params,
   });
 }
 
 /** 查询用量趋势 */
 export function getUsageTrendList(params: AiUsageReqVO) {
-  return requestClient.get<AiUsageTrendRespVO[]>('/ai1/usage/trend', {
+  return requestClient.get<AiUsageTrendRespVO[]>('/ai/usage/trend', {
     params,
   });
 }
 
 /** 查询用量明细分页 */
 export function getUsagePage(params: AiUsageReqVO) {
-  return requestClient.get<PageResult<AiUsageDetailRespVO>>('/ai1/usage/page', {
+  return requestClient.get<PageResult<AiUsageDetailRespVO>>('/ai/usage/page', {
     params,
   });
 }

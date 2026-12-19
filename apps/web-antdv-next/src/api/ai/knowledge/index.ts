@@ -93,7 +93,7 @@ export interface AiKnowledgeUpdateSearchConfigReqVO {
 /** 查询知识库分页（控制台） */
 export function getKnowledgePage(params: AiKnowledgePageReqVO) {
   return requestClient.get<PageResult<AiKnowledgeRespVO>>(
-    '/ai1/knowledge/page',
+    '/ai/knowledge/page',
     { params },
   );
 }
@@ -101,7 +101,7 @@ export function getKnowledgePage(params: AiKnowledgePageReqVO) {
 /** 查询【我的】知识库分页 */
 export function getKnowledgeMyPage(params: AiKnowledgePageReqVO) {
   return requestClient.get<PageResult<AiKnowledgeRespVO>>(
-    '/ai1/knowledge/my-page',
+    '/ai/knowledge/my-page',
     { params },
   );
 }
@@ -109,30 +109,30 @@ export function getKnowledgeMyPage(params: AiKnowledgePageReqVO) {
 /** 查询知识库市场分页：只返回摘要 */
 export function getKnowledgeMarketPage(params: AiKnowledgePageReqVO) {
   return requestClient.get<PageResult<AiKnowledgeRespVO>>(
-    '/ai1/knowledge/market-page',
+    '/ai/knowledge/market-page',
     { params },
   );
 }
 
 /** 查询知识库 */
 export function getKnowledge(id: number) {
-  return requestClient.get<AiKnowledgeRespVO>(`/ai1/knowledge/get?id=${id}`);
+  return requestClient.get<AiKnowledgeRespVO>(`/ai/knowledge/get?id=${id}`);
 }
 
 /** 新增【我的】知识库 */
 export function createKnowledgeMy(data: AiKnowledgeSaveReqVO) {
-  return requestClient.post<number>('/ai1/knowledge/create-my', data);
+  return requestClient.post<number>('/ai/knowledge/create-my', data);
 }
 
 /** 更新【我的】知识库 */
 export function updateKnowledgeMy(data: AiKnowledgeSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/knowledge/update-my', data);
+  return requestClient.put<boolean>('/ai/knowledge/update-my', data);
 }
 
 /** 上架、下架知识库市场 */
 export function updateKnowledgePublicStatus(id: number, publicStatus: boolean) {
   return requestClient.put<boolean>(
-    '/ai1/knowledge/update-public-status',
+    '/ai/knowledge/update-public-status',
     null,
     { params: { id, publicStatus } },
   );
@@ -140,7 +140,7 @@ export function updateKnowledgePublicStatus(id: number, publicStatus: boolean) {
 
 /** 删除【我的】知识库 */
 export function deleteKnowledgeMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/knowledge/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/knowledge/delete-my?id=${id}`);
 }
 
 /** 更新【我的】知识库检索配置：保存为库配置（searchConfig 逐字段合并；rerankModelId 为空表示关闭重排） */
@@ -148,17 +148,17 @@ export function updateKnowledgeSearchConfig(
   data: AiKnowledgeUpdateSearchConfigReqVO,
 ) {
   return requestClient.put<boolean>(
-    '/ai1/knowledge/update-search-config',
+    '/ai/knowledge/update-search-config',
     data,
   );
 }
 
 /** 重建【我的】知识库全文索引：异步执行 */
 export function rebuildKnowledgeIndex(id: number) {
-  return requestClient.post<boolean>(`/ai1/knowledge/rebuild-index?id=${id}`);
+  return requestClient.post<boolean>(`/ai/knowledge/rebuild-index?id=${id}`);
 }
 
 /** 查询可用知识库精简列表 */
 export function getSimpleKnowledgeList() {
-  return requestClient.get<AiKnowledgeRespVO[]>('/ai1/knowledge/simple-list');
+  return requestClient.get<AiKnowledgeRespVO[]>('/ai/knowledge/simple-list');
 }

@@ -177,30 +177,30 @@ export interface AiDramaVideoSubmissionRespVO {
 
 /** 新增分镜：返回分镜编号 */
 export function createDramaStoryboard(data: AiDramaStoryboardSaveReqVO) {
-  return requestClient.post<number>('/ai1/drama/storyboard/create', data);
+  return requestClient.post<number>('/ai/drama/storyboard/create', data);
 }
 
 /** 更新分镜：镜头视频生成中时不允许 */
 export function updateDramaStoryboard(data: AiDramaStoryboardSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/storyboard/update', data);
+  return requestClient.put<boolean>('/ai/drama/storyboard/update', data);
 }
 
 /** 删除分镜 */
 export function deleteDramaStoryboard(id: number) {
-  return requestClient.delete<boolean>(`/ai1/drama/storyboard/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/drama/storyboard/delete?id=${id}`);
 }
 
 /** 查询分镜：包括历史剧本版本的分镜；不存在时为空 */
 export function getDramaStoryboard(id: number) {
   return requestClient.get<AiDramaStoryboardRespVO | undefined>(
-    `/ai1/drama/storyboard/get?id=${id}`,
+    `/ai/drama/storyboard/get?id=${id}`,
   );
 }
 
 /** 查询指定剧本版本的分镜列表：用于只读查看历史剧本版本的镜头 */
 export function getDramaStoryboardList(scriptId: number) {
   return requestClient.get<AiDramaStoryboardRespVO[]>(
-    `/ai1/drama/storyboard/list?scriptId=${scriptId}`,
+    `/ai/drama/storyboard/list?scriptId=${scriptId}`,
   );
 }
 
@@ -209,7 +209,7 @@ export function generateDramaStoryboardVideo(
   data: AiDramaStoryboardVideoReqVO,
 ) {
   return requestClient.post<boolean>(
-    '/ai1/drama/storyboard/generate-video',
+    '/ai/drama/storyboard/generate-video',
     data,
   );
 }
@@ -219,7 +219,7 @@ export function generateDramaStoryboardVideoBatch(
   data: AiDramaStoryboardVideoReqVO,
 ) {
   return requestClient.post<number>(
-    '/ai1/drama/storyboard/generate-video-batch',
+    '/ai/drama/storyboard/generate-video-batch',
     data,
   );
 }
@@ -229,7 +229,7 @@ export function generateDramaStoryboardFrame(
   data: AiDramaStoryboardFrameReqVO,
 ) {
   return requestClient.post<boolean>(
-    '/ai1/drama/storyboard/generate-frame',
+    '/ai/drama/storyboard/generate-frame',
     data,
   );
 }
@@ -239,7 +239,7 @@ export function generateDramaStoryboardFrameBatch(
   data: AiDramaStoryboardFrameBatchReqVO,
 ) {
   return requestClient.post<number>(
-    '/ai1/drama/storyboard/generate-frame-batch',
+    '/ai/drama/storyboard/generate-frame-batch',
     data,
   );
 }
@@ -247,14 +247,14 @@ export function generateDramaStoryboardFrameBatch(
 /** 承接上一镜头：上一镜头视频的尾帧，作为本镜头的起始帧 */
 export function useDramaPreviousLastFrame(id: number) {
   return requestClient.put<boolean>(
-    `/ai1/drama/storyboard/use-previous-last-frame?id=${id}`,
+    `/ai/drama/storyboard/use-previous-last-frame?id=${id}`,
   );
 }
 
 /** 素材图片渲染为镜头视频 */
 export function renderDramaStoryboardMaterial(id: number) {
   return requestClient.post<boolean>(
-    `/ai1/drama/storyboard/render-material?id=${id}`,
+    `/ai/drama/storyboard/render-material?id=${id}`,
   );
 }
 
@@ -263,7 +263,7 @@ export function importDramaStoryboardVideo(
   data: AiDramaStoryboardImportVideoReqVO,
 ) {
   return requestClient.post<boolean>(
-    '/ai1/drama/storyboard/import-video',
+    '/ai/drama/storyboard/import-video',
     data,
   );
 }
@@ -271,7 +271,7 @@ export function importDramaStoryboardVideo(
 /** 查询镜头的声音预览：生成镜头视频时使用的发言角色、参考音频 */
 export function getDramaStoryboardVoice(id: number) {
   return requestClient.get<AiDramaStoryboardVoiceRespVO>(
-    `/ai1/drama/storyboard/get-voice?id=${id}`,
+    `/ai/drama/storyboard/get-voice?id=${id}`,
   );
 }
 
@@ -280,7 +280,7 @@ export function updateDramaStoryboardSpeakers(
   data: AiDramaStoryboardSpeakerReqVO,
 ) {
   return requestClient.put<boolean>(
-    '/ai1/drama/storyboard/update-speakers',
+    '/ai/drama/storyboard/update-speakers',
     data,
   );
 }
@@ -288,7 +288,7 @@ export function updateDramaStoryboardSpeakers(
 /** 查询镜头视频的提交记录列表：新的在前 */
 export function getDramaVideoSubmissionList(storyboardId: number) {
   return requestClient.get<AiDramaVideoSubmissionRespVO[]>(
-    `/ai1/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`,
+    `/ai/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`,
   );
 }
 
@@ -297,7 +297,7 @@ export function resolveDramaVideoSubmission(
   data: AiDramaVideoSubmissionResolveReqVO,
 ) {
   return requestClient.put<boolean>(
-    '/ai1/drama/storyboard/video-submission/resolve',
+    '/ai/drama/storyboard/video-submission/resolve',
     data,
   );
 }
@@ -305,13 +305,13 @@ export function resolveDramaVideoSubmission(
 /** 确认提交结果未知的提交为已失败：已核对服务商未创建任务 */
 export function confirmDramaVideoSubmissionFail(id: number) {
   return requestClient.put<boolean>(
-    `/ai1/drama/storyboard/video-submission/confirm-fail?id=${id}`,
+    `/ai/drama/storyboard/video-submission/confirm-fail?id=${id}`,
   );
 }
 
 /** 使用提交记录的视频：previous 为 true 时恢复提交前的视频，否则使用本次提交成功的视频 */
 export function useDramaVideoSubmission(id: number, previous: boolean) {
   return requestClient.put<boolean>(
-    `/ai1/drama/storyboard/video-submission/use-video?id=${id}&previous=${previous}`,
+    `/ai/drama/storyboard/video-submission/use-video?id=${id}&previous=${previous}`,
   );
 }

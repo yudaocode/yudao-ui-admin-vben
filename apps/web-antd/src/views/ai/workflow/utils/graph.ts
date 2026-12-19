@@ -67,7 +67,7 @@ export interface WorkflowGraphEdge {
   sourceHandle?: null | string; // 条件节点的出口：case:分支编号 或 default；普通节点为空
 }
 
-/** 后端 /ai1/workflow/validate 返回的错误项；nodeId、edgeId 为空表示整图问题 */
+/** 后端 /ai/workflow/validate 返回的错误项；nodeId、edgeId 为空表示整图问题 */
 export interface WorkflowGraphError {
   nodeId?: null | string; // 出错的节点编号
   edgeId?: null | string; // 出错的连线编号

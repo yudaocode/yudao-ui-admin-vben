@@ -62,7 +62,7 @@ export function generateMindMap({
   onMessage?: (res: any) => void;
 }) {
   const token = accessStore.accessToken;
-  return fetchEventSource(`${apiURL}/ai1/mind-map/generate-stream`, {
+  return fetchEventSource(`${apiURL}/ai/mind-map/generate-stream`, {
     method: 'post',
     headers: {
       'Content-Type': 'application/json',
@@ -79,12 +79,12 @@ export function generateMindMap({
 
 /** 查询思维导图分页 */
 export function getMindMapPage(params: AiMindMapPageReqVO) {
-  return requestClient.get<PageResult<AiMindMapRespVO>>(`/ai1/mind-map/page`, {
+  return requestClient.get<PageResult<AiMindMapRespVO>>(`/ai/mind-map/page`, {
     params,
   });
 }
 
 /** 删除思维导图 */
 export function deleteMindMap(id: number) {
-  return requestClient.delete<boolean>(`/ai1/mind-map/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/mind-map/delete?id=${id}`);
 }

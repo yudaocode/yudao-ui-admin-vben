@@ -40,7 +40,7 @@ export function getSensitiveWordConfigPage(
   params: AiSensitiveWordConfigPageReqVO,
 ) {
   return requestClient.get<PageResult<AiSensitiveWordConfigRespVO>>(
-    '/ai1/sensitive-word-config/page',
+    '/ai/sensitive-word-config/page',
     { params },
   );
 }
@@ -48,14 +48,14 @@ export function getSensitiveWordConfigPage(
 /** 查询敏感词配置 */
 export function getSensitiveWordConfig(id: number) {
   return requestClient.get<AiSensitiveWordConfigRespVO>(
-    `/ai1/sensitive-word-config/get?id=${id}`,
+    `/ai/sensitive-word-config/get?id=${id}`,
   );
 }
 
 /** 查询已开启的敏感词配置精简列表：Agent 选用使用，不返回敏感词 */
 export function getSimpleSensitiveWordConfigList() {
   return requestClient.get<AiSensitiveWordConfigRespVO[]>(
-    '/ai1/sensitive-word-config/simple-list',
+    '/ai/sensitive-word-config/simple-list',
   );
 }
 
@@ -63,20 +63,20 @@ export function getSimpleSensitiveWordConfigList() {
 export function createSensitiveWordConfig(
   data: AiSensitiveWordConfigSaveReqVO,
 ) {
-  return requestClient.post<number>('/ai1/sensitive-word-config/create', data);
+  return requestClient.post<number>('/ai/sensitive-word-config/create', data);
 }
 
 /** 更新敏感词配置 */
 export function updateSensitiveWordConfig(
   data: AiSensitiveWordConfigSaveReqVO,
 ) {
-  return requestClient.put<boolean>('/ai1/sensitive-word-config/update', data);
+  return requestClient.put<boolean>('/ai/sensitive-word-config/update', data);
 }
 
 /** 更新敏感词配置状态 */
 export function updateSensitiveWordConfigStatus(id: number, status: number) {
   return requestClient.put<boolean>(
-    '/ai1/sensitive-word-config/update-status',
+    '/ai/sensitive-word-config/update-status',
     null,
     { params: { id, status } },
   );
@@ -85,6 +85,6 @@ export function updateSensitiveWordConfigStatus(id: number, status: number) {
 /** 删除敏感词配置 */
 export function deleteSensitiveWordConfig(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/sensitive-word-config/delete?id=${id}`,
+    `/ai/sensitive-word-config/delete?id=${id}`,
   );
 }

@@ -77,39 +77,39 @@ export interface AiModelTestRespVO {
 
 /** 查询模型分页 */
 export function getModelPage(params: AiModelPageReqVO) {
-  return requestClient.get<PageResult<AiModelRespVO>>('/ai1/model/page', {
+  return requestClient.get<PageResult<AiModelRespVO>>('/ai/model/page', {
     params,
   });
 }
 
 /** 查询模型精简列表 */
 export function getSimpleModelList(type?: number, platform?: string) {
-  return requestClient.get<AiModelRespVO[]>('/ai1/model/simple-list', {
+  return requestClient.get<AiModelRespVO[]>('/ai/model/simple-list', {
     params: { type, platform },
   });
 }
 
 /** 查询模型 */
 export function getModel(id: number) {
-  return requestClient.get<AiModelRespVO>(`/ai1/model/get?id=${id}`);
+  return requestClient.get<AiModelRespVO>(`/ai/model/get?id=${id}`);
 }
 
 /** 新增模型 */
 export function createModel(data: AiModelSaveReqVO) {
-  return requestClient.post<number>('/ai1/model/create', data);
+  return requestClient.post<number>('/ai/model/create', data);
 }
 
 /** 更新模型 */
 export function updateModel(data: AiModelSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/model/update', data);
+  return requestClient.put<boolean>('/ai/model/update', data);
 }
 
 /** 删除模型 */
 export function deleteModel(id: number) {
-  return requestClient.delete<boolean>(`/ai1/model/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/model/delete?id=${id}`);
 }
 
 /** 验证模型：按类型实际调用一次（对话、嵌入、重排），文字识别只校验配置 */
 export function testModel(id: number) {
-  return requestClient.post<AiModelTestRespVO>(`/ai1/model/test?id=${id}`);
+  return requestClient.post<AiModelTestRespVO>(`/ai/model/test?id=${id}`);
 }

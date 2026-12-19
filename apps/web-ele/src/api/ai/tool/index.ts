@@ -65,69 +65,69 @@ export interface AiToolTestRespVO {
 
 /** 查询工具分页（控制台） */
 export function getToolPage(params: AiToolPageReqVO) {
-  return requestClient.get<PageResult<AiToolRespVO>>('/ai1/tool/page', {
+  return requestClient.get<PageResult<AiToolRespVO>>('/ai/tool/page', {
     params,
   });
 }
 
 /** 查询【我的】工具分页 */
 export function getToolMyPage(params: AiToolPageReqVO) {
-  return requestClient.get<PageResult<AiToolRespVO>>('/ai1/tool/my-page', {
+  return requestClient.get<PageResult<AiToolRespVO>>('/ai/tool/my-page', {
     params,
   });
 }
 
 /** 查询工具市场分页 */
 export function getToolMarketPage(params: AiToolPageReqVO) {
-  return requestClient.get<PageResult<AiToolRespVO>>('/ai1/tool/market-page', {
+  return requestClient.get<PageResult<AiToolRespVO>>('/ai/tool/market-page', {
     params,
   });
 }
 
 /** 查询工具 */
 export function getTool(id: number) {
-  return requestClient.get<AiToolRespVO>(`/ai1/tool/get?id=${id}`);
+  return requestClient.get<AiToolRespVO>(`/ai/tool/get?id=${id}`);
 }
 
 /** 查询【我的】工具 */
 export function getToolMy(id: number) {
-  return requestClient.get<AiToolRespVO>(`/ai1/tool/get-my?id=${id}`);
+  return requestClient.get<AiToolRespVO>(`/ai/tool/get-my?id=${id}`);
 }
 
 /** 查询可用工具精简列表 */
 export function getSimpleToolList() {
-  return requestClient.get<AiToolRespVO[]>('/ai1/tool/simple-list');
+  return requestClient.get<AiToolRespVO[]>('/ai/tool/simple-list');
 }
 
 /** 查询内置工具可绑定的 Bean 名称列表 */
 export function getToolBeanNameList() {
-  return requestClient.get<string[]>('/ai1/tool/bean-name-list');
+  return requestClient.get<string[]>('/ai/tool/bean-name-list');
 }
 
 /** 新增【我的】工具 */
 export function createToolMy(data: AiToolSaveReqVO) {
-  return requestClient.post<number>('/ai1/tool/create-my', data);
+  return requestClient.post<number>('/ai/tool/create-my', data);
 }
 
 /** 更新【我的】工具 */
 export function updateToolMy(data: AiToolSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/tool/update-my', data);
+  return requestClient.put<boolean>('/ai/tool/update-my', data);
 }
 
 /** 删除【我的】工具 */
 export function deleteToolMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/tool/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/tool/delete-my?id=${id}`);
 }
 
 /** 试运行【我的】工具：按已保存的配置执行 */
 export function testToolMy(id: number, args?: string) {
   const data: AiToolTestReqVO = { id, arguments: args };
-  return requestClient.post<AiToolTestRespVO>('/ai1/tool/test-my', data);
+  return requestClient.post<AiToolTestRespVO>('/ai/tool/test-my', data);
 }
 
 /** 上架、下架工具市场 */
 export function updateToolPublicStatus(id: number, publicStatus: boolean) {
-  return requestClient.put<boolean>('/ai1/tool/update-public-status', null, {
+  return requestClient.put<boolean>('/ai/tool/update-public-status', null, {
     params: { id, publicStatus },
   });
 }

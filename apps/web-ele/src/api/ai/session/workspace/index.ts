@@ -41,7 +41,7 @@ export interface AiSessionWorkspaceDownloadZipReqVO {
 /** 查询【我的】会话的工作空间 */
 export function getSessionWorkspaceMy(sessionId: number) {
   return requestClient.get<AiSessionWorkspaceRespVO>(
-    '/ai1/session/workspace/get-my',
+    '/ai/session/workspace/get-my',
     { params: { sessionId } },
   );
 }
@@ -50,7 +50,7 @@ export function getSessionWorkspaceMy(sessionId: number) {
 export function uploadSessionWorkspaceFileMy(
   data: AiSessionWorkspaceUploadReqVO,
 ) {
-  return requestClient.upload<boolean>('/ai1/session/workspace/upload-my', {
+  return requestClient.upload<boolean>('/ai/session/workspace/upload-my', {
     sessionId: String(data.sessionId),
     directory: data.directory || '',
     unzip: String(!!data.unzip),
@@ -62,7 +62,7 @@ export function uploadSessionWorkspaceFileMy(
 export function deleteSessionWorkspaceFileListMy(
   data: AiSessionWorkspaceDeleteReqVO,
 ) {
-  return requestClient.delete<boolean>('/ai1/session/workspace/delete-my', {
+  return requestClient.delete<boolean>('/ai/session/workspace/delete-my', {
     data,
   });
 }
@@ -70,7 +70,7 @@ export function deleteSessionWorkspaceFileListMy(
 /** 清空【我的】会话的工作空间 */
 export function clearSessionWorkspaceMy(sessionId: number) {
   return requestClient.delete<boolean>(
-    `/ai1/session/workspace/clear-my?sessionId=${sessionId}`,
+    `/ai/session/workspace/clear-my?sessionId=${sessionId}`,
   );
 }
 
@@ -79,7 +79,7 @@ export function downloadSessionWorkspaceFileMy(
   sessionId: number,
   path: string,
 ) {
-  return requestClient.download('/ai1/session/workspace/download-my', {
+  return requestClient.download('/ai/session/workspace/download-my', {
     params: { sessionId, path },
   });
 }
@@ -88,7 +88,7 @@ export function downloadSessionWorkspaceFileMy(
 export function downloadSessionWorkspaceZipMy(
   data: AiSessionWorkspaceDownloadZipReqVO,
 ) {
-  return requestClient.download('/ai1/session/workspace/download-zip-my', {
+  return requestClient.download('/ai/session/workspace/download-zip-my', {
     method: 'POST',
     data,
   });

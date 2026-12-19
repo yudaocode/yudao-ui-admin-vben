@@ -92,7 +92,7 @@ export function writeStream({
   onMessage?: (res: any) => void;
 }) {
   const token = accessStore.accessToken;
-  return fetchEventSource(`${apiURL}/ai1/write/generate-stream`, {
+  return fetchEventSource(`${apiURL}/ai/write/generate-stream`, {
     method: 'post',
     headers: {
       'Content-Type': 'application/json',
@@ -109,14 +109,14 @@ export function writeStream({
 
 /** 查询写作分页 */
 export function getWritePage(params: AiWritePageReqVO) {
-  return requestClient.get<PageResult<AiWriteRespVO>>(`/ai1/write/page`, {
+  return requestClient.get<PageResult<AiWriteRespVO>>(`/ai/write/page`, {
     params,
   });
 }
 
 /** 删除写作 */
 export function deleteWrite(id: number) {
-  return requestClient.delete<boolean>(`/ai1/write/delete`, {
+  return requestClient.delete<boolean>(`/ai/write/delete`, {
     params: { id },
   });
 }

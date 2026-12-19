@@ -99,34 +99,34 @@ export interface AiMusicRespVO {
 
 /** 生成音乐：灵感模式、自定义模式，返回音乐编号 */
 export function generateMusic(data: AiMusicGenerateReqVO) {
-  return requestClient.post<number>('/ai1/music/generate', data);
+  return requestClient.post<number>('/ai/music/generate', data);
 }
 
 /** 续写音乐 */
 export function extendMusic(data: AiMusicExtendReqVO) {
-  return requestClient.post<number>('/ai1/music/extend', data);
+  return requestClient.post<number>('/ai/music/extend', data);
 }
 
 /** 拼接音乐：把续写作品与原曲拼接为完整歌曲 */
 export function concatMusic(id: number) {
-  return requestClient.post<number>('/ai1/music/concat', { id });
+  return requestClient.post<number>('/ai/music/concat', { id });
 }
 
 /** 上传音乐：音频先上传到文件服务，再提交文件地址 */
 export function uploadMusic(data: AiMusicUploadReqVO) {
-  return requestClient.post<number>('/ai1/music/upload', data);
+  return requestClient.post<number>('/ai/music/upload', data);
 }
 
 /** 生成歌词 */
 export function generateLyric(prompt: string) {
-  return requestClient.post<AiMusicLyricRespVO>('/ai1/music/generate-lyric', {
+  return requestClient.post<AiMusicLyricRespVO>('/ai/music/generate-lyric', {
     prompt,
   });
 }
 
 /** 查询【我的】音乐分页 */
 export function getMusicMyPage(params: PageParam) {
-  return requestClient.get<PageResult<AiMusicRespVO>>('/ai1/music/my-page', {
+  return requestClient.get<PageResult<AiMusicRespVO>>('/ai/music/my-page', {
     params,
   });
 }
@@ -134,49 +134,49 @@ export function getMusicMyPage(params: PageParam) {
 /** 查询音乐市场分页：同租户已公开、已完成的音乐 */
 export function getMusicMarketPage(params: AiMusicPublicPageReqVO) {
   return requestClient.get<PageResult<AiMusicRespVO>>(
-    '/ai1/music/market-page',
+    '/ai/music/market-page',
     { params },
   );
 }
 
 /** 查询音乐详情：本人的音乐，或已公开、已完成的音乐 */
 export function getMusicDetail(id: number) {
-  return requestClient.get<AiMusicRespVO>(`/ai1/music/get-detail?id=${id}`);
+  return requestClient.get<AiMusicRespVO>(`/ai/music/get-detail?id=${id}`);
 }
 
 /** 更新【我的】音乐：名称、封面 */
 export function updateMyMusic(data: AiMusicUpdateMyReqVO) {
-  return requestClient.put<boolean>('/ai1/music/update-my', data);
+  return requestClient.put<boolean>('/ai/music/update-my', data);
 }
 
 /** 删除【我的】音乐 */
 export function deleteMusicMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/music/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/music/delete-my?id=${id}`);
 }
 
 /** 记录音乐播放：播放次数 +1 */
 export function playMusic(id: number) {
-  return requestClient.post<boolean>(`/ai1/music/play?id=${id}`);
+  return requestClient.post<boolean>(`/ai/music/play?id=${id}`);
 }
 
 /** 查询音乐分页 */
 export function getMusicPage(params: AiMusicPageReqVO) {
-  return requestClient.get<PageResult<AiMusicRespVO>>('/ai1/music/page', {
+  return requestClient.get<PageResult<AiMusicRespVO>>('/ai/music/page', {
     params,
   });
 }
 
 /** 查询音乐：不存在（例如已删除）时返回空 */
 export function getMusic(id: number) {
-  return requestClient.get<AiMusicRespVO | null>(`/ai1/music/get?id=${id}`);
+  return requestClient.get<AiMusicRespVO | null>(`/ai/music/get?id=${id}`);
 }
 
 /** 更新音乐：目前只支持修改是否公开 */
 export function updateMusic(data: AiMusicUpdateReqVO) {
-  return requestClient.put<boolean>('/ai1/music/update', data);
+  return requestClient.put<boolean>('/ai/music/update', data);
 }
 
 /** 删除音乐 */
 export function deleteMusic(id: number) {
-  return requestClient.delete<boolean>(`/ai1/music/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/music/delete?id=${id}`);
 }

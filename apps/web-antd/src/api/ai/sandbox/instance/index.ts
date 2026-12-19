@@ -34,7 +34,7 @@ export interface AiSandboxInstancePageReqVO extends PageParam {
 /** 查询沙箱实例（容器）分页：已回收的实例仍可查 */
 export function getSandboxInstancePage(params: AiSandboxInstancePageReqVO) {
   return requestClient.get<PageResult<AiSandboxInstanceRespVO>>(
-    '/ai1/sandbox/instance/page',
+    '/ai/sandbox/instance/page',
     { params },
   );
 }

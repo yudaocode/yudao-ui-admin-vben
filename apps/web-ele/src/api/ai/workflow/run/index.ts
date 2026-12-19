@@ -88,44 +88,44 @@ export interface AiWorkflowRunPageReqVO extends PageParam {
 
 /** 画布调试，返回运行编号 */
 export function debugWorkflowRun(data: AiWorkflowRunDebugReqVO) {
-  return requestClient.post<number>('/ai1/workflow/run/debug', data);
+  return requestClient.post<number>('/ai/workflow/run/debug', data);
 }
 
 /** 单节点试跑，同步返回这个节点的输入输出 */
 export function debugWorkflowNode(data: AiWorkflowNodeDebugReqVO) {
   return requestClient.post<AiWorkflowNodeDebugRespVO>(
-    '/ai1/workflow/run/debug-node',
+    '/ai/workflow/run/debug-node',
     data,
   );
 }
 
 /** 正式运行工作流的线上版本，返回运行编号 */
 export function createWorkflowRun(data: AiWorkflowRunCreateReqVO) {
-  return requestClient.post<number>('/ai1/workflow/run/create', data);
+  return requestClient.post<number>('/ai/workflow/run/create', data);
 }
 
 /** 停止运行 */
 export function stopWorkflowRun(id: number | string) {
-  return requestClient.post<boolean>('/ai1/workflow/run/stop', undefined, {
+  return requestClient.post<boolean>('/ai/workflow/run/stop', undefined, {
     params: { id },
   });
 }
 
 /** 提交人工确认 */
 export function confirmWorkflowRun(data: AiWorkflowRunConfirmReqVO) {
-  return requestClient.post<boolean>('/ai1/workflow/run/confirm', data);
+  return requestClient.post<boolean>('/ai/workflow/run/confirm', data);
 }
 
 /** 获得运行（含节点摘要），运行中按 1 秒轮询 */
 export function getWorkflowRun(id: number | string) {
-  return requestClient.get<AiWorkflowRunRespVO>('/ai1/workflow/run/get', {
+  return requestClient.get<AiWorkflowRunRespVO>('/ai/workflow/run/get', {
     params: { id },
   });
 }
 
 /** 获得本次运行使用的图（JSON 字符串） */
 export function getWorkflowRunGraph(id: number | string) {
-  return requestClient.get<string>('/ai1/workflow/run/get-graph', {
+  return requestClient.get<string>('/ai/workflow/run/get-graph', {
     params: { id },
   });
 }
@@ -137,7 +137,7 @@ export function getWorkflowRunNode(
   iterationIndex?: number,
 ) {
   return requestClient.get<AiWorkflowNodeRunRespVO>(
-    '/ai1/workflow/run/get-node',
+    '/ai/workflow/run/get-node',
     { params: { runId, nodeKey, iterationIndex } },
   );
 }
@@ -145,7 +145,7 @@ export function getWorkflowRunNode(
 /** 获得运行记录分页 */
 export function getWorkflowRunPage(params: AiWorkflowRunPageReqVO) {
   return requestClient.get<PageResult<AiWorkflowRunRespVO>>(
-    '/ai1/workflow/run/page',
+    '/ai/workflow/run/page',
     { params },
   );
 }

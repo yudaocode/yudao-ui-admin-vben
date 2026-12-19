@@ -79,39 +79,39 @@ const EXPORT_TIMEOUT = 5 * 60 * 1000; // 导出需要逐页下载图片，超时
 
 /** 生成 PPT：上传材料时只提交文件地址，由后端按地址读取 */
 export function generatePpt(data: AiPptGenerateReqVO) {
-  return requestClient.post<number>('/ai1/ppt/generate', data);
+  return requestClient.post<number>('/ai/ppt/generate', data);
 }
 
 /** 继续生成【我的】PPT */
 export function resumePptMy(id: number) {
-  return requestClient.post<boolean>(`/ai1/ppt/resume-my?id=${id}`);
+  return requestClient.post<boolean>(`/ai/ppt/resume-my?id=${id}`);
 }
 
 /** 重绘【我的】PPT 的一页 */
 export function redrawSlideMy(data: AiPptRedrawReqVO) {
-  return requestClient.post<boolean>('/ai1/ppt/redraw-slide-my', data);
+  return requestClient.post<boolean>('/ai/ppt/redraw-slide-my', data);
 }
 
 /** 切换【我的】PPT 一页的图片版本 */
 export function updateSlideImageMy(data: AiPptSlideImageReqVO) {
-  return requestClient.put<boolean>('/ai1/ppt/update-slide-image-my', data);
+  return requestClient.put<boolean>('/ai/ppt/update-slide-image-my', data);
 }
 
 /** 查询【我的】PPT 分页 */
 export function getPptMyPage(params: PageParam) {
-  return requestClient.get<PageResult<AiPptRespVO>>('/ai1/ppt/my-page', {
+  return requestClient.get<PageResult<AiPptRespVO>>('/ai/ppt/my-page', {
     params,
   });
 }
 
 /** 查询【我的】PPT */
 export function getPptMy(id: number) {
-  return requestClient.get<AiPptRespVO>(`/ai1/ppt/get-my?id=${id}`);
+  return requestClient.get<AiPptRespVO>(`/ai/ppt/get-my?id=${id}`);
 }
 
 /** 导出【我的】PPT：仅已完成，format 参见 AiPptExportFormatEnum */
 export function exportPptMy(id: number, format: string) {
-  return requestClient.download('/ai1/ppt/export-my', {
+  return requestClient.download('/ai/ppt/export-my', {
     params: { id, format },
     timeout: EXPORT_TIMEOUT,
   });
@@ -119,24 +119,24 @@ export function exportPptMy(id: number, format: string) {
 
 /** 删除【我的】PPT */
 export function deletePptMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/ppt/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/ppt/delete-my?id=${id}`);
 }
 
 /** 查询 PPT 分页 */
 export function getPptPage(params: AiPptPageReqVO) {
-  return requestClient.get<PageResult<AiPptRespVO>>('/ai1/ppt/page', {
+  return requestClient.get<PageResult<AiPptRespVO>>('/ai/ppt/page', {
     params,
   });
 }
 
 /** 查询 PPT */
 export function getPpt(id: number) {
-  return requestClient.get<AiPptRespVO>(`/ai1/ppt/get?id=${id}`);
+  return requestClient.get<AiPptRespVO>(`/ai/ppt/get?id=${id}`);
 }
 
 /** 导出 PPT：仅已完成，format 参见 AiPptExportFormatEnum */
 export function exportPpt(id: number, format: string) {
-  return requestClient.download('/ai1/ppt/export', {
+  return requestClient.download('/ai/ppt/export', {
     params: { id, format },
     timeout: EXPORT_TIMEOUT,
   });
@@ -144,5 +144,5 @@ export function exportPpt(id: number, format: string) {
 
 /** 删除 PPT */
 export function deletePpt(id: number) {
-  return requestClient.delete<boolean>(`/ai1/ppt/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/ppt/delete?id=${id}`);
 }

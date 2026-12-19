@@ -41,22 +41,22 @@ export interface AiDramaTaskRespVO {
 /** 查询生成任务分页：由角色形象、场景、视觉资产、镜头视频、成片的状态汇总 */
 export function getDramaTaskPage(params: AiDramaTaskPageReqVO) {
   return requestClient.get<PageResult<AiDramaTaskRespVO>>(
-    '/ai1/drama/task/page',
+    '/ai/drama/task/page',
     { params },
   );
 }
 
 /** 重新提交生成任务：只支持已失败的任务；使用上次的模型 */
 export function resubmitDramaTask(data: AiDramaTaskActionReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/task/resubmit', data);
+  return requestClient.put<boolean>('/ai/drama/task/resubmit', data);
 }
 
 /** 同步生成任务状态：只支持生成中、转存中的镜头视频 */
 export function syncDramaTask(data: AiDramaTaskActionReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/task/sync', data);
+  return requestClient.put<boolean>('/ai/drama/task/sync', data);
 }
 
 /** 标记生成任务失败：只支持进行中的任务 */
 export function updateDramaTaskFail(data: AiDramaTaskActionReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/task/update-fail', data);
+  return requestClient.put<boolean>('/ai/drama/task/update-fail', data);
 }

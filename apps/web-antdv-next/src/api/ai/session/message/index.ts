@@ -258,21 +258,21 @@ function openSessionStream(
 /** 查询【我的】会话消息列表 */
 export function getSessionMessageMyList(sessionId: number) {
   return requestClient.get<AiSessionMessageRespVO[]>(
-    `/ai1/session/message/my-list?sessionId=${sessionId}`,
+    `/ai/session/message/my-list?sessionId=${sessionId}`,
   );
 }
 
 /** 查询会话消息列表 */
 export function getSessionMessageList(sessionId: number) {
   return requestClient.get<AiSessionMessageRespVO[]>(
-    `/ai1/session/message/list?sessionId=${sessionId}`,
+    `/ai/session/message/list?sessionId=${sessionId}`,
   );
 }
 
 /** 查询会话消息分页 */
 export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
   return requestClient.get<PageResult<AiSessionMessageRespVO>>(
-    '/ai1/session/message/page',
+    '/ai/session/message/page',
     { params },
   );
 }
@@ -280,7 +280,7 @@ export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
 /** 停止【我的】正在生成的助手消息：只停止这一条，迟到的请求不会停掉之后的新一轮 */
 export function stopSessionMessageMy(messageId: number) {
   return requestClient.post<boolean>(
-    `/ai1/session/message/stop-my?messageId=${messageId}`,
+    `/ai/session/message/stop-my?messageId=${messageId}`,
   );
 }
 
@@ -294,7 +294,7 @@ export async function sendSessionMessageStream(
     return;
   }
   return await openSessionStream(
-    '/ai1/session/message/send-stream',
+    '/ai/session/message/send-stream',
     data,
     controller,
     handlers,
@@ -306,14 +306,14 @@ export async function sendSessionMessageStream(
  * 重复提交时返回原来的续接消息，并在其还没开始执行时重新投递
  */
 export function answerSessionMessage(data: AiSessionMessageAnswerReqVO) {
-  return requestClient.post<number>('/ai1/session/message/answer', data);
+  return requestClient.post<number>('/ai/session/message/answer', data);
 }
 
 /** 确认工具调用：允许或拒绝助手消息里待确认的工具，返回续接占位的助手消息编号，按它续传接收流式结果 */
 export function confirmSessionMessageTool(
   data: AiSessionMessageConfirmToolReqVO,
 ) {
-  return requestClient.post<number>('/ai1/session/message/confirm-tool', data);
+  return requestClient.post<number>('/ai/session/message/confirm-tool', data);
 }
 
 /** 断线续传（流式）：根会话的消息同发送消息，结束后仍有后台子 Agent、或可能自动续轮时不关闭，同一连接继续接收之后的新回复 */
@@ -328,7 +328,7 @@ export function resumeSessionMessageStream(
     params.set('lastEventId', lastEventId);
   }
   return openSessionStream(
-    `/ai1/session/message/resume-stream?${params.toString()}`,
+    `/ai/session/message/resume-stream?${params.toString()}`,
     undefined,
     controller,
     handlers,

@@ -73,48 +73,48 @@ export interface AiSandboxConfigPageReqVO extends PageParam {
 /** 查询沙箱配置分页（控制台） */
 export function getSandboxConfigPage(params: AiSandboxConfigPageReqVO) {
   return requestClient.get<PageResult<AiSandboxConfigRespVO>>(
-    '/ai1/sandbox/page',
+    '/ai/sandbox/page',
     { params },
   );
 }
 
 /** 查询沙箱配置详情（控制台） */
 export function getSandboxConfig(id: number) {
-  return requestClient.get<AiSandboxConfigRespVO>(`/ai1/sandbox/get?id=${id}`);
+  return requestClient.get<AiSandboxConfigRespVO>(`/ai/sandbox/get?id=${id}`);
 }
 
 /** 查询沙箱配置精简列表（控制台筛选使用，含已停用） */
 export function getSandboxConfigSimpleList() {
-  return requestClient.get<AiSandboxConfigRespVO[]>('/ai1/sandbox/simple-list');
+  return requestClient.get<AiSandboxConfigRespVO[]>('/ai/sandbox/simple-list');
 }
 
 /** 查询当前用户可用的沙箱配置精简列表（Agent 表单使用） */
 export function getUsableSandboxConfigSimpleList() {
   return requestClient.get<AiSandboxConfigRespVO[]>(
-    '/ai1/sandbox/usable-simple-list',
+    '/ai/sandbox/usable-simple-list',
   );
 }
 
 /** 新增沙箱配置 */
 export function createSandboxConfig(data: AiSandboxConfigSaveReqVO) {
-  return requestClient.post<number>('/ai1/sandbox/create', data);
+  return requestClient.post<number>('/ai/sandbox/create', data);
 }
 
 /** 修改沙箱配置 */
 export function updateSandboxConfig(data: AiSandboxConfigSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/sandbox/update', data);
+  return requestClient.put<boolean>('/ai/sandbox/update', data);
 }
 
 /** 开启、停用沙箱配置 */
 export function updateSandboxConfigStatus(id: number, status: number) {
-  return requestClient.put<boolean>('/ai1/sandbox/update-status', null, {
+  return requestClient.put<boolean>('/ai/sandbox/update-status', null, {
     params: { id, status },
   });
 }
 
 /** 删除沙箱配置 */
 export function deleteSandboxConfig(id: number) {
-  return requestClient.delete<boolean>(`/ai1/sandbox/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/sandbox/delete?id=${id}`);
 }
 
 let testSandboxConfigController: AbortController | undefined; // 进行中的沙箱配置测试
@@ -125,7 +125,7 @@ export function testSandboxConfig(data: AiSandboxConfigSaveReqVO) {
   const controller = new AbortController();
   testSandboxConfigController = controller;
   return requestClient
-    .post<AiSandboxConfigTestRespVO>('/ai1/sandbox/test', data, {
+    .post<AiSandboxConfigTestRespVO>('/ai/sandbox/test', data, {
       signal: controller.signal,
     })
     .finally(() => {

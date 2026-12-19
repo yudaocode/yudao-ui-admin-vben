@@ -72,20 +72,20 @@ export interface AiDramaStoryboardImportReqVO {
 
 /** 保存【我的】剧本：指定编号时更新该剧本版本，不新增版本；未指定时新增版本，返回剧本编号 */
 export function updateDramaScript(data: AiDramaScriptUpdateReqVO) {
-  return requestClient.put<number>('/ai1/drama/script/update', data);
+  return requestClient.put<number>('/ai/drama/script/update', data);
 }
 
 /** 查询【我的】项目的剧本版本列表：新的在前，第一条为当前剧本 */
 export function getDramaScriptList(projectId: number) {
   return requestClient.get<AiDramaScriptRespVO[]>(
-    `/ai1/drama/script/list?projectId=${projectId}`,
+    `/ai/drama/script/list?projectId=${projectId}`,
   );
 }
 
 /** 根据故事想法生成剧本：同步调用对话模型，新增一个剧本版本 */
 export function generateDramaScript(projectId: number, modelId?: number) {
   return requestClient.post<AiDramaScriptRespVO>(
-    '/ai1/drama/script/generate',
+    '/ai/drama/script/generate',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -98,7 +98,7 @@ export function polishDramaScript(
   modelId?: number,
 ) {
   return requestClient.post<AiDramaScriptRespVO>(
-    '/ai1/drama/script/polish',
+    '/ai/drama/script/polish',
     { projectId, note, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -107,7 +107,7 @@ export function polishDramaScript(
 /** 从剧本分析角色、场景、道具：只新增名称不重复的 */
 export function analyzeDramaAssetList(projectId: number, modelId?: number) {
   return requestClient.post<boolean>(
-    '/ai1/drama/script/analyze-asset-list',
+    '/ai/drama/script/analyze-asset-list',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -119,7 +119,7 @@ export function generateDramaStoryboardList(
   modelId?: number,
 ) {
   return requestClient.post<boolean>(
-    '/ai1/drama/script/generate-storyboard-list',
+    '/ai/drama/script/generate-storyboard-list',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -128,7 +128,7 @@ export function generateDramaStoryboardList(
 /** 由剧本规划分镜：只返回不保存，审阅修改后通过导入接口保存 */
 export function planDramaStoryboardList(projectId: number, modelId?: number) {
   return requestClient.post<AiDramaStoryboardRespVO[]>(
-    '/ai1/drama/script/plan-storyboard-list',
+    '/ai/drama/script/plan-storyboard-list',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -137,7 +137,7 @@ export function planDramaStoryboardList(projectId: number, modelId?: number) {
 /** 导入审阅后的分镜：替换当前剧本的分镜 */
 export function importDramaStoryboardList(data: AiDramaStoryboardImportReqVO) {
   return requestClient.post<boolean>(
-    '/ai1/drama/script/import-storyboard-list',
+    '/ai/drama/script/import-storyboard-list',
     data,
   );
 }
@@ -148,7 +148,7 @@ export function generateDramaPhotographyRules(
   modelId?: number,
 ) {
   return requestClient.post<boolean>(
-    '/ai1/drama/script/generate-photography-rules',
+    '/ai/drama/script/generate-photography-rules',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -157,7 +157,7 @@ export function generateDramaPhotographyRules(
 /** 为分镜生成表演指导：当前剧本的全部分镜 */
 export function generateDramaActingNotes(projectId: number, modelId?: number) {
   return requestClient.post<boolean>(
-    '/ai1/drama/script/generate-acting-notes',
+    '/ai/drama/script/generate-acting-notes',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -166,7 +166,7 @@ export function generateDramaActingNotes(projectId: number, modelId?: number) {
 /** 为分镜规划关键帧：生成关键帧画面描述与画面焦点；当前剧本的全部分镜 */
 export function planDramaFrameList(projectId: number, modelId?: number) {
   return requestClient.post<boolean>(
-    '/ai1/drama/script/plan-frame-list',
+    '/ai/drama/script/plan-frame-list',
     { projectId, modelId },
     { timeout: GENERATE_TIMEOUT },
   );
@@ -198,7 +198,7 @@ export function createDramaProjectStream({
   if (accessStore.accessToken && accessStore.visitTenantId) {
     headers['visit-tenant-id'] = String(accessStore.visitTenantId);
   }
-  return fetchEventSource(`${apiURL}/ai1/drama/script/create-stream`, {
+  return fetchEventSource(`${apiURL}/ai/drama/script/create-stream`, {
     method: 'post',
     headers,
     openWhenHidden: true,

@@ -59,39 +59,39 @@ export interface AiSessionRespVO {
 
 /** 新增【我的】会话：可一并保存选择的模型、联网搜索、思考档位 */
 export function createSessionMy(data: AiSessionCreateMyReqVO) {
-  return requestClient.post<number>('/ai1/session/create-my', data);
+  return requestClient.post<number>('/ai/session/create-my', data);
 }
 
 /** 更新【我的】会话：字段为空时不修改；reasoningLevel 为空串时恢复模型默认档位 */
 export function updateSessionMy(data: AiSessionUpdateMyReqVO) {
-  return requestClient.put<boolean>('/ai1/session/update-my', data);
+  return requestClient.put<boolean>('/ai/session/update-my', data);
 }
 
 /** 切换【我的】会话模型：modelId 为空时恢复 Agent 默认模型；思考档位恢复为模型默认 */
 export function updateSessionModelMy(data: AiSessionUpdateModelReqVO) {
-  return requestClient.put<boolean>('/ai1/session/update-model-my', data);
+  return requestClient.put<boolean>('/ai/session/update-model-my', data);
 }
 
 /** 查询【我的】会话 */
 export function getSessionMy(id: number) {
-  return requestClient.get<AiSessionRespVO>(`/ai1/session/get-my?id=${id}`);
+  return requestClient.get<AiSessionRespVO>(`/ai/session/get-my?id=${id}`);
 }
 
 /** 删除【我的】会话 */
 export function deleteSessionMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/session/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/session/delete-my?id=${id}`);
 }
 
 /** 查询【我的】会话列表 */
 export function getSessionMyList(agentId?: number) {
-  return requestClient.get<AiSessionRespVO[]>('/ai1/session/my-list', {
+  return requestClient.get<AiSessionRespVO[]>('/ai/session/my-list', {
     params: { agentId },
   });
 }
 
 /** 查询会话分页 */
 export function getSessionPage(params: AiSessionPageReqVO) {
-  return requestClient.get<PageResult<AiSessionRespVO>>('/ai1/session/page', {
+  return requestClient.get<PageResult<AiSessionRespVO>>('/ai/session/page', {
     params,
   });
 }

@@ -222,42 +222,42 @@ export interface AiDramaVisualAssetSaveReqVO {
 
 /** 新增角色：同时创建主形象（序号 0） */
 export function createDramaCharacter(data: AiDramaCharacterSaveReqVO) {
-  return requestClient.post<number>('/ai1/drama/asset/character/create', data);
+  return requestClient.post<number>('/ai/drama/asset/character/create', data);
 }
 
 /** 更新角色 */
 export function updateDramaCharacter(data: AiDramaCharacterSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/asset/character/update', data);
+  return requestClient.put<boolean>('/ai/drama/asset/character/update', data);
 }
 
 /** 删除角色：一并删除形象、样音 */
 export function deleteDramaCharacter(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/character/delete?id=${id}`,
+    `/ai/drama/asset/character/delete?id=${id}`,
   );
 }
 
 /** 新增角色形象 */
 export function createDramaAppearance(data: AiDramaAppearanceSaveReqVO) {
-  return requestClient.post<number>('/ai1/drama/asset/appearance/create', data);
+  return requestClient.post<number>('/ai/drama/asset/appearance/create', data);
 }
 
 /** 更新角色形象：可修改选用的候选图 */
 export function updateDramaAppearance(data: AiDramaAppearanceSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/asset/appearance/update', data);
+  return requestClient.put<boolean>('/ai/drama/asset/appearance/update', data);
 }
 
 /** 删除角色形象 */
 export function deleteDramaAppearance(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/appearance/delete?id=${id}`,
+    `/ai/drama/asset/appearance/delete?id=${id}`,
   );
 }
 
 /** 生成角色形象的候选图：异步出图，前端轮询项目详情 */
 export function generateDramaAppearanceImage(data: AiDramaImageGenerateReqVO) {
   return requestClient.post<boolean>(
-    '/ai1/drama/asset/appearance/generate-image',
+    '/ai/drama/asset/appearance/generate-image',
     data,
   );
 }
@@ -265,38 +265,38 @@ export function generateDramaAppearanceImage(data: AiDramaImageGenerateReqVO) {
 /** 删除角色形象的一张候选图：出图中不允许；删除前的候选图记为上一版，可撤销 */
 export function deleteDramaAppearanceCandidate(id: number, index: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/appearance/delete-candidate?id=${id}&index=${index}`,
+    `/ai/drama/asset/appearance/delete-candidate?id=${id}&index=${index}`,
   );
 }
 
 /** 撤销角色形象的上次候选图变更：恢复为上一版候选图，只能撤销一次 */
 export function undoDramaAppearanceImage(id: number) {
   return requestClient.put<boolean>(
-    `/ai1/drama/asset/appearance/undo-image?id=${id}`,
+    `/ai/drama/asset/appearance/undo-image?id=${id}`,
   );
 }
 
 /** 新增场景 */
 export function createDramaLocation(data: AiDramaLocationSaveReqVO) {
-  return requestClient.post<number>('/ai1/drama/asset/location/create', data);
+  return requestClient.post<number>('/ai/drama/asset/location/create', data);
 }
 
 /** 更新场景：可修改选用的候选图 */
 export function updateDramaLocation(data: AiDramaLocationSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/asset/location/update', data);
+  return requestClient.put<boolean>('/ai/drama/asset/location/update', data);
 }
 
 /** 删除场景 */
 export function deleteDramaLocation(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/location/delete?id=${id}`,
+    `/ai/drama/asset/location/delete?id=${id}`,
   );
 }
 
 /** 生成场景的候选图：异步出图，前端轮询项目详情 */
 export function generateDramaLocationImage(data: AiDramaImageGenerateReqVO) {
   return requestClient.post<boolean>(
-    '/ai1/drama/asset/location/generate-image',
+    '/ai/drama/asset/location/generate-image',
     data,
   );
 }
@@ -304,21 +304,21 @@ export function generateDramaLocationImage(data: AiDramaImageGenerateReqVO) {
 /** 删除场景的一张候选图：出图中不允许；删除前的候选图记为上一版，可撤销 */
 export function deleteDramaLocationCandidate(id: number, index: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/location/delete-candidate?id=${id}&index=${index}`,
+    `/ai/drama/asset/location/delete-candidate?id=${id}&index=${index}`,
   );
 }
 
 /** 撤销场景的上次候选图变更：恢复为上一版候选图，只能撤销一次 */
 export function undoDramaLocationImage(id: number) {
   return requestClient.put<boolean>(
-    `/ai1/drama/asset/location/undo-image?id=${id}`,
+    `/ai/drama/asset/location/undo-image?id=${id}`,
   );
 }
 
 /** 新增道具 */
 export function createDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   return requestClient.post<number>(
-    '/ai1/drama/asset/visual-asset/create',
+    '/ai/drama/asset/visual-asset/create',
     data,
   );
 }
@@ -326,7 +326,7 @@ export function createDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
 /** 更新道具 */
 export function updateDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
   return requestClient.put<boolean>(
-    '/ai1/drama/asset/visual-asset/update',
+    '/ai/drama/asset/visual-asset/update',
     data,
   );
 }
@@ -334,14 +334,14 @@ export function updateDramaVisualAsset(data: AiDramaVisualAssetSaveReqVO) {
 /** 删除道具：历史版本一并删除 */
 export function deleteDramaVisualAsset(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/visual-asset/delete?id=${id}`,
+    `/ai/drama/asset/visual-asset/delete?id=${id}`,
   );
 }
 
 /** 生成道具的图片：已有图片时先归档为历史版本；异步出图，前端轮询项目详情 */
 export function generateDramaVisualAssetImage(data: AiDramaImageGenerateReqVO) {
   return requestClient.post<boolean>(
-    '/ai1/drama/asset/visual-asset/generate-image',
+    '/ai/drama/asset/visual-asset/generate-image',
     data,
   );
 }
@@ -349,51 +349,51 @@ export function generateDramaVisualAssetImage(data: AiDramaImageGenerateReqVO) {
 /** 撤销视觉资产的上次出图：道具、关键帧通用，与最近的历史版本互换 */
 export function undoDramaVisualAssetImage(id: number) {
   return requestClient.put<boolean>(
-    `/ai1/drama/asset/visual-asset/undo-image?id=${id}`,
+    `/ai/drama/asset/visual-asset/undo-image?id=${id}`,
   );
 }
 
 /** 一键补齐图片：id 为项目编号；没有图片、且不在生成中的资产全部提交出图，返回提交的数量 */
 export function generateDramaMissingImages(data: AiDramaImageGenerateReqVO) {
   return requestClient.post<number>(
-    '/ai1/drama/asset/generate-missing-images',
+    '/ai/drama/asset/generate-missing-images',
     data,
   );
 }
 
 /** 上传音频：角色样音、旁白、配乐、参考音频；文件先通过文件上传接口上传 */
 export function createDramaAudio(data: AiDramaAudioCreateReqVO) {
-  return requestClient.post<number>('/ai1/drama/asset/audio/create', data);
+  return requestClient.post<number>('/ai/drama/asset/audio/create', data);
 }
 
 /** 更新配乐、参考音频：名称、使用的分镜、音量、起始偏移；使用的分镜为空表示候选 */
 export function updateDramaAudio(data: AiDramaAudioUpdateReqVO) {
-  return requestClient.put<boolean>('/ai1/drama/asset/audio/update', data);
+  return requestClient.put<boolean>('/ai/drama/asset/audio/update', data);
 }
 
 /** 生成音频：使用语音模型同步合成；有角色时为样音，否则为旁白 */
 export function generateDramaAudio(data: AiDramaAudioGenerateReqVO) {
-  return requestClient.post<number>('/ai1/drama/asset/audio/generate', data, {
+  return requestClient.post<number>('/ai/drama/asset/audio/generate', data, {
     timeout: GENERATE_TIMEOUT,
   });
 }
 
 /** 选用样音：记录为角色选用的样音 */
 export function selectDramaAudio(id: number) {
-  return requestClient.put<boolean>(`/ai1/drama/asset/audio/select?id=${id}`);
+  return requestClient.put<boolean>(`/ai/drama/asset/audio/select?id=${id}`);
 }
 
 /** 删除音频 */
 export function deleteDramaAudio(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/audio/delete?id=${id}`,
+    `/ai/drama/asset/audio/delete?id=${id}`,
   );
 }
 
 /** 选用 AI 音乐为配乐：AI 音乐须已生成成功 */
 export function createDramaMusicAudio(data: AiDramaAudioMusicReqVO) {
   return requestClient.post<number>(
-    '/ai1/drama/asset/audio/create-music',
+    '/ai/drama/asset/audio/create-music',
     data,
   );
 }
@@ -403,7 +403,7 @@ export function createDramaMotionReference(
   data: AiDramaMotionReferenceCreateReqVO,
 ) {
   return requestClient.post<number>(
-    '/ai1/drama/asset/motion-reference/create',
+    '/ai/drama/asset/motion-reference/create',
     data,
   );
 }
@@ -411,6 +411,6 @@ export function createDramaMotionReference(
 /** 删除动作参考视频 */
 export function deleteDramaMotionReference(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/drama/asset/motion-reference/delete?id=${id}`,
+    `/ai/drama/asset/motion-reference/delete?id=${id}`,
   );
 }

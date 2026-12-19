@@ -163,7 +163,7 @@ export interface AiKnowledgeDocumentUpdateReqVO extends AiKnowledgeChunkRuleReqV
 /** 查询文档分页 */
 export function getKnowledgeDocumentPage(params: AiKnowledgeDocumentPageReqVO) {
   return requestClient.get<PageResult<AiKnowledgeDocumentRespVO>>(
-    '/ai1/knowledge/document/page',
+    '/ai/knowledge/document/page',
     { params },
   );
 }
@@ -171,14 +171,14 @@ export function getKnowledgeDocumentPage(params: AiKnowledgeDocumentPageReqVO) {
 /** 查询文档 */
 export function getKnowledgeDocument(id: number) {
   return requestClient.get<AiKnowledgeDocumentRespVO>(
-    `/ai1/knowledge/document/get?id=${id}`,
+    `/ai/knowledge/document/get?id=${id}`,
   );
 }
 
 /** 查询文档处理进度列表：用于轮询 */
 export function getKnowledgeDocumentProcessList(ids: number[]) {
   return requestClient.get<AiKnowledgeDocumentProcessRespVO[]>(
-    '/ai1/knowledge/document/get-process-list',
+    '/ai/knowledge/document/get-process-list',
     { params: { ids: ids.join(',') } },
   );
 }
@@ -186,7 +186,7 @@ export function getKnowledgeDocumentProcessList(ids: number[]) {
 /** 预览文档：类型参见 AiKnowledgeDocumentPreviewTypeEnum */
 export function previewKnowledgeDocument(id: number, type: string) {
   return requestClient.get<AiKnowledgeDocumentPreviewRespVO>(
-    '/ai1/knowledge/document/preview',
+    '/ai/knowledge/document/preview',
     { params: { id, type } },
   );
 }
@@ -196,7 +196,7 @@ export function previewKnowledgeDocumentImport(
   data: AiKnowledgeDocumentImportPreviewReqVO,
 ) {
   return requestClient.post<AiKnowledgeDocumentImportPreviewRespVO[]>(
-    '/ai1/knowledge/document/import-preview',
+    '/ai/knowledge/document/import-preview',
     data,
   );
 }
@@ -206,27 +206,27 @@ export function createKnowledgeDocumentList(
   data: AiKnowledgeDocumentCreateListReqVO,
 ) {
   return requestClient.post<AiKnowledgeDocumentCreateListRespVO>(
-    '/ai1/knowledge/document/create-list',
+    '/ai/knowledge/document/create-list',
     data,
   );
 }
 
 /** 更新文档：名称与分段规则，不会自动重切 */
 export function updateKnowledgeDocument(data: AiKnowledgeDocumentUpdateReqVO) {
-  return requestClient.put<boolean>('/ai1/knowledge/document/update', data);
+  return requestClient.put<boolean>('/ai/knowledge/document/update', data);
 }
 
 /** 仅重切：沿用已解析正文，按当前分段规则重切；智能分段会重新调用模型 */
 export function rechunkKnowledgeDocument(id: number) {
   return requestClient.post<boolean>(
-    `/ai1/knowledge/document/rechunk?id=${id}`,
+    `/ai/knowledge/document/rechunk?id=${id}`,
   );
 }
 
 /** 重新处理：重新解析并重切，支持批量 */
 export function reprocessKnowledgeDocumentList(ids: number[]) {
   return requestClient.post<boolean>(
-    '/ai1/knowledge/document/reprocess',
+    '/ai/knowledge/document/reprocess',
     null,
     {
       params: { ids: ids.join(',') },
@@ -237,13 +237,13 @@ export function reprocessKnowledgeDocumentList(ids: number[]) {
 /** 删除文档 */
 export function deleteKnowledgeDocument(id: number) {
   return requestClient.delete<boolean>(
-    `/ai1/knowledge/document/delete?id=${id}`,
+    `/ai/knowledge/document/delete?id=${id}`,
   );
 }
 
 /** 批量删除文档 */
 export function deleteKnowledgeDocumentList(ids: number[]) {
-  return requestClient.delete<boolean>('/ai1/knowledge/document/delete-list', {
+  return requestClient.delete<boolean>('/ai/knowledge/document/delete-list', {
     params: { ids: ids.join(',') },
   });
 }
@@ -251,7 +251,7 @@ export function deleteKnowledgeDocumentList(ids: number[]) {
 /** 查询指定文档的图片列表 */
 export function getKnowledgeDocumentImageList(documentId: number) {
   return requestClient.get<AiKnowledgeDocumentImageRespVO[]>(
-    '/ai1/knowledge/document-image/list',
+    '/ai/knowledge/document-image/list',
     { params: { documentId } },
   );
 }

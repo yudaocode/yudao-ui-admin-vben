@@ -36,26 +36,26 @@ export interface AiAgentMemoryUpdateReqVO {
 /** 查询【我的】长期记忆：不存在时返回空 */
 export function getMemoryMy(agentId: number) {
   return requestClient.get<AiAgentMemoryRespVO | undefined>(
-    `/ai1/agent/memory/get-my?agentId=${agentId}`,
+    `/ai/agent/memory/get-my?agentId=${agentId}`,
   );
 }
 
 /** 更新【我的】长期记忆 */
 export function updateMemoryMy(data: AiAgentMemoryUpdateMyReqVO) {
-  return requestClient.put<boolean>('/ai1/agent/memory/update-my', data);
+  return requestClient.put<boolean>('/ai/agent/memory/update-my', data);
 }
 
 /** 清空【我的】长期记忆：已有对话不会再被归档 */
 export function clearMemoryMy(agentId: number) {
   return requestClient.delete<boolean>(
-    `/ai1/agent/memory/clear-my?agentId=${agentId}`,
+    `/ai/agent/memory/clear-my?agentId=${agentId}`,
   );
 }
 
 /** 查询长期记忆分页 */
 export function getMemoryPage(params: AiAgentMemoryPageReqVO) {
   return requestClient.get<PageResult<AiAgentMemoryRespVO>>(
-    '/ai1/agent/memory/page',
+    '/ai/agent/memory/page',
     { params },
   );
 }
@@ -63,23 +63,23 @@ export function getMemoryPage(params: AiAgentMemoryPageReqVO) {
 /** 查询长期记忆 */
 export function getMemory(id: number) {
   return requestClient.get<AiAgentMemoryRespVO>(
-    `/ai1/agent/memory/get?id=${id}`,
+    `/ai/agent/memory/get?id=${id}`,
   );
 }
 
 /** 更新长期记忆 */
 export function updateMemory(data: AiAgentMemoryUpdateReqVO) {
-  return requestClient.put<boolean>('/ai1/agent/memory/update', data);
+  return requestClient.put<boolean>('/ai/agent/memory/update', data);
 }
 
 /** 删除长期记忆：之后会根据历史对话重新生成 */
 export function deleteMemory(id: number) {
-  return requestClient.delete<boolean>(`/ai1/agent/memory/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/agent/memory/delete?id=${id}`);
 }
 
 /** 批量删除长期记忆 */
 export function deleteMemoryList(ids: number[]) {
   return requestClient.delete<boolean>(
-    `/ai1/agent/memory/delete-list?ids=${ids.join(',')}`,
+    `/ai/agent/memory/delete-list?ids=${ids.join(',')}`,
   );
 }

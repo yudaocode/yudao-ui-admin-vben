@@ -138,7 +138,7 @@ export interface AiKnowledgeChunkSearchFailure {
 /** 查询分段分页 */
 export function getKnowledgeChunkPage(params: AiKnowledgeChunkPageReqVO) {
   return requestClient.get<PageResult<AiKnowledgeChunkRespVO>>(
-    '/ai1/knowledge/chunk/page',
+    '/ai/knowledge/chunk/page',
     { params },
   );
 }
@@ -146,36 +146,36 @@ export function getKnowledgeChunkPage(params: AiKnowledgeChunkPageReqVO) {
 /** 查询分段 */
 export function getKnowledgeChunk(id: number) {
   return requestClient.get<AiKnowledgeChunkRespVO>(
-    `/ai1/knowledge/chunk/get?id=${id}`,
+    `/ai/knowledge/chunk/get?id=${id}`,
   );
 }
 
 /** 删除分段 */
 export function deleteKnowledgeChunk(id: number) {
-  return requestClient.delete<boolean>(`/ai1/knowledge/chunk/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/knowledge/chunk/delete?id=${id}`);
 }
 
 /** 新增分段 */
 export function createKnowledgeChunk(data: AiKnowledgeChunkSaveReqVO) {
-  return requestClient.post<number>('/ai1/knowledge/chunk/create', data);
+  return requestClient.post<number>('/ai/knowledge/chunk/create', data);
 }
 
 /** 更新分段内容 */
 export function updateKnowledgeChunk(data: AiKnowledgeChunkSaveReqVO) {
-  return requestClient.put<boolean>('/ai1/knowledge/chunk/update', data);
+  return requestClient.put<boolean>('/ai/knowledge/chunk/update', data);
 }
 
 /** 更新分段状态 */
 export function updateKnowledgeChunkStatus(
   data: AiKnowledgeChunkUpdateStatusReqVO,
 ) {
-  return requestClient.put<boolean>('/ai1/knowledge/chunk/update-status', data);
+  return requestClient.put<boolean>('/ai/knowledge/chunk/update-status', data);
 }
 
 /** 分段预览：导入第二步，智能分段会调用模型 */
 export function splitContent(data: AiKnowledgeChunkSplitReqVO) {
   return requestClient.post<AiKnowledgeChunkRespVO[]>(
-    '/ai1/knowledge/chunk/split',
+    '/ai/knowledge/chunk/split',
     data,
   );
 }
@@ -183,7 +183,7 @@ export function splitContent(data: AiKnowledgeChunkSplitReqVO) {
 /** 智能分段调用预估：只解析，不调用模型；非智能分段为 0 */
 export function estimateSplitCalls(data: AiKnowledgeChunkSplitReqVO) {
   return requestClient.post<AiKnowledgeChunkSplitEstimateRespVO>(
-    '/ai1/knowledge/chunk/split-estimate',
+    '/ai/knowledge/chunk/split-estimate',
     data,
   );
 }
@@ -191,7 +191,7 @@ export function estimateSplitCalls(data: AiKnowledgeChunkSplitReqVO) {
 /** 召回测试 */
 export function searchKnowledgeChunk(data: AiKnowledgeChunkSearchReqVO) {
   return requestClient.post<AiKnowledgeChunkSearchRespVO>(
-    '/ai1/knowledge/chunk/search',
+    '/ai/knowledge/chunk/search',
     data,
   );
 }
@@ -226,7 +226,7 @@ export function searchKnowledgeChunkForCompare(
 ) {
   return requestClient.post<
     AiKnowledgeChunkSearchFailure | AiKnowledgeChunkSearchRespVO
-  >('/ai1/knowledge/chunk/search', data, {
+  >('/ai/knowledge/chunk/search', data, {
     transformResponse: [toCompareResponse],
   });
 }

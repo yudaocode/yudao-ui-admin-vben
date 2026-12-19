@@ -89,12 +89,12 @@ export interface AiVideoRespVO {
 
 /** 生成视频：视频生成、数字人口播、动作模仿，返回视频编号 */
 export function generateVideo(data: AiVideoGenerateReqVO) {
-  return requestClient.post<number>('/ai1/video/generate', data);
+  return requestClient.post<number>('/ai/video/generate', data);
 }
 
 /** 查询【我的】视频分页 */
 export function getVideoMyPage(params: AiVideoMyPageReqVO) {
-  return requestClient.get<PageResult<AiVideoRespVO>>('/ai1/video/my-page', {
+  return requestClient.get<PageResult<AiVideoRespVO>>('/ai/video/my-page', {
     params,
   });
 }
@@ -102,39 +102,39 @@ export function getVideoMyPage(params: AiVideoMyPageReqVO) {
 /** 查询视频市场分页：同租户已公开、已完成的视频 */
 export function getVideoMarketPage(params: AiVideoPublicPageReqVO) {
   return requestClient.get<PageResult<AiVideoRespVO>>(
-    '/ai1/video/market-page',
+    '/ai/video/market-page',
     { params },
   );
 }
 
 /** 查询视频详情：本人的视频，或已公开、已完成的视频 */
 export function getVideoDetail(id: number) {
-  return requestClient.get<AiVideoRespVO>(`/ai1/video/get-detail?id=${id}`);
+  return requestClient.get<AiVideoRespVO>(`/ai/video/get-detail?id=${id}`);
 }
 
 /** 删除【我的】视频 */
 export function deleteVideoMy(id: number) {
-  return requestClient.delete<boolean>(`/ai1/video/delete-my?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/video/delete-my?id=${id}`);
 }
 
 /** 查询视频分页 */
 export function getVideoPage(params: AiVideoPageReqVO) {
-  return requestClient.get<PageResult<AiVideoRespVO>>('/ai1/video/page', {
+  return requestClient.get<PageResult<AiVideoRespVO>>('/ai/video/page', {
     params,
   });
 }
 
 /** 查询视频：不存在（例如已删除）时返回空 */
 export function getVideo(id: number) {
-  return requestClient.get<AiVideoRespVO | null>(`/ai1/video/get?id=${id}`);
+  return requestClient.get<AiVideoRespVO | null>(`/ai/video/get?id=${id}`);
 }
 
 /** 更新视频：目前只支持修改是否公开 */
 export function updateVideo(data: AiVideoUpdateReqVO) {
-  return requestClient.put<boolean>('/ai1/video/update', data);
+  return requestClient.put<boolean>('/ai/video/update', data);
 }
 
 /** 删除视频 */
 export function deleteVideo(id: number) {
-  return requestClient.delete<boolean>(`/ai1/video/delete?id=${id}`);
+  return requestClient.delete<boolean>(`/ai/video/delete?id=${id}`);
 }
