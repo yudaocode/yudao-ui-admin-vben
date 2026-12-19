@@ -146,7 +146,10 @@ watch(
 
     // 通知父组件更新
     emit('update:discountPrice', discountPrice);
-    emit('update:otherPrice', props.otherPrice || 0);
+    // 仅在清空时回填 0；不回写当前值，避免同一 tick 内以旧 prop 覆盖刚输入的其他费用
+    if (!props.otherPrice && props.otherPrice !== 0) {
+      emit('update:otherPrice', 0);
+    }
     emit('update:totalPrice', finalTotalPrice);
   },
   { deep: true },
