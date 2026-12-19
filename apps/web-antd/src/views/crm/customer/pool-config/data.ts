@@ -25,10 +25,10 @@ export const schema: VbenFormSchema[] = [
     renderComponentContent: () => ({
       addonAfter: () => '天不跟进或',
     }),
-    rules: z.preprocess(
-      (value) => (value === '' || value === null ? undefined : value),
-      z.coerce.number().int().min(0, '天数不能小于 0'),
-    ),
+    rules: z
+      .number({ message: '天数不能为空' })
+      .int('天数必须为整数')
+      .min(0, '天数不能小于 0'),
     dependencies: {
       triggerFields: ['enabled'],
       show: (value) => value.enabled,
@@ -46,10 +46,10 @@ export const schema: VbenFormSchema[] = [
       min: 0,
       precision: 0,
     },
-    rules: z.preprocess(
-      (value) => (value === '' || value === null ? undefined : value),
-      z.coerce.number().int().min(0, '天数不能小于 0'),
-    ),
+    rules: z
+      .number({ message: '天数不能为空' })
+      .int('天数必须为整数')
+      .min(0, '天数不能小于 0'),
     dependencies: {
       triggerFields: ['enabled'],
       show: (value) => value.enabled,
@@ -83,12 +83,12 @@ export const schema: VbenFormSchema[] = [
       addonBefore: () => '提前',
       addonAfter: () => '天提醒',
     }),
-    rules: z.preprocess(
-      (value) => (value === '' || value === null ? undefined : value),
-      z.coerce.number().int().min(0, '天数不能小于 0'),
-    ),
+    rules: z
+      .number({ message: '天数不能为空' })
+      .int('天数必须为整数')
+      .min(0, '天数不能小于 0'),
     dependencies: {
-      triggerFields: ['notifyEnabled'],
+      triggerFields: ['enabled', 'notifyEnabled'],
       show: (value) => value.enabled && value.notifyEnabled,
     },
   },
