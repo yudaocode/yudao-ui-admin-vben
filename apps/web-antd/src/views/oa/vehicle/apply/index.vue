@@ -71,7 +71,7 @@ function handleProcessDetail(row: OaVehicleApplyRespVO) {
 
 /** 保存还车草稿后进入还车列表继续提交 */
 function handleReturnSuccess() {
-  router.push('/oa/vehicle/return');
+  router.push({ name: 'OaVehicleReturn' });
 }
 
 /** 删除用车申请草稿 */

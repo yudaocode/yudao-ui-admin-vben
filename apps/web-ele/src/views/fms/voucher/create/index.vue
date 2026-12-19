@@ -354,7 +354,7 @@ async function resetForm(updateRoute = true) {
     return;
   }
   if (updateRoute && (route.query.id || route.query.copyFrom)) {
-    await router.replace('/fms/voucher/create');
+    await router.replace({ name: 'FmsVoucherCreate' });
     return;
   }
   detail.value = undefined;
@@ -1044,7 +1044,7 @@ async function submitForm(saveAndCreate: boolean) {
       await loadDetail(voucherId);
     } else {
       await router.replace({
-        path: '/fms/voucher/create',
+        name: 'FmsVoucherCreate',
         query: { id: voucherId },
       });
     }
@@ -1089,7 +1089,7 @@ async function copyVoucher() {
     return;
   }
   await router.replace({
-    path: '/fms/voucher/create',
+    name: 'FmsVoucherCreate',
     query: { copyFrom: detail.value.id },
   });
 }
@@ -1112,7 +1112,7 @@ function navigateVoucher(voucherId?: number) {
     return;
   }
   router.push({
-    path: '/fms/voucher/create',
+    name: 'FmsVoucherCreate',
     query: { ...route.query, id: voucherId },
   });
 }

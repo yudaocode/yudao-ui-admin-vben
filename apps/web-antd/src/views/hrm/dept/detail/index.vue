@@ -85,7 +85,7 @@ async function getData() {
 
 /** 前往部门管理 */
 function openDeptManagement() {
-  router.push('/system/dept');
+  router.push({ name: 'SystemDept' });
 }
 
 /** 初始化 */

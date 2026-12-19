@@ -151,7 +151,7 @@ function updateVoucherWordOptions(
 
 /** 新增凭证 */
 function handleCreate() {
-  router.push('/fms/voucher/create');
+  router.push({ name: 'FmsVoucherCreate' });
 }
 
 /** 打开科目明细账 */

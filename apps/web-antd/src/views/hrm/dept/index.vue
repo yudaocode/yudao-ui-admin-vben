@@ -20,7 +20,7 @@ const router = useRouter();
 
 /** 新建部门 */
 function openDeptManagement() {
-  router.push('/system/dept');
+  router.push({ name: 'SystemDept' });
 }
 
 /** 打开组织详情 */

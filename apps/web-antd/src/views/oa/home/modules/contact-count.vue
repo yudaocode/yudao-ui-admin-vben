@@ -43,7 +43,7 @@ onMounted(getList);
   >
     <div
       class="relative flex h-full min-h-[116px] cursor-pointer items-center gap-4 overflow-hidden rounded-lg bg-[linear-gradient(135deg,#67c23a,#85ce61)] p-5 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5"
-      @click="push('/oa/contact')"
+      @click="push({ name: 'OaContact' })"
     >
       <!-- 数据区与图标区分开，窄屏时优先保留数据 -->
       <div class="min-w-0 flex-1">

@@ -61,7 +61,7 @@ const router = useRouter();
 /** 查看分类下的商品 */
 function handleViewSpu(id: number) {
   router.push({
-    path: '/mall/product/spu',
+    name: 'ProductSpu',
     query: { categoryId: id },
   });
 }

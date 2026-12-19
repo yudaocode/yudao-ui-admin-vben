@@ -79,7 +79,7 @@ onMounted(getList);
 <template>
   <OaHomePanel v-loading="loading" title="我的笔记">
     <template #actions>
-      <ElButton link type="primary" @click="push('/oa/note')">更多</ElButton>
+      <ElButton link type="primary" @click="push({ name: 'OaNote' })">更多</ElButton>
     </template>
     <div v-if="loadError" class="mb-3 text-[13px] text-destructive">
       加载失败，

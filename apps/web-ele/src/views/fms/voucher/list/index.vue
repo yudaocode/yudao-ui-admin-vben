@@ -318,7 +318,7 @@ async function getAllVoucherList() {
 
 /** 新增凭证 */
 function handleCreate() {
-  router.push('/fms/voucher/create');
+  router.push({ name: 'FmsVoucherCreate' });
 }
 
 /** 打开凭证详情 */
