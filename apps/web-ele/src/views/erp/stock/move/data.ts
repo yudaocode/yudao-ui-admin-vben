@@ -39,8 +39,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       component: 'DatePicker',
       componentProps: {
         placeholder: '选择调度时间',
-        type: 'datetime',
-        format: 'YYYY-MM-DD HH:mm:ss',
+        type: 'date',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
         class: '!w-full',
       },

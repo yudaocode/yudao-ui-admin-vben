@@ -44,8 +44,8 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
       componentProps: {
         disabled: formType === 'detail',
         placeholder: '选择退货时间',
-        type: 'datetime',
-        format: 'YYYY-MM-DD HH:mm:ss',
+        type: 'date',
+        format: 'YYYY-MM-DD',
         valueFormat: 'x',
         class: '!w-full',
       },
