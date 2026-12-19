@@ -62,8 +62,11 @@ const [Modal, modalApi] = useVbenModal({
     const itemFormInstance = Array.isArray(itemFormRef.value)
       ? itemFormRef.value[0]
       : itemFormRef.value;
+    if (!itemFormInstance) {
+      return;
+    }
     try {
-      itemFormInstance?.validate();
+      itemFormInstance.validate();
     } catch (error: any) {
       message.warning(error.message || '请检查领用明细');
       return;
