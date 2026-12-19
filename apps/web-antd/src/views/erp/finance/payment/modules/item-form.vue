@@ -7,7 +7,7 @@ import type { ErpPurchaseReturnRespVO } from '#/api/erp/purchase/return';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { ErpBizType } from '@vben/constants';
-import { formatYuan } from '@vben/utils';
+import { fenToYuan, formatFenToYuan, formatYuan, yuanToFen } from '@vben/utils';
 
 import { Input, InputNumber, message } from 'ant-design-vue';
 
@@ -119,9 +119,20 @@ function handleOpenPurchaseIn() {
   purchaseInSelectRef.value?.open(props.supplierId);
 }
 
+/** 判断单据是否已添加，业务类型和编号都相同才是同一单据 */
+function hasItem(bizType: number, bizId?: number) {
+  return tableData.value.some(
+    (item) => item.bizType === bizType && item.bizId === bizId,
+  );
+}
+
 /** 添加采购入库单 */
 function handleAddPurchaseIn(rows: ErpPurchaseInRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.PURCHASE_IN, row.id)) {
+      message.warning(`采购入库单 ${row.no} 已添加`);
+      return;
+    }
     const totalPrice = row.totalPrice ?? 0;
     const paidPrice = row.paymentPrice ?? 0;
     const newItem: FinancePaymentItemRow = {
@@ -130,7 +141,7 @@ function handleAddPurchaseIn(rows: ErpPurchaseInRespVO[]) {
       bizNo: row.no ?? '',
       totalPrice,
       paidPrice,
-      paymentPrice: totalPrice - paidPrice,
+      paymentPrice: fenToYuan(yuanToFen(totalPrice) - yuanToFen(paidPrice)),
       remark: undefined,
     };
     tableData.value.push(newItem);
@@ -150,6 +161,10 @@ function handleOpenPurchaseReturn() {
 /** 添加采购退货单 */
 function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.PURCHASE_RETURN, row.id)) {
+      message.warning(`采购退货单 ${row.no} 已添加`);
+      return;
+    }
     const totalPrice = row.totalPrice ?? 0;
     const refundPrice = row.refundPrice ?? 0;
     const newItem: FinancePaymentItemRow = {
@@ -158,7 +173,7 @@ function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
       bizNo: row.no ?? '',
       totalPrice: -totalPrice,
       paidPrice: -refundPrice,
-      paymentPrice: -totalPrice + refundPrice,
+      paymentPrice: fenToYuan(yuanToFen(refundPrice) - yuanToFen(totalPrice)),
       remark: undefined,
     };
     tableData.value.push(newItem);
@@ -166,11 +181,18 @@ function handleAddPurchaseReturn(rows: ErpPurchaseReturnRespVO[]) {
   emit('update:items', [...tableData.value]);
 }
 
+/** 查找付款项，已保存的按明细编号，未保存的按来源单据 */
+function findItemIndex(row: any) {
+  return tableData.value.findIndex((item) =>
+    row.id
+      ? item.id === row.id
+      : item.bizType === row.bizType && item.bizId === row.bizId,
+  );
+}
+
 /** 移除付款项 */
 async function handleRemove(row: any) {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
-  );
+  const index = findItemIndex(row);
   if (index !== -1) {
     tableData.value.splice(index, 1);
   }
@@ -180,9 +202,7 @@ async function handleRemove(row: any) {
 
 /** 处理行数据变更 */
 function handleRowChange(row: any) {
-  const index = tableData.value.findIndex(
-    (item) => item.bizId === row.bizId && item.bizType === row.bizType,
-  );
+  const index = findItemIndex(row);
   if (index === -1) {
     tableData.value.push(row);
   } else {
@@ -202,6 +222,21 @@ function validate() {
     const item = tableData.value[i];
     if (item?.paymentPrice === undefined || item.paymentPrice === null) {
       throw new Error(`第 ${i + 1} 行：请输入本次付款金额`);
+    }
+    const paymentPrice = yuanToFen(item.paymentPrice);
+    // 已保存付款项的已付金额是保存时的快照，只按应付金额限制，累计由后端校验
+    const limitPrice =
+      yuanToFen(item.totalPrice) - (item.id ? 0 : yuanToFen(item.paidPrice));
+    if (item.bizType === ErpBizType.PURCHASE_RETURN) {
+      if (paymentPrice > 0 || paymentPrice < limitPrice) {
+        throw new Error(
+          `第 ${i + 1} 行：本次付款应在 ${formatFenToYuan(limitPrice)} 到 0 之间`,
+        );
+      }
+    } else if (paymentPrice < 0 || paymentPrice > limitPrice) {
+      throw new Error(
+        `第 ${i + 1} 行：本次付款应在 0 到 ${formatFenToYuan(limitPrice)} 之间`,
+      );
     }
   }
 }
