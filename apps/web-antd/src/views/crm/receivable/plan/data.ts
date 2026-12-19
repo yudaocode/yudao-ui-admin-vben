@@ -1,6 +1,8 @@
 import type { VbenFormApi, VbenFormSchema } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
+import { ref } from 'vue';
+
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
@@ -13,6 +15,7 @@ import { getSimpleUserList } from '#/api/system/user';
 /** 新增/修改的表单 */
 export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
   const userStore = useUserStore();
+  const contractUnreceivedPrice = ref<number>();
   return [
     {
       fieldName: 'id',
@@ -56,7 +59,10 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
         api: getSimpleCustomerList,
         labelField: 'name',
         valueField: 'id',
-        onChange: () => formApi?.setFieldValue('contractId', undefined),
+        onChange: () => {
+          contractUnreceivedPrice.value = undefined;
+          void formApi?.setFieldValue('contractId', undefined);
+        },
         placeholder: '请选择客户',
         allowClear: true,
       },
@@ -92,15 +98,12 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
               value: item.id,
             })),
             placeholder: '请选择合同',
-            onChange: (value: number) => {
+            onChange: (value?: number) => {
               const contract = res.find((item) => item.id === value);
-              if (contract) {
-                void formApi?.setFieldValue(
-                  'price',
-                  (contract.totalPrice ?? 0) -
-                    (contract.totalReceivablePrice ?? 0),
-                );
-              }
+              contractUnreceivedPrice.value = contract
+                ? (contract.totalPrice ?? 0) -
+                  (contract.totalReceivablePrice ?? 0)
+                : undefined;
             },
           };
         },
@@ -111,6 +114,10 @@ export function useFormSchema(formApi?: VbenFormApi): VbenFormSchema[] {
       label: '计划回款金额',
       component: 'InputNumber',
       rules: 'required',
+      description: () =>
+        contractUnreceivedPrice.value === undefined
+          ? ''
+          : `合同未回款金额：${formatYuan(contractUnreceivedPrice.value)} 元`,
       componentProps: {
         class: '!w-full',
         placeholder: '请输入计划回款金额',
