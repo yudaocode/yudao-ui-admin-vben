@@ -28,7 +28,35 @@ function useMixedMenu() {
         isHeaderMixedNav.value),
   );
 
+  /**
+   * 当前路由是否要求隐藏侧边栏（meta.hideSidebar）。
+   * 路由 meta 沿匹配链合并，因此子路由会继承父路由的声明。
+   */
+  const hideSidebar = computed(() => Boolean(route.meta?.hideSidebar));
+
+  /**
+   * 顶栏是否按分栏只展示一级菜单。
+   * 开启 autoActivateChild 时一级菜单可直接进入默认子页（离开隐藏侧边栏的路由），保持分栏；
+   * 否则路由隐藏侧边栏时子菜单无处展示，顶栏改用完整菜单树。侧边分栏状态照常计算，离开后直接恢复。
+   */
+  const splitHeader = computed(
+    () =>
+      needSplit.value &&
+      (!hideSidebar.value || preferences.sidebar.autoActivateChild),
+  );
+
+  /**
+   * 顶栏的「折叠/展开侧边栏」按钮是否可用。
+   * 侧边栏被路由隐藏时按钮没有意义，一并隐藏。
+   */
+  const headerToggleSidebar = computed(
+    () => preferences.widget.sidebarToggle && !hideSidebar.value,
+  );
+
   const sidebarVisible = computed(() => {
+    if (hideSidebar.value) {
+      return false;
+    }
     const enableSidebar = preferences.sidebar.enable;
     if (needSplit.value) {
       return enableSidebar && splitSideMenus.value.length > 0;
@@ -41,7 +69,7 @@ function useMixedMenu() {
    * 头部菜单
    */
   const headerMenus = computed(() => {
-    if (!needSplit.value) {
+    if (!splitHeader.value) {
       return menus.value;
     }
     return menus.value.map((item) => {
@@ -74,7 +102,7 @@ function useMixedMenu() {
    * 头部菜单激活路径
    */
   const headerActive = computed(() => {
-    if (!needSplit.value) {
+    if (!splitHeader.value) {
       return route.meta?.activePath ?? route.path;
     }
     return rootMenuPath.value;
@@ -86,7 +114,7 @@ function useMixedMenu() {
    * @param mode 菜单模式
    */
   const handleMenuSelect = (key: string, mode?: string) => {
-    if (!needSplit.value || mode === 'vertical') {
+    if (!splitHeader.value || mode === 'vertical') {
       void navigation(key);
       return;
     }
@@ -174,6 +202,8 @@ function useMixedMenu() {
     sidebarMenus,
     mixHeaderMenus,
     mixExtraMenus,
+    headerToggleSidebar,
+    hideSidebar,
     sidebarVisible,
   };
 }
