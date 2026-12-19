@@ -57,7 +57,6 @@ export function useFormSchema(formType: FormType): VbenFormSchema[] {
         labelField: 'name',
         valueField: 'id',
       },
-      rules: 'required',
     },
     {
       fieldName: 'remark',
