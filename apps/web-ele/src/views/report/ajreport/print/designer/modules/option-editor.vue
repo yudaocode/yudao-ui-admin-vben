@@ -127,7 +127,7 @@ function handleVisibleChange(visible: boolean) {
     v-else-if="meta.control === 'color'"
     class="flex w-full items-center gap-1.5"
   >
-    <!-- 取色值统一为小写六位 hex，与原生取色器一致 -->
+    <!-- 取色值统一为小写六位 hex -->
     <ElColorPicker
       :model-value="value || ''"
       color-format="hex"

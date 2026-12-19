@@ -446,7 +446,7 @@ defineExpose({ showTriggerNodeConfig });
             :options="triggerTypeOptions"
           />
         </FormItem>
-        <!-- HTTP 请求触发器 -->
+        <!-- HTTP 请求 / 回调触发器 -->
         <div
           v-if="
             [

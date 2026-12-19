@@ -275,7 +275,7 @@ onMounted(getCalendarList);
 
     <!-- 日程日历 -->
     <ElCard shadow="never" v-loading="calendarLoading">
-      <!-- 视图切换 -->
+      <!-- 工具栏：翻页、回到今天、视图切换 -->
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <ElButton @click="changePeriod(-1)">上一{{ viewLabel }}</ElButton>

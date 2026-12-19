@@ -261,7 +261,7 @@ onMounted(getCalendarList);
     <!-- 日程日历 -->
     <Spin :spinning="calendarLoading" wrapper-class-name="block">
       <div class="bg-card overflow-hidden rounded-md">
-        <!-- 视图切换 -->
+        <!-- 工具栏：翻页、回到今天、视图切换 -->
         <div class="flex flex-wrap items-center justify-between gap-3 p-3">
           <div class="flex items-center gap-2">
             <Button @click="changePeriod(-1)">上一{{ viewLabel }}</Button>

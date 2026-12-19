@@ -581,7 +581,7 @@ function setLayout(patch: Record<string, any>) {
         <div class="grid grid-cols-2 gap-x-2">
           <ElFormItem class="!mb-2" label="颜色">
             <div class="flex w-full items-center gap-1.5">
-              <!-- 取色值统一为小写六位 hex，与原生取色器一致 -->
+              <!-- 取色值统一为小写六位 hex -->
               <ElColorPicker
                 :model-value="watermark.fillstyle || ''"
                 color-format="hex"
