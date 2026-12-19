@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { MentionItem } from '../modules/tinymce-plugin';
 
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import Editor from '@tinymce/tinymce-vue';
 import { Alert } from 'ant-design-vue';
+
+import { Tinymce } from '#/components/tinymce';
 
 import { setupTinyPlugins } from './tinymce-plugin';
 
@@ -22,8 +23,6 @@ const props = withDefaults(
 const emits = defineEmits<{
   (e: 'confirm', value: string): void;
 }>();
-
-const tinymceScriptSrc = `${import.meta.env.VITE_BASE}tinymce/tinymce.min.js`; // TinyMCE 自托管：https://www.jianshu.com/p/59a9c3802443
 
 const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
@@ -69,33 +68,17 @@ const mentionList = computed<MentionItem[]>(() => {
 }); // 提供给 @ 自动补全的字段（默认 + 表单字段）
 
 const valueHtml = ref<string>('');
-const editorRef = shallowRef<any>();
 
-const tinyInit = {
-  height: 400,
-  width: 'auto',
+const editorPlugins = 'link importcss table code preview lists';
+const editorToolbar =
+  'undo redo | styles fontsize | bold italic underline | alignleft aligncenter alignright | link table | processrecord code preview';
+const editorOptions = {
   menubar: false,
-  plugins: 'link importcss table code preview autoresize lists ',
-  toolbar:
-    'undo redo | styles fontsize | bold italic underline | alignleft aligncenter alignright | link table | processrecord code preview',
-  language: 'zh_CN',
-  branding: false,
-  statusbar: true,
-  content_style:
-    'body { font-family:Helvetica,Arial,sans-serif; font-size:16px }',
   setup(editor: any) {
-    editorRef.value = editor;
     // 在编辑器 setup 时注册自定义插件
     setupTinyPlugins(editor, () => mentionList.value);
   },
 };
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  if (editorRef.value) {
-    editorRef.value.destroy?.();
-  }
-});
 </script>
 
 <template>
@@ -107,11 +90,12 @@ onBeforeUnmount(() => {
         show-icon
       />
     </div>
-    <Editor
+    <Tinymce
       v-model="valueHtml"
-      :init="tinyInit"
-      :tinymce-script-src="tinymceScriptSrc"
-      license-key="gpl"
+      :options="editorOptions"
+      :plugins="editorPlugins"
+      :show-image-upload="false"
+      :toolbar="editorToolbar"
     />
   </Modal>
 </template>
