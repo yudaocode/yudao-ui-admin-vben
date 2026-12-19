@@ -1216,11 +1216,14 @@ onBeforeUnmount(removePageShortcutListener);
         <ElButton
           v-if="canSaveAndCreate"
           type="primary"
+          :loading="loading"
           @click="submitForm(true)"
         >
           保存并新增
         </ElButton>
-        <ElButton v-if="canSave" @click="submitForm(false)">保存</ElButton>
+        <ElButton v-if="canSave" :loading="loading" @click="submitForm(false)">
+          保存
+        </ElButton>
         <ElButton
           v-if="
             formData.id &&
@@ -1791,11 +1794,14 @@ onBeforeUnmount(removePageShortcutListener);
         <ElButton
           v-if="canSaveAndCreate"
           type="primary"
+          :loading="loading"
           @click="submitForm(true)"
         >
           保存并新增
         </ElButton>
-        <ElButton @click="submitForm(false)">保存</ElButton>
+        <ElButton :loading="loading" @click="submitForm(false)">
+          保存
+        </ElButton>
       </div>
     </div>
 
