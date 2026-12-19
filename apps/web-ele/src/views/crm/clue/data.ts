@@ -7,6 +7,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
+import { z } from '#/adapter/form';
 import { getSimpleUserList } from '#/api/system/user';
 import { getRangePickerDefaultProps } from '#/utils';
 import { AreaCascader } from '#/views/system/area/components';
@@ -45,6 +46,7 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'mobile',
       label: '手机',
       component: 'Input',
+      rules: 'mobile',
       componentProps: {
         placeholder: '请输入手机号',
       },
@@ -79,6 +81,12 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
+      rules: z
+        .string()
+        .email('邮箱格式不正确')
+        .max(255, '邮箱长度不能超过 255 个字符')
+        .or(z.literal(''))
+        .nullish(),
       componentProps: {
         placeholder: '请输入邮箱',
       },

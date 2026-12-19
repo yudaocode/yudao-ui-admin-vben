@@ -9,6 +9,7 @@ import { DICT_TYPE } from '@vben/constants';
 import { getBoolDictOptions, getIntDictOptions } from '@vben/hooks';
 import { useUserStore } from '@vben/stores';
 
+import { z } from '#/adapter/form';
 import { getContactListByCustomer } from '#/api/crm/contact';
 import { getSimpleCustomerList } from '#/api/crm/customer';
 import { getSimpleUserList } from '#/api/system/user';
@@ -83,6 +84,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       fieldName: 'mobile',
       label: '手机',
       component: 'Input',
+      rules: 'mobile',
       componentProps: {
         placeholder: '请输入手机号',
       },
@@ -99,6 +101,7 @@ export function useFormSchema(customerLocked: Ref<boolean>): VbenFormSchema[] {
       fieldName: 'email',
       label: '邮箱',
       component: 'Input',
+      rules: z.string().email('邮箱格式不正确').or(z.literal('')).nullish(),
       componentProps: {
         placeholder: '请输入邮箱',
       },
