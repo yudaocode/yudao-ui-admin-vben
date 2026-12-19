@@ -7,10 +7,7 @@ import { useUserStore } from '@vben/stores';
 
 import { getSimpleContractList } from '#/api/crm/contract';
 import { getSimpleCustomerList } from '#/api/crm/customer';
-import {
-  getReceivablePlan,
-  getSimpleReceivablePlanList,
-} from '#/api/crm/receivable/plan';
+import { getSimpleReceivablePlanList } from '#/api/crm/receivable/plan';
 import { getSimpleUserList } from '#/api/system/user';
 
 /** 新增/修改的表单 */
@@ -82,6 +79,9 @@ export function useFormSchema(): VbenFormSchema[] {
       label: '合同名称',
       component: 'Select',
       rules: 'required',
+      componentProps: {
+        options: [],
+      },
       dependencies: {
         triggerFields: ['customerId'],
         disabled: (values) => !values.customerId || values.id,
@@ -102,7 +102,6 @@ export function useFormSchema(): VbenFormSchema[] {
             placeholder: '请选择合同',
             onChange: (value: number) => {
               void form.setFieldValue('planId', undefined);
-              void form.setFieldValue('returnTime', undefined);
               void form.setFieldValue('returnType', undefined);
               const contract = contracts.find((item) => item.id === value);
               void form.setFieldValue(
@@ -121,6 +120,9 @@ export function useFormSchema(): VbenFormSchema[] {
       fieldName: 'planId',
       label: '回款期数',
       component: 'Select',
+      componentProps: {
+        options: [],
+      },
       dependencies: {
         triggerFields: ['contractId'],
         disabled: (values) => !values.contractId || values.id,
@@ -142,17 +144,13 @@ export function useFormSchema(): VbenFormSchema[] {
               value: item.id,
             })),
             placeholder: '请选择回款期数',
-            onChange: async (value: any) => {
-              if (!value) {
-                void form.setFieldValue('returnTime', undefined);
-                void form.setFieldValue('price', undefined);
-                void form.setFieldValue('returnType', undefined);
+            onChange: (value?: number) => {
+              const plan = plans.find((item) => item.id === value);
+              if (!plan) {
                 return;
               }
-              const plan = await getReceivablePlan(value);
-              void form.setFieldValue('returnTime', plan?.returnTime);
-              void form.setFieldValue('price', plan?.price);
-              void form.setFieldValue('returnType', plan?.returnType);
+              void form.setFieldValue('price', plan.price);
+              void form.setFieldValue('returnType', plan.returnType);
             },
           };
         },
