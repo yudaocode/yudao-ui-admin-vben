@@ -76,8 +76,15 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues({ name: '' });
       return;
     }
-    formData.value = await getKnowledgeGroup(data.id);
-    await formApi.setValues({ name: formData.value.name });
+    modalApi.lock();
+    try {
+      formData.value = await getKnowledgeGroup(data.id);
+      await formApi.setValues({ name: formData.value.name });
+    } catch {
+      await modalApi.close();
+    } finally {
+      modalApi.unlock();
+    }
   },
 });
 </script>

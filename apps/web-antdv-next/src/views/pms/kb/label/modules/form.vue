@@ -74,8 +74,15 @@ const [Modal, modalApi] = useVbenModal({
       await formApi.setValues({ name: '', color: '#409EFF' });
       return;
     }
-    formData.value = await getKnowledgeDocumentLabel(data.id);
-    await formApi.setValues(formData.value);
+    modalApi.lock();
+    try {
+      formData.value = await getKnowledgeDocumentLabel(data.id);
+      await formApi.setValues(formData.value);
+    } catch {
+      await modalApi.close();
+    } finally {
+      modalApi.unlock();
+    }
   },
 });
 </script>
