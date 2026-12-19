@@ -13,13 +13,13 @@ import { message, Modal } from 'ant-design-vue';
 
 import { useVbenForm, z } from '#/adapter/form';
 import { TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getSimpleMachineryList } from '#/api/mes/dv/machinery';
 import {
   createWorkstationMachine,
   deleteWorkstationMachine,
   getWorkstationMachineList,
 } from '#/api/mes/md/workstation/machine';
 import { $t } from '#/locales';
+import { DvMachinerySelect } from '#/views/mes/dv/machinery/components';
 
 defineOptions({ name: 'MesMdWorkstationMachineList' });
 
@@ -56,13 +56,9 @@ const [Form, formApi] = useVbenForm({
     {
       fieldName: 'machineryId',
       label: '设备',
-      component: 'ApiSelect',
+      component: DvMachinerySelect,
       componentProps: {
-        allowClear: true,
-        api: getSimpleMachineryList,
-        labelField: 'name',
         placeholder: '请选择设备',
-        valueField: 'id',
       },
       rules: 'selectRequired',
     },
