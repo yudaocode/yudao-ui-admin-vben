@@ -120,7 +120,10 @@ function resetForm() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     // 1. 校验表单及明细
-    await formRef.value?.validate();
+    const valid = await formRef.value?.validate(() => undefined);
+    if (!valid) {
+      return;
+    }
     if (formData.value.items.length === 0) {
       ElMessage.warning('请添加行程明细');
       return;
