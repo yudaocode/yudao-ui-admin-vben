@@ -138,107 +138,10 @@ const routes: RouteRecordRaw[] = [
           import('#/views/hrm/performance/assessment/detail/index.vue'),
       },
       {
-        path: 'salary/config/group',
-        name: 'HrmSalaryConfigGroup',
-        meta: { title: '薪资组', hideInMenu: true },
-        component: () => import('#/views/hrm/salary/config/group/index.vue'),
-      },
-      {
-        path: 'salary/config/tax-rule',
-        name: 'HrmSalaryConfigTaxRule',
-        meta: { title: '计税规则', hideInMenu: true },
-        component: () => import('#/views/hrm/salary/config/tax-rule/index.vue'),
-      },
-      {
-        path: 'salary/config/config',
-        name: 'HrmSalaryConfigConfig',
-        meta: { title: '计薪设置', hideInMenu: true },
-        component: () => import('#/views/hrm/salary/config/config/index.vue'),
-      },
-      {
-        path: 'salary/config/option',
-        name: 'HrmSalaryConfigOption',
-        meta: { title: '工资表设置', hideInMenu: true },
-        component: () => import('#/views/hrm/salary/config/option/index.vue'),
-      },
-      {
-        path: 'salary/config/change-template',
-        name: 'HrmSalaryConfigChangeTemplate',
-        meta: { title: '调薪模板', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/salary/config/change-template/index.vue'),
-      },
-      {
-        path: 'insurance/config/scheme',
-        name: 'HrmInsuranceConfigScheme',
-        meta: { title: '社保方案', hideInMenu: true },
-        component: () => import('#/views/hrm/insurance/scheme/index.vue'),
-      },
-      {
         path: 'insurance/scheme',
-        name: 'HrmInsuranceScheme',
+        name: 'HrmInsuranceSchemeRedirect',
+        redirect: '/hrm/insurance/config/scheme',
         meta: { title: '社保方案', hideInMenu: true },
-        component: () => import('#/views/hrm/insurance/scheme/index.vue'),
-      },
-      {
-        path: 'attendance/config/group',
-        name: 'HrmAttendanceConfigGroup',
-        meta: { title: '考勤组', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/attendance/config/group/index.vue'),
-      },
-      {
-        path: 'attendance/config/holiday',
-        name: 'HrmAttendanceConfigHoliday',
-        meta: { title: '节假日', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/attendance/config/holiday/index.vue'),
-      },
-      {
-        path: 'portal/home',
-        name: 'HrmPortalHome',
-        meta: { title: '员工工作台', hideInMenu: true },
-        component: () => import('#/views/hrm/portal/home/index.vue'),
-      },
-      {
-        path: 'portal/employee',
-        name: 'HrmPortalEmployee',
-        meta: { title: '我的档案', hideInMenu: true },
-        component: () => import('#/views/hrm/portal/employee/index.vue'),
-      },
-      {
-        path: 'portal/insurance',
-        name: 'HrmPortalInsurance',
-        meta: { title: '我的社保', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/portal/insurance/record/index.vue'),
-      },
-      {
-        path: 'portal/salary/slip',
-        name: 'HrmPortalSalarySlip',
-        meta: { title: '我的工资条', hideInMenu: true },
-        component: () => import('#/views/hrm/portal/salary/slip/index.vue'),
-      },
-      {
-        path: 'portal/attendance/report',
-        name: 'HrmPortalAttendanceReport',
-        meta: { title: '我的考勤', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/portal/attendance/report/index.vue'),
-      },
-      {
-        path: 'portal/performance/assessment',
-        name: 'HrmPortalPerformanceAssessment',
-        meta: { title: '绩效任务', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/portal/performance/assessment/index.vue'),
-      },
-      {
-        path: 'portal/performance/history',
-        name: 'HrmPortalPerformanceHistory',
-        meta: { title: '绩效档案', hideInMenu: true },
-        component: () =>
-          import('#/views/hrm/portal/performance/assessment/history/index.vue'),
       },
       {
         path: 'portal/opening-guide',
