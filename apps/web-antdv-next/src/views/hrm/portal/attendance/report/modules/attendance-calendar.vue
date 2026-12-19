@@ -222,7 +222,7 @@ function isCurrentMonth(date: string) {
 }
 
 .calendar-cell.is-other-month {
-  color: #bfbfbf;
-  background: #fafafa;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--muted));
 }
 </style>
