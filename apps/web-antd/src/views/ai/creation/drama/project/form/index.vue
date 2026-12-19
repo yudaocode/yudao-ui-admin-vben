@@ -17,7 +17,7 @@ import {
   useRouter,
 } from 'vue-router';
 
-import { Page, prompt } from '@vben/common-ui';
+import { DocAlert, Page, prompt } from '@vben/common-ui';
 import { AiDramaStepEnum, DICT_TYPE } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -249,6 +249,9 @@ onBeforeUnmount(stopPolling);
 
 <template>
   <Page>
+    <template #doc>
+      <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
+    </template>
     <div class="bg-card mb-4 rounded-lg p-4">
       <div class="flex items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-2">

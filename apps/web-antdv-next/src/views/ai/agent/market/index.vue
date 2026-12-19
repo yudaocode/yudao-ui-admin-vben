@@ -5,7 +5,7 @@ import type { AiAgentRespVO } from '#/api/ai/agent';
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { DocAlert, Page } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -78,6 +78,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
+    </template>
     <div class="flex h-full flex-col gap-2">
       <!-- 搜索 -->
       <Card :styles="{ body: { paddingBottom: '0' } }">

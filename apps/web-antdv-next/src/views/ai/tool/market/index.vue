@@ -4,7 +4,7 @@ import type { AiToolRespVO } from '#/api/ai/tool';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 
@@ -67,6 +67,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Agent 自定义工具" url="https://doc.iocoder.cn/ai/tool/" />
+    </template>
     <div class="flex h-full flex-col gap-2">
       <!-- 搜索 -->
       <Card :styles="{ body: { padding: '16px' } }">

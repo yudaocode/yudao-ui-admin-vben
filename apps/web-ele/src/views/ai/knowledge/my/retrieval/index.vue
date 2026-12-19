@@ -13,7 +13,7 @@ import type { AiModelRespVO } from '#/api/ai/model';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page } from '@vben/common-ui';
+import { confirm, DocAlert, Page } from '@vben/common-ui';
 import {
   AiModelTypeEnum,
   DICT_TYPE,
@@ -334,6 +334,9 @@ onMounted(async () => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
     <div class="flex w-full gap-4">
       <!-- 左栏：当前配置与本次测试参数 -->
       <ElCard class="w-[360px] min-w-[320px] flex-shrink-0">

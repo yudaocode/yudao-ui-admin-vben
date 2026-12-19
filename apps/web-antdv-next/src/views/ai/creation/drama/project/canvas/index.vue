@@ -859,7 +859,7 @@ defineExpose({ dirty, confirmLeave });
     </div>
 
     <div
-      class="bg-background border-border relative flex h-[calc(100vh-260px)] min-h-[560px] overflow-hidden rounded border"
+      class="bg-background border-border relative flex h-[calc(100vh-310px)] min-h-[560px] overflow-hidden rounded border"
     >
       <div
         v-if="loading"

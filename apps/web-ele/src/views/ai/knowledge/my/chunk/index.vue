@@ -6,7 +6,7 @@ import type { AiKnowledgeChunkRespVO } from '#/api/ai/knowledge/chunk';
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum, KnowledgeChunkSourceEnum } from '@vben/constants';
 import { parseId } from '@vben/utils';
 
@@ -152,6 +152,9 @@ onMounted(async () => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <Grid table-title="分段列表">
       <template #toolbar-actions>

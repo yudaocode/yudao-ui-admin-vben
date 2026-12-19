@@ -5,7 +5,7 @@ import type { AiAutomationRespVO } from '#/api/ai/automation';
 
 import { ref } from 'vue';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 
 import { ElLoading, ElMessage } from 'element-plus';
@@ -137,6 +137,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 定时任务" url="https://doc.iocoder.cn/ai/automation/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <LogListModal />
     <Grid table-title="定时任务列表">

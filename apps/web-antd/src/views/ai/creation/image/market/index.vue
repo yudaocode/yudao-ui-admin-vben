@@ -4,7 +4,7 @@ import type { AiImageRespVO } from '#/api/ai/creation/image';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { Card, Empty, Pagination, Spin } from 'ant-design-vue';
 
@@ -47,6 +47,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 图片生成" url="https://doc.iocoder.cn/ai/image/" />
+    </template>
     <Card>
       <Spin :spinning="loading">
         <div class="min-h-[200px]">

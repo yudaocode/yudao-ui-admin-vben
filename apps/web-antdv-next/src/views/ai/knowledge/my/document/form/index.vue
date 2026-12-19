@@ -11,7 +11,7 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { DocAlert, Page } from '@vben/common-ui';
 import { KnowledgeChunkStrategyEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -154,7 +154,10 @@ defineExpose({
 </script>
 
 <template>
-  <Page auto-content-height>
+  <Page auto-content-height content-class="relative">
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
     <div class="mx-auto">
       <!-- 头部导航栏 -->
       <div

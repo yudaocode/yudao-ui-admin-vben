@@ -5,7 +5,7 @@ import type { AiSkillFileRespVO, AiSkillRespVO } from '#/api/ai/skill';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page } from '@vben/common-ui';
+import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
@@ -121,6 +121,9 @@ onMounted(async () => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
+    </template>
     <div class="flex h-full flex-col gap-2">
       <!-- 头部 -->
       <ElCard shadow="never" :body-style="{ padding: '12px 16px' }">

@@ -5,7 +5,7 @@ import type { AiKnowledgeRespVO } from '#/api/ai/knowledge';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { useUserStore } from '@vben/stores';
 import { formatDate } from '@vben/utils';
@@ -88,6 +88,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
     <FormModal />
     <div class="flex h-full flex-col gap-2">
       <!-- 搜索 -->

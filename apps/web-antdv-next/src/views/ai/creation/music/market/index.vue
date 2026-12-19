@@ -5,7 +5,7 @@ import type { AiMusicRespVO } from '#/api/ai/creation/music';
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { Page, useVbenDrawer } from '@vben/common-ui';
+import { DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { parseId } from '@vben/utils';
 
@@ -87,6 +87,9 @@ onMounted(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 音乐生成" url="https://doc.iocoder.cn/ai/music/" />
+    </template>
     <div class="flex h-full flex-col gap-2 overflow-hidden">
       <!-- 搜索工作栏 -->
       <Card class="flex-shrink-0" :styles="{ body: { padding: '12px 16px' } }">

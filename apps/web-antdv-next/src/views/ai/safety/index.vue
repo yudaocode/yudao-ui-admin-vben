@@ -3,7 +3,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiSensitiveWordConfigRespVO } from '#/api/ai/safety';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 
 import { message } from 'antdv-next';
@@ -107,6 +107,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 内容安全" url="https://doc.iocoder.cn/ai/safety/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <Grid table-title="敏感词配置列表">
       <template #toolbar-tools>

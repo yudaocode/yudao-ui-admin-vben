@@ -11,7 +11,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
-import { Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 import { IconifyIcon } from '@vben/icons';
 import { formatDate } from '@vben/utils';
@@ -129,6 +129,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
+    </template>
     <div class="flex h-full flex-col gap-2">
       <!-- 搜索 -->
       <ElCard :body-style="{ paddingBottom: '0' }">

@@ -22,7 +22,7 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenDrawer } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenDrawer } from '@vben/common-ui';
 import {
   AiA2aTypeEnum,
   AiAgentModeEnum,
@@ -456,6 +456,9 @@ onBeforeUnmount(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Agent 配置" url="https://doc.iocoder.cn/ai/agent/" />
+    </template>
     <AdvancedFormDrawer @confirm="handleAdvancedConfirm" />
     <Spin :spinning="formLoading">
       <Card>

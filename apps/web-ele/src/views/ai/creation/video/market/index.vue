@@ -5,7 +5,7 @@ import type { AiVideoRespVO } from '#/api/ai/creation/video';
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { DICT_TYPE } from '@vben/constants';
 import { getIntDictOptions } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -87,6 +87,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 视频生成" url="https://doc.iocoder.cn/ai/video/" />
+    </template>
     <div class="flex h-full flex-col gap-2 overflow-hidden">
       <!-- 搜索工作栏 -->
       <ElCard class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">

@@ -5,7 +5,7 @@ import type { AiSkillRespVO } from '#/api/ai/skill';
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
+import { DocAlert, Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -74,6 +74,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Skills 技能" url="https://doc.iocoder.cn/ai/skill/" />
+    </template>
     <div class="flex h-full flex-col gap-2">
       <!-- 搜索 -->
       <Card :styles="{ body: { padding: '16px' } }">

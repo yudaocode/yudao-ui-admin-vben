@@ -3,7 +3,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiChannelRespVO } from '#/api/ai/channel';
 
-import { confirm, Page } from '@vben/common-ui';
+import { confirm, DocAlert, Page } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 
 import { message } from 'antdv-next';
@@ -68,6 +68,9 @@ const [Grid] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 消息渠道" url="https://doc.iocoder.cn/ai/channel/" />
+    </template>
     <Grid table-title="消息渠道列表" />
   </Page>
 </template>

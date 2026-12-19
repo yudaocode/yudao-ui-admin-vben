@@ -3,7 +3,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { AiHookRespVO } from '#/api/ai/hook';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { AiScriptTypeEnum, CommonStatusEnum } from '@vben/constants';
 
 import { ElAlert, ElLoading, ElMessage } from 'element-plus';
@@ -102,6 +102,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height content-class="flex flex-col overflow-hidden">
+    <template #doc>
+      <DocAlert title="Agent Hook" url="https://doc.iocoder.cn/ai/hook/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <ElAlert
       class="mb-2 shrink-0"

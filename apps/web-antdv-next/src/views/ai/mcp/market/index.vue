@@ -4,7 +4,7 @@ import type { AiMcpRespVO } from '#/api/ai/mcp';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 
 import {
@@ -77,6 +77,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="MCP 工具" url="https://doc.iocoder.cn/ai/mcp-client/" />
+    </template>
     <div class="flex h-full flex-col gap-2">
       <!-- 搜索 -->
       <Card :styles="{ body: { padding: '16px' } }">

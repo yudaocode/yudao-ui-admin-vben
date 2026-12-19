@@ -4,7 +4,7 @@ import type { AiDramaPublicRespVO } from '#/api/ai/creation/drama/project';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { formatSeconds } from '@vben/utils';
 
@@ -84,6 +84,9 @@ onMounted(handleRefresh);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 短剧制作" url="https://doc.iocoder.cn/ai/drama/" />
+    </template>
     <div class="flex h-full flex-col gap-2 overflow-hidden">
       <!-- 搜索工作栏 -->
       <Card class="flex-shrink-0" :body-style="{ padding: '12px 16px' }">

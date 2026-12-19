@@ -5,7 +5,7 @@ import type { AiChannelRespVO } from '#/api/ai/channel';
 
 import { ref } from 'vue';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 
 import { ElAlert, ElLoading, ElMessage } from 'element-plus';
@@ -119,6 +119,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 消息渠道" url="https://doc.iocoder.cn/ai/channel/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <ElAlert
       class="!mb-3"

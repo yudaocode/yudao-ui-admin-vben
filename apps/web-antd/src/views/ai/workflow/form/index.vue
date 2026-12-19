@@ -22,7 +22,7 @@ import {
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import { CommonStatusEnum } from '@vben/constants';
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
@@ -496,6 +496,9 @@ onMounted(initData);
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 工作流" url="https://doc.iocoder.cn/ai/workflow/" />
+    </template>
     <div
       class="bg-card flex flex-col overflow-hidden"
       :class="

@@ -5,7 +5,7 @@ import type { AiToolRespVO } from '#/api/ai/tool';
 
 import { useRouter } from 'vue-router';
 
-import { Page, useVbenModal } from '@vben/common-ui';
+import { DocAlert, Page, useVbenModal } from '@vben/common-ui';
 
 import { message, Tag, Tooltip } from 'antdv-next';
 
@@ -89,6 +89,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="Agent 自定义工具" url="https://doc.iocoder.cn/ai/tool/" />
+    </template>
     <FormModal @success="handleRefresh" />
     <Grid table-title="工具列表">
       <template #toolbar-tools>

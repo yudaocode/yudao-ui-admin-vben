@@ -6,7 +6,7 @@ import type { AiKnowledgeDocumentRespVO } from '#/api/ai/knowledge/document';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { confirm, Page, useVbenModal } from '@vben/common-ui';
+import { confirm, DocAlert, Page, useVbenModal } from '@vben/common-ui';
 import {
   DICT_TYPE,
   KnowledgeChunkStrategyEnum,
@@ -274,6 +274,9 @@ onBeforeUnmount(() => {
 
 <template>
   <Page auto-content-height>
+    <template #doc>
+      <DocAlert title="AI 知识库" url="https://doc.iocoder.cn/ai/knowledge/" />
+    </template>
     <PreviewFormModal />
     <ImagesFormModal />
     <Grid table-title="知识库文档列表">
