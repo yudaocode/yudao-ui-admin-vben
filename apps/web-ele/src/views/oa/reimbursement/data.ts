@@ -105,9 +105,32 @@ export function useFormSchema(): VbenFormSchema[] {
       defaultValue: [],
       rules: z
         .array(z.record(z.string(), z.any()))
+        .min(1, '报销明细不能为空')
+        .refine((items) => items.every((item) => item.expenseTime), {
+          message: '费用发生时间不能为空',
+        })
+        .refine(
+          (items) => items.every((item) => typeof item.expenseType === 'number'),
+          { message: '费用类型不能为空' },
+        )
         .refine((items) => items.every((item) => item.description?.trim()), {
           message: '费用说明不能为空',
-        }),
+        })
+        .refine(
+          (items) =>
+            items.every(
+              (item) =>
+                Number.isInteger(item.invoiceCount) && item.invoiceCount >= 0,
+            ),
+          { message: '票据张数必须是非负整数' },
+        )
+        .refine(
+          (items) =>
+            items.every((item) =>
+              /^\d+(?:\.\d{1,2})?$/.test(String(item.price)),
+            ),
+          { message: '报销金额不能小于 0，且最多 2 位小数' },
+        ),
     },
   ];
 }
